@@ -3,8 +3,11 @@
 // with `db/bootstrap.sql` as the managed bootstrap and the local db container running the digest-pinned StarCi PostgreSQL directly.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import type { AppSourceFacts, RenderedTarget } from '../sync/index.mjs';
-import { renderTargets } from '../sync/index.mjs';
+import { appSource, imageFiles, renderTargets, validateHfs } from '../sync/index.mjs';
 import { bundledPresets } from '../sync/index.mjs';
 import { starterDeclaration } from '../scaffold/app.mjs';
 
@@ -45,4 +48,34 @@ test('the managed db scripts, codegen and CI drive the self-hosted database', ()
   assert.equal(String(targetAt('scripts/codegen.mjs').content).includes('database.types'), false);
   assert.deepEqual(starter.sides.fe.reads, ['be/contracts/']);
   assert.equal((starter.sides.be.connections[0] as { provider?: string } | undefined)?.provider, 'postgres');
+});
+
+test('the cli Dockerfile bundles starci-harness, postgresql17-client, and conditional runtime inputs from source facts', (t) => {
+  const withCli = structuredClone(starter);
+  withCli.sides.be.apps.push({ name: 'cli', kind: 'cli' });
+  const resolved = validateHfs(withCli);
+
+  const bare = imageFiles(resolved).find((file) => file.path === 'be/apps/cli/Dockerfile');
+  assert.ok(bare);
+  assert.match(bare.content, /\/out\/starci/);
+  assert.match(bare.content, /starci-harness\/dist\/main\.js/);
+  assert.match(bare.content, /RUN apk add --no-cache postgresql17-client/);
+  assert.match(bare.content, /COPY --from=build --chown=node:node \/out\/starci\/ \.\//);
+  assert.match(bare.content, /COPY --chown=node:node hfs\.json \.\//);
+  assert.doesNotMatch(bare.content, /application-stacks\.yaml/);
+  assert.doesNotMatch(bare.content, /COPY --chown=node:node db db/);
+
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-cli-dockerfile-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'db', 'migrations', 'core'), { recursive: true });
+  fs.mkdirSync(path.join(root, '.starcistacks', 'seeds', 'sql'), { recursive: true });
+  fs.mkdirSync(path.join(root, '.starcistacks', 'prod', 'app', 'seeds', 'sql'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), 'project: demo\n');
+
+  const populated = imageFiles(resolved, appSource(root)).find((file) => file.path === 'be/apps/cli/Dockerfile');
+  assert.ok(populated);
+  assert.match(populated.content, /COPY --chown=node:node \.starcistacks\/application-stacks\.yaml \.starcistacks\/application-stacks\.yaml/);
+  assert.match(populated.content, /COPY --chown=node:node db db/);
+  assert.match(populated.content, /COPY --chown=node:node \.starcistacks\/seeds \.starcistacks\/seeds/);
+  assert.match(populated.content, /COPY --chown=node:node \.starcistacks\/prod\/app\/seeds \.starcistacks\/prod\/app\/seeds/);
 });

@@ -107,7 +107,7 @@ export const componentLineBudget = defineRule({
     },
   },
   create(context) {
-    const source = context.sourceCode || context.getSourceCode()
+    const source = context.sourceCode
     return {
       Program(node) {
         const max = lineBudgetOf(context, node)
@@ -240,7 +240,7 @@ export const noHandRolledPolling = defineRule({
     },
   },
   create(context) {
-    const source = context.sourceCode || context.getSourceCode()
+    const source = context.sourceCode
     return {
       CallExpression(node) {
         if (isIntervalCall(node)) {
@@ -282,7 +282,7 @@ const propertyName = (node: TSESTree.MemberExpression | TSESTree.Property): stri
 /** The platform member a local destructured binding selects. */
 const destructuredPath = (context: AnyContext, declarator: TSESTree.VariableDeclarator, local: string, seen: Set<Node>): string[] | null => {
   if (declarator.id.type !== "ObjectPattern") return null
-  const property = declarator.id.properties.find((entry): entry is TSESTree.Property => entry.type === "Property" && entry.value.type === "Identifier" && entry.value.name === local)
+  const property = declarator.id.properties.find((entry): entry is TSESTree.ObjectPatternProperty => entry.type === "Property" && entry.value.type === "Identifier" && entry.value.name === local)
   const name = property && propertyName(property)
   const object = platformPath(context, declarator.init, seen)
   return object && name ? [...object, name] : null

@@ -82,15 +82,15 @@ export class BullmqQueueTransportClient implements QueueTransport {
 
     /** Creates or updates the scheduler; BullMQ keeps one per id however many replicas call this. */
     async upsertScheduler(scheduler: QueueSchedulerDefinition): Promise<void> {
-        await this.queueOf(scheduler.queue).upsertJobScheduler(
-            scheduler.id,
-            { every: scheduler.everyMs },
-            {
-                name: jobNameOf(scheduler.queue),
-                data: { schema: BULLMQ_JOB_SCHEMA, kind: "scheduled", payload: scheduler.payload ?? {} },
-                opts: { attempts: ATTEMPTS, ...brokerRetention(scheduler.queue) },
-            },
-        )
+        const repeat =
+            "cron" in scheduler
+                ? { pattern: scheduler.cron, tz: scheduler.tz ?? "UTC" }
+                : { every: scheduler.everyMs }
+        await this.queueOf(scheduler.queue).upsertJobScheduler(scheduler.id, repeat, {
+            name: jobNameOf(scheduler.queue),
+            data: { schema: BULLMQ_JOB_SCHEMA, kind: "scheduled", payload: scheduler.payload ?? {} },
+            opts: { attempts: ATTEMPTS, ...brokerRetention(scheduler.queue) },
+        })
     }
 
     /** Starts a worker of the queue. */

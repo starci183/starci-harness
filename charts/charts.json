@@ -118,5 +118,9 @@
         "run": "https://github.com/starci183/starci-harness/actions/runs/48692875820"
       }
     ]
+  },
+  "nats": {
+    "reference": "oci://ghcr.io/starci183/charts/nats",
+    "published": []
   }
 }

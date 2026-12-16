@@ -107,7 +107,7 @@ export const importOwnerEntry: RuleModule = {
     },
   },
   create(context) {
-    const filename = context.filename || context.getFilename()
+    const filename = context.filename
     const hfs = hfsOf(context)
     const self = ownerDirOf(hfs, filename)
     return onSpecifiers((node, specifier: string) => {
@@ -154,7 +154,7 @@ export const noSelfModuleAlias: RuleModule = {
   },
   create(context) {
     const hfs = hfsOf(context)
-    const self = ownerDirOf(hfs, context.filename || context.getFilename())
+    const self = ownerDirOf(hfs, context.filename)
     if (!self) return {}
     return onSpecifiers((node, specifier: string) => {
       if (typeof specifier !== "string" || isRelative(specifier)) return
@@ -203,7 +203,7 @@ export const noFolderReexport: RuleModule = {
     },
   },
   create(context) {
-    const filename = context.filename || context.getFilename()
+    const filename = context.filename
     const hfs = hfsOf(context)
     const isIndex = isIndexFile(filename) && !ENTITY_LIST.test(hfs.relative(filename))
     const max = indexExportBudget(hfs, filename)
@@ -254,7 +254,7 @@ export const noRelativeCapabilityEscape: RuleModule = {
     },
   },
   create(context) {
-    const filename = context.filename || context.getFilename()
+    const filename = context.filename
     const hfs = hfsOf(context)
     const self = ownerDirOf(hfs, filename)
     if (!self) return {}

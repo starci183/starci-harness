@@ -28,7 +28,7 @@ const publicReasonOf = (node: TSESTree.Decorator) => {
     const expression = node.expression
     const argument = expression.type === "CallExpression" ? expression.arguments[0] : undefined
     if (argument?.type !== "ObjectExpression") return null
-    const property = argument.properties.find((item): item is TSESTree.Property => item.type === "Property" && !item.computed && keyName(item.key) === "reason")
+    const property = argument.properties.find((item): item is TSESTree.ObjectExpressionProperty => item.type === "Property" && !item.computed && keyName(item.key) === "reason")
     return property ? property.value : null
 }
 
@@ -58,7 +58,7 @@ export const noUntypedBody: RuleModule = {
         },
     },
     create(context) {
-        const filename = normalizePath(context.filename || context.getFilename())
+        const filename = normalizePath(context.filename)
         if (isDeclarationFile(filename)) return {}
         const slot = hfsOf(context).slotOf(filename) ?? ""
         const inTransport = isTransportSlot(slot) || slot.startsWith("be.feature.transport.")
@@ -101,7 +101,7 @@ export const publicNeedsReason: RuleModule = {
         },
     },
     create(context) {
-        const filename = normalizePath(context.filename || context.getFilename())
+        const filename = normalizePath(context.filename)
         if (isDeclarationFile(filename)) return {}
         return {
             Decorator(node) {

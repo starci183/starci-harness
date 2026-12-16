@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.12.7 - 2026-12-16
+
+- Compile `@starci/bus` and `nats` as ESM-only dependencies in the Jest preset transform.
+
 ## 2.12.6 - 2026-12-15
 
 - Merge coverage from separate self-hosted runner workspaces by the full path within the same repository.

@@ -26,7 +26,7 @@ test("recommended keys use the plugin namespace", async () => {
 })
 
 test("reads sourceCode from the ESLint 10 rule context", () => {
-  // A context with only what an ESLint 10 context is sure to carry for this rule: no getSourceCode, an empty program.
+  // A minimal ESLint 10 context carrying filename, settings, and sourceCode with an empty program.
   const context: ReadSourceContext = {
     filename: COMPONENT,
     settings: { starci: { hfs: fixtureHfs() } },

@@ -1,6 +1,7 @@
 /** R261: every API entrypoint declares its browser and proxy boundary. */
 import { keyName, staticText, walk } from "./lib/ast.ts"
 import { hfsOf } from "./lib/hfs.ts"
+import { isHttpServingApp } from "./lib/transport-slots.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleEntry, RuleModule, Rules } from "./lib/rule.ts"
 
@@ -33,12 +34,14 @@ const property = (node: Node | null | undefined, name: string | null, constants:
 }
 const method = (node: Node | null | undefined) => node?.type === "MemberExpression" ? (node.computed ? staticText(node.property) : keyName(node.property)) : null
 
-/** Only declared API entrypoints are judged; workers have no browser edge. */
+/** Only declared HTTP-serving entrypoints (`api` apps and `server` apps whose transports include `http` or `graphql`) are judged; workers and non-HTTP servers have no browser edge. */
 const isApiMain = (context: Context) => {
     const hfs = hfsOf(context)
-    const file = hfs.relative(context.filename ?? context.getFilename())
-    return hfs.slotOf(context.filename ?? context.getFilename()) === "be.app.api"
-        && hfs.apps.some((app) => app.kind === "api" && file === `apps/${app.name}/src/main.ts`)
+    const filename = context.filename
+    const slot = hfs.slotOf(filename)
+    const file = hfs.relative(filename)
+    return (slot === "be.app.api" || slot === "be.app.server")
+        && hfs.apps.some((app) => isHttpServingApp(app) && file === `apps/${app.name}/src/main.ts`)
 }
 
 /** Resolve local constants without making an identifier's spelling a security proof. */

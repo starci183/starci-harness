@@ -4,6 +4,7 @@ import { hasAnyFlag } from '../../lib/ts-ast.mjs';
 import type { Node, SourceFile, Symbol as TsSymbol, TypeChecker } from 'typescript';
 import type { ArchitectureConfig, TypeScriptApi } from './config.mjs';
 import type { HfsGraph } from './hfs-graph.mjs';
+import { isHttpApp } from '../slots.mjs';
 
 /** The part of the TypeScript context this check reads. */
 export interface OperationContext {
@@ -60,9 +61,9 @@ const declaresOperations = (context: OperationContext, graph: HfsGraph, config: 
 
 /** Only the emitter's exact entry of a declared API app is a contract root; workers and arbitrary app files remain judged. */
 export function operationContractRoots(context: OperationContext, graph: HfsGraph, config: ArchitectureConfig): string[] {
-  return (config.apps ?? []).filter(app => app.kind === 'api').flatMap(app => {
+  return (config.apps ?? []).filter(isHttpApp).flatMap(app => {
     const relative = `apps/${app.name}/src/operations.ts`;
     const node = graph.files.get(relative);
-    return node?.tier === 'app' && node.slot === 'be.app.api' && declaresOperations(context, graph, config, node.sourceFile) ? [relative] : [];
+    return node?.tier === 'app' && (node.slot === 'be.app.api' || node.slot === 'be.app.server') && declaresOperations(context, graph, config, node.sourceFile) ? [relative] : [];
   });
 }

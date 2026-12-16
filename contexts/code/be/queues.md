@@ -32,14 +32,17 @@ Enforced by: `queue-producer-shape`, `outbox-write-tx` (R154, R152).
 
 ## BE-QUEUES-2 `platform/queue` alone speaks to the broker; the job id is the outbox id
 
-Only `platform/queue` imports BullMQ or Redis for the queue. The BullMQ transport wraps the explicit `correlationId`
-and the business `payload` in an envelope with `schema: "starci/queue"`. It rejects a missing or mismatched marker
-before delivery. Business fields, including any `schema` of the job itself, stay inside `payload`.
+Only `platform/queue` imports BullMQ or Redis for the queue. An `api` app composes
+`QueueModule.register({ isGlobal: true, outboxOnly: true })` so it writes outbox rows in its domain transactions without
+starting relays, workers, or schedulers; a `worker` app composes `QueueModule` (`outboxOnly: false`) to run the outbox
+relay, BullMQ workers, and `QueueSchedulerDefinition` schedulers (BE-BACKGROUND-1). The BullMQ transport wraps the
+explicit `correlationId` and the business `payload` in an envelope with `schema: "starci/queue"`. It rejects a missing
+or mismatched marker before delivery. Business fields, including any `schema` of the job itself, stay inside `payload`.
 
-The relay reads committed outbox rows and adds each job
+The relay in the worker reads committed outbox rows and adds each job
 with the outbox id as job id, marking the row sent only after Redis confirmed the job durably, so a relay that crashes
 in between re-adds harmlessly. The pause between a job's tries is its declared ladder (BE-JOBS-7); `queue.policy.ts` holds the broker's attempt ceiling above every
-ladder and per-workspace limits. `retention.policy.ts` selects Redis ages in seconds for completed and failed deliveries and PostgreSQL days for completed rows by queue name (`jobs.kind`). The first queue or job scaffold takes the defaults and per-kind overrides from `package.json` under `starci.jobRetention` (schema `starci/job-retention`, `default` and `kinds`, each window has positive integer `completedSeconds`, `failedSeconds` and `doneDays`). An installed policy owns subsequent edits. A scheduler and an outbox delivery use the same policy. BullMQ cleans the queue’s finished sets when another job finishes. The database sweep locks a bounded batch of done rows and removes only matching sent outbox rows and settled effects. Keep waiting, unclaimed, retrying, parked and unresolved work. A stale waiting tick needs a separate verified retirement after its producer stops. A job that fails in a way a retry cannot fix, or runs out of its ladder, is a dead
+ladder and per-workspace limits. `retention.policy.ts` selects Redis ages in seconds for completed and failed deliveries and PostgreSQL days for completed rows by queue name (`jobs.kind`). The first queue or job scaffold takes the defaults and per-kind overrides from `package.json` under `starci.jobRetention` (schema `starci/job-retention`, `default` and `kinds`, each window has positive integer `completedSeconds`, `failedSeconds` and `doneDays`). An installed policy owns subsequent edits. A scheduler and an outbox delivery use the same policy. BullMQ cleans the queue’s finished sets when another job finishes. Batch database retention runs via `cli queues prune` (BE-JOBS-6), invoking `job_prune_by_kind` to lock a bounded batch of done rows and remove only matching sent outbox rows and settled effects while keeping waiting, unclaimed, retrying, parked and unresolved work. A job that fails in a way a retry cannot fix, or runs out of its ladder, is a dead
 letter, parked as `failed_awaiting_fix` and handed back by a new build, the bounded sweep or a person (BE-JOBS-7), never kept as a
 bare broker dead letter. `QueueRedelivery` hands a resumed job back under its new delivery id. Redis runs with append-only persistence on a named
 volume.
@@ -50,21 +53,22 @@ Enforced by: `infra-import-owner` (R90).
 
 ## BE-QUEUES-3 A schedule fires once per deployment
 
-A recurring task is a tick of `platform/jobs` (BE-JOBS-6), which enqueues one job through the queue outbox
-once per minute for the deployment (the app's scheduler list stays empty). A schedule owned by a data row, such as one agent's next run, is a
-BullMQ job scheduler keyed by that row, written with the row and removed with it. The job runs
-through the same processor as any enqueued job. No cron decorator outside the tick scheduler, no `setInterval` and no
-host crontab.
+A recurring queue trigger is a BullMQ `QueueSchedulerDefinition` registered in the `worker` app, declaring `queue`,
+`job`, a literal `id`, and either a literal positive `everyMs` or a literal `cron` expression (BE-JOBS-6). A schedule
+owned by a data row, such as one agent's next run, is a BullMQ job scheduler keyed by that row, written with the row and
+removed with it. The job runs through the same processor as any enqueued job. Periodic batch and maintenance commands
+run as cluster-scheduled jobs invoking `be/apps/cli` (BE-JOBS-6, BE-CLI-1). No in-process scheduler or cron library,
+no cron decorator, no `setInterval`, and no host crontab.
 
-R268 reads a keyed scheduler of this pattern as declared by its source: a `QueueSchedulerDefinition` (or an `addScheduler(...)` argument or `schedulers`
-element) with `queue`, `job`, a literal `id` and a literal positive `everyMs` needs no `jobs.<id>` entry, which is for an external cron command. A key or
-interval the rule cannot read statically, or a raw timer, is still a finding.
+R268 reads a scheduler of this pattern as declared by its source: a `QueueSchedulerDefinition` (or an `addScheduler(...)`
+argument or `schedulers` element) with `queue`, `job`, a literal `id`, and a literal positive `everyMs` or literal
+`cron` expression needs no `jobs.<id>` entry, which is for an external cron command. A key or schedule the rule cannot
+read statically, or a raw timer, is still a finding.
 
-Why: one minute claim in the database or one Redis scheduler fires once for the whole deployment, where cron in a
-replicated process fires once per replica. A tick walks every row each minute, and a keyed scheduler wakes only what
-is due.
+Why: one Redis-backed BullMQ job scheduler fires once for the whole deployment regardless of worker replica count, where
+an in-process timer fires once per replica; keyed schedulers wake only what is due.
 
-Enforced by: R335, R268, R250 (hfs), `infra-import-owner` (R90).
+Enforced by: R268, R250 (hfs), `infra-import-owner` (R90).
 
 ## BE-QUEUES-4 The queue is proven on real infrastructure
 

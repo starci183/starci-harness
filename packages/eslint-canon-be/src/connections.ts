@@ -137,7 +137,7 @@ export const oneConnectionPerDatabase: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         const decoratorsFile = isDatabaseFile(hfs, filename, "decorators")
         const configFile = isDatabaseFile(hfs, filename, "config")
         const fixtureDatabase = hfs.slotOf(filename) === "be.tests.fixtures" && baseNameOf(filename) === "database.ts"
@@ -205,7 +205,7 @@ export const emInjectionSlots: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         if (mayHoldEntityManager(hfs, filename)) return {}
         return injectionSites(({ node, annotation }) => {
             if (annotation && infraTypeOf(context, annotation) === "EntityManager") {

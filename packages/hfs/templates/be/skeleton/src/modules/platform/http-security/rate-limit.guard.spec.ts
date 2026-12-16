@@ -247,7 +247,9 @@ describe("RateLimitGuard on a redirect-only door", () => {
     /** A response whose redirect is a plain double, so the spec reads the call without the deprecated overload. */
     const responseOf = () => {
         const redirect = jest.fn()
-        return { response: mock<Response>({ redirect }), redirect }
+        const response = mock<Response>()
+        Object.defineProperty(response, "redirect", { value: redirect, configurable: true })
+        return { response, redirect }
     }
 
     it("answers the door's own 303 when the caller is over the limit, and still refuses", async () => {

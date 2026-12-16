@@ -521,8 +521,9 @@ test("module-per-transport: an app imports only the transport modules its kind c
         "apps/jobs/src/app.module.ts": TRANSPORT_APP("AMessageModule, AGraphqlModule"),
     })
     wrongKind.tester.run("module-per-transport", ruleNamed(rules, "module-per-transport"), {
-        valid: ok(wrongKind, [...TRANSPORT_CLEAN.slice(0, 2), "apps/core/src/app.module.ts"]),
+        valid: ok(wrongKind, [...TRANSPORT_CLEAN.slice(0, 2)]),
         invalid: [...bad(wrongKind, [
+            ["apps/core/src/app.module.ts", [3, /is of kind api and lists AMessageModule, a message transport module/]],
             ["apps/jobs/src/app.module.ts", [3, /composes message, queue transports only/]],
         ])],
     })
@@ -616,7 +617,7 @@ test("background-unowned: composed background calls are owned and ordinary retry
     })
 })
 
-test("background-unowned: a processor and a consumer no worker or api app composes are refused", (t) => {
+test("background-unowned: a processor and a consumer no worker app composes are refused", (t) => {
     const f = backgroundRepo(t, {
         "apps/jobs/src/app.module.ts": "import { Module } from '@nestjs/common';\n@Module({})\nexport class AppModule {}\n",
         "src/features/api/b/index.ts": "export const b = 1;\n",
@@ -625,8 +626,8 @@ test("background-unowned: a processor and a consumer no worker or api app compos
     f.tester.run("background-unowned", ruleNamed(rules, "background-unowned"), {
         valid: ok(f, ["src/modules/domain/billing/index.ts", "src/features/jobs/sweep/sweep.module.ts", "src/features/api/b/index.ts"]),
         invalid: [...bad(f, [
-            ["src/features/jobs/sweep/sweep.processor.ts", [1, /is a processor that no service app composes/], [4, /process is background work/]],
-            ["src/features/api/b/transport/message/paid.consumer.ts", [1, /is a consumer that no service app composes/]],
+            ["src/features/jobs/sweep/sweep.processor.ts", [1, /is a processor that no (?:worker|service) app composes/], [4, /process is background work/]],
+            ["src/features/api/b/transport/message/paid.consumer.ts", [1, /is a consumer that no (?:worker|service) app composes/]],
             ["src/modules/domain/billing/billing.service.ts", [2, /sweepExpired is background work/]],
         ])],
     })

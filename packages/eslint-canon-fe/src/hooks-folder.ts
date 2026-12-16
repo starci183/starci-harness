@@ -121,7 +121,7 @@ const constantOrigin = (context: AnyContext, definition: TSESLint.Scope.Definiti
   const origin = hookOrigin(context, declaration.init, seen)
   if (declaration.id.type === "Identifier") return origin
   if (declaration.id.type !== "ObjectPattern" || !origin || origin.name !== null) return null
-  const property = declaration.id.properties.find((entry): entry is TSESTree.Property => entry.type === "Property" && entry.value.type === "Identifier" && entry.value.name === variable.name)
+  const property = declaration.id.properties.find((entry): entry is TSESTree.ObjectPatternProperty => entry.type === "Property" && entry.value.type === "Identifier" && entry.value.name === variable.name)
   if (!property) return null
   const key = property.key
   const name = property.computed || key.type === "Literal" ? ("value" in key ? key.value : undefined) : key.type === "Identifier" ? key.name : undefined

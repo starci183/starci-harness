@@ -796,7 +796,7 @@ rules:
       - {path: packages/eslint/be/background-owner-coverage.spec.mjs, codes: ["BE_BACKGROUND_UNOWNED"]}
     witness:
       - {path: packages/eslint/be/background-owner-coverage.spec.mjs, codes: ["BE_BACKGROUND_UNOWNED"]}
-    law: "Every sweep, outbox or retry has a job or consumer composed by an app: the service that owns it (an api app) or a worker app scaled apart."
+    law: "Every sweep, outbox or retry has a processor, consumer, scheduler, saga or event handler composed ONLY by an app of kind `worker` (never `api`)."
     kinds: [lint, design]
     gates: [land, ci]
     failureCodes: ["BE_BACKGROUND_UNOWNED"]
@@ -3065,7 +3065,7 @@ rules:
     code: "HFS_HOST_CRON"
     docs:
       - docs/application-stacks.md#r250-deploy-scan
-    law: "In every app, scheduled work belongs to the back-end queue scheduler, a platform/jobs tick (R335) that enqueues through the queue outbox or a declared replicated-job. Deployment files, scripts, workflows, compose files and Dockerfiles install no host crontab, cron.d entry, systemd timer, @reboot job or at job; a workflow does not schedule app work (the managed nightly cache verify, `cache-verify.yml`, is the one scheduled workflow). Docker compose up, down and pull run only against an explicitly dev environment. Deploy shell scripts delegate to docker, starci or the app CLI, and contain no node -e, psql, inline SQL or downloaded shell logic."
+    law: "In every app, scheduled work belongs to the back-end queue scheduler or a declared replicated-job. Deployment files, scripts, workflows, compose files and Dockerfiles install no host crontab, cron.d entry, systemd timer, @reboot job or at job; a workflow does not schedule app work (the managed nightly cache verify, `cache-verify.yml`, is the one scheduled workflow). Docker compose up, down and pull run only against an explicitly dev environment. Deploy shell scripts delegate to docker, starci or the app CLI, and contain no node -e, psql, inline SQL or downloaded shell logic."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_HOST_CRON", "HFS_DEPLOY_NO_LOGIC", "HFS_DEPLOY_COMPOSE_ON_VPS", "HFS_DEPLOY_SCHEDULER"]
@@ -3379,7 +3379,7 @@ rules:
       - {path: packages/hfs/src/hfs-stacks-release.spec.mjs}
   - id: R268
     code: "HFS_SCHEDULE_UNDECLARED"
-    law: "Every app scheduler (apps of kind `client-cli` run on the member's machine, so their own timers are their process schedule and are not judged), active pg_cron schedule, selected scheduled component and rendered replicated-job has a matching top-level jobs declaration with its schedule and invocation of a named back-end CLI action. A scheduler of the queue pattern is declared by its own source and needs no jobs entry: a keyed definition (`queue`, `job`, a literal `id`, a literal positive `everyMs`) typed `QueueSchedulerDefinition`, passed to `addScheduler(...)` or listed in a `schedulers` option; a key or interval that cannot be read statically, and a raw setInterval or cron outside the pattern, still need the entry. A rendered replicated-job uses the same declared CLI invocation; inline JavaScript and shell chaining are refused. Scheduling is app-owned; a manifest entry never grants host crontab or deployment business logic."
+    law: "Every app scheduler (apps of kind `client-cli` run on the member's machine, so their own timers are their process schedule and are not judged), active pg_cron schedule, selected scheduled component and rendered replicated-job has a matching top-level jobs declaration with its schedule and invocation of a named back-end CLI action. A scheduler of the queue pattern is declared by its own source and needs no jobs entry: a keyed definition (`queue`, `job`, a literal `id`, and either a literal positive `everyMs` or a literal 5-field `cron`) typed `QueueSchedulerDefinition`, passed to `addScheduler(...)` or listed in a `schedulers` option; a key, interval or cron that cannot be read statically, and a raw setInterval or cron outside the pattern, still need the entry. A rendered replicated-job uses the same declared CLI invocation; inline JavaScript and shell chaining are refused. Scheduling is app-owned; a manifest entry never grants host crontab or deployment business logic."
     kinds: [check]
     gates: ["settle","land","ci"]
     failureCodes: ["HFS_SCHEDULE_UNDECLARED"]
@@ -4430,23 +4430,6 @@ rules:
       - {path: packages/eslint-canon-be/src/no-raw-sql.spec.ts, codes: [BE_PERSISTENCE_NO_RAW_SQL]}
     witness:
       - {path: packages/eslint-canon-be/src/no-raw-sql.spec.ts, codes: [BE_PERSISTENCE_NO_RAW_SQL]}
-
-  - id: R335
-    code: "BE_JOBS_SCHEDULER_OWNER"
-    law: "Recurring work is a tick of platform/jobs, never pg_cron (the db image carries none): JOB_TICKS of job-ticks.contracts.ts lists the ticks as data, and only job-tick.service.ts (JobTickService, which registers one CronJob per tick in SchedulerRegistry) and jobs.module.ts (which composes ScheduleModule.forRoot()) import @nestjs/schedule or cron; no file uses the Cron, Interval or Timeout decorator. JobTickService takes advisoryXactLock(tx, \"tick:<name>\") and claims the tick's UTC minute through callDbFunction(tx, \"job_tick_claim\", ...) in the transaction that writes the queue outbox row, so of the replicas that fire a tick exactly one enqueues it once per minute."
-    kinds: [lint]
-    gates: [pre-commit, settle, land, ci]
-    failureCodes: ["BE_JOBS_SCHEDULER_OWNER"]
-    enforcers:
-      - {kind: eslint-be, id: jobs-scheduler-owner}
-    docs: [contexts/code/be/jobs.md]
-    proves:
-      - packages/eslint-canon-be/src/jobs-scheduler.spec.ts
-    exemplifiedBy:
-      - packages/hfs/templates/be/patterns/jobs/platform/job-tick.service.ts.tpl
-      - {path: packages/eslint-canon-be/src/jobs-scheduler.spec.ts, codes: [BE_JOBS_SCHEDULER_OWNER]}
-    witness:
-      - {path: packages/eslint-canon-be/src/jobs-scheduler.spec.ts, codes: [BE_JOBS_SCHEDULER_OWNER]}
 
   - id: R336
     code: "BE_EVENT_BUS_SHAPE"

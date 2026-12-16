@@ -453,7 +453,7 @@ rules:
     covers: code/be-secret-default
   - id: R45
     code: BE_MODULE_SHAPE
-    law: "Modules are never `@Global`, `isGlobal: true` appears only at app roots, no module imports across owners, each transport has one module with its own module definition, and every handler and provider registers exactly once."
+    law: "Modules are never `@Global`, `isGlobal: true` appears only at app roots, no module imports across owners, each transport has one module with its own module definition, every handler and provider registers exactly once, and a `server` app composes only the transports its `transports` list declares."
     failureCodes:
       - BE_MODULE_SHAPE
       - BE_MODULE_HANDLER_REGISTRATION
@@ -474,7 +474,7 @@ rules:
     covers: code/be-module-shape
   - id: R46
     code: BE_BACKGROUND_UNOWNED
-    law: Every sweep, outbox or retry has a job or consumer composed by an app, either its owning api app or a separately scaled worker app.
+    law: "Every sweep, outbox or retry has a job or consumer composed by a worker app or a `server` app whose explicit `transports` include `queue` or `message`; api apps serve doors only."
     failureCodes:
       - BE_BACKGROUND_UNOWNED
     enforcers:
@@ -1712,7 +1712,7 @@ rules:
     covers: repo/env-value-shape
   - id: R250
     code: HFS_HOST_CRON
-    law: Scheduled work belongs to the app's queue scheduler, platform/jobs ticks or declared replicated jobs, never to a host crontab or a workflow schedule (the managed nightly cache verify, cache-verify.yml, aside), and deploy scripts only delegate to docker or the app CLI.
+    law: Scheduled work belongs to the app's queue scheduler in a worker app or declared replicated jobs, never to a host crontab or a workflow schedule (the managed nightly cache verify, cache-verify.yml, aside), and deploy scripts only delegate to docker or the app CLI.
     failureCodes:
       - HFS_HOST_CRON
       - HFS_DEPLOY_NO_LOGIC
@@ -1891,7 +1891,7 @@ rules:
     covers: repo/stacks-release-undeclared
   - id: R268
     code: HFS_SCHEDULE_UNDECLARED
-    law: Every scheduler, pg_cron schedule and replicated job of a deployed server component matches a top-level jobs declaration that invokes a named back-end CLI action. An app of kind `client-cli` runs on the member's own machine, so its own timers are its process schedule and are not judged.
+    law: Every BullMQ job scheduler in a worker app, pg_cron schedule and replicated job of a deployed server component matches a top-level jobs declaration that invokes a named back-end CLI action; api apps serve doors only and own no background schedules. An app of kind `client-cli` runs on the member's own machine, so its own timers are its process schedule and are not judged.
     failureCodes:
       - HFS_SCHEDULE_UNDECLARED
     enforcers:
@@ -2407,14 +2407,6 @@ rules:
     enforcers:
       - {kind: eslint-be, id: no-raw-sql}
     covers: code/be-persistence-no-raw-sql
-  - id: R335
-    code: BE_JOBS_SCHEDULER_OWNER
-    law: "Recurring work is a tick of platform/jobs: only its job-tick.service.ts and jobs.module.ts import @nestjs/schedule or cron, no file uses a cron, interval or timeout decorator, and the tick service takes advisoryXactLock and claims the tick's minute through job_tick_claim before it writes the outbox, so one replica enqueues each tick once per minute."
-    failureCodes:
-      - BE_JOBS_SCHEDULER_OWNER
-    enforcers:
-      - {kind: eslint-be, id: jobs-scheduler-owner}
-    covers: code/be-jobs-scheduler-owner
   - id: R336
     code: BE_EVENT_BUS_SHAPE
     law: "On the event bus (pgmq, delivery at least once and unordered), every event payload type declares dedupeKey, the business key a consumer inbox claims as (consumer, dedupeKey), and a reactor subscribes with a *_TOPIC_QUEUE constant imported from platform/event-bus and literal options, so every subscription is static data."

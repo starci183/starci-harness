@@ -53,7 +53,7 @@ export const asyncNeedsAwait: RuleModule = {
     },
   },
   create(context) {
-    const filename = context.filename || context.getFilename()
+    const filename = context.filename
     if (isDeclarationFile(filename)) return {}
     const check = (node: FunctionNode): void => {
       if (!node.async || node.generator || !node.body) return

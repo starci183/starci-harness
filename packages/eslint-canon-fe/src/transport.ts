@@ -268,7 +268,7 @@ export const clientFetchHasSignal = defineRule({
  * True for a file of the API layer, except the generated wire types (`graphql/__generated__/`: types generated from the be
  * contract snapshots are data, not code the wire law governs).
  */
-const isTransportFile = (context: AnyContext): boolean => isApiLayer(context) && !hfsOf(context).relative(context.filename || context.getFilename()).split("/").includes("__generated__")
+const isTransportFile = (context: AnyContext): boolean => isApiLayer(context) && !hfsOf(context).relative(context.filename).split("/").includes("__generated__")
 
 // -- FE-TRANSPORT-3 --------------------------------------------------------------------------------
 
@@ -313,7 +313,7 @@ const unwrap = (node: Node | null | undefined): Node | null | undefined => {
 
 /** The variable a name binds to, walking up from the scope of a node. */
 const variableOf = (context: AnyContext, identifier: TSESTree.Identifier): TSESLint.Scope.Variable | null => {
-  let scope: TSESLint.Scope.Scope | null = (context.sourceCode ?? context.getSourceCode()).getScope(identifier)
+  let scope: TSESLint.Scope.Scope | null = context.sourceCode.getScope(identifier)
   while (scope) {
     const variable = scope.set.get(identifier.name)
     if (variable) return variable
@@ -385,7 +385,7 @@ const isResponseStatus = (context: AnyContext, node: Node, depth = 0): boolean =
   if (declarator.id === definition.name) return declarator.init ? isResponseStatus(context, declarator.init, depth + 1) : false
   if (declarator.id.type !== "ObjectPattern" || !declarator.init) return false
   const bound = declarator.id.properties.find(
-    (property): property is TSESTree.Property => property.type === "Property" && (property.value === definition.name || (property.value.type === "AssignmentPattern" && property.value.left === definition.name)),
+    (property): property is TSESTree.ObjectPatternProperty => property.type === "Property" && (property.value === definition.name || (property.value.type === "AssignmentPattern" && property.value.left === definition.name)),
   )
   const keyName = keyValue(bound?.key)
   return keyName === "status" && isResponseLike(context, unwrap(declarator.init.type === "AwaitExpression" ? declarator.init.argument : declarator.init))
@@ -599,7 +599,7 @@ export const noFailureCollapse = defineRule({
     },
   },
   create(context) {
-    const source = context.sourceCode || context.getSourceCode()
+    const source = context.sourceCode
     return {
       IfStatement(node) {
         const subject = failureSubject(node.test)
@@ -690,7 +690,7 @@ export const noHandTypedWire = defineRule({
     },
   },
   create(context) {
-    const source = context.sourceCode ?? context.getSourceCode()
+    const source = context.sourceCode
     const documents = !isApiLayer(context)
     /** Local names of the type imports that resolve into a `__generated__/` directory. */
     const generated = new Set<string>()

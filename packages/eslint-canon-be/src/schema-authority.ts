@@ -189,7 +189,7 @@ export const noRuntimeSchema: RuleModule = {
         },
     },
     create(context) {
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         if (isDeclarationFile(filename)) return {}
         const hfs = hfsOf(context)
         const migration = isMigrationFile(hfs, filename)
@@ -378,7 +378,7 @@ export const noEntityInContract: RuleModule = {
         },
     },
     create(context) {
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         if (isDeclarationFile(filename)) return {}
         const hfs = hfsOf(context)
         const listeners: RuleListener = {}
@@ -452,7 +452,7 @@ export const migrationDownReversible: RuleModule = {
         },
     },
     create(context) {
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         if (isDeclarationFile(filename) || !isMigrationFile(hfsOf(context), filename)) return {}
         const check = (node: TSESTree.ClassDeclaration) => {
             if (!node.body) return

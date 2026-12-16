@@ -56,7 +56,7 @@ const hasDeadline = (context: Context, config: TSESTree.CallExpressionArgument |
   const { checker, toTs } = typed(context)
   if (config.type === "ObjectExpression" && !hasSpread(config)) {
     return names.some((name) => {
-      const property = config.properties.findLast((entry): entry is TSESTree.Property => entry.type === "Property"
+      const property = config.properties.findLast((entry): entry is TSESTree.ObjectExpressionProperty => entry.type === "Property"
         && (entry.computed ? staticText(entry.key) : keyName(entry.key)) === name)
       if (!property) return false
       let expression: Node = property.value
@@ -85,7 +85,7 @@ export const httpNeedsTimeout: RuleModule = {
     },
   },
   create(context) {
-    const filename = context.filename || context.getFilename()
+    const filename = context.filename
     if (isDeclarationFile(filename)) return {}
     return {
       CallExpression(node) {
@@ -142,7 +142,7 @@ export const jsonParseNeedsGuard: RuleModule = {
     },
   },
   create(context) {
-    const filename = context.filename || context.getFilename()
+    const filename = context.filename
     if (isDeclarationFile(filename)) return {}
     return {
       CallExpression(node) {
@@ -166,7 +166,7 @@ type LoopNode = TSESTree.ForStatement | TSESTree.WhileStatement | TSESTree.DoWhi
 
 /** The variable a name resolves to from `node`'s scope, or null when it is a global. */
 const variableOf = (context: Context, node: Node, name: string): TSESLint.Scope.Variable | null => {
-  let scope: TSESLint.Scope.Scope | null = (context.sourceCode || context.getSourceCode()).getScope(node)
+  let scope: TSESLint.Scope.Scope | null = context.sourceCode.getScope(node)
   while (scope) {
     const found = scope.set.get(name)
     if (found) return found
@@ -285,7 +285,7 @@ export const noHandRolledRetry: RuleModule = {
     },
   },
   create(context) {
-    const filename = context.filename || context.getFilename()
+    const filename = context.filename
     if (isDeclarationFile(filename) || isOwnedBy(hfsOf(context), filename, "platform", "retry")) return {}
     const check = (node: LoopNode): void => {
       let hasCatch = false

@@ -135,7 +135,7 @@ export const noPrimaryTabsMisuse: Rule.RuleModule = defineRule({
       },
       ObjectExpression(object) {
         if (!hasKind(object, "switch")) return
-        const items = object.properties.find((property): property is TSESTree.Property => property.type === "Property" && property.key.type === "Identifier" && property.key.name === "items")
+        const items = object.properties.find((property): property is TSESTree.ObjectExpressionProperty => property.type === "Property" && property.key.type === "Identifier" && property.key.name === "items")
         check(items === undefined ? null : itemsArrayOf(items.value), object)
       },
     }

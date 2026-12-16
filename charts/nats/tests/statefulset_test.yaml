@@ -1,0 +1,125 @@
+suite: nats statefulset
+templates:
+  - statefulset.yaml
+release:
+  name: my
+  namespace: messaging
+tests:
+  - it: renders one StatefulSet with one replica and JetStream defaults
+    asserts:
+      - isKind:
+          of: StatefulSet
+      - equal:
+          path: spec.replicas
+          value: 1
+      - equal:
+          path: metadata.name
+          value: my-nats
+      - equal:
+          path: spec.serviceName
+          value: my-nats-headless
+      - equal:
+          path: spec.template.spec.containers[0].command
+          value:
+            - nats-server
+      - equal:
+          path: spec.template.spec.containers[0].args
+          value:
+            - --jetstream
+            - --store_dir
+            - /data/jetstream
+            - --http_port
+            - "8222"
+      - lengthEqual:
+          path: spec.volumeClaimTemplates
+          count: 1
+      - equal:
+          path: spec.volumeClaimTemplates[0].spec.resources.requests.storage
+          value: 1Gi
+  - it: pins the upstream nats:2.11-alpine image by digest
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: docker.io/library/nats@sha256:e4bf19f15fd3218814a4e3c9e0064e1334bd8aa20d5984b9f1a0afd084f8cc00
+  - it: renders by tag when digest is cleared
+    set:
+      image.digest: ""
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: docker.io/library/nats:2.11-alpine
+  - it: enforces tight resource defaults
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].resources
+          value:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 300m
+              memory: 128Mi
+  - it: runs non-root with read-only root filesystem and hardened security context
+    asserts:
+      - equal:
+          path: spec.template.spec.securityContext.fsGroup
+          value: 1000
+      - equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+            seLinuxOptions: {}
+            seccompProfile:
+              type: RuntimeDefault
+      - equal:
+          path: spec.template.spec.automountServiceAccountToken
+          value: false
+  - it: rejects more than one replica via schema
+    set:
+      replicaCount: 2
+    asserts:
+      - failedTemplate: {}
+  - it: fails when auth is enabled without auth.existingSecret
+    set:
+      auth.enabled: true
+      auth.existingSecret: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: "nats: auth.existingSecret is required; this chart never generates passwords"
+  - it: mounts auth secret file when auth is enabled
+    set:
+      auth.enabled: true
+      auth.existingSecret: nats-auth
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: NATS_AUTH_TOKEN_FILE
+            value: /opt/starci/nats/secrets/nats-token
+      - matchRegex:
+          path: spec.template.spec.containers[0].args[0]
+          pattern: '--auth "\$\{NATS_AUTH_TOKEN\}"'
+      - equal:
+          path: spec.template.spec.volumes[?(@.name=="nats-auth")].secret
+          value:
+            secretName: nats-auth
+            items:
+              - key: nats-token
+                path: nats-token
+  - it: uses emptyDir when persistence is disabled
+    set:
+      persistence.enabled: false
+    asserts:
+      - notExists:
+          path: spec.volumeClaimTemplates
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: nats-data
+            emptyDir: {}

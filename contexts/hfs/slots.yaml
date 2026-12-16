@@ -37,6 +37,7 @@ appKinds:
   be:
     - api
     - worker
+    - server
     - cli
     - client-cli
   fe:
@@ -351,11 +352,13 @@ ruleParams:
         - platform/queue
       kafkajs:
         []
-      "@nestjs/schedule":
-        - platform/jobs
-      cron:
-        - platform/jobs
+      "@nestjs/schedule": []
+      cron: []
       eventemitter2: []
+      nats: []
+      "@starci/bus":
+        - platform/event-bus
+        - integrations/bus
       setInterval:
         - platform/retry
         - platform/event-bus
@@ -817,6 +820,12 @@ ruleParams:
         patterns: []
         images:
           - qdrant
+      nats:
+        clients:
+          - nats
+        patterns: []
+        images:
+          - nats
     dbFunctions:
       - {name: pg_advisory_xact_lock, reason: "advisoryXactLock: a transaction-scoped lock TypeORM has no API for"}
       - {name: hashtextextended, reason: "advisoryXactLock: the 64-bit key of a text lock name"}
@@ -831,7 +840,6 @@ ruleParams:
       - {name: public.job_resume, reason: "platform/jobs (add job): marks parked jobs resumed by id, build or sweep, jobs.sql (BE-RESILIENCE-2)"}
       - {name: public.job_awaiting_fix, reason: "platform/jobs (add job): the parked jobs, the owner's work items, jobs.sql (BE-RESILIENCE-2)"}
       - {name: public.job_prune_by_kind, reason: "platform/jobs (add job): delete bounded batches of completed jobs and their sent outbox rows under the retention window for each kind, jobs.sql"}
-      - {name: public.job_tick_claim, reason: "platform/jobs (add job): the once-per-minute claim of a scheduler tick, jobs.sql (R335)"}
       - {name: public.queue_write, reason: "platform/queue (add queue): the outbox insert of queue-outbox.sql"}
       - {name: public.queue_waiting, reason: "platform/queue (add queue): the relay read FOR UPDATE SKIP LOCKED of queue-outbox.sql"}
       - {name: public.queue_mark_sent, reason: "platform/queue (add queue): the relay mark of queue-outbox.sql"}
@@ -2143,6 +2151,46 @@ slots:
       - BE_BACKGROUND_UNOWNED
       - BE_CONTEXT_OWNER
       - BE_APP_ENV_REQUIRED
+  - id: be.app.server
+    profiles:
+      - be
+    path: apps/<app>/src/
+    appKind: server
+    presence: opt-in
+    tracked: tracked
+    tier: app
+    owner: true
+    requires:
+      - main.ts
+      - app.module.ts
+      - <app>.env.ts
+    allows:
+      - main.ts
+      - app.module.ts
+      - <app>.env.ts
+      - <app>.options.ts
+      - compose/<area>.ts
+      - operations.ts
+      - openapi.ts
+    tests: none
+    coverage: none
+    budget:
+      app.module.ts: 250
+      main.ts: 80
+      <app>.env.ts: 150
+      <app>.options.ts: 200
+      compose/<area>.ts: 120
+    rules:
+      - BE_APP_COMPOSITION_ONLY
+      - BE_APP_BUSINESS_ROLE
+      - BE_APP_OPTIONS_COMPOSITION
+      - BE_APP_COMPOSITION_BUDGET
+      - BE_DEFAULT_DENY
+      - BE_ERROR_MASKED
+      - BE_FEATURE_NOT_COMPOSED
+      - BE_BACKGROUND_UNOWNED
+      - BE_CONTEXT_OWNER
+      - BE_APP_ENV_REQUIRED
   - id: be.app.cli
     profiles:
       - be
@@ -2428,7 +2476,6 @@ slots:
     tests: none
     coverage: none
     composedBy:
-      - api
       - worker
     rules:
       - BE_BACKGROUND_UNOWNED
@@ -2938,7 +2985,7 @@ slots:
       Redis (backing: [redis]): the relay adds each committed outbox row with the outbox id as the
       job id, workers retry a transient failure with exponential backoff and platform/jobs parks a
       job a retry cannot fix as failed_awaiting_fix until it is resumed; the outbox table comes from a db migration, and a schedule
-      is a BullMQ job scheduler or a platform/jobs tick that writes one outbox row (R335)
+      is a BullMQ job scheduler that writes one outbox row
       (contexts/code/be/queues.yaml adapter)"
     requires:
       - index.ts
@@ -3074,7 +3121,6 @@ slots:
     tests: none
     coverage: none
     composedBy:
-      - api
       - worker
     rules:
       - BE_BACKGROUND_UNOWNED

@@ -2,6 +2,21 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.85 - 2026-12-16
+
+- Pin `eslint` to `10.17.0` and align `@starci/*` canon pins with their package manifests.
+- Keep idempotency knowledge and scaffold exports aligned with `JobPruneService`.
+
+## 6.17.84 - 2026-12-16
+
+- Add the `server` back-end app kind (`be.app.server`) with explicit `transports` declarations, HTTP/background transport helpers, and `templates/be/image/server/Dockerfile`.
+- Add `@starci/bus`, `eventemitter2`, and `nats` to `infraOwners` and `canon-pins.yaml`.
+- Replace `@nestjs/schedule`, `JobTickService`, and `job_ticks` in jobs templates with bounded `JobPruneService` and expose `JobPruneService` and `JOB_CLAIMS` in both full and `requestsOnly` modes.
+- Support cron schedules (`{ cron, tz?: "UTC" }`) alongside interval schedules in `QueueSchedulerDefinition` and `BullmqQueueTransportClient`.
+- Add `cli queues prune` to the scaffolded queues CLI group.
+- Restrict Redis queue consumers to `worker` apps and scaffold `be/apps/worker` (`ensureWorkerApp`) on `add queue`, `add job`, or `add worker`.
+- Upgrade the `be/apps/cli/Dockerfile` template and `imageFiles` to bundle `starci-harness`, `postgresql17-client`, and conditional runtime inputs (`application-stacks.yaml`, `db/`, and tracked `.starcistacks` seeds) so the `cli` image runs both app CLI commands and `starci app db` operations.
+
 ## 6.17.83 - 2026-12-16
 
 - Run PostgreSQL and MinIO directly from their digest-pinned StarCi images across dev Compose, Swarm and k3s, and mirror `statics/` through a one-shot `storage-init` service on the pinned `mc`.

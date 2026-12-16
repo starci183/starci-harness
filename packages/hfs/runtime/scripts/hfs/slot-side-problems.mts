@@ -1,6 +1,7 @@
 // slot-side-problems.mts - declaration checks for one app side against the HFS manifest.
 import { backingProblems, optionalSlotProblems } from './declaration-slots.mjs';
 import type { Parsed, SlotManifest } from './manifest-shape.mjs';
+import { isHttpApp } from './server-transports.mjs';
 
 function sideAppKindProblems(manifest: SlotManifest, side: string, apps: Parsed): string[] {
   const bad: string[] = [];
@@ -14,7 +15,8 @@ function requiredAppKindProblems(manifest: SlotManifest, side: string, declarati
   for (const slot of manifest.slots) {
     if (slot.appKind === undefined || !slot.profiles.includes(side) || slot.presence !== 'required') continue;
     if (slot.requiredWhen === 'connections' && !connections.length) continue;
-    if (!declaration.apps.some((app: Parsed) => app.kind === slot.appKind)) bad.push(`no ${side} app of kind ${slot.appKind} is declared (${slot.id} is required${slot.requiredWhen ? ' once a connection is declared' : ''})`);
+    const satisfies = (app: Parsed) => (slot.appKind === 'api' ? isHttpApp(app) : app.kind === slot.appKind);
+    if (!declaration.apps.some(satisfies)) bad.push(`no ${side} app of kind ${slot.appKind} is declared (${slot.id} is required${slot.requiredWhen ? ' once a connection is declared' : ''})`);
   }
   return bad;
 }

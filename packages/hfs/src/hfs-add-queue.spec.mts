@@ -42,8 +42,16 @@ const listFiles = (root: string, dir = root): string[] => fs.readdirSync(dir, { 
 const read = (root: string, file: string) => fs.readFileSync(path.join(root, ...file.split('/')), 'utf8');
 const yamlOf = (root: string, file: string) => parseYaml(read(root, file));
 
+function withWorkerService(root: string): string {
+  const production = '.starcistacks/prod/app/infra/swarm/stack.yaml';
+  const worker = '  worker:\n    image: "demo/worker:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"\n    networks: [app]\n';
+  fs.writeFileSync(path.join(root, ...production.split('/')), read(root, production).replace(/\nnetworks:\n/, `\n${worker}networks:\n`));
+  return production;
+}
+
 test('add queue on a Redis an earlier capability declared still adds bullmq and renders the Redis the stack lacks', (t) => {
   const root = liteApp(t);
+  withWorkerService(root);
   const declaration = JSON.parse(read(root, 'hfs.json'));
   declaration.sides.be.backing = ['redis'];
   fs.writeFileSync(path.join(root, 'hfs.json'), `${JSON.stringify(declaration, null, 2)}\n`);
@@ -61,42 +69,38 @@ test('add queue on a Redis an earlier capability declared still adds bullmq and 
   assert.match(yamlOf(root, '.starcistacks/prod/app/infra/swarm/stack.yaml').services.redis.command.join(' '), /--appendonly yes/);
 });
 
-test('add queue wires every service that runs the queue, a worker as well as the api', (t) => {
+test('add queue wires the worker service that runs the queue while leaving api outbox-only', (t) => {
   const root = liteApp(t);
   const declaration = JSON.parse(read(root, 'hfs.json'));
   declaration.sides.be.apps.push({ name: 'worker', kind: 'worker' });
   fs.writeFileSync(path.join(root, 'hfs.json'), `${JSON.stringify(declaration, null, 2)}\n`);
-  const production = '.starcistacks/prod/app/infra/swarm/stack.yaml';
-  const worker = '  worker:\n    image: "demo/worker:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"\n    networks: [app]\n';
-  fs.writeFileSync(path.join(root, ...production.split('/')), read(root, production).replace(/\nnetworks:\n/, `\n${worker}networks:\n`));
+  const production = withWorkerService(root);
 
   addKind({ repoRoot: root, noun: 'queue', name: 'receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 });
 
   const stack = yamlOf(root, production);
-  for (const service of ['api', 'worker']) {
-    assert.deepEqual(stack.services[service].networks, ['app', 'backing'], `${service} joins the internal backing network`);
-    assert.equal(stack.services[service].environment.QUEUE_REDIS_HOST, 'redis');
-    assert.equal(stack.services[service].environment.QUEUE_REDIS_PASSWORD_FILE, '/run/secrets/redis-password');
-    assert.deepEqual(stack.services[service].secrets.at(-1), { source: 'redis-password', target: 'redis-password' });
-  }
+  assert.deepEqual(stack.services.worker.networks, ['app', 'backing'], 'worker joins the internal backing network');
+  assert.equal(stack.services.worker.environment.QUEUE_REDIS_HOST, 'redis');
+  assert.equal(stack.services.worker.environment.QUEUE_REDIS_PASSWORD_FILE, '/run/secrets/redis-password');
+  assert.deepEqual(stack.services.worker.secrets.at(-1), { source: 'redis-password', target: 'redis-password' });
+  assert.deepEqual(stack.services.api.networks, ['app'], 'api stays outbox-only and does not join backing for queue Redis');
+  assert.equal(stack.services.api.environment?.QUEUE_REDIS_HOST, undefined);
   const grants = yamlOf(root, '.starcistacks/application-stacks.yaml').environments['prod/app'].deploy.secrets.grants;
   assert.deepEqual(grants.find((grant: { service: string }) => grant.service === 'worker'), { service: 'worker', from: [{ member: 'redis-password' }] });
-  assert.ok(grants.find((grant: { service: string }) => grant.service === 'api').from.some((entry: { member: string }) => entry.member === 'redis-password'));
+  assert.equal(grants.find((grant: { service: string }) => grant.service === 'api').from.some((entry: { member: string }) => entry.member === 'redis-password'), false);
   const dev = yamlOf(root, '.starcistacks/application-stacks.yaml').environments['dev/app'];
   assert.equal(dev.local.ports.redis, 56379, 'the dev environment runs the declared Redis on its own loopback port');
   assert.ok(dev.local.services.some((service: { name: string }) => service.name === 'redis'));
-  assert.equal(dev.local.processes.find((run: { name: string }) => run.name === 'api').env.QUEUE_REDIS_PORT, '${port.redis}');
+  assert.equal(dev.local.processes.find((run: { name: string }) => run.name === 'api').env?.QUEUE_REDIS_PORT, undefined);
   assert.equal(yamlOf(root, '.starcistacks/dev/app/infra/compose/compose.yaml').services.redis.ports[0], '127.0.0.1:${STACK_PORT_REDIS}:6379');
   assert.equal(yamlOf(root, '.starcistacks/dev/app/infra/compose/compose.yaml').volumes['redis-data'] !== undefined, true);
 });
 
-test('add queue refuses a stack with no service of an api or worker app before writing anything', (t) => {
+test('add queue refuses a stack with no service of a worker app before writing anything', (t) => {
   const root = liteApp(t);
-  const production = '.starcistacks/prod/app/infra/swarm/stack.yaml';
-  fs.writeFileSync(path.join(root, ...production.split('/')), read(root, production).replace(/^ {2}api:$/m, '  backend:'));
   const hfs = read(root, 'hfs.json');
   assert.throws(() => addKind({ repoRoot: root, noun: 'queue', name: 'receipt', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 }),
-    (error: CodedError) => error.code === 'HFS_ADD_STACK_SHAPE' && /prod\/app\/infra\/swarm\/stack\.yaml has no service of a back-end api or worker app \(api\)/.test(error.message));
+    (error: CodedError) => error.code === 'HFS_ADD_STACK_SHAPE' && /prod\/app\/infra\/swarm\/stack\.yaml has no service of a back-end worker app \(worker\)/.test(error.message));
   assert.equal(read(root, 'hfs.json'), hfs);
 });
 
@@ -121,23 +125,35 @@ test('a stack edit that does not reproduce the expected document refuses before 
   assert.equal(grants.text(), 'grants:\n  - service: web\n    from: []\n  - service: api\n    from:\n      - member: a\n      - member: b\n');
 });
 
-test('add job writes the platform/jobs tick scheduler, its minute claim and its pinned clients (R335)', (t) => {
+test('add job installs JobPruneService, scaffolds the worker app and cli queues prune without @nestjs/schedule or job_tick_claim', (t) => {
   const root = liteApp(t);
+  withWorkerService(root);
+  addKind({ repoRoot: root, noun: 'cli', name: 'migrate', now: () => SCAFFOLDED + 30_000 });
 
   addKind({ repoRoot: root, noun: 'job', name: 'digest', options: { noTypes: true }, now: () => SCAFFOLDED + 60_000 });
 
   const jobs = 'be/src/modules/platform/jobs';
-  assert.match(read(root, `${jobs}/job-ticks.contracts.ts`), /name: "parked-jobs:sweep", cron: "\*\/15 \* \* \* \*", timeZone: "UTC", queue: PARKED_JOBS_SWEEP_QUEUE/);
-  const service = read(root, `${jobs}/job-tick.service.ts`);
-  assert.match(service, /advisoryXactLock\(tx, `tick:\$\{tick\.name\}`\)/);
-  assert.match(service, /callDbFunction<TickClaim>\(tx, "public\.job_tick_claim"/);
-  assert.match(read(root, `${jobs}/job-tick.service.spec.ts`), /enqueues nothing when another replica already fired the tick this minute/);
-  assert.match(read(root, `${jobs}/jobs.module.ts`), /ScheduleModule\.forRoot\(\)/);
+  const pruneService = read(root, `${jobs}/job-prune.service.ts`);
+  assert.match(pruneService, /export class JobPruneService/);
+  assert.match(pruneService, /job_prune_by_kind/);
+  assert.ok(fs.existsSync(path.join(root, `${jobs}/job-prune.service.spec.ts`)));
+  assert.equal(fs.existsSync(path.join(root, `${jobs}/job-tick.service.ts`)), false);
+  assert.equal(fs.existsSync(path.join(root, `${jobs}/job-ticks.contracts.ts`)), false);
+  const jobsModule = read(root, `${jobs}/jobs.module.ts`);
+  assert.doesNotMatch(jobsModule, /ScheduleModule|JobTickService/);
+  assert.match(jobsModule, /JobPruneService/);
+  assert.match(jobsModule, /\{ provide: FLOW_ALERTS, useExisting: options\.alerts \?\? LoggedFlowAlerts \}/);
   const migrations = fs.readdirSync(path.join(root, 'db', 'migrations', 'core')).filter((file) => file.endsWith('.sql'));
-  assert.ok(migrations.some((file) => /create function public\.job_tick_claim/.test(read(root, `db/migrations/core/${file}`))), 'the jobs migration carries the minute claim');
+  assert.ok(migrations.some((file) => /create function public\.job_prune_by_kind/.test(read(root, `db/migrations/core/${file}`))), 'the jobs migration carries job_prune_by_kind');
   assert.ok(migrations.some((file) => /create function public\.job_park[\s\S]*create function public\.job_resume/.test(read(root, `db/migrations/core/${file}`))), 'the jobs migration carries the park and the resume');
-  assert.match(read(root, `${jobs}/jobs.module.ts`), /\{ provide: FLOW_ALERTS, useExisting: options\.alerts \?\? LoggedFlowAlerts \}/);
+  assert.equal(migrations.some((file) => /job_tick_claim|job_ticks/.test(read(root, `db/migrations/core/${file}`))), false, 'the jobs migration carries no job_tick_claim');
   const after = JSON.parse(read(root, 'package.json'));
-  assert.equal(after.dependencies['@nestjs/schedule'], bundledPins()['@nestjs/schedule']!.version);
-  assert.equal(after.dependencies.cron, bundledPins().cron!.version);
+  assert.equal(after.dependencies['@nestjs/schedule'], undefined);
+  assert.equal(after.dependencies.cron, undefined);
+  assert.ok(fs.existsSync(path.join(root, 'be/apps/worker/src/main.ts')), 'worker app entrypoint is scaffolded');
+  assert.ok(fs.existsSync(path.join(root, 'be/apps/worker/Dockerfile')), 'worker Dockerfile is scaffolded');
+  const hfsAfter = JSON.parse(read(root, 'hfs.json'));
+  assert.ok(hfsAfter.sides.be.apps.some((app: { name: string; kind: string }) => app.name === 'worker' && app.kind === 'worker'));
+  assert.match(read(root, 'be/src/features/cli/queues/subs/prune.cli.ts'), /@SubCommand\(\{ name: "prune"/);
+  assert.match(read(root, 'be/src/features/cli/queues/queues.cli.ts'), /subCommands: \[PruneCli, ResumeCli\]/);
 });

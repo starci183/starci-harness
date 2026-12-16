@@ -43,7 +43,7 @@ export const noRawFont = defineRule({
   },
   create(context) {
     if (isContentFile(context)) return {}
-    const source = context.sourceCode || context.getSourceCode()
+    const source = context.sourceCode
     const inClassList = (node: Node): boolean =>
       source.getAncestors(node).some(
         (ancestor) =>

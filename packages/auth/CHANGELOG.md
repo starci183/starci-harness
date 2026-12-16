@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.9.1 - 2026-12-16
+
+- Require `react >=19` as a peer dependency and align dev `eslint` to `10.17.0`.
+
 ## 0.9.0 - 2026-12-11
 
 - Added: a service-account admin client apart from the sign-in client. `OidcOptions.admin` (`{ clientId, clientSecret }`) is a confidential client with the realm-management roles, spoken to with the client credentials grant; without it the admin API still speaks as `client`'s own service account.

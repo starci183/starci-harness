@@ -202,7 +202,7 @@ export const noConstEnum: RuleModule = {
 
 /** A global name (`Function`, `eval`) that no declaration of this file shadows. */
 const isGlobalName = (context: Context, node: Node, name: string): boolean => {
-  let scope: TSESLint.Scope.Scope | null = (context.sourceCode || context.getSourceCode()).getScope(node)
+  let scope: TSESLint.Scope.Scope | null = context.sourceCode.getScope(node)
   while (scope) {
     const variable = scope.set.get(name)
     if (variable) return variable.defs.length === 0
