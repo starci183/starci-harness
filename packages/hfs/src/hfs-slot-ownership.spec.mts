@@ -72,13 +72,13 @@ test(`app check refuses a tracked e2e workflow (slot app.ci-e2e is forbidden: no
 });
 
 test(`app check accepts the delivery scripts of the app root and refuses an unowned file beside them`, () => {
-  assert.deepEqual(withCode(appFindings(['scripts/env-sync.mjs', 'scripts/with-secrets.mjs']), 'HFS_SLOT_UNDECLARED'), []);
+  assert.deepEqual(withCode(appFindings(['scripts/env-sync.mts', 'scripts/with-secrets.mts']), 'HFS_SLOT_UNDECLARED'), []);
   assert.deepEqual(withCode(appFindings(['scripts/notes/unowned.txt']), 'HFS_SLOT_UNDECLARED'), ['scripts/notes/unowned.txt']);
 });
 
 test(`app check accepts the integration test-support scripts and refuses what is not a script of that folder`, () => {
-  assert.deepEqual(withCode(appFindings(['scripts/integration/queue-cutover-sandbox.mjs']), 'HFS_SLOT_UNDECLARED'), []);
-  const refused = ['scripts/integration/notes.txt', 'scripts/integration/nested/sandbox.mjs', 'scripts/test/sandbox.mjs'];
+  assert.deepEqual(withCode(appFindings(['scripts/integration/queue-cutover-sandbox.mts']), 'HFS_SLOT_UNDECLARED'), []);
+  const refused = ['scripts/integration/notes.txt', 'scripts/integration/nested/sandbox.mts', 'scripts/test/sandbox.mts'];
   assert.deepEqual(withCode(appFindings(refused), 'HFS_SLOT_UNDECLARED'), refused);
 });
 

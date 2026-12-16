@@ -1186,7 +1186,7 @@ slots:
       - journeys/
     allows:
       - playwright.config.ts
-      - stack.mjs
+      - stack.mts
       - journeys/*.ts
   - id: app.browser-config
     profiles:
@@ -1330,7 +1330,7 @@ slots:
     tracked: tracked
     tier: none
     tests: none
-    path: scripts/codegen.mjs
+    path: scripts/codegen.mts
     managedBy: codegen
     managedWhenSides:
       - fe
@@ -1341,7 +1341,7 @@ slots:
   - id: app.scripts.delivery
     profiles:
       - app
-    path: scripts/{env-sync.mjs,with-secrets.mjs,set-secrets.ps1,build-*.mjs}
+    path: scripts/{env-sync.mts,with-secrets.mts,set-secrets.ps1,build-*.mts}
     presence: optional
     tracked: tracked
     tier: none
@@ -1354,7 +1354,7 @@ slots:
   - id: app.scripts.integration
     profiles:
       - app
-    path: scripts/integration/*.mjs
+    path: scripts/integration/*.mts
     presence: optional
     tracked: tracked
     tier: none
@@ -2283,7 +2283,7 @@ slots:
     parent: be.app.client-cli
     profiles:
       - be
-    path: apps/<app>/{package.json,tsconfig.build.json,README.md,bundle.mjs}
+    path: apps/<app>/{package.json,tsconfig.build.json,README.md,bundle.mts}
     appKind: client-cli
     presence: opt-in
     tracked: tracked

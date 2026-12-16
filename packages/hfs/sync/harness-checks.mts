@@ -39,9 +39,9 @@ export function looseCheckNotices(root: string): string[] {
     .filter((file) => !file.startsWith(PROJECT_CHECKS_DIR) && !declared.has(file) && namesACheck(path.posix.basename(file)));
   return loose.map((file) => {
     const id = suggestedId(file);
-    const target = `${PROJECT_CHECKS_DIR}${id}.mjs`;
+    const target = `${PROJECT_CHECKS_DIR}${id}.mts`;
     const runners = Object.entries(scripts).filter(([, command]) => typeof command === 'string' && command.includes(file)).map(([name]) => name);
     const repoint = runners.length === 0 ? '' : `, and point the package.json script(s) ${runners.join(', ')} at ${target}`;
-    return `notice: ${file} is a project check outside its home (R103, PROJECT-LINT-3); sync does not move it, since a check may resolve paths from its own folder and its why is the project's: move it to ${target} (an .mjs file), fix the paths it resolves from its folder, add {"id": "${id}", "run": "${target}", "why": "<what it guards>"} to ext/manifest.json checks${repoint}; starci app check then runs it as its own checks step (R402)`;
+    return `notice: ${file} is a project check outside its home (R103, PROJECT-LINT-3); sync does not move it, since a check may resolve paths from its own folder and its why is the project's: move it to ${target} (an .mts file), fix the paths it resolves from its folder, add {"id": "${id}", "run": "${target}", "why": "<what it guards>"} to ext/manifest.json checks${repoint}; starci app check then runs it as its own checks step (R402)`;
   });
 }

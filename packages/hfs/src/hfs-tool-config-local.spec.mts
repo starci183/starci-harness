@@ -27,7 +27,7 @@ const synced = (context: TestContext) => {
 
 test(`a tool config override fails and a plain lint command passes`, async context => {
   const { root, tracked, findings } = synced(context);
-  const relative = 'scripts/lint.mjs';
+  const relative = 'scripts/lint.mts';
   const file = path.join(root, relative);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   tracked.push(relative);
@@ -45,7 +45,7 @@ test(`a tool config override fails and a plain lint command passes`, async conte
 
 test(`direct managed findings reject an override and accept the plain tool command`, async (context) => {
   const { root, tracked } = synced(context);
-  const relative = 'scripts/coverage-lint.mjs';
+  const relative = 'scripts/coverage-lint.mts';
   const file = path.join(root, relative);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   tracked.push(relative);
@@ -67,15 +67,15 @@ test(`a lint rule the project's extension manifest declares is the project's law
     if (!tracked.includes(relative)) tracked.push(relative);
   };
   const manifest = (files: string[]): string => JSON.stringify({ schema: 'starci/project-ext', api: 1, rules: files.map((file, at) => ({ id: `ACME-LINT-${String(at + 1)}`, code: `ACME_LINT_${String(at + 1)}`, severity: 'error', doc: 'https://example.invalid/acme', appliesTo: ['be/src/**/*.ts'], lint: { tool: 'eslint', file } })) });
-  write('ext/lint/no-thing.mjs', rule);
-  write('ext/manifest.json', manifest(['no-thing.mjs']));
+  write('ext/lint/no-thing.mts', rule);
+  write('ext/manifest.json', manifest(['no-thing.mts']));
   assert.deepEqual(await managedFindings({ repoRoot: root, tracked, presets: PRESETS }), [], 'a declared rule of ext/lint/ is loaded by the canon factories, so it is no local rule');
-  write('ext/lint/stray.mjs', rule);
-  write('scripts/rules/no-thing.mjs', rule);
+  write('ext/lint/stray.mts', rule);
+  write('scripts/rules/no-thing.mts', rule);
   assert.deepEqual((await managedFindings({ repoRoot: root, tracked, presets: PRESETS })).map((finding) => [finding.code, finding.path]).sort(), [
-    ['HFS_TOOL_CONFIG_LOCAL', 'ext/lint/stray.mjs'],
-    ['HFS_TOOL_CONFIG_LOCAL', 'scripts/rules/no-thing.mjs'],
+    ['HFS_TOOL_CONFIG_LOCAL', 'ext/lint/stray.mts'],
+    ['HFS_TOOL_CONFIG_LOCAL', 'scripts/rules/no-thing.mts'],
   ]);
   write('ext/manifest.json', '{ not json');
-  assert.ok((await managedFindings({ repoRoot: root, tracked, presets: PRESETS })).some((finding) => finding.path === 'ext/lint/no-thing.mjs'), 'an unreadable manifest declares nothing');
+  assert.ok((await managedFindings({ repoRoot: root, tracked, presets: PRESETS })).some((finding) => finding.path === 'ext/lint/no-thing.mts'), 'an unreadable manifest declares nothing');
 });

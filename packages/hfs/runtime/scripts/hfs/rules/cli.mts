@@ -8,9 +8,9 @@
 //                         and be/apps/<app>/ tracks package.json (that name, that bin on dist/apps/<app>/src/main.js, not private,
 //                         files holding dist, a version, every dependency one the app root pins at the same version) and
 //                         tsconfig.build.json (it emits into dist/ the import closure of src/main.ts alone). A client cli that declares
-//                         `"bundle": true` ships one self-contained file instead: bundle.mjs beside its manifest bundles that tsc output
-//                         into dist/bundle/<bin>.cjs, the bin points there, files hold dist/bundle, prepack is `node bundle.mjs` and
-//                         the manifest lists no runtime dependency (the bundle carries them); bundle.mjs with no declared bundle is refused.
+//                         `"bundle": true` ships one self-contained file instead: bundle.mts beside its manifest bundles that tsc output
+//                         into dist/bundle/<bin>.cjs, the bin points there, files hold dist/bundle, prepack is `node bundle.mts` and
+//                         the manifest lists no runtime dependency (the bundle carries them); bundle.mts with no declared bundle is refused.
 // Where a command is declared and that every command has its unit spec beside it are eslint-be's (cli-command-shape, and
 // unit-test-colocated over ruleParams.be.unitRoles); what a client cli may import is eslint-be's cli-client-boundary (R398).
 // Paths are app-relative; the cli apps and the cli feature roots are read from the slot manifest through the resolver.
@@ -33,14 +33,14 @@ const CLIENT_MANIFEST = 'package.json';
 const CLIENT_BUILD = 'tsconfig.build.json';
 const CLIENT_OUT = 'dist';
 /** The bundling script of a client cli that declares `bundle`, beside its manifest, and the folder its one file goes to. */
-const CLIENT_BUNDLER = 'bundle.mjs';
+const CLIENT_BUNDLER = 'bundle.mts';
 const CLIENT_BUNDLE_OUT = `${CLIENT_OUT}/bundle`;
 const CLIENT_BUNDLE_PREPACK = `node ${CLIENT_BUNDLER}`;
 const ROOT_MANIFEST = 'package.json';
 
 /** The entry of a client cli inside its package: the compiled main of its app under the package's own dist. */
 export const clientCliEntry = (app: string): string => `${CLIENT_OUT}/apps/${app}/src/main.js`;
-/** The bin of a client cli that declares `bundle`: the one file its bundle.mjs writes. */
+/** The bin of a client cli that declares `bundle`: the one file its bundle.mts writes. */
 export const clientCliBundle = (bin: string): string => `${CLIENT_BUNDLE_OUT}/${bin}.cjs`;
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);

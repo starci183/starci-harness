@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.11 - 2026-12-17
+
+- Align `@starci/hfs` dependency range to `~6.18.0` for the `.mts` extension/script clean cut.
+
 ## 0.64.10 - 2026-12-16
 
 - Require ESLint `>=10` (`10.17.0`), align `@typescript-eslint/*` to `^8.76.0` and `typescript` to `5.9.3`, and read `context.filename` directly without legacy fallbacks.

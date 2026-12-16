@@ -39,7 +39,7 @@ const capability = (tier: string, name: string, table: string, extraIndex = "") 
         [`${root}/persistence/entities/${name}.entity.ts`]: entity(klass, table),
     }
 }
-const IDENTITY_INDEX = "export class IdentityService { lookup(): string { return 'user'; } }\n"
+const IDENTITY_INDEX = "export class IdentityService { lookup(): string { return 'user'; } }\nexport class AuthGuard {}\nexport class CredentialGuard {}\n"
 const BILLING_INDEX = "export class BillingService { charge(): string { return 'record'; } }\n"
 const CART_INDEX = "export class CartService { total(): number { return 1; } }\n"
 /** The imports an entry needs: the entity lists of every capability it names. */
@@ -106,10 +106,11 @@ test("context-owner: an app imports no capability of a context it does not own",
     const files = {
         "apps/order/src/app.module.ts": `${registration([ORDER_ENTRY])}import { IdentityService } from '../../../src/modules/domain/identity';\nexport const lookup = IdentityService;\n`,
         "apps/billing/src/app.module.ts": `${registration([BILLING_ENTRY])}import { cartEntities as carts } from '../../../src/modules/domain/cart';\nexport const own = carts;\n`,
+        "apps/billing/src/auth.module.ts": `import { AuthGuard, CredentialGuard } from '../../../src/modules/domain/identity';\nexport const guards = [AuthGuard, CredentialGuard];\n`,
     }
     const f = repo(t, files)
     f.tester.run("context-owner", ruleNamed(rules, "context-owner"), {
-        valid: ok(f, files, ["apps/identity/src/app.module.ts", "apps/cli/src/app.module.ts"]),
+        valid: ok(f, files, ["apps/identity/src/app.module.ts", "apps/cli/src/app.module.ts", "apps/billing/src/auth.module.ts"]),
         invalid: [...bad(f, files, [
             ["apps/order/src/app.module.ts", ["import { IdentityService }", /App order imports src\/modules\/domain\/identity, a capability of context identity of identity/]],
             ["apps/billing/src/app.module.ts", ["import { cartEntities as carts }", /App billing imports src\/modules\/domain\/cart, a capability of context order of order/]],

@@ -14,7 +14,7 @@ import { packagesHfsFromDeclaration } from "./lib/hfs.ts"
 import { appDeclaration } from "../fixtures/app.ts"
 
 const DECLARATION = appDeclaration("be", { apps: [{ name: "core", kind: "api" }] })
-const RULE = { id: "ACME-PKG-1", code: "ACME_NO_TODO_EXPORT", severity: "error", doc: "https://example.invalid/acme-pkg-1", appliesTo: ["packages/sdk/src/**/*.ts", "fe/src/**"], lint: { tool: "eslint", file: "no-todo-export.mjs" } }
+const RULE = { id: "ACME-PKG-1", code: "ACME_NO_TODO_EXPORT", severity: "error", doc: "https://example.invalid/acme-pkg-1", appliesTo: ["packages/sdk/src/**/*.ts", "fe/src/**"], lint: { tool: "eslint", file: "no-todo-export.mts" } }
 const RULE_MODULE = `export default { meta: { type: "problem", schema: [], messages: { todo: "an export named todo" } },
   create: (context) => ({ ExportNamedDeclaration(node) { if (node.declaration?.declarations?.[0]?.id?.name === "todo") context.report({ node, messageId: "todo" }) } }) }
 `
@@ -32,7 +32,7 @@ const appWith = (rule: Record<string, unknown>) => {
     write("packages/sdk/tsconfig.json", JSON.stringify({ compilerOptions: { target: "ES2022", module: "ESNext", moduleResolution: "Bundler", strict: true, noEmit: true, skipLibCheck: true, jsx: "preserve" }, include: ["src"] }))
     write("packages/sdk/src/index.ts", "export const sdk: number = 1\n")
     write("ext/manifest.json", JSON.stringify({ schema: "starci/project-ext", api: 1, rules: [rule] }))
-    write("ext/lint/no-todo-export.mjs", RULE_MODULE)
+    write("ext/lint/no-todo-export.mts", RULE_MODULE)
     return { root, hfs: packagesHfsFromDeclaration(DECLARATION, root), cleanup: () => rmSync(root, { recursive: true, force: true }) }
 }
 

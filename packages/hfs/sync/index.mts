@@ -729,12 +729,12 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     // An app's declared Redis (sides.be.backing, R212) runs in development as one container of its pinned image.
     backingScripts: (app.sides.be.backing ?? []).includes('redis') ? redisDevText(app.project) : '',
     // turbo builds every fe app workspace; ^build (turbo.json) builds the packages each app imports first, and caches both. A project without fe
-    // (PROJECT-1) has no fe build and no wire codegen (scripts/codegen.mjs is rendered with fe only: managedWhenSides), and its typecheck and lint
+    // (PROJECT-1) has no fe build and no wire codegen (scripts/codegen.mts is rendered with fe only: managedWhenSides), and its typecheck and lint
     // generate nothing first.
     buildScripts: withFe ? [
       `"build:fe": ${JSON.stringify(`${modulesFirst}npm run codegen --silent && turbo run build --filter=./fe/apps/*`)},`,
-      '"codegen": "node scripts/codegen.mjs",',
-      '"codegen:graphql": "node scripts/codegen.mjs --graphql",',
+      '"codegen": "node scripts/codegen.mts",',
+      '"codegen:graphql": "node scripts/codegen.mts --graphql",',
     ].join('\n    ') : '',
     // The be side with its tsc; every workspace with its own typecheck script through turbo (the packages are built first: ^build).
     typecheck: `${modulesFirst}${[...(withFe ? ['npm run codegen --silent'] : []), ...(withBe ? ['tsc -p be/tsconfig.json'] : []), 'turbo run typecheck'].join(' && ')}`,

@@ -48,9 +48,9 @@ lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`
   - `{shoot.json,fixtures/**,screens/**/*.state.json}` — **app.gallery-shoot** optional
   - `board/{board.yaml,**/*.tsx}` — **app.gallery-board** optional · R395
 - `scripts/`
-  - `codegen.mjs` — **app.scripts** optional · R385, R102, R103
-  - `{env-sync.mjs,with-secrets.mjs,set-secrets.ps1,build-*.mjs}` — **app.scripts.delivery** optional · R06, R385, R102, R103
-  - `integration/*.mjs` — **app.scripts.integration** optional · R06, R385, R102, R103
+  - `codegen.mts` — **app.scripts** optional · R385, R102, R103
+  - `{env-sync.mts,with-secrets.mts,set-secrets.ps1,build-*.mts}` — **app.scripts.delivery** optional · R06, R385, R102, R103
+  - `integration/*.mts` — **app.scripts.integration** optional · R06, R385, R102, R103
 - `packages/`
   - `<name>/` — **app.packages** optional · R25
   - `<package>/` — **app.nivoos-package** optional · R436
@@ -95,7 +95,7 @@ Refused (forbidden or external): `app.tool-config-local`, `app.ci-e2e`, `app.ci-
     - **be.app.server** opt-in · [be/architecture](../code/be/architecture.md), [be/config](../code/be/config.md), [be/injection](../code/be/injection.md), [be/services](../code/be/services.md) · R32, R245, R246, R41, R39, R31, R46, R174, R289
     - **be.app.cli** optional · [be/architecture](../code/be/architecture.md), [be/cli](../code/be/cli.md), [be/config](../code/be/config.md), [be/injection](../code/be/injection.md), [be/services](../code/be/services.md) · R147, R148, R150, R34, R245, R246, R289
     - **be.app.client-cli** opt-in · [be/architecture](../code/be/architecture.md), [be/cli](../code/be/cli.md), [be/config](../code/be/config.md), [be/injection](../code/be/injection.md), [be/services](../code/be/services.md) · R397, R398, R148, R150, R245, R246, R289
-  - `{package.json,tsconfig.build.json,README.md,bundle.mjs}` — **be.app.client-cli.package** opt-in · [be/architecture](../code/be/architecture.md), [be/cli](../code/be/cli.md), [be/config](../code/be/config.md), [be/injection](../code/be/injection.md), [be/services](../code/be/services.md) · R397
+  - `{package.json,tsconfig.build.json,README.md,bundle.mts}` — **be.app.client-cli.package** opt-in · [be/architecture](../code/be/architecture.md), [be/cli](../code/be/cli.md), [be/config](../code/be/config.md), [be/injection](../code/be/injection.md), [be/services](../code/be/services.md) · R397
 - `contracts/<app>/`
   - `schema.graphql` — **be.contract.graphql** opt-in · [be/services](../code/be/services.md), [be/transport](../code/be/transport.md) · R23
   - `openapi.json` — **be.contract.openapi** opt-in · [be/services](../code/be/services.md), [be/transport](../code/be/transport.md) · R23, R396

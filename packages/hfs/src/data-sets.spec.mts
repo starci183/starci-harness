@@ -133,7 +133,7 @@ test('R427 over a work tree: the finder reads the stack declaration, ext/manifes
     'schema: starci/application-stacks', 'environments: {dev/app: {}}', 'data:', '  stores: [{id: database}]', '  sets:',
     `    - {id: s, purpose: seed-standard, stores: [database], environments: [dev/app], to: [{driver: git, repository: ../shop-seed-standard}], commit: ${COMMIT}, completeness: "ext:complete"}`, '',
   ].join('\n'));
-  write('ext/manifest.json', JSON.stringify({ schema: 'starci/project-ext', checks: [{ id: 'complete', run: 'ext/checks/complete.mjs', why: 'x' }] }));
+  write('ext/manifest.json', JSON.stringify({ schema: 'starci/project-ext', checks: [{ id: 'complete', run: 'ext/checks/complete.mts', why: 'x' }] }));
   const repo: Json = { kind: 'app', project: 'shop' };
   const all = ['.starcistacks/application-stacks.yaml', 'ext/manifest.json'];
   assert.deepEqual(dataSetsFindings({ repoRoot: root, repo, isRoot: true, all }), []);

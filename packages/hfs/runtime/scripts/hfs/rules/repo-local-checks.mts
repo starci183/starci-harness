@@ -1,6 +1,6 @@
 // repo-local-checks.mts - HFS_REPO_LOCAL_CHECK (R103): a repository carries no check, lint rule or lint plugin of its own outside its extension
 // folder (PROJECT-LINT-3). Every generic check lives in the .claude runtime or in a canon package (`@starci/eslint-canon-*`); a project's own law
-// is a rule of its `ext/` folder (ext/hfs/, ext/lint/) or a project check: a file `ext/checks/<name>.mjs` that ext/manifest.json `checks` declares,
+// is a rule of its `ext/` folder (ext/hfs/, ext/lint/) or a project check: a file `ext/checks/<name>.mts` that ext/manifest.json `checks` declares,
 // which `starci app check` runs as its own step (project-checks.mts, R402). This rule refuses the rest by name:
 //   - a file or folder named `eslint-local-rules*`, `eslint-plugin*` or `eslint-local-plugin*`, or one below an `eslint-rules/` or `lint-rules/` folder;
 //   - a check file in a `scripts/` or `tools/` folder (or one folder below it): a runnable file (`.js`, `.mjs`, `.cjs`,

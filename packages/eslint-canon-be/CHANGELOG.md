@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.28.17 - 2026-12-17
+
+- Align `@starci/hfs` dependency range to `~6.18.0` for the `.mts` extension/script clean cut and narrowed `context-owner` `AuthGuard`/`CredentialGuard` check.
+
 ## 3.28.13 - 2026-12-16
 
 - Exclude the five BE-side-only capability-ownership rules (`infra-import-owner`, `third-party-import-owner`, `no-direct-env-read`, `cli-owner`, `no-folder-reexport`) from `starciBePackagesConfig` (`tier === "package"`, `ownerOf(file) === null` per `@starci/hfs/runtime/scripts/hfs/view.mjs`), while keeping all five active at `error` on `starciBeConfig` (`be/`). Build `packageRecommended` after the appended A21/A06 registrations so `function-line-budget`, `edge-hardening`, `health-ready`, and `jwt-alg` are included.

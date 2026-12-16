@@ -1551,7 +1551,7 @@ mustKeep:
       owner: ui/presentation.md
     # The three type laws of nesting (owner 2026-11-28). The measures below hold a Section's lines against its title and every
     # section-level heading to one type; a card, an Accordion item, a Disclosure, the weight and sibling lines across blocks are
-    # measured on the live page by the app's lesson type probe (starci-next scripts/integration/lesson-type-probe.mjs); the static
+    # measured on the live page by the app's lesson type probe (starci-next scripts/integration/lesson-type-probe.mts); the static
     # half is lint:starci-grammar/type-nesting. A figure (a value) and the site's display roles are no lines of copy and are exempt.
     - id: DNA-COMMON-TYPE-NESTED-NOT-LARGER
       role: root
