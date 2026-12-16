@@ -607,7 +607,8 @@ export function imageFiles(app: ResolvedApp, source?: Partial<Pick<AppSourceFact
   // hfs.json marks the repository root, the only place a package may read a shared folder from, so every image build holds it, and statics/brand when the repository
   // has it: the canon root inputs R461 (rules/image-inputs.mts) asks of every image that builds a workspace.
   const copyRootInputs = IMAGE_ROOT_INPUTS.filter(input => input === 'hfs.json' || source?.hasBrandStatics === true).map(input => `COPY ${input} ${input}\n`).join('');
-  const entries = imageEntries(app, source).map(({ side: which, entry: item }) => ({ side: which, item }));
+  // Rendering a new file cannot depend on its existence. CI still discovers only images already on disk.
+  const entries = imageEntries(app, { hasImage: () => true }).map(({ side: which, entry: item }) => ({ side: which, item }));
   return entries.map(({ side: which, item }) => {
     const template = IMAGE_TEMPLATE[item.kind];
     const vars: Record<string, string> = { project: app.project, app: item.name, nodeImage: NODE_IMAGE, port: DEFAULT_PORT, copyInputs, copyBeInputs, copyRootInputs };

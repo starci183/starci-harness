@@ -1,5 +1,5 @@
 // `starci app add app <name>` (scaffold/add-app.mts) adds one Next workspace from the skeleton and registers it in hfs.json, or
-// writes nothing. It writes no Dockerfile: an image of the new app is the app's own file, never planned by the verb.
+// writes nothing. Each new workspace starts with its own standalone Dockerfile.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,7 +32,13 @@ test('an app gains a Next workspace, registered in hfs.json', (t) => {
   const root = starter(t);
   const result = addApp({ root, name: 'admin' });
   assert.deepEqual(result.registered, { app: 'admin', workspace: 'fe/apps/*' });
-  assert.ok(!result.created.includes('fe/apps/admin/Dockerfile'));
+  assert.ok(result.created.includes('fe/apps/admin/Dockerfile'));
+  for (const app of ['web', 'admin']) {
+    const image = fs.readFileSync(path.join(root, 'fe/apps', app, 'Dockerfile'), 'utf8');
+    assert.ok(image.includes('CMD ["node", "fe/apps/' + app + '/server.js"]'));
+    assert.ok(image.includes('COPY fe/apps/' + app + ' fe/apps/' + app));
+    assert.doesNotMatch(image, /be\/dist\/apps/);
+  }
   assert.ok(result.created.includes('fe/apps/admin/package.json'));
   assert.ok(fs.existsSync(path.join(root, 'fe', 'apps', 'admin', 'tsconfig.json')));
   const declaration = JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8'));
