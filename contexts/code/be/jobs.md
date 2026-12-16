@@ -8,9 +8,9 @@ bumps, judged by one runner and one retry ladder per class of flow, ended by a d
 outside effect made through one effects piece. Starting a job is queues.md; which process runs it background.md; what a flow
 that must be undone declares saga.md. An app declares `fenced-job` and Redis.
 
-The job outbox is the app's own: a table of the app's migrations, written in the transaction of the change that calls for the job and relayed to
+The job outbox is the app's own queue-relay table in `db/migrations/`, written in the transaction of the change that calls for the job and relayed to
 the queue (queues.md); the claim, the fence, the ladders, the dead letters and the timers are `platform/jobs` of the app, through the rules
-below. There is no outbox package: a defect or a missing rule is fixed in the app's code and its template, never shimmed.
+below. Cross-service and cross-context event messaging uses `@starci/bus` ([event-bus.md](event-bus.md)), never duplicated outbox or relay boilerplate in the app.
 
 ## BE-JOBS-1 `platform/jobs` alone writes the job row, claiming it atomically
 

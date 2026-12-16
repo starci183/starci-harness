@@ -28,13 +28,13 @@ slot or rule is the authority, not this page.
   `storage` service on the digest-pinned StarCi MinIO, whose bucket `storage-init` (dev) or the app's `static-assets` job (k3s) fills with the repo-owned `statics/`, reached through the
   package `@starci/object-storage` composed in the object-storage integration, whose bucket the api's readiness creates when it is missing. A project that meets neither condition runs no MinIO;
   production storage is never an external S3 endpoint ([statics.md](statics.md) PROJECT-STATICS-2 and -5, R440).
-  Owners: slots `app.db*` and `ruleParams.db.extensions` in [hfs/slots.yaml](../hfs/slots.yaml); the `postgresql`, `minio`, `mc`, `redis` and `qdrant` image pins in
+  Owners: slots `app.db*` and `ruleParams.db.extensions` in [hfs/slots.yaml](../hfs/slots.yaml); the `postgresql`, `minio`, `mc`, `redis`, `qdrant`, and `nats` image pins in
   [stack/pins.yaml](../stack/pins.yaml) and their recipes in [images/](../../images/README.md) and `app.statics`; the dev services and their ports in [stacks.md](stacks.md) PROJECT-STACKS-10.
-- Redis and Qdrant are the declarable backing services (`sides.be.backing`), each run durably as one minimal instance of its pinned upstream
-  image (the official redis with the append-only file on; qdrant/qdrant's non-root variant); vectors may
-  also use pgvector in the db service. Owners: `ruleParams.be.backing` in [hfs/slots.yaml](../hfs/slots.yaml);
+- Redis, Qdrant, and NATS are the declarable backing services (`sides.be.backing`), each run durably as one minimal instance of its pinned upstream
+  image (the official redis with the append-only file on; qdrant/qdrant's non-root variant; the official nats image with JetStream enabled for multi-service `@starci/bus` deployments); vectors may
+  also use pgvector in the db service, and 1-Core `server` deployments use `EventEmitterTransportAdapter` inside `@starci/bus` without NATS. Owners: `ruleParams.be.backing` in [hfs/slots.yaml](../hfs/slots.yaml);
   R212, R276.
-- No database but the db service, no broker, and no client library of a backing service the app does not declare
+- No database but the db service, no undeclared broker, and no client library of a backing service the app does not declare
   (`HFS_BACKING_UNDECLARED`). Owners: R212, R276; `ruleParams.be.infraOwners` in [hfs/slots.yaml](../hfs/slots.yaml).
 - A sidecar keeps its own storage on a declared volume. Owner: R276.
 
@@ -49,19 +49,22 @@ slot or rule is the authority, not this page.
   own EdDSA access tokens verified against its own JWKS, a rotating httpOnly refresh cookie, and a front end that holds no
   credential. Owners: the package `packages/auth`, slots `be.integrations.passport`, `be.identity.sign-in`, `be.feature.auth` and `fe.modules.auth.client`. Owners: R328 to
   R330; [code/be/api-auth.md](../code/be/api-auth.md); [code/fe/transport.md](../code/fe/transport.md) FE-AUTH.
-- The event bus is pgmq, not Kafka: a publish sends the event to its pgmq topic in the publisher's transaction, and each
-  consumer group reads its own queue with a visibility timeout; jobs stay on BullMQ. Owners:
-  slot `be.platform.event-bus`; R258; [code/be/event-bus.md](../code/be/event-bus.md)
-  BE-EVENT-BUS-3, -4.
-- Recurring queue work runs on BullMQ `QueueSchedulerDefinition`s in the dedicated worker app (`<project>/<worker>`);
-  periodic batch and maintenance work (including database job retention `cli queues prune`) runs as cluster-scheduled
-  container jobs invoking the ops cli image (`<project>/cli`). Owners: R268;
+- The event bus is `@starci/bus` (dual-adapter, not Kafka): a domain service writes the event to the transactional outbox in
+  its own DB transaction, and `@starci/bus` relays committed events through `EventEmitterTransportAdapter` (over
+  `eventemitter2`) in 1-Core `server` deployments or `NatsJetStreamTransportAdapter` (over `nats` JetStream) in
+  multi-service deployments; receivers claim `(consumer, dedupeKey)` in the inbox and maintain local read projections with
+  zero cross-DB JOINs; jobs stay on BullMQ. Owners: package `packages/bus`, slot `be.platform.event-bus`;
+  [code/be/event-bus.md](../code/be/event-bus.md) BE-EVENT-BUS-3, -4, -6;
+  [code/be/persistence.md](../code/be/persistence.md) BE-PERSISTENCE-11, -29.
+- Recurring queue work runs on BullMQ `QueueSchedulerDefinition`s in the dedicated `worker` app (`<project>/<worker>`) or a
+  `server` app declaring the `jobs` transport; periodic batch and maintenance work (including database job retention
+  `cli queues prune`) runs as cluster-scheduled container jobs invoking the ops cli image (`<project>/cli`). Owners: R268;
   [code/be/background.md](../code/be/background.md) BE-BACKGROUND-1, [code/be/jobs.md](../code/be/jobs.md) BE-JOBS-6,
   [code/be/queues.md](../code/be/queues.md) BE-QUEUES-3.
 - Jobs and projections keep their tables in db migrations. Owners: slots `be.platform.jobs`, `be.projections`.
 - A reactor is `features/reactors/<reactor>/transport/message/<event>.consumer.ts`, its message module
   and an `application/` of plain CQRS, the consumer dispatching one command and the reactor's own domain service doing the
-  work; only the transport is the pgmq bus. Owners: R153;
+  work; only the transport is `@starci/bus`. Owners: R153;
   [code/be/reactors.md](../code/be/reactors.md) BE-REACTORS-1.
 - Saga and projection: the pattern topics ([saga.md](../code/be/saga.md), [projections.md](../code/be/projections.md))
   describe each one, and `app add saga|projection` generates them ([README.md](../../README.md): verb groups;

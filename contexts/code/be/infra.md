@@ -15,11 +15,14 @@ libraries, `node:async_hooks`) is imported only by the platform capability the t
 dependency outside the framework and pure-library allowlists only by its one provider integration (a workspace package of
 the app itself, `@<project>/sdk` and the like, is first-party source and no dependency of this kind; what such a
 package imports is judged in the package, by this same rule, over its own files); model libraries
-follow [ai.md](ai.md) (BE-AI-1, BE-AI-3). The S3 client (`@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`) is
+follow [ai.md](ai.md) (BE-AI-1, BE-AI-3). Whenever a runtime capability is general across apps, it is built and shipped as a
+reusable `@starci/<name>` package in `packages/<name>` with a thin glue module in the app (`integrations/<name>` or
+`platform/<name>`), never duplicated boilerplate across app repositories ([CONTRIBUTING.md](../../../CONTRIBUTING.md) CONTRIB-22).
+The S3 client (`@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`) is
 a dependency of `@starci/object-storage` alone and no app file imports it; the package (the ObjectStorage port with presigned PUT
 and GET that sign the content type and size, head, list, delete and size and content-type limits, over S3-compatible storage,
 MinIO) is imported only by `integrations/object-storage`, which keeps the bucket, parses the settings and registers the
-module, while the key layout of an object belongs to the domain that stores it; `minio` is imported nowhere; the SMTP client `nodemailer` is a dependency of `@starci/mail` alone and no app file imports it, and the package (the Mailer port with timeouts, required STARTTLS, coded errors and typed render helpers) is imported only by `integrations/mail`, which parses the settings and registers the module while the words and the layout of each mail belong to the domain that sends it; the app's own job outbox (a table written in the caller's transaction and relayed to the queue; [jobs.md](jobs.md), [queues.md](queues.md)) is owned by `platform/jobs` and `platform/queue`, and no other app file writes its own outbox claim, lease or retry loop; `@starci/seed`
+module, while the key layout of an object belongs to the domain that stores it; `minio` is imported nowhere; the SMTP client `nodemailer` is a dependency of `@starci/mail` alone and no app file imports it, and the package (the Mailer port with timeouts, required STARTTLS, coded errors and typed render helpers) is imported only by `integrations/mail`, which parses the settings and registers the module while the words and the layout of each mail belong to the domain that sends it; the event-bus transports (`nats` and back-end `eventemitter2`) are dependencies of `@starci/bus` alone and no app file imports them, and `@starci/bus` (dual-adapter `EventEmitterTransportAdapter` and `NatsJetStreamTransportAdapter` with transactional outbox and inbox dedupe; [event-bus.md](event-bus.md)) is imported only by `platform/event-bus`, which parses the settings and registers the module; the app's own job outbox (a table written in the caller's transaction and relayed to the queue; [jobs.md](jobs.md), [queues.md](queues.md)) is owned by `platform/jobs` and `platform/queue`, and no other app file writes its own outbox claim, lease or retry loop; `@starci/seed`
 (the data standard: the StoreAdapter port) is imported only by `integrations/seed`, which registers the store adapters that read only through platform in its module and
 hands the port to an adapter of a domain capability through its index ([project/stacks.md](../../project/stacks.md) PROJECT-STACKS-14); the identity
 libraries (`jose` and the passport libraries among them) are the dependencies of `@starci/auth` and no app file imports them,
@@ -28,7 +31,7 @@ imported only by `integrations/passport`
 ([api-auth.md](api-auth.md) BE-AUTH-2). `@nestjs/config`,
 `dotenv` and `@nestjs/event-emitter` are imported nowhere, and no in-process scheduler or cron library is imported
 anywhere. A backing library is legal only
-when `sides.be.backing` declares it (Redis for the queue and the realtime hub, Qdrant for vectors); otherwise vectors are pgvector.
+when `sides.be.backing` declares it (Redis for the queue and the realtime hub, Qdrant for vectors, NATS for multi-service `@starci/bus` deployments); otherwise vectors are pgvector and single-core `server` deployments use `EventEmitterTransportAdapter` inside `@starci/bus`.
 
 Why: a library used in two places has two configurations, two failure behaviours and two upgrade paths.
 

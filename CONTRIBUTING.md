@@ -183,6 +183,10 @@ When something is removed or replaced:
 A lane's report carries one line for each: for an addition, what it searched and why nothing existing fit; for a removal, the
 empty grep. Held by review. From beta on, a removal keeps a deprecation, a migration note and a CHANGELOG entry.
 
+### CONTRIB-22 General runtime capabilities ship as reusable `@starci/*` packages
+
+Whenever a runtime capability is general across apps (mail, object storage, identity, event bus, data seeding, AI routing, Nest module helpers, shared front-end data or i18n primitives), build and ship it as a reusable `@starci/<name>` package in `packages/<name>` ([packages/README.md](packages/README.md), [contexts/authority/packages.md](contexts/authority/packages.md)), consumed through a thin glue module in the app (`integrations/<name>` or `platform/<name>` that parses settings and registers the module). Never duplicate general runtime boilerplate across app repositories or patch a package gap with a per-app copy. Held by review.
+
 ## Commit and push
 
 ### CONTRIB-16 Your own worktree
