@@ -647,7 +647,7 @@ files:
     optional: true
   - path: db/migrations/<timestamp>_realtime-events.sql
     slot: repo.side-root-forbidden
-    role: The migration (created with `npm run db:new`) of the realtime_events replay table and the socket_io_attachments table of the Postgres adapter, forced row level security for app_be; the retention queue is fired by a platform/jobs tick (R335).
+    role: The migration (created with `npm run db:new`) of the realtime_events replay table and the socket_io_attachments table of the Postgres adapter, forced row level security for app_be; the retention queue is fired by a BullMQ job scheduler of its queue.
     optional: true
   - path: src/features/reactors/<name>/transport/message/<event>.consumer.ts
     slot: be.transport.message
