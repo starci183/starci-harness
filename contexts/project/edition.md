@@ -15,21 +15,21 @@ slot or rule is the authority, not this page.
 ## Backing services
 
 - PostgreSQL is self-hosted: the `db` service in Docker in dev and on the Swarm stack in production, migrated by
-  `starci app db migrate --db-url-env <NAME>`. Its image is the managed `.starcistacks/images/db/Dockerfile`, one `FROM` the StarCi PostgreSQL
-  `ghcr.io/starci183/postgresql` pinned by digest: the Docker Official postgres server with pgvector and pgmq built in from their pinned upstream
+  `starci app db migrate --db-url-env <NAME>`. It runs the StarCi PostgreSQL `ghcr.io/starci183/postgresql` pinned by digest, directly, in every
+  environment (hfs `DB_BASE_IMAGE`; on k3s the chart pins the same reference): the Docker Official postgres server with pgvector and pgmq built in from their pinned upstream
   source releases (verified by sha256), so the app's build reaches no package repository and its extensions are
   pgvector, pgmq and the image's contrib set (pgcrypto, pg_trgm, unaccent, uuid-ossp, btree_gist), with no pg_cron, pg_net
-  or supabase_vault; the dev container (`starci app stack up --env dev`), the drift scratch database and the release image all build
-  that file. An allowed extension is created `with schema extensions`, the schema the managed `db/bootstrap.sql` creates
+  or supabase_vault; the dev container (`starci app stack up --env dev`), the drift and squash scratch databases and every deployed `db` run
+  that one image, and no app builds a database image. An allowed extension is created `with schema extensions`, the schema the managed `db/bootstrap.sql` creates
   with USAGE for its roles, and the app role's search_path is `public, extensions`, so a migration may name
   `extensions.vector` or set its function's search_path to `''`; pgmq is the one exception, since its control file fixes
   its own schema `pgmq` (`create extension pgmq`, never `with schema extensions`). Identity is the app's own, the package `@starci/auth` composed in the Passport
   integration, and storage an S3-compatible store that is the project's OWN MinIO, in development and in production, whenever the project has `statics/` or its back end needs storage: the
-  `storage` service built from the managed `.starcistacks/images/storage/Dockerfile` (the StarCi MinIO, plus the repo-owned `statics/`), reached through the
+  `storage` service on the digest-pinned StarCi MinIO, whose bucket `storage-init` (dev) or the app's `static-assets` job (k3s) fills with the repo-owned `statics/`, reached through the
   package `@starci/object-storage` composed in the object-storage integration, whose bucket the api's readiness creates when it is missing. A project that meets neither condition runs no MinIO;
   production storage is never an external S3 endpoint ([statics.md](statics.md) PROJECT-STATICS-2 and -5, R440).
   Owners: slots `app.db*` and `ruleParams.db.extensions` in [hfs/slots.yaml](../hfs/slots.yaml); the `postgresql`, `minio`, `mc`, `redis` and `qdrant` image pins in
-  [stack/pins.yaml](../stack/pins.yaml) and their recipes in [images/](../../images/README.md), `app.storage.image` and `app.statics`; the dev services and their ports in [stacks.md](stacks.md) PROJECT-STACKS-10.
+  [stack/pins.yaml](../stack/pins.yaml) and their recipes in [images/](../../images/README.md) and `app.statics`; the dev services and their ports in [stacks.md](stacks.md) PROJECT-STACKS-10.
 - Redis and Qdrant are the declarable backing services (`sides.be.backing`), each run durably as one minimal instance of its pinned upstream
   image (the official redis with the append-only file on; qdrant/qdrant's non-root variant); vectors may
   also use pgvector in the db service. Owners: `ruleParams.be.backing` in [hfs/slots.yaml](../hfs/slots.yaml);

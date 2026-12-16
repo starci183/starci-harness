@@ -75,9 +75,8 @@ versioning:
 #               only, and each is rendered from templates/<profile or common>/<managedBy>/<path, leading dots dropped>;
 #               the managed file list lives here and nowhere in code. A difference is HFS_MANAGED_FILE_DRIFT (a
 #               back end's tsconfig.json: HFS_TS_STRICT when a flag or an option was added).
-#   managedWhen the conditions of the project under which sync renders the managed files (storage: the project has statics/ or its back end needs object storage,
-#               scripts/lib/storage-need.mts; swarm: some environment of the stack declaration runs docker-swarm, and without one sync retires the file); a file
-#               already present is judged either way. Absent: always.
+#   managedWhen sync renders a managed file for a declared Swarm unit (swarm) or a k3s unit with automatic deployment (k3s-ci).
+#               A file already present is judged either way. Absent means always.
 #   managedOnly true: the slot only lists files sync renders (needs managedBy); the path is judged by the slot that owns it, so the rendered
 #               file keeps the rules and the tier of its folder (a sign-in service is a domain service)
 #   renders     false: the slot holds modules that cannot change what a screen renders (data-fetching hooks, transport, a client of a service, the
@@ -1163,7 +1162,7 @@ slots:
     rules: [HFS_PLAINTEXT_SECRET]
 
   # ----- app root: the database of an app: a self-hosted PostgreSQL in the app's
-  # stack (the `db` service, built from the managed .starcistacks/images/db/Dockerfile: the official postgres image plus pgvector and pgmq), migrated by
+  # stack (the `db` service runs digest-pinned PostgreSQL with pgvector and pgmq directly), migrated by
   # `starci app db migrate --db-url-env <NAME>`. No TypeORM migration lives under be/.
   - id: app.db
     profiles: [app]
@@ -1216,40 +1215,12 @@ slots:
     tests: none
     since: 6.17.27
     rules: [DB_MIGRATION_PATH]
-  - id: app.db.image
-    profiles: [app]
-    # The managed image of the db service (templates/app/db-image): FROM
-    # the digest-pinned StarCi PostgreSQL (ghcr.io/starci183/postgresql: the official postgres image plus pgvector and pgmq). It lives with
-    # the stacks; the stack's db service, the local db container, the scratch database of `starci app db drift` and the squash replay
-    # all build it.
-    path: ".starcistacks/images/db/Dockerfile"
-    presence: required
-    tracked: tracked
-    managedBy: db-image
-    tier: none
-    tests: none
-    since: 3.11.0
-    rules: [HFS_MANAGED_FILE_DRIFT]
-  - id: app.storage.image
-    since: 3.41.0
-    profiles: [app]
-    # The managed image of the storage service when the project has statics/ or its backend needs object storage (PROJECT-STATICS-2, R440): FROM the
-    # pinned MinIO, plus an mc built from a pinned source tag, plus the statics/ folder, which the entrypoint writes into the bucket through the S3 API.
-    # The build context is the app root; the Dockerfile-specific ignore admits statics/ only. Dev compose and production both build it.
-    path: ".starcistacks/images/storage/{Dockerfile,Dockerfile.dockerignore}"
-    presence: optional
-    tracked: tracked
-    managedBy: storage-image
-    managedWhen: [storage]
-    tier: none
-    tests: none
-    rules: [HFS_MANAGED_FILE_DRIFT]
   - id: app.statics
     since: 3.41.0
     profiles: [app]
     # The repo-owned static media of the app (PROJECT-STATICS-1): images and videos the app serves from its own object store, keyed by their path under
     # statics/ (the staticsKey), with a <name>.prompt.yaml sidecar for an AI image (judged against the brand sheet, R436). The
-    # storage image carries the folder into the bucket (app.storage.image). R438 judges the names, kinds and sizes, so the slot admits any name.
+    # storage-init job uploads the folder into the bucket. R438 judges the names, kinds and sizes, so the slot admits any name.
     path: "statics/"
     presence: optional
     tracked: tracked

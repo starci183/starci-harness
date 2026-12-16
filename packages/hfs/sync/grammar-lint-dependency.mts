@@ -5,7 +5,9 @@
 // that dependency to the selected package in the same section at the same version (the family lint packages are released in step).
 // Nothing else of package.json changes: its key order and indentation stay. An app already declaring the selected package is left alone.
 import { grammarLintFor, grammarLintPackages } from '../runtime/scripts/lib/grammar-lint.mjs';
-import type { DeclarationEdit } from './declared-sides.mjs';
+
+/** One edit of a declaration: the app-relative file, why, and its new text. */
+export interface DeclarationEdit { readonly path: string; readonly reason: string; readonly content: string }
 
 const PACKAGE_FILE = 'package.json';
 const HFS_FILE = 'hfs.json';

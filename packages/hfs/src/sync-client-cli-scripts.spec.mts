@@ -38,7 +38,7 @@ test('a client cli gets its package build and neither a start script nor an imag
   assert.equal(scripts['start:relay-cli'], undefined);
   assert.equal(scripts['docker:build:relay-cli'], undefined);
   assert.equal(scripts['docker:build'], 'npm run docker:build:core && npm run docker:build:cli && npm run docker:build:web');
-  assert.deepEqual(imageApps(resolved, source).map((image) => image.name), ['core', 'cli', 'web', 'db']);
+  assert.deepEqual(imageApps(resolved, source).map((image) => image.name), ['core', 'cli', 'web']);
 });
 
 test('dev:be restarts on the whole tree: transpile-only, a 1s debounce, and a watch over be/src, be/apps and each root package dist', () => {

@@ -87,10 +87,9 @@ to `origin/dev` and its running dev stack onto that code:
    CLI (idempotent: what runs is kept, and the processes stopped for the install start again on the new code). A migration that
    fails is `DEV_SYNC_MIGRATE` with its output: no process restarts on the new code (only the stopped ones come back), and the next
    sync migrates again and restarts both sides though the checkout has not moved. The same `stack up` runs when the fast-forward brought a
-   file an image of the environment's compose is built from (`declaredImageInputs` of `core/dev/declared.ts`: each service's `build` in the
-   `composeFiles` of the commit synced to, its Dockerfile, the ignore file beside it and the paths an allowlist ignore file admits, such as the
-   object store's `statics/`): its `compose up --build` rebuilds that image, which no process restart does. A file only an image reads restarts
-   no api or web; a failed `stack up` is `DEV_SYNC_MIGRATE` too, and the next sync brings the stack up again.
+   repo path a service of the environment's compose consumes (`declaredImageInputs` of `core/dev/declared.ts`: a relative bind mount in `volumes` such as
+   `statics/` on `storage-init`, or a custom service's `build` folder under `PROJECT-STACKS-11`), which no process restart updates. A path outside `be/` and
+   `fe/` that only a compose service reads restarts no api or web; a failed `stack up` is `DEV_SYNC_MIGRATE` too, and the next sync brings the stack up again.
 5. The changed side restarts: a change under `be/` restarts the api, under `fe/` the web, anything else a process reads (the root
    manifests, `packages/`, `db/`, the stack declaration, an overlay) both; docs and cache records restart nothing. It runs the app's
    own pinned CLI: `starci app stack restart --env <env> --process <names> --execute`, which **builds** each process from the

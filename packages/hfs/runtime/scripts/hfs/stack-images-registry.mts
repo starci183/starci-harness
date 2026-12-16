@@ -78,8 +78,8 @@ export const imagesRegistryBlock = (declaration: Block): Block => (plain(declara
 
 /** The code of a problem in `images.jobs`. */
 export const IMAGE_JOBS_CODE = 'STACKS_IMAGE_JOB_INVALID';
-/** The stack images the harness manages on their own (db, storage): never a job-only image. */
-const MANAGED_IMAGES = ['db', 'storage'];
+/** Backing service names reserved for direct digest-pinned upstream images: never a job-only image. */
+const RESERVED_IMAGES = ['db', 'storage'];
 
 /**
  * `images.jobs`: the job-only stack images, each built from `.starcistacks/images/<name>/Dockerfile` and published by images.yml like any other image, but run by
@@ -95,7 +95,7 @@ export function normalizeImageJobs(block: Block, { hasDockerfile, sideApps }: { 
   block.forEach((name: unknown, index: number) => {
     if (!patternField(c, `${at}[${index}]`, name, NAME)) return;
     const value = name as string;
-    if (MANAGED_IMAGES.includes(value)) c.problem(`${at}[${index}]`, `${value} is a managed stack image, not a job image`);
+    if (RESERVED_IMAGES.includes(value)) c.problem(`${at}[${index}]`, `${value} is reserved for the direct upstream backing image, not a job image`);
     else if (sideApps?.has(value)) c.problem(`${at}[${index}]`, `${value} is an app of a declared side: a job image takes a name no app has`);
     else if (jobs.includes(value)) c.problem(`${at}[${index}]`, `${value} is listed twice`);
     else if (hasDockerfile !== undefined && !hasDockerfile(value)) c.problem(`${at}[${index}]`, `.starcistacks/images/${value}/Dockerfile does not exist`);

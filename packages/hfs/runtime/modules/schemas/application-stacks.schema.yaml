@@ -165,8 +165,7 @@ properties:
         command: {type: string, minLength: 1}
   backing:
     description: >-
-      The self-hosted database of an app: its db component (the image its managed .starcistacks/images/db/Dockerfile builds), a Docker container in
-      development and a Swarm service in production. Every other dependency is a Docker component too.
+      The app's db component runs the digest-pinned PostgreSQL image directly in development and deployment.
     type: object
     additionalProperties:
       type: object
@@ -249,7 +248,8 @@ properties:
       jobs:
         description: >-
           Job-only stack images: names whose `.starcistacks/images/<name>/Dockerfile` images.yml builds and publishes to the registry like any other image, but that no
-          Swarm service runs (a Helm Job, a one-off container), so no `deploy.images` entry has to name them. Not db or storage (managed), not an app of a declared side.
+          Swarm service runs (a Helm Job or a one-off container), so no `deploy.images` entry has to name them. A project can package
+          media as `static-assets`. The names db and storage are reserved for direct upstream images. A job cannot shadow a declared app.
           R294 judges it (STACKS_IMAGE_JOB_INVALID).
         type: array
         uniqueItems: true

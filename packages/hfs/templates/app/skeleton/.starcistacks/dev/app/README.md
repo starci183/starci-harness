@@ -1,8 +1,7 @@
 # Development stack
 
 The dev environment is one command: `starci app stack up --env dev/app --execute`. It checks the machine, opens the dev custody, runs the setup
-commands, starts the dependencies in Docker Linux containers (the `db` service: the official postgres image plus pgvector, built from
-`.starcistacks/images/db/Dockerfile`; the `mail` service: Mailpit, the dev mail sink; the `storage` service: MinIO, the dev object store), gives the environment its own database role, migrates, applies the seed levels `.starcistacks/seeds/` then `.starcistacks/dev/app/seeds/`, starts the api and web
+commands, starts the dependencies in Docker Linux containers (the `db` service: the digest-pinned StarCi PostgreSQL with pgvector and pgmq; the `mail` service: Mailpit, the dev mail sink; the `storage` service: MinIO, the dev object store), gives the environment its own database role, migrates, applies the seed levels `.starcistacks/seeds/` then `.starcistacks/dev/app/seeds/`, starts the api and web
 processes natively and waits for readiness. What it runs is the `local` block of `environments.dev/app` in `.starcistacks/application-stacks.yaml`
 (PROJECT-STACKS-6 in contexts/project/stacks.md); this runbook never carries a docker command, an agent never runs docker by hand.
 
@@ -23,7 +22,7 @@ two apps run side by side on one machine.
 
 | Command | Operation |
 | --- | --- |
-| prepare | `starci app stack prepare --env dev/app --execute`: checks the machine, opens the custody, runs the setup commands and builds the images. |
+| prepare | `starci app stack prepare --env dev/app --execute`: checks the machine, opens the custody and runs the setup commands. |
 | doctor | `starci app stack doctor --env dev/app`: read-only table of host prerequisites with the owner-run install step per OS, custody, compose render and ports. |
 | up | `starci app stack up --env dev/app --execute`: prepare, then the services, the database role, migrations with a receipt, the seed levels `.starcistacks/seeds/` then `.starcistacks/dev/app/seeds/`, each entry once per content hash, the processes and readiness; prints the origins. |
 | status | `starci app stack status --env dev/app`: desired against running, the migration receipt and every readiness probe. |
@@ -35,9 +34,8 @@ two apps run side by side on one machine.
 
 **Storage.** The api reaches the `storage` service on its S3 port (`STORAGE_ENDPOINT`) and creates its bucket (`STORAGE_BUCKET`) on its first
 readiness probe, so `/health/ready` answers only once the database and the bucket answer; the console is the `storage` origin `up` prints.
-The service is built from the managed `.starcistacks/images/storage/Dockerfile` (the pinned MinIO, an `mc` client and the repo-owned `statics/` folder): on a fresh volume its entrypoint
-loads `statics/` into the bucket through the S3 API, and `up` rebuilds the image (cached when nothing changed), so a changed static is mirrored again, adding and overwriting only: an
-object the app uploaded stays. The `statics/` prefix of the bucket, and nothing else, is publicly readable; the front end builds its URLs from
+The service runs the digest-pinned StarCi MinIO directly. Once it is healthy, `up` runs the one-shot `storage-init` (the digest-pinned StarCi `mc`, `statics/`
+mounted read-only): it mirrors the media into the bucket through the S3 API when their digest changed, adding and overwriting only, so an object the app uploaded stays. The `statics/` prefix of the bucket, and nothing else, is publicly readable; the front end builds its URLs from
 `NEXT_PUBLIC_STATICS_URL` and a staticsKey (PROJECT-STATICS-4). The volume `storage-data` is rebuildable development data.
 
 The database volume `db-data` is rebuildable development data: `starci app db migrate` recreates its schema from `db/bootstrap.sql` and

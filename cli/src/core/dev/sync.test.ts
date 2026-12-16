@@ -15,7 +15,7 @@ import type { InstallFs } from "./safe-install.js"
 import { parseStackStatus, stopTargets } from "./stack-stop.js"
 import type { StackProcesses, StackStop } from "./stack-stop.js"
 import { PREPARE_SCRIPTS, prepareTree } from "../../harness/prepare-tree.js"
-import { admittedPaths, declaredImageInputs } from "./declared.js"
+import { declaredImageInputs } from "./declared.js"
 import { changedSides, devSync,overlayFiles, overlayLine, overlayOf, processesFor, summaryLine, syncLocal } from "./sync.js"
 import type { DevSyncDeps, DevSyncRequest } from "./sync.js"
 
@@ -37,32 +37,28 @@ void test("a change under be/ restarts the api, under fe/ the web, anything a pr
     assert.deepEqual(changedSides(["statics/art/a.png", "fe/y.tsx"], imageOnly), ["fe"])
 })
 
-/** A dev compose that builds an object store from the app root, admitting statics/ only, beside a database image built from its own folder. */
+/** A dev compose with a read-only repo bind mount (`statics/` on `storage-init`, plus a config file) and a custom built sidecar (`PROJECT-STACKS-11`). */
 const IMAGE_STACK = "schema: starci/application-stacks\nenvironments:\n  dev/app:\n    composeFiles: [infra/compose/compose.yaml]\n"
-const IMAGE_COMPOSE = "services:\n  store:\n    build:\n      context: ../../../../..\n      dockerfile: .starcistacks/images/store/Dockerfile\n    image: app-store:local\n  db:\n    build: ../../../../images/db\n  cache:\n    image: redis\n"
+const IMAGE_COMPOSE = "services:\n  storage-init:\n    image: ghcr.io/starci183/mc:1\n    volumes:\n      - ../../../../../statics:/statics:ro\n  cdc:\n    image: debezium:1\n    volumes:\n      - ./cdc.properties:/etc/cdc.properties:ro\n  sidecar:\n    build: ../../../../images/sidecar\n  cache:\n    image: redis\n"
 const IMAGE_FILES: Record<string, string> = {
     ".starcistacks/application-stacks.yaml": IMAGE_STACK,
     ".starcistacks/dev/app/infra/compose/compose.yaml": IMAGE_COMPOSE,
-    ".starcistacks/images/store/Dockerfile": "FROM scratch\n",
-    ".starcistacks/images/store/Dockerfile.dockerignore": "# only the statics\n*\n!statics/\n",
+    ".starcistacks/dev/app/infra/compose/cdc.properties": "name=cdc\n",
+    ".starcistacks/images/sidecar/Dockerfile": "FROM scratch\n",
 }
 
-void test("the images the dev compose builds are read from its build blocks: the Dockerfile, its ignore file, and the context an allowlist admits", () => {
+void test("dev compose inputs come from relative bind mounts and custom service build blocks, with no legacy db or storage image builds", () => {
     const inputs = declaredImageInputs((path) => IMAGE_FILES[path], "dev")
     assert.deepEqual(inputs.map((input) => `${input.service} ${input.path} ${String(input.only)}`), [
-        "store .starcistacks/images/store/Dockerfile true",
-        "store .starcistacks/images/store/Dockerfile.dockerignore true",
-        "store statics/ true",
-        "db .starcistacks/images/db/Dockerfile true",
-        "db .starcistacks/images/db/.dockerignore true",
-        "db .starcistacks/images/db/ true",
+        "storage-init statics/ true",
+        "cdc .starcistacks/dev/app/infra/compose/cdc.properties true",
+        "sidecar .starcistacks/images/sidecar/Dockerfile true",
+        "sidecar .starcistacks/images/sidecar/.dockerignore true",
+        "sidecar .starcistacks/images/sidecar/ true",
     ])
-    // a root context no allowlist narrows: every file feeds the image, and a process may read it too
-    const open = declaredImageInputs((path) => (path.endsWith(".dockerignore") ? undefined : IMAGE_FILES[path]), "dev").filter((input) => input.service === "store")
-    assert.deepEqual(open.map((input) => `${input.path} ${String(input.only)}`), [".starcistacks/images/store/Dockerfile true", ".dockerignore true", " false"])
+    const rootBuild = declaredImageInputs((path) => (path === ".starcistacks/dev/app/infra/compose/compose.yaml" ? "services:\n  custom:\n    build:\n      context: ../../../../..\n      dockerfile: .starcistacks/images/custom/Dockerfile\n" : IMAGE_FILES[path]), "dev")
+    assert.deepEqual(rootBuild.map((input) => `${input.path} ${String(input.only)}`), [".starcistacks/images/custom/Dockerfile true", ".dockerignore true", " false"])
     assert.deepEqual(declaredImageInputs(() => undefined, "dev"), [])
-    assert.deepEqual(admittedPaths("*\n!statics/**\n"), ["statics/"])
-    assert.equal(admittedPaths("node_modules\n"), undefined)
 })
 
 void test("the overlay is printed whether or not one is in effect, and names the files it changed", () => {

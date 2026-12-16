@@ -1651,30 +1651,6 @@ slots:
     tests: none
     rules:
       - DB_MIGRATION_PATH
-  - id: app.db.image
-    profiles:
-      - app
-    path: .starcistacks/images/db/Dockerfile
-    presence: required
-    tracked: tracked
-    managedBy: db-image
-    tier: none
-    tests: none
-    rules:
-      - HFS_MANAGED_FILE_DRIFT
-  - id: app.storage.image
-    profiles:
-      - app
-    path: .starcistacks/images/storage/{Dockerfile,Dockerfile.dockerignore}
-    presence: optional
-    tracked: tracked
-    managedBy: storage-image
-    managedWhen:
-      - storage
-    tier: none
-    tests: none
-    rules:
-      - HFS_MANAGED_FILE_DRIFT
   - id: app.statics
     profiles:
       - app

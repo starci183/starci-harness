@@ -7,7 +7,7 @@
 //   baseline     another tool built the schema (TypeORM's synchronize, a hosted dashboard), and the database declares its baseline:
 //     1. dumps the live schema (pg_dump --schema-only --no-owner --no-acl, the platform schemas auth, storage, extensions and starci_migrations
 //        left out) and the same dump of a scratch database that received db/bootstrap.sql and the baseline migration (a throwaway container of
-//        the app's managed db image, or --image), and REFUSES with a summary of every difference, comparing the dumps as entries (type, schema,
+//        the pinned StarCi PostgreSQL image, or --image), and REFUSES with a summary of every difference, comparing the dumps as entries (type, schema,
 //        name, body), never as text;
 //     2. in ONE transaction runs db/bootstrap.sql (idempotent), creates the ledger (historyDdl), applies the privileges the baseline replay
 //        holds (GRANT and REVOKE are idempotent) and records the baseline applied (markApplied). The baseline itself never runs.
@@ -30,10 +30,10 @@ import type { Claims, LegacyRow } from './ledger-move.mjs';
 import { localDatabaseTarget } from './local-target.mjs';
 import { PLATFORM_SCHEMAS, historyDdl, schemaTableCount, historyVersions, markApplied, pgTool, psqlTransaction, queryRows } from './postgres.mjs';
 import type { DbTarget } from './postgres.mjs';
-import { buildImage, dumpEntries, entryKey, exec, firstDifference, psqlArgs, replay, scratchTarget, startScratch } from '../runtime/scripts/hfs/db-squash.mjs';
+import { dumpEntries, entryKey, exec, firstDifference, psqlArgs, replay, scratchTarget, startScratch } from '../runtime/scripts/hfs/db-squash.mjs';
 import type { DumpEntry } from '../runtime/scripts/hfs/db-squash.mjs';
 import { DbVerbError } from '../runtime/scripts/hfs/db-errors.mjs';
-import { DB_BASE_IMAGE, DB_BASE_MAJOR, DB_DOCKERFILE } from './image.mjs';
+import { DB_BASE_IMAGE, DB_BASE_MAJOR } from './image.mjs';
 import { PREVIOUS_MAJOR_IMAGES } from '../stack/db-upgrade-core.mjs';
 import { SEED_RECEIPTS } from '../stack/seeds.mjs';
 
@@ -89,7 +89,7 @@ const privilegeSql = (entries: readonly DumpEntry[]): string[] => entries.filter
 /** The major version of the PostgreSQL server of a database (`server_version_num` 170011 is 17). */
 const majorOf = (ctx: VerbContext, target: DbTarget): number => Math.floor(Number(queryRows(ctx, target, "select current_setting('server_version_num')::int as num", { withhold: true })[0]?.num ?? 0) / 10000);
 
-/** The pinned postgres image of a major (contexts/stack/pins.yaml: the managed db image's base and the previous majors db-upgrade uses), or null when none is pinned. */
+/** The pinned postgres image of a major (contexts/stack/pins.yaml: StarCi PostgreSQL and the previous majors db-upgrade uses), or null when none is pinned. */
 export function pinnedImageOf(major: number): string | null {
   if (DB_BASE_MAJOR === major) return DB_BASE_IMAGE;
   return PREVIOUS_MAJOR_IMAGES[String(major)]?.debian ?? null;
@@ -111,7 +111,7 @@ export function normaliseDefinition(text: string): string {
 interface Compared { live: DumpEntry[]; baseline: DumpEntry[]; privileges: string[]; how: string; left: string[]; notes: string[] }
 
 /** The live schema and the replay of bootstrap + baseline, both as entries, the replay on a server of the live major (see the notes it returns). */
-function compared(ctx: VerbContext, target: DbTarget, root: string, files: Array<[string, string]>, image: string | undefined, leftOut: ReadonlyArray<{ label: string; tables: readonly string[] }>): Compared {
+function compared(ctx: VerbContext, target: DbTarget, files: Array<[string, string]>, image: string | undefined, leftOut: ReadonlyArray<{ label: string; tables: readonly string[] }>): Compared {
   const liveAll = dumpEntries(pgTool(ctx, target, 'pg_dump', [...DUMP_FLAGS, '--dbname', target.url], { withhold: true }).stdout).entries;
   const left: string[] = [];
   const notes: string[] = [];
@@ -150,9 +150,8 @@ function compared(ctx: VerbContext, target: DbTarget, root: string, files: Array
       return { live: liveSide, baseline, privileges: privilegeSql(withAcl), left, notes, how: `${label} (PostgreSQL ${major})` };
     } catch (error) { return asRefusal(error); } finally { scratch.stop(); }
   };
-  let app: string;
-  try { app = image ?? buildImage(root); } catch (error) { return asRefusal(error); }
-  const appLabel = image === undefined ? `a scratch container of the image ${DB_DOCKERFILE} builds` : `a scratch container of ${image}`;
+  const app = image ?? DB_BASE_IMAGE;
+  const appLabel = `a scratch container of ${app}`;
   const same = attempt(app, appLabel, { needMajor: true, soft: false });
   if (same !== null) return same;
   // The app's db image runs another major than the database (a restore from an older server): the definitions would be rendered twice, so replay on the pinned image of the live major.
@@ -320,7 +319,7 @@ export async function adoptDatabase(ctx: VerbContext, decl: DatabaseDecl, option
     ...(hasBootstrap ? [[BOOTSTRAP_FILE, fs.readFileSync(bootstrap, 'utf8')] as [string, string]] : []),
     [`${decl.migrationsDir}/${baselineFile}`, fs.readFileSync(path.join(ctx.cwd, decl.migrationsDir, baselineFile), 'utf8')],
   ];
-  const { live, baseline, privileges, how, left, notes } = compared(ctx, target, ctx.cwd, files, options.image, [{ label: 'left as is, harness-owned', tables: HARNESS_TABLES }, { label: 'left as is, legacy history', tables: decl.adopt.legacyHistory }]);
+  const { live, baseline, privileges, how, left, notes } = compared(ctx, target, files, options.image, [{ label: 'left as is, harness-owned', tables: HARNESS_TABLES }, { label: 'left as is, legacy history', tables: decl.adopt.legacyHistory }]);
   const diff = schemaDiff(live, baseline);
   if (diff.length > 0) {
     const shown = diff.slice(0, DIFF_LIMIT);

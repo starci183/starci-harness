@@ -305,6 +305,16 @@ function updatePolicyIssues(id: string, service: Parsed, add: Parsed) {
     add('STACKS_SERVICE_POLICY_MISSING', `services.${id}.deploy`, 'Declare update order, failure_action: rollback, a positive monitor, rollback_config and restart_policy');
 }
 
+/** A Swarm job (`deploy.mode: replicated-job`): it runs to completion once per spec, so it holds no health probe and no rolling update, only a bounded restart. */
+const isJob = (service: Parsed): boolean => mapping(service.deploy).mode === 'replicated-job';
+
+function jobPolicyIssues(id: string, service: Parsed, add: Parsed) {
+  const deploy = mapping(service.deploy), restart = mapping(deploy.restart_policy);
+  const bounded = restart.condition === 'none' || (restart.condition === 'on-failure' && Number.isInteger(restart.max_attempts) && restart.max_attempts > 0);
+  if (!bounded || deploy.update_config !== undefined || deploy.rollback_config !== undefined || deploy.replicas !== undefined)
+    add('STACKS_SERVICE_POLICY_MISSING', `services.${id}.deploy`, 'A replicated-job declares restart_policy condition none, or on-failure with a positive max_attempts, and no replicas, update_config or rollback_config');
+}
+
 /** Machine issues shared by the HFS finder and the rendered-model gate; no secret contents are read or returned. */
 export function swarmHardeningIssues(input: Parsed) {
   const normalized = { ...input, doc: mapping(input.doc), spec: mapping(input.spec), model: mapping(input.model) };
@@ -315,6 +325,7 @@ export function swarmHardeningIssues(input: Parsed) {
     environmentSecretIssues(id, service, normalized.spec, normalized.model, add);
     publishedPortIssues(id, service, normalized.spec, add);
     placementIssues(id, component, service, add);
+    if (isJob(service)) { jobPolicyIssues(id, service, add); continue; }
     if (!nontrivialHealthcheck(mapping(service.healthcheck)))
       add('STACKS_SERVICE_POLICY_MISSING', `services.${id}.healthcheck`, 'Every Swarm service needs an enabled healthcheck that can fail when its process is unhealthy');
     updatePolicyIssues(id, service, add);

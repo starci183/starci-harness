@@ -119,7 +119,6 @@ test('sync names a check kept outside ext/checks with the declaration to add and
     'scripts/rotate-logs.mjs': 'export {};\n',
     'scripts/checkout.mjs': 'export {};\n',
     'tools/flow_check.cjs': 'module.exports = {};\n',
-    'scripts/di-ring-check.mjs': 'export {};\n',
   });
   const notices = looseCheckNotices(root);
   assert.equal(notices.length, 2, notices.join('\n'));
