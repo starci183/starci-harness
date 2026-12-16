@@ -70,19 +70,19 @@ export interface BullmqRetention {
 }
 
 /** The options the transport fixes on every job it adds. */
-export interface BullmqJobOptions {
+export interface BullmqJobOptions extends BullmqSchedulerJobOptions {
     /** The id BullMQ dedupes on: the outbox row id. */
     readonly jobId: string
-    /** How many times BullMQ tries the job. */
-    readonly attempts: number
     /** The wait between two tries. */
     readonly backoff: BullmqBackoff
-    /** How long a finished job is kept. */
-    readonly removeOnComplete: BullmqRetention
 }
 
 /** The options a scheduler fixes on the jobs it fires. */
 export interface BullmqSchedulerJobOptions {
+    /** How long a finished job is kept. */
+    readonly removeOnComplete: BullmqRetention
+    /** How long failed copies remain. */
+    readonly removeOnFail: BullmqRetention
     /** How many times BullMQ tries the tick. */
     readonly attempts: number
 }

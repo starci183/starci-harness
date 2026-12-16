@@ -52,6 +52,46 @@ export const TICK_FILES: ReadonlyArray<readonly [string, string]> = Object.freez
   ['be/src/modules/platform/jobs/job-tick.service.spec.ts', 'jobs/platform/job-tick.service.spec.ts.tpl'],
 ]);
 
+/** The first queue takes its retention windows from package.json. Further additions keep the installed policy. */
+function retentionFiles(repoRoot: string): GeneratedFile[] {
+  const base = 'be/src/modules/platform/queue/retention.policy';
+  if (fs.existsSync(path.join(repoRoot, base + '.ts'))) return [];
+  const policy = template('be/patterns/queues/platform/retention.policy.ts.tpl');
+  const spec = template('be/patterns/queues/platform/retention.policy.spec.ts.tpl');
+  const input: unknown = JSON.parse(read(path.join(repoRoot, 'package.json'))).starci?.jobRetention;
+  return [
+    { relative: base + '.ts', text: input === undefined ? policy : renderRetention(input, policy) },
+    { relative: base + '.spec.ts', text: spec },
+  ];
+}
+
+const retentionRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+function retentionWindow(value: unknown): string {
+  const fields = ['completedSeconds', 'failedSeconds', 'doneDays'];
+  if (!retentionRecord(value) || Object.keys(value).length !== fields.length || fields.some(key => {
+    const n = value[key];
+    return typeof n !== 'number' || !Number.isSafeInteger(n) || n < 1 || n > (key === 'doneDays' ? 36500 : 3153600000);
+  })) throw new ScaffoldError('HFS_ADD_RETENTION', 'Each retention window needs positive whole completedSeconds, failedSeconds and doneDays');
+  return '{ ' + fields.map(key => key + ': ' + String(value[key])).join(', ') + ' }';
+}
+
+/** Render only validated numeric values and literal kind names into the policy. */
+export function renderRetention(input: unknown, source: string): string {
+  if (!retentionRecord(input) || input.schema !== 'starci/job-retention' || !retentionRecord(input.kinds) || Object.keys(input).length !== 3) {
+    throw new ScaffoldError('HFS_ADD_RETENTION', 'Expected starci/job-retention with default and kinds');
+  }
+  const entries = Object.entries(input.kinds).map(([kind, window]) => {
+    if (!/^[a-z][a-z0-9._-]{0,199}$/u.test(kind)) throw new ScaffoldError('HFS_ADD_RETENTION', 'Invalid queue kind');
+    return '    ' + JSON.stringify(kind) + ': ' + retentionWindow(window) + ',';
+  });
+  return source.replace(/const standard:[\s\S]*?\n\}\n/u, [
+    'const standard: JobRetention = ' + retentionWindow(input.default),
+    'const byKind: Readonly<Record<string, JobRetention>> = {', ...entries, '}', '',
+  ].join('\n'));
+}
+
 /** The tick files of a jobs capability the verb adds for the first time; an app that already has platform/jobs keeps its own. */
 function tickFiles({ beRoot, patterns }: { beRoot: string, patterns: readonly string[] }): GeneratedFile[] {
   if (!patterns.includes('fenced-job') || fs.existsSync(path.join(beRoot, 'src', 'modules', 'platform', 'jobs', 'index.ts'))) return [];
@@ -454,7 +494,7 @@ export function planQueue({ repoRoot, repo, noun, patterns, now }: { repoRoot: s
   const database = skeletonFiles(repoRoot);
   const declaration = declarationPatches(repoRoot, repo.project, patterns);
   const stack = stackFiles(repoRoot, { project: repo.project, consumers: queueServicesOf(repo) });
-  const created = [...migrations, ...tickFiles({ beRoot, patterns }), ...database.created, ...stack.created];
+  const created = [...migrations, ...retentionFiles(repoRoot), ...tickFiles({ beRoot, patterns }), ...database.created, ...stack.created];
   const patches = [...database.patches, ...declaration, ...stack.patches];
   const clashes = created.filter((entry) => fs.existsSync(path.join(repoRoot, ...entry.relative.split('/')))).map((entry) => entry.relative);
   if (clashes.length) throw new ScaffoldError('HFS_ADD_EXISTS', `add ${noun} would overwrite ${clashes.join(', ')}`);

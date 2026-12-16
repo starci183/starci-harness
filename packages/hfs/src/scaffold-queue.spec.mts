@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { renderRetention } from '../scaffold/add-queue.mjs';
 import { addKind } from '../scaffold/add.mjs';
 import { skeletonOf, starterDeclaration } from '../scaffold/app.mjs';
 import { refuseUntemplatedAdapter, AdapterRefusal } from '../scaffold/scaffold-gate.mjs';
@@ -78,6 +79,11 @@ test('add queue writes the BullMQ adapter and the SQL outbox migration', (t) => 
   for (const file of ['correlation.policy.ts', 'correlation.port.ts']) fs.writeFileSync(path.join(platform, 'logging', file), 'export {}\n');
   fs.writeFileSync(path.join(platform, 'logging', 'logging.decorators.ts'), 'export const LOGGER = 1\nexport const InjectLogger = 1\nexport const CORRELATION_RUNNER = 1\nexport const InjectCorrelationRunner = 1\n');
   fs.writeFileSync(path.join(root, 'be', 'src', 'modules', 'platform', 'logging', 'index.ts'), 'export { InjectLogger, LOGGER } from "./logging.decorators"\n');
+  const packageFile = path.join(root, 'package.json');
+  const pkg = JSON.parse(fs.readFileSync(packageFile, 'utf8'));
+  const window = { completedSeconds: 900, failedSeconds: 3600, doneDays: 12 };
+  pkg.starci = { jobRetention: { schema: 'starci/job-retention', default: window, kinds: { receipts: window } } };
+  fs.writeFileSync(packageFile, JSON.stringify(pkg));
   const result = addKind({ repoRoot: root, noun: 'queue', name: 'send-receipt', now: () => Date.UTC(2026, 9, 24) });
   assert.ok(result.created.includes('be/src/modules/platform/queue/bullmq-queue-transport.client.ts'));
   assert.ok(result.created.includes('be/src/modules/platform/queue/errors/queue.error.ts'));
@@ -94,6 +100,23 @@ test('add queue writes the BullMQ adapter and the SQL outbox migration', (t) => 
   const logging = fs.readFileSync(path.join(root, 'be', 'src', 'modules', 'platform', 'logging', 'index.ts'), 'utf8');
   assert.match(logging, /export \{ CORRELATION_RUNNER, InjectCorrelationRunner, InjectLogger, LOGGER \} from "\.\/logging\.decorators"/);
   assert.match(logging, /export type \{ CorrelationRunner \} from "\.\/correlation\.port"/);
+  const retention = path.join(root, 'be/src/modules/platform/queue/retention.policy.ts');
+  assert.match(fs.readFileSync(retention, 'utf8'), /"receipts": .*doneDays: 12/);
   const again = addKind({ repoRoot: root, noun: 'queue', name: 'send-invoice', now: () => Date.UTC(2026, 9, 25) });
   assert.equal(again.created.includes('package.json'), false, 'a second queue changes no manifest');
+});
+
+test('queue retention renders safe per-kind values and rejects ambiguous windows', () => {
+  const source = fs.readFileSync(path.join(process.cwd(), 'templates/be/patterns/queues/platform/retention.policy.ts.tpl'), 'utf8');
+  const rule = { completedSeconds: 90, failedSeconds: 300, doneDays: 1 };
+  const config = { schema: 'starci/job-retention', default: rule, kinds: { 'audit.rollup': { ...rule, doneDays: 30 } } };
+  const result = renderRetention(config, source);
+  assert.match(result, /const standard: JobRetention = .*doneDays: 1 /);
+  assert.match(result, /"audit[.]rollup": .*doneDays: 30 /);
+  assert.doesNotMatch(result, /const maintenance/);
+  for (const wrong of [null, { ...config, schema: 'wrong' }, { ...config, default: {} },
+    { ...config, kinds: { 'invalid:name': rule } }, { ...config, kinds: { nightly: { ...rule, doneDays: 0 } } },
+    { ...config, kinds: { nightly: { ...rule, completedSeconds: 1.5 } } }]) {
+    assert.throws(() => renderRetention(wrong, source));
+  }
 });

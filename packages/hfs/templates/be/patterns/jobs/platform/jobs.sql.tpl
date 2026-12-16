@@ -192,3 +192,42 @@ $$;
 
 revoke all on function public.job_tick_claim(varchar, varchar) from public;
 grant execute on function public.job_tick_claim(varchar, varchar) to @@appRole@@;
+
+create policy jobs_@@appRole@@_delete on public.jobs for delete to @@appRole@@ using (status = 'done');
+create policy queue_@@appRole@@_delete on public.queue for delete to @@appRole@@ using (sent_at is not null);
+grant delete on table public.jobs, public.queue to @@appRole@@;
+
+-- Kind is the BullMQ queue name. A failed delivery can still be retried or resumed.
+create function public.job_prune_by_kind(p_now timestamptz, p_batch integer, p_policy jsonb)
+returns table (queue_rows bigint, job_rows bigint, effect_rows bigint)
+language sql
+as $$
+    with candidates as (
+        select j.id, j.job_key, j.kind
+          from public.jobs as j
+         where j.status = 'done'
+           and j.updated_at < p_now - make_interval(days => coalesce(
+               (p_policy -> 'days' ->> j.kind)::integer, (p_policy ->> 'defaultDays')::integer))
+           and coalesce((p_policy -> 'days' ->> j.kind)::integer, (p_policy ->> 'defaultDays')::integer) >= 1
+           and not exists (
+               select 1 from public.queue as q where q.id::text = j.job_key
+                and (q.sent_at is null or q.queue <> j.kind)
+           )
+         order by j.updated_at, j.id
+         limit least(2000, greatest(0, p_batch))
+         for update of j skip locked
+    ), removed_queue as (
+        delete from public.queue as q using candidates as c
+         where q.id::text = c.job_key and q.queue = c.kind and q.sent_at is not null
+         returning q.id
+    ), removed_jobs as (
+        delete from public.jobs as j using candidates as c
+         where j.id = c.id and j.status = 'done'
+         returning j.id
+    )
+    select (select count(*) from removed_queue), (select count(*) from removed_jobs),
+           0::bigint;
+$$;
+
+revoke all on function public.job_prune_by_kind(timestamptz, integer, jsonb) from public, anon, authenticated;
+grant execute on function public.job_prune_by_kind(timestamptz, integer, jsonb) to @@appRole@@;
