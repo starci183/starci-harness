@@ -7,6 +7,7 @@ import type { PolicyRule, RbacCapability } from "./index.ts"
 const everything: readonly RbacCapability[] = [
     "jobs:run",
     "jobs:read",
+    "jobs:watch",
     "jobs:cancel",
     "secrets:write:app-runtime",
     "secrets:write:app-tokens",
@@ -67,6 +68,14 @@ describe("rbacFor", () => {
             for (const rule of rules.filter((candidate) => candidate.apiGroups.includes("apps"))) assert.ok((rule.resourceNames ?? []).length > 0)
         }
         assert.equal(ruleFor(rulesFor(["jobs:read"]), "", "secrets"), undefined)
+    })
+
+    it("grants watch on Jobs with jobs:read, and with jobs:watch alone nothing on pods or logs", () => {
+        assert.deepEqual(ruleFor(rulesFor(["jobs:read"]), "batch", "jobs")?.verbs, ["get", "list", "watch"])
+        const watchOnly = rulesFor(["jobs:watch"])
+        assert.deepEqual(watchOnly, [{ apiGroups: ["batch"], resources: ["jobs"], verbs: ["get", "list", "watch"] }])
+        for (const rule of watchOnly) for (const value of [...rule.apiGroups, ...rule.resources, ...rule.verbs]) assert.equal(value.includes("*"), false)
+        assert.deepEqual(rulesFor(["jobs:watch", "jobs:read"]), rulesFor(["jobs:read"]))
     })
 
     it("merges repeated capabilities and gives a component with none a ServiceAccount alone", () => {

@@ -4,7 +4,7 @@ Kubernetes for a StarCi back end over the official client (`@kubernetes/client-n
 
 | entry | holds |
 |---|---|
-| `@starci/kubernetes` | `KubernetesModule` (`register` / `registerAsync`), the services `KubernetesJobs`, `KubernetesSecrets`, `KubernetesWorkloads` under `KUBERNETES_JOBS`, `KUBERNETES_SECRETS`, `KUBERNETES_WORKLOADS` with their injectors, the namespace under `KUBERNETES_NAMESPACE`, the coded `KubernetesError`, the pure `jobManifest` and `jobStatusOf` |
+| `@starci/kubernetes` | `KubernetesModule` (`register` / `registerAsync`), the services `KubernetesJobs`, `KubernetesSecrets`, `KubernetesWorkloads` under `KUBERNETES_JOBS`, `KUBERNETES_SECRETS`, `KUBERNETES_WORKLOADS` with their injectors, the namespace under `KUBERNETES_NAMESPACE`, the coded `KubernetesError`, the pure `jobManifest` and `jobStatusOf`, the watch types (`KubernetesJobWatch`, `JobWatchEvent`) |
 | `@starci/kubernetes/rbac` | `rbacFor` and `rulesFor`: the ServiceAccount, Role and RoleBinding of a component as typed objects |
 
 The package owns `@kubernetes/client-node`: an app reaches Kubernetes through the package instead of importing the client (no lint rule enforces this yet).
@@ -29,7 +29,7 @@ KubernetesModule.register({ connection: { kind: "kubeconfig", path: "/home/me/.k
 KubernetesModule.register({ connection: { kind: "off" } })
 ```
 
-Every call works in one namespace: `namespace` when the options name it, else the pod's own (the service-account namespace file) in-cluster, else the context's namespace or `default` with a kubeconfig. In-cluster with no namespace file the module refuses to start (`KUBERNETES_CONFIG_INVALID`). `requestTimeoutMs` (default 30000) bounds every API request, `pollIntervalMs` (default 2000) is the interval of `wait`, and `clock` replaces the time source in a spec. The package reads no environment of its own (the client library reads `KUBECONFIG` for the default kubeconfig lookup, and its in-cluster loader reads `KUBERNETES_SERVICE_HOST` and `KUBERNETES_SERVICE_PORT`).
+Every call works in one namespace: `namespace` when the options name it, else the pod's own (the service-account namespace file) in-cluster, else the context's namespace or `default` with a kubeconfig. In-cluster with no namespace file the module refuses to start (`KUBERNETES_CONFIG_INVALID`). `requestTimeoutMs` (default 30000) bounds every API request, `pollIntervalMs` (default 2000) is the interval of `wait` when it polls, and `clock`, `timer` (a `schedule(callback, ms)` that answers its cancel) and `random` replace the time source, the timers of a watch and its backoff jitter in a spec. The package reads no environment of its own (the client library reads `KUBECONFIG` for the default kubeconfig lookup, and its in-cluster loader reads `KUBERNETES_SERVICE_HOST` and `KUBERNETES_SERVICE_PORT`).
 
 ```ts
 constructor(
@@ -57,13 +57,83 @@ const { name } = await jobs.run({
 })
 
 const status = await jobs.status(name) // { phase: "pending" | "running" | "succeeded" | "failed", createdAt, startedAt, finishedAt, failure, ... }
-const end = await jobs.wait(name, { timeoutMs: 600_000 }) // a failed Job resolves (read end.failure); past the timeout: KUBERNETES_WAIT_TIMEOUT
+const end = await jobs.wait(name, { timeoutMs: 600_000 }) // watches the one Job; a failed Job resolves (read end.failure); past the timeout: KUBERNETES_WAIT_TIMEOUT
 const { pod, text } = await jobs.logs(name, { tailLines: 200, limitBytes: 65_536 })
 await jobs.cancel(name) // foreground deletion; false when the Job was already gone
 const page = await jobs.list({ labelSelector: `tenant=${tenantId}` }) // only Jobs this package created; page.next for the next page
 ```
 
+`wait` reads the Job, then watches that one Job (`fieldSelector=metadata.name=<name>`) from the read's resource version and answers the event that finishes it; when the stream cannot be opened, or ends or errs before the Job does, it polls every `pollIntervalMs` until `timeoutMs`. A Job deleted while waiting rejects with `KUBERNETES_NOT_FOUND`. `JobStatus.uid` is the Job object's `metadata.uid`.
+
 `run` names the Job `<namePrefix>-<8 random characters>` and checks the whole spec before it calls the API: the names (RFC 1123), the label and annotation keys and values (no key under `kubernetes.io` or `k8s.io` but `app.kubernetes.io`), the environment names, the quantities, the mount paths and the image. `status` reads the Job's conditions: `Complete` or `SuccessCriteriaMet` is succeeded, `Failed` or `FailureTarget` is failed with the condition's reason and message, a ready pod is running (an active one on a cluster that does not count ready pods), anything else pending. `logs` reads the newest pod of the Job (`job-name=<name>`), container `job`, at most 1000 lines and 1 MiB by default (10000 and 10 MiB at most) and cuts the text to the byte limit.
+
+## Watching jobs
+
+```ts
+const watch: KubernetesJobWatch = await jobs.watch(
+    { labelSelector: "app.kubernetes.io/name=importer", onError: (error) => logger.warn(error.code) },
+    async ({ type, job }) => { /* type: "added" | "changed" | "finished" | "removed"; job: JobStatus */ },
+)
+watch.state() // { connected, lastEventAt, reconnects, lastError, stopped }
+await watch.stop()
+```
+
+`watch` follows the Jobs this package created (its `app.kubernetes.io/managed-by` label) in the module's namespace, narrowed by `labelSelector`:
+
+- It lists every page first and delivers each Job it finds (`added`, then `finished` for a Job already finished: the consumer is idempotent), then watches from the list's resource version with `allowWatchBookmarks=true`, so nothing between the list and the stream is lost and a bookmark moves the resume point.
+- `added` comes the first time the watch sees a Job, `finished` exactly once per Job per watch when its phase (from `jobStatusOf`) first reads succeeded or failed, `changed` when its status changes otherwise (an object with the same status delivers nothing), `removed` when it is deleted.
+- When a stream ends (the server closes it after `timeoutSeconds`, default 300), fails, answers an `ERROR` event, or stays silent past `timeoutSeconds` plus 30 s (a half-open connection), the watch reopens it from the last resource version after a backoff drawn from [half, all] of `min(maxMs, initialMs * 2^attempt)` (defaults 1000 and 30000; the attempts start over once the API answers). The timer and the random source are the module's `timer` and `random`, so a spec drives them.
+- On 410 Gone (an `ERROR` event or a refused stream: the resource version was compacted) it lists again and diffs against what it knew: a Job that finished while the watch was away gets its `finished`, one that vanished gets `removed` with the last status the watch saw (a Job that finished and was deleted, by `ttlSecondsAfterFinished`, while the watch was away is known only as removed in its last phase).
+- The handler's calls for one Job never overlap and keep their order; different Jobs go on in parallel. A handler that throws or rejects reaches `onError` as `KUBERNETES_HANDLER_FAILED` and the watch goes on; so does every failure it survives (a lost stream, a failed re-list).
+- `watch` resolves once the first list has answered and the stream is asked for. A first list refused for good rejects (`KUBERNETES_OFF` when the module is off, `KUBERNETES_FORBIDDEN`, `KUBERNETES_REJECTED`, a bad option as `KUBERNETES_SPEC_INVALID`); a first list that failed for a while (`KUBERNETES_UNAVAILABLE`, `KUBERNETES_TIMEOUT`) resolves and retries with the backoff, so a booting app does not wait on the cluster.
+- `stop` ends the stream and the timers, waits for a handler call in progress, drops the events not yet delivered, and answers the same promise every time. The module stops every watch when Nest destroys it (`onModuleDestroy`, on `app.close()`).
+
+A watch delivers at least once, and it misses nothing only together with its re-list: between two lists an event can come twice (after a reconnect or a re-list) and a Job deleted while the watch was away is seen only as gone. Use it as an accelerator: on `finished`, only enqueue a durable job of the application keyed by the Kubernetes Job's `uid` and phase, and keep a periodic reconcile by `list` as the safety net. Several replicas of the API may watch at once, so the queue dedupes on that key:
+
+```ts
+@Injectable()
+export class ImportFinishedWatcher implements OnApplicationBootstrap, OnApplicationShutdown {
+    #watch: KubernetesJobWatch | null = null
+
+    constructor(
+        @InjectKubernetesJobs() private readonly jobs: KubernetesJobs,
+        private readonly queue: DurableQueue, // the app's own queue, with a unique key per job
+        private readonly logger: Logger,
+    ) {}
+
+    async onApplicationBootstrap(): Promise<void> {
+        this.#watch = await this.jobs.watch(
+            { labelSelector: "app.kubernetes.io/name=importer", onError: (error) => this.logger.warn(`import watch: ${error.code}`) },
+            async ({ type, job }) => {
+                if (type !== "finished") return
+                // Enqueue only: the queue's unique key makes a repeat (another replica, a reconnect, the reconcile) a no-op.
+                await this.queue.enqueue("import.finished", { name: job.name, phase: job.phase }, { key: `${job.uid}:${job.phase}` })
+            },
+        )
+    }
+
+    /** The safety net, every few minutes: the same enqueue for every finished Job a list shows. */
+    @Cron("*/5 * * * *")
+    async reconcile(): Promise<void> {
+        let next: string | null = null
+        do {
+            const page = await this.jobs.list({ labelSelector: "app.kubernetes.io/name=importer", ...(next === null ? {} : { continueFrom: next }) })
+            for (const job of page.items) {
+                if (job.phase === "succeeded" || job.phase === "failed") await this.queue.enqueue("import.finished", { name: job.name, phase: job.phase }, { key: `${job.uid}:${job.phase}` })
+            }
+            next = page.next
+        } while (next !== null)
+    }
+
+    async onApplicationShutdown(): Promise<void> {
+        await this.#watch?.stop()
+    }
+}
+```
+
+`state()` answers the health of a watch for a readiness check: `connected` while a stream is open, `lastEventAt` (a list, an event or a bookmark), `reconnects`, the `lastError` code of the stream or a list, and `stopped`.
+
+Why the client's `Watch` and not `makeInformer`: the package reads the installed `@kubernetes/client-node` 1.4.0 (`dist/watch.d.ts` and `watch.js`, `dist/informer.d.ts` and `informer.js`, `dist/cache.d.ts` and `cache.js`). `makeInformer` returns a `ListWatch` that does list then watch and re-lists on 410, but on any other error it calls its `error` callbacks and stops (no reconnect, no backoff: the caller must `start()` it again), it never asks for bookmarks, it fires `update` whenever the resource version moves rather than when the status changes, and its callbacks are synchronous fire-and-forget (no order or isolation for an async handler). `Watch.watch(path, queryParams, callback, done)` is the streaming request alone: it forwards every query parameter (so `allowWatchBookmarks`, `timeoutSeconds`, `resourceVersion`, the selectors), hands each line to `callback(type, object)` as parsed JSON (dates as strings, which `jobStatusOf` reads), calls `done(error)` once on an end, an abort or a status other than 200 (an `Error` with `statusCode`), and swallows what `callback` throws. Its 30 s `AbortSignal.timeout` is overwritten by the controller's signal in 1.4.0, so the stream has no client-side timeout: the watch sets `timeoutSeconds` and its own idle check. The list, the diff, the backoff, the 410 handling and the per-Job queues are therefore the package's own, over `Watch` and `listNamespacedJob`.
 
 ## Security defaults
 
@@ -92,7 +162,7 @@ await workloads.restart("deployment", "api") // or "statefulset"
 
 ## Errors
 
-Every failure rejects with a `KubernetesError` (a `DomainError` of `@starci/common`) whose `code` is stable, whose `kind` is the harness `ErrorKind`, with `status` (the HTTP status, or null), `detail` (the API's Status message or the broken rule) and non-secret `context`: `KUBERNETES_OFF`, `KUBERNETES_CONFIG_INVALID`, `KUBERNETES_SPEC_INVALID`, `KUBERNETES_REJECTED` (400, 422), `KUBERNETES_FORBIDDEN` (401, 403), `KUBERNETES_NOT_FOUND` (404, 410), `KUBERNETES_CONFLICT` (409), `KUBERNETES_RATE_LIMITED` (429), `KUBERNETES_TIMEOUT` (`requestTimeoutMs`, 408, 504), `KUBERNETES_WAIT_TIMEOUT`, `KUBERNETES_UNAVAILABLE` (5xx, a refused or dropped connection), `KUBERNETES_UNKNOWN`.
+Every failure rejects with a `KubernetesError` (a `DomainError` of `@starci/common`) whose `code` is stable, whose `kind` is the harness `ErrorKind`, with `status` (the HTTP status, or null), `detail` (the API's Status message or the broken rule) and non-secret `context`: `KUBERNETES_OFF`, `KUBERNETES_CONFIG_INVALID`, `KUBERNETES_SPEC_INVALID`, `KUBERNETES_REJECTED` (400, 422), `KUBERNETES_FORBIDDEN` (401, 403), `KUBERNETES_NOT_FOUND` (404, 410), `KUBERNETES_CONFLICT` (409), `KUBERNETES_RATE_LIMITED` (429), `KUBERNETES_TIMEOUT` (`requestTimeoutMs`, 408, 504), `KUBERNETES_WAIT_TIMEOUT`, `KUBERNETES_UNAVAILABLE` (5xx, a refused or dropped connection), `KUBERNETES_HANDLER_FAILED` (a watch handler threw; only through `onError`), `KUBERNETES_UNKNOWN`.
 
 ## RBAC
 
@@ -106,12 +176,13 @@ const { manifests } = rbacFor({
 })
 ```
 
-One ServiceAccount per component, and a namespaced Role and RoleBinding of the same name; never a ClusterRole, never `*`.
+`jobs:read` already holds `watch` on Jobs; `jobs:watch` is the narrower choice for a watcher. One ServiceAccount per component, and a namespaced Role and RoleBinding of the same name; never a ClusterRole, never `*`.
 
 | capability | rule |
 |---|---|
 | `jobs:run` | `batch` `jobs`: `create` |
 | `jobs:read` | `batch` `jobs`: `get`, `list`, `watch`; `pods`: `get`, `list`, `watch`; `pods/log`: `get` |
+| `jobs:watch` | `batch` `jobs`: `get`, `list`, `watch` (what `status`, `wait`, `list` and `watch` need; nothing on pods, for a component that reads no log) |
 | `jobs:cancel` | `batch` `jobs`: `delete` (the garbage collector removes the pods) |
 | `secrets:write:<name>` | `secrets`: `patch`, `resourceNames: [<name>]` |
 | `workloads:restart:deployment/<name>` | `apps` `deployments`: `patch`, `resourceNames: [<name>]` |

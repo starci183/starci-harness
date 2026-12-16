@@ -9,6 +9,11 @@ import { invalidSpec } from "../errors.ts"
 export type JobsRunCapability = "jobs:run"
 /** Read Jobs and their pods' logs: `get`, `list`, `watch` on `batch/jobs` and `pods`, `get` on `pods/log`. */
 export type JobsReadCapability = "jobs:read"
+/**
+ * Read and watch Jobs alone: `get`, `list`, `watch` on `batch/jobs`, and nothing on pods. What `status`, `wait`, `list` and `watch` need;
+ * narrower than `jobs:read` for a component that never reads a pod's log.
+ */
+export type JobsWatchCapability = "jobs:watch"
 /** Cancel Jobs: `delete` on `batch/jobs` (the garbage collector removes the pods). */
 export type JobsCancelCapability = "jobs:cancel"
 /** Write and remove keys of one Secret: `patch` on that Secret alone. */
@@ -22,6 +27,7 @@ export type StatefulSetRestartCapability = `workloads:restart:statefulset/${stri
 export type RbacCapability =
     | JobsRunCapability
     | JobsReadCapability
+    | JobsWatchCapability
     | JobsCancelCapability
     | SecretsWriteCapability
     | DeploymentRestartCapability
@@ -145,6 +151,7 @@ const rulesOf = (capability: RbacCapability): readonly CapabilityRule[] => {
             { apiGroup: "", resource: "pods/log", verbs: ["get"], resourceName: null },
         ]
     }
+    if (capability === "jobs:watch") return [{ apiGroup: "batch", resource: "jobs", verbs: ["get", "list", "watch"], resourceName: null }]
     if (capability === "jobs:cancel") return [{ apiGroup: "batch", resource: "jobs", verbs: ["delete"], resourceName: null }]
     if (capability.startsWith("secrets:write:")) {
         return [{ apiGroup: "", resource: "secrets", verbs: ["patch"], resourceName: subdomain("secrets:write name", capability.slice("secrets:write:".length)) }]

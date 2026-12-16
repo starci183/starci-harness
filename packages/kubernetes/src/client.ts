@@ -1,4 +1,4 @@
-import { AppsV1Api, BatchV1Api, CoreV1Api, KubeConfig } from "@kubernetes/client-node"
+import { AppsV1Api, BatchV1Api, CoreV1Api, KubeConfig, Watch } from "@kubernetes/client-node"
 import { KUBERNETES_ERROR_CODES, KubernetesError } from "./errors.ts"
 import type { KubernetesConnection } from "./kubernetes.options.ts"
 
@@ -11,11 +11,18 @@ export type CoreApi = Pick<CoreV1Api, "listNamespacedPod" | "readNamespacedPodLo
 /** The calls of `apps/v1` this package makes: patch a Deployment or a StatefulSet. */
 export type AppsApi = Pick<AppsV1Api, "patchNamespacedDeployment" | "patchNamespacedStatefulSet">
 
+/**
+ * The client's streaming primitive: one `GET ...?watch=true` request whose lines reach `callback` as `(type, object)` and whose end, abort
+ * or failure reaches `done` once. The package watches Jobs through it and nothing else.
+ */
+export type WatchApi = Pick<Watch, "watch">
+
 /** The API clients of the package: the provider boundary a spec replaces. Nothing else of the client library is reachable. */
 export interface KubernetesApis {
     readonly batch: JobsApi
     readonly core: CoreApi
     readonly apps: AppsApi
+    readonly watch: WatchApi
 }
 
 const off = (): Promise<never> => Promise.reject(new KubernetesError(KUBERNETES_ERROR_CODES.Off, { detail: "the Kubernetes module is registered with connection off" }))
@@ -25,6 +32,7 @@ export const offApis = (): KubernetesApis => ({
     batch: { createNamespacedJob: off, readNamespacedJob: off, listNamespacedJob: off, deleteNamespacedJob: off },
     core: { listNamespacedPod: off, readNamespacedPodLog: off, patchNamespacedSecret: off },
     apps: { patchNamespacedDeployment: off, patchNamespacedStatefulSet: off },
+    watch: { watch: off },
 })
 
 /** The clients over a loaded configuration. */
@@ -32,6 +40,7 @@ export const apisOf = (config: KubeConfig): KubernetesApis => ({
     batch: config.makeApiClient(BatchV1Api),
     core: config.makeApiClient(CoreV1Api),
     apps: config.makeApiClient(AppsV1Api),
+    watch: new Watch(config),
 })
 
 /**

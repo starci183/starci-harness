@@ -34,6 +34,7 @@ describe("jobStatusOf", () => {
         const status = jobStatusOf(job({ startTime: started, completionTime: ended, succeeded: 1, conditions: [{ type: "Complete", status: "True", lastTransitionTime: ended }] }), "jobs")
         assert.deepEqual(status, {
             name: "import-abcdefgh",
+            uid: "",
             namespace: "jobs",
             phase: "succeeded",
             createdAt: created,
