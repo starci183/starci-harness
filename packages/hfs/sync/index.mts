@@ -25,7 +25,6 @@ import { coverageBar } from '../runtime/scripts/gates/sonar-gate.mjs';
 import { tierComponentId, tierScopes, type TierScope } from '../runtime/scripts/hfs/coverage-tiers.mjs';
 import { codecovPaths, coverageComponents, coverageScope, declaredPackageScopes, jestCoverage, packageComponents, packagesCoverage, sonarCoverageExclusions, type PackagesCoverage } from '../runtime/scripts/hfs/coverage-scope.mjs';
 import { restDoorVariables } from './rest-doors.mjs';
-import { grammarLintDependencyEdits, type DeclarationEdit } from './grammar-lint-dependency.mjs';
 import { APP_SCOPE, SIDES, declaredAppSides, loadSlotManifest, presenceOf, resolveAppDeclaration, sideDeclared, type ProjectSide, type RepoView } from '../runtime/scripts/hfs/slots.mjs';
 import type { AppRepo } from '../runtime/scripts/hfs/slot-app-view.mjs';
 import type { Slot, SlotManifest } from '../runtime/scripts/hfs/manifest-shape.mjs';
@@ -966,14 +965,6 @@ export function guardedWrites(root: string, targets: readonly RenderedTarget[], 
   return [...writes, ...retired.map((file): GuardedWrite => ({ path: file, group: RETIRED_GROUP, text: null }))];
 }
 
-/** The declaration edits sync makes for the app's active hfs.json choices (e.g. matching the Grammar lint package) and any loose-check notices (R103). */
-export function upgradeEdits(root: string): { edits: DeclarationEdit[]; notices: string[] } {
-  const read = (relative: string): string | null => {
-    try { return fs.readFileSync(path.join(root, relative), 'utf8'); } catch { return null; }
-  };
-  return { edits: grammarLintDependencyEdits(read), notices: looseCheckNotices(root) };
-}
-
 /** `starci app sync [--execute] [--cwd <dir>]` at the app root: the dry run reports drift, --execute writes; returns 0 clean, 1 drift, 2 usage. */
 function syncOptions(argv: readonly string[]): { write: boolean; cwdAt: number } | null {
   const write = argv.includes('--execute');
@@ -1022,11 +1013,7 @@ export async function runSync(argv: string[], { cwd = process.cwd(), out = (line
   const { write, cwdAt } = options;
   const root = cwdAt >= 0 ? path.resolve(cwd, argv[cwdAt + 1] as string) : cwd;
   try {
-    // Apply declaration edits that follow active hfs.json choices (e.g. matching the Grammar lint package) and report loose checks (R103).
-    const { edits: declared, notices: upgradeNotices } = upgradeEdits(root);
-    for (const notice of upgradeNotices) out(notice);
-    if (write) for (const edit of declared) { fs.mkdirSync(path.dirname(path.join(root, edit.path)), { recursive: true }); fs.writeFileSync(path.join(root, edit.path), edit.content); out(`wrote ${edit.path} (${edit.reason})`); }
-    else for (const edit of declared) out(`HFS_SYNC_DRIFT ${edit.path}: ${edit.reason}; run "npx --no-install starci app sync --execute"`);
+    for (const notice of looseCheckNotices(root)) out(notice);
     const notices: string[] = [];
     const { targets } = await renderRepo(root, { presets, parseYaml, notices });
     const stackFacts = readDeclaredStack(root, { parseYaml });
@@ -1053,7 +1040,7 @@ export async function runSync(argv: string[], { cwd = process.cwd(), out = (line
       out(`starci app sync: ${written.length} written, ${free.length - written.length} already in sync${holds.size ? `, ${holds.size} held` : ''}`);
       return held.length || lockFailed ? 1 : 0;
     }
-    return Math.max(reportSyncCheck(root, targets, out, retired), declared.length ? 1 : 0);
+    return reportSyncCheck(root, targets, out, retired);
   } catch (error) {
     if (!(error instanceof SyncError)) throw error;
     out(error.message);

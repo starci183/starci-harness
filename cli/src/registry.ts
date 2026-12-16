@@ -22,7 +22,6 @@ import { appAddVerb } from "./core/app/add.js"
 import { appCheckVerb } from "./core/app/check.js"
 import { appArtifactVerb } from "./core/app/artifact.js"
 import { appCiVerb } from "./core/app/ci.js"
-import { appCodemodVerb } from "./core/app/codemod.js"
 import { appStacksVerb } from "./core/app/stacks.js"
 import { appAuditVerb } from "./core/app/audit.js"
 import { auditCycleVerb, auditRunVerb, auditStatusVerb } from "./core/app/ui-audit.js"
@@ -39,7 +38,6 @@ import { appAlertsVerb } from "./core/app/alerts.js"
 import { appSecretVerb } from "./core/app/secret.js"
 import { appStackVerb } from "./core/app/stack.js"
 import { appSyncVerb } from "./core/app/sync.js"
-import { appUpgradeVerb } from "./core/app/upgrade.js"
 import { appSlotVerb } from "./core/app/slot.js"
 import { appWorldVerb } from "./core/app/world.js"
 import { projectParkVerb } from "./core/project/park.js"
@@ -195,7 +193,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     appCheckVerb,
     appArtifactVerb,
     appCiVerb,
-    appCodemodVerb,
     appStacksVerb,
     appCoverageVerb,
     appAuditVerb,
@@ -215,7 +212,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     appSlotVerb,
     appStackVerb,
     appSyncVerb,
-    appUpgradeVerb,
     appWorldVerb,
     seatStartVerb,
     projectRetireVerb,

@@ -16,8 +16,7 @@ enum `<Capability>ErrorCode`, one exhaustive `<CAPABILITY>_ERROR_KINDS: Record<C
 `ErrorsModule.register({ kinds })`. No per-case class, no `exceptions/` folder, no status on an error. A root workspace package
 ([PROJECT-3](../../project/README.md#project-3-an-apps-shared-code-lives-in-root-workspace-packages)) cannot import `platform/errors`, so it
 imports `DomainError` from `@starci/common` and every error it throws derives from it, as does the error of every `@starci` package
-(`AuthError`, `MailError`, `TestWorldError`): the lint recognises a coded error by where the class is declared, never by its name. An app rendered
-with its own `DomainError` moves onto the package with `starci app codemod common-base`.
+(`AuthError`, `MailError`, `TestWorldError`): the lint recognises a coded error by where the class is declared, never by its name.
 
 Why: a code enum with a `Record` table makes the compiler prove every code has a kind, and the policy stays with the
 capability that decides it.

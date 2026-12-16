@@ -1,5 +1,5 @@
 // The canonical spellings of the app verbs, proven through `main`: scaffold --cwd, add service|spec|image, check --staged, sync (dry by
-// default, --execute writes), slot, world, upgrade (dry by default, --execute applies), lint --json --out, codemod --execute --out --json,
+// default, --execute writes), slot, world, lint --json --out,
 // the managed hook and scripts that call them, and that an old spelling is an unknown verb or flag (exit 2, nothing written).
 import test from 'node:test';
 import type { TestContext } from 'node:test';
@@ -153,35 +153,6 @@ test('world dispatches up, down and status to the installed test-world cli, on a
   assert.match(none.err, /needs @starci\/test-world installed in the app/);
 });
 
-test('upgrade is dry by default and --execute applies', async (t) => {
-  const root = temp(t, 'hfs-canonical-upgrade-');
-  const declaration = { hfs: 3, kind: 'app', project: 'shop', sides: { be: { apps: [{ name: 'core', kind: 'api' }, { name: 'cli', kind: 'cli' }], kinds: ['api', 'cli'], connections: [{ name: 'core', envPrefix: 'CORE_DB', owner: 'core', isolation: 'database' }] }, fe: { apps: [{ name: 'landing', kind: 'next' }], reads: ['be/contracts/'] } }, databases: { core: { schema: 'public', apps: ['core'] } } };
-  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify(declaration));
-  const tools = ['@nestjs/testing', '@starci/jest-preset', '@starci/test-world', '@types/jest', 'jest', 'ts-jest'];
-  fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: 'shop', devDependencies: Object.fromEntries(tools.map((name) => [name, '1.0.0'])) }));
-  const dry = await run(['upgrade'], { cwd: root });
-  assert.equal(dry.code, 0, dry.err);
-  assert.match(dry.out, /starci app upgrade: 8 steps planned; no file written\n$/);
-  assert.equal(fs.existsSync(path.join(root, 'be')), false);
-  const applied = await run(['upgrade', '--execute'], { cwd: root });
-  assert.equal(applied.code, 0, applied.err);
-  assert.match(applied.out, /starci app upgrade --execute: 8 steps applied\n$/);
-  assert.equal(fs.existsSync(path.join(root, 'be/src/tests/world/test-world.config.ts')), true);
-});
-
-test('codemod takes --execute, --out and --json', async (t) => {
-  const root = temp(t, 'hfs-canonical-codemod-');
-  fs.mkdirSync(path.join(root, 'fe'));
-  const executed = await run(['codemod', 'spacing-roles', '--execute', '--json', '--out', 'migration.json'], { cwd: root });
-  assert.deepEqual([executed.code, executed.err], [0, '']);
-  const report = JSON.parse(fs.readFileSync(path.join(root, 'migration.json'), 'utf8'));
-  assert.equal(report.write, true);
-  assert.equal(executed.out, fs.readFileSync(path.join(root, 'migration.json'), 'utf8'));
-  const dry = await run(['codemod', 'spacing-roles'], { cwd: root });
-  assert.equal(dry.code, 0, dry.err);
-  assert.match(dry.out, /Dry run/);
-});
-
 test('an old spelling is an unknown verb or flag: exit 2, nothing written or misread', async (t) => {
   const root = await scaffolded(t);
   const properties = path.join(root, 'sonar-project.properties');
@@ -189,8 +160,8 @@ test('an old spelling is an unknown verb or flag: exit 2, nothing written or mis
   fs.writeFileSync(properties, drifted);
   const before = files(root);
   for (const argv of [['explain', 'hfs.json'], ['hygiene'], ['new', 'image'], ['sonar'], ['sonar', '--write'], ['stack', 'up'],
-    ['sync', '--write'], ['sync', '--check'], ['lint', '--format', 'json'], ['lint', '--sonar', 'r.json'], ['upgrade', '--plan'],
-    ['codemod', 'spacing-roles', '--write'], ['codemod', 'spacing-roles', '--report', 'r.json'], ['scaffold', 'again', '--into', 'x']]) {
+    ['sync', '--write'], ['sync', '--check'], ['lint', '--format', 'json'], ['lint', '--sonar', 'r.json'], ['upgrade'],
+    ['codemod'], ['scaffold', 'again', '--into', 'x']]) {
     const result = await run(argv, { cwd: root, stackMain: async () => { throw new Error('the test world must not run'); } });
     assert.equal(result.code, 2, `${argv.join(' ')}: ${result.out}${result.err}`);
   }

@@ -16,7 +16,7 @@ refuse a CLI whose requirement or locked copy of one differs from its pin in `co
 **Which CLI judges an app.** `starci app ...` runs the `@starci/hfs` of the CLI that carries it, so the templates, rules and pins it writes and demands
 are that CLI's version's. An app pins its CLI (`starci-harness` in its `package.json`), and its hooks run that copy (`npx --no-install starci`, `node node_modules/starci-harness/dist/main.js`);
 a PATH copy, another worktree's build or a lane whose `node_modules` is stale is another version, and `sync`, `app check` and the pre-push gate then disagree. When the CLI's version is not the app's
-exact pin, or the `@starci/hfs` it loaded is not the one it requires, `starci app check|sync|audit|coverage|emit|codemod|release|ci` prints `HFS_CLI_HFS_SKEW` (`core/app/skew.ts`) and
+exact pin, or the `@starci/hfs` it loaded is not the one it requires, `starci app check|sync|audit|coverage|emit|release|ci` prints `HFS_CLI_HFS_SKEW` (`core/app/skew.ts`) and
 refuses the writes (`sync --execute`, `check --fix`) with exit 2 unless `STARCI_ALLOW_CLI_SKEW=1`; the cure is `npm ci` and `npx --no-install starci <verb>` from the app.
 
 ## Source layout
@@ -41,8 +41,8 @@ src/
 
   | meaning | flag |
   |---|---|
-  | do it for real | `--execute`. Every effect is dry by default: a generator's write (`app sync`, `app codemod`, `app upgrade`, `contexts anatomy`) and a remote write (`app ci secret set`, `app ci var set`, `app secret recipients --add/--remove`) included. A generator's dry run reports drift and exits 1 on it, so no verb has a `--check` mode |
-  | machine output | `--json`; `--format` only where a second, non-JSON format exists (the codemod's markdown report) |
+  | do it for real | `--execute`. Every effect is dry by default: a generator's write (`app sync`, `contexts anatomy`) and a remote write (`app ci secret set`, `app ci var set`, `app secret recipients --add/--remove`) included. A generator's dry run reports drift and exits 1 on it, so no verb has a `--check` mode |
+  | machine output | `--json`; `--format` only where a second, non-JSON format exists |
   | seconds to wait | `--timeout <s>`. Every duration is in seconds; `--wait <s>` is only a block-until loop, `--retry <s>` a retry interval |
   | an exact commit | `--sha <sha>`; `--base <ref>` is a comparison base, `--ref <name>` a ref name |
   | a unit `<env>/<stack>` of `.starcistacks` (environment dev, staging or prod; a bare environment when it holds one stack) | `--env <env>/<stack>`, required by every effect verb |

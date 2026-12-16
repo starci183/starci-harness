@@ -67,7 +67,7 @@ extra and its module overrides `static register` to add providers and exports; t
 one legal cross-module import is a transport module importing its own feature's application module. No `@Global()`,
 no `new` of a provider, no module-level `let`, one module per file.
 
-The helper states the types of every name it returns, so the definition is a surface R368 accepts without a `Host` type and re-exports, and one line that two modules cannot make a clone (R21). A definition written with `ConfigurableModuleBuilder` is rewritten by `starci app codemod module-definition`.
+The helper states the types of every name it returns, so the definition is a surface R368 accepts without a `Host` type and re-exports, and one line that two modules cannot make a clone (R21).
 
 Why: a stateful module imported by two consumers is two instances (two pools, two clients); registering it once at the
 root makes globality a composition decision.

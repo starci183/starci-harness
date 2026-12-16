@@ -88,7 +88,7 @@ export const rules = {
     "no-ambient-id": noAmbientId,
 } satisfies Rules
 
-/** Starts at error: no baseline exists, and the repositories' fix lanes clear the debt with an Ids codemod. */
+/** Starts at error: no baseline exists, and apps supply ids through the injected Ids port. */
 export const recommended: Recommended = {
     "starci-be/no-ambient-id": "error",
 }

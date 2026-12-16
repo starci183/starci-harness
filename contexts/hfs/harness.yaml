@@ -46,7 +46,7 @@ slots:
       - "packages/grammar/**/*.snap.json"
       - "packages/grammar/**/{specs,spec,tests,test,__tests__,e2e,proof}/"
       - "packages/grammar/**/{jest,vitest,playwright}.config.*"
-      - "packages/grammar/tsconfig.{specs,spec,test,tests,codemods-spec}.json"
+      - "packages/grammar/tsconfig.{specs,spec,test,tests}.json"
     presence: forbidden
     holds: >-
       a spec, test, snapshot, test folder or test-runner config in the Grammar package, with no exception. The owner, 2026-11-26:
@@ -433,7 +433,7 @@ slots:
     rule: every package is TypeScript source built to JavaScript
   - id: packages.hfs-source
     path:
-      - "packages/hfs/{audit,cache,ci,codemod,coverage,data,db,desktop,emit,lint,release,report,scaffold,scripts,stack,sync,uiaudit,upgrade}/**/*.{mts,cts}"
+      - "packages/hfs/{audit,cache,ci,coverage,data,db,desktop,emit,lint,release,report,scaffold,scripts,stack,sync,uiaudit}/**/*.{mts,cts}"
       - packages/hfs/src/main.mts
       - packages/hfs/vendor-types.d.mts
     presence: optional
@@ -446,14 +446,6 @@ slots:
     presence: optional
     holds: the grammar's build tools (build stamp, clean, CSS copy, the static checks, the proximity audit, the media fixtures), TypeScript typechecked by tsconfig.scripts.json
     rule: every package is TypeScript
-  - id: packages.grammar-codemods
-    path:
-      - packages/grammar/codemods/index.mts
-      - "packages/grammar/codemods/v*/*.mts"
-      - "packages/grammar/codemods/v*/fixtures/{before,after}/**/*.{ts,tsx}"
-    presence: optional
-    holds: the Grammar's codemods, one folder per release that changes an app-facing API, named after its version (v0540 for 0.54.0), with its before/after fixtures; shipped as @starci/grammar/codemods and run by `starci app codemod`
-    rule: contexts/grammars/contributing.md "Codemods"
   - id: packages.grammar-ext-demo
     path:
       - "packages/grammar/ext-demo/graph/{index.html,*.tsx,*.css,vite.config.ts}"

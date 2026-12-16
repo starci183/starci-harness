@@ -690,8 +690,8 @@ preset's merge one record at a time, so the parent holds about three times the r
 - **Scaffold.** `app scaffold` writes the templates above and no cache; the app's first check builds it in full. Its first commit, a root commit that carries no cache,
   is pushed as it is (the bootstrap push of [branches.md](branches.md) PROJECT-BRANCH-1, `main` and `dev` at that commit): it pushes no record, so the push gate refuses nothing for it
   (`pristineFirstCommit`, `packages/hfs/cache/freshness.mts`), CI runs it in full, and the cache the hook's run wrote is the first commit on `dev`.
-- **Adoption.** `app sync --execute` and `app upgrade` bring an existing app the same templates and never create,
-  move or delete cache records; its first run after them is full and writes the folder, which the developer commits.
+- **Adoption.** `app sync --execute` brings an existing app the same templates and never creates,
+  moves or deletes cache records; its first run after it is full and writes the folder, which the developer commits.
 
 ## The law
 

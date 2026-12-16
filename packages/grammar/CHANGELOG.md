@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.76 - 2026-12-16
+
+- Ship component, theme and story entry points only in the package exports and build.
+
 ## 0.64.75 - 2026-12-15
 
 - Use plain StarCi identifiers in build stamps and theme hook declarations.
