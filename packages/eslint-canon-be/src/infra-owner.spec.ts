@@ -24,6 +24,7 @@ const HTTP = at("src/modules/platform/http/http.client.ts")
 const RETRY = at("src/modules/platform/retry/retry.service.ts")
 const EVENT_BUS = at("src/modules/platform/event-bus/event-bus.service.ts")
 const QUEUE = at("src/modules/platform/queue/queue.service.ts")
+const JOBS = at("src/modules/platform/jobs/jobs.service.ts")
 const REALTIME = at("src/modules/platform/realtime/event-stream.mapper.ts")
 const LOGGING = at("src/modules/platform/logging/logging.service.ts")
 const CLOCK = at("src/modules/platform/clock/clock.service.ts")
@@ -47,6 +48,8 @@ test("the table comes from the slot manifest and nothing else", () => {
     const table = fixtureHfs().ruleParams.infraOwners
     assert.deepEqual(table.fetch, ["platform/http"])
     assert.deepEqual(table["@nestjs/config"], [])
+    assert.deepEqual(table["@nestjs/schedule"], [])
+    assert.deepEqual(table.cron, [])
     const bare = canonRuleTester({ languageOptions: { parser: tsParser, ecmaVersion: 2022, sourceType: "module" } })
     assert.throws(() => bare.run("infra-import-owner", infraImportOwner, { valid: [{ filename: DOMAIN, code: "export const a = 1" }], invalid: [] }), /settings\.starci\.hfs/)
 })
@@ -147,13 +150,17 @@ test("infra-import-owner: each raw library is used only by its owner", () => {
                 { filename: DOMAIN, code: `import { EventEmitter2 } from "@nestjs/event-emitter"\nexport { EventEmitter2 }`, errors: [{ messageId: "nowhere" }] },
                 { filename: DOMAIN, code: `import { EventEmitter2 } from "eventemitter2"
     export { EventEmitter2 }`, errors: [{ messageId: "nowhere" }] },
-                // the schedule package belongs to platform/jobs alone (its tick scheduler, R335): everywhere else it is foreign
+                // @nestjs/schedule and cron are owned nowhere: recurring work runs through BullMQ job schedulers of platform/queue
+                { filename: JOBS, code: `import { ScheduleModule } from "@nestjs/schedule"
+    export { ScheduleModule }`, errors: [{ messageId: "nowhere" }] },
+                { filename: JOBS, code: `import { CronJob } from "cron"
+    export { CronJob }`, errors: [{ messageId: "nowhere" }] },
                 { filename: QUEUE, code: `import { Cron } from "@nestjs/schedule"
-    export { Cron }`, errors: [{ messageId: "foreign" }] },
+    export { Cron }`, errors: [{ messageId: "nowhere" }] },
                 { filename: DOMAIN, code: `import { ScheduleModule } from "@nestjs/schedule"
-    export { ScheduleModule }`, errors: [{ messageId: "foreign" }] },
+    export { ScheduleModule }`, errors: [{ messageId: "nowhere" }] },
                 { filename: DOMAIN, code: `import { CronJob } from "cron"
-    export { CronJob }`, errors: [{ messageId: "foreign" }] },
+    export { CronJob }`, errors: [{ messageId: "nowhere" }] },
                 // bullmq and its nest wrapper belong to platform/queue alone
                 { filename: DOMAIN, code: `import { BullModule } from "@nestjs/bullmq"
     export { BullModule }`, errors: [{ messageId: "foreign" }] },

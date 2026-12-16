@@ -109,6 +109,12 @@ export interface AppSourceFacts {
   runtimeExample: boolean; files: string[]; read: (file: string) => string; workPresent: boolean; hasImage: (file: string) => boolean;
   hasBrandStatics: boolean; // the repository holds statics/brand/, the shared brand a package bakes into its seed (package.static.from: ../../statics/brand/<name>)
   hasContracts: boolean; // the back end holds be/contracts/ (a back end that emits no contract has none)
+  /** True when the repository holds a root `db/` folder (migrations and bootstrap SQL). */
+  hasDb?: boolean;
+  /** True when the repository holds `.starcistacks/application-stacks.yaml`. */
+  hasStackManifest?: boolean;
+  /** Tracked seed folders under `.starcistacks/` (`.starcistacks/seeds` and `.starcistacks/<level>/<stack>/seeds`), sorted. */
+  cliSeedPaths?: readonly string[];
   /** The root workspace packages of the app: the names of the folders of packages/ that hold a package.json and a src/, sorted. */
   rootPackages?: readonly string[];
   /** The root packages whose `src/` holds a `*.spec.ts`, a subset of rootPackages: their specs run in the unit run, measured or not. */
@@ -414,6 +420,28 @@ export function appDefaultLocale(root: string): string | null {
   return null;
 }
 
+/** Tracked seed folders under `.starcistacks/` (shared `.starcistacks/seeds` and unit-scoped `.starcistacks/<level>/<stack>/seeds`), sorted. */
+function cliSeedPathsOf(root: string): string[] {
+  const stacksDir = path.join(root, '.starcistacks');
+  if (!fs.existsSync(stacksDir)) return [];
+  const found: string[] = [];
+  if (fs.existsSync(path.join(stacksDir, 'seeds'))) found.push('.starcistacks/seeds');
+  let levels: fs.Dirent[];
+  try { levels = fs.readdirSync(stacksDir, { withFileTypes: true }); } catch { return found; }
+  for (const level of levels) {
+    if (!level.isDirectory() || level.name === 'seeds' || level.name === 'images') continue;
+    let stacks: fs.Dirent[];
+    try { stacks = fs.readdirSync(path.join(stacksDir, level.name), { withFileTypes: true }); } catch { continue; }
+    for (const stack of stacks) {
+      if (!stack.isDirectory()) continue;
+      if (fs.existsSync(path.join(stacksDir, level.name, stack.name, 'seeds'))) {
+        found.push(`.starcistacks/${level.name}/${stack.name}/seeds`);
+      }
+    }
+  }
+  return found.sort(byCodeUnit);
+}
+
 export function appSource(root: string, { parseYaml, notices }: { parseYaml?: ParseYaml | undefined; notices?: string[] | undefined } = {}): AppSourceFacts {
   const files: string[] = [];
   const walk = (dir: string): void => {
@@ -432,7 +460,7 @@ export function appSource(root: string, { parseYaml, notices }: { parseYaml?: Pa
       const scope = declaredPackageScopes((file) => { try { return fs.readFileSync(path.join(root, file), 'utf8'); } catch { return null; } })(folder);
       return scope === null ? [] : [[folder, scope]];
     })),
-    workPresent: fs.existsSync(path.join(root, '.starciwork')), hasContracts: fs.existsSync(path.join(root, 'be', 'contracts')), hasBrandStatics: fs.existsSync(path.join(root, 'statics', 'brand')), hasImage: (file: string) => isFile(path.join(root, file), { followLinks: false }),
+    workPresent: fs.existsSync(path.join(root, '.starciwork')), hasContracts: fs.existsSync(path.join(root, 'be', 'contracts')), hasBrandStatics: fs.existsSync(path.join(root, 'statics', 'brand')), hasDb: fs.existsSync(path.join(root, 'db')), hasStackManifest: isFile(path.join(root, '.starcistacks', 'application-stacks.yaml'), { followLinks: false }), cliSeedPaths: cliSeedPathsOf(root), hasImage: (file: string) => isFile(path.join(root, file), { followLinks: false }),
     stack: readDeclaredStack(root, { parseYaml }), quality: readDeclaredQuality(root, { parseYaml }),
     badges: readDeclaredBadges(root, { parseYaml, notices }),
     defaultLocale: appDefaultLocale(root),
@@ -575,7 +603,7 @@ const IMAGE_TEMPLATE: Readonly<Record<string, string>> = Object.freeze({ api: 'b
  * them and the be contracts only when the fe side reads them and the back end holds them (`source.hasContracts`: a back end that emits no
  * contract has no be/contracts/, and a COPY of a missing folder fails the image build), so each COPY names a folder the app has.
  */
-export function imageFiles(app: ResolvedApp, source?: Partial<Pick<AppSourceFacts, 'hasImage' | 'hasContracts' | 'hasBrandStatics'>>): { path: string; content: string }[] {
+export function imageFiles(app: ResolvedApp, source?: Partial<Pick<AppSourceFacts, 'hasImage' | 'hasContracts' | 'hasBrandStatics' | 'hasDb' | 'hasStackManifest' | 'cliSeedPaths'>>): { path: string; content: string }[] {
   const side = app.sides.fe;
   const contracts = (side.reads ?? []).includes('be/contracts/') && source?.hasContracts === true;
   const inputs = [...(opensPackages(side) ? ['fe/packages'] : []), ...(contracts ? ['be/contracts'] : [])];
@@ -586,11 +614,18 @@ export function imageFiles(app: ResolvedApp, source?: Partial<Pick<AppSourceFact
   // hfs.json marks the repository root, the only place a package may read a shared folder from, so every image build holds it, and statics/brand when the repository
   // has it: the canon root inputs R461 (rules/image-inputs.mts) asks of every image that builds a workspace.
   const copyRootInputs = IMAGE_ROOT_INPUTS.filter(input => input === 'hfs.json' || source?.hasBrandStatics === true).map(input => `COPY ${input} ${input}\n`).join('');
+  // Runtime inputs for the cli image: stack manifest, db migrations/bootstrap, and tracked SQL seed folders present on disk.
+  const cliRuntimeInputs = [
+    ...(source?.hasStackManifest === true ? ['.starcistacks/application-stacks.yaml'] : []),
+    ...(source?.hasDb === true ? ['db'] : []),
+    ...(source?.cliSeedPaths ?? []),
+  ];
+  const copyCliRuntimeInputs = cliRuntimeInputs.map(input => `COPY --chown=node:node ${input} ${input}`).join('\n');
   // Rendering a new file cannot depend on its existence. CI still discovers only images already on disk.
   const entries = imageEntries(app, { hasImage: () => true }).map(({ side: which, entry: item }) => ({ side: which, item }));
   return entries.map(({ side: which, item }) => {
     const template = IMAGE_TEMPLATE[item.kind];
-    const vars: Record<string, string> = { project: app.project, app: item.name, nodeImage: NODE_IMAGE, port: DEFAULT_PORT, copyInputs, copyBeInputs, copyRootInputs };
+    const vars: Record<string, string> = { project: app.project, app: item.name, nodeImage: NODE_IMAGE, port: DEFAULT_PORT, copyInputs, copyBeInputs, copyRootInputs, copyCliRuntimeInputs };
     return { path: dockerfilePath(which, item.name), content: render(readBundled(`${template}/Dockerfile`), vars) };
   });
 }

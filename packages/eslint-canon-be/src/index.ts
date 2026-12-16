@@ -23,7 +23,6 @@ import { recommended as authPassportRecommended, rules as authPassportRules } fr
 import { recommended as noRawSqlRecommended, rules as noRawSqlRules } from "./no-raw-sql.ts"
 import { recommended as entityBaseRecommended, rules as entityBaseRules } from "./entity-base.ts"
 import { recommended as eventBusShapeRecommended, rules as eventBusShapeRules } from "./event-bus-shape.ts"
-import { recommended as jobsSchedulerRecommended, rules as jobsSchedulerRules } from "./jobs-scheduler.ts"
 import { recommended as ambientIdRecommended, rules as ambientIdRules } from "./ambient-id.ts"
 import { recommended as appCompositionRecommended, rules as appCompositionRules } from "./app-composition.ts"
 import { recommended as asyncDisciplineRecommended, rules as asyncDisciplineRules } from "./async-discipline.ts"
@@ -103,7 +102,6 @@ const CONTRIBUTIONS: Contribution[] = [
     { law: "no-raw-sql", rules: noRawSqlRules, recommended: noRawSqlRecommended },
     { law: "entity-base", rules: entityBaseRules, recommended: entityBaseRecommended },
     { law: "event-bus-shape", rules: eventBusShapeRules, recommended: eventBusShapeRecommended },
-    { law: "jobs-scheduler", rules: jobsSchedulerRules, recommended: jobsSchedulerRecommended },
     { law: "ambient-id", rules: ambientIdRules, recommended: ambientIdRecommended },
     { law: "app-composition", rules: appCompositionRules, recommended: appCompositionRecommended },
     { law: "async-discipline", rules: asyncDisciplineRules, recommended: asyncDisciplineRecommended },

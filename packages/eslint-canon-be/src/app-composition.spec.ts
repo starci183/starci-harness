@@ -153,7 +153,7 @@ declare module "@nestjs/common" {
     type Provider = Type<unknown> | { provide: string | symbol; useClass: Type<unknown> } | { provide: string | symbol; useValue: unknown }
 }
 interface Schedule { readonly queue: string; readonly id: string; readonly everyMs: number }
-interface QueueSchedulerDefinition { readonly queue: string; readonly id: string; readonly everyMs: number }
+type QueueSchedulerDefinition = { readonly queue: string; readonly id: string; readonly everyMs: number } | { readonly queue: string; readonly id: string; readonly cron: string }
 `
 
 test(`R265 refuses all seven composition bypasses and accepts typed groups`, () => {
@@ -219,6 +219,7 @@ export default function area(): Array<Type<unknown> | DynamicModule> { return [C
 export const ports: Provider[] = [{ provide: "APPROVAL", useClass: Adapter }]`),
               example(GROUP, 'export const schedules: Schedule[] = [{ queue: "billing", id: "tick", everyMs: 1000 }]'),
               example(GROUP, 'export const schedules: ReadonlyArray<QueueSchedulerDefinition> = [{ queue: "billing", id: "tick", everyMs: 1000 }]'),
+              example(GROUP, 'export const schedules: ReadonlyArray<QueueSchedulerDefinition> = [{ queue: "billing", id: "nightly", cron: "0 0 * * *" }]'),
               // an area's catalogs, which platform.ts spreads into ErrorsModule and I18nModule: typed error-kind tables and message bundles
               example(GROUP, `import type { ErrorKind } from "@modules/platform/errors"
 enum BillingErrorCode { Declined = "BILLING_DECLINED", Missing = "BILLING_MISSING" }
@@ -253,6 +254,7 @@ export const billingMessages: MessageBundle[] = [BILLING_MESSAGES]`),
               example(ENV, 'export const table = { billing: { queue: "billing", id: "tick", everyMs: 1000 } }', "outside"),
               example(OPTIONS, 'declare const ticks: ReadonlyArray<QueueSchedulerDefinition>\nexport const table = ticks', "outside"),
               example(MAIN, 'const ticks: ReadonlyArray<QueueSchedulerDefinition> = [{ queue: "billing", id: "tick", everyMs: 1000 }]', "outside"),
+              example(MAIN, 'const nightly: ReadonlyArray<QueueSchedulerDefinition> = [{ queue: "billing", id: "nightly", cron: "0 0 * * *" }]', "outside"),
               // CE7: bootstrap lists are composition too.
               example(MAIN, '@Module({}) class Core {}\nexport const dependencies = [Core]', "outside"),
               example(MAIN, 'declare const dependencies: Type<unknown>[]\nconst all = [...dependencies]', "outside"),

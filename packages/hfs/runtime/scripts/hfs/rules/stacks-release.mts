@@ -203,19 +203,34 @@ function inSchedulerPosition(node: Parsed) {
   return Boolean(list) && ts.isPropertyAssignment(list) && list.name.getText() === 'schedulers';
 }
 
+const CRON_FIELD = /^[0-9*,/-]+$/;
+const isFiveFieldCron = (value: unknown): value is string => {
+  if (!present(value)) return false;
+  const fields = value.trim().split(/\s+/);
+  return fields.length === 5 && fields.every(field => CRON_FIELD.test(field));
+};
+
 /**
- * A scheduler of the queue pattern is declared by its own source: a keyed definition (`queue`, `job`, a literal nonempty `id`, a literal positive
- * `everyMs`) in a pattern position. A key or interval that cannot be read statically declares nothing, so it stays an observation the manifest must match.
+ * A scheduler of the queue pattern is declared by its own source: a keyed definition (`queue`, `job`, a literal nonempty `id`, and either a
+ * literal positive `everyMs` or a literal 5-field `cron`) in a pattern position. A key, interval or cron that cannot be read statically declares
+ * nothing, so it stays an observation the manifest must match.
  */
 function queuePatternScheduler(node: Parsed, facts: Parsed) {
   if (!property(node, 'queue') || !property(node, 'job') || !inSchedulerPosition(node)) return false;
-  const id = literal(property(node, 'id'), facts.bindings), everyMs = literal(property(node, 'everyMs'), facts.bindings);
-  return present(id) && everyMs !== null && Number.isFinite(Number(everyMs)) && Number(everyMs) > 0;
+  const id = literal(property(node, 'id'), facts.bindings);
+  if (!present(id)) return false;
+  const everyProp = property(node, 'everyMs'), cronProp = property(node, 'cron');
+  if (Boolean(everyProp) === Boolean(cronProp)) return false;
+  if (everyProp) {
+    const everyMs = literal(everyProp, facts.bindings);
+    return everyMs !== null && Number.isFinite(Number(everyMs)) && Number(everyMs) > 0;
+  }
+  return isFiveFieldCron(literal(cronProp, facts.bindings));
 }
 
 function objectObservation(node: Parsed, facts: Parsed) {
   if (!ts.isObjectLiteralExpression(node)) return null;
-  const id = property(node, 'id'), cadence = property(node, 'everyMs') ?? property(node, 'pattern');
+  const id = property(node, 'id'), cadence = property(node, 'everyMs') ?? property(node, 'cron') ?? property(node, 'pattern');
   if (!id || !cadence) return null;
   if (queuePatternScheduler(node, facts)) return null;
   return { id: literal(id, facts.bindings), cadence: literal(cadence, facts.bindings), node };
