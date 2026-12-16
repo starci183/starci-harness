@@ -6,7 +6,7 @@ import type { DynamicModule } from "@nestjs/common"
 import { Test } from "@nestjs/testing"
 import { InjectSwarmJobs, InjectSwarmSecrets, InjectSwarmServices, SWARM_ERROR_CODES, SWARM_JOBS, SWARM_SECRETS, SWARM_SERVICES, SwarmJobs, SwarmModule, SwarmSecrets, SwarmServices } from "./index.ts"
 import type { SwarmOptions } from "./index.ts"
-import { resolveSettings, systemClock } from "./swarm.options.ts"
+import { resolveSettings, systemClock, systemTimers } from "./swarm.options.ts"
 import { createTestSwarm, swarmTestingModule } from "./testing/index.ts"
 
 const OPTIONS = Symbol("app.swarm.options")
@@ -79,6 +79,29 @@ describe("SwarmModule", () => {
     })
 })
 
+describe("SwarmModule shutdown", () => {
+    it("stops the watches of the registered adapters when the application shuts down", async () => {
+        const app = await Test.createTestingModule({ imports: [SwarmModule.register({ connection: { kind: "socket", path: process.platform === "win32" ? "\\\\.\\pipe\\starci-swarm-none" : "/nonexistent/engine.sock" } })] }).compile()
+        await app.init()
+        const errors: string[] = []
+        const watch = await app.get<SwarmJobs>(SWARM_JOBS).watch({ initialBackoffMs: 60_000 }, () => undefined)
+        const other = await app.get<SwarmJobs>(SWARM_JOBS).watch({ onError: (error) => errors.push(error.code) }, () => undefined)
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        assert.deepEqual([watch.state().connected, watch.state().lastError, errors[0]], [false, SWARM_ERROR_CODES.Unavailable, SWARM_ERROR_CODES.Unavailable])
+        await app.close()
+        assert.deepEqual([watch.state().stopped, other.state().stopped], [true, true])
+    })
+
+    it("stops the watches of a testing module's adapters too", async () => {
+        const swarm = createTestSwarm()
+        const app = await Test.createTestingModule({ imports: [swarmTestingModule(swarm)] }).compile()
+        await app.init()
+        const watch = await swarm.jobs.watch({}, () => undefined)
+        await app.close()
+        assert.deepEqual([watch.state().stopped, swarm.engine.openStreams], [true, 0])
+    })
+})
+
 describe("options", () => {
     it("applies the defaults", () => {
         const resolved = resolveSettings({ connection: { kind: "off" } })
@@ -90,6 +113,16 @@ describe("options", () => {
         assert.equal(resolveSettings({ connection: { kind: "off" }, apiVersion: "1.56" }).apiVersion, "1.56")
         assert.throws(() => resolveSettings({ connection: { kind: "off" }, requestTimeoutMs: 0 }), { code: SWARM_ERROR_CODES.SpecInvalid })
         assert.throws(() => resolveSettings({ connection: { kind: "off" }, updateAttempts: 1.5 }), { code: SWARM_ERROR_CODES.SpecInvalid })
+    })
+
+    it("has system timers that run and cancel", async () => {
+        let ran = 0
+        systemTimers.schedule(() => (ran += 1), 1)
+        systemTimers.schedule(() => (ran += 10), 1).cancel()
+        await new Promise((resolve) => setTimeout(resolve, 20))
+        assert.equal(ran, 1)
+        const resolved = resolveSettings({ connection: { kind: "off" } })
+        assert.deepEqual([resolved.timers, resolved.random], [systemTimers, Math.random])
     })
 
     it("has a system clock that sleeps", async () => {

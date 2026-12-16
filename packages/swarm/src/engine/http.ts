@@ -4,7 +4,7 @@ import type { ClientRequest, IncomingMessage, RequestOptions } from "node:http"
 import { SWARM_ERROR_CODES, SwarmError } from "../errors.ts"
 import { DEFAULT_UNIX_SOCKET, DEFAULT_WINDOWS_PIPE, revealed } from "../swarm.options.ts"
 import type { SwarmSocketConnection, SwarmTcpConnection } from "../swarm.options.ts"
-import type { EngineRequest, EngineResponse, EngineTransport } from "./transport.ts"
+import type { EngineRequest, EngineResponse, EngineStreamResponse, EngineTransport } from "./transport.ts"
 
 /** The socket or pipe the Engine listens on when the connection names none. */
 export const defaultSocketPath = (platform: NodeJS.Platform = process.platform): string => (platform === "win32" ? DEFAULT_WINDOWS_PIPE : DEFAULT_UNIX_SOCKET)
@@ -116,6 +116,90 @@ export class HttpEngineTransport implements EngineTransport {
                 fail(new SwarmError(SWARM_ERROR_CODES.Unavailable, { cause, context: { stage: "connect", method: request.method } }))
             })
             outgoing.end(request.body)
+        })
+    }
+
+    /**
+     * Opens a long-lived GET (`/events`): the request time bounds the wait for the headers only. A 2xx body goes to
+     * `onChunk` chunk by chunk until the Engine ends it (`ended` resolves), the connection breaks (`ended` rejects with
+     * SWARM_UNAVAILABLE) or `signal` aborts it (`ended` resolves). Another status is read whole up to `maxBytes`.
+     */
+    stream(request: EngineRequest, onChunk: (chunk: Uint8Array) => void, signal: AbortSignal): Promise<EngineStreamResponse> {
+        return new Promise((resolve, reject) => {
+            if (signal.aborted) {
+                reject(new SwarmError(SWARM_ERROR_CODES.Unavailable, { context: { stage: "aborted", method: request.method } }))
+                return
+            }
+            let opened = false
+            const fail = (error: SwarmError): void => {
+                if (opened) return
+                opened = true
+                clearTimeout(timer)
+                signal.removeEventListener("abort", onAbort)
+                outgoing.destroy()
+                reject(error)
+            }
+            const onAbort = (): void => {
+                fail(new SwarmError(SWARM_ERROR_CODES.Unavailable, { context: { stage: "aborted", method: request.method } }))
+            }
+            const outgoing = this.#open({ ...this.#base, method: request.method, path: request.path, headers: { Host: "docker", Accept: "application/json" } }, (response) => {
+                if (opened) {
+                    response.destroy()
+                    return
+                }
+                opened = true
+                clearTimeout(timer)
+                signal.removeEventListener("abort", onAbort)
+                const status = response.statusCode ?? 0
+                if (status < 200 || status >= 300) {
+                    readBody(response, request.maxBytes).then(
+                        (answer) => {
+                            resolve({ ...answer, ended: Promise.resolve() })
+                        },
+                        (error: unknown) => {
+                            reject(error instanceof SwarmError ? error : new SwarmError(SWARM_ERROR_CODES.Unavailable, { cause: error }))
+                        },
+                    )
+                    return
+                }
+                const ended = new Promise<void>((done, broke) => {
+                    let settled = false
+                    const settle = (error?: SwarmError): void => {
+                        if (settled) return
+                        settled = true
+                        signal.removeEventListener("abort", close)
+                        if (error === undefined || signal.aborted) done()
+                        else broke(error)
+                    }
+                    const close = (): void => {
+                        response.destroy()
+                        outgoing.destroy()
+                        settle()
+                    }
+                    signal.addEventListener("abort", close, { once: true })
+                    response.on("data", (chunk: Buffer) => {
+                        if (!settled) onChunk(chunk)
+                    })
+                    response.on("end", () => {
+                        settle()
+                    })
+                    response.on("error", (cause) => {
+                        settle(new SwarmError(SWARM_ERROR_CODES.Unavailable, { cause, context: { stage: "stream", method: request.method } }))
+                    })
+                    response.on("close", () => {
+                        settle(response.complete ? undefined : new SwarmError(SWARM_ERROR_CODES.Unavailable, { context: { stage: "stream", method: request.method, reason: "closed early" } }))
+                    })
+                })
+                resolve({ status, contentType: (response.headers["content-type"] ?? "").toLowerCase(), body: new Uint8Array(), truncated: false, ended })
+            })
+            const timer = setTimeout(() => {
+                fail(new SwarmError(SWARM_ERROR_CODES.Timeout, { context: { operation: "engine-stream", method: request.method, timeoutMs: this.#timeoutMs } }))
+            }, this.#timeoutMs)
+            signal.addEventListener("abort", onAbort, { once: true })
+            outgoing.on("error", (cause) => {
+                fail(new SwarmError(SWARM_ERROR_CODES.Unavailable, { cause, context: { stage: "connect", method: request.method } }))
+            })
+            outgoing.end()
         })
     }
 }

@@ -51,6 +51,17 @@ export interface SwarmClock {
     sleep(milliseconds: number): Promise<void>
 }
 
+/** A callback a `SwarmTimers` scheduled; `cancel` keeps it from running. */
+export interface SwarmScheduled {
+    cancel(): void
+}
+
+/** Timers as a watch arms them (its backoff and its re-read timer); a spec passes fake ones that it moves by hand. */
+export interface SwarmTimers {
+    /** Runs `callback` once after `milliseconds`. */
+    schedule(callback: () => void, milliseconds: number): SwarmScheduled
+}
+
 /** The settings of the Swarm package, parsed by the app (BE-CONFIG-2); the package reads no environment. */
 export interface SwarmOptions {
     readonly connection: SwarmConnection
@@ -64,6 +75,10 @@ export interface SwarmOptions {
     readonly updateAttempts?: number
     /** The clock. Defaults to the system clock. */
     readonly clock?: SwarmClock
+    /** The timers of a watch. Defaults to Node's `setTimeout`. */
+    readonly timers?: SwarmTimers
+    /** A number in [0, 1) for the jitter of a watch's reconnect backoff. Defaults to `Math.random`. */
+    readonly random?: () => number
     /** The random suffix of a job or secret name. Defaults to 8 hex characters from `node:crypto`. */
     readonly nameSuffix?: () => string
 }
@@ -93,6 +108,18 @@ export const systemClock: SwarmClock = {
         }),
 }
 
+/** Node's own timers. */
+export const systemTimers: SwarmTimers = {
+    schedule: (callback, milliseconds) => {
+        const timer = setTimeout(callback, milliseconds)
+        return {
+            cancel: () => {
+                clearTimeout(timer)
+            },
+        }
+    },
+}
+
 /** The options with every default applied and checked, the form the package works on. */
 export interface SwarmSettings {
     readonly apiVersion: string
@@ -100,6 +127,8 @@ export interface SwarmSettings {
     readonly pollIntervalMs: number
     readonly updateAttempts: number
     readonly clock: SwarmClock
+    readonly timers: SwarmTimers
+    readonly random: () => number
     readonly nameSuffix: (() => string) | undefined
 }
 
@@ -122,6 +151,8 @@ export const resolveSettings = (options: SwarmOptions): SwarmSettings => {
         pollIntervalMs: positiveInteger(options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS, "pollIntervalMs"),
         updateAttempts: positiveInteger(options.updateAttempts ?? DEFAULT_UPDATE_ATTEMPTS, "updateAttempts"),
         clock: options.clock ?? systemClock,
+        timers: options.timers ?? systemTimers,
+        random: options.random ?? Math.random,
         nameSuffix: options.nameSuffix,
     }
 }

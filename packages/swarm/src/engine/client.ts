@@ -8,14 +8,18 @@ import type {
     EngineSecret,
     EngineSecretCreated,
     EngineSecretSpec,
+    EngineEvent,
+    EngineEventsQuery,
     EngineService,
     EngineServiceCreated,
     EngineTask,
 } from "./types.ts"
-import type { EngineRequest, EngineResponse, EngineTransport } from "./transport.ts"
+import type { EngineRequest, EngineResponse, EngineStreamResponse, EngineTransport } from "./transport.ts"
 
 /** The most bytes a JSON answer may have; a list larger than this is an Engine the package does not expect. */
 export const MAX_JSON_BYTES = 16 * 1024 * 1024
+/** The most bytes one event object may take on the stream; a longer one is an Engine the package does not expect. */
+export const MAX_EVENT_BYTES = 1024 * 1024
 /** The longest Engine message an error carries in its context. */
 const MAX_MESSAGE_LENGTH = 300
 
@@ -31,6 +35,7 @@ type Operation =
     | "secret-create"
     | "secret-list"
     | "secret-remove"
+    | "events"
 
 /** Operations whose Engine message is dropped from errors: their request carried a secret value. */
 const SECRET_BEARING: ReadonlySet<Operation> = new Set<Operation>(["secret-create"])
@@ -88,6 +93,75 @@ export const demultiplex = (bytes: Uint8Array): Uint8Array => {
         offset = start + size
     }
     return Buffer.concat(parts)
+}
+
+/**
+ * Cuts the `GET /events` body into JSON objects. The v1.44 reference names the answer `application/json` with the
+ * `EventMessage` schema and does not state the framing; the Engine writes one object after another (each followed by a
+ * newline), so the framer finds each top-level object by its braces, outside strings, whatever whitespace separates them.
+ */
+export class EventFramer {
+    readonly #decoder = new TextDecoder()
+    #text = ""
+    #scan = 0
+    #start = -1
+    #depth = 0
+    #inString = false
+    #escaped = false
+
+    /** Adds bytes and answers the objects they complete. Throws SWARM_UNKNOWN for an object that is not JSON or longer than `MAX_EVENT_BYTES`. */
+    push(chunk: Uint8Array): readonly unknown[] {
+        this.#text += this.#decoder.decode(chunk, { stream: true })
+        const found: unknown[] = []
+        for (; this.#scan < this.#text.length; this.#scan += 1) {
+            const char = this.#text[this.#scan]
+            if (this.#inString) {
+                if (this.#escaped) this.#escaped = false
+                else if (char === "\\") this.#escaped = true
+                else if (char === "\"") this.#inString = false
+                continue
+            }
+            if (char === "\"" && this.#depth > 0) this.#inString = true
+            else if (char === "{") {
+                if (this.#depth === 0) this.#start = this.#scan
+                this.#depth += 1
+            } else if (char === "}" && this.#depth > 0) {
+                this.#depth -= 1
+                if (this.#depth === 0) found.push(this.#parse(this.#text.slice(this.#start, this.#scan + 1)))
+            }
+        }
+        if (this.#depth === 0) {
+            this.#text = ""
+            this.#scan = 0
+        } else if (this.#start > 0) {
+            this.#text = this.#text.slice(this.#start)
+            this.#scan -= this.#start
+            this.#start = 0
+        }
+        if (Buffer.byteLength(this.#text) > MAX_EVENT_BYTES) throw new SwarmError(SWARM_ERROR_CODES.Unknown, { context: { operation: "events", reason: "event larger than the limit" } })
+        return found
+    }
+
+    #parse(text: string): unknown {
+        try {
+            return JSON.parse(text)
+        } catch (cause) {
+            throw new SwarmError(SWARM_ERROR_CODES.Unknown, { cause, context: { operation: "events", reason: "event is not JSON" } })
+        }
+    }
+}
+
+/** An event the stream carried, when it has the fields the package reads. */
+export const eventOf = (value: unknown): EngineEvent | null => {
+    if (!isRecord(value) || typeof value.Type !== "string" || typeof value.Action !== "string" || !isRecord(value.Actor) || typeof value.Actor.ID !== "string") return null
+    // The fields read were checked above; the rest is the Engine's documented `EventMessage`.
+    return value as unknown as EngineEvent
+}
+
+/** An open `GET /events` stream. */
+export interface EngineEventStream {
+    /** Resolves when the Engine ends the stream or it is aborted; rejects with a `SwarmError` when it breaks or carries a body the package cannot read. */
+    readonly ended: Promise<void>
 }
 
 /**
@@ -169,6 +243,54 @@ export class EngineClient {
     /** `DELETE /secrets/{id}`. */
     async removeSecret(id: string): Promise<void> {
         await this.#call("secret-remove", { method: "DELETE", path: `/secrets/${encodeURIComponent(id)}` })
+    }
+
+    /**
+     * `GET /events?since=&filters=`: the events since `since` the Engine still holds, then new ones as they happen, each
+     * handed to `onEvent`. Resolves once the stream is open; `signal` closes it. A refusal is a `SwarmError` as for any call.
+     */
+    async events(query: EngineEventsQuery, onEvent: (event: EngineEvent) => void, signal: AbortSignal): Promise<EngineEventStream> {
+        const framer = new EventFramer()
+        const local = new AbortController()
+        let broken: SwarmError | undefined
+        const forward = (): void => {
+            local.abort()
+        }
+        signal.addEventListener("abort", forward, { once: true })
+        const request: EngineRequest = {
+            method: "GET",
+            path: `${this.#prefix}/events?since=${encodeURIComponent(query.since)}&filters=${encodeURIComponent(JSON.stringify(query.filters))}`,
+            maxBytes: MAX_JSON_BYTES,
+        }
+        const onChunk = (chunk: Uint8Array): void => {
+            if (broken !== undefined) return
+            try {
+                for (const value of framer.push(chunk)) {
+                    const event = eventOf(value)
+                    if (event !== null) onEvent(event)
+                }
+            } catch (error) {
+                broken = error instanceof SwarmError ? error : new SwarmError(SWARM_ERROR_CODES.Unknown, { cause: error, context: { operation: "events" } })
+                local.abort()
+            }
+        }
+        let response: EngineStreamResponse
+        try {
+            response = await this.#transport.stream(request, onChunk, local.signal)
+        } catch (error) {
+            signal.removeEventListener("abort", forward)
+            throw error
+        }
+        if (response.status < 200 || response.status >= 300) {
+            signal.removeEventListener("abort", forward)
+            const message = messageOf(response)
+            throw new SwarmError(codeOfStatus(response.status, "events", message), { context: { operation: "events", status: response.status, message } })
+        }
+        const ended = response.ended.finally(() => {
+            signal.removeEventListener("abort", forward)
+            if (broken !== undefined) throw broken
+        })
+        return { ended }
     }
 
     async #json<T>(operation: Operation, request: PlainRequest): Promise<T> {

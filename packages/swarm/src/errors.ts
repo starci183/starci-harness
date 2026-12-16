@@ -27,6 +27,8 @@ export const SWARM_ERROR_CODES = {
     Rejected: "SWARM_REJECTED",
     /** The Engine answered 500 or another unexpected status, or a body the package could not read. */
     Unknown: "SWARM_UNKNOWN",
+    /** A watch handler threw or rejected; the watch goes on and reports it to `onError` with the handler's error as the cause. */
+    HandlerFailed: "SWARM_HANDLER_FAILED",
 } as const
 
 /** A wire code of the Swarm package. */
@@ -49,6 +51,7 @@ export const SWARM_ERROR_KINDS: Readonly<Record<SwarmErrorCode, SwarmErrorKind>>
     SWARM_SPEC_INVALID: "invalid",
     SWARM_REJECTED: "invalid",
     SWARM_UNKNOWN: "internal",
+    SWARM_HANDLER_FAILED: "internal",
 }
 
 /** Non-secret context of an error: an operation, a name, a status, a limit. Never a secret value, an environment value or a request body. */

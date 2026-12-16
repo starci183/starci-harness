@@ -11,12 +11,15 @@ export {
     DEFAULT_UPDATE_ATTEMPTS,
     DEFAULT_WINDOWS_PIPE,
     systemClock,
+    systemTimers,
 } from "./swarm.options.ts"
 export type {
     SecretHolder,
     SecretInput,
     SwarmClock,
     SwarmConnection,
+    SwarmScheduled,
+    SwarmTimers,
     SwarmOptions,
     SwarmOffConnection,
     SwarmSocketConnection,
@@ -57,10 +60,12 @@ export type {
     SwarmTmpfsMount,
     SwarmJobUnsafe,
 } from "./spec.ts"
+export { DEFAULT_WATCH_INITIAL_BACKOFF_MS, DEFAULT_WATCH_MAX_BACKOFF_MS, DEFAULT_WATCH_RESYNC_MS, WATCH_SINCE_MARGIN_MS } from "./watch.ts"
+export type { SwarmJobEvent, SwarmJobEventType, SwarmJobWatch, SwarmJobWatchHandler, SwarmJobWatchOptions, SwarmJobWatchState } from "./watch.ts"
 export { jobStatusOf } from "./status.ts"
 export type { SwarmJobFailure, SwarmJobFailureReason, SwarmJobPhase, SwarmJobRef, SwarmJobStatus } from "./status.ts"
 export { MAX_SECRET_BYTES, SECRET_FAMILY_LABEL, SwarmSecrets } from "./secrets.ts"
 export type { SwarmSecretValue } from "./secrets.ts"
 export { SwarmServices } from "./services.ts"
 export type { SwarmSecretRotated, SwarmSecretRotation } from "./services.ts"
-export type { EngineRequest, EngineResponse, EngineTransport } from "./engine/transport.ts"
+export type { EngineRequest, EngineResponse, EngineStreamResponse, EngineTransport } from "./engine/transport.ts"

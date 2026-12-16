@@ -2,12 +2,13 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import { SWARM_ERROR_CODES } from "./errors.ts"
 import { reapReasonOf } from "./jobs.ts"
+import { OffEngineTransport } from "./engine/off.ts"
 import { DEADLINE_LABEL, JOB_LABEL } from "./spec.ts"
 import type { SwarmJobSpec } from "./spec.ts"
 import { jobStatusOf } from "./status.ts"
 import type { SwarmJobStatus } from "./status.ts"
 import { createSwarm } from "./swarm.providers.ts"
-import { FakeSwarmEngine, createTestSwarm } from "./testing/index.ts"
+import { FakeSwarmEngine, createTestSwarm, settle } from "./testing/index.ts"
 import type { FakeTask } from "./testing/index.ts"
 
 const SPEC: SwarmJobSpec = { namePrefix: "report", image: `registry.example/report@sha256:${"b".repeat(64)}` }
@@ -133,6 +134,95 @@ describe("SwarmJobs.wait", () => {
     it("refuses a timeout that is not a positive whole number", async () => {
         const swarm = createTestSwarm()
         await assert.rejects(swarm.jobs.wait("report-x", { timeoutMs: 0 }), { code: SWARM_ERROR_CODES.SpecInvalid })
+    })
+})
+
+describe("SwarmJobs.wait through its watch", () => {
+    it("opens one stream filtered to the job's service, since just before the first read, and closes it on every way out", async () => {
+        const swarm = createTestSwarm()
+        const job = await swarm.jobs.run(SPEC)
+        swarm.engine.setTasks(job.name, [{ state: "running" }])
+        await assert.rejects(swarm.jobs.wait(job.name, { timeoutMs: 3000 }), { code: SWARM_ERROR_CODES.WaitTimeout })
+        const opened = swarm.engine.calls.filter((call) => call.path.startsWith("/events")).map((call) => decodeURIComponent(call.path))
+        assert.deepEqual(opened, [`/events?since=${String((Date.parse(T0) - 5000) / 1000)}&filters={"type":["service"],"service":["svc1"]}`])
+        assert.equal(swarm.engine.openStreams, 0)
+        swarm.engine.setTasks(job.name, [{ state: "complete", timestamp: T1 }])
+        assert.equal((await swarm.jobs.wait(job.name, { timeoutMs: 3000 })).phase, "succeeded")
+        assert.equal(swarm.engine.calls.filter((call) => call.path.startsWith("/events")).length, 1)
+    })
+
+    it("answers at once when a service event shows the job finished, before the poll interval passes", async () => {
+        const swarm = createTestSwarm({ pollIntervalMs: 60_000 })
+        swarm.clock.holdSleeps = true
+        const job = await swarm.jobs.run(SPEC)
+        swarm.engine.setTasks(job.name, [{ state: "running" }])
+        const waiting = swarm.jobs.wait(job.name, { timeoutMs: 600_000 })
+        await settle()
+        swarm.engine.setTasks(job.name, [{ state: "complete", timestamp: T1 }])
+        swarm.engine.emit({ action: "update", id: job.id })
+        const status = await waiting
+        assert.deepEqual([status.phase, swarm.clock.now().toISOString(), swarm.engine.openStreams, swarm.clock.pending()], ["succeeded", T0, 0, [60_000]])
+    })
+
+    it("rejects with NOT_FOUND when someone else removes the job while it is waited on", async () => {
+        const swarm = createTestSwarm({ pollIntervalMs: 60_000 })
+        swarm.clock.holdSleeps = true
+        const job = await swarm.jobs.run(SPEC)
+        swarm.engine.setTasks(job.name, [{ state: "running" }])
+        const waiting = swarm.jobs.wait(job.name, { timeoutMs: 600_000 })
+        await settle()
+        assert.equal(await swarm.jobs.cancel(job.name), true)
+        await assert.rejects(waiting, { code: SWARM_ERROR_CODES.NotFound, context: { name: job.name, reason: "removed while waited on" } })
+        assert.equal(swarm.engine.openStreams, 0)
+    })
+
+    it("ignores an update that changes nothing final and keeps polling", async () => {
+        const swarm = createTestSwarm({ pollIntervalMs: 1000 })
+        swarm.clock.holdSleeps = true
+        const job = await swarm.jobs.run(SPEC)
+        swarm.engine.setTasks(job.name, [{ state: "pending" }])
+        const waiting = swarm.jobs.wait(job.name, { timeoutMs: 600_000 })
+        await settle()
+        swarm.engine.setTasks(job.name, [{ state: "running" }])
+        swarm.engine.emit({ action: "update", id: job.id })
+        await settle()
+        swarm.engine.setTasks(job.name, [{ state: "complete", timestamp: T1 }])
+        await swarm.clock.tick(1000)
+        assert.equal((await waiting).phase, "succeeded")
+    })
+
+    it("falls back to polling alone when the Engine or a proxy refuses the event stream", async () => {
+        const swarm = createTestSwarm({ pollIntervalMs: 1000 })
+        const job = await swarm.jobs.run(SPEC)
+        swarm.engine.setTasks(job.name, [{ state: "running" }])
+        swarm.engine.fail({ path: /^\/events$/u, status: 403, message: "endpoint not allowed" })
+        swarm.clock.onSleep = (now) => {
+            if (now >= Date.parse(T0) + 3000) swarm.engine.setTasks(job.name, [{ state: "complete", timestamp: T1 }])
+        }
+        assert.equal((await swarm.jobs.wait(job.name, { timeoutMs: 60_000 })).phase, "succeeded")
+        assert.deepEqual([swarm.clock.sleeps, swarm.engine.openStreams], [[1000, 1000, 1000], 0])
+    })
+
+    it("answers a job already finished without opening a stream", async () => {
+        const swarm = createTestSwarm()
+        const job = await swarm.jobs.run(SPEC)
+        swarm.engine.setTasks(job.name, [{ state: "failed", timestamp: T1 }])
+        assert.equal((await swarm.jobs.wait(job.name, { timeoutMs: 1000 })).phase, "failed")
+        assert.equal(swarm.engine.calls.some((call) => call.path.startsWith("/events")), false)
+    })
+
+    it("reconnects a dropped stream and reads the one job again, so a finish in the gap ends the wait", async () => {
+        const swarm = createTestSwarm({ pollIntervalMs: 60_000 })
+        swarm.clock.holdSleeps = true
+        const job = await swarm.jobs.run(SPEC)
+        swarm.engine.setTasks(job.name, [{ state: "running" }])
+        const waiting = swarm.jobs.wait(job.name, { timeoutMs: 600_000 })
+        await settle()
+        swarm.engine.endStreams({ broken: true })
+        await settle()
+        swarm.engine.setTasks(job.name, [{ state: "complete", timestamp: T1 }])
+        await swarm.clock.tick(750)
+        assert.deepEqual([(await waiting).phase, swarm.clock.now().toISOString()], ["succeeded", "2026-01-01T00:00:00.750Z"])
     })
 })
 
@@ -272,6 +362,10 @@ describe("the off connection", () => {
     it("uses the refusing transport when no transport is given", async () => {
         const swarm = createSwarm({ connection: { kind: "off" } })
         await assert.rejects(swarm.jobs.list(), { code: SWARM_ERROR_CODES.Off, kind: "unavailable" })
+        await assert.rejects(swarm.jobs.watch({}, () => undefined), { code: SWARM_ERROR_CODES.Off })
+        const transport = new OffEngineTransport()
+        await assert.rejects(transport.send(), { code: SWARM_ERROR_CODES.Off })
+        await assert.rejects(transport.stream(), { code: SWARM_ERROR_CODES.Off })
     })
 })
 

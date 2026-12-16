@@ -231,3 +231,33 @@ export interface EngineSecretSummarySpec {
 
 /** The `filters` query of a list endpoint: `map[string][]string`, JSON-encoded. */
 export type EngineFilters = Readonly<Record<string, readonly string[]>>
+
+/** `EventActor`: the object an event is about; for a service, `ID` is the service ID. */
+export interface EngineEventActor {
+    readonly ID: string
+    /** Key and value attributes that depend on the object type. */
+    readonly Attributes?: Readonly<Record<string, string>>
+}
+
+/**
+ * `EventMessage` (`SystemEventsResponse`) as `GET /events` streams it. `Type` is one of `builder`, `config`,
+ * `container`, `daemon`, `image`, `network`, `node`, `plugin`, `secret`, `service`, `volume`; services report the
+ * actions `create`, `update` and `remove`. Tasks are not an event type.
+ */
+export interface EngineEvent {
+    readonly Type: string
+    readonly Action: string
+    readonly Actor: EngineEventActor
+    /** `local` for Engine events, `swarm` for cluster events. */
+    readonly scope?: string
+    /** Seconds since the epoch. */
+    readonly time?: number
+    /** Nanoseconds since the epoch (beyond the exact range of a JavaScript number). */
+    readonly timeNano?: number
+}
+
+/** What `GET /events` is asked for: the `since` timestamp (Unix seconds, as a string) and the filters. */
+export interface EngineEventsQuery {
+    readonly since: string
+    readonly filters: EngineFilters
+}

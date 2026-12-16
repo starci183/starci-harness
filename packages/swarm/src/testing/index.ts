@@ -1,20 +1,45 @@
 import { Module } from "@nestjs/common"
 import type { DynamicModule } from "@nestjs/common"
 import { isPlainRecord } from "@starci/common"
-import type { EngineRequest, EngineResponse, EngineTransport } from "../engine/transport.ts"
-import type { EngineJsonObject, EngineService, EngineTask, EngineTaskState } from "../engine/types.ts"
+import { SWARM_ERROR_CODES, SwarmError } from "../errors.ts"
+import type { EngineRequest, EngineResponse, EngineStreamResponse, EngineTransport } from "../engine/transport.ts"
+import type { EngineEvent, EngineJsonObject, EngineService, EngineTask, EngineTaskState } from "../engine/types.ts"
 import { createSwarm } from "../swarm.providers.ts"
 import type { Swarm } from "../swarm.providers.ts"
 import { SWARM_JOBS, SWARM_SECRETS, SWARM_SERVICES } from "../swarm.decorators.ts"
-import type { SwarmClock, SwarmOptions } from "../swarm.options.ts"
+import type { SwarmClock, SwarmOptions, SwarmScheduled, SwarmTimers } from "../swarm.options.ts"
 
-/** A clock whose `sleep` moves time at once; `onSleep` lets a spec change the engine while a `wait` sleeps. */
-export class FakeSwarmClock implements SwarmClock {
+/** Lets every promise the fake engine and the adapters chained settle: a few turns of the event loop. */
+export const settle = async (): Promise<void> => {
+    for (let turn = 0; turn < 3; turn += 1) {
+        await new Promise<void>((resolve) => {
+            setImmediate(resolve)
+        })
+    }
+}
+
+/** A callback a `FakeSwarmClock` holds until its time comes. */
+interface Due {
+    readonly at: number
+    readonly order: number
+    readonly run: () => void
+}
+
+/**
+ * A clock and the timers of a watch, moved by hand. `sleep` moves time at once (`onSleep` lets a spec change the engine
+ * while a `wait` sleeps) unless `holdSleeps` is set, when a sleep waits like a timer. `schedule` holds its callback until
+ * `advance` or `tick` moves time past it.
+ */
+export class FakeSwarmClock implements SwarmClock, SwarmTimers {
     #at: number
+    #order = 0
+    readonly #due = new Set<Due>()
     /** Every sleep asked for, in milliseconds. */
     readonly sleeps: number[] = []
     /** Called after each sleep with the new time in epoch milliseconds. */
     onSleep: ((now: number) => void) | undefined
+    /** When true, `sleep` resolves only once `advance` or `tick` moves time past it. */
+    holdSleeps = false
 
     constructor(start: number = Date.UTC(2026, 0, 1)) {
         this.#at = start
@@ -26,16 +51,63 @@ export class FakeSwarmClock implements SwarmClock {
 
     sleep(milliseconds: number): Promise<void> {
         this.sleeps.push(milliseconds)
+        if (this.holdSleeps) {
+            return new Promise((resolve) => {
+                this.schedule(resolve, milliseconds)
+            })
+        }
         this.#at += milliseconds
         this.onSleep?.(this.#at)
         return Promise.resolve()
     }
 
-    /** Moves time forward. */
+    schedule(callback: () => void, milliseconds: number): SwarmScheduled {
+        this.#order += 1
+        const due: Due = { at: this.#at + milliseconds, order: this.#order, run: callback }
+        this.#due.add(due)
+        return {
+            cancel: () => {
+                this.#due.delete(due)
+            },
+        }
+    }
+
+    /** The delays, from now, of the callbacks and held sleeps still waiting, soonest first. */
+    pending(): readonly number[] {
+        return [...this.#due].sort(byTime).map((due) => due.at - this.#at)
+    }
+
+    /** Moves time forward and runs what fell due, without letting promises settle in between. */
     advance(milliseconds: number): void {
-        this.#at += milliseconds
+        const target = this.#at + milliseconds
+        for (let due = this.#next(target); due !== undefined; due = this.#next(target)) {
+            this.#due.delete(due)
+            this.#at = due.at
+            due.run()
+        }
+        this.#at = target
+    }
+
+    /** Moves time forward one due callback at a time, letting every promise settle after each, then at the end. */
+    async tick(milliseconds: number): Promise<void> {
+        const target = this.#at + milliseconds
+        await settle()
+        for (let due = this.#next(target); due !== undefined; due = this.#next(target)) {
+            this.#due.delete(due)
+            this.#at = due.at
+            due.run()
+            await settle()
+        }
+        this.#at = target
+        await settle()
+    }
+
+    #next(target: number): Due | undefined {
+        return [...this.#due].filter((due) => due.at <= target).sort(byTime)[0]
     }
 }
+
+const byTime = (left: Due, right: Due): number => left.at - right.at || left.order - right.order
 
 /** A failure the fake engine answers once (or `times` times) for requests matching `method` and `path`. */
 export interface FakeEngineFailure {
@@ -84,6 +156,21 @@ export interface FakeEngineCall {
     readonly body: string | undefined
 }
 
+/** An event a spec emits on the fake engine; the engine fills in the scope and times. */
+export interface FakeEngineEvent {
+    readonly type?: string
+    readonly action: string
+    readonly id: string
+    readonly attributes?: Readonly<Record<string, string>>
+}
+
+/** An open `GET /events` stream of the fake engine. */
+interface OpenStream {
+    readonly filters: Readonly<Record<string, readonly string[]>>
+    readonly onChunk: (chunk: Uint8Array) => void
+    readonly finish: (error?: SwarmError) => void
+}
+
 /** The version index of a held service, moved by every update. */
 interface HeldVersion {
     Index: number
@@ -111,12 +198,30 @@ export const multiplexed = (lines: readonly FakeLogLine[]): Uint8Array =>
 
 const encoder = new TextEncoder()
 
+const nameOf = (service: HeldService): string => (typeof service.Spec.Name === "string" ? service.Spec.Name : service.ID)
+
 const json = (status: number, value: unknown): EngineResponse => ({ status, contentType: "application/json", body: encoder.encode(JSON.stringify(value)), truncated: false })
 
 const filtersOf = (query: URLSearchParams): Readonly<Record<string, readonly string[]>> => {
     const parsed: unknown = JSON.parse(query.get("filters") ?? "{}")
     if (!isPlainRecord(parsed)) return {}
     return Object.fromEntries(Object.entries(parsed).map(([key, value]) => [key, Array.isArray(value) ? value.map(String) : []]))
+}
+
+/** Whether an event passes the `GET /events` filters the fake engine knows: type, scope, event (action), service (ID or name) and label (on the actor's attributes). */
+const eventMatches = (event: EngineEvent, filters: Readonly<Record<string, readonly string[]>>): boolean => {
+    const any = (key: string, test: (value: string) => boolean): boolean => {
+        const values = filters[key] ?? []
+        return values.length === 0 || values.some(test)
+    }
+    const attributes = event.Actor.Attributes ?? {}
+    return (
+        any("type", (value) => value === event.Type) &&
+        any("scope", (value) => value === event.scope) &&
+        any("event", (value) => value === event.Action) &&
+        any("service", (value) => event.Type === "service" && (value === event.Actor.ID || value === attributes.name)) &&
+        (filters.label ?? []).every((filter) => labelsMatch(attributes, [filter]))
+    )
 }
 
 const labelsMatch = (labels: unknown, wanted: readonly string[]): boolean =>
@@ -128,7 +233,9 @@ const labelsMatch = (labels: unknown, wanted: readonly string[]): boolean =>
 
 /**
  * An in-memory Engine API v1.44 behind the transport port: services with version indexes, tasks a spec sets, logs,
- * secrets, and failures a spec scripts. It answers the status codes and messages the v1.44 reference documents, and
+ * secrets, failures a spec scripts, and the `GET /events` stream: a service create, update or remove emits its event
+ * (a task change emits none, as on a real Engine), the last `eventHistoryLimit` events are kept for `since`, and a spec
+ * can emit, forget or cut the stream. It answers the status codes and messages the v1.44 reference documents, and
  * "update out of sequence" for a stale version index, as swarmkit words it.
  */
 export class FakeSwarmEngine implements EngineTransport {
@@ -137,6 +244,11 @@ export class FakeSwarmEngine implements EngineTransport {
     readonly logs = new Map<string, Uint8Array>()
     readonly secrets = new Map<string, FakeSecret>()
     readonly calls: FakeEngineCall[] = []
+    /** The events kept for `since`, oldest first. */
+    readonly events: EngineEvent[] = []
+    /** How many events are kept for `since` (the Engine keeps 256). */
+    eventHistoryLimit = 256
+    readonly #streams = new Set<OpenStream>()
     /** The next N updates find the version index moved by another writer. */
     concurrentWrites = 0
     readonly #failures: FakeEngineFailure[] = []
@@ -152,6 +264,38 @@ export class FakeSwarmEngine implements EngineTransport {
     fail(failure: FakeEngineFailure): void {
         this.#failures.push(failure)
         this.#remaining.set(failure, failure.times ?? 1)
+    }
+
+    /** How many `GET /events` streams are open. */
+    get openStreams(): number {
+        return this.#streams.size
+    }
+
+    /** Emits an event (a service one unless `type` says otherwise) to the open streams it passes and keeps it for `since`. */
+    emit(event: FakeEngineEvent): EngineEvent {
+        const at = this.#clock.now().getTime()
+        const message: EngineEvent = {
+            Type: event.type ?? "service",
+            Action: event.action,
+            Actor: { ID: event.id, Attributes: event.attributes ?? {} },
+            scope: "swarm",
+            time: Math.floor(at / 1000),
+            timeNano: at * 1_000_000,
+        }
+        this.events.push(message)
+        if (this.events.length > this.eventHistoryLimit) this.events.splice(0, this.events.length - this.eventHistoryLimit)
+        for (const stream of this.#streams) if (eventMatches(message, stream.filters)) stream.onChunk(encoder.encode(`${JSON.stringify(message)}\n`))
+        return message
+    }
+
+    /** Drops the events kept for `since`, as an Engine does once more than its limit happened while nobody listened. */
+    forgetEvents(): void {
+        this.events.length = 0
+    }
+
+    /** Ends every open stream: cleanly, or `broken` as a connection that drops. */
+    endStreams(options: { readonly broken?: boolean } = {}): void {
+        for (const stream of [...this.#streams]) stream.finish(options.broken === true ? new SwarmError(SWARM_ERROR_CODES.Unavailable, { context: { stage: "stream" } }) : undefined)
     }
 
     /** Sets the tasks of the service `nameOrId`. */
@@ -200,6 +344,41 @@ export class FakeSwarmEngine implements EngineTransport {
         return Promise.resolve(this.#route(request, path, url.searchParams))
     }
 
+    stream(request: EngineRequest, onChunk: (chunk: Uint8Array) => void, signal: AbortSignal): Promise<EngineStreamResponse> {
+        const url = new URL(request.path, "http://docker")
+        const [, version = "", ...rest] = url.pathname.split("/")
+        const path = `/${rest.join("/")}`
+        this.calls.push({ method: request.method, version, path: `${path}${url.search}`, body: request.body })
+        const failure = this.#failures.find((candidate) => (candidate.method === undefined || candidate.method === request.method) && candidate.path.test(path) && (this.#remaining.get(candidate) ?? 0) > 0)
+        if (failure !== undefined) {
+            this.#remaining.set(failure, (this.#remaining.get(failure) ?? 1) - 1)
+            return Promise.resolve({ ...json(failure.status, { message: failure.message }), ended: Promise.resolve() })
+        }
+        if (request.method !== "GET" || path !== "/events") return Promise.resolve({ ...json(404, { message: "page not found" }), ended: Promise.resolve() })
+        const filters = filtersOf(url.searchParams)
+        const since = Number(url.searchParams.get("since") ?? "0")
+        for (const event of this.events) if ((event.time ?? 0) >= since && eventMatches(event, filters)) onChunk(encoder.encode(`${JSON.stringify(event)}\n`))
+        const ended = new Promise<void>((resolve, reject) => {
+            const stream: OpenStream = {
+                filters,
+                onChunk,
+                finish: (error) => {
+                    if (!this.#streams.delete(stream)) return
+                    signal.removeEventListener("abort", abort)
+                    if (error === undefined) resolve()
+                    else reject(error)
+                },
+            }
+            const abort = (): void => {
+                stream.finish()
+            }
+            this.#streams.add(stream)
+            signal.addEventListener("abort", abort, { once: true })
+            if (signal.aborted) abort()
+        })
+        return Promise.resolve({ status: 200, contentType: "application/json", body: new Uint8Array(), truncated: false, ended })
+    }
+
     #route(request: EngineRequest, path: string, query: URLSearchParams): EngineResponse {
         const parts = path.split("/").filter((part) => part !== "").map(decodeURIComponent)
         const [kind = "", id = "", action = ""] = parts
@@ -228,6 +407,7 @@ export class FakeSwarmEngine implements EngineTransport {
             this.services.delete(service.ID)
             this.tasks.delete(service.ID)
             this.logs.delete(service.ID)
+            this.emit({ action: "remove", id: service.ID, attributes: { name: nameOf(service) } })
             return { status: 200, contentType: "", body: new Uint8Array(), truncated: false }
         }
         return json(404, { message: "page not found" })
@@ -242,6 +422,7 @@ export class FakeSwarmEngine implements EngineTransport {
         const ID = `svc${String(this.#ids)}`
         // The body is the JSON the package serialised from its own typed spec.
         this.services.set(ID, { ID, Version: { Index: this.#ids * 10 }, CreatedAt: this.#clock.now().toISOString(), Spec: parsed as EngineJsonObject })
+        this.emit({ action: "create", id: ID, attributes: { name } })
         return json(201, { ID, Warnings: null })
     }
 
@@ -254,6 +435,7 @@ export class FakeSwarmEngine implements EngineTransport {
         // The body is the spec the package read and changed.
         service.Spec = JSON.parse(body) as EngineJsonObject
         service.Version.Index += 1
+        this.emit({ action: "update", id: service.ID, attributes: { name: nameOf(service) } })
         return json(200, { Warnings: null })
     }
 
@@ -304,6 +486,7 @@ export class FakeSwarmEngine implements EngineTransport {
 export const swarmTestingOptions = (overrides: Partial<SwarmOptions> = {}): SwarmOptions => ({
     connection: { kind: "socket", path: "/nonexistent/fake-engine.sock" },
     clock: new FakeSwarmClock(),
+    random: () => 0.5,
     nameSuffix: () => "abcd1234",
     ...overrides,
 })
@@ -318,7 +501,7 @@ export interface TestSwarm extends Swarm {
 export const createTestSwarm = (overrides: Partial<SwarmOptions> = {}): TestSwarm => {
     const clock = overrides.clock instanceof FakeSwarmClock ? overrides.clock : new FakeSwarmClock()
     const engine = new FakeSwarmEngine(clock)
-    return { ...createSwarm(swarmTestingOptions({ ...overrides, clock }), engine), engine, clock }
+    return { ...createSwarm(swarmTestingOptions({ timers: clock, ...overrides, clock }), engine), engine, clock }
 }
 
 /** A Nest module that provides the adapters of `swarm` under their tokens, for a spec that composes real modules. */

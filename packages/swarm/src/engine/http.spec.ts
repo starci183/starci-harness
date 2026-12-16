@@ -78,6 +78,79 @@ describe("HttpEngineTransport over a local socket", () => {
     })
 })
 
+describe("HttpEngineTransport streams over a local socket", () => {
+    const where = socketPath()
+    const server = http.createServer((request: IncomingMessage, response: ServerResponse) => {
+        if (request.url === "/v1.44/hang") return
+        if (request.url === "/v1.44/refused") {
+            response.writeHead(403, { "Content-Type": "application/json" })
+            response.end(JSON.stringify({ message: "endpoint not allowed" }))
+            return
+        }
+        response.writeHead(200, { "Content-Type": "application/json" })
+        response.write("{\"Type\":\"service\"}\n")
+        if (request.url === "/v1.44/end") response.end("{\"Type\":\"node\"}\n")
+        if (request.url === "/v1.44/cut") setTimeout(() => response.socket?.destroy(), 20)
+    })
+    const text = (chunks: readonly Uint8Array[]): string => Buffer.concat(chunks).toString("utf8")
+
+    before(async () => {
+        await new Promise<void>((resolve) => server.listen(where, resolve))
+    })
+
+    after(async () => {
+        server.closeAllConnections()
+        await new Promise<void>((resolve) => server.close(() => {
+            resolve()
+        }))
+    })
+
+    it("hands over each chunk once the headers arrived and resolves ended when the Engine ends the stream", async () => {
+        const chunks: Uint8Array[] = []
+        const transport = HttpEngineTransport.overSocket({ kind: "socket", path: where }, 2000)
+        const response = await transport.stream({ method: "GET", path: "/v1.44/end", maxBytes: 1024 }, (chunk) => chunks.push(chunk), new AbortController().signal)
+        assert.deepEqual([response.status, response.contentType, response.body.byteLength], [200, "application/json", 0])
+        await response.ended
+        assert.equal(text(chunks), "{\"Type\":\"service\"}\n{\"Type\":\"node\"}\n")
+    })
+
+    it("closes the stream on abort and resolves ended", async () => {
+        const chunks: Uint8Array[] = []
+        const controller = new AbortController()
+        const transport = HttpEngineTransport.overSocket({ kind: "socket", path: where }, 2000)
+        const response = await transport.stream({ method: "GET", path: "/v1.44/open", maxBytes: 1024 }, (chunk) => chunks.push(chunk), controller.signal)
+        await new Promise((resolve) => setTimeout(resolve, 20))
+        controller.abort()
+        await response.ended
+        assert.equal(text(chunks), "{\"Type\":\"service\"}\n")
+    })
+
+    it("rejects ended with UNAVAILABLE when the connection drops mid-stream", async () => {
+        const transport = HttpEngineTransport.overSocket({ kind: "socket", path: where }, 2000)
+        const response = await transport.stream({ method: "GET", path: "/v1.44/cut", maxBytes: 1024 }, () => undefined, new AbortController().signal)
+        await assert.rejects(response.ended, { code: SWARM_ERROR_CODES.Unavailable, context: { stage: "stream", method: "GET" } })
+    })
+
+    it("reads the body of a refusal and resolves ended at once", async () => {
+        const transport = HttpEngineTransport.overSocket({ kind: "socket", path: where }, 2000)
+        const response = await transport.stream({ method: "GET", path: "/v1.44/refused", maxBytes: 1024 }, () => undefined, new AbortController().signal)
+        assert.deepEqual([response.status, new TextDecoder().decode(response.body)], [403, "{\"message\":\"endpoint not allowed\"}"])
+        await response.ended
+    })
+
+    it("rejects with TIMEOUT when no headers come in time, UNAVAILABLE when nothing listens, and refuses a signal already aborted", async () => {
+        await assert.rejects(HttpEngineTransport.overSocket({ kind: "socket", path: where }, 50).stream({ method: "GET", path: "/v1.44/hang", maxBytes: 10 }, () => undefined, new AbortController().signal), { code: SWARM_ERROR_CODES.Timeout })
+        await assert.rejects(HttpEngineTransport.overSocket({ kind: "socket", path: socketPath() }, 2000).stream({ method: "GET", path: "/v1.44/x", maxBytes: 10 }, () => undefined, new AbortController().signal), { code: SWARM_ERROR_CODES.Unavailable, context: { stage: "connect", method: "GET" } })
+        const aborted = new AbortController()
+        aborted.abort()
+        await assert.rejects(HttpEngineTransport.overSocket({ kind: "socket", path: where }, 2000).stream({ method: "GET", path: "/v1.44/x", maxBytes: 10 }, () => undefined, aborted.signal), { code: SWARM_ERROR_CODES.Unavailable, context: { stage: "aborted", method: "GET" } })
+        const late = new AbortController()
+        const pending = HttpEngineTransport.overSocket({ kind: "socket", path: where }, 2000).stream({ method: "GET", path: "/v1.44/hang", maxBytes: 10 }, () => undefined, late.signal)
+        late.abort()
+        await assert.rejects(pending, { code: SWARM_ERROR_CODES.Unavailable, context: { stage: "aborted", method: "GET" } })
+    })
+})
+
 describe("the default socket", () => {
     it("is the named pipe on Windows and the unix socket elsewhere", () => {
         assert.equal(defaultSocketPath("win32"), "//./pipe/docker_engine")
