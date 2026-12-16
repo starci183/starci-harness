@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.3.3 - 2026-12-16
+
+- Align workspace toolchain pins (`eslint@10.17.0`) for release.
+
 ## 0.3.2 - 2026-12-15
 
 - Use plain StarCi schema identifiers for data manifests, copy receipts and store answers.

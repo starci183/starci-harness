@@ -58,8 +58,8 @@
     "prepublishOnly": "npm test && npm run build"
   },
   "dependencies": {
-    "@starci/common": "1.0.2",
-    "@starci/nest-kit": "0.2.5",
+    "@starci/common": "1.0.3",
+    "@starci/nest-kit": "0.2.6",
     "eventemitter2": "6.4.9",
     "nats": "2.29.3"
   },
