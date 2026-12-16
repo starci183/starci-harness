@@ -52,7 +52,7 @@ import { dataSetsFindings } from './data-sets.mjs';
 import { storagePublicRuleFindings } from './stacks-storage-public.mjs';
 import { staticsShapeFindings } from './statics-shape.mjs';
 import { staticsOutsideFindings } from './statics-outside.mjs';
-import { storageImageRuleFindings } from './storage-image.mjs';
+import { stackStorageRuleFindings } from './stack-storage.mjs';
 import { secretTargetFindings } from './secret-targets.mjs';
 import { masterPlanFindings } from './master-plan.mjs';
 import { appSopsRecipientFindings } from './sops-recipients.mjs';
@@ -105,7 +105,7 @@ export const FINDERS = [
   storagePublicRuleFindings,
   staticsShapeFindings,
   staticsOutsideFindings,
-  storageImageRuleFindings,
+  stackStorageRuleFindings,
   secretTargetFindings,
   projectSidesFindings,
   restContractFindings,

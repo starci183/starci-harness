@@ -1,7 +1,7 @@
 // stacks-service-images.mts - R374: a customised service runs from an image the app builds, never from an upstream image with code mounted into it.
 //   STACKS_CODE_BIND_MOUNT      a stack or compose file bind-mounts code, a script, a plugin or a writable repository path into a service container.
 //                               Allowed: a named volume, a secret or config grant (not volumes), a bind under the data root (`${data}`, `${STACK_DATA_DIR}`) or a least grant (`${STACK_GRANT_<NAME>}`),
-//                               the docker socket read-only, and a read-only plain data file (json, yaml, toml, conf, ini, properties, txt, pem, crt, csv).
+//                               the docker socket read-only, a read-only plain data file (json, yaml, toml, conf, ini, properties, txt, pem, crt, csv), and the app's read-only `statics/` media folder.
 //   STACKS_IMAGE_BASE_UNPINNED  a Dockerfile of `.starcistacks/images/<name>/` has a FROM that is not digest-pinned.
 //   STACKS_IMAGE_ENV_DIVERGES   a service that has an image folder runs a literal third-party image in some environment: every environment runs the
 //                               image built from the folder (compose `build.context`, or a project-owned or variable image reference: a repository named
@@ -35,14 +35,19 @@ function bindOf(entry: unknown): { source: string; readOnly: boolean } | null {
   return { source: long.source, readOnly: long.read_only === true };
 }
 
-/** Whether a bind mount is a data volume or plain read-only config data, the line R374 draws. */
-const allowedBind = ({ source, readOnly }: { source: string; readOnly: boolean }): boolean =>
-  DATA_ROOT.test(source) || (readOnly && (source === SOCKET || DATA_FILE.test(source)));
+/** Whether a bind mount is a data volume, plain read-only config data or the read-only `statics/` media folder, the line R374 draws. */
+const allowedBind = ({ source, readOnly }: { source: string; readOnly: boolean }, dir: string): boolean => {
+  if (DATA_ROOT.test(source)) return true;
+  if (!readOnly) return false;
+  if (source === SOCKET || DATA_FILE.test(source)) return true;
+  return /^(?:\.|\/)/u.test(source) && path.posix.normalize(path.posix.join(dir, source.replaceAll('\\', '/'))).replace(/^\.$/u, '') === 'statics';
+};
 
 function bindFindings(display: string, environment: string, services: Parsed): Finding[] {
+  const dir = path.posix.dirname(display);
   return Object.entries(services).flatMap(([name, service]) => (Array.isArray(mapping(service).volumes) ? (mapping(service).volumes as unknown[]) : [])
-    .map(bindOf).filter((bind): bind is { source: string; readOnly: boolean } => bind !== null && !allowedBind(bind))
-    .map((bind) => found('STACKS_CODE_BIND_MOUNT', display, `${environment}: service ${name} bind-mounts ${bind.source}; code, plugins and scripts are baked into an image built from .starcistacks/images/${name}/ (FROM the pinned base, or the harness fork image), and only data volumes, secrets and read-only plain config data are mounted`)));
+    .map(bindOf).filter((bind): bind is { source: string; readOnly: boolean } => bind !== null && !allowedBind(bind, dir))
+    .map((bind) => found('STACKS_CODE_BIND_MOUNT', display, `${environment}: service ${name} bind-mounts ${bind.source}; code, plugins and scripts are baked into an image built from .starcistacks/images/${name}/ (FROM the pinned base, or the harness fork image), and only data volumes, secrets, read-only plain config data and the read-only statics/ media folder are mounted`)));
 }
 
 function dockerfileFindings(repoRoot: string): Finding[] {

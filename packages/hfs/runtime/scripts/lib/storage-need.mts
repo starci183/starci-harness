@@ -1,7 +1,7 @@
 // storage-need.mts - the one answer to "does this project run its own object store (MinIO)?" (contexts/project/statics.md PROJECT-STATICS-2).
 // A project ships its own MinIO, in dev and in production, on ONE condition: it has statics/ (a file other than the .gitkeep starter) or its
 // back end needs storage (its root package.json depends on @starci/object-storage, or the stack declaration holds a `storage` custody member
-// or a sealed storage-* production secret). No condition met: no MinIO. The sync of the managed storage image (slot app.storage.image) and the
+// or a sealed storage-* production secret). No condition met: no MinIO. The dev services sync (sync/dev-services.mts) and the
 // rule R440 read this one function, so what sync renders and what the check demands never differ.
 import fs from 'node:fs';
 import path from 'node:path';

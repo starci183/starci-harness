@@ -27,8 +27,8 @@ import { codecovPaths, coverageComponents, coverageScope, declaredPackageScopes,
 import { restDoorVariables } from './rest-doors.mjs';
 import { declaredSidesEdits, type DeclarationEdit } from './declared-sides.mjs';
 import { grammarLintDependencyEdits } from './grammar-lint-dependency.mjs';
-import { devServicesUpgrade, STORAGE_IMAGE } from './dev-services.mjs';
-import { storageNeed, staticsFilesOnDisk } from '../runtime/scripts/lib/storage-need.mjs';
+import { devServicesUpgrade } from './dev-services.mjs';
+import { storageNeed } from '../runtime/scripts/lib/storage-need.mjs';
 import { APP_SCOPE, SIDES, declaredAppSides, loadSlotManifest, presenceOf, resolveAppDeclaration, sideDeclared, type ProjectSide, type RepoView } from '../runtime/scripts/hfs/slots.mjs';
 import type { AppRepo } from '../runtime/scripts/hfs/slot-app-view.mjs';
 import type { Slot, SlotManifest } from '../runtime/scripts/hfs/manifest-shape.mjs';
@@ -48,7 +48,7 @@ import { RETIRED_GROUP, guardWrites, heldLines, isGuardedSource, type GuardedWri
 import { HARNESS_CHECK_COPIES, harnessCheckScriptEdits, looseCheckNotices } from './harness-checks.mjs';
 import { readDeclaredStack, stackWorkflowVariables } from './stack-images.mjs';
 import type { ImageApp } from './stack-images.mjs';
-import { DB_DOCKERFILE, DB_IMAGE_APP, jobImageDockerfile, MC_IMAGE, RETIRED_DB_DOCKERFILE, STORAGE_DOCKERFILE, STORAGE_IMAGE_APP } from '../db/image.mjs';
+import { jobImageDockerfile, MC_IMAGE, STORAGE_IMAGE } from '../db/image.mjs';
 import { byCodeUnit } from '../report/order.mjs';
 import { isRuntimeExampleApp } from '../runtime/scripts/lib/runtime-example.mjs';
 import { BUILD_MODULES, ciWorkflowCommands } from './ci-commands.mjs';
@@ -111,8 +111,6 @@ type ParseYaml = (text: string) => any;
 /** The app's source facts sync renders from (appSource). */
 export interface AppSourceFacts {
   runtimeExample: boolean; files: string[]; read: (file: string) => string; workPresent: boolean; hasImage: (file: string) => boolean;
-  /** The project needs its own object store: statics/ holds a file, or its back end uses storage (storage-need.mts). Absent: the starter's yes. */
-  storageNeeded?: boolean;
   hasBrandStatics: boolean; // the repository holds statics/brand/, the shared brand a package bakes into its seed (package.static.from: ../../statics/brand/<name>)
   hasContracts: boolean; // the back end holds be/contracts/ (a back end that emits no contract has none)
   /** The root workspace packages of the app: the names of the folders of packages/ that hold a package.json and a src/, sorted. */
@@ -127,7 +125,7 @@ export interface AppSourceFacts {
 }
 
 /**
- * The condition a slot's `managedWhen` names: `storage` (the project needs its own object store), `swarm` (some environment of the stack declaration runs
+ * The condition a slot's `managedWhen` names: `swarm` (some environment of the stack declaration runs
  * docker-swarm, the one runtime stack-deploy.yml deploys) or `k3s-ci` (some k3s environment declares deploy.auto, which k3s-deploy.yml deploys). Without source facts (a render of the declaration alone, a scaffold) the starter's facts hold: its
  * prod/app is a Swarm unit.
  */
@@ -135,8 +133,7 @@ const factHolds = (fact: string, source: AppSourceFacts | undefined): boolean =>
   // A stack the declaration does not decide (no declaration file, a hand-built stub) keeps the starter's Swarm workflow.
   if (fact === 'swarm') return source?.stack?.swarm !== false;
   // k3s-ci: some k3s environment declares deploy.auto (the one condition under which k3s-deploy.yml is rendered); the starter declares none.
-  if (fact === 'k3s-ci') return source?.stack?.k3sCi === true;
-  return fact !== 'storage' || source?.storageNeeded === true;
+  return fact === 'k3s-ci' && source?.stack?.k3sCi === true;
 };
 
 // mode: file = whole file, block = the marked block inside a file the app also writes to, scripts = the `scripts` block of
@@ -183,7 +180,7 @@ function slotTargets(slot: ManifestSlot, scope: string, hasTemplate: (name: stri
   if (!slot.profiles.includes(scope)) return [];
   // A slot whose managed files serve a side renders them only for a project that declares it (managedWhenSides, PROJECT-1).
   if ((slot.managedWhenSides ?? []).some(side => !declares(side))) return [];
-  // A slot whose managed files serve a condition (managedWhen: storage) renders them only for a project where it holds (storage-need.mts).
+  // A slot whose managed files serve a condition (managedWhen: swarm, k3s-ci) renders them only for a project where it holds.
   if ((slot.managedWhen ?? []).some(fact => !needs(fact))) return [];
   // An opt-in slot is rendered only for a repository that enables it (app.browser-config with `browser: true`).
   if (slot.presence === 'opt-in' && !enabled(slot)) return [];
@@ -261,12 +258,9 @@ function trailingNewline(text: string): string {
 }
 
 /**
- * The image an app's managed .starcistacks/images/db/Dockerfile is FROM (contexts/stack/pins.yaml images postgresql): the StarCi PostgreSQL
- * by digest, which already holds pgvector, pgmq and the contrib set, so the app's build adds nothing and reaches no package repository.
+ * The digest-pinned StarCi PostgreSQL image (contexts/stack/pins.yaml images postgresql), which already holds pgvector, pgmq and the contrib set.
  */
 export { DB_BASE_IMAGE };
-/** The local tag the development db container and the drift scratch database run, built from the app's .starcistacks/images/db/Dockerfile. */
-export const dbLocalImage = (project: string): string => `${project}-db:local`;
 /**
  * The digest-pinned image of an app's declared Redis, in every environment that runs it (R212): the Docker Official redis as is (contexts/stack/pins.yaml
  * images redis); the app's stack runs it with `--appendonly yes`.
@@ -449,7 +443,6 @@ export function appSource(root: string, { parseYaml, notices }: { parseYaml?: Pa
     stack: readDeclaredStack(root, { parseYaml }), quality: readDeclaredQuality(root, { parseYaml }),
     badges: readDeclaredBadges(root, { parseYaml, notices }),
     defaultLocale: appDefaultLocale(root),
-    storageNeeded: storageNeed({ staticsFiles: staticsFilesOnDisk(root), packageJson: readJson(path.join(root, 'package.json')), stack: readStackDoc(root, parseYaml) }).needed,
   };
 }
 
@@ -556,36 +549,25 @@ function imageEntries(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'ha
   return [...app.sides.be.apps.filter(entry => entry.kind !== CLIENT_CLI_KIND).map((entry): ImageEntry => ({ side: 'be', entry })), ...frontend.map((entry): ImageEntry => ({ side: 'fe', entry }))];
 }
 
-/** The apps images.yml builds (one matrix entry per declared app): name and Dockerfile, be then fe, then an app's db image. */
-export function imageApps(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'hasImage' | 'storageNeeded'>> | undefined, declared: readonly { app: string }[] = [], jobs: readonly string[] = []): ImageApp[] {
-  // An app that has statics/ or needs object storage also ships its own MinIO image (slot app.storage.image, PROJECT-STATICS-5); so does one whose
-  // deploy block names the storage image (`deploy.images.<service>: {app: storage}`), so statics/ ships through the normal release, never a hand-pinned digest.
-  const named = declared.some(image => image.app === STORAGE_IMAGE_APP);
-  const storage = source?.storageNeeded === true || named ? [{ name: STORAGE_IMAGE_APP, file: STORAGE_DOCKERFILE }] : [];
-  const db = [{ name: DB_IMAGE_APP, file: DB_DOCKERFILE }, ...storage];
-  // A job-only stack image (`images.jobs`, e.g. the migrate image a Helm Job runs) is built and published like the others and is no Swarm service.
+/** The apps images.yml builds (one matrix entry per declared app or job image): name and Dockerfile, be then fe, then job images. */
+export function imageApps(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'hasImage'>> | undefined, jobs: readonly string[] = []): ImageApp[] {
+  // A job-only stack image (`images.jobs`, e.g. migrate or static-assets) is built and published like the others and is no Swarm service.
   const jobImages = jobs.map((name): ImageApp => ({ name, file: jobImageDockerfile(name), job: true }));
-  return [...imageEntries(app, source).map(image => ({ name: image.entry.name, file: dockerfilePath(image.side, image.entry.name) })), ...db, ...jobImages];
+  return [...imageEntries(app, source).map(image => ({ name: image.entry.name, file: dockerfilePath(image.side, image.entry.name) })), ...jobImages];
 }
 
-/** The Dockerfile of the app a deploy image names (be first, then fe, then an app's db image); an app hfs.json does not declare cannot be built by the managed workflow. */
+/** The Dockerfile of the app a deploy image names (job images first, then be and fe); an app hfs.json does not declare cannot be built by the managed workflow. */
 function stackDockerfile(app: ResolvedApp, name: string, jobs: readonly string[] = []): string {
   if (jobs.includes(name)) return jobImageDockerfile(name);
-  if (name === DB_IMAGE_APP) return DB_DOCKERFILE;
-  if (name === STORAGE_IMAGE_APP) return STORAGE_DOCKERFILE;
   const side = (['be', 'fe'] as const).find(which => app.sides[which].apps.some(entry => entry.name === name));
   if (!side) throw new SyncError('HFS_SYNC_STACK_IMAGE', `deploy.images names the app ${name}, which hfs.json does not declare under be or fe`);
   return dockerfilePath(side, name);
 }
 
 /** The apps images.yml builds; every deploy image must name one of them (an app hfs.json does not declare cannot be built by the managed workflow). */
-export function deployableApps(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'hasImage' | 'storageNeeded'>> | undefined, stack: { images: readonly { app: string; image?: string }[]; jobImages?: readonly string[]; environments?: readonly { kind?: string }[] }): ImageApp[] {
+export function deployableApps(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'hasImage'>> | undefined, stack: { images: readonly { app: string; image?: string }[]; jobImages?: readonly string[] }): ImageApp[] {
   for (const image of stack.images) stackDockerfile(app, image.app, stack.jobImages);
-  // A Helm release can own the backing image references. A mixed fleet still needs the Swarm build inputs.
-  const helmOnly = Boolean(stack.environments?.length) && stack.environments?.every(unit => unit.kind === 'k3s');
-  const selected = new Set(stack.images.map(entry => entry.app));
-  const apps = imageApps(app, source, stack.images, stack.jobImages).filter(entry =>
-    !helmOnly || (entry.file !== DB_DOCKERFILE && entry.file !== STORAGE_DOCKERFILE) || selected.has(entry.name));
+  const apps = imageApps(app, source, stack.jobImages);
   // A variant (`deploy.images.<service>.image`, a name other than its app's) is one more matrix entry: the app's Dockerfile, built with the variant's own values.
   const variants = stack.images.filter((image) => image.image !== undefined && image.image !== image.app && !apps.some((entry) => entry.name === image.image))
     .map((image): ImageApp => ({ name: image.image as string, file: stackDockerfile(app, image.app, stack.jobImages) }));
@@ -712,10 +694,8 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     project: app.project,
     appBinary: APP_BINARY,
     appScripts: appScripts(app, source),
-    // An app's own database runs in development as one container of the image its .starcistacks/images/db/Dockerfile builds.
-    dbImage: dbLocalImage(app.project),
+    // Backing service images run directly from their digest-pinned StarCi builds.
     dbBaseImage: DB_BASE_IMAGE,
-    // The managed .starcistacks/images/storage/Dockerfile (slot app.storage.image): the pinned MinIO and the StarCi mc client copied from its pinned image.
     minioImage: STORAGE_IMAGE,
     mcImage: MC_IMAGE,
     // An app's declared Redis (sides.be.backing, R212) runs in development as one container of its pinned image.
@@ -965,7 +945,7 @@ const RETIRED_FILES: Readonly<Record<string, string>> = Object.freeze({
 });
 /** The files an app's sync retires beside those above, each with the reason the dry run prints. */
 const APP_RETIRED_FILES: Readonly<Record<string, string>> = Object.freeze({
-  [RETIRED_DB_DOCKERFILE]: `the db image moved to ${DB_DOCKERFILE}`,
+  'db/Dockerfile': 'db/ keeps schema and data only',
   'be/src/modules/domain/identity/persistence/entities/auth-user.entity.ts': 'the sign-in reaches accounts through the account doors (be/src/modules/domain/identity/persistence/account-doors.port.ts); the application role holds no grant on schema auth',
   'be/src/modules/domain/identity/persistence/entities/auth-identity.entity.ts': 'the sign-in reaches accounts through the account doors (be/src/modules/domain/identity/persistence/account-doors.port.ts); the application role holds no grant on schema auth',
   '.github/workflows/db-deploy.yml': 'the stack deploy migrates the database (a verified backup, the expand migrations before the services, the contract migrations after the accept)',
@@ -1011,11 +991,11 @@ export function guardedWrites(root: string, targets: readonly RenderedTarget[], 
   return [...writes, ...retired.map((file): GuardedWrite => ({ path: file, group: RETIRED_GROUP, text: null }))];
 }
 
-/** The starter statics/.gitkeep: the storage image copies statics/, so an app that needs storage and has no folder gets it (PROJECT-STATICS-1). */
+/** The starter statics/.gitkeep: storage-init mounts statics/ read-only, so an app that needs storage and has no folder gets it (PROJECT-STATICS-1). */
 function staticsStarterEdits(root: string, read: (relative: string) => string | null): DeclarationEdit[] {
   if (fs.existsSync(path.join(root, 'statics'))) return [];
   const needed = storageNeed({ staticsFiles: [], packageJson: readJson(path.join(root, 'package.json')), stack: readStackDoc(root, undefined) }).needed;
-  return needed && read('hfs.json') !== null ? [{ path: 'statics/.gitkeep', reason: 'the storage image copies statics/, the folder of the repo-owned media (PROJECT-STATICS-1)', content: '' }] : [];
+  return needed && read('hfs.json') !== null ? [{ path: 'statics/.gitkeep', reason: 'storage-init mounts statics/, the folder of the repo-owned media (PROJECT-STATICS-1)', content: '' }] : [];
 }
 
 /** The edits sync makes to an existing app's own declarations, one per file in order (a later edit of a file builds on the earlier), and the notices of what it left. */

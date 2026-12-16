@@ -28,7 +28,7 @@ test('R294 images.jobs: a name with its Dockerfile passes; a missing Dockerfile,
   assert.deepEqual(normalizeImageJobs(undefined), { jobs: [], problems: [] });
   const messages = (block: unknown) => normalizeImageJobs(block, { hasDockerfile: has, sideApps: new Set(['api']) }).problems;
   assert.match(messages(['seed'])[0]!.message, /\.starcistacks\/images\/seed\/Dockerfile does not exist/);
-  assert.match(messages(['db'])[0]!.message, /managed stack image/);
+  assert.match(messages(['db'])[0]!.message, /reserved for the direct upstream backing image/);
   assert.match(messages(['api'])[0]!.message, /app of a declared side/);
   assert.match(messages(['migrate', 'migrate'])[0]!.message, /listed twice/);
   assert.match(messages('migrate')[0]!.message, /list of image names/);
@@ -37,7 +37,7 @@ test('R294 images.jobs: a name with its Dockerfile passes; a missing Dockerfile,
 
 test('images.yml builds and publishes a job image and no deploy block names it', () => {
   const stack = declaredStack(DECLARATION);
-  const apps = imageApps(app, undefined, stack.images, stack.jobImages);
+  const apps = imageApps(app, undefined, stack.jobImages);
   assert.deepEqual(apps.find((entry) => entry.name === 'migrate'), { name: 'migrate', file: MIGRATE, job: true });
   const workflow = stackWorkflowVariables(stack, 'demo', apps, '22').imageJobs ?? '';
   assert.match(workflow, /- name: migrate\n\s+file: \.starcistacks\/images\/migrate\/Dockerfile\n\s+deployed: false\n\s+args: false\n\s+job: true/);
@@ -50,7 +50,7 @@ test('images.yml builds and publishes a job image and no deploy block names it',
 
 test('an app that declares no job image renders the workflow it always did', () => {
   const stack = declaredStack({ environments: DECLARATION.environments });
-  const workflow = stackWorkflowVariables(stack, 'demo', imageApps(app, undefined, stack.images, stack.jobImages), '22').imageJobs ?? '';
+  const workflow = stackWorkflowVariables(stack, 'demo', imageApps(app, undefined, stack.jobImages), '22').imageJobs ?? '';
   assert.match(workflow, /PUSH: \$\{\{ inputs\.push && matrix\.deployed \}\}/);
   assert.doesNotMatch(workflow, /matrix\.job|job: true/);
 });

@@ -107,8 +107,8 @@ Two kinds, by where the unit runs:
   base images in [stack/pins.yaml](../stack/pins.yaml) `images`), secrets are versioned external Swarm secrets, and
   every service declares healthcheck, placement and rollout (R266, R267, R294).
 
-Beside the environments, `images/<name>/` holds the image folder of each service the app customises (PROJECT-STACKS-11),
-a db image is the managed `images/db/Dockerfile` among them (slot `app.db.image`). `images/` is no environment and holds no custody.
+Beside the environments, `images/<name>/` holds the image folder of each service the app customises (PROJECT-STACKS-11) and of each job image of
+`images.jobs`; the database and the object store run their pinned StarCi images directly and have none. `images/` is no environment and holds no custody.
 
 Each unit has its own `README.md`, the runbook: the operations of PROJECT-STACKS-6 with the project's real
 commands, the components it binds, its secret custody and its data custody (which volumes are authoritative, which are
@@ -351,7 +351,7 @@ acceptance gate. They are run by the owner or a `deliver` worker; deploying need
 role, dev-only custody to generate, setup and seed commands, native processes, readiness and verification probes). `prepare`, `up` and `down` are dry
 runs until `--execute`; `doctor`, `status`, `logs` and `verify` are read-only. **`up` is the one command**: it checks the host table, opens the dev
 custody, runs the setup (install, codegen), starts the compose services under the heavy-command governor (the app's dev compose runs its database, Mailpit, the `mail` sink the sign-in mails reach on loopback, its web UI an origin, and
-MinIO, the `storage` object store whose root credentials are the dev `storage` member's keys and whose console is an origin; the store is built from the managed `.starcistacks/images/storage/Dockerfile` and loads the repo-owned `statics/` into its bucket, [statics.md](statics.md) PROJECT-STATICS-2) with `docker compose up --build` (a changed build input rebuilds, cached otherwise) and waits for their health, gives the
+MinIO, the `storage` object store on the pinned StarCi MinIO whose root credentials are the dev `storage` member's keys and whose console is an origin; once it is healthy the one-shot `storage-init` mirrors the repo-owned `statics/` into its bucket, [statics.md](statics.md) PROJECT-STATICS-2) with `docker compose up --build` (a custom service image whose build input changed rebuilds, cached otherwise) and waits for their health, gives the
 environment its own database role and the app role its own password, migrates with a receipt, then (after the `always` seed commands below) starts and waits for each service declared `after: migrate` (one that reads an object the migrations create, as a Debezium server reads the publication they create; it cannot become ready on an empty database, so an emptied or new database comes up in the same one run, and it starts before the seed levels so it sees their rows; never the database service), applies the seed levels with their receipts (PROJECT-STACKS-12), runs the declared seed commands once per set of volumes (a receipt holds the volumes' names and creation times, so a wiped stack seeds again; a command declared `mode: always`, a migration runner idempotent by its own ledger such as TypeORM's, runs on every up, so a new migration reaches an existing stack, and runs right after `db migrate`, before the seed levels and the loader of the pinned seed-standards, whose doors write into the tables it creates), starts the native
 processes, waits for readiness and prints the origins. An agent never runs Docker by hand ([harness/rules.md](../harness/rules.md) hard rule 8);
 **A native process runs built, not watched.** A process may declare `serve: {build: {argv, cwd?}, argv, cwd?}`: `up` and `restart`
@@ -996,7 +996,7 @@ environments:
 
 An environment that publishes nothing (no `tunnel`, no process holding a public `https` origin) keeps its loopback links: the convention starts with the first
 public origin, because until then nothing outside the machine follows a link. Production is not judged here: its `STORAGE_ENDPOINT` is already a public
-host (PROJECT-STACKS-4). The repo-owned statics (`statics/`, [statics.md](statics.md)) are the other public thing in the store: the storage image makes the `statics` prefix of the bucket, and nothing else of it, publicly readable (`mc anonymous set download <bucket>/<prefix>`), so a published object needs no presigned link and the rest of the bucket stays private. The front end reads their base from `NEXT_PUBLIC_STATICS_URL` (the gallery `VITE_STATICS_URL`), `<public storage origin>/<bucket>/<prefix>`; with `local.tunnel` declared a process that sets it names an `https://` route host of the store. The sandbox sample images a provider catalogue ships (a placeholder host in a seed) are stored as bucket and key like any
+host (PROJECT-STACKS-4). The repo-owned statics (`statics/`, [statics.md](statics.md)) are the other public thing in the store: the statics provisioning (`storage-init`, or the app's `static-assets` job) makes the `statics` prefix of the bucket, and nothing else of it, publicly readable (`mc anonymous set download <bucket>/<prefix>`), so a published object needs no presigned link and the rest of the bucket stays private. The front end reads their base from `NEXT_PUBLIC_STATICS_URL` (the gallery `VITE_STATICS_URL`), `<public storage origin>/<bucket>/<prefix>`; with `local.tunnel` declared a process that sets it names an `https://` route host of the store. The sandbox sample images a provider catalogue ships (a placeholder host in a seed) are stored as bucket and key like any
 file and served through the same public base; a project that wants a provider to fetch them seeds the files into the bucket.
 
 Enforced by: R428 (`stacks-storage-public`: `STORAGE_PUBLIC_ROUTE_CONSOLE`, no tunnel route reaches the admin console), R440 for the store itself ([statics.md](statics.md)), the shape of
@@ -1149,8 +1149,8 @@ declaration; the rest is held by review.
 
 ## PROJECT-STACKS-19 A Postgres major upgrade is a dump and restore into a declared new volume
 
-An app never declares its own Postgres major: the one db image (the managed `.starcistacks/images/db/Dockerfile`, `contexts/stack/pins.yaml`
-`postgresql`, the StarCi PostgreSQL) moves every app to the next major together, and `stack db-upgrade` carries each environment's data across. A server of a new major does not
+An app never declares its own Postgres major: the one db image (`contexts/stack/pins.yaml`
+`postgresql`, the StarCi PostgreSQL every app runs directly) moves every app to the next major together, and `stack db-upgrade` carries each environment's data across. A server of a new major does not
 start on an old data directory, so the data is dumped by the old major and restored by the new one; the old volume is never written and stays the
 rollback.
 

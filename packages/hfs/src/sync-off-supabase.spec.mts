@@ -2,7 +2,7 @@
 // An app synced by @starci/hfs 4.10 holds no Supabase reference in its managed files:
 // the db scripts, codegen and CI name the self-hosted database through `starci app db ... --db-url-env DATABASE_URL`, and sync deletes a
 // leftover supabase/types/. The one sanctioned mention is db/bootstrap.sql, which recreates the objects migrations written for a
-// hosted Supabase reference. The db image is the official postgres image of the managed .starcistacks/images/db/Dockerfile,
+// hosted Supabase reference. The local db container runs the digest-pinned StarCi PostgreSQL directly, no app builds a database image,
 // and sync retires a leftover db/Dockerfile.
 import test from 'node:test';
 import type { TestContext } from 'node:test';
@@ -31,15 +31,12 @@ test('an app has no Supabase reference in its managed files but the bootstrap', 
   assert.equal(byPath.has('db/Dockerfile'), false, 'db/ keeps schema and data only');
 });
 
-test('the managed .starcistacks/images/db/Dockerfile is the digest-pinned StarCi PostgreSQL and adds nothing, and the local db container runs it', () => {
-  const dockerfile = String(targetAt('.starcistacks/images/db/Dockerfile').content);
-  assert.match(dockerfile, /^FROM ghcr\.io\/starci183\/postgresql:17\.\d+-starci\.\d+@sha256:[a-f0-9]{64}$/mu);
-  assert.equal(dockerfile.split('\n').filter((line) => line !== '' && !line.startsWith('#')).length, 1, 'pgvector, pgmq and the contrib set come with the image');
-  assert.equal(/apt-get|ADD |pg_cron|pg_net|shared_preload_libraries/u.test(dockerfile), false, 'the build reaches no package repository');
+test('the local db container runs the digest-pinned StarCi PostgreSQL directly and no workflow builds a database image', () => {
+  assert.equal(targets.some((target) => target.path.startsWith('.starcistacks/images/')), false, 'sync renders no backing image folder');
   const scripts = String(targetAt('package.json').content);
-  assert.match(scripts, /^db:image: docker build --tag demo-db:local \.starcistacks\/images\/db$/mu);
-  assert.match(scripts, /^db:create: npm run db:image && docker create .* demo-db:local$/mu);
-  assert.match(String(targetAt('.github/workflows/images.yml').content), /- name: db\n\s+file: \.starcistacks\/images\/db\/Dockerfile/u, 'the release builds the db image beside the app images');
+  assert.equal(scripts.includes('db:image'), false);
+  assert.match(scripts, /^db:create: docker create .* ghcr\.io\/starci183\/postgresql:17\.\d+-starci\.\d+@sha256:[a-f0-9]{64}$/mu);
+  assert.doesNotMatch(String(targetAt('.github/workflows/images.yml').content), /images\/(?:db|storage)\/Dockerfile/u, 'the release builds the app images only');
 });
 
 test('the managed db scripts, codegen and CI drive the self-hosted database', () => {

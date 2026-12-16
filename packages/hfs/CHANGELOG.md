@@ -4,7 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 6.17.83 - 2026-12-16
 
-- Keep chart-managed PostgreSQL and object storage out of k3s-only application builds and nightly image verification. Preserve explicit image builds and application-specific asset jobs.
+- Run PostgreSQL and MinIO from their digest-pinned StarCi images in every environment; no app builds a database or storage image, and `db-image` and `storage-image` are gone. The dev compose provisions `statics/` with a one-shot `storage-init` on the pinned `mc` after `storage` is healthy, and `starci app sync` converges an older compose to it.
+- Keep application-specific asset jobs (`images.jobs`) as the only extra image builds of the release and nightly verification workflows.
 - Generate independent frontend and backend Dockerfiles with an optional development ingress template.
 - Scaffold queue retention by kind and bounded cleanup of completed database jobs.
 - Restore isolated coverage caches with the runner's ownership.

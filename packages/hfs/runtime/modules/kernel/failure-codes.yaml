@@ -5459,7 +5459,7 @@ STACKS_INGRESS_INVALID:
 STACKS_BACKING_UNDECLARED_STORE:
   title: "A deployment runs a second database or a backing service hfs.json does not declare"
   title_vi: "Triển khai chạy cơ sở dữ liệu thứ hai hoặc dịch vụ nền hfs.json chưa khai báo"
-  meaning_vi: "Tập component hoặc mô hình triển khai chứa image PostgreSQL hoặc MongoDB ngoài dịch vụ db của chính ứng dụng (image do .starcistacks/images/db/Dockerfile dựng), hoặc chứa Redis hay Qdrant chưa khai trong sides.be.backing. Ứng dụng chỉ chạy PostgreSQL của riêng nó, dùng pgvector cho vector, và Redis hoặc Qdrant khi đã khai báo."
+  meaning_vi: "Tập component hoặc mô hình triển khai chứa image PostgreSQL hoặc MongoDB ngoài dịch vụ db của chính ứng dụng (image StarCi PostgreSQL ghim digest), hoặc chứa Redis hay Qdrant chưa khai trong sides.be.backing. Ứng dụng chỉ chạy PostgreSQL của riêng nó, dùng pgvector cho vector, và Redis hoặc Qdrant khi đã khai báo."
   causes_vi:
     - "Vi phạm R276: stack thêm một máy chủ dữ liệu ngoài dịch vụ db của ứng dụng."
     - "Stack chạy Redis hoặc Qdrant khi chưa khai dịch vụ cho năng lực cần nó."
@@ -6560,20 +6560,20 @@ HFS_STATIC_ASSET_OUTSIDE_STATICS:
 STACK_STORAGE_MISSING:
   title: "The project needs its own object store and declares none"
   title_vi: "Dự án cần object store riêng nhưng chưa khai báo"
-  meaning_vi: "Dự án có statics/ (ngoài .gitkeep) hoặc back end dùng storage thì phải chạy MinIO riêng ở dev và production, build từ .starcistacks/images/storage/Dockerfile."
+  meaning_vi: "Dự án có statics/ (ngoài .gitkeep) hoặc back end dùng storage thì phải chạy dịch vụ MinIO riêng dùng image StarCi MinIO ghim digest."
   causes_vi:
     - "Vi phạm R440 (PROJECT-STATICS-2)."
-  nextStep_vi: "Thêm service storage vào dev compose (và deploy.images.storage cho production) rồi chạy starci app sync --execute."
+  nextStep_vi: "Thêm service storage vào compose (hoặc chạy starci app sync --execute ở dev)."
   owner: op-retry
   kind: check-finding
   cutoverTolerant: true
 STACK_STORAGE_IMAGE_SHAPE:
-  title: "The storage service does not build the storage image or does not have its shape"
-  title_vi: "Service storage không build image storage hoặc sai hình dạng của image đó"
-  meaning_vi: "Chỉ image storage nạp statics vào bucket qua S3 API: khi statics/ có media, service storage của dev phải build .starcistacks/images/storage/Dockerfile; service storage phải có build.context là gốc app, build.dockerfile là Dockerfile override, image <project>-storage:local, STATICS_BUCKET, STATICS_PREFIX, STATICS_PUBLIC và healthcheck /tmp/statics-ready; production khai báo deploy.images.storage là {app: storage}. Thông báo của finding nêu điều còn thiếu."
+  title: "The storage or storage-init service breaks the direct MinIO provisioning contract"
+  title_vi: "Service storage hoặc storage-init sai cấu hình MinIO ghim digest"
+  meaning_vi: "Service storage phải chạy trực tiếp image StarCi MinIO ghim digest, không có khối build; khi statics/ có media, dev compose phải có thêm storage-init chạy một lần bằng image StarCi mc ghim digest sau khi storage healthy, gắn statics/ chỉ đọc tại /statics và khai báo STATICS_BUCKET, STATICS_PREFIX, STATICS_PUBLIC hợp lệ."
   causes_vi:
     - "Vi phạm R440 (PROJECT-STATICS-2)."
-  nextStep_vi: "Chạy starci app sync --execute để hội tụ service về hình dạng chuẩn, hoặc cho service storage build .starcistacks/images/storage/Dockerfile với context là gốc app."
+  nextStep_vi: "Dùng trực tiếp image StarCi MinIO và mc ghim digest cùng cấu hình storage-init chuẩn (hoặc chạy starci app sync --execute)."
   owner: op-retry
   kind: check-finding
 

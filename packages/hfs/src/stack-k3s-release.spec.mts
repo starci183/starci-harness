@@ -303,19 +303,18 @@ test('deploy.dispatch: a k3s environment only a manual run of its listed actors 
   assert.equal(declaredStack({ environments: { 'prod/control': { deploy: { kind: 'k3s', dispatch: { actors: ['starci183'] } } } } }).environments?.[0]?.actors?.[0], 'starci183');
 });
 
-test('Helm-owned backing images create no matrix entries while explicit builds and payload jobs remain', () => {
+test('no runtime builds a backing image: the matrix holds the app and job images, and a deploy that names db or storage is refused', () => {
   const manifest = loadSlotManifest();
   const app = resolveRepoDeclaration(manifest, { hfs: manifest.major, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] } } }) as Parameters<typeof deployableApps>[0];
-  const unit = { runtime: 'k3s', deploy: { kind: 'k3s', images: { api: { app: 'api' } } } };
-  const stack = declaredStack({ images: { jobs: ['migrate', 'static-assets'] }, environments: { 'prod/app': unit } });
-  const source = { storageNeeded: true };
-  const apps = deployableApps(app, source, stack);
-  assert.deepEqual(apps.map(x => x.name), ['api', 'migrate', 'static-assets']);
-  const rendered = stackWorkflowVariables(stack, 'demo', apps, '22');
-  assert.doesNotMatch(JSON.stringify(rendered), /images\/(db|storage)\/Dockerfile/);
-  assert.match(rendered.imageJobs ?? '', /static-assets/);
-  const mixed = { ...stack, environments: [{ kind: 'k3s' }, { kind: 'swarm' }] };
-  assert.deepEqual(deployableApps(app, source, mixed).map(x => x.name), ['api', 'db', 'storage', 'migrate', 'static-assets']);
-  const named = { ...stack, images: [{ app: 'storage' }] };
-  assert.deepEqual(deployableApps(app, source, named).map(x => x.name), ['api', 'storage', 'migrate', 'static-assets']);
+  for (const runtime of ['k3s', 'docker-swarm']) {
+    const unit = { runtime, deploy: { kind: runtime === 'k3s' ? 'k3s' : 'swarm', images: { api: { app: 'api' } } } };
+    const stack = declaredStack({ images: { jobs: ['migrate', 'static-assets'] }, environments: { 'prod/app': unit } });
+    const apps = deployableApps(app, undefined, stack);
+    assert.deepEqual(apps.map(x => x.name), ['api', 'migrate', 'static-assets'], runtime);
+    const rendered = stackWorkflowVariables(stack, 'demo', apps, '22');
+    assert.doesNotMatch(JSON.stringify(rendered), /images\/(db|storage)\/Dockerfile/);
+    assert.match(rendered.imageJobs ?? '', /static-assets/);
+  }
+  const named = declaredStack({ environments: { 'prod/app': { runtime: 'k3s', deploy: { kind: 'k3s', images: { storage: { app: 'storage' } } } } } });
+  assert.throws(() => deployableApps(app, undefined, named), /HFS_SYNC_STACK_IMAGE/);
 });

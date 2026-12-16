@@ -3504,7 +3504,7 @@ rules:
       - {path: packages/hfs/src/hfs-stacks-ingress.spec.mjs}
   - id: R276
     code: "STACKS_BACKING_UNDECLARED_STORE"
-    law: "An app runs no database but its own `db` service (the PostgreSQL image its managed `.starcistacks/images/db/Dockerfile` builds, with pgvector, which holds vectors too), and no other PostgreSQL or MongoDB image; it runs Redis or Qdrant only when `hfs.json` `sides.be.backing` declares it, as one minimal instance, and a client library of an undeclared backing service is refused (R212). That a declared Redis runs durably (one service, AOF on a named volume, no eviction) and that a sidecar keeps its own storage on a declared volume is held by review, not by a check. A queue job Redis loses inside the at most one second `everysec` leaves unwritten is not lost work: every job is born from a Postgres outbox row, and the relay marks that row sent only after Redis confirms the job is in its append-only file (WAITAOF) and still holds it, so a job Redis did not persist leaves its row waiting and the relay adds it again (examples/app queue-relay.service.spec.ts and bullmq-queue-transport.client.spec.ts). A sidecar keeps its own SQLite on a named persistent volume declared by its component and mounted in the rendered model, and never uses the app's declared Redis, which serves the back-end app services only; a sidecar requiring another database, that Redis included, is not allowed."
+    law: "An app runs no database but its own `db` service (the digest-pinned StarCi PostgreSQL image used directly with pgvector for vectors and pgmq for messages), and no other PostgreSQL or MongoDB image; it runs Redis or Qdrant only when `hfs.json` `sides.be.backing` declares it, as one minimal instance, and a client library of an undeclared backing service is refused (R212). That a declared Redis runs durably (one service, AOF on a named volume, no eviction) and that a sidecar keeps its own storage on a declared volume is held by review, not by a check. A queue job Redis loses inside the at most one second `everysec` leaves unwritten is not lost work: every job is born from a Postgres outbox row, and the relay marks that row sent only after Redis confirms the job is in its append-only file (WAITAOF) and still holds it, so a job Redis did not persist leaves its row waiting and the relay adds it again (examples/app queue-relay.service.spec.ts and bullmq-queue-transport.client.spec.ts). A sidecar keeps its own SQLite on a named persistent volume declared by its component and mounted in the rendered model, and never uses the app's declared Redis, which serves the back-end app services only; a sidecar requiring another database, that Redis included, is not allowed."
     kinds: [check]
     gates: ["settle","land","ci"]
     failureCodes: ["STACKS_BACKING_UNDECLARED_STORE"]
@@ -5570,7 +5570,7 @@ rules:
     failureCodes: ["HFS_STATICS_FILE_KIND", "HFS_STATICS_KEY", "HFS_STATICS_FILE_SIZE"]
     enforcers:
       - {kind: hfs, id: statics-shape, at: runtime/scripts/hfs/rules/statics-shape.mjs}
-    templateNa: "A new app starts with an empty statics/ and the storage service of the starter; the rule judges what an app adds."
+    templateNa: "The check follows the storage requirements of the app and the services of each declared unit."
     docs:
       - contexts/project/statics.md#project-statics-1-the-statics-folder
     proves:
@@ -5585,7 +5585,7 @@ rules:
     failureCodes: ["HFS_STATIC_ASSET_OUTSIDE_STATICS"]
     enforcers:
       - {kind: hfs, id: statics-outside, at: runtime/scripts/hfs/rules/statics-outside.mjs}
-    templateNa: "A new app starts with an empty statics/ and the storage service of the starter; the rule judges what an app adds."
+    templateNa: "The check follows the storage requirements of the app and the services of each declared unit."
     docs:
       - contexts/project/statics.md#project-statics-3-media-lives-in-statics-never-beside-the-code
     proves:
@@ -5594,19 +5594,19 @@ rules:
       - {path: packages/hfs/src/statics-outside.spec.mjs}
   - id: R440
     code: "STACK_STORAGE_MISSING"
-    law: "A project ships its own MinIO, in development and in production, on one condition: it has statics/ (a file other than .gitkeep) or its back end needs object storage (the @starci/object-storage dependency, a `storage` custody member or a sealed storage-* secret). With the condition and no `storage` service in a dev docker-compose environment, or no `deploy.images.storage` in a production, the check refuses (STACK_STORAGE_MISSING); a declared storage service with no condition is an object store nothing uses: remove it (held by review, not by a check). The service is built from the managed .starcistacks/images/storage/Dockerfile: when statics/ holds media and the dev service does not build it, or a service that builds it does not have the shape, STACK_STORAGE_IMAGE_SHAPE: it must have build.context the app root, build.dockerfile the override, image <project>-storage:local, STATICS_BUCKET, STATICS_PREFIX (kebab-case) and STATICS_PUBLIC (download or none), a healthcheck on /tmp/statics-ready and an existing statics/ folder, and the production `deploy.images.storage` is {app: storage} (STACK_STORAGE_IMAGE_SHAPE). The Dockerfile's own drift is HFS_MANAGED_FILE_DRIFT."
+    law: "A project with media under statics/ (excluding .gitkeep) or backend storage use (@starci/object-storage, a storage custody member or a sealed storage-* secret) requires its own MinIO service (STACK_STORAGE_MISSING). Compose runs the digest-pinned MinIO image directly, with a health check. A one-shot storage-init runs the digest-pinned mc image after storage is healthy and reads the app statics directory mounted read-only at /statics. STATICS_BUCKET, STATICS_PREFIX (kebab-case) and STATICS_PUBLIC (download or none) configure provisioning. A build or an invalid service shape is STACK_STORAGE_IMAGE_SHAPE. The chart manages storage on k3s."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["STACK_STORAGE_MISSING", "STACK_STORAGE_IMAGE_SHAPE"]
     enforcers:
-      - {kind: hfs, id: storage-image, at: runtime/scripts/hfs/rules/storage-image.mjs}
-    templateNa: "A new app starts with an empty statics/ and the storage service of the starter; the rule judges what an app adds."
+      - {kind: hfs, id: stack-storage, at: runtime/scripts/hfs/rules/stack-storage.mjs}
+    templateNa: "The check follows the storage requirements of the app and the services of each declared unit."
     docs:
-      - contexts/project/statics.md#project-statics-2-the-storage-image-and-its-condition
+      - contexts/project/statics.md#project-statics-2-the-storage-service-and-its-condition
     proves:
-      - packages/hfs/src/storage-image.spec.mjs
+      - packages/hfs/src/stack-storage.spec.mjs
     witness:
-      - {path: packages/hfs/src/storage-image.spec.mjs}
+      - {path: packages/hfs/src/stack-storage.spec.mjs}
 
   - id: R442
     code: "FE_RAW_MEDIA_ELEMENT"

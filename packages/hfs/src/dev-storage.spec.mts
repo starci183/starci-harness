@@ -1,6 +1,6 @@
-// The dev object store of the starters and the compose ports of the base port (R389, PROJECT-STACKS-10): the starter's dev compose builds the `storage` service from
-// the managed storage image (PROJECT-STATICS-2), which starts from the StarCi MinIO pinned once in contexts/stack/pins.yaml and held equal to the harness images/sources.json; every host port of the
-// rendered starters follows the role table; and `starci app sync` brings an existing app to that shape (sync/dev-services.mts), touching nothing else.
+// The dev object store of the starters and the compose ports of the base port (R389, PROJECT-STACKS-10): the starter's dev compose runs `db`, `storage` and the one-shot
+// `storage-init` on the StarCi PostgreSQL, MinIO and mc pinned once in contexts/stack/pins.yaml and held equal to the harness images/sources.json (PROJECT-STATICS-2); every host
+// port of the rendered starters follows the role table; and `starci app sync` brings an existing app to that shape (sync/dev-services.mts), touching nothing else.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -10,7 +10,8 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { basePortProblems, literalPublishes } from '../runtime/scripts/hfs/stack-base-port.mjs';
 import { normalizeLocal } from '../runtime/scripts/hfs/stack-local-config.mjs';
 import { scaffoldPorts } from '../scaffold/app.mjs';
-import { composeWithStorageImage, devServicesUpgrade, STORAGE_IMAGE } from '../sync/dev-services.mjs';
+import { composeWithStorageInit, devServicesUpgrade, STORAGE_IMAGE } from '../sync/dev-services.mjs';
+import { DB_BASE_IMAGE, MC_IMAGE } from '../db/image.mjs';
 import { upgradeEdits } from '../sync/index.mjs';
 
 const REPOSITORY = path.resolve(import.meta.dirname, '..', '..', '..');
@@ -26,14 +27,20 @@ const starter = (skeleton: string, compose: string, base = 3000) => {
 };
 const STARTERS = [['skeleton', 'compose.yaml']] as const;
 
-test('one MinIO reference: the pin is the published StarCi build of images/sources.json, and the managed storage image starts from it', () => {
-  const reference = `ghcr.io/starci183/minio:${String(pins.minio.version)}`;
-  assert.equal(reference, sources.minio.published.reference);
-  assert.match(reference, /@sha256:[0-9a-f]{64}$/u);
-  assert.equal(STORAGE_IMAGE, reference);
-  const dockerfile = fs.readFileSync(path.join(TEMPLATES, 'storage-image', 'starcistacks', 'images', 'storage', 'Dockerfile'), 'utf8');
-  assert.match(dockerfile, /^FROM \{\{minioImage\}\}$/mu);
-  for (const [skeleton, compose] of STARTERS) assert.equal(starter(skeleton, compose).compose.services.storage.image, `demo-storage:local`);
+test('one reference each: the pins are the published StarCi builds of images/sources.json, and the starter runs them directly', () => {
+  for (const [name, constant] of [['minio', STORAGE_IMAGE], ['mc', MC_IMAGE], ['postgresql', DB_BASE_IMAGE]] as const) {
+    const reference = `ghcr.io/starci183/${name}:${String(pins[name].version)}`;
+    assert.match(reference, /@sha256:[0-9a-f]{64}$/u);
+    assert.equal(constant, reference, name);
+  }
+  assert.equal(STORAGE_IMAGE, sources.minio.published.reference);
+  for (const [skeleton, compose] of STARTERS) {
+    const services = starter(skeleton, compose).compose.services;
+    assert.equal(services.db.image, DB_BASE_IMAGE);
+    assert.equal(services.storage.image, STORAGE_IMAGE);
+    assert.equal(services['storage-init'].image, MC_IMAGE);
+    for (const name of ['db', 'storage', 'storage-init']) assert.equal(services[name].build, undefined, `${name} builds nothing`);
+  }
 });
 
 for (const [skeleton, compose] of STARTERS) {
@@ -41,10 +48,15 @@ for (const [skeleton, compose] of STARTERS) {
     const { stacks, compose: file } = starter(skeleton, compose);
     const storage = file.services.storage;
     assert.deepEqual(storage.ports, ['127.0.0.1:${STACK_PORT_STORAGE}:9000', '127.0.0.1:${STACK_PORT_STORAGE_CONSOLE}:9001']);
-    assert.deepEqual(storage.environment, { MINIO_ROOT_USER_FILE: '/run/secrets/STORAGE_ACCESS_KEY_ID', MINIO_ROOT_PASSWORD_FILE: '/run/secrets/STORAGE_SECRET_ACCESS_KEY', STATICS_BUCKET: 'demo-dev-app', STATICS_PREFIX: 'statics', STATICS_PUBLIC: 'download' });
+    assert.deepEqual(storage.environment, { MINIO_ROOT_USER_FILE: '/run/secrets/STORAGE_ACCESS_KEY_ID', MINIO_ROOT_PASSWORD_FILE: '/run/secrets/STORAGE_SECRET_ACCESS_KEY' });
     assert.ok(storage.volumes.includes('${STACK_GRANT_STORAGE}:/run/secrets:ro'));
-    assert.deepEqual(storage.build, { context: '../../../../..', dockerfile: '.starcistacks/images/storage/Dockerfile' });
-    assert.match(JSON.stringify(storage.healthcheck.test), /\/tmp\/statics-ready/u);
+    assert.match(JSON.stringify(storage.healthcheck.test), /minio\/health\/ready/u);
+    const init = file.services['storage-init'];
+    assert.deepEqual(init.depends_on, { storage: { condition: 'service_healthy' } });
+    assert.equal(init.restart, 'no');
+    assert.ok(init.volumes.includes('../../../../../statics:/statics:ro'));
+    assert.deepEqual({ bucket: init.environment.STATICS_BUCKET, prefix: init.environment.STATICS_PREFIX, public: init.environment.STATICS_PUBLIC }, { bucket: 'demo-dev-app', prefix: 'statics', public: 'download' });
+    assert.doesNotMatch(init.command.join('\n'), /--remove/u, 'storage-init never deletes');
     assert.ok(Object.hasOwn(file.volumes, 'storage-data'));
     const { config, problems } = normalizeLocal(stacks.environments['dev/app'].local, { project: 'demo', env: 'dev/app' });
     assert.deepEqual(problems, []);
@@ -166,10 +178,10 @@ test('sync upgrades an old app: db, mail and mailui move to their slots and the 
   const text = fs.readFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), 'utf8');
   assert.ok(text.includes('      # The project base port.\n') && text.endsWith('  prod/app:\n    runtime: docker-swarm\n'), 'comments and the other environments stay');
   const compose = parseYaml(fs.readFileSync(path.join(root, '.starcistacks', 'dev', 'app', 'infra', 'compose', 'compose.yaml'), 'utf8'));
-  assert.deepEqual(Object.keys(compose.services), ['db', 'mail', 'storage']);
-  assert.equal(compose.services.storage.image, 'demo-storage:local');
-  assert.deepEqual(compose.services.storage.build, { context: '../../../../..', dockerfile: '.starcistacks/images/storage/Dockerfile' });
-  assert.equal(compose.services.storage.environment.STATICS_BUCKET, 'demo-dev-app');
+  assert.deepEqual(Object.keys(compose.services), ['db', 'mail', 'storage', 'storage-init']);
+  assert.equal(compose.services.storage.image, STORAGE_IMAGE);
+  assert.equal(compose.services.storage.build, undefined);
+  assert.equal(compose.services['storage-init'].environment.STATICS_BUCKET, 'demo-dev-app');
   assert.deepEqual(compose.services.mail, { image: 'mailpit', ports: ['127.0.0.1:${STACK_PORT_MAIL}:1025'] }, 'the mail service already publishes from its port name');
   assert.deepEqual(compose.volumes, { 'db-data': {}, 'storage-data': {} });
   assert.deepEqual(devServicesUpgrade(root), { edits: [], notices: [] });
@@ -199,46 +211,54 @@ test('the sync dry run chains the sides edit and the dev services edit of one de
   assert.match(stack[0]?.reason ?? '', /sides field.*; the dev ports follow the role table/u);
 });
 
-// An app whose dev compose runs the pinned MinIO as it is: the sync converges it to the storage image when it needs storage (PROJECT-STATICS-2).
-const STOCK_STORAGE = `name: demo-dev-app
+// An app whose dev compose still builds the retired storage image: the sync converges it to the direct MinIO and a one-shot storage-init (PROJECT-STATICS-2).
+const KEYS = { id: 'STORAGE_ACCESS_KEY_ID', secret: 'STORAGE_SECRET_ACCESS_KEY' };
+const BUILT_STORAGE = `name: demo-dev-app
 services:
   storage:
-    image: ${STORAGE_IMAGE}
-    command: ["server", "/data", "--console-address", ":9001"]
+    build:
+      context: ../../../../..
+      dockerfile: .starcistacks/images/storage/Dockerfile
+    image: demo-storage:local
     environment:
       MINIO_ROOT_USER_FILE: /run/secrets/STORAGE_ACCESS_KEY_ID
       MINIO_ROOT_PASSWORD_FILE: /run/secrets/STORAGE_SECRET_ACCESS_KEY
+      STATICS_BUCKET: demo-dev-app
+      STATICS_PREFIX: statics
+      STATICS_PUBLIC: download
     ports:
       - "127.0.0.1:\${STACK_PORT_STORAGE}:9000"
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9000/minio/health/live"]
+      test: ["CMD-SHELL", "test -f /tmp/statics-ready && wget -q -O /dev/null http://127.0.0.1:9000/minio/health/live"]
       interval: 5s
     restart: unless-stopped
 volumes:
   storage-data: {}
 `;
 
-test('composeWithStorageImage turns the stock storage service into the build of the storage image, keeps every other line and is idempotent', () => {
-  const converged = composeWithStorageImage(STOCK_STORAGE, 'demo', 'demo-dev-app') as string;
-  const storage = parseYaml(converged).services.storage;
-  assert.deepEqual(storage.build, { context: '../../../../..', dockerfile: '.starcistacks/images/storage/Dockerfile' });
-  assert.equal(storage.image, 'demo-storage:local');
-  assert.equal(storage.command, undefined);
-  assert.deepEqual(storage.environment, { MINIO_ROOT_USER_FILE: '/run/secrets/STORAGE_ACCESS_KEY_ID', MINIO_ROOT_PASSWORD_FILE: '/run/secrets/STORAGE_SECRET_ACCESS_KEY', STATICS_BUCKET: 'demo-dev-app', STATICS_PREFIX: 'statics', STATICS_PUBLIC: 'download' });
-  assert.match(JSON.stringify(storage.healthcheck.test), /\/tmp\/statics-ready/u);
-  assert.equal(storage.restart, 'unless-stopped');
-  assert.equal(composeWithStorageImage(converged, 'demo', 'demo-dev-app'), null, 'a service that builds is left alone');
-  assert.equal(composeWithStorageImage('services:\n  db:\n    image: postgres\n', 'demo', 'demo-dev-app'), null, 'no storage service, nothing to converge');
-  assert.equal(composeWithStorageImage(STOCK_STORAGE.replace('ghcr.io/starci183/minio', 'ghcr.io/other/store'), 'demo', 'demo-dev-app'), null, 'only a MinIO image is converged');
+test('composeWithStorageInit turns a built storage service into the direct MinIO with storage-init, keeps every other line and is idempotent', () => {
+  const converged = composeWithStorageInit(BUILT_STORAGE, KEYS, 'demo-dev-app') as string;
+  const services = parseYaml(converged).services;
+  assert.equal(services.storage.build, undefined);
+  assert.equal(services.storage.image, STORAGE_IMAGE);
+  assert.deepEqual(services.storage.environment, { MINIO_ROOT_USER_FILE: '/run/secrets/STORAGE_ACCESS_KEY_ID', MINIO_ROOT_PASSWORD_FILE: '/run/secrets/STORAGE_SECRET_ACCESS_KEY' });
+  assert.match(JSON.stringify(services.storage.healthcheck.test), /minio\/health\/ready/u);
+  assert.equal(services.storage.restart, 'unless-stopped');
+  assert.equal(services['storage-init'].image, MC_IMAGE);
+  assert.equal(services['storage-init'].environment.STATICS_BUCKET, 'demo-dev-app');
+  assert.equal(composeWithStorageInit(converged, KEYS, 'demo-dev-app'), null, 'a converged compose is left alone');
+  assert.equal(composeWithStorageInit('services:\n  db:\n    image: postgres\n', KEYS, 'demo-dev-app'), null, 'no storage service, nothing to converge');
+  const stock = BUILT_STORAGE.replace(/ {4}build:\n(?: {6}.*\n)+ {4}image: demo-storage:local\n/u, '    image: ghcr.io/other/store:1\n');
+  assert.equal(composeWithStorageInit(stock, KEYS, 'demo-dev-app'), null, 'only a MinIO image is converged');
 });
 
 test('the sync upgrade converges the compose storage service of an app that has statics/, and leaves one that needs no storage', (t) => {
-  const withStatics = oldApp(t, OLD_STACKS.replace('        storage: 3493\n', ''), STOCK_STORAGE);
+  const withStatics = oldApp(t, OLD_STACKS.replace('        storage: 3493\n', ''), BUILT_STORAGE);
   fs.mkdirSync(path.join(withStatics, 'statics', 'art'), { recursive: true });
   fs.writeFileSync(path.join(withStatics, 'statics', 'art', 'a.png'), 'x');
   const edits = devServicesUpgrade(withStatics).edits.filter((edit) => edit.path.endsWith('compose.yaml'));
   assert.equal(edits.length, 1);
-  assert.equal(parseYaml(edits[0]?.content ?? '').services.storage.image, 'demo-storage:local');
-  const nothing = oldApp(t, OLD_STACKS.replaceAll(/ {8}- \{member: storage.*\n/gu, ''), STOCK_STORAGE);
+  assert.equal(parseYaml(edits[0]?.content ?? '').services.storage.image, STORAGE_IMAGE);
+  const nothing = oldApp(t, OLD_STACKS.replaceAll(/ {8}- \{member: storage.*\n/gu, ''), BUILT_STORAGE);
   assert.deepEqual(devServicesUpgrade(nothing).edits.filter((edit) => edit.path.endsWith('compose.yaml')), []);
 });

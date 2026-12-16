@@ -2,11 +2,12 @@
 // Order: the base port range against the machine's other projects (an overlap refuses before anything starts), host prerequisites, dev custody, setup (install, codegen), compose services and their health, the environment's own database role,
 // migrations with a receipt, the migration runners (seed commands of mode always), the services declared `after: migrate` and their health, the seed levels and the loader of the pinned seed-standards with their receipts, the other seed commands, native app processes, readiness, the dev tunnel routes (PROJECT-STACKS-15), origins. Idempotent: what runs is kept, what changed is converged.
 // Native processes run built (their `serve` block: build, then the built artifact) unless `--watch` opts into their own watcher argv (local-run.mts ProcessMode).
-// `compose up --build` rebuilds an image whose build inputs changed (the db image, the storage image with its statics/) and is a cached no-op otherwise.
+// `compose up --build` rebuilds any custom service image whose build inputs changed and is a cached no-op otherwise; `storage-init` mirrors statics/ once `storage` is healthy.
 // A dry run prints the plan. It never generates a replacement secret, never removes a volume and touches only its own compose project.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { firstLine } from './context.mjs';
 import type { RunResult, StackContext } from './context.mjs';
 import { dbTarget } from '../db/postgres.mjs';
@@ -381,6 +382,30 @@ export const processPlan = (run: LocalProcess, mode: ProcessMode): string[] => {
   return [...(build === null ? [] : [`plan build ${run.name}: ${build.argv.join(' ')}`]), `plan process ${run.name} (${modeOf(run, mode)}): ${launchedCommand(run, mode).argv.join(' ')}`];
 };
 
+/** True when one of the environment's compose files defines `service`. */
+function hasComposeService(local: LocalConfig, service: string): boolean {
+  for (const file of local.composeFiles) {
+    try {
+      const doc = parseYaml(fs.readFileSync(file, 'utf8')) as { services?: Record<string, unknown> } | null;
+      if (doc !== null && typeof doc === 'object' && doc.services !== null && typeof doc.services === 'object' && Object.hasOwn(doc.services, service)) return true;
+    } catch { /* reported by compose */ }
+  }
+  return false;
+}
+
+/** Runs the one-shot `storage-init` compose job once `storage` is healthy; skips when `statics/` is absent and scrubs every secret on failure. */
+async function runStorageInit(ctx: StackContext, local: LocalConfig, custody: Custody, values: Record<string, string>): Promise<string> {
+  if (!fs.existsSync(path.join(local.repoRoot, 'statics'))) return 'service storage-init: skipped (no statics/ directory)';
+  const result = await compose(ctx, local, ['run', '--rm', '--no-deps', 'storage-init'], { values, label: 'storage-init' });
+  if (result.status !== 0) {
+    const secrets = [...custody.values.values()].filter((value) => value !== '');
+    const raw = (result.stderr.trim() || result.stdout.trim()).split(/\r?\n/u)[0] ?? '';
+    const clean = secrets.reduce((text, secret) => text.replaceAll(secret, '[redacted]'), raw).slice(0, 200);
+    throw failure('STACK_LOCAL_STORAGE_INIT', `storage-init failed${clean === '' ? '' : `: ${clean}`}`);
+  }
+  return 'service storage-init: statics provisioned';
+}
+
 /** The plan a dry run prints. */
 function plan(local: LocalConfig, missing: string[], mode: ProcessMode): string[] {
   return [
@@ -472,6 +497,7 @@ export async function upLocal(ctx: StackContext, declared: LocalConfig, { execut
       const ready = await serviceReady(ctx, local, name, deadline, deps);
       lines.push(`service ${ready.detail}`);
       if (!ready.ok) throw failure('STACK_LOCAL_SERVICE', `${name} did not become ready in ${timeoutSeconds}s (${ready.detail}); read it with: starci app stack logs --env ${local.env} --service ${name}`);
+      if (name === 'storage' && hasComposeService(local, 'storage-init')) lines.push(await runStorageInit(ctx, local, custody, values));
     }
   };
   const dbService = local.database?.service;

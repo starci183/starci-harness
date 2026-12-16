@@ -2,9 +2,9 @@
 // ports follow the role table of its base port (R389, PROJECT-STACKS-10, stack-base-port.mts). For every docker-compose environment that declares
 // `local.basePort`:
 //   - the database, `mail` and `mailui` ports move onto their compose slots (base+90, base+91, base+92) when the slot is free;
-//   - an environment that runs no object store gains the `storage` service (the MinIO the starter pins): its two ports, the service the verbs start,
-//     the least grant of the `storage` member's two keys (its root credentials), the api's STORAGE_ENDPOINT on the new port, a `storage-live`
-//     readiness probe and the console origin, and the service and its volume in the first compose file.
+//   - an environment that runs no object store gains the `storage` service (the digest-pinned StarCi MinIO) and `storage-init` (the digest-pinned StarCi mc
+//     mirroring `statics/` read-only): its two ports, the service the verbs start, the least grant of the `storage` member's two keys (its root credentials),
+//     the api's STORAGE_ENDPOINT on the new port, a `storage-live` readiness probe and the console origin, and the services and volume in the first compose file.
 // Nothing else of either file changes: the edits are line edits of the block YAML the starter writes, every other byte (comments, order, layout)
 // kept. A shape the edits cannot place (a flow mapping, no custody of the `storage` member) is named as a notice and left to the owner.
 import fs from 'node:fs';
@@ -13,16 +13,16 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { isPlainObject as plain } from '../runtime/engine/plain-object.mjs';
 import { COMPOSE_ROLES, composePort, type ComposeRole } from '../runtime/scripts/hfs/stack-base-port.mjs';
 import type { DeclarationEdit } from './declared-sides.mjs';
-import { STORAGE_DOCKERFILE, storageLocalImage } from '../db/image.mjs';
+import { MC_IMAGE, STORAGE_IMAGE } from '../db/image.mjs';
 import { staticsFilesOnDisk, storageNeed } from '../runtime/scripts/lib/storage-need.mjs';
 import { isUnitId, unitSlug } from '../runtime/scripts/lib/stack-units.mjs';
 
+export { STORAGE_IMAGE };
+
 const STACK_FILE = '.starcistacks/application-stacks.yaml';
 const NAME = /^[a-z][a-z0-9-]*$/u;
-/** The image the starter's `storage` service runs, the `minio` pin of contexts/stack/pins.yaml (dev-storage.spec.mts holds them equal). */
-export const STORAGE_IMAGE = 'ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.2@sha256:0b365441aab4784a0bbfe3190a6be62d7cc1bb4a2d641979d06990740cf772ff';
-/** The healthcheck test of the storage service: the statics are loaded (the entrypoint's marker) and MinIO answers. */
-const STORAGE_HEALTHCHECK = '["CMD-SHELL", "test -f /tmp/statics-ready && wget -q -O /dev/null http://127.0.0.1:9000/minio/health/live"]';
+/** The readiness probe of the direct MinIO server container. */
+const STORAGE_HEALTHCHECK = '["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:9000/minio/health/ready"]';
 /** The repository of an object store a compose service already runs: the StarCi MinIO or the upstream one. */
 const OBJECT_STORE = /(?:^|\/)minio(?::|@|$)/u;
 
@@ -67,20 +67,73 @@ function storageKeys(local: Record<string, unknown>): { id: string; secret: stri
   return secret !== undefined && id !== undefined ? { id, secret } : null;
 }
 
-/** The compose service of the starter's dev object store, as the lines of a block under `services:`. */
-function storageService(keys: { id: string; secret: string }, project: string, bucket: string): string[] {
+/** The one-shot `storage-init` compose service that mirrors public media from `/statics` into the dev bucket. */
+export function storageInitService(keys: { id: string; secret: string }, bucket: string): string[] {
   return [
-    '  storage:',
-    '    build:',
-    '      context: ../../../../..',
-    `      dockerfile: ${STORAGE_DOCKERFILE}`,
-    `    image: ${storageLocalImage(project)}`,
+    '  storage-init:',
+    `    image: ${MC_IMAGE}`,
+    '    depends_on:',
+    '      storage:',
+    '        condition: service_healthy',
+    '    restart: "no"',
+    '    user: "10001:10001"',
+    '    read_only: true',
+    '    cap_drop: [ALL]',
+    '    security_opt: ["no-new-privileges:true"]',
+    '    tmpfs: ["/tmp:mode=1777,size=288m"]',
+    '    volumes:',
+    '      - ${STACK_GRANT_STORAGE}:/run/secrets:ro',
+    '      - ../../../../../statics:/statics:ro',
     '    environment:',
     `      MINIO_ROOT_USER_FILE: /run/secrets/${keys.id}`,
     `      MINIO_ROOT_PASSWORD_FILE: /run/secrets/${keys.secret}`,
     `      STATICS_BUCKET: ${bucket}`,
     '      STATICS_PREFIX: statics',
     '      STATICS_PUBLIC: download',
+    '    entrypoint: ["/bin/sh", "-ec"]',
+    '    command:',
+    '      - |',
+    '        set -eu -o pipefail',
+    '        umask 077',
+    '        export MC_CONFIG_DIR=/tmp/.mc',
+    '        : "$${STATICS_BUCKET:?}" "$${STATICS_PREFIX:?}" "$${STATICS_PUBLIC:?}"',
+    '        case "$$STATICS_PREFIX" in *[!a-z0-9-/]*) exit 1 ;; esac',
+    '        case "$$STATICS_PUBLIC" in download|none) ;; *) exit 1 ;; esac',
+    '        mkdir -p /tmp/media',
+    '        cd /statics',
+    "        find . -name '.?*' -prune -o -type f \\( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' -o -name '*.avif' -o -name '*.gif' -o -name '*.svg' -o -name '*.mp4' -o -name '*.webm' \\) -print0 |",
+    "          while IFS= read -r -d '' file; do",
+    '            mkdir -p "/tmp/media/$${file%/*}"',
+    '            cp "$$file" "/tmp/media/$$file"',
+    '          done',
+    '        cd /tmp/media',
+    '        find . -type f -exec sha256sum {} + > /tmp/statics.entries',
+    "        digest=$$(LC_ALL=C sort /tmp/statics.entries | sha256sum | cut -d' ' -f1)",
+    '        mc alias set store http://storage:9000 "$$(cat "$$MINIO_ROOT_USER_FILE")" "$$(cat "$$MINIO_ROOT_PASSWORD_FILE")" >/dev/null',
+    '        bucket="store/$$STATICS_BUCKET"',
+    '        marker="$$bucket/.starci/statics.sha256"',
+    '        target="$$bucket/$$STATICS_PREFIX/"',
+    '        mc mb --ignore-existing "$$bucket" >/dev/null',
+    '        current=',
+    '        if mc stat "$$marker" >/dev/null 2>&1; then current=$$(mc cat "$$marker"); fi',
+    '        if [ "$$current" != "$$digest" ]; then',
+    '          if [ -s /tmp/statics.entries ]; then',
+    '            mc mirror --overwrite --quiet /tmp/media "$$target"',
+    '          fi',
+    '          printf \'%s\\n\' "$$digest" | mc pipe "$$marker" >/dev/null',
+    '        fi',
+    '        mc anonymous set "$$STATICS_PUBLIC" "$$target" >/dev/null',
+  ];
+}
+
+/** The compose services of the starter's dev object store (`storage` and `storage-init`), as the lines of a block under `services:`. */
+function storageService(keys: { id: string; secret: string }, bucket: string): string[] {
+  return [
+    '  storage:',
+    `    image: ${STORAGE_IMAGE}`,
+    '    environment:',
+    `      MINIO_ROOT_USER_FILE: /run/secrets/${keys.id}`,
+    `      MINIO_ROOT_PASSWORD_FILE: /run/secrets/${keys.secret}`,
     '    ports:',
     '      - "127.0.0.1:${STACK_PORT_STORAGE}:9000"',
     '      - "127.0.0.1:${STACK_PORT_STORAGE_CONSOLE}:9001"',
@@ -94,11 +147,12 @@ function storageService(keys: { id: string; secret: string }, project: string, b
     '      retries: 30',
     '      start_period: 10s',
     '    restart: unless-stopped',
+    ...storageInitService(keys, bucket),
   ];
 }
 
-/** The compose text with the storage service before the first top-level key after `services:` and `storage-data` among its volumes. */
-function composeWithStorage(text: string, keys: { id: string; secret: string }, project: string, bucket: string): string {
+/** The compose text with `storage` and `storage-init` before the first top-level key after `services:` and `storage-data` among its volumes. */
+function composeWithStorage(text: string, keys: { id: string; secret: string }, bucket: string): string {
   const newline = text.includes('\r\n') ? '\r\n' : '\n';
   const lines = text.split(/\r?\n/u);
   if (lines.at(-1) === '') lines.pop();
@@ -106,7 +160,7 @@ function composeWithStorage(text: string, keys: { id: string; secret: string }, 
   let after = lines.findIndex((line, index) => index > services && /^[A-Za-z]/u.test(line));
   if (after < 0) after = lines.length;
   while (after > services + 1 && !meaningful(lines[after - 1] ?? '')) after -= 1;
-  lines.splice(after, 0, ...storageService(keys, project, bucket));
+  lines.splice(after, 0, ...storageService(keys, bucket));
   const volumes = lines.findIndex((line) => /^volumes:\s*$/u.test(line));
   if (volumes < 0) lines.push('volumes:', '  storage-data: {}');
   else {
@@ -127,30 +181,33 @@ function projectOf(read: (relative: string) => string | null, environment: strin
 }
 
 /**
- * The compose text whose existing `storage` service (the pinned MinIO image run as it is) builds the managed storage image instead: the `image:` line becomes
- * the build and the local tag, the `command:` line goes (the image's entrypoint starts MinIO), the STATICS_* variables join the environment and the healthcheck
- * waits for the statics. Null when the service is absent, already builds, or has a shape the line edits cannot place.
+ * Converges an existing `storage` compose service without `storage-init` to the direct pinned MinIO image plus a one-shot `storage-init` service.
+ * Returns null when `storage` is absent, is not MinIO, or `storage-init` already exists alongside a build-free `storage`.
  */
-export function composeWithStorageImage(text: string, project: string, bucket: string): string | null {
+export function composeWithStorageInit(text: string, keys: { id: string; secret: string }, bucket: string): string | null {
   const newline = text.includes('\r\n') ? '\r\n' : '\n';
   const lines = text.split(/\r?\n/u);
   const services = child(lines, 0, lines.length, 0, 'services');
   const block = services && child(lines, services.at + 1, services.end, 2, 'storage');
-  if (!block) return null;
-  const body = lines.slice(block.at + 1, block.end);
-  if (body.some((line) => /^ {4}build:/u.test(line))) return null;
+  if (!services || !block) return null;
+  const initBlock = child(lines, services.at + 1, services.end, 2, 'storage-init');
+  const buildBlock = child(lines, block.at + 1, block.end, 4, 'build');
+  if (initBlock && !buildBlock) return null;
   const imageAt = lines.findIndex((line, i) => i > block.at && i < block.end && /^ {4}image:\s*\S/u.test(line));
-  const environment = child(lines, block.at + 1, block.end, 4, 'environment');
-  const tail = environment && blockTail(lines, environment);
+  const imageValue = imageAt >= 0 ? (lines[imageAt] ?? '').replace(/^\s*image:\s*/u, '').split('@')[0] ?? '' : '';
+  if (!buildBlock && (imageAt < 0 || !OBJECT_STORE.test(imageValue))) return null;
   const test = lines.findIndex((line, i) => i > block.at && i < block.end && /^ {6}test:/u.test(line));
-  if (imageAt < 0 || !environment || !tail || test < 0 || !OBJECT_STORE.test((lines[imageAt] ?? '').replace(/^\s*image:\s*/u, '').split('@')[0] ?? '')) return null;
-  const edits: Array<{ at: number; remove: number; lines: string[] }> = [
-    { at: imageAt, remove: 1, lines: ['    build:', '      context: ../../../../..', `      dockerfile: ${STORAGE_DOCKERFILE}`, `    image: ${storageLocalImage(project)}`] },
-    { at: tail.insertAt, remove: 0, lines: [`${tail.indent}STATICS_BUCKET: ${bucket}`, `${tail.indent}STATICS_PREFIX: statics`, `${tail.indent}STATICS_PUBLIC: download`] },
-    { at: test, remove: 1, lines: [`      test: ${STORAGE_HEALTHCHECK}`] },
-  ];
+  if (test < 0) return null;
+  const edits: Array<{ at: number; remove: number; lines: string[] }> = [];
+  if (!initBlock) edits.push({ at: block.end, remove: 0, lines: storageInitService(keys, bucket) });
+  edits.push({ at: test, remove: 1, lines: [`      test: ${STORAGE_HEALTHCHECK}`] });
   const command = lines.findIndex((line, i) => i > block.at && i < block.end && /^ {4}command:/u.test(line));
   if (command >= 0) edits.push({ at: command, remove: 1, lines: [] });
+  for (let i = block.at + 1; i < block.end; i += 1) {
+    if (/^ {6}STATICS_(?:BUCKET|PREFIX|PUBLIC):/u.test(lines[i] ?? '')) edits.push({ at: i, remove: 1, lines: [] });
+  }
+  if (imageAt >= 0) edits.push({ at: imageAt, remove: 1, lines: [`    image: ${STORAGE_IMAGE}`] });
+  if (buildBlock) edits.push({ at: buildBlock.at, remove: buildBlock.end - buildBlock.at, lines: imageAt >= 0 ? [] : [`    image: ${STORAGE_IMAGE}`] });
   for (const edit of edits.sort((a, b) => b.at - a.at)) lines.splice(edit.at, edit.remove, ...edit.lines);
   return lines.join(newline);
 }
@@ -161,7 +218,7 @@ function runsObjectStore(envDir: string, files: readonly string[]): string | nul
     let doc: unknown;
     try { doc = parseYaml(fs.readFileSync(path.join(envDir, relative), 'utf8')); } catch { continue; }
     const services = plain(doc) && plain(doc.services) ? doc.services : {};
-    for (const [name, spec] of Object.entries(services)) if (plain(spec) && typeof spec.image === 'string' && OBJECT_STORE.test(spec.image.split('@')[0] ?? '')) return `the compose service ${name} (${spec.image.split('@')[0]})`;
+    for (const [name, spec] of Object.entries(services)) if (plain(spec) && (name === 'storage' || (typeof spec.image === 'string' && OBJECT_STORE.test(spec.image.split('@')[0] ?? '')))) return `the compose service ${name} (${typeof spec.image === 'string' ? spec.image.split('@')[0] : 'built'})`;
   }
   return null;
 }
@@ -210,17 +267,17 @@ export function devServicesUpgrade(root: string, read: (relative: string) => str
     const files = (Array.isArray(spec.composeFiles) ? spec.composeFiles : []).filter((file): file is string => typeof file === 'string' && !path.isAbsolute(file) && !file.split(/[\\/]/u).includes('..'));
     const envDir = path.join(root, '.starcistacks', environment);
     const projectName = projectOf(read, environment, null);
+    const keys = storageKeys(local);
     const needed = storageNeed({ staticsFiles: staticsFilesOnDisk(root), packageJson: readJsonText(read('package.json')), stack: doc }).needed;
-    if (needed) for (const composeFile of files) {
+    if (needed && keys !== null) for (const composeFile of files) {
       const composePath = path.posix.join('.starcistacks', environment, composeFile.split(path.sep).join('/'));
       const current = read(composePath);
-      const converged = current === null ? null : composeWithStorageImage(current, projectName, `${projectName}-${unitSlug(environment)}`);
-      if (converged !== null) out.edits.push({ path: composePath, reason: `the dev environment ${environment} builds its storage service from ${STORAGE_DOCKERFILE}, which loads statics/ into the bucket (PROJECT-STATICS-2)`, content: converged });
+      const converged = current === null ? null : composeWithStorageInit(current, keys, `${projectName}-${unitSlug(environment)}`);
+      if (converged !== null) out.edits.push({ path: composePath, reason: `the dev environment ${environment} runs the pinned MinIO directly and provisions statics/ through storage-init (PROJECT-STATICS-2)`, content: converged });
     }
     if (Object.hasOwn(ports, 'storage')) continue;
     const store = runsObjectStore(envDir, files);
     if (store !== null) { out.notices.push(`notice: ${at} already runs an object store (${store}): no storage service is added`); continue; }
-    const keys = storageKeys(local);
     if (keys === null) { out.notices.push(`notice: ${at}.custody declares no \`storage\` member with an access key and a secret key: the storage service is not added (its root credentials are that member's keys)`); continue; }
     const api = composePort(base, 'storage');
     const console = composePort(base, 'storage-console');
@@ -247,7 +304,7 @@ export function devServicesUpgrade(root: string, read: (relative: string) => str
     }
     for (const insert of inserts.sort((a, b) => b.at - a.at)) lines.splice(insert.at, 0, ...insert.lines);
     const composePath = path.posix.join('.starcistacks', environment, composeFile.split(path.sep).join('/'));
-    out.edits.push({ path: composePath, reason: `the dev environment ${environment} gains the storage service, the object store the starter runs (PROJECT-STACKS-10)`, content: composeWithStorage(compose, keys, projectOf(read, environment, compose), `${projectOf(read, environment, compose)}-${unitSlug(environment)}`) });
+    out.edits.push({ path: composePath, reason: `the dev environment ${environment} gains the storage service, the object store the starter runs (PROJECT-STACKS-10)`, content: composeWithStorage(compose, keys, `${projectOf(read, environment, compose)}-${unitSlug(environment)}`) });
     reasons.push(`${environment} gains the storage service on storage ${api}, storage-console ${console}`);
   }
   if (reasons.length > 0) out.edits.unshift({ path: STACK_FILE, reason: `the dev ports follow the role table of the base port (R389): ${reasons.join('; ')}`, content: lines.join(newline) });

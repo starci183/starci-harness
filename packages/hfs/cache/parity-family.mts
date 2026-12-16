@@ -20,7 +20,6 @@ import { fileURLToPath } from 'node:url';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { loadTypescript } from '../runtime/scripts/lib/package-at.mjs';
 import { ENTITY_LIST } from '../db/entity-list.mjs';
-import { DB_IMAGE_CONTEXT } from '../db/image.mjs';
 import { inCacheDir } from './content-index.mjs';
 import { baseInputs, dbMergeBase, isDbInput } from './db-family.mjs';
 import { combineHashes } from './hash.mjs';
@@ -220,7 +219,7 @@ function engineManifest(session: CheckSession): string[] {
 export function databaseStepKey(session: CheckSession, step: ParityStep, base: string = dbMergeBase(session.root)): StepKey {
   const entities = entityClosure(session);
   const manifest = engineManifest(session);
-  const files = [...new Set([...session.index.paths.filter((file) => !inCacheDir(file) && (isDbInput(file) || file.startsWith(`${DB_IMAGE_CONTEXT}/`) || file === 'be/tsconfig.json' || manifest.includes(file))), ...entities.files])].sort();
+  const files = [...new Set([...session.index.paths.filter((file) => !inCacheDir(file) && (isDbInput(file) || file === 'be/tsconfig.json' || manifest.includes(file))), ...entities.files])].sort();
   const installs = lockClosureOf(session.root, [...entities.packages, 'typeorm', 'typescript', 'pg']);
   return keyOf(step, session, files, installs, { '#hfs': HFS_VERSION, '#base-inputs': baseInputs(session.root, base) });
 }
