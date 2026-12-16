@@ -1,0 +1,529 @@
+# Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+# Layout and conventions follow Bitnami charts on the Bitnami `common` library (Copyright Broadcom, Inc., Apache-2.0).
+# Standalone only: single-instance NATS JetStream server.
+
+## @section Global parameters
+## Global Docker image parameters
+## Please, note that this will override the image parameters, including dependencies, configured to use the global value
+## Current available global Docker image parameters: imageRegistry, imagePullSecrets and storageClass
+##
+
+## @param global.imageRegistry Global Docker image registry
+## @param global.imagePullSecrets Global Docker registry secret names as an array
+## @param global.defaultStorageClass Global default StorageClass for Persistent Volume(s)
+##
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+  defaultStorageClass: ""
+  ## Security parameters
+  ##
+  security:
+    ## @param global.security.allowInsecureImages Allows skipping image verification
+    ##
+    allowInsecureImages: false
+  ## Compatibility adaptations for Kubernetes platforms
+  ##
+  compatibility:
+    openshift:
+      ## @param global.compatibility.openshift.adaptSecurityContext Adapt the securityContext sections of the deployment to make them compatible with Openshift restricted-v2 SCC. Possible values: auto, force, disabled
+      ##
+      adaptSecurityContext: auto
+## @section Common parameters
+##
+
+## @param kubeVersion Override Kubernetes version
+##
+kubeVersion: ""
+## @param apiVersions Override Kubernetes API versions reported by .Capabilities
+##
+apiVersions: []
+## @param nameOverride String to partially override common.names.fullname
+##
+nameOverride: ""
+## @param fullnameOverride String to fully override common.names.fullname
+##
+fullnameOverride: ""
+## @param namespaceOverride String to fully override common.names.namespace
+##
+namespaceOverride: ""
+## @param commonLabels Labels to add to all deployed objects
+##
+commonLabels: {}
+## @param commonAnnotations Annotations to add to all deployed objects
+##
+commonAnnotations: {}
+## @param clusterDomain Kubernetes cluster domain
+##
+clusterDomain: cluster.local
+## @param extraDeploy Array of extra objects to deploy with the release
+##
+extraDeploy: []
+## Enable diagnostic mode in the deployment
+##
+diagnosticMode:
+  ## @param diagnosticMode.enabled Enable diagnostic mode (all probes will be disabled and the command will be overridden)
+  ##
+  enabled: false
+  ## @param diagnosticMode.command Command to override all containers in the deployment
+  ##
+  command:
+    - sleep
+  ## @param diagnosticMode.args Args to override all containers in the deployment
+  ##
+  args:
+    - infinity
+## @section NATS Image parameters
+##
+
+## Docker Official NATS Alpine image, used as is and pinned by digest
+## ref: https://hub.docker.com/_/nats
+## @param image.registry NATS image registry
+## @param image.repository NATS image repository
+## @param image.tag NATS image tag (immutable tags are recommended)
+## @param image.digest NATS image digest in the way sha256:aa.... Please note this parameter, if set, will override the tag
+## @param image.pullPolicy NATS image pull policy
+## @param image.pullSecrets NATS image pull secrets
+## @param image.debug Enable verbose debug logging (`-DV`)
+##
+image:
+  registry: docker.io
+  repository: library/nats
+  tag: 2.11-alpine
+  digest: sha256:e4bf19f15fd3218814a4e3c9e0064e1334bd8aa20d5984b9f1a0afd084f8cc00
+  pullPolicy: IfNotPresent
+  pullSecrets: []
+  debug: false
+## @section NATS Authentication parameters
+## This chart NEVER generates or stores credentials: when enabled, the auth token comes from `auth.existingSecret` only.
+##
+
+auth:
+  ## @param auth.enabled Enable token authentication (`--auth`)
+  ##
+  enabled: false
+  ## @param auth.existingSecret Name of an existing Secret with NATS auth token (REQUIRED when `auth.enabled`, the chart never generates one)
+  ##
+  existingSecret: ""
+  ## @param auth.existingSecretTokenKey Key in `auth.existingSecret` holding the auth token
+  ##
+  existingSecretTokenKey: nats-token
+  ## @param auth.usePasswordFiles Mount credentials as files instead of using an environment variable
+  ##
+  usePasswordFiles: true
+## @section NATS JetStream parameters
+##
+
+jetstream:
+  ## @param jetstream.enabled Enable JetStream (`--jetstream`)
+  ##
+  enabled: true
+  ## @param jetstream.storeDir Directory inside the persistence mount where JetStream stores streams and state (`--store_dir`)
+  ##
+  storeDir: /data/jetstream
+## @section NATS Workload parameters
+##
+
+## @param replicaCount Number of NATS instances to deploy. Only 0 or 1 is supported (standalone only)
+##
+replicaCount: 1
+## @param revisionHistoryLimit The number of old history to retain to allow rollback
+##
+revisionHistoryLimit: 10
+## @param command Override default container command (useful when using custom images)
+##
+command: []
+## @param args Override default container args (useful when using custom images)
+##
+args: []
+## @param enableServiceLinks Whether information about services should be injected into pod's environment variable
+##
+enableServiceLinks: true
+## @param extraFlags Array with additional command line flags for `nats-server`
+##
+extraFlags: []
+## @param extraEnvVars Array with extra environment variables to add to NATS pods
+##
+extraEnvVars: []
+## @param extraEnvVarsCM Name of existing ConfigMap containing extra env vars for NATS pods
+##
+extraEnvVarsCM: ""
+## @param extraEnvVarsSecret Name of existing Secret containing extra env vars for NATS pods
+##
+extraEnvVarsSecret: ""
+## @param containerPorts.client Container port for NATS client connections
+## @param containerPorts.monitoring Container port for NATS HTTP monitoring and health endpoints
+##
+containerPorts:
+  client: 4222
+  monitoring: 8222
+## Configure extra options for NATS containers' startup, liveness, and readiness probes
+## ref: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-probes/
+## @param startupProbe.enabled Enable startupProbe on NATS pods
+## @param startupProbe.initialDelaySeconds Initial delay seconds for startupProbe
+## @param startupProbe.periodSeconds Period seconds for startupProbe
+## @param startupProbe.timeoutSeconds Timeout seconds for startupProbe
+## @param startupProbe.failureThreshold Failure threshold for startupProbe
+## @param startupProbe.successThreshold Success threshold for startupProbe
+##
+startupProbe:
+  enabled: false
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  timeoutSeconds: 3
+  successThreshold: 1
+  failureThreshold: 10
+## @param livenessProbe.enabled Enable livenessProbe on NATS pods
+## @param livenessProbe.initialDelaySeconds Initial delay seconds for livenessProbe
+## @param livenessProbe.periodSeconds Period seconds for livenessProbe
+## @param livenessProbe.timeoutSeconds Timeout seconds for livenessProbe
+## @param livenessProbe.failureThreshold Failure threshold for livenessProbe
+## @param livenessProbe.successThreshold Success threshold for livenessProbe
+##
+livenessProbe:
+  enabled: true
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 3
+  successThreshold: 1
+  failureThreshold: 3
+## @param readinessProbe.enabled Enable readinessProbe on NATS pods
+## @param readinessProbe.initialDelaySeconds Initial delay seconds for readinessProbe
+## @param readinessProbe.periodSeconds Period seconds for readinessProbe
+## @param readinessProbe.timeoutSeconds Timeout seconds for readinessProbe
+## @param readinessProbe.failureThreshold Failure threshold for readinessProbe
+## @param readinessProbe.successThreshold Success threshold for readinessProbe
+##
+readinessProbe:
+  enabled: true
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  timeoutSeconds: 3
+  successThreshold: 1
+  failureThreshold: 3
+## @param customStartupProbe Custom startupProbe that overrides the default one
+##
+customStartupProbe: {}
+## @param customLivenessProbe Custom livenessProbe that overrides the default one
+##
+customLivenessProbe: {}
+## @param customReadinessProbe Custom readinessProbe that overrides the default one
+##
+customReadinessProbe: {}
+## NATS resource requests and limits
+## ref: https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/
+## @param resourcesPreset Set container resources according to one common preset (allowed values: none, nano, micro, small, medium, large, xlarge, 2xlarge). Ignored when `resources` is non-empty.
+##
+resourcesPreset: "none"
+## @param resources.requests.cpu CPU request for NATS container
+## @param resources.requests.memory Memory request for NATS container
+## @param resources.limits.cpu CPU limit for NATS container
+## @param resources.limits.memory Memory limit for NATS container
+##
+resources:
+  requests:
+    cpu: 20m
+    memory: 32Mi
+  limits:
+    cpu: 300m
+    memory: 128Mi
+## Configure Pod Security Context
+## ref: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
+## @param podSecurityContext.enabled Enable NATS pods' Security Context
+## @param podSecurityContext.fsGroupChangePolicy Set filesystem group change policy
+## @param podSecurityContext.sysctls Set kernel settings using the sysctl interface
+## @param podSecurityContext.supplementalGroups Set filesystem extra groups
+## @param podSecurityContext.fsGroup Set NATS pod's Security Context fsGroup
+##
+podSecurityContext:
+  enabled: true
+  fsGroupChangePolicy: Always
+  sysctls: []
+  supplementalGroups: []
+  fsGroup: 1000
+## Configure Container Security Context
+## ref: https://kubernetes.io/docs/tasks/configure-pod-container/security-context/
+## @param containerSecurityContext.enabled Enable NATS containers' Security Context
+## @param containerSecurityContext.seLinuxOptions [object,nullable] Set SELinux options in container
+## @param containerSecurityContext.runAsUser Set NATS containers' Security Context runAsUser
+## @param containerSecurityContext.runAsGroup Set NATS containers' Security Context runAsGroup
+## @param containerSecurityContext.runAsNonRoot Set NATS containers' Security Context runAsNonRoot
+## @param containerSecurityContext.allowPrivilegeEscalation Allow privilege escalation in NATS containers
+## @param containerSecurityContext.readOnlyRootFilesystem Set container's Security Context read-only root filesystem
+## @param containerSecurityContext.seccompProfile.type Set NATS containers' Security Context seccompProfile
+## @param containerSecurityContext.capabilities.drop Set NATS containers' Security Context capabilities to drop
+##
+containerSecurityContext:
+  enabled: true
+  seLinuxOptions: {}
+  runAsUser: 1000
+  runAsGroup: 1000
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  seccompProfile:
+    type: RuntimeDefault
+  capabilities:
+    drop: ["ALL"]
+## @param schedulerName Alternate scheduler for NATS pods
+##
+schedulerName: ""
+## @param updateStrategy.type NATS StatefulSet update strategy type
+## @param updateStrategy.rollingUpdate NATS StatefulSet rolling update configuration parameters
+##
+updateStrategy:
+  type: RollingUpdate
+  rollingUpdate: {}
+## @param minReadySeconds How many seconds a pod needs to be ready before killing the next, during update
+##
+minReadySeconds: 0
+## @param priorityClassName NATS pods' priorityClassName
+##
+priorityClassName: ""
+## @param automountServiceAccountToken Mount Service Account token in pod
+##
+automountServiceAccountToken: false
+## @param hostAliases NATS pods host aliases
+##
+hostAliases: []
+## @param podLabels Extra labels for NATS pods
+##
+podLabels: {}
+## @param podAnnotations Annotations for NATS pods
+##
+podAnnotations: {}
+## @param shareProcessNamespace Share a single process namespace between all of the containers in NATS pods
+##
+shareProcessNamespace: false
+## @param podAffinityPreset Pod affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+##
+podAffinityPreset: ""
+## @param podAntiAffinityPreset Pod anti-affinity preset. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+##
+podAntiAffinityPreset: soft
+## Node affinity preset
+##
+nodeAffinityPreset:
+  ## @param nodeAffinityPreset.type Node affinity preset type. Ignored if `affinity` is set. Allowed values: `soft` or `hard`
+  ##
+  type: ""
+  ## @param nodeAffinityPreset.key Node label key to match. Ignored if `affinity` is set
+  ##
+  key: ""
+  ## @param nodeAffinityPreset.values Node label values to match. Ignored if `affinity` is set
+  ##
+  values: []
+## @param affinity Affinity for NATS pods assignment
+##
+affinity: {}
+## @param nodeSelector Node labels for NATS pods assignment
+##
+nodeSelector: {}
+## @param tolerations Tolerations for NATS pods assignment
+##
+tolerations: []
+## @param topologySpreadConstraints Spread Constraints for NATS pod assignment
+##
+topologySpreadConstraints: []
+## @param dnsPolicy DNS Policy for NATS pod
+##
+dnsPolicy: ""
+## @param dnsConfig DNS Configuration for NATS pod
+##
+dnsConfig: {}
+## @param lifecycleHooks Lifecycle hooks for the NATS container
+##
+lifecycleHooks: {}
+## @param extraVolumes Optionally specify extra list of additional volumes for the NATS pod
+##
+extraVolumes: []
+## @param extraVolumeMounts Optionally specify extra list of additional volumeMounts for the NATS container
+##
+extraVolumeMounts: []
+## @param sidecars Add additional sidecar containers to the NATS pod
+##
+sidecars: []
+## @param initContainers Add additional init containers to the NATS pod
+##
+initContainers: []
+## @param terminationGracePeriodSeconds Integer setting the termination grace period for the NATS pods
+##
+terminationGracePeriodSeconds: 30
+## @param extraPodSpec Optionally specify extra PodSpec for the NATS pod
+##
+extraPodSpec: {}
+## @param annotations Additional custom annotations for the NATS StatefulSet resource
+##
+annotations: {}
+## @section Persistence parameters
+## ref: https://kubernetes.io/docs/concepts/storage/persistent-volumes/
+##
+
+persistence:
+  ## @param persistence.enabled Enable persistence on NATS pods using Persistent Volume Claims
+  ##
+  enabled: true
+  ## @param persistence.medium Provide a medium for `emptyDir` volumes
+  ##
+  medium: ""
+  ## @param persistence.sizeLimit Set this to enable a size limit for `emptyDir` volumes
+  ##
+  sizeLimit: ""
+  ## @param persistence.path The path the volume is mounted at on NATS containers
+  ##
+  path: /data
+  ## @param persistence.subPath The subdirectory of the volume to mount on NATS containers
+  ##
+  subPath: ""
+  ## @param persistence.storageClass Persistent Volume storage class
+  ##
+  storageClass: ""
+  ## @param persistence.accessModes Persistent Volume access modes
+  ##
+  accessModes:
+    - ReadWriteOnce
+  ## @param persistence.size Persistent Volume size
+  ##
+  size: 1Gi
+  ## @param persistence.annotations Additional custom annotations for the PVC
+  ##
+  annotations: {}
+  ## @param persistence.labels Additional custom labels for the PVC
+  ##
+  labels: {}
+  ## @param persistence.selector Additional labels to match for the PVC
+  ##
+  selector: {}
+  ## @param persistence.dataSource Custom PVC data source
+  ##
+  dataSource: {}
+  ## @param persistence.existingClaim Use an existing PVC which must be created manually before bound
+  ##
+  existingClaim: ""
+## persistentVolumeClaimRetentionPolicy
+## @param persistentVolumeClaimRetentionPolicy.enabled Controls if and how PVCs are deleted during the lifecycle of a StatefulSet
+## @param persistentVolumeClaimRetentionPolicy.whenScaled Volume retention behavior when the replica count of the StatefulSet is reduced
+## @param persistentVolumeClaimRetentionPolicy.whenDeleted Volume retention behavior that applies when the StatefulSet is deleted
+##
+persistentVolumeClaimRetentionPolicy:
+  enabled: false
+  whenScaled: Retain
+  whenDeleted: Retain
+## @section Service parameters
+##
+
+service:
+  ## @param service.type NATS service type
+  ##
+  type: ClusterIP
+  ## @param service.portNames.client NATS client service port name
+  ## @param service.portNames.monitoring NATS monitoring service port name
+  ##
+  portNames:
+    client: "tcp-client"
+    monitoring: "http-monitoring"
+  ## @param service.ports.client NATS client service port
+  ## @param service.ports.monitoring NATS monitoring service port
+  ##
+  ports:
+    client: 4222
+    monitoring: 8222
+  ## @param service.nodePorts.client Node port for NATS client connections
+  ## @param service.nodePorts.monitoring Node port for NATS monitoring endpoint
+  ##
+  nodePorts:
+    client: ""
+    monitoring: ""
+  ## @param service.externalTrafficPolicy NATS service external traffic policy
+  ##
+  externalTrafficPolicy: Cluster
+  ## @param service.extraPorts Extra ports to expose
+  ##
+  extraPorts: []
+  ## @param service.internalTrafficPolicy NATS service internal traffic policy
+  ##
+  internalTrafficPolicy: Cluster
+  ## @param service.clusterIP NATS service Cluster IP
+  ##
+  clusterIP: ""
+  ## @param service.loadBalancerIP NATS service Load Balancer IP
+  ##
+  loadBalancerIP: ""
+  ## @param service.loadBalancerClass Service Load Balancer class if service type is `LoadBalancer`
+  ##
+  loadBalancerClass: ""
+  ## @param service.loadBalancerSourceRanges NATS service Load Balancer sources
+  ##
+  loadBalancerSourceRanges: []
+  ## @param service.externalIPs NATS service External IPs
+  ##
+  externalIPs: []
+  ## @param service.annotations Additional custom annotations for NATS service
+  ##
+  annotations: {}
+  ## @param service.sessionAffinity Session Affinity for Kubernetes service, can be "None" or "ClientIP"
+  ##
+  sessionAffinity: None
+  ## @param service.sessionAffinityConfig Additional settings for the sessionAffinity
+  ##
+  sessionAffinityConfig: {}
+  ## Headless service properties
+  ##
+  headless:
+    ## @param service.headless.annotations Annotations for the headless service
+    ##
+    annotations: {}
+## @section RBAC and Pod Disruption Budget parameters
+##
+
+serviceAccount:
+  ## @param serviceAccount.create Specifies whether a ServiceAccount should be created
+  ##
+  create: true
+  ## @param serviceAccount.name The name of the ServiceAccount to use
+  ##
+  name: ""
+  ## @param serviceAccount.automountServiceAccountToken Whether to auto mount the service account token
+  ##
+  automountServiceAccountToken: false
+  ## @param serviceAccount.annotations Additional custom annotations for the ServiceAccount
+  ##
+  annotations: {}
+## Pod Disruption Budget configuration
+## @param pdb.create Enable/disable a Pod Disruption Budget creation
+## @param pdb.minAvailable Minimum number/percentage of pods that should remain scheduled
+## @param pdb.maxUnavailable Maximum number/percentage of pods that may be made unavailable. Defaults to `1` if both `pdb.minAvailable` and `pdb.maxUnavailable` are empty.
+##
+pdb:
+  create: true
+  minAvailable: ""
+  maxUnavailable: ""
+## @section Network Policy parameters
+## ref: https://kubernetes.io/docs/concepts/services-networking/network-policies/
+##
+
+networkPolicy:
+  ## @param networkPolicy.enabled Enable creation of NetworkPolicy resources
+  ##
+  enabled: true
+  ## @param networkPolicy.allowExternal Allow connections from any pod without requiring the client label
+  ## When false (default), only pods labeled `nats-client: "true"` (plus NATS itself) can reach the client and monitoring ports.
+  ##
+  allowExternal: false
+  ## @param networkPolicy.clientLabelKey Pod label key required on client pods when `allowExternal` is false (matched with value `"true"`)
+  ##
+  clientLabelKey: "nats-client"
+  ## @param networkPolicy.allowExternalEgress Allow the pod to access any range of ports and all destinations
+  ##
+  allowExternalEgress: false
+  ## @param networkPolicy.extraIngress Add extra ingress rules to the NetworkPolicy
+  ##
+  extraIngress: []
+  ## @param networkPolicy.extraEgress Add extra egress rules to the NetworkPolicy
+  ##
+  extraEgress: []
+  ## @param networkPolicy.ingressNSMatchLabels Labels to match to allow traffic from other namespaces
+  ## @param networkPolicy.ingressNSPodMatchLabels Pod labels to match to allow traffic from other namespaces
+  ##
+  ingressNSMatchLabels: {}
+  ingressNSPodMatchLabels: {}

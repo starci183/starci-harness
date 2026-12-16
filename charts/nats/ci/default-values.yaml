@@ -1,0 +1,3 @@
+# ct-style install values for kind.
+persistence:
+  size: 1Gi
