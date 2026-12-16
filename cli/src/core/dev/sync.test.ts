@@ -6,7 +6,7 @@ import { Refusal } from "../../shared/errors.js"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { loadLocalSettings } from "../../harness/local-settings.js"
+import { loadDevSettings } from "../../harness/machines.js"
 import { captureGitSync } from "../../shared/git.js"
 import { writeInstallRecord } from "../deps/install-local.js"
 import type { InstallRecord } from "../deps/install-local.js"
@@ -195,20 +195,20 @@ void test("a checkout detached on a commit origin/dev does not hold is refused, 
 })
 
 void test("the dev sync after a landing is off by default and debounced over 120 s", () => {
-    const settings = loadLocalSettings(join(tmpdir(), "no-such-starci-settings.json")).devSync
+    const settings = loadDevSettings(join(tmpdir(), "no-such-starci-settings.yaml")).devSync
     assert.equal(settings.afterLand, false)
     assert.equal(settings.debounceSeconds, 120)
 })
 
-void test("a damaged local settings file is refused naming it", () => {
-    const base = mkdtempSync(join(tmpdir(), "starci-local-settings-"))
+void test("a damaged settings file is refused naming it", () => {
+    const base = mkdtempSync(join(tmpdir(), "starci-settings-"))
     try {
-        const file = join(base, "local-settings.json")
-        writeFileSync(file, '{"devSync": {"afterLand": "yes"}}')
-        assert.throws(() => loadLocalSettings(file), (error: unknown) => error instanceof Error && "code" in error && error.code === "LOCAL_SETTINGS_INVALID" && error.message.includes("devSync.afterLand"))
-        writeFileSync(file, '{"devSync": {"afterLand": true, "debounceSeconds": 5}}')
-        assert.equal(loadLocalSettings(file).devSync.debounceSeconds, 5)
-        assert.deepEqual(loadLocalSettings(file).devSync.processes, PROCESSES)
+        const file = join(base, "settings.yaml")
+        writeFileSync(file, "schema: starci/machines\ndevSync:\n  afterLand: \"yes\"\n")
+        assert.throws(() => loadDevSettings(file), (error: unknown) => error instanceof Error && "code" in error && error.code === "MACHINES_INVALID" && error.message.includes("devSync.afterLand"))
+        writeFileSync(file, "schema: starci/machines\ndevSync:\n  afterLand: true\n  debounceSeconds: 5\n")
+        assert.equal(loadDevSettings(file).devSync.debounceSeconds, 5)
+        assert.deepEqual(loadDevSettings(file).devSync.processes, PROCESSES)
     } finally {
         rmSync(base, { recursive: true, force: true })
     }

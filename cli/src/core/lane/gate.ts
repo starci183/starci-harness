@@ -12,9 +12,8 @@ import { loadSlotRules, slotRoot, withSlot } from "../../harness/slots.js"
 import { cancelLaneGate } from "../../harness/supersede.js"
 import { harnessProfile, profileNameFor } from "../../harness/land-profile.js"
 import type { LandProfileName } from "../../harness/land-profile.js"
-import { devSyncForRepo, loadLocalSettings } from "../../harness/local-settings.js"
+import { devSyncForRepo, landBranchSchema, landIntoForRepo, loadDevSettings } from "../../harness/machines.js"
 import { installWorktree } from "../../harness/lane-install.js"
-import { landBranchSchema, landIntoForRepo } from "../../harness/local-settings.js"
 import { laneHolder, waitSeconds } from "../slot/holder.js"
 import { PREPARE_SCRIPTS, prepareTree } from "../../harness/prepare-tree.js"
 import { landLane } from "./land-direct.js"
@@ -70,7 +69,7 @@ export interface LaneGate {
 const devSyncCheckoutOf = (root: string): string | undefined => {
     try {
         const main = captureGitSync(["worktree", "list", "--porcelain"], root).stdout.split(/\r?\n/).find((line) => line.startsWith("worktree "))?.slice("worktree ".length).trim()
-        return devSyncForRepo(loadLocalSettings().devSync, main ?? root).checkout
+        return devSyncForRepo(loadDevSettings().devSync, main ?? root).checkout
     } catch {
         return undefined
     }

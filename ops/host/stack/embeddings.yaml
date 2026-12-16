@@ -15,14 +15,7 @@
 #
 # The two share one dedicated named network, `edge` (${STARCI_HOST_PROJECT:-starci}-edge), with a fixed subnet: the gate has the alias
 # `embeddings-gate` and the address 10.77.84.2, the tunnel 10.77.84.3, and the tunnel's ingress calls the gate by that address, so no
-# lookup stands between embed.starci.org and the gate. (Docker's embedded DNS can stop answering `embeddings-gate` on the
-# project's default network, and the tunnel then answers 502 until a manual restart.) The alias stays for every other
-# caller and for `starci host doctor`, which resolves it from a throwaway container on the network, calls the gate by name and by
-# address, and with `--fix` repairs a network that stopped answering (reconnect, restart, recreate) and alerts the owner. ops/host.yaml
-# declares the same network, alias and addresses under each service's `network`; a spec keeps the two in step.
-#
-# Both containers have a healthcheck and `restart: unless-stopped`. Compose never restarts a container that is only unhealthy: that
-# restart is `host doctor --fix`, scheduled by the `host-doctor` service of ops/host.yaml (contexts/harness/host.md "Self-healing").
+# lookup stands between embed.starci.org and the gate. Both containers have a healthcheck and `restart: unless-stopped`.
 #
 # No secret is stored here (contexts/harness/rules.md rule 1): ${EMBEDDINGS_API_KEY} (the bearer token apps send) and
 # ${HOST_SERVICES_TUNNEL_TOKEN} (the run token of the tunnel) are filled in the one process `host up` starts, from the CLI's secret
@@ -48,7 +41,7 @@ services:
         ipv4_address: 10.77.84.2
         aliases:
           - embeddings-gate
-    # The gate's own probe: Caddy answers on its health port. (The path from the tunnel to the gate is judged by `host doctor`.)
+    # The gate's own probe: Caddy answers on its health port.
     healthcheck:
       test:
         - CMD-SHELL
@@ -73,9 +66,8 @@ services:
     depends_on:
       embeddings-gate:
         condition: service_healthy
-    # The image is distroless: it has no shell, wget or curl (checked: `docker run --entrypoint sh` fails), so its healthcheck is its own
-    # binary. `tunnel ready` reads the connector's /ready endpoint, which answers 200 only while the connector holds a connection to
-    # Cloudflare. That the gate answers behind it is judged from outside by `host doctor`, from a throwaway container on this network.
+    # The image is distroless (no shell, wget or curl), so its healthcheck is its own binary. `tunnel ready` reads the connector's
+    # /ready endpoint, which answers 200 only while the connector holds a connection to Cloudflare.
     healthcheck:
       test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:20241", "ready"]
       interval: 15s

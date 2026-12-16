@@ -34,8 +34,8 @@ const storeOf = (files: Readonly<Record<string, Readonly<Record<string, string>>
 const withState = (t: { after: (fn: () => void) => void }): { readonly state: string; readonly inventory: string } => {
     const saved = process.env.STARCI_LOCAL_ROOT
     const state = mkdtempSync(join(tmpdir(), "starci-login-"))
-    const inventory = join(state, "inventory")
-    mkdirSync(inventory)
+    const inventory = join(state, ".config", "vps", "servers")
+    mkdirSync(inventory, { recursive: true })
     process.env.STARCI_LOCAL_ROOT = state
     t.after(() => {
         if (saved === undefined) delete process.env.STARCI_LOCAL_ROOT
@@ -45,7 +45,7 @@ const withState = (t: { after: (fn: () => void) => void }): { readonly state: st
     return { state, inventory }
 }
 
-const example = readFileSync(join(opsDir, "vps", "servers", "example.yaml"), "utf8")
+const example = readFileSync(join(opsDir, "vps", "server.example.yaml"), "utf8")
 
 void test("a settings.yaml machine with a key file logs in with it as its user, the host key from the user's known_hosts; nothing sealed is opened", (t) => {
     const { state, inventory } = withState(t)
@@ -86,7 +86,7 @@ void test("an imported machine whose inventory files are not in the ops folder, 
     const caught = refusal() as { code?: string; message?: string }
     assert.equal(caught.code, "VPS_LOGIN_MISSING", "never VPS_SEALED_KEY_MISSING: the file was never meant to hold a login")
     assert.match(caught.message ?? "", /starci vps set sv-x --ssh-key <path>/)
-    assert.match(caught.message ?? "", /put those inventory files back into the ops folder \(or run with STARCI_OPS_DIR/)
+    assert.match(caught.message ?? "", /put those inventory files back into \.config\/vps\/servers\/ \(or set STARCI_CONFIG_DIR/)
     assert.doesNotMatch(caught.message ?? "", /generated/, "no sealed value is ever in a refusal")
     // No sealed file at all is the same refusal, not VPS_SEALED_MISSING.
     rmSync(server.sealedFile)

@@ -16,7 +16,7 @@ export const READERS: readonly Role[] = ["owner", "supervisor"]
 export const EXECUTE = { kind: "boolean", summary: "apply the plan; without it the verb is a dry run that prints the plan and changes nothing" } as const
 
 /** The `<id>` operand. */
-export const SERVER_ID = { kind: "string", summary: "the server id (its ops/vps/servers/<id>.yaml)", required: true, positional: true } as const
+export const SERVER_ID = { kind: "string", summary: "the server id (its .config/vps/servers/<id>.yaml)", required: true, positional: true } as const
 
 /** The json data of a vps verb: a plain object of what it planned, found or did. */
 export type VpsData = Readonly<Record<string, unknown>>
@@ -32,7 +32,7 @@ export interface VpsScope {
 export const scopeOf = (id: string): VpsScope => {
     const opsDir = locateFleetOps()
     const policy = loadVpsPolicy(opsDir)
-    return { policy, opsDir, server: loadServer(policy, id, inventoryDir(policy, opsDir)) }
+    return { policy, opsDir, server: loadServer(policy, id, inventoryDir(policy)) }
 }
 
 /** The policy's pins of a scope. */

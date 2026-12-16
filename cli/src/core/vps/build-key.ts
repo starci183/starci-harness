@@ -107,7 +107,7 @@ export const vpsBuildKeyVerb = defineVerb({
     schema: "starci/vps-build-key",
     flags: {
         action: { kind: "string", summary: "add | list | remove", required: true, positional: true },
-        id: { kind: "string", summary: "the server id (its ops/vps/servers/<id>.yaml) that runs the buildkit service", required: true, positional: true },
+        id: { kind: "string", summary: "the server id (its .config/vps/servers/<id>.yaml) that runs the buildkit service", required: true, positional: true },
         repo: { kind: "string", summary: "add, remove: the GitHub repository <owner>/<name> whose CI builds through the server" },
         execute: EXECUTE,
     },

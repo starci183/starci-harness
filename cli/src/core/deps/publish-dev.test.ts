@@ -1,11 +1,12 @@
 // After a harness lane lands on dev, its changed packages and every package that pins one of them go to the local registry as X.Y.Z-dev.N; the publish copies pin each other exactly, the committed
 // files stay plain, and devSync.local names exactly those versions (core/deps/publish-dev.ts).
 import assert from "node:assert/strict"
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { hostname, tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { loadLocalSettings, writeDevSyncLocal } from "../../harness/local-settings.js"
+import { parse, stringify } from "yaml"
+import { loadDevSettings, writeDevSyncLocal } from "../../harness/machines.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
 import { causeLine, changedNodes, devClosure, devManifest, devPublishLock, devVersion, executeDevPlan, nextDevNumber, nextRelease, planDevPublish, readCounter, readDevRecord, withDevPublishLock } from "./publish-dev.js"
 import type { DevNode, DevQuestions } from "./publish-dev.js"
@@ -99,11 +100,12 @@ const workspacePackage = (dir: string, root: string, one: DevNode): WorkspacePac
 void test("an executed plan builds the prerequisites, publishes edited copies (never the committed files), counts each build and writes devSync.local exactly", async () => {
     const folder = mkdtempSync(join(tmpdir(), "starci-publish-dev-"))
     try {
-        const settings = join(folder, "local-settings.json")
-        writeFileSync(settings, `${JSON.stringify({ devSync: { afterLand: true, checkout: "D:/apps/nivo", local: ["@starci/hfs@6.17.9-dev.1"] }, other: { kept: true } }, null, 2)}\n`)
+        const settings = join(folder, ".config", "settings.yaml")
+        mkdirSync(join(folder, ".config"), { recursive: true })
+        writeFileSync(settings, stringify({ schema: "starci/machines", host: { diskFloorMb: 17000 }, machines: { "box-1": { roles: ["monitor"] } }, ciWatch: { minutes: 30 }, devSync: { afterLand: true, checkout: "D:/apps/nivo", local: ["@starci/hfs@6.17.9-dev.1"] } }))
         const committed = `${JSON.stringify({ name: "@starci/gallery", version: "0.1.20", dependencies: { "@starci/grammar": "0.55.0" } }, null, 2)}\n`
         const files = { record: join(folder, "dev-publish.json"), counter: join(folder, "dev-counter.json"), settings }
-        const plan = await planDevPublish({ nodes: NODES, changed: new Set(["@starci/grammar"]), order: ORDER, overlay: loadLocalSettings(settings).devSync.local, asked: asked(new Set(["@starci/grammar@0.55.0", "@starci/gallery@0.1.20"])) })
+        const plan = await planDevPublish({ nodes: NODES, changed: new Set(["@starci/grammar"]), order: ORDER, overlay: loadDevSettings(settings).devSync.local, asked: asked(new Set(["@starci/grammar@0.55.0", "@starci/gallery@0.1.20"])) })
         const byDir = new Map(NODES.map((one) => [one.dir, one]))
         const packages = ORDER.map((dir) => workspacePackage(dir, folder, byDir.get(dir) ?? NODES[0] ?? node("x", dir, "0.0.0")))
         const built: string[] = []
@@ -132,12 +134,15 @@ void test("an executed plan builds the prerequisites, publishes edited copies (n
         assert.match(committed, /"@starci\/grammar": "0.55.0"/, "the committed manifest is never rewritten")
         assert.deepEqual(readCounter(files.counter), { "@starci/grammar@0.55.1": 1, "@starci/gallery@0.1.21": 1 })
         assert.equal(readDevRecord(files.record)?.sha, "f".repeat(40))
-        const written = JSON.parse(readFileSync(settings, "utf8")) as { devSync: { local: string[]; afterLand: boolean; checkout: string }; other: unknown }
+        const written = parse(readFileSync(settings, "utf8")) as { schema: string; host: { diskFloorMb: number }; machines: Record<string, { roles: string[] }>; ciWatch: { minutes: number }; devSync: { local: string[]; afterLand: boolean; checkout: string } }
+        assert.equal(written.schema, "starci/machines")
         assert.deepEqual(written.devSync.local, ["@starci/gallery@0.1.21-dev.1", "@starci/grammar@0.55.1-dev.1", "@starci/hfs@6.17.9-dev.1"])
         assert.equal(written.devSync.afterLand, true, "every other setting is kept")
         assert.equal(written.devSync.checkout, "D:/apps/nivo")
-        assert.deepEqual(written.other, { kept: true })
-        const again = await planDevPublish({ nodes: NODES, changed: new Set(["@starci/grammar"]), order: ORDER, overlay: loadLocalSettings(settings).devSync.local, asked: { ...asked(new Set(["@starci/grammar@0.55.0", "@starci/gallery@0.1.20"])), counted: (name, next) => readCounter(files.counter)[`${name}@${next}`] ?? 0 } })
+        assert.deepEqual(written.host, { diskFloorMb: 17000 })
+        assert.deepEqual(written.machines["box-1"]?.roles, ["monitor"])
+        assert.equal(written.ciWatch.minutes, 30)
+        const again = await planDevPublish({ nodes: NODES, changed: new Set(["@starci/grammar"]), order: ORDER, overlay: loadDevSettings(settings).devSync.local, asked: { ...asked(new Set(["@starci/grammar@0.55.0", "@starci/gallery@0.1.20"])), counted: (name, next) => readCounter(files.counter)[`${name}@${next}`] ?? 0 } })
         assert.deepEqual(again.rows.map((row) => row.version), ["0.55.1-dev.2", "0.1.21-dev.2"], "a rerun never reuses a number, even while the registry is down")
     } finally {
         rmSync(folder, { recursive: true, force: true })
@@ -145,16 +150,16 @@ void test("an executed plan builds the prerequisites, publishes edited copies (n
 })
 
 void test("devSync.local is written into an absent settings file, and a damaged one is refused, never overwritten", () => {
-    const folder = mkdtempSync(join(tmpdir(), "starci-local-settings-"))
+    const folder = mkdtempSync(join(tmpdir(), "starci-settings-"))
     try {
-        const file = join(folder, "local-settings.json")
+        const file = join(folder, ".config", "settings.yaml")
         writeDevSyncLocal(file, ["@starci/grammar@0.55.1-dev.1"])
-        assert.deepEqual(loadLocalSettings(file).devSync.local, ["@starci/grammar@0.55.1-dev.1"])
-        writeFileSync(file, "{ not json")
+        assert.deepEqual(loadDevSettings(file).devSync.local, ["@starci/grammar@0.55.1-dev.1"])
+        writeFileSync(file, "schema: [not yaml")
         assert.throws(() => {
             writeDevSyncLocal(file, [])
-        }, /LOCAL_SETTINGS_INVALID|not JSON/)
-        assert.equal(readFileSync(file, "utf8"), "{ not json")
+        }, /MACHINES_INVALID|not readable YAML/)
+        assert.equal(readFileSync(file, "utf8"), "schema: [not yaml")
     } finally {
         rmSync(folder, { recursive: true, force: true })
     }
@@ -163,9 +168,10 @@ void test("devSync.local is written into an absent settings file, and a damaged 
 void test("a failed package is reported and the rest of the line is published: only the packages that pin it are left out, the record stays and devSync.local keeps their old builds", async () => {
     const folder = mkdtempSync(join(tmpdir(), "starci-publish-dev-"))
     try {
-        const settings = join(folder, "local-settings.json")
+        const settings = join(folder, ".config", "settings.yaml")
+        mkdirSync(join(folder, ".config"), { recursive: true })
         const overlay = ["@starci/eslint-canon-fe@9.22.1-dev.37", "@starci/eslint-grammar-core@0.55.1-dev.3", "@starci/hfs@6.17.9-dev.9"]
-        writeFileSync(settings, `${JSON.stringify({ devSync: { local: overlay } }, null, 2)}\n`)
+        writeFileSync(settings, stringify({ schema: "starci/machines", devSync: { local: overlay } }))
         const files = { record: join(folder, "dev-publish.json"), counter: join(folder, "dev-counter.json"), settings }
         writeFileSync(files.record, `${JSON.stringify({ schema: "starci/dev-publish", sha: "e".repeat(40), at: "2026-11-24T00:00:00.000Z", versions: overlay })}\n`)
         const plan = await planDevPublish({ nodes: NODES, changed: new Set(["@starci/hfs"]), order: ORDER, overlay, asked: asked(new Set(NODES.map((one) => `${one.name}@${one.version}`))) })
@@ -189,7 +195,7 @@ void test("a failed package is reported and the rest of the line is published: o
         assert.match(done.failed[0]?.reason ?? "", /ERR_MODULE_NOT_FOUND/u, "the cause is named, not only npm's closing line")
         assert.match(done.failed[1]?.reason ?? "", /pins @starci\/eslint-canon-fe/u)
         assert.equal(readDevRecord(files.record)?.sha, "e".repeat(40), "the record stays at the last complete publish, so the next run makes the failed builds again")
-        assert.deepEqual(loadLocalSettings(settings).devSync.local, ["@starci/eslint-canon-fe@9.22.1-dev.37", "@starci/eslint-grammar-core@0.55.1-dev.3", "@starci/hfs@6.17.9-dev.1", "starci-harness@1.1.0-alpha.195.dev.1"])
+        assert.deepEqual(loadDevSettings(settings).devSync.local, ["@starci/eslint-canon-fe@9.22.1-dev.37", "@starci/eslint-grammar-core@0.55.1-dev.3", "@starci/hfs@6.17.9-dev.1", "starci-harness@1.1.0-alpha.195.dev.1"])
         assert.ok(said.some((line) => line.startsWith("PUBLISH FAILED @starci/eslint-canon-fe")))
     } finally {
         rmSync(folder, { recursive: true, force: true })
@@ -199,7 +205,7 @@ void test("a failed package is reported and the rest of the line is published: o
 void test("every folder a row needs is installed and built, in order, before any row is packed, so a pack that reads a later sibling finds it installed and built; a failed install leaves out that row and what needs it", async () => {
     const folder = mkdtempSync(join(tmpdir(), "starci-publish-dev-"))
     try {
-        const files = { record: join(folder, "dev-publish.json"), counter: join(folder, "dev-counter.json"), settings: join(folder, "local-settings.json") }
+        const files = { record: join(folder, "dev-publish.json"), counter: join(folder, "dev-counter.json"), settings: join(folder, ".config", "settings.yaml") }
         const plan = await planDevPublish({ nodes: NODES, changed: new Set(["@starci/eslint-canon-fe"]), order: ORDER, overlay: [], asked: asked(new Set(NODES.map((one) => `${one.name}@${one.version}`))) })
         const byDir = new Map(NODES.map((one) => [one.dir, one]))
         const packages = ORDER.map((dir) => workspacePackage(dir, folder, byDir.get(dir) ?? NODES[0] ?? node("x", dir, "0.0.0")))

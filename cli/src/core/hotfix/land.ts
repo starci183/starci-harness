@@ -6,7 +6,7 @@ import { listPackages } from "../../shared/workspace.js"
 import { landPaths, releaseLockFile, takeDevLock } from "../../harness/lane-state.js"
 import { lockScope } from "../../harness/land-profile.js"
 import type { LandProfileName } from "../../harness/land-profile.js"
-import { loadLocalSettings } from "../../harness/local-settings.js"
+import { loadDevSettings } from "../../harness/machines.js"
 import { devSync, summaryLine, syncLocal } from "../dev/sync.js"
 import { readRunnerStatus, runnerPaths, settingsForCheckout } from "../dev/sync-runner.js"
 import { syncLockFile } from "../dev/sync-lock.js"
@@ -101,7 +101,7 @@ export const syncBusy = async (checkout: string): Promise<string | undefined> =>
 }
 
 const realRestart: HotfixDeps["restart"] = async (checkout, request, say) => {
-    const settings = settingsForCheckout(loadLocalSettings().devSync, checkout)
+    const settings = settingsForCheckout(loadDevSettings().devSync, checkout)
     try {
         const done = await devSync({ checkout, local: syncLocal([], settings), env: settings.env, execute: true, restart: true, processes: settings.processes, say, ...(request.since === undefined ? {} : { since: request.since, light: request.light }) })
         return { checkout, state: done.exitCode === undefined || done.exitCode === 0 ? "done" : "failed", note: summaryLine(done.data) }
@@ -135,7 +135,7 @@ export const realHotfixDeps: HotfixDeps = {
     busy: syncBusy,
     syncTargets: (_root, published) => {
         if (published.length === 0) return Promise.resolve([])
-        const settings = loadLocalSettings().devSync
+        const settings = loadDevSettings().devSync
         return Promise.resolve(Object.entries(settings.repos).map(([key, entry]) => entry.checkout ?? key))
     },
     consumed: (root, files) => Promise.resolve(consumedPackages(devNodes(listPackages(root)), files)),

@@ -19,7 +19,7 @@ import type { VpsData } from "./shared.js"
 /**
  * `starci vps add <name> --host <addr> --user <user> [--port] [--ssh-key <path>] --roles <r1,r2>`: registers a machine in this host's settings.yaml
  * (never pushed, contexts/harness/host.md "Machines"), with no question asked; `--import <file>` (or the inventory file of the same name, when
- * it exists and no --host is given) takes its address from an ops/vps/servers/<id>.yaml and keeps its sealed login.
+ * it exists and no --host is given) takes its address from a .config/vps/servers/<id>.yaml and keeps its sealed login.
  *
  * `starci vps add <id> --host <ip> --os <os> --provider <name> [...] [--execute]` (no --roles): adds a server to the managed inventory. Its key is never a
  * password: either the owner pastes the login's private key at a masked prompt (or redirects it on stdin), or `--generate-key`
@@ -30,7 +30,7 @@ import type { VpsData } from "./shared.js"
  */
 export const vpsAddVerb = defineVerb({
     path: ["vps", "add"],
-    summary: "with --roles: register a machine in this host's settings.yaml (never pushed) with its address, login user, port, ssh key path and roles (ops/host-roles.yaml, the options of a VPS: app-host, starci, monitor, ci, edge, dev), no question asked, --import <ops/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write ops/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
+    summary: "with --roles: register a machine in this host's settings.yaml (never pushed) with its address, login user, port, ssh key path and roles (ops/host-roles.yaml, the options of a VPS: app-host, starci, monitor, ci, edge, dev), no question asked, --import <.config/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write .config/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
     effect: "remote",
     roles: OWNER,
     schema: "starci/vps-add",
@@ -39,7 +39,7 @@ export const vpsAddVerb = defineVerb({
         host: { kind: "string", summary: "the server's IP address or DNS name" },
         roles: { kind: "string", summary: "the roles it hosts, a comma list (app-host,starci,monitor,ci,edge; +starci.sonar or -starci.embed toggles one service): registers it in settings.yaml" },
         "ssh-key": { kind: "string", summary: "with --roles: the private key file ssh logs in with (settings.yaml keeps the path, never the key)" },
-        import: { kind: "string", summary: "with --roles: an ops/vps/servers/<id>.yaml to take the address, port and sealed login from" },
+        import: { kind: "string", summary: "with --roles: a .config/vps/servers/<id>.yaml to take the address, port and sealed login from" },
         os: { kind: "string", summary: "its /etc/os-release ID (ubuntu, debian, almalinux, rocky, centos, rhel); the inventory enrollment needs it" },
         provider: { kind: "string", summary: "who rents it out (a free name); the inventory enrollment needs it" },
         port: { kind: "string", summary: "its ssh port (default 22)" },
@@ -62,7 +62,7 @@ export const vpsAddVerb = defineVerb({
         if (flags.host === undefined || flags.os === undefined || flags.provider === undefined) throw new UsageError("starci vps add <name> takes --roles <r1,r2> to register a machine (with --host and --user), or --host, --os and --provider to enroll a managed server")
         const opsDir = locateFleetOps()
         const policy = loadVpsPolicy(opsDir)
-        const dir = inventoryDir(policy, opsDir)
+        const dir = inventoryDir(policy)
         const port = flags.port === undefined ? 22 : Number(flags.port)
         const document = {
             schema: "starci/vps-server",

@@ -16,7 +16,7 @@ schema: starci/sops-recipients
 # so a server flips to blocking when its migration completes; this global value governs dev, catch-alls and environments with no known server.
 enforce: false
 harness: age173qfq7f776syam9tpkyfej0h2jjt6rc4ha7r38ez40n5mn0lwyaqp9ejt7
-# One entry per managed VPS (the id of ops/vps/servers/<id>.yaml). `server` is the environment's deploy.remote.serverRecipient; `backup` is null
+# One entry per managed VPS (the id of .config/vps/servers/<id>.yaml). `server` is the environment's deploy.remote.serverRecipient; `backup` is null
 # until the backup key of that server is minted (owed: the `vps` backup-key and break-glass lane), and every staging and production rule of an app
 # on that server is reported until it is.
 servers:

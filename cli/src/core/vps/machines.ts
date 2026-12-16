@@ -100,7 +100,7 @@ export interface RegisterInput extends LoginFlags {
 }
 
 /**
- * Registers a machine in settings.yaml: its login from the flags, or from an ops/vps/servers/<id>.yaml it imports (`--import <file>`, or the
+ * Registers a machine in settings.yaml: its login from the flags, or from a .config/vps/servers/<id>.yaml it imports (`--import <file>`, or the
  * inventory file of the same name when it exists and no --host is given), and its roles. A name settings.yaml holds is refused (`vps set`
  * changes it); `local` is this host, registered already.
  */
@@ -111,11 +111,11 @@ export const registerMachine = (input: RegisterInput, opsDir: string = locateFle
     if (input.name === LOCAL && read.doc.machines[LOCAL] === undefined && input.host !== undefined) throw new Refusal("HOST_MACHINE_LOCAL", "local is this harness host; it needs no address (`starci vps set local --roles ...` changes its roles)")
     if (read.doc.machines[input.name] !== undefined) throw new Refusal("HOST_MACHINE_EXISTS", `${input.name} is in settings.yaml already; \`starci vps set ${input.name} --roles ...\` changes it, \`starci vps remove ${input.name}\` forgets it`)
     const policy = loadVpsPolicy(opsDir)
-    const inventoryFile = join(inventoryDir(policy, opsDir), `${input.name}.yaml`)
+    const inventoryFile = join(inventoryDir(policy), `${input.name}.yaml`)
     const importFile = input.import ?? (input.host === undefined && existsSync(inventoryFile) ? inventoryFile : undefined)
     const imported = importFile === undefined ? {} : importedFields(parse(readFileSync(importFile, "utf8")), importFile)
     const login = { ...imported, ...loginOf(input), ...(input.os === undefined ? {} : { os: input.os }) }
-    if (input.name !== LOCAL && login.host === undefined) throw new UsageError(`starci vps add ${input.name} takes --host <addr> (or --import <ops/vps/servers/<id>.yaml>)`)
+    if (input.name !== LOCAL && login.host === undefined) throw new UsageError(`starci vps add ${input.name} takes --host <addr> (or --import <.config/vps/servers/<id>.yaml>)`)
     if (input.name !== LOCAL && login.user === undefined) throw new Refusal("HOST_MACHINE_USER", `starci vps add ${input.name} cannot tell the login user: give --user <user>${importFile === undefined ? "" : ` or set user: in ${importFile}`}; settings.yaml never keeps a remote machine without one`)
     if (input.roles === undefined) throw new UsageError(`starci vps add ${input.name} takes --roles <r1,r2> (roles: ${Object.keys(catalog.roles).join(", ")})`)
     const choice = applyRoles(catalog, input.name === LOCAL ? catalog.local : undefined, input.roles)

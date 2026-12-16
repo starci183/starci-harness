@@ -28,7 +28,7 @@ export type ServerLogin = Pick<SshTarget, "user" | "privateKey" | "knownHosts">
 /**
  * The login of a server, by where it is registered (contexts/harness/managed-vps.md "Machines and roles"):
  * - a machine of settings.yaml with a key file (`sshKey`) logs in as its user with that file, its host key pinned by the user's known_hosts;
- * - an inventory server (ops/vps/servers/<id>.yaml) logs in with the login sealed beside it (VPS_USER, privateKey, knownHosts);
+ * - an inventory server (.config/vps/servers/<id>.yaml) logs in with the login sealed beside it (VPS_USER, privateKey, knownHosts);
  * - a machine of settings.yaml with no key file logs in with a login its own sealed file holds, and otherwise is refused VPS_LOGIN_MISSING
  *   naming what is absent and the two ways to give it one, never by the name of a sealed key its file was never meant to hold.
  * `as` logs in as another user with the same key (bootstrap's check).
@@ -46,7 +46,7 @@ export const loginOf = (server: ManagedServer, store: SealedStore, as?: string, 
         if (login.some((value) => value.trim() === ""))
             throw new Refusal(
                 "VPS_LOGIN_MISSING",
-                `${server.id} has no login this host can use: ${server.loginGap}. Give it one: put those inventory files back into the ops folder (or run with STARCI_OPS_DIR at the ops folder that holds them), or name its private key file with \`starci vps set ${server.id} --ssh-key <path>\` (settings.yaml keeps the path, never the key; its host key is pinned by your ~/.ssh/known_hosts)`,
+                `${server.id} has no login this host can use: ${server.loginGap}. Give it one: put those inventory files back into .config/vps/servers/ (or set STARCI_CONFIG_DIR), or name its private key file with \`starci vps set ${server.id} --ssh-key <path>\` (settings.yaml keeps the path, never the key; its host key is pinned by your ~/.ssh/known_hosts)`,
             )
     }
     const sealed = store.open(server.sealedFile)
@@ -119,8 +119,8 @@ export interface FleetRow {
 }
 
 /** The fleet: every server of the inventory with its health (probed in parallel over its sealed login, unless `probe` is false). */
-export const fleetOf = async (policy: VpsPolicy, opsDir: string, probe: boolean, store: (() => Promise<SealedStore>) | undefined): Promise<FleetRow[]> => {
-    const servers = loadInventory(policy, inventoryDir(policy, opsDir))
+export const fleetOf = async (policy: VpsPolicy, _opsDir: string, probe: boolean, store: (() => Promise<SealedStore>) | undefined): Promise<FleetRow[]> => {
+    const servers = loadInventory(policy, inventoryDir(policy))
     const opened = probe && servers.length > 0 && store !== undefined ? await store() : undefined
     return Promise.all(
         servers.map(async (server): Promise<FleetRow> => {

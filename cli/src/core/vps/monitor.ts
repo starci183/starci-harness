@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto"
 import { existsSync, mkdirSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { stateBase } from "../../harness/ledger.js"
+import { configDir } from "../../harness/machines.js"
 import { heldLine, registeredRoots, routableAlerts, serverAlerts, serverRecipientOf } from "../../harness/vps/alerts.js"
 import type { ServerAlerts } from "../../harness/vps/alerts.js"
 import { runPlan, runSteps } from "../../harness/vps/fleet.js"
@@ -29,8 +30,8 @@ const SEALED_KEYS: Readonly<Record<MonitorSecret, string>> = {
     jenkins: "ciJenkinsAdminPassword",
 }
 
-/** The sealed file of the local swarm's generated secrets of a stack: the state base of this machine, never tracked. */
-const localSealedFile = (kind: StackName): string => join(stateBase(), kind, "local.enc.yaml")
+/** The sealed file of the local swarm's generated secrets of a stack: `.config/vps/<kind>/local.enc.yaml`, never tracked. */
+const localSealedFile = (kind: StackName): string => join(configDir(), "vps", kind, "local.enc.yaml")
 
 /** The bash of this machine for the local swarm: Git for Windows' on win32 (never WSL's), bash elsewhere. */
 export const localBash = (): string => {
@@ -87,7 +88,7 @@ export interface MonitorRun {
  */
 export const monitorRunFor = (opsDir: string, id: string | undefined, toggled: { readonly with: readonly string[]; readonly without: readonly string[]; readonly apps: readonly string[] }, kind: StackName = "monitor"): MonitorRun => {
     const policy = loadVpsPolicy(opsDir)
-    const server = id === undefined ? undefined : loadServer(policy, id, inventoryDir(policy, opsDir))
+    const server = id === undefined ? undefined : loadServer(policy, id, inventoryDir(policy))
     const target: MonitorTarget = server === undefined ? { kind: "local" } : { kind: "server", server }
     const components = loadMonitorComponents(policy, opsDir, kind)
     const toggles = { ...(kind === "monitor" ? (server?.monitor?.components ?? {}) : {}), ...Object.fromEntries(toggled.with.map((name) => [name, true])), ...Object.fromEntries(toggled.without.map((name) => [name, false])) }
@@ -135,7 +136,7 @@ export const vpsMonitorVerb = defineVerb({
     schema: "starci/vps-monitor",
     flags: {
         action: { kind: "string", summary: "up", required: true, positional: true },
-        id: { kind: "string", summary: "the server id (its ops/vps/servers/<id>.yaml); omitted with --local", positional: true },
+        id: { kind: "string", summary: "the server id (its .config/vps/servers/<id>.yaml); omitted with --local", positional: true },
         local: { kind: "boolean", summary: "the swarm of this machine (Docker Desktop) instead of a server: the same components, doors on localhost, no alert sent" },
         with: { kind: "list", summary: "a component to turn on for this run, beside the server file's monitor.components (repeat)" },
         without: { kind: "list", summary: "a component to turn off for this run (repeat)" },

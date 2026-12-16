@@ -17,8 +17,8 @@ const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "
 const policy = loadVpsPolicy(opsDir)
 const components = loadMonitorComponents(policy, opsDir)
 const dir = monitorDir(policy, opsDir)
-const exampleFile = join(opsDir, "vps", "servers", "example.yaml")
-const server = parseServer(policy, { ...(parse(readFileSync(exampleFile, "utf8")) as Record<string, unknown>), ingress: { mode: "edge" } }, exampleFile, join(opsDir, "vps", "servers"))
+const exampleFile = join(opsDir, "vps", "server.example.yaml")
+const server = parseServer(policy, { ...(parse(readFileSync(exampleFile, "utf8")) as Record<string, unknown>), ingress: { mode: "edge" } }, join(opsDir, "vps", "example.yaml"), join(opsDir, "vps"))
 const INGEST = { ingest: true, "ingest-metrics": true, "ingest-logs": true }
 
 const render = (toggles: Record<string, boolean> = {}): Readonly<Record<string, string>> => {
