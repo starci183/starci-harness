@@ -25,7 +25,7 @@ kind (api, webhooks, realtime, jobs, cli, client-cli) → domain, persistence �
 | [jobs](jobs.md) | Chain of jobs: fenced row, guarded writes, effects piece, ladders and dead letter, declaration, progress | BE-JOBS-1 … 10 |
 | [queues](queues.md) | Typed producers, relay identity, schedules | BE-QUEUES-1 … 4 |
 | [background](background.md) | Every background task has a composed runner | BE-BACKGROUND-1, 2 |
-| [cli](cli.md) | The one ops cli app and the client clis, groups and sub-commands, thin commands, argv ownership, a client cli as an npm package, a run-once pod as a cli command | BE-CLI-1 … 7 |
+| [cli](cli.md) | The one ops cli app and the client clis, groups and sub-commands, thin commands, argv ownership, a client cli as an npm package, a job as a cli command | BE-CLI-1 … 7 |
 | [idempotency](idempotency.md) | Inbox claim first, one inbox table, client receipts | BE-IDEMPOTENCY-1 … 3 |
 | [domain](domain.md) | Capability ownership, direct call versus enqueued work | BE-DOMAIN-1, 2 |
 | [persistence](persistence.md) | Schema authority, entities and SQL, transactions, connections, the data boundary | BE-PERSISTENCE-1 … 11, 16, 17, 19 |
