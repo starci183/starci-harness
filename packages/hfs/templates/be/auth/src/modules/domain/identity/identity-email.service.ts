@@ -47,7 +47,7 @@ const LANGUAGES: ReadonlyArray<MailLanguage> = ["vi", "en"]
  */
 export class IdentityEmailService {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("{{identityConnection}}") private readonly entityManager: EntityManager,
         @InjectAuthPasswords() private readonly passwords: AuthPasswords,
         @InjectSignInBudget() private readonly budget: SignInBudget,
         @InjectMailer() private readonly mailer: Mailer,

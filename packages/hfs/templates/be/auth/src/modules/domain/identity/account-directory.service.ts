@@ -8,7 +8,7 @@ import { accountDoors, fullNameOf } from "./persistence/account-doors.port"
 @Injectable()
 /** The package's account directory over the account doors: whether an account still stands, for a refresh to go on, and the person's full name. */
 export class IdentityAccountDirectoryService implements AccountDirectory {
-    constructor(@InjectEntityManagerOf("core") private readonly entityManager: EntityManager) {}
+    constructor(@InjectEntityManagerOf("{{identityConnection}}") private readonly entityManager: EntityManager) {}
 
     /** The standing of one account (disabled is decided by the database clock), or undefined when it does not exist. */
     async find(userId: string): Promise<AccountStanding | undefined> {

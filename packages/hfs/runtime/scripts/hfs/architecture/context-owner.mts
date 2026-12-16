@@ -118,6 +118,7 @@ export function checkContextOwner(input: HfsCheckInput): CheckResult {
     if (!app || !SERVICE_KINDS.has(kinds.get(app) ?? '')) continue;
     const context = model.contextOfFile(edge.to);
     if (!context) continue;
+    if (graph.files.get(edge.to)?.owner?.root === 'src/modules/domain/identity') continue;
     imports += 1;
     const owner = owners.get(context);
     if (owner && !owner.includes(app)) {

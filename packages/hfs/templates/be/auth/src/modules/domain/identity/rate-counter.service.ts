@@ -12,7 +12,7 @@ const isCountedWindow = rowShape({ hits: "number" })
 /** The package's rate counter over identity_attempts: a fixed window per key, counted in one statement so every replica agrees. */
 export class IdentityRateCounterService implements RateCounter {
     constructor(
-        @InjectEntityManagerOf("core") private readonly entityManager: EntityManager,
+        @InjectEntityManagerOf("{{identityConnection}}") private readonly entityManager: EntityManager,
         @InjectClock() private readonly clock: Clock,
     ) {}
 

@@ -774,6 +774,8 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     ...stackWorkflowVariables(stack, app.project, deployableApps(app, source, stack), String(NODE_MAJOR)),
     // The managed sign-in doors of a rest back end carry their OpenAPI shape (R396); a graphql back end renders them as before.
     ...restDoorVariables(app.sides.be.apps),
+    identityConnection: app.databases?.some(db => db.name === 'identity') ? 'identity' : 'core',
+    identityEntityManagerToken: app.databases?.some(db => db.name === 'identity') ? 'IDENTITY_ENTITY_MANAGER' : 'CORE_ENTITY_MANAGER',
   };
 }
 
