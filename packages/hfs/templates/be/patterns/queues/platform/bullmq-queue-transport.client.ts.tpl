@@ -1,3 +1,4 @@
+import { brokerRetention } from "./retention.policy"
 import { Injectable } from "@nestjs/common"
 import { eachInOrder, isRecord } from "@modules/platform/primitives"
 import { InjectLogger, isCorrelationId, type Logger } from "@modules/platform/logging"
@@ -12,7 +13,7 @@ import {
 } from "./queue.contracts"
 import { QueueLogEvent } from "./queue.log-events"
 import type { QueueOptions } from "./queue.options"
-import { ATTEMPTS, BACKOFF_MS, KEEP_COMPLETED_SECONDS, jobNameOf } from "./queue.policy"
+import { ATTEMPTS, BACKOFF_MS, jobNameOf } from "./queue.policy"
 import type {
     BullmqCommands,
     BullmqConnection,
@@ -57,7 +58,7 @@ export class BullmqQueueTransportClient implements QueueTransport {
                 jobId,
                 attempts: ATTEMPTS,
                 backoff: { type: "exponential", delay: BACKOFF_MS },
-                removeOnComplete: { age: KEEP_COMPLETED_SECONDS },
+                ...brokerRetention(queue),
             },
         )
     }
@@ -87,7 +88,7 @@ export class BullmqQueueTransportClient implements QueueTransport {
             {
                 name: jobNameOf(scheduler.queue),
                 data: { schema: BULLMQ_JOB_SCHEMA, kind: "scheduled", payload: scheduler.payload ?? {} },
-                opts: { attempts: ATTEMPTS },
+                opts: { attempts: ATTEMPTS, ...brokerRetention(scheduler.queue) },
             },
         )
     }

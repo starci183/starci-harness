@@ -1,3 +1,4 @@
+import { brokerRetention } from "./retention.policy"
 import { Test } from "@nestjs/testing"
 import { fakeIds, mock } from "@starci/jest-preset"
 import { Secret } from "@modules/platform/config"
@@ -11,7 +12,7 @@ import type { QueueHandler } from "./queue.contracts"
 import { QUEUE_FACTORY, QUEUE_OPTIONS } from "./queue.decorators"
 import { QueueLogEvent } from "./queue.log-events"
 import type { QueueOptions } from "./queue.options"
-import { ATTEMPTS, BACKOFF_MS, KEEP_COMPLETED_SECONDS } from "./queue.policy"
+import { ATTEMPTS, BACKOFF_MS } from "./queue.policy"
 import type { BullmqCommands, BullmqJob, BullmqQueue, BullmqWorker, QueueFactory } from "./queue-transport.port"
 
 const MINTED_ID = "00000000-0000-4000-8000-000000000001"
@@ -84,7 +85,7 @@ describe("BullmqQueueTransportClient jobs and schedulers", () => {
                 jobId: "outbox-1",
                 attempts: ATTEMPTS,
                 backoff: { type: "exponential", delay: BACKOFF_MS },
-                removeOnComplete: { age: KEEP_COMPLETED_SECONDS },
+                ...brokerRetention("orders"),
             },
         )
     })
@@ -120,7 +121,7 @@ describe("BullmqQueueTransportClient jobs and schedulers", () => {
             {
                 name: "billing",
                 data: { schema: BULLMQ_JOB_SCHEMA, kind: "scheduled", payload: { shard: 2 } },
-                opts: { attempts: ATTEMPTS },
+                opts: { attempts: ATTEMPTS, ...brokerRetention("billing") },
             },
         )
         expect(queue.upsertJobScheduler).toHaveBeenNthCalledWith(
@@ -130,7 +131,7 @@ describe("BullmqQueueTransportClient jobs and schedulers", () => {
             {
                 name: "billing",
                 data: { schema: BULLMQ_JOB_SCHEMA, kind: "scheduled", payload: {} },
-                opts: { attempts: ATTEMPTS },
+                opts: { attempts: ATTEMPTS, ...brokerRetention("billing") },
             },
         )
     })

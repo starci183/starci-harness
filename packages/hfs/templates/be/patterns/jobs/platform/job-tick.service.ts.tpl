@@ -5,8 +5,9 @@ import type { EntityManager } from "typeorm"
 import { InjectClock, type Clock } from "@modules/platform/clock"
 import { advisoryXactLock, callDbFunction } from "@modules/platform/database"
 import { InjectLogger, type Logger } from "@modules/platform/logging"
-import { InjectQueueOutbox, type QueueOutbox } from "@modules/platform/queue"
+import { databaseRetention, InjectQueueOutbox, type QueueOutbox } from "@modules/platform/queue"
 import { JobsError, JobsErrorCode } from "./errors/jobs.error"
+import { PARKED_JOBS_SWEEP_QUEUE } from "./jobs.contracts"
 import { JOB_TICKS, type JobTick } from "./job-ticks.contracts"
 import { InjectJobsManagers } from "./jobs.decorators"
 import { JobsLogEvent } from "./jobs.log-events"
@@ -59,6 +60,9 @@ export class JobTickService implements OnApplicationBootstrap {
             await advisoryXactLock(tx, `tick:${tick.name}`)
             const [claim] = await callDbFunction<TickClaim>(tx, "public.job_tick_claim", [tick.name, minute])
             if (claim?.claimed !== true) return false
+            if (tick.queue === PARKED_JOBS_SWEEP_QUEUE) {
+                await callDbFunction(tx, "public.job_prune_by_kind", [this.clock.now(), 2000, databaseRetention])
+            }
             await this.outbox.write(tx, tick.queue, tick.payload, `tick:${tick.name}:${minute}`)
             return true
         })

@@ -79,10 +79,12 @@ export interface BullmqJobOptions {
     readonly backoff: BullmqBackoff
     /** How long a finished job is kept. */
     readonly removeOnComplete: BullmqRetention
+    /** How long failed copies remain. */
+    readonly removeOnFail: BullmqRetention
 }
 
 /** The options a scheduler fixes on the jobs it fires. */
-export interface BullmqSchedulerJobOptions {
+export interface BullmqSchedulerJobOptions extends Pick<BullmqJobOptions, "removeOnComplete" | "removeOnFail"> {
     /** How many times BullMQ tries the tick. */
     readonly attempts: number
 }
