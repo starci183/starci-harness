@@ -12,9 +12,13 @@ Only an app that runs more than one service declares this pattern; the default i
 A service is a Nest app at `be/apps/<service>/` (its `be.app.*` files and its own Dockerfile and image) sharing the `be/src`
 libraries and the repository's one `package.json`; a Dockerfile or `package.json` anywhere else makes a second service root. The one nested manifest allowed is an agent workbench's,
 `packages/<pkg>/workbench/<app>/package.json`: a standalone front-end app the package's cli builds, not a service (no `be/` folder, not in
-the root `workspaces`, every dependency an exact version). In a
-multi-service product each api or worker app is a `role: service` component of the application stacks. No service app imports a
-file of another: shared code lives in `be/src`, and services meet through the wire.
+the root `workspaces`, every dependency an exact version). Each service app declares its `appKinds.be` kind (`api`, `worker`,
+or `server` with explicit `transports: [...]` for custom 24/7 Lego assembly; BE-BACKGROUND-1) and in a multi-service product
+is a `role: service` component of the application stacks. No service app imports a file of another: shared code lives in
+`be/src`, and services meet through the wire — synchronous contracts or asynchronous events over `@starci/bus`
+(`NatsJetStreamTransportAdapter` over NATS JetStream in multi-service deployments, switching transparently from
+`EventEmitterTransportAdapter` in 1-Core `server` deployments, with transactional outbox, inbox dedupe, and local read
+projections with zero cross-DB JOINs; [event-bus.md](event-bus.md), BE-PERSISTENCE-11, BE-PERSISTENCE-29).
 
 Why: one repository, one install and one image per service keep each deployable on its own while every rule still sees all the
 code; an import between apps welds two deployables back into one.

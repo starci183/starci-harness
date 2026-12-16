@@ -123,8 +123,9 @@ Enforced by: `no-raw-sql` (R334) and `no-interpolated-sql` (R68).
 ## BE-PERSISTENCE-5 Work that must follow a write is written in the same transaction
 
 When a change must lead to a job or an event, the domain service writes the queue outbox (a typed producer,
-BE-QUEUES-1) or the event bus (a pgmq send, BE-EVENT-BUS-3) inside the same transaction, passing that transaction's manager. The
-platform relay hands committed queue rows on; receivers dedupe through the inbox (BE-IDEMPOTENCY-1).
+BE-QUEUES-1) or the `@starci/bus` transactional event outbox (BE-EVENT-BUS-3) inside the same transaction, passing that
+transaction's manager. The platform relay hands committed rows on (to BullMQ for jobs, or to `EventEmitterTransportAdapter`
+/ `NatsJetStreamTransportAdapter` via `@starci/bus` for events); receivers dedupe through the inbox (BE-IDEMPOTENCY-1).
 
 Why: the row commits with the change, so a rollback never starts work and a commit never loses it.
 
@@ -212,8 +213,10 @@ Enforced by: `no-outer-manager-in-transaction`, `em-injection-slots` (R83, R88).
 ## BE-PERSISTENCE-11 A connection is a bounded context, coupled to others only by events
 
 Where an app declares several connections, each has one owning app and an isolation (`database` or `schema`). No foreign key, relation, SQL
-join or import crosses contexts; another context's id is a plain column, its facts arrive as events into a local copy
-or a projection, and one transaction touches one context's connection (cross-context work is a saga). Outbox, inbox
+join or import crosses contexts; another context's id is a plain column, its facts arrive as `@starci/bus` events (transactional
+outbox + inbox dedupe, over `EventEmitterTransportAdapter` in 1-Core `server` deployments or `NatsJetStreamTransportAdapter` in
+multi-service deployments; [event-bus.md](event-bus.md)) into a local copy or a local read projection (BE-PROJECTIONS-1), with
+zero cross-DB JOINs, and one transaction touches one context's connection (cross-context work is a saga). Outbox, inbox
 and job tables exist on every connection that uses them.
 
 Why: a cross-context relation makes two contexts one database in practice, so neither can migrate or move alone.
@@ -362,7 +365,7 @@ Enforced by: `DB_SHARED_BOOTSTRAP_MISSING` (migrate and adopt refuse a fresh dat
 
 ## BE-PERSISTENCE-29 A database owns one schema, and modules talk through APIs and events
 
-Each database of hfs.json `databases` owns exactly one schema (`core` in `public`, `licensing` in `licensing`, `launch` in `launch`) and stays splittable into its own service later: database per service (owner decision 2026-12-13). A module therefore never reads or writes the tables of another database. It asks the owning module through its API (an application service or a port, BE-PERSISTENCE-9) or reacts to the owner's queue event (BE-PERSISTENCE-11); another database's id is a plain column, never a foreign key, and its facts arrive as an event into a local copy.
+Each database of hfs.json `databases` owns exactly one schema (`core` in `public`, `licensing` in `licensing`, `launch` in `launch`) and stays splittable into its own service later: database per service (owner decision 2026-12-13). A module therefore never reads or writes the tables of another database. It asks the owning module through its API (an application service or a port, BE-PERSISTENCE-9) or reacts to the owner's `@starci/bus` event (transactional outbox + inbox dedupe into a local read projection with zero cross-DB JOINs; BE-EVENT-BUS-3, BE-PERSISTENCE-11); another database's id is a plain column, never a foreign key, and its facts arrive as an event into a local copy.
 
 In a migration of database A that means no `references b.x` foreign key, no `from b.x` or `join b.x` inside a view or a function, no trigger `on b.x`, no `insert into b.x`, no function or type of schema `b`. In the back end it means the SQL of a module of database A never names a table of schema `b`. With no cross-schema join and no cross-schema foreign key, taking a module out later is mechanical: `pg_dump --schema=<schema>` of its schema, a restore on the new server, and a new `<N>_DB_URL` for the apps that connect to it. A foreign key or a join across schemas would make that move a rewrite.
 
