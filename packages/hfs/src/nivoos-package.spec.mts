@@ -21,8 +21,10 @@ import { dependsOnNivoosSdk, nivoosPackagesOf, nivoosSideProblems } from '../run
 import { nivoosFindings } from '../runtime/scripts/hfs/rules/nivoos.mjs';
 import { coverageObligationsOff } from '../runtime/scripts/hfs/coverage-tiers.mjs';
 import { serviceFindings } from '../runtime/scripts/hfs/rules/services.mjs';
-import { declaredAppSides, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
+import { pathFindings } from '../runtime/scripts/hfs/path-findings.mjs';
+import { createSlotResolver, declaredAppSides, loadSlotManifest, resolveRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { declaredHfsView, declaredPackagesHfsView } from '../runtime/scripts/hfs/view.mjs';
+import { archFixture, findings as archFindings, runArch } from './helpers/hfs-arch-fixture.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 import { appSource, renderTargets, type AppSourceFacts } from '../sync/index.mjs';
 import { formatFindings } from '../sync/format.mjs';
@@ -80,6 +82,51 @@ test('the fixture slot: be/src/tests/fixtures/e2e/packages/** is be.tests.fixtur
   assert.equal(beView.slotOf('src/tests/fixtures/e2e/packages/lab/src/greet.cell.ts'), 'be.tests.fixtures.nivoos-package');
   assert.equal(beView.slot('be.tests.fixtures.nivoos-package')?.lintProfile, 'nivoos');
   assert.equal(beView.slotOf('src/tests/fixtures/e2e/world.ts'), 'be.tests.fixtures');
+});
+
+test('BE_SOURCE_FORM: be.tests.fixtures.nivoos-package admits NivoOS SDK file suffixes while ordinary fixtures still refuse them', () => {
+  const resolver = createSlotResolver(manifest, declare({ be: BE })).sides!.be;
+  const nivoosFiles = [
+    'src/tests/fixtures/e2e/packages/lab/src/lab.package.ts',
+    'src/tests/fixtures/e2e/packages/lab/src/greet.cell.ts',
+    'src/tests/fixtures/e2e/packages/lab/src/guide.agent.ts',
+    'src/tests/fixtures/e2e/packages/lab/src/desk.workspace.ts',
+    'src/tests/fixtures/e2e/packages/lab/src/memory.brain.ts',
+  ];
+  const ordinaryFile = 'src/tests/fixtures/other/greet.cell.ts';
+  const found = pathFindings({ files: [...nivoosFiles, ordinaryFile], resolver, profile: 'be' }).filter((f) => f.code === 'BE_SOURCE_FORM');
+  assert.deepEqual(found.map((f) => f.path), [ordinaryFile], 'nivoos-profiled fixture slots admit SDK suffixes; ordinary fixtures do not');
+});
+
+test('HFS_DUPLICATE_CODE: be.tests.fixtures.nivoos-package version-diff fixtures are skipped while production clones are still reported', (t) => {
+  const repeated = (name: string) => [
+    `export function ${name}(input: number): number {`,
+    '  const first = input + 1;',
+    '  const second = first * 2;',
+    '  const third = second - 3;',
+    '  const fourth = third + first;',
+    '  const fifth = fourth * second;',
+    '  const sixth = fifth - third;',
+    '  const seventh = sixth + fourth;',
+    '  const eighth = seventh * first;',
+    '  return eighth + second + third;',
+    '}',
+    '',
+  ].join('\n');
+  const cleanSide = archFixture(t, {
+    files: {
+      'src/tests/fixtures/e2e/packages/v1/src/base.package.ts': repeated('base'),
+      'src/tests/fixtures/e2e/packages/v2/src/edited.package.ts': repeated('edited'),
+    },
+  });
+  assert.deepEqual(archFindings(runArch(cleanSide), 'HFS_DUPLICATE_CODE'), [], 'version-diff fixtures in be.tests.fixtures.nivoos-package are not judged for clones');
+  const dupSide = archFixture(t, {
+    files: {
+      'src/modules/domain/a/index.ts': repeated('alpha'),
+      'src/modules/domain/b/index.ts': repeated('beta'),
+    },
+  });
+  assert.ok(archFindings(runArch(dupSide), 'HFS_DUPLICATE_CODE').length > 0, 'production code clones are still caught');
 });
 
 test('R436 the tree: a declared package has its files, and a package that depends on the SDK is declared', (t) => {
