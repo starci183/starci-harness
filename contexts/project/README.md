@@ -16,8 +16,7 @@ without a back end, a package library alone. A side's checks run only when it is
 sides (the fe wire generated from the be contract, `sides.fe.reads` of `be/contracts/`, the fe workspaces of the
 root manifest) applies only when both are; a declared side whose folder tracks nothing, a tracked `be/`, `fe/` or
 `packages/` of an undeclared side, and a `reads` of an undeclared side are refused (R399, HFS_DECLARATION_INVALID;
-owner: `@starci/hfs` `runtime/scripts/hfs/project-sides.mts`); `starci app sync --execute` writes the declarations an existing app
-lacks (`"packages": {}` for a tracked `packages/`, the stack's `sides` field; `sync/declared-sides.mts`). `starci app scaffold <name> --without <side>` writes
+owner: `@starci/hfs` `runtime/scripts/hfs/project-sides.mts`). `starci app scaffold <name> --without <side>` writes
 only the declared sides, for every set that holds be; a set without be (fe alone, packages alone, fe and packages) is
 lawful but has no starter yet and is refused `HFS_SCAFFOLD_SIDES`, since its stack declaration, test world and
 contract source would be the back end's. Open gaps of a project without be: a front end without a back end reads its

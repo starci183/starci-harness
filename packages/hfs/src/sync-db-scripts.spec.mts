@@ -1,17 +1,10 @@
 // proves: DB_MIGRATION_PATH
-// An app synced by @starci/hfs 4.10 holds no Supabase reference in its managed files:
-// the db scripts, codegen and CI name the self-hosted database through `starci app db ... --db-url-env DATABASE_URL`, and sync deletes a
-// leftover supabase/types/. The one sanctioned mention is db/bootstrap.sql, which recreates the objects migrations written for a
-// hosted Supabase reference. The local db container runs the digest-pinned StarCi PostgreSQL directly, no app builds a database image,
-// and sync retires a leftover db/Dockerfile.
+// Managed database scripts, codegen and CI drive the self-hosted PostgreSQL through `starci app db ... --db-url-env DATABASE_URL`,
+// with `db/bootstrap.sql` as the managed bootstrap and the local db container running the digest-pinned StarCi PostgreSQL directly.
 import test from 'node:test';
-import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import type { AppSourceFacts, RenderedTarget } from '../sync/index.mjs';
-import { renderTargets, retiredFiles } from '../sync/index.mjs';
+import { renderTargets } from '../sync/index.mjs';
 import { bundledPresets } from '../sync/index.mjs';
 import { starterDeclaration } from '../scaffold/app.mjs';
 
@@ -52,21 +45,4 @@ test('the managed db scripts, codegen and CI drive the self-hosted database', ()
   assert.equal(String(targetAt('scripts/codegen.mjs').content).includes('database.types'), false);
   assert.deepEqual(starter.sides.fe.reads, ['be/contracts/']);
   assert.equal((starter.sides.be.connections[0] as { provider?: string } | undefined)?.provider, 'postgres');
-});
-
-test('sync retires a leftover supabase/types of the app', (t: TestContext) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-retired-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.mkdirSync(path.join(root, 'supabase', 'types'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'supabase', 'types', 'database.types.ts'), 'export type Database = {};\n');
-  assert.deepEqual(retiredFiles(root), ['supabase/types/database.types.ts']);
-});
-
-test('sync retires the db/Dockerfile an app kept outside the stacks', (t: TestContext) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-retired-image-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.mkdirSync(path.join(root, 'db', 'migrations'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'db', 'Dockerfile'), 'FROM postgres:17\n');
-  fs.writeFileSync(path.join(root, 'db', 'migrations', '20261029000000_init.sql'), 'select 1;\n');
-  assert.deepEqual(retiredFiles(root), ['db/Dockerfile']);
 });

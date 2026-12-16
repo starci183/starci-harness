@@ -559,10 +559,7 @@ Rules learned from running apps on developer hosts; each holds in every app.
   never a literal port, which the base cannot move. A native process off the table, a compose port of a role off
   its slot and a literal host port in a compose file are `STACKS_LOCAL_CONFIG_INVALID` (an error); the slot of another compose
   service is not judged yet. An app with native processes on ports and no `basePort` gets `STACKS_BASE_PORT_UNDECLARED`, a warning
-  that asks it to declare one. `starci app sync --execute` brings an existing app to the table: it moves the database, `mail` and `mailui` ports
-  of each environment with a base to their slots (a slot another port holds stays, named) and gives an environment that runs no object store
-  the `storage` service with its ports, its grant of the `storage` member's keys, its readiness probe and its console origin, pointing the api's
-  `STORAGE_ENDPOINT` at it (`sync/dev-services.mts` of `@starci/hfs`). 
+  that asks it to declare one.
   **Each project owns its own hundred.** No two projects of one machine share a port of `base` to `base + 99`: one project takes 3000,
   the next 3100, a third 3200, and so on (the numbers are examples; the hundred is the project's, whatever it is). The projects of the
   machine are the registered ones: the `ledgers` of every machine registry the CLI sees (its state base's `machine.sqlite` and, unless
@@ -1169,8 +1166,8 @@ A stack renamed in the same window maps the database volume in `deploy.renamedFr
 place of `volume copy`. A dev (docker-compose) environment names exactly one of `local.dbUpgrade.from`, the old volume restored into the one its compose file
 mounts, and `local.dbUpgrade.hold`, the volume that keeps the old data directory when the compose file mounts the old volume itself. Without a mapping the verb refuses and prints the YAML to add (`STACK_DB_UPGRADE_UNDECLARED`).
 
-`stack db-upgrade --env <env> --image <db image@sha256> [--old-image <ref@sha256>] [--execute]` (a dev environment takes no `--image`: it builds the
-compose db image) is a dry run until `--execute`. Everything runs in throwaway containers with no network; no host psql is needed:
+`stack db-upgrade --env <env> --image <db image@sha256> [--old-image <ref@sha256>] [--execute]` (a dev environment takes no `--image`: it reads the
+compose db service's pinned image) is a dry run until `--execute`. Everything runs in throwaway containers with no network; no host psql is needed:
 
 - **Preflight.** The old volume's `PG_VERSION` (read-only mount) against the target image's major (`STACK_DB_UPGRADE_ALREADY`, `_DOWNGRADE`); nothing that
   runs mounts either volume (`STACK_DB_UPGRADE_IN_USE`: `stack standby`, or `stack down` in dev); the new volume absent or empty. The old-major image is

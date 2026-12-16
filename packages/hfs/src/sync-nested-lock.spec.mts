@@ -1,5 +1,4 @@
-// Three gaps an app showed (lane hfs-sync-gaps): the lockfile of a managed sub-package after `starci app sync` renders its package.json, the starter's
-// statics/ and seed levels, and a gallery that fails inside `stack up` while the api and the web are fine.
+// Managed sub-package lockfile resolution during `starci app sync`, starter statics/seed layout, and gallery advisory readiness in `stack up`.
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,7 +19,7 @@ import type { StackIo } from '../stack/context.mjs';
 const at = (root: string, ...parts: string[]): string => path.join(root, ...parts);
 
 function starter(t: TestContext): string {
-  const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-sync-gaps-'));
+  const into = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-nested-lock-'));
   t.after(() => fs.rmSync(into, { recursive: true, force: true }));
   return scaffoldApp({ name: 'demo', harness: { version: '1.1.0-alpha.3' }, into, presets: bundledPresets(), lock: (root) => { fs.writeFileSync(at(root, 'package-lock.json'), '{}\n'); return { ok: true }; }, initGit: init }).root;
 }
@@ -93,7 +92,7 @@ test('the starter carries statics/, the seed levels, and the managed static-asse
 });
 
 const stubCtx = (t: TestContext, io: StackIo = {}) => {
-  const state = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-sync-gaps-state-'));
+  const state = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-nested-lock-state-'));
   t.after(() => fs.rmSync(state, { recursive: true, force: true }));
   return stackContext({ env: { ...process.env, STARCI_LOCAL_ROOT: state } as NodeJS.ProcessEnv, sleep: () => Promise.resolve(), ...io });
 };

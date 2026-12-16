@@ -25,10 +25,7 @@ import { coverageBar } from '../runtime/scripts/gates/sonar-gate.mjs';
 import { tierComponentId, tierScopes, type TierScope } from '../runtime/scripts/hfs/coverage-tiers.mjs';
 import { codecovPaths, coverageComponents, coverageScope, declaredPackageScopes, jestCoverage, packageComponents, packagesCoverage, sonarCoverageExclusions, type PackagesCoverage } from '../runtime/scripts/hfs/coverage-scope.mjs';
 import { restDoorVariables } from './rest-doors.mjs';
-import { declaredSidesEdits, type DeclarationEdit } from './declared-sides.mjs';
-import { grammarLintDependencyEdits } from './grammar-lint-dependency.mjs';
-import { devServicesUpgrade } from './dev-services.mjs';
-import { storageNeed } from '../runtime/scripts/lib/storage-need.mjs';
+import { grammarLintDependencyEdits, type DeclarationEdit } from './grammar-lint-dependency.mjs';
 import { APP_SCOPE, SIDES, declaredAppSides, loadSlotManifest, presenceOf, resolveAppDeclaration, sideDeclared, type ProjectSide, type RepoView } from '../runtime/scripts/hfs/slots.mjs';
 import type { AppRepo } from '../runtime/scripts/hfs/slot-app-view.mjs';
 import type { Slot, SlotManifest } from '../runtime/scripts/hfs/manifest-shape.mjs';
@@ -45,7 +42,7 @@ import { isFile } from '../runtime/scripts/lib/fs-kind.mjs';
 import { readDeclaredSonarKey } from './sonar-key.mjs';
 import { NESTED_LOCK_STEP, nestedLockDrift, nestedLockFix, npmResolveLock, type NestedLockResult } from './nested-lock.mjs';
 import { RETIRED_GROUP, guardWrites, heldLines, isGuardedSource, type GuardedWrite } from './compile-guard.mjs';
-import { HARNESS_CHECK_COPIES, harnessCheckScriptEdits, looseCheckNotices } from './harness-checks.mjs';
+import { looseCheckNotices } from './harness-checks.mjs';
 import { readDeclaredStack, stackWorkflowVariables } from './stack-images.mjs';
 import type { ImageApp } from './stack-images.mjs';
 import { jobImageDockerfile, MC_IMAGE, STORAGE_IMAGE } from '../db/image.mjs';
@@ -417,9 +414,6 @@ export function appDefaultLocale(root: string): string | null {
   }
   return null;
 }
-
-const readJson = (file: string): unknown => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } };
-const readStackDoc = (root: string, parse: ParseYaml | undefined): unknown => { try { return (parse ?? bundledParseYaml)(fs.readFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), 'utf8')); } catch { return null; } };
 
 export function appSource(root: string, { parseYaml, notices }: { parseYaml?: ParseYaml | undefined; notices?: string[] | undefined } = {}): AppSourceFacts {
   const files: string[] = [];
@@ -935,33 +929,17 @@ export async function renderRepo(root: string, { presets, parseYaml, notices, ma
   return { hfs, targets: renderTargets(hfs, installed, { sonarKey, manifest, source: settled }) };
 }
 
-/** The folders an app's sync retires: the generated Supabase row types nothing reads any more. */
-const RETIRED_DIRS = Object.freeze(['supabase/types']);
-/** The files the sync of an app retires, each with the reason the dry run prints. */
-const RETIRED_FILES: Readonly<Record<string, string>> = Object.freeze({
-  '.github/workflows/e2e.yml': 'no workflow runs a world layer (R12): the e2e specs run only on request, on the local machine (npm run test:e2e)',
-  // PROJECT-GALLERY-1: since hfs 6.13.33 the managed gallery/ is a thin config over @starci/gallery; the three files an earlier render wrote under gallery/src go.
-  ...Object.fromEntries(['main.js', 'explain.js', 'style.css'].map(name => [`gallery/src/${name}`, 'the gallery app is the published @starci/gallery since hfs 6.13.33; gallery/ holds only its config (vite.config.js, package.json, index.html, README.md)'])),
-});
-/** The files an app's sync retires beside those above, each with the reason the dry run prints. */
-const APP_RETIRED_FILES: Readonly<Record<string, string>> = Object.freeze({
-  'db/Dockerfile': 'db/ keeps schema and data only',
-  'be/src/modules/domain/identity/persistence/entities/auth-user.entity.ts': 'the sign-in reaches accounts through the account doors (be/src/modules/domain/identity/persistence/account-doors.port.ts); the application role holds no grant on schema auth',
-  'be/src/modules/domain/identity/persistence/entities/auth-identity.entity.ts': 'the sign-in reaches accounts through the account doors (be/src/modules/domain/identity/persistence/account-doors.port.ts); the application role holds no grant on schema auth',
-  '.github/workflows/db-deploy.yml': 'the stack deploy migrates the database (a verified backup, the expand migrations before the services, the contract migrations after the accept)',
-  ...HARNESS_CHECK_COPIES,
-});
 /** The managed files an app keeps only while a condition holds (a `managedWhen` slot): without it sync retires them, each with the reason the dry run prints. */
 const STACK_DEPLOY_WORKFLOW = '.github/workflows/stack-deploy.yml';
 const SWARM_RETIRED_REASON = 'no environment of .starcistacks/application-stacks.yaml runs docker-swarm, the one runtime stack-deploy.yml deploys (a k3s environment deploys through k3s-deploy.yml)';
 const K3S_DEPLOY_WORKFLOW_PATH = '.github/workflows/k3s-deploy.yml';
 const K3S_RETIRED_REASON = 'no k3s environment of .starcistacks/application-stacks.yaml declares deploy.auto, the one deploy k3s-deploy.yml runs (it is rolled by starci app stack deploy)';
-/** Why a retired file goes: a retired file's own reason, else the folder's. */
-const retiredReason = (file: string): string => (file === STACK_DEPLOY_WORKFLOW ? SWARM_RETIRED_REASON : file === K3S_DEPLOY_WORKFLOW_PATH ? K3S_RETIRED_REASON : RETIRED_FILES[file] ?? APP_RETIRED_FILES[file] ?? 'an app generates no Supabase database types');
+/** Why a conditional managed file goes when its `managedWhen` condition no longer holds. */
+const retiredReason = (file: string): string => (file === STACK_DEPLOY_WORKFLOW ? SWARM_RETIRED_REASON : K3S_RETIRED_REASON);
 
 /**
- * The app-relative retired files, and files of the retired folders of an app, that still exist under `root`; sync --execute deletes them, the dry run reports them.
- * `swarm` false (no docker-swarm environment declared) retires stack-deploy.yml too, and `k3sCi` false (no k3s environment with deploy.auto) k3s-deploy.yml.
+ * The app-relative conditional managed files that still exist under `root` when their `managedWhen` condition no longer holds;
+ * sync --execute deletes them, the dry run reports them. `swarm` false retires stack-deploy.yml, and `k3sCi` false retires k3s-deploy.yml.
  */
 export function retiredFiles(root: string, { swarm = true, k3sCi = false }: { swarm?: boolean; k3sCi?: boolean } = {}): string[] {
   const found: string[] = [];
@@ -972,9 +950,6 @@ export function retiredFiles(root: string, { swarm = true, k3sCi = false }: { sw
     if (stat.isDirectory()) for (const name of fs.readdirSync(full).sort(byCodeUnit)) walk(`${rel}/${name}`);
     else found.push(rel);
   };
-  for (const file of Object.keys(RETIRED_FILES)) walk(file);
-  for (const dir of RETIRED_DIRS) walk(dir);
-  for (const file of Object.keys(APP_RETIRED_FILES)) walk(file);
   if (!swarm) walk(STACK_DEPLOY_WORKFLOW);
   if (!k3sCi) walk(K3S_DEPLOY_WORKFLOW_PATH);
   return found;
@@ -991,31 +966,12 @@ export function guardedWrites(root: string, targets: readonly RenderedTarget[], 
   return [...writes, ...retired.map((file): GuardedWrite => ({ path: file, group: RETIRED_GROUP, text: null }))];
 }
 
-/** The starter statics/.gitkeep: storage-init mounts statics/ read-only, so an app that needs storage and has no folder gets it (PROJECT-STATICS-1). */
-function staticsStarterEdits(root: string, read: (relative: string) => string | null): DeclarationEdit[] {
-  if (fs.existsSync(path.join(root, 'statics'))) return [];
-  const needed = storageNeed({ staticsFiles: [], packageJson: readJson(path.join(root, 'package.json')), stack: readStackDoc(root, undefined) }).needed;
-  return needed && read('hfs.json') !== null ? [{ path: 'statics/.gitkeep', reason: 'storage-init mounts statics/, the folder of the repo-owned media (PROJECT-STATICS-1)', content: '' }] : [];
-}
-
-/** The edits sync makes to an existing app's own declarations, one per file in order (a later edit of a file builds on the earlier), and the notices of what it left. */
+/** The declaration edits sync makes for the app's active hfs.json choices (e.g. matching the Grammar lint package) and any loose-check notices (R103). */
 export function upgradeEdits(root: string): { edits: DeclarationEdit[]; notices: string[] } {
-  const edits = new Map<string, DeclarationEdit>();
-  for (const edit of declaredSidesEdits(root)) edits.set(edit.path, edit);
   const read = (relative: string): string | null => {
-    const pending = edits.get(relative);
-    if (pending) return pending.content;
     try { return fs.readFileSync(path.join(root, relative), 'utf8'); } catch { return null; }
   };
-  const services = devServicesUpgrade(root, read);
-  // Each producer reads the files as the earlier ones left them (two edits of package.json build on each other).
-  const producers: (() => DeclarationEdit[])[] = [() => services.edits, () => staticsStarterEdits(root, read), () => harnessCheckScriptEdits(read), () => grammarLintDependencyEdits(read)];
-  for (const produce of producers) for (const edit of produce()) {
-    const earlier = edits.get(edit.path);
-    edits.set(edit.path, earlier ? { path: edit.path, reason: `${earlier.reason}; ${edit.reason}`, content: edit.content } : edit);
-  }
-  // A check the app keeps outside ext/checks/ is named with the declaration to add, never moved (harness-checks.mts looseCheckNotices).
-  return { edits: [...edits.values()], notices: [...services.notices, ...looseCheckNotices(root)] };
+  return { edits: grammarLintDependencyEdits(read), notices: looseCheckNotices(root) };
 }
 
 /** `starci app sync [--execute] [--cwd <dir>]` at the app root: the dry run reports drift, --execute writes; returns 0 clean, 1 drift, 2 usage. */
@@ -1066,8 +1022,7 @@ export async function runSync(argv: string[], { cwd = process.cwd(), out = (line
   const { write, cwdAt } = options;
   const root = cwdAt >= 0 ? path.resolve(cwd, argv[cwdAt + 1] as string) : cwd;
   try {
-    // An app that predates the declared sides gets them first (R399): hfs.json and the stack declaration, which the render then reads. Then
-    // its dev environments get the starter's dev services and the compose ports of their base port (R389), on top of the sides edit.
+    // Apply declaration edits that follow active hfs.json choices (e.g. matching the Grammar lint package) and report loose checks (R103).
     const { edits: declared, notices: upgradeNotices } = upgradeEdits(root);
     for (const notice of upgradeNotices) out(notice);
     if (write) for (const edit of declared) { fs.mkdirSync(path.dirname(path.join(root, edit.path)), { recursive: true }); fs.writeFileSync(path.join(root, edit.path), edit.content); out(`wrote ${edit.path} (${edit.reason})`); }
@@ -1085,9 +1040,7 @@ export async function runSync(argv: string[], { cwd = process.cwd(), out = (line
       const removed = retired.filter(file => !holds.has(file));
       for (const file of written) out(`wrote ${file}`);
       for (const file of removed) { fs.rmSync(path.join(root, file)); out(`removed ${file} (retired)`); }
-      // The folder a retired file leaves empty goes too (gallery/src): git keeps no empty folder, and an empty one is a stray path in the tree.
       for (const dir of new Set(removed.map(file => path.posix.dirname(file)))) if (dir !== '.' && fs.existsSync(path.join(root, dir)) && !fs.readdirSync(path.join(root, dir)).length) fs.rmdirSync(path.join(root, dir));
-      for (const dir of RETIRED_DIRS) if (removed.length && fs.existsSync(path.join(root, dir)) && !fs.readdirSync(path.join(root, dir)).length) fs.rmdirSync(path.join(root, dir));
       // A managed sub-package whose package.json the render changed keeps no stale lockfile: npm resolves it again (the lockfile beside it is judged, not created).
       let lockFailed = 0;
       for (const item of nestedLockDrift(root, targets.map(target => target.path))) {

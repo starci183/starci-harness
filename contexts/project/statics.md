@@ -16,8 +16,7 @@ that carries it into the store and of the checks that hold both. The brand the i
   `${base}/${staticsKey}` (PROJECT-STATICS-4).
 - **`<name>.prompt.yaml`**, beside an AI-made image of that name: the `prompt` that made it (a non-empty string). Its `subject` and the `basePrompt` version
   it was prompted with are judged against `.starcistacks/brand/` ([brand.md](brand.md) PROJECT-BRAND-2). A prompt file is never loaded into the store.
-- **`.gitkeep`**, the starter file that keeps an empty folder in git. `starci app sync --execute` adds it when the folder is missing, because `storage-init`
-  mounts the folder.
+- **`.gitkeep`**, the starter file that keeps an empty folder in git. `starci app scaffold` writes it so `storage-init` can mount the folder from the first commit.
 - **Cache: change the key when the art changes.** Keys are not content-hashed and no `Cache-Control` is set. A redrawn image gets a new key
   (`customers-v2.png`), and the code that shows it changes with it. There is no hash mechanism.
 - **Sizes**: a file above 2 MiB is a warning, above 10 MiB an error; the folder above 256 MiB is too much for `storage-init` to stage in its memory-backed `/tmp` (no check judges the total).
@@ -54,8 +53,7 @@ healthcheck on `/minio/health/ready`. The app's media reach the bucket through a
   the `storage` member's files (`MINIO_ROOT_USER_FILE`, `MINIO_ROOT_PASSWORD_FILE`) through `STACK_GRANT_STORAGE`.
 
 Fresh volume: the full mirror runs. Unchanged `up`: the digest matches and nothing is uploaded. Changed statics: `starci dev sync` sees a path a compose
-service mounts and brings the stack up (`declaredImageInputs` of `cli/src/core/dev/declared.ts`), and `storage-init` adds and overwrites. `starci app sync`
-converges an older dev compose to this shape (`sync/dev-services.mts`).
+service mounts and brings the stack up (`declaredImageInputs` of `cli/src/core/dev/declared.ts`), and `storage-init` adds and overwrites.
 
 Why: statics must exist in the store the app reads, on a fresh machine and after a change, without a step a person can forget, and the store must stay
 the project's own (so an app reads one origin for statics and for its uploads). Running the upstream server untouched and loading media through S3 keeps
