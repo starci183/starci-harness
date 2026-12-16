@@ -469,7 +469,7 @@ void test("new migrations are applied by the stack's migrate step (app stack up)
     assert.equal(both.data.restart, "done")
 })
 
-void test("new statics the object store's image is built from bring the stack up (compose up --build rebuilds it) and restart no api or web", async (t) => {
+void test("new statics mounted by storage-init bring the stack up and restart no api or web", async (t) => {
     const { checkout, pusher } = scratch(t)
     for (const [path, text] of Object.entries(IMAGE_FILES)) {
         mkdirSync(join(pusher, path, ".."), { recursive: true })
@@ -479,7 +479,7 @@ void test("new statics the object store's image is built from bring the stack up
     gitIn(pusher, "commit", "-q", "-m", "the stack declares its images")
     gitIn(pusher, "push", "-q", "origin", "dev")
     const declared = await devSync(request(checkout, { execute: true, restart: true }), migratingDeps([], { now: false }))
-    assert.deepEqual(declared.data.images, ["store"], "the commit that adds the build files rebuilds the image whose Dockerfile it adds")
+    assert.deepEqual(declared.data.images, ["cdc", "sidecar"], "the commit that adds the build files rebuilds the services whose Dockerfiles it adds")
     mkdirSync(join(pusher, "statics", "art"), { recursive: true })
     writeFileSync(join(pusher, "statics", "art", "a.png"), "png\n")
     writeFileSync(join(pusher, "statics", "art", "b.png"), "png\n")
@@ -488,12 +488,12 @@ void test("new statics the object store's image is built from bring the stack up
     gitIn(pusher, "push", "-q", "origin", "dev")
     const dry = await devSync(request(checkout, { restart: true }), fakeDeps([]))
     assert.deepEqual(dry.data.sides, [])
-    assert.match(dry.message, /would bring the dev stack up before the restart \(the image of store is built from 2 changed file\(s\)\): app stack up --env dev --execute/u)
+    assert.match(dry.message, /would bring the dev stack up before the restart \(the image of storage-init is built from 2 changed file\(s\)\): app stack up --env dev --execute/u)
     assert.match(dry.message, /restart: nothing a running process reads changed/u)
     const log: string[] = []
     const done = await devSync(request(checkout, { execute: true, restart: true }), migratingDeps(log, { now: false }))
-    assert.deepEqual(log, ["up"], "stack up rebuilds the image; no prepare, no api or web restart")
-    assert.deepEqual(done.data.images, ["store"])
+    assert.deepEqual(log, ["up"], "stack up runs storage-init; no prepare, no api or web restart")
+    assert.deepEqual(done.data.images, ["storage-init"])
     assert.equal(done.data.migrated, false)
     assert.equal(done.data.restart, "none")
     // a failed stack up is retried by the next sync though nothing moved
@@ -502,7 +502,7 @@ void test("new statics the object store's image is built from bring the stack up
     gitIn(pusher, "commit", "-q", "-m", "a third")
     gitIn(pusher, "push", "-q", "origin", "dev")
     const failed: string[] = []
-    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), migratingDeps(failed, { now: true })), refused("DEV_SYNC_MIGRATE", "the image of store is not rebuilt"))
+    await assert.rejects(devSync(request(checkout, { execute: true, restart: true }), migratingDeps(failed, { now: true })), refused("DEV_SYNC_MIGRATE", "the image of storage-init is not rebuilt"))
     const again: string[] = []
     await devSync(request(checkout, { execute: true, restart: true }), migratingDeps(again, { now: false }))
     assert.deepEqual(again, ["prepare", "up", "restart api,web"], "the mark brings the stack up again")
