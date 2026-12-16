@@ -820,6 +820,12 @@ ruleParams:
         patterns: []
         images:
           - qdrant
+      nats:
+        clients:
+          - nats
+        patterns: []
+        images:
+          - nats
     dbFunctions:
       - {name: pg_advisory_xact_lock, reason: "advisoryXactLock: a transaction-scoped lock TypeORM has no API for"}
       - {name: hashtextextended, reason: "advisoryXactLock: the 64-bit key of a text lock name"}

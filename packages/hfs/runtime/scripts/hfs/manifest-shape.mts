@@ -176,7 +176,7 @@ const ENV_PREFIX =/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$/;
 /** How a bounded context (a connection) is isolated: its own logical database, or its own schema of a shared one. */
 const CONTEXT_ISOLATIONS = Object.freeze(["database", "schema"]);
 /** The app kinds that may own a context: the services, never the migrate or cli apps that only run migrations. */
-const CONTEXT_OWNER_KINDS = Object.freeze(["api", "worker"]);
+const CONTEXT_OWNER_KINDS = Object.freeze(["api", "worker", "server"]);
 /** The database engine a connection runs on. */
 const CONNECTION_PROVIDERS = Object.freeze(["postgres"]);
 /** What decides where schema changes live (ruleParams.<side>.schemaAuthority): TypeORM migrations under persistence/, or the SQL migration tree db/migrations. */

@@ -416,6 +416,7 @@ ruleParams:
     backing:
       redis: {clients: [bullmq, "@nestjs/bullmq", bull, "@nestjs/bull", ioredis, redis, "@keyv/redis", cache-manager-redis-yet, cache-manager-ioredis-yet, "@socket.io/redis-adapter"], patterns: [queue, fenced-job], images: [redis, redis-stack, redis-stack-server]}
       qdrant: {clients: ["@qdrant/js-client-rest", "@qdrant/qdrant-js"], patterns: [], images: [qdrant]}
+      nats: {clients: [nats], patterns: [], images: [nats]}
     # The schema authority is the SQL migration tree (db/migrations/*.sql, forward-only), so a back end holds no TypeORM
     # migration or entity under be/ (R34/R35 read schemaAuthority; be.persistence allows neither). The unit roles,
     # logic roles and spec doubles are R212's. infraOwners: the owners of
