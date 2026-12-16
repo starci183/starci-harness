@@ -94,6 +94,8 @@ describe("KubernetesModule", () => {
             consumer.jobs.logs("import-abcdefgh"),
             consumer.jobs.cancel("import-abcdefgh"),
             consumer.jobs.list(),
+            consumer.jobs.wait("import-abcdefgh", { timeoutMs: 1_000 }),
+            consumer.jobs.watch({}, () => undefined),
             consumer.secrets.upsertKeys("s", { a: "1" }),
             consumer.secrets.removeKeys("s", ["a"]),
             consumer.workloads.restart("deployment", "api"),
@@ -102,6 +104,21 @@ describe("KubernetesModule", () => {
             await assert.rejects(action, (error: unknown) => error instanceof KubernetesError && error.code === KUBERNETES_ERROR_CODES.Off && error.kind === "unavailable")
         }
         await app.close()
+    })
+
+    it("stops every watch when the application closes", async () => {
+        const fake = new FakeApis()
+        fake.watchRefusedWith = null
+        fake.jobList = { metadata: { resourceVersion: "1" }, items: [] }
+        const app = await Test.createTestingModule({ imports: [KubernetesModule.register({ connection: { kind: "off" }, isGlobal: false })] })
+            .overrideProvider(KUBERNETES_APIS)
+            .useValue(fake)
+            .compile()
+        const watch = await app.get<KubernetesJobs>(KUBERNETES_JOBS).watch({}, () => undefined)
+        assert.equal(watch.state().connected, true)
+        await app.close()
+        assert.equal(watch.state().stopped, true)
+        assert.equal(fake.stream().aborted, true)
     })
 
     it("still checks a spec first when off", async () => {
@@ -190,6 +207,18 @@ describe("connection", () => {
         assert.equal(settings.pollIntervalMs, 2_000)
         assert.ok(settings.clock.now() instanceof Date)
         await settings.clock.sleep(1)
+        const random = settings.random()
+        assert.ok(random >= 0 && random < 1)
+        await new Promise<void>((resolve) => {
+            settings.timer.schedule(resolve, 1)
+        })
+        let ran = false
+        const cancel = settings.timer.schedule(() => {
+            ran = true
+        }, 1)
+        cancel()
+        await new Promise((resolve) => setTimeout(resolve, 5))
+        assert.equal(ran, false)
         assert.equal(await withDeadline(Promise.resolve(7), 50, "op"), 7)
         await assert.rejects(offApis().batch.readNamespacedJob({ name: "x", namespace: "y" }), { code: "KUBERNETES_OFF" })
     })

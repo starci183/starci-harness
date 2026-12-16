@@ -10,8 +10,8 @@ export {
     KUBERNETES_SECRETS,
     KUBERNETES_WORKLOADS,
 } from "./kubernetes.decorators.ts"
-export { DEFAULT_POLL_INTERVAL_MS, DEFAULT_REQUEST_TIMEOUT_MS, systemClock } from "./kubernetes.options.ts"
-export type { InClusterConnection, KubeconfigConnection, KubernetesClock, KubernetesConnection, KubernetesOptions, OffConnection } from "./kubernetes.options.ts"
+export { DEFAULT_POLL_INTERVAL_MS, DEFAULT_REQUEST_TIMEOUT_MS, systemClock, systemTimer } from "./kubernetes.options.ts"
+export type { InClusterConnection, KubeconfigConnection, KubernetesClock, KubernetesConnection, KubernetesOptions, KubernetesTimer, OffConnection } from "./kubernetes.options.ts"
 export { KUBERNETES_ERROR_CODES, KUBERNETES_ERROR_KINDS, KubernetesError } from "./errors.ts"
 export type { KubernetesErrorCode, KubernetesErrorInit, KubernetesErrorKind } from "./errors.ts"
 export { DEFAULT_LIST_LIMIT, DEFAULT_LOG_LIMIT_BYTES, DEFAULT_LOG_TAIL_LINES, KubernetesJobs, MAX_LOG_LIMIT_BYTES } from "./jobs.ts"
@@ -27,6 +27,7 @@ export {
     jobManifest,
 } from "./job-manifest.ts"
 export { jobStatusOf, phaseOf } from "./job-status.ts"
+export { DEFAULT_WATCH_BACKOFF_INITIAL_MS, DEFAULT_WATCH_BACKOFF_MAX_MS, DEFAULT_WATCH_TIMEOUT_SECONDS, WATCH_IDLE_MARGIN_MS } from "./job-watch.ts"
 export type {
     EmptyDirVolume,
     JobFailure,
@@ -42,6 +43,13 @@ export type {
     JobStatus,
     JobUnsafe,
     JobWaitOptions,
+    JobWatchBackoff,
+    JobWatchEvent,
+    JobWatchEventType,
+    JobWatchHandler,
+    JobWatchOptions,
+    JobWatchState,
+    KubernetesJobWatch,
     ResourceAmounts,
     SecretEnvSource,
 } from "./job-spec.ts"

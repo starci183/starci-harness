@@ -1,3 +1,5 @@
+import type { KubernetesError, KubernetesErrorCode } from "./errors.ts"
+
 /** One environment variable read from a key of a Secret, never written into the Job. */
 export interface SecretEnvSource {
     /** The Secret's name. */
@@ -120,6 +122,8 @@ export interface JobFailure {
 
 /** A Job's state, read from its status and conditions. */
 export interface JobStatus extends JobRef {
+    /** The Job object's `metadata.uid`: unique across every Job ever created, so a key that survives a name reused; empty if absent. */
+    readonly uid: string
     readonly phase: JobPhase
     /** When the Job object was created. */
     readonly createdAt: Date | null
@@ -173,4 +177,62 @@ export interface JobPage {
     readonly items: readonly JobStatus[]
     /** The token of the next page, or null on the last one. */
     readonly next: string | null
+}
+
+/**
+ * What a watch delivers about one Job: `added` the first time the watch sees it, `finished` exactly once per watch when its phase first
+ * reads succeeded or failed (also for a Job already finished when the watch starts), `changed` when its status changes otherwise, and
+ * `removed` when it is deleted (or found gone by a re-list, with the last status the watch knew).
+ */
+export type JobWatchEventType = "added" | "changed" | "finished" | "removed"
+
+/** One event of a watch. */
+export interface JobWatchEvent {
+    readonly type: JobWatchEventType
+    readonly job: JobStatus
+}
+
+/** What a watch calls per event: the events of one Job one at a time, in order; a throw or rejection reaches `onError` and the watch goes on. */
+export type JobWatchHandler = (event: JobWatchEvent) => Promise<void> | void
+
+/** The reconnect backoff of a watch: each wait is drawn from [half, all] of `min(maxMs, initialMs * 2^attempt)`. */
+export interface JobWatchBackoff {
+    /** The first ceiling, in milliseconds (1 to 600000). Defaults to 1000. */
+    readonly initialMs?: number
+    /** The highest ceiling, in milliseconds (`initialMs` to 3600000). Defaults to 30000. */
+    readonly maxMs?: number
+}
+
+/** What `watch` takes. */
+export interface JobWatchOptions {
+    /** A label selector, joined with the package's own `app.kubernetes.io/managed-by` label. */
+    readonly labelSelector?: string
+    /** Receives every failure the watch survives: a lost or refused stream, a failed re-list, a handler that threw. */
+    readonly onError?: (error: KubernetesError) => void
+    /** The reconnect backoff. */
+    readonly backoff?: JobWatchBackoff
+    /** How long the API server keeps one stream open before it ends it and the watch reconnects, in seconds (1 to 3600). Defaults to 300. */
+    readonly timeoutSeconds?: number
+}
+
+/** The health of a watch. */
+export interface JobWatchState {
+    /** True while a stream is open. */
+    readonly connected: boolean
+    /** When the watch last heard from the API: a list answered, an event or a bookmark. */
+    readonly lastEventAt: Date | null
+    /** How many times the watch has listed or opened a stream again after the first. */
+    readonly reconnects: number
+    /** The code of the last failure of the stream or a list; handler failures are not counted here. */
+    readonly lastError: KubernetesErrorCode | null
+    /** True once `stop` was called. */
+    readonly stopped: boolean
+}
+
+/** A running watch of the Jobs this package created. */
+export interface KubernetesJobWatch {
+    /** The watch's health, for a readiness or liveness check. */
+    state(): JobWatchState
+    /** Ends the stream and the timers, waits for a handler call in progress, and drops the events not yet delivered; idempotent. */
+    stop(): Promise<void>
 }

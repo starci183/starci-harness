@@ -40,6 +40,7 @@ export const jobStatusOf = (job: V1Job, namespace: string): JobStatus => {
     const phase = phaseOf(job)
     return {
         name: job.metadata?.name ?? "",
+        uid: job.metadata?.uid ?? "",
         namespace: job.metadata?.namespace ?? namespace,
         phase,
         createdAt: dateOf(job.metadata?.creationTimestamp),

@@ -25,6 +25,8 @@ export const KUBERNETES_ERROR_CODES = {
     WaitTimeout: "KUBERNETES_WAIT_TIMEOUT",
     /** The API could not be reached or failed on its side (a refused or dropped connection, HTTP 5xx). */
     Unavailable: "KUBERNETES_UNAVAILABLE",
+    /** A watch handler threw or rejected; the watch goes on and the error reaches its `onError`. */
+    HandlerFailed: "KUBERNETES_HANDLER_FAILED",
     /** A failure this package does not know. */
     Unknown: "KUBERNETES_UNKNOWN",
 } as const
@@ -48,6 +50,7 @@ export const KUBERNETES_ERROR_KINDS: Readonly<Record<KubernetesErrorCode, Kubern
     KUBERNETES_TIMEOUT: "unavailable",
     KUBERNETES_WAIT_TIMEOUT: "unavailable",
     KUBERNETES_UNAVAILABLE: "unavailable",
+    KUBERNETES_HANDLER_FAILED: "internal",
     KUBERNETES_UNKNOWN: "internal",
 }
 

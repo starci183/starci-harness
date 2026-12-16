@@ -28,6 +28,12 @@ export interface KubernetesClock {
     sleep(milliseconds: number): Promise<void>
 }
 
+/** Schedules a callback once; a spec passes its own so a watch's backoff and idle timers run when it says. */
+export interface KubernetesTimer {
+    /** Runs `callback` after `milliseconds`; the answer cancels it (a no-op once it ran). */
+    schedule(callback: () => void, milliseconds: number): () => void
+}
+
 /** The settings of the module, parsed by the app (BE-CONFIG-2); the package reads no environment of its own. */
 export interface KubernetesOptions {
     /** How to reach the API server. */
@@ -43,6 +49,10 @@ export interface KubernetesOptions {
     readonly pollIntervalMs?: number
     /** The time source. Defaults to the system clock. */
     readonly clock?: KubernetesClock
+    /** The timer of a watch's reconnect backoff and idle check. Defaults to `setTimeout`. */
+    readonly timer?: KubernetesTimer
+    /** The random source of a watch's backoff jitter, a number in [0, 1). Defaults to `Math.random`. */
+    readonly random?: () => number
 }
 
 /** The time one API request may take when the options name none. */
@@ -59,12 +69,24 @@ export const systemClock: KubernetesClock = {
         }),
 }
 
+/** The system timer: `setTimeout` and `clearTimeout`. */
+export const systemTimer: KubernetesTimer = {
+    schedule: (callback, milliseconds) => {
+        const handle = setTimeout(callback, milliseconds)
+        return () => {
+            clearTimeout(handle)
+        }
+    },
+}
+
 /** The options the services work on, every default applied. */
 export interface KubernetesSettings {
     readonly namespace: string
     readonly requestTimeoutMs: number
     readonly pollIntervalMs: number
     readonly clock: KubernetesClock
+    readonly timer: KubernetesTimer
+    readonly random: () => number
 }
 
 const positive = (name: string, value: number): number => {
@@ -78,4 +100,6 @@ export const resolveSettings = (options: KubernetesOptions, namespace: string): 
     requestTimeoutMs: positive("requestTimeoutMs", options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS),
     pollIntervalMs: positive("pollIntervalMs", options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS),
     clock: options.clock ?? systemClock,
+    timer: options.timer ?? systemTimer,
+    random: options.random ?? Math.random,
 })

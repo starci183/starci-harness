@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 import type { BatchV1ApiCreateNamespacedJobRequest, V1Job, V1Pod } from "@kubernetes/client-node"
 import { KUBERNETES_ERROR_CODES, KubernetesError } from "./errors.ts"
-import { FakeApis, FakeClock, apiFailure, testSettings } from "./fake-apis.spec.ts"
+import { FakeApis, FakeClock, FakeTimer, apiFailure, settle, testSettings } from "./fake-apis.spec.ts"
 import { KubernetesJobs, cutToBytes } from "./jobs.ts"
 import type { JobSpec } from "./job-spec.ts"
 
@@ -110,6 +110,91 @@ describe("KubernetesJobs.status and wait", () => {
     it("refuses a timeout that is not a positive whole number", async () => {
         const jobs = new KubernetesJobs(new FakeApis(), testSettings())
         assert.equal((await rejection(jobs.wait("import-abcdefgh", { timeoutMs: 0 }))).code, KUBERNETES_ERROR_CODES.SpecInvalid)
+    })
+})
+
+describe("KubernetesJobs.wait over a watch", () => {
+    const at = (base: V1Job, resourceVersion: string): V1Job => ({ metadata: { name: "import-abcdefgh", resourceVersion }, ...(base.status === undefined ? {} : { status: base.status }) })
+
+    const waiting = (): { apis: FakeApis; timer: FakeTimer; clock: FakeClock; jobs: KubernetesJobs } => {
+        const apis = new FakeApis()
+        apis.watchRefusedWith = null
+        apis.jobReads = [at(running, "41")]
+        const timer = new FakeTimer()
+        const clock = new FakeClock()
+        return { apis, timer, clock, jobs: new KubernetesJobs(apis, testSettings(clock, 1_000, timer)) }
+    }
+
+    it("reads the Job, watches that one Job from the read's resource version, and answers the event that finishes it without polling", async () => {
+        const { apis, timer, clock, jobs } = waiting()
+        const ending = jobs.wait("import-abcdefgh", { timeoutMs: 60_000 })
+        await settle()
+        const stream = apis.stream()
+        assert.equal(stream.path, "/apis/batch/v1/namespaces/jobs/jobs")
+        assert.deepEqual(stream.query, { fieldSelector: "metadata.name=import-abcdefgh", allowWatchBookmarks: true, timeoutSeconds: 60, resourceVersion: "41" })
+        stream.send("BOOKMARK", { metadata: { resourceVersion: "50" } })
+        stream.send("MODIFIED", at(running, "51"))
+        stream.send("MODIFIED", at(done, "52"))
+        const status = await ending
+        assert.equal(status.phase, "succeeded")
+        assert.equal(stream.aborted, true)
+        assert.deepEqual(timer.pending(), [])
+        assert.deepEqual(clock.sleeps, [])
+        assert.equal(apis.callsOf("readNamespacedJob").length, 1)
+    })
+
+    it("answers a Job deleted after it finished, and rejects with KUBERNETES_NOT_FOUND for one deleted before", async () => {
+        const first = waiting()
+        const ending = first.jobs.wait("import-abcdefgh", { timeoutMs: 60_000 })
+        await settle()
+        first.apis.stream().send("DELETED", at(failed, "60"))
+        assert.equal((await ending).phase, "failed")
+        const second = waiting()
+        const lost = second.jobs.wait("import-abcdefgh", { timeoutMs: 60_000 })
+        await settle()
+        second.apis.stream().send("DELETED", at(running, "61"))
+        const error = await rejection(lost)
+        assert.equal(error.code, KUBERNETES_ERROR_CODES.NotFound)
+        assert.equal(error.context.operation, "jobs.wait")
+    })
+
+    it("rejects with KUBERNETES_WAIT_TIMEOUT when timeoutMs passes on the watch, with the last phase it saw", async () => {
+        const { apis, timer, jobs } = waiting()
+        apis.jobReads = [at({ status: {} }, "41")]
+        const ending = jobs.wait("import-abcdefgh", { timeoutMs: 5_000 })
+        await settle()
+        apis.stream().send("MODIFIED", at(running, "42"))
+        assert.equal(timer.fire(), 5_000)
+        const error = await rejection(ending)
+        assert.equal(error.code, KUBERNETES_ERROR_CODES.WaitTimeout)
+        assert.equal(error.context.phase, "running")
+        assert.equal(apis.stream().aborted, true)
+    })
+
+    it("falls back to polling when the stream ends, fails or answers an ERROR before the Job finishes", async () => {
+        for (const end of ["clean", "refused", "error"] as const) {
+            const { apis, clock, jobs } = waiting()
+            if (end === "refused") apis.watchStatus = 403
+            apis.jobReads = [at(running, "41"), running, done]
+            const ending = jobs.wait("import-abcdefgh", { timeoutMs: 60_000 })
+            await settle()
+            if (end === "clean") apis.stream().end()
+            if (end === "error") apis.stream().send("ERROR", { kind: "Status", code: 410, message: "too old resource version" })
+            assert.equal((await ending).phase, "succeeded", end)
+            assert.deepEqual(clock.sleeps, [2_000, 2_000], end)
+            assert.equal(apis.streams.length, 1, end)
+        }
+    })
+
+    it("polls when no stream can be opened, and when the read already shows the Job finished it opens none", async () => {
+        const { apis, jobs } = waiting()
+        apis.jobReads = [done]
+        assert.equal((await jobs.wait("import-abcdefgh", { timeoutMs: 1_000 })).phase, "succeeded")
+        assert.equal(apis.callsOf("watch").length, 0)
+        apis.watchRefusedWith = new Error("watch refused")
+        apis.jobReads = [running, done]
+        assert.equal((await jobs.wait("import-abcdefgh", { timeoutMs: 60_000 })).phase, "succeeded")
+        assert.equal(apis.callsOf("watch").length, 1)
     })
 })
 
