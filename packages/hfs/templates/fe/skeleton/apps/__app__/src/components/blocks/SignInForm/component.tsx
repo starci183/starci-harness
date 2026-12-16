@@ -1,18 +1,26 @@
 import { Button, Form, Input, Text } from "@starci/grammar/common"
 
+/** Copy, pending flag and error state rendered by the sign-in form. */
+export interface SignInFormContent {
+    readonly title: string
+    readonly emailLabel: string
+    readonly passwordLabel: string
+    readonly submitLabel: string
+    /** True while the sign-in request runs. */
+    readonly pending: boolean
+    /** The resolved message of the last refused sign-in, or undefined. */
+    readonly errorMessage: string | undefined
+}
+
+/** Actions emitted by the sign-in form. */
+export interface SignInFormActions {
+    readonly submit: (input: FormData) => void
+}
+
 /** Copy, the pending flag, the first error message and the action supplied by the connected sign-in block. */
 export interface SignInFormBaseProps {
-    readonly props: {
-        readonly title: string
-        readonly emailLabel: string
-        readonly passwordLabel: string
-        readonly submitLabel: string
-        /** True while the sign-in request runs. */
-        readonly pending: boolean
-        /** The resolved message of the last refused sign-in, or undefined. */
-        readonly errorMessage: string | undefined
-    }
-    readonly on: { readonly submit: (input: FormData) => void }
+    readonly props: SignInFormContent
+    readonly on: SignInFormActions
 }
 
 /** Draws the sign-in form without reading navigation, copy or database state. */

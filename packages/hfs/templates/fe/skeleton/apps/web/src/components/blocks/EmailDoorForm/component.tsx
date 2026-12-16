@@ -6,26 +6,34 @@ export interface EmailDoorLink {
     readonly label: string
 }
 
+/** Copy, fields and state rendered by the email-door form. */
+export interface EmailDoorFormContent {
+    readonly title: string
+    readonly description: string
+    /** The label of the optional full-name field, or undefined when the door takes none. */
+    readonly nameLabel: string | undefined
+    /** The label of the email field, or undefined when the door takes none. */
+    readonly emailLabel: string | undefined
+    /** The label of the password field, or undefined when the door takes none. */
+    readonly passwordLabel: string | undefined
+    readonly submitLabel: string
+    readonly pending: boolean
+    /** The resolved message of the last refusal, or undefined. */
+    readonly errorMessage: string | undefined
+    /** The message shown once the back end accepted the request, or undefined while it has not. */
+    readonly doneMessage: string | undefined
+    readonly links: readonly EmailDoorLink[]
+}
+
+/** Actions emitted by the email-door form. */
+export interface EmailDoorFormActions {
+    readonly submit: (input: FormData) => void
+}
+
 /** Copy, fields, state and action supplied by the connected email-door block. */
 export interface EmailDoorFormBaseProps {
-    readonly props: {
-        readonly title: string
-        readonly description: string
-        /** The label of the optional full-name field, or undefined when the door takes none. */
-        readonly nameLabel: string | undefined
-        /** The label of the email field, or undefined when the door takes none. */
-        readonly emailLabel: string | undefined
-        /** The label of the password field, or undefined when the door takes none. */
-        readonly passwordLabel: string | undefined
-        readonly submitLabel: string
-        readonly pending: boolean
-        /** The resolved message of the last refusal, or undefined. */
-        readonly errorMessage: string | undefined
-        /** The message shown once the back end accepted the request, or undefined while it has not. */
-        readonly doneMessage: string | undefined
-        readonly links: readonly EmailDoorLink[]
-    }
-    readonly on: { readonly submit: (input: FormData) => void }
+    readonly props: EmailDoorFormContent
+    readonly on: EmailDoorFormActions
 }
 
 /** Draws one email door (sign up, resend, forgot, reset) without reading navigation, copy or request state. */

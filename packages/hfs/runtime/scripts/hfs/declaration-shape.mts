@@ -104,8 +104,6 @@ function appShapeProblems(apps: Parsed, at: Parsed, side: Parsed, names: Parsed)
     else names.set(app.name, side);
   });
   if (side === 'fe' && apps.filter((app: Parsed) => isPlainObject(app) && app.signIn === true).length > 1) bad.push(`${at}.apps mark more than one app signIn: the sign-in app is one`);
-  const kinds = new Set(apps.filter((app: Parsed) => isPlainObject(app) && supportsContract(app)).map((app: Parsed) => app.contract ?? DEFAULT_CONTRACT));
-  if (side === 'be' && kinds.size > 1) bad.push(`${at}.apps declare api/server apps of both contracts (${[...kinds].sort().join(', ')}): the http/graphql apps of one back end serve one contract kind, since their features are shared`);
   return bad;
 }
 

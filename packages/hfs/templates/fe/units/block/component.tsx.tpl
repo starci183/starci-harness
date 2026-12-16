@@ -7,14 +7,22 @@ export interface {{Name}}Item {
     readonly id: string
 {{itemShapeMember}}}
 
+{{shapeLabelsDeclaration}}/** Copy and read data rendered by {{Name}}. */
+export interface {{Name}}Content {
+    readonly title: string
+{{shapeLabelsMember}}    readonly item: DataSlot<{{Name}}Item>
+    readonly slotLabels: SlotLabels
+}
+
+/** Actions emitted by {{Name}}. */
+export interface {{Name}}Actions {
+    readonly retry: () => void
+}
+
 /** Copy, the one read and the retry the connected {{Name}} supplies; atoms only. */
 export interface {{Name}}BaseProps {
-{{shapeMember}}    readonly props: {
-        readonly title: string
-{{shapeLabelsMember}}        readonly item: DataSlot<{{Name}}Item>
-        readonly slotLabels: SlotLabels
-    }
-    readonly on: { readonly retry: () => void }
+{{shapeMember}}    readonly props: {{Name}}Content
+    readonly on: {{Name}}Actions
 }
 
 /** A value of the same shape as the read: the skeleton draws the ready tree from it{{placeholderShapeDoc}}. */

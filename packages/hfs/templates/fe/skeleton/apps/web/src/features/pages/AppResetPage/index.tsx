@@ -10,8 +10,12 @@ export const appResetMetadata = async (): Promise<Metadata> => {
     return { title: t("title") }
 }
 
+interface ResetSearchParams {
+    readonly token?: string | readonly string[]
+}
+
 /** The query of the page: the link of the mail carries its token there. */
-type AppResetPageProps = { readonly searchParams: Promise<{ readonly token?: string | readonly string[] }> }
+type AppResetPageProps = { readonly searchParams: Promise<ResetSearchParams> }
 
 /** The reset door of the sign-in, drawn as one Grammar Page (R325). */
 export const AppResetPage = async (props: AppResetPageProps): Promise<ReactElement> => {

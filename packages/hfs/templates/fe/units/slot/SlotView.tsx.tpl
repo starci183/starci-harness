@@ -1,6 +1,12 @@
 import type { ReactNode } from "react"
 import { EmptyNotice } from "@starci/grammar/common"
 {{slotTypes}}
+/** A link back from a page-level failure. */
+export interface SlotBackLink {
+    readonly label: string
+    readonly href: string
+}
+
 /** One region's read, its same-shape placeholder, its resolved status copy and the ready tree it draws. */
 type SlotViewProps<T> = {
     readonly slot: DataSlot<T>
@@ -12,7 +18,7 @@ type SlotViewProps<T> = {
     /** Re-runs exactly the read of this slot. */
     readonly onRetry: () => void
     /** The way back from a page-level failure: a destination drawn after the retry, so a page whose record could not load is never a dead end. */
-    readonly back?: { readonly label: string; readonly href: string }
+    readonly back?: SlotBackLink
     readonly render: (items: T, isLoading: boolean) => ReactNode
 }
 

@@ -20,9 +20,6 @@
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 
-/** A function of any of the three forms. */
-type FunctionNode = TSESTree.FunctionDeclaration | TSESTree.FunctionExpression | TSESTree.ArrowFunctionExpression
-
 /** A parameter property (`private readonly x: T`) wraps the parameter it declares. */
 const unwrapParam = (param: TSESTree.Parameter): TSESTree.AssignmentPattern | TSESTree.BindingName | TSESTree.RestElement => (param.type === "TSParameterProperty" ? param.parameter : param)
 
@@ -90,24 +87,93 @@ export const noInlineParamType: RuleModule = {
 /** A type literal with no members means "no properties" -- a different smell with a different fix. */
 const isEmptyTypeLiteral = (typeLiteral: TSESTree.TSTypeLiteral): boolean => !typeLiteral.members || typeLiteral.members.length === 0
 
-/** A vendor's own declaration lives in a `declare module` / module augmentation and cannot be named separately. */
-const isInsideAmbientModule = (node: Node): boolean => {
+/** A vendor's own declaration lives in a `.d.ts` file or inside `declare module` / `declare global` and cannot be named separately. */
+const isAmbientContext = (filename: string, node: Node): boolean => {
+  if (/\.d\.[cm]?ts$/i.test(filename)) return true
   let current: Node | undefined = node.parent
   while (current) {
-    if (current.type === "TSModuleDeclaration" && current.declare) return true
+    if (current.type === "TSModuleDeclaration" && (current.declare || current.kind === "global")) return true
     current = current.parent
   }
   return false
 }
 
-/** The non-empty inline object type at `typeAnnotation.typeAnnotation`, or null if this is out of scope. */
-const inlineObjectTypeOf = (typeAnnotation: TSESTree.TSTypeAnnotation | undefined, scopeNode: Node): TSESTree.TSTypeLiteral | null => {
-  if (!typeAnnotation) return null
-  const literal = typeAnnotation.typeAnnotation
-  if (!literal || literal.type !== "TSTypeLiteral") return null
-  if (isEmptyTypeLiteral(literal)) return null
-  if (isInsideAmbientModule(scopeNode)) return null
-  return literal
+/** Single-argument utility type wrappers that preserve a top-level named alias shape definition. */
+const ALIAS_SHAPE_WRAPPERS = new Set(["Readonly", "Partial", "Required"])
+
+/**
+ * True when `literal` is a top-level shape definition of a named `TSTypeAliasDeclaration`,
+ * walking upward ONLY through parentheses, unions, intersections, or single-arg
+ * `Readonly<...>` / `Partial<...>` / `Required<...>` wrappers directly into `TSTypeAliasDeclaration`.
+ */
+const isTopLevelTypeAliasShape = (literal: TSESTree.TSTypeLiteral): boolean => {
+  let current: Node | undefined = literal.parent
+  while (current) {
+    if (current.type === "TSTypeAliasDeclaration") return true
+    if (current.type === "TSUnionType" || current.type === "TSIntersectionType") {
+      current = current.parent
+      continue
+    }
+    if (current.type === "TSTypeParameterInstantiation" && current.params.length === 1) {
+      const ref: Node | undefined = current.parent
+      if (ref?.type === "TSTypeReference" && ref.typeName.type === "Identifier" && ALIAS_SHAPE_WRAPPERS.has(ref.typeName.name)) {
+        current = ref.parent
+        continue
+      }
+    }
+    return false
+  }
+  return false
+}
+
+/** Nodes whose `returnType` annotation is a function/method return type. */
+const RETURN_TYPE_OWNERS = new Set([
+  "FunctionDeclaration",
+  "FunctionExpression",
+  "ArrowFunctionExpression",
+  "TSFunctionType",
+  "TSDeclareFunction",
+  "TSMethodSignature",
+  "TSConstructSignatureDeclaration",
+  "TSCallSignatureDeclaration",
+])
+
+/** Nodes that represent a parameter pattern carrying a type annotation. */
+const PARAM_BINDING_NODES = new Set(["Identifier", "ObjectPattern", "ArrayPattern", "RestElement", "AssignmentPattern"])
+
+/** Derive a clean position label for an inline object type literal. */
+const positionOfTypeLiteral = (literal: TSESTree.TSTypeLiteral): string => {
+  let sawTypeArg = false
+  let current: Node | undefined = literal.parent
+  while (current) {
+    if (current.type === "TSTypeParameterInstantiation") {
+      const owner = current.parent
+      if (owner?.type === "CallExpression" || owner?.type === "NewExpression" || owner?.type === "TaggedTemplateExpression") {
+        return "type argument"
+      }
+      sawTypeArg = true
+    }
+    if (current.type === "TSTypeAnnotation") {
+      const owner = current.parent
+      if (owner) {
+        if (RETURN_TYPE_OWNERS.has(owner.type) && "returnType" in owner && owner.returnType === current) return "return type"
+        if (owner.type === "TSPropertySignature") return "property signature"
+        if (owner.type === "PropertyDefinition" || owner.type === "AccessorProperty" || owner.type === "TSAbstractPropertyDefinition") return "class property"
+        if (PARAM_BINDING_NODES.has(owner.type)) {
+          const grand = owner.parent
+          if (grand?.type === "VariableDeclarator" && grand.id === owner) return "variable"
+          if (grand?.type === "TSParameterProperty" || (grand && RETURN_TYPE_OWNERS.has(grand.type))) return "parameter"
+          if (grand?.type === "AssignmentPattern" || grand?.type === "RestElement") {
+            const greatGrand = grand.parent
+            if (greatGrand?.type === "TSParameterProperty" || (greatGrand && RETURN_TYPE_OWNERS.has(greatGrand.type))) return "parameter"
+          }
+        }
+      }
+      return sawTypeArg ? "type argument" : "type annotation"
+    }
+    current = current.parent
+  }
+  return sawTypeArg ? "type argument" : "type annotation"
 }
 
 export const noInlineObjectType: RuleModule = {
@@ -124,52 +190,16 @@ export const noInlineObjectType: RuleModule = {
     },
   },
   create(context) {
-    const reportLiteral = (node: Node, position: string): void => {
-      context.report({ node, messageId: "inlineObjectType", data: { position } })
-    }
-
-    const checkParams = (fnNode: FunctionNode): void => {
-      for (const raw of fnNode.params || []) {
-        const param = unwrapParam(raw)
-        const annotation = param.typeAnnotation
-        if (annotation && inlineObjectTypeOf(annotation, param)) {
-          reportLiteral(annotation, "parameter")
-        }
-      }
-    }
-
-    const checkReturnType = (fnNode: FunctionNode): void => {
-      const annotation = fnNode.returnType
-      if (annotation && inlineObjectTypeOf(annotation, fnNode)) {
-        reportLiteral(annotation, "return type")
-      }
-    }
-
     return {
-      FunctionDeclaration(node) {
-        checkParams(node)
-        checkReturnType(node)
-      },
-      FunctionExpression(node) {
-        checkParams(node)
-        checkReturnType(node)
-      },
-      ArrowFunctionExpression(node) {
-        checkParams(node)
-        checkReturnType(node)
-      },
-      TSPropertySignature(node) {
-        const annotation = node.typeAnnotation
-        if (annotation && inlineObjectTypeOf(annotation, node)) {
-          reportLiteral(annotation, "property signature")
-        }
-      },
-      VariableDeclarator(node) {
-        if (node.id.type !== "Identifier") return
-        const annotation = node.id.typeAnnotation
-        if (annotation && inlineObjectTypeOf(annotation, node)) {
-          reportLiteral(annotation, "variable")
-        }
+      TSTypeLiteral(literal) {
+        if (isEmptyTypeLiteral(literal)) return
+        if (isAmbientContext(context.filename, literal)) return
+        if (isTopLevelTypeAliasShape(literal)) return
+        context.report({
+          node: literal,
+          messageId: "inlineObjectType",
+          data: { position: positionOfTypeLiteral(literal) },
+        })
       },
     }
   },

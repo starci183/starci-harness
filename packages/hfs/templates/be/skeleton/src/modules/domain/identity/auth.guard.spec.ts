@@ -25,8 +25,12 @@ interface GuardRequest {
     credentialPrincipal: CredentialPrincipal | undefined
 }
 
+interface TokenVerifierDouble {
+    verify: VerifyAccessToken
+}
+
 const build = async (metadata: PublicMetadata | undefined, credential?: CredentialMetadata) => {
-    const verifier = mock<{ verify: VerifyAccessToken }>()
+    const verifier = mock<TokenVerifierDouble>()
     const reflector = mock<Reflector>()
     reflector.getAllAndOverride.mockImplementation((key: unknown) =>
         key === CREDENTIAL_KEY ? credential : key === PUBLIC_KEY ? metadata : undefined,
