@@ -111,7 +111,7 @@ sides:
 triggerKinds: [api, webhooks, realtime, saga, reactors, jobs, cli, client-cli]
 
 appKinds:
-  be: [api, worker, cli, client-cli]
+  be: [api, worker, server, cli, client-cli]
   fe: [next]
 
 # The slot-id grammar and the suffix vocabulary law, stated once (scripts/checks/check-slot-id-shape.mjs
@@ -247,6 +247,8 @@ ruleParams:
       bull: [platform/queue]
       "@nestjs/bull": [platform/queue]
       kafkajs: []          # pattern event-bus: Kafka is the only event transport
+      "@starci/bus": [platform/event-bus, integrations/bus]
+      nats: []
       "@nestjs/schedule": []                 # schedules are BullMQ job schedulers of platform/queue, never in-process Nest cron
       cron: []                               # schedules are BullMQ job schedulers of platform/queue, never node cron
       eventemitter2: []
@@ -1635,6 +1637,21 @@ slots:
     coverage: none
     budget: {app.module.ts: 250, main.ts: 80, "<app>.env.ts": 150, "<app>.options.ts": 200, "compose/<area>.ts": 120}
     rules: [BE_APP_COMPOSITION_ONLY, BE_APP_OPTIONS_COMPOSITION, BE_APP_COMPOSITION_BUDGET, BE_BACKGROUND_UNOWNED, BE_CONTEXT_OWNER, BE_APP_ENV_REQUIRED]
+  - id: be.app.server
+    since: 3.45.0
+    profiles: [be]
+    path: "apps/<app>/src/"
+    appKind: server               # custom back-end assembly whose hfs.json entry declares explicit transports (http, graphql, webhooks, websocket, sse, queue, message)
+    presence: opt-in
+    tracked: tracked
+    tier: app
+    owner: true
+    requires: [main.ts, app.module.ts, "<app>.env.ts"]
+    allows: [main.ts, app.module.ts, "<app>.env.ts", "<app>.options.ts", "compose/<area>.ts", operations.ts, openapi.ts]
+    tests: none                   # app boot is proven by starci app check --wiring (R272)
+    coverage: none
+    budget: {app.module.ts: 250, main.ts: 80, "<app>.env.ts": 150, "<app>.options.ts": 200, "compose/<area>.ts": 120}
+    rules: [BE_APP_COMPOSITION_ONLY, BE_APP_BUSINESS_ROLE, BE_APP_OPTIONS_COMPOSITION, BE_APP_COMPOSITION_BUDGET, BE_DEFAULT_DENY, BE_ERROR_MASKED, BE_FEATURE_NOT_COMPOSED, BE_BACKGROUND_UNOWNED, BE_CONTEXT_OWNER, BE_APP_ENV_REQUIRED]
   - id: be.app.cli
     since: 3.1.0
     profiles: [be]

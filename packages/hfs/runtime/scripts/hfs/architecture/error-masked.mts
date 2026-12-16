@@ -3,6 +3,7 @@ import type { TypeScriptApi } from './config.mjs';
 import type { ArchitectureViolation, CheckInput, GraphFile } from './hfs-graph.mjs';
 import type { MachineKit } from './machine-ast.mjs';
 import { machineKit } from './machine-ast.mjs';
+import { isHttpApp } from '../slots.mjs';
 
 /**
  * R39 `error-masked` (BE_ERROR_MASKED). Every api app root provides exactly one `APP_FILTER`, its class declared in
@@ -67,7 +68,7 @@ export function checkErrorMasked(input: CheckInput) {
   const violations: ArchitectureViolation[] = [];
   const inErrors = inErrorsOf(kit);
   let apps = 0;
-  for (const app of config.apps.filter((item) => item.kind === 'api')) {
+  for (const app of config.apps.filter(isHttpApp)) {
     const root = kit.appRoot(app.name);
     if (!root) continue;
     apps += 1;

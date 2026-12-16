@@ -51,6 +51,7 @@ import type { ClassifiedPath, OwnerUnit, Scope } from './slot-classify.mjs';
 export type { Bindings } from './slot-match.mjs';
 export type { ClassifiedPath, OwnerUnit, PlacedPath, AmbiguousPath, UndeclaredPath } from './slot-classify.mjs';
 export type { Slot, SlotManifest, RuleParams } from './manifest-shape.mjs';
+export { SERVER_TRANSPORTS, appAllowsProtocol, isBackgroundApp, isHttpApp, type AppTransportShape, type ServerTransport } from './server-transports.mjs';
 
 /** A thrown value read for its `message` or `code` (the caught value is unknown). */
 type ErrorLike = { code?: unknown; message?: unknown } | null;
@@ -68,8 +69,10 @@ export interface ConnectionView {
 export interface AppRef {
   name: string;
   kind: string;
-  /** The contract an api app declares (contract-kind.mts); absent means the default, graphql. */
+  /** The contract an api or http/graphql server app declares (contract-kind.mts); absent means the default, graphql. */
   contract?: string;
+  /** The explicit transports a `server` app declares (server-transports.mts). */
+  transports?: readonly string[];
   /** A client cli's npm package name (hfs.json `package`). */
   package?: string;
   /** The command a client cli installs (hfs.json `bin`). */
@@ -277,7 +280,7 @@ function sideDeclaration(manifest: SlotManifest, declaration: Parsed, name: stri
     project: declaration.project,
     side: name,
     profile: name,
-    apps: Object.freeze(s.apps.map((a: Parsed) => Object.freeze({ name: a.name, kind: a.kind, ...(a.contract === undefined ? {} : { contract: a.contract }), ...(a.package === undefined ? {} : { package: a.package }), ...(a.bin === undefined ? {} : { bin: a.bin }), ...(a.bundle === undefined ? {} : { bundle: a.bundle }), ...(a.signIn === undefined ? {} : { signIn: a.signIn }), ...(a.boot === undefined ? {} : { boot: a.boot }) }))),
+    apps: Object.freeze(s.apps.map((a: Parsed) => Object.freeze({ name: a.name, kind: a.kind, ...(a.contract === undefined ? {} : { contract: a.contract }), ...(a.transports === undefined ? {} : { transports: Object.freeze([...a.transports]) }), ...(a.package === undefined ? {} : { package: a.package }), ...(a.bin === undefined ? {} : { bin: a.bin }), ...(a.bundle === undefined ? {} : { bundle: a.bundle }), ...(a.signIn === undefined ? {} : { signIn: a.signIn }), ...(a.boot === undefined ? {} : { boot: a.boot }) }))),
     optionalSlots: Object.freeze([...(s.optionalSlots ?? [])]),
     patterns: Object.freeze([...(s.patterns ?? [])]), kinds: Object.freeze([...(s.kinds ?? [])]),
     backing: Object.freeze([...(s.backing ?? [])]),

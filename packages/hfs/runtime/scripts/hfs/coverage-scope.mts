@@ -46,7 +46,7 @@ type Providers = readonly (string | undefined)[];
 
 /** The component that holds the shared infrastructure: the platform tier and every capability more than one service app composes. */
 const PLATFORM_COMPONENT = 'platform';
-const SERVICE_APP_KINDS = new Set(['api', 'worker']);
+const SERVICE_APP_KINDS = new Set(['api', 'worker', 'server']);
 /** `text` with every `<placeholder>` (a `<`, at least one character, the next `>`) replaced by `*`; a `<` with no closing `>` stays. */
 export const star = (text: unknown): string => {
   const source = String(text);

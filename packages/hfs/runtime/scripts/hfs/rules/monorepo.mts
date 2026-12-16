@@ -130,12 +130,12 @@ function nestProjectFindings(cli: Parsed, projects: Parsed, declared: Parsed) {
   return findings;
 }
 
-/** The finding when the default project of nest-cli.json is no declared api app, or null. */
+/** The finding when the default project of nest-cli.json is no declared api or server app, or null. */
 function nestRootFinding(cli: Parsed, beApps: Parsed) {
-  const apis = beApps.filter((app: Parsed) => app.kind === 'api').map((app: Parsed) => app.name);
+  const apis = beApps.filter((app: Parsed) => app.kind === 'api' || app.kind === 'server').map((app: Parsed) => app.name);
   const rootApp = /^apps\/([^/]+)$/.exec(String(cli.root ?? ''))?.[1];
   if (apis.includes(rootApp) && cli.sourceRoot === `apps/${rootApp}/src`) return null;
-  return found(MONO_NEST_PROJECTS, NEST_CLI, `${NEST_CLI} has root ${JSON.stringify(cli.root ?? null)} and sourceRoot ${JSON.stringify(cli.sourceRoot ?? null)}; the default project is an api app (${apis.join(', ') || 'none declared'}): root apps/<api>, sourceRoot apps/<api>/src.`, { root: cli.root ?? null });
+  return found(MONO_NEST_PROJECTS, NEST_CLI, `${NEST_CLI} has root ${JSON.stringify(cli.root ?? null)} and sourceRoot ${JSON.stringify(cli.sourceRoot ?? null)}; the default project is an api or server app (${apis.join(', ') || 'none declared'}): root apps/<api>, sourceRoot apps/<api>/src.`, { root: cli.root ?? null });
 }
 
 /** R145: be/nest-cli.json is the Nest monorepo of exactly the declared be apps. */

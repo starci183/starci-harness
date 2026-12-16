@@ -1,5 +1,6 @@
 import { machineKit } from './machine-ast.mjs';
 import type { ProviderEntry } from './machine-ast.mjs';
+import { isHttpApp } from '../slots.mjs';
 import type { CallExpression, Declaration, ExpressionWithTypeArguments, Node, Symbol as TsSymbol, TypeChecker } from 'typescript';
 import type { TypeScriptApi } from './config.mjs';
 import type { ArchitectureViolation, CheckInput, GraphFile, HfsGraph } from './hfs-graph.mjs';
@@ -168,7 +169,7 @@ export function checkDefaultDeny(input: CheckInput) {
   const keyCache: KeyCache = new Map();
   let apps = 0;
 
-  for (const app of config.apps.filter(item => item.kind === 'api')) {
+  for (const app of config.apps.filter(isHttpApp)) {
     const root = kit.appRoot(app.name);
     if (!root) continue;
     apps += 1;

@@ -18,7 +18,7 @@ import { machineKit } from './machine-ast.mjs';
 export const CONTEXT_OWNER_RULE_IDS = ['BE_CONTEXT_OWNER'];
 
 const RULE = 'BE_CONTEXT_OWNER';
-const SERVICE_KINDS = new Set(['api', 'worker']);
+const SERVICE_KINDS = new Set(['api', 'worker', 'server']);
 const RUNNER_KINDS = new Set(['migrate', 'cli']);
 
 /** An app of hfs.json. */

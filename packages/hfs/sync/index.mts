@@ -25,7 +25,7 @@ import { coverageBar } from '../runtime/scripts/gates/sonar-gate.mjs';
 import { tierComponentId, tierScopes, type TierScope } from '../runtime/scripts/hfs/coverage-tiers.mjs';
 import { codecovPaths, coverageComponents, coverageScope, declaredPackageScopes, jestCoverage, packageComponents, packagesCoverage, sonarCoverageExclusions, type PackagesCoverage } from '../runtime/scripts/hfs/coverage-scope.mjs';
 import { restDoorVariables } from './rest-doors.mjs';
-import { APP_SCOPE, SIDES, declaredAppSides, loadSlotManifest, presenceOf, resolveAppDeclaration, sideDeclared, type ProjectSide, type RepoView } from '../runtime/scripts/hfs/slots.mjs';
+import { APP_SCOPE, SIDES, declaredAppSides, isHttpApp, loadSlotManifest, presenceOf, resolveAppDeclaration, sideDeclared, type ProjectSide, type RepoView } from '../runtime/scripts/hfs/slots.mjs';
 import type { AppRepo } from '../runtime/scripts/hfs/slot-app-view.mjs';
 import type { Slot, SlotManifest } from '../runtime/scripts/hfs/manifest-shape.mjs';
 import { declaredSlotEnabled } from '../runtime/scripts/hfs/declaration-slots.mjs';
@@ -525,7 +525,7 @@ export function appScripts(app: ResolvedApp, source: Partial<Pick<AppSourceFacts
   const line = (name: string, command: string): string => `${JSON.stringify(name)}: ${JSON.stringify(command)},`;
   const be = app.sides.be.apps;
   const fe = app.sides.fe.apps;
-  const apis = be.filter(entry => entry.kind === 'api');
+  const apis = be.filter(isHttpApp);
   // Transpile only (the type check is the gate's, not the dev loop's), a 1s debounce so a merge that writes several files restarts once
   // on the whole tree, and an explicit watch list (be/src, be/apps and the dist of each root workspace package) so a file the api had not
   // loaded yet, or a rebuilt package, restarts it too; ts-node-dev alone watches only the files it already required.
@@ -595,7 +595,7 @@ export function deployableApps(app: ResolvedApp, source: Partial<Pick<AppSourceF
   return [...apps, ...[...new Map(variants.map((entry) => [entry.name, entry])).values()]];
 }
 
-const IMAGE_TEMPLATE: Readonly<Record<string, string>> = Object.freeze({ api: 'be/image/api', worker: 'be/image/worker', cli: 'be/image/cli', next: 'fe/image/next' });
+const IMAGE_TEMPLATE: Readonly<Record<string, string>> = Object.freeze({ api: 'be/image/api', worker: 'be/image/worker', server: 'be/image/server', cli: 'be/image/cli', next: 'fe/image/next' });
 
 /**
  * The Dockerfile of every declared app, [{ path, content }] (app-relative): written once by starci app scaffold from templates/<side>/image/<kind>
