@@ -5,7 +5,7 @@ import { MAX_SECRET_BYTES, SECRET_FAMILY_LABEL } from "./secrets.ts"
 import { createTestSwarm } from "./testing/index.ts"
 import type { TestSwarm } from "./testing/index.ts"
 
-const VALUE = "postgres://app:hunter2-very-secret@db:5432/app"
+const VALUE = "rotated-secret-value-for-swarm-test"
 
 /** A long-running service mounting the secret `old` at `db_url`, as a stack deploy leaves it. */
 const seedService = (swarm: TestSwarm, secretId: string, secretName: string): void => {
