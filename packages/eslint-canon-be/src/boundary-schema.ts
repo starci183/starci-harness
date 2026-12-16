@@ -19,6 +19,7 @@
  *     (GHSA-mrhx-c7xc-m3w5), and an unbounded string is an unbounded cost whatever the zod version.
  */
 import { hfsOf } from "./lib/hfs.ts"
+import { isNivoosAuthored } from "./lib/nivoos-profile.ts"
 import { normalizePath } from "./lib/path.ts"
 import { isTransportSlot } from "./lib/transport-slots.ts"
 import { SCHEMA_TIERS, schemaFileProblems } from "./lib/schema-values.ts"
@@ -195,7 +196,7 @@ export const schemaPlace: RuleModule = {
                 if (!first) return
                 if (inDoor) context.report({ node: first, messageId: "door" })
                 else if (tier === "feature") context.report({ node: first, messageId: "tier", data: { tier } })
-                else if (tier === PACKAGE_TIER) return
+                else if (tier === PACKAGE_TIER || isNivoosAuthored(hfs, filename)) return
                 else if (!isSchemaFile) context.report({ node: first, messageId: "file" })
                 else if (!SCHEMA_TIERS.has(tier)) context.report({ node: first, messageId: "tier", data: { tier: tier ?? "non-owner" } })
             },

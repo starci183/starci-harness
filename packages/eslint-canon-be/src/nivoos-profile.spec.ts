@@ -154,6 +154,7 @@ test("be.tests.fixtures.nivoos-package: positive nivoos SDK fixtures under be/sr
     const entry = ["/** The lab fixture package. */", 'export default { package: { key: "lab", version: "1.0.0" } }', ""].join("\n")
     try {
         write("hfs.json", JSON.stringify(decl))
+        write("package.json", JSON.stringify({ name: "fixture", private: true, dependencies: { zod: "4.6.7" } }))
         write("be/tsconfig.json", TSCONFIG)
         write("be/src/tests/fixtures/e2e/packages/lab/src/greet.cell.ts", CELL)
         write("be/src/tests/fixtures/e2e/packages/lab/src/lab.package.ts", entry)
@@ -173,6 +174,13 @@ test("be.tests.fixtures.nivoos-package: positive nivoos SDK fixtures under be/sr
         assert.equal(fixtureEntry.includes("starci-be/no-default-export"), false, "nivoos fixture entry allows default export")
         const otherCell = (await linter.verify(CELL, config, { filename: join(beRoot, "src/tests/fixtures/other/greet.cell.ts") })).map((m) => m.ruleId)
         assert.ok(otherCell.includes("starci-be/no-non-ascii-source"), "ordinary fixtures keep the full BE canon")
+        const withZod = ['import { z } from "zod"', "/** Input schema. */", "export const Input = z.strictObject({ name: z.string().max(64) })", ""].join("\n")
+        write("be/src/tests/fixtures/e2e/packages/lab/src/input.cell.ts", withZod)
+        write("be/src/tests/fixtures/other/input.cell.ts", withZod)
+        const fixtureZod = (await linter.verify(withZod, config, { filename: join(beRoot, "src/tests/fixtures/e2e/packages/lab/src/input.cell.ts") })).map((m) => m.ruleId)
+        assert.equal(fixtureZod.includes("starci-be/schema-place"), false, "be.tests.fixtures.nivoos-package allows zod like app.nivoos-package")
+        const otherZod = (await linter.verify(withZod, config, { filename: join(beRoot, "src/tests/fixtures/other/input.cell.ts") })).map((m) => m.ruleId)
+        assert.ok(otherZod.includes("starci-be/schema-place"), "ordinary fixtures still refuse zod outside *.schema.ts")
     } finally {
         rmSync(root, { recursive: true, force: true })
     }

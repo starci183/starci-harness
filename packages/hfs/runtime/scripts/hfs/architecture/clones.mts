@@ -355,6 +355,7 @@ export function checkClones({ context, graph }: CheckInput) {
   const entries: CloneEntry[] = [];
   for (const rel of [...graph.files.keys()].sort(byCodeUnit)) {
     if (/\.d\.[cm]?tsx?$/.test(rel) || uniformByDesign(graph.resolver, rel)) continue;
+    if (graph.resolver.classifyPath(rel).slot === 'be.tests.fixtures.nivoos-package') continue;
     const unit = graph.unit(rel);
     if (!unit) continue;
     const sourceFile = (graph.files.get(rel) as GraphFile).sourceFile;
