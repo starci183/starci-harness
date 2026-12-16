@@ -128,3 +128,26 @@ Why: an SME installs once and then types one word; a package that needs the mono
 customer's machine.
 
 Enforced by: review (the owner's rule); R397 checks the manifest shape.
+
+## BE-CLI-7 A job runs a command of the ops cli
+
+A job, a process the platform starts, runs to the end and removes, is a command of the ops cli (BE-CLI-1), never a new app, a new
+`bin` or a second entry point in a worker. A job is a Kubernetes `Job`, a `CronJob`, a Docker Swarm job service
+(`replicated-job`), or a child process a worker starts for one unit of work. Call it a job, never "a pod that runs once".
+
+| Rule | Shape |
+| --- | --- |
+| one entry | the container runs `command: [node, be/dist/apps/cli/src/main.js]` with `args: [<group>, <command>, ...]`; the same line runs on a developer's machine |
+| inputs | options with an env fallback (`--build-id` / `BUILD_ID`); nothing is read from a mounted file the chart does not declare |
+| result | the exit code: `0` done, a distinct documented non-zero code per failure class; progress on stdout, errors on stderr; the caller reads the job's status and logs, the command reports to no queue and calls no callback |
+| narrow root | a command that runs untrusted input (a customer's site build) composes only the modules it needs and boots with only its own env: no database, no queue, no long-lived credential; its inputs and outputs are short-lived signed URLs |
+| one path | every mode of the same work (in-process for dev, Job, Swarm job) runs the same command; a mode is a launcher adapter behind one port, never a second implementation |
+| durable owner | the thing that asks for the job is a durable queue job of the core (BE-JOBS): it names the platform job deterministically from its own id, so a redelivery joins the running one and never starts a second |
+| periodic | a task on a clock that needs no app state in memory is a `CronJob` running a cli command (`queues prune`), not a timer inside the api |
+| image | the cli image; a command that needs a toolchain (a site build) uses an image of the same `dist` plus that toolchain, non-root, pinned by digest |
+
+Why: one entry gives one place to find, run by hand and audit every one-off process, and a failure on a customer's
+cluster is reproduced by typing the same line locally. A process with no port and no credential has nothing to steal
+when the code it runs is hostile.
+
+Enforced by: review; BE-CLI-1's `cli-bootstrap` (R148) holds the entry, BE-CLI-4's `cli-owner` (R150) holds argv.
