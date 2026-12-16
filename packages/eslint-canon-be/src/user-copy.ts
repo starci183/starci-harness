@@ -89,7 +89,7 @@ export const userCopyThroughCatalog: RuleModule = {
         },
     },
     create(context) {
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         if (isDeclarationFile(filename)) return {}
         const hfs = hfsOf(context)
         const slot = hfs.slotOf(filename) ?? ""

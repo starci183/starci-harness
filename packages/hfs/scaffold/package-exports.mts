@@ -77,7 +77,7 @@ const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.
     },
     ...QUEUE_CORRELATION,
   ],
-  // The jobs capability (add job, the fenced-job pattern): its tick takes a transaction-scoped lock before it claims the minute (R335).
+  // The jobs capability (add job, the fenced-job pattern): advisoryXactLock serializes fenced job execution within a transaction.
   jobs: [
     {
       file: "be/src/modules/platform/database/index.ts",

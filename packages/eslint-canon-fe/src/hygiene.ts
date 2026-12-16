@@ -151,7 +151,7 @@ const typeKeyOf = (context: AnyContext, node: Node | undefined): string | null =
 const signalOwnerOf = (context: AnyContext, options: Node | undefined): string | null => {
   const object = unwrap(options)
   if (object?.type !== "ObjectExpression") return null
-  const property = object.properties.find((entry): entry is TSESTree.Property => entry.type === "Property" && !entry.computed && entry.key.type === "Identifier" && entry.key.name === "signal")
+  const property = object.properties.find((entry): entry is TSESTree.ObjectExpressionProperty => entry.type === "Property" && !entry.computed && entry.key.type === "Identifier" && entry.key.name === "signal")
   if (!property) return null
   let value: Node = unwrap(property.value)
   if (value.type === "Identifier") {

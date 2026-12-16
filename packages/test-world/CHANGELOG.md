@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.2.4 - 2026-12-16
+
+- Require `@nestjs/common`, `@nestjs/core`, and `@nestjs/cqrs` `^11.0.0` as peer dependencies and align dev `eslint` to `10.17.0`.
+
 ## 2.2.3 - 2026-12-11
 
 - The default stack of `up` and `down` is `.starcistacks/dev/app`, the dev unit of the stack `app` (PROJECT-STACKS-1, h-stacks-env-stack).

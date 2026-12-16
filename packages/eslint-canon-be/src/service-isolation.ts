@@ -47,7 +47,7 @@ export const serviceIsolation: RuleModule = {
     },
   },
   create(context) {
-    const filename = context.filename || context.getFilename()
+    const filename = context.filename
     const hfs = hfsOf(context)
     if (!isAppSlot(hfs.slotOf(filename))) return {}
     const self = hfs.ownerOf(filename)

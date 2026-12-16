@@ -37,7 +37,7 @@ const method = (node: Node | null | undefined) => node?.type === "MemberExpressi
 /** Only declared HTTP-serving entrypoints (`api` apps and `server` apps whose transports include `http` or `graphql`) are judged; workers and non-HTTP servers have no browser edge. */
 const isApiMain = (context: Context) => {
     const hfs = hfsOf(context)
-    const filename = context.filename ?? context.getFilename()
+    const filename = context.filename
     const slot = hfs.slotOf(filename)
     const file = hfs.relative(filename)
     return (slot === "be.app.api" || slot === "be.app.server")

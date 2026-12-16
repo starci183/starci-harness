@@ -79,7 +79,7 @@ const isSignedWebhookDoor = (context: Context, method: TSESTree.MethodDefinition
         if (callee?.type !== "Identifier" || importOf(context, callee) === null) return false
         const options = decoratorArguments(decorator)[0]
         if (options?.type !== "ObjectExpression") return false
-        const reason = options.properties.find((property): property is TSESTree.Property => property.type === "Property" && !property.computed && property.key.type === "Identifier" && property.key.name === "reason")
+        const reason = options.properties.find((property): property is TSESTree.ObjectExpressionProperty => property.type === "Property" && !property.computed && property.key.type === "Identifier" && property.key.name === "reason")
         const member = reason ? enumMemberOf(context, reason.value) : null
         return member !== null && member.enumName === "PublicReason" && member.member === "SignedWebhook"
     })

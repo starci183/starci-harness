@@ -91,7 +91,7 @@ export const specBuildsWithTestingModule: RuleModule = {
         },
     },
     create(context) {
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         // a value role (a zod schema) declares a value Nest never constructs: its spec parses it and builds no module, but only when the
         // sibling really is one (a boundary schema of an owner tier holding zod values and types, nothing else); any other file keeps the rule
         const hfs = hfsOf(context)
@@ -136,7 +136,7 @@ export const specNoNewSubject: RuleModule = {
         },
     },
     create(context) {
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         if (!isFormSpecFile(hfsOf(context), filename)) return {}
         const stem = baseOf(filename).replace(/\.spec\.ts$/, "")
         const locals = new Set<string>()
@@ -177,7 +177,7 @@ export const specModuleDefinitionOnlyProviders: RuleModule = {
         },
     },
     create(context) {
-        if (!isFormSpecFile(hfsOf(context), context.filename || context.getFilename())) return {}
+        if (!isFormSpecFile(hfsOf(context), context.filename)) return {}
         return {
             CallExpression(node) {
                 if (isCreateTestingModule(context, node)) {
@@ -229,7 +229,7 @@ export const specNoModuleMock: RuleModule = {
         },
     },
     create(context) {
-        if (!isUnitSpecFile(hfsOf(context), context.filename || context.getFilename())) return {}
+        if (!isUnitSpecFile(hfsOf(context), context.filename)) return {}
         return {
             CallExpression(node) {
                 const callee = node.callee
@@ -376,7 +376,7 @@ export const noReturnOnlyGeneric: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         if (!/\.(?:e2e-|integration-|contract-)?spec\.[cm]?ts$/.test(baseOf(filename)) && hfs.slotOf(filename) !== "be.tests.fixtures") return {}
         const check = (fn: FunctionNode) => {
             const name = functionNameOf(fn)
@@ -488,7 +488,7 @@ const declarationOf = (context: Context, token: TSESTree.Identifier) => {
 const entryApplies = (context: Context, entry: CompiledDouble, spelled: string, token: Node | undefined) => {
     if (entry.from === undefined || token?.type !== "Identifier") return entry.pattern.test(spelled)
     const declared = declarationOf(context, token)
-    if (declared === null || declared.file === normalizePath(context.filename || context.getFilename())) return entry.pattern.test(spelled)
+    if (declared === null || declared.file === normalizePath(context.filename)) return entry.pattern.test(spelled)
     if (!entry.from.test(declared.file)) return !declared.file.includes("/src/modules/") && entry.pattern.test(spelled)
     return entry.pattern.test(spelled) || entry.pattern.test(screamingSnake(declared.name))
 }
@@ -607,7 +607,7 @@ export const specInfraDoubleFromKit: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        if (!isFormSpecFile(hfs, context.filename || context.getFilename())) return {}
+        if (!isFormSpecFile(hfs, context.filename)) return {}
         const table = tableOf(hfs.ruleParams.specDoubles)
         const describe = (entry: KitDouble) => {
             const forms = entry.forms.map((form) => {
@@ -620,7 +620,7 @@ export const specInfraDoubleFromKit: RuleModule = {
             Property(node) {
                 if (node.parent.type !== "ObjectExpression" || nameOrValue(node.key) !== "useValue") return
                 if (isRealSubjectValue(context, node.value)) return
-                const provide = node.parent.properties.find((property): property is TSESTree.Property => property.type === "Property" && nameOrValue(property.key) === "provide")
+                const provide = node.parent.properties.find((property): property is TSESTree.ObjectExpressionProperty => property.type === "Property" && nameOrValue(property.key) === "provide")
                 const spelled = tokenName(provide?.value)
                 // a spelled token comes from a found `provide`, so `provide === undefined` adds no case
                 if (spelled === null || provide === undefined) return
@@ -665,7 +665,7 @@ export const specExactValues: RuleModule = {
         },
     },
     create(context) {
-        if (!isFormSpecFile(hfsOf(context), context.filename || context.getFilename())) return {}
+        if (!isFormSpecFile(hfsOf(context), context.filename)) return {}
         return {
             CallExpression(node) {
                 const callee = node.callee
@@ -768,7 +768,7 @@ export const specBehaviorAssertion: RuleModule = {
         },
     },
     create(context) {
-        if (!isFormSpecFile(hfsOf(context), context.filename || context.getFilename())) return {}
+        if (!isFormSpecFile(hfsOf(context), context.filename)) return {}
         let firstPresence: TSESTree.CallExpression | null = null
         let behavior = false
         return {

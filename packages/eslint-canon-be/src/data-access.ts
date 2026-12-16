@@ -98,7 +98,7 @@ export const namedEntityManagerOnly: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         const mayHoldConnections = inDatabaseCapability(hfs, filename) || inCli(hfs, filename) || inTestWorld(hfs, filename) || isMigrationFile(hfs, filename)
         const CONNECTION_TYPES = new Set(["DataSource", "QueryRunner"])
         /** The connection type (DataSource / QueryRunner) a value or written type is declared as, else null. */
@@ -324,7 +324,7 @@ export const noOuterManagerInTransaction: RuleModule = {
         },
     },
     create(context) {
-        const sourceCode = context.sourceCode || context.getSourceCode()
+        const sourceCode = context.sourceCode
         /** Whether the value written at `node` was declared outside the callback spanning `range`. */
         const declaredOutside = (node: Node, range: TSESTree.Range): boolean => {
             const root = rootOf(node)
@@ -375,7 +375,7 @@ export const noEagerRelation: RuleModule = {
                 for (const argument of expression.arguments) {
                     if (argument.type !== "ObjectExpression") continue
                     const eagerProperty = argument.properties.find(
-                        (property): property is TSESTree.Property =>
+                        (property): property is TSESTree.ObjectExpressionProperty =>
                             property.type === "Property"
                             && !property.computed
                             && nameOrValue(property.key) === "eager",
@@ -422,7 +422,7 @@ export const noExternalCallInTransaction: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const sourceCode = context.sourceCode || context.getSourceCode()
+        const sourceCode = context.sourceCode
         /** Whether a value's type is declared in `integrations/**` or is the platform `HttpClient` / `MessagePublisher`. */
         const isExternalReceiver = (node: Node): boolean =>
             typeOrigins(context, node).some(

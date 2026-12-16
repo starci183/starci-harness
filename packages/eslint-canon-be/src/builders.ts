@@ -46,8 +46,8 @@ export const specNoRawInsert: RuleModule = {
         },
     },
     create(context) {
-        if (!isSpecName(baseOf(context.filename || context.getFilename()))) return {}
-        const sourceCode = context.sourceCode || context.getSourceCode()
+        if (!isSpecName(baseOf(context.filename))) return {}
+        const sourceCode = context.sourceCode
         return {
             CallExpression(node) {
                 const callee = node.callee
@@ -120,7 +120,7 @@ export const specNoRepeatedRowLiteral: RuleModule = {
         },
     },
     create(context) {
-        if (!isSpecName(baseOf(context.filename || context.getFilename()))) return {}
+        if (!isSpecName(baseOf(context.filename))) return {}
         const { checker, toTs } = typed(context)
         const firstLine = new Map<ts.ClassDeclaration, number>()
         return {
@@ -211,7 +211,7 @@ export const persistingBuilderInBuildersSlot: RuleModule = {
         },
     },
     create(context) {
-        const slot = hfsOf(context).slotOf(context.filename || context.getFilename())
+        const slot = hfsOf(context).slotOf(context.filename)
         if (!isTestSupport(slot)) return {}
         // A raw INSERT in the test world into a table no entity maps (storage.objects, a pgmq queue, a policy table) is a named probe of
         // what entities cannot express, which no-raw-sql admits there and refuses in the builders slot. A raw INSERT into a mapped table,
@@ -223,7 +223,7 @@ export const persistingBuilderInBuildersSlot: RuleModule = {
             const { program, checker } = typed(context)
             return target !== null && !entityTables(program, checker).has(target)
         }
-        const sourceCode = context.sourceCode || context.getSourceCode()
+        const sourceCode = context.sourceCode
         const writes = new Set<Node>()
         const references = new Map<Node, Set<string>>()
         const isCreation = (node: TSESTree.CallExpression) => {
@@ -278,8 +278,8 @@ export const builderArrangesOnly: RuleModule = {
         },
     },
     create(context) {
-        if (hfsOf(context).slotOf(context.filename || context.getFilename()) !== BUILDERS) return {}
-        const sourceCode = context.sourceCode || context.getSourceCode()
+        if (hfsOf(context).slotOf(context.filename) !== BUILDERS) return {}
+        const sourceCode = context.sourceCode
         /** True when the identifier is not declared in the file (a framework global, not a local named `test`). */
         const isGlobal = (node: TSESTree.Identifier) => {
             for (let scope: TSESLint.Scope.Scope | null = sourceCode.getScope(node); scope; scope = scope.upper) {
@@ -343,9 +343,9 @@ export const testsKeepConstraints: RuleModule = {
         },
     },
     create(context) {
-        const slot = hfsOf(context).slotOf(context.filename || context.getFilename())
+        const slot = hfsOf(context).slotOf(context.filename)
         if (typeof slot !== "string" || !slot.startsWith("be.tests.")) return {}
-        const sourceCode = context.sourceCode || context.getSourceCode()
+        const sourceCode = context.sourceCode
         const check = (node: Node, text: string | null) => {
             const found = CONSTRAINT_SQL.find((pattern) => pattern.test(text ?? ""))
             const what = found ? text?.match(found) : null

@@ -58,7 +58,7 @@ export const noGlobalDecorator: RuleModule = {
         },
     },
     create(context) {
-        if (isDeclarationFile(context.filename || context.getFilename())) return {}
+        if (isDeclarationFile(context.filename)) return {}
         let aliases = new Map<string, string>()
         return {
             Program(node) {
@@ -97,7 +97,7 @@ export const isGlobalOnlyInApp: RuleModule = {
         },
     },
     create(context) {
-        const filename = normalizePath(context.filename || context.getFilename())
+        const filename = normalizePath(context.filename)
         if (isDeclarationFile(filename) || isAppModule(hfsOf(context), filename) || isWorld(hfsOf(context), filename)) return {}
         return {
             Property(node) {
@@ -137,7 +137,7 @@ export const noCrossOwnerModuleImport: RuleModule = {
         },
     },
     create(context) {
-        const filename = normalizePath(context.filename || context.getFilename())
+        const filename = normalizePath(context.filename)
         if (isDeclarationFile(filename)) return {}
         const hfs = hfsOf(context)
         if ((hfs.slotOf(filename) ?? "").startsWith("be.app.")) return {}
@@ -155,7 +155,7 @@ export const noCrossOwnerModuleImport: RuleModule = {
                 if (decoratorName(node) !== "Module" || node.expression.type !== "CallExpression") return
                 const metadata = node.expression.arguments[0]
                 if (metadata?.type !== "ObjectExpression") return
-                const imports = metadata.properties.find((item): item is TSESTree.Property => item.type === "Property" && !item.computed && keyName(item.key) === "imports")
+                const imports = metadata.properties.find((item): item is TSESTree.ObjectExpressionProperty => item.type === "Property" && !item.computed && keyName(item.key) === "imports")
                 if (imports?.value.type !== "ArrayExpression") return
                 for (const entry of imports.value.elements) {
                     const reference = entry ? importedModule(entry) : null
@@ -180,7 +180,7 @@ export const typedModuleDefinition: RuleModule = {
         },
     },
     create(context) {
-        if (isDeclarationFile(context.filename || context.getFilename())) return {}
+        if (isDeclarationFile(context.filename)) return {}
         return {
             NewExpression(node) {
                 if (node.callee.type !== "Identifier" || node.callee.name !== "ConfigurableModuleBuilder") return
@@ -207,7 +207,7 @@ export const staticModuleRegister: RuleModule = {
         },
     },
     create(context) {
-        if (isDeclarationFile(context.filename || context.getFilename())) return {}
+        if (isDeclarationFile(context.filename)) return {}
         return {
             ClassDeclaration(node) {
                 if (!isModuleClass(node)) return
@@ -244,7 +244,7 @@ export const noNewInjectable: RuleModule = {
         },
     },
     create(context) {
-        const filename = normalizePath(context.filename || context.getFilename())
+        const filename = normalizePath(context.filename)
         if (isDeclarationFile(filename) || isSpecFile(filename) || (hfsOf(context).slotOf(filename) ?? "").startsWith("be.tests.")) return {}
         const { checker, toTs } = typed(context)
         return {
@@ -270,7 +270,7 @@ export const noModuleLet: RuleModule = {
         },
     },
     create(context) {
-        if (isDeclarationFile(context.filename || context.getFilename())) return {}
+        if (isDeclarationFile(context.filename)) return {}
         const check = (node: Node): void => {
             if (node.type === "VariableDeclaration" && node.kind !== "const") context.report({ node, messageId: "mutable", data: { kind: node.kind } })
         }
@@ -296,7 +296,7 @@ export const oneModulePerFile: RuleModule = {
         },
     },
     create(context) {
-        if (isDeclarationFile(context.filename || context.getFilename())) return {}
+        if (isDeclarationFile(context.filename)) return {}
         let seen = 0
         return {
             ClassDeclaration(node) {
@@ -426,7 +426,7 @@ export const capabilityModuleShape: RuleModule = {
         },
     },
     create(context) {
-        const filename = normalizePath(context.filename || context.getFilename())
+        const filename = normalizePath(context.filename)
         if (isDeclarationFile(filename) || isSpecFile(filename)) return {}
         const scope = moduleFileOf(hfsOf(context), filename)
         if (!scope) return {}
@@ -502,7 +502,7 @@ export const moduleDefinitionRequired: RuleModule = {
         },
     },
     create(context) {
-        const filename = normalizePath(context.filename || context.getFilename())
+        const filename = normalizePath(context.filename)
         if (isDeclarationFile(filename) || isSpecFile(filename)) return {}
         const hfs = hfsOf(context)
         if (inTestWorld(hfs, filename)) return {}

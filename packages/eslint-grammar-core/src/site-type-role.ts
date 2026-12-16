@@ -41,7 +41,7 @@ export const siteTypeRole: Rule.RuleModule = defineRule({
     },
   },
   create(context) {
-    const file = context.filename || context.getFilename()
+    const file = context.filename
     if (!isProductSource(context) || isSiteFile(context, file)) return {}
     const reported = new Set<TSESTree.Node>()
     const report = (node: TSESTree.Node, role: string): void => {

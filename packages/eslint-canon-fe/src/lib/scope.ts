@@ -20,7 +20,7 @@ import type { AnyContext } from "./rule.ts"
  * @param {object} context - The ESLint rule context.
  * @returns {string | null} The slot id, or null when no slot owns the file.
  */
-export const slotOfFile = (context: AnyContext): string | null => hfsOf(context).slotOf(context.filename || context.getFilename())
+export const slotOfFile = (context: AnyContext): string | null => hfsOf(context).slotOf(context.filename)
 
 /**
  * True when the file being linted sits in one of the given slots.
@@ -35,7 +35,7 @@ export const inSlot = (context: AnyContext, ...ids: readonly string[]): boolean 
 }
 
 /** The filename a rule is linting. */
-export const fileOf = (context: AnyContext): string => context.filename || context.getFilename()
+export const fileOf = (context: AnyContext): string => context.filename
 
 /** The classification of the linted file from the slot view: `{ slot, root, bindings, kind?, role? }` or a no-slot status. */
 export const classOf = (context: AnyContext): HfsClassification => hfsOf(context).classify(fileOf(context))
@@ -123,7 +123,7 @@ export const stem = (filename: string): string => baseName(filename).replace(/\.
  * @returns {Array<object>} The ESTree identifiers that reference such a global as a value.
  */
 export const globalReferences = (context: AnyContext, names: ReadonlySet<string>): (TSESTree.Identifier | TSESTree.JSXIdentifier)[] => {
-  const sourceCode = context.sourceCode ?? context.getSourceCode()
+  const sourceCode = context.sourceCode
   const found: (TSESTree.Identifier | TSESTree.JSXIdentifier)[] = []
   const visit = (scope: TSESLint.Scope.Scope): void => {
     for (const reference of scope.references) {

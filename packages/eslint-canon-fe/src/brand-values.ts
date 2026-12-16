@@ -124,7 +124,7 @@ export const noRawBrandValue = defineRule({
   },
   create(context) {
     if (isContentFile(context)) return {}
-    const source = context.sourceCode || context.getSourceCode()
+    const source = context.sourceCode
     /** Values already reported through an owner, so a string reports once. */
     const claimed = new WeakSet<Node>()
 

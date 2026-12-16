@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.10 - 2026-12-16
+
+- Require ESLint `>=10` (`10.17.0`), align `@typescript-eslint/*` to `^8.76.0` and `typescript` to `5.9.3`, and read `context.filename` directly without legacy fallbacks.
+
 ## 0.64.9 - 2026-12-15
 
 - Read packaged knowledge and source phrases under plain StarCi schema identifiers.

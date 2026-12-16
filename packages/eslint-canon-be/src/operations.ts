@@ -473,7 +473,7 @@ const credentialGuardEvidence = (context: Context, method: TSESTree.MethodDefini
         const callee = decoratorCallee(decorator)
         if (!callee || !identityExport(context, callee, "Credential")) continue
         const options = decoratorArguments(decorator)[0]
-        const kind = options?.type === "ObjectExpression" ? options.properties.find((property): property is TSESTree.Property => property.type === "Property" && keyName(property.key) === "kind")?.value : null
+        const kind = options?.type === "ObjectExpression" ? options.properties.find((property): property is TSESTree.ObjectExpressionProperty => property.type === "Property" && keyName(property.key) === "kind")?.value : null
         if (kind?.type === "Literal" && typeof kind.value === "string" && kind.value !== "" && credentialGuardDeclared(context, callee)) return true
     }
     return false
@@ -495,7 +495,7 @@ export const restExceptionEvidence = (context: Context, method: TSESTree.MethodD
         if (isImportedFrom(context, callee, "@nestjs/common", "Redirect")) return true
         if (identityExport(context, callee, "Public")) {
             const options = decoratorArguments(decorator)[0]
-            const reason = options?.type === "ObjectExpression" ? options.properties.find((property): property is TSESTree.Property => property.type === "Property" && keyName(property.key) === "reason")?.value : null
+            const reason = options?.type === "ObjectExpression" ? options.properties.find((property): property is TSESTree.ObjectExpressionProperty => property.type === "Property" && keyName(property.key) === "reason")?.value : null
             if (reason?.type === "MemberExpression" && !reason.computed && REST_REASONS.has(keyName(reason.property)) && identityExport(context, reason.object, "PublicReason")) return true
         }
         if (isImportedFrom(context, callee, "@nestjs/common", "UseInterceptors") && decoratorArguments(decorator).some((argument) => argument.type === "CallExpression" && isImportedFrom(context, argument.callee, "@nestjs/platform-express", FILE_INTERCEPTORS))) return true

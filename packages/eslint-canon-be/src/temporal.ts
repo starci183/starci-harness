@@ -41,7 +41,7 @@ const importedName = (imported: TSESTree.Identifier | TSESTree.StringLiteral) =>
 
 /** The variable a name resolves to from `node`'s scope, or null when it is a global. */
 const variableOf = (context: Context, node: Node, name: string) => {
-    let scope: TSESLint.Scope.Scope | null = (context.sourceCode || context.getSourceCode()).getScope(node)
+    let scope: TSESLint.Scope.Scope | null = context.sourceCode.getScope(node)
     while (scope) {
         const found = scope.set.get(name)
         if (found) return found
@@ -89,7 +89,7 @@ export const noAmbientClock: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         if (isOwnedBy(hfs, filename, "platform", "clock") || inTestWorld(hfs, filename)) return {}
         const reportRoot = (node: Node, root: Root, member: string) => {
             if (!isAmbientRoot(context, root)) return

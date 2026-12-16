@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.28.12 - 2026-12-16
+
+- Require ESLint `>=10` (`10.17.0`), align `@typescript-eslint/*` to `^8.76.0` and `typescript` to `5.9.3`, and read `context.filename` and `context.sourceCode` directly without legacy fallbacks.
+
 ## 3.28.11 - 2026-12-16
 
 - Worker apps own message and queue transports (`composedBy: [worker]`) and background work (`BE_BACKGROUND_UNOWNED`); api apps serve doors only.

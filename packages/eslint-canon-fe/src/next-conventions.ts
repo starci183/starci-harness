@@ -274,7 +274,7 @@ export const noHardcodedRoute = defineRule({
   },
   create(context) {
     if (isRoutesModule(context)) return {}
-    const source = context.sourceCode ?? context.getSourceCode()
+    const source = context.sourceCode
     const report = (node: Node, text: string): void => context.report({ node, messageId: "route", data: { path: text } })
     return {
       JSXAttribute(node: TSESTree.JSXAttribute) {

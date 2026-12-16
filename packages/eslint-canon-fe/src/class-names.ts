@@ -21,7 +21,7 @@ const isCn = (node: Node | null | undefined): boolean => node?.type === "Identif
 
 const importedClassNames = (context: AnyContext): Set<string> => {
   const imports = new Set<string>()
-  const sourceCode = context.sourceCode || context.getSourceCode()
+  const sourceCode = context.sourceCode
   for (const statement of sourceCode.ast.body) {
     if (statement.type !== "ImportDeclaration" || statement.source.value !== "./classNames") continue
     for (const specifier of statement.specifiers) imports.add(specifier.local.name)

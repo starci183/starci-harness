@@ -71,7 +71,7 @@ export const noTypeAssertion = defineRule({
   },
   create(context) {
     if (!isProductSource(context)) return {}
-    const source = context.sourceCode ?? context.getSourceCode()
+    const source = context.sourceCode
     const report = (node: TSESTree.TSAsExpression | TSESTree.TSTypeAssertion): void =>
       context.report({ node, messageId: "assertion", data: { type: source.getText(node.typeAnnotation) } })
     return {

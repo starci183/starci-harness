@@ -221,7 +221,7 @@ export const propsFieldsReadonly = defineRule({
   },
   create(context) {
     if (!isProductSource(context)) return {}
-    const sourceCode = context.sourceCode || context.getSourceCode()
+    const sourceCode = context.sourceCode
     return {
       "Program:exit"(program) {
         const seen = new Set<unknown>()

@@ -52,7 +52,7 @@ export const noFrameworkLogger: RuleModule = {
   },
   create(context) {
     // the adapter of the port is the one place that may know how lines are written
-    if (isOwnedBy(hfsOf(context), context.filename || context.getFilename(), "platform", "logging")) return {}
+    if (isOwnedBy(hfsOf(context), context.filename, "platform", "logging")) return {}
     const framework = (node: Node): boolean => FRAMEWORK_LOGGERS.some((name) => isPackageType(context, node, name, FRAMEWORK_PACKAGE))
     return {
       ImportDeclaration(node) {
@@ -264,7 +264,7 @@ export const noDomainErrorLogged: RuleModule = {
     },
   },
   create(context) {
-    if (isOwnedBy(hfsOf(context), context.filename || context.getFilename(), "platform", "errors")) return {}
+    if (isOwnedBy(hfsOf(context), context.filename, "platform", "errors")) return {}
     return {
       CallExpression(node) {
         if (!isLoggerCall(context, node)) return

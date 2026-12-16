@@ -79,9 +79,9 @@ export const specNoSourceRead: RuleModule = {
         },
     },
     create(context) {
-        if (!/\.(?:e2e-)?spec\.[cm]?ts$/.test(basename(context.filename || context.getFilename()))) return {}
+        if (!/\.(?:e2e-)?spec\.[cm]?ts$/.test(basename(context.filename))) return {}
         const hfs = hfsOf(context)
-        const sourceCode = context.sourceCode || context.getSourceCode()
+        const sourceCode = context.sourceCode
         const namespaces = new Set<string>()
         const named = new Set<string>()
         return {
@@ -137,7 +137,7 @@ export const specTypedEntityManager: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         if (!/\.spec\.ts$/.test(basename(filename)) || /\.e2e-spec\.ts$/.test(basename(filename))) return {}
         const kit = hfs.ruleParams.specDoubles.kit
         const doubleType = (node: Node) => {

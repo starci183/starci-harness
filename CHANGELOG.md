@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.260 - 2026-12-16
+
+- Pin `eslint` to `10.17.0` across the stack, ESLint canon packages, and `@starci/hfs@6.17.85`.
+- Serve the release check solely through `starci app check --release`.
+- Align `contexts/hfs/slots.yaml` on `public.job_prune_by_kind` and keep HFS knowledge free of stale job-tick references.
+
 ## 1.1.0-alpha.259 - 2026-12-16
 
 - Add `@starci/bus` as the sole owner of `eventemitter2` and `nats` under `platform/event-bus` and `integrations/bus`.

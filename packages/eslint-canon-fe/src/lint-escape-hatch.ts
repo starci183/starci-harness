@@ -59,7 +59,7 @@ export const noInlineLintConfig = defineRule({
   },
   create(context) {
     if (!isGoverned(context)) return {}
-    const source = context.sourceCode || context.getSourceCode()
+    const source = context.sourceCode
     return {
       Program() {
         for (const comment of source.getAllComments()) {

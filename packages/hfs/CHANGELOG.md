@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.17.85 - 2026-12-16
+
+- Pin `eslint` to `10.17.0` and align `@starci/*` canon pins with their package manifests.
+- Keep idempotency knowledge and scaffold exports aligned with `JobPruneService`.
+
 ## 6.17.84 - 2026-12-16
 
 - Add the `server` back-end app kind (`be.app.server`) with explicit `transports` declarations, HTTP/background transport helpers, and `templates/be/image/server/Dockerfile`.

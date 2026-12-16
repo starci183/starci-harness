@@ -48,7 +48,7 @@ export const isContentFile = (context: AnyContext): boolean => {
 
 /** Walk every place prose can hide, and hand each to one check. */
 const proseVisitors = (context: AnyContext, report: (node: Node | Comment, text: string | null | undefined) => void): Listener => {
-  const source = context.sourceCode || context.getSourceCode()
+  const source = context.sourceCode
   return {
     Program() {
       for (const comment of source.getAllComments()) report(comment, comment.value)
@@ -94,7 +94,7 @@ export const requireExportJsdoc = defineRule({
     },
   },
   create(context) {
-    const source = context.sourceCode || context.getSourceCode()
+    const source = context.sourceCode
     const hasBlock = (node: Node): boolean => jsdocBefore(source, node) !== null
     const check = (node: TSESTree.ExportNamedDeclaration | TSESTree.ExportDefaultDeclaration): void => {
       const declaration = node.declaration

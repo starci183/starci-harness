@@ -581,7 +581,7 @@ export const readyReal: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         if (hfs.slotOf(filename) !== "be.transport.http") return {}
         return {
             "Program:exit"(program) {
@@ -684,7 +684,7 @@ export const healthSignals: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         if (appRoleOf(hfs, filename)?.entry !== "main.ts") return {}
         const app = hfs.apps.find((entry) => entry.name === hfs.classify(filename).bindings?.app)
         if (!app || !isHttpServingApp(app)) return {}
