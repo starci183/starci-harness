@@ -351,10 +351,8 @@ ruleParams:
         - platform/queue
       kafkajs:
         []
-      "@nestjs/schedule":
-        - platform/jobs
-      cron:
-        - platform/jobs
+      "@nestjs/schedule": []
+      cron: []
       eventemitter2: []
       setInterval:
         - platform/retry
@@ -831,7 +829,7 @@ ruleParams:
       - {name: public.job_resume, reason: "platform/jobs (add job): marks parked jobs resumed by id, build or sweep, jobs.sql (BE-RESILIENCE-2)"}
       - {name: public.job_awaiting_fix, reason: "platform/jobs (add job): the parked jobs, the owner's work items, jobs.sql (BE-RESILIENCE-2)"}
       - {name: public.job_prune_by_kind, reason: "platform/jobs (add job): delete bounded batches of completed jobs and their sent outbox rows under the retention window for each kind, jobs.sql"}
-      - {name: public.job_tick_claim, reason: "platform/jobs (add job): the once-per-minute claim of a scheduler tick, jobs.sql (R335)"}
+      - {name: public.job_tick_claim, reason: "platform/jobs (add job): the once-per-minute claim of a scheduler tick, jobs.sql"}
       - {name: public.queue_write, reason: "platform/queue (add queue): the outbox insert of queue-outbox.sql"}
       - {name: public.queue_waiting, reason: "platform/queue (add queue): the relay read FOR UPDATE SKIP LOCKED of queue-outbox.sql"}
       - {name: public.queue_mark_sent, reason: "platform/queue (add queue): the relay mark of queue-outbox.sql"}
@@ -2428,7 +2426,6 @@ slots:
     tests: none
     coverage: none
     composedBy:
-      - api
       - worker
     rules:
       - BE_BACKGROUND_UNOWNED
@@ -2938,7 +2935,7 @@ slots:
       Redis (backing: [redis]): the relay adds each committed outbox row with the outbox id as the
       job id, workers retry a transient failure with exponential backoff and platform/jobs parks a
       job a retry cannot fix as failed_awaiting_fix until it is resumed; the outbox table comes from a db migration, and a schedule
-      is a BullMQ job scheduler or a platform/jobs tick that writes one outbox row (R335)
+      is a BullMQ job scheduler that writes one outbox row
       (contexts/code/be/queues.yaml adapter)"
     requires:
       - index.ts
@@ -3074,7 +3071,6 @@ slots:
     tests: none
     coverage: none
     composedBy:
-      - api
       - worker
     rules:
       - BE_BACKGROUND_UNOWNED

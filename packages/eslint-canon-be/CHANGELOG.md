@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.29.0 - 2026-12-16
+
+- Worker apps own message and queue transports (`composedBy: [worker]`) and background work (`BE_BACKGROUND_UNOWNED`); api apps serve doors only.
+- Remove `jobs-scheduler-owner` (`R335`, `BE_JOBS_SCHEDULER_OWNER`) and forbid `@nestjs/schedule` and `cron` everywhere in `be` under `infra-import-owner` (`R90`).
+- Accept `cron` alongside `everyMs` on `QueueSchedulerDefinition` in app composition checks.
+
 ## 3.28.10 - 2026-12-16
 
 - Describe ambient id and clock rules in present tense.
