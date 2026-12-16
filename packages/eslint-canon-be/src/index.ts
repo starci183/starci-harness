@@ -238,12 +238,26 @@ export const starciBeConfig = async ({ hfs }: { hfs?: HfsView | null | undefined
 const withExtRules = (hfs: HfsView | null | undefined, side: "be" | "packages"): TSESLint.FlatConfig.ConfigArray =>
     hfs === null || hfs === undefined ? [] : (extEslintConfigs(hfs.repoRoot, side) as unknown as TSESLint.FlatConfig.ConfigArray)
 
-/** The levels a package is judged by: every rule of the be side but the project-graph rules, which judge the import graph of a side folder (the packages are not part of it). */
-const packageRecommended: Recommended = Object.fromEntries(Object.entries(recommended).filter(([name]) => !(name in projectGraphRecommended)))
+/**
+ * Back-end capability-ownership rules that structurally cannot be satisfied by a root workspace package
+ * (`tierOf(file) === "package"`, `ownerOf(file) === null` per `@starci/hfs/runtime/scripts/hfs/view.mjs`):
+ * standalone npm libraries and CLIs have no NestJS DI container (`platform/http`, `platform/retry`,
+ * `platform/config`, `be.integrations`, `be.app.cli` / `nest-commander`), and `packages/<pkg>/src/index.ts`
+ * is the package's public npm entrypoint rather than a `be/src/modules/` folder barrel.
+ * All five rules remain active at `"error"` on `starciBeConfig` (`be/`).
+ */
+const PACKAGE_EXCLUDED: ReadonlySet<string> = new Set([
+    "starci-be/infra-import-owner",
+    "starci-be/third-party-import-owner",
+    "starci-be/no-direct-env-read",
+    "starci-be/cli-owner",
+    "starci-be/no-folder-reexport",
+])
 
 /**
  * The flat config of the root workspace packages of an app (`packages/<pkg>/src/**` minus the front-end subpaths), for the managed root
- * `eslint.config.mjs`: `starciBePackagesConfig({ hfs: loadPackagesHfs(import.meta.url) })`. The same rules as `starciBeConfig`, over the package view.
+ * `eslint.config.mjs`: `starciBePackagesConfig({ hfs: loadPackagesHfs(import.meta.url) })`. The same rules as `starciBeConfig`, minus
+ * `projectGraphRecommended` and `PACKAGE_EXCLUDED`, over the package view.
  *
  * @param input - The package view of the app root.
  * @returns The flat config.
@@ -280,6 +294,14 @@ for (const entry of [
     Object.assign(rules, entry.rules)
     Object.assign(recommended, entry.recommended)
 }
+
+/**
+ * The levels a package is judged by: every rule of the be side (including appended A21/A06 registrations) except
+ * the project-graph rules (which judge a side folder's import graph) and `PACKAGE_EXCLUDED` (BE-side-only capability-ownership rules).
+ */
+const packageRecommended: Recommended = Object.fromEntries(
+    Object.entries(recommended).filter(([name]) => !(name in projectGraphRecommended) && !PACKAGE_EXCLUDED.has(name)),
+)
 
 // The result cache of `starci app check --gate lint` (contexts/project/check-cache.md) reads these two declarations of the installed canon.
 export { crossFileInputs } from "./lib/cross-file-inputs.ts"

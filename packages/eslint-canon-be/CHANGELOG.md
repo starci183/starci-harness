@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.28.13 - 2026-12-16
+
+- Exclude the five BE-side-only capability-ownership rules (`infra-import-owner`, `third-party-import-owner`, `no-direct-env-read`, `cli-owner`, `no-folder-reexport`) from `starciBePackagesConfig` (`tier === "package"`, `ownerOf(file) === null` per `@starci/hfs/runtime/scripts/hfs/view.mjs`), while keeping all five active at `error` on `starciBeConfig` (`be/`). Build `packageRecommended` after the appended A21/A06 registrations so `function-line-budget`, `edge-hardening`, `health-ready`, and `jwt-alg` are included.
+
 ## 3.28.12 - 2026-12-16
 
 - Require ESLint `>=10` (`10.17.0`), align `@typescript-eslint/*` to `^8.76.0` and `typescript` to `5.9.3`, and read `context.filename` and `context.sourceCode` directly without legacy fallbacks.
