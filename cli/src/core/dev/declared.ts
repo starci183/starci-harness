@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
 import { unitOrUndefined } from "../../shared/stack-units.js"
-import type { DevSyncSettings } from "../../harness/local-settings.js"
+import type { DevSyncSettings } from "../../harness/machines.js"
 
 /**
  * The native processes a dev environment of an app declares (`environments.<env>/<stack>.local.processes` of its .starcistacks/application-stacks.yaml), with
@@ -81,20 +81,12 @@ const normalized = (...parts: readonly string[]): string | undefined => {
     return out.join("/")
 }
 
-/** The paths an allowlist ignore file admits (`*` first, then only `!path` lines), relative to its context; undefined for any other ignore file. Pure. */
-export const admittedPaths = (ignore: string): string[] | undefined => {
-    const lines = ignore.split(/\r?\n/u).map((line) => line.trim()).filter((line) => line !== "" && !line.startsWith("#"))
-    if (lines[0] !== "*" || lines.length < 2 || !lines.slice(1).every((line) => line.startsWith("!"))) return undefined
-    // a glob admits what lies under its literal head: `!statics/**` and `!statics/` both admit statics/
-    return lines.slice(1).map((line) => line.slice(1).replace(/^\/+/u, "").split(/[*?[]/u)[0] ?? "")
-}
-
 /**
- * The paths each image the `env` compose builds is made from (`environments.<env>/<stack>.composeFiles` of the declaration, each under `.starcistacks/<env>/<stack>/`):
- * for every service with a `build`, its Dockerfile (relative to its context), the `<Dockerfile>.dockerignore` beside it or the context's `.dockerignore`,
- * and the context narrowed by an allowlist ignore file, else the whole context. `read` gives a file of the app by its relative path (undefined when
- * absent). Empty when the declaration or a compose file cannot be read. A change to one of these paths reaches the running stack only through `app stack
- * up`, whose `compose up --build` rebuilds the image (an object store's statics, say); no restart of a native process rebuilds it.
+ * The repo paths each service of the `env` compose consumes (`environments.<env>/<stack>.composeFiles` of the declaration, each under `.starcistacks/<env>/<stack>/`):
+ *   - a relative bind mount in `volumes` (such as `statics/` on `storage-init` or a compose service's config file);
+ *   - a `build` block (`PROJECT-STACKS-11`, a customised service image under `.starcistacks/images/<name>/`).
+ * `read` gives a tracked file of the app by its relative path (`undefined` for a folder or absent file). A change to one of these paths reaches the running
+ * stack through `app stack up`, and `only` is true when the path lies outside `be/` and `fe/` so no native process restarts for it.
  */
 export const declaredImageInputs = (read: (path: string) => string | undefined, env: string): ImageInput[] => {
     let doc: unknown
@@ -120,6 +112,16 @@ export const declaredImageInputs = (read: (path: string) => string | undefined, 
         const services = isRecord(compose) && isRecord(compose.services) ? compose.services : {}
         const folder = file.split("/").slice(0, -1).join("/")
         for (const [service, entry] of Object.entries(services)) {
+            if (isRecord(entry) && Array.isArray(entry.volumes)) {
+                for (const mount of entry.volumes) {
+                    const source = typeof mount === "string" ? mount.split(":")[0] : isRecord(mount) && mount.type === "bind" && typeof mount.source === "string" ? mount.source : undefined
+                    if (!source?.startsWith(".")) continue
+                    const mounted = normalized(folder, source)
+                    if (mounted === undefined) continue
+                    const target = mounted === "" ? "" : read(mounted) !== undefined ? mounted : `${mounted}/`
+                    found.push({ service, path: target, only: target !== "" && !target.startsWith("be/") && !target.startsWith("fe/") })
+                }
+            }
             const build = isRecord(entry) ? entry.build : undefined
             const contextOf = typeof build === "string" ? build : isRecord(build) && typeof build.context === "string" ? build.context : undefined
             if (contextOf === undefined || /^[a-z][a-z0-9+.-]*:\/\//iu.test(contextOf)) continue
@@ -130,10 +132,7 @@ export const declaredImageInputs = (read: (path: string) => string | undefined, 
             const under = (relative: string): string => (context === "" ? relative : `${context}/${relative}`)
             const beside = `${dockerfile}.dockerignore`
             const ignoreFile = read(beside) === undefined ? under(".dockerignore") : beside
-            const admitted = admittedPaths(read(ignoreFile) ?? "")
-            found.push({ service, path: dockerfile, only: true }, { service, path: ignoreFile, only: true })
-            if (admitted !== undefined) found.push(...admitted.map((relative) => ({ service, path: under(relative), only: true })))
-            else found.push({ service, path: context === "" ? "" : `${context}/`, only: context !== "" })
+            found.push({ service, path: dockerfile, only: true }, { service, path: ignoreFile, only: true }, { service, path: context === "" ? "" : `${context}/`, only: context !== "" })
         }
     }
     return found

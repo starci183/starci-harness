@@ -22,7 +22,6 @@ import { appAddVerb } from "./core/app/add.js"
 import { appCheckVerb } from "./core/app/check.js"
 import { appArtifactVerb } from "./core/app/artifact.js"
 import { appCiVerb } from "./core/app/ci.js"
-import { appCodemodVerb } from "./core/app/codemod.js"
 import { appStacksVerb } from "./core/app/stacks.js"
 import { appAuditVerb } from "./core/app/audit.js"
 import { auditCycleVerb, auditRunVerb, auditStatusVerb } from "./core/app/ui-audit.js"
@@ -39,7 +38,6 @@ import { appAlertsVerb } from "./core/app/alerts.js"
 import { appSecretVerb } from "./core/app/secret.js"
 import { appStackVerb } from "./core/app/stack.js"
 import { appSyncVerb } from "./core/app/sync.js"
-import { appUpgradeVerb } from "./core/app/upgrade.js"
 import { appSlotVerb } from "./core/app/slot.js"
 import { appWorldVerb } from "./core/app/world.js"
 import { projectParkVerb } from "./core/project/park.js"
@@ -113,6 +111,7 @@ import { hostDownVerb } from "./core/host/down.js"
 import { hostInstallVerb } from "./core/host/install.js"
 import { hostDoctorVerb } from "./core/host/doctor.js"
 import { hostUninstallVerb } from "./core/host/uninstall.js"
+import { osExecVerb } from "./core/os/exec.js"
 import { vpsDoctorVerb, vpsListVerb } from "./core/vps/read.js"
 import { vpsInstallVerb, vpsScanVerb, vpsVerifyVerb } from "./core/vps/install.js"
 import { vpsImportVerb, vpsPlanVerb, vpsSchemaVerb } from "./core/vps/placement.js"
@@ -195,7 +194,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     appCheckVerb,
     appArtifactVerb,
     appCiVerb,
-    appCodemodVerb,
     appStacksVerb,
     appCoverageVerb,
     appAuditVerb,
@@ -215,7 +213,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     appSlotVerb,
     appStackVerb,
     appSyncVerb,
-    appUpgradeVerb,
     appWorldVerb,
     seatStartVerb,
     projectRetireVerb,
@@ -290,6 +287,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     hostInstallVerb,
     hostDoctorVerb,
     hostUninstallVerb,
+    osExecVerb,
     vpsListVerb,
     vpsDoctorVerb,
     vpsAddVerb,

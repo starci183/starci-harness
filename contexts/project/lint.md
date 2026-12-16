@@ -290,7 +290,7 @@ factory asserts and no repository can change:
 - **warn, reported and counted, never failing:** a pure style rule, breaking which changes no behaviour and no boundary. The closed list is
   `STYLE` of `@starci/eslint-canon-be` lib/config.ts, each entry with its reason: `@typescript-eslint/array-type`, `require-export-jsdoc`,
   `require-enum-member-jsdoc`, `require-public-member-jsdoc`, `no-restated-name-jsdoc`, `no-version-in-name`, `no-default-export`. The front-end
-  canon has no style rule of its own (its one `warn`, the counting cohort `no-spacing-utility`, moves to error when its codemod lands);
+  canon has no style rule of its own (its one `warn`, the counting cohort `no-spacing-utility`, moves to error once apps adopt role props);
   formatting is Prettier's (`format` gate), never a lint rule.
 
 A rule joins `STYLE` only when its finding changes nothing a user or a module can observe; a rule that catches a bug never moves to warn, and

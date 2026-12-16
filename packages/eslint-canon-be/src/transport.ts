@@ -13,7 +13,7 @@ import ts from "typescript"
 import { walk } from "./lib/ast.ts"
 import { hfsOf } from "./lib/hfs.ts"
 import { decoratorArguments, decoratorCallee, importOf, isImportedFrom, moduleReferences } from "./lib/import-source.ts"
-import { isTransportSlot, KIND_DOOR_SLOTS, servesRest } from "./lib/transport-slots.ts"
+import { fileServedOnlyByRestApps, isTransportSlot, KIND_DOOR_SLOTS } from "./lib/transport-slots.ts"
 import { isPackageType, typeOrigins, typed } from "./lib/types.ts"
 import { operationRouteEvidence, restExceptionEvidence } from "./operations.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
@@ -406,9 +406,8 @@ export const restDoorNeedsAReason: RuleModule = {
         },
     },
     create(context) {
-        const hfs = hfsOf(context)
-        // A back end whose api apps declare contract rest serves controllers by default: the evidence is GraphQL's door rule (BE-TRANSPORT-1).
-        if (servesRest(hfs.apps)) return {}
+        // A back end (or app/feature) served exclusively by contract: "rest" apps serves controllers by default: the evidence is GraphQL's door rule (BE-TRANSPORT-1).
+        if (fileServedOnlyByRestApps(context)) return {}
         const declared = operationRouteEvidence(context)
         return {
             ClassDeclaration(node) {

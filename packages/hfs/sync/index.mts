@@ -25,11 +25,7 @@ import { coverageBar } from '../runtime/scripts/gates/sonar-gate.mjs';
 import { tierComponentId, tierScopes, type TierScope } from '../runtime/scripts/hfs/coverage-tiers.mjs';
 import { codecovPaths, coverageComponents, coverageScope, declaredPackageScopes, jestCoverage, packageComponents, packagesCoverage, sonarCoverageExclusions, type PackagesCoverage } from '../runtime/scripts/hfs/coverage-scope.mjs';
 import { restDoorVariables } from './rest-doors.mjs';
-import { declaredSidesEdits, type DeclarationEdit } from './declared-sides.mjs';
-import { grammarLintDependencyEdits } from './grammar-lint-dependency.mjs';
-import { devServicesUpgrade, STORAGE_IMAGE } from './dev-services.mjs';
-import { storageNeed, staticsFilesOnDisk } from '../runtime/scripts/lib/storage-need.mjs';
-import { APP_SCOPE, SIDES, declaredAppSides, loadSlotManifest, presenceOf, resolveAppDeclaration, sideDeclared, type ProjectSide, type RepoView } from '../runtime/scripts/hfs/slots.mjs';
+import { APP_SCOPE, SIDES, declaredAppSides, isHttpApp, loadSlotManifest, presenceOf, resolveAppDeclaration, sideDeclared, type ProjectSide, type RepoView } from '../runtime/scripts/hfs/slots.mjs';
 import type { AppRepo } from '../runtime/scripts/hfs/slot-app-view.mjs';
 import type { Slot, SlotManifest } from '../runtime/scripts/hfs/manifest-shape.mjs';
 import { declaredSlotEnabled } from '../runtime/scripts/hfs/declaration-slots.mjs';
@@ -45,10 +41,10 @@ import { isFile } from '../runtime/scripts/lib/fs-kind.mjs';
 import { readDeclaredSonarKey } from './sonar-key.mjs';
 import { NESTED_LOCK_STEP, nestedLockDrift, nestedLockFix, npmResolveLock, type NestedLockResult } from './nested-lock.mjs';
 import { RETIRED_GROUP, guardWrites, heldLines, isGuardedSource, type GuardedWrite } from './compile-guard.mjs';
-import { HARNESS_CHECK_COPIES, harnessCheckScriptEdits, looseCheckNotices } from './harness-checks.mjs';
+import { looseCheckNotices } from './harness-checks.mjs';
 import { readDeclaredStack, stackWorkflowVariables } from './stack-images.mjs';
 import type { ImageApp } from './stack-images.mjs';
-import { DB_DOCKERFILE, DB_IMAGE_APP, jobImageDockerfile, MC_IMAGE, RETIRED_DB_DOCKERFILE, STORAGE_DOCKERFILE, STORAGE_IMAGE_APP } from '../db/image.mjs';
+import { jobImageDockerfile, MC_IMAGE, STORAGE_IMAGE } from '../db/image.mjs';
 import { byCodeUnit } from '../report/order.mjs';
 import { isRuntimeExampleApp } from '../runtime/scripts/lib/runtime-example.mjs';
 import { BUILD_MODULES, ciWorkflowCommands } from './ci-commands.mjs';
@@ -111,10 +107,14 @@ type ParseYaml = (text: string) => any;
 /** The app's source facts sync renders from (appSource). */
 export interface AppSourceFacts {
   runtimeExample: boolean; files: string[]; read: (file: string) => string; workPresent: boolean; hasImage: (file: string) => boolean;
-  /** The project needs its own object store: statics/ holds a file, or its back end uses storage (storage-need.mts). Absent: the starter's yes. */
-  storageNeeded?: boolean;
   hasBrandStatics: boolean; // the repository holds statics/brand/, the shared brand a package bakes into its seed (package.static.from: ../../statics/brand/<name>)
   hasContracts: boolean; // the back end holds be/contracts/ (a back end that emits no contract has none)
+  /** True when the repository holds a root `db/` folder (migrations and bootstrap SQL). */
+  hasDb?: boolean;
+  /** True when the repository holds `.starcistacks/application-stacks.yaml`. */
+  hasStackManifest?: boolean;
+  /** Tracked seed folders under `.starcistacks/` (`.starcistacks/seeds` and `.starcistacks/<level>/<stack>/seeds`), sorted. */
+  cliSeedPaths?: readonly string[];
   /** The root workspace packages of the app: the names of the folders of packages/ that hold a package.json and a src/, sorted. */
   rootPackages?: readonly string[];
   /** The root packages whose `src/` holds a `*.spec.ts`, a subset of rootPackages: their specs run in the unit run, measured or not. */
@@ -127,7 +127,7 @@ export interface AppSourceFacts {
 }
 
 /**
- * The condition a slot's `managedWhen` names: `storage` (the project needs its own object store), `swarm` (some environment of the stack declaration runs
+ * The condition a slot's `managedWhen` names: `swarm` (some environment of the stack declaration runs
  * docker-swarm, the one runtime stack-deploy.yml deploys) or `k3s-ci` (some k3s environment declares deploy.auto, which k3s-deploy.yml deploys). Without source facts (a render of the declaration alone, a scaffold) the starter's facts hold: its
  * prod/app is a Swarm unit.
  */
@@ -135,8 +135,7 @@ const factHolds = (fact: string, source: AppSourceFacts | undefined): boolean =>
   // A stack the declaration does not decide (no declaration file, a hand-built stub) keeps the starter's Swarm workflow.
   if (fact === 'swarm') return source?.stack?.swarm !== false;
   // k3s-ci: some k3s environment declares deploy.auto (the one condition under which k3s-deploy.yml is rendered); the starter declares none.
-  if (fact === 'k3s-ci') return source?.stack?.k3sCi === true;
-  return fact !== 'storage' || source?.storageNeeded === true;
+  return fact === 'k3s-ci' && source?.stack?.k3sCi === true;
 };
 
 // mode: file = whole file, block = the marked block inside a file the app also writes to, scripts = the `scripts` block of
@@ -183,7 +182,7 @@ function slotTargets(slot: ManifestSlot, scope: string, hasTemplate: (name: stri
   if (!slot.profiles.includes(scope)) return [];
   // A slot whose managed files serve a side renders them only for a project that declares it (managedWhenSides, PROJECT-1).
   if ((slot.managedWhenSides ?? []).some(side => !declares(side))) return [];
-  // A slot whose managed files serve a condition (managedWhen: storage) renders them only for a project where it holds (storage-need.mts).
+  // A slot whose managed files serve a condition (managedWhen: swarm, k3s-ci) renders them only for a project where it holds.
   if ((slot.managedWhen ?? []).some(fact => !needs(fact))) return [];
   // An opt-in slot is rendered only for a repository that enables it (app.browser-config with `browser: true`).
   if (slot.presence === 'opt-in' && !enabled(slot)) return [];
@@ -261,12 +260,9 @@ function trailingNewline(text: string): string {
 }
 
 /**
- * The image an app's managed .starcistacks/images/db/Dockerfile is FROM (contexts/stack/pins.yaml images postgresql): the StarCi PostgreSQL
- * by digest, which already holds pgvector, pgmq and the contrib set, so the app's build adds nothing and reaches no package repository.
+ * The digest-pinned StarCi PostgreSQL image (contexts/stack/pins.yaml images postgresql), which already holds pgvector, pgmq and the contrib set.
  */
 export { DB_BASE_IMAGE };
-/** The local tag the development db container and the drift scratch database run, built from the app's .starcistacks/images/db/Dockerfile. */
-export const dbLocalImage = (project: string): string => `${project}-db:local`;
 /**
  * The digest-pinned image of an app's declared Redis, in every environment that runs it (R212): the Docker Official redis as is (contexts/stack/pins.yaml
  * images redis); the app's stack runs it with `--appendonly yes`.
@@ -424,8 +420,27 @@ export function appDefaultLocale(root: string): string | null {
   return null;
 }
 
-const readJson = (file: string): unknown => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } };
-const readStackDoc = (root: string, parse: ParseYaml | undefined): unknown => { try { return (parse ?? bundledParseYaml)(fs.readFileSync(path.join(root, '.starcistacks', 'application-stacks.yaml'), 'utf8')); } catch { return null; } };
+/** Tracked seed folders under `.starcistacks/` (shared `.starcistacks/seeds` and unit-scoped `.starcistacks/<level>/<stack>/seeds`), sorted. */
+function cliSeedPathsOf(root: string): string[] {
+  const stacksDir = path.join(root, '.starcistacks');
+  if (!fs.existsSync(stacksDir)) return [];
+  const found: string[] = [];
+  if (fs.existsSync(path.join(stacksDir, 'seeds'))) found.push('.starcistacks/seeds');
+  let levels: fs.Dirent[];
+  try { levels = fs.readdirSync(stacksDir, { withFileTypes: true }); } catch { return found; }
+  for (const level of levels) {
+    if (!level.isDirectory() || level.name === 'seeds' || level.name === 'images') continue;
+    let stacks: fs.Dirent[];
+    try { stacks = fs.readdirSync(path.join(stacksDir, level.name), { withFileTypes: true }); } catch { continue; }
+    for (const stack of stacks) {
+      if (!stack.isDirectory()) continue;
+      if (fs.existsSync(path.join(stacksDir, level.name, stack.name, 'seeds'))) {
+        found.push(`.starcistacks/${level.name}/${stack.name}/seeds`);
+      }
+    }
+  }
+  return found.sort(byCodeUnit);
+}
 
 export function appSource(root: string, { parseYaml, notices }: { parseYaml?: ParseYaml | undefined; notices?: string[] | undefined } = {}): AppSourceFacts {
   const files: string[] = [];
@@ -445,11 +460,10 @@ export function appSource(root: string, { parseYaml, notices }: { parseYaml?: Pa
       const scope = declaredPackageScopes((file) => { try { return fs.readFileSync(path.join(root, file), 'utf8'); } catch { return null; } })(folder);
       return scope === null ? [] : [[folder, scope]];
     })),
-    workPresent: fs.existsSync(path.join(root, '.starciwork')), hasContracts: fs.existsSync(path.join(root, 'be', 'contracts')), hasBrandStatics: fs.existsSync(path.join(root, 'statics', 'brand')), hasImage: (file: string) => isFile(path.join(root, file), { followLinks: false }),
+    workPresent: fs.existsSync(path.join(root, '.starciwork')), hasContracts: fs.existsSync(path.join(root, 'be', 'contracts')), hasBrandStatics: fs.existsSync(path.join(root, 'statics', 'brand')), hasDb: fs.existsSync(path.join(root, 'db')), hasStackManifest: isFile(path.join(root, '.starcistacks', 'application-stacks.yaml'), { followLinks: false }), cliSeedPaths: cliSeedPathsOf(root), hasImage: (file: string) => isFile(path.join(root, file), { followLinks: false }),
     stack: readDeclaredStack(root, { parseYaml }), quality: readDeclaredQuality(root, { parseYaml }),
     badges: readDeclaredBadges(root, { parseYaml, notices }),
     defaultLocale: appDefaultLocale(root),
-    storageNeeded: storageNeed({ staticsFiles: staticsFilesOnDisk(root), packageJson: readJson(path.join(root, 'package.json')), stack: readStackDoc(root, parseYaml) }).needed,
   };
 }
 
@@ -511,7 +525,7 @@ export function appScripts(app: ResolvedApp, source: Partial<Pick<AppSourceFacts
   const line = (name: string, command: string): string => `${JSON.stringify(name)}: ${JSON.stringify(command)},`;
   const be = app.sides.be.apps;
   const fe = app.sides.fe.apps;
-  const apis = be.filter(entry => entry.kind === 'api');
+  const apis = be.filter(isHttpApp);
   // Transpile only (the type check is the gate's, not the dev loop's), a 1s debounce so a merge that writes several files restarts once
   // on the whole tree, and an explicit watch list (be/src, be/apps and the dist of each root workspace package) so a file the api had not
   // loaded yet, or a rebuilt package, restarts it too; ts-node-dev alone watches only the files it already required.
@@ -556,23 +570,16 @@ function imageEntries(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'ha
   return [...app.sides.be.apps.filter(entry => entry.kind !== CLIENT_CLI_KIND).map((entry): ImageEntry => ({ side: 'be', entry })), ...frontend.map((entry): ImageEntry => ({ side: 'fe', entry }))];
 }
 
-/** The apps images.yml builds (one matrix entry per declared app): name and Dockerfile, be then fe, then an app's db image. */
-export function imageApps(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'hasImage' | 'storageNeeded'>> | undefined, declared: readonly { app: string }[] = [], jobs: readonly string[] = []): ImageApp[] {
-  // An app that has statics/ or needs object storage also ships its own MinIO image (slot app.storage.image, PROJECT-STATICS-5); so does one whose
-  // deploy block names the storage image (`deploy.images.<service>: {app: storage}`), so statics/ ships through the normal release, never a hand-pinned digest.
-  const named = declared.some(image => image.app === STORAGE_IMAGE_APP);
-  const storage = source?.storageNeeded === true || named ? [{ name: STORAGE_IMAGE_APP, file: STORAGE_DOCKERFILE }] : [];
-  const db = [{ name: DB_IMAGE_APP, file: DB_DOCKERFILE }, ...storage];
-  // A job-only stack image (`images.jobs`, e.g. the migrate image a Helm Job runs) is built and published like the others and is no Swarm service.
+/** The apps images.yml builds (one matrix entry per declared app or job image): name and Dockerfile, be then fe, then job images. */
+export function imageApps(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'hasImage'>> | undefined, jobs: readonly string[] = []): ImageApp[] {
+  // A job-only stack image (`images.jobs`, e.g. migrate or static-assets) is built and published like the others and is no Swarm service.
   const jobImages = jobs.map((name): ImageApp => ({ name, file: jobImageDockerfile(name), job: true }));
-  return [...imageEntries(app, source).map(image => ({ name: image.entry.name, file: dockerfilePath(image.side, image.entry.name) })), ...db, ...jobImages];
+  return [...imageEntries(app, source).map(image => ({ name: image.entry.name, file: dockerfilePath(image.side, image.entry.name) })), ...jobImages];
 }
 
-/** The Dockerfile of the app a deploy image names (be first, then fe, then an app's db image); an app hfs.json does not declare cannot be built by the managed workflow. */
+/** The Dockerfile of the app a deploy image names (job images first, then be and fe); an app hfs.json does not declare cannot be built by the managed workflow. */
 function stackDockerfile(app: ResolvedApp, name: string, jobs: readonly string[] = []): string {
   if (jobs.includes(name)) return jobImageDockerfile(name);
-  if (name === DB_IMAGE_APP) return DB_DOCKERFILE;
-  if (name === STORAGE_IMAGE_APP) return STORAGE_DOCKERFILE;
   const side = (['be', 'fe'] as const).find(which => app.sides[which].apps.some(entry => entry.name === name));
   if (!side) throw new SyncError('HFS_SYNC_STACK_IMAGE', `deploy.images names the app ${name}, which hfs.json does not declare under be or fe`);
   return dockerfilePath(side, name);
@@ -581,14 +588,14 @@ function stackDockerfile(app: ResolvedApp, name: string, jobs: readonly string[]
 /** The apps images.yml builds; every deploy image must name one of them (an app hfs.json does not declare cannot be built by the managed workflow). */
 export function deployableApps(app: ResolvedApp, source: Partial<Pick<AppSourceFacts, 'hasImage'>> | undefined, stack: { images: readonly { app: string; image?: string }[]; jobImages?: readonly string[] }): ImageApp[] {
   for (const image of stack.images) stackDockerfile(app, image.app, stack.jobImages);
-  const apps = imageApps(app, source, stack.images, stack.jobImages);
+  const apps = imageApps(app, source, stack.jobImages);
   // A variant (`deploy.images.<service>.image`, a name other than its app's) is one more matrix entry: the app's Dockerfile, built with the variant's own values.
   const variants = stack.images.filter((image) => image.image !== undefined && image.image !== image.app && !apps.some((entry) => entry.name === image.image))
     .map((image): ImageApp => ({ name: image.image as string, file: stackDockerfile(app, image.app, stack.jobImages) }));
   return [...apps, ...[...new Map(variants.map((entry) => [entry.name, entry])).values()]];
 }
 
-const IMAGE_TEMPLATE: Readonly<Record<string, string>> = Object.freeze({ api: 'be/image/api', worker: 'be/image/worker', cli: 'be/image/cli', next: 'fe/image/next' });
+const IMAGE_TEMPLATE: Readonly<Record<string, string>> = Object.freeze({ api: 'be/image/api', worker: 'be/image/worker', server: 'be/image/server', cli: 'be/image/cli', next: 'fe/image/next' });
 
 /**
  * The Dockerfile of every declared app, [{ path, content }] (app-relative): written once by starci app scaffold from templates/<side>/image/<kind>
@@ -596,7 +603,7 @@ const IMAGE_TEMPLATE: Readonly<Record<string, string>> = Object.freeze({ api: 'b
  * them and the be contracts only when the fe side reads them and the back end holds them (`source.hasContracts`: a back end that emits no
  * contract has no be/contracts/, and a COPY of a missing folder fails the image build), so each COPY names a folder the app has.
  */
-export function imageFiles(app: ResolvedApp, source?: Partial<Pick<AppSourceFacts, 'hasImage' | 'hasContracts' | 'hasBrandStatics'>>): { path: string; content: string }[] {
+export function imageFiles(app: ResolvedApp, source?: Partial<Pick<AppSourceFacts, 'hasImage' | 'hasContracts' | 'hasBrandStatics' | 'hasDb' | 'hasStackManifest' | 'cliSeedPaths'>>): { path: string; content: string }[] {
   const side = app.sides.fe;
   const contracts = (side.reads ?? []).includes('be/contracts/') && source?.hasContracts === true;
   const inputs = [...(opensPackages(side) ? ['fe/packages'] : []), ...(contracts ? ['be/contracts'] : [])];
@@ -607,11 +614,18 @@ export function imageFiles(app: ResolvedApp, source?: Partial<Pick<AppSourceFact
   // hfs.json marks the repository root, the only place a package may read a shared folder from, so every image build holds it, and statics/brand when the repository
   // has it: the canon root inputs R461 (rules/image-inputs.mts) asks of every image that builds a workspace.
   const copyRootInputs = IMAGE_ROOT_INPUTS.filter(input => input === 'hfs.json' || source?.hasBrandStatics === true).map(input => `COPY ${input} ${input}\n`).join('');
+  // Runtime inputs for the cli image: stack manifest, db migrations/bootstrap, and tracked SQL seed folders present on disk.
+  const cliRuntimeInputs = [
+    ...(source?.hasStackManifest === true ? ['.starcistacks/application-stacks.yaml'] : []),
+    ...(source?.hasDb === true ? ['db'] : []),
+    ...(source?.cliSeedPaths ?? []),
+  ];
+  const copyCliRuntimeInputs = cliRuntimeInputs.map(input => `COPY --chown=node:node ${input} ${input}`).join('\n');
   // Rendering a new file cannot depend on its existence. CI still discovers only images already on disk.
   const entries = imageEntries(app, { hasImage: () => true }).map(({ side: which, entry: item }) => ({ side: which, item }));
   return entries.map(({ side: which, item }) => {
     const template = IMAGE_TEMPLATE[item.kind];
-    const vars: Record<string, string> = { project: app.project, app: item.name, nodeImage: NODE_IMAGE, port: DEFAULT_PORT, copyInputs, copyBeInputs, copyRootInputs };
+    const vars: Record<string, string> = { project: app.project, app: item.name, nodeImage: NODE_IMAGE, port: DEFAULT_PORT, copyInputs, copyBeInputs, copyRootInputs, copyCliRuntimeInputs };
     return { path: dockerfilePath(which, item.name), content: render(readBundled(`${template}/Dockerfile`), vars) };
   });
 }
@@ -708,10 +722,8 @@ export function variables(app: ResolvedApp, scope: string, presets: Presets | nu
     project: app.project,
     appBinary: APP_BINARY,
     appScripts: appScripts(app, source),
-    // An app's own database runs in development as one container of the image its .starcistacks/images/db/Dockerfile builds.
-    dbImage: dbLocalImage(app.project),
+    // Backing service images run directly from their digest-pinned StarCi builds.
     dbBaseImage: DB_BASE_IMAGE,
-    // The managed .starcistacks/images/storage/Dockerfile (slot app.storage.image): the pinned MinIO and the StarCi mc client copied from its pinned image.
     minioImage: STORAGE_IMAGE,
     mcImage: MC_IMAGE,
     // An app's declared Redis (sides.be.backing, R212) runs in development as one container of its pinned image.
@@ -951,33 +963,17 @@ export async function renderRepo(root: string, { presets, parseYaml, notices, ma
   return { hfs, targets: renderTargets(hfs, installed, { sonarKey, manifest, source: settled }) };
 }
 
-/** The folders an app's sync retires: the generated Supabase row types nothing reads any more. */
-const RETIRED_DIRS = Object.freeze(['supabase/types']);
-/** The files the sync of an app retires, each with the reason the dry run prints. */
-const RETIRED_FILES: Readonly<Record<string, string>> = Object.freeze({
-  '.github/workflows/e2e.yml': 'no workflow runs a world layer (R12): the e2e specs run only on request, on the local machine (npm run test:e2e)',
-  // PROJECT-GALLERY-1: since hfs 6.13.33 the managed gallery/ is a thin config over @starci/gallery; the three files an earlier render wrote under gallery/src go.
-  ...Object.fromEntries(['main.js', 'explain.js', 'style.css'].map(name => [`gallery/src/${name}`, 'the gallery app is the published @starci/gallery since hfs 6.13.33; gallery/ holds only its config (vite.config.js, package.json, index.html, README.md)'])),
-});
-/** The files an app's sync retires beside those above, each with the reason the dry run prints. */
-const APP_RETIRED_FILES: Readonly<Record<string, string>> = Object.freeze({
-  [RETIRED_DB_DOCKERFILE]: `the db image moved to ${DB_DOCKERFILE}`,
-  'be/src/modules/domain/identity/persistence/entities/auth-user.entity.ts': 'the sign-in reaches accounts through the account doors (be/src/modules/domain/identity/persistence/account-doors.port.ts); the application role holds no grant on schema auth',
-  'be/src/modules/domain/identity/persistence/entities/auth-identity.entity.ts': 'the sign-in reaches accounts through the account doors (be/src/modules/domain/identity/persistence/account-doors.port.ts); the application role holds no grant on schema auth',
-  '.github/workflows/db-deploy.yml': 'the stack deploy migrates the database (a verified backup, the expand migrations before the services, the contract migrations after the accept)',
-  ...HARNESS_CHECK_COPIES,
-});
 /** The managed files an app keeps only while a condition holds (a `managedWhen` slot): without it sync retires them, each with the reason the dry run prints. */
 const STACK_DEPLOY_WORKFLOW = '.github/workflows/stack-deploy.yml';
 const SWARM_RETIRED_REASON = 'no environment of .starcistacks/application-stacks.yaml runs docker-swarm, the one runtime stack-deploy.yml deploys (a k3s environment deploys through k3s-deploy.yml)';
 const K3S_DEPLOY_WORKFLOW_PATH = '.github/workflows/k3s-deploy.yml';
 const K3S_RETIRED_REASON = 'no k3s environment of .starcistacks/application-stacks.yaml declares deploy.auto, the one deploy k3s-deploy.yml runs (it is rolled by starci app stack deploy)';
-/** Why a retired file goes: a retired file's own reason, else the folder's. */
-const retiredReason = (file: string): string => (file === STACK_DEPLOY_WORKFLOW ? SWARM_RETIRED_REASON : file === K3S_DEPLOY_WORKFLOW_PATH ? K3S_RETIRED_REASON : RETIRED_FILES[file] ?? APP_RETIRED_FILES[file] ?? 'an app generates no Supabase database types');
+/** Why a conditional managed file goes when its `managedWhen` condition no longer holds. */
+const retiredReason = (file: string): string => (file === STACK_DEPLOY_WORKFLOW ? SWARM_RETIRED_REASON : K3S_RETIRED_REASON);
 
 /**
- * The app-relative retired files, and files of the retired folders of an app, that still exist under `root`; sync --execute deletes them, the dry run reports them.
- * `swarm` false (no docker-swarm environment declared) retires stack-deploy.yml too, and `k3sCi` false (no k3s environment with deploy.auto) k3s-deploy.yml.
+ * The app-relative conditional managed files that still exist under `root` when their `managedWhen` condition no longer holds;
+ * sync --execute deletes them, the dry run reports them. `swarm` false retires stack-deploy.yml, and `k3sCi` false retires k3s-deploy.yml.
  */
 export function retiredFiles(root: string, { swarm = true, k3sCi = false }: { swarm?: boolean; k3sCi?: boolean } = {}): string[] {
   const found: string[] = [];
@@ -988,9 +984,6 @@ export function retiredFiles(root: string, { swarm = true, k3sCi = false }: { sw
     if (stat.isDirectory()) for (const name of fs.readdirSync(full).sort(byCodeUnit)) walk(`${rel}/${name}`);
     else found.push(rel);
   };
-  for (const file of Object.keys(RETIRED_FILES)) walk(file);
-  for (const dir of RETIRED_DIRS) walk(dir);
-  for (const file of Object.keys(APP_RETIRED_FILES)) walk(file);
   if (!swarm) walk(STACK_DEPLOY_WORKFLOW);
   if (!k3sCi) walk(K3S_DEPLOY_WORKFLOW_PATH);
   return found;
@@ -1005,33 +998,6 @@ export function guardedWrites(root: string, targets: readonly RenderedTarget[], 
     return { path: target.path, group: target.group ?? target.path, text: writtenContent(target, fs.existsSync(file) ? lf(fs.readFileSync(file, 'utf8')) : '') };
   });
   return [...writes, ...retired.map((file): GuardedWrite => ({ path: file, group: RETIRED_GROUP, text: null }))];
-}
-
-/** The starter statics/.gitkeep: the storage image copies statics/, so an app that needs storage and has no folder gets it (PROJECT-STATICS-1). */
-function staticsStarterEdits(root: string, read: (relative: string) => string | null): DeclarationEdit[] {
-  if (fs.existsSync(path.join(root, 'statics'))) return [];
-  const needed = storageNeed({ staticsFiles: [], packageJson: readJson(path.join(root, 'package.json')), stack: readStackDoc(root, undefined) }).needed;
-  return needed && read('hfs.json') !== null ? [{ path: 'statics/.gitkeep', reason: 'the storage image copies statics/, the folder of the repo-owned media (PROJECT-STATICS-1)', content: '' }] : [];
-}
-
-/** The edits sync makes to an existing app's own declarations, one per file in order (a later edit of a file builds on the earlier), and the notices of what it left. */
-export function upgradeEdits(root: string): { edits: DeclarationEdit[]; notices: string[] } {
-  const edits = new Map<string, DeclarationEdit>();
-  for (const edit of declaredSidesEdits(root)) edits.set(edit.path, edit);
-  const read = (relative: string): string | null => {
-    const pending = edits.get(relative);
-    if (pending) return pending.content;
-    try { return fs.readFileSync(path.join(root, relative), 'utf8'); } catch { return null; }
-  };
-  const services = devServicesUpgrade(root, read);
-  // Each producer reads the files as the earlier ones left them (two edits of package.json build on each other).
-  const producers: (() => DeclarationEdit[])[] = [() => services.edits, () => staticsStarterEdits(root, read), () => harnessCheckScriptEdits(read), () => grammarLintDependencyEdits(read)];
-  for (const produce of producers) for (const edit of produce()) {
-    const earlier = edits.get(edit.path);
-    edits.set(edit.path, earlier ? { path: edit.path, reason: `${earlier.reason}; ${edit.reason}`, content: edit.content } : edit);
-  }
-  // A check the app keeps outside ext/checks/ is named with the declaration to add, never moved (harness-checks.mts looseCheckNotices).
-  return { edits: [...edits.values()], notices: [...services.notices, ...looseCheckNotices(root)] };
 }
 
 /** `starci app sync [--execute] [--cwd <dir>]` at the app root: the dry run reports drift, --execute writes; returns 0 clean, 1 drift, 2 usage. */
@@ -1082,12 +1048,7 @@ export async function runSync(argv: string[], { cwd = process.cwd(), out = (line
   const { write, cwdAt } = options;
   const root = cwdAt >= 0 ? path.resolve(cwd, argv[cwdAt + 1] as string) : cwd;
   try {
-    // An app that predates the declared sides gets them first (R399): hfs.json and the stack declaration, which the render then reads. Then
-    // its dev environments get the starter's dev services and the compose ports of their base port (R389), on top of the sides edit.
-    const { edits: declared, notices: upgradeNotices } = upgradeEdits(root);
-    for (const notice of upgradeNotices) out(notice);
-    if (write) for (const edit of declared) { fs.mkdirSync(path.dirname(path.join(root, edit.path)), { recursive: true }); fs.writeFileSync(path.join(root, edit.path), edit.content); out(`wrote ${edit.path} (${edit.reason})`); }
-    else for (const edit of declared) out(`HFS_SYNC_DRIFT ${edit.path}: ${edit.reason}; run "npx --no-install starci app sync --execute"`);
+    for (const notice of looseCheckNotices(root)) out(notice);
     const notices: string[] = [];
     const { targets } = await renderRepo(root, { presets, parseYaml, notices });
     const stackFacts = readDeclaredStack(root, { parseYaml });
@@ -1101,9 +1062,7 @@ export async function runSync(argv: string[], { cwd = process.cwd(), out = (line
       const removed = retired.filter(file => !holds.has(file));
       for (const file of written) out(`wrote ${file}`);
       for (const file of removed) { fs.rmSync(path.join(root, file)); out(`removed ${file} (retired)`); }
-      // The folder a retired file leaves empty goes too (gallery/src): git keeps no empty folder, and an empty one is a stray path in the tree.
       for (const dir of new Set(removed.map(file => path.posix.dirname(file)))) if (dir !== '.' && fs.existsSync(path.join(root, dir)) && !fs.readdirSync(path.join(root, dir)).length) fs.rmdirSync(path.join(root, dir));
-      for (const dir of RETIRED_DIRS) if (removed.length && fs.existsSync(path.join(root, dir)) && !fs.readdirSync(path.join(root, dir)).length) fs.rmdirSync(path.join(root, dir));
       // A managed sub-package whose package.json the render changed keeps no stale lockfile: npm resolves it again (the lockfile beside it is judged, not created).
       let lockFailed = 0;
       for (const item of nestedLockDrift(root, targets.map(target => target.path))) {
@@ -1116,7 +1075,7 @@ export async function runSync(argv: string[], { cwd = process.cwd(), out = (line
       out(`starci app sync: ${written.length} written, ${free.length - written.length} already in sync${holds.size ? `, ${holds.size} held` : ''}`);
       return held.length || lockFailed ? 1 : 0;
     }
-    return Math.max(reportSyncCheck(root, targets, out, retired), declared.length ? 1 : 0);
+    return reportSyncCheck(root, targets, out, retired);
   } catch (error) {
     if (!(error instanceof SyncError)) throw error;
     out(error.message);

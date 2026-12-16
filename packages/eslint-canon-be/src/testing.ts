@@ -86,7 +86,7 @@ export const noCallOnlySpec: RuleModule = {
     },
   },
   create(context) {
-    if (!isUnitSpec(context.filename || context.getFilename())) return {}
+    if (!isUnitSpec(context.filename)) return {}
     let assertions = 0
     let callAssertions = 0
     const seen = new Set<string>()
@@ -141,7 +141,7 @@ export const unitTestColocated: RuleModule = {
     },
   },
   create(context) {
-    const filename = context.filename || context.getFilename()
+    const filename = context.filename
     const name = baseOf(filename)
     const hfs = hfsOf(context)
     if (/\.d\.[cm]?ts$/.test(name)) return {}
@@ -213,7 +213,7 @@ export const e2eAssertsPersistedState: RuleModule = {
     },
   },
   create(context) {
-    if (!isE2eSpec(context.filename || context.getFilename())) return {}
+    if (!isE2eSpec(context.filename)) return {}
     let readsState = false
     return {
       MemberExpression(node) {
@@ -248,7 +248,7 @@ export const noModelCallInE2e: RuleModule = {
     },
   },
   create(context) {
-    const filename = context.filename || context.getFilename()
+    const filename = context.filename
     if (!isE2eSpec(filename)) return {}
     return {
       ImportDeclaration(node) {

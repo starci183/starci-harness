@@ -32,7 +32,7 @@ export const jwtAlgPinned: RuleModule = {
         messages: { pinned: "{{detail}}" },
     },
     create(context) {
-        if (isDeclarationFile(context.filename || context.getFilename())) return {}
+        if (isDeclarationFile(context.filename)) return {}
         const { checker, toTs } = typed(context)
         return {
             CallExpression(node) {

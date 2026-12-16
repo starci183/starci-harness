@@ -1,0 +1,46 @@
+{{- $releaseNamespace := include "common.names.namespace" . }}
+CHART NAME: {{ .Chart.Name }}
+CHART VERSION: {{ .Chart.Version }}
+APP VERSION: {{ .Chart.AppVersion }}
+
+** Please be patient while the chart is being deployed **
+
+{{- if .Values.diagnosticMode.enabled }}
+The chart has been deployed in diagnostic mode. All probes have been disabled and the command has been overwritten with:
+
+  command: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.command "context" $) | nindent 4 }}
+  args: {{- include "common.tplvalues.render" (dict "value" .Values.diagnosticMode.args "context" $) | nindent 4 }}
+
+Get the list of pods by executing:
+
+  kubectl get pods --namespace {{ $releaseNamespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
+
+{{- else }}
+
+NATS can be accessed on the following DNS name from within your cluster:
+
+    nats://{{ include "common.names.fullname" . }}.{{ $releaseNamespace }}.svc.{{ .Values.clusterDomain }}:{{ .Values.service.ports.client }}
+
+HTTP monitoring endpoint:
+
+    http://{{ include "common.names.fullname" . }}.{{ $releaseNamespace }}.svc.{{ .Values.clusterDomain }}:{{ .Values.service.ports.monitoring }}
+
+{{- if .Values.jetstream.enabled }}
+JetStream is enabled; store directory is {{ .Values.jetstream.storeDir }} on {{ .Values.persistence.path }}{{ if not .Values.persistence.enabled }} (emptyDir, lost on restart){{ end }}.
+{{- end }}
+
+{{- if and .Values.networkPolicy.enabled (not .Values.networkPolicy.allowExternal) }}
+
+NetworkPolicy restricts access to pods labeled `{{ .Values.networkPolicy.clientLabelKey | default "nats-client" }}: "true"`.
+{{- end }}
+
+{{- if .Values.auth.enabled }}
+
+Credentials are NOT managed by this chart. The auth token is read from key "{{ include "nats.secretTokenKey" . }}" of Secret "{{ include "nats.secretName" . }}".
+{{- end }}
+{{- end }}
+
+{{- include "nats.validateValues" . }}
+{{- include "common.warnings.resources" (dict "sections" (list "") "context" $) }}
+{{- include "common.warnings.modifiedImages" (dict "images" (list .Values.image) "context" $) }}
+{{- include "common.errors.insecureImages" (dict "images" (list .Values.image) "context" $) }}

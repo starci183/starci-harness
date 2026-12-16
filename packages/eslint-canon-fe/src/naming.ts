@@ -19,6 +19,22 @@ import { inSlot, roleOfFile } from "./lib/scope.ts"
 /** Parents that make a function declaration module-level rather than nested. */
 const MODULE_LEVEL_PARENTS = new Set(["Program", "ExportNamedDeclaration", "ExportDefaultDeclaration"])
 
+/** Name of a module-level `TSDeclareFunction` overload signature, or null. */
+const overloadNameOf = (statement: TSESTree.ProgramStatement): string | null => {
+  if (statement.type === "TSDeclareFunction") return statement.id?.name ?? null
+  if (
+    (statement.type === "ExportNamedDeclaration" || statement.type === "ExportDefaultDeclaration") &&
+    statement.declaration?.type === "TSDeclareFunction"
+  ) {
+    return statement.declaration.id?.name ?? null
+  }
+  return null
+}
+
+/** Whether a function declaration is an `asserts` return type predicate (arrow functions cannot express this without an explicit const annotation). */
+const isAssertsPredicate = (node: TSESTree.FunctionDeclaration): boolean =>
+  node.returnType?.typeAnnotation.type === "TSTypePredicate" && node.returnType.typeAnnotation.asserts === true
+
 // -- NAMING-1 --------------------------------------------------------------------------------------
 
 /** A module-level function is an arrow const, so nothing exists before the line that declares it. */
@@ -32,10 +48,20 @@ export const preferArrowExport = defineRule({
     },
   },
   create(context) {
+    const overloadedNames = new Set<string>()
     return {
+      Program(program) {
+        for (const statement of program.body) {
+          const name = overloadNameOf(statement)
+          if (name) overloadedNames.add(name)
+        }
+      },
       FunctionDeclaration(node) {
         const parent = node.parent && node.parent.type
         if (!MODULE_LEVEL_PARENTS.has(parent)) return
+        if (node.generator) return
+        if (node.id && overloadedNames.has(node.id.name)) return
+        if (isAssertsPredicate(node)) return
         context.report({
           node: node.id || node,
           messageId: "fn",

@@ -1,41 +1,16 @@
-// image.mts - the one name of an app's db image (slot app.db.image):
-// the managed .starcistacks/images/db/Dockerfile builds it, `deploy.images.db` of .starcistacks/application-stacks.yaml names it as app
-// `db`, and the stack build, the images and stack-deploy workflows, the local db container, the drift scratch database and the squash
-// replay all build that one file. db/ keeps only schema and data (migrations, bootstrap, seed).
-
-/** The image app name a deploy block gives the db service. */
-export const DB_IMAGE_APP = 'db';
-/** The build context of the db image, app-relative: the folder of its Dockerfile, which copies nothing from it. */
-export const DB_IMAGE_CONTEXT = '.starcistacks/images/db';
-/** The managed Dockerfile of the db image, app-relative. */
-export const DB_DOCKERFILE = `${DB_IMAGE_CONTEXT}/Dockerfile`;
-/** Where the db image's Dockerfile lived before it moved into the stacks; `starci app sync --execute` removes it. */
-export const RETIRED_DB_DOCKERFILE = 'db/Dockerfile';
+// Digest-pinned backing services shared by local stacks, scratch databases and deployed stacks.
 
 /** The managed Dockerfile of a job-only stack image (`images.jobs` of the stack declaration), app-relative: `.starcistacks/images/<name>/Dockerfile`. */
 export const jobImageDockerfile = (name: string): string => `.starcistacks/images/${name}/Dockerfile`;
 
-// The storage image (slot app.storage.image, PROJECT-STATICS-2): the managed .starcistacks/images/storage/Dockerfile of an app that has statics/ or
-// whose back end needs object storage. Unlike the db image its build context is the APP ROOT, so statics/ is reachable; the Dockerfile-specific
-// ignore file beside it (Dockerfile.dockerignore) admits statics/ only, so no other file of the repository can enter the image.
-/** The image app name a deploy block gives the storage service. */
-export const STORAGE_IMAGE_APP = 'storage';
-/** The folder of the storage image's managed files, app-relative. */
-export const STORAGE_IMAGE_DIR = '.starcistacks/images/storage';
-/** The managed Dockerfile of the storage image, app-relative. */
-export const STORAGE_DOCKERFILE = `${STORAGE_IMAGE_DIR}/Dockerfile`;
-/** The local tag the development storage container runs, built from the app's .starcistacks/images/storage/Dockerfile. */
-export const storageLocalImage = (project: string): string => `${project}-storage:local`;
-/**
- * The StarCi `mc` client image by digest (contexts/stack/pins.yaml images mc, the harness images/sources.json `mc`): MinIO publishes no mc image,
- * so it is built from its pinned release source once, and the storage image copies /usr/bin/mc from it.
- */
+/** The StarCi MinIO server and its separate provisioning client (contexts/stack/pins.yaml images minio and mc). */
+export const STORAGE_IMAGE = 'ghcr.io/starci183/minio:RELEASE.2025-10-15T17-29-55Z-starci.2@sha256:0b365441aab4784a0bbfe3190a6be62d7cc1bb4a2d641979d06990740cf772ff';
 export const MC_IMAGE = 'ghcr.io/starci183/mc:RELEASE.2025-08-13T08-35-41Z-starci.2@sha256:b5973039c37158ff8157fae942f4a5854ca34558c3eed91bac9ca3b66a8d14bd';
 
 /**
  * The StarCi PostgreSQL image by digest (contexts/stack/pins.yaml images postgresql, the harness images/sources.json `postgresql`): the Docker
- * Official postgres server with pgvector and pgmq built in from pinned upstream source. It is the base of the managed db image, and the image
- * whose own psql and pg_dump the db verbs run (`docker run --rm`) on a host that has no PostgreSQL client tools.
+ * Official postgres server with pgvector and pgmq built in from pinned upstream source. The db verbs use this same image
+ * for scratch servers and for psql and pg_dump on a host without PostgreSQL client tools.
  */
 export const DB_BASE_IMAGE = 'ghcr.io/starci183/postgresql:17.11-starci.2@sha256:237841989904e76ef9bf6929696d7a08563646ba28ec4948d544ac148e086f1e';
 /** The PostgreSQL major of DB_BASE_IMAGE: the leading number of its tag. */

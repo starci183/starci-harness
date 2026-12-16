@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path"
 import { z } from "zod"
 import { takeLiveLock } from "../../harness/slots.js"
 import { inOrder } from "../../harness/sequential.js"
-import { loadLocalSettings, localSettingsPath, writeDevSyncLocal } from "../../harness/local-settings.js"
+import { loadDevSettings, machinesFile, writeDevSyncLocal } from "../../harness/machines.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
 import { captureGit, isAncestor, refExists, repositoryRoot, resolveSha } from "../../shared/git.js"
@@ -465,7 +465,7 @@ export const publishDev = async (given: { readonly root: string; readonly head?:
     const { root, execute, say } = given
     if (!isHarnessCheckout(root)) throw new Refusal("PUBLISH_LOCAL_NOT_HARNESS", `${root} is not a harness checkout (cli/, contexts/ and packages/): the dev line is the harness's`)
     const head = await resolveSha(root, given.head ?? "HEAD")
-    const files = { ...devLineFiles(given.folder), settings: given.settings ?? localSettingsPath() }
+    const files = { ...devLineFiles(given.folder), settings: given.settings ?? machinesFile() }
     if (!execute) return planOrPublish(given, head, files)
     return withDevPublishLock(dirname(files.record), say, () => planOrPublish(given, head, files))
 }
@@ -485,7 +485,7 @@ const planOrPublish = async (given: { readonly root: string; readonly since?: st
     if (execute) await ensureRegistry(root)
     const counter = readCounter(files.counter)
     const order = await globalOrder(root)
-    const overlay = loadLocalSettings(files.settings).devSync.local
+    const overlay = loadDevSettings(files.settings).devSync.local
     const plan = await planDevPublish({
         nodes, changed, order, overlay,
         asked: { onNpm: (name, version) => servedByNpm(root, name, version), listed: (name) => registryVersions(name, PORT, root), counted: (name, next) => counter[`${name}@${next}`] ?? 0 },

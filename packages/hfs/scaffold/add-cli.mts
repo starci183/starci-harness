@@ -373,7 +373,7 @@ export function ensureCliApp({ root, manifest }: { root: string, manifest: SlotM
     ...new Set([...(declaration.sides.be.kinds ?? []), "cli"]),
   ].sort(byCodeUnit);
   const resolved = resolveAppDeclaration(manifest, declaration);
-  const image = imageFiles(resolved).find(
+  const image = imageFiles(resolved, appSource(root)).find(
     (file: { path: string }) => file.path === "be/apps/cli/Dockerfile",
   );
   if (!image)

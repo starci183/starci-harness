@@ -127,7 +127,7 @@ test('the starter keeps its vector backing in its db service without a Qdrant de
   const model = parseYaml(read('.starcistacks/prod/app/infra/swarm/stack.yaml'));
   const { override } = await renderedOverride(root, stacks.environments['prod/app'], model);
   assert.equal(override.version, model.version);
-  assert.deepEqual(Object.keys(override.services).sort(), ['api', 'db', 'storage', 'web']);
+  assert.deepEqual(Object.keys(override.services).sort(), ['api', 'db', 'storage', 'storage-init', 'web']);
 });
 
 test('the scaffold leaves Compose versions to the runtime default', (t) => {

@@ -15,7 +15,7 @@ proxy ([harness/managed-vps.md](../harness/managed-vps.md)). An app unit opts in
 - its own `update_config` (`failure_action: rollback`) and `rollback_config` (`failure_action: pause`, the only other value Docker takes there);
 - its retention.
 
-A server's file (`ops/vps/servers/<id>.yaml`, gitignored) turns components on or off with `monitor: {components: {tempo: true, cadvisor: false}}`. `--with <component>` and
+A server's file (`.config/vps/servers/<id>.yaml`, gitignored) turns components on or off with `monitor: {components: {tempo: true, cadvisor: false}}`. `--with <component>` and
 `--without <component>` change one run. The plan refuses a component whose `requires` are off (`VPS_MONITOR_REQUIRES`).
 
 The stack file and the config files are built from the components that run. Each component adds its own pieces:
@@ -113,7 +113,7 @@ A docker-compose environment declares no monitoring block.
   keeps its own login: anonymous access, sign-up and basic auth are off. Put a Cloudflare Access application in front of it, as for the UI.
   Consul (`consul-<id>`), Uptime Kuma (`status-<id>`) and GlitchTip (`errors-<id>`) answer the same way when they are on.
 - **Secrets are sealed only.** The Grafana admin password and GlitchTip's database password and secret key are generated on the first
-  `monitor up --execute` and sealed to the owner key in the server's `<id>.enc.yaml` (`monitorGrafanaAdminPassword`,
+  `monitor up --execute` and sealed to the owner key in `.config/vps/servers/<id>.enc.yaml` (`monitorGrafanaAdminPassword`,
   `monitorGlitchtipDbPassword`, `monitorGlitchtipSecretKey`). `sops -d` shows them to the owner. Each reaches the server only on the step's
   stdin and becomes a Swarm secret named by its hash. The containers read them by file (`GF_SECURITY_ADMIN_PASSWORD__FILE`,
   `bot_token_file`, `POSTGRES_PASSWORD_FILE`). Grafana reads its admin password only when its database is first made; to rotate it later,
@@ -138,7 +138,7 @@ run in Git for Windows' bash. Differences from a server:
 
 - the doors are published on `localPort` (Grafana on `http://localhost:3300`), and the `edge` network is left out;
 - no alert is sent: Alertmanager routes everything to `held`;
-- the generated secrets are sealed in `.runtime/monitor/local.enc.yaml` of the harness state.
+- the generated secrets are sealed in `.config/vps/servers/local.enc.yaml`.
 
 ## PROJECT-MONITORING-5 Each app's own alert bot
 

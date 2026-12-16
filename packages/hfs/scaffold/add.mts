@@ -30,6 +30,7 @@ import { addFePage } from './add-fe-page.mjs';
 import { addFeOverlay } from './add-fe-overlay.mjs';
 import { addFeLayout } from './add-fe-layout.mjs';
 import { ensureCliApp } from './add-cli.mjs';
+import { ensureWorkerApp } from './add-worker.mjs';
 import { ensureQueuesCli } from './queues-cli.mjs';
 import { addWebhookInbox } from './add-webhook-inbox.mjs';
 import { ScaffoldRefusal } from './scaffold-gate.mjs';
@@ -120,6 +121,9 @@ export function addKind({ repoRoot, noun, name, options = {}, now = Date.now }: 
   if (noun === 'app') {
     const result = addApp({ root: repoRoot, name });
     return { ...result, registered: { patterns: [], kinds: [] } };
+  }
+  if (noun === 'worker') {
+    return { created: ensureWorkerApp({ root: repoRoot }), registered: { patterns: [], kinds: [] } };
   }
   const feOwner = FE_OWNERS[noun];
   if (feOwner !== undefined || Object.hasOwn(FE_UNIT_LAYERS, noun)) {

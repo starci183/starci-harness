@@ -120,11 +120,14 @@ export function addFePage({ repoRoot, route, options = {} }: { repoRoot: string,
     grammarImports: empty ? 'EmptyNotice, Page' : 'Page',
     blockImports: parts.imports,
     body: empty ? '        <EmptyNotice message={props.props.empty} />' : parts.jsx,
-    emptyMember: empty ? '        readonly empty: string\n' : '',
+    emptyMember: empty ? '    readonly empty: string\n' : '',
     emptyResolved: empty ? '        empty: t("empty"),\n' : '',
     emptyFixture: empty ? '    empty: "Nothing to show yet.",\n' : '',
+    tabsDeclaration: tabbed
+      ? `/** One tab link of ${Name}. */\nexport interface ${Name}Tab {\n    readonly id: string\n    readonly label: string\n    readonly href: string\n}\n\n`
+      : '',
     tabsMember: tabbed
-      ? '        /** The page tabs: link tabs, the selected one follows the current path. */\n        readonly tabsLabel: string\n        readonly tabs: ReadonlyArray<{ readonly id: string; readonly label: string; readonly href: string }>\n'
+      ? `    /** The page tabs: link tabs, the selected one follows the current path. */\n    readonly tabsLabel: string\n    readonly tabs: ReadonlyArray<${Name}Tab>\n`
       : '',
     tabsHeader: tabbed ? '            tabs: { label: props.props.tabsLabel, items: props.props.tabs },\n' : '',
     tabsResolved: tabbed

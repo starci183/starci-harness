@@ -59,7 +59,7 @@ export const noDirectEnvRead: RuleModule = {
         },
     },
     create(context) {
-        const filename = normalizePath(context.filename || context.getFilename())
+        const filename = normalizePath(context.filename)
         if (isDeclarationFile(filename)) return {}
         const hfs = hfsOf(context)
         const inConfigOwner = isOwnedBy(hfs, filename, "platform", "config")
@@ -216,7 +216,7 @@ export const configParsedInMain: RuleModule = {
         },
     },
     create(context) {
-        const filename = normalizePath(context.filename || context.getFilename())
+        const filename = normalizePath(context.filename)
         if (isDeclarationFile(filename)) return {}
         const hfs = hfsOf(context)
         const slot = hfs.slotOf(filename) ?? ""
@@ -278,7 +278,7 @@ export const noSecretDefault: RuleModule = {
         },
     },
     create(context) {
-        const filename = normalizePath(context.filename || context.getFilename())
+        const filename = normalizePath(context.filename)
         if (isDeclarationFile(filename)) return {}
         const hfs = hfsOf(context)
         /** True when the node's type is (or contains) `Secret` or `Url` as `platform/config` declares them. */
@@ -386,7 +386,7 @@ export const secretCompareTimingSafe: RuleModule = {
         },
     },
     create(context) {
-        const filename = normalizePath(context.filename || context.getFilename())
+        const filename = normalizePath(context.filename)
         if (isDeclarationFile(filename)) return {}
         return {
             BinaryExpression(node) {

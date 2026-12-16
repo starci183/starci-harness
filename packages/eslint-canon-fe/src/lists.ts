@@ -120,7 +120,7 @@ export const noIndexKey = defineRule({
     },
   },
   create(context) {
-    const source = context.sourceCode ?? context.getSourceCode()
+    const source = context.sourceCode
     return {
       CallExpression(call) {
         const callback = mapCallback(call)

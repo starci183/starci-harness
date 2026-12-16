@@ -3,16 +3,16 @@
 // exactly one of:
 //   from       the old docker volume: it is restored into the database volume the compose file mounts (absent or empty) and never written
 //   hold       the compose file mounts the old volume itself and keeps its name: the upgrade works in place, the old bytes held aside in this volume
-//   preflight  the compose service of `local.database`, its data volume and environment (`docker compose config`), the db image built from the app's
-//              compose file (a service with `build`), PG_VERSION read-only, nothing running mounts the volumes (`stack down` first), the target or the
-//              hold volume absent or empty, the old-major image (--old-image; else the image the compose tag named before the build when it is of that
-//              major; else the pinned official image), the sealed superuser and environment-role passwords from the dev custody
+//   preflight  the compose service of `local.database`, its data volume and environment (`docker compose config`), the digest-pinned db image the
+//              compose file runs (pulled when absent), PG_VERSION read-only, nothing running mounts the volumes (`stack down` first), the target or the
+//              hold volume absent or empty, the old-major image (--old-image; else the pinned official image of that major), the sealed superuser and
+//              environment-role passwords from the dev custody
 //   upgrade    db-upgrade-core.mts (from: into the declared volume; hold: into a throwaway restore volume), proven equal to the old cluster and logged
 //              into with the sealed passwords
 //   hold mode  the old volume copied into the hold volume, proven byte and metadata equal to the measure taken before the upgrade; then the old volume
 //              emptied and the proven restore copied in, proven equal; any failure here copies the hold back
 // The run is recorded in the environment's state directory (db-upgrade/<attempt>.json: phases, volumes, majors, inventory, measures) under a lock file.
-// A dry run builds the db image and reads the cluster, and changes no data.
+// A dry run pulls the db image when absent and reads the cluster, and changes no data.
 import { localDatabases, loginOf } from './local-roles.mjs';
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
@@ -36,7 +36,7 @@ export interface LocalUpgradeOptions { execute?: boolean | undefined; oldImage?:
 export interface LocalUpgradeDeps { core?: UpgradeDeps | undefined }
 
 /** The database service as `docker compose config` resolves it. */
-interface ComposeDb { volume: string; mount: string; image: string; build: boolean; env: Record<string, string> }
+interface ComposeDb { volume: string; mount: string; image: string; env: Record<string, string> }
 
 /** The YAML a dev environment adds: the old volume to restore from, or the hold volume of an in-place upgrade. */
 export const holdYaml = (env: string, volume: string): string => [
@@ -45,7 +45,7 @@ export const holdYaml = (env: string, volume: string): string => [
   `        # or, when ${volume} itself holds the old data directory: hold: <a new docker volume that keeps it>`,
 ].join('\n');
 
-/** The database service of the compose project: its data volume (the compose-resolved name), image, build and environment. */
+/** The database service of the compose project: its data volume (the compose-resolved name), image and environment. */
 async function composeDb(ctx: StackContext, local: LocalConfig, service: string): Promise<ComposeDb> {
   const run = await compose(ctx, local, ['config', '--format', 'json'], { label: 'compose config' });
   if (run.status !== 0) throw refusal('STACK_DB_UPGRADE_NO_SERVICE', `docker compose config failed: ${firstLine(run.stderr)}`);
@@ -56,7 +56,8 @@ async function composeDb(ctx: StackContext, local: LocalConfig, service: string)
   const mount = (svc.volumes ?? []).find((entry: any) => entry?.type === 'volume' && String(entry?.target ?? '').replace(/\/+$/u, '') === DATA_MOUNT);
   if (!mount) throw refusal('STACK_DB_UPGRADE_NO_DATA_VOLUME', `the compose service ${service} mounts no named volume at ${DATA_MOUNT}`);
   const env = Array.isArray(svc.environment) ? Object.fromEntries(svc.environment.map((item: string) => [item.slice(0, item.indexOf('=')), item.slice(item.indexOf('=') + 1)])) : { ...svc.environment };
-  return { volume: String(model?.volumes?.[mount.source]?.name ?? `${local.project}_${String(mount.source)}`), mount: DATA_MOUNT, image: String(svc.image ?? ''), build: svc.build !== undefined, env };
+  if (svc.build !== undefined) throw refusal('STACK_DB_UPGRADE_IMAGE', `the compose service ${service} builds an image: the database runs the digest-pinned StarCi PostgreSQL directly`);
+  return { volume: String(model?.volumes?.[mount.source]?.name ?? `${local.project}_${String(mount.source)}`), mount: DATA_MOUNT, image: String(svc.image ?? ''), env };
 }
 
 /** The image id a tag names now, or null. */
@@ -123,12 +124,7 @@ export async function upgradeLocal(ctx: StackContext, local: LocalConfig, option
   const users = [...new Set([oldVolume, before.volume])].filter((volume) => volumeExists(ctx, volume)).flatMap((volume) => volumeUsers(ctx, volume).map((user) => `${volume}: ${user}`));
   if (users.length > 0) throw refusal('STACK_DB_UPGRADE_IN_USE', `${users.join('; ')}: stop the environment first (stack down --env ${local.env} --execute); nothing was changed`);
   if (options.oldImage !== undefined && !/^[^\s]+$/u.test(options.oldImage)) throw refusal('STACK_USAGE', '--old-image takes one image reference');
-  // The image the compose tag names before the build is the one this volume last ran with, when it is still of the old major.
-  const previousId = before.image ? imageId(ctx, before.image) : null;
-  if (before.build) {
-    const built = await compose(ctx, local, ['build', database.service], { heavy: true, label: 'compose build db' });
-    if (built.status !== 0) throw refusal('STACK_DB_UPGRADE_IMAGE', `the db image of ${database.service} does not build: ${firstLine(built.stderr)}`);
-  } else if (!imageId(ctx, before.image)) {
+  if (!imageId(ctx, before.image)) {
     const pulled = tool(ctx, 'docker', ['pull', '-q', before.image]);
     if (pulled.status !== 0) throw refusal('STACK_DB_UPGRADE_IMAGE', `cannot pull ${before.image}: ${firstLine(pulled.stderr)}`);
   }
@@ -150,8 +146,7 @@ export async function upgradeLocal(ctx: StackContext, local: LocalConfig, option
     const got = imageMajor(ctx, options.oldImage);
     if (got !== oldMajor) throw refusal('STACK_DB_UPGRADE_OLD_IMAGE', `--old-image ${options.oldImage} runs PostgreSQL ${got ?? '?'}, and ${oldVolume} holds ${oldMajor}`);
     old = { image: options.oldImage, why: '--old-image' };
-  } else if (previousId && imageMajor(ctx, previousId) === oldMajor) old = { image: previousId, why: `the image ${before.image} named before the build` };
-  else {
+  } else {
     const pinned = pinnedOldImage(oldMajor, cluster.uid);
     if (!pinned) throw refusal('STACK_DB_UPGRADE_NO_OLD_IMAGE', `no image of PostgreSQL ${oldMajor} is known; name one with --old-image <ref>`);
     if (!imageId(ctx, pinned) && tool(ctx, 'docker', ['pull', '-q', pinned]).status !== 0) throw refusal('STACK_DB_UPGRADE_IMAGE', `cannot pull ${pinned}`);

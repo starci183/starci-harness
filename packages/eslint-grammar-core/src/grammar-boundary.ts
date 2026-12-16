@@ -73,7 +73,7 @@ export const noRawStructuralElement: Rule.RuleModule = defineRule({
     },
   },
   create(context) {
-    const file = context.filename || context.getFilename()
+    const file = context.filename
     if (!composesGrammar(context, file)) return {}
     return {
       JSXOpeningElement(node) {

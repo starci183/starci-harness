@@ -1,0 +1,32 @@
+# Copyright StarCi. SPDX-License-Identifier: APACHE-2.0
+# Built on the Bitnami `common` library chart (Copyright Broadcom, Inc., Apache-2.0).
+
+annotations:
+  category: Infrastructure
+  licenses: Apache-2.0
+  images: |
+    - name: nats
+      image: docker.io/library/nats:2.11-alpine
+apiVersion: v2
+appVersion: 2.11-alpine
+dependencies:
+  - name: common
+    repository: oci://registry-1.docker.io/bitnamicharts
+    tags:
+      - bitnami-common
+    version: 2.x.x
+description: NATS 2.11 with JetStream (Docker Official alpine image) as a lightweight single-instance StatefulSet. Bitnami chart layout on the Bitnami common library; optional auth token comes only from an existing Secret.
+home: https://github.com/starci183/starci-harness/tree/dev/charts/nats
+keywords:
+  - nats
+  - jetstream
+  - messaging
+  - pubsub
+  - queue
+maintainers:
+  - name: starci183
+name: nats
+sources:
+  - https://github.com/nats-io/nats-server
+  - https://github.com/nats-io/nats-docker
+version: 0.1.0

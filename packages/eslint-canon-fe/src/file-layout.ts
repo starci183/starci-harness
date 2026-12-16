@@ -187,7 +187,7 @@ export const noRuntimeNamespace = defineRule({
           const init = one.init && one.init.type === "TSAsExpression" ? one.init.expression : one.init
           if (!name || !/^[A-Z]/.test(name) || !init || init.type !== "ObjectExpression") continue
           const members = init.properties
-            .filter((property): property is TSESTree.Property => property.type === "Property" && !property.computed)
+            .filter((property): property is TSESTree.ObjectExpressionProperty => property.type === "Property" && !property.computed)
             .map((property) => (property.key.type === "Identifier" ? property.key.name : null))
             .filter((member): member is string => Boolean(member))
           if (members.length < 2 || !members.every(looksLikeComponentMember)) continue
@@ -354,7 +354,7 @@ export const sourceTierMarkerMatchesFolder = defineRule({
           let init: TSESTree.Expression | null = item.init
           while (init && (init.type === "TSAsExpression" || init.type === "TSSatisfiesExpression")) init = init.expression
           if (!init || init.type !== "ObjectExpression") continue
-          const shapeProperty = init.properties.find((property): property is TSESTree.Property =>
+          const shapeProperty = init.properties.find((property): property is TSESTree.ObjectExpressionProperty =>
             property.type === "Property" && !property.computed && propertyName(property) === "shape")
           const shapeValue = shapeProperty?.value
           const shape = shapeValue?.type === "Literal" ? shapeValue.value : null

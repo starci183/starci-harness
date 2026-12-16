@@ -343,8 +343,8 @@ const isDefineJobNode = (context: Context, hfs: HfsView, node: TSESTree.CallExpr
 }
 
 /** The value node of a property of an object literal, by key. */
-const memberOf = (object: TSESTree.ObjectExpression, name: string): TSESTree.Property | undefined =>
-    object.properties.find((property): property is TSESTree.Property => property.type === "Property" && !property.computed && keyName(property.key) === name)
+const memberOf = (object: TSESTree.ObjectExpression, name: string): TSESTree.ObjectExpressionProperty | undefined =>
+    object.properties.find((property): property is TSESTree.ObjectExpressionProperty => property.type === "Property" && !property.computed && keyName(property.key) === name)
 
 /** A job's `next` names only jobs a `defineJob` declares. */
 export const jobNextDeclared: RuleModule = {

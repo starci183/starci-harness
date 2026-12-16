@@ -2,8 +2,8 @@
 // proves: STACK_BUILD_NO_DOCKERFILE
 // proves: STACK_BUILD_AMBIGUOUS
 // proves: STACK_BUILD_AMBIGUOUS
-// `starci app stack build` resolves the Dockerfile of a deploy image: .starcistacks/images/<app>/Dockerfile when the stacks keep one (the managed db and storage
-// images, PROJECT-STATICS-5), else the Dockerfile of the app under be/apps or fe/apps; ambiguity and absence are refusals.
+// `starci app stack build` resolves the Dockerfile of a deploy image: .starcistacks/images/<app>/Dockerfile when the stacks keep one (a custom service or a
+// job image, PROJECT-STACKS-11), else the Dockerfile of the app under be/apps or fe/apps; ambiguity and absence are refusals.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -20,10 +20,10 @@ function repo(t: { after: (cleanup: () => void) => void }, files: string[]): Dep
   return { repoRoot: root } as DeployConfig; // reason: dockerfileOf reads the repository root alone
 }
 
-test('an app with an image folder of the stacks builds that file: the storage image resolves like the db image', (t) => {
-  const config = repo(t, ['.starcistacks/images/db/Dockerfile', '.starcistacks/images/storage/Dockerfile', 'be/apps/api/Dockerfile', 'fe/apps/web/Dockerfile']);
-  assert.equal(dockerfileOf(config, 'storage'), '.starcistacks/images/storage/Dockerfile');
-  assert.equal(dockerfileOf(config, 'db'), '.starcistacks/images/db/Dockerfile');
+test('an app with an image folder of the stacks builds that file: a job image resolves like a custom service image', (t) => {
+  const config = repo(t, ['.starcistacks/images/static-assets/Dockerfile', '.starcistacks/images/proxy/Dockerfile', 'be/apps/api/Dockerfile', 'fe/apps/web/Dockerfile']);
+  assert.equal(dockerfileOf(config, 'static-assets'), '.starcistacks/images/static-assets/Dockerfile');
+  assert.equal(dockerfileOf(config, 'proxy'), '.starcistacks/images/proxy/Dockerfile');
   assert.equal(dockerfileOf(config, 'api'), 'be/apps/api/Dockerfile');
   assert.equal(dockerfileOf(config, 'web'), 'fe/apps/web/Dockerfile');
 });

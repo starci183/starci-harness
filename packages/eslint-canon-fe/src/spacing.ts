@@ -10,7 +10,7 @@ import { defineRule, type CountingRecommended, type Rules } from "./lib/rule.ts"
 /** The spacing utility families: padding, margin, gap and the space-between utilities, each side and axis. */
 const SPACING_UTILITY = /^-?(?:p|px|py|pt|pb|ps|pe|pl|pr|m|mx|my|mt|mb|ms|me|ml|mr|gap|gap-x|gap-y|space-x|space-y)-(.+)$/
 
-/** The role a Tailwind gap step names, as the spacing-roles codemod maps it; a step with no role is a judgement. */
+/** The role a Tailwind gap step names; a step with no role is a judgement. */
 export const GAP_STEP_ROLE: Readonly<Record<string, string>> = Object.freeze({
   "0": "seam (a joined face or a divider)",
   "0.5": "identity",
@@ -79,6 +79,6 @@ export const rules = { "no-spacing-utility": noSpacingUtility } satisfies Rules
 
 /**
  * The rule runs in its counting cohort (lib/config.ts `COUNTING`): every finding is reported and counted by `starci app
- * lint`, none fails the gate, while `starci app codemod spacing-roles` moves the app onto role props.
+ * check --gate lint`, none fails the gate while apps adopt role props.
  */
 export const recommended: CountingRecommended = { "starci-fe/no-spacing-utility": "warn" }

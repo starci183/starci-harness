@@ -796,7 +796,7 @@ rules:
       - {path: packages/eslint/be/background-owner-coverage.spec.mjs, codes: ["BE_BACKGROUND_UNOWNED"]}
     witness:
       - {path: packages/eslint/be/background-owner-coverage.spec.mjs, codes: ["BE_BACKGROUND_UNOWNED"]}
-    law: "Every sweep, outbox or retry has a job or consumer composed by an app: the service that owns it (an api app) or a worker app scaled apart."
+    law: "Every sweep, outbox or retry has a processor, consumer, scheduler, saga or event handler composed ONLY by an app of kind `worker` (never `api`)."
     kinds: [lint, design]
     gates: [land, ci]
     failureCodes: ["BE_BACKGROUND_UNOWNED"]
@@ -3065,7 +3065,7 @@ rules:
     code: "HFS_HOST_CRON"
     docs:
       - docs/application-stacks.md#r250-deploy-scan
-    law: "In every app, scheduled work belongs to the back-end queue scheduler, a platform/jobs tick (R335) that enqueues through the queue outbox or a declared replicated-job. Deployment files, scripts, workflows, compose files and Dockerfiles install no host crontab, cron.d entry, systemd timer, @reboot job or at job; a workflow does not schedule app work (the managed nightly cache verify, `cache-verify.yml`, is the one scheduled workflow). Docker compose up, down and pull run only against an explicitly dev environment. Deploy shell scripts delegate to docker, starci or the app CLI, and contain no node -e, psql, inline SQL or downloaded shell logic."
+    law: "In every app, scheduled work belongs to the back-end queue scheduler or a declared replicated-job. Deployment files, scripts, workflows, compose files and Dockerfiles install no host crontab, cron.d entry, systemd timer, @reboot job or at job; a workflow does not schedule app work (the managed nightly cache verify, `cache-verify.yml`, is the one scheduled workflow). Docker compose up, down and pull run only against an explicitly dev environment. Deploy shell scripts delegate to docker, starci or the app CLI, and contain no node -e, psql, inline SQL or downloaded shell logic."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_HOST_CRON", "HFS_DEPLOY_NO_LOGIC", "HFS_DEPLOY_COMPOSE_ON_VPS", "HFS_DEPLOY_SCHEDULER"]
@@ -3379,7 +3379,7 @@ rules:
       - {path: packages/hfs/src/hfs-stacks-release.spec.mjs}
   - id: R268
     code: "HFS_SCHEDULE_UNDECLARED"
-    law: "Every app scheduler (apps of kind `client-cli` run on the member's machine, so their own timers are their process schedule and are not judged), active pg_cron schedule, selected scheduled component and rendered replicated-job has a matching top-level jobs declaration with its schedule and invocation of a named back-end CLI action. A scheduler of the queue pattern is declared by its own source and needs no jobs entry: a keyed definition (`queue`, `job`, a literal `id`, a literal positive `everyMs`) typed `QueueSchedulerDefinition`, passed to `addScheduler(...)` or listed in a `schedulers` option; a key or interval that cannot be read statically, and a raw setInterval or cron outside the pattern, still need the entry. A rendered replicated-job uses the same declared CLI invocation; inline JavaScript and shell chaining are refused. Scheduling is app-owned; a manifest entry never grants host crontab or deployment business logic."
+    law: "Every app scheduler (apps of kind `client-cli` run on the member's machine, so their own timers are their process schedule and are not judged), active pg_cron schedule, selected scheduled component and rendered replicated-job has a matching top-level jobs declaration with its schedule and invocation of a named back-end CLI action. A scheduler of the queue pattern is declared by its own source and needs no jobs entry: a keyed definition (`queue`, `job`, a literal `id`, and either a literal positive `everyMs` or a literal 5-field `cron`) typed `QueueSchedulerDefinition`, passed to `addScheduler(...)` or listed in a `schedulers` option; a key, interval or cron that cannot be read statically, and a raw setInterval or cron outside the pattern, still need the entry. A rendered replicated-job uses the same declared CLI invocation; inline JavaScript and shell chaining are refused. Scheduling is app-owned; a manifest entry never grants host crontab or deployment business logic."
     kinds: [check]
     gates: ["settle","land","ci"]
     failureCodes: ["HFS_SCHEDULE_UNDECLARED"]
@@ -3504,7 +3504,7 @@ rules:
       - {path: packages/hfs/src/hfs-stacks-ingress.spec.mjs}
   - id: R276
     code: "STACKS_BACKING_UNDECLARED_STORE"
-    law: "An app runs no database but its own `db` service (the PostgreSQL image its managed `.starcistacks/images/db/Dockerfile` builds, with pgvector, which holds vectors too), and no other PostgreSQL or MongoDB image; it runs Redis or Qdrant only when `hfs.json` `sides.be.backing` declares it, as one minimal instance, and a client library of an undeclared backing service is refused (R212). That a declared Redis runs durably (one service, AOF on a named volume, no eviction) and that a sidecar keeps its own storage on a declared volume is held by review, not by a check. A queue job Redis loses inside the at most one second `everysec` leaves unwritten is not lost work: every job is born from a Postgres outbox row, and the relay marks that row sent only after Redis confirms the job is in its append-only file (WAITAOF) and still holds it, so a job Redis did not persist leaves its row waiting and the relay adds it again (examples/app queue-relay.service.spec.ts and bullmq-queue-transport.client.spec.ts). A sidecar keeps its own SQLite on a named persistent volume declared by its component and mounted in the rendered model, and never uses the app's declared Redis, which serves the back-end app services only; a sidecar requiring another database, that Redis included, is not allowed."
+    law: "An app runs no database but its own `db` service (the digest-pinned StarCi PostgreSQL image used directly with pgvector for vectors and pgmq for messages), and no other PostgreSQL or MongoDB image; it runs Redis or Qdrant only when `hfs.json` `sides.be.backing` declares it, as one minimal instance, and a client library of an undeclared backing service is refused (R212). That a declared Redis runs durably (one service, AOF on a named volume, no eviction) and that a sidecar keeps its own storage on a declared volume is held by review, not by a check. A queue job Redis loses inside the at most one second `everysec` leaves unwritten is not lost work: every job is born from a Postgres outbox row, and the relay marks that row sent only after Redis confirms the job is in its append-only file (WAITAOF) and still holds it, so a job Redis did not persist leaves its row waiting and the relay adds it again (examples/app queue-relay.service.spec.ts and bullmq-queue-transport.client.spec.ts). A sidecar keeps its own SQLite on a named persistent volume declared by its component and mounted in the rendered model, and never uses the app's declared Redis, which serves the back-end app services only; a sidecar requiring another database, that Redis included, is not allowed."
     kinds: [check]
     gates: ["settle","land","ci"]
     failureCodes: ["STACKS_BACKING_UNDECLARED_STORE"]
@@ -3817,7 +3817,7 @@ rules:
       - {path: packages/hfs/src/stack-k3s.spec.mjs}
   - id: R295
     code: "BE_MODULE_DEFINITION_MISSING"
-    law: "Every NestJS module of the product has a module definition: capability modules, sub-modules, features, transport modules and cli groups alike. For a module `<x>` the folder holds `<x>.module-definition.ts` (`export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN, OPTIONS_TYPE, ASYNC_OPTIONS_TYPE } = defineConfigurableModule<XOptions>()` of `@starci/nest-kit`, which states the exported types so the file is neither an inferred surface (R368) nor a clone of its neighbour (R21); the representative module of a capability calls `defineCapabilityModule<XOptions>()`, which adds the `isGlobal` extra defaulting to `false`; `starci app codemod module-definition` rewrites a definition written with `ConfigurableModuleBuilder`), `<x>.options.ts` (`export type XOptions`, `Record<string, never>` with a one-line doc when it takes nothing yet) and `<x>.module.ts` (`@Module({...}) export class XModule extends ConfigurableModuleClass {}`, no `register` override except the capability representative's). A module appears in an `imports` array or in an app composition group only as `XModule.register({...})`, never as a bare class. The `AppModule` of an app root and the test world are composition roots and are not judged."
+    law: "Every NestJS module of the product has a module definition: capability modules, sub-modules, features, transport modules and cli groups alike. For a module `<x>` the folder holds `<x>.module-definition.ts` (`export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN, OPTIONS_TYPE, ASYNC_OPTIONS_TYPE } = defineConfigurableModule<XOptions>()` of `@starci/nest-kit`, which states the exported types so the file is neither an inferred surface (R368) nor a clone of its neighbour (R21); the representative module of a capability calls `defineCapabilityModule<XOptions>()`, which adds the `isGlobal` extra defaulting to `false`), `<x>.options.ts` (`export type XOptions`, `Record<string, never>` with a one-line doc when it takes nothing yet) and `<x>.module.ts` (`@Module({...}) export class XModule extends ConfigurableModuleClass {}`, no `register` override except the capability representative's). A module appears in an `imports` array or in an app composition group only as `XModule.register({...})`, never as a bare class. The `AppModule` of an app root and the test world are composition roots and are not judged."
     kinds: [lint, codemod]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["BE_MODULE_DEFINITION_MISSING"]
@@ -4431,23 +4431,6 @@ rules:
     witness:
       - {path: packages/eslint-canon-be/src/no-raw-sql.spec.ts, codes: [BE_PERSISTENCE_NO_RAW_SQL]}
 
-  - id: R335
-    code: "BE_JOBS_SCHEDULER_OWNER"
-    law: "Recurring work is a tick of platform/jobs, never pg_cron (the db image carries none): JOB_TICKS of job-ticks.contracts.ts lists the ticks as data, and only job-tick.service.ts (JobTickService, which registers one CronJob per tick in SchedulerRegistry) and jobs.module.ts (which composes ScheduleModule.forRoot()) import @nestjs/schedule or cron; no file uses the Cron, Interval or Timeout decorator. JobTickService takes advisoryXactLock(tx, \"tick:<name>\") and claims the tick's UTC minute through callDbFunction(tx, \"job_tick_claim\", ...) in the transaction that writes the queue outbox row, so of the replicas that fire a tick exactly one enqueues it once per minute."
-    kinds: [lint]
-    gates: [pre-commit, settle, land, ci]
-    failureCodes: ["BE_JOBS_SCHEDULER_OWNER"]
-    enforcers:
-      - {kind: eslint-be, id: jobs-scheduler-owner}
-    docs: [contexts/code/be/jobs.md]
-    proves:
-      - packages/eslint-canon-be/src/jobs-scheduler.spec.ts
-    exemplifiedBy:
-      - packages/hfs/templates/be/patterns/jobs/platform/job-tick.service.ts.tpl
-      - {path: packages/eslint-canon-be/src/jobs-scheduler.spec.ts, codes: [BE_JOBS_SCHEDULER_OWNER]}
-    witness:
-      - {path: packages/eslint-canon-be/src/jobs-scheduler.spec.ts, codes: [BE_JOBS_SCHEDULER_OWNER]}
-
   - id: R336
     code: "BE_EVENT_BUS_SHAPE"
     law: "On the event bus (pgmq, delivery at least once and unordered), every event payload type declares dedupeKey, the business key a consumer inbox claims as (consumer, dedupeKey), and a reactor subscribes with a *_TOPIC_QUEUE constant imported from platform/event-bus and literal options, so every subscription is static data. The payload type is a literal, EventPayload, or an interface or type alias of the event file that declares dedupeKey or extends EventPayload."
@@ -4667,7 +4650,7 @@ rules:
       - {kind: eslint-fe, id: no-spacing-utility}
       - {kind: stylelint, id: spacing-scale}
     docs: [contexts/ui/presentation.md]
-    templateNa: "A template's own layout is moved onto the role props by starci app codemod spacing-roles; the rule counts at warn for one cohort."
+    templateNa: "A template's own layout uses role props directly; the rule counts at warn for one cohort."
     proves:
       - {path: packages/eslint-canon-fe/src/spacing.spec.ts, codes: [FE_SPACING_UTILITY]}
     exemplifiedBy:
@@ -5570,7 +5553,7 @@ rules:
     failureCodes: ["HFS_STATICS_FILE_KIND", "HFS_STATICS_KEY", "HFS_STATICS_FILE_SIZE"]
     enforcers:
       - {kind: hfs, id: statics-shape, at: runtime/scripts/hfs/rules/statics-shape.mjs}
-    templateNa: "A new app starts with an empty statics/ and the storage service of the starter; the rule judges what an app adds."
+    templateNa: "The check follows the storage requirements of the app and the services of each declared unit."
     docs:
       - contexts/project/statics.md#project-statics-1-the-statics-folder
     proves:
@@ -5585,7 +5568,7 @@ rules:
     failureCodes: ["HFS_STATIC_ASSET_OUTSIDE_STATICS"]
     enforcers:
       - {kind: hfs, id: statics-outside, at: runtime/scripts/hfs/rules/statics-outside.mjs}
-    templateNa: "A new app starts with an empty statics/ and the storage service of the starter; the rule judges what an app adds."
+    templateNa: "The check follows the storage requirements of the app and the services of each declared unit."
     docs:
       - contexts/project/statics.md#project-statics-3-media-lives-in-statics-never-beside-the-code
     proves:
@@ -5594,19 +5577,19 @@ rules:
       - {path: packages/hfs/src/statics-outside.spec.mjs}
   - id: R440
     code: "STACK_STORAGE_MISSING"
-    law: "A project ships its own MinIO, in development and in production, on one condition: it has statics/ (a file other than .gitkeep) or its back end needs object storage (the @starci/object-storage dependency, a `storage` custody member or a sealed storage-* secret). With the condition and no `storage` service in a dev docker-compose environment, or no `deploy.images.storage` in a production, the check refuses (STACK_STORAGE_MISSING); a declared storage service with no condition is an object store nothing uses: remove it (held by review, not by a check). The service is built from the managed .starcistacks/images/storage/Dockerfile: when statics/ holds media and the dev service does not build it, or a service that builds it does not have the shape, STACK_STORAGE_IMAGE_SHAPE: it must have build.context the app root, build.dockerfile the override, image <project>-storage:local, STATICS_BUCKET, STATICS_PREFIX (kebab-case) and STATICS_PUBLIC (download or none), a healthcheck on /tmp/statics-ready and an existing statics/ folder, and the production `deploy.images.storage` is {app: storage} (STACK_STORAGE_IMAGE_SHAPE). The Dockerfile's own drift is HFS_MANAGED_FILE_DRIFT."
+    law: "A project with media under statics/ (excluding .gitkeep) or backend storage use (@starci/object-storage, a storage custody member or a sealed storage-* secret) requires its own MinIO service (STACK_STORAGE_MISSING). Compose runs the digest-pinned MinIO image directly, with a health check. A one-shot storage-init runs the digest-pinned mc image after storage is healthy and reads the app statics directory mounted read-only at /statics. STATICS_BUCKET, STATICS_PREFIX (kebab-case) and STATICS_PUBLIC (download or none) configure provisioning. A build or an invalid service shape is STACK_STORAGE_IMAGE_SHAPE. The chart manages storage on k3s."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["STACK_STORAGE_MISSING", "STACK_STORAGE_IMAGE_SHAPE"]
     enforcers:
-      - {kind: hfs, id: storage-image, at: runtime/scripts/hfs/rules/storage-image.mjs}
-    templateNa: "A new app starts with an empty statics/ and the storage service of the starter; the rule judges what an app adds."
+      - {kind: hfs, id: stack-storage, at: runtime/scripts/hfs/rules/stack-storage.mjs}
+    templateNa: "The check follows the storage requirements of the app and the services of each declared unit."
     docs:
-      - contexts/project/statics.md#project-statics-2-the-storage-image-and-its-condition
+      - contexts/project/statics.md#project-statics-2-the-storage-service-and-its-condition
     proves:
-      - packages/hfs/src/storage-image.spec.mjs
+      - packages/hfs/src/stack-storage.spec.mjs
     witness:
-      - {path: packages/hfs/src/storage-image.spec.mjs}
+      - {path: packages/hfs/src/stack-storage.spec.mjs}
 
   - id: R442
     code: "FE_RAW_MEDIA_ELEMENT"

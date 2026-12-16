@@ -1,6 +1,6 @@
 {
   "name": "@starci/eslint-canon-be",
-  "version": "3.28.9",
+  "version": "3.28.16",
   "description": "The StarCi back-end lint canon: every rule its laws publish, gathered as one flat-config plugin.",
   "type": "module",
   "license": "MIT",
@@ -41,7 +41,7 @@
   },
   "peerDependencies": {
     "@starci/hfs": "~6.17.0",
-    "eslint": ">=9",
+    "eslint": ">=10",
     "typescript": ">=5.9"
   },
   "publishConfig": {
@@ -60,9 +60,9 @@
     "canon"
   ],
   "dependencies": {
-    "@typescript-eslint/eslint-plugin": "^8.70.0",
-    "@typescript-eslint/parser": "^8.70.0",
-    "@typescript-eslint/utils": "^8.70.0",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "@typescript-eslint/utils": "^8.76.0",
     "eslint-plugin-sonarjs": "4.2.1",
     "eslint-plugin-unicorn": "65.0.0"
   },
@@ -70,8 +70,8 @@
     "@starci/hfs": "file:../hfs",
     "@starci/tsconfig": "file:../tsconfig",
     "@types/node": "24.19.2",
-    "eslint": "^9.18.0",
-    "typescript": "^6.0.3"
+    "eslint": "10.17.0",
+    "typescript": "5.9.3"
   },
   "types": "./dist/index.d.ts"
 }

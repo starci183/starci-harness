@@ -21,6 +21,7 @@ import { propertyText } from '../../lib/ts-ast.mjs';
 import { execForm, parseDockerfile, shellCommands, words } from '../../lib/dockerfile.mjs';
 import { found, readText } from './read.mjs';
 import { healthProbeReachesLive } from './docker-health.mjs';
+import { isHttpApp } from '../server-transports.mjs';
 import type { Finding, Parsed, Repo, Ts } from './rule-types.mjs';
 
 const DOCKER_BUILD_CONTEXT = 'HFS_DOCKER_BUILD_CONTEXT';
@@ -39,7 +40,7 @@ const RUNTIME_STAGE = 'runtime';
 export const DEFAULT_PORT = '3000';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const BE_KINDS_WITH_LISTENER = new Set(['api']);
+const hasHttpListener = (app: { kind: string; transports?: readonly string[] }) => isHttpApp(app) || (app.kind === 'server' && (app.transports ?? []).some((t) => t === 'websocket' || t === 'sse'));
 const BE_KINDS_ONE_SHOT = new Set(['cli']);
 const CREDENTIAL_PARTS = new Set(['PASSWORD', 'PASSWD', 'SECRET', 'SECRETS', 'TOKEN', 'TOKENS', 'KEY', 'KEYS', 'CREDENTIAL', 'CREDENTIALS', 'PRIVATE']);
 const SECRET_FOLDERS = new Set(['.starcistacks', '.secrets', '.volume', '.git', '.ssh', '.aws']);
@@ -196,15 +197,15 @@ function processHealthFindings(file: string, kind: string, exposes: Parsed, heal
   return findings;
 }
 
-function entryHealthFindings(file: string, runtime: Parsed, side: string, kind: string, exposes: Parsed, health: Parsed, none: Parsed) {
-  if (side === 'fe' || BE_KINDS_WITH_LISTENER.has(kind)) return listenerHealthFindings(file, runtime, exposes, health, none);
+function entryHealthFindings(file: string, runtime: Parsed, side: string, kind: string, transports: readonly string[] | undefined, exposes: Parsed, health: Parsed, none: Parsed) {
+  if (side === 'fe' || hasHttpListener({ kind, ...(transports === undefined ? {} : { transports }) })) return listenerHealthFindings(file, runtime, exposes, health, none);
   if (BE_KINDS_ONE_SHOT.has(kind)) return oneShotHealthFindings(file, kind, exposes, none);
   return processHealthFindings(file, kind, exposes, health, none);
 }
 
-/** R262 strengthens only API images: a constant success or an absent/local-unreachable live route is refused. */
-function healthReachabilityFindings({ repoRoot, file, parsed, side, app, kind, ts }: { repoRoot: string; file: string; parsed: Parsed; side: string; app: Parsed; kind: string; ts: Ts | null }) {
-  if (side !== 'be' || kind !== 'api' || !ts) return [];
+/** R262 strengthens only HTTP-serving API/server images: a constant success or an absent/local-unreachable live route is refused. */
+function healthReachabilityFindings({ repoRoot, file, parsed, side, app, kind, transports, ts }: { repoRoot: string; file: string; parsed: Parsed; side: string; app: Parsed; kind: string; transports?: readonly string[]; ts: Ts | null }) {
+  if (side !== 'be' || !isHttpApp({ kind, ...(transports === undefined ? {} : { transports }) }) || !ts) return [];
   const runtime = parsed.stages.at(-1);
   if (runtime?.name !== RUNTIME_STAGE) return [];
   const health = instructionsOf(runtime, 'HEALTHCHECK').at(-1);
@@ -228,7 +229,7 @@ function nextEntryFindings({ repoRoot, file, parsed, app, project, ts }: { repoR
 }
 
 /** R189: the entry, the port and the health of the runtime. */
-function entryFindings({ repoRoot, file, parsed, side, app, kind, project, ts }: { repoRoot: string; file: string; parsed: Parsed; side: string; app: Parsed; kind: string; project: Parsed; ts: Ts | null }) {
+function entryFindings({ repoRoot, file, parsed, side, app, kind, transports, project, ts }: { repoRoot: string; file: string; parsed: Parsed; side: string; app: Parsed; kind: string; transports?: readonly string[]; project: Parsed; ts: Ts | null }) {
   const findings: Finding[] = [];
   const runtime = parsed.stages.at(-1);
   if (runtime?.name !== RUNTIME_STAGE) return findings;
@@ -238,7 +239,7 @@ function entryFindings({ repoRoot, file, parsed, side, app, kind, project, ts }:
   const exposes = instructionsOf(runtime, 'EXPOSE').flatMap((item: Parsed) => words(item.text).map((port: Parsed) => port.replace(/\/(tcp|udp)$/i, '')));
   const health = instructionsOf(runtime, 'HEALTHCHECK').map((item: Parsed) => words(item.text));
   const none = health.some((parts: string[]) => parts[0]?.toUpperCase() === 'NONE');
-  findings.push(...entryHealthFindings(file, runtime, side, kind, exposes, health, none));
+  findings.push(...entryHealthFindings(file, runtime, side, kind, transports, exposes, health, none));
   if (side === 'fe') findings.push(...nextEntryFindings({ repoRoot, file, parsed, app, project, ts }));
   return findings;
 }
@@ -318,13 +319,13 @@ export function dockerFindings({ repoRoot, files, repo }: { repoRoot: string; fi
   if (!repo?.sides) return [];
   const tracked = new Set(files);
   const apps = [
-    ...repo.sides.be.apps.map((entry: Parsed) => ({ side: 'be', app: entry.name, kind: entry.kind })),
-    ...repo.sides.fe.apps.map((entry: Parsed) => ({ side: 'fe', app: entry.name, kind: entry.kind })),
+    ...repo.sides.be.apps.map((entry: Parsed) => ({ side: 'be', app: entry.name, kind: entry.kind, transports: entry.transports as readonly string[] | undefined })),
+    ...repo.sides.fe.apps.map((entry: Parsed) => ({ side: 'fe', app: entry.name, kind: entry.kind, transports: undefined as readonly string[] | undefined })),
   ];
-  const ts = apps.some((entry) => entry.side === 'fe' || entry.kind === 'api') ? typescriptFor(repoRoot) : null;
+  const ts = apps.some((entry) => entry.side === 'fe' || isHttpApp(entry)) ? typescriptFor(repoRoot) : null;
   const readsContracts = (repo.sides.fe.reads ?? []).includes(`${CONTRACTS}/`);
   const holdsContracts = files.some((name) => name.startsWith(`${CONTRACTS}/`));
-  return apps.flatMap(({ side, app, kind }) => {
+  return apps.flatMap(({ side, app, kind, transports }) => {
     const file = dockerfilePath(side, app);
     if (!tracked.has(file)) return [];
     const text = readText(repoRoot, file);
@@ -334,8 +335,8 @@ export function dockerFindings({ repoRoot, files, repo }: { repoRoot: string; fi
       ...contextFindings(file, parsed, side, app),
       ...(side === 'fe' && kind === 'next' && readsContracts ? contractCopyFindings(file, parsed, holdsContracts) : []),
       ...stageFindings(file, parsed, side, kind),
-      ...entryFindings({ repoRoot, file, parsed, side, app, kind, project: repo.project, ts }),
-      ...healthReachabilityFindings({ repoRoot, file, parsed, side, app, kind, ts }),
+      ...entryFindings({ repoRoot, file, parsed, side, app, kind, ...(transports === undefined ? {} : { transports }), project: repo.project, ts }),
+      ...healthReachabilityFindings({ repoRoot, file, parsed, side, app, kind, ...(transports === undefined ? {} : { transports }), ts }),
       ...pinFindings(file, parsed),
       ...secretFindings(file, parsed),
     ];

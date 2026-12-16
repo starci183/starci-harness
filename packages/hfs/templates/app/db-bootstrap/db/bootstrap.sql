@@ -1,6 +1,6 @@
 -- Managed by starci app sync (slot app.db.bootstrap); do not edit: run "npx starci app sync --execute".
--- The pre-migration bootstrap of an app's self-hosted PostgreSQL, run on the official
--- postgres image of .starcistacks/images/db/Dockerfile Migrations written for Supabase reference objects GoTrue and Supabase
+-- The pre-migration bootstrap of an app's self-hosted PostgreSQL, run on the pinned
+-- StarCi PostgreSQL image. Migrations written for Supabase reference objects GoTrue and Supabase
 -- Storage created: the browser roles, the `auth` schema (auth.users, auth.identities, auth.sessions, auth.uid/jwt/role) and the `storage`
 -- schema (storage.buckets, storage.objects). An app runs neither GoTrue nor storage-api: auth is the app's own (integrations/passport) and
 -- storage is the S3 endpoint of integrations/object-storage. This file gives the migrations those objects, EMPTY, and the `extensions` schema

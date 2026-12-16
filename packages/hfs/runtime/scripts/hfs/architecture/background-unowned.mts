@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { machineKit } from './machine-ast.mjs';
+import { isBackgroundApp } from '../slots.mjs';
 import type { ArrowFunction, CallExpression, Declaration, FunctionExpression, MethodDeclaration, Node, PropertyDeclaration, SignatureDeclaration, TypeChecker } from 'typescript';
 import type { TypeScriptApi } from './config.mjs';
 import type { ArchitectureViolation, CheckInput, GraphEdge, GraphFile, HfsGraph } from './hfs-graph.mjs';
@@ -53,10 +54,10 @@ interface BackgroundContext {
 
 /**
  * R46 `background-unowned` (BE_BACKGROUND_UNOWNED, BE-CONVENTION 1.6 and 1.13). Background work is a transport that only
- * a worker or api app runs (an api app composes the message transport of its own service; a separate worker is opt-in):
+ * an app of kind `worker` runs (never `api`):
  *
- *   - a processor, consumer, scheduler, saga or event handler is composed by an app of kind `worker` or `api`: its file is
- *     reachable, through runtime imports, from an app root declared in hfs.json. Context comes from its file role or framework
+ *   - a processor, consumer, scheduler, saga or event handler is composed by an app of kind `worker`: its file is
+ *     reachable, through runtime imports, from a worker app root declared in hfs.json. Context comes from its file role or framework
  *     decorators, never a method name. Infrastructure restrictions on scheduler libraries remain R90 BE_INFRA_OWNER's concern;
  *   - methods in those contexts, and methods they call transitively, are reachable from a composed background entry point:
  *     its imports and the files of its own feature (command handlers are registered with the bus). Platform mechanisms are
@@ -121,17 +122,16 @@ const closureOf = (adjacency: Map<string, string[]>, starts: Iterable<string>): 
   return seen;
 };
 
-const appRootsOf = (apps: readonly { name: string; kind: string }[], graph: HfsGraph) => {
+const appRootsOf = (apps: readonly { name: string; kind: string; transports?: readonly string[] }[], graph: HfsGraph) => {
   const rootOf = (app: { name: string }): string => `apps/${app.name}/src/app.module.ts`;
-  const workers = apps.filter(app => app.kind === 'worker').map(rootOf).filter(rel => graph.files.has(rel));
-  const services = apps.filter(app => app.kind === 'api').map(rootOf).filter(rel => graph.files.has(rel));
-  return { workers, composed: [...workers, ...services] };
+  const workers = apps.filter(isBackgroundApp).map(rootOf).filter(rel => graph.files.has(rel));
+  return { workers, composed: workers };
 };
 
 const reportUncomposedFiles = (background: BackgroundEntry[], composed: Set<string>, workerRoots: string[], report: Report): void => {
   for (const { file, role } of background) {
     if (file.tier === 'platform' || composed.has(file.rel)) continue;
-    report(file, file.sourceFile, `${file.rel} is a ${role} that no service app composes${workerRoots.length ? '' : ' (hfs.json declares no worker app)'}; its module must be imported by the root module of an app of kind worker or api.`, { role });
+    report(file, file.sourceFile, `${file.rel} is a ${role} that no worker app composes${workerRoots.length ? '' : ' (hfs.json declares no worker app)'}; its module must be imported by the root module of an app of kind worker (never api).`, { role });
   }
 };
 
@@ -255,7 +255,7 @@ const checkBackgroundMethods = ({ kit, context, reachable, report }: { kit: Kit;
     seen.add(key);
     if (name && member && file.tier !== 'platform') {
       methods += 1;
-      if (!reachable.has(file.rel)) report(file, member.name, `${name} is background work that no background entry point composed by a worker or api app can reach. Compose the processor, consumer, scheduler, saga or event handler that runs it in a worker or api app.`, { method: name });
+      if (!reachable.has(file.rel)) report(file, member.name, `${name} is background work that no background entry point composed by a worker app can reach. Compose the processor, consumer, scheduler, saga or event handler that runs it in an app of kind worker (never api).`, { method: name });
     }
     kit.walk(node.body, (inner: Node): boolean | undefined => {
       // Nested bodies run only through a resolved call or when passed as a callback.

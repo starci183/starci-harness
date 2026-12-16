@@ -46,15 +46,16 @@ secretKeys:
   # The owner's ElevenLabs key (text to speech, demo-video voice): an app receives it through
   # `app secret set --env <env> platform-media NIVO_MEDIA_ELEVENLABS_API_KEY --from-host ELEVENLABS_API_KEY` (owner 2026-12-01).
   - ELEVENLABS_API_KEY
-# Paths refused whatever they hold, beside the built-in path rules of cli/src/shared/secrets.ts: `unless` names the tracked files a
-# glob does not cover. The managed-VPS inventory (ops/vps.yaml `inventory`: a server's host, port and sealed keys) never enters this
-# public repository, sealed or not; .gitignore keeps it out, and this refuses a server file added by force.
+# Paths refused whatever they hold, beside the built-in path rules of cli/src/shared/secrets.ts: private `.config/` files and
+# managed-VPS inventory/sealed files never enter this public repository, sealed or not; .gitignore keeps `.config/` out, and this
+# refuses any file added by force.
 refusedPaths:
+  - name: private-config
+    glob: ".config/**"
   - name: vps-inventory
-    glob: "ops/vps/servers/*.yaml"
-    unless: ["ops/vps/servers/example.yaml"]
+    glob: "ops/vps/servers/**"
   - name: vps-inventory
-    glob: "ops/vps/*.enc.yaml"
+    glob: "ops/vps/**/*.enc.yaml"
 # Key names refused anywhere, a sealed envelope included (its keys are plaintext): a regex source matched against a whole key name
 # followed by `:` or `=`, any case. A server is reached by key only (contexts/harness/managed-vps.md), so a password key such as
 # VPS_PASSWORD or ROOT_PASSWORD names a credential nothing keeps. A key whose value is a reference to a secret, never the secret (a

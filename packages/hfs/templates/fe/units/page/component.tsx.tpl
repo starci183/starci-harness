@@ -1,15 +1,18 @@
 import { {{grammarImports}} } from "@starci/grammar/common"
 {{blockImports}}
+{{tabsDeclaration}}/** Copy and loading state rendered by {{Name}}. */
+export interface {{Name}}Content {
+    readonly title: string
+    readonly breadcrumbLabel: string
+    readonly homeLabel: string
+    readonly homeHref: string
+{{emptyMember}}{{tabsMember}}    /** True for the route's loading view: the same page, its header resting in its own boxes (STATE-8). */
+    readonly isLoading: boolean
+}
+
 /** The copy of {{Name}} and whether its subject is still unresolved, supplied by the page owner. */
 export interface {{Name}}BaseProps {
-    readonly props: {
-        readonly title: string
-        readonly breadcrumbLabel: string
-        readonly homeLabel: string
-        readonly homeHref: string
-{{emptyMember}}{{tabsMember}}        /** True for the route's loading view: the same page, its header resting in its own boxes (STATE-8). */
-        readonly isLoading: boolean
-    }
+    readonly props: {{Name}}Content
 }
 
 /**

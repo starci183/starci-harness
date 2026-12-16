@@ -5,6 +5,7 @@
 // the AOF service on a named volume and an internal network, and the images lock.
 import { databaseOf, migrationsDirOf } from './migrations-dir.mjs';
 import { nextMigrationStamp } from './migration-stamp.mjs';
+import { ensureWorkerApp } from './add-worker.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
@@ -45,11 +46,10 @@ interface Repo {
 /** The pattern topics whose templates this package carries; `starci app add` refuses the other adapted topics. */
 export const ADAPTED_TOPICS = Object.freeze(['jobs', 'queues']);
 
-/** The tick scheduler of platform/jobs the jobs capability adds beside its tree: the ticks as data, the scheduler and its spec (R335). */
-export const TICK_FILES: ReadonlyArray<readonly [string, string]> = Object.freeze([
-  ['be/src/modules/platform/jobs/job-ticks.contracts.ts', 'jobs/platform/job-ticks.contracts.ts.tpl'],
-  ['be/src/modules/platform/jobs/job-tick.service.ts', 'jobs/platform/job-tick.service.ts.tpl'],
-  ['be/src/modules/platform/jobs/job-tick.service.spec.ts', 'jobs/platform/job-tick.service.spec.ts.tpl'],
+/** The prune service of platform/jobs the jobs capability adds beside its tree: bounded retention pruning and its spec. */
+export const PRUNE_FILES: ReadonlyArray<readonly [string, string]> = Object.freeze([
+  ['be/src/modules/platform/jobs/job-prune.service.ts', 'jobs/platform/job-prune.service.ts.tpl'],
+  ['be/src/modules/platform/jobs/job-prune.service.spec.ts', 'jobs/platform/job-prune.service.spec.ts.tpl'],
 ]);
 
 /** The first queue takes its retention windows from package.json. Further additions keep the installed policy. */
@@ -92,10 +92,10 @@ export function renderRetention(input: unknown, source: string): string {
   ].join('\n'));
 }
 
-/** The tick files of a jobs capability the verb adds for the first time; an app that already has platform/jobs keeps its own. */
-function tickFiles({ beRoot, patterns }: { beRoot: string, patterns: readonly string[] }): GeneratedFile[] {
+/** The prune files of a jobs capability the verb adds for the first time; an app that already has platform/jobs keeps its own. */
+function pruneFiles({ beRoot, patterns }: { beRoot: string, patterns: readonly string[] }): GeneratedFile[] {
   if (!patterns.includes('fenced-job') || fs.existsSync(path.join(beRoot, 'src', 'modules', 'platform', 'jobs', 'index.ts'))) return [];
-  return TICK_FILES.map(([relative, source]) => ({ relative, text: template(`be/patterns/${source}`) }));
+  return PRUNE_FILES.map(([relative, source]) => ({ relative, text: template(`be/patterns/${source}`) }));
 }
 
 /** The e2e proof slot an app does not carry from a pattern; a pattern proves itself with optional integration specs (the topic's adapter proof). */
@@ -107,7 +107,7 @@ export const selectQueueEntries = (topic: string, entries: TreeEntry[]): TreeEnt
   : entries);
 
 const MIGRATION = /^(\d{14})_[a-z][a-z0-9]*(?:-[a-z0-9]+)*\.sql$/;
-const REDIS_PURPOSE = 'The declared Redis of the queue (hfs.json sides.be.backing) - one instance with AOF persistence (appendonly yes) on the named volume redis-data, on the internal backing network only, reached by the api and worker services as redis:6379 with the password of its sealed secret.';
+const REDIS_PURPOSE = 'The declared Redis of the queue (hfs.json sides.be.backing) - one instance with AOF persistence (appendonly yes) on the named volume redis-data, on the internal backing network only, reached by the worker services as redis:6379 with the password of its sealed secret.';
 const MEMBER = 'redis-password';
 const quoted = (value: unknown) => JSON.stringify(value);
 const read = (file: string) => fs.readFileSync(file, 'utf8');
@@ -151,18 +151,15 @@ function migrationFiles({ repoRoot, beRoot, patterns, now }: { repoRoot: string,
 
 /** The queue imports bullmq, which loads ioredis as an optional peer and cannot connect without it. */
 const QUEUE_CLIENTS = Object.freeze(['bullmq', 'ioredis']);
-/** The jobs capability's tick scheduler imports @nestjs/schedule and its CronJob (R335). */
-const SCHEDULER_CLIENTS = Object.freeze(['@nestjs/schedule', 'cron']);
 
 /**
- * hfs.json declares redis in sides.be.backing; the package.json gains the queue's clients (and, for fenced-job, the tick
- * scheduler's) at their canon pins, and the managed
+ * hfs.json declares redis in sides.be.backing; the package.json gains the queue's clients at their canon pins, and the managed
  * development scripts of the declared Redis that `starci app sync` renders for it. Each is added when it is missing, so a Redis an
  * earlier capability declared (a cache on ioredis) still gains bullmq; a file already complete is left alone.
  */
-function declarationPatches(repoRoot: string, project: string, patterns: readonly string[]): FilePatch[] {
+function declarationPatches(repoRoot: string, project: string): FilePatch[] {
   const packageFile = path.join(repoRoot, 'package.json');
-  const pkg = withClients(JSON.parse(read(packageFile)), [...QUEUE_CLIENTS, ...(patterns.includes('fenced-job') ? SCHEDULER_CLIENTS : [])]);
+  const pkg = withClients(JSON.parse(read(packageFile)), QUEUE_CLIENTS);
   pkg.scripts = { ...pkg.scripts, ...redisDevScripts(project) };
   return [backingPatch(repoRoot), { file: packageFile, text: packageJsonText(pkg) }].filter((patch) => patch.text !== read(patch.file));
 }
@@ -196,8 +193,8 @@ const redisComponent = () => `redis:
   required: true
 `;
 
-/** The back-end app kinds that run the queue (its relay, workers and schedulers); a cli app only writes the outbox. */
-const QUEUE_APP_KINDS = Object.freeze(['api', 'worker']);
+/** The back-end app kinds that run the queue (its relay, workers and schedulers); api and cli apps only write the outbox in Postgres. */
+const QUEUE_APP_KINDS = Object.freeze(['worker']);
 
 /** The stack services of the back-end apps that run the queue: each reaches the declared Redis. */
 const queueServicesOf = (repo: Repo): string[] => (repo.sides?.be?.apps ?? []).filter((app) => QUEUE_APP_KINDS.includes(app.kind)).map((app) => app.name);
@@ -254,7 +251,7 @@ function declareSealedMember(edit: YamlBlockEdit, name: string, environment: Yam
 function queueServicesIn(file: string, relative: string, consumers: readonly string[]): string[] {
   const services = parseYaml(read(file))?.services ?? {};
   const present = consumers.filter((name) => services[name]);
-  if (!present.length) throw new ScaffoldError('HFS_ADD_STACK_SHAPE', `${relative} has no service of a back-end api or worker app (${consumers.join(', ') || 'none declared'}); add the declared Redis by hand`);
+  if (!present.length) throw new ScaffoldError('HFS_ADD_STACK_SHAPE', `${relative} has no service of a back-end worker app (${consumers.join(', ') || 'none declared'}); add the declared Redis by hand`);
   return present;
 }
 
@@ -355,9 +352,9 @@ ownerAction: "Replace this record with the backup hash, isolated destination, ti
 `;
 
 const KEY_ROWS = [
-  '| `QUEUE_REDIS_HOST` | API queue transport: the declared Redis service `redis` on the internal backing network |',
-  '| `QUEUE_REDIS_PORT` | API queue transport |',
-  '| `QUEUE_REDIS_PASSWORD` | API queue transport and the redis service (`requirepass`); reads `QUEUE_REDIS_PASSWORD_FILE` at `/run/secrets/redis-password`; holds no trailing newline |',
+  '| `QUEUE_REDIS_HOST` | Worker queue transport: the declared Redis service `redis` on the internal backing network |',
+  '| `QUEUE_REDIS_PORT` | Worker queue transport |',
+  '| `QUEUE_REDIS_PASSWORD` | Worker queue transport and the redis service (`requirepass`); reads `QUEUE_REDIS_PASSWORD_FILE` at `/run/secrets/redis-password`; holds no trailing newline |',
 ];
 
 /** The key roster gains the queue keys after the last row of its first table; a roster that lists them already is left alone. */
@@ -490,11 +487,13 @@ function stackFiles(repoRoot: string, { project, consumers }: { project: string,
 export function planQueue({ repoRoot, repo, noun, patterns, now }: { repoRoot: string, repo: Repo, noun: string, patterns: readonly string[], now: () => number }): { apply(): string[] } | null {
   if (!['queue', 'job'].includes(noun)) return null;
   const beRoot = path.join(repoRoot, 'be');
+  const needsWorker = !(repo.sides?.be?.apps ?? []).some((app) => app.kind === 'worker');
+  const consumers = needsWorker ? ['worker'] : queueServicesOf(repo);
   const migrations = migrationFiles({ repoRoot, beRoot, patterns, now });
   const database = skeletonFiles(repoRoot);
-  const declaration = declarationPatches(repoRoot, repo.project, patterns);
-  const stack = stackFiles(repoRoot, { project: repo.project, consumers: queueServicesOf(repo) });
-  const created = [...migrations, ...retentionFiles(repoRoot), ...tickFiles({ beRoot, patterns }), ...database.created, ...stack.created];
+  const declaration = declarationPatches(repoRoot, repo.project);
+  const stack = stackFiles(repoRoot, { project: repo.project, consumers });
+  const created = [...migrations, ...retentionFiles(repoRoot), ...pruneFiles({ beRoot, patterns }), ...database.created, ...stack.created];
   const patches = [...database.patches, ...declaration, ...stack.patches];
   const clashes = created.filter((entry) => fs.existsSync(path.join(repoRoot, ...entry.relative.split('/')))).map((entry) => entry.relative);
   if (clashes.length) throw new ScaffoldError('HFS_ADD_EXISTS', `add ${noun} would overwrite ${clashes.join(', ')}`);
@@ -506,13 +505,14 @@ export function planQueue({ repoRoot, repo, noun, patterns, now }: { repoRoot: s
         fs.writeFileSync(target, entry.text);
       }
       for (const patch of patches) fs.writeFileSync(patch.file, patch.text);
+      const workerFiles = needsWorker ? ensureWorkerApp({ root: repoRoot }) : [];
       const exported = [
         ...registerPackageExports({ root: repoRoot, generator: 'queue' }),
         ...(patterns.includes('fenced-job') ? registerPackageExports({ root: repoRoot, generator: 'jobs' }) : []),
       ];
       const sealed = sealRedisMembers(repoRoot, stack.environments);
       const changed = patches.map((patch) => path.relative(repoRoot, patch.file).split(path.sep).join('/'));
-      return [...new Set([...created.map((entry) => entry.relative), ...changed, ...exported, ...sealed])];
+      return [...new Set([...created.map((entry) => entry.relative), ...changed, ...workerFiles, ...exported, ...sealed])];
     },
   };
 }

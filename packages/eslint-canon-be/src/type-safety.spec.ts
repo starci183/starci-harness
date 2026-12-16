@@ -91,11 +91,22 @@ test("TYPE-3 (law 4, extended): every inline object type takes a named type, not
       "const x: EnrollmentEntity = row",
       // an inline object type that IS the right-hand side of a named type alias is the fix itself
       "type Foo = { a: string }",
+      // top-level union / intersection / Readonly / Partial / Required alias shapes are allowed
+      'type Outcome = { readonly kind: "ok"; readonly id: string } | { readonly kind: "err"; readonly code: string }',
+      "type Frozen = Readonly<{ readonly a: string }>",
+      "type Patch = Partial<{ readonly a: string }>",
+      "type Complete = Required<{ readonly a?: string }>",
       // ... but a property nested inside that same alias still needs its own name
       // (covered as an invalid case below, not here -- this case only proves the outer literal is exempt)
       // an empty type literal means "no properties", a different smell with a different fix
       "export const configure = (options: {}) => null",
-      // a vendor's own shape inside a module augmentation cannot be named separately
+      // a vendor's own shape inside a module augmentation or .d.ts file cannot be named separately
+      { filename: "src/types/ambient.d.ts", code: "export declare const config: { readonly key: string }" },
+      `declare global {
+        interface Window {
+          state: { readonly ready: boolean }
+        }
+      }`,
       `declare module "express" {
         interface Request {
           user: { id: string, roles: Array<string> }
@@ -123,10 +134,15 @@ test("TYPE-3 (law 4, extended): every inline object type takes a named type, not
         code: "type Foo = { a: { b: number } }",
         errors: [{ messageId: "inlineObjectType", data: { position: "property signature" } }],
       },
-      // position 3: a function return
+      // position 3: a function return -- including wrapped in Promise<... | undefined>
       {
         filename: SRC,
         code: "export const getStatus = (): { ok: boolean } => ({ ok: true })",
+        errors: [{ messageId: "inlineObjectType", data: { position: "return type" } }],
+      },
+      {
+        filename: SRC,
+        code: "export const getLink = async (): Promise<{ readonly url: string; readonly confirmation_code: string } | undefined> => undefined",
         errors: [{ messageId: "inlineObjectType", data: { position: "return type" } }],
       },
       // position 4: a variable
@@ -134,6 +150,32 @@ test("TYPE-3 (law 4, extended): every inline object type takes a named type, not
         filename: SRC,
         code: "const x: { a: number } = row",
         errors: [{ messageId: "inlineObjectType", data: { position: "variable" } }],
+      },
+      // recursive positions: ReadonlyArray, array shorthand, Record, generic call type arg, class property
+      {
+        filename: SRC,
+        code: "export const items: ReadonlyArray<{ readonly id: string }> = []",
+        errors: [{ messageId: "inlineObjectType", data: { position: "variable" } }],
+      },
+      {
+        filename: SRC,
+        code: "export const list = (xs: { readonly id: string }[]) => xs",
+        errors: [{ messageId: "inlineObjectType", data: { position: "parameter" } }],
+      },
+      {
+        filename: SRC,
+        code: "export type Lookup = Record<string, { readonly a: number }>",
+        errors: [{ messageId: "inlineObjectType", data: { position: "type argument" } }],
+      },
+      {
+        filename: SRC,
+        code: "export const run = () => fn<{ readonly ok: boolean }>()",
+        errors: [{ messageId: "inlineObjectType", data: { position: "type argument" } }],
+      },
+      {
+        filename: SRC,
+        code: "export class Box { readonly prop: { readonly a: number } = { a: 1 } }",
+        errors: [{ messageId: "inlineObjectType", data: { position: "class property" } }],
       },
     ],
   }) })

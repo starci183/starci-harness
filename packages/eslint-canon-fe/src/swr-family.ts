@@ -79,7 +79,7 @@ export const swrOnlyInFamily = defineRule({
           swrSource(String(first.value)) && globalReferences(context, new Set(["require"])).includes(node.callee)) report(node)
       },
       "Program:exit"() {
-        const source = context.sourceCode ?? context.getSourceCode()
+        const source = context.sourceCode
         for (const specifier of namespaces) {
           const variable = source.getDeclaredVariables(specifier.parent).find((v) => v.name === specifier.local.name)
           for (const reference of variable?.references ?? []) {
@@ -207,7 +207,7 @@ const requestOrigin = (source: SourceCode, input: Node | null | undefined, seen 
 
 /** Every value reference to the operation must belong to an SWR fetcher, including a named local fetcher. */
 const wrappedOperations = (context: AnyContext, program: TSESTree.Program, imports: readonly Inspected[]): Set<InspectedNode> => {
-  const source = context.sourceCode ?? context.getSourceCode()
+  const source = context.sourceCode
   const fetchers: Node[] = []
   walk(source, program, (node) => {
     if (node.type !== "CallExpression" || requestOrigin(source, node.callee) !== "request") return
@@ -277,7 +277,7 @@ const isSubscriptionHook = (context: AnyContext): boolean => isSwrHook(context) 
 /** The `onOpen` property of an object literal, else undefined. */
 const onOpenOf = (options: Node | undefined): TSESTree.Property | undefined =>
   options?.type === "ObjectExpression"
-    ? options.properties.find((property): property is TSESTree.Property => property.type === "Property" && !property.computed && property.key.type === "Identifier" && property.key.name === "onOpen")
+    ? options.properties.find((property): property is TSESTree.ObjectExpressionProperty => property.type === "Property" && !property.computed && property.key.type === "Identifier" && property.key.name === "onOpen")
     : undefined
 
 /** True when a function calls `mutate` (the bound mutate of a hook or the one of `useSWRConfig`): the revalidation of the snapshot query. */
@@ -330,7 +330,7 @@ export const subscriptionRefetchesSnapshot = defineRule({
   },
   create(context) {
     if (!isProductSource(context) || !isSubscriptionHook(context)) return {}
-    const source = context.sourceCode ?? context.getSourceCode()
+    const source = context.sourceCode
     const locals = new Map<string, "named" | "namespace">()
     let calls = 0
     return {

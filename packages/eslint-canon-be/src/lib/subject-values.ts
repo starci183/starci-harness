@@ -19,7 +19,7 @@ const realSubjectFunction = (context: Context, value: Node): string | null => {
     const declaration = symbol?.declarations?.find(ts.isImportSpecifier)
     if (!declaration || declaration.isTypeOnly || declaration.parent.parent.isTypeOnly) return null
     const importedModule = checker.getSymbolAtLocation(declaration.parent.parent.parent.moduleSpecifier)
-    const sibling = (context.filename || context.getFilename()).replace(/\.spec\.ts$/u, ".ts")
+    const sibling = context.filename.replace(/\.spec\.ts$/u, ".ts")
     const sourceFile = importedModule?.declarations?.find((candidate): candidate is ts.SourceFile => ts.isSourceFile(candidate)
         && path.resolve(candidate.fileName) === path.resolve(sibling))
     if (!sourceFile) return null
@@ -31,7 +31,7 @@ const VALUE_OBJECTS = new Map<string, { stamp: number; names: string[] }>()
 
 /** The sibling module's value-object classes (undecorated, no constructor injection token), read from disk once per file; `[]` when none. */
 export const valueObjectsOfSibling = (context: Context): string[] => {
-    const sibling = path.resolve((context.filename || context.getFilename()).replace(/\.spec\.ts$/u, ".ts"))
+    const sibling = path.resolve(context.filename.replace(/\.spec\.ts$/u, ".ts"))
     const stamp = fs.existsSync(sibling) ? fs.statSync(sibling).mtimeMs : -1
     const cached = VALUE_OBJECTS.get(sibling)
     if (cached?.stamp === stamp) return cached.names

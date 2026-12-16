@@ -48,12 +48,29 @@ test('coverage isolation keeps the runner, OIDC boundary and proof, independent 
   assert.match(jobs.coverage.container, /^node:22-bookworm@sha256:[a-f0-9]{64}$/u);
   assert.equal(jobs.coverage.permissions['id-token'], 'write');
   delete jobs.coverage.container;
+  assert.deepEqual(jobs.coverage.env, { TAR_OPTIONS: '--no-same-owner' });
+  delete jobs.coverage.env;
   const tool = jobs.coverage.steps.shift();
+  assert.match(tool.run, /tar --version .*GNU tar/u);
   assert.match(tool.run, /sha256sum --check/u);
   assert.match(tool.run, /GITHUB_PATH/u);
   assert.doesNotMatch(tool.run, /sudo|apt-get|docker\.sock/u);
   assert.deepEqual(jobs, native);
   assert.equal((parseWorkflow(rendered().ci!) as Doc).jobs.coverage.container, undefined);
+});
+
+test('cache restores inherit caller ownership only inside the isolated coverage job', () => {
+  for (const use of ['self-hosted', 'variable', 'github'] as const) {
+    const workflows = rendered({ use, labels: ['builder'], containerizedCoverage: true });
+    const jobs = (parseWorkflow(workflows.ci!) as Doc).jobs;
+    const restores = jobs.coverage.steps.filter((step: Doc) => /^actions\/cache(?:\/restore)?@/u.test(step.uses ?? ''));
+    assert.deepEqual(restores.map((step: Doc) => step.with.path.trim()), ['node_modules', '.turbo\nfe/apps/*/.next/cache']);
+    assert.ok(restores.every((step: Doc) => step.env?.TAR_OPTIONS === undefined));
+    const count = Object.values(workflows).join('\n').match(/TAR_OPTIONS/gu)?.length ?? 0;
+    assert.equal(count, use === 'github' ? 0 : 1);
+    assert.equal(jobs.coverage.env?.TAR_OPTIONS, use === 'github' ? undefined : '--no-same-owner');
+  }
+  assert.doesNotMatch(rendered({ use: 'self-hosted', labels: ['builder'], containerizedFrontend: true }).ci!, /TAR_OPTIONS/u);
 });
 
 test('the opt-in compiler image is pinned, restricted to a self-hosted build and leaves the database check on the host', () => {

@@ -229,11 +229,22 @@ function reportMissingRequirements(requirements: Map<string, Requirement>, tree:
   for (const requirement of requirements.values()) reportMissingRequirement(requirement, tree, report);
 }
 
+interface RepoAppEntry {
+  kind: string;
+  transports?: readonly string[];
+}
+
+const satisfiesAppKindMinimum = (app: RepoAppEntry, requiredKind: string): boolean => {
+  if (app.kind === requiredKind) return true;
+  return requiredKind === 'api' && app.kind === 'server' && Array.isArray(app.transports) && app.transports.some(transport => transport === 'http' || transport === 'graphql');
+};
+
 function reportMinimumRequirements(minimums: RequiredMinimum[], resolver: Resolver, judged: Judged, found: Map<string, Set<string>>, report: Report): void {
   for (const minimum of minimums) {
     if (!judged(minimum.slot)) continue;
-    const count = minimum.appKind !== undefined
-      ? resolver.repo.apps.filter(app => app.kind === minimum.appKind).length
+    const appKind = minimum.appKind;
+    const count = appKind !== undefined
+      ? resolver.repo.apps.filter(app => satisfiesAppKindMinimum(app, appKind)).length
       : (found.get(minimum.slot)?.size ?? 0);
     if (count >= minimum.min) continue;
     const appKindNote = minimum.appKind ? ' (an app of kind ' + minimum.appKind + ' declared in hfs.json)' : '';

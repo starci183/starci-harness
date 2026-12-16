@@ -390,7 +390,7 @@ export const inboxDedupeRequired: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         const slot = hfs.slotOf(filename)
         if (!baseName(filename).endsWith(".service.ts") || !slot || slot.startsWith("be.tests.")) return {}
         // The event bus publishes events (their shape carries an `eventId`) and its runtime claims the inbox before a consumer runs: no delivery method here.

@@ -1,6 +1,6 @@
 {
   "name": "@starci/gallery",
-  "version": "0.1.29",
+  "version": "0.1.30",
   "description": "The screenshot gallery of a StarCi app as one Vite config: the screens of gallery/pages with their explanations, the approved design frames of the canvas beside the real shots (side by side, a slider, shot only), each screen's status from design.json, its states, the flow map. Built with the StarCi Grammar.",
   "keywords": [
     "starci",
@@ -34,6 +34,14 @@
       "types": "./dist/vite.d.ts",
       "default": "./dist/vite.js"
     },
+    "./shooter": {
+      "types": "./dist/shooter/index.d.ts",
+      "default": "./dist/shooter/index.js"
+    },
+    "./shooter-cli": {
+      "types": "./dist/shooter/cli.d.ts",
+      "default": "./dist/shooter/cli.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -60,7 +68,7 @@
   "dependencies": {
     "@heroui/react": "3.2.6",
     "@heroui/styles": "3.2.6",
-    "@starci/grammar": "0.64.6",
+    "@starci/grammar": "0.64.77",
     "@tailwindcss/postcss": "4.3.3",
     "@xyflow/react": "12.11.6",
     "react": "19.2.3",
@@ -78,7 +86,7 @@
     "@types/node": "22.20.4",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "eslint": "10.13.0",
+    "eslint": "10.17.0",
     "jiti": "2.7.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.72.0",

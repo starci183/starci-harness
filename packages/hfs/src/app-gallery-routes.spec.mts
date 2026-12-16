@@ -78,6 +78,12 @@ test('the rule is wired: ROUTE_MISSING ships with the check, the code is localOn
   assert.equal(slots.get('app.gallery-look')?.path, 'gallery/look.json');
   assert.equal(slots.get('app.gallery-look')?.tracked, 'tracked');
   assert.equal(slots.get('app.gallery-look')?.presence, 'optional');
+  assert.equal(slots.get('app.gallery-shoot')?.path, 'gallery/{shoot.json,fixtures/**,screens/**/*.state.json}');
+  assert.equal(slots.get('app.gallery-shoot')?.tracked, 'tracked');
+  assert.equal(slots.get('app.gallery-shoot')?.presence, 'optional');
+  assert.equal(slots.get('app.gallery-session')?.path, 'gallery/.session/**');
+  assert.equal(slots.get('app.gallery-session')?.tracked, 'ignored');
+  assert.equal(slots.get('app.gallery-session')?.presence, 'optional');
 });
 
 test(`a scaffold ships a screen for each of its starter routes, so the coverage is green`, (t) => {

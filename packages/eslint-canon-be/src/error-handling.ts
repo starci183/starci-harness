@@ -93,7 +93,7 @@ export const catchMustAccount: RuleModule = {
         },
     },
     create(context) {
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         // the owners that answer a failure: the global filter, the adapter, and the handler bases that log once and rethrow
         const answers = FAILURE_ANSWERERS.some((capability) => isOwnedBy(hfsOf(context), filename, "platform", capability))
         /** A call of a method on a receiver whose type is the `Logger` port declared by `platform/logging`. */
@@ -205,7 +205,7 @@ export const replacementThrowCarriesCause: RuleModule = {
         },
     },
     create(context) {
-        const sourceCode = context.sourceCode || context.getSourceCode()
+        const sourceCode = context.sourceCode
         const check = (body: TSESTree.BlockStatement, param: Node | null | undefined): void => {
             const caught = param?.type === "Identifier" ? param.name : null
             for (const statement of escapingThrows(body)) {

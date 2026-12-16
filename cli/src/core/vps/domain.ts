@@ -27,8 +27,8 @@ export interface Cloudflare {
     readonly token: string
 }
 
-export const cloudflareOf = (policy: VpsPolicy, opsDir: string, store: SealedStore): Cloudflare => {
-    const file = cloudflareFile(policy, opsDir)
+export const cloudflareOf = (policy: VpsPolicy, _opsDir: string, store: SealedStore): Cloudflare => {
+    const file = cloudflareFile(policy)
     if (!existsSync(file)) throw new Refusal("VPS_CLOUDFLARE_TOKEN_MISSING", `no Cloudflare token is sealed (${file}): run \`starci vps cloudflare set-token --account <account id> --execute\``)
     const map = store.open(file)
     const token = requireKey(map, CLOUDFLARE_KEYS.token, file)
@@ -240,7 +240,7 @@ const edgeAddress = async (scope: VpsScope, address: string | undefined, execute
     }
     if (!IP_ADDRESS.test(address)) throw new UsageError(`starci vps edge address <id> <ip>: ${address} is no IP address`)
     if (!traefikServes(binds, address)) throw new Refusal("VPS_EDGE_ADDRESS_UNBOUND", `${shown}, not on ${address}; the edge names would answer through whatever else holds 80/443 there`)
-    const file = join(inventoryDir(scope.policy, scope.opsDir), `${server.id}.yaml`)
+    const file = join(inventoryDir(scope.policy), `${server.id}.yaml`)
     if (!existsSync(file)) throw new Refusal("VPS_EDGE_ADDRESS_FILE", `${server.id} has no inventory file (${file}); the edge address lives in it`)
     const head = `${server.id}: the edge address ${current === address ? "stays" : `${current} ->`} ${address} (${shown})`
     if (!execute) return { data: { server: server.id, edgeAddress: address, binds, execute: false }, message: `${head}\n  dry run (add --execute): ${file} ingress.edgeAddress = ${address}` }
@@ -291,7 +291,7 @@ export const vpsCloudflareVerb = defineVerb({
         const action = requireAction(flags.action, ["set-token", "status"], "cloudflare")
         const opsDir = locateFleetOps()
         const policy = loadVpsPolicy(opsDir)
-        const file = cloudflareFile(policy, opsDir)
+        const file = cloudflareFile(policy)
         const scopes = [`the token needs, on ${policy.ingress.domain} only:`, ...[...new Set([...policy.ingress.tokenScopes.tunnel, ...policy.ingress.tokenScopes.edge])].map((scope) => `  ${scope}`)]
         if (action === "status") {
             if (!existsSync(file)) return { data: { sealed: false, active: false }, message: [`no token is sealed (${file})`, ...scopes].join("\n"), exitCode: 1 }

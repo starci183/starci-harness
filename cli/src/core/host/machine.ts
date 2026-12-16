@@ -86,7 +86,7 @@ const lazyStore = (): (() => Promise<SealedStore>) => {
 const openReach = async (scope: MachineScope): Promise<Reach | null> => {
     if (scope.site === "local") return null
     const policy = loadVpsPolicy(scope.opsDir)
-    const server = loadServer(policy, scope.name, inventoryDir(policy, scope.opsDir))
+    const server = loadServer(policy, scope.name, inventoryDir(policy))
     const store = lazyStore()
     const session = await sessionFor(policy, server, server.login === undefined ? await store() : { open: () => ({}), write: () => undefined })
     return { policy, server, session, store }
@@ -287,8 +287,8 @@ export interface MachineDoctor {
     readonly red: boolean
 }
 
-/** The doctor's probe image (curl, pinned by digest in ops/host.yaml doctor). */
-const probeImage = (host: HostConfig): string => host.doctor.probeImage
+/** The pinned curl image for remote HTTP and embedding probes. */
+const CURL_IMAGE = "curlimages/curl:8.15.0@sha256:4026b29997dc7c823b51c164b71e2b51e0fd95cce4601f78202c513d97da2922"
 
 /** The gate key a server's embed service was sealed with (vps service up), opened from its sealed file. */
 const remoteEmbedKey = async (reach: Reach, opsDir: string, placement: Placement): Promise<string> => {
@@ -301,7 +301,7 @@ const remoteEmbedKey = async (reach: Reach, opsDir: string, placement: Placement
 }
 
 /** The embed probe on one machine: one fixed text, the vector it answers. */
-const embedOn = async (scope: MachineScope, reach: Reach | null, host: HostConfig, model: ServedModel, placement: Placement): Promise<EmbedReading> => {
+const embedOn = async (scope: MachineScope, reach: Reach | null, model: ServedModel, placement: Placement): Promise<EmbedReading> => {
     try {
         if (reach === null) {
             const key = lookupSecret("EMBEDDINGS_API_KEY")?.value
@@ -314,7 +314,7 @@ const embedOn = async (scope: MachineScope, reach: Reach | null, host: HostConfi
             return typeof vector === "string" ? { machine: scope.name, error: vector } : { machine: scope.name, vector }
         }
         const key = await remoteEmbedKey(reach, scope.opsDir, placement)
-        const answer = await run(reach, remoteEmbedScript(probeImage(host), placement.network ?? "", placement.endpoint ?? "", model), { SERVICE_KEY: key })
+        const answer = await run(reach, remoteEmbedScript(CURL_IMAGE, placement.network ?? "", placement.endpoint ?? "", model), { SERVICE_KEY: key })
         if (answer.exitCode !== 0) return { machine: scope.name, error: headline(answer.stderr) || `exit ${String(answer.exitCode)}` }
         const vector = vectorOf(answer.stdout.trim())
         return typeof vector === "string" ? { machine: scope.name, error: vector } : { machine: scope.name, vector }
@@ -353,7 +353,7 @@ const callOne = async (scope: MachineScope, reach: Reach | null, host: HostConfi
     if (probe.kind === "embed") {
         const model = roleService(scope.catalog, state.id).model
         if (model === undefined) return { id: state.id, ok: false, evidence: "the catalog pins no model for it" }
-        const reading = await embedOn(scope, reach, host, model, placement)
+        const reading = await embedOn(scope, reach, model, placement)
         readings.set(scope.name, reading)
         if ("error" in reading) return { id: state.id, ok: false, evidence: reading.error }
         const ok = reading.vector.length === model.dimensions
@@ -364,7 +364,7 @@ const callOne = async (scope: MachineScope, reach: Reach | null, host: HostConfi
         const found = await probeService({ http: { url: probe.url, status: probe.status }, ...(probe.json === undefined ? {} : { json: probe.json }) }, cwd, 30)
         return { id: state.id, ok: found.up, evidence: found.evidence }
     }
-    const answer = await run(reach, remoteHttpScript(probeImage(host), probe.network ?? placement.network ?? "", probe.url))
+    const answer = await run(reach, remoteHttpScript(CURL_IMAGE, probe.network ?? placement.network ?? "", probe.url))
     const read = readHttp(answer.stdout)
     if (read.status !== probe.status) return { id: state.id, ok: false, evidence: `GET ${probe.url} on ${probe.network ?? placement.network ?? "?"} answered ${String(read.status)}, not ${String(probe.status)}` }
     if (probe.json === undefined) return { id: state.id, ok: true, evidence: `GET ${probe.url} answered ${String(read.status)}` }
@@ -378,7 +378,7 @@ const callOne = async (scope: MachineScope, reach: Reach | null, host: HostConfi
 }
 
 /** The embed readings of the other machines serving a model, for the parity guard; a machine that cannot be reached is an error reading. */
-const otherReadings = async (scope: MachineScope, id: string, host: HostConfig, model: ServedModel): Promise<EmbedReading[]> => {
+const otherReadings = async (scope: MachineScope, id: string, model: ServedModel): Promise<EmbedReading[]> => {
     const others = endpointsOf(scope.catalog, scope.machines, id).filter((endpoint) => endpoint.machine !== scope.name)
     const readings: EmbedReading[] = []
     for (const endpoint of others) {
@@ -388,7 +388,7 @@ const otherReadings = async (scope: MachineScope, id: string, host: HostConfig, 
         let reach: Reach | null = null
         try {
             reach = await openReach(other)
-            readings.push(await embedOn(other, reach, host, model, placement))
+            readings.push(await embedOn(other, reach, model, placement))
         } catch (caught: unknown) {
             readings.push({ machine: endpoint.machine, error: caught instanceof Error ? caught.message : String(caught) })
         } finally {
@@ -430,7 +430,7 @@ export const machineDoctor = async (name: string, cwd: string): Promise<MachineD
         const model = roleService(scope.catalog, id).model
         const own = readings.get(scope.name)
         if (model === undefined || own === undefined) continue
-        parity[id] = judgeParity(model, [own, ...(await otherReadings(scope, id, host, model))])
+        parity[id] = judgeParity(model, [own, ...(await otherReadings(scope, id, model))])
     }
     const red = calls.some((call) => call.ok === false) || Object.values(parity).some((entry) => entry.code !== null)
     return { machine: name, calls, parity, findings, red }

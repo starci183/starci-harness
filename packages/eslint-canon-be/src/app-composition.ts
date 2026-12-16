@@ -111,7 +111,7 @@ export const appOptionsCompositionFree: RuleModule = {
         },
     },
     create(context) {
-        const filename = normalizePath(context.filename || context.getFilename())
+        const filename = normalizePath(context.filename)
         if (isDeclarationFile(filename)) return {}
         const role = appRoleOf(hfsOf(context), filename)?.entry
         if (role !== APP_OPTIONS_ROLE && role !== APP_ENV_ROLE) return {}
@@ -247,7 +247,7 @@ export const appCompositionTyped: RuleModule = {
         },
     },
     create(context) {
-        const filename = normalizePath(context.filename || context.getFilename())
+        const filename = normalizePath(context.filename)
         if (isDeclarationFile(filename)) return {}
         const role = appRoleOf(hfsOf(context), filename)?.entry
         const typedRoles: ReadonlyArray<string | undefined> = [APP_ENV_ROLE, APP_OPTIONS_ROLE, "main.ts", "compose/<area>.ts"]
@@ -395,7 +395,7 @@ export const appEnvRequired: RuleModule = {
         },
     },
     create(context) {
-        const filename = normalizePath(context.filename || context.getFilename())
+        const filename = normalizePath(context.filename)
         if (isDeclarationFile(filename)) return {}
         const hfs = hfsOf(context)
         const role = appRoleOf(hfs, filename)?.entry
@@ -481,7 +481,7 @@ export const appModuleListInline: RuleModule = {
         },
     },
     create(context) {
-        const filename = normalizePath(context.filename || context.getFilename())
+        const filename = normalizePath(context.filename)
         if (isDeclarationFile(filename)) return {}
         const hfs = hfsOf(context)
         if (appRoleOf(hfs, filename)?.entry !== "app.module.ts") return {}
@@ -502,7 +502,7 @@ export const appModuleListInline: RuleModule = {
         const globalProvider = (element: Node): boolean => {
             const node = unwrap(element)
             if (node?.type !== "ObjectExpression") return false
-            const binding = node.properties.find((property): property is TSESTree.Property => property.type === "Property" && keyName(property.key) === "provide")
+            const binding = node.properties.find((property): property is TSESTree.ObjectExpressionProperty => property.type === "Property" && keyName(property.key) === "provide")
             const value = binding && unwrap(binding.value)
             if (!value || !providerTokens.includes(resolvedSymbol(checker, toTs(value))?.name)) return false
             return packageOfExport(context, value) === "@nestjs/core"
@@ -541,7 +541,7 @@ export const appFileBudget: RuleModule = {
         },
     },
     create(context) {
-        const filename = normalizePath(context.filename || context.getFilename())
+        const filename = normalizePath(context.filename)
         if (isDeclarationFile(filename)) return {}
         const hfs = hfsOf(context)
         const role = appRoleOf(hfs, filename)
@@ -556,7 +556,7 @@ export const appFileBudget: RuleModule = {
             : "Move one area of the composition into its own group `apps/<app>/src/compose/<area>.ts` and spread it in `app.module.ts`."
         return {
             "Program:exit"(node) {
-                const lines = linesExcludingImports((context.sourceCode || context.getSourceCode()).text, node.body)
+                const lines = linesExcludingImports(context.sourceCode.text, node.body)
                 if (lines > max) context.report({ node, loc: { line: 1, column: 0 }, messageId: "over", data: { role: role.entry, lines, max, slot: role.slot, fix } })
             },
         }

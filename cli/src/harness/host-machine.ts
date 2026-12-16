@@ -383,7 +383,7 @@ export const vectorOf = (text: string): readonly number[] | string => {
  * The remote half of the embed probe: one POST from a throwaway container on the service's network, the key read from the step's environment
  * (`SERVICE_KEY`, put on stdin by the session, never argv), the body from a heredoc.
  */
-export const remoteEmbedScript = (probeImage: string, network: string, url: string, model: ServedModel): string => {
+export const remoteEmbedScript = (curlImage: string, network: string, url: string, model: ServedModel): string => {
     const marker = "STARCI_EOF"
     const body = embedBody(model)
     if (body.includes(marker)) throw new Refusal("HOST_PROBE_INVALID", `the probe text holds ${marker}`)
@@ -391,12 +391,12 @@ export const remoteEmbedScript = (probeImage: string, network: string, url: stri
     const target = `${url.replace(/\/$/, "")}/embeddings`
     if (!/^https?:\/\/[A-Za-z0-9._:/-]+$/.test(target)) throw new Refusal("HOST_PROBE_INVALID", `${target} holds characters the probe does not pass to a shell`)
     const command = `curl -sS -m 60 -H "Authorization: Bearer $SERVICE_KEY" -H "Content-Type: application/json" --data-binary @- ${target}`
-    return [`cat <<'${marker}' | docker run --rm -i -e SERVICE_KEY --network ${shellQuote(network)} --entrypoint sh ${shellQuote(probeImage)} -c ${shellQuote(command)}`, body, marker].join("\n")
+    return [`cat <<'${marker}' | docker run --rm -i -e SERVICE_KEY --network ${shellQuote(network)} --entrypoint sh ${shellQuote(curlImage)} -c ${shellQuote(command)}`, body, marker].join("\n")
 }
 
 /** The remote half of an http probe: one GET from a throwaway container on the network, printing the status and then the body. */
-export const remoteHttpScript = (probeImage: string, network: string, url: string): string =>
-    `docker run --rm --network ${shellQuote(network)} ${shellQuote(probeImage)} -sS -m 30 -o /dev/stdout -w '\\nstatus=%{http_code}\\n' ${shellQuote(url)} || echo status=000`
+export const remoteHttpScript = (curlImage: string, network: string, url: string): string =>
+    `docker run --rm --network ${shellQuote(network)} ${shellQuote(curlImage)} -sS -m 30 -o /dev/stdout -w '\\nstatus=%{http_code}\\n' ${shellQuote(url)} || echo status=000`
 
 /** Reads the http probe: its status and body. */
 export const readHttp = (stdout: string): { readonly status: number; readonly body: string } => {

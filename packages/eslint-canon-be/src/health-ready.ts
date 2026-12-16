@@ -5,6 +5,7 @@ import tsParser from "@typescript-eslint/parser"
 import type { TSESTree } from "@typescript-eslint/utils"
 import { appRoleOf } from "./lib/app-roles.ts"
 import { hfsOf } from "./lib/hfs.ts"
+import { isHttpServingApp } from "./lib/transport-slots.ts"
 import { decoratorName, keyName, paramParts, staticText, walk } from "./lib/ast.ts"
 import { decoratorArguments } from "./lib/import-source.ts"
 import { isNode, type Node, type Recommended, type RuleModule, type Rules } from "./lib/rule.ts"
@@ -580,7 +581,7 @@ export const readyReal: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         if (hfs.slotOf(filename) !== "be.transport.http") return {}
         return {
             "Program:exit"(program) {
@@ -683,10 +684,10 @@ export const healthSignals: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         if (appRoleOf(hfs, filename)?.entry !== "main.ts") return {}
         const app = hfs.apps.find((entry) => entry.name === hfs.classify(filename).bindings?.app)
-        if (app?.kind !== "api") return {}
+        if (!app || !isHttpServingApp(app)) return {}
         return {
             "Program:exit"(node) {
                 const routes = appRoutes(path.join(path.dirname(filename), "app.module.ts"), hfs.repoRoot)

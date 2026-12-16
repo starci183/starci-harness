@@ -75,8 +75,8 @@ export const noInterpolatedSql: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const sourceCode = context.sourceCode || context.getSourceCode()
-        const filename = context.filename || context.getFilename()
+        const sourceCode = context.sourceCode
+        const filename = context.filename
         const migration = isMigrationFile(hfs, filename)
         const callStatementFile = isCallStatementFile(hfs, filename)
         /** A `.query(` template is built text, unless every substitution is a part the call-statement file checked (R334). */

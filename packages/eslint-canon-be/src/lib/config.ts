@@ -23,7 +23,7 @@ import { OUTSIDE_THE_SCAN_FILES } from "../../runtime/scripts/lib/sonar-syntax-r
 import { sonarWayRules, sonarWayTestRules } from "../../runtime/scripts/lib/sonar-way.mjs"
 import type { TSESLint } from "@typescript-eslint/utils"
 import type { HfsView } from "./hfs.ts"
-import { withoutRelaxed } from "./nivoos-profile.ts"
+import { NIVOOS_FIXTURE_SLOT, NIVOOS_PROFILE, withoutRelaxed } from "./nivoos-profile.ts"
 import type { Recommended, RuleEntry, Rules } from "./rule.ts"
 
 /** The plugin object the factory registers as `starci-be`. */
@@ -117,25 +117,40 @@ export const buildBeConfig = async ({ hfs, plugin, recommended }: {
     // Loaded here, not at import: the rule catalog check imports this package to list its rules and needs no linter plugin.
     const { default: tsPlugin } = await import("@typescript-eslint/eslint-plugin")
     const [{ default: sonarjs }, { default: unicorn }] = await Promise.all([import("eslint-plugin-sonarjs"), import("eslint-plugin-unicorn")])
+    const fixtureSlot = hfs.packageLint === undefined && typeof hfs.slot === "function" ? hfs.slot(NIVOOS_FIXTURE_SLOT) : undefined
+    const fixtureGlob = fixtureSlot?.lintProfile === NIVOOS_PROFILE && typeof fixtureSlot.path === "string"
+        ? `${fixtureSlot.path.replace(/\/+$/, "")}/**`
+        : null
+    const baseRuleBlock: TSESLint.FlatConfig.Config = {
+        files: [...SOURCE_FILES],
+        ...(fixtureGlob === null ? {} : { ignores: [fixtureGlob] }),
+        languageOptions: {
+            parser: tsParser,
+            ecmaVersion: "latest",
+            sourceType: "module",
+            parserOptions: { projectService: { allowDefaultProject: [...ROOT_SCRIPTS] }, tsconfigRootDir: hfs.repoRoot },
+        },
+        linterOptions: { ...linterOptions },
+        plugins: { "starci-be": plugin, "@typescript-eslint": tsPlugin },
+        settings: { starci: { hfs } },
+        rules: { ...rules, ...BORROWED },
+    }
+    const fixtureProfiledBlocks: TSESLint.FlatConfig.ConfigArray = fixtureGlob === null
+        ? []
+        : [{
+            ...baseRuleBlock,
+            files: [[fixtureGlob, SCRIPT]],
+            ignores: [],
+            rules: { ...withoutRelaxed(rules), ...BORROWED },
+        }]
     return [
         { ignores: [...IGNORED] },
-        {
-            files: [...SOURCE_FILES],
-            languageOptions: {
-                parser: tsParser,
-                ecmaVersion: "latest",
-                sourceType: "module",
-                parserOptions: { projectService: { allowDefaultProject: [...ROOT_SCRIPTS] }, tsconfigRootDir: hfs.repoRoot },
-            },
-            linterOptions: { ...linterOptions },
-            plugins: { "starci-be": plugin, "@typescript-eslint": tsPlugin },
-            settings: { starci: { hfs } },
-            rules: { ...rules, ...BORROWED },
-        },
+        baseRuleBlock,
         // Sonar way: what the scan raises is refused while the code is written; a spec is outside the scan, so outside this block.
         { files: [...SOURCE_FILES], ignores: [...OUTSIDE_THE_SCAN_FILES], plugins: { sonarjs, unicorn }, rules: sonarWayRules(sonarjs, "be").rules },
         // Sonar way, test scope: the scan reads the specs with the rules of the tests (sonar.tests), so the specs of the source are judged by those and by no other.
         { name: TEST_SCOPE_BLOCK, files: [...SPEC_FILES], plugins: { sonarjs }, rules: sonarWayTestRules(sonarjs) },
+        ...fixtureProfiledBlocks,
     ]
 }
 

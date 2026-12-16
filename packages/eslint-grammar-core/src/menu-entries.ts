@@ -60,7 +60,7 @@ const MENU_TYPES = new Set(["DropdownMenuEntry", "DropdownMenuItem", "DropdownMe
 
 /** The value node of the property called `name` in an object literal, or null. */
 const propertyValue = (object: TSESTree.ObjectExpression, name: string): Node | null =>
-  object.properties.find((entry): entry is TSESTree.Property => entry.type === "Property" && !entry.computed && propertyKeyText(entry.key) === name)?.value ?? null
+  object.properties.find((entry): entry is TSESTree.ObjectExpressionProperty => entry.type === "Property" && !entry.computed && propertyKeyText(entry.key) === name)?.value ?? null
 
 /** The element type of an array type (`T[]`, `readonly T[]`, `ReadonlyArray<T>`), else the type itself. */
 const elementTypeOf = (type: TSESTree.TypeNode): TSESTree.TypeNode => {

@@ -5,7 +5,7 @@ import type { ArchitectureViolation, GraphFile, HfsGraph } from './hfs-graph.mjs
 import { isComposeGroup, machineKit } from './machine-ast.mjs';
 import type { MachineContext, MachineKit } from './machine-ast.mjs';
 import { treeOf } from './required-files.mjs';
-import type { AppRef } from '../slots.mjs';
+import { appAllowsProtocol, type AppRef } from '../slots.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import { trimTrailingSlashes } from '../trailing-slashes.mjs';
 
@@ -38,12 +38,13 @@ interface ComposedSlot {
   composedBy: string[];
 }
 
-/** Where a feature file sits: its owner root, feature name, transport protocol (or null), the path below the owner and the composing slot (or null). */
+/** Where a feature file sits: its owner root, feature name, transport protocol (or null), the path below the owner, its slot id and the composing slot (or null). */
 interface ModulePlace {
   root: string;
   feature: string;
   protocol: string | null;
   below: string[];
+  slotId: string | null;
   composed: ComposedSlot | null;
 }
 
@@ -83,8 +84,9 @@ function modulePlaceOf(resolver: Resolver, rel: string): ModulePlace | null {
   const composedBy = resolver.slot(owner.slot)?.composedBy;
   const below = rel.slice(owner.root.length + 1).split('/');
   const feature = path.posix.basename(owner.root);
-  if (composedBy) return { root: owner.root, feature, protocol: null, below, composed: { composedBy } };
-  return { root: owner.root, feature, protocol: below[0] === 'transport' && below.length > 2 ? below[1] ?? null : null, below, composed: null };
+  const slotId = resolver.slotOf(rel)?.id ?? null;
+  if (composedBy) return { root: owner.root, feature, protocol: null, below, slotId, composed: { composedBy } };
+  return { root: owner.root, feature, protocol: below[0] === 'transport' && below.length > 2 ? below[1] ?? null : null, below, slotId, composed: null };
 }
 
 function composedModulePath(rel: string): string {
@@ -196,8 +198,10 @@ function reportModuleReference(root: GraphFile, node: Node, app: AppRecord, modu
     else if (module.file.rel !== rootModule) report(root, node, `App ${app.name} lists ${module.name}, a group module inside ${place.root}; the app lists the root module (${rootModule}), which imports every group module.`, { app: app.name, module: module.name });
   } else if (place.protocol === null) {
     report(root, node, `App ${app.name} lists ${module.name}, the application module of feature ${place.feature}; apps import only transport modules (${place.feature}-<protocol>.module.ts), which import the application module themselves.`, { app: app.name, module: module.name });
-  } else if (!(composedBy.get(place.protocol) ?? []).includes(app.kind)) {
-    const allowed = [...composedBy].filter(([, kinds]) => kinds.includes(app.kind)).map(([protocol]) => protocol).sort(byCodeUnit);
+  } else if (!appAllowsProtocol(app, place.protocol, composedBy, place.slotId ?? undefined)) {
+    const allowed = app.kind === 'server'
+      ? [...(app.transports ?? [])].sort(byCodeUnit)
+      : [...composedBy].filter(([, kinds]) => kinds.includes(app.kind)).map(([protocol]) => protocol).sort(byCodeUnit);
     const transports = allowed.length ? `${allowed.join(', ')} transports only` : 'no transport module';
     report(root, node, `App ${app.name} is of kind ${app.kind} and lists ${module.name}, a ${place.protocol} transport module; an app of kind ${app.kind} composes ${transports}.`, { app: app.name, module: module.name, protocol: place.protocol });
   }

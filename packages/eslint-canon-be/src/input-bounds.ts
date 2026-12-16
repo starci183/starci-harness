@@ -196,7 +196,7 @@ const argumentsOf = (decorator: TSESTree.Decorator): TSESTree.CallExpressionArgu
 const reasonOf = (decorator: TSESTree.Decorator): TSESTree.Property["value"] | null => {
     const options = argumentsOf(decorator)[0]
     if (options?.type !== "ObjectExpression") return null
-    const property = options.properties.find((item): item is TSESTree.Property => item.type === "Property" && !item.computed && keyName(item.key) === "reason")
+    const property = options.properties.find((item): item is TSESTree.ObjectExpressionProperty => item.type === "Property" && !item.computed && keyName(item.key) === "reason")
     return property ? property.value : null
 }
 

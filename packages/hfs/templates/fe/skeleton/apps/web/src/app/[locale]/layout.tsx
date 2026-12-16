@@ -6,9 +6,13 @@ import { i18n } from "@/modules/i18n"
 import { Providers } from "./providers"
 import "../globals.css"
 
+interface LocaleRouteParams {
+    readonly locale: string
+}
+
 type LayoutProps = {
     readonly children: ReactNode
-    readonly params: Promise<{ readonly locale: string }>
+    readonly params: Promise<LocaleRouteParams>
 }
 
 /** The localized document title of this route segment. */

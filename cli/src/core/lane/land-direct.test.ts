@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync,
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
+import { stringify } from "yaml"
 import { captureTool } from "../../shared/exec.js"
 import { captureGitSync } from "../../shared/git.js"
 import { landPaths } from "../../harness/lane-state.js"
@@ -49,8 +50,8 @@ const scratch = (t: { after: (fn: () => void) => void }): { readonly lane: strin
     gitIn(lane, "add", ".")
     gitIn(lane, "commit", "-q", "-m", "feature")
     const dir = join(base, "lanes")
-    mkdirSync(join(base, "state"), { recursive: true })
-    writeFileSync(join(base, "state", "local-settings.json"), JSON.stringify({ devSync: { repos: { [lane]: { checkout: join(base, "devcheckout"), afterLand: true } } } }))
+    mkdirSync(join(base, "state", ".config"), { recursive: true })
+    writeFileSync(join(base, "state", ".config", "settings.yaml"), stringify({ schema: "starci/machines", devSync: { repos: { [lane]: { checkout: join(base, "devcheckout"), afterLand: true } } } }))
     return { lane, pusher, dir, origin }
 }
 

@@ -1,0 +1,1 @@
+{"data":{"parts":{"format":"harness-check@1","reads":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","source":"4ebf6986a8355ee5590b238b4277ad652de0d6dad3625003a3512e4eec909a35","steps":"1","tool":"node24 npm-"},"verdict":"green"},"findings":[],"hash":"761e2369f8f809bb42b7dc137510106f8b88935f45f6567a4ec8c0d4be26c1f3","path":"packages/kubernetes","step":"build"}

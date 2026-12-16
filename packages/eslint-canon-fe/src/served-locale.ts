@@ -222,7 +222,7 @@ export const rules: Rules = {
     },
     create(context) {
       const ownsLocale = isLocaleLinkFile(context)
-      const sourceCode = context.sourceCode ?? context.getSourceCode()
+      const sourceCode = context.sourceCode
       const checkHeader = (node: Node, key: string | null): void => {
         const header = key?.toLowerCase()
         if (header === LOCALE_HEADER.toLowerCase() && !ownsLocale) context.report({ node, messageId: "elsewhere" })

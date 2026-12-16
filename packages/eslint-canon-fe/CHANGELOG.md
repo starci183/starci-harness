@@ -2,6 +2,14 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.8 - 2026-12-16
+
+- Require ESLint `>=10` (`10.17.0`), align `@typescript-eslint/*` to `^8.76.0` and `typescript` to `5.9.3`, and read `context.filename` and `context.sourceCode` directly without legacy fallbacks.
+
+## 9.22.7 - 2026-12-16
+
+- Describe spacing-utility counting cohort in present tense.
+
 ## 9.22.6 - 2026-12-11
 
 - Changed: version only, for the lite-word removal and doc edits of h-no-lite and h-no-lite-2; no behaviour change.

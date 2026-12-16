@@ -1,8 +1,8 @@
 # Statics: the repo-owned media of an app
 
 An app's own images and videos (empty-state illustrations, hero art, a product video) are not code and not user data. They are authored in the
-repository, reviewed in a pull request, and served from the project's own object store. This file is the contract of that folder, of the image that
-carries it into the store and of the checks that hold both. The brand the images are drawn in is
+repository, reviewed in a pull request, and served from the project's own object store. This file is the contract of that folder, of the provisioning
+that carries it into the store and of the checks that hold both. The brand the images are drawn in is
 [brand.md](brand.md); how an image is addressed in code is the Grammar's `staticsKey`.
 
 ## PROJECT-STATICS-1 The statics folder
@@ -16,11 +16,10 @@ carries it into the store and of the checks that hold both. The brand the images
   `${base}/${staticsKey}` (PROJECT-STATICS-4).
 - **`<name>.prompt.yaml`**, beside an AI-made image of that name: the `prompt` that made it (a non-empty string). Its `subject` and the `basePrompt` version
   it was prompted with are judged against `.starcistacks/brand/` ([brand.md](brand.md) PROJECT-BRAND-2). A prompt file is never loaded into the store.
-- **`.gitkeep`**, the starter file that keeps an empty folder in git. `starci app sync --execute` adds it when the folder is missing, because the storage
-  image copies the folder.
+- **`.gitkeep`**, the starter file that keeps an empty folder in git. `starci app scaffold` writes it so `storage-init` can mount the folder from the first commit.
 - **Cache: change the key when the art changes.** Keys are not content-hashed and no `Cache-Control` is set. A redrawn image gets a new key
   (`customers-v2.png`), and the code that shows it changes with it. There is no hash mechanism.
-- **Sizes**: a file above 2 MiB is a warning, above 10 MiB an error; the folder above 256 MiB is too much for the storage image to carry (no check judges the total).
+- **Sizes**: a file above 2 MiB is a warning, above 10 MiB an error; the folder above 256 MiB is too much for `storage-init` to stage in its memory-backed `/tmp` (no check judges the total).
 - `.gitattributes` marks `statics/** binary` and the prompt files `text eol=lf`.
 
 Why: one folder is the one place media is authored, so it can be sized, named and reviewed, and the store has one thing to load. A name is a URL and a
@@ -28,43 +27,39 @@ key held in data for years, so it is fixed in shape on the first day.
 
 Enforced by: R438 (`statics-shape`: `HFS_STATICS_FILE_KIND`, `HFS_STATICS_KEY`, `HFS_STATICS_FILE_SIZE`); the folder's place by the slot manifest (`HFS_ROOT_ENTRY_FORBIDDEN`).
 
-## PROJECT-STATICS-2 The storage image and its condition
+## PROJECT-STATICS-2 The storage service and its condition
 
-**Every project ships its own MinIO, in development and in production, on one condition: it has `statics/` or its back end needs object storage.**
+**Every project ships its own MinIO, in development and in deployment, on one condition: it has `statics/` or its back end needs object storage.**
 The condition holds when `statics/` holds a file other than `.gitkeep`, or the root `package.json` depends on `@starci/object-storage`, or the stack
 declaration holds a `storage` custody member (or a sealed `storage-*` production secret). When it holds, the project declares a `storage` service in its
-dev compose and, in an app, `deploy.images.storage: {app: storage}` in production. When it does not hold, there is no MinIO: a project that declares
-a storage service anyway gets a warning that nothing uses it. The one function that answers is `scripts/lib/storage-need.mts`; `starci app sync` and R440
-both read it, so what sync renders and what the check demands never differ.
+dev compose (and its Swarm stack defines one). When it does not hold, there is no MinIO: a project that declares a storage service anyway is an object
+store nothing uses (held by review). The one function that answers is `scripts/lib/storage-need.mts`; `starci app sync` and R440 both read it, so what
+sync renders and what the check demands never differ.
 
-The store is built from the managed `.starcistacks/images/storage/Dockerfile` (slot `app.storage.image`, rendered by `starci app sync` from
-`templates/app/storage-image/`, held by `HFS_MANAGED_FILE_DRIFT`; the file beside it, `Dockerfile.dockerignore`, is managed the same way). The image:
+The `storage` service runs the digest-pinned StarCi MinIO (`contexts/stack/pins.yaml` `minio`, hfs `STORAGE_IMAGE`) directly: no build, no app image, a
+healthcheck on `/minio/health/ready`. The app's media reach the bucket through a separate one-shot service, `storage-init`:
 
-- starts from the pinned StarCi MinIO (`contexts/stack/pins.yaml` `minio`) and copies the `mc` client from the pinned StarCi `mc` image
-  (`contexts/stack/pins.yaml` `mc`, `images/sources.json` `mc`, built once from its pinned source release). The base image ships no S3 client.
-- copies `statics/` to `/statics` and, in its entrypoint, starts MinIO and then loads the folder **through the S3 API**: it creates the bucket when
-  missing, runs `mc mirror --overwrite` with no `--remove` into `<bucket>/<prefix>` (adding and overwriting only), sets a download policy on that prefix
-  and on nothing else (`mc anonymous set download`), and marks `/tmp/statics-ready`. The mirror is skipped when the bucket already holds this image's
-  statics digest. Statics are never copied into `/data`: MinIO keeps objects in its own format, so a copied file is not an object.
+- runs the digest-pinned StarCi `mc` (`contexts/stack/pins.yaml` `mc`, hfs `MC_IMAGE`) as uid 10001, read-only root, every capability dropped, `restart: "no"`,
+  after `storage` is healthy (`depends_on.storage.condition: service_healthy`); `starci app stack up` runs it once the `storage` service is ready
+  (`docker compose run --rm --no-deps storage-init`, `stack/local-up.mts`) and fails `STACK_LOCAL_STORAGE_INIT` with every secret scrubbed when it fails.
+- mounts the app root's `statics/` read-only at `/statics`, copies its media (never a prompt file, a hidden file or `.gitkeep`) into its memory-backed
+  `/tmp`, and hashes that copy, so what it uploads is what it hashed. It creates the bucket when missing and runs `mc mirror --overwrite` with no `--remove`
+  into `<bucket>/<prefix>` only when the digest differs from the marker `<bucket>/.starci/statics.sha256`, then sets a download policy on that prefix and on
+  nothing else (`mc anonymous set`).
 - **Never deletes.** An object an app uploaded under any key, and a static removed from the repository, stay. Pruning a stale static is a manual act.
 - **Public read is the prefix only.** `STATICS_PUBLIC` is `download` (the default) or `none`; the bucket as a whole stays private, so presigned links
   for app uploads (PROJECT-STACKS-15) are unchanged.
-- **Build context and ignore.** The context is the app root, so `statics/` is reachable. `Dockerfile.dockerignore` (`*`, then `!statics/`) replaces the
-  root ignore for this build, so nothing but `statics/` can enter the image, and no secret can. The prompt files and `.gitkeep` are removed inside.
-- **Environment**: `STATICS_BUCKET` (the environment's bucket, `<project>-dev` or `<project>-production`), `STATICS_PREFIX` (kebab-case, `statics`) and
-  `STATICS_PUBLIC`; the root credentials are the `storage` member's files (`MINIO_ROOT_USER_FILE`, `MINIO_ROOT_PASSWORD_FILE`).
-- **Failure**: a failed mirror stops the container; the healthcheck needs `/tmp/statics-ready`, so `starci app stack up` fails on the service health it
-  already waits for. The harness has no loader and no second step.
+- **Environment**: `STATICS_BUCKET` (the environment's bucket), `STATICS_PREFIX` (kebab-case, `statics`) and `STATICS_PUBLIC`; the root credentials are
+  the `storage` member's files (`MINIO_ROOT_USER_FILE`, `MINIO_ROOT_PASSWORD_FILE`) through `STACK_GRANT_STORAGE`.
 
-Fresh volume: the full mirror runs (the statics are in the store when the container is healthy). Unchanged `up`: nothing runs. Changed statics: `up`
-rebuilds (`compose up --build`, cached otherwise), the new image recreates the container and the mirror adds and overwrites.
+Fresh volume: the full mirror runs. Unchanged `up`: the digest matches and nothing is uploaded. Changed statics: `starci dev sync` sees a path a compose
+service mounts and brings the stack up (`declaredImageInputs` of `cli/src/core/dev/declared.ts`), and `storage-init` adds and overwrites.
 
 Why: statics must exist in the store the app reads, on a fresh machine and after a change, without a step a person can forget, and the store must stay
-the project's own (so an app reads one origin for statics and for its uploads). A harness loader would be a second path into the store; the image
-entrypoint is the only one.
+the project's own (so an app reads one origin for statics and for its uploads). Running the upstream server untouched and loading media through S3 keeps
+one pinned image per service and no per-app image build.
 
-Enforced by: R440 (`storage-image`: `STACK_STORAGE_MISSING`, `STACK_STORAGE_IMAGE_SHAPE`),
-`HFS_MANAGED_FILE_DRIFT` for the two managed files, `packages/hfs/src/dev-storage.spec.mts` for the pin.
+Enforced by: R440 (`stack-storage`: `STACK_STORAGE_MISSING`, `STACK_STORAGE_IMAGE_SHAPE`), `packages/hfs/src/dev-storage.spec.mts` for the pins.
 
 ## PROJECT-STATICS-3 Media lives in statics, never beside the code
 
@@ -86,19 +81,22 @@ declared it is `https://<the storage route host>/<project>-dev/statics` (R428, P
 
 Enforced by: R49 for the env module; the host of the statics base is held by review.
 
-## PROJECT-STATICS-5 Production: the same image
+## PROJECT-STATICS-5 Deployed storage
 
-An app that meets the condition runs its own MinIO in production: `deploy.images.storage: {app: storage}` builds the one
-`.starcistacks/images/storage/Dockerfile` (`starci app stack build` resolves `.starcistacks/images/<app>/Dockerfile` for any app that has one), and the
-swarm stack runs it as the `storage` service: one replica, `stop-first` updates with rollback, the volume `<project>-production-storage-data` with a
-backup entry, the sealed `storage-access-key-id` and `storage-secret-access-key` as root credentials, `STATICS_BUCKET: <project>-production`. The ingress
-routes `storage.<project>` to port 9000, never the console. The api writes through `http://storage:9000` and builds links on
-`https://storage.<project>`. A deploy with changed statics ships a new image digest; the task is recreated and the entrypoint adds and overwrites,
-never deleting. A project that meets the condition has no external S3 endpoint for production storage ([edition.md](edition.md) "Backing services").
+A deployed environment runs the same digest-pinned StarCi MinIO and never builds a storage or database image: `deploy.images` names neither `db` nor
+`storage` (`STACK_STORAGE_IMAGE_SHAPE`), and the managed release and cache verification workflows build only the app's own images and its `images.jobs`.
+The app ships its media as a job image of `images.jobs` (`static-assets`: `FROM` the pinned `mc`, `COPY statics/`). On k3s the chart pins the backing
+images by digest and runs that image in a bounded provisioning Job that mirrors through S3, keeps customer objects and limits public reads to the configured prefix.
+Preserve existing bucket names, volume claims and access controls. A Swarm stack runs the `storage` service on the pinned MinIO with one replica,
+`stop-first` updates with rollback, its volume with a backup entry and the sealed `storage-access-key-id` and `storage-secret-access-key` as root
+credentials; the ingress routes `storage.<project>` to port 9000, never the console. Its media reach the bucket through the same `static-assets` job image, run by the
+`storage-init` Swarm job (`deploy.mode: replicated-job`, `deploy.images.storage-init: {app: static-assets}`, a bounded `on-failure` restart): the deploy
+converges once the job of the current spec completed (`stack/converge.mts`), so a release whose statics did not change runs nothing. A project that meets the condition has no external S3 endpoint for
+production storage ([edition.md](edition.md) "Backing services").
 
-Enforced by: R440 (`STACK_STORAGE_MISSING`, `STACK_STORAGE_IMAGE_SHAPE` over `deploy.images.storage`).
+Enforced by: R440 (`STACK_STORAGE_MISSING`, `STACK_STORAGE_IMAGE_SHAPE` over the Swarm stack and `deploy.images`).
 
 ## Read with
 
-[brand.md](brand.md), [stacks.md](stacks.md) PROJECT-STACKS-10, -11 and -15, [edition.md](edition.md); slots `app.statics` and `app.storage.image` in
+[brand.md](brand.md), [stacks.md](stacks.md) PROJECT-STACKS-10, -11 and -15, [edition.md](edition.md); slot `app.statics` in
 [hfs/slots.yaml](../hfs/slots.yaml); R438 to R440 in [hfs/rules.yaml](../hfs/rules.yaml).

@@ -115,6 +115,11 @@ export interface BullmqErrorSource {
     on(event: "error", listener: (cause: Error) => void): unknown
 }
 
+/** Repeat cadence accepted by BullMQ's `upsertJobScheduler`. */
+export type BullmqSchedulerRepeat =
+    | { readonly every: number }
+    | { readonly pattern: string; readonly tz: string }
+
 /** A queue as the transport uses it. */
 export interface BullmqQueue extends BullmqErrorSource {
     /** The Redis backend of the queue. */
@@ -124,7 +129,7 @@ export interface BullmqQueue extends BullmqErrorSource {
     /** The state of the job, `unknown` when Redis does not hold it. */
     getJobState(jobId: string): Promise<string>
     /** Creates or updates the scheduler by its id. */
-    upsertJobScheduler(id: string, repeat: { readonly every: number }, template: BullmqJobTemplate): Promise<unknown>
+    upsertJobScheduler(id: string, repeat: BullmqSchedulerRepeat, template: BullmqJobTemplate): Promise<unknown>
     /** Closes the queue. */
     close(): Promise<void>
 }

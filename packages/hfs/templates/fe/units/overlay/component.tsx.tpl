@@ -1,17 +1,23 @@
 import { {{grammarImports}} } from "@starci/grammar/common"
 
+/** Copy and open state rendered by {{Name}}. */
+export interface {{Name}}Content {
+    readonly isOpen: boolean
+    readonly triggerLabel: string
+    readonly title: string
+{{labelMembers}}    readonly cancelLabel: string
+    readonly submitLabel: string
+}
+
+/** Actions emitted by {{Name}}. */
+export interface {{Name}}Actions {
+    readonly openChange: (isOpen: boolean) => void
+{{submitMember}}}
+
 /** The copy, the open state and the actions the connected {{Name}} supplies; atoms only. */
 export interface {{Name}}BaseProps {
-    readonly props: {
-        readonly isOpen: boolean
-        readonly triggerLabel: string
-        readonly title: string
-{{labelMembers}}        readonly cancelLabel: string
-        readonly submitLabel: string
-    }
-    readonly on: {
-        readonly openChange: (isOpen: boolean) => void
-{{submitMember}}    }
+    readonly props: {{Name}}Content
+    readonly on: {{Name}}Actions
 }
 
 /** {{doc}} */

@@ -6,6 +6,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { backingIssues, stacksBackingFindings } from '../runtime/scripts/hfs/rules/stacks-backing.mjs';
 import type { Repo } from '../runtime/scripts/hfs/rules/rule-types.mjs';
+import { DB_BASE_IMAGE } from '../db/image.mjs';
 
 /** A component of the stack inventory (application-stacks.yaml components). */
 interface Component {
@@ -67,6 +68,15 @@ const issuesFor = (value: Fixture, code: string) => backingIssues(value).filter(
 
 test('STACKS_BACKING_UNDECLARED_STORE: the db component and a declared sidecar pass', () => {
   assert.deepEqual(issuesFor(fixture(), 'STACKS_BACKING_UNDECLARED_STORE'), []);
+});
+
+test('STACKS_BACKING_UNDECLARED_STORE: the db component runs the pinned StarCi PostgreSQL directly; the same image under another name is a second database', () => {
+  const value = fixture();
+  value.doc.components.db = { role: 'service', image: DB_BASE_IMAGE };
+  value.model.services.db = { image: DB_BASE_IMAGE };
+  assert.deepEqual(issuesFor(value, 'STACKS_BACKING_UNDECLARED_STORE'), []);
+  value.model.services.replica = { image: DB_BASE_IMAGE };
+  assert.deepEqual(issuesFor(value, 'STACKS_BACKING_UNDECLARED_STORE').map(issue => issue.at), ['services.replica.image']);
 });
 
 test('STACKS_BACKING_UNDECLARED_STORE: Postgres and Mongo images and an undeclared Redis in inventory and rendered model fail', () => {

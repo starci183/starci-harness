@@ -120,7 +120,7 @@ export const noRestingBranchAtCallSite = defineRule({
   },
   create(context) {
     if (!isGoverned(context)) return {}
-    const source = context.sourceCode || context.getSourceCode()
+    const source = context.sourceCode
     /** Root element name of one arm, or null when the arm is not an element. */
     const armName = (expression: Node | null | undefined): string | null => {
       if (!expression) return null

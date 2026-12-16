@@ -25,7 +25,9 @@ Enforced by: `tier-direction`, `package-imports-app`, `owner-cycle`, `feature-im
 ## BE-ARCHITECTURE-2 An app owns bootstrap and composition only
 
 `be/apps/<app>/src` holds `main.ts`, `<app>.env.ts`, `<app>.options.ts`, `compose/<area>.ts` and `app.module.ts`, each
-within its slot budget, counted in lines excluding imports. `main.ts` builds `EnvSource` once, calls `read<App>Env`, boots `AppModule.register(options)`,
+within its slot budget, counted in lines excluding imports. Each app declares its `appKinds.be` kind (`api`, `worker`,
+`cli`, `client-cli`, or `server` with explicit `transports: [...]` for custom 24/7 Lego assembly; BE-BACKGROUND-1) and
+composes only the feature Lego blocks allowed for that kind. `main.ts` builds `EnvSource` once, calls `read<App>Env`, boots `AppModule.register(options)`,
 applies the edge settings and logs a startup failure with the failing key. `<app>.env.ts` declares the `<App>Options`
 interface of parsed members and `read<App>Env` (BE-CONFIG-1). `<app>.options.ts` holds port maps (`{ notifier:
 NotifierService }`) and re-exports the options type, with no parsing. A `compose/<area>.ts` returns a typed
@@ -42,7 +44,7 @@ data and the root a table of contents.
 static register(options: ApiOptions): DynamicModule {
     return {
         module: AppModule,
-        imports: [...platformModules(options), ...salesModules(), ...jobModules()],
+        imports: [...platformModules(options), ...salesModules()],
         providers: [
             { provide: APP_FILTER, useClass: ErrorsFilter },
             { provide: APP_GUARD, useClass: RateLimitGuard },
@@ -67,7 +69,7 @@ extra and its module overrides `static register` to add providers and exports; t
 one legal cross-module import is a transport module importing its own feature's application module. No `@Global()`,
 no `new` of a provider, no module-level `let`, one module per file.
 
-The helper states the types of every name it returns, so the definition is a surface R368 accepts without a `Host` type and re-exports, and one line that two modules cannot make a clone (R21). A definition written with `ConfigurableModuleBuilder` is rewritten by `starci app codemod module-definition`.
+The helper states the types of every name it returns, so the definition is a surface R368 accepts without a `Host` type and re-exports, and one line that two modules cannot make a clone (R21).
 
 Why: a stateful module imported by two consumers is two instances (two pools, two clients); registering it once at the
 root makes globality a composition decision.
@@ -112,9 +114,11 @@ Enforced by: `feature-not-composed`, `owner-cycle` (R31, R27); the boot proof of
 
 ## BE-ARCHITECTURE-6 Trigger kinds never import each other
 
-Features are grouped by what starts them (`api`, `webhooks`, `realtime`, `jobs`, `cli`, `client-cli`; `reactors` and `saga` when the app declares those patterns).
+Features under `be/src/features/*` are single-purpose Lego blocks grouped by what starts them (`api`, `webhooks`, `realtime`, `jobs`, `cli`, `client-cli`; `reactors` and `saga` when the app declares those patterns).
 A kind imports only `modules/*`; work that crosses kinds goes through durable state: a domain service enqueues a job
-in its transaction (BE-QUEUES-1) or publishes to the realtime hub (BE-REALTIME-2); with the event-bus pattern an event (event-bus.md).
+in its transaction (BE-QUEUES-1) or publishes to the realtime hub (BE-REALTIME-2); with the event-bus pattern an event
+through `@starci/bus` (event-bus.md). Apps under `be/apps/*` assemble those Lego blocks by declaring a preset `kind` or
+`kind: "server"` with explicit `transports: [...]` (BE-BACKGROUND-1).
 
 Why: a direct import runs the callee inside the caller's process and transaction; a durable hand-over is retried and
 observable, and kinds scale apart.

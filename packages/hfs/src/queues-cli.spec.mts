@@ -26,6 +26,9 @@ function liteApp(t: TestContext): string {
     lock: (dir: string) => { fs.writeFileSync(path.join(dir, 'package-lock.json'), '{}\n'); return { ok: true as const }; }, initGit: init,
     now: () => new Date(SCAFFOLDED),
   });
+  const production = '.starcistacks/prod/app/infra/swarm/stack.yaml';
+  const worker = '  worker:\n    image: "demo/worker:v0.0.0@sha256:0000000000000000000000000000000000000000000000000000000000000000"\n    networks: [app]\n';
+  fs.writeFileSync(path.join(root, ...production.split('/')), read(root, production).replace(/\nnetworks:\n/, `\n${worker}networks:\n`));
   return root;
 }
 

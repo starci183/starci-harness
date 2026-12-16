@@ -120,7 +120,7 @@ One verb gates and lands (PROJECT-BRANCH-2):
    the sync of the shared checkout itself.
 4. The landing starts the watch of the pushed sha's GitHub CI, detached so nothing waits for it (`starci lane ci-watch <sha>`,
    cli/src/harness/dev-ci-watch.ts). The watcher reads the push runs of the sha
-   (`gh run list --commit`) until they settle or `ciWatch.minutes` (45) of the local settings passes, and writes the verdict (`green`, `red`,
+   (`gh run list --commit`) until they settle or `ciWatch.minutes` (45) of `.config/settings.yaml` passes, and writes the verdict (`green`, `red`,
    `superseded` when a newer push cancelled the run, `pending` past the limit, `none`, `unreadable`) into `<lanes>/_land-status/_dev-ci/<sha>.json`
    and the `ci` of each landed lane's status. A red verdict is printed loudly in its log (`_dev-ci/<sha>.log`) and sent to the coordinator
    session `ciWatch.notifySession` names (`claude -p --resume <session>`) when one is set. It never reverts, blocks or pushes dev: a red dev
@@ -290,10 +290,11 @@ answered 4xx/5xx is listed and the verb exits 1.
 
 - Kill only processes you started, by the pid you recorded; never by a command-line pattern (`node`, `next`, a script name),
   which other lanes run too. The verbs above stop what they start.
-- **Orphans are reaped.** A run the harness starts for you (`slot run`, `lane gate`, `gallery shoot`, `app look`, `app check`) records its
+- **Orphans and temp files are reaped.** A run the harness starts for you (`slot run`, `lane gate`, `gallery shoot`, `app look`, `app check`) records its
   launchers in `<lanes>/_runs/`; once its launcher (your shell, or the agent above it) has been gone `reap.graceMinutes` of `ops/slots.yaml`,
   `starci ops reap --execute` stops its process tree and logs it in `<lanes>/_reap.log`. Keep the launching shell alive
   for the run's life; a run started detached on purpose is reaped too. A process the harness did not record is never touched.
+  `starci ops reap --temp [--temp-minutes <n>] [--execute]` sweeps stale OS temporary files safely (dry run first; `--execute` deletes).
 - **Installs go back to the drive.** `starci lane prune-installs` deletes the reinstallable folders of a landed lane's worktree
   (`janitor.dirs` of `ops/slots.yaml`: node_modules, .next, dist, .turbo, and a failed safe install's `.starci-trash-` folders), links unlinked
   first and never deleted through, the worktree, its branch and its tracked files kept, unless the worktree is live (a slot of the lane, a

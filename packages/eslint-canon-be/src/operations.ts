@@ -14,7 +14,7 @@ import ts from "typescript"
 import { keyName, walk } from "./lib/ast.ts"
 import { hfsOf } from "./lib/hfs.ts"
 import { decoratorArguments, decoratorCallee, isImportedFrom } from "./lib/import-source.ts"
-import { isTransportSlot, servesRest } from "./lib/transport-slots.ts"
+import { fileServedOnlyByRestApps, isTransportSlot } from "./lib/transport-slots.ts"
 import { isTsNode, typed } from "./lib/types.ts"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import type { Typed } from "./lib/types.ts"
@@ -473,7 +473,7 @@ const credentialGuardEvidence = (context: Context, method: TSESTree.MethodDefini
         const callee = decoratorCallee(decorator)
         if (!callee || !identityExport(context, callee, "Credential")) continue
         const options = decoratorArguments(decorator)[0]
-        const kind = options?.type === "ObjectExpression" ? options.properties.find((property): property is TSESTree.Property => property.type === "Property" && keyName(property.key) === "kind")?.value : null
+        const kind = options?.type === "ObjectExpression" ? options.properties.find((property): property is TSESTree.ObjectExpressionProperty => property.type === "Property" && keyName(property.key) === "kind")?.value : null
         if (kind?.type === "Literal" && typeof kind.value === "string" && kind.value !== "" && credentialGuardDeclared(context, callee)) return true
     }
     return false
@@ -495,7 +495,7 @@ export const restExceptionEvidence = (context: Context, method: TSESTree.MethodD
         if (isImportedFrom(context, callee, "@nestjs/common", "Redirect")) return true
         if (identityExport(context, callee, "Public")) {
             const options = decoratorArguments(decorator)[0]
-            const reason = options?.type === "ObjectExpression" ? options.properties.find((property): property is TSESTree.Property => property.type === "Property" && keyName(property.key) === "reason")?.value : null
+            const reason = options?.type === "ObjectExpression" ? options.properties.find((property): property is TSESTree.ObjectExpressionProperty => property.type === "Property" && keyName(property.key) === "reason")?.value : null
             if (reason?.type === "MemberExpression" && !reason.computed && REST_REASONS.has(keyName(reason.property)) && identityExport(context, reason.object, "PublicReason")) return true
         }
         if (isImportedFrom(context, callee, "@nestjs/common", "UseInterceptors") && decoratorArguments(decorator).some((argument) => argument.type === "CallExpression" && isImportedFrom(context, argument.callee, "@nestjs/platform-express", FILE_INTERCEPTORS))) return true
@@ -515,8 +515,8 @@ export const restRouteDeclared: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        // A rest back end's controllers are its declared contract (BE-TRANSPORT-1, -4): R396 judges them in the emitted document, not a table.
-        if (!isTransportSlot(hfs.slotOf(context.filename)) || servesRest(hfs.apps)) return {}
+        // A rest back end's (or rest-only app/feature's) controllers are its declared contract (BE-TRANSPORT-1, -4): R396 judges them in the emitted document, not a table.
+        if (!isTransportSlot(hfs.slotOf(context.filename)) || fileServedOnlyByRestApps(context)) return {}
         const declared = operationRouteEvidence(context)
         return {
             MethodDefinition(node) {

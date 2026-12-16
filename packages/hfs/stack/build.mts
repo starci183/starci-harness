@@ -65,12 +65,12 @@ function ownerOf(ctx: StackContext, config: DeployConfig): string {
   return (match[1] as string).toLowerCase();
 }
 
-/** The managed Dockerfile of an app that keeps its image with the stacks (.starcistacks/images/<app>/Dockerfile: the db and the storage image). */
+/** The Dockerfile of an image folder under `.starcistacks/images/<app>/Dockerfile` (a custom service or job image). */
 const imageFolderDockerfile = (app: string): string => `.starcistacks/images/${app}/Dockerfile`;
 
 /**
- * The Dockerfile of an app: .starcistacks/images/<app>/Dockerfile when the stacks keep one (the managed db and storage images; the build context stays the app root,
- * and a Dockerfile-specific ignore file beside it narrows it), else be/apps/<app>/Dockerfile or fe/apps/<app>/Dockerfile; ambiguity and absence are refusals.
+ * The Dockerfile of an app: `.starcistacks/images/<app>/Dockerfile` when the stacks keep one (the build context stays the app root,
+ * and a Dockerfile-specific ignore file beside it narrows it), else `be/apps/<app>/Dockerfile` or `fe/apps/<app>/Dockerfile`; ambiguity and absence are refusals.
  */
 export function dockerfileOf(config: DeployConfig, app: string): string {
   if (/^[a-z][a-z0-9-]*$/u.test(app) && fs.existsSync(path.join(config.repoRoot, imageFolderDockerfile(app)))) return imageFolderDockerfile(app);

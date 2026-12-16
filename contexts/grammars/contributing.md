@@ -133,7 +133,6 @@ All of it, in one change.
 | Vendor entry if it wraps HeroUI | `contexts/vendor/wrappers.yaml`, with the rule it applies or a reason for any override |
 | A Choose row only for what a type cannot decide | `contexts/ui/components/<role>.md` |
 | Version and changelog | `packages/grammar`, CONTRIB-20 |
-| A codemod when it replaces something | `packages/hfs`, `starci app codemod` |
 
 Rewrite what it changes rather than adding beside it (CONTRIB-6). Delete what it replaces in the same change (law 1 above).
 
@@ -156,25 +155,6 @@ it. A minor moves the range, and with it the whole family. Which one a change is
   release installs beside).
 
 No release check judges it; the author does. The three packages keep one version either way ([packages/README.md](../../packages/README.md) "Grammar family versions").
-
-## Codemods
-
-One codemod goes with one Grammar release that needs it, and it is named after that version: 0.54.0 is `v0540`
-(`v<major><minor><patch>`). It lives with the Grammar in `packages/grammar/codemods/<id>/`, beside its before/after fixtures
-(proven by its dry run on an app, `starci app codemod <id>`, never by a spec: GRAMMAR-NO-TESTS), and it is registered in `packages/grammar/codemods/index.mts`. The package builds the codemods to
-`dist/codemods` and publishes them as `@starci/grammar/codemods`. `starci app codemod` (in `@starci/hfs`, `codemod/grammar.mts`)
-imports them from the Grammar the app has installed and passes in the app's own TypeScript compiler, so neither package takes a
-runtime dependency on the other. An app installs the target Grammar first, and that Grammar carries every codemod up to its version.
-
-- `starci app codemod --list` prints each codemod with its Grammar version and summary.
-- `starci app codemod v<major><minor><patch>` is dry by default and prints a per-file summary. `--execute` writes the changes. Cases it cannot decide are
-  marked in source with `TODO(type-role)` (each codemod names its marker) and listed; a run that leaves one exits 1.
-- `starci app codemod --from <installed> --to <target>` runs every codemod above `<installed>` up to `<target>`, in version order, so an
-  app that skips versions upgrades in one go. `--to` defaults to the installed Grammar.
-- `starci deps install-local` prints the `--from`/`--to` line when it moves an app's Grammar. It never runs the line.
-
-**The CHANGELOG says which.** Every Grammar release that changes an app-facing API names its migration in its CHANGELOG entry: either
-"codemod: vXXXX" (the codemod of that release), "no codemod needed", or "manual steps" followed by the steps.
 
 ## Proof by reading
 

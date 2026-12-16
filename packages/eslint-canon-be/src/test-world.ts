@@ -61,7 +61,7 @@ export const testsInfraOnlyInWorld: RuleModule = {
     },
     create(context) {
         const hfs = hfsOf(context)
-        const filename = context.filename || context.getFilename()
+        const filename = context.filename
         if (!OUTSIDE_WORLD.has(hfs.slotOf(filename))) return {}
         const isMigrationDecl = (file: string) => hfs.slotOf(file) === "be.persistence" && /\/migrations\/[^/]+$/.test(hfs.relative(file))
         const fromMigrate = (file: string) => inCli(hfs, file)
@@ -125,7 +125,7 @@ export const testsNoOverride: RuleModule = {
         },
     },
     create(context) {
-        if (!UNDER_TESTS.has(hfsOf(context).slotOf(context.filename || context.getFilename()))) return {}
+        if (!UNDER_TESTS.has(hfsOf(context).slotOf(context.filename))) return {}
         return {
             CallExpression(node) {
                 const callee = node.callee
@@ -165,7 +165,7 @@ export const testWorldShape: RuleModule = {
         },
     },
     create(context) {
-        const slot = hfsOf(context).slotOf(context.filename || context.getFilename())
+        const slot = hfsOf(context).slotOf(context.filename)
         const wants = slot === "be.tests.integration" ? "modules" : slot === "be.tests.e2e" ? "apps" : null
         if (!wants) return {}
         let seen = false

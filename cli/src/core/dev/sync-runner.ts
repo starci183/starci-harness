@@ -9,8 +9,8 @@ import { startRelayed } from "../../shared/relay.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { writeJsonWhole } from "../../harness/lane-state.js"
-import { loadLocalSettings } from "../../harness/local-settings.js"
-import type { DevSyncSettings } from "../../harness/local-settings.js"
+import { loadDevSettings } from "../../harness/machines.js"
+import type { DevSyncSettings } from "../../harness/machines.js"
 import { listProcesses } from "../../harness/process-table.js"
 import type { HostProcess } from "../../harness/process-table.js"
 import { takeLiveLock } from "../../harness/slots.js"
@@ -227,7 +227,7 @@ export const realRunnerDeps: RunnerDeps = {
         }),
     exit: (code) => process.exit(code),
     markWhole: markResyncWhole,
-    settings: () => loadLocalSettings().devSync,
+    settings: () => loadDevSettings().devSync,
     ensureUp: realEnsureUp,
 }
 

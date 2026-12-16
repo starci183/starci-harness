@@ -2,6 +2,14 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.77 - 2026-12-16
+
+- Require `react >=19` as a peer dependency and align dev `eslint` to `10.17.0`.
+
+## 0.64.76 - 2026-12-16
+
+- Ship component, theme and story entry points only in the package exports and build.
+
 ## 0.64.75 - 2026-12-15
 
 - Use plain StarCi identifiers in build stamps and theme hook declarations.

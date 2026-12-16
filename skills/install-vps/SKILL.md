@@ -22,8 +22,9 @@ file and run it with `starci vps exec <id> --script <file>` (a dry run prints it
 streams its output and logs it in `.runtime/vps-exec.log`). Never raw ssh, never an ad-hoc script of your own outside the harness. A
 custom script that repeats becomes a primitive in a lane.
 
-`starci` is `node <runtime root>/cli/dist/main.js`, run from the harness checkout (it holds the gitignored inventory
-`ops/vps/servers/<id>.yaml` + `<id>.enc.yaml` and the owner key the primitives log in with).
+`starci` is `node <runtime root>/cli/dist/main.js`, run from the harness checkout (private `.config/vps/` holds the gitignored
+inventory `.config/vps/servers/<id>.yaml` + `.config/vps/servers/<id>.enc.yaml`, `.config/vps/<id>.yaml`, and
+`.config/vps/cloudflare.enc.yaml`; `ops/vps/server.example.yaml` is the tracked template).
 
 ## The principle: coexist, never refuse
 

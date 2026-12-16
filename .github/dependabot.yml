@@ -22,6 +22,7 @@ updates:
       - /cli
       - /packages/ai-router
       - /packages/auth
+      - /packages/bus
       - /packages/common
       - /packages/event-stream
       - /packages/gallery
@@ -29,6 +30,7 @@ updates:
       - /packages/heroicons
       - /packages/hfs
       - /packages/jest-preset
+      - /packages/kubernetes
       - /packages/mail
       - /packages/nest-kit
       - /packages/next-data
