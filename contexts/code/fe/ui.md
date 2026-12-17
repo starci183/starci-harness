@@ -91,7 +91,7 @@ It is no second global sheet: a block's sheet sits next to its TSX and is import
 
 Why: a second global sheet is a second design system for part of the routes, which is how a site and an app of one product end up looking like two.
 
-Enforced by: R446 (`FE_GLOBALS_NOT_ONE`, `FE_GLOBALS_IMPORTS_MISSING`); what the one sheet holds is R61 (stylelint `globals-shape`); who imports a Fragment stylesheet is `starci-fe/fragment-css-import` and what it holds is stylelint `fragment-scope`.
+Enforced by: R446 (`FE_GLOBALS_NOT_ONE`, `FE_GLOBALS_IMPORTS_MISSING`); what the one sheet holds is R61 (stylelint `globals-shape`); who imports a Fragment stylesheet is `starci-grammar/fragment-css-import` and what it holds is stylelint `fragment-scope`.
 
 ## FE-STATE-PAGES One page per system state
 

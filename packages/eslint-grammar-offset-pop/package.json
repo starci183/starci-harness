@@ -1,7 +1,7 @@
 {
   "name": "@starci/eslint-grammar-offset-pop",
-  "version": "0.64.2",
-  "description": "Offset Pop Grammar lint: the inherited Common component contract over its own visual family.",
+  "version": "0.64.3",
+  "description": "Offset Pop Grammar lint: Common's checks with the offset-pop family selected, over its own visual family.",
   "keywords": [
     "eslint",
     "eslintplugin",
@@ -44,11 +44,11 @@
   "peerDependencies": {
     "eslint": ">=10",
     "typescript": ">=5.9",
-    "@starci/eslint-grammar-core": "~0.64.0"
+    "@starci/eslint-grammar-common": "~0.64.0"
   },
   "devDependencies": {
     "@starci/eslint-canon-fe": "file:../eslint-canon-fe",
-    "@starci/eslint-grammar-core": "file:../eslint-grammar-core",
+    "@starci/eslint-grammar-common": "file:../eslint-grammar-common",
     "@starci/hfs": "file:../hfs",
     "@starci/tsconfig": "file:../tsconfig",
     "@types/node": "24.19.2",

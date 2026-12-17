@@ -8,7 +8,7 @@
 //                              (`@starci/grammar/...`) or no `modules/brand/brand.css`.
 //                            A Fragment stylesheet, `<kebab-name>.fragment.css` (the shared one is `src/app/site.fragment.css`), is not a second global sheet: it is
 //                            the CSS of a Grammar `<Fragment reason>` region, imported by the module that renders it (or the root layout for the sheet beside
-//                            the globals), judged by `starci-fe/fragment-css-import` and stylelint `fragment-scope`, and this finder lets it through.
+//                            the globals), judged by `starci-grammar/fragment-css-import` and stylelint `fragment-scope`, and this finder lets it through.
 // R61 (stylelint `globals-shape`) judges what the globals hold; this rule judges that there is one and that it is the only door.
 import path from 'node:path';
 import { found, readText } from './read.mjs';

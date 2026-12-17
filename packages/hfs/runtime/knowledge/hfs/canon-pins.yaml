@@ -29,7 +29,7 @@ pins:
     install: registry
     side: fe
     source: packages/heroicons/package.json
-    why: 'StarCi custom Heroicons-compatible cuts; eslint-grammar-core (icon.mjs) admits @starci/heroicons/24/outline and /16/solid as icon sources, so an app that uses them gets this exact version.'
+    why: 'StarCi custom Heroicons-compatible cuts; eslint-grammar-common (icon.mjs) admits @starci/heroicons/24/outline and /16/solid as icon sources, so an app that uses them gets this exact version.'
   '@starci/event-stream':
     version: 0.2.3
     group: starci
@@ -68,29 +68,37 @@ pins:
     source: packages/eslint-canon-be/package.json
     why: 'the back-end ESLint canon: `loadHfs(import.meta.url)` of be/eslint.config.mjs finds the app-root hfs.json (kind app) and gives every linted file the view of the be side, and the project graph is built per side; its bundled runtime copies (slots, canon-pins, failure codes, the architecture machine) put .starcistacks and .sops.yaml at the app root; `starciBeConfig({ hfs: loadHfs(import.meta.url) })` is the typed factory and the BE-CONVENTION laws are its rules.'
   '@starci/eslint-canon-fe':
-    version: 9.22.14
-    range: '~9.22.14'
+    version: 9.22.15
+    range: '~9.22.15'
     group: starci
     install: registry
     side: fe
     source: packages/eslint-canon-fe/package.json
     why: 'the front-end ESLint canon: `loadHfs(import.meta.url)` of fe/eslint.config.mjs finds the app-root hfs.json (kind app) and gives every linted file the view of the fe side, and the project graph is built per side; its bundled runtime copies (slots, canon-pins, failure codes, the architecture machine) put .starcistacks and .sops.yaml at the app root; the front end has no tests (FE_NO_TESTS R97 in hfs) and no-vietnamese-in-source (R91) applies.'
+  '@starci/eslint-grammar-common':
+    version: 0.64.0
+    range: '~0.64.0'
+    group: starci
+    install: registry
+    side: fe
+    source: packages/eslint-grammar-common/package.json
+    why: 'the Common layer of the StarCi Grammar component API lint (every renderer, prop and anatomy rule and the Fragment law), versioned with @starci/grammar; the family packages extend it and apps receive it as their peer.'
   '@starci/eslint-grammar-core':
-    version: 0.64.12
-    range: '~0.64.12'
+    version: 0.64.13
+    range: '~0.64.13'
     group: starci
     install: registry
     side: fe
     source: packages/eslint-grammar-core/package.json
-    why: 'the StarCi Grammar component API lint, versioned with @starci/grammar; front ends compose this family package with the universal FE canon.'
+    why: 'the core Grammar family lint, versioned with @starci/grammar: Common''s checks with the core family selected; front ends compose this family package with the universal FE canon.'
   '@starci/eslint-grammar-offset-pop':
-    version: 0.64.2
-    range: '~0.64.2'
+    version: 0.64.3
+    range: '~0.64.3'
     group: starci
     install: registry
     side: fe
     source: packages/eslint-grammar-offset-pop/package.json
-    why: 'the Offset Pop Grammar component API lint, versioned with @starci/grammar; its shared component contract comes from the StarCi family lint without copying rules.'
+    why: 'the Offset Pop Grammar component API lint, versioned with @starci/grammar; its shared component contract comes from the Common lint (`@starci/eslint-grammar-common`) without copying rules.'
   '@starci/stylelint-canon':
     version: 2.10.0
     group: starci
@@ -182,7 +190,7 @@ pins:
     source: packages/bus/package.json
     why: 'the typed event bus of a back end: in-process EventEmitter2 or NATS JetStream, reached only through platform/event-bus or integrations/bus (R90).'
   '@starci/hfs':
-    version: 6.18.6
+    version: 6.18.7
     group: starci
     install: registry
     side: both
@@ -543,7 +551,7 @@ pins:
     version: 2.2.0
     group: ui
     side: fe
-    why: 'the base of the one application icon set (fe-stack icons, with @starci/heroicons for the glyphs it lacks); eslint-grammar-core (icon.mjs) admits @heroicons/react/24/outline and /16/solid.'
+    why: 'the base of the one application icon set (fe-stack icons, with @starci/heroicons for the glyphs it lacks); eslint-grammar-common (icon.mjs) admits @heroicons/react/24/outline and /16/solid.'
   '@dicebear/core':
     version: 10.4.0
     group: ui

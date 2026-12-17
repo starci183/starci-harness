@@ -60,6 +60,51 @@ navigation: it takes the app router's `navigate` and `useHref` once and mounts t
 Grammar `href` (a `Link`, a `Button`, a `Page` breadcrumb, a `ListBox` or `Menu` item, a `DataTable` row) navigates inside the app without a reload; the app mounts no router provider of its own. This is
 the only statement of these rules; grammar files and lint cite it.
 
+## Fragment
+
+Fragment is the Grammar's one escape hatch: a region that renders no element, only its children (like React's Fragment), where the app
+and its fans write any markup, any class name and use any library (a graph editor, an animation library) because no Grammar component fits.
+A region of the app's own plain elements and CSS (a sign-in brand art of absolutely positioned pieces) is the app's own `<div className="...">`
+inside `<Fragment reason="...">`: that div is the box, and it fills its host only when its own class says so. Fragment adds no paint, inset
+or radius, names its `reason` (for the lint and the inventory; with no element there is nothing to stamp), and is a last resort. The Grammar
+lint reports nothing in its subtree, nor an import used only there; outside it every rule stays. The Grammar ships no graph component and
+imports no graph or animation library (its motion is the CSS transitions its tokens drive); an app uses such a library only inside Fragment,
+and every use is listed by the Fragment inventory.
+
+Fragment is Common's, not a grammar's: it adds no paint, so it is the same in every grammar, and its whole law (the reason, the libraries only a region may
+import, who may load its stylesheet, what the stylesheet may hold) is Common's. A graph is never a Fragment: a flow, an ERD or a knowledge map is the core's graph ext
+(`@starci/grammar/core/ext/graph`, [graph](../ui/components/graph.md)), drawn in the Grammar's own tokens, and the raw toolkits (`@xyflow/react`, `reactflow`) are refused outside a region by
+`starci-grammar/fragment-only-library`: an app has no reason to import them.
+
+### The Fragment stylesheet
+
+A region's own CSS never goes into `globals.css` (which keeps tokens only); it lives in a **Fragment stylesheet** inside an app's or package's `src/` tree:
+
+- **Names.** `<block>.fragment.css` (`site-hero.fragment.css`) sits beside the block's TSX and is imported only by a module that renders a Grammar `Fragment`; the one
+  app-wide sheet is `src/app/site.fragment.css`, beside `globals.css`, imported by the root-segment layout (`src/app/layout.tsx`, or `src/app/[locale]/layout.tsx`). Who may import
+  one is `starci-grammar/fragment-css-import`, and HFS R446 lets `*.fragment.css` through as no second global sheet.
+- **The prefix is the file's kebab name.** In `site-hero.fragment.css` every top-level selector starts with a class named `.site-hero`, `.site-hero-...` or `.site-hero_...`, and
+  every `@keyframes`, `@property` and custom property it defines starts with `site-hero`; in `site.fragment.css` the prefix is `site`. Nothing else is allowed (stylelint
+  `starci/fragment-scope`, which runs in `@starci/stylelint-canon`, the one stylelint package).
+- **Look rules off, integrity rules kept.** `token-only`, `raw-brand-value`, `no-class-selector`, `spacing-scale`, `radius-role`, `breakpoint-scale` and `no-apply-raw` do not run on the
+  sheet: raw lengths, hex colours and arbitrary values are the app's inside its region. `no-important`, `no-inline-lint-config`, `no-token-redefinition`, `no-grammar-private-token`,
+  `source-resolves` and `no-css-module` still do.
+- **No Grammar classes, stamps or private tokens.** The sheet selects no `:root`, `html`, `body`, bare element or id first, no stamp (`[data-grammar-*]`, `[data-starci-*]`, `[data-slot]`) and
+  no Grammar-owned class (`.starci-*`, `.grammar-*`, `.offset-pop-*`) anywhere in a selector, and it writes or reads no Grammar token, private or published: a region's CSS never restyles a
+  Grammar component, whichever grammar draws it.
+
+**The pattern.** The block's `classNames.ts` ([FE-NAMING-3](../code/fe/naming.md)) exports the *semantic* class names of the region (`HERO_ART_CLASS_NAME = "site-hero-art"`: what the
+element is, never how it looks), and the look lives in the block's `.fragment.css`, written with `@apply` or plain declarations under that class. The TSX names roles, the sheet
+holds paint, and a restyle edits one file. A class-name constant of the same file that only a region reads counts as inside it, like an import used only there.
+
+### Who judges what
+
+All of it is Common's lint, `@starci/eslint-grammar-common`, so it holds in every grammar: `starci-grammar/fragment-has-reason` (the `reason` is a non-empty string literal),
+`starci-grammar/fragment-only-library` (motion and graph libraries are imported only for use inside a region), `starci-grammar/fragment-css-import`, the exemption (no other rule reports inside
+a region, nor an import whose every use is there) and the inventory of every use (`fragmentInventory`, a report and never a finding). The region detection those share
+(`@starci/eslint-canon-fe/lib/fragment.mjs`) stays in the canon, which leaves a region alone for its own laws and cannot depend on a Grammar package. The role's contract is
+[ui/components/fragment](../ui/components/fragment.md).
+
 ## Idioms
 
 An idiom is a composition of published renderers that has been chosen at least twice for the same job. A
@@ -106,3 +151,10 @@ from all three is asked, not invented.
 | Data status of a region | Loading, forbidden, failed and empty (a signed-out viewer never reaches a region: the session gate redirects) render through the product's one status view in that region's place, inside the unchanged surface; the recipe belongs to [code/fe](../code/fe/README.md) |
 
 A grammar file lists only the shapes it composes differently.
+
+## Lint
+
+`@starci/eslint-grammar-common` (`commonGrammarConfig`) holds every Grammar API check: renderer use, anatomy, composition, spacing, size, states, Fragment, and the vendor and
+grammar boundaries. They judge what Common owns, so they hold in every grammar and no grammar can turn one off or weaken it: a grammar changes paint inside its scope and nothing else.
+`@starci/eslint-grammar-core` and `@starci/eslint-grammar-offset-pop` extend it by selecting their family, and add a rule only for a decision that is that grammar's own paint
+(none does today: [core](core.md#lint), [offset-pop](offset-pop.md#lint)).
