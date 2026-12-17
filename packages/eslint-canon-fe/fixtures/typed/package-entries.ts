@@ -3,7 +3,9 @@
  * `src/entries/<name>.ts` (R91 `frontend-source-layout`) and the server-safe entry check (R55 `server-safe-entry`).
  *
  * The package is `packages/app-ui` beside one app. Its root barrel re-exports a hook-using composite and a `"use client"` leaf; its
- * entries re-export the safe subset (`isomorphic`) or reach what a Server Component must not receive.
+ * entries re-export the safe subset (`isomorphic`) or reach what a Server Component must not receive. A `"use client"` module is a legal
+ * boundary: its components may be re-exported and the walk never looks inside it (it imports the hook-using composite), but a plain value
+ * it exports (`markSource`) is not.
  */
 
 /** The `exports` map of the package: the root barrel and the declared entries, each `./<name>` built from `src/entries/<name>.ts`. */
@@ -13,7 +15,7 @@ const entryKey = (name: string): [string, { readonly types: string; readonly def
 ]
 
 /** The declared entry names of the fixture package. */
-export const DECLARED_ENTRIES = ["isomorphic", "type-only", "with-hook", "with-client", "with-context", "via-root", "hook-export", "jsx"] as const
+export const DECLARED_ENTRIES = ["isomorphic", "type-only", "with-hook", "with-client", "with-context", "via-root", "hook-export", "jsx", "client-leaf", "client-chain", "client-value", "client-star"] as const
 
 /** The files of the fixture, relative to the side folder, by path. */
 export const PACKAGE_ENTRY_FILES: Readonly<Record<string, string>> = {
@@ -32,7 +34,9 @@ export const PACKAGE_ENTRY_FILES: Readonly<Record<string, string>> = {
   }),
   "packages/app-ui/src/index.ts": 'export { Tone } from "./leaves/Tone"\nexport { Hooked } from "./composites/Hooked"\nexport { Marked } from "./leaves/Marked"\n',
   "packages/app-ui/src/leaves/Tone/index.tsx": 'import { toneClass } from "./classNames"\nexport const Tone = () => <span className={toneClass("calm")} />\n',
-  "packages/app-ui/src/leaves/Marked/index.tsx": '"use client"\nexport const Marked = () => <button />\n',
+  "packages/app-ui/src/leaves/Marked/index.tsx":
+    '"use client"\nimport { Hooked } from "../../composites/Hooked"\nexport type MarkedProps = { readonly start: number }\nexport const Marked = ({ start }: MarkedProps) => <Hooked start={start} />\nexport const markSource = (start: number) => `mark-${start}`\n',
+  "packages/app-ui/src/leaves/Frame/index.tsx": 'import { Marked } from "../Marked"\nexport const Frame = () => <Marked start={1} />\n',
   "packages/app-ui/src/leaves/Ctx/index.tsx": 'import { createContext } from "react"\nexport const Ctx = createContext(1)\n',
   "packages/app-ui/src/composites/Hooked/index.tsx":
     'import { useState } from "react"\nexport type HookedProps = { readonly start: number }\nexport const Hooked = ({ start }: HookedProps) => {\n  const [value] = useState(start)\n  return <b>{value}</b>\n}\n',
@@ -41,6 +45,10 @@ export const PACKAGE_ENTRY_FILES: Readonly<Record<string, string>> = {
   "packages/app-ui/src/entries/type-only.ts": 'export type { HookedProps } from "../composites/Hooked"\nexport { toneClass } from "../leaves/Tone/classNames"\n',
   "packages/app-ui/src/entries/with-hook.ts": 'export { Hooked } from "../composites/Hooked"\n',
   "packages/app-ui/src/entries/with-client.ts": 'export { Marked } from "../leaves/Marked"\n',
+  "packages/app-ui/src/entries/client-leaf.ts": 'export { Marked } from "../leaves/Marked"\nexport type { MarkedProps } from "../leaves/Marked"\n',
+  "packages/app-ui/src/entries/client-chain.ts": 'export { Frame } from "../leaves/Frame"\n',
+  "packages/app-ui/src/entries/client-value.ts": 'export { Marked, markSource } from "../leaves/Marked"\n',
+  "packages/app-ui/src/entries/client-star.ts": 'export * from "../leaves/Marked"\n',
   "packages/app-ui/src/entries/with-context.ts": 'export { Ctx } from "../leaves/Ctx"\n',
   "packages/app-ui/src/entries/via-root.ts": 'export { Tone } from "../index"\n',
   "packages/app-ui/src/entries/hook-export.ts": 'export { useRouter } from "next/navigation"\n',

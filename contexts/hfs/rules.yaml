@@ -600,7 +600,7 @@ rules:
     covers: code/fe-route-files-thin
   - id: R55
     code: FE_CLIENT_BOUNDARY
-    law: Components render on the server first, and `"use client"` appears only where a slot allows it; a package's server-safe entry (`src/entries/<name>.ts`, FE-FOLDER-5) reaches no module that calls a hook or `createContext`, re-exports a hook or carries `"use client"`, through any runtime import chain.
+    law: Components render on the server first, and `"use client"` appears only where a slot allows it; a package's server-safe entry (`src/entries/<name>.ts`, FE-FOLDER-5) may re-export a `"use client"` module (a legal boundary the check does not enter) but only its components and types, and reaches no module, without crossing such a boundary, that calls a hook or `createContext` or re-exports a hook.
     failureCodes:
       - FE_CLIENT_BOUNDARY
       - FE_CLIENT_SERVER_IMPORT

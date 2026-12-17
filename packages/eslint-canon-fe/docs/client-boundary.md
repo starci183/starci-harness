@@ -149,7 +149,7 @@ response.cookies.set(SESSION_COOKIE, token, SESSION_COOKIE_OPTIONS)
 
 ## `starci-fe/server-safe-entry`
 
-A package entry declared in `exports` and written as `src/entries/<name>.ts` (FE-FOLDER-5) is server-safe by definition: a Server Component imports it without the hook code of the package's root barrel entering the server graph. The machine walks the runtime import chain from the entry (a type-only import vanishes at build and is not followed) and refuses a reachable module that opens with `"use client"`, calls a hook (`use` plus an upper-case letter or digit) or `createContext`, or re-exports a hook name (`FE_ENTRY_REACHES_CLIENT`). The finding sits on the entry and names the chain.
+A package entry declared in `exports` and written as `src/entries/<name>.ts` (FE-FOLDER-5) is server-safe by definition: a Server Component imports it without the hook code of the package's root barrel entering the server graph. The machine walks the runtime import chain from the entry (a type-only import vanishes at build and is not followed) and stops at a module that opens with `"use client"`: that is a legal boundary a Server Component may render, and the walk does not look inside. It refuses a module reached without crossing a boundary that calls a hook (`use` plus an upper-case letter or digit) or `createContext` or re-exports a hook name, and a re-export of a non-component value (a plain function, constant or class) of a `"use client"` module, which a server caller receives as a client reference it cannot call (`FE_ENTRY_REACHES_CLIENT`). The finding sits on the entry and names the chain.
 
 **Invalid** (`packages/app-ui/src/entries/isomorphic.ts`, where `Hooked` calls `useState`)
 
@@ -162,6 +162,13 @@ export { Hooked } from "../composites/Hooked"
 ```ts
 export { Tone } from "../leaves/Tone"
 export type { HookedProps } from "../composites/Hooked"
+export { Marked } from "../leaves/Marked" // "use client" leaf: a component behind a boundary
 ```
 
-**Fix:** Re-export only plain functions, constants, types and server-renderable components, and leave the hook-using names to the root barrel.
+**Also invalid** (`markSource` is a plain function of the `"use client"` leaf)
+
+```ts
+export { Marked, markSource } from "../leaves/Marked"
+```
+
+**Fix:** Re-export only plain functions, constants, types, server-renderable components and the components of `"use client"` modules, and leave the hook-using names to the root barrel.
