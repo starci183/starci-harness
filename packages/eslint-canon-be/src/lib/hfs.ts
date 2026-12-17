@@ -107,3 +107,18 @@ export const inTestWorld = (hfs: HfsView, file: string): boolean => {
     const slot = hfs.slotOf(file)
     return slot === "be.tests.world" || (typeof slot === "string" && slot.startsWith("be.tests.world."))
 }
+
+/**
+ * True only for the one composition root a root package declares in its manifest (`"starci": { "runtime": { "name", "file" } }`): the file
+ * that builds the process clock and ids its host cannot hand in. Every other file of the package, and every file of a package that declares
+ * none, is false.
+ *
+ * @param hfs - The HFS view of the repository.
+ * @param file - A file path.
+ * @returns True for the declared composition root of the file's package.
+ */
+export const isPackageCompositionRoot = (hfs: HfsView, file: string): boolean => {
+    if (hfs.tierOf(file) !== "package") return false
+    const declared = hfs.packageContract?.(file)?.runtime?.file
+    return declared !== undefined && declared === hfs.relative(file)
+}

@@ -7,6 +7,11 @@
  *     `@MaxLength`, an enum-typed property by `@IsEnum`, an array by `@ArrayMaxSize`, a nested object by
  *     `@ValidateNested()` plus `@Type(() => X)`. The property's TYPE decides which bound it owes, never its name.
  *     This one rule holds the whole obligation: it replaces `dto-needs-validator`, which held only its first sentence.
+ *     A property whose GraphQL type is a JSON scalar of `platform/graphql` (`@Field(() => GraphqlJsonValue)`, a `GraphQLScalarType`) is
+ *     one scalar on the wire, so the emitter refuses a collection bound there: its bound is the byte size of the value,
+ *     `@MaxJsonBytes(n)` of `platform/graphql` (a class-validator constraint on the length of its JSON text). An array-typed JSON
+ *     field owes it and nothing else counts; a nested-typed one may carry it instead of `@ValidateNested()` + `@Type`. No JSON field
+ *     is left unbounded.
  *   - `no-offset-pagination` refuses offset paging: `skip`/`offset` in the options of a `find*` on an `EntityManager`,
  *     an `OFFSET` keyword in an `sql` template (or a static string given to `.query`), and `page`/`pageNumber`/`offset`
  *     properties on a transport `dto` class. Pagination is cursor-only: unstable under writes and unbounded in cost otherwise.
@@ -14,14 +19,18 @@
  *     `PublicReason.AuthHandshake` or `PublicReason.SignedWebhook` (the member of the `PublicReason` enum of
  *     `domain/identity`, read from the `reason` of the opening decorator by its TYPE) also carries a decorator whose
  *     argument is `RateTier.Strict` of `platform/http-security`, on the method or on its class. A sign-in, sign-up,
- *     password-reset or callback door on the default tier is the brute-force path the strict tier exists for.
+ *     password-reset or callback door on the default tier is the brute-force path the strict tier exists for. A door opened for
+ *     `PublicReason.PodBearer` (server to server, one pod address for a whole workspace's sites) is exempt from the strict tier but never
+ *     unlimited: it carries `RateTier.Account`, the tier whose door counts its callers per bearer identity.
  */
 import { isTransportSlot } from "./lib/transport-slots.ts"
 import ts from "typescript"
 import { decoratorName, keyName, staticText } from "./lib/ast.ts"
 import { importsFrom, isOwnedEnumMember, partsOf, presentParts, typeOf } from "./lib/declared.ts"
 import { hfsOf } from "./lib/hfs.ts"
+import { decoratorArguments, decoratorCallee, isImportedFrom } from "./lib/import-source.ts"
 import { normalizePath } from "./lib/path.ts"
+import { isOwnedBy } from "./lib/ports.ts"
 import { isPackageType, typed } from "./lib/types.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
@@ -66,6 +75,57 @@ const obligationOf = (checker: ts.TypeChecker, type: ts.Type | null): "enum" | "
     return null
 }
 
+/** The symbol an expression names, through an import alias. */
+const symbolOf = (checker: ts.TypeChecker, node: ts.Node | undefined): ts.Symbol | undefined => {
+    const symbol = node ? checker.getSymbolAtLocation(node) : undefined
+    return symbol && (symbol.flags & ts.SymbolFlags.Alias) !== 0 ? checker.getAliasedSymbol(symbol) : symbol
+}
+
+/** True when the expression names a value declared by the `platform/graphql` capability of the app (an import of it, never a local of the same name). */
+const graphqlExport = (context: Context, node: Node, check: (symbol: ts.Symbol) => boolean): boolean => {
+    const { checker, toTs } = typed(context)
+    const symbol = symbolOf(checker, toTs(node))
+    if (!symbol || !check(symbol)) return false
+    const hfs = hfsOf(context)
+    return (symbol.getDeclarations() ?? []).some((declaration) => isOwnedBy(hfs, declaration.getSourceFile().fileName, "platform", "graphql"))
+}
+
+/**
+ * True when the property's `@Field(() => X)` (of `@nestjs/graphql`) names a JSON scalar of `platform/graphql`: X is declared there and is a
+ * `GraphQLScalarType`. A list `() => [X]` is a GraphQL list, which a collection bound constrains, so it is not this case.
+ */
+const isJsonScalarField = (context: Context, member: Node): boolean => {
+    const { checker, toTs } = typed(context)
+    return decoratorsOf(member).some((decorator) => {
+        if (!isImportedFrom(context, decoratorCallee(decorator), "@nestjs/graphql", "Field")) return false
+        const thunk = decoratorArguments(decorator)[0]
+        if (thunk?.type !== "ArrowFunctionExpression" || thunk.body.type !== "Identifier") return false
+        const body = thunk.body
+        return graphqlExport(context, body, () => {
+            const target = toTs(body)
+            return target !== undefined && checker.getTypeAtLocation(target).getSymbol()?.getName() === "GraphQLScalarType"
+        })
+    })
+}
+
+/** The written name of the scalar of a property's `@Field(() => X)`, for the message. */
+const jsonScalarName = (member: Node): string => {
+    for (const decorator of decoratorsOf(member)) {
+        const thunk = decoratorArguments(decorator)[0]
+        if (thunk?.type === "ArrowFunctionExpression" && thunk.body.type === "Identifier") return thunk.body.name
+    }
+    return "JSON"
+}
+
+/** True when the property carries `@MaxJsonBytes(n)` of `platform/graphql` with a positive integer literal `n`. */
+const hasJsonByteBound = (context: Context, member: Node): boolean =>
+    decoratorsOf(member).some((decorator) => {
+        const callee = decoratorCallee(decorator)
+        if (callee?.type !== "Identifier" || !graphqlExport(context, callee, (symbol) => symbol.getName() === "MaxJsonBytes")) return false
+        const bytes = decoratorArguments(decorator)[0]
+        return bytes?.type === "Literal" && typeof bytes.value === "number" && Number.isSafeInteger(bytes.value) && bytes.value > 0
+    })
+
 /** True when a string-typed property can only hold a fixed set of literals (`"paid" | "failed"`): a membership validator bounds it as `@MaxLength` does. */
 const isLiteralSet = (type: ts.Type | null): boolean => presentParts(type).every((part) => part.flags & ts.TypeFlags.StringLiteral)
 
@@ -82,6 +142,7 @@ export const inputBounded: RuleModule = {
             enum: "`{{name}}` is enum-typed with no `@IsEnum(...)`, so any string is accepted. Add `@IsEnum(TheEnum)`.",
             array: "`{{name}}` is an array with no `@ArrayMaxSize(n)`, so an array of any count is accepted. Bound it with `@ArrayMaxSize`.",
             nested: "`{{name}}` is a nested object and needs both `@ValidateNested()` (from `class-validator`) and `@Type(() => X)` (from `class-transformer`), or its fields are never validated.",
+            json: "`{{name}}` is a JSON scalar on the wire (`@Field(() => {{scalar}})`) whose value may be a list, and no bound holds its size. Bound it with `@MaxJsonBytes(n)` of `platform/graphql` (the byte length of its JSON text): a collection bound such as `@ArrayMaxSize` constrains a GraphQL list, never a scalar, and the emitter refuses it.",
         },
     },
     create(context) {
@@ -100,13 +161,19 @@ export const inputBounded: RuleModule = {
                 if (member.type !== "PropertyDefinition" || member.static || member.computed || member.key.type !== "Identifier") continue
                 const name = sourceCode.getText(member.key)
                 const have = boundsOf(member, validators, transformers)
-                const validated = [...have].some((entry) => !entry.startsWith("transform:"))
+                const validated = [...have].some((entry) => !entry.startsWith("transform:")) || hasJsonByteBound(context, member)
                 if (!validated) {
                     context.report({ node: member.key, messageId: "missing", data: { name } })
                     continue
                 }
                 const obligation = obligationOf(checker, typeOf(context, member))
                 const memberType = typeOf(context, member)
+                if (isJsonScalarField(context, member)) {
+                    const bytes = hasJsonByteBound(context, member)
+                    if (obligation === "array" && !bytes) context.report({ node: member.key, messageId: "json", data: { name, scalar: jsonScalarName(member) } })
+                    else if (obligation === "nested" && !bytes && !(have.has("ValidateNested") && have.has("transform:Type"))) context.report({ node: member.key, messageId: "nested", data: { name } })
+                    if (obligation === "array" || obligation === "nested") continue
+                }
                 const boundedByMembership = obligation === "string" && isLiteralSet(memberType) && (have.has("IsIn") || have.has("Equals"))
                 if (obligation === "string" && !have.has("MaxLength") && !boundedByMembership) context.report({ node: member.key, messageId: "string", data: { name } })
                 else if (obligation === "enum" && !have.has("IsEnum")) context.report({ node: member.key, messageId: "enum", data: { name } })
@@ -184,6 +251,13 @@ export const noOffsetPagination: RuleModule = {
 
 /** The `PublicReason` members whose doors are the brute-force and forgery paths: they owe the strict tier. */
 const STRICT_REASONS = new Set(["AuthHandshake", "SignedWebhook"])
+/**
+ * The `PublicReason` members of a server-to-server door proven by a bearer (a pod of the same install). One pod address carries the traffic of every
+ * visitor of a workspace's sites, so the per-address strict tier would throttle a whole site: such a door owes `RateTier.Account` instead, the tier
+ * whose door counts its callers per bearer identity itself. Exempt from the strict tier is never unlimited: no tier, the default tier or the strict
+ * tier (all per address) is refused.
+ */
+const IDENTITY_REASONS = new Set(["PodBearer"])
 
 /** The member names of an enum-typed value, when every part of its type is a member of the owned enum; else []. */
 const ownedMembers = (context: Context, node: Node, enumName: string, tier: string, capability: string): string[] =>
@@ -200,28 +274,35 @@ const reasonOf = (decorator: TSESTree.Decorator): TSESTree.Property["value"] | n
     return property ? property.value : null
 }
 
-/** A door opened for a handshake or a webhook is on the strict rate-limit tier. */
+/** A door opened for a handshake or a webhook is on the strict rate-limit tier; a pod-bearer door is on the per-identity tier. */
 export const authDoorStrictRateTier: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "A door opened for `PublicReason.AuthHandshake` or `PublicReason.SignedWebhook` carries `RateTier.Strict` of `platform/http-security`." },
+        docs: { description: "A door opened for `PublicReason.AuthHandshake` or `PublicReason.SignedWebhook` carries `RateTier.Strict` of `platform/http-security`; a door opened for `PublicReason.PodBearer` carries `RateTier.Account`, its per-identity tier." },
         schema: [],
         messages: {
             strict: "This door is open for `PublicReason.{{reason}}` but is not on the strict rate-limit tier. Add `@RateLimit(RateTier.Strict)` (`RateTier` of `platform/http-security`) to the method or its class: a handshake or webhook door on the default tier is an open brute-force path.",
+            identity: "This door is open for `PublicReason.{{reason}}` but is not on the per-identity rate-limit tier. Add `@RateLimit(RateTier.Account)` (`RateTier` of `platform/http-security`) to the method or its class and count the callers per bearer in the door's service: one pod address carries a whole workspace's site traffic, so a per-address tier throttles every site, and no tier at all leaves the door unlimited.",
         },
     },
     create(context) {
-        const isStrict = (decorator: TSESTree.Decorator): boolean => argumentsOf(decorator).some((argument) => {
+        const isTier = (tier: string) => (decorator: TSESTree.Decorator): boolean => argumentsOf(decorator).some((argument) => {
             const members = ownedMembers(context, argument, "RateTier", "platform", "http-security")
-            return members.length > 0 && members.every((name) => name === "Strict")
+            return members.length > 0 && members.every((name) => name === tier)
         })
+        const isStrict = isTier("Strict")
+        const isAccount = isTier("Account")
         const judge = (target: TSESTree.ClassDeclaration | TSESTree.MethodDefinition, enclosing: TSESTree.ClassDeclaration | TSESTree.ClassExpression | null): void => {
             for (const decorator of target.decorators ?? []) {
                 const reason = reasonOf(decorator)
                 if (reason === null) continue
-                const opened = ownedMembers(context, reason, "PublicReason", "domain", "identity").find((name) => STRICT_REASONS.has(name))
+                const members = ownedMembers(context, reason, "PublicReason", "domain", "identity")
+                const carried = [...(target.decorators ?? []), ...(enclosing?.decorators ?? [])]
+                const bearer = members.find((name) => IDENTITY_REASONS.has(name))
+                if (bearer !== undefined && !carried.some(isAccount)) context.report({ node: decorator, messageId: "identity", data: { reason: bearer } })
+                const opened = members.find((name) => STRICT_REASONS.has(name))
                 if (opened === undefined) continue
-                if ([...(target.decorators ?? []), ...(enclosing?.decorators ?? [])].some(isStrict)) continue
+                if (carried.some(isStrict)) continue
                 context.report({ node: decorator, messageId: "strict", data: { reason: opened } })
             }
         }

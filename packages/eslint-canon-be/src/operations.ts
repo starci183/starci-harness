@@ -409,7 +409,20 @@ const identityExport = (context: Context, node: Node | null | undefined, name: s
     })
 }
 
-const REST_REASONS = new Set<string | null>(["Health", "AuthHandshake", "SignedWebhook"])
+const REST_REASONS = new Set<string | null>(["Health", "AuthHandshake", "SignedWebhook", "PodBearer"])
+/**
+ * The `PublicReason` members whose door is opened to a server of the same install by a bearer token, which the door's own service compares:
+ * the door is evidence only when the route reads that bearer (`@Headers("authorization")` of `@nestjs/common` on one of its parameters).
+ */
+const BEARER_REASONS = new Set<string | null>(["PodBearer"])
+
+/** True when one parameter of the route is `@Headers("authorization")` of `@nestjs/common` (any letter case): the bearer reaches the door. */
+const readsBearer = (context: Context, method: TSESTree.MethodDefinition): boolean =>
+    method.value.params.some((param) => (param.decorators ?? []).some((decorator) => {
+        if (!isImportedFrom(context, decoratorCallee(decorator), "@nestjs/common", "Headers")) return false
+        const name = decoratorArguments(decorator)[0]
+        return name?.type === "Literal" && typeof name.value === "string" && name.value.toLowerCase() === "authorization"
+    }))
 const FILE_INTERCEPTORS = ["FileInterceptor", "FilesInterceptor", "AnyFilesInterceptor", "FileFieldsInterceptor"]
 
 /** A stream actually returned by this method; importing or mentioning a stream constructor proves nothing. */
@@ -487,7 +500,7 @@ const eventStreamEvidence = (context: Context, method: TSESTree.MethodDefinition
     hfsOf(context).slotOf(context.filename) === SSE_SLOT
     && (method.decorators ?? []).some((decorator) => isImportedFrom(context, decoratorCallee(decorator), "@nestjs/common", "Sse"))
 
-/** Route-level evidence for probes, auth handshakes, signed webhooks, redirects, byte transfers, event streams and credential-guarded routes. */
+/** Route-level evidence for probes, auth handshakes, signed webhooks, pod-bearer doors that read their bearer, redirects, byte transfers, event streams and credential-guarded routes. */
 export const restExceptionEvidence = (context: Context, method: TSESTree.MethodDefinition): boolean => {
     if (credentialGuardEvidence(context, method) || eventStreamEvidence(context, method)) return true
     for (const decorator of method.decorators ?? []) {
@@ -496,7 +509,8 @@ export const restExceptionEvidence = (context: Context, method: TSESTree.MethodD
         if (identityExport(context, callee, "Public")) {
             const options = decoratorArguments(decorator)[0]
             const reason = options?.type === "ObjectExpression" ? options.properties.find((property): property is TSESTree.ObjectExpressionProperty => property.type === "Property" && keyName(property.key) === "reason")?.value : null
-            if (reason?.type === "MemberExpression" && !reason.computed && REST_REASONS.has(keyName(reason.property)) && identityExport(context, reason.object, "PublicReason")) return true
+            if (reason?.type === "MemberExpression" && !reason.computed && REST_REASONS.has(keyName(reason.property)) && identityExport(context, reason.object, "PublicReason")
+                && (!BEARER_REASONS.has(keyName(reason.property)) || readsBearer(context, method))) return true
         }
         if (isImportedFrom(context, callee, "@nestjs/common", "UseInterceptors") && decoratorArguments(decorator).some((argument) => argument.type === "CallExpression" && isImportedFrom(context, argument.callee, "@nestjs/platform-express", FILE_INTERCEPTORS))) return true
     }

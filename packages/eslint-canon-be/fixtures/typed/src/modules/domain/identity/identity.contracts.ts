@@ -6,6 +6,8 @@ export enum PublicReason {
     AuthHandshake = "auth-handshake",
     /** A provider callback authenticated by signature. */
     SignedWebhook = "signed-webhook",
+    /** A server of the same install, proven by its bearer. */
+    PodBearer = "pod-bearer",
 }
 
 /** Fixture: the Pii brand of identity. */

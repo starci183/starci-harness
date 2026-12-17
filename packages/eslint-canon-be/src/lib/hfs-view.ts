@@ -176,7 +176,11 @@ export interface HfsPackageDeclaredType {
     readonly file: string
 }
 
-/** The outcome union a root package declares for itself, since it cannot import the app's `GraphQLResponse<T>`. */
+/**
+ * What a root package declares for itself: `outcome`, its one result union (it cannot import the app's `GraphQLResponse<T>`), and `runtime`,
+ * its one composition root (the function and file that build the process clock and ids its host cannot hand in).
+ */
 export interface HfsPackageContract {
     readonly outcome?: HfsPackageDeclaredType
+    readonly runtime?: HfsPackageDeclaredType
 }

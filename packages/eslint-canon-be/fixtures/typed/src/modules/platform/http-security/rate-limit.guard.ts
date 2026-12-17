@@ -4,6 +4,8 @@ export enum RateTier {
     Default = "default",
     /** The strict tier of handshakes and webhooks. */
     Strict = "strict",
+    /** The door counts its callers per identity itself. */
+    Account = "account",
 }
 
 /** A lookalike tier enum declared by another shape (fixture). */
