@@ -46,7 +46,7 @@
     "@nestjs/testing": "11.2.5",
     "@starci/seed": "file:../seed",
     "@starci/tsconfig": "file:../tsconfig",
-    "@types/node": "24.19.2",
+    "@types/node": "26.6.12",
     "@typescript-eslint/eslint-plugin": "8.71.0",
     "@typescript-eslint/parser": "8.71.0",
     "class-validator": "0.15.1",
