@@ -132,11 +132,11 @@ void test("the last step of a gate: a clean tree passes, a tracked change or an 
         put(root, "ignored/scratch.txt", "x\n")
         await assertCleanAfterGate(root)
         put(root, ".cache/check/test/packages-a.jsonl", '{"hash":"one"}\n{"hash":"two"}\n')
-        await assert.rejects(assertCleanAfterGate(root), (error: unknown) => error instanceof Refusal && error.code === "LANE_GATE_DIRTY_AFTER" && /packages-a\.jsonl/u.test(error.message))
+        await assert.rejects(assertCleanAfterGate(root), (error: unknown) => error instanceof Refusal && error.code === "LANE_GATE_DIRTY_AFTER" && error.message.includes("packages-a.jsonl"))
         await commitCacheRecords(root, "harness")
         await assertCleanAfterGate(root)
         put(root, "stray.txt", "left by a gate\n")
-        await assert.rejects(assertCleanAfterGate(root), (error: unknown) => error instanceof Refusal && error.code === "LANE_GATE_DIRTY_AFTER" && /stray\.txt/u.test(error.message))
+        await assert.rejects(assertCleanAfterGate(root), (error: unknown) => error instanceof Refusal && error.code === "LANE_GATE_DIRTY_AFTER" && error.message.includes("stray.txt"))
     } finally {
         rmSync(root, { recursive: true, force: true })
     }
