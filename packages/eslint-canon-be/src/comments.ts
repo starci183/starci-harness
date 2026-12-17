@@ -15,7 +15,9 @@
  *   - `no-non-ascii-source` takes no exemption marker, so text a program depends on
  *     lives in a message catalog (slot be.domain.messages, of any module tier, or be.feature.messages), the only place Vietnamese may appear (a declared nivoos package
  *     is not judged by this rule at all: its business copy, comments included, is Vietnamese, lib/nivoos-profile.ts NIVOOS_RELAXED). Specs
- *     and fixtures get no exemption.
+ *     and fixtures get no exemption. The same law reads the text a string or template DECODES to: a letter written as a `\u`, `\u{...}`
+ *     or `\x` escape is refused like the letter itself (the line scan cannot see it), by Unicode category, while an escape that
+ *     decodes to a control, whitespace, zero-width or punctuation character, and a regex literal, pass.
  *   - `no-restated-name-jsdoc` (law 7) holds the decidable slice of law 3 - a doc block whose only
  *     content is the declared name re-spelled in words teaches nothing beyond the import line, so it
  *     is COMMENT-3's violation wearing COMMENT-1's shape. It fires only on an exact match between the
@@ -71,6 +73,38 @@ const FIXTURE_SLOTS = new Set<string | null>(["be.tests.fixtures.i18n"])
 
 /** The Vietnamese language's own name, which is a label rather than prose. */
 const ENDONYM = /Ti\u1ebfng Vi\u1ec7t/
+
+/** One escape of a string or template body: `\u{...}`, `\uXXXX`, `\xXX`, or any other backslash pair (`\n`, `\\`, ...), which decodes to a non-letter. */
+const ESCAPE = /\\(?:u\{([0-9a-fA-F]+)\}|u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2})|[\s\S])/g
+
+/** A letter or a combining mark outside ASCII: prose an escape wrote where the line scan cannot read it. */
+const NON_ASCII_LETTER = /(?![\x00-\x7F])[\p{L}\p{M}]/u
+
+/**
+ * What the escapes of one string or template body decode to, and nothing else: `\u00e1` is an a with an acute, `\n` and `\u00a0`
+ * are not letters, and a literal letter beside them is the line scan's. A pair of surrogate escapes stays adjacent, so it decodes to
+ * its one code point.
+ */
+const decodedEscapes = (raw: string): string => {
+  let decoded = ""
+  for (const [, braced, four, two] of raw.matchAll(ESCAPE)) {
+    const hex = braced ?? four ?? two
+    const code = hex === undefined ? Number.NaN : Number.parseInt(hex, 16)
+    decoded += Number.isNaN(code) || code > 0x10ffff ? " " : String.fromCodePoint(code)
+  }
+  return decoded
+}
+
+/**
+ * What a string or template body offends with through its escapes, or null. The decoded text is judged as the line scan judges
+ * literal text (a Vietnamese letter, an emoji, an ornament) and, beyond that, by Unicode category: any letter or combining mark
+ * outside ASCII is refused, while control, whitespace, zero-width and punctuation escapes decode to non-letters and pass.
+ */
+const escapedOffenceIn = (raw: string): string | null => {
+  if (!raw.includes("\\")) return null
+  const decoded = decodedEscapes(raw)
+  return offenceIn(decoded) ?? (NON_ASCII_LETTER.test(decoded.normalize("NFC")) ? "a non-ASCII letter written as an escape" : null)
+}
 
 /** Declarations whose surface other files depend on. */
 const DOCUMENTED_KINDS = new Set([
@@ -305,6 +339,8 @@ export const noNonAsciiSource: RuleModule = {
     docs: { description: "Source stays English; no exemption marker." },
     schema: [],
     messages: {
+      escapedText:
+        "This string or template decodes to {{offence}}. Writing a letter as a `\\u` or `\\x` escape hides it from the line scan without changing what a reader meets: the escape is the same Vietnamese, or the same foreign text, in a form nobody can read in review, so it is refused exactly like the letter. Escapes that decode to a non-letter (`\\n`, `\\t`, a no-break space, a zero-width character) are fine. Write the text in English, or keep product copy in a locale or data file.",
       nonAscii:
         "This line carries {{offence}}. The bar is a reader who does not share the author's first language: a codebase with two languages in it has somebody for whom half the reasoning is unavailable, and it is the half explaining the surprising parts - and an emoji or an ornament carries tone rather than information, which reads differently to everybody. There is no exemption marker: write the text in English, or keep product copy in a locale or data file.",
     },
@@ -314,7 +350,22 @@ export const noNonAsciiSource: RuleModule = {
     // a message catalog is product copy in two languages; every other file is prose for the next reader
     const slot = hfsOf(context).slotOf(context.filename)
     if (CATALOG_SLOTS.has(slot) || FIXTURE_SLOTS.has(slot)) return {}
+    const reportEscaped = (node: TSESTree.Node, raw: string): void => {
+      const offence = escapedOffenceIn(raw)
+      if (offence !== null) context.report({ node, messageId: "escapedText", data: { offence } })
+    }
     return {
+      Literal(node) {
+        // a regex literal has no string value, and JSX attribute text reads a backslash literally, so neither decodes an escape
+        if (typeof node.value !== "string" || node.parent.type === "JSXAttribute") return
+        reportEscaped(node, node.raw)
+      },
+      TemplateElement(node) {
+        // String.raw keeps the backslash as written, so its text is not decoded either
+        const tag = node.parent.parent
+        if (tag?.type === "TaggedTemplateExpression" && tag.tag.type === "MemberExpression" && tag.tag.property.type === "Identifier" && tag.tag.property.name === "raw") return
+        reportEscaped(node, node.value.raw)
+      },
       "Program:exit"(node) {
         const lines = sourceCode.text.split(/\r\n|[\r\n\u2028\u2029]/u)
         for (const [index, line] of lines.entries()) {

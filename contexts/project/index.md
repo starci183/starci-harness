@@ -129,7 +129,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [code/fe/ui.md](../code/fe/ui.md) · 8 KB — The one place that says what an app may style.
   - sections: FE-UI-1 Compose the selected grammar; the app makes no visual choice · FE-CSS-1 App CSS is layout only · FE-CSS-2 `globals.css` imports in the cascade order · FE-CSS-3 Colour lives in one brand file · FE-CSS-4 One global stylesheet per web app · FE-STATE-PAGES One page per system state · FE-ICON One glyph vocabulary through one owner
 - [code/shared/README.md](../code/shared/README.md) · 2 KB — The coding rules both sides of an app follow, back end and front end alike: one rule here replaces a copy on each side.
-- [code/shared/comment.md](../code/shared/comment.md) · 2 KB — Whether a declaration or statement carries a comment and what it says.
+- [code/shared/comment.md](../code/shared/comment.md) · 3 KB — Whether a declaration or statement carries a comment and what it says.
   - sections: SHARED-COMMENT-1 Every export carries a docblock that states responsibility · SHARED-COMMENT-2 A line comment sits above its statement and says why · SHARED-COMMENT-3 Source text is English, with no emoji
 - [code/shared/format.md](../code/shared/format.md) · 2 KB — How source text is laid out.
   - sections: SHARED-FORMAT-1 Prettier is the only formatter · SHARED-FORMAT-2 Line endings and editor settings are managed files
@@ -181,7 +181,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: One word, one meaning: "slot" · Slot fields · Rule parameters (`ruleParams`) · Rules · The harness's own shape · Editing · Rule notes
 - [hfs/harness.yaml](../hfs/harness.yaml) · 23 KB — The harness repository's own HFS: what may exist in this repository (hfs.json kind runtime) and where.
   - ids: app.package, app.tree, cache.check, charts.chart, charts.config, charts.readme, cli.entry, cli.harness, cli.harness-fixtures, cli.package, cli.shared, cli.verb-data, cli.verbs, contexts.harness-shape, contexts.knowledge, contexts.load-order, github.actions, github.ci, github.meta, github.scripts, github.workflows, images.dockerfile, images.readme, images.sources and 49 more
-- [hfs/rules.yaml](../hfs/rules.yaml) · 200 KB — The HFS rule catalog: one entry per rule, its finding code, its law in one sentence, the failure codes it reports and the enforcers that judge it.
+- [hfs/rules.yaml](../hfs/rules.yaml) · 201 KB — The HFS rule catalog: one entry per rule, its finding code, its law in one sentence, the failure codes it reports and the enforcers that judge it.
   - ids: PROJECT-LINT-7, R01, R02, R03, R04, R05, R06, R07, R09, R10, R100, R101, R102, R103, R104, R106, R107, R108, R109, R11, R110, R113, R12, R13 and 309 more
 - [hfs/slots.yaml](../hfs/slots.yaml) · 110 KB — The HFS slot manifest: what may exist in an app repository and where.
   - ids: PROJECT-1, R399, app.agent-output, app.browser, app.browser-config, app.build-output, app.ci, app.ci-authorize-deploy-key, app.ci-cache-verify, app.ci-db, app.ci-deploy, app.ci-desktop-release, app.ci-e2e, app.ci-images, app.ci-stack-deploy, app.db, app.db.bootstrap, app.db.migrations, app.db.migrations.archive, app.db.pending, app.declaration, app.dependabot, app.deploy, app.desktop and 170 more

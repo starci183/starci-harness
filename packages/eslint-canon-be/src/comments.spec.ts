@@ -194,6 +194,64 @@ test("COMMENT-4: source prose is English and no marker exempts a line", () => {
   })
 })
 
+test("COMMENT-4: a letter written as an escape is refused like the letter, and a non-letter escape is not", () => {
+  assert.doesNotThrow(() => {
+    const escaped = { messageId: "escapedText" } as const
+    tester.run("no-non-ascii-source", noNonAsciiSource, {
+      valid: [
+        // control and whitespace escapes decode to non-letters
+        { filename: SRC, code: String.raw`const a = "line\nnext\ttab\r\0"` },
+        // a no-break space and the zero-width characters are not letters
+        { filename: SRC, code: String.raw`const a = "a\u00a0b\u200bc\u200dd\u2060e\ufeff"` },
+        { filename: SRC, code: String.raw`const a = "a\u{a0}b\u{200b}c"` },
+        // punctuation: a typographic dash and quote, a middle dot
+        { filename: SRC, code: String.raw`const a = "x \u2014 y \u2019 z \u00b7"` },
+        // an ASCII letter written as an escape is still ASCII
+        { filename: SRC, code: String.raw`const a = "\x41\u0042\u{43}"` },
+        // an escaped backslash followed by u-digits is the text backslash-u, not an escape
+        { filename: SRC, code: String.raw`const a = "\\u1ebf"` },
+        // a regex literal and a RegExp source string carry ranges, not decoded text
+        { filename: SRC, code: String.raw`const a = /[\u1ea0-\u1ef9]/u` },
+        { filename: SRC, code: String.raw`const a = new RegExp("[\\u1ea0-\\u1ef9\\u0300-\\u036f]", "u")` },
+        // String.raw keeps the backslash as written
+        { filename: SRC, code: String.raw`const a = String.raw` + "`\\u1ebf`" },
+        // a catalog slot is product copy, escaped or not
+        { filename: MESSAGES, code: String.raw`export const vi = { hello: "Xin ch\u00e0o", more: "\u{1ebf}" }` },
+        { filename: I18N_FIXTURE, code: String.raw`export const ROW = "kh\u00e1ch"` },
+      ],
+      invalid: [
+        // the loophole itself: Vietnamese as \uXXXX in a string
+        { filename: SRC, code: String.raw`const label = "R\u1ebd nh\u00e1nh"`, errors: [escaped] },
+        { filename: SRC, code: String.raw`const label = 'R\u1EBD nh\u00E1nh'`, errors: [escaped] },
+        // \u{...} form
+        { filename: SRC, code: String.raw`const label = "R\u{1ebd} nh\u{e1}nh"`, errors: [escaped] },
+        // \x form (Latin-1 range)
+        { filename: SRC, code: String.raw`const label = "caf\xe9"`, errors: [escaped] },
+        // a template chunk, with and without substitutions
+        { filename: SRC, code: String.raw`const label = ` + "`R\\u1ebd ${name}`", errors: [escaped] },
+        { filename: SRC, code: String.raw`const label = ` + "`${name} nh\\u00e1nh`", errors: [escaped] },
+        // a decomposed spelling: a base letter and a combining mark
+        { filename: SRC, code: String.raw`const label = "e\u0302\u0301"`, errors: [escaped] },
+        // a surrogate pair of a non-BMP letter
+        { filename: SRC, code: String.raw`const label = "\ud835\udc00"`, errors: [escaped] },
+        // a foreign letter that is not Vietnamese is a non-ASCII letter all the same
+        { filename: SRC, code: String.raw`const label = "\u00fcber"`, errors: [escaped] },
+        { filename: SRC, code: String.raw`const label = "\u4e2d"`, errors: [escaped] },
+        // an emoji written as an escape
+        { filename: SRC, code: String.raw`const label = "done \u2705"`, errors: [escaped] },
+        { filename: SRC, code: String.raw`const label = "\u{1F600}"`, errors: [escaped] },
+        // a test title, a spec and a fixture outside the i18n slot get no exemption
+        { filename: at("src/features/api/plan/application/place-order.handler.spec.ts"), code: String.raw`it("kh\u00e1ch", () => {})`, errors: [escaped] },
+        { filename: at("src/tests/fixtures/customer.rows.ts"), code: String.raw`export const ROW = "kh\u00e1ch"`, errors: [escaped] },
+        // a letter beside a harmless escape is still refused
+        { filename: SRC, code: String.raw`const label = "a\n\u00e1"`, errors: [escaped] },
+        // two literals, two findings
+        { filename: SRC, code: String.raw`const a = ["\u00e1", "\u1ebf"]`, errors: [escaped, escaped] },
+      ],
+    })
+  })
+})
+
 test("law 7: a doc block that only re-spells the declared name is COMMENT-3 wearing COMMENT-1's shape", () => {
   assert.doesNotThrow(() => {
     tester.run("no-restated-name-jsdoc", noRestatedNameJsdoc, {
