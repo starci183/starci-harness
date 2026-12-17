@@ -20,7 +20,7 @@ import type { ReaderContext } from "./lib/types.ts"
  * rule refuses to guess a scope.
  */
 
-import { hfsOf } from "@starci/eslint-canon-fe/lib/hfs.mjs"
+import { hfsOf } from "./shared/hfs.ts"
 
 /**
  * The intrinsic elements of page structure and text, each with the grammar components that render it.

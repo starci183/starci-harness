@@ -5,7 +5,7 @@
  */
 import type { ESLint, Linter, Rule } from "eslint"
 import tsParser from "@typescript-eslint/parser"
-import { SOURCE_FILES, linterOptions as canonLinterOptions, scopeToPackages } from "@starci/eslint-canon-fe/lib/config.mjs"
+import { SOURCE_FILES, linterOptions as canonLinterOptions, scopeToPackages } from "./shared/config-scope.ts"
 import { rules as appShellRules } from "./app-shell.ts"
 import { rules as avatarRowUsesGroupRules } from "./avatar-row-uses-group.ts"
 import { rules as buttonArrowRules } from "./button-arrow.ts"
@@ -48,7 +48,7 @@ import { rules as tableCellTypeRules } from "./table-cell-type.ts"
 import { rules as textRules } from "./text-rules.ts"
 import { rules as tokensRules } from "./tokens.ts"
 import { rules as vendorRules } from "./vendor-boundary.ts"
-import { fragmentContext } from "@starci/eslint-canon-fe/lib/fragment.mjs"
+import { fragmentContext } from "./shared/fragment.ts"
 import { why as familyWhy } from "./lib/why.ts"
 
 /** The Grammar families that extend Common: `core`, and `offset-pop` through its own package entry. */

@@ -1,6 +1,6 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
-import { isProductSource } from "@starci/eslint-canon-fe/lib/scope.mjs"
+import { isProductSource } from "./shared/scope.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { SourceView } from "./lib/types.ts"
 import { attributeOf, descendants, elementOf, grammarBindings } from "./lib/row-context.ts"

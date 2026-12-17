@@ -2,7 +2,7 @@ import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 /** FE-APP-SHELL-1..5: static app-frame and visible navbar composition from the UI canon. */
-import { isProductSource } from "@starci/eslint-canon-fe/lib/scope.mjs"
+import { isProductSource } from "./shared/scope.ts"
 import { grammarName, isBarControl, propOf, resolveLocal, textProp } from "./lib/app-shell.ts"
 import { isAppBar, isAppShell, isNavigationDrawer } from "./lib/app-shell-scope.ts"
 import { visitVisible } from "./lib/app-shell-visible.ts"

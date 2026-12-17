@@ -5,8 +5,9 @@
  * typescript-eslint tree (`TSESTree`: ESTree plus JSX and TypeScript nodes, each with its `parent`). ESLint's own
  * declarations describe plain ESTree, so the rule context is restated here with the node type the parser produces.
  */
-import type { AST, Rule, Scope } from "eslint"
-import type { TSESTree } from "@typescript-eslint/types"
+import type { Rule } from "eslint"
+import type { TSESTree } from "@typescript-eslint/utils"
+import type { AnyContext, SourceCode } from "../shared/rule.ts"
 
 /** Any node of the typescript-eslint tree. */
 export type Node = TSESTree.Node
@@ -34,30 +35,14 @@ export interface ScopeVariable {
   readonly defs: readonly ScopeDefinition[]
 }
 
-/** The source-code object of a linted (or independently parsed) file, with the parser's node type. */
-export interface SourceView {
-  readonly ast: AST.Program
-  readonly text: string
-  readonly visitorKeys: Readonly<Record<string, readonly string[] | undefined>>
-  getText(node?: Node): string
-  getScope(node: Node): Scope.Scope
-  getCommentsBefore(node: Node): readonly SourceComment[]
-}
+/** The source-code object of a linted (or independently parsed) file: the shared readers' own type. */
+export type SourceView = SourceCode
 
 /** A comment of the linted file: `Block` for `/* *\/`, `Line` for `//`. */
-export interface SourceComment {
-  readonly type: "Block" | "Line"
-  readonly value: string
-  readonly range: readonly [number, number]
-}
+export type SourceComment = TSESTree.Comment
 
-/** The parts of a rule context a reader needs; an independently parsed file offers exactly these. */
-export interface ReaderContext {
-  readonly filename: string
-  readonly id?: string
-  readonly settings: Rule.RuleContext["settings"]
-  readonly sourceCode: SourceView
-}
+/** The parts of a rule context a reader needs; an independently parsed file offers the same. */
+export type ReaderContext = AnyContext
 
 /** An independently parsed file: the reader context plus the typescript-eslint tree its parse produced. */
 export interface ParsedContext extends ReaderContext {
@@ -73,9 +58,7 @@ export interface ReportDescriptor {
 }
 
 /** The rule context of a rule that reports. */
-export interface Context extends ReaderContext {
-  report(descriptor: ReportDescriptor): void
-}
+export type Context = AnyContext
 
 /** The visitor of a rule: a handler per node type, each receiving that node type. */
 export type Listener = { [K in Node["type"]]?: (node: Extract<Node, { type: K }>) => void }

@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.16 - 2026-12-17
+
+- The canon now consumes the base instead of owning it: the shared readers (`lib/ast`, `bindings`, `scope`, `hfs`, `hfs-view`, `owner-source`, `root-page`, `page-body`, `fe-stack`, `class-text`, `typed-class-values`, `drawing-scope`, `rule`, `eslint-boundary`, `path`), the lint scope (`SOURCE_FILES`, `linterOptions`, `scopeToPackages`, `PACKAGE_*`) and the Fragment region detection (`lib/fragment`) moved to `@starci/eslint-grammar-common` 0.64.1, which this package now peers (`~0.64.0`). `@starci/eslint-canon-fe/lib/*.mjs` keeps every name as a re-export, so no consumer changes. `lib/package-root` keeps `PACKAGE_ROOT` and `OWN_RUNTIME_ROOT`; `RUNTIME_ROOT` is Common's. No rule, level or id changed.
+
 ## 9.22.15 - 2026-12-17
 
 - Moved `starci-fe/fragment-only-library` and `starci-fe/fragment-css-import` to `@starci/eslint-grammar-common` as `starci-grammar/fragment-only-library` and `starci-grammar/fragment-css-import` (Fragment is Common's: the whole law lives in the Common Grammar lint). Rule bodies, findings and error level are unchanged; an app composing the canon and its grammar's lint resolves the same two rules at error. The canon keeps the region detection (`lib/fragment.mjs`: `isGrammarFragment`, `fragmentContext`, the same-file helper and constant exemption) because its own laws leave a region alone and it cannot depend on a Grammar package.

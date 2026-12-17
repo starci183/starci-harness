@@ -7,8 +7,12 @@
     "allowJs": true,
     "checkJs": false,
     "paths": {
+      "@starci/eslint-grammar-common/lib/*.mjs": [
+        "../eslint-grammar-common/src/shared/*.ts"
+      ],
       "@starci/hfs/runtime/*": [
         "./src/types/runtime/*",
+        "../eslint-grammar-common/src/types/runtime/*",
         "../eslint-canon-be/src/types/runtime/*"
       ]
     }

@@ -1,6 +1,6 @@
 {
   "name": "@starci/eslint-grammar-offset-pop",
-  "version": "0.64.3",
+  "version": "0.64.4",
   "description": "Offset Pop Grammar lint: Common's checks with the offset-pop family selected, over its own visual family.",
   "keywords": [
     "eslint",

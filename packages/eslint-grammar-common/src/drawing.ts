@@ -1,6 +1,6 @@
 /** StarCi per-slot status composition, governed by FE-RULE-OWNERSHIP. */
 import type { Rule } from "eslint"
-import { pureHalf } from "@starci/eslint-canon-fe/lib/drawing-scope.mjs"
+import { pureHalf } from "./shared/drawing-scope.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Node } from "./lib/types.ts"
 

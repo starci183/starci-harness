@@ -1,6 +1,6 @@
 /** Traverse only the visible bar composition and its local React owners. */
 import type { TSESTree } from "@typescript-eslint/types"
-import { functionOf, variableOf } from "@starci/eslint-canon-fe/lib/bindings.mjs"
+import { functionOf, variableOf } from "../shared/bindings.ts"
 import { grammarName, propOf, realNode, resolveLocal } from "./app-shell.ts"
 import type { FunctionNode, Node, ReaderContext, Resolved } from "./types.ts"
 
@@ -67,7 +67,7 @@ const visitElement = (context: ReaderContext, node: TSESTree.JSXElement, visit: 
   const inside = [...ancestors, opening]
   const next: Next = (child) => visitVisible(context, child, visit, seen, branch, inside)
   if (name === null && opening.name.type === "JSXIdentifier") {
-    const fn = functionOf(context, realNode(resolveLocal(context, opening.name))) ?? variableOf(context, opening.name)?.defs.find((definition) => definition.type === "FunctionName")?.node
+    const fn = functionOf(context, realNode(resolveLocal(context, opening.name))) ?? variableOf(context, opening.name)?.defs.find((definition) => definition.type === "FunctionName")?.node as FunctionNode | undefined
     if (fn) visitFunction(context, fn, visit, seen, branch, inside)
   }
   const slots = name === null ? undefined : BAR_SLOTS[name]

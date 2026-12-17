@@ -24,6 +24,7 @@ import { meetsPin } from "./pin-range.js"
 import { judgeContent, nextVersion } from "./publish-judge.js"
 import type { Action } from "./publish-judge.js"
 import { peerSkews } from "./peer-range.js"
+import { shapeFindings, trainGaps } from "./publish-shape.js"
 import { stackPinVersions, unservedPins } from "./pin-served.js"
 
 interface PlanRow {
@@ -292,6 +293,8 @@ export const judgePlan = async (root: string, packages: readonly WorkspacePackag
     await judgeRequires(rows, packages, root)
     const pins = stackPinVersions(root)
     const unserved = await unservedPins(rows, pins, (name, version) => versionOnRegistry(name, version, root))
+    const shaped = shapeFindings(packages)
+    if (shaped.length > 0) throw new Refusal("RELEASE_PUBLISH_SHAPE", `a publishable package ships a requirement an installer cannot follow: ${shaped.join("; ")}`)
     const skewed = peerSkews(rows, packages, pins)
     if (skewed.length > 0) throw new Refusal("RELEASE_PEER_RANGE_EXCLUDES_PIN", `a peer range excludes the version an app installs: ${skewed.join("; ")}; raise the peer range in the commit that raises the pin, or the pin to a version the peer admits`)
     if (unserved.length > 0) throw new Refusal("RELEASE_PIN_UNPUBLISHED", `${STACK_PINS} pins ${unserved.join(", ")}: npm does not serve it and this run does not publish it, so an app cannot install the pinned set; pin the version the package folder holds, or the one npm serves`)
@@ -348,6 +351,8 @@ export const releasePublishVerb = defineVerb({
         const everyRow = await judgePlan(root, all, flags.base)
         const rows = everyRow.filter((row) => packages.some((pkg) => pkg.name === row.package))
         const due = publicationOrder(rows.filter((row) => row.action === "publish"), all)
+        const gaps = trainGaps(due.map((row) => ({ package: row.package, action: row.action })), everyRow.map((row) => ({ package: row.package, action: row.action })), all)
+        if (gaps.length > 0) throw new Refusal("RELEASE_SIBLING_NOT_IN_TRAIN", `${gaps.join("; ")}; publish them in one run (name the sibling too, or name none)`)
         // The CLI's own phase (CI's publish run plans it alone): a due CLI is judged at its stack pins before it is planned.
         if (packages.every((pkg) => pkg.relativeDir === HELD_DIR) && due.length > 0) assertCliPins(root)
         const published: string[] = []
