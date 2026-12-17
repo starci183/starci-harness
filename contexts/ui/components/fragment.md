@@ -22,7 +22,32 @@ div inside the region, and that div is the box:
 ```
 
 Fragment adds no box, so a region that must fill its host gives its own div the fill (`inline-size: 100%; block-size: 100%` in its
-class, or Tailwind `size-full`); a CSS selector targets the app's own class, never a Grammar stamp.
+class, or Tailwind `size-full`); a CSS selector targets the app's own class, and the app's own CSS lives in a Fragment stylesheet ([below](#the-fragments-own-css)), never in `globals.css`.
+
+## The Fragment's own CSS
+A Fragment region may have custom CSS, and that CSS never goes into `globals.css` (which keeps tokens only). It lives in a **Fragment stylesheet**,
+a file named `<kebab-name>.fragment.css` inside an app's or package's `src/` tree:
+
+- **Per block:** `site-hero.fragment.css` sits next to the block's TSX and is imported (`import "./site-hero.fragment.css"`) only by a module that
+  renders a Grammar `Fragment` (recognised as `fragment-has-reason` does: the `Fragment` export of `@starci/grammar`, or its alias). Its classes
+  are used inside that region.
+- **App-wide:** `src/app/site.fragment.css`, beside `globals.css`, holds what several regions share (the `site-*` animations and keyframes). It is imported
+  by the root-segment layout (`src/app/layout.tsx`, or `src/app/[locale]/layout.tsx` of a localized app) next to `globals.css`, or by a module that
+  renders a Grammar `Fragment`. Next loads a stylesheet imported by the layout once for every route, and one imported by a component only with that
+  component, so the shared sheet goes to the layout and a block's sheet goes with its block.
+- **Prefix = the file's kebab name.** In `site-hero.fragment.css` every top-level selector starts with a class named `.site-hero`, or `.site-hero-...`
+  or `.site-hero_...`; every `@keyframes`, `@property` and custom property it defines starts with `site-hero`. In `site.fragment.css` that is `site`
+  (`.site-float`, `@keyframes site-float`, `--site-glow`). An `@layer` wrapper is allowed; its rules carry the prefix too.
+- **Refused:** `:root`, `html`, `body`, a bare element or an id first, any Grammar stamp (`[data-grammar-*]`, `[data-starci-*]`, `[data-slot]`) and any Grammar-owned class
+  (`.starci-*`, `.grammar-*`, `.offset-pop-*`) anywhere in a selector, descendants included (`.site-demo .starci-core-page-fill` is refused: region CSS never restyles a
+  Grammar component), and any unprefixed name. There is no allowlist.
+- **Look rules off** (`token-only`, `raw-brand-value`, `no-class-selector`, `spacing-scale`, `radius-role`, `breakpoint-scale`, `no-apply-raw`): raw `px`, hex
+  and arbitrary values are the app's. **Integrity rules stay on** (`no-important`, `no-inline-lint-config`, `no-token-redefinition`,
+  `no-grammar-private-token`, `source-resolves`, `no-css-module`): a Fragment stylesheet writes or reads no Grammar token, private or published.
+- **Enforced by** `starci-fe/fragment-css-import` (who imports), stylelint `starci/fragment-scope` (what is inside) and HFS R446, which lets `*.fragment.css` through as no second global sheet.
+
+A constant of the same file that carries class names (`const PAINT = "..."`, not exported) and is read only inside a Fragment region counts as inside it,
+like an import used only there.
 
 ## Choose
 
@@ -73,6 +98,8 @@ open no region, and neither does an app component that is merely named `Fragment
 
 ## Rules
 - `starci-grammar/fragment-has-reason`: the `reason` is a non-empty string literal.
+- `starci-fe/fragment-css-import`: a `*.fragment.css` file is imported only by a module that renders a Grammar `Fragment`, or by the root-segment layout for a sheet of `src/app/`.
+- `starci/fragment-scope` (stylelint): the prefix and no-global law of a Fragment stylesheet.
 - `starci-fe/fragment-only-library`: `motion`, `motion/react`, `framer-motion`, `@xyflow/react`, `reactflow` and `@reactflow/*` are imported only
   for use inside a `Fragment` (a type-only import is free). An app has no reason to import the graph toolkits any more: the core's graph
   ext draws its graphs. The Grammar imports an animation library nowhere, and a graph or markdown library only inside its own core ext
@@ -82,4 +109,4 @@ open no region, and neither does an app component that is merely named `Fragment
 ## Inventory (audit, never a failure)
 `node node_modules/@starci/eslint-grammar-core/dist/lib/fragment-inventory-cli.js [root] [--json]` lists every `<Fragment reason="...">`
 of the source under `root`: file, position, reason and the third-party libraries the region uses (it follows the import alias).
-It always exits 0. The same report is `fragmentInventory(root)` / `formatFragmentInventory(uses)` from `@starci/eslint-grammar-core`.
+Each region also lists the `*.fragment.css` files its module imports (`css: ...`, relative to `root`). It always exits 0. The same report is `fragmentInventory(root)` / `formatFragmentInventory(uses)` from `@starci/eslint-grammar-core`.

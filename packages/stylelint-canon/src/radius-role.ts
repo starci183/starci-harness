@@ -50,4 +50,5 @@ export const radiusRole = makeRule(
       })
     })
   },
+  { look: true },
 )

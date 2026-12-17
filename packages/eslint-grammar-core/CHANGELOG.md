@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.12 - 2026-12-17
+
+- The Fragment inventory lists, for each region, the `*.fragment.css` files its module imports (`stylesheets` in the report and JSON, `css: ...` in the text).
+
 ## 0.64.11 - 2026-12-17
 
 - Align `@starci/hfs` dependency range to `~6.18.0` for the `.mts` extension/script clean cut.

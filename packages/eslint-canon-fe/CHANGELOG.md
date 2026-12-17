@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.14 - 2026-12-17
+
+- Added `starci-fe/fragment-css-import`: a `*.fragment.css` file is imported only by a module that renders a Grammar `Fragment` (recognised through the `@starci/grammar` export and its alias), or by the root-segment layout (`src/app/layout.tsx`, `src/app/[locale]/layout.tsx`) for a sheet of `src/app/`.
+- A non-exported top-level `const` (a class-name string, `cn(...)` call, object or array) whose every read is inside a Fragment region counts as inside it, like an import used only there.
+
 ## 9.22.13 - 2026-12-17
 
 - `server-safe-entry` (R55, `FE_ENTRY_REACHES_CLIENT`) treats `"use client"` as a legal boundary: an entry may re-export a `"use client"` module and the walk does not look inside it. It refuses a hook, `createContext` or a re-exported hook reached without crossing a boundary, and a non-component value re-exported from a `"use client"` module. Reads the machine of `@starci/hfs@6.18.4`.

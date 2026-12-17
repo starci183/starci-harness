@@ -62,4 +62,5 @@ export const spacingScale = makeRule(
       })
     })
   },
+  { look: true },
 )

@@ -4,10 +4,12 @@
  * such; the `fragment-has-reason` rule is the one that fails it).
  *
  * A use is the file and position of the element, its reason and the third-party
- * libraries its subtree names (the modules the file imports, other than the Grammar and relative paths, whose bindings the region uses).
+ * libraries its subtree names (the modules the file imports, other than the Grammar and relative paths, whose bindings the region uses) and
+ * the Fragment stylesheets (`*.fragment.css`) its module imports: a stylesheet belongs to the module that renders the region, so each region of
+ * the module lists the same files, relative to the scanned root.
  */
 import { readdirSync, readFileSync } from "node:fs"
-import { join, relative, sep } from "node:path"
+import { posix, join, relative, sep } from "node:path"
 import { parseForESLint } from "@typescript-eslint/parser"
 import type { TSESTree } from "@typescript-eslint/types"
 
@@ -21,6 +23,8 @@ export interface FragmentUse {
   readonly reason: string | null
   /** The third-party modules the region's subtree uses. */
   readonly libraries: readonly string[]
+  /** The `*.fragment.css` files the region's module imports, relative to the scanned root (a specifier that is not relative, such as `@/...`, is kept as written). */
+  readonly stylesheets: readonly string[]
 }
 
 /** The Grammar package entries a component can be imported from. */
@@ -57,9 +61,12 @@ export const fragmentUsesOf = (source: string, file: string): FragmentUse[] => {
   const fragment = new Set<string>()
   const namespaces = new Set<string>()
   const modules = new Map<string, string>()
+  const stylesheets: string[] = []
   for (const statement of ast.body) {
     if (statement.type !== "ImportDeclaration") continue
     const from = String(statement.source.value)
+    const sheet = from.replace(/[?#].*$/u, "")
+    if (/(?:^|\/)[^/]+\.fragment\.css$/u.test(sheet)) stylesheets.push(sheet.startsWith(".") ? posix.normalize(posix.join(posix.dirname(file), sheet)) : sheet)
     const grammar = GRAMMAR_SOURCE.test(from)
     for (const specifier of statement.specifiers) {
       if (grammar && specifier.type === "ImportSpecifier" && (specifier.imported.type === "Identifier" ? specifier.imported.name : String(specifier.imported.value)) === "Fragment") fragment.add(specifier.local.name)
@@ -91,6 +98,7 @@ export const fragmentUsesOf = (source: string, file: string): FragmentUse[] => {
         column: node.loc.start.column + 1,
         reason: literalText(attributeOf(node.openingElement, "reason")),
         libraries: [...new Set([...names].flatMap((name) => modules.get(name) ?? []))].sort(),
+        stylesheets: [...new Set(stylesheets)].sort(),
       })
     }
     for (const key of visitorKeys[node.type] ?? []) {
@@ -132,7 +140,8 @@ export const formatFragmentInventory = (uses: readonly FragmentUse[]): string =>
   const lines = [`Fragment inventory: ${uses.length} region${uses.length === 1 ? "" : "s"} in ${files} file${files === 1 ? "" : "s"} (information, not findings)`]
   for (const use of uses) {
     const libraries = use.libraries.length > 0 ? `  [${use.libraries.join(", ")}]` : ""
-    lines.push(`${use.file}:${use.line}:${use.column}  ${use.reason === null ? "(no reason: fragment-has-reason fails it)" : JSON.stringify(use.reason)}${libraries}`)
+    const css = use.stylesheets.length > 0 ? `  css: ${use.stylesheets.join(", ")}` : ""
+    lines.push(`${use.file}:${use.line}:${use.column}  ${use.reason === null ? "(no reason: fragment-has-reason fails it)" : JSON.stringify(use.reason)}${libraries}${css}`)
   }
   return lines.join("\n")
 }

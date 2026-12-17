@@ -31,4 +31,5 @@ export const noClassSelector = makeRule(
       }
     })
   },
+  { look: true },
 )

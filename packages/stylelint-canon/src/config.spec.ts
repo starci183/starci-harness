@@ -86,6 +86,7 @@ test("every rule fires through the factory config on a stylesheet that breaks it
     ["@source \"./nowhere-at-all\";", FILES.globals],
     ["@import \"other.css\";", FILES.globals],
     ["[data-a] { gap: var(--grammar-row-gap, 0.375rem); }", FILES.css],
+    [".a { color: red; }", "repo/src/components/site-hero.fragment.css"],
   ]
   for (const [code, file] of cases) for (const warning of await lint(code, file)) fired.add(warning.rule)
   assert.deepEqual([...fired].sort(), [...ruleNames].sort())

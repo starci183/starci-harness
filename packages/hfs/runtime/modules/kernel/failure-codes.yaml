@@ -2625,7 +2625,7 @@ FE_GLOBALS_NOT_ONE:
   title_vi: "Ứng dụng web có stylesheet toàn cục thứ hai"
   meaning_vi: "Dưới `src/` của ứng dụng có file `.css` ngoài `app/globals.css` và `modules/brand/brand.css` (ví dụ `site.css` của một route group), hoặc một file TypeScript import stylesheet khác `globals.css`."
   causes_vi:
-    - "Vi phạm R446: ứng dụng nạp CSS qua đúng một cửa, `src/app/globals.css`, nên trang giới thiệu và ứng dụng dùng chung CSS toàn cục."
+    - "Vi phạm R446: ứng dụng nạp CSS qua đúng một cửa, `src/app/globals.css` (ngoại lệ duy nhất là stylesheet Fragment `*.fragment.css`), nên trang giới thiệu và ứng dụng dùng chung CSS toàn cục."
   nextStep_vi: "Đưa token vào brand.css, phần bố cục vào tiện ích của Grammar, xóa stylesheet thừa và import duy nhất `globals.css` ở layout gốc (R446; contexts/code/fe/ui.md FE-CSS-4)."
   owner: op-retry
   kind: check-finding

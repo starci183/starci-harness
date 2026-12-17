@@ -6,6 +6,9 @@
 //                              `globals.css` (the brand file is imported by the globals, never by a layout or a module).
 //   FE_GLOBALS_IMPORTS_MISSING an app with a route tree has no `src/app/globals.css`, or its globals `@import`s no Grammar stylesheet
 //                              (`@starci/grammar/...`) or no `modules/brand/brand.css`.
+//                            A Fragment stylesheet, `<kebab-name>.fragment.css` (the shared one is `src/app/site.fragment.css`), is not a second global sheet: it is
+//                            the CSS of a Grammar `<Fragment reason>` region, imported by the module that renders it (or the root layout for the sheet beside
+//                            the globals), judged by `starci-fe/fragment-css-import` and stylelint `fragment-scope`, and this finder lets it through.
 // R61 (stylelint `globals-shape`) judges what the globals hold; this rule judges that there is one and that it is the only door.
 import path from 'node:path';
 import { found, readText } from './read.mjs';
@@ -15,7 +18,9 @@ export const FE_GLOBALS_NOT_ONE = 'FE_GLOBALS_NOT_ONE';
 export const FE_GLOBALS_IMPORTS_MISSING = 'FE_GLOBALS_IMPORTS_MISSING';
 const RULE = '(R446, contexts/code/fe/ui.md FE-CSS-4)';
 const posix = path.posix;
-/** The only stylesheets an app's source holds: its globals entry and its brand file. */
+/** A Fragment stylesheet: `<kebab-name>.fragment.css`, the app's own CSS of a Fragment region (lint owns who imports it and what it holds). */
+const FRAGMENT_CSS = /(?:^|\/)[^/]+\.fragment\.css$/u;
+/** The only stylesheets an app's source holds besides Fragment stylesheets: its globals entry and its brand file. */
 const GLOBALS = 'src/app/globals.css';
 const BRAND = 'src/modules/brand/brand.css';
 /** A stylesheet import of a TypeScript file: `import "./x.css"`, `import x from "./x.css"`, `import("./x.css")`; a `.module.css` is R61's `no-css-module`. */
@@ -45,14 +50,14 @@ export function globalsOneFindings({ files = [], repo, repoRoot, isRoot = false,
     const globals = `${app}/${GLOBALS}`;
     const own = tracked.filter((file) => file.startsWith(`${app}/src/`));
     for (const file of own) {
-      if (file.endsWith('.css') && !file.endsWith('.module.css') && file !== globals && !file.endsWith(`/${BRAND}`) && inScope(file)) {
+      if (file.endsWith('.css') && !file.endsWith('.module.css') && !FRAGMENT_CSS.test(file) && file !== globals && !file.endsWith(`/${BRAND}`) && inScope(file)) {
         findings.push(found(FE_GLOBALS_NOT_ONE, file, `${file} is a second global stylesheet: ${app} loads its CSS through one entry, ${globals}, which imports the Grammar stylesheet and the brand file; a route group, a layout or a component never carries its own sheet. Move its tokens into the brand file and its styling into Grammar utilities ${RULE}`, { app }));
       }
       if (!SOURCE.test(file) || file.endsWith('.d.ts') || !inScope(file)) continue;
       const text = readText(repoRoot, file) ?? '';
       for (const match of text.matchAll(CSS_IMPORT)) {
         const from = match.groups?.['from'] ?? '';
-        if (from.endsWith('.module.css')) continue;
+        if (from.endsWith('.module.css') || FRAGMENT_CSS.test(from.replace(/[?#].*$/u, ''))) continue;
         const resolved = from.startsWith('.') ? posix.normalize(posix.join(posix.dirname(file), from)) : from.startsWith('@/') ? posix.join(app, 'src', from.slice(2)) : from;
         if (resolved === globals) continue;
         findings.push(found(FE_GLOBALS_NOT_ONE, file, `${file} imports the stylesheet ${from}: the only stylesheet an app's code imports is ${globals} (the root layout), which imports the Grammar stylesheet and the brand file ${RULE}`, { app, stylesheet: from }));
