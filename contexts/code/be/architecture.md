@@ -75,6 +75,8 @@ An options type with no options is `export type XOptions = EmptyOptions` with `i
 `interface {}` is wrong because `@typescript-eslint/no-empty-object-type` rejects it. One named type keeps every app on the
 form that compiles with the extra and passes the lint.
 
+A class holds no process-wide mutable state: no `static` property that is not `readonly` and no write to a static member (`no-module-let` keeps the module-scope `let` out). Keep the state on an instance created once per app in the composition root and hand it to both sides as a DI value; two apps in one process and parallel tests would otherwise share one slot.
+
 The helper states the types of every name it returns, so the definition is a surface R368 accepts without a `Host` type and re-exports, and one line that two modules cannot make a clone (R21).
 
 Why: a stateful module imported by two consumers is two instances (two pools, two clients); registering it once at the
@@ -97,7 +99,7 @@ export class OrdersModule extends ConfigurableModuleClass {
 Enforced by: `module-definition-required`, `capability-module-shape`, `typed-module-definition`,
 `static-module-register`, `no-global-decorator`, `is-global-only-in-app`, `no-cross-owner-module-import`,
 `register-once`, `module-per-transport`, `module-registration`, `no-new-injectable`, `no-module-let`,
-`one-module-per-file`, `empty-options-type` (R45, R295).
+`one-module-per-file`, `empty-options-type`, `no-shared-mutable-state` (R45, R295).
 
 ## BE-ARCHITECTURE-4 Application contracts know no transport
 

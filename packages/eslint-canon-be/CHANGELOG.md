@@ -5,6 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 3.28.18 - 2026-12-17
 
 - `empty-options-type` (R45): an exported options type of a `*.options.ts` that is `Record<string, never>`, a written-out `Record<never, never>` or an empty interface is `EmptyOptions` from `@starci/common`; the autofix rewrites the declaration and adds the type import.
+- `no-shared-mutable-state` (R45): no non-`readonly` `static` class property and no assignment to a static member (`Class.field =`, `this.field =` in a static method or block, `this.constructor.field =`); `no-module-let` keeps the module-scope half. State lives on an instance made once per app and handed over by DI value.
 - The `module-registration` message names `EmptyOptions` for a module with no options.
 
 ## 3.28.17 - 2026-12-17

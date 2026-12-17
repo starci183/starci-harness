@@ -472,6 +472,7 @@ rules:
       - {kind: eslint-be, id: module-per-transport}
       - {kind: eslint-be, id: module-registration}
       - {kind: eslint-be, id: empty-options-type}
+      - {kind: eslint-be, id: no-shared-mutable-state}
     covers: code/be-module-shape
   - id: R46
     code: BE_BACKGROUND_UNOWNED
