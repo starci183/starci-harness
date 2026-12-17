@@ -307,7 +307,7 @@ is for. In a panel offering several sources, each source sits with its own kind 
 the drop zone, links a list of inputs with an "add" command), with no separate staging step.
 
 ### LAYOUT-5 One axis in a report, panes in a workspace
-A page is one of two frame types, declared by `Page layout="report" | "workspace"` (which `chrome` carries: `standard` is a report, `panes` and `bleed` are workspaces; a `layout` that disagrees with its `chrome` throws `PAGE_LAYOUT_CHROME_MISMATCH`), and never a mix. Ask: is there a persistent selection column or a
+A page is one of two frame types, or a document, declared by `Page layout="report" | "workspace" | "document"` (which `chrome` carries: `standard` is a report, `panes` and `bleed` are workspaces, `document` is a scrolling site page of full-width sections, outside the report-or-workspace choice; a `layout` that disagrees with its `chrome` throws `PAGE_LAYOUT_CHROME_MISMATCH`), and never a mix. Ask: is there a persistent selection column or a
 full-height chat or editor? Then B, else A.
 
 - **A, report page** (`chrome="standard"`): its sections and object cards stack on the one white ground ([presentation](presentation.md) "One white ground") in ONE direction, a vertical column 24 apart.

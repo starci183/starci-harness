@@ -1,6 +1,6 @@
 {
   "name": "@starci/grammar",
-  "version": "0.64.77",
+  "version": "0.64.78",
   "description": "Reusable StarCi React components, compositions, and packaged visual DNA.",
   "keywords": [
     "starci",
@@ -98,7 +98,8 @@
     "check:type": "node scripts/check-type-roles.mts",
     "check:hooks": "node scripts/check-theme-hooks.mts",
     "check:libraries": "node scripts/check-libraries.mts",
-    "test": "npm run typecheck && npm run check:loading && npm run check:client && npm run check:tones && npm run check:type && npm run check:hooks && npm run check:libraries && npm run lint && npm run build",
+    "check:page-document": "node scripts/check-page-document.mts",
+    "test": "npm run typecheck && npm run check:loading && npm run check:client && npm run check:tones && npm run check:type && npm run check:hooks && npm run check:libraries && npm run lint && npm run build && npm run check:page-document",
     "pack:check": "npm run build && npm pack --dry-run",
     "prepack": "npm run typecheck && npm run build",
     "storybook": "storybook dev -p 6006",

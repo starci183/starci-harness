@@ -691,6 +691,8 @@ command to the column's end; never place a Cluster beside the strip for this. Th
 
 `Page chrome="bleed"` is an app surface: no gutter, no block padding, no clip, and the body is the viewport height left below the trail or the band (`minHeight` is the floor on a short window), so a card or a split in it fills the region.
 
+`Page chrome="document"` is a long scrolling document (a public site page, a landing): the body is as tall as its content and never clips (no fill box, no `minHeight`), with no gutter, no block padding and no measure, so its sections own their measure and the document scrolls. It lays out as the same children with no Page: with no `header` the page draws no box (`display: contents`); under the trail alone or a band the body is one plain block a region step below it. `layout="document"` declares it (a mismatch with `chrome` throws).
+
 `Page chrome="panes"` is the tabbed app page: the header band (with or without `tabs`) or the breadcrumb trail, then
 exactly one `PaneGrid` attached flush to the band's separator, reaching both content edges and the viewport bottom
 (less any Grammar bottom chrome): no gap, no block padding, no card, no radius. Page measures the fill box itself

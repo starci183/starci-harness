@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.78 - 2026-12-18
+
+- Added `Page chrome="document"` (and `layout="document"`, type `PageDocumentProps`) for long scrolling pages such as a public site or a landing. The body is as tall as its content and never clips (no fill box, no `minHeight`), with no gutter, no block padding and no measure, so the document scrolls. With no `header` the page and its body are `display: contents` and draw no box: the children lay out as with no Page. Under the trail alone or a band the body is one plain block a region step below it. `bleed` is unchanged. No codemod needed. Apps: nothing to change; use `chrome="document"` in place of `chrome="bleed"` for a long page.
+
 ## 0.64.77 - 2026-12-16
 
 - Require `react >=19` as a peer dependency and align dev `eslint` to `10.17.0`.

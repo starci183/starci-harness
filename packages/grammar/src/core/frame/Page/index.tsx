@@ -27,16 +27,17 @@ export type PageMinHeight = "none" | "sm" | "md" | "lg"
  * How Page sits in its region. `standard`: the body in the page measure and gutter, a region step above the bottom, clipped
  * at the gutter. `bleed`: an app surface (a chat, a split editor) that fills the region edge to edge: no inline gutter, no
  * block padding, no clip, and the body is the viewport height left below the trail or the band (less any Grammar bottom
- * chrome), so a card or a split in it fills the region.
+ * chrome), so a card or a split in it fills the region. `document`: a long scrolling document (a public site page, a landing): the body takes the
+ * height of its content and never clips, so the document scrolls; no gutter, no block padding, and no box of Page's own around a page that has no band.
  */
-export type PageChrome = "standard" | "bleed" | "panes"
+export type PageChrome = "standard" | "bleed" | "panes" | "document"
 
 /**
  * The page's frame type, declared once (the layout law). `report`: card surfaces in one vertical column on the one white ground, `chrome="standard"`.
- * `workspace`: a grid of panes split by dividers (`chrome="panes"`) or a full-height chat or editor (`chrome="bleed"`). Omitted, it follows
- * `chrome`; given, it must agree with it (`PAGE_LAYOUT_CHROME_MISMATCH`).
+ * `workspace`: a grid of panes split by dividers (`chrome="panes"`) or a full-height chat or editor (`chrome="bleed"`). `document`: a scrolling
+ * document of full-width sections (`chrome="document"`). Omitted, it follows `chrome`; given, it must agree with it (`PAGE_LAYOUT_CHROME_MISMATCH`).
  */
-export type PageLayout = "report" | "workspace"
+export type PageLayout = "report" | "workspace" | "document"
 
 type PageCommonProps = {
     /** The frame type: `report` or `workspace`. Grammar owns every breakpoint of both (desktop from 1280, tablet 768 to 1279, phone below 768); an app writes no media query. */
@@ -80,6 +81,16 @@ export type PageBleedProps = PageCommonProps & {
 }
 
 /**
+ * A document page (a public site page, a landing): the body is as tall as its content and never clips, so the document scrolls. It has no gutter, no
+ * block padding and no measure of its own (its sections own theirs), so its layout is the layout of the same children with no Page. A page with no
+ * header draws no box at all (`display: contents`); under a band or the trail alone the body follows the band one region step down.
+ */
+export type PageDocumentProps = PageCommonProps & {
+    readonly chrome: "document"
+    readonly header?: PageHeaderContent | PageTrailContent
+}
+
+/**
  * A tabbed app page: the header band (with or without `tabs`) or the trail, then exactly one PaneGrid attached flush to
  * the band's separator, reaching both content edges and the viewport bottom (less any Grammar bottom chrome): no gap, no
  * block padding, no card, no radius. Page measures the fill box itself.
@@ -93,7 +104,7 @@ export type PagePanesProps = PageCommonProps & {
     readonly children: ReactElement<PaneGridProps>
 }
 
-export type PageProps = PageStandardProps | PageBleedProps | PagePanesProps
+export type PageProps = PageStandardProps | PageBleedProps | PagePanesProps | PageDocumentProps
 
 /** True when the header is a band: every standard header is, and a bleed header is when it carries the page heading. */
 const isBand = (chrome: PageChrome, header: PageHeaderContent | PageTrailContent): header is PageHeaderContent =>
@@ -126,7 +137,8 @@ const isPaneGridElement = (child: ReactNode): boolean => {
  * Breadcrumbs are Page's internals: an app reaches them only through `header`, `measure` and `header.breadcrumbs`. Page tabs are the
  * header's `tabs`, never a Tabs at the top of the body (lint `page-tabs-in-header`), and a route page renders nothing
  * beside its Page (lint `route-page-is-one-page`). `chrome="bleed"` is the app surface: the body fills the region edge to
- * edge, under the trail alone or under a band.
+ * edge, under the trail alone or under a band. `chrome="document"` is the scrolling document (a public site page): the body is as tall as its content and
+ * never clips, with no gutter and no block padding, and a page with no header draws no box of its own, so it lays out as the same children with no Page.
  *
  * THE LAYOUT LAW. `layout` (`report` | `workspace`) declares the frame type, which `chrome` carries (`standard` is a report; `panes` and `bleed` are workspaces), so a page has one frame type. A REPORT page is `chrome="standard"`:
  * card surfaces stacked in ONE vertical column 24 apart (side by side only for sibling cards of one role and height; lint
@@ -141,7 +153,7 @@ export const Page = (props: PageProps) => {
     if (props.chrome === "panes" && !isPaneGridElement(content)) {
         throw new Error("PAGE_PANES_CHILD_NOT_PANE_GRID")
     }
-    const layout: PageLayout = chrome === "standard" ? "report" : "workspace"
+    const layout: PageLayout = chrome === "standard" ? "report" : chrome === "document" ? "document" : "workspace"
     if (props.layout !== undefined && props.layout !== layout) throw new Error("PAGE_LAYOUT_CHROME_MISMATCH")
     const headerBand = header !== undefined && isBand(chrome, header) ? header : undefined
     // Page tabs switch the page's main area, so the body is the one panel each row controls, named by row 1; an app that passes its own `panelId` on row 1 owns its panels.
@@ -155,7 +167,7 @@ export const Page = (props: PageProps) => {
             className={"starci-core-page"}
             data-component="Page"
             data-tier="frame"
-            data-contract={chrome === "panes" ? "LAYOUT-1 BOUNDARY-1 GAP-0" : chrome === "bleed" ? "LAYOUT-1" : "MARGIN-5 MEASURE-1"}
+            data-contract={chrome === "panes" ? "LAYOUT-1 BOUNDARY-1 GAP-0" : chrome === "bleed" || chrome === "document" ? "LAYOUT-1" : "MARGIN-5 MEASURE-1"}
             data-grammar-page-chrome={chrome}
             data-grammar-page-layout={layout}
             data-grammar-page-header={headerBand === undefined ? "false" : "true"}
@@ -171,6 +183,10 @@ export const Page = (props: PageProps) => {
             )}
             {props.chrome === "panes" || props.chrome === "bleed" ? (
                 <FillBox minHeight={props.minHeight ?? "md"} {...panel}>{children}</FillBox>
+            ) : props.chrome === "document" ? (
+                <div className="starci-core-page-body" data-grammar-page-body="true" {...panel}>
+                    {children}
+                </div>
             ) : (
                 <PageContainerPart className="starci-core-page-body" data-grammar-page-body="true" measure={measure} {...panel}>
                     {children}

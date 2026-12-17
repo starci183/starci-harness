@@ -503,7 +503,7 @@ the inset, the separator and where tabs stand are the same everywhere. The page 
 vertical rhythm: the band and the body, and the body's sections, sit a region step apart, and the body clips past its content
 box so nothing in it reaches across the gutter. Layout frames place regions and never inset a page. A page without a band
 starts its body one region step down. A bleed page is an app surface: no gutter, no block padding and no clip, its body filling
-the region, under the band or the trail alone. A panes page (`chrome="panes"`) is a tabbed app page whose body is one pane grid:
+the region, under the band or the trail alone. A document page (`chrome="document"`) is a long scrolling document, a public site page or a landing: its body is as tall as its content and never clips, with no gutter, no block padding and no measure of its own, so its sections own their measure and the document scrolls. It is laid out as the same children with no Page: a page with no band and no trail draws no box (`display: contents`), and under a band or the trail alone the body follows one region step down in one plain block. A panes page (`chrome="panes"`) is a tabbed app page whose body is one pane grid:
 the band (with or without tabs) or the trail, then the grid attached to the band's separator with no gap, block padding, radius
 or card, reaching both content edges and the viewport bottom less the grammar's bottom chrome (the page measures the fill box
 itself). `isLoading` passes to the band; the body's blocks own their loading. Every console page states its trail: `header.breadcrumbs`,

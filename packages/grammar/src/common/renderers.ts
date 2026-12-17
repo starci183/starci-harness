@@ -38,7 +38,7 @@ export { MediaGrid, type FileKind, type MediaGridLayout, type MediaGridProps, ty
 export { FILE_GLYPHS } from "../core/fileGlyph.js"
 export { MASCOT_SIZE_TOKENS, Mascot, type MascotProps, type MascotSize, type MascotVisibility } from "../core/leaf/Mascot/index.js"
 export { PinnedActionBar, type PinnedActionBarProps, type PinnedActionBarVisibility } from "../core/frame/PinnedActionBar/index.js"
-export { Page, type PageBleedProps, type PageChrome, type PagePanesProps, type PageHeaderContent, type PageProps, type PageStandardProps, type PageTrailContent } from "../core/frame/Page/index.js"
+export { Page, type PageBleedProps, type PageChrome, type PageDocumentProps, type PagePanesProps, type PageHeaderContent, type PageProps, type PageStandardProps, type PageTrailContent } from "../core/frame/Page/index.js"
 export type { PageHeaderBreadcrumbs, PageHeaderTabs } from "../core/frame/PageHeader/index.js"
 export { PageToolbar, type PageToolbarChips, type PageToolbarClear, type PageToolbarCollapse, type PageToolbarProps, type PageToolbarTabs, type FilterTabsRow, type TabRows, type ViewTabsRow } from "../core/frame/PageToolbar/index.js"
 export type { PageMinHeight } from "../core/frame/Page/index.js"
