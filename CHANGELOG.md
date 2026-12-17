@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 1.1.0-alpha.260 - 2026-12-16
 
+- Changed: the CLI requires @starci/common@1.0.3, @starci/hfs@6.18.0, @starci/seed@0.3.3, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Pin `eslint` to `10.17.0` across the stack, ESLint canon packages, and `@starci/hfs@6.17.85`.
 - Serve the release check solely through `starci app check --release`.
 - Align `contexts/hfs/slots.yaml` on `public.job_prune_by_kind` and keep HFS knowledge free of stale job-tick references.
