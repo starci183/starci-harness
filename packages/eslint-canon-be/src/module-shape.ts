@@ -496,7 +496,7 @@ export const moduleDefinitionRequired: RuleModule = {
         schema: [],
         messages: {
             missingDefinition: '`{{name}}.module.ts` has no sibling `{{name}}.module-definition.ts`. Every module builds its base class: `export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN, OPTIONS_TYPE } = new ConfigurableModuleBuilder<{{type}}>().setClassMethodName("register").build()`.',
-            missingOptions: "`{{name}}.module.ts` has no sibling `{{name}}.options.ts`. Declare `export type {{type}} = EmptyOptions` there (`import type { EmptyOptions } from "@starci/common"`, with a one-line doc saying the module takes no options yet), or its real options.",
+            missingOptions: "`{{name}}.module.ts` has no sibling `{{name}}.options.ts`. Declare `export type {{type}} = EmptyOptions` there (`import type { EmptyOptions } from @starci/common`, with a one-line doc saying the module takes no options yet), or its real options.",
             extendsBase: "`{{class}}` must be `@Module({...}) export class {{class}} extends ConfigurableModuleClass {}` with `ConfigurableModuleClass` imported from `./{{name}}.module-definition`.",
             unregistered: "`{{name}}` is imported as a bare class. Every module is registered through its definition: write `{{name}}.register({...})` (`{}` when it takes no options).",
         },
