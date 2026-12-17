@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.28.20 - 2026-12-17
+
+- `no-non-ascii-source` (R89): a string or template literal that decodes, through a `\uXXXX`, `\u{...}` or `\xXX` escape, to a Vietnamese letter, an emoji, an ornament or any non-ASCII letter or combining mark is refused like the letter itself (message `escapedText`). Escapes that decode to a control, whitespace, zero-width or punctuation character, regex literals, JSX attribute text and `String.raw` text are not letters and pass; the catalog and i18n fixture slots stay exempt.
+
 ## 3.28.19 - 2026-12-17
 
 - `rest-door-needs-a-reason` and `rest-route-declared` (R278): `PublicReason.PublicAsset` is a REST door reason for anonymous static files (a site's files for its visitors). It is evidence only when the door keeps the promise: `@Public({ reason: PublicReason.PublicAsset })` on the route or its controller, every route decorator `@Get` or `@Head`, no `@Body`/`@Session`/upload parameter, no `@Headers()` map or `@Headers("authorization" | "cookie")`, no read of an `authorization`, `cookie`, `cookies`, `signedCookies` or `session` member or header name anywhere in the controller, and no `CommandBus` or `EventBus` injected (the read side only).

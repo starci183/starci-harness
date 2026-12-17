@@ -36,6 +36,8 @@ Enforced by: `require-public-member-jsdoc` (R109), `require-enum-member-jsdoc`, 
 
 The catalogs SHARED-COMMENT-3 admits a second language in are, on the back end, the `messages/<owner>.messages.ts`
 bundles (BE-MESSAGES-1) and the `src/tests/fixtures/i18n/` slot; specs and other fixtures are source like any other.
+A letter written as a `\u`, `\u{...}` or `\x` escape in a string or template is the same text as the letter and is refused outside those catalogs; escapes that decode to a
+control, whitespace or zero-width character, and regex literals, are not letters and stay allowed.
 
 Why: the catalog is the one place translations are reviewed and resolved by locale.
 

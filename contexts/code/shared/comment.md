@@ -42,6 +42,7 @@ Enforced by: back end R89 (placement and form); front end review only.
 Identifiers, comments, docblocks, string literals, test titles and file names are English; text in another language
 lives only in the message catalogs and i18n fixtures. No emoji or pictograph appears anywhere in source; typographic
 punctuation is allowed on both sides.
+A letter written as a Unicode escape (`\u00e1`, `\u{e1}`) is the letter: the back end refuses it in strings and templates, and the front end reads the decoded text.
 
 Why: one language keeps every file readable by every reader and every search, and copy in source escapes translation.
 

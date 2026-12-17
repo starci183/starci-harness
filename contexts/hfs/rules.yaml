@@ -948,7 +948,7 @@ rules:
     covers: code/be-transport-shape
   - id: R89
     code: BE_SOURCE_FORM
-    law: Back-end files use the role-suffix vocabulary `ruleParams.be.suffixes`, named exports with English JSDoc, English-only text outside catalogs and fixtures, named public contracts and no test doubles in production source.
+    law: Back-end files use the role-suffix vocabulary `ruleParams.be.suffixes`, named exports with English JSDoc, English-only text outside catalogs and fixtures (a string or template that decodes to a non-ASCII letter through a `\u`, `\u{...}` or `\x` escape counts as the letter itself; control, whitespace and zero-width escapes do not), named public contracts and no test doubles in production source.
     failureCodes:
       - BE_SOURCE_FORM
       - BE_PUBLIC_CONTRACT_FORM

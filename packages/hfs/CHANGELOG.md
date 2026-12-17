@@ -4,7 +4,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 6.18.2 - 2026-12-17
 
-- The bundled canon pins name `@starci/eslint-canon-be@3.28.19` (`PublicReason.PublicAsset`).
+- The bundled canon pins name `@starci/eslint-canon-be@3.28.20` (`PublicReason.PublicAsset`; `no-non-ascii-source` refuses a letter written as a Unicode escape).
 
 ## 6.18.1 - 2026-12-17
 
