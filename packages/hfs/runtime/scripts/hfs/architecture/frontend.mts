@@ -13,6 +13,7 @@ import { checkWorldRenderBoundaries } from './frontend-world.mjs';
 import type { ComponentTier, WorldRoots } from './frontend-world.mjs';
 import { checkGrammar } from './frontend-grammar.mjs';
 import { checkRoute } from './frontend-routing.mjs';
+import { ENTRIES_FOLDER, declaredEntryNamesBeside, entryNameOfFile } from './package-entries.mjs';
 const FEATURE_TIERS = new Set(['pages', 'layouts', 'overlays']);
 const COMPONENT_TIERS = new Set(['blocks', 'frames', 'composites', 'branches', 'leaves', 'providers']);
 
@@ -29,6 +30,8 @@ export interface FrontendContext {
 export interface FrontendRoots extends WorldRoots {
   sourceRoots: string[];
   pinnedRootFiles: Set<string>;
+  /** Whether `relative` (below the components root `root`) is a declared extra entry of the package whose src that root is: `entries/<name>.ts` with `"./<name>"` in its package.json exports. */
+  declaredEntry: (root: string, relative: string) => boolean;
 }
 
 /** One finding of the frontend checks: rule, root-relative path, position and message, plus the rule's extras. */
@@ -130,11 +133,13 @@ function checkFrontendSourceLayout(config: ArchitectureConfig, sourceFile: Sourc
   const first = located.relative.split('/')[0] as string;
   let valid = true;
   if (located.role === 'features') valid = FEATURE_TIERS.has(first) || roleEntry(located.relative);
-  if (located.role === 'components') valid = COMPONENT_TIERS.has(first) || roleEntry(located.relative);
+  if (located.role === 'components') valid = COMPONENT_TIERS.has(first) || roleEntry(located.relative) || roots.declaredEntry(located.root, located.relative);
   if (located.role === 'hooks') valid = located.relative.includes('/') || roleEntry(located.relative);
   return valid ? [] : [{ ruleId: 'FE_SOURCE_LAYOUT_INVALID', path: relativePath(config.root, sourceFile.fileName), line: 1, column: 1,
     message: ({ features: 'Frontend features contain only pages, layouts and overlays plus an optional root public entry.',
-      components: 'Frontend components contain only blocks, frames, composites, branches, leaves and providers plus an optional root public entry.',
+      components: first === ENTRIES_FOLDER
+        ? 'A package entry beside the root barrel is src/entries/<name>.ts, one file per name, and its "./<name>" key is declared in the package.json exports map (knowledge/patterns/fe/folder.yaml FE-FOLDER-5); this file is not a declared entry. A second entry never hides in a tier folder.'
+        : 'Frontend components contain only blocks, frames, composites, branches, leaves and providers plus an optional root public entry, and a package may add the declared entries of src/entries/.',
       hooks: 'Every authored custom hook is grouped below a domain folder under hooks; only the root public entry may sit directly under hooks.' } as Record<string, string>)[located.role] as string }];
 }
 
@@ -278,6 +283,17 @@ function checkPureAndData(config: ArchitectureConfig, context: FrontendContext, 
 }
 
 
+/** The memoized `declaredEntry` of one run: the package.json beside a package src is read once. */
+function declaredEntryOf(): FrontendRoots['declaredEntry'] {
+  const byRoot = new Map<string, Set<string>>();
+  return (root, relative) => {
+    const name = entryNameOfFile(relative);
+    if (name === null) return false;
+    if (!byRoot.has(root)) byRoot.set(root, new Set(declaredEntryNamesBeside(root)));
+    return Boolean(byRoot.get(root)?.has(name));
+  };
+}
+
 /** Enforce route adapters, UI responsibility tiers, pure/connected, and transport boundaries. */
 export function checkFrontend(config: ArchitectureConfig, context: TypeContext): ArchitectureViolation[] {
   const worldRoots: WorldRoots = {
@@ -288,7 +304,7 @@ export function checkFrontend(config: ArchitectureConfig, context: TypeContext):
     modules: absoluteRoots(config.root, config.frontend.modules),
     transport: absoluteRoots(config.root, config.frontend.transport),
   };
-  const roots: FrontendRoots = { ...worldRoots, sourceRoots: [...new Set(worldRoots.routes.map(root => path.dirname(root)))], pinnedRootFiles: frameworkPinnedRootFiles() };
+  const roots: FrontendRoots = { ...worldRoots, sourceRoots: [...new Set(worldRoots.routes.map(root => path.dirname(root)))], pinnedRootFiles: frameworkPinnedRootFiles(), declaredEntry: declaredEntryOf() };
   const violations: ArchitectureViolation[] = checkGrammar(config, context, violation);
   for (const sourceFile of context.files) {
     if (insideAny(roots.routes, sourceFile.fileName) && path.basename(sourceFile.fileName).toLowerCase() === 'page.tsx') {

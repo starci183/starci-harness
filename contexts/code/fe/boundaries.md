@@ -42,8 +42,13 @@ Route files, page and layout owners and pure halves are server components; `"use
 Why: a client layout ships its whole subtree and catalog to every page, and a server module reached from the client
 breaks the build or leaks a secret.
 
+A package entry declared in `exports` (`src/entries/<name>.ts`, [folder.md](folder.md) FE-FOLDER-5) is server-safe by definition: through
+any runtime import chain (a type-only import vanishes at build and does not count) it reaches no module that calls a hook or
+`createContext`, re-exports a hook or opens with `"use client"`. The finding sits on the entry and names the chain to the module. A name
+that needs a hook stays in the root barrel, which the Server Component does not import.
+
 Enforced by: R55 (`use-client-only-at-boundary`, `client-no-server-import`, `server-module-marks-server-only`,
-`client-reaches-server`), R369 (`directive-first`).
+`client-reaches-server`, `server-safe-entry`), R369 (`directive-first`).
 
 ## FE-BOUNDARY-3 The client providers are one file under the locale layout
 

@@ -22,6 +22,7 @@ import {
 } from "./file-layout.ts"
 import { handlerOnPrefix, noDirectConstAlias, preferArrowExport } from "./naming.ts"
 import { rules as graphRules } from "./project-graph.ts"
+import { PACKAGE_ENTRY_DECLARATION, PACKAGE_ENTRY_FILES } from "../fixtures/typed/package-entries.ts"
 
 const frontendSourceLayout = graphRules["frontend-source-layout"]
 assert.ok(frontendSourceLayout, "the R91 rules are published")
@@ -105,5 +106,32 @@ test(`R91 accepts valid tier placement and rejects invalid source layout`, (t) =
   assert.doesNotThrow(() => canonTester(fixture.tester).run("frontend-source-layout", frontendSourceLayout, {
     valid: [{ filename: fixture.at(validPath), code: validCode }],
     invalid: [{ filename: fixture.at(invalidPath), code: invalidCode, errors: [{ messageId: "finding", data: { message: "[FE_SOURCE_LAYOUT_INVALID] Production source under a Next application root must belong to app, features, components, hooks or modules, or be a framework-pinned root file Next.js loads from the source root (knowledge/patterns/fe/folder.yaml FE-FOLDER-1 frameworkPinnedRootFiles); configuration cannot hide an unclassified owner." } }] }],
+  }))
+})
+
+test(`R91 FE-FOLDER-5: a package accepts exactly the entries its exports map declares in src/entries/<name>.ts`, (t) => {
+  const fixture = projectFixture({ profile: "fe", files: PACKAGE_ENTRY_FILES, declaration: PACKAGE_ENTRY_DECLARATION })
+  t.after(fixture.cleanup)
+  const file = (rel: string) => ({ filename: fixture.at(rel), code: PACKAGE_ENTRY_FILES[rel] ?? "" })
+  const refused = (rel: string) => ({ ...file(rel), errors: [{ message: /FE_SOURCE_LAYOUT_INVALID/ }] })
+  assert.doesNotThrow(() => canonTester(fixture.tester).run("frontend-source-layout", frontendSourceLayout, {
+    valid: [
+      // the root barrel, a tier folder and a module of the package stay where they were
+      file("packages/app-ui/src/index.ts"),
+      file("packages/app-ui/src/leaves/Tone/index.tsx"),
+      // the declared entries: `"./<name>"` in exports and `src/entries/<name>.ts`
+      file("packages/app-ui/src/entries/isomorphic.ts"),
+      file("packages/app-ui/src/entries/type-only.ts"),
+      file("packages/app-ui/src/entries/with-hook.ts"),
+    ],
+    invalid: [
+      // a file of the entries folder no exports key declares
+      refused("packages/app-ui/src/entries/undeclared.ts"),
+      // a declared name with the wrong extension (an entry is a .ts barrel), and a nested path
+      refused("packages/app-ui/src/entries/jsx.tsx"),
+      refused("packages/app-ui/src/entries/nested/isomorphic.ts"),
+      // a loose file of the package source is still no entry
+      refused("packages/app-ui/src/helpers.ts"),
+    ],
   }))
 })

@@ -600,11 +600,12 @@ rules:
     covers: code/fe-route-files-thin
   - id: R55
     code: FE_CLIENT_BOUNDARY
-    law: Components render on the server first, and `"use client"` appears only where a slot allows it.
+    law: Components render on the server first, and `"use client"` appears only where a slot allows it; a package's server-safe entry (`src/entries/<name>.ts`, FE-FOLDER-5) reaches no module that calls a hook or `createContext`, re-exports a hook or carries `"use client"`, through any runtime import chain.
     failureCodes:
       - FE_CLIENT_BOUNDARY
       - FE_CLIENT_SERVER_IMPORT
       - FE_CLIENT_REACHES_SERVER
+      - FE_ENTRY_REACHES_CLIENT
       - FE_SERVER_ONLY_MARK
       - FE_STORAGE_OUTSIDE_MODULES
       - FE_DANGEROUS_HTML
@@ -615,6 +616,7 @@ rules:
       - {kind: eslint-fe, id: web-storage-only-in-modules}
       - {kind: eslint-fe, id: no-dangerous-html}
       - {kind: eslint-fe, id: client-reaches-server}
+      - {kind: eslint-fe, id: server-safe-entry}
     covers: code/fe-client-boundary
   - id: R56
     code: FE_HOOKS_ARE_HOOKS
@@ -713,7 +715,7 @@ rules:
     covers: code/fe-native-form-control
   - id: R63
     code: FE_PACKAGE_SHAPE
-    law: Front-end packages build to `dist` with explicit exports and no dead unit.
+    law: Front-end packages build to `dist` with explicit exports and no dead unit; an extra entry is a `"./<name>"` key whose targets are `./dist/entries/<name>.js` and `.d.ts`, built from an existing `src/entries/<name>.ts` (FE-FOLDER-5).
     failureCodes:
       - FE_PACKAGE_SHAPE
     enforcers:
@@ -980,7 +982,7 @@ rules:
     covers: code/be-infra-owner
   - id: R91
     code: FE_SOURCE_FORM
-    law: Front-end files sit in their tier folder with fixed names, export arrow functions named after the folder, carry English JSDoc and hold English-only text outside the i18n catalogs and fixtures.
+    law: Front-end files sit in their tier folder with fixed names (a package's one other legal place is `src/entries/<name>.ts`, exactly the entries its `package.json` `exports` map declares as `"./<name>"`), export arrow functions named after the folder, carry English JSDoc and hold English-only text outside the i18n catalogs and fixtures.
     failureCodes:
       - FE_SOURCE_FORM
       - FE_SOURCE_LAYOUT_INVALID

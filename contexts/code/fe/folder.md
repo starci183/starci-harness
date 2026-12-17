@@ -72,6 +72,38 @@ Why: without a boundary a render error blanks the page and a slow segment shows 
 
 Enforced by: R53 (machine `error-boundary-missing`), R02.
 
+## FE-FOLDER-5 A package's second entry is `src/entries/<name>.ts`, declared in `exports`
+
+A shared UI package has one root entry, `src/index.ts`. It may declare more entries, and each has one place and one declaration:
+the file is `src/entries/<name>.ts` (one folder, one file per entry, kebab-case name, `.ts`), and `package.json` `exports` holds
+`"./<name>"` pointing at `./dist/entries/<name>.d.ts` and `./dist/entries/<name>.js`. `entries/` is the one folder of a package
+`src/` that is not a tier folder, it holds exactly the files its `exports` map declares, and nothing else sits beside the tier
+folders but `index.ts`. An entry declared this way is server-safe by definition ([boundaries.md](boundaries.md) FE-BOUNDARY-2): it exists so a
+Server Component can import part of the package without the hook code of the root barrel entering the server graph, and it re-exports
+only what is safe there.
+
+Why: the root barrel re-exports hook-using composites, and a Server Component that imports one name from it pulls them all into the
+server graph; `"use client"` on a composite is refused ([boundaries.md](boundaries.md) FE-BOUNDARY-2), so the fix is a second, narrower
+entry. A frame or composite folder that carries such an entry in disguise (`src/frames/Isomorphic/index.ts`) is a barrel pretending
+to be a unit, and the next author cannot find it by its path.
+
+- When an app imports a package only for plain functions, constants, types or server-renderable components and the root barrel poisons
+  the server graph → add `src/entries/isomorphic.ts` re-exporting those names and the `"./isomorphic"` key, then import
+  `<package>/isomorphic`.
+- When an entry must also hold a hook-using composite → it is not server-safe; leave that name to the root barrel.
+
+```json
+{
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./isomorphic": { "types": "./dist/entries/isomorphic.d.ts", "default": "./dist/entries/isomorphic.js" }
+  }
+}
+```
+
+Enforced by: R91 (`frontend-source-layout`: exactly the declared files of `src/entries/`), R63 (machine `package-shape`: the key, its
+targets and the source file), R55 (`server-safe-entry`: the reach, [boundaries.md](boundaries.md) FE-BOUNDARY-2).
+
 ## FE-APPS-1 One independent app per audience
 
 Each app is `fe/apps/<app>/`, a private npm workspace declared in `hfs.json` `sides.fe.apps`, with its own required
@@ -85,7 +117,7 @@ Enforced by: R64 (`app-isolation`), R144 (hfs `monorepo`); a draft app folder is
 ## FE-PACKAGES-1 A shared package builds to `dist` and exports named symbols
 
 A shared package is `fe/packages/<pkg>/` with `package.json` whose `exports` point at `dist/*.js` and `.d.ts`, a
-`build` script (`tsc -p tsconfig.build.json`) and `src/index.ts` plus one source file per declared subpath export.
+`build` script (`tsc -p tsconfig.build.json`) and `src/index.ts` plus one source file per declared subpath export (a UI package keeps each in `src/entries/<name>.ts`, FE-FOLDER-5).
 
 Why: a package that ships source depends on its consumer's compiler, and a declared export with no file breaks the
 first consumer that reaches for it.

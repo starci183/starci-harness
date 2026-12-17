@@ -10,6 +10,8 @@
 // proves: FE_STORAGE_OUTSIDE_MODULES
 // proves: FE_DANGEROUS_HTML
 // proves: FE_DANGEROUS_HTML
+// proves: FE_ENTRY_REACHES_CLIENT
+// proves: FE_ENTRY_REACHES_CLIENT
 import test from 'node:test';
 import { canonTester } from '../fixtures/typed/tester.ts';
 import { projectFixture } from '../../eslint-canon-be/fixtures/project/tester.ts';
@@ -21,6 +23,7 @@ import {
   webStorageOnlyInModules,
 } from './client-boundary.ts';
 import { rules as graphRules } from './project-graph.ts';
+import { PACKAGE_ENTRY_DECLARATION, PACKAGE_ENTRY_FILES } from '../fixtures/typed/package-entries.ts';
 import type { Rule, Rules } from "./lib/rule.ts";
 
 /** The published rule called `name`; a missing one fails the spec. */
@@ -106,6 +109,32 @@ test(`R55: valid runtime and type-only client graphs reject a transitive server 
     ],
     invalid: [
       { filename: fixture.at('apps/web/src/components/blocks/Bad/index.tsx'), code: files['apps/web/src/components/blocks/Bad/index.tsx'], errors: [{ message: /FE_CLIENT_REACHES_SERVER/ }] },
+    ],
+  });
+});
+
+test(`R55: a server-safe package entry reaches no hook-using module and no use client module`, (t) => {
+  const fixture = projectFixture({ profile: 'fe', files: PACKAGE_ENTRY_FILES, declaration: PACKAGE_ENTRY_DECLARATION });
+  t.after(fixture.cleanup);
+  const file = (rel: string) => ({ filename: fixture.at(rel), code: PACKAGE_ENTRY_FILES[rel] ?? '' });
+  const refused = (rel: string, ...what: RegExp[]) => ({ ...file(rel), errors: what.map((part) => ({ message: new RegExp(`FE_ENTRY_REACHES_CLIENT.*${part.source}`, 'u') })) });
+  canonTester(fixture.tester).run('server-safe-entry', named(graphRules, 'server-safe-entry'), {
+    valid: [
+      // plain components, functions and a type-only re-export of a hook-using file
+      file('packages/app-ui/src/entries/isomorphic.ts'),
+      file('packages/app-ui/src/entries/type-only.ts'),
+      // the files the entries reach are not entries; the root barrel is judged by no one
+      file('packages/app-ui/src/index.ts'),
+      file('apps/web/src/app/page.tsx'),
+    ],
+    invalid: [
+      refused('packages/app-ui/src/entries/with-hook.ts', /calls useState/),
+      refused('packages/app-ui/src/entries/with-client.ts', /use client/),
+      refused('packages/app-ui/src/entries/with-context.ts', /calls createContext/),
+      // multi-hop: the root barrel carries the hook-using composite and the client leaf, one finding for each
+      refused('packages/app-ui/src/entries/via-root.ts', /composites\/Hooked.*calls useState.*via-root\.ts -> .*src\/index\.ts -> .*composites\/Hooked/, /leaves\/Marked.*use client.*src\/index\.ts -> .*leaves\/Marked/),
+      // a hook re-exported from a vendor module
+      refused('packages/app-ui/src/entries/hook-export.ts', /re-exports the hook useRouter/),
     ],
   });
 });

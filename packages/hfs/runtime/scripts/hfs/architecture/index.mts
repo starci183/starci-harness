@@ -50,6 +50,7 @@ import { checkHooksAreHooks, HOOKS_ARE_HOOKS_RULE_IDS } from './hooks-are-hooks.
 import { checkRenderPropAcrossServer, RENDER_PROP_ACROSS_SERVER_RULE_IDS } from './render-prop-across-server.mjs';
 import { checkSurfaceNesting, SURFACE_NESTING_RULE_IDS } from './surface-nesting.mjs';
 import { checkClientReachesServer, CLIENT_REACHES_SERVER_RULE_IDS } from './client-reaches-server.mjs';
+import { checkServerSafeEntry, SERVER_SAFE_ENTRY_RULE_IDS } from './server-safe-entry.mjs';
 import { checkCrossAppDuplicate, CROSS_APP_DUPLICATE_RULE_IDS } from './cross-app-duplicate.mjs';
 import { checkPackageShape, PACKAGE_SHAPE_RULE_IDS } from './package-shape.mjs';
 import { COMPONENT_TIER_RULE_IDS, checkGrammarTiers } from './component-tiers.mjs';
@@ -214,6 +215,7 @@ const FRONTEND_MACHINE: Record<string, MachineEntry> = {
   hooksAreHooks: [checkHooksAreHooks, HOOKS_ARE_HOOKS_RULE_IDS],
   packageShape: [checkPackageShape, PACKAGE_SHAPE_RULE_IDS],
   clientReachesServer: [checkClientReachesServer, CLIENT_REACHES_SERVER_RULE_IDS],
+  serverSafeEntry: [checkServerSafeEntry, SERVER_SAFE_ENTRY_RULE_IDS],
   surfaceNesting: [checkSurfaceNesting, SURFACE_NESTING_RULE_IDS],
   renderPropAcrossServer: [checkRenderPropAcrossServer, RENDER_PROP_ACROSS_SERVER_RULE_IDS],
   crossAppDuplicate: [checkCrossAppDuplicate, CROSS_APP_DUPLICATE_RULE_IDS],

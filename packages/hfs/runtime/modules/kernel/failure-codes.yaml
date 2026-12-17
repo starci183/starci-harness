@@ -2181,6 +2181,17 @@ FE_CLIENT_REACHES_SERVER:
   owner: op-retry
   kind: check-finding
 
+FE_ENTRY_REACHES_CLIENT:
+  title: "A server-safe package entry reaches client code"
+  title_vi: "Entry an toàn cho máy chủ với tới mã client"
+  meaning_vi: "Một entry phụ của gói (`src/entries/<tên>.ts`, khai báo `\"./<tên>\"` trong `exports`) với tới, qua chuỗi import chạy thật (nhiều bước, không tính import chỉ-kiểu), một mô-đun có chỉ thị `\"use client\"`, một mô-đun gọi hook (`useState`, `useId`, ...) hoặc `createContext`, hoặc re-export một hook. Lời nhắn nêu entry, mô-đun vi phạm và cả chuỗi import."
+  causes_vi:
+    - "Entry re-export một composite hoặc frame dùng hook, nên Server Component import entry kéo mã hook vào đồ thị máy chủ"
+    - "Entry re-export từ barrel gốc `src/index.ts`, nơi có mọi composite dùng hook"
+  nextStep_vi: "Op vừa tạo ra bản này sẽ được chạy lại để chỉ re-export các mô-đun thuần (hàm, hằng, kiểu, component render được ở máy chủ) và để phần dùng hook ở barrel gốc; không thêm ngoại lệ."
+  owner: op-retry
+  kind: check-finding
+
 FE_CLIENT_SERVER_IMPORT:
   title: "A client component imports nothing server-only"
   title_vi: "Client component nhập mã chỉ chạy ở server"

@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.12 - 2026-12-17
+
+- `frontend-source-layout` accepts a package's declared entry files `src/entries/<name>.ts` (FE-FOLDER-5) and nothing else beside the tier folders; the new rule `server-safe-entry` (R55, `FE_ENTRY_REACHES_CLIENT`) refuses an entry that reaches a hook-using, `createContext` or `"use client"` module. Both read the machine of `@starci/hfs@6.18.3`.
+
 ## 9.22.11 - 2026-12-17
 
 - Align `@starci/hfs` dependency range to `~6.18.0` for the `.mts` extension/script clean cut.

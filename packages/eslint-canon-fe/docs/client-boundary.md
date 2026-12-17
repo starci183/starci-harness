@@ -146,3 +146,22 @@ response.cookies.set(SESSION_COOKIE, token, SESSION_COOKIE_OPTIONS)
 **Why:** `<file>` writes a cookie without a literal `httpOnly`, without `secure`, or with `sameSite` other than `lax`/`strict`; a session cookie left to the defaults is readable by page script and rides cross-site requests.
 
 **Fix:** Pass one `as const` options constant of the module that owns the cookie: `httpOnly: true` (`false` only for a preference page script reads), `secure` from `modules/config`, `sameSite` `lax` or `strict`.
+
+## `starci-fe/server-safe-entry`
+
+A package entry declared in `exports` and written as `src/entries/<name>.ts` (FE-FOLDER-5) is server-safe by definition: a Server Component imports it without the hook code of the package's root barrel entering the server graph. The machine walks the runtime import chain from the entry (a type-only import vanishes at build and is not followed) and refuses a reachable module that opens with `"use client"`, calls a hook (`use` plus an upper-case letter or digit) or `createContext`, or re-exports a hook name (`FE_ENTRY_REACHES_CLIENT`). The finding sits on the entry and names the chain.
+
+**Invalid** (`packages/app-ui/src/entries/isomorphic.ts`, where `Hooked` calls `useState`)
+
+```ts
+export { Hooked } from "../composites/Hooked"
+```
+
+**Valid** (`packages/app-ui/src/entries/isomorphic.ts`)
+
+```ts
+export { Tone } from "../leaves/Tone"
+export type { HookedProps } from "../composites/Hooked"
+```
+
+**Fix:** Re-export only plain functions, constants, types and server-renderable components, and leave the hook-using names to the root barrel.
