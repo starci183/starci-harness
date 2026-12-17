@@ -15,7 +15,7 @@ import { keyName, walk } from "./lib/ast.ts"
 import { hfsOf } from "./lib/hfs.ts"
 import { decoratorArguments, decoratorCallee, isImportedFrom } from "./lib/import-source.ts"
 import { fileServedOnlyByRestApps, isTransportSlot } from "./lib/transport-slots.ts"
-import { isTsNode, typed } from "./lib/types.ts"
+import { isPackageType, isTsNode, typed } from "./lib/types.ts"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import type { Typed } from "./lib/types.ts"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
@@ -423,6 +423,71 @@ const readsBearer = (context: Context, method: TSESTree.MethodDefinition): boole
         const name = decoratorArguments(decorator)[0]
         return name?.type === "Literal" && typeof name.value === "string" && name.value.toLowerCase() === "authorization"
     }))
+
+/**
+ * The `PublicReason` members of an anonymous static asset (a site's files for its visitors): no bearer, no session, nothing written. The reason is
+ * evidence only for a door that keeps that promise, judged by `publicAssetEvidence`.
+ */
+const ASSET_REASONS = new Set<string | null>(["PublicAsset"])
+/** The only routes an asset door may open: it reads. */
+const READ_ROUTES = ["Get", "Head"]
+/** The header names a visitor's credential travels in, any letter case. */
+const CREDENTIAL_HEADERS = new Set(["authorization", "cookie"])
+/** The request members that carry a visitor's credential, read off `@Req()` or anything else in the door. */
+const CREDENTIAL_MEMBERS = new Set(["authorization", "cookie", "cookies", "signedCookies", "session"])
+/** The parameter decorators of `@nestjs/common` that take a write body or a session. */
+const WRITE_PARAMETERS = ["Body", "Session", "UploadedFile", "UploadedFiles"]
+
+/** The `PublicReason` member name of an `@Public({ reason })` decorator imported from the identity capability, or null. */
+const publicReasonOf = (context: Context, decorator: TSESTree.Decorator): string | null => {
+    if (!identityExport(context, decoratorCallee(decorator), "Public")) return null
+    const options = decoratorArguments(decorator)[0]
+    const reason = options?.type === "ObjectExpression" ? options.properties.find((property): property is TSESTree.ObjectExpressionProperty => property.type === "Property" && keyName(property.key) === "reason")?.value : null
+    if (reason?.type !== "MemberExpression" || reason.computed || !identityExport(context, reason.object, "PublicReason")) return null
+    return keyName(reason.property)
+}
+
+/** True when a string literal names a credential header (`"authorization"`, `"Cookie"`). */
+const namesCredentialHeader = (node: Node | null | undefined): boolean => node?.type === "Literal" && typeof node.value === "string" && CREDENTIAL_HEADERS.has(node.value.toLowerCase())
+
+/**
+ * Public-asset evidence (BE_REST_DOOR_EVIDENCE): `@Public({ reason: PublicReason.PublicAsset })` on the route or its controller, and the door keeps the
+ * promise of an anonymous asset: every route decorator of the method is `@Get` or `@Head`; no parameter takes a body, a session, an upload or the
+ * whole header map, nor `@Headers("authorization" | "cookie")`; nothing in the controller reads a credential (an `authorization`, `cookie`,
+ * `cookies`, `signedCookies` or `session` member, or one of those header names as a string); and the controller injects no `CommandBus` or `EventBus`
+ * (the read side only, the way `transport-is-thin` already limits a door to its buses), so it cannot write. The rate tier is
+ * `auth-door-strict-rate-tier`'s: the default per-address tier or the strict one, never `Account`.
+ */
+const publicAssetEvidence = (context: Context, method: TSESTree.MethodDefinition): boolean => {
+    const controller = method.parent.parent
+    if (controller.type !== "ClassDeclaration" && controller.type !== "ClassExpression") return false
+    const opened = [...(method.decorators ?? []), ...(controller.decorators ?? [])].some((decorator) => ASSET_REASONS.has(publicReasonOf(context, decorator)))
+    if (!opened) return false
+    const routes = (method.decorators ?? []).filter((decorator) => isImportedFrom(context, decoratorCallee(decorator), "@nestjs/common", HTTP_ROUTES))
+    if (routes.length === 0 || !routes.every((decorator) => isImportedFrom(context, decoratorCallee(decorator), "@nestjs/common", READ_ROUTES))) return false
+    for (const param of method.value.params) {
+        for (const decorator of param.decorators ?? []) {
+            const callee = decoratorCallee(decorator)
+            if (isImportedFrom(context, callee, "@nestjs/common", WRITE_PARAMETERS)) return false
+            if (!isImportedFrom(context, callee, "@nestjs/common", "Headers")) continue
+            const name = decoratorArguments(decorator)[0]
+            if (name === undefined || namesCredentialHeader(name)) return false
+        }
+    }
+    let readsCredential = false
+    walk(controller.body, (node) => {
+        if (node.type === "MemberExpression" && (node.computed ? namesCredentialHeader(node.property) : CREDENTIAL_MEMBERS.has(keyName(node.property) ?? ""))) readsCredential = true
+        if (node.type === "CallExpression" && node.arguments.some((argument) => namesCredentialHeader(argument))) readsCredential = true
+    })
+    if (readsCredential) return false
+    const constructor = controller.body.body.find((member): member is TSESTree.MethodDefinition => member.type === "MethodDefinition" && member.kind === "constructor")
+    const writes = (constructor?.value.params ?? []).some((param) => {
+        const target = param.type === "TSParameterProperty" ? param.parameter : param
+        return isPackageType(context, target, "CommandBus", "@nestjs/cqrs") || isPackageType(context, target, "EventBus", "@nestjs/cqrs")
+    })
+    return !writes
+}
+
 const FILE_INTERCEPTORS = ["FileInterceptor", "FilesInterceptor", "AnyFilesInterceptor", "FileFieldsInterceptor"]
 
 /** A stream actually returned by this method; importing or mentioning a stream constructor proves nothing. */
@@ -500,9 +565,9 @@ const eventStreamEvidence = (context: Context, method: TSESTree.MethodDefinition
     hfsOf(context).slotOf(context.filename) === SSE_SLOT
     && (method.decorators ?? []).some((decorator) => isImportedFrom(context, decoratorCallee(decorator), "@nestjs/common", "Sse"))
 
-/** Route-level evidence for probes, auth handshakes, signed webhooks, pod-bearer doors that read their bearer, redirects, byte transfers, event streams and credential-guarded routes. */
+/** Route-level evidence for probes, auth handshakes, signed webhooks, pod-bearer doors that read their bearer, anonymous read-only assets, redirects, byte transfers, event streams and credential-guarded routes. */
 export const restExceptionEvidence = (context: Context, method: TSESTree.MethodDefinition): boolean => {
-    if (credentialGuardEvidence(context, method) || eventStreamEvidence(context, method)) return true
+    if (credentialGuardEvidence(context, method) || eventStreamEvidence(context, method) || publicAssetEvidence(context, method)) return true
     for (const decorator of method.decorators ?? []) {
         const callee = decoratorCallee(decorator)
         if (isImportedFrom(context, callee, "@nestjs/common", "Redirect")) return true

@@ -269,6 +269,38 @@ test("rest-door-needs-a-reason: a controller shows a public reason, a byte strea
     }) })
 })
 
+test("rest-door-needs-a-reason: a public asset is evidence only on a read-only anonymous door", () => {
+    const head = `import { Body, Controller, Delete, Get, Head, Headers, Post, Req, Session } from "@nestjs/common"\nimport { CommandBus, EventBus, QueryBus } from "@nestjs/cqrs"\nimport { Public, PublicReason } from "@modules/domain/identity"\n`
+    const asset = `@Public({ reason: PublicReason.PublicAsset })`
+    assert.doesNotThrow(() => { tester.run("rest-door-needs-a-reason", restDoorNeedsAReason, {
+        valid: [
+            // the site's files: the reason on the controller, GET and HEAD, the Host read off the request, a query dispatched
+            { filename: CONTROLLER, code: `${head}@Controller() ${asset} export class C { constructor(private readonly queryBus: QueryBus) {} @Get("{*path}") @Head("{*path}") file(@Req() request: { headers: { host?: string } }) { return this.queryBus.execute({ host: request.headers.host }) } }` },
+            // the reason on the route, a harmless header
+            { filename: CONTROLLER, code: `${head}@Controller() export class C { ${asset} @Get() file(@Headers("if-none-match") tag: string | undefined) { return tag } }` },
+        ],
+        invalid: [
+            // a write route
+            { filename: CONTROLLER, code: `${head}@Controller() ${asset} export class C { @Post() file() { return 1 } }`, errors: [{ messageId: "unjustified" }] },
+            { filename: CONTROLLER, code: `${head}@Controller() ${asset} export class C { @Get() @Delete() file() { return 1 } }`, errors: [{ messageId: "unjustified" }] },
+            // a request body or a session
+            { filename: CONTROLLER, code: `${head}@Controller() ${asset} export class C { @Get() file(@Body() body: unknown) { return body } }`, errors: [{ messageId: "unjustified" }] },
+            { filename: CONTROLLER, code: `${head}@Controller() ${asset} export class C { @Get() file(@Session() session: unknown) { return session } }`, errors: [{ messageId: "unjustified" }] },
+            // a credential read: the header, the whole header map, a cookie or the authorization off the request
+            { filename: CONTROLLER, code: `${head}@Controller() ${asset} export class C { @Get() file(@Headers("Authorization") bearer: string | undefined) { return bearer } }`, errors: [{ messageId: "unjustified" }] },
+            { filename: CONTROLLER, code: `${head}@Controller() ${asset} export class C { @Get() file(@Headers() all: Record<string, string>) { return all } }`, errors: [{ messageId: "unjustified" }] },
+            { filename: CONTROLLER, code: `${head}@Controller() ${asset} export class C { @Get() file(@Req() request: { cookies: Record<string, string> }) { return request.cookies } }`, errors: [{ messageId: "unjustified" }] },
+            { filename: CONTROLLER, code: `${head}@Controller() ${asset} export class C { @Get() file(@Req() request: { headers: Record<string, string> }) { return request.headers["cookie"] } }`, errors: [{ messageId: "unjustified" }] },
+            { filename: CONTROLLER, code: `${head}@Controller() ${asset} export class C { @Get() file(@Req() request: { get(name: string): string }) { return request.get("authorization") } }`, errors: [{ messageId: "unjustified" }] },
+            // a write side injected: the door could write
+            { filename: CONTROLLER, code: `${head}@Controller() ${asset} export class C { constructor(private readonly commandBus: CommandBus) {} @Get() file() { return 1 } }`, errors: [{ messageId: "unjustified" }] },
+            { filename: CONTROLLER, code: `${head}@Controller() ${asset} export class C { constructor(private readonly events: EventBus) {} @Get() file() { return 1 } }`, errors: [{ messageId: "unjustified" }] },
+            // a local enum named PublicAsset is not the identity capability's reason
+            { filename: CONTROLLER, code: `import { Controller, Get } from "@nestjs/common"\nimport { Public } from "@modules/domain/identity"\nenum PublicReason { PublicAsset = "public-asset" }\n@Controller() @Public({ reason: PublicReason.PublicAsset as never }) export class C { @Get() file() { return 1 } }`, errors: [{ messageId: "unjustified" }] },
+        ],
+    }) })
+})
+
 test("rest-door-needs-a-reason: a back end whose api apps declare contract rest serves controllers with no evidence; one graphql api app keeps the rule", () => {
     const head = `import { Controller, Get } from "@nestjs/common"
 `

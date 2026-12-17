@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.2 - 2026-12-17
+
+- The bundled canon pins name `@starci/eslint-canon-be@3.28.19` (`PublicReason.PublicAsset`).
+
 ## 6.18.1 - 2026-12-17
 
 - Require `@starci/seed@0.3.4`; the bundled canon pins name `@starci/common@1.0.4`, the dependents it forced and `@starci/eslint-canon-be@3.28.18`; the `empty-options-type` scaffold templates use `EmptyOptions`.

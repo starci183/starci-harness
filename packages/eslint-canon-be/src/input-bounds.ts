@@ -21,7 +21,8 @@
  *     argument is `RateTier.Strict` of `platform/http-security`, on the method or on its class. A sign-in, sign-up,
  *     password-reset or callback door on the default tier is the brute-force path the strict tier exists for. A door opened for
  *     `PublicReason.PodBearer` (server to server, one pod address for a whole workspace's sites) is exempt from the strict tier but never
- *     unlimited: it carries `RateTier.Account`, the tier whose door counts its callers per bearer identity.
+ *     unlimited: it carries `RateTier.Account`, the tier whose door counts its callers per bearer identity. A door opened for
+ *     `PublicReason.PublicAsset` (anonymous visitors of static files) stays on a per-address tier, the default or the strict one, never `Account`.
  */
 import { isTransportSlot } from "./lib/transport-slots.ts"
 import ts from "typescript"
@@ -258,6 +259,13 @@ const STRICT_REASONS = new Set(["AuthHandshake", "SignedWebhook"])
  * tier (all per address) is refused.
  */
 const IDENTITY_REASONS = new Set(["PodBearer"])
+/**
+ * The `PublicReason` members of an anonymous asset door: its visitors have no identity, so the per-address tiers are the only count. It stays on
+ * the default tier (no `@RateLimit`) or a stricter one; `RateTier.Account` would hand the count to a door that counts nobody.
+ */
+const ADDRESS_REASONS = new Set(["PublicAsset"])
+/** The per-address tiers an anonymous asset door may carry. */
+const ADDRESS_TIERS = new Set(["Default", "Strict"])
 
 /** The member names of an enum-typed value, when every part of its type is a member of the owned enum; else []. */
 const ownedMembers = (context: Context, node: Node, enumName: string, tier: string, capability: string): string[] =>
@@ -278,10 +286,11 @@ const reasonOf = (decorator: TSESTree.Decorator): TSESTree.Property["value"] | n
 export const authDoorStrictRateTier: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "A door opened for `PublicReason.AuthHandshake` or `PublicReason.SignedWebhook` carries `RateTier.Strict` of `platform/http-security`; a door opened for `PublicReason.PodBearer` carries `RateTier.Account`, its per-identity tier." },
+        docs: { description: "A door opened for `PublicReason.AuthHandshake` or `PublicReason.SignedWebhook` carries `RateTier.Strict` of `platform/http-security`; a door opened for `PublicReason.PodBearer` carries `RateTier.Account`, its per-identity tier; a door opened for `PublicReason.PublicAsset` stays on a per-address tier (default or strict), never `RateTier.Account`." },
         schema: [],
         messages: {
             strict: "This door is open for `PublicReason.{{reason}}` but is not on the strict rate-limit tier. Add `@RateLimit(RateTier.Strict)` (`RateTier` of `platform/http-security`) to the method or its class: a handshake or webhook door on the default tier is an open brute-force path.",
+            address: "This door is open for `PublicReason.{{reason}}`, an anonymous asset, but carries a tier that is not per address. Keep the default tier (no `@RateLimit`) or `@RateLimit(RateTier.Strict)`: its visitors have no identity, so `RateTier.Account` leaves the door counted by nobody.",
             identity: "This door is open for `PublicReason.{{reason}}` but is not on the per-identity rate-limit tier. Add `@RateLimit(RateTier.Account)` (`RateTier` of `platform/http-security`) to the method or its class and count the callers per bearer in the door's service: one pod address carries a whole workspace's site traffic, so a per-address tier throttles every site, and no tier at all leaves the door unlimited.",
         },
     },
@@ -289,6 +298,10 @@ export const authDoorStrictRateTier: RuleModule = {
         const isTier = (tier: string) => (decorator: TSESTree.Decorator): boolean => argumentsOf(decorator).some((argument) => {
             const members = ownedMembers(context, argument, "RateTier", "platform", "http-security")
             return members.length > 0 && members.every((name) => name === tier)
+        })
+        const perAddress = (decorator: TSESTree.Decorator): boolean => argumentsOf(decorator).every((argument) => {
+            const members = ownedMembers(context, argument, "RateTier", "platform", "http-security")
+            return members.every((name) => ADDRESS_TIERS.has(name))
         })
         const isStrict = isTier("Strict")
         const isAccount = isTier("Account")
@@ -300,6 +313,8 @@ export const authDoorStrictRateTier: RuleModule = {
                 const carried = [...(target.decorators ?? []), ...(enclosing?.decorators ?? [])]
                 const bearer = members.find((name) => IDENTITY_REASONS.has(name))
                 if (bearer !== undefined && !carried.some(isAccount)) context.report({ node: decorator, messageId: "identity", data: { reason: bearer } })
+                const asset = members.find((name) => ADDRESS_REASONS.has(name))
+                if (asset !== undefined && !carried.every(perAddress)) context.report({ node: decorator, messageId: "address", data: { reason: asset } })
                 const opened = members.find((name) => STRICT_REASONS.has(name))
                 if (opened === undefined) continue
                 if (carried.some(isStrict)) continue
