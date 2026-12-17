@@ -786,6 +786,8 @@ rules:
       - {kind: eslint-be, id: register-once}
       - {kind: eslint-be, id: module-per-transport}
       - {kind: eslint-be, id: module-registration}
+      - {kind: eslint-be, id: empty-options-type}
+      - {kind: eslint-be, id: no-shared-mutable-state}
   - id: R46
     code: "BE_BACKGROUND_UNOWNED"
     docs: [docs/microservices.md#r46]
