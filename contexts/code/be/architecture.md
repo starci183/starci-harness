@@ -62,12 +62,18 @@ Enforced by: `app-composition-only`, `entrypoint-only-in-apps`, `app-options-com
 ## BE-ARCHITECTURE-3 One module shape; a capability is registered once, at the app root
 
 Every Nest module has `<x>.module-definition.ts` (one call of `@starci/nest-kit`: `defineConfigurableModule<XOptions>()`, or `defineCapabilityModule<XOptions>()` for a capability's representative module),
-`<x>.options.ts` (`Record<string, never>` until it takes options) and `<x>.module.ts` extending
+`<x>.options.ts` (`EmptyOptions` until it takes options) and `<x>.module.ts` extending
 `ConfigurableModuleClass`, and is listed only as `X.register({...})`. A capability's definition adds the `isGlobal`
 extra and its module overrides `static register` to add providers and exports; the app root registers it once as
 `X.register({ isGlobal: true, ...options.x })`. A feature or transport module carries only `@Module` metadata, and the
 one legal cross-module import is a transport module importing its own feature's application module. No `@Global()`,
 no `new` of a provider, no module-level `let`, one module per file.
+
+An options type with no options is `export type XOptions = EmptyOptions` with `import type { EmptyOptions } from "@starci/common"`
+(`Record<never, never>`), never a type of its own. `Record<string, never>` is wrong because its index signature forces the
+`isGlobal` extra the capability's definition adds to `never`, so `X.register({ isGlobal: true })` stops compiling. An empty
+`interface {}` is wrong because `@typescript-eslint/no-empty-object-type` rejects it. One named type keeps every app on the
+form that compiles with the extra and passes the lint.
 
 The helper states the types of every name it returns, so the definition is a surface R368 accepts without a `Host` type and re-exports, and one line that two modules cannot make a clone (R21).
 
@@ -91,7 +97,7 @@ export class OrdersModule extends ConfigurableModuleClass {
 Enforced by: `module-definition-required`, `capability-module-shape`, `typed-module-definition`,
 `static-module-register`, `no-global-decorator`, `is-global-only-in-app`, `no-cross-owner-module-import`,
 `register-once`, `module-per-transport`, `module-registration`, `no-new-injectable`, `no-module-let`,
-`one-module-per-file` (R45, R295).
+`one-module-per-file`, `empty-options-type` (R45, R295).
 
 ## BE-ARCHITECTURE-4 Application contracts know no transport
 

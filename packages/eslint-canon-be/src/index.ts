@@ -59,6 +59,7 @@ import { recommended as cliRecommended, rules as cliRules } from "./cli.ts"
 import { recommended as serviceDepsRecommended, rules as serviceDepsRules } from "./service-deps.ts"
 import { recommended as serviceIsolationRecommended, rules as serviceIsolationRules } from "./service-isolation.ts"
 import { recommended as sizeBudgetRecommended, rules as sizeBudgetRules } from "./size-budget.ts"
+import { recommended as emptyOptionsRecommended, rules as emptyOptionsRules } from "./empty-options.ts"
 import { recommended as specNoSkipRecommended, rules as specNoSkipRules } from "./spec-no-skip.ts"
 import { recommended as specQualityRecommended, rules as specQualityRules } from "./spec-quality.ts"
 import { recommended as explicitSurfaceRecommended, rules as explicitSurfaceRules } from "./explicit-surface.ts"
@@ -138,6 +139,7 @@ const CONTRIBUTIONS: Contribution[] = [
     { law: "service-deps", rules: serviceDepsRules, recommended: serviceDepsRecommended },
     { law: "service-isolation", rules: serviceIsolationRules, recommended: serviceIsolationRecommended },
     { law: "size-budget", rules: sizeBudgetRules, recommended: sizeBudgetRecommended },
+    { law: "empty-options", rules: emptyOptionsRules, recommended: emptyOptionsRecommended },
     { law: "spec-no-skip", rules: specNoSkipRules, recommended: specNoSkipRecommended },
     { law: "spec-quality", rules: specQualityRules, recommended: specQualityRecommended },
     { law: "explicit-surface", rules: explicitSurfaceRules, recommended: explicitSurfaceRecommended },
