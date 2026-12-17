@@ -9,6 +9,9 @@
  *     export default starciStylelintConfig({ appTokens: loadAppTokens(import.meta.url) })
  *
  * so the list is derived from the stylesheets and there is no repository choice in the file.
+ *
+ * The app palette of a brand package (lib/brand-palette.ts) joins the list: every custom property under the package's declared prefix that its
+ * `modules/brand/brand.css` defines, so a `var()` of one resolves and a mistyped name does not.
  */
 import { readdirSync, readFileSync } from "node:fs"
 import type { Dirent } from "node:fs"
@@ -16,6 +19,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { isGrammarToken } from "./vocabulary.ts"
 import { byCodeUnit } from "./order.ts"
+import { palettesUnder, usable } from "./brand-palette.ts"
 
 /** The trees whose `globals.css` files declare app tokens: every app and every workspace package (slots fe.route, fe.package.*). */
 const CONTAINERS = ["apps", "packages"]
@@ -57,6 +61,15 @@ export function loadAppTokens(metaUrl: string): string[] {
         for (const [, name = ""] of text.matchAll(DECLARATION)) if (!isGrammarToken(name)) names.add(name)
       }
     }
+  }
+  for (const palette of usable(palettesUnder(root))) {
+    let text = ""
+    try {
+      text = readFileSync(palette.file, "utf8").replace(COMMENT, "")
+    } catch {
+      continue
+    }
+    for (const [, name = ""] of text.matchAll(DECLARATION)) if (name.startsWith(palette.prefix) && !isGrammarToken(name)) names.add(name)
   }
   return [...names].sort(byCodeUnit)
 }

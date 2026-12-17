@@ -2,6 +2,17 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.10.0 - 2026-12-18
+
+- A brand package may publish an app palette. It declares the token prefix in its own `package.json`, `"starci": { "brand": { "prefix": "--nivo-" } }`
+  (a lowercase kebab custom-property prefix that ends in `-` and swallows no name HeroUI or the grammar publishes), and its `modules/brand/brand.css`
+  may then define tokens under that prefix, in the same light and dark blocks as HeroUI's.
+  - `starci/theme-layer-shape`: such a token is accepted in the declaring package's brand.css only when its value is a colour (a hex, a colour function,
+    a named colour, `transparent`, `currentcolor` or a single `var()` of one token); a bad declaration is reported on the brand file.
+  - New `starci/palette-owner`: a custom property under a declared prefix, or an `@property` of one, in any other stylesheet (globals, a CSS module, another
+    package's brand.css) is refused. Reading one with `var()` is free.
+  - `loadAppTokens` adds the declared palette's names, so `token-only` and `no-apply-raw` resolve a `var()` of one and still refuse a mistyped name.
+  - HeroUI and Grammar tokens are unchanged: `starci/no-token-redefinition` still refuses them outside brand.css.
 ## 2.9.17 - 2026-12-17
 
 - The Grammar names are one list: `fragment-scope` (stamps, class namespaces) and the token vocabulary (`FAMILY_PREFIXES`) read the family registry of `@starci/eslint-grammar-common/families`, which this package now peers (`~0.64.0`). No rule or level changed.

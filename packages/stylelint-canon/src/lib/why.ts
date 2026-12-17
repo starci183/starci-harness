@@ -60,8 +60,13 @@ export const why: Record<string, Why> = {
   },
   "theme-layer-shape": {
     code: "FE_STYLE_TOKEN_ONLY",
-    en: "`brand.css` (`<file>`) has the wrong shape (`<what>`). The brand layer declares only HeroUI tokens (and the grammar's own), in light blocks (`:root`, `.light`) and dark blocks (`.dark`).",
+    en: "`brand.css` (`<file>`) has the wrong shape (`<what>`). The brand layer declares only HeroUI tokens (and the grammar's own, and the colour tokens of the app palette its package declares), in light blocks (`:root`, `.light`) and dark blocks (`.dark`).",
     fix: "Keep only token declarations in `:root`, `.light` and `.dark` (or `@media (prefers-color-scheme: dark)`), on HeroUI's token names.",
+  },
+  "palette-owner": {
+    code: "FE_STYLE_TOKEN_ONLY",
+    en: "`<file>` defines an app palette token (`<what>`). The palette a brand package declares by its `starci.brand.prefix` is defined only in that package's `modules/brand/brand.css`; every other stylesheet reads it with `var()`.",
+    fix: "Delete the declaration here; define the token in the brand package's `modules/brand/brand.css`, as a colour, for light and dark, and read it with `var(--...)`.",
   },
   "no-inline-lint-config": {
     code: "HFS_INLINE_SUPPRESSION",

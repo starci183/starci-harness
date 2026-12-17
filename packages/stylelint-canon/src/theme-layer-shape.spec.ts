@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+import { brandManifest, paletteRepo } from "./palette-repo.testing.ts"
 import { FILES, lint, lintRule, textAt } from "./testing.ts"
 
 const rule = (code: string, file = FILES.brand) => lintRule("theme-layer-shape", code, file)
@@ -97,4 +98,55 @@ test("no rule of the canon refuses a brand layer that sets HeroUI's tokens, what
 test("a published theme hook is a theme token of brand.css", async () => {
   const { lintRule, FILES } = await import("./testing.ts")
   assert.deepEqual(await lintRule("theme-layer-shape", ":root { --starci-core-tabs-indicator: var(--foreground); }", FILES.brand), [])
+})
+
+// -- the app palette a brand package declares ----------------------------------------------------------------------------------------------
+
+
+const PALETTE_BRAND = "packages/brand/src/modules/brand/brand.css"
+const palette = (t: { after: (fn: () => void) => void }, prefix = "--nivo-") => {
+  const r = paletteRepo({ "packages/brand/package.json": brandManifest(prefix), "apps/web/package.json": JSON.stringify({ name: "web" }) })
+  t.after(r.dispose)
+  return r
+}
+
+test("the declaring package's brand.css defines palette tokens that are colours, in light and dark blocks", async (t) => {
+  const r = palette(t)
+  const code = `
+:root, .light { --nivo-agent-blue-soft: oklch(95% 0.03 255); --nivo-person-slate-ink: #1f2937; --nivo-edge: color-mix(in oklab, var(--accent) 20%, transparent); --nivo-x: var(--nivo-agent-blue-soft); --nivo-ghost: transparent; --nivo-w: white; }
+.dark { --nivo-agent-blue-soft: oklch(30% 0.06 255); --nivo-hsl: hsl(10 20% 30%); --nivo-alias: var(--accent-soft); }
+`
+  assert.deepEqual(await rule(code, r.at(PALETTE_BRAND)), [])
+})
+
+test("a palette token whose value is not a colour is refused", async (t) => {
+  const r = palette(t)
+  for (const value of ["12px", "1rem", "0.5", "bold", "var(--nope)", "var(--accent, red)", "oklch(50% 0.1 20) oklch(40% 0.1 20)", "calc(1px + 2px)", "url(x.png)"]) {
+    const warnings = await rule(`:root { --nivo-edge: ${value}; }`, r.at(PALETTE_BRAND))
+    assert.equal(warnings.length, 1, value)
+    assert.match(textAt(warnings, 0), /--nivo-edge.*not a colour/)
+  }
+})
+
+test("a name outside the prefix is still foreign, and the prefix of a package that did not declare it is the token owner's to refuse", async (t) => {
+  const r = palette(t)
+  assert.equal((await rule(":root { --nv-ink: #fff; }", r.at(PALETTE_BRAND))).length, 1)
+  const other = r.at("apps/web/src/modules/brand/brand.css")
+  assert.deepEqual(await rule(":root { --nivo-agent-blue-soft: #fff; }", other), [])
+  assert.equal((await rule(":root { --nv-ink: #fff; }", other)).length, 1)
+})
+
+test("without a declared prefix every non-HeroUI token is foreign, as before", async (t) => {
+  const r = paletteRepo({ "packages/brand/package.json": JSON.stringify({ name: "brand" }) })
+  t.after(r.dispose)
+  assert.equal((await rule(":root { --nivo-agent-blue-soft: #fff; }", r.at(PALETTE_BRAND))).length, 1)
+})
+
+test("a prefix that is badly formed or swallows a HeroUI or grammar name declares nothing and is reported", async (t) => {
+  for (const prefix of ["nivo-", "--Nivo-", "--nivo", "--nivo--", "--accent-", "--grammar-", "--starci-core-", "--info-", "--success-", "--font-", "--"]) {
+    const r = palette(t, prefix)
+    const warnings = await rule(":root { --accent: #fff; }", r.at(PALETTE_BRAND))
+    assert.equal(warnings.length, 1, prefix)
+    assert.match(textAt(warnings, 0), /palette declaration is invalid.*starci\.brand\.prefix/, prefix)
+  }
 })

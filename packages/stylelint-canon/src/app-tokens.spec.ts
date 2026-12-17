@@ -45,3 +45,31 @@ test("a grammar token declared in globals.css is left out, so no-token-redefinit
   assert.deepEqual(loadAppTokens(repo({ "apps/web/src/app/globals.css": ":root { --accent: var(--grammar-ink); --grammar-x: 1; --mine: var(--grammar-ink); }\n" })), ["--mine"])
   assert.deepEqual(loadAppTokens(repo({ "README.md": "x" })), [])
 })
+
+test("the palette a brand package declares joins the app tokens: its prefix tokens in its brand.css, nothing else", () => {
+  const url = repo({
+    "packages/brand/package.json": JSON.stringify({ name: "brand", starci: { brand: { prefix: "--nivo-" } } }),
+    "packages/brand/src/modules/brand/brand.css": "/* --nivo-commented: #fff */\n:root { --accent: #fff; --nivo-agent-blue-soft: oklch(95% 0.03 255); --nv-other: #000; }\n.dark { --nivo-agent-blue-soft: oklch(30% 0.06 255); --nivo-agent-blue-ink: #fff; }\n",
+    "apps/web/src/app/globals.css": ":root { --page-ink: var(--accent); }\n",
+    "apps/web/src/modules/brand/brand.css": ":root { --nivo-not-mine: #fff; }\n",
+  })
+  assert.deepEqual(loadAppTokens(url), ["--nivo-agent-blue-ink", "--nivo-agent-blue-soft", "--page-ink"])
+})
+
+test("a package with no declaration, or a bad one, contributes no palette", () => {
+  const brand = ":root { --nivo-a: #fff; }\n"
+  assert.deepEqual(loadAppTokens(repo({ "packages/brand/package.json": "{}", "packages/brand/src/modules/brand/brand.css": brand })), [])
+  assert.deepEqual(loadAppTokens(repo({ "packages/brand/package.json": JSON.stringify({ starci: { brand: { prefix: "--accent-" } } }), "packages/brand/src/modules/brand/brand.css": ":root { --accent-a: #fff; }" })), [])
+  assert.deepEqual(loadAppTokens(repo({ "packages/brand/package.json": "not json", "packages/brand/src/modules/brand/brand.css": brand })), [])
+})
+
+test("the palette tokens are known to token-only, so a var() of one resolves and a mistyped name does not", async () => {
+  const url = repo({
+    "packages/brand/package.json": JSON.stringify({ starci: { brand: { prefix: "--nivo-" } } }),
+    "packages/brand/src/modules/brand/brand.css": ":root { --nivo-agent-blue-soft: oklch(95% 0.03 255); }\n",
+  })
+  const appTokens = loadAppTokens(url)
+  const { lintRule } = await import("./testing.ts")
+  assert.deepEqual(await lintRule("token-only", "[data-a] { background-color: var(--nivo-agent-blue-soft); }", "apps/web/src/components/a.css", { appTokens }), [])
+  assert.equal((await lintRule("token-only", "[data-a] { background-color: var(--nivo-agent-blue-sofft); }", "apps/web/src/components/a.css", { appTokens })).length, 1)
+})

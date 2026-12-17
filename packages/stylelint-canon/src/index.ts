@@ -23,6 +23,7 @@ import { radiusRole } from "./radius-role.ts"
 import { noInlineLintConfig } from "./no-inline-lint-config.ts"
 import { noGrammarPrivateToken } from "./no-grammar-private-token.ts"
 import { noTokenRedefinition } from "./no-token-redefinition.ts"
+import { paletteOwner } from "./palette-owner.ts"
 import { rawBrandValue } from "./raw-brand-value.ts"
 import { tokenOnly } from "./token-only.ts"
 import { isGrammarToken } from "./lib/vocabulary.ts"
@@ -46,6 +47,7 @@ export const rules = {
   "no-token-redefinition": noTokenRedefinition,
   "no-grammar-private-token": noGrammarPrivateToken,
   "theme-layer-shape": themeLayerShape,
+  "palette-owner": paletteOwner,
   "no-inline-lint-config": noInlineLintConfig,
   "no-css-module": noCssModule,
   "no-class-selector": noClassSelector,

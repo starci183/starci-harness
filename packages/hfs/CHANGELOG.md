@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.9 - 2026-12-18
+
+- R61 names the new stylelint rule `palette-owner`: a brand package may publish an app palette under the prefix its `package.json` declares (`starci.brand.prefix`), defined only in its own brand.css as colours. The bundled canon pins name `@starci/stylelint-canon@2.10.0`.
+
 ## 6.18.8 - 2026-12-17
 
 - The generated CLI catalog lists `starci check publish-shape` (and the verbs it was behind on): a publishable package ships no `file:`/`link:`/`workspace:` specifier in `dependencies` or `peerDependencies` and requires no private sibling.
