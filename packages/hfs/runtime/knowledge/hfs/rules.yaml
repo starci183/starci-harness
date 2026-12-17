@@ -5628,7 +5628,7 @@ rules:
 
   - id: R446
     code: "FE_GLOBALS_NOT_ONE"
-    law: "A web app loads its CSS through exactly ONE global stylesheet, `src/app/globals.css`, which imports the Grammar stylesheet and the brand file: no second `.css` file under the app's `src/` (a route group's `site.css`), and no TypeScript file imports a stylesheet other than the globals; the one exception is a Fragment stylesheet, `<kebab-name>.fragment.css` (the app-wide one is `src/app/site.fragment.css`, loaded by the root layout), the app's own CSS of a Grammar `<Fragment reason>` region, which is no second global sheet (`starci-fe/fragment-css-import`, stylelint `fragment-scope`)."
+    law: "A web app loads its CSS through exactly ONE global stylesheet, `src/app/globals.css`, which imports the Grammar stylesheet and the brand file: no second `.css` file under the app's `src/` (a route group's `site.css`), and no TypeScript file imports a stylesheet other than the globals; the one exception is a Fragment stylesheet, `<kebab-name>.fragment.css` (the app-wide one is `src/app/site.fragment.css`, loaded by the root layout), the app's own CSS of a Grammar `<Fragment reason>` region, which is no second global sheet (`starci-grammar/fragment-css-import`, stylelint `fragment-scope`)."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["FE_GLOBALS_NOT_ONE", "FE_GLOBALS_IMPORTS_MISSING"]

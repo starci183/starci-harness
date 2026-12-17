@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.13 - 2026-12-17
+
+- The rules and their docs, specs and fixtures moved to the new `@starci/eslint-grammar-common` 0.64.0 (Common owns every renderer, prop and anatomy, so every check holds in every grammar). This package is now the core family's entry: `coreGrammarConfig` and `coreGrammarPackagesConfig` are Common's factories with the `core` family selected, and `rules`, `recommended`, `COUNTING`, `ruleOwners`, `lawOwners`, `ruleDeclarations`, `why`, `crossFileInputs`, the default plugin and the Fragment inventory are re-exported from Common unchanged. It peers `@starci/eslint-grammar-common` (`~0.64.0`) in place of the canon and hfs. A config-diff spec proves the same rule levels over a representative file set as 0.64.12.
+
 ## 0.64.12 - 2026-12-17
 
 - The Fragment inventory lists, for each region, the `*.fragment.css` files its module imports (`stylesheets` in the report and JSON, `css: ...` in the text).

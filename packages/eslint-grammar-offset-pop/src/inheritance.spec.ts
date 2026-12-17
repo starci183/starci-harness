@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { Linter } from "eslint"
 import tsParser from "@typescript-eslint/parser"
-import { COUNTING, rules as commonRules, why as commonWhy } from "@starci/eslint-grammar-core"
+import { COUNTING, rules as commonRules, why as commonWhy } from "@starci/eslint-grammar-common"
 import plugin, { offsetPopGrammarConfig, offsetPopGrammarPackagesConfig, rules, why } from "./index.ts"
 
 test("Offset Pop shares the authoritative Common checks and finding metadata", () => {

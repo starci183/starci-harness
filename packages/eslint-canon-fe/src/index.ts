@@ -15,7 +15,6 @@ import { recommended as brandValuesRecommended, rules as brandValuesRules } from
 import { recommended as typeScaleRecommended, rules as typeScaleRules } from "./type-scale.ts"
 import { recommended as buttonIntentRecommended, rules as buttonIntentRules } from "./button-intent.ts"
 import { recommended as controlHeightRecommended, rules as controlHeightRules } from "./control-height.ts"
-import { recommended as fragmentLibrariesRecommended, rules as fragmentLibrariesRules } from "./fragment-libraries.ts"
 import { exemptFragmentRules } from "./lib/fragment.ts"
 import { recommended as clientBoundaryRecommended, rules as clientBoundaryRules } from "./client-boundary.ts"
 import { recommended as commentsRecommended, rules as commentsRules } from "./comments.ts"
@@ -81,7 +80,6 @@ const CONTRIBUTIONS: Contribution[] = [
   { law: "type-scale", rules: exemptFragmentRules(typeScaleRules), recommended: typeScaleRecommended },
   { law: "button-intent", rules: exemptFragmentRules(buttonIntentRules), recommended: buttonIntentRecommended },
   { law: "control-height", rules: exemptFragmentRules(controlHeightRules), recommended: controlHeightRecommended },
-  { law: "fragment-libraries", rules: fragmentLibrariesRules, recommended: fragmentLibrariesRecommended },
   { law: "client-boundary", rules: clientBoundaryRules, recommended: clientBoundaryRecommended },
   { law: "comments", rules: commentsRules, recommended: commentsRecommended },
   {
