@@ -44,4 +44,5 @@ export const tokenOnly = makeRule(
       }
     })
   },
+  { look: true },
 )

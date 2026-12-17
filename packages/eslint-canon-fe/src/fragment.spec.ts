@@ -8,7 +8,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../fixtures/typed/tester.ts"
 import { rules } from "./index.ts"
-import { fragmentOnlyConcern } from "./fragment-libraries.ts"
+import { fragmentOnlyConcern, isFragmentStylesheet } from "./fragment-libraries.ts"
 
 const tester = slotTester()
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
@@ -83,5 +83,59 @@ test("fe-stack-import: a forbidden library used only inside Fragment is not judg
   assert.doesNotThrow(() => tester.run("fe-stack-import", rule("fe-stack-import"), {
     valid: [{ filename: BLOCK, code: GRAMMAR + "import { useSpring } from \"@react-spring/web\"\nexport const A = () => <Fragment reason=\"spring\"><div style={useSpring({ opacity: 1 })} /></Fragment>" }],
     invalid: [{ filename: BLOCK, code: "import gsap from \"gsap\"\nexport const A = () => { gsap.to(\"a\", {}); return null }", errors: [{ messageId: "forbidden" }] }],
+  }))
+})
+
+test("fragment-css-import: a Fragment stylesheet is imported only by a module that renders a Grammar Fragment, or by the root layout for the sheet beside it", () => {
+  const ROUTE = at("apps/web/src/components/blocks/Runs/Runs.tsx")
+  const LAYOUT = at("apps/web/src/app/layout.tsx")
+  const GRAMMAR_ALIAS = "import { Fragment as GrammarFragment } from \"@starci/grammar/core\"\n"
+  assert.doesNotThrow(() => tester.run("fragment-css-import", rule("fragment-css-import"), {
+    valid: [
+      { filename: BLOCK, code: GRAMMAR + "import \"./site-hero.fragment.css\"\nexport const A = () => <Fragment reason=\"hero art\"><div className=\"site-hero\" /></Fragment>" },
+      // the alias a file that also needs React's Fragment writes
+      { filename: BLOCK, code: "import { Fragment } from \"react\"\n" + GRAMMAR_ALIAS + "import \"./site-hero.fragment.css\"\nexport const A = () => <Fragment><GrammarFragment reason=\"art\" /></Fragment>" },
+      { filename: BLOCK, code: "import * as G from \"@starci/grammar/core\"\nimport \"./site-hero.fragment.css?inline\"\nexport const A = () => <G.Fragment reason=\"art\" />" },
+      // the shared sheet beside globals.css is loaded by the root layout
+      { filename: LAYOUT, code: "import \"./globals.css\"\nimport \"./site.fragment.css\"\nexport default function Layout() { return null }" },
+      // the root-segment layout of a localized app is `src/app/[locale]/layout.tsx`; the sheet is the one in `src/app/`
+      { filename: at("apps/web/src/app/[locale]/layout.tsx"), code: "import \"../globals.css\"\nimport \"../site.fragment.css\"\nexport default function Layout() { return null }" },
+      { filename: at("apps/web/src/app/[locale]/layout.tsx"), code: "import \"@/app/site.fragment.css\"\nexport default function Layout() { return null }" },
+      // an ordinary stylesheet or a module that imports no fragment sheet is not this rule's business
+      { filename: ROUTE, code: "import { x } from \"./x\"\nexport const A = () => null" },
+    ],
+    invalid: [
+      { filename: ROUTE, code: "import \"./site-hero.fragment.css\"\nexport const A = () => <div />", errors: [{ messageId: "owner" }] },
+      // React's Fragment and <> open no region
+      { filename: ROUTE, code: "import { Fragment } from \"react\"\nimport \"./site-hero.fragment.css\"\nexport const A = () => <Fragment><div /></Fragment>", errors: [{ messageId: "owner" }] },
+      { filename: ROUTE, code: "import \"./site-hero.fragment.css\"\nexport const A = () => <><div /></>", errors: [{ messageId: "owner" }] },
+      // the root layout loads only the sheet beside it, not one of another folder
+      { filename: LAYOUT, code: "import \"../components/site/site-hero.fragment.css\"\nexport default function Layout() { return null }", errors: [{ messageId: "owner" }] },
+      // a localized layout may not reach a sheet of another folder, nor load one from the wrong depth
+      { filename: at("apps/web/src/app/[locale]/layout.tsx"), code: "import \"./site.fragment.css\"\nexport default function Layout() { return null }", errors: [{ messageId: "owner" }] },
+      { filename: at("apps/web/src/app/[locale]/layout.tsx"), code: "import \"../../components/site/site-hero.fragment.css\"\nexport default function Layout() { return null }", errors: [{ messageId: "owner" }] },
+      // a layout deeper in the tree is no root layout
+      { filename: at("apps/web/src/app/(site)/layout.tsx"), code: "import \"./site.fragment.css\"\nexport default function Layout() { return null }", errors: [{ messageId: "owner" }] },
+      { filename: ROUTE, code: "export const load = () => import(\"./site-hero.fragment.css\")", errors: [{ messageId: "owner" }] },
+    ],
+  }))
+})
+
+test("fragment-css-import: which specifiers are Fragment stylesheets", () => {
+  for (const name of ["./site-hero.fragment.css", "../a/b.fragment.css", "./site.fragment.css?inline", "@/components/site/site-hero.fragment.css"]) assert.equal(isFragmentStylesheet(name), true, name)
+  for (const name of ["./globals.css", "./site.css", "./card.module.css", "./fragment.css", "./x.fragment.css.map", 3]) assert.equal(isFragmentStylesheet(name), false, String(name))
+})
+
+test("a class-name constant of the same file that only a Fragment reads counts as inside; one read outside, or exported, stays judged", () => {
+  const PAINT = "const PAINT = \"text-muted max-w-[67.5rem]\"\n"
+  assert.doesNotThrow(() => tester.run("no-arbitrary-value", rule("no-arbitrary-value"), {
+    valid: [
+      { filename: BLOCK, code: GRAMMAR + PAINT + "export const A = () => <Fragment reason=\"art\"><div className={PAINT} /></Fragment>" },
+      { filename: BLOCK, code: GRAMMAR + "const BOX = { wide: \"w-[42rem]\" } as const\nexport const A = () => <Fragment reason=\"art\"><div className={BOX.wide} /></Fragment>" },
+    ],
+    invalid: [
+      { filename: BLOCK, code: GRAMMAR + PAINT + "export const A = () => <><div className={PAINT} /><Fragment reason=\"art\"><div className={PAINT} /></Fragment></>", errors: [{ messageId: "length" }] },
+      { filename: BLOCK, code: GRAMMAR + "export " + PAINT + "export const A = () => <Fragment reason=\"art\"><div className={PAINT} /></Fragment>", errors: [{ messageId: "length" }] },
+    ],
   }))
 })

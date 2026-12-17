@@ -78,6 +78,11 @@ export const why: Record<string, Why> = {
     en: "CSS in `<file>` has a class selector (`<what>`). App CSS does not define components; styling flows through grammar components and tokens.",
     fix: "Remove the rule; use a grammar component or token instead of a private class.",
   },
+  "fragment-scope": {
+    code: "FE_STYLE_TOKEN_ONLY",
+    en: "The Fragment stylesheet `<file>` has `<what>` outside its region: a selector, keyframes name or custom property without the file's prefix, a `:root`, `html`, `body` or Grammar-stamp selector, or no declared prefix for `fragment.css`.",
+    fix: "Prefix every top-level class, `@keyframes` and custom property with the file's kebab name (`site-hero.fragment.css` uses `.site-hero...`), or with a prefix of `starci.fragmentPrefixes` for `fragment.css`; delete the global selector.",
+  },
   "breakpoint-scale": {
     code: "FE_STYLE_TOKEN_ONLY",
     en: "A `@media` in `<file>` uses breakpoint `<what>` outside the grammar scale, so the layout changes at a width different from the other components.",

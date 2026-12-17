@@ -50,4 +50,5 @@ export const noApplyRaw = makeRule(
       }
     })
   },
+  { look: true },
 )

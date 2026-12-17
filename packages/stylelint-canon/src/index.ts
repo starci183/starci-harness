@@ -11,6 +11,7 @@
  */
 import { themeLayerShape } from "./theme-layer-shape.ts"
 import { breakpointScale } from "./breakpoint-scale.ts"
+import { fragmentScope } from "./fragment-scope.ts"
 import { noClassSelector } from "./no-class-selector.ts"
 import { noCssModule } from "./no-css-module.ts"
 import { sourceResolves } from "./source-resolves.ts"
@@ -31,7 +32,7 @@ export { why } from "./lib/why.ts"
 export { loadAppTokens } from "./lib/app-tokens.ts"
 export { findRawBrandValue, HEX_COLOR, COLOR_FUNCTION, NAMED_COLORS, PIXEL_LENGTH } from "./lib/brand-value.ts"
 export { isGrammarToken, FAMILY_PREFIXES } from "./lib/vocabulary.ts"
-export { BRAND_FILE, fileKind } from "./lib/scope.ts"
+export { BRAND_FILE, REGION_SUFFIX, fileKind } from "./lib/scope.ts"
 export { SPACING_SCALE_REM, isSpacingProperty } from "./spacing-scale.ts"
 
 /** Every rule of the canon by short name; each is published as `starci/<name>`. */
@@ -48,6 +49,7 @@ export const rules = {
   "no-inline-lint-config": noInlineLintConfig,
   "no-css-module": noCssModule,
   "no-class-selector": noClassSelector,
+  "fragment-scope": fragmentScope,
   "breakpoint-scale": breakpointScale,
   "spacing-scale": spacingScale,
   "source-resolves": sourceResolves,

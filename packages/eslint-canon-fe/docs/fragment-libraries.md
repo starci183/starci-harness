@@ -6,6 +6,17 @@ The Grammar draws motion with CSS transitions its tokens drive and ships no grap
 
 Every rule below is an error in `starciFeConfig`; none can be switched off or suppressed inline.
 
+## `starci-fe/fragment-css-import`
+
+A Fragment stylesheet, `<kebab-name>.fragment.css`, holds the app's own CSS of a Grammar `<Fragment reason>` region (`contexts/ui/components/fragment.md`). It is imported (static
+import, side-effect import, re-export, `import()` or `require`; a `?query` is ignored) only by a module that renders a Grammar `Fragment` (the `Fragment` export of `@starci/grammar`,
+its alias or `<G.Fragment>`; React's Fragment and `<>` do not count), or by the root-segment layout (`src/app/layout.tsx`, `src/app/[locale]/layout.tsx`) for a sheet that sits in `src/app/`
+beside `globals.css` (`./site.fragment.css`, `../site.fragment.css` or `@/app/site.fragment.css`). The rule verifies that the importing module renders a Fragment; it does not verify
+that every class of the sheet is used inside the region (that needs the stylesheet read from the lint, which stylelint `fragment-scope` and the inventory report cover instead).
+What the sheet may hold is stylelint `starci/fragment-scope`.
+
+A non-exported top-level `const` whose every read is inside a Fragment region counts as inside it, like an import used only there.
+
 ## `starci-fe/fragment-only-library`
 
 No import (static, re-export, dynamic `import()` or `require`) of `motion`, `motion/*`, `framer-motion`, `@xyflow/react`, `reactflow`, `@reactflow/*` or `react-flow-renderer` unless every use of the import is inside a `<Fragment>` region. A same-file component that is not exported and that only a region renders counts as inside. A type-only import (`import type`) is free.

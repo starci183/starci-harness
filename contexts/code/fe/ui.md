@@ -84,9 +84,13 @@ A web app loads its CSS through exactly one entry, `src/app/globals.css`, which 
 `site.css`, and no layout, page or module imports a `.css` file other than `globals.css` (the root layout imports it once). An app without
 a `globals.css`, or whose globals import no Grammar stylesheet or no brand file, is refused.
 
+The one exception is a Fragment stylesheet, `<kebab-name>.fragment.css`: the app's own CSS of a `<Fragment reason>` region ([fragment](../../ui/components/fragment.md#the-fragments-own-css)).
+It is no second global sheet: a block's sheet sits next to its TSX and is imported by the module that renders the region; the app-wide one,
+`src/app/site.fragment.css`, is imported by the root-segment layout beside `globals.css`. `globals.css` itself keeps tokens only.
+
 Why: a second global sheet is a second design system for part of the routes, which is how a site and an app of one product end up looking like two.
 
-Enforced by: R446 (`FE_GLOBALS_NOT_ONE`, `FE_GLOBALS_IMPORTS_MISSING`); what the one sheet holds is R61 (stylelint `globals-shape`).
+Enforced by: R446 (`FE_GLOBALS_NOT_ONE`, `FE_GLOBALS_IMPORTS_MISSING`); what the one sheet holds is R61 (stylelint `globals-shape`); who imports a Fragment stylesheet is `starci-fe/fragment-css-import` and what it holds is stylelint `fragment-scope`.
 
 ## FE-STATE-PAGES One page per system state
 

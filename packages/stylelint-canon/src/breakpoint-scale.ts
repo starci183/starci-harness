@@ -41,4 +41,5 @@ export const breakpointScale = makeRule(
       }
     })
   },
+  { look: true },
 )

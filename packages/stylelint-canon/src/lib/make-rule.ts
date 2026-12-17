@@ -5,6 +5,7 @@
  */
 import type { Node, Root } from "postcss"
 import stylelint from "stylelint"
+import { fileKind, fileOf, isFragmentKind } from "./scope.ts"
 import type { Plugin, PostcssResult, Rule } from "stylelint"
 
 const { createPlugin, utils } = stylelint
@@ -31,6 +32,11 @@ export interface RuleRun<M extends Record<string, MessageBuilder>> {
   options: { appTokens: string[] }
 }
 
+/** How a rule is built. `look: true` marks a rule that judges the look of a stylesheet: it does not run on a Fragment stylesheet (`*.fragment.css`, `fragment.css`), where the app owns the look. */
+export interface RuleOptions {
+  look?: boolean
+}
+
 /** What `makeRule` returns: the plugin object and the pieces it is built from. */
 export interface MadeRule {
   name: string
@@ -43,11 +49,13 @@ export interface MadeRule {
  * @param name short rule name, published as `starci/<name>`
  * @param messages message builders by key
  * @param run the rule body
+ * @param options of the rule: `look` for a rule that judges look
  */
 export function makeRule<M extends Record<string, MessageBuilder>>(
   name: string,
   messages: M,
   run: (ctx: RuleRun<M>) => void,
+  options: RuleOptions = {},
 ): MadeRule {
   const ruleName = `starci/${name}`
   const built = utils.ruleMessages(ruleName, messages)
@@ -60,6 +68,7 @@ export function makeRule<M extends Record<string, MessageBuilder>>(
       { actual: secondary, possible: { appTokens: [isString] }, optional: true },
     )
     if (!valid) return
+    if (options.look === true && isFragmentKind(fileKind(fileOf(root)))) return
     const report = <K extends keyof M>(node: Node, key: K, args: Parameters<M[K]>, extra: ReportExtra = {}): void =>
       utils.report({ ruleName, result, node, message: build(built[key], args), ...extra })
     run({ root, report, options: { appTokens: secondary?.appTokens ?? [] } })

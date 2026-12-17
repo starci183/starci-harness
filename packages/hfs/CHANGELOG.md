@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.5 - 2026-12-17
+
+- R446 (`FE_GLOBALS_NOT_ONE`) lets a Fragment stylesheet, `<kebab-name>.fragment.css`, through: it is the app's own CSS of a Grammar Fragment region, not a second global sheet. Any other extra stylesheet is still refused.
+- The bundled canon pins name `@starci/eslint-canon-fe@9.22.14`, `@starci/eslint-grammar-core@0.64.12` and `@starci/stylelint-canon@2.9.16`.
+
 ## 6.18.4 - 2026-12-17
 
 - `server-safe-entry` (FE_ENTRY_REACHES_CLIENT, R55) no longer refuses a `"use client"` module: that directive is a legal boundary a Server Component may render, so an entry may re-export its components and the walk stops there. It now refuses a hook call, `createContext` or a re-exported hook in a module reached without crossing a boundary, and a re-export of a non-component value (a plain function, constant or class) of a `"use client"` module, which a server caller receives as a client reference it cannot call.

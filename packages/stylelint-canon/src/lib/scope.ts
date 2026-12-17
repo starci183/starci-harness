@@ -10,14 +10,28 @@ export const BRAND_FILE = "modules/brand/brand.css"
 
 const normalize = (file: string | undefined): string => String(file || "").replaceAll("\\", "/")
 
-/** `"brand" | "globals" | "module" | "css"` for a stylesheet path. */
-export function fileKind(file: string | undefined): "brand" | "globals" | "module" | "css" {
+/** The suffix of a Fragment stylesheet: `<kebab-name>.fragment.css`, imported only by a module that renders a Fragment (or, for the one beside `globals.css`, the root layout). */
+export const REGION_SUFFIX = ".fragment.css"
+
+/** `"brand" | "globals" | "module" | "fragment" | "css"` for a stylesheet path. */
+export function fileKind(file: string | undefined): "brand" | "globals" | "module" | "fragment" | "css" {
   const path = normalize(file)
   if (path === BRAND_FILE || path.endsWith(`/${BRAND_FILE}`)) return "brand"
   const base = path.slice(path.lastIndexOf("/") + 1)
   if (base === "globals.css") return "globals"
   if (base.endsWith(".module.css")) return "module"
+  if (base.endsWith(REGION_SUFFIX)) return "fragment"
   return "css"
+}
+
+/** True for a stylesheet the app owns inside a Fragment region (`*.fragment.css`): the look rules do not judge it. */
+export const isFragmentKind = (kind: string): boolean => kind === "fragment"
+
+/** The kebab name of a region stylesheet (`site-hero` of `site-hero.fragment.css`), or null when the file is no region stylesheet. */
+export const regionNameOf = (file: string | undefined): string | null => {
+  const path = normalize(file)
+  const base = path.slice(path.lastIndexOf("/") + 1)
+  return base.endsWith(REGION_SUFFIX) ? base.slice(0, -REGION_SUFFIX.length) : null
 }
 
 /** The file of a postcss root, or "" for code linted without a name. */

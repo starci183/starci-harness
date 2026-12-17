@@ -23,6 +23,13 @@ config file holds no repository choice. Any other option throws. The config it r
 `stylelint-disable` comment switches nothing off) and no `ignoreFiles`. `assertEveryRuleOn(config)` throws when a config
 turns a rule off, downgrades it, omits it, ignores a file or honours inline disables; call it on a config you extended.
 
+## Fragment stylesheets
+
+A `*.fragment.css` file is the app's own CSS of a Grammar `<Fragment reason>` region (`contexts/ui/components/fragment.md`); nothing of it goes into `globals.css`.
+On it the **look rules do not run** (`token-only`, `raw-brand-value`, `no-apply-raw`, `radius-role`, `breakpoint-scale`, `spacing-scale`, `no-class-selector`), and
+the **integrity rules do** (`no-important`, `no-inline-lint-config`, `no-token-redefinition`, `no-grammar-private-token`, `source-resolves`, `no-css-module`), plus
+`starci/fragment-scope`, which keeps the file inside its region by name. `globals.css` keeps its shape (`globals-shape`).
+
 ## The law
 
 Colour values exist only in `modules/brand/brand.css`, on HeroUI's tokens, which the app sets in whichever mode it chooses. Everywhere else CSS uses the grammar's tokens.
@@ -40,6 +47,7 @@ Colour values exist only in `modules/brand/brand.css`, on HeroUI's tokens, which
 | `starci/theme-layer-shape` | `brand.css` with a selector other than a light or dark scope (`:root`, `.light`, `.dark`, `[data-theme]`; a compound `:root, .light, .dark` is both), a non-token property, or a token that neither HeroUI nor the grammar publishes. It judges the file's shape and never a colour: no contrast, no pairing of light and dark. |
 | `starci/no-inline-lint-config` | `stylelint-disable`, `-enable` and `-disable-next-line` comments. |
 | `starci/no-css-module` | Any `*.module.css`. |
+| `starci/fragment-scope` | In a Fragment stylesheet (`<kebab-name>.fragment.css`, the app-wide one `src/app/site.fragment.css`): a top-level selector that does not start with a class named after the file (`site-hero.fragment.css` allows `.site-hero`, `.site-hero-art`), an `@keyframes`, `@property` or custom property without that prefix, `:root`, `html`, `body`, a Grammar stamp (`[data-grammar-*]`, `[data-starci-*]`, `[data-slot]`) and a Grammar-owned class (`.starci-*`, `.grammar-*`, `.offset-pop-*`) anywhere in a selector. |
 | `starci/no-class-selector` | A class selector in a plain app stylesheet (`globals.css`, `brand.css` have their own shape rules). |
 | `starci/breakpoint-scale` | A width in `@media` that is not on the grammar's scale (rem, or px at 16px to the rem). |
 | `starci/spacing-scale` | A padding, margin, gap or scroll inset (and a custom property carrying one) whose length is off the spacing scale 0 4 8 12 24 32 (rem, or px at 16px to the rem; a 1px or 2px line passes), or fluid (`clamp()`, a viewport unit). Its spec also judges every `@starci/grammar` stylesheet (finding `FE_SPACING_OFF_SCALE`). |

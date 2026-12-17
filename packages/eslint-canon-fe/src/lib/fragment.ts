@@ -11,8 +11,8 @@
  * - An import (`import { ReactFlow } from "@xyflow/react"`) whose every use sits inside Fragment: the import line is at the top of the
  *   file, but the library is used only there, so it is not judged either. A binding with no use, a side-effect import or a use
  *   outside Fragment keeps the import judged.
- * - A same-file helper that only Fragment reaches: a top-level function or component that is not exported and whose every use is
- *   inside Fragment (or inside another such helper). Its body is Fragment code, so a graph canvas written as a small component and
+ * - A same-file helper that only Fragment reaches: a top-level function, component or `const` value (a class-name string, a `cn(...)` call, an
+ *   object or array of class names) that is not exported and whose every use is inside Fragment (or inside another such helper). Its body is Fragment code, so a graph canvas written as a small component and
  *   rendered as `<Fragment reason="..."><Canvas /></Fragment>` may call the library's hooks.
  *
  * WHICH `Fragment`. The element is recognised only when it is the `Fragment` export of `@starci/grammar`, through the local alias
@@ -98,7 +98,8 @@ const privateCandidates = (program: TSESTree.Program): { readonly name: string; 
     for (const declarator of statement.declarations) {
       const init = declarator.init
       if (declarator.id.type !== "Identifier" || init === null || init === undefined) continue
-      if (init.type === "ArrowFunctionExpression" || init.type === "FunctionExpression" || isComponentWrapper(init)) found.push({ name: declarator.id.name, node: statement })
+      // a function, a component wrapper, or a value (a class-name string, a `cn(...)` call, an object or array of them) that no other file can read
+      if (statement.kind === "const" || init.type === "ArrowFunctionExpression" || init.type === "FunctionExpression" || isComponentWrapper(init)) found.push({ name: declarator.id.name, node: statement })
     }
   }
   return found

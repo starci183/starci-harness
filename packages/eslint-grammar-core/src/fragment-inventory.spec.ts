@@ -65,3 +65,18 @@ test("the Grammar's Fragment is followed through its alias; React's Fragment and
   assert.deepEqual(fragmentUsesOf(aliased, "a.tsx").map(({ line, reason }) => ({ line, reason })), [{ line: 3, reason: "graph" }])
   assert.deepEqual(fragmentUsesOf("import { Fragment } from \"react\"\nexport const A = () => <Fragment reason=\"x\" />", "a.tsx"), [])
 })
+
+test("each region lists the *.fragment.css files its module imports, relative to the scanned root", () => {
+  const source = [
+    "import { Fragment } from \"@starci/grammar\"",
+    "import \"./site-hero.fragment.css\"",
+    "import \"../site/site-art.fragment.css?inline\"",
+    "import \"./plain.css\"",
+    "import \"@/components/site/other.fragment.css\"",
+    "export const A = () => <Fragment reason=\"hero art\" />",
+  ].join("\n")
+  const [use] = fragmentUsesOf(source, "src/components/hero/Hero.tsx")
+  assert.deepEqual(use?.stylesheets, ["@/components/site/other.fragment.css", "src/components/hero/site-hero.fragment.css", "src/components/site/site-art.fragment.css"])
+  assert.deepEqual(fragmentUsesOf(SOURCE, "a.tsx").map((entry) => entry.stylesheets), [[], [], []])
+  assert.match(formatFragmentInventory(fragmentUsesOf(source, "src/components/hero/Hero.tsx")), /"hero art" {2}css: @\/components\/site\/other\.fragment\.css, src\/components\/hero\/site-hero\.fragment\.css, src\/components\/site\/site-art\.fragment\.css/u)
+})

@@ -25,4 +25,5 @@ export const rawBrandValue = makeRule(
       if (raw) report(decl, raw.kind, [raw.value, decl.prop], { word: raw.value.replace(/\(\.\.\.\)$/, "(") })
     })
   },
+  { look: true },
 )

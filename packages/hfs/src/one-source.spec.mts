@@ -82,6 +82,19 @@ const APP: Record<string, string> = {
     assert.match(findings[0]?.message ?? '', /R446/u);
   });
 
+  test(`FE_GLOBALS_NOT_ONE: a Fragment stylesheet is no second global sheet; any other extra stylesheet still is`, () => {
+    const fragment = repoOf({
+      ...APP,
+      'apps/web/src/app/site.fragment.css': '.site-float { display: flex; }\n',
+      'apps/web/src/app/[locale]/layout.tsx': 'import "../globals.css"\nimport "../site.fragment.css"\nexport default () => null\n',
+      'apps/web/src/components/site/site-hero.fragment.css': '.site-hero { display: flex; }\n',
+      'apps/web/src/components/site/SiteHero.tsx': 'import "./site-hero.fragment.css"\nexport const SiteHero = () => null\n',
+    });
+    assert.deepEqual(globalsOneFindings({ files: fragment.files, repoRoot: fragment.root, repo: fe }), []);
+    const other = repoOf({ ...APP, 'apps/web/src/app/site.css': '.a { display: flex; }\n', 'apps/web/src/components/site/fragment.css': '.a { display: flex; }\n' });
+    assert.deepEqual(globalsOneFindings({ files: other.files, repoRoot: other.root, repo: fe }).map((f) => f.path), ['apps/web/src/app/site.css', 'apps/web/src/components/site/fragment.css']);
+  });
+
   test(`FE_GLOBALS_IMPORTS_MISSING: the one globals imports the Grammar stylesheet and the brand file, and exists`, () => {
     const noBrand = repoOf({ ...APP, 'apps/web/src/app/globals.css': '@import "tailwindcss";\n@import "@starci/grammar/common.css";\n' });
     assert.deepEqual(globalsOneFindings({ files: noBrand.files, repoRoot: noBrand.root, repo: fe }).map((f) => f.code), ['FE_GLOBALS_IMPORTS_MISSING']);

@@ -495,7 +495,7 @@ roles:
     states: []
     grammarMayChange: ["nothing: it adds no paint, inset or radius"]
     dna: [DNA-COMMON-FRAGMENT-REASON, DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
-    lint: [starci-grammar/fragment-has-reason, starci-grammar/no-graph-or-animation-library, starci-grammar/ext-boundary, starci-fe/fragment-only-library]
+    lint: [starci-grammar/fragment-has-reason, starci-grammar/no-graph-or-animation-library, starci-grammar/ext-boundary, starci-fe/fragment-only-library, starci-fe/fragment-css-import]
 
   - id: message-status
     ui: ui/components/message-bubble.md
