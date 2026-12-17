@@ -6,6 +6,7 @@ Versioned history starts at beta; earlier history is in git.
 
 - R446 (`FE_GLOBALS_NOT_ONE`) lets a Fragment stylesheet, `<kebab-name>.fragment.css`, through: it is the app's own CSS of a Grammar Fragment region, not a second global sheet. Any other extra stylesheet is still refused.
 - The bundled canon pins name `@starci/eslint-canon-fe@9.22.14`, `@starci/eslint-grammar-core@0.64.12` and `@starci/stylelint-canon@2.9.16`.
+- The bundled rule catalog lists `fragment-scope` among the R61 enforcers.
 
 ## 6.18.4 - 2026-12-17
 
