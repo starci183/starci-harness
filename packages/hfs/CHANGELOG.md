@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.3 - 2026-12-17
+
+- Extra package entries (FE-FOLDER-5): a UI package may declare `"./<name>"` in `exports` and write it as `src/entries/<name>.ts`. `frontend-source-layout` (FE_SOURCE_LAYOUT_INVALID) accepts exactly the declared entry files there; `package-shape` (FE_PACKAGE_SHAPE) judges the key, its `./dist/entries/<name>` targets and the source file; the new machine check `server-safe-entry` (FE_ENTRY_REACHES_CLIENT, R55) refuses an entry whose runtime import chain reaches a hook-using, `createContext` or `"use client"` module.
+- The bundled canon pins name `@starci/eslint-canon-fe@9.22.12`.
+
 ## 6.18.2 - 2026-12-17
 
 - The bundled canon pins name `@starci/eslint-canon-be@3.28.20` (`PublicReason.PublicAsset`; `no-non-ascii-source` refuses a letter written as a Unicode escape).

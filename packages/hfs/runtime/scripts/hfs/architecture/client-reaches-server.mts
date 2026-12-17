@@ -51,7 +51,7 @@ const SERVER_MODULES = new Set(['server-only', 'next/headers', 'next/server', 'n
 const NODE_BUILTINS = new Set<string | undefined>(builtinModules.map(name => name.replace(/^node:/u, '').split('/')[0]));
 
 const isServerSpecifier = (specifier: string): boolean => SERVER_MODULES.has(specifier) || specifier.startsWith('node:') || NODE_BUILTINS.has(specifier.split('/')[0]);
-const isClientEntry = (ts: TypeScriptApi, file: GraphFile): boolean => {
+export const isClientEntry = (ts: TypeScriptApi, file: GraphFile): boolean => {
   for (const statement of file.sourceFile.statements) {
     if (!ts.isExpressionStatement(statement) || !ts.isStringLiteral(statement.expression)) return false;
     if (statement.expression.text === 'use client') return true;

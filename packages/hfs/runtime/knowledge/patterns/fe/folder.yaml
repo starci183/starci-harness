@@ -359,9 +359,17 @@ rules:
       - id: case-3
         when: "Grammar built-output proof (runtime package)"
         write: "common/index.test.mjs, core/index.test.mjs, package-boundary.test.mjs (node:test against dist/)"
+      - id: case-4
+        when: "A package needs a second public entry beside src/index.ts (a server-safe subset a Server Component imports without the hook code of the root barrel)"
+        write: >
+          src/entries/<name>.ts, one file per entry, re-exporting only server-safe modules (no hook, no createContext, no "use client", through any runtime
+          import chain), declared in package.json exports as "./<name>": { "types": "./dist/entries/<name>.d.ts", "default": "./dist/entries/<name>.js" }.
+          It never hides in a tier folder (frames/, composites/): FE_SOURCE_LAYOUT_INVALID accepts exactly the declared entry files there,
+          FE_PACKAGE_SHAPE judges the exports key and FE_ENTRY_REACHES_CLIENT the reach.
     verification:
       automated:
         - FE_PACKAGE_SHAPE
+        - FE_ENTRY_REACHES_CLIENT
       manual:
         - Verify public app imports use @starci/grammar/common and installed exports, never the package root.
     relatedExamples: []
