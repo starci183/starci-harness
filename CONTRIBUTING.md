@@ -208,7 +208,7 @@ Commit with hooks, in small commits whose message says what the change does.
 Main is pushed right after a green wave round ([contexts/authority/wave.md](contexts/authority/wave.md)) with
 `starci release push --execute` (dry without it; it refuses a dirty tree, a non fast-forward and a secret in the pushed range). In this repository it also
 runs the light gates CI refuses on, locally and in the dry run: the plan judgement of CI's publish step against the base CI would use
-(`RELEASE_VERSION_NOT_BUMPED`, `RELEASE_DEPENDENCY_SKEW`, `RELEASE_DEPENDENCY_UNPUBLISHED`, `RELEASE_PEER_RANGE_EXCLUDES_PIN`) and the contexts anchors
+(`RELEASE_VERSION_NOT_BUMPED`, `RELEASE_DEPENDENCY_SKEW`, `RELEASE_DEPENDENCY_UNPUBLISHED`, `RELEASE_PEER_RANGE_EXCLUDES_PIN`, `RELEASE_PUBLISH_SHAPE`: a publishable package requires no `file:`/`link:`/`workspace:` specifier and no private sibling, so a link between siblings lives in `devDependencies` beside a real semver range in `peerDependencies`/`dependencies`; `release publish` also refuses `RELEASE_SIBLING_NOT_IN_TRAIN`, a run that names a package and leaves out a sibling it requires that npm does not serve yet) and the contexts anchors
 (`PUSH_ANCHORS_RED`: `contexts anchor` with no id) (`cli/src/core/release/push-gate.ts`). The specs of a package stay CI's. CI judges
 everything else.
 
