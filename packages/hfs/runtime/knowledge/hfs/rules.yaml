@@ -976,7 +976,7 @@ rules:
 
   - id: R55
     code: "FE_CLIENT_BOUNDARY"
-    law: "Server first; `\"use client\"` only where allowed; a package's server-safe entry (`src/entries/<name>.ts`, FE-FOLDER-5) reaches no hook-using, `createContext` or `\"use client\"` module through any runtime import chain."
+    law: "Server first; `\"use client\"` only where allowed; a package's server-safe entry (`src/entries/<name>.ts`, FE-FOLDER-5) may re-export a `\"use client\"` module (a legal boundary, not entered) but only its components and types, and reaches no module, without crossing such a boundary, that calls a hook or `createContext` or re-exports a hook."
     kinds: [lint]
     gates: ["pre-commit", "settle", "land", "ci"]
     failureCodes: ["FE_CLIENT_BOUNDARY", "FE_CLIENT_SERVER_IMPORT", "FE_CLIENT_REACHES_SERVER", "FE_ENTRY_REACHES_CLIENT", "FE_SERVER_ONLY_MARK", "FE_STORAGE_OUTSIDE_MODULES", "FE_DANGEROUS_HTML"]

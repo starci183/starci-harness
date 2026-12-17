@@ -42,10 +42,15 @@ Route files, page and layout owners and pure halves are server components; `"use
 Why: a client layout ships its whole subtree and catalog to every page, and a server module reached from the client
 breaks the build or leaks a secret.
 
-A package entry declared in `exports` (`src/entries/<name>.ts`, [folder.md](folder.md) FE-FOLDER-5) is server-safe by definition: through
-any runtime import chain (a type-only import vanishes at build and does not count) it reaches no module that calls a hook or
-`createContext`, re-exports a hook or opens with `"use client"`. The finding sits on the entry and names the chain to the module. A name
-that needs a hook stays in the root barrel, which the Server Component does not import.
+A package entry declared in `exports` (`src/entries/<name>.ts`, [folder.md](folder.md) FE-FOLDER-5) is server-safe by definition. A module
+that opens with `"use client"` is a legal boundary: a Server Component may import and render it, it becomes a client reference, so the entry
+may re-export its components and types and the check stops there without looking inside. Through any runtime import chain (a type-only
+import vanishes at build and does not count) the entry reaches no module, **without crossing such a boundary**, that calls a hook or
+`createContext` or re-exports a hook, and it re-exports no non-component value of a `"use client"` module (a plain function, constant
+or class: a server caller cannot call a client reference, as `nivoIconSource` could not). A component is a PascalCase function, call or
+identifier, or any function that returns JSX; the check does not follow a name imported first and exported after, or a namespace
+re-export. The finding sits on the entry and names the chain to the module. A name that needs a hook stays in the root barrel, which the
+Server Component does not import, or behind a `"use client"` component.
 
 Enforced by: R55 (`use-client-only-at-boundary`, `client-no-server-import`, `server-module-marks-server-only`,
 `client-reaches-server`, `server-safe-entry`), R369 (`directive-first`).

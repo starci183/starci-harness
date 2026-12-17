@@ -73,7 +73,7 @@ export const LINT_ENFORCERS: readonly LintEnforcer[] = Object.freeze([
   enforcer('route-files-thin', FE, ['FE_ROUTE_FILES_THIN'], 'A route file only mounts one feature owner.'),
   enforcer('route-adapter', FE, ['FE_ROUTE_ONE_PAGE', 'FE_ROUTE_DRAWING_DECISION', 'FE_ROUTE_CLIENT_BOUNDARY', 'FE_ROUTE_CLIENT_HOOK', 'FE_ROUTE_DEFAULT_EXPORT'], 'A page route is a server adapter that mounts one pages-tier component.'),
   enforcer('client-reaches-server', FE, ['FE_CLIENT_REACHES_SERVER'], 'Client code never reaches server-only code through any import chain.'),
-  enforcer('server-safe-entry', FE, ['FE_ENTRY_REACHES_CLIENT'], 'A server-safe package entry (src/entries/<name>.ts) reaches no hook-using module and no "use client" module through any import chain.'),
+  enforcer('server-safe-entry', FE, ['FE_ENTRY_REACHES_CLIENT'], 'A server-safe package entry (src/entries/<name>.ts) reaches no hook-using module, no createContext and no non-component value of a "use client" module through any import chain; a "use client" module is a legal boundary the walk does not enter.'),
   enforcer('hooks-are-hooks', FE, ['FE_HOOKS_ARE_HOOKS'], 'A hooks folder holds hooks only, one shared file per domain.'),
   enforcer('hook-location', FE, ['FE_CUSTOM_HOOK_LOCATION', 'FE_BLOCK_PRODUCT_HOOK_DEFINITION', 'FE_COMPONENT_DEEP_HOOK_IMPORT'], 'A custom hook is defined in the hooks folder and imported through its entry.'),
   enforcer('connection-map', BE, ['BE_CONNECTION_DUPLICATE'], 'Each database connection is declared once and matches the connection map.'),

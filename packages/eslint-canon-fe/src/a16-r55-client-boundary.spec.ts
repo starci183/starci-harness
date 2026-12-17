@@ -113,7 +113,7 @@ test(`R55: valid runtime and type-only client graphs reject a transitive server 
   });
 });
 
-test(`R55: a server-safe package entry reaches no hook-using module and no use client module`, (t) => {
+test(`R55: a server-safe package entry reaches no hook-using module, no createContext and no value passed through a use client boundary`, (t) => {
   const fixture = projectFixture({ profile: 'fe', files: PACKAGE_ENTRY_FILES, declaration: PACKAGE_ENTRY_DECLARATION });
   t.after(fixture.cleanup);
   const file = (rel: string) => ({ filename: fixture.at(rel), code: PACKAGE_ENTRY_FILES[rel] ?? '' });
@@ -123,16 +123,23 @@ test(`R55: a server-safe package entry reaches no hook-using module and no use c
       // plain components, functions and a type-only re-export of a hook-using file
       file('packages/app-ui/src/entries/isomorphic.ts'),
       file('packages/app-ui/src/entries/type-only.ts'),
+      // a "use client" leaf is a legal boundary: its components and types may be re-exported, and the hook it imports is not looked at
+      file('packages/app-ui/src/entries/with-client.ts'),
+      file('packages/app-ui/src/entries/client-leaf.ts'),
+      // a nested chain: entry -> plain wrapper -> "use client" leaf -> hook-using composite
+      file('packages/app-ui/src/entries/client-chain.ts'),
       // the files the entries reach are not entries; the root barrel is judged by no one
       file('packages/app-ui/src/index.ts'),
       file('apps/web/src/app/page.tsx'),
     ],
     invalid: [
       refused('packages/app-ui/src/entries/with-hook.ts', /calls useState/),
-      refused('packages/app-ui/src/entries/with-client.ts', /use client/),
+      // a plain value of a "use client" module reaches a Server Component as a client reference it cannot call
+      refused('packages/app-ui/src/entries/client-value.ts', /re-exports markSource, a non-component value of the "use client" module/),
+      refused('packages/app-ui/src/entries/client-star.ts', /re-exports markSource, a non-component value of the "use client" module/),
       refused('packages/app-ui/src/entries/with-context.ts', /calls createContext/),
-      // multi-hop: the root barrel carries the hook-using composite and the client leaf, one finding for each
-      refused('packages/app-ui/src/entries/via-root.ts', /composites\/Hooked.*calls useState.*via-root\.ts -> .*src\/index\.ts -> .*composites\/Hooked/, /leaves\/Marked.*use client.*src\/index\.ts -> .*leaves\/Marked/),
+      // multi-hop: the root barrel carries the hook-using composite (reached without a boundary) and the client leaf (a boundary: no finding)
+      refused('packages/app-ui/src/entries/via-root.ts', /composites\/Hooked.*calls useState.*via-root\.ts -> .*src\/index\.ts -> .*composites\/Hooked/),
       // a hook re-exported from a vendor module
       refused('packages/app-ui/src/entries/hook-export.ts', /re-exports the hook useRouter/),
     ],

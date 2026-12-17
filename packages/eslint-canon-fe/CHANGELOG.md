@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.13 - 2026-12-17
+
+- `server-safe-entry` (R55, `FE_ENTRY_REACHES_CLIENT`) treats `"use client"` as a legal boundary: an entry may re-export a `"use client"` module and the walk does not look inside it. It refuses a hook, `createContext` or a re-exported hook reached without crossing a boundary, and a non-component value re-exported from a `"use client"` module. Reads the machine of `@starci/hfs@6.18.4`.
+
 ## 9.22.12 - 2026-12-17
 
 - `frontend-source-layout` accepts a package's declared entry files `src/entries/<name>.ts` (FE-FOLDER-5) and nothing else beside the tier folders; the new rule `server-safe-entry` (R55, `FE_ENTRY_REACHES_CLIENT`) refuses an entry that reaches a hook-using, `createContext` or `"use client"` module. Both read the machine of `@starci/hfs@6.18.3`.

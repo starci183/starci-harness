@@ -90,7 +90,7 @@ to be a unit, and the next author cannot find it by its path.
 - When an app imports a package only for plain functions, constants, types or server-renderable components and the root barrel poisons
   the server graph → add `src/entries/isomorphic.ts` re-exporting those names and the `"./isomorphic"` key, then import
   `<package>/isomorphic`.
-- When an entry must also hold a hook-using composite → it is not server-safe; leave that name to the root barrel.
+- When an entry must also hold a hook-using composite → it is not server-safe unless the composite sits behind a `"use client"` module (a legal boundary, re-export its component); leave a bare hook-using name to the root barrel.
 
 ```json
 {

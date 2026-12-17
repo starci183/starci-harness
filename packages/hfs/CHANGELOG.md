@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.4 - 2026-12-17
+
+- `server-safe-entry` (FE_ENTRY_REACHES_CLIENT, R55) no longer refuses a `"use client"` module: that directive is a legal boundary a Server Component may render, so an entry may re-export its components and the walk stops there. It now refuses a hook call, `createContext` or a re-exported hook in a module reached without crossing a boundary, and a re-export of a non-component value (a plain function, constant or class) of a `"use client"` module, which a server caller receives as a client reference it cannot call.
+- The bundled canon pins name `@starci/eslint-canon-fe@9.22.13`.
+
 ## 6.18.3 - 2026-12-17
 
 - Extra package entries (FE-FOLDER-5): a UI package may declare `"./<name>"` in `exports` and write it as `src/entries/<name>.ts`. `frontend-source-layout` (FE_SOURCE_LAYOUT_INVALID) accepts exactly the declared entry files there; `package-shape` (FE_PACKAGE_SHAPE) judges the key, its `./dist/entries/<name>` targets and the source file; the new machine check `server-safe-entry` (FE_ENTRY_REACHES_CLIENT, R55) refuses an entry whose runtime import chain reaches a hook-using, `createContext` or `"use client"` module.
