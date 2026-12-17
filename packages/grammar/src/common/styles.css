@@ -1031,7 +1031,7 @@
      * Page chrome="document": a long scrolling document (a public site page, a landing). The body is as tall as its content (no fill box, no measure,
      * no height), never clips and has no gutter and no block padding, so the document scrolls and its sections own their own measure. The goal is the
      * layout of the same children with no Page at all:
-     *  - a page with no band and no trail draws no box (the page and its body are `display: contents`; a body that is a tabpanel stays a plain block),
+     *  - a page with no band and no trail draws no box (the page and its body are `display: contents`; only a plain wrapper with no role, no landmark tag and no aria name is `contents`, because `display: contents` drops semantics from the accessibility tree in some WebKit; a body with any of them stays a neutral block),
      *    so its children are laid out as direct children of the region;
      *  - under a band or the trail alone the page is one column, the body one region step below the band, sticky band and trail as in every page.
      * The one box a document page adds is the body block under a band (full width, no padding, margin or clip), and the page block around it.
@@ -1054,7 +1054,7 @@
         isolation: auto;
     }
 
-    .starci-core-page[data-grammar-page-chrome="document"][data-grammar-page-header="false"]:not([data-grammar-page-trail="true"]) > .starci-core-page-body:not([role="tabpanel"]) {
+    .starci-core-page[data-grammar-page-chrome="document"][data-grammar-page-header="false"]:not([data-grammar-page-trail="true"]) > .starci-core-page-body:not([role]):not([aria-label]):not([aria-labelledby]) {
         display: contents;
     }
 

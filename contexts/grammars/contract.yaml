@@ -2138,7 +2138,7 @@ mustKeep:
       followUp: "a Page body clips overflow-x (clip, not visible) in the breadcrumbs and bleed-band stories"
     - id: DNA-COMMON-PAGE-DOCUMENT-BODY
       role: page
-      law: A document page is a scrolling document; its body is as tall as its content, keeps no inline gutter and no block padding, and never clips, so the document scrolls and nothing of a long page is cut.
+      law: "A document page is a scrolling document; its body is as tall as its content, keeps no inline gutter and no block padding, and never clips, so the document scrolls and nothing of a long page is cut. Only a plain wrapper with no role, no landmark tag and no aria name may be `display: contents` (a page with no band and no trail); an element that has any of them renders as a neutral block (`display: block`, no height, no padding, `overflow: visible`), because `display: contents` drops semantics from the accessibility tree in some WebKit."
       measure:
         kind: style
         select: '[data-component="Page"][data-grammar-page-chrome="document"] > [data-grammar-page-body]'
