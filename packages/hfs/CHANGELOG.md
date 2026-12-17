@@ -5,8 +5,6 @@ Versioned history starts at beta; earlier history is in git.
 ## 6.18.8 - 2026-12-17
 
 - The generated CLI catalog lists `starci check publish-shape` (and the verbs it was behind on): a publishable package ships no `file:`/`link:`/`workspace:` specifier in `dependencies` or `peerDependencies` and requires no private sibling.
-- The bundled canon pins name `@starci/grammar@0.64.78` and `@starci/gallery@0.1.31`.
-
 ## 6.18.7 - 2026-12-17
 
 - The bundled canon pins name `@starci/eslint-grammar-common@0.64.1`, `@starci/eslint-grammar-core@0.64.14`, `@starci/eslint-grammar-offset-pop@0.64.4`, `@starci/eslint-canon-fe@9.22.16` and `@starci/stylelint-canon@2.9.17`.
