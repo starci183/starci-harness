@@ -1,3 +1,3 @@
 /** Shared selected-export parser; app-shell and Page proofs use the same owner graph. */
-export { importedHeader, parsedSource, headerProofs } from "@starci/eslint-canon-fe/lib/owner-source.mjs"
-export type { Owner } from "@starci/eslint-canon-fe/lib/owner-source.mjs"
+export { importedHeader, parsedSource, headerProofs } from "../shared/owner-source.ts"
+export type { Owner } from "../shared/owner-source.ts"

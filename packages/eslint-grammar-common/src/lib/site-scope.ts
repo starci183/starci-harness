@@ -1,4 +1,4 @@
-import { hfsOf } from "@starci/eslint-canon-fe/lib/hfs.mjs"
+import { hfsOf } from "../shared/hfs.ts"
 import type { ReaderContext } from "./types.ts"
 
 /**

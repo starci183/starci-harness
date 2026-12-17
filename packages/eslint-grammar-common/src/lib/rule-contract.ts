@@ -11,7 +11,7 @@ export const RULE_OWNERSHIP = "knowledge/patterns/fe/index.yaml#FE-RULE-OWNERSHI
  */
 export const defineRule = (definition: RuleDefinition): Rule.RuleModule => ({
   meta: definition.meta,
-  create: (context) => definition.create(context as Context) as Rule.RuleListener,
+  create: (context) => definition.create(context as unknown as Context) as Rule.RuleListener,
 })
 
 /** Attach the governing ownership rule and the rule's behavioral source without changing enforcement. */

@@ -28,7 +28,7 @@ turns a rule off, downgrades it, omits it, ignores a file or honours inline disa
 A `*.fragment.css` file is the app's own CSS of a Grammar `<Fragment reason>` region (`contexts/ui/components/fragment.md`); nothing of it goes into `globals.css`.
 On it the **look rules do not run** (`token-only`, `raw-brand-value`, `no-apply-raw`, `radius-role`, `breakpoint-scale`, `spacing-scale`, `no-class-selector`), and
 the **integrity rules do** (`no-important`, `no-inline-lint-config`, `no-token-redefinition`, `no-grammar-private-token`, `source-resolves`, `no-css-module`), plus
-`starci/fragment-scope`, which keeps the file inside its region by name. `globals.css` keeps its shape (`globals-shape`).
+`starci/fragment-scope`, which keeps the file inside its region by name. `globals.css` keeps its shape (`globals-shape`). The Grammar names it refuses (the `[data-grammar-*]`, `[data-starci-*]`, `[data-slot]` stamps, the `.starci-*`, `.grammar-*`, `.offset-pop-*` classes) and the family token prefixes of the vocabulary are read from the family registry of `@starci/eslint-grammar-common/families`, the one list the Fragment region detection reads too.
 
 ## The law
 

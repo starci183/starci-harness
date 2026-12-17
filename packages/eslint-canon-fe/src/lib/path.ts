@@ -1,2 +1,2 @@
-/** Forward-slash form of a filename, so Windows paths compare like every other path. */
-export const normalizePath = (filename: unknown): string => String(filename || "").replace(/\\/g, "/")
+/** Re-exported from the Common Grammar lint (@starci/eslint-grammar-common): the shared readers live there, and the canon imports them. */
+export * from "@starci/eslint-grammar-common/lib/path.mjs"

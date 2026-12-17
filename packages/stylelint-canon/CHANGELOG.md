@@ -13,6 +13,9 @@ Versioned history starts at beta; earlier history is in git.
     package's brand.css) is refused. Reading one with `var()` is free.
   - `loadAppTokens` adds the declared palette's names, so `token-only` and `no-apply-raw` resolve a `var()` of one and still refuse a mistyped name.
   - HeroUI and Grammar tokens are unchanged: `starci/no-token-redefinition` still refuses them outside brand.css.
+## 2.9.17 - 2026-12-17
+
+- The Grammar names are one list: `fragment-scope` (stamps, class namespaces) and the token vocabulary (`FAMILY_PREFIXES`) read the family registry of `@starci/eslint-grammar-common/families`, which this package now peers (`~0.64.0`). No rule or level changed.
 
 ## 2.9.16 - 2026-12-17
 

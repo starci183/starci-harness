@@ -34,10 +34,12 @@
     "node": ">=22.13.0"
   },
   "peerDependencies": {
-    "stylelint": ">=17",
-    "postcss-value-parser": ">=4"
+    "@starci/eslint-grammar-common": "~0.64.0",
+    "postcss-value-parser": ">=4",
+    "stylelint": ">=17"
   },
   "devDependencies": {
+    "@starci/eslint-grammar-common": "file:../eslint-grammar-common",
     "@starci/tsconfig": "file:../tsconfig",
     "@types/node": "24.19.2",
     "postcss": "8.5.28",

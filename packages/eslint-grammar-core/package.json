@@ -1,6 +1,6 @@
 {
   "name": "@starci/eslint-grammar-core",
-  "version": "0.64.13",
+  "version": "0.64.14",
   "description": "The core Grammar's lint: Common's checks with the core family selected. The core grammar adds no rule of its own; its paint is its sheets and tokens.",
   "keywords": [
     "eslint",

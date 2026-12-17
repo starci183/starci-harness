@@ -2,9 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 6.18.7 - 2026-12-18
+## 6.18.8 - 2026-12-18
 
 - R61 names the new stylelint rule `palette-owner`: a brand package may publish an app palette under the prefix its `package.json` declares (`starci.brand.prefix`), defined only in its own brand.css as colours. The bundled canon pins name `@starci/stylelint-canon@2.10.0`.
+## 6.18.7 - 2026-12-17
+
+- The bundled canon pins name `@starci/eslint-grammar-common@0.64.1`, `@starci/eslint-grammar-core@0.64.14`, `@starci/eslint-grammar-offset-pop@0.64.4`, `@starci/eslint-canon-fe@9.22.16` and `@starci/stylelint-canon@2.9.17`.
 
 ## 6.18.6 - 2026-12-17
 
