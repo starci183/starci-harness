@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.2.1 - 2026-12-17
+
+- Require `@starci/common@1.0.4`.
+
 ## 0.2.0 - 2026-12-17
 
 - `KubernetesJobs.watch(options, handler)`: a watch of the package's Jobs (list then watch from the list's resource version, bookmarks, reconnect with capped and jittered backoff, re-list and diff on 410 Gone) delivering `added`, `changed`, `finished` (once per Job per watch) and `removed`, with per-Job ordered handler calls, `onError`, `state()` and an idempotent `stop()`; the module stops every watch on destroy.

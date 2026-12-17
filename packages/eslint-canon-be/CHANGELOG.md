@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.28.18 - 2026-12-17
+
+- `empty-options-type` (R45): an exported options type of a `*.options.ts` that is `Record<string, never>`, a written-out `Record<never, never>` or an empty interface is `EmptyOptions` from `@starci/common`; the autofix rewrites the declaration and adds the type import.
+- The `module-registration` message names `EmptyOptions` for a module with no options.
+
 ## 3.28.17 - 2026-12-17
 
 - Align `@starci/hfs` dependency range to `~6.18.0` for the `.mts` extension/script clean cut and narrowed `context-owner` `AuthGuard`/`CredentialGuard` check.

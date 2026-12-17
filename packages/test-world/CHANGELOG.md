@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.2.5 - 2026-12-17
+
+- Require `@starci/common@1.0.4`.
+
 ## 2.2.4 - 2026-12-16
 
 - Require `@nestjs/common`, `@nestjs/core`, and `@nestjs/cqrs` `^11.0.0` as peer dependencies and align dev `eslint` to `10.17.0`.

@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.2.1 - 2026-12-17
+
+- Require `@starci/common@1.0.4`.
+
 ## 0.2.0 - 2026-12-17
 
 - `SwarmJobs.watch(options, handler)` over `GET /events`: typed `added`, `changed`, `finished` (once per job) and `removed` events for this package's jobs, first list then the stream from just before it, re-reads on service events and on a timer (tasks emit no events), reconnect with capped exponential backoff and jitter and a list after every gap, handler errors to `onError` as `SWARM_HANDLER_FAILED`, per-job ordered calls, `stop()` and `state()`; the module stops every watch at application shutdown.
