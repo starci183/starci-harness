@@ -894,7 +894,7 @@ rules:
     covers: code/be-connection-duplicate
   - id: R85
     code: BE_RAW_INJECT
-    law: Every injected infrastructure dependency arrives through a zero-argument `Inject<Thing>()` over an exported `unique symbol` token, with port parameters named as `ruleParams.be.paramNames` gives.
+    law: Every injected infrastructure dependency arrives through a zero-argument `Inject<Thing>()` over an exported `unique symbol` token, with port parameters named as `ruleParams.be.paramNames` gives; a constructor cycle is broken only with `LazyRef` / `@InjectLazy` of `@starci/nest-kit`, never with `ModuleRef`, a static, a module `let` or a forwarder.
     failureCodes:
       - BE_RAW_INJECT
     enforcers:

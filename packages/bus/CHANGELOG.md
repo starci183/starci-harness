@@ -2,7 +2,7 @@
 
 ## 0.1.1 - 2026-12-17
 
-- Require `@starci/common@1.0.4`.
+- Require `@starci/common@1.0.4` and `@starci/nest-kit@0.2.7`.
 
 ## 0.1.0
 

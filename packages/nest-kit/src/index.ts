@@ -37,3 +37,5 @@ export const defineCapabilityModule = <Options>(settings: CapabilitySettings = {
 
 export { classifyFailure } from "./failure.ts"
 export type { DomainErrorBase, FailureClass } from "./failure.ts"
+export { InjectLazy, LazyRef, LazyRefError, lazyProvider, lazyTokenOf } from "./lazy-ref.ts"
+export type { LazyRefRefusal } from "./lazy-ref.ts"

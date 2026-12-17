@@ -23,6 +23,38 @@ export const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN, OPTIONS_TYPE, ASYN
 | `defineConfigurableModule<Options>()` | a sub-module, feature, transport or cli group: `register` / `registerAsync`, never global |
 | `defineCapabilityModule<Options>(settings?)` | the representative module of a capability: the same plus the `isGlobal` extra (default `false`); `settings.optionsInjectionToken` names the options token |
 
+## Breaking a constructor cycle: `LazyRef`
+
+Two services that need each other cannot both take the other in their constructors. The one legal break (BE-INJECTION-4, R85) is a lazy handle: never `ModuleRef`, a static holder, a module `let` or a forwarder, which `no-module-ref` and `no-shared-mutable-state` refuse.
+
+```ts
+// room-messages.service.ts: the side that closes the cycle
+import { InjectLazy, lazyProvider } from "@starci/nest-kit"
+import type { LazyRef } from "@starci/nest-kit"
+
+@Injectable()
+export class RoomMessagesService {
+    constructor(@InjectLazy(WorkflowRoomPostedService) private readonly workflows: LazyRef<WorkflowRoomPostedService>) {}
+
+    async post(message: RoomMessage): Promise<void> {
+        await this.workflows.get().posted(message)
+    }
+}
+
+// the module that provides RoomMessagesService
+@Module({ providers: [RoomMessagesService, lazyProvider(WorkflowRoomPostedService)] })
+```
+
+The first `get()` resolves the token through the app's own `ModuleRef` with `{ strict: false }` and caches the instance on the handle, never in a static, so two apps built in one process each get their own instance. `get()` throws `LazyRefError` with `code`:
+
+| code | when |
+|---|---|
+| `too-early` | asked during construction (a constructor, a factory); ask from a method or `onApplicationBootstrap` |
+| `scoped` | the token is transient or request-scoped; a lazy handle holds one singleton |
+| `missing` | no provider of the app resolves the token |
+
+`lazyTokenOf(token)` names the provider token of the handle, for a test that builds the module by hand.
+
 ## Tests
 
 `npm test` typechecks, lints and runs the `node:test` specs under 100% line coverage.

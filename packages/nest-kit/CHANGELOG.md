@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.2.7 - 2026-12-17
+
+- `LazyRef<T>`, `@InjectLazy(token)` and `lazyProvider(token)`: the one legal way to break a constructor cycle. The handle resolves a singleton through the app's own `ModuleRef` (`{ strict: false }`) on its first `get()` and caches it on the instance, never in a static; it refuses `too-early` (during construction), `scoped` (a transient or request-scoped token) and `missing` (`LazyRefError`). `@nestjs/core` ^11 joins the peer dependencies.
+
 ## 0.2.6 - 2026-12-16
 
 - Align workspace toolchain pins (`eslint@10.17.0`) for release.

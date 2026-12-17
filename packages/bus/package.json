@@ -59,7 +59,7 @@
   },
   "dependencies": {
     "@starci/common": "1.0.4",
-    "@starci/nest-kit": "0.2.6",
+    "@starci/nest-kit": "0.2.7",
     "eventemitter2": "6.4.9",
     "nats": "2.29.3"
   },
