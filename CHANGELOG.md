@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 1.1.0-alpha.263 - 2026-12-18
 
+- Changed: the CLI requires @starci/hfs@6.18.9, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - The release check refuses a publish whose package shape or sibling set cannot be served (`RELEASE_PUBLISH_SHAPE`, `RELEASE_SIBLING_NOT_IN_TRAIN`).
 
 ## 1.1.0-alpha.262 - 2026-12-17
