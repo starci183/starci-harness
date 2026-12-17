@@ -5,6 +5,7 @@ import assert from "node:assert/strict"
 import test from "node:test"
 import { assertEveryRuleOn, plugins, ruleNames, rules, starciStylelintConfig, why } from "./index.ts"
 import type { StarciStylelintConfig } from "./index.ts"
+import { brandManifest, paletteRepo } from "./palette-repo.testing.ts"
 import { FILES, lint } from "./testing.ts"
 
 test("the config runs every rule of the canon at error and ignores inline disables", () => {
@@ -68,7 +69,9 @@ test("the config lints a clean stylesheet with no finding and no unknown-rule er
   assert.deepEqual(await lint('[data-state="open"] { color: var(--accent); padding: var(--spacing); }', FILES.css), [])
 })
 
-test("every rule fires through the factory config on a stylesheet that breaks it", async () => {
+test("every rule fires through the factory config on a stylesheet that breaks it", async (t) => {
+  const repo = paletteRepo({ "packages/brand/package.json": brandManifest("--nivo-") })
+  t.after(repo.dispose)
   const fired = new Set()
   const cases: [string, string | undefined][] = [
     [".a { color: white; }", undefined],
@@ -87,6 +90,7 @@ test("every rule fires through the factory config on a stylesheet that breaks it
     ["@import \"other.css\";", FILES.globals],
     ["[data-a] { gap: var(--grammar-row-gap, 0.375rem); }", FILES.css],
     [".a { color: red; }", "repo/src/components/site-hero.fragment.css"],
+    [":root { --nivo-agent-blue-soft: #fff; }", repo.at("apps/web/src/app/globals.css")],
   ]
   for (const [code, file] of cases) for (const warning of await lint(code, file)) fired.add(warning.rule)
   assert.deepEqual([...fired].sort(), [...ruleNames].sort())

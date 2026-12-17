@@ -2,6 +2,18 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.10.0 - 2026-12-18
+
+- A brand package may publish an app palette. It declares the token prefix in its own `package.json`, `"starci": { "brand": { "prefix": "--nivo-" } }`
+  (a lowercase kebab custom-property prefix that ends in `-` and swallows no name HeroUI or the grammar publishes), and its `modules/brand/brand.css`
+  may then define tokens under that prefix, in the same light and dark blocks as HeroUI's.
+  - `starci/theme-layer-shape`: such a token is accepted in the declaring package's brand.css only when its value is a colour (a hex, a colour function,
+    a named colour, `transparent`, `currentcolor` or a single `var()` of one token); a bad declaration is reported on the brand file.
+  - New `starci/palette-owner`: a custom property under a declared prefix, or an `@property` of one, in any other stylesheet (globals, a CSS module, another
+    package's brand.css) is refused. Reading one with `var()` is free.
+  - `loadAppTokens` adds the declared palette's names, so `token-only` and `no-apply-raw` resolve a `var()` of one and still refuse a mistyped name.
+  - HeroUI and Grammar tokens are unchanged: `starci/no-token-redefinition` still refuses them outside brand.css.
+
 ## 2.9.16 - 2026-12-17
 
 - Added `starci/fragment-scope` and the Fragment stylesheet, `<kebab-name>.fragment.css` (the app-wide one is `src/app/site.fragment.css`): the app's own CSS of a Grammar `<Fragment reason>` region, never in `globals.css`. The look rules (`token-only`, `raw-brand-value`, `no-apply-raw`, `radius-role`, `breakpoint-scale`, `spacing-scale`, `no-class-selector`) do not run on it; the integrity rules do. Every top-level selector starts with a class named after the file, every `@keyframes`, `@property` and custom property carries the same prefix, and `:root`, `html`, `body`, Grammar stamps and Grammar-owned classes (`.starci-*`, `.grammar-*`, `.offset-pop-*`) are refused anywhere in a selector. `globals.css` and `no-css-module` are unchanged.

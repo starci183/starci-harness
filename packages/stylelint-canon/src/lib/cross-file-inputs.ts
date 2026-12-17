@@ -37,6 +37,12 @@ export const crossFileInputs: readonly CrossFileInput[] = [
   // the app tokens the config allows are the custom properties every globals.css of an app or package declares
   { rule: "starci/token-only", kind: "content", relativeTo: "side", globs: ["{apps,packages}/*/src/**/globals.css"], appliesTo: ["**/*.css"], reader: "lib/app-tokens.ts" },
   { rule: "starci/no-apply-raw", kind: "content", relativeTo: "side", globs: ["{apps,packages}/*/src/**/globals.css"], appliesTo: ["**/*.css"], reader: "lib/app-tokens.ts" },
+  // the app palette a brand package declares: its manifest names the prefix and its brand.css defines the names the config allows
+  { rule: "starci/token-only", kind: "content", relativeTo: "side", globs: ["{apps,packages}/*/package.json", "{apps,packages}/*/src/modules/brand/brand.css"], appliesTo: ["**/*.css"], reader: "lib/app-tokens.ts" },
+  { rule: "starci/no-apply-raw", kind: "content", relativeTo: "side", globs: ["{apps,packages}/*/package.json", "{apps,packages}/*/src/modules/brand/brand.css"], appliesTo: ["**/*.css"], reader: "lib/app-tokens.ts" },
+  // the palette prefix a brand package declares in its manifest, read beside the stylesheet that is judged
+  { rule: "starci/theme-layer-shape", kind: "content", relativeTo: "side", globs: ["{apps,packages}/*/package.json"], appliesTo: ["**/*.css"], reader: "lib/brand-palette.ts" },
+  { rule: "starci/palette-owner", kind: "content", relativeTo: "side", globs: ["{apps,packages}/*/package.json"], appliesTo: ["**/*.css"], reader: "lib/brand-palette.ts" },
   // an @source path must exist beside the stylesheet that names it
   { rule: "starci/source-resolves", kind: "exists", relativeTo: "side", globs: ["**/*"], appliesTo: ["**/*.css"], reader: "source-resolves.ts" },
 ]

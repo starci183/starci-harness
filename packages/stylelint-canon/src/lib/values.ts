@@ -181,3 +181,28 @@ export function isAliasValue(value: string): boolean {
     })
   return ok(nodes, false)
 }
+
+/** The functions whose result is a colour. */
+const COLOUR_FUNCTIONS = new Set(["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color", "color-mix", "light-dark"])
+
+/**
+ * True when a value is one colour: a hex, a colour function (`oklch()`, `color-mix()`...), a named colour, `transparent` or `currentcolor`, or a single
+ * `var()` of a token with no fallback. A length, a number, a keyword or several values together are not colours. `isTokenName` says which `var()` names count
+ * as colour tokens (the theme layer's own and the palette's).
+ */
+export function isColourValue(value: string, isTokenName: (name: string) => boolean): boolean {
+  const nodes = valueParser(value.trim()).nodes.filter((node) => node.type !== "space" && node.type !== "comment")
+  const [node] = nodes
+  if (nodes.length !== 1 || node === undefined) return false
+  if (node.type === "word") {
+    const word = node.value.toLowerCase()
+    return /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(node.value) || word === "transparent" || word === "currentcolor" || NAMED_COLORS.has(word)
+  }
+  if (node.type !== "function") return false
+  const name = node.value.toLowerCase()
+  if (name === "var") {
+    const inner = node.nodes.filter((child) => child.type !== "space")
+    return inner.length === 1 && inner[0]?.type === "word" && isTokenName(inner[0].value)
+  }
+  return COLOUR_FUNCTIONS.has(name) && !PIXEL_LENGTH.test(value)
+}

@@ -24,6 +24,7 @@ const PACKAGE_ROOT = resolve(SRC, "..")
 const ACCOUNTED: Readonly<Record<string, string>> = {
   "lib/extract-vocabulary.ts": "generation-time script: reads @starci/grammar's source to write the committed vocabulary; the linter reads the committed result",
   "lib/write-vocabulary.ts": "generation-time script: writes the committed vocabulary",
+  "palette-repo.testing.ts": "spec helper (not built, not published): writes a temporary repository for the specs; no rule reads through it",
 }
 
 const READS_DISK = /from\s+["'](?:node:)?fs(?:\/promises)?["']|\bts\.sys\b/
@@ -93,4 +94,28 @@ test("source-resolves asks only whether a path exists, below what its declaratio
   assert.ok(mine.some((read) => read.op === "exists"), "the rule asked whether a path exists")
   assert.deepEqual(uncoveredReads(canon, { rule: "starci/source-resolves", file, root: dir, text: "" }, mine), [])
   assert.ok(uncoveredReads(none, { rule: "starci/source-resolves", file, root: dir, text: "" }, mine).length > 0, "without the declaration the same reads are reported")
+})
+
+test("the palette a brand package declares is read only where its rules declare it", async (t) => {
+  const dir = repo(t, {
+    "packages/brand/package.json": JSON.stringify({ starci: { brand: { prefix: "--nivo-" } } }),
+    "packages/brand/src/modules/brand/brand.css": ":root { --nivo-agent-blue-soft: oklch(95% 0.03 255); }\n",
+    "apps/web/package.json": "{}",
+    "apps/web/src/app/card.css": "",
+  })
+  const url = pathToFileURL(join(dir, "stylelint.config.mjs")).href
+  const { value, reads } = recordFsReads(() => loadAppTokens(url))
+  assert.deepEqual(value, ["--nivo-agent-blue-soft"])
+  for (const rule of ["starci/token-only", "starci/no-apply-raw"]) {
+    assert.deepEqual(uncoveredReads(canon, { rule, file: join(dir, "apps/web/src/app/card.css"), root: dir, text: "" }, reads), [], rule)
+  }
+  assert.ok(uncoveredReads(none, { rule: "starci/token-only", file: join(dir, "apps/web/src/app/card.css"), root: dir, text: "" }, reads).length > 0, "without the declaration the same reads are reported")
+  for (const rule of ["theme-layer-shape", "palette-owner"]) {
+    const file = join(dir, "apps/web/src/app/card.css")
+    const { reads: ruleReads } = await recordFsReadsAsync(() => lintRule(rule, ":root { --nivo-x: red; }", file))
+    const mine = ruleReads.filter((read) => resolve(read.target).startsWith(dir))
+    assert.ok(mine.some((read) => read.op === "read"), `${rule} read the manifest`)
+    assert.deepEqual(uncoveredReads(canon, { rule: `starci/${rule}`, file, root: dir, text: "" }, mine), [], rule)
+    assert.ok(uncoveredReads(none, { rule: `starci/${rule}`, file, root: dir, text: "" }, mine).length > 0, `${rule}: without the declaration the same reads are reported`)
+  }
 })

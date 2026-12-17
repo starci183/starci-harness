@@ -25,3 +25,10 @@ const HOOKS: ReadonlySet<string> = new Set(THEME_HOOKS)
 
 /** True for a theme hook the grammar publishes (`common/theme-hooks.json`): a family custom property the grammar reads with a fallback and an app's brand.css alone may set. */
 export const isThemeHook = (name: string): boolean => HOOKS.has(name)
+
+/** True when a brand package's palette prefix (`--nivo-`) would swallow a name HeroUI or the grammar publishes, or sits inside a family prefix: the palette may never share a name with them (`no-token-redefinition` owns theirs). */
+export const collidesWithGrammar = (prefix: string): boolean =>
+  [...NAMES].some((name) => name.startsWith(prefix)) ||
+  FAMILY_PREFIXES.some((family) => family.startsWith(prefix) || prefix.startsWith(family)) ||
+  /^--info-/.test(prefix) ||
+  [...APP_BRAND_TOKENS, ...HOOKS].some((name) => name.startsWith(prefix))

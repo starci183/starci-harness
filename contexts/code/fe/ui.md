@@ -70,11 +70,12 @@ holds a `px` length, declares a grammar token, uses a class selector, `!importan
 Why: one file keeps the brand reviewable, the site and the app cannot drift apart, and the grammar's token layer keeps dark mode and contrast its
 responsibility.
 
+- A brand package may publish an app palette: tokens under the prefix its `package.json` declares (`"starci": { "brand": { "prefix": "--nivo-" } }`), defined as colours in the brand file's light and dark blocks and nowhere else, read by every other stylesheet and component with `var()` (stylelint `theme-layer-shape`, `palette-owner`). HeroUI's and the Grammar's tokens are still never redefined (`no-token-redefinition`).
 - When a colour you need has no token → add the token to the brand file (and, if the Grammar lacks the role, mark "cần Grammar"); never write the value where it is used.
 - After a brand change → run `canvas-tokens.mjs` and commit `tokens.css`.
 
 Enforced by: R61 (stylelint `raw-brand-value`, `theme-layer-shape`, `no-token-redefinition`,
-`token-only`, `no-class-selector`, `no-important`, `no-css-module`, `breakpoint-scale`; `no-raw-brand-value`), R445 (`FE_BRAND_NOT_ONE`,
+`token-only`, `palette-owner`, `no-class-selector`, `no-important`, `no-css-module`, `breakpoint-scale`; `no-raw-brand-value`), R445 (`FE_BRAND_NOT_ONE`,
 `FE_BRAND_CANVAS_LITERAL`, `FE_BRAND_CANVAS_TOKENS_STALE`).
 
 ## FE-CSS-4 One global stylesheet per web app

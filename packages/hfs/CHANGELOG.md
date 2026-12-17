@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.6 - 2026-12-18
+
+- R61 names the new stylelint rule `palette-owner`: a brand package may publish an app palette under the prefix its `package.json` declares (`starci.brand.prefix`), defined only in its own brand.css as colours. The bundled canon pins name `@starci/stylelint-canon@2.10.0`.
+
 ## 6.18.5 - 2026-12-17
 
 - R446 (`FE_GLOBALS_NOT_ONE`) lets a Fragment stylesheet, `<kebab-name>.fragment.css`, through: it is the app's own CSS of a Grammar Fragment region, not a second global sheet. Any other extra stylesheet is still refused.
