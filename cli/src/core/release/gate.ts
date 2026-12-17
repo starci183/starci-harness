@@ -51,6 +51,7 @@ export const CI_LIGHT_GATES: readonly (readonly string[])[] = [
     ["check", "secrets", "--all"],
     ["check", "shape"],
     ["check", "pins"],
+    ["check", "publish-shape"],
     ["check", "heavy-sites"],
     ["contexts", "anchor"],
     ["contexts", "search"],
