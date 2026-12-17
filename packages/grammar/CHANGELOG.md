@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.78 - 2026-12-18
+
+- Republished: the package content moved after 0.64.77 with the Grammar lint split.
+
 ## 0.64.77 - 2026-12-16
 
 - Require `react >=19` as a peer dependency and align dev `eslint` to `10.17.0`.
