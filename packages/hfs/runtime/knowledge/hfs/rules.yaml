@@ -1120,6 +1120,7 @@ rules:
       - {kind: stylelint, id: theme-layer-shape}
       - {kind: stylelint, id: no-css-module}
       - {kind: stylelint, id: no-class-selector}
+      - {kind: stylelint, id: fragment-scope}
       - {kind: stylelint, id: breakpoint-scale}
       - {kind: stylelint, id: source-resolves}
       - {kind: eslint-fe, id: no-raw-brand-value}
