@@ -65,9 +65,12 @@ Enforced by: `injector-shape` (R85); the names are review only.
 ## BE-INJECTION-4 No locator, forward reference or property injection
 
 No `ModuleRef` in product code, no `forwardRef` (a provider ring is broken as BE-INJECTION-5 says, never deferred), no
-`@Inject()` on a field.
+`@Inject()` on a field. A constructor cycle that must stay is broken only with `LazyRef` of `@starci/nest-kit`:
+`constructor(@InjectLazy(Rooms) private readonly rooms: LazyRef<Rooms>)`, `lazyProvider(Rooms)` in the module's providers,
+`this.rooms.get()` from a method. Never `ModuleRef`, a static, a module `let` or a forwarder that hides the lookup.
 
-Why: a locator or a forward reference hides the dependency graph the lint checks.
+Why: a locator or a forward reference hides the dependency graph the lint checks; `LazyRef` names the one deferred edge,
+caches per app instance and refuses a lookup during construction or of a scoped token.
 
 Enforced by: `no-module-ref`, `no-forward-ref` (R85).
 

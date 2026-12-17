@@ -1,12 +1,13 @@
 {
   "name": "@starci/nest-kit",
-  "version": "0.2.6",
-  "description": "The shared building blocks of a StarCi back end that no capability owns: defineConfigurableModule and defineCapabilityModule, the typed one-line module definitions (register, registerAsync, the options token, isGlobal for a capability) whose exports state their types, so a module definition is neither an inferred surface nor a copy of its neighbour.",
+  "version": "0.2.7",
+  "description": "The shared building blocks of a StarCi back end that no capability owns: defineConfigurableModule and defineCapabilityModule, the typed one-line module definitions (register, registerAsync, the options token, isGlobal for a capability) whose exports state their types, so a module definition is neither an inferred surface nor a copy of its neighbour; and LazyRef with @InjectLazy, the one legal way to break a constructor cycle.",
   "keywords": [
     "nestjs",
     "configurable-module",
     "module-definition",
-    "dynamic-module"
+    "dynamic-module",
+    "lazy-ref"
   ],
   "license": "MIT",
   "author": "starci183",
@@ -50,7 +51,8 @@
     "prepublishOnly": "npm test && npm run build"
   },
   "peerDependencies": {
-    "@nestjs/common": "^11.0.0"
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

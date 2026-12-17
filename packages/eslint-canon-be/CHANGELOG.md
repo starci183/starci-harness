@@ -10,6 +10,7 @@ Versioned history starts at beta; earlier history is in git.
 - `rest-door-needs-a-reason`, `rest-route-declared` (R278): `PublicReason.PodBearer` is REST door evidence when the route reads its bearer (`@Headers("authorization")` of `@nestjs/common`); without that read the reason proves nothing.
 - `auth-door-strict-rate-tier` (R42): a `PodBearer` door is exempt from the strict tier but owes `RateTier.Account`, the per-identity tier (message `identity`); no tier, the default or the strict tier is refused.
 - `no-ambient-clock` (R79), `no-ambient-id` (R142): a root package's one composition root, declared as `"starci": { "runtime": { "name", "file" } }` in its manifest (`@starci/hfs` 6.18.1), is exempt; every other file of the package stays judged.
+- `no-module-ref` (R85): the message names the one legal lazy form, `LazyRef` / `@InjectLazy` of `@starci/nest-kit` 0.2.7; the rule stays strict.
 - `input-bounded` (R42): a JSON scalar field of `platform/graphql` (`@Field(() => X)`, X a `GraphQLScalarType` declared there) is bounded by `@MaxJsonBytes(n)` of `platform/graphql` (positive integer literal); `@ArrayMaxSize` does not count there (the emitter refuses it on a scalar), message `json`.
 
 ## 3.28.17 - 2026-12-17

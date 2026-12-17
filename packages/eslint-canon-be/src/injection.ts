@@ -16,7 +16,8 @@
  *   - `infra-needs-injector`: a constructor parameter typed by a platform/integrations declaration or by a package
  *     carries an `Inject<Thing>()` decorator; only domain services and types of the same owner are class-injected.
  *     Only a class the container builds is judged (a Nest class decorator or a decorated parameter); a plain class is not.
- *   - `no-module-ref`, `no-forward-ref`: no service locator, no cycle-hiding trick.
+ *   - `no-module-ref`, `no-forward-ref`: no service locator, no cycle-hiding trick; a constructor cycle is broken only with
+ *     `LazyRef` / `@InjectLazy` of `@starci/nest-kit`, the one legal lazy form.
  *   - `no-string-token`: a token is a class or a `unique symbol`, never a string.
  *
  * Callees are identified by where the called function is DECLARED (the checker's resolved signature), so a renamed
@@ -563,14 +564,14 @@ export const injectedParamName: RuleModule = {
 
 const MODULE_REF_CALLS = new Set(["get", "resolve", "create"])
 
-/** No service locator: `ModuleRef` is not imported, typed or called. */
+/** No service locator: `ModuleRef` is not imported, typed or called; the message names `LazyRef` / `@InjectLazy` of `@starci/nest-kit`, the one legal lazy form. */
 export const noModuleRef: RuleModule = {
     meta: {
         type: "problem",
         docs: { description: "`ModuleRef` (a service locator) is not used in product code or specs." },
         schema: [],
         messages: {
-            use: "`ModuleRef` is a service locator that bypasses every injection rule. Inject the dependency through its `Inject<Thing>()` in the constructor.",
+            use: "`ModuleRef` is a service locator that bypasses every injection rule. Inject the dependency through its `Inject<Thing>()` in the constructor; to break a constructor cycle, take `@InjectLazy(Token) private readonly x: LazyRef<T>` from `@starci/nest-kit` (with `lazyProvider(Token)`) and call `this.x.get()` in a method.",
         },
     },
     create(context) {
