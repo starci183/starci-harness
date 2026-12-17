@@ -633,15 +633,15 @@ roles:
     vendorParity: [breadcrumbs, tabs, separator]
     slots: ["header: the page header as data (breadcrumbs, title, description, meta, status, mark, actions, tabs: a tuple [views] or [views, filter] (row 2: compact filter tabs with lead, end, chips, clear, collapse; the one-row object still accepted; subTabs a deprecated alias of tabs[1]), toolbar: a ReactNode on the same tier when there is no row 2); in bleed and panes the breadcrumbs alone", "children: the body; in panes exactly one PaneGrid"]
     variants:
-      chrome: { values: [standard, bleed, panes], chosenBy: app from page-header.choose.head (bleed for an app surface; panes for a tabbed page of panes) }
-      header: { values: [none, the page header band, the trail alone (bleed and panes only)], chosenBy: app }
+      chrome: { values: [standard, bleed, panes, document], chosenBy: app from page-header.choose.head (bleed for an app surface; panes for a tabbed page of panes; document for a long scrolling site page) }
+      header: { values: [none, the page header band, the trail alone (bleed, panes and document only)], chosenBy: app }
       tabs: { values: [none, page tabs on the separator], chosenBy: app from tabs.choose.level:page }
       toolbar: { values: [none, row 2 of the tabs tuple, the toolbar slot], chosenBy: app from tabs.choose.placement:toolbar }
       measure: { values: [reading, product, full], chosenBy: app, equals: the header's content measure }
     sizes: none; controls in the header actions keep the ramp, a tab bar lands on md
     states: [ready, skeleton (passed to the header band)]
     grammarMayChange: [the header band's paint, separator paint and weight, title weight]
-    dna: [DNA-COMMON-PAGE-HEADER-FIRST, DNA-COMMON-PAGE-BODY-EDGES, DNA-COMMON-PAGE-BODY-GAP, DNA-COMMON-PAGE-BODY-CLIP, DNA-COMMON-PAGE-BLEED-BODY, DNA-COMMON-PAGE-PANES-FLUSH, DNA-COMMON-PAGE-HEADER-BAND, DNA-COMMON-PAGE-HEADER-INSET, DNA-COMMON-PAGE-HEADER-ONE-H1, DNA-COMMON-PAGE-HEADER-SEPARATOR, DNA-COMMON-PAGE-HEADER-TABS-ON-SEPARATOR, DNA-CORE-PAGE-HEADER-HAIRLINE, DNA-OFFSET-POP-PAGE-HEADER-INK-RULE, DNA-COMMON-PAGE-FILL-GROWS]
+    dna: [DNA-COMMON-PAGE-HEADER-FIRST, DNA-COMMON-PAGE-BODY-EDGES, DNA-COMMON-PAGE-BODY-GAP, DNA-COMMON-PAGE-BODY-CLIP, DNA-COMMON-PAGE-BLEED-BODY, DNA-COMMON-PAGE-DOCUMENT-BODY, DNA-COMMON-PAGE-PANES-FLUSH, DNA-COMMON-PAGE-HEADER-BAND, DNA-COMMON-PAGE-HEADER-INSET, DNA-COMMON-PAGE-HEADER-ONE-H1, DNA-COMMON-PAGE-HEADER-SEPARATOR, DNA-COMMON-PAGE-HEADER-TABS-ON-SEPARATOR, DNA-CORE-PAGE-HEADER-HAIRLINE, DNA-OFFSET-POP-PAGE-HEADER-INK-RULE, DNA-COMMON-PAGE-FILL-GROWS]
     lint: [starci-grammar/pane-grid-page]
 
   - id: section
@@ -2136,6 +2136,14 @@ mustKeep:
         checks: [{ metric: padding-inline-start, op: "=", value: 0px }, { metric: padding-inline-end, op: "=", value: 0px }, { metric: overflow-x, op: "=", value: visible }]
       owner: ui/components/page-header.md
       followUp: "a Page body clips overflow-x (clip, not visible) in the breadcrumbs and bleed-band stories"
+    - id: DNA-COMMON-PAGE-DOCUMENT-BODY
+      role: page
+      law: A document page is a scrolling document; its body is as tall as its content, keeps no inline gutter and no block padding, and never clips, so the document scrolls and nothing of a long page is cut.
+      measure:
+        kind: style
+        select: '[data-component="Page"][data-grammar-page-chrome="document"] > [data-grammar-page-body]'
+        checks: [{ metric: padding-inline-start, op: "=", value: 0px }, { metric: padding-inline-end, op: "=", value: 0px }, { metric: padding-block-start, op: "=", value: 0px }, { metric: overflow-x, op: "=", value: visible }, { metric: overflow-y, op: "=", value: visible }]
+      owner: ui/components/page-header.md
     - id: DNA-COMMON-PAGE-PANES-FLUSH
       role: page
       law: A panes page attaches its pane grid flush under the header band; the page keeps no row gap and no block padding, and its body no gap.
