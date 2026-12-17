@@ -70,7 +70,5 @@
 33. **The intent map as one Common module.** The intent map, arrangement, collection-item and avatar defaults are copied
    byte for byte into each grammar's DNA, and the resolver switches on the family. Make them one Common data module
    (`src/common/intent.ts` and siblings) that imports no grammar and throws on an unknown one, or keep a copy per DNA?
-34. **A lint package per grammar.** `@starci/eslint-grammar-core` holds the Common-API checks every grammar needs. Split
-   them into `@starci/eslint-grammar-common`, with each grammar shipping `@starci/eslint-grammar-<id>` (a factory even
-   when it only re-exports, and `fe-stack` refusing a grammar whose lint entry is missing), or keep the shared package?
+34. **A lint package per grammar.** DECIDED (owner, 0.64 line): `@starci/eslint-grammar-common` holds the Common-API checks every grammar needs, and each grammar ships `@starci/eslint-grammar-<id>` (a factory even when it only selects its family over Common). Open: `fe-stack` refusing a grammar whose lint entry is missing.
 35. **Citations in a gallery explanation.** The `Luật:` line of an `explain.md` (`contexts/project/gallery.md` PROJECT-GALLERY-2) cites a contexts anchor id. The anchor table lives in the CLI (`cli/src/core/contexts/anchors.ts`), while R395 runs in `@starci/hfs` inside an app repository that carries no contexts tree. Should `starci app check` hand the gate the anchor table (a resolver the finder takes, the CLI refusing an unknown id with the near ids), or does the gate stay structural (a `Luật` value is not judged)?

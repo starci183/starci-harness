@@ -66,5 +66,6 @@ and `core` does not bind it (code follow-up C-3).
 
 ## Lint
 
-`@starci/eslint-grammar-core` (`coreGrammarConfig`). Its rules are Common-API checks every grammar needs; `core`
-has no rule of its own (a package per grammar is open: [questions](../harness/questions.md) 34).
+`@starci/eslint-grammar-core` (`coreGrammarConfig`) is the core family's lint entry: [Common's lint](common.md#lint) (`@starci/eslint-grammar-common`) with the `core` family
+selected, which it extends and re-exports. Every rule is a Common-API check that holds in every grammar, so `core` has no rule of its own (its decisions are paint, owned by its
+sheets and tokens); a rule that judged `core`'s own paint would live in this package, and none does today ([questions](../harness/questions.md) 34, decided).

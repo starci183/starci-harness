@@ -62,6 +62,7 @@ const STARCI_FAMILIES: Readonly<Record<string, readonly FamilyId[]>> = {
   hfs: HFS_RUN,
   'eslint-canon-be': ['lint', 'sonar'],
   'eslint-canon-fe': ['lint', 'sonar'],
+  'eslint-grammar-common': ['lint', 'sonar'],
   'eslint-grammar-core': ['lint', 'sonar'],
   'eslint-grammar-offset-pop': ['lint', 'sonar'],
   'stylelint-canon': ['lint', 'sonar'],

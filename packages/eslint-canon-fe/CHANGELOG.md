@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.15 - 2026-12-17
+
+- Moved `starci-fe/fragment-only-library` and `starci-fe/fragment-css-import` to `@starci/eslint-grammar-common` as `starci-grammar/fragment-only-library` and `starci-grammar/fragment-css-import` (Fragment is Common's: the whole law lives in the Common Grammar lint). Rule bodies, findings and error level are unchanged; an app composing the canon and its grammar's lint resolves the same two rules at error. The canon keeps the region detection (`lib/fragment.mjs`: `isGrammarFragment`, `fragmentContext`, the same-file helper and constant exemption) because its own laws leave a region alone and it cannot depend on a Grammar package.
+
 ## 9.22.14 - 2026-12-17
 
 - Added `starci-fe/fragment-css-import`: a `*.fragment.css` file is imported only by a module that renders a Grammar `Fragment` (recognised through the `@starci/grammar` export and its alias), or by the root-segment layout (`src/app/layout.tsx`, `src/app/[locale]/layout.tsx`) for a sheet of `src/app/`.
