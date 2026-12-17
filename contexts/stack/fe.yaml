@@ -142,7 +142,7 @@ concerns:
     packages: [framer-motion]
     home: [fe.components]
     forbids: [react-spring, '@react-spring/web', gsap]
-    why: motion beyond the grammar's CSS transitions, imported only inside a Fragment region (`starci-fe/fragment-only-library`), honouring reduced motion.
+    why: motion beyond the grammar's CSS transitions, imported only inside a Fragment region (`starci-grammar/fragment-only-library`), honouring reduced motion.
   - id: dates
     tier: core
     packages: [dayjs]
@@ -240,7 +240,7 @@ concerns:
     why: the canon configuration; a missing rule is added to the canon, never locally.
   - id: grammar-lint
     tier: core
-    packages: ['@starci/eslint-grammar-core', '@starci/eslint-grammar-offset-pop']
+    packages: ['@starci/eslint-grammar-common', '@starci/eslint-grammar-core', '@starci/eslint-grammar-offset-pop']
     home: [fe.tool-config]
     forbids: []
     why: the selected grammar's API lint beside the universal canon (grammars/contract.yaml names the package per grammar).

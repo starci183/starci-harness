@@ -150,7 +150,7 @@ concerns:
     home: [fe.components]
     pattern: FE-MOTION
     forbids: [react-spring, '@react-spring/web', gsap]
-    why: one motion library, imported only inside a Fragment region (`starci-fe/fragment-only-library`); the Grammar draws motion with CSS transitions its tokens drive and imports none.
+    why: one motion library, imported only inside a Fragment region (`starci-grammar/fragment-only-library`); the Grammar draws motion with CSS transitions its tokens drive and imports none.
   - id: dates
     tier: core
     packages: [dayjs]
@@ -263,7 +263,7 @@ concerns:
     why: the canon lint and format configuration.
   - id: grammar-lint
     tier: opt
-    packages: ['@starci/eslint-grammar-core', '@starci/eslint-grammar-offset-pop']
+    packages: ['@starci/eslint-grammar-common', '@starci/eslint-grammar-core', '@starci/eslint-grammar-offset-pop']
     home: [fe.source-root-pinned]
     pattern: FE-RULE-OWNERSHIP
     forbids: []

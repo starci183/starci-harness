@@ -129,7 +129,7 @@ All of it, in one change.
 |---|---|
 | Stories: every shape, loading, empty, error, long text | `packages/grammar/src/stories` |
 | Contract role: tier, slots, variants, states, laws with measures | `contexts/grammars/contract.yaml`, `contract.md` |
-| Lint for each way it can go wrong that a type cannot stop | `eslint-grammar-core` or `eslint-canon-fe`, with a spec, a `why`, a doc page, an R-number in `hfs/rules.yaml` |
+| Lint for each way it can go wrong that a type cannot stop | `eslint-grammar-common` (a rule that holds in every grammar) or `eslint-canon-fe`, with a spec, a `why`, a doc page, an R-number in `hfs/rules.yaml` |
 | Vendor entry if it wraps HeroUI | `contexts/vendor/wrappers.yaml`, with the rule it applies or a reason for any override |
 | A Choose row only for what a type cannot decide | `contexts/ui/components/<role>.md` |
 | Version and changelog | `packages/grammar`, CONTRIB-20 |
@@ -148,7 +148,7 @@ it. A minor moves the range, and with it the whole family. Which one a change is
   id removed or renamed, a `deprecated` or `forbidden` entry of [contract.yaml](contract.yaml) changed, and a Grammar fact
   `eslint-canon-fe` needs. A minor raises the canon pins' range in `@starci/hfs` (`knowledge/hfs/canon-pins.yaml` and
   [stack/pins.yaml](../stack/pins.yaml)), which releases hfs, the canons and the CLI with it.
-- **An hfs minor:** `eslint-grammar-core` peers `@starci/hfs` by a same-minor range, so every hfs minor cuts the family as a patch
+- **An hfs minor:** `eslint-grammar-common` peers `@starci/hfs` by a same-minor range, so every hfs minor cuts the family as a patch
   whose peer range names the new hfs line, in the commit that raises hfs ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20). A
   Grammar change cut on a branch of an older hfs minor serves that line only; the newer line takes its own patch with the change merged
   (`deps publish-local` warns `PUBLISH_LOCAL_PEER_LINE` on the first and refuses `PUBLISH_LOCAL_PEER_ORPHAN` on an hfs no Grammar

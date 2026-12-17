@@ -76,5 +76,6 @@ mappings. An app adapts the palette only by setting HeroUI's tokens in its own C
 
 ## Lint
 
-`@starci/eslint-grammar-offset-pop` (`offsetPopGrammarConfig`) re-exports the Common-API checks and adds none.
+`@starci/eslint-grammar-offset-pop` (`offsetPopGrammarConfig`) extends [Common's lint](common.md#lint) (`@starci/eslint-grammar-common`) with the `offset-pop` family selected and adds no rule;
+it depends on Common directly, not on the core grammar's package.
 `offset-pop` needs no API rule of its own: its decisions are paint, owned by its sheets.
