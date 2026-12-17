@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.28.19 - 2026-12-17
+
+- `rest-door-needs-a-reason` and `rest-route-declared` (R278): `PublicReason.PublicAsset` is a REST door reason for anonymous static files (a site's files for its visitors). It is evidence only when the door keeps the promise: `@Public({ reason: PublicReason.PublicAsset })` on the route or its controller, every route decorator `@Get` or `@Head`, no `@Body`/`@Session`/upload parameter, no `@Headers()` map or `@Headers("authorization" | "cookie")`, no read of an `authorization`, `cookie`, `cookies`, `signedCookies` or `session` member or header name anywhere in the controller, and no `CommandBus` or `EventBus` injected (the read side only).
+- `auth-door-strict-rate-tier` (R42): a `PublicAsset` door stays on a per-address tier, the default or `RateTier.Strict`; `RateTier.Account` is refused (message `address`).
+
 ## 3.28.18 - 2026-12-17
 
 - `empty-options-type` (R45): an exported options type of a `*.options.ts` that is `Record<string, never>`, a written-out `Record<never, never>` or an empty interface is `EmptyOptions` from `@starci/common`; the autofix rewrites the declaration and adds the type import.

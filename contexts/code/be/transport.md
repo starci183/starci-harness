@@ -18,7 +18,8 @@ GraphQL is code-first and flat: `transport/graphql/<action>.resolver.ts` (one `@
 `dto/<name>.input.ts` (`<Name>Input`), `dto/<name>.type.ts` (`<Name>Type`) and `<action>.mapper.ts` (`to<Action>Request`,
 `to<Name>Type`). A REST route lives in `transport/http/<action>.controller.ts` (DTOs `<Name>Request`, `<Name>Response`)
 and shows on its own method why it is not GraphQL: a probe, an auth handshake or signed webhook
-(`@Public({ reason })`), a pod-bearer door (`@Public({ reason: PublicReason.PodBearer })` on a route that reads its
+(`@Public({ reason })`), a public-asset door (`@Public({ reason: PublicReason.PublicAsset })`: GET/HEAD, no body, no credential read, read side
+only), a pod-bearer door (`@Public({ reason: PublicReason.PodBearer })` on a route that reads its
 bearer, `@Headers("authorization")`, for its service to compare in constant time: a server of the same install, no browser
 and no member session), a credential-authenticated public API route (`@Credential({ kind })`), a byte transfer, a
 redirect, an event stream (`@Sse` in a realtime channel) or a declared operation table. No buffered multipart upload:

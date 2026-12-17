@@ -73,7 +73,10 @@ body, generic `execute` field or `switch (input.operation)`. Auth handshakes and
 `@RateLimit(RateTier.Strict)`; the rate counter lives in a store every replica shares. A pod-bearer door
 (`PublicReason.PodBearer`) is exempt from the strict tier, since one pod address carries all of a workspace's site
 traffic, but never unlimited: it carries `@RateLimit(RateTier.Account)` and its service counts the callers per bearer
-identity (the site gateway: a bucket per pod). A door whose contract answers
+identity (the site gateway: a bucket per pod). A public-asset door (`PublicReason.PublicAsset`, a site's static files for
+anonymous visitors, picked by `Host`) is `@Get`/`@Head` only, takes no body, never reads `Authorization` or a cookie,
+injects the read side only (no `CommandBus` or `EventBus`) and stays on the default per-address tier or a stricter one,
+never `RateTier.Account`. A door whose contract answers
 only redirects (an OAuth callback) names its error redirect on the same decorator,
 `@RateLimit(RateTier.Strict, { redirect: "/sign-in?auth=error" })`: a caller over the limit gets that 303 instead of a
 429 body. The redirect is a path on the app's own origin (one leading `/`), refused when the decorator is applied

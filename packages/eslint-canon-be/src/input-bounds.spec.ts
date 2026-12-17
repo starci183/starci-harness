@@ -182,6 +182,10 @@ test("R42: a handshake or webhook door is on the strict rate-limit tier", () => 
                 { filename: WEBHOOK, code: `${DOORS}class C { @Public({ reason: PublicReason.PodBearer }) @RateLimit(RateTier.Account) execute() {} }` },
                 { filename: WEBHOOK, code: `${DOORS}@RateLimit(RateTier.Account) class C { @Public({ reason: PublicReason.PodBearer }) execute() {} }` },
                 { filename: WEBHOOK, code: `${DOORS}@Public({ reason: PublicReason.PodBearer }) @RateLimit(RateTier.Account) class C { execute() {} }` },
+                // an anonymous asset stays on a per-address tier: the default (no tier), Default or Strict
+                { filename: WEBHOOK, code: `${DOORS}@Public({ reason: PublicReason.PublicAsset }) class C { file() {} }` },
+                { filename: WEBHOOK, code: `${DOORS}@Public({ reason: PublicReason.PublicAsset }) @RateLimit(RateTier.Default) class C { file() {} }` },
+                { filename: WEBHOOK, code: `${DOORS}class C { @Public({ reason: PublicReason.PublicAsset }) @RateLimit(RateTier.Strict) file() {} }` },
             ],
             invalid: [
                 { filename: RESOLVER, code: `${DOORS}class R { @Public({ reason: PublicReason.AuthHandshake }) signIn() {} }`, errors: [{ messageId: "strict", data: { reason: "AuthHandshake" } }] },
@@ -196,6 +200,9 @@ test("R42: a handshake or webhook door is on the strict rate-limit tier", () => 
                 { filename: RESOLVER, code: `${DOORS}@Public({ reason: PublicReason.AuthHandshake }) class R { signIn() {} }`, errors: [{ messageId: "strict" }] },
                 // exempt from the strict tier is not unlimited: a pod-bearer door with no per-identity rate limit fails
                 { filename: WEBHOOK, code: `${DOORS}class C { @Public({ reason: PublicReason.PodBearer }) execute() {} }`, errors: [{ messageId: "identity", data: { reason: "PodBearer" } }] },
+                // an anonymous asset on the per-identity tier is counted by nobody
+                { filename: WEBHOOK, code: `${DOORS}@Public({ reason: PublicReason.PublicAsset }) @RateLimit(RateTier.Account) class C { file() {} }`, errors: [{ messageId: "address", data: { reason: "PublicAsset" } }] },
+                { filename: WEBHOOK, code: `${DOORS}@RateLimit(RateTier.Account) class C { @Public({ reason: PublicReason.PublicAsset }) file() {} }`, errors: [{ messageId: "address", data: { reason: "PublicAsset" } }] },
                 { filename: WEBHOOK, code: `${DOORS}@Public({ reason: PublicReason.PodBearer }) class C { execute() {} }`, errors: [{ messageId: "identity", data: { reason: "PodBearer" } }] },
                 // the per-address tiers do not count per pod identity
                 { filename: WEBHOOK, code: `${DOORS}class C { @Public({ reason: PublicReason.PodBearer }) @RateLimit(RateTier.Default) execute() {} }`, errors: [{ messageId: "identity" }] },

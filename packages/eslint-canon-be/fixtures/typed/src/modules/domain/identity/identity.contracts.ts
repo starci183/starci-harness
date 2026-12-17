@@ -8,6 +8,8 @@ export enum PublicReason {
     SignedWebhook = "signed-webhook",
     /** A server of the same install, proven by its bearer. */
     PodBearer = "pod-bearer",
+    /** A static asset for anonymous visitors: read only, no credential read. */
+    PublicAsset = "public-asset",
 }
 
 /** Fixture: the Pii brand of identity. */
