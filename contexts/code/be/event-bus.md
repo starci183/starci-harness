@@ -50,7 +50,7 @@ Why: a transactional outbox guarantees that a rolled-back change never emits and
 swapping `EventEmitterTransportAdapter` for `NatsJetStreamTransportAdapter` moves a product from 1-Core to Microservices
 without changing domain code.
 
-Enforced by: R152 BE_OUTBOX_WRITE_TX, R90 BE_INFRA_OWNER, R334 BE_PERSISTENCE_NO_RAW_SQL.
+Enforced by: R152 BE_OUTBOX_WRITE_TX, R90 BE_INFRA_OWNER, R334 BE_PERSISTENCE_NO_RAW_SQL, R258 DB_PGMQ_DECLARED.
 
 ## BE-EVENT-BUS-4 A consumer is a thin door; delivery is at least once with inbox dedupe, retry, and dead letter
 A consumer is `transport/message/<event>.consumer.ts` implementing `EventConsumer<E>` with `readonly event = <Event>Event`;
