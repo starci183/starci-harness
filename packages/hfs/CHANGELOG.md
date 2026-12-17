@@ -6,6 +6,7 @@ Versioned history starts at beta; earlier history is in git.
 
 - `server-safe-entry` (FE_ENTRY_REACHES_CLIENT, R55) no longer refuses a `"use client"` module: that directive is a legal boundary a Server Component may render, so an entry may re-export its components and the walk stops there. It now refuses a hook call, `createContext` or a re-exported hook in a module reached without crossing a boundary, and a re-export of a non-component value (a plain function, constant or class) of a `"use client"` module, which a server caller receives as a client reference it cannot call.
 - The bundled canon pins name `@starci/eslint-canon-fe@9.22.13`.
+- The bundled rule catalog lists `empty-options-type` and `no-shared-mutable-state` among the R45 enforcers.
 
 ## 6.18.3 - 2026-12-17
 
