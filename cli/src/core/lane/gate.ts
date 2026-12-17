@@ -19,7 +19,7 @@ import { PREPARE_SCRIPTS, prepareTree } from "../../harness/prepare-tree.js"
 import { landLane } from "./land-direct.js"
 import type { LaneLanded } from "./land-direct.js"
 import { diskWarningLines } from "../../harness/disk-warning.js"
-import { commitCacheRecords, commitGenerated } from "../../harness/lane-generated.js"
+import { assertCleanAfterGate, commitCacheRecords, commitGenerated, settleCacheRecords } from "../../harness/lane-generated.js"
 import { findingLines } from "../release/gate.js"
 import { noticesOf } from "../release/grammar-proof.js"
 import { assertLaneFastForward } from "../../harness/lane-fast-forward.js"
@@ -86,6 +86,18 @@ export const landInto = (flag: string | undefined, repo: string): string => {
 /** The app's own pinned CLI: a lane is judged with the harness its app pins (contexts/authority/lanes.md), never a global one. */
 const appCli = (root: string): string => join(root, "node_modules", "starci-harness", "dist", "main.js")
 
+/**
+ * The refusal of a merge git stopped: uncommitted files of the worktree that the merge would overwrite are LANE_GATE_DIRTY (the tree is not clean, nothing conflicts), never
+ * the generic merge abort; a real conflict is LANE_GATE_CONFLICT with its files. Pure.
+ */
+export const mergeFailure = (ref: string, files: readonly string[], err: string): Refusal => {
+    if (files.length === 0 && /would be overwritten|untracked working tree files/iu.test(err)) {
+        const named = err.split("\n").filter((line) => line.startsWith("\t")).map((line) => line.trim()).slice(0, 4).join(", ")
+        return new Refusal("LANE_GATE_DIRTY", `merging ${ref} stopped on uncommitted files of the worktree (${named === "" ? err.trim().slice(0, 200) : named}): commit or remove them, then run lane gate again`)
+    }
+    return new Refusal("LANE_GATE_CONFLICT", files.length > 0 ? `merging ${ref} conflicts in ${files.join(", ")}: resolve it by hand, commit, then run lane gate again` : `git merge ${ref}: ${err}`)
+}
+
 /** Merges `ref` into the lane's branch; a conflict is aborted and refused with its files. */
 const mergeRef = async (root: string, ref: string, say: (line: string) => void): Promise<LaneGate["merged"]> => {
     const remote = ref.includes("/") ? ref.slice(0, ref.indexOf("/")) : "origin"
@@ -93,7 +105,7 @@ const mergeRef = async (root: string, ref: string, say: (line: string) => void):
     if (!fetched.ok) throw new Refusal("LANE_GATE_FETCH", `git fetch ${remote}: ${fetched.err}`)
     const before = (await gitOut(root, ["rev-parse", "HEAD"])).out
     const merge = await mergeOrAbort(root, ref)
-    if (!merge.ok) throw new Refusal("LANE_GATE_CONFLICT", merge.files.length > 0 ? `merging ${ref} conflicts in ${merge.files.join(", ")}: resolve it by hand, commit, then run lane gate again` : `git merge ${ref}: ${merge.err}`)
+    if (!merge.ok) throw mergeFailure(ref, merge.files, merge.err)
     const after = (await gitOut(root, ["rev-parse", "HEAD"])).out
     say(before === after ? `${ref} is already merged` : `merged ${ref}: ${before.slice(0, 10)} -> ${after.slice(0, 10)}`)
     return { ref, before, after }
@@ -165,9 +177,16 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
     const findings = all ?? []
     for (const notice of noticesOf(run.stdout)) say(`NOTICE: ${notice}`)
     const verdict: GateVerdict = isOutOfMemory(run.exitCode, run.stderr) ? "oom" : all === undefined || (run.exitCode !== 0 && all.length === 0) ? "no-verdict" : findings.length === 0 ? "green" : "red"
+    // The records the gate wrote into .cache/ ride with the lane's code (contexts/harness/check-cache.md), so the landing carries them to dev: committed after every finished run (a red or
+    // a check-only gate too), so the worktree is never left modified for the next gate's merge to trip on, and the last step proves the tree is clean (LANE_GATE_DIRTY_AFTER).
+    if (verdict !== "oom" && verdict !== "no-verdict") await commitCacheRecords(root, "harness", say)
+    try {
+        await assertCleanAfterGate(root)
+    } catch (error) {
+        if (!(error instanceof Refusal)) throw error
+        return { exitCode: 1, verdict: "red", findings: [...findings, { code: error.code, path: "", message: error.message }], pushed: false }
+    }
     if (!push || verdict !== "green") return { exitCode: run.exitCode, verdict, findings, pushed: false }
-    // The records the gate wrote into .cache/ ride with the lane's code (contexts/harness/check-cache.md), so the landing carries them to dev.
-    await commitCacheRecords(root, "harness", say)
     const pushCommand = profile.push(root, branch)
     const pushed = await captureTool(pushCommand.file, pushCommand.args, root)
     if (pushed.exitCode === 0) return { exitCode: 0, verdict, findings, pushed: true }
@@ -210,7 +229,10 @@ export const laneGateVerb = defineVerb({
         const branch = await currentBranch(root)
         if (branch === undefined) throw new Refusal("LANE_GATE_DETACHED", "the worktree is on no branch")
         const merging = !flags["skip-merge"]
+        const profileName = profileNameFor(root, flags.profile)
         if (merging || flags.push) {
+            // The check cache records an earlier gate left modified are its own output: commit them with the lane before the merge, so it never aborts on them (LANE_GATE_CACHE_DIRTY if that fails).
+            await settleCacheRecords(root, profileName, say)
             const dirty = await trackedWorkChanges(root)
             if (dirty.length > 0) throw new Refusal("LANE_GATE_DIRTY", `${String(dirty.length)} tracked path(s) are not committed (${dirty.slice(0, 3).join(", ")}): commit first; a merge and a push need a clean tree`)
         }
@@ -237,7 +259,6 @@ export const laneGateVerb = defineVerb({
         const land = async (green: boolean): Promise<LaneLanded | null> => (flags.land && green ? landLane({ root, lane, branch, profile: profileName, dir: lanesDir(flags.dir), gatedBase, into, say }) : null)
         // After a landing the worktree is removed (harness/land-cleanup.ts) unless --keep; the command leaves it first, and the one line it prints says what happened.
         const tidy = async (landed: LaneLanded | null): Promise<LandCleanup | null> => (landed === null ? null : cleanupLanded({ root, lane, branch, laneSha: landed.laneSha, dir: lanesDir(flags.dir), keep: flags.keep }))
-        const profileName = profileNameFor(root, flags.profile)
         if (profileName === "harness") {
             const harness = await gateHarness({ root, lane, branch, ref, merging, push: flags.push, slots, rules, wait, say })
                 const landed = await land(harness.pushed)

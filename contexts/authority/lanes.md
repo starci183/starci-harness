@@ -101,7 +101,7 @@ at the main cut (`--level full`); a red full run is fixed in a hardening lane be
 
 One verb gates and lands (PROJECT-BRANCH-2):
 
-1. `starci lane gate --push --land` in the worktree, tree committed: it merges `origin/dev`, installs under an `npm` slot when
+1. `starci lane gate --push --land` in the worktree, tree committed (the check cache records an earlier gate left modified are its own output: the gate commits them first, `LANE_GATE_CACHE_DIRTY` when it cannot; a harness gate commits the records it writes after every finished run and ends with a clean `git status --porcelain`, `LANE_GATE_DIRTY_AFTER` when it does not): it merges `origin/dev`, installs under an `npm` slot when
    the merge changed a manifest or lockfile (`--install` forces a full `npm ci`; a fresh worktree is installed by the shared install below), runs `codegen` (and `build:modules` after an install), then
    under a `gate` slot the app's own `app push origin HEAD:lane/<lane>`, whose pre-push hook runs the fast level once. Without `--push`
    it runs `app check --env prod --level dev` only and reports the findings. A new `lane gate` of the same lane first cancels the lane's
