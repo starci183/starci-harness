@@ -43,7 +43,7 @@
   },
   "devDependencies": {
     "@starci/tsconfig": "file:../tsconfig",
-    "@types/node": "24.19.2",
+    "@types/node": "26.6.12",
     "prettier": "3.9.6",
     "typescript": "5.9.3"
   }
