@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.261 - 2026-12-17
+
+- Changed: the CLI requires @starci/common@1.0.4, @starci/hfs@6.18.4, @starci/seed@0.3.4, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
+- The `--adapter` data standard pins `@starci/seed@0.3.4`.
+
 ## 1.1.0-alpha.260 - 2026-12-16
 
 - Changed: the CLI requires @starci/common@1.0.3, @starci/hfs@6.18.0, @starci/seed@0.3.3, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
