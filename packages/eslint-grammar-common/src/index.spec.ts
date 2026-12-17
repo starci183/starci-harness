@@ -22,7 +22,8 @@ import { RULE_OWNERSHIP } from "./lib/rule-contract.ts"
 const SOURCE_DIR = dirname(fileURLToPath(import.meta.url))
 const lawFolder = mkdtempSync(join(tmpdir(), "grammar-core-laws-"))
 for (const name of readdirSync(SOURCE_DIR)) {
-  if (name.endsWith(".ts") && !name.endsWith(".d.ts")) writeFileSync(join(lawFolder, name.replace(/\.ts$/, ".mjs")), "")
+  // `families.ts` is the registry of family names, not a law
+  if (name.endsWith(".ts") && !name.endsWith(".d.ts") && name !== "families.ts") writeFileSync(join(lawFolder, name.replace(/\.ts$/, ".mjs")), "")
 }
 after(() => rmSync(lawFolder, { recursive: true, force: true }))
 
@@ -89,10 +90,8 @@ test("the lint package is versioned with its Grammar family", () => {
   // The family shares a minor, not an exact version: a Grammar patch changes nothing in the lint packages and never re-releases them.
   const minorOf = (target: object): string => String(field(target, "version")).split(".").slice(0, 2).join(".")
   assert.equal(minorOf(manifest("../package.json")), minorOf(manifest("../../grammar/package.json")))
-  // The canon is peered by its same-minor range: a canon patch never re-releases the Grammar.
-  // The range starts at the canon's minor (x.y.0), so a canon patch (9.15.1) stays inside it.
-  const canon = String(field(manifest("../../eslint-canon-fe/package.json"), "version")).split(".")
-  assert.equal(peerOf("../package.json", "@starci/eslint-canon-fe"), `~${canon[0]}.${canon[1]}.0`)
+  // Common is the base: it peers no lint canon (the canon peers Common), so a canon patch never touches it and there is no package cycle.
+  assert.equal(peerOf("../package.json", "@starci/eslint-canon-fe"), undefined)
 })
 
 /** The factory's input with the family ids widened to strings, for the inputs the factory must refuse. */

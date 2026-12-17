@@ -10,7 +10,8 @@
   "compilerOptions": {
     "paths": {
       "@starci/hfs/runtime/*": [
-        "./src/types/runtime/*"
+        "./src/types/runtime/*",
+        "../eslint-grammar-common/src/types/runtime/*"
       ]
     }
   }

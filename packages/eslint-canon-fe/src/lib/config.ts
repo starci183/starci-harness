@@ -17,6 +17,9 @@ import { sonarWayRules, sonarWayTestRules } from "#runtime/scripts/lib/sonar-way
 import { eslintPlugin } from "./eslint-boundary.ts"
 import { isHfsView } from "./hfs.ts"
 import type { Rules } from "./rule.ts"
+import { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES, PACKAGE_SPEC_FILES, SOURCE_FILES, TEST_SCOPE_BLOCK, linterOptions, scopeToPackages } from "@starci/eslint-grammar-common/lib/config-scope.mjs"
+
+export { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES, PACKAGE_SPEC_FILES, SOURCE_FILES, TEST_SCOPE_BLOCK, linterOptions, scopeToPackages }
 
 /** The canon plugin as this package builds it: its name and its rules. */
 export interface CanonPlugin {
@@ -30,14 +33,6 @@ export interface SonarPlugins {
   readonly unicorn: ESLint.Plugin
 }
 
-/** The name of the test-scope Sonar way block, which the package scoping narrows to the specs of the package subpaths. */
-export const TEST_SCOPE_BLOCK = "starci-fe/sonar-way-tests"
-
-/** A disable directive is a weakening of lint, and one that suppresses nothing is dead weight. */
-export const linterOptions: Readonly<{ noInlineConfig: true; reportUnusedDisableDirectives: "error" }> = Object.freeze({ noInlineConfig: true, reportUnusedDisableDirectives: "error" })
-
-/** The product source of a front end: every app's `src/` and every workspace package's `src/` (slots fe.* and repo.packages). */
-export const SOURCE_FILES = Object.freeze(["apps/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"])
 /** The specs of that source, the positive `files` of the block that judges the specs alone (no negated selector: the lint scope of the harness proves a scope from plain globs only). */
 export const SPEC_FILES = Object.freeze(["apps/*/src/**/*.{spec,e2e-spec}.{ts,tsx}", "packages/*/src/**/*.{spec,e2e-spec}.{ts,tsx}"])
 
@@ -191,56 +186,4 @@ export const buildPlainSourceConfig = ({ root, plugin, hooks, reactHooks, tsPlug
     { files: [...PLAIN_SOURCE_FILES], ignores: [...OUTSIDE_THE_SCAN_FILES], plugins: { sonarjs: sonar.sonarjs, unicorn: sonar.unicorn }, rules: sonarWayRules(sonar.sonarjs, "fe").rules },
     { name: TEST_SCOPE_BLOCK, files: [...PLAIN_SPEC_FILES], plugins: { sonarjs: sonar.sonarjs }, rules: sonarWayTestRules(sonar.sonarjs) },
   ]
-}
-
-/** The front-end files of a root workspace package every app has: each `.tsx` file of the package source wherever it sits (FE-PACKAGES-2). The slots a project declares `lint: "fe"` join them (`scopeToPackages`). */
-export const PACKAGE_SOURCE_FILES = Object.freeze(["packages/*/src/**/*.tsx"])
-export const PACKAGE_SPEC_FILES = Object.freeze(["packages/*/src/**/*.{spec,e2e-spec}.tsx"])
-const SCRIPT = "**/*.{ts,tsx}"
-const SCRIPT_SPEC = "**/*.{spec,e2e-spec}.{ts,tsx}"
-
-/** One lint scope of a declared package, as the package view carries it: an app-relative glob and the globs an earlier back-end slot holds. */
-interface PackageLintScope { readonly files: string; readonly ignores: readonly string[] }
-
-/**
- * The front-end scopes of the packages the project declares (`hfs.packageLint.fe` of the package view), read from a view of unknown shape:
- * a view without them (a package the project does not declare, a view of a side) names none.
- *
- * @param hfs - The package view of the app root.
- * @returns One scope per `lint: fe` slot.
- */
-const frontEndScopes = (hfs: unknown): readonly PackageLintScope[] => {
-  if (typeof hfs !== "object" || hfs === null || !("packageLint" in hfs)) return []
-  const lint = hfs.packageLint
-  if (typeof lint !== "object" || lint === null || !("fe" in lint) || !Array.isArray(lint.fe)) return []
-  return lint.fe.filter((scope: unknown): scope is PackageLintScope =>
-    typeof scope === "object" && scope !== null && "files" in scope && typeof scope.files === "string" && "ignores" in scope && Array.isArray(scope.ignores) && scope.ignores.every((glob: unknown) => typeof glob === "string"))
-}
-/** What a package folder never lints: installed packages, build output, generated wire types. */
-export const PACKAGE_IGNORED = Object.freeze(["**/node_modules/**", "**/.next/**", "**/dist/**", "**/coverage/**", "**/__generated__/**"])
-
-/**
- * A front-end flat config (the canon's or a Grammar family's) narrowed to the front-end files of the root workspace packages of an app: the
- * very rules of the fe side over every `.tsx` file of a package and over the slots the project declares `lint: "fe"` (`ext/manifest.json`
- * `packages`, PROJECT-LINT-3). No folder name of a package is known here: the first slot that holds a file decides, so a back-end slot
- * declared before a front-end slot it lies in is left to the back-end canon. The global ignore block becomes the package one. The config is
- * read, never changed.
- *
- * @param config - The flat config of a front end built over the package view.
- * @param hfs - The package view of the app root, whose `packageLint` names the declared front-end slots.
- * @returns The same blocks with `files` narrowed to the package files.
- */
-export const scopeToPackages = (config: readonly Linter.Config[], hfs?: unknown): Linter.Config[] => {
-  const scopes = frontEndScopes(hfs)
-  const whole = scopes.filter((scope) => scope.ignores.length === 0)
-  const carved = scopes.filter((scope) => scope.ignores.length > 0)
-  return config.flatMap((block): Linter.Config[] => {
-    if (block.files === undefined) return [{ ...block, ignores: [...PACKAGE_IGNORED] }]
-    const tests = block.name === TEST_SCOPE_BLOCK
-    const script = tests ? SCRIPT_SPEC : SCRIPT
-    return [
-      { ...block, files: [...(tests ? PACKAGE_SPEC_FILES : PACKAGE_SOURCE_FILES), ...whole.map((scope) => [scope.files, script])] },
-      ...carved.map((scope) => ({ ...block, files: [[scope.files, script]], ignores: [...(block.ignores ?? []), ...scope.ignores] })),
-    ]
-  })
 }

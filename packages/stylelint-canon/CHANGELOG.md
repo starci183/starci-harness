@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.9.17 - 2026-12-17
+
+- The Grammar names are one list: `fragment-scope` (stamps, class namespaces) and the token vocabulary (`FAMILY_PREFIXES`) read the family registry of `@starci/eslint-grammar-common/families`, which this package now peers (`~0.64.0`). No rule or level changed.
+
 ## 2.9.16 - 2026-12-17
 
 - Added `starci/fragment-scope` and the Fragment stylesheet, `<kebab-name>.fragment.css` (the app-wide one is `src/app/site.fragment.css`): the app's own CSS of a Grammar `<Fragment reason>` region, never in `globals.css`. The look rules (`token-only`, `raw-brand-value`, `no-apply-raw`, `radius-role`, `breakpoint-scale`, `spacing-scale`, `no-class-selector`) do not run on it; the integrity rules do. Every top-level selector starts with a class named after the file, every `@keyframes`, `@property` and custom property carries the same prefix, and `:root`, `html`, `body`, Grammar stamps and Grammar-owned classes (`.starci-*`, `.grammar-*`, `.offset-pop-*`) are refused anywhere in a selector. `globals.css` and `no-css-module` are unchanged.

@@ -8,7 +8,7 @@ import tsParser from "@typescript-eslint/parser"
 import { RuleTester } from "eslint"
 import { appDeclaration } from "../../eslint-canon-be/fixtures/app.ts"
 import { noRawStructuralElement } from "./grammar-boundary.ts"
-import { hfsFromDeclaration } from "@starci/eslint-canon-fe/lib/hfs.mjs"
+import { hfsFromDeclaration } from "./shared/hfs.ts"
 import { why } from "./lib/why.ts"
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "fe", "fixtures", "typed")

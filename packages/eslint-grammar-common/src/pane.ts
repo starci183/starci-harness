@@ -1,9 +1,9 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
-import { walk } from "@starci/eslint-canon-fe/lib/ast.mjs"
-import { importOf, variableOf } from "@starci/eslint-canon-fe/lib/bindings.mjs"
-import { isProductSource } from "@starci/eslint-canon-fe/lib/scope.mjs"
-import { typedClassStrings } from "@starci/eslint-canon-fe/lib/typed-class-values.mjs"
+import { walk } from "./shared/ast.ts"
+import { importOf, variableOf } from "./shared/bindings.ts"
+import { isProductSource } from "./shared/scope.ts"
+import { typedClassStrings } from "./shared/typed-class-values.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Context, Node } from "./lib/types.ts"
 /**

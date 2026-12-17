@@ -101,8 +101,10 @@ holds paint, and a restyle edits one file. A class-name constant of the same fil
 
 All of it is Common's lint, `@starci/eslint-grammar-common`, so it holds in every grammar: `starci-grammar/fragment-has-reason` (the `reason` is a non-empty string literal),
 `starci-grammar/fragment-only-library` (motion and graph libraries are imported only for use inside a region), `starci-grammar/fragment-css-import`, the exemption (no other rule reports inside
-a region, nor an import whose every use is there) and the inventory of every use (`fragmentInventory`, a report and never a finding). The region detection those share
-(`@starci/eslint-canon-fe/lib/fragment.mjs`) stays in the canon, which leaves a region alone for its own laws and cannot depend on a Grammar package. The role's contract is
+a region, nor an import whose every use is there) and the inventory of every use (`fragmentInventory`, a report and never a finding). The region detection those share (`isGrammarFragment`, the
+same-file helper and constant exemption, `fragmentContext`) is Common's too (`@starci/eslint-grammar-common/lib/fragment.mjs`); `@starci/eslint-canon-fe` imports it for its own laws that
+leave a region alone, because Common is the base and the canon its consumer. Which modules are the Grammar and which names it owns (the family registry:
+`@starci/eslint-grammar-common/families`) is one list that the region detection, the stylelint Fragment-stylesheet law and the stylelint token vocabulary all read. The role's contract is
 [ui/components/fragment](../ui/components/fragment.md).
 
 ## Idioms

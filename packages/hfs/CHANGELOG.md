@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.7 - 2026-12-17
+
+- The bundled canon pins name `@starci/eslint-grammar-common@0.64.1`, `@starci/eslint-grammar-core@0.64.14`, `@starci/eslint-grammar-offset-pop@0.64.4`, `@starci/eslint-canon-fe@9.22.16` and `@starci/stylelint-canon@2.9.17`.
+
 ## 6.18.6 - 2026-12-17
 
 - The bundled canon pins add `@starci/eslint-grammar-common@0.64.0` (the Common layer's Grammar lint, which the family lint packages extend) and name `@starci/eslint-canon-fe@9.22.15`, `@starci/eslint-grammar-core@0.64.13` and `@starci/eslint-grammar-offset-pop@0.64.3`; the `grammar-lint` fe-stack concern lists the Common package, `eslint-grammar-common` joins the bundled-runtime packages and the lint fingerprint families, and the Fragment rules are cited as `starci-grammar/fragment-only-library` and `starci-grammar/fragment-css-import`.

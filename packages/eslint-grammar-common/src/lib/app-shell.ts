@@ -1,7 +1,7 @@
 /** Static readers for the visible Grammar app-bar composition, including local JSX owners. */
 import type { TSESTree } from "@typescript-eslint/types"
-import { attributeValue, stringOf } from "@starci/eslint-canon-fe/lib/ast.mjs"
-import { functionOf, importOf, unwrap, variableOf } from "@starci/eslint-canon-fe/lib/bindings.mjs"
+import { attributeValue, stringOf } from "../shared/ast.ts"
+import { functionOf, importOf, unwrap, variableOf } from "../shared/bindings.ts"
 import type { Node, ReaderContext, Resolved, SyntheticMember } from "./types.ts"
 import { isNode } from "./types.ts"
 

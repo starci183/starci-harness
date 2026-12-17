@@ -7,7 +7,7 @@ import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
  * independent of product composition protocols; ordinary React children and props remain valid.
  */
 
-import { isComponentFile, kindOfFile, roleOfFile } from "@starci/eslint-canon-fe/lib/scope.mjs"
+import { isComponentFile, kindOfFile, roleOfFile } from "./shared/scope.ts"
 
 /** The layers that may hold vendor mechanics: leaves and branches. */
 const MECHANICS_LAYERS = new Set<string | null>(["leaves", "branches"])

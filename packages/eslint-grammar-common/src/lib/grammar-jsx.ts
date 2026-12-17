@@ -4,7 +4,7 @@
  * fragments, `cond ? <x/> : null`, `cond && <x/>` and `items.map(() => <x/>)` are looked through.
  */
 import type { TSESTree } from "@typescript-eslint/types"
-import { importOf } from "@starci/eslint-canon-fe/lib/bindings.mjs"
+import { importOf } from "../shared/bindings.ts"
 import type { Context, Node } from "./types.ts"
 
 const GRAMMAR_SOURCE = /^@starci\/grammar(?:\/(?:common|core|offset-pop))?$/

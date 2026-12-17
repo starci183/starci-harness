@@ -1,6 +1,6 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
-import { inSlot, isProductSource, kindOfFile } from "@starci/eslint-canon-fe/lib/scope.mjs"
+import { inSlot, isProductSource, kindOfFile } from "./shared/scope.ts"
 import { PURE_HALF, blockDrawsPage, mountedOnlyUnderAuthGroup, segmentFrame } from "./lib/page-frame.ts"
 import type { SegmentFrame } from "./lib/page-frame.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"

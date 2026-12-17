@@ -1,6 +1,6 @@
 # Fragment
 
-Law module: `fragment.ts` (the three rules), `lib/fragment-inventory.ts` (the report), and `fragmentContext` of `@starci/eslint-canon-fe/lib/fragment.mjs` (the region detection and the exemption every other rule gets: the canon's own laws leave a region alone too, so that one helper stays in the canon, which this package imports).
+Law module: `fragment.ts` (the three rules), `lib/fragment-inventory.ts` (the report), and `shared/fragment.ts`, exported as `@starci/eslint-grammar-common/lib/fragment.mjs` (the region detection and the exemption every other rule gets). Common is the base: this package depends on neither lint canon, and `@starci/eslint-canon-fe` imports the region detection from here for the canon laws that leave a region alone too. Which modules count as the Grammar is the family registry, `families.ts` (`@starci/eslint-grammar-common/families`), read also by `@starci/stylelint-canon`.
 
 Fragment is Common's: the law holds in every grammar, so all of it is in this package. The stylesheet half of the law, stylelint `starci/fragment-scope` (what a `*.fragment.css` file may hold), runs in `@starci/stylelint-canon`, the one stylelint package.
 
@@ -33,7 +33,7 @@ beside `globals.css` (`./site.fragment.css`, `../site.fragment.css` or `@/app/si
 that every class of the sheet is used inside the region (that needs the stylesheet read from the lint, which stylelint `fragment-scope` and the inventory report cover instead).
 What the sheet may hold is stylelint `starci/fragment-scope`. The rule judges the stylesheet import, not the region's code, so the region does not silence it.
 
-A non-exported top-level `const` whose every read is inside a Fragment region counts as inside it, like an import used only there (the exemption of `lib/fragment.mjs` of the canon).
+A non-exported top-level `const` whose every read is inside a Fragment region counts as inside it, like an import used only there (the exemption of `shared/fragment.ts`).
 
 ## `starci-grammar/fragment-only-library`
 
