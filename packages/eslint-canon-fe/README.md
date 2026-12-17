@@ -19,10 +19,10 @@ Sonar rules run at error; the factory sets typed parsing and refuses inline lint
 Generated wire types, dependencies and build outputs follow the shared source-scope contract.
 
 Concrete Grammar component names, props, variants, scales and vendor recipes belong to
-`@starci/eslint-grammar-core` or the selected family's package. The family rules keep their
-bare IDs under the `starci-grammar` namespace. This package exports shared AST, binding, type,
-slot and configuration infrastructure through `@starci/eslint-canon-fe/lib/*`; family packages
-import those readers without copying them.
+`@starci/eslint-grammar-common` (what holds in every grammar) or the selected family's package. The family rules keep their
+bare IDs under the `starci-grammar` namespace. The shared AST, binding, type,
+slot and configuration readers, and the Fragment region detection, live in `@starci/eslint-grammar-common` (the base of the Grammar lint, which depends on no lint canon): this package peers it and re-exports them as `@starci/eslint-canon-fe/lib/*`, so a canon law and a Grammar rule read
+the same code.
 
 Every universal law remains gathered by `src/index.ts`; its recommendation enables every rule.
 The package is TypeScript: `src/**/*.ts` builds to `dist/` (`npm run build`), the published entry and

@@ -15,16 +15,17 @@
  *   cannot restyle a Grammar component. Nothing global is allowed here.
  */
 import type { Rule } from "postcss"
+import { GRAMMAR_CLASS_NAMESPACES, GRAMMAR_STAMP_ATTRIBUTES } from "@starci/eslint-grammar-common/families"
 import { makeRule } from "./lib/make-rule.ts"
 import { fileKind, fileOf, regionNameOf } from "./lib/scope.ts"
 
 /** A kebab word: lowercase letters and digits joined by single hyphens. */
 const KEBAB = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
-/** The Grammar's stamps and the document-wide selectors a region never targets. */
-const STAMP = /\[\s*data-(?:grammar|starci|slot)\b/i
+/** The Grammar's stamps (the registry of `@starci/eslint-grammar-common/families`) and the document-wide selectors a region never targets. */
+const STAMP = new RegExp(String.raw`\[\s*(?:${GRAMMAR_STAMP_ATTRIBUTES.join("|")})\b`, "i")
 const DOCUMENT = /(?::root\b|(?<![\w\\.#-])(?:html|body)(?![\w-]))/i
 /** A class the Grammar owns (`starci-core-*`, `starci-step-*`, `grammar-*`, `offset-pop-*`): a region never selects one, so it cannot restyle a Grammar component. No exception is listed here. */
-const GRAMMAR_CLASS = /(?<!\\)\.(?:starci|grammar|offset-pop)(?:-[\w-]*)?(?![\w-])/
+const GRAMMAR_CLASS = new RegExp(String.raw`(?<!\\)\.(?:${GRAMMAR_CLASS_NAMESPACES.join("|")})(?:-[\w-]*)?(?![\w-])`)
 const LEADING_CLASS = /^\.(-?[A-Za-z_](?:[\w-]|\\.)*)/
 
 /** The names the prefix accepts: the kebab name itself or a continuation of it (`site-hero`, `site-hero-art`, `site-hero__art`). */

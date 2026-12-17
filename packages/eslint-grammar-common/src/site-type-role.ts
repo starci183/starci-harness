@@ -1,7 +1,7 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
-import { classTextVisitors } from "@starci/eslint-canon-fe/lib/class-text.mjs"
-import { isProductSource } from "@starci/eslint-canon-fe/lib/scope.mjs"
+import { classTextVisitors } from "./shared/class-text.ts"
+import { isProductSource } from "./shared/scope.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import { isSiteFile } from "./lib/site-scope.ts"
 

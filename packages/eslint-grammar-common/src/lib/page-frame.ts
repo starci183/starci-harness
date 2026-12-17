@@ -6,9 +6,9 @@
 import fs from "node:fs"
 import path from "node:path"
 import type { TSESTree } from "@typescript-eslint/types"
-import { walk } from "@starci/eslint-canon-fe/lib/ast.mjs"
-import { hfsOf } from "@starci/eslint-canon-fe/lib/hfs.mjs"
-import { connectedPageDrawing } from "@starci/eslint-canon-fe/lib/root-page.mjs"
+import { walk } from "../shared/ast.ts"
+import { hfsOf } from "../shared/hfs.ts"
+import { connectedPageDrawing } from "../shared/root-page.ts"
 import { importedHeader, parsedSource } from "./app-shell-owner-source.ts"
 import type { ParsedContext, ReaderContext } from "./types.ts"
 

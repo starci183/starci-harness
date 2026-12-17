@@ -1,7 +1,7 @@
 import type { Rule } from "eslint"
 import type { TSESTree } from "@typescript-eslint/types"
-import { isGrammarFragment } from "@starci/eslint-canon-fe/lib/fragment.mjs"
-import { globalReferences, isProductSource } from "@starci/eslint-canon-fe/lib/scope.mjs"
+import { isGrammarFragment } from "./shared/fragment.ts"
+import { globalReferences, isProductSource } from "./shared/scope.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Node } from "./lib/types.ts"
 /**
@@ -19,8 +19,8 @@ import type { Node } from "./lib/types.ts"
  *
  * ALL FRAGMENT LAW LIVES HERE (Common owns it, so it holds in every grammar): the reason, the libraries a region alone may import
  * (`fragment-only-library`) and who may import a `*.fragment.css` sheet (`fragment-css-import`). The region detection they share (`isGrammarFragment`,
- * `fragmentContext`, the same-file helper and constant exemption) is `@starci/eslint-canon-fe/lib/fragment.mjs`, because the canon's own laws leave a
- * region alone too and the canon cannot depend on this package.
+ * `fragmentContext`, the same-file helper and constant exemption) is `shared/fragment.ts` (`@starci/eslint-grammar-common/lib/fragment.mjs`): Common is
+ * the base, and the canon imports it for its own laws that leave a region alone.
  *
  * WHERE IT APPLIES. Product source (`isProductSource`).
  */

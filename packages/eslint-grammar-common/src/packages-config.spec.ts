@@ -9,9 +9,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { Linter } from "eslint"
-import { packagesHfsFromDeclaration } from "../../eslint-canon-fe/src/lib/hfs.ts"
-import type { HfsView } from "../../eslint-canon-fe/src/lib/hfs-view.ts"
-import { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES } from "../../eslint-canon-fe/src/lib/config.ts"
+import { packagesHfsFromDeclaration } from "./shared/hfs.ts"
+import type { HfsView } from "./shared/hfs-view.ts"
+import { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES } from "./shared/config-scope.ts"
 import { commonGrammarConfig, commonGrammarPackagesConfig, recommended } from "./index.ts"
 
 const DECLARATION = { hfs: 3, kind: "app", project: "fixture", sides: { be: { apps: [{ name: "core", kind: "api" }] }, fe: { grammar: "core", apps: [{ name: "web", kind: "next" }] } } }

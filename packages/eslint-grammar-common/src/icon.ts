@@ -15,10 +15,10 @@ import type { FunctionNode, Node, ReaderContext, SourceView } from "./lib/types.
  * generalises on its own, and the gap between them is exactly where a third step gets invented.
  */
 
-import { attribute, staticText, tagName } from "@starci/eslint-canon-fe/lib/ast.mjs"
-import { canonicalPackages } from "@starci/eslint-canon-fe/lib/fe-stack.mjs"
-import { hfsOf } from "@starci/eslint-canon-fe/lib/hfs.mjs"
-import { fileOf, inSlot, isComponentFile, isProductSource, kindOfFile, roleOfFile } from "@starci/eslint-canon-fe/lib/scope.mjs"
+import { attribute, staticText, tagName } from "./shared/ast.ts"
+import { canonicalPackages } from "./shared/fe-stack.ts"
+import { hfsOf } from "./shared/hfs.ts"
+import { fileOf, inSlot, isComponentFile, isProductSource, kindOfFile, roleOfFile } from "./shared/scope.ts"
 import { why } from "./lib/why.ts"
 
 /** The one module allowed to name a glyph from a library: the entry of the leaf owner named `Icon`. */

@@ -1,6 +1,6 @@
 /** Structural app-shell ownership, distinct from generic flow-based site chrome. */
 import type { TSESTree } from "@typescript-eslint/types"
-import { kindOfFile, roleOfFile } from "@starci/eslint-canon-fe/lib/scope.mjs"
+import { kindOfFile, roleOfFile } from "../shared/scope.ts"
 import { grammarName, propOf, textProp } from "./app-shell.ts"
 import { visitVisible } from "./app-shell-visible.ts"
 import type { Node, ReaderContext } from "./types.ts"

@@ -22,13 +22,13 @@ const ACCOUNTED: Readonly<Record<string, string>> = {
   "lib/fragment-inventory.ts": "the Fragment inventory is an audit report (the fragment inventory script) that reads the app source on its own, outside any lint run; no rule uses it",
 }
 
-// The selected-export parser lives in the peer canon; its thin owner re-export still carries those inputs.
-const READS_DISK = /from\s+["'](?:node:)?fs(?:\/promises)?["']|\bts\.sys\b|from\s+["\']@starci\/eslint-canon-fe\/lib\/owner-source\.mjs["\']/
+// The shared readers (`src/shared`) are libraries, not rules: a rule that imports the owner-source reader carries those inputs.
+const READS_DISK = /from\s+["'](?:node:)?fs(?:\/promises)?["']|\bts\.sys\b|from\s+["']\.{1,2}\/shared\/owner-source\.ts["']/
 
 const sourceFiles = (folder = SRC): string[] =>
   readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
     const file = join(folder, entry.name)
-    if (entry.isDirectory()) return entry.name === "types" ? [] : sourceFiles(file)
+    if (entry.isDirectory()) return entry.name === "types" || entry.name === "shared" ? [] : sourceFiles(file)
     return entry.name.endsWith(".ts") && !entry.name.endsWith(".spec.ts") ? [relative(SRC, file).replaceAll("\\", "/")] : []
   })
 

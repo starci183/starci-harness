@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.4 - 2026-12-17
+
+- Follows `@starci/eslint-grammar-common` 0.64.1 (the shared readers and the Fragment region detection moved into Common). No rule, level or id changed.
+
 ## 0.64.3 - 2026-12-17
 
 - Extends `@starci/eslint-grammar-common` 0.64.0 directly instead of `@starci/eslint-grammar-core`: `offsetPopGrammarConfig` and `offsetPopGrammarPackagesConfig` are Common's factories with the `offset-pop` family selected. Same rules at the same levels (a config-diff spec proves it over a representative file set); the package no longer depends on the core grammar's lint.

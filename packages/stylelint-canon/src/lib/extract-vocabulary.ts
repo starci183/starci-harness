@@ -10,10 +10,11 @@
  */
 import fs from "node:fs"
 import path from "node:path"
+import { GRAMMAR_TOKEN_PREFIXES } from "@starci/eslint-grammar-common/families"
 import { byCodeUnit } from "./order.ts"
 
-/** The four namespaces the grammar owns. */
-export const FAMILY_PREFIXES: readonly string[] = ["--grammar-", "--starci-core-", "--offset-pop-"]
+/** The namespaces the grammar owns: the family registry of `@starci/eslint-grammar-common/families`, the one list every lint reads. */
+export const FAMILY_PREFIXES: readonly string[] = GRAMMAR_TOKEN_PREFIXES
 
 /** The grammar CSS the vocabulary is read from, relative to the grammar package. */
 export const GRAMMAR_CSS: readonly string[] = [
