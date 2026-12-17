@@ -126,7 +126,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: FE-API-GRAPHQL One link chain, one file per operation · FE-WIRE-GENERATED Wire types come from the back-end contract · FE-API-REST REST only for what GraphQL cannot carry · FE-UPLOAD Files go straight to storage · FE-AUTH The auth client yields identity, never data
 - [code/fe/typing.md](../code/fe/typing.md) · 2 KB — Which type expresses a front-end value.
   - sections: FE-TYPING-1 Props are readonly all the way down, and unused props are not declared · FE-TYPING-2 Vocabularies are literal unions, never enums · FE-TYPING-3 Wire, feature and view types are distinct
-- [code/fe/ui.md](../code/fe/ui.md) · 8 KB — The one place that says what an app may style.
+- [code/fe/ui.md](../code/fe/ui.md) · 9 KB — The one place that says what an app may style.
   - sections: FE-UI-1 Compose the selected grammar; the app makes no visual choice · FE-CSS-1 App CSS is layout only · FE-CSS-2 `globals.css` imports in the cascade order · FE-CSS-3 Colour lives in one brand file · FE-CSS-4 One global stylesheet per web app · FE-STATE-PAGES One page per system state · FE-ICON One glyph vocabulary through one owner
 - [code/shared/README.md](../code/shared/README.md) · 2 KB — The coding rules both sides of an app follow, back end and front end alike: one rule here replaces a copy on each side.
 - [code/shared/comment.md](../code/shared/comment.md) · 3 KB — Whether a declaration or statement carries a comment and what it says.
