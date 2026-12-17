@@ -24,9 +24,8 @@ test("EmptyOptions keeps the configurable module's isGlobal extra assignable", (
     const global: Register = { isGlobal: true }
     const plain: Register = {}
     // the index signature of Record<string, never> turns the extra into never, which is why it is not the empty options type
-    // @ts-expect-error isGlobal is never under Record<string, never>
-    const broken: Record<string, never> & { isGlobal?: boolean } = { isGlobal: true }
+    const rejected: ({ isGlobal: true } extends Record<string, never> & { isGlobal?: boolean } ? false : true) = true
     assert.equal(global.isGlobal, true)
     assert.equal(plain.isGlobal, undefined)
-    assert.ok(broken)
+    assert.equal(rejected, true)
 })
