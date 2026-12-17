@@ -248,9 +248,17 @@ test("rest-door-needs-a-reason: a controller shows a public reason, a byte strea
             { filename: CONTROLLER, code: `import { Controller, Post, UseInterceptors } from "@nestjs/common"\nimport { FileInterceptor } from "@nestjs/platform-express"\n@Controller("up") export class C { @UseInterceptors(FileInterceptor("file")) @Post() up() { return { accepted: true } } }` },
             // a class that is not a controller is not judged
             { filename: CONTROLLER, code: `export class NotADoor { list() { return 1 } }` },
+            // a pod-bearer door that reads the bearer it checks (server to server, one pod of the install)
+            { filename: CONTROLLER, code: `${head}import { Headers, Post } from "@nestjs/common"\n@Controller("site-gateway") export class C { @Post("execute") @Public({ reason: PublicReason.PodBearer }) execute(@Headers("authorization") authorization: string | undefined) { return { authorization } } }` },
         ],
         invalid: [
             { filename: CONTROLLER, code: `${head}@Controller("orders") export class C { @Get() list() { return 1 } }`, errors: [{ messageId: "unjustified" }] },
+            // a pod-bearer door that never reads a bearer has no check: the reason alone proves nothing
+            { filename: CONTROLLER, code: `${head}import { Post } from "@nestjs/common"\n@Controller("site-gateway") export class C { @Post("execute") @Public({ reason: PublicReason.PodBearer }) execute() { return 1 } }`, errors: [{ messageId: "unjustified" }] },
+            // another header is not the bearer
+            { filename: CONTROLLER, code: `${head}import { Headers, Post } from "@nestjs/common"\n@Controller("site-gateway") export class C { @Post("execute") @Public({ reason: PublicReason.PodBearer }) execute(@Headers("origin") origin: string | undefined) { return { origin } } }`, errors: [{ messageId: "unjustified" }] },
+            // a local enum named PodBearer is not the identity capability's reason
+            { filename: CONTROLLER, code: `import { Controller, Headers, Post } from "@nestjs/common"\nimport { Public } from "@modules/domain/identity"\nenum PublicReason { PodBearer = "pod-bearer" }\n@Controller("site-gateway") export class C { @Post("execute") @Public({ reason: PublicReason.PodBearer as never }) execute(@Headers("authorization") authorization: string | undefined) { return { authorization } } }`, errors: [{ messageId: "unjustified" }] },
             // a catalog read is a GraphQL query, not a REST reason
             { filename: CONTROLLER, code: `${head}@Controller("catalog") export class C { @Public({ reason: PublicReason.CatalogRead }) @Get() list() { return 1 } }`, errors: [{ messageId: "unjustified" }] },
             // a local enum of the same name is not the identity capability's
@@ -281,6 +289,14 @@ test("rest-door-needs-a-reason: a back end whose api apps declare contract rest 
     assert.doesNotThrow(() => { tester.run("rest-route-declared", restRouteDeclared, {
         valid: [],
         invalid: [{ filename: CONTROLLER, code: `${head}@Controller("orders") export class C { @Get() list() { return 1 } }`, errors: [{ messageId: "undeclared" }] }],
+    }) })
+})
+
+test("rest-route-declared: a pod-bearer door that reads its bearer owes no operation table; one that reads none does", () => {
+    const head = `import { Controller, Headers, Post } from "@nestjs/common"\nimport { Public, PublicReason } from "@modules/domain/identity"\n`
+    assert.doesNotThrow(() => { tester.run("rest-route-declared", restRouteDeclared, {
+        valid: [{ filename: CONTROLLER, code: `${head}@Controller("site-gateway") export class C { @Post("execute") @Public({ reason: PublicReason.PodBearer }) execute(@Headers("Authorization") authorization: string | undefined) { return { authorization } } }` }],
+        invalid: [{ filename: CONTROLLER, code: `${head}@Controller("site-gateway") export class C { @Post("execute") @Public({ reason: PublicReason.PodBearer }) execute() { return 1 } }`, errors: [{ messageId: "undeclared" }] }],
     }) })
 })
 

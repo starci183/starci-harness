@@ -7,6 +7,10 @@ Versioned history starts at beta; earlier history is in git.
 - `empty-options-type` (R45): an exported options type of a `*.options.ts` that is `Record<string, never>`, a written-out `Record<never, never>` or an empty interface is `EmptyOptions` from `@starci/common`; the autofix rewrites the declaration and adds the type import.
 - `no-shared-mutable-state` (R45): no non-`readonly` `static` class property and no assignment to a static member (`Class.field =`, `this.field =` in a static method or block, `this.constructor.field =`); `no-module-let` keeps the module-scope half. State lives on an instance made once per app and handed over by DI value.
 - The `module-registration` message names `EmptyOptions` for a module with no options.
+- `rest-door-needs-a-reason`, `rest-route-declared` (R278): `PublicReason.PodBearer` is REST door evidence when the route reads its bearer (`@Headers("authorization")` of `@nestjs/common`); without that read the reason proves nothing.
+- `auth-door-strict-rate-tier` (R42): a `PodBearer` door is exempt from the strict tier but owes `RateTier.Account`, the per-identity tier (message `identity`); no tier, the default or the strict tier is refused.
+- `no-ambient-clock` (R79), `no-ambient-id` (R142): a root package's one composition root, declared as `"starci": { "runtime": { "name", "file" } }` in its manifest (`@starci/hfs` 6.18.1), is exempt; every other file of the package stays judged.
+- `input-bounded` (R42): a JSON scalar field of `platform/graphql` (`@Field(() => X)`, X a `GraphQLScalarType` declared there) is bounded by `@MaxJsonBytes(n)` of `platform/graphql` (positive integer literal); `@ArrayMaxSize` does not count there (the emitter refuses it on a scalar), message `json`.
 
 ## 3.28.17 - 2026-12-17
 

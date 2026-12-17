@@ -77,6 +77,47 @@ test("R42: every property of an input class is validated and bounded by its type
     })
 })
 
+const JSON_FIELDS = [
+    "import { Field, InputType } from '@nestjs/graphql'",
+    "import { ArrayMaxSize, IsOptional, ValidateNested } from 'class-validator'",
+    "import { Type } from 'class-transformer'",
+    "import { GRAPHQL_DEPTH, GraphqlJson, GraphqlJsonValue, MaxJsonBytes } from '@modules/platform/graphql'",
+    "type JsonValue = string | number | boolean | null | ReadonlyArray<JsonValue> | { readonly [key: string]: JsonValue }",
+    "",
+].join("\n")
+const WRITE = at("src/features/api/studio/transport/graphql/dto/write-studio-field.input.ts")
+
+test("R42: a JSON scalar field is bounded by the byte size of its value, never left unbounded", () => {
+    assert.doesNotThrow(() => {
+        tester.run("input-bounded", inputBounded, {
+            valid: [
+                // any JSON value: the byte bound of platform/graphql holds it
+                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJsonValue, { nullable: true }) @IsOptional() @MaxJsonBytes(65536) value: JsonValue | null = null }` },
+                // the byte bound is itself the validator
+                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJsonValue) @MaxJsonBytes(1024) value!: JsonValue }` },
+                // a JSON object may keep the nested pair, or carry the byte bound instead
+                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJson) @ValidateNested() @Type(() => Object) row!: object }` },
+                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJson) @MaxJsonBytes(4096) row!: { readonly name: string } }` },
+            ],
+            invalid: [
+                // unbounded: a list-shaped JSON value with no bound at all
+                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJsonValue, { nullable: true }) @IsOptional() value: JsonValue | null = null }`, errors: [{ messageId: "json", data: { name: "value", scalar: "GraphqlJsonValue" } }] },
+                // a collection bound on a scalar is what the emitter refuses: it does not count
+                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJsonValue, { nullable: true }) @IsOptional() @ArrayMaxSize(200) value: JsonValue | null = null }`, errors: [{ messageId: "json" }] },
+                // a bound that is not a positive integer literal holds nothing
+                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJsonValue, { nullable: true }) @IsOptional() @MaxJsonBytes(0) value: JsonValue | null = null }`, errors: [{ messageId: "json" }] },
+                { filename: WRITE, code: `${JSON_FIELDS}declare const size: number\n@InputType() export class W { @Field(() => GraphqlJsonValue, { nullable: true }) @IsOptional() @MaxJsonBytes(size) value: JsonValue | null = null }`, errors: [{ messageId: "json" }] },
+                // a same-named local decorator is not the capability's bound
+                { filename: WRITE, code: `${JSON_FIELDS.replace(", MaxJsonBytes }", " }")}const MaxJsonBytes = (_bytes: number): PropertyDecorator => () => undefined\n@InputType() export class W { @Field(() => GraphqlJsonValue, { nullable: true }) @IsOptional() @MaxJsonBytes(1024) value: JsonValue | null = null }`, errors: [{ messageId: "json" }] },
+                // a JSON object with neither the byte bound nor the nested pair
+                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GraphqlJson) @IsOptional() row!: { readonly name: string } }`, errors: [{ messageId: "nested" }] },
+                // a value of platform/graphql that is not a scalar is no JSON field: the array still owes @ArrayMaxSize
+                { filename: WRITE, code: `${JSON_FIELDS}@InputType() export class W { @Field(() => GRAPHQL_DEPTH) @IsOptional() ids!: Array<string> }`, errors: [{ messageId: "array" }] },
+            ],
+        })
+    })
+})
+
 const EM = "import { EntityManager } from 'typeorm'\nclass Plan {}\ndeclare const em: EntityManager\ndeclare const renamed: EntityManager\ndeclare const other: { find(e: unknown, o?: object): void }\ndeclare function sql(s: TemplateStringsArray, ...v: Array<unknown>): unknown\n"
 
 test("R42: reads page by cursor, never by offset", () => {
@@ -137,6 +178,10 @@ test("R42: a handshake or webhook door is on the strict rate-limit tier", () => 
                 { filename: RESOLVER, code: `${DOORS}class R { @Public({ reason: PublicReason.Health }) live() {} me() {} }` },
                 // a string reason is public-needs-reason's finding, not this one's
                 { filename: RESOLVER, code: `${DOORS}class R { @Public({ reason: 'auth-handshake' }) signIn() {} }` },
+                // a pod-bearer door is exempt from the strict tier: it sits on the per-identity tier, on the method or on its class
+                { filename: WEBHOOK, code: `${DOORS}class C { @Public({ reason: PublicReason.PodBearer }) @RateLimit(RateTier.Account) execute() {} }` },
+                { filename: WEBHOOK, code: `${DOORS}@RateLimit(RateTier.Account) class C { @Public({ reason: PublicReason.PodBearer }) execute() {} }` },
+                { filename: WEBHOOK, code: `${DOORS}@Public({ reason: PublicReason.PodBearer }) @RateLimit(RateTier.Account) class C { execute() {} }` },
             ],
             invalid: [
                 { filename: RESOLVER, code: `${DOORS}class R { @Public({ reason: PublicReason.AuthHandshake }) signIn() {} }`, errors: [{ messageId: "strict", data: { reason: "AuthHandshake" } }] },
@@ -149,6 +194,14 @@ test("R42: a handshake or webhook door is on the strict rate-limit tier", () => 
                 { filename: RESOLVER, code: `${DOORS}class R { @Public({ reason: PublicReason.AuthHandshake }) @RateLimit(RateTier.Strict) signIn() {} @Public({ reason: PublicReason.AuthHandshake }) signUp() {} }`, errors: [{ messageId: "strict" }] },
                 // an opened class without the tier
                 { filename: RESOLVER, code: `${DOORS}@Public({ reason: PublicReason.AuthHandshake }) class R { signIn() {} }`, errors: [{ messageId: "strict" }] },
+                // exempt from the strict tier is not unlimited: a pod-bearer door with no per-identity rate limit fails
+                { filename: WEBHOOK, code: `${DOORS}class C { @Public({ reason: PublicReason.PodBearer }) execute() {} }`, errors: [{ messageId: "identity", data: { reason: "PodBearer" } }] },
+                { filename: WEBHOOK, code: `${DOORS}@Public({ reason: PublicReason.PodBearer }) class C { execute() {} }`, errors: [{ messageId: "identity", data: { reason: "PodBearer" } }] },
+                // the per-address tiers do not count per pod identity
+                { filename: WEBHOOK, code: `${DOORS}class C { @Public({ reason: PublicReason.PodBearer }) @RateLimit(RateTier.Default) execute() {} }`, errors: [{ messageId: "identity" }] },
+                { filename: WEBHOOK, code: `${DOORS}class C { @Public({ reason: PublicReason.PodBearer }) @RateLimit(RateTier.Strict) execute() {} }`, errors: [{ messageId: "identity" }] },
+                // the per-identity tier on another method does not cover this one
+                { filename: WEBHOOK, code: `${DOORS}class C { @RateLimit(RateTier.Account) other() {} @Public({ reason: PublicReason.PodBearer }) execute() {} }`, errors: [{ messageId: "identity" }] },
             ],
         })
     })

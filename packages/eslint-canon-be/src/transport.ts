@@ -399,10 +399,10 @@ export const noCapabilityImportsFeatures: RuleModule = {
 export const restDoorNeedsAReason: RuleModule = {
     meta: {
         type: "problem",
-        docs: { description: "In a back end whose contract is graphql, every REST route shows its own public reason (Health, AuthHandshake, SignedWebhook), byte transfer, redirect or declared operation table." },
+        docs: { description: "In a back end whose contract is graphql, every REST route shows its own public reason (Health, AuthHandshake, SignedWebhook, PodBearer with the bearer read), byte transfer, redirect or declared operation table." },
         schema: [],
         messages: {
-            unjustified: "[BE_REST_DOOR_EVIDENCE] This REST route shows none of the reasons a door may not be GraphQL: a route-level probe, auth handshake or signed webhook (`@Public({ reason: PublicReason.X })`), a byte transfer, an OAuth redirect, an event stream (`@Sse` in the sse slot of a realtime channel) or a declared public v1 operation table. A plain JSON read belongs in the GraphQL schema, where the client already is.",
+            unjustified: "[BE_REST_DOOR_EVIDENCE] This REST route shows none of the reasons a door may not be GraphQL: a route-level probe, auth handshake or signed webhook (`@Public({ reason: PublicReason.X })`), a pod bearer (`@Public({ reason: PublicReason.PodBearer })` on a route that reads `@Headers(\"authorization\")`), a byte transfer, an OAuth redirect, an event stream (`@Sse` in the sse slot of a realtime channel) or a declared public v1 operation table. A plain JSON read belongs in the GraphQL schema, where the client already is.",
         },
     },
     create(context) {

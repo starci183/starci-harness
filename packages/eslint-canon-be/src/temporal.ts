@@ -14,8 +14,10 @@
  * The test world (slot `be.tests.world`) reads the wall clock too: it is the TEST COMPOSITION ROOT and infrastructure
  * owner (like an app's `main.ts` and `platform`), and its readiness polling, deadlines and fake servers measure real
  * elapsed time against real processes, which a `FakeClock` cannot drive. A spec is not the world: specs stay refused.
+ * A root package's declared composition root (`"starci": { "runtime": { "name", "file" } }` of its manifest) is the third exempt place:
+ * the one file that builds the process clock its host cannot hand in. Every other file of that package stays judged.
  */
-import { hfsOf, inTestWorld } from "./lib/hfs.ts"
+import { hfsOf, inTestWorld, isPackageCompositionRoot } from "./lib/hfs.ts"
 import { isOwnedBy } from "./lib/ports.ts"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
@@ -90,7 +92,7 @@ export const noAmbientClock: RuleModule = {
     create(context) {
         const hfs = hfsOf(context)
         const filename = context.filename
-        if (isOwnedBy(hfs, filename, "platform", "clock") || inTestWorld(hfs, filename)) return {}
+        if (isOwnedBy(hfs, filename, "platform", "clock") || inTestWorld(hfs, filename) || isPackageCompositionRoot(hfs, filename)) return {}
         const reportRoot = (node: Node, root: Root, member: string) => {
             if (!isAmbientRoot(context, root)) return
             const wanted = AMBIENT[root.name]

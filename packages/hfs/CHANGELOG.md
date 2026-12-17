@@ -5,6 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 6.18.1 - 2026-12-17
 
 - Require `@starci/seed@0.3.4`; the bundled canon pins name `@starci/common@1.0.4`, the dependents it forced and `@starci/eslint-canon-be@3.28.18`; the `empty-options-type` scaffold templates use `EmptyOptions`.
+- A root package manifest may declare `"starci": { "runtime": { "name", "file" } }`, its one composition root (`packageContract(file).runtime` of the packages view), validated like `outcome`.
 
 ## 6.18.0 - 2026-12-17
 

@@ -250,7 +250,7 @@ test("a package's own bare Error class is refused, and errorBase is no declarati
 })
 
 test("a package declaration that is not { name, file } stops the lint instead of being guessed", () => {
-    for (const starci of [true, { errorBase: { name: "SdkError", file: "src/errors.ts" } }, { outcome: { name: "Result", file: "../outside.ts" } }, { errorBase: "SdkError" }]) {
+    for (const starci of [true, { errorBase: { name: "SdkError", file: "src/errors.ts" } }, { outcome: { name: "Result", file: "../outside.ts" } }, { errorBase: "SdkError" }, { runtime: { name: "processRuntime", file: "../outside.ts" } }, { runtime: "src/plugin/runtime.ts" }]) {
         const app = appWith({}, starci)
         try {
             assert.throws(() => app.hfs.packageContract?.(join(app.root, "packages/sdk/src/index.ts")), /package\.json: "starci/u, JSON.stringify(starci))
@@ -262,6 +262,35 @@ test("a package declaration that is not { name, file } stops the lint instead of
         assert.equal(app.hfs.packageContract?.(join(app.root, "be/src/main.ts")), null, "outside a package there is no contract")
         assert.deepEqual(app.hfs.packageContract?.(join(app.root, "packages/module-sales/src/index.ts")), {}, "a package folder without a manifest declares nothing")
     } finally { app.cleanup() }
+})
+
+/** The ambient clock and id findings (R79, R142) of a package file. */
+const ambientFindings = async (root: string, hfs: ReturnType<typeof packagesHfsFromDeclaration>, file: string, text: string) =>
+    (await lint(root, hfs, file, text)).filter((message) => message.ruleId === "starci-be/no-ambient-clock" || message.ruleId === "starci-be/no-ambient-id").map((message) => message.ruleId).sort()
+
+test("a package's declared composition root is the one file of it that may read the process clock and mint ids (R79, R142)", async () => {
+    const root = [
+        'import { randomUUID } from "node:crypto"',
+        "",
+        "/** The process clock and ids of the plugin. */",
+        "export const processRuntime = (): { readonly now: () => Date; readonly id: () => string } => ({ now: () => new Date(), id: () => randomUUID() })",
+        "",
+    ].join("\n")
+    const both = ["starci-be/no-ambient-clock", "starci-be/no-ambient-id"]
+    const declared = { runtime: { name: "processRuntime", file: "src/plugin/runtime.ts" } }
+    const app = appWith({ "src/plugin/runtime.ts": root, "src/plugin/other.ts": root, "src/runtime.ts": root }, declared)
+    try {
+        assert.deepEqual(app.hfs.packageContract?.(join(app.root, "packages/sdk/src/index.ts")), { runtime: { name: "processRuntime", file: "packages/sdk/src/plugin/runtime.ts" } })
+        assert.deepEqual(await ambientFindings(app.root, app.hfs, "packages/sdk/src/plugin/runtime.ts", root), [], "the declared composition root is exempt")
+        assert.deepEqual(await ambientFindings(app.root, app.hfs, "packages/sdk/src/plugin/other.ts", root), both, "a second file of the same package stays judged")
+        assert.deepEqual(await ambientFindings(app.root, app.hfs, "packages/sdk/src/runtime.ts", root), both, "a file of the same base name elsewhere in the package stays judged")
+    } finally { app.cleanup() }
+    for (const starci of [undefined, { outcome: { name: "AgentResult", file: "src/plugin/runtime.ts" } }]) {
+        const plain = appWith({ "src/plugin/runtime.ts": root }, starci)
+        try {
+            assert.deepEqual(await ambientFindings(plain.root, plain.hfs, "packages/sdk/src/plugin/runtime.ts", root), both, `a package that declares no runtime exempts nothing: ${JSON.stringify(starci)}`)
+        } finally { plain.cleanup() }
+    }
 })
 
 /** The schema-place findings (R304) of a package file. */
