@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.1 - 2026-12-17
+
+- Require `@starci/seed@0.3.4`; the bundled canon pins name `@starci/common@1.0.4`, the dependents it forced and `@starci/eslint-canon-be@3.28.18`; the `empty-options-type` scaffold templates use `EmptyOptions`.
+
 ## 6.18.0 - 2026-12-17
 
 - Migrate all app/project script and extension slots, rules, templates, sync, scaffold, and docs from `.mjs` to `.mts` (`scripts/codegen.mts`, `scripts/{env-sync.mts,with-secrets.mts,set-secrets.ps1,build-*.mts}`, `scripts/integration/*.mts`, `browser/stack.mts`, `apps/<app>/bundle.mts`, `ext/checks/<name>.mts`, `ext/hfs/*.mts`, `ext/lint/*.mts`), keeping `.mjs` only for managed 1-line third-party tool configs (`eslint.config.mjs`, `stylelint.config.mjs`, `postcss.config.mjs`, `next.config.mjs`).

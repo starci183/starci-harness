@@ -1,2 +1,3 @@
+import type { EmptyOptions } from "@starci/common"
 /** The system-health-http module takes no options yet. */
-export type SystemHealthHttpOptions = Record<string, never>
+export type SystemHealthHttpOptions = EmptyOptions

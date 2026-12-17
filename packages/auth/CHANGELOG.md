@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.9.2 - 2026-12-17
+
+- Require `@starci/common@1.0.4`.
+
 ## 0.9.1 - 2026-12-16
 
 - Require `react >=19` as a peer dependency and align dev `eslint` to `10.17.0`.

@@ -1,6 +1,6 @@
 {
   "name": "@starci/kubernetes",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Kubernetes for a StarCi back end in one package: a NestJS module over @kubernetes/client-node that runs one-off batch/v1 Jobs with secure pod defaults (non-root, read-only root, no privilege escalation, all capabilities dropped, RuntimeDefault seccomp, no service-account token, digest-pinned images), reads their status, watches them (list then watch, reconnect with backoff, re-list on 410), waits, reads bounded logs and cancels them, writes and removes keys of a Secret without returning or logging a value, restarts a Deployment or StatefulSet, maps API failures to coded errors, binds refusing adapters when Kubernetes is off, and returns the least-privilege ServiceAccount, Role and RoleBinding of a component.",
   "keywords": [
     "kubernetes",
@@ -57,7 +57,7 @@
   },
   "dependencies": {
     "@kubernetes/client-node": "1.4.0",
-    "@starci/common": "1.0.3"
+    "@starci/common": "1.0.4"
   },
   "peerDependencies": {
     "@nestjs/common": "^11.0.0",

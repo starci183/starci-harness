@@ -31,11 +31,6 @@ export default defineConfig(
         },
     },
     {
-        // EmptyOptions is the one declaration of the type that resolves to `{}` on purpose: a module that takes no options.
-        files: ["src/record.ts"],
-        rules: { "@typescript-eslint/no-generated-empty-object-type": "off" },
-    },
-    {
         // ErrorParams is a named interface with an index signature (the contract the apps' skeletons declared, which the back-end canon reads as a named type, never an inline object).
         files: ["src/error.ts"],
         rules: { "@typescript-eslint/consistent-indexed-object-style": ["error", "index-signature"] },

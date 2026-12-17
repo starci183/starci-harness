@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 - 2026-12-17
+
+- Require `@starci/common@1.0.4`.
+
 ## 0.1.0
 
 - Add `defineEvent`, `BusError`, `BUS`, and `InjectBus`.
