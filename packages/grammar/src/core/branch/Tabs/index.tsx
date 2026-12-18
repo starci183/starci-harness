@@ -3,7 +3,7 @@
 import { useIsLoading, withRegionInert } from "../../regionScope.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { Tabs as HeroTabs } from "@heroui/react"
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react"
 import { PlainPressable } from "../../PlainPressable.js"
 import { visibleOptionIndexes } from "../../fitIndexes.js"
 import { DropdownMenu } from "../DropdownMenu/index.js"
@@ -91,6 +91,22 @@ type TabsCommon = NoChildren & {
 }
 
 /**
+ * Automatic cycling across the strip's enabled tabs (for a reel of demos, a story, or a carousel of cases).
+ * `every` is the dwell duration in milliseconds per tab. While active, the strip automatically draws the
+ * filling progress track under the active tab and hands over to the next enabled tab when the interval
+ * completes, wrapping around to the first enabled tab.
+ *
+ * Advancing pauses on pointer hover, on keyboard focus inside the strip, when the document is hidden,
+ * when `isPaused` is true, and under `prefers-reduced-motion: reduce`.
+ */
+export type TabsAdvance = {
+    /** Dwell time per tab in milliseconds (must be finite and greater than zero). */
+    readonly every: number
+    /** External pause fact (for example, a dialog is open or the host reel is paused). */
+    readonly isPaused?: boolean
+}
+
+/**
  * `secondary` (the default, HeroUI's secondary variant): the underline. `kind="views"` switches between views of a page, in the page
  * head. `kind="filter"` narrows one list that stays in place, in its `Section`'s `filter` row: drawn exactly as the page tabs (the same text
  * role, height, underline and count chip; a second tab row is never a smaller variant), each with its `count`; a strip wider than its row scrolls sideways (it never folds into a "+n" menu),
@@ -125,6 +141,12 @@ export type SecondaryTabsProps = TabsCommon & {
      * column's end. An app never puts a Cluster beside the strip for this. Secondary tabs only.
      */
     readonly end?: ReactNode
+    /**
+     * Auto-advance across enabled tabs on a fixed interval (`every` in milliseconds). When set, the strip automatically
+     * renders the filling progress track under the active tab and pauses on hover, focus inside the strip, hidden tab,
+     * `isPaused`, and `prefers-reduced-motion: reduce`. Secondary (underline) tabs only.
+     */
+    readonly advance?: TabsAdvance
 }
 
 /** One option of a primary strip: a short label, no count, no destination. */
@@ -157,6 +179,7 @@ export type PrimaryTabsProps = TabsCommon & {
     readonly overflowLabel?: never
     readonly inset?: never
     readonly end?: never
+    readonly advance?: never
     readonly items: PrimaryTabItems
 }
 
@@ -196,19 +219,60 @@ const useLocationPath = (enabled: boolean): readonly [string | undefined, (path:
     return [path, setPath]
 }
 
+/** Whether the user prefers reduced motion; auto-advancing strips pause and show a static mark when true. */
+const usePrefersReducedMotion = (enabled: boolean): boolean => {
+    const [reduced, setReduced] = useState(false)
+    useEffect(() => {
+        if (!enabled || typeof window === "undefined" || typeof window.matchMedia !== "function") return
+        const query = window.matchMedia("(prefers-reduced-motion: reduce)")
+        const update = () => setReduced(query.matches)
+        update()
+        query.addEventListener("change", update)
+        return () => query.removeEventListener("change", update)
+    }, [enabled])
+    return reduced
+}
+
+/** Whether the document is currently hidden (background browser tab); auto-advancing strips pause while hidden. */
+const useDocumentHidden = (enabled: boolean): boolean => {
+    const [hidden, setHidden] = useState(false)
+    useEffect(() => {
+        if (!enabled || typeof document === "undefined") return
+        const update = () => setHidden(document.hidden)
+        update()
+        document.addEventListener("visibilitychange", update)
+        return () => document.removeEventListener("visibilitychange", update)
+    }, [enabled])
+    return hidden
+}
+
 /** A share clamped to 0..1; a value that is not a number (NaN from a player not ready yet) counts as nothing played. */
 const clampShare = (share: number): number => (Number.isFinite(share) ? Math.min(1, Math.max(0, share)) : 0)
 
+type CustomProperties = CSSProperties & { readonly [name: `--${string}`]: string | undefined }
+
 /**
- * One tab's progress line (0.64.65): the empty track across the tab's label box and its fill, scaled from the reading start by the share.
- * The share rides a custom property (`--starci-core-tab-progress`) so the stylesheet owns the drawing: a `scaleX` of the fill (no layout per
- * frame), mirrored right to left, eased between two values and stepped under reduced motion. Decoration only: `aria-hidden`.
+ * One tab's progress line (0.64.65): the empty track across the tab's label box and its fill, scaled from the reading start by the share
+ * or animated over `--_tab-advance-duration` when driven by `Tabs advance`. Decoration only: `aria-hidden`.
  */
-const TabProgress = ({ share }: { readonly share: number }) => (
-    <span className="starci-core-tab-progress" data-grammar-tab-progress="true" aria-hidden="true">
-        <span className="starci-core-tab-progress-fill" style={{ "--starci-core-tab-progress": String(clampShare(share)) } as CSSProperties} />
-    </span>
-)
+const TabProgress = ({ share, advanceDurationMs, isAdvancing }: {
+    readonly share: number
+    readonly advanceDurationMs?: number
+    readonly isAdvancing?: boolean
+}) => {
+    const fillStyle: CustomProperties = isAdvancing === true && advanceDurationMs !== undefined
+        ? { "--_tab-advance-duration": `${String(advanceDurationMs)}ms` }
+        : { "--starci-core-tab-progress": String(clampShare(share)) }
+    return (
+        <span className="starci-core-tab-progress" data-grammar-tab-progress="true" aria-hidden="true">
+            <span
+                className="starci-core-tab-progress-fill"
+                {...(isAdvancing === true ? { "data-grammar-tab-advancing": "true" } : {})}
+                style={fillStyle}
+            />
+        </span>
+    )
+}
 
 /** Render peer tabs through Core's selected, accessible and responsive treatment. */
 const TabsInner = (props: TabsProps) => {
@@ -234,22 +298,76 @@ const TabsInner = (props: TabsProps) => {
     // A loading region keeps the labels real (static chrome) and draws each count as the geometry of its ready box; the region makes the tabs inert.
     const isLoading = useIsLoading(undefined)
     useEffect(() => setIsClientReady(true), [])
+    const advance = props.appearance === "primary" ? undefined : props.advance
+    const hasAdvance = !isPillLook && advance !== undefined && Number.isFinite(advance.every) && advance.every > 0
     const isLinkTabs = items.some((item) => item.href !== undefined)
+    const isUncontrolledAdvance = hasAdvance && props.selectedKey === undefined && !isLinkTabs
+    const firstEnabledKey = (items.find((item) => item.isDisabled !== true) ?? items[0])?.id
+    const [uncontrolledKey, setUncontrolledKey] = useState<string | undefined>(firstEnabledKey)
     const [locationPath, setLocationPath] = useLocationPath(isLinkTabs && props.selectedKey === undefined)
     // A path no link tab owns falls back to the first tab, so link tabs stay controlled from their first render.
     // `null` (no tab selected): the vendor keeps the first enabled tab as its selection, so the strip has its tab stop and its roving focus, and the
     // DOM says otherwise below (nothing selected, nothing drawn as current).
     const none = props.selectedKey === null
-    const vendorNoneKey = none ? (items.find((item) => item.isDisabled !== true) ?? items[0])?.id : undefined
+    const vendorNoneKey = none ? firstEnabledKey : undefined
+    const validUncontrolledKey = uncontrolledKey !== undefined && items.some((item) => item.id === uncontrolledKey) ? uncontrolledKey : firstEnabledKey
     const selectedKey = none
         ? vendorNoneKey
-        : props.selectedKey ?? (isLinkTabs && locationPath !== undefined ? tabKeyFromPath(items, locationPath, window.location.href) ?? items[0]?.id : undefined)
+        : props.selectedKey ?? (isLinkTabs && locationPath !== undefined ? tabKeyFromPath(items, locationPath, window.location.href) ?? items[0]?.id : isUncontrolledAdvance ? validUncontrolledKey : undefined)
     // The tab the page is on: nothing when no tab is selected.
     const currentKey = none ? undefined : selectedKey
+    const [isHovered, setIsHovered] = useState(false)
+    const [isFocused, setIsFocused] = useState(false)
+    const prefersReducedMotion = usePrefersReducedMotion(hasAdvance)
+    const isDocumentHidden = useDocumentHidden(hasAdvance)
+    const enabledIds = items.filter((item) => item.isDisabled !== true).map((item) => item.id)
+    const enabledIdsKey = enabledIds.join("\u0000")
+    const canCycle = hasAdvance && !none && currentKey !== undefined && enabledIds.length >= 2
+    const isAdvancePaused = !canCycle || isLoading || isHovered || isFocused || isDocumentHidden || prefersReducedMotion || advance?.isPaused === true
+    const elapsedRef = useRef(0)
+    const startedAtRef = useRef<number | null>(null)
+    const activeForTimerRef = useRef<string | undefined>(undefined)
+    const onSelectRef = useRef(props.onSelect)
+    onSelectRef.current = props.onSelect
+    const advanceEvery = advance?.every
+    useEffect(() => {
+        if (!canCycle || advanceEvery === undefined || currentKey === undefined) return
+        if (activeForTimerRef.current !== currentKey) {
+            activeForTimerRef.current = currentKey
+            elapsedRef.current = 0
+            startedAtRef.current = null
+        }
+        if (isAdvancePaused) {
+            if (startedAtRef.current !== null) {
+                elapsedRef.current = Math.min(advanceEvery, elapsedRef.current + (performance.now() - startedAtRef.current))
+                startedAtRef.current = null
+            }
+            return
+        }
+        const remaining = Math.max(0, advanceEvery - elapsedRef.current)
+        startedAtRef.current = performance.now()
+        const timer = window.setTimeout(() => {
+            elapsedRef.current = 0
+            startedAtRef.current = null
+            const index = enabledIds.indexOf(currentKey)
+            const nextId = enabledIds[(index + 1) % enabledIds.length]
+            if (nextId === undefined) return
+            if (isUncontrolledAdvance) setUncontrolledKey(nextId)
+            onSelectRef.current?.(nextId)
+        }, remaining)
+        return () => {
+            window.clearTimeout(timer)
+            if (startedAtRef.current !== null) {
+                elapsedRef.current = Math.min(advanceEvery, elapsedRef.current + (performance.now() - startedAtRef.current))
+                startedAtRef.current = null
+            }
+        }
+    }, [canCycle, isAdvancePaused, currentKey, advanceEvery, enabledIdsKey, isUncontrolledAdvance])
     // A press travels the underline (the vendor animates it from the old tab); any other change of the selected key (a route, data arriving, a reset) puts it under the tab at once.
     const pressedUntil = useRef(0)
     const select = (key: string) => {
         pressedUntil.current = performance.now() + 600
+        if (isUncontrolledAdvance) setUncontrolledKey(key)
         const href = items.find((item) => item.id === key)?.href
         // A link tab navigates on its own; selecting it ahead of the route change keeps the indicator on the press.
         if (href !== undefined && props.selectedKey === undefined) setLocationPath(new URL(href, window.location.href).pathname)
@@ -367,9 +485,9 @@ const TabsInner = (props: TabsProps) => {
     const folds = !isPill && !isFilter && props.overflowLabel !== undefined
     const frameContract = inset === "page" ? "PADDING-5" : undefined
     const hasEnd = !isPill && props.end !== undefined && props.end !== null && props.end !== false
-    // A progress strip (0.64.65): any underline tab carries a `progress` share; the fill replaces the selected underline (the stylesheet hides the vendor indicator).
-    const hasProgress = !isPillLook && items.some((item) => item.progress !== undefined)
-    const frameData = { ...(hasEnd ? { "data-grammar-tabs-has-end": "true" } : {}), "data-component": "Tabs", "data-tier": "branch", "data-grammar-tabs": "true", "data-grammar-tabs-inset": inset, "data-grammar-tabs-variant": isPillLook ? "primary" : "secondary", "data-grammar-tabs-kind": isPill ? "switch" : kind, ...(filterPill ? { "data-grammar-tabs-shape": "pill" } : {}), "data-grammar-tabs-line": line, "data-grammar-tabs-folds": folds ? "true" : "false", ...(hasProgress ? { "data-grammar-tabs-progress": "true" } : {}), ...(none ? { "data-grammar-tabs-none": "true" } : {}) } as const
+    // A progress strip (0.64.65): `advance` or any underline tab carrying a `progress` share; the fill replaces the selected underline (the stylesheet hides the vendor indicator).
+    const hasProgress = !isPillLook && (hasAdvance || items.some((item) => item.progress !== undefined))
+    const frameData = { ...(hasEnd ? { "data-grammar-tabs-has-end": "true" } : {}), "data-component": "Tabs", "data-tier": "branch", "data-grammar-tabs": "true", "data-grammar-tabs-inset": inset, "data-grammar-tabs-variant": isPillLook ? "primary" : "secondary", "data-grammar-tabs-kind": isPill ? "switch" : kind, ...(filterPill ? { "data-grammar-tabs-shape": "pill" } : {}), "data-grammar-tabs-line": line, "data-grammar-tabs-folds": folds ? "true" : "false", ...(hasProgress ? { "data-grammar-tabs-progress": "true" } : {}), ...(hasAdvance ? { "data-grammar-tabs-advance": "true", "data-grammar-tabs-advance-state": isAdvancePaused ? "paused" : "running" } : {}), ...(none ? { "data-grammar-tabs-none": "true" } : {}) } as const
 
     // `filter`: the tabs that do not fit fold into a "+n" menu. All tabs draw once to be measured (the widths are kept), then
     // the fit is recomputed from those widths whenever the frame resizes; the selected tab is always one of the shown.
@@ -505,12 +623,18 @@ const TabsInner = (props: TabsProps) => {
                 <span className={tabLabelClassName} style={props.labelVisibility === "always" || item.leading == null ? { display: "inline" } : undefined}>{item.label}</span>
                 {shownCount(item) === undefined ? null : <span className="starci-core-tab-count" data-grammar-tab-count="true" {...(item.isAttention === true ? { "data-grammar-attention": "true" } : {})}>{isLoading ? <SkeletonPlaceholder>{item.count}</SkeletonPlaceholder> : item.count}</span>}
             </span>
-            {hasProgress && item.progress !== undefined ? <TabProgress share={item.progress} /> : null}
+            {hasProgress && item.progress !== undefined
+                ? <TabProgress share={item.progress} />
+                : hasAdvance
+                    ? (item.id === currentKey && advanceEvery !== undefined
+                        ? <TabProgress key={`advance-${item.id}-${String(advanceEvery)}`} share={0} advanceDurationMs={advanceEvery} isAdvancing />
+                        : <TabProgress share={0} />)
+                    : null}
             <HeroTabs.Indicator />
         </HeroTabs.Tab>
     ))
 
-    return <div ref={frameRef} className={tabsFrameClassName} data-contract={frameContract} {...frameData} data-grammar-tabs-client="ready" data-grammar-tab-labels={props.labelVisibility ?? "responsive"} {...(renderAll ? { "data-grammar-tabs-measuring-fit": "true" } : {})} {...(none ? { onClickCapture: activateVendorNone, onKeyDownCapture: activateVendorNone } : {})}>
+    return <div ref={frameRef} className={tabsFrameClassName} data-contract={frameContract} {...frameData} data-grammar-tabs-client="ready" data-grammar-tab-labels={props.labelVisibility ?? "responsive"} {...(renderAll ? { "data-grammar-tabs-measuring-fit": "true" } : {})} {...(none ? { onClickCapture: activateVendorNone, onKeyDownCapture: activateVendorNone } : {})} {...(hasAdvance ? { onMouseEnter: () => setIsHovered(true), onMouseLeave: () => setIsHovered(false), onFocus: () => setIsFocused(true), onBlur: (event: FocusEvent<HTMLDivElement>) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false) } } : {})}>
         <HeroTabs
             variant={isPillLook ? "primary" : "secondary"}
             {...(selectedKey === undefined ? {} : { selectedKey })}

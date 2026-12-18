@@ -16,6 +16,9 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.65.0 - 2026-12-18
 
 - Added `DocsFrame` frame component, `Grid` `narrative-media` pair relation, and `Link` coarse-pointer touch floor.
+## 0.65.0 - 2026-12-18
+
+- Added `Tabs` `advance` fact prop with automatic progress indicator.
 ## 0.64.82 - 2026-12-18
 
 - Removed public `className` from `PlainPressable` and `@starci/grammar/core/ext/chat` (`AiChatThread` and chat types), replacing internal look hooks with closed named props.
