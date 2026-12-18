@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Unified all 8 count-pill families onto `Badge kind="count"` and `OverlayCountContext`, deleting duplicate count-pill CSS (A13-01).
+
 ## 0.64.92 - 2026-12-18
 
 - Tightened `BrandTheme` to typed surface props, enforced token-only `ToneSlot` (`TokenVarRef`), and verified WCAG AA 4.5:1 tone contrast (A12-02).
