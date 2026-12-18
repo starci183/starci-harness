@@ -97,3 +97,5 @@ This table only routes a need to the page whose own Choose tables decide; it is 
 | a lesson page: a code excerpt, a question answered until right, terms in the margin, the outline of a long part | [lesson](lesson.md) |
 | ONLY when the reader must see a structure of steps, relations or clusters (a run's flow, a data ERD, a knowledge map): the core's graph ext | [graph](graph.md) |
 | ONLY for a long authored document written as markdown: the core's markdown ext | [markdown](markdown.md) |
+| show a live Grammar screen scaled uniformly to fit a slot, or choreograph timed demo overlays over one | [product-frame](product-frame.md) |
+| guide the reader through a multi-step questionnaire or assessment one prompt at a time to a settled result | [wizard](wizard.md) |

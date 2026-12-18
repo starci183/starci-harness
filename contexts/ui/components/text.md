@@ -15,6 +15,8 @@ Choice `text.choose.role`: what a run of words is. The first row that applies wi
 | title of a group | the words name a group of blocks (a list, a table, a set of cards) | the group's own title: `Section` `title`, a card `label`, or `Heading` for a page outline level; never a strong `Text` | R358 |
 | emphasis | one word or phrase in a sentence matters more than the rest | `Text isStrong` inside the sentence | judgement |
 | lesson prose | long-form words a learner reads: a lesson's headline or its question, its story, its steps (never console chrome) | `Text role="reading.title"` for the headline, `role="reading.body"` for the prose | judgement |
+| eyebrow | a short category or context label standing directly above a page or section heading | `Eyebrow` (string child via `LabelChild`, optional `tone="neutral" \| "accent"`) | type: `LabelChild` only; lint `no-hand-built-lookalike` |
+| visually-hidden | text required for screen readers that stays out of visual paint | `VisuallyHidden` (`children`); never raw `starci-core-visually-hidden` or `sr-only` | lint `no-grammar-internals` |
 | copy | everything else | `Text` at the step the scale gives the place | judgement |
 
 Choice `text.choose.content`: what may stand inside a `Text`. Words, `Badge`, `Icon`, a link or a strong span. A block (a `Stack`,

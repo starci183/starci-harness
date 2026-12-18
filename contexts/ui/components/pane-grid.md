@@ -15,6 +15,7 @@ Choice `pane-grid.choose.frame`: what frames a multi-pane screen.
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
 | grid | several regions share one bounded height or width, touching, divided by lines (list, main, details) | `PaneGrid` with one `Pane` per area | lint `starci-grammar/pane-grid-children`, `starci-fe/no-hand-built-panes` |
+| resizable | two adjacent workspace panes whose split ratio the reader may drag or keyboard-adjust | `ResizableSplitPane` (`label`, `primary`, `secondary`, `orientation`, `defaultRatio`, `minPrimary`, `minSecondary`) with an ARIA `separator` handle | type: named pane slots; A11Y `role="separator"` with `aria-valuenow` |
 | rail | one persistent supporting column beside a page | `Grid kind="main-rail"` | judgement |
 | cards | separate objects with their own faces | object `SurfaceCard`s in a `Page` or in a main pane of cards (`content="cards"`); never in a side pane (a list column, a header, a footer, an info rail), which is itself the face, never wrapping the grid, and never around a list, a table or figures, which stand flat in their `Section` (COLLECTION-4) | lint `starci-grammar/no-raised-surface-in-surface` (R340) |
 
