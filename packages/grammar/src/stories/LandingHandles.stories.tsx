@@ -3,11 +3,11 @@ import { useRef, useState } from 'react';
 import * as G from '../common/index.js';
 
 /**
- * PUBLIC HANDLES FOR A PRODUCT DEMO (0.64.79). Where an app, a reel or a landing once reached into Grammar's own classes (`.starci-core-page`, `.starci-core-board-cards`, `.starci-core-dialog`,
+ * PUBLIC HANDLES FOR A PRODUCT DEMO (0.64.80). Where an app, a reel or a landing once reached into Grammar's own classes (`.starci-core-page`, `.starci-core-board-cards`, `.starci-core-dialog`,
  * `.starci-core-list-row-actions`, `.starci-core-footer-*`, `.starci-core-reveal`), each need has an option now, and the page never names a Grammar class:
  * `Page fill="container"`, `boardCardOf` and `BoardCardGhost`, `ListRowData.actionsInert`, `Dialog presentation="inline"`, `Footer columns | brandPlacement | linkTone` and `Reveal finishBy`.
  */
-const meta: Meta = { title: 'Compositions/Demo handles (0.64.79)', parameters: { grammar: { bleed: true } } };
+const meta: Meta = { title: 'Compositions/Demo handles (0.64.80)', parameters: { grammar: { bleed: true } } };
 export default meta;
 type Story = StoryObj;
 

@@ -168,7 +168,7 @@ export type ListRowData = {
      */
     readonly actionsAtRest?: "shown" | "hidden"
     /**
-     * The command, the menu and the control are DRAWN but not pressed (0.64.79): a picture of a row, not a row someone uses (a product demo, a reel, a design board; a
+     * The command, the menu and the control are DRAWN but not pressed (0.64.80): a picture of a row, not a row someone uses (a product demo, a reel, a design board; a
      * disabled command is a different fact: it says the command is unavailable). They take no pointer, no focus and no place in the accessibility tree (`inert`), and a press
      * over them reaches the row beneath, so a pressable row still opens. The row's own title, `href` and `onPress` are untouched.
      */

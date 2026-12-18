@@ -823,7 +823,7 @@
     }
 
     /*
-     * Footer columns, brand placement and link tone (0.64.79). `columns` sets the directory's columns at the full width: 2 on a phone, 3 from 48rem (when it has more),
+     * Footer columns, brand placement and link tone (0.64.80). `columns` sets the directory's columns at the full width: 2 on a phone, 3 from 48rem (when it has more),
      * the count from 64rem. `brandPlacement="last"` stands the brand block under the directory across the whole width, after a hairline, with the source order unchanged.
      * `linkTone="muted"` draws the links in the muted ink and brings the foreground back on hover.
      */

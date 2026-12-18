@@ -7,7 +7,7 @@ import { prefersReducedMotion, supportsViewTimeline } from "../../motion.js"
 export type RevealKind = "rise" | "stagger"
 
 /**
- * How far into the viewport the region has come when its rise is done (0.64.79): a length from the viewport's bottom edge, `10vh`, `80px` or `15%`. The rise starts when the
+ * How far into the viewport the region has come when its rise is done (0.64.80): a length from the viewport's bottom edge, `10vh`, `80px` or `15%`. The rise starts when the
  * region's top edge touches the bottom of the viewport and ends at this distance, so a small value is a quick, early rise ("finish by 10vh") for a band that is mostly on screen
  * as it arrives. Omitted, the rise runs over its own default range.
  */

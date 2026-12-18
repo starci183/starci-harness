@@ -10,7 +10,7 @@ import { IconButton } from "../../leaf/IconButton/index.js"
 export type DialogSize = "sm" | "md" | "lg" | "full"
 
 /**
- * How the dialog is shown. `modal` (default): the dialog above the page, over its backdrop, with focus trapped and page scroll locked. `inline` (0.64.79): the dialog's
+ * How the dialog is shown. `modal` (default): the dialog above the page, over its backdrop, with focus trapped and page scroll locked. `inline` (0.64.80): the dialog's
  * own look drawn in place, in the flow of the box it stands in, with no backdrop, no portal, no trap and no scroll lock: a picture of a dialog for a demo frame, a reel, a
  * design board or a docs page. Nothing in it dismisses it (there is no Escape and no outside press); a trigger is not drawn.
  */

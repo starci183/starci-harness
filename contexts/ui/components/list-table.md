@@ -47,7 +47,7 @@ and the narrow step, compact and field selects).
 
 ## Inert actions
 
-`ListRowData.actionsInert` (0.64.79) draws the row's `action`, `menu` and `control` as a picture: no pointer, no focus, out of the accessibility tree (`inert`), and a press over them reaches the row beneath, so a
+`ListRowData.actionsInert` (0.64.80) draws the row's `action`, `menu` and `control` as a picture: no pointer, no focus, out of the accessibility tree (`inert`), and a press over them reaches the row beneath, so a
 pressable row still opens. It is for a row shown, not used (a product demo, a reel, a design board, a phone menu whose whole row is the press); a command that exists but is unavailable is `isDisabled`, a different fact. The
 chevron-only end of a pressable row (a row with `href` or `onPress` and no command) is a mark too and never takes a press, so no app overrides the pointer on `starci-core-list-row-actions`.
 

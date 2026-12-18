@@ -1078,7 +1078,7 @@
     }
 
     /*
-     * Page fill="container" (0.64.79): a bleed or panes page that fills its PARENT box, not the window. A bounded frame (a demo window, a framed preview) is the
+     * Page fill="container" (0.64.80): a bleed or panes page that fills its PARENT box, not the window. A bounded frame (a demo window, a framed preview) is the
      * room: the page is 100% of it, the fill box takes what the band leaves, and no viewport height, fill measure or floor applies. Every window-sized rule above
      * (the fill height, the flow and stacked-grow floors, the fill minimum) yields here, by the extra attribute.
      */
@@ -2566,7 +2566,7 @@
     .starci-core-list-row-press:focus-visible::after { outline: 2px solid var(--focus); outline-offset: -2px; }
     .starci-core-list-row[data-grammar-row-pressable="true"] .starci-core-list-row-actions { position: relative; z-index: 1; }
     /*
-     * A press over a part of the actions place that is no control reaches the row (0.64.79): the chevron-only end of a pressable row is a mark, not a button, and
+     * A press over a part of the actions place that is no control reaches the row (0.64.80): the chevron-only end of a pressable row is a mark, not a button, and
      * `actionsInert` actions are drawn for show. Both pass the pointer through, so the title's stretched hit area still opens the row.
      */
     .starci-core-list-row[data-grammar-chevron-only="true"] > .starci-core-list-row-actions,
@@ -5387,7 +5387,7 @@
         inset-inline-start: -9999px;
         box-shadow: var(--grammar-shadow-popover);
     }
-    /* A card drawn on its own (BoardCardGhost, boardCardGhostHtml, 0.64.79): the card face is the board's, lifted with the dragged card's soft shadow; nothing in it takes a pointer. */
+    /* A card drawn on its own (BoardCardGhost, boardCardGhostHtml, 0.64.80): the card face is the board's, lifted with the dragged card's soft shadow; nothing in it takes a pointer. */
     .starci-core-board-cards[data-grammar-board-ghost="true"] { pointer-events: none; }
     .starci-core-board-cards[data-grammar-board-ghost="true"] > .starci-core-list-row { box-shadow: var(--grammar-shadow-popover); }
     .starci-core-board-slot {

@@ -5,7 +5,7 @@ import { createElement, type ComponentType, type ReactElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 
 /**
- * Contract check of the public handles an app needs where it once reached into Grammar's own classes (0.64.79), rendered from the built package and read
+ * Contract check of the public handles an app needs where it once reached into Grammar's own classes (0.64.80), rendered from the built package and read
  * against the stylesheet. It fails when:
  *  - `Page fill="container"` (bleed and panes) leaves a window-sized fill box (it must carry the container scope and skip the fill measure), or the default changes;
  *  - the Board does not carry the attributes `boardCardOf` selects by, or `BoardCardGhost` is not the card face (a `starci-core-board-cards` list, aria-hidden, inert);

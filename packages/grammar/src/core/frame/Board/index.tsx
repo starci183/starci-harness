@@ -218,7 +218,7 @@ export type BoardCardGhostProps = {
 }
 
 /**
- * A card drawn on its own, outside any column, with the Board card look (0.64.79): the lifted card of a drag in a demo, a ghost under the pointer, a card carried to
+ * A card drawn on its own, outside any column, with the Board card look (0.64.80): the lifted card of a drag in a demo, a ghost under the pointer, a card carried to
  * its new column by the app's own motion. It is the card face, its row and a soft shadow, aria-hidden and inert, and it takes the width of the box the app puts it in
  * (the app places and moves that box; Grammar draws what is in it). Its commands are drawn, not pressed (`actionsInert`), and it is no drag source.
  */

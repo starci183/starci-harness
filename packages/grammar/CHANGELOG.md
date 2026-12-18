@@ -2,9 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.64.79 - 2026-12-18
+## 0.64.80 - 2026-12-18
 
 - Added public options in the places where an app reached into Grammar's own classes (the NIVO landing; no codemod): `Page fill="container"` (`chrome="bleed"` and `"panes"`; type `PageFill`) fills the page's parent box, not the window, with no viewport measure and no `minHeight` floor; `boardCardOf(root, id)` finds a Board card (each column now carries `data-grammar-board-column`, each card has `data-grammar-row-id`), `BoardCardGhost` (props `row`) and `boardCardGhostHtml(card)` draw a lifted or ghost card with the Board card look; `ListRowData.actionsInert` draws a row's command, menu and control as a picture, and the chevron-only end of a pressable row now lets a press through to the row; `Footer` takes `columns` (2 to 6), `brandPlacement` (`start`, `last`) and `linkTone` (`default`, `muted`); `Reveal` takes `finishBy` (`10vh`, `80px`, `15%`); `Dialog presentation="inline"` draws the dialog's panel in place with no overlay. A new contract check, `npm run check:landing-apis`, renders each. Apps: delete the overrides of `.starci-core-page`, `.starci-core-page-fill`, `.starci-core-board-cards`, `.starci-core-list-row-actions`, `.starci-core-footer-*` and `.starci-core-reveal` and the hand-built `starci-core-dialog`.
+
+## 0.64.79 - 2026-12-18
+
 - Changed (owner-locked workflow node anatomy, 2026-12-08, and rule 7, 2026-12-18; stories `Graph/Step anatomy (rules 1-7)`, which measure every rule in their `play`):
   - **One badge slot** centred on the top border of every node (`StepCard`, every `StepShape`, `LoopNode`; a diamond's top vertex): the run status (`status`, `InlineStatus` unchanged) or, in the editor, ONE edit tag. New props `tags?: StepEditTag[]` (`"problem" | "changed" | "new"`) and `tagLabels?: StepEditTagLabels` on the three parts; the slot shows the first of `STEP_EDIT_TAGS` (problem, changed, new) the step carries, neutral, the app's word; `status` wins. New helpers `stepEditTag`, `stepSlotOf`, `hasTopChip` and `stepChipRise(props)` (the node's `SizedNode.rise`: `STEP_CHIP_RISE` whenever a chip is shown, so the wire in ends on the top of a tag chip too).
   - **Triggers chip centred** on the bottom border of every node (G1; was left-aligned, a diamond's on its lower-left edge). The out port is the chip's bottom: a diamond's box now also takes `STEP_PILL.below` under a pill, like every other shape.

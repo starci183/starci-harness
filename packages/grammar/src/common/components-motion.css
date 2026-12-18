@@ -38,7 +38,7 @@
         }
 
         /*
-         * finishBy (0.64.79): the rise starts as the region's top touches the viewport's bottom edge and is done by the given distance (`--grammar-reveal-finish`, a length).
+         * finishBy (0.64.80): the rise starts as the region's top touches the viewport's bottom edge and is done by the given distance (`--grammar-reveal-finish`, a length).
          * A staggered piece finishes a little later, 4% of the entry range per place.
          */
         @supports (animation-timeline: view()) {

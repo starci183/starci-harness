@@ -139,7 +139,7 @@
     }
 
     /*
-     * Dialog presentation="inline" (0.64.79): the dialog's own look in the flow of its box, with no backdrop and no portal. The vendor's modal surface paints the
+     * Dialog presentation="inline" (0.64.80): the dialog's own look in the flow of its box, with no backdrop and no portal. The vendor's modal surface paints the
      * panel (the overlay ground, its ink and its shadow); here the panel carries them itself, so the picture is the modal's, sized by the same `size` widths.
      */
     .starci-core-dialog-container[data-grammar-dialog-presentation="inline"] {

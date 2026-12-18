@@ -37,11 +37,11 @@ export type FooterProps = NoChildren & {
     readonly legal?: ReactNode
     /** App-owned assistive hint for external links, e.g. that they open a new tab. */
     readonly externalHint?: string
-    /** The directory's columns at the full width (0.64.79). Omitted, it fits as many 9rem columns as the room holds. It steps down to 3 columns from 48rem and to 2 below that. */
+    /** The directory's columns at the full width (0.64.80). Omitted, it fits as many 9rem columns as the room holds. It steps down to 3 columns from 48rem and to 2 below that. */
     readonly columns?: FooterColumns
-    /** Where the brand block stands (0.64.79), `start` by default. In source order it stays the first part whatever the placement: only its place on the screen changes. */
+    /** Where the brand block stands (0.64.80), `start` by default. In source order it stays the first part whatever the placement: only its place on the screen changes. */
     readonly brandPlacement?: FooterBrandPlacement
-    /** The tone of the directory's links (0.64.79), `default` by default. */
+    /** The tone of the directory's links (0.64.80), `default` by default. */
     readonly linkTone?: FooterLinkTone
 }
 
