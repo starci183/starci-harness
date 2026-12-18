@@ -448,3 +448,42 @@ export const NarrowRowsAndPinkChip: Story = {
     );
   },
 };
+
+/**
+ * IconTile + MarkerContext (A10-01, Law 7): Stepper and Timeline provide MarkerContext so IconTile stamps
+ * `data-grammar-in-marker` and owns its marker look (no `plate` prop, no `shape` prop). EmptyNotice passes
+ * `size="head"` directly on its IconTile.
+ */
+export const MarkerContextAndHeadTile: Story = {
+  render: () => (
+    <Matrix maxWidth={880}>
+      <State label="IconTile item running ring & states (standalone, outside MarkerContext)">
+        <G.IconTile state="done" size="item" />
+        <G.IconTile state="running" size="item" />
+        <G.IconTile state="waiting" size="item" />
+        <G.IconTile state="error" size="item" />
+        <G.IconTile state="skipped" size="item" />
+        <G.IconTile state="notRun" size="item" />
+      </State>
+      <State label="Stepper markers (MarkerContext host=stepper; Offset Pop drops tile plate via IconTile's own CSS)" direction="column">
+        <G.Stepper
+          label="Thiết lập kênh bán hàng"
+          currentStepId="catalog"
+          steps={[
+            { id: 'channel', label: 'Kết nối Zalo OA' },
+            { id: 'catalog', label: 'Nhập bảng giá dịch vụ' },
+            { id: 'staff', label: 'Phân quyền nhân viên tư vấn', state: 'error' },
+            { id: 'launch', label: 'Bật trợ lý tự động' },
+          ]}
+        />
+      </State>
+      <State label="Timeline markers (MarkerContext host=timeline; IconTile owns dot, amber arc & glyph stroke)" direction="column">
+        <G.Timeline label="Tiến độ xử lý đơn hàng" items={RUN_STEPS} />
+      </State>
+      <State label="EmptyNotice head tiles (size=head passed directly; no parent CSS override)" direction="column">
+        <G.EmptyNotice message="Chưa có quy trình nào" description="Tạo quy trình đầu tiên để trợ lý tự động chăm sóc khách." actionLabel="Tạo quy trình" onAction={noop} />
+        <G.EmptyNotice isAllClear message="Đã xử lý xong toàn bộ" description="Không còn yêu cầu nào chờ duyệt." />
+      </State>
+    </Matrix>
+  ),
+};

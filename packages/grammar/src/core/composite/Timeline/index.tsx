@@ -7,6 +7,7 @@ import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { useIsLoading } from "../../regionScope.js"
 import type { NoChildren } from "../../tier.js"
 import { StatusTile, type MarkState } from "../../statusMark.js"
+import { MarkerContext } from "../../markerContext.js"
 import { HeroCheck, HeroXMark } from "../../leaf/Icon/heroicons.js"
 
 export type TimelineItem = {
@@ -127,7 +128,9 @@ export const Timeline = ({ label, items, isLoading: ownLoading, error }: Timelin
                     data-grammar-mark-state={mark}
                 >
                     <span aria-hidden="true" className="starci-core-timeline-marker" data-contract="A11Y-2" data-grammar-timeline-marker="true">
-                        <TimelineMark mark={mark} />
+                        <MarkerContext.Provider value="timeline">
+                            <TimelineMark mark={mark} />
+                        </MarkerContext.Provider>
                     </span>
                     <div className="starci-core-timeline-copy">
                         <p className="starci-core-timeline-title">{item.title}</p>

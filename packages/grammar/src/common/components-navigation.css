@@ -2984,60 +2984,8 @@
         justify-content: center;
     }
 
-    /* Done and error: the soft plate and its small glyph (the IconTile item rule paints the plate in the tone's soft pair). */
-    .starci-core-timeline-marker > .starci-core-icon-tile .starci-core-status-glyph {
-        inline-size: var(--grammar-icon-item);
-        block-size: var(--grammar-icon-item);
-    }
-
-    .starci-core-timeline-marker > .starci-core-icon-tile .starci-core-status-glyph path { stroke-width: 2.5; }
-
-    .starci-core-timeline-dot {
-        display: block;
-        inline-size: 0.375rem;
-        block-size: 0.375rem;
-        border-radius: var(--grammar-radius-round);
-        background: var(--border);
-    }
-
-    /* Waiting, skipped, not run: the grey dot alone, no plate and no ring. */
-    .starci-core-timeline-marker > .starci-core-icon-tile[data-size="item"]:is([data-grammar-mark-state="waiting"], [data-grammar-mark-state="skipped"], [data-grammar-mark-state="notRun"]) {
-        background: transparent !important;
-        box-shadow: none !important;
-    }
-
-    /* Running: the amber dot in the centre, a thin amber arc turning round it on a faint amber track; under reduced motion the arc stands still. */
-    .starci-core-timeline-marker > .starci-core-icon-tile[data-size="item"][data-grammar-mark-state="running"] {
-        position: relative;
-        border: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
-        animation: none !important;
-    }
-
-    .starci-core-timeline-marker > .starci-core-icon-tile[data-size="item"][data-grammar-mark-state="running"]::before {
-        position: absolute;
-        inset: 0;
-        box-sizing: border-box;
-        border: var(--grammar-ring-width) solid var(--warning-soft);
-        border-block-start-color: var(--warning);
-        border-radius: var(--grammar-radius-round);
-        content: "";
-        animation: starci-core-spin var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
-    }
-
-    .starci-core-timeline-marker > .starci-core-icon-tile[data-size="item"][data-grammar-mark-state="running"] .starci-core-timeline-dot {
-        inline-size: 0.5rem;
-        block-size: 0.5rem;
-        background: var(--warning);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .starci-core-timeline-marker > .starci-core-icon-tile[data-size="item"][data-grammar-mark-state="running"]::before { animation: none; }
-    }
-
+    /* Timeline marker tile look (glyph weight, dot, running ring) is owned by IconTile via MarkerContext in common/styles.css. */
     @media (forced-colors: active) {
-        .starci-core-timeline-dot { background: CanvasText; }
         .starci-core-timeline-item:not(:last-child)::before { background: CanvasText; }
     }
 

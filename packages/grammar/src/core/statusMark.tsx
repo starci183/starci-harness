@@ -1,5 +1,8 @@
+"use client"
+
 import type { ComponentType, ReactNode, SVGProps } from "react"
 import { TablerCheck, TablerCircleCheck, TablerCircleX, TablerX } from "./leaf/Icon/tabler.js"
+import { useMarkerHost } from "./markerContext.js"
 
 /**
  * The state of one step, run or node (0.55.0, the status-mark rule, owner "chốt"). One closed set for every status mark in Grammar:
@@ -89,25 +92,29 @@ export const StatusTile = ({ tone, state, children, hasSubject = false, label, s
     readonly state?: MarkState | undefined
     readonly children: ReactNode
     readonly hasSubject?: boolean
-    /** The round 40 of a step or a row (default), or the round 24 that leads one line of a checklist. */
-    readonly size?: "row" | "item"
+    /** The round 40 of a step or a row (default), the round 48 of an empty-state/page head, or the round 20 that leads one line of a checklist. */
+    readonly size?: "row" | "head" | "item"
     /** Names the mark when it stands alone; omitted, the mark is decorative and the words beside it say the state. */
     readonly label?: string | undefined
-}): ReactNode => (
-    <span
-        {...(label === undefined ? { "aria-hidden": true } : { role: "img", "aria-label": label })}
-        className="starci-core-icon-tile"
-        data-tier="leaf"
-        data-component="IconTile"
-        data-tone={tone}
-        data-artwork="false"
-        data-loading="false"
-        data-grammar-mark="status"
-        data-size={size}
-        {...(state === undefined ? {} : { "data-grammar-mark-state": state })}
-        data-grammar-mark-subject={hasSubject ? "true" : "false"}
-        data-contract="OVERFLOW-2 A11Y-2"
-    >
-        {children}
-    </span>
-)
+}): ReactNode => {
+    const markerHost = useMarkerHost()
+    return (
+        <span
+            {...(label === undefined ? { "aria-hidden": true } : { role: "img", "aria-label": label })}
+            className="starci-core-icon-tile"
+            data-tier="leaf"
+            data-component="IconTile"
+            data-tone={tone}
+            data-artwork="false"
+            data-loading="false"
+            data-grammar-mark="status"
+            data-size={size}
+            {...(markerHost === false ? {} : { "data-grammar-in-marker": "", "data-grammar-marker-host": markerHost })}
+            {...(state === undefined ? {} : { "data-grammar-mark-state": state })}
+            data-grammar-mark-subject={hasSubject ? "true" : "false"}
+            data-contract="OVERFLOW-2 A11Y-2"
+        >
+            {children}
+        </span>
+    )
+}

@@ -7,6 +7,7 @@ import type { NoChildren } from "../../tier.js"
 import type { CustomTone } from "../../../common/tones.js"
 import { useCustomTone } from "../../useCustomTone.js"
 import { MARK_STATE_TONE, StatusGlyph, StatusTile, type MarkState } from "../../statusMark.js"
+import { useMarkerHost } from "../../markerContext.js"
 import { isToneSlot, toneSlotStyle, type ToneSlot } from "../../toneSlot.js"
 import { StepHostContext } from "../../stepHostContext.js"
 
@@ -219,7 +220,7 @@ export const IconTile = (props: IconTileProps) => {
         // Running at 20 is the circle itself turning (owner 2026-11-28: "quay xung quanh cái tròn"), drawn by its own edge, no glyph inside.
         const isEmpty = isItem && source === undefined && image === undefined && (state === "notRun" || state === "skipped" || state === "waiting" || state === "running")
         return (
-            <StatusTile tone={MARK_STATE_TONE[state]} state={state} hasSubject={source !== undefined || image !== undefined} label={ariaLabel} size={isItem ? "item" : "row"}>
+            <StatusTile tone={MARK_STATE_TONE[state]} state={state} hasSubject={source !== undefined || image !== undefined} label={ariaLabel} size={props.size ?? "row"}>
                 {image !== undefined ? <TileImageFace image={image} /> : isEmpty ? null : source === undefined ? <StatusGlyph kind={state} /> : <Icon source={source} usage="row" />}
             </StatusTile>
         )
@@ -256,6 +257,7 @@ const IdentityTile = ({
     const tone: string = state !== undefined ? MARK_STATE_TONE[state] : look !== undefined ? look.tone : stepTone !== undefined ? stepTone : slot !== undefined ? "slot" : (ownTone as IconTileTone)
     const showsArtwork = !isLoading && artwork != null
     const custom = useCustomTone(tone, SLOT_AND_BUILT_IN_TONES)
+    const markerHost = useMarkerHost()
     const toneRule = isLoading || showsArtwork ? undefined : (TONE_CONTRACT as Record<string, string | undefined>)[tone]
     const number = step === undefined ? undefined : stepNumber(step)
     // A step tile is one image to a screen reader: its name, never the bare numeral (a loading tile is hidden, as every tile is).
@@ -273,6 +275,7 @@ const IdentityTile = ({
             {...(number === undefined || progress === undefined ? {} : { "data-grammar-step-progress": progress })}
             {...(look === undefined ? {} : { "data-grammar-activity": activity, "data-grammar-emphasis": look.emphasis, "data-grammar-motion": look.motion, "data-grammar-dimmed": look.isDimmed ? "true" : "false" })}
             data-size={number !== undefined ? stepSize : state === undefined ? size : size === "item" ? "item" : "row"}
+            {...(markerHost === false ? {} : { "data-grammar-in-marker": "", "data-grammar-marker-host": markerHost })}
             data-artwork={showsArtwork ? "true" : "false"}
             {...(image === undefined ? {} : { "data-grammar-tile-image": "true" })}
             data-loading={isLoading ? "true" : "false"}
