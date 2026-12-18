@@ -17,26 +17,21 @@ export type { SectionHeadingLevel, SectionHeadProps } from "./head.js"
 export type SectionRow = ListRowData
 
 /**
- * Full-width page section role (A19-17): states the content role of a top-level page section, never a colour,
+ * Full-width page section role (A19-17, Q10=B): states the content role of a top-level page section, never a colour,
  * surface, or pixel look.
- * - `content`: primary reading or document flow on the page canvas (`--background` / `--foreground`);
- * - `alternate`: alternating secondary subject region (`--surface-secondary` / `--foreground`) separated by seams;
+ * - `content`: primary reading or document flow (`--background` / `--foreground`); adjacent `content` bands under
+ *   `Page chrome="document"` alternate automatically onto `--surface-secondary` with `--grammar-seam-width` seams in CSS;
  * - `callout`: high-contrast emphasis or commitment region (`--foreground` / `--background`);
  * - `brand`: brand call-to-action region (`--accent` / `--accent-foreground`, Principle 6: brand role only).
  *
  * Each role spans the page width, centres its inner content at `--starci-core-page-measure` with horizontal page inset,
  * and keeps `overflow: visible` so sticky descendants (such as a legal or docs table of contents) continue to stick.
  */
-export type SectionRole = "content" | "alternate" | "callout" | "brand"
+export type SectionRole = "content" | "callout" | "brand"
 
 type SectionRoleHost = {
-    /** Full-width top-level page section role (`content`, `alternate`, `callout`, `brand`). Omit for an ordinary in-flow section. */
+    /** Full-width top-level page section role (`content`, `callout`, `brand`). Omit for an ordinary in-flow section. */
     readonly sectionRole?: SectionRole
-    /**
-     * In-page jump target id (A19-17): sets the section landmark's `id` and applies sticky-header scroll clearance
-     * (`scroll-margin-block-start`) so fragment links land with the section head visible.
-     */
-    readonly anchorId?: string
 }
 
 type RegionSection = {
@@ -216,8 +211,7 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
  * A table is never a card either: a `Section` (its head, its `filter`) over a flat `DataTable` whose `footer` holds the pager.
  */
 export const Section = (props: SectionProps) => {
-    const { title, description, count, isAttention, fact, meta, action, headingLevel = 2, id, error, sectionRole, anchorId } = props
-    const sectionId = anchorId ?? id
+    const { eyebrow, title, description, count, isAttention, fact, meta, action, headingLevel = 2, id, error, sectionRole } = props
     const isLoading = useIsLoading(props.isLoading)
     const failed = !isLoading && error !== undefined
     const headingId = useId()
@@ -232,6 +226,7 @@ export const Section = (props: SectionProps) => {
         <>
             {props.sublabel === undefined ? null : <Sublabel>{props.sublabel}</Sublabel>}
             {title === undefined ? null : <SectionHead
+                eyebrow={eyebrow}
                 headingId={headingId}
                 level={headingLevel}
                 title={title}
@@ -248,7 +243,7 @@ export const Section = (props: SectionProps) => {
     )
     return (
         <section
-            id={sectionId}
+            id={id}
             aria-labelledby={title === undefined ? undefined : headingId}
             aria-label={title === undefined ? props.sublabel ?? ("ariaLabel" in props ? props.ariaLabel : undefined) : undefined}
             aria-busy={isLoading ? true : undefined}
@@ -258,7 +253,6 @@ export const Section = (props: SectionProps) => {
             data-tier="frame"
             data-grammar-section-kind={props.kind ?? "region"}
             data-grammar-section-role={sectionRole}
-            data-grammar-section-anchor={anchorId === undefined ? undefined : "true"}
             data-grammar-skeleton={isLoading ? "true" : undefined}
             data-grammar-section-fill={props.fill === true ? "true" : undefined}
             data-grammar-section-sublabel={props.sublabel === undefined ? undefined : "true"}

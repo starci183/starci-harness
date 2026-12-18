@@ -63,7 +63,7 @@ Versioned history starts at beta; earlier history is in git.
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
 ## 0.65.0 - 2026-12-18
 
-- Added `Section` `sectionRole` (`"content" | "alternate" | "callout" | "brand"`) and `anchorId` fact props (`A19-17`), stories in Core & Offset Pop, and contract records.
+- Added `Section` `sectionRole` (`"content" | "callout" | "brand"`, with adjacent `"content"` bands alternating automatically in CSS under `Page chrome="document"`), `eyebrow?: string`, and sticky-header scroll clearance on `Section` `id` (`A19-17`, `Q10=B`, `Q04=B`), stories in Core & Offset Pop, and contract records.
 
 ## 0.64.81 - 2026-12-18
 

@@ -754,10 +754,10 @@ roles:
     ui: ui/components/list-table.md
     renderers: [Section]
     vendorParity: []                              # no HeroUI part: a Common frame
-    slots: ["title (the heading and landmark name; a region, a list or a figures strip the surrounding heading already names takes ariaLabel instead and draws none)", headingLevel, "anchorId (in-page jump target id with sticky-header scroll clearance)", "filter (Tabs kind=filter, a SearchField and its Selects: one flat wrapping row under the head, the controls on one bottom edge; below the narrow step the tabs and the search a line each, compact selects sharing the next at their content width; on kind list it narrows the rows, on kind region everything the section holds)", "items (kind list: typed rows; kind figures: shared Figure data)", "children (kind region)", "action (the page command, at the end of the titled head row)", "empty (required for list) and error (ErrorData)"]
+    slots: ["eyebrow (optional short kicker line drawn directly above the section title, Q04=B)", "title (the heading and landmark name; a region, a list or a figures strip the surrounding heading already names takes ariaLabel instead and draws none)", headingLevel, "id (in-page jump target with sticky-header scroll clearance)", "filter (Tabs kind=filter, a SearchField and its Selects: one flat wrapping row under the head, the controls on one bottom edge; below the narrow step the tabs and the search a line each, compact selects sharing the next at their content width; on kind list it narrows the rows, on kind region everything the section holds)", "items (kind list: typed rows; kind figures: shared Figure data)", "children (kind region)", "action (the page command, at the end of the titled head row)", "empty (required for list) and error (ErrorData)"]
     variants:
       kind: { values: [region, list, figures], chosenBy: app from list-table.choose.role or card.choose.role for contained figures }
-      sectionRole: { values: [content, alternate, callout, brand], chosenBy: "app: content role of a full-width top-level page section (content primary reading/document flow, alternate secondary subject region, callout emphasis/commitment region, brand call-to-action region); keeps overflow visible for sticky descendants" }
+      sectionRole: { values: [content, callout, brand], chosenBy: "app: content role of a full-width top-level page section (content primary reading/document flow with adjacent content bands alternating automatically in CSS under Page chrome=document, callout emphasis/commitment region, brand call-to-action region); keeps overflow visible for sticky descendants" }
     sizes: none
     states: [ready, loading (isLoading), error (the error slot), empty (kind list: required)]
     grammarMayChange: [heading weight]
@@ -1720,13 +1720,13 @@ mustKeep:
       owner: ui/components/list-table.md
     - id: DNA-COMMON-SECTION-ROLE-OVERFLOW
       role: section
-      law: "A top-level Section with sectionRole (content, alternate, callout, brand) never clips overflow (overflow-x and overflow-y stay visible), so sticky descendants such as a legal or docs table of contents keep sticking."
+      law: "A top-level Section with sectionRole (content, callout, brand) never clips overflow (overflow-x and overflow-y stay visible), so sticky descendants such as a legal or docs table of contents keep sticking."
       measure: { kind: style, select: '[data-component="Section"][data-grammar-section-role]', checks: [{ metric: overflow-x, op: "=", value: visible }, { metric: overflow-y, op: "=", value: visible }] }
       owner: contract roles.section
     - id: DNA-COMMON-SECTION-ANCHOR-OFFSET
       role: section
-      law: "A Section with anchorId sets positive scroll-margin-top so in-page fragment links land with the section head clear of sticky headers."
-      measure: { kind: style, select: '[data-component="Section"][data-grammar-section-anchor="true"]', checks: [{ metric: scroll-margin-top, op: ">", value: 0px }] }
+      law: "A Section with id sets positive scroll-margin-top so in-page fragment links land with the section head clear of sticky headers."
+      measure: { kind: style, select: '[data-component="Section"][id]', checks: [{ metric: scroll-margin-top, op: ">", value: 0px }] }
       owner: contract roles.section
     - id: DNA-COMMON-LINK-HEAD-HIT-44
       role: link
