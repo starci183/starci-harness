@@ -260,7 +260,27 @@ An architecture flowchart reads in plain Mermaid: a service's port at the end of
 - The page header band is sticky; in a workspace page each pane scrolls on its own with its head sticky and no visible scrollbar. `Pane content="cards" | "full"`: only the content of a cards pane is capped at 80rem; chat panes are full.
 - Tab counts are 12px chips, grey; pink only with `isAttention`; page tabs hide a 0.
 
-## Family scope and the overlay portal rule
+## Accent vs meaning tones
+
+`--accent` is the brand colour and differs per brand. It is reserved for brand roles: the accent `Alert` band, `Meter` fills, primary actions, and chosen or active brand marks.
+
+Notices always use meaning tones, which stay the same across every brand:
+
+- `info` (blue) — informative notices, including `Alert` and `AlertDialog` (`DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE`), never `--accent`;
+- `success` (green) — affirmative / done;
+- `warning` (amber) — cautionary / waiting;
+- `danger` (red) — negative / error / destructive.
+
+Tinted grounds read `--<tone>-soft` and tone text reads `--<tone>-soft-foreground`. No meaning tone falls back to `--accent`.
+
+## Family scope, layering and the overlay portal rule
+
+The package keeps three stylesheet layers in one fixed cascade order:
+`@layer starci-grammar-theme, starci-grammar-common, starci-grammar-core, starci-grammar-offset-pop`.
+
+- **`common`** (`@starci/grammar/common/styles.css`) is the shared structural base and de-facto core look: typed props, semantics, renderer anatomy, universal scales, ramps, and shared component rules (including the pill radius on `Button`).
+- **`core`** (`@starci/grammar/core/styles.css`) holds only real core-family deltas over `common` (the Core root ground, ink and font family).
+- **`offset-pop`** (`@starci/grammar/offset-pop/styles.css`) layers its playful family deltas (2px ink outlines, hard offset shadows, token rebinds) on top of `common`.
 
 A family paints only inside its root. Each family stylesheet is scoped to
 `.grammar-common-root[data-grammar-family="<id>"]` inside its own cascade layer:
