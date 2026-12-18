@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.267 - 2026-12-18
+
+- Fixed (h-lane-batch-anatomy): `lane batch` merges each lane through the shared `mergeOrAbort` (which now takes merge options before the ref; the lane gate and the dev landing pass none, as before) and removes its batch worktrees through `removeWorktreeFolder`, instead of its own copies (ANATOMY_CAPABILITY_REIMPLEMENTED, the anatomy gate of dev CI).
+
 ## 1.1.0-alpha.266 - 2026-12-18
 
 - Added (h-lane-batch-landing): `starci lane batch [--push --land] [--lanes a,b,c] [--dir <lanes>]`, batch landing as a merge queue. It takes the lanes that passed their own gate (at most `maxLanes`), merges them with `git merge --no-ff` into a branch `<prefix>batch-<n>` from the land branch (one revertible merge commit per lane; a lane that does not merge is left out), gives each changed package one version step, runs `lane gate` on the batch once, lands it green with the dev publish, dev sync, CI watch and lane cleanup of a lane landing, and halves a red batch (at most `maxParallelGates` gates at once) until the failing lanes are isolated and reported. Off unless `devSync.laneBatch.enabled` of the local settings is true (`LANE_BATCH_OFF`); `lane gate` is unchanged and never reaches it.
