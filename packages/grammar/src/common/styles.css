@@ -644,6 +644,13 @@
         color: var(--surface-foreground);
     }
 
+    /* Document page header without tabs or toolbar (PageChromeContext): sits on the page ground with no sticky console band, surface fill, or closing hairline. */
+    .starci-core-page-header[data-grammar-page-header-chrome="document"] {
+        position: static;
+        border-block-end: none;
+        background: transparent;
+    }
+
     .starci-core-page-header-body {
         display: flex;
         flex-direction: column;
@@ -771,7 +778,8 @@
         flex: 0 1 auto;
     }
 
-    .starci-core-page-header-meta {
+    .starci-core-page-header-meta,
+    .starci-core-pane-header-meta {
         min-width: 0;
         color: var(--muted);
         font-size: var(--grammar-text-xs);
@@ -799,38 +807,6 @@
         display: grid;
         gap: var(--grammar-row-gap);
     }
-
-    /*
-     * The labelled facts of a head (`MetaFacts`, 0.64.28): one wrapping line, a section gap between facts and an identity gap inside one; each fact's
-     * lead (a 16 glyph in the muted ink, or a 24 avatar), its label in the muted ink with " ·", its value in the foreground, all on one centre line,
-     * at the size of the line it stands in (12 in a page head's meta).
-     */
-    .starci-core-meta-facts {
-        display: flex;
-        min-width: 0;
-        flex-wrap: wrap;
-        align-items: center;
-        column-gap: var(--grammar-section-gap);
-        row-gap: var(--grammar-identity-gap);
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    .starci-core-meta-fact {
-        display: inline-flex;
-        min-width: 0;
-        align-items: center;
-        gap: var(--grammar-identity-gap);
-    }
-
-    .starci-core-meta-fact > .starci-core-icon {
-        display: block;
-        color: var(--muted);
-    }
-
-    .starci-core-meta-fact-label { color: var(--muted); }
-    .starci-core-meta-fact-value { min-width: 0; color: var(--foreground); }
 
     .starci-core-page-header-description {
         min-width: 0;
@@ -4424,7 +4400,7 @@
      * pane scrolls on its own with its head (a header band or a PaneHeader band) sticky, and a pane that holds a scroll band (a chat thread) keeps its head and
      * composer fixed while only the thread scrolls. Scrollbars are never drawn.
      */
-    .starci-core-page > :is(.starci-core-page-header, .starci-core-page-trail) {
+    .starci-core-page > :is(.starci-core-page-header:not([data-grammar-page-header-chrome="document"]), .starci-core-page-trail) {
         position: sticky;
         z-index: 3;
         /* Flush at the top of whatever scrolls (0.36.2): inside a fixed shell the bar is outside the scroller, so an offset would push the band down and leave a strip above it. */
@@ -4432,7 +4408,7 @@
     }
 
     /* Only when the DOCUMENT scrolls under a sticky top bar does the band stand below the bar's height; a fixed shell's own scroller never does. */
-    .grammar-common-root:has(.starci-core-top-bar[data-grammar-top-bar-position="sticky"]):not(:has([data-grammar-workspace-viewport="fixed"])) .starci-core-page > :is(.starci-core-page-header, .starci-core-page-trail) {
+    .grammar-common-root:has(.starci-core-top-bar[data-grammar-top-bar-position="sticky"]):not(:has([data-grammar-workspace-viewport="fixed"])) .starci-core-page > :is(.starci-core-page-header:not([data-grammar-page-header-chrome="document"]), .starci-core-page-trail) {
         top: var(--starci-core-band-height);
     }
 
@@ -5736,11 +5712,6 @@
         font-weight: var(--grammar-weight-semibold);
     }
 
-
-    /* PageIntro: the plain heading block of a public page: mark beside a title, fact lines and a sentence, on the page ground. */
-    .starci-core-page-intro { display: flex; min-width: 0; align-items: flex-start; gap: var(--grammar-row-gap); }
-    .starci-core-page-intro-mark { display: inline-flex; flex: none; }
-    .starci-core-page-intro-copy { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; gap: var(--grammar-identity-gap); }
 
     /* A page whose phone shows a record's own head: the band and the trail leave below 48rem. */
     @media (max-width: 47.999rem) {

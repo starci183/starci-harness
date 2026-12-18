@@ -94,7 +94,7 @@
     }
 
     /* PageHeader: a surface band closed by the same ink rule, which is the line under its page tabs; the selected underline is ink and overlaps it. */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PageHeader"] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PageHeader"]:not([data-grammar-page-header-chrome="document"]) {
         --starci-core-tabs-line-width: var(--offset-pop-outline-width);
         border-block-end-color: var(--foreground);
     }

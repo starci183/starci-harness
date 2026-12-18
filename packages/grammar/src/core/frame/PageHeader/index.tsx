@@ -1,6 +1,10 @@
+"use client"
+
 import type { ReactNode } from "react"
 import { Tabs, type SecondaryTabsProps } from "../../branch/Tabs/index.js"
 import { Breadcrumbs, type BreadcrumbItem } from "../../composite/Breadcrumbs/index.js"
+import { HeaderMetaHost } from "../../headerMetaContext.js"
+import { usePageChrome } from "../../pageChromeContext.js"
 import { PageToolbar, toolbarOfRow, type PageToolbarProps, type TabRows } from "../PageToolbar/index.js"
 import { TabsLineHost } from "../../zoneContext.js"
 import { PageContainerPart, type PageContainerProps } from "../PageContainer/index.js"
@@ -139,6 +143,8 @@ export const PageHeader = ({
     const filterRow = rows.filter === undefined ? undefined : { ...rows.filter, ...(filterTabs === undefined ? {} : { tabs: withPanel(filterTabs) }) }
     if (rows.filter !== undefined && toolbar !== undefined && process.env.NODE_ENV !== "production") throw new Error("PAGE_HEADER_TOOLBAR_BESIDE_ROW_2: `toolbar` is the tier for filters that are not tabs; with a row 2, its `end` holds them.")
     const hasTier = filterRow !== undefined || toolbar !== undefined
+    const pageChrome = usePageChrome()
+    const isDocumentPlain = pageChrome === "document" && views === undefined && !hasTier
     const pageTabs = views === undefined ? null : <div className="starci-core-page-header-tabs"><TabsLineHost><Tabs {...views} inset="none" /></TabsLineHost></div>
     return (
         <div
@@ -149,6 +155,7 @@ export const PageHeader = ({
             data-grammar-page-header="true"
             data-grammar-page-header-tabs={views === undefined ? "false" : "true"}
             data-grammar-page-header-toolbar={hasTier ? "true" : "false"}
+            {...(isDocumentPlain ? { "data-grammar-page-header-chrome": "document" } : {})}
             {...(breadcrumbs === "root" ? { "data-grammar-page-root": "true" } : {})}
             {...(isLoading ? { "data-grammar-skeleton": "true", "data-loading": "true", "aria-busy": true } : {})}
         >
@@ -190,7 +197,7 @@ export const PageHeader = ({
                             </div>
                             {/* The description is the line under the heading, then the facts (owner 2026-11-28: what the page is about reads before its counts). */}
                             {description === undefined ? null : <div className="starci-core-page-header-description" data-contract="FONT-2 TONE-2" aria-hidden={isLoading || undefined}>{slot(description, isLoading)}</div>}
-                            {meta === undefined ? null : <div className="starci-core-page-header-meta" data-contract="FONT-1 TONE-2" aria-hidden={isLoading || undefined}>{slot(meta, isLoading)}</div>}
+                            {meta === undefined ? null : <div className="starci-core-page-header-meta" data-contract="FONT-1 TONE-2" aria-hidden={isLoading || undefined}><HeaderMetaHost>{slot(meta, isLoading)}</HeaderMetaHost></div>}
                         </div>
                     </div>
                     {actions === undefined ? null : <div className="starci-core-page-header-actions" data-contract="GAP-2" aria-hidden={isLoading || undefined}>{slot(actions, isLoading, "block")}</div>}

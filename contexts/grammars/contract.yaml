@@ -452,9 +452,9 @@ roles:
 
   - id: avatar
     ui: ui/components/identity-mark.md
-    renderers: [Avatar, AvatarButton, AvatarGroup, AgentName, IconTile, MetaFacts]
+    renderers: [Avatar, AvatarButton, AvatarGroup, AgentName, IconTile, DescriptionList]
     vendorParity: [avatar, avatar-group, chip]
-    slots: [src, name, seed, kind, "mark: an icon on a brand-colour circle (a Grammar token or a brand colour passed in), for a provider or a channel; with the app's logo it is the plain logo, no plate", "kind logo: the plain image, no plate, border or ring", "tone: danger rings a broken account", "AvatarGroup items: a person or a mark, max, size sm 24 or md 40; provides AvatarGroupContext so each Avatar owns its own ring, clip and danger outline with zero look props; hover, focus or a tap opens the member list (avatar, name, the AI Chip)", "AvatarGroup layout grid: the Zalo-style cluster of small round members (two on the diagonal, three as two over one, four or more as three and the headcount), photo: a group photo that replaces it", "Avatar channel and channelLabel: a customer's channel as a small round logo badge on the avatar's corner (simple-icons logos)", "isAgent and agentLabel on the name slots of ListRow, the card head, MessageBubble and the members list (ListBox)", "MetaFacts items: a head's labelled facts, each led by a 16 glyph or the 24 avatar of the person or agent it names", "Avatar size lg 56: the one identity being edited, alone"]
+    slots: [src, name, seed, kind, "mark: an icon on a brand-colour circle (a Grammar token or a brand colour passed in), for a provider or a channel; with the app's logo it is the plain logo, no plate", "kind logo: the plain image, no plate, border or ring", "tone: danger rings a broken account", "AvatarGroup items: a person or a mark, max, size sm 24 or md 40; provides AvatarGroupContext so each Avatar owns its own ring, clip and danger outline with zero look props; hover, focus or a tap opens the member list (avatar, name, the AI Chip)", "AvatarGroup layout grid: the Zalo-style cluster of small round members (two on the diagonal, three as two over one, four or more as three and the headcount), photo: a group photo that replaces it", "Avatar channel and channelLabel: a customer's channel as a small round logo badge on the avatar's corner (simple-icons logos)", "isAgent and agentLabel on the name slots of ListRow, the card head, MessageBubble and the members list (ListBox)", "DescriptionList items (inside PageHeader/PaneHeader meta via HeaderMetaContext): a head's labelled facts, each optionally led by a 16 glyph or the 24 avatar of the person or agent it names", "Avatar size lg 56: the one identity being edited, alone"]
     variants:
       kind: { values: [person, agent], chosenBy: app from the fact, meaning: "names the avatar for assistive technology; the avatar draws no badge, the AI Chip follows the NAME (AgentName)" }
       item: { values: [person, mark], chosenBy: app from what the item is (a member, a provider or a channel) }
@@ -1817,7 +1817,7 @@ mustKeep:
     - id: DNA-COMMON-LABEL-16
       role: list
       law: "A description list term is 16 / 400 in the primary colour (a row title is the label.item role: DNA-COMMON-TYPE-ROW-TITLE)."
-      measure: { kind: style, select: '.starci-core-description-list:not([data-grammar-description-layout="stat-strip"]):not([data-grammar-description-density="compact"]) .starci-core-description-term', checks: [{ metric: font-size, op: "=", value: { token: --grammar-text-lg } }, { metric: font-weight, op: "=", value: 400 }, { metric: color, op: "=", value: { token: --foreground } }] }
+      measure: { kind: style, select: '.starci-core-description-list:not([data-grammar-description-layout="stat-strip"]):not([data-grammar-description-density="compact"]):not([data-grammar-in-header-meta="true"]) .starci-core-description-term', checks: [{ metric: font-size, op: "=", value: { token: --grammar-text-lg } }, { metric: font-weight, op: "=", value: 400 }, { metric: color, op: "=", value: { token: --foreground } }] }
       owner: ui/components/text.md
     - id: DNA-COMMON-TYPE-ROW-TITLE
       role: list
@@ -1856,7 +1856,7 @@ mustKeep:
     - id: DNA-COMMON-CONTENT-14-SECONDARY
       role: list
       law: "The content under a label (a description list value, a keyValue row value, a row description or hint) is 14 in the secondary colour, smaller than its label, so a label never renders like its content."
-      measure: { kind: style, select: ':is(.starci-core-description-list:not([data-grammar-description-layout="stat-strip"]):not([data-grammar-description-density="compact"]) .starci-core-description-value:not(.starci-core-description-figure), [data-grammar-list-layout="keyValue"] .starci-core-list-row-value, .starci-core-section-list .starci-core-list-row-description:not([data-grammar-description-rich]))', checks: [{ metric: font-size, op: "=", value: { token: --grammar-text-md } }, { metric: color, op: "=", value: { token: --muted } }] }
+      measure: { kind: style, select: ':is(.starci-core-description-list:not([data-grammar-description-layout="stat-strip"]):not([data-grammar-description-density="compact"]):not([data-grammar-in-header-meta="true"]) .starci-core-description-value:not(.starci-core-description-figure), [data-grammar-list-layout="keyValue"] .starci-core-list-row-value, .starci-core-section-list .starci-core-list-row-description:not([data-grammar-description-rich]))', checks: [{ metric: font-size, op: "=", value: { token: --grammar-text-md } }, { metric: color, op: "=", value: { token: --muted } }] }
       owner: ui/components/text.md
     - id: DNA-COMMON-LIST-ROW-UNREAD
       role: list
@@ -2440,7 +2440,7 @@ mustKeep:
     - id: DNA-COMMON-PAGE-HEADER-BAND
       role: page
       law: The page header is a band painted with the surface over the page background.
-      measure: { kind: style, select: '[data-component="PageHeader"]', metric: background-color, op: "=", value: { token: --surface } }
+      measure: { kind: style, select: '[data-component="PageHeader"]:not([data-grammar-page-header-chrome="document"])', metric: background-color, op: "=", value: { token: --surface } }
       owner: ui/components/page-header.md
     - id: DNA-COMMON-PAGE-HEADER-INSET
       role: page
@@ -2680,7 +2680,7 @@ mustKeep:
       law: The page header's bottom border, always drawn (row 1's baseline, the toolbar tier's closing hairline, or the divider under a band with neither), is a 1px hairline in the separator token.
       measure:
         kind: style
-        select: '[data-component="PageHeader"]'
+        select: '[data-component="PageHeader"]:not([data-grammar-page-header-chrome="document"])'
         checks: [{ metric: border-bottom-width, op: "=", value: 1px }, { metric: border-bottom-color, op: "=", value: { token: --separator } }]
       owner: ui/components/page-header.md
     - id: DNA-CORE-EDGE-TOP
@@ -2752,7 +2752,7 @@ mustKeep:
       law: The page header closes on the ink rule at the outline width, the rule under the TopBar, always drawn (row 1's baseline, the toolbar tier's closing hairline, or the divider under a band with neither).
       measure:
         kind: style
-        select: '[data-component="PageHeader"]'
+        select: '[data-component="PageHeader"]:not([data-grammar-page-header-chrome="document"])'
         checks: [{ metric: border-bottom-width, op: "=", value: { token: --offset-pop-outline-width } }, { metric: border-bottom-color, op: "=", value: { token: --foreground } }]
       owner: ui/components/page-header.md; grammars/offset-pop.md
     - id: DNA-OFFSET-POP-STICKER

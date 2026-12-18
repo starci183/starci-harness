@@ -9,7 +9,7 @@ import { BookGlyph, noop, UserGlyph } from './fixtures.js';
  * 2. a figure of a strip carries its own command (`Figure action`: the round pause or play at the end of the "Trạng thái" value);
  * 3. a state said in words takes the state's ink (`Text tone="success"`, `Figure tone`): "Đang bật" green, no dot, no badge;
  * 4. the dashed add chip (`AddChip`): "+ Thêm cách bắt đầu" after a door's ways, "+ Thêm trigger tự động" on a start;
- * 5. the labelled facts of a head (`MetaFacts`): a fact leads with the avatar of the person or agent it names;
+ * 5. the labelled facts of a head (`DescriptionList` in `PageHeader`'s `meta` slot via `HeaderMetaContext`): a fact leads with the avatar of the person or agent it names;
  * 6. the 56 avatar (`Avatar size="lg"`) beside a "Tên và ảnh" setting.
  */
 const meta: Meta = { title: 'Leaves/Runs tab gaps (0.64.28)', parameters: { layout: 'padded' } };
@@ -133,11 +133,11 @@ export const HeadFactsWithAvatars: Story = {
         title: 'Chăm khách mới',
         mark: <G.IconTile size="head" source={BookGlyph} activity="running" />,
         meta: (
-          <G.MetaFacts
+          <G.DescriptionList
             items={[
-              { id: 'agent', label: 'Agent', lead: { avatar: { name: 'Lan', kind: 'agent' } }, value: <G.Link href="#agent">Lan</G.Link> },
-              { id: 'accounts', label: 'Tài khoản', lead: { icon: UserGlyph }, value: 'Zalo OA · Gmail' },
-              { id: 'owner', label: 'Phụ trách', lead: { avatar: { name: 'Mai Hiền' } }, value: 'Mai Hiền +2' },
+              { id: 'agent', term: 'Agent', lead: { avatar: { name: 'Lan', kind: 'agent' } }, description: <G.Link href="#agent">Lan</G.Link> },
+              { id: 'accounts', term: 'Tài khoản', lead: { icon: UserGlyph }, description: 'Zalo OA · Gmail' },
+              { id: 'owner', term: 'Phụ trách', lead: { avatar: { name: 'Mai Hiền' } }, description: 'Mai Hiền +2' },
             ]}
           />
         ),

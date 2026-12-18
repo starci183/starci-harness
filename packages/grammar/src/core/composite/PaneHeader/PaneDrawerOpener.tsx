@@ -16,9 +16,9 @@ export type PaneDrawerOpenerProps = NoChildren & {
 }
 
 /**
- * COMPOSITE - `PaneDrawerOpener`: the icon button that opens the drawer of a pane of the same PaneGrid, shown only where that pane's
- * area is not arranged (below its collapse width). `PaneHeader drawerOpener` draws it inside the pane head; use this where the
- * opener stands elsewhere in the grid (a card head, a toolbar, a section action). The grid owns the open state.
+ * Internal button of `PaneHeader` that opens the drawer of a pane of the same PaneGrid, shown only where that pane's
+ * area is not arranged (below its collapse width). Not exported from `@starci/grammar/common`; apps configure it via
+ * `PaneHeader drawerOpener`. The grid owns the open state.
  */
 export const PaneDrawerOpener = ({ pane, icon, label }: PaneDrawerOpenerProps) => {
     const opener = useContext(PaneOpenerContext)

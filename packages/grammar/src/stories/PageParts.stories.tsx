@@ -59,8 +59,25 @@ const radioOptions = [
 export const PublicPageParts: Story = {
     render: () => (
         <Matrix maxWidth={560}>
-            <State label="PageIntro: the plain heading block (accent initials mark, fact lines, a sentence)" direction="column">
-                <G.PageIntro title="Acme Studio" mark={<G.Avatar name="Acme Studio" size="md" shape="rounded" tone="accent" />} lines={[{ id: "a", text: "42 Main Street" }, { id: "h", text: "Open 9:00 to 20:00, closed on Monday" }]} description="Book in a minute: pick a service, a time, leave your phone number." />
+            <State label="Page chrome=document header: plain heading block (accent initials mark, DescriptionList meta, a sentence)" direction="column">
+                <G.Page
+                    chrome="document"
+                    header={{
+                        title: "Acme Studio",
+                        mark: <G.Avatar name="Acme Studio" size="md" shape="rounded" tone="accent" />,
+                        meta: (
+                            <G.DescriptionList
+                                items={[
+                                    { id: "a", description: "42 Main Street" },
+                                    { id: "h", description: "Open 9:00 to 20:00, closed on Monday" },
+                                ]}
+                            />
+                        ),
+                        description: "Book in a minute: pick a service, a time, leave your phone number.",
+                    }}
+                >
+                    <G.Text tone="muted">Pick a service and a time below.</G.Text>
+                </G.Page>
             </State>
             <State label="RadioGroup appearance=rows (the grouped card: the chosen row by its dot and weight)" direction="column"><G.RadioGroup label="Service" appearance="rows" options={radioOptions} defaultValue="wash" /></State>
             <State label="A form field that spans both columns (span=full ends the row before it)" direction="column">

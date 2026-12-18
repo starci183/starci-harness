@@ -123,8 +123,7 @@ story draws it (GRAMMAR-NO-TESTS).
 `Pane footer={<PaneSection as="footer">...</PaneSection>}` fixes a band (an action bar) at the pane's bottom edge over a hairline. The pane clips; its body (the scroll region, no visible scrollbar) is the only part that scrolls and the footer shares the pane inset. A page never writes scroll CSS for it. Enforcer: story `Surfaces/Pane footer and white-ground cards` (`PaneFooter`, `NestedRowsHeightChain`).
 
 ## Drawer opener
-`PaneHeader drawerOpener` draws the opener of a `collapse="drawer"` pane inside the pane head. `PaneDrawerOpener` (`pane`, `icon`, `label`) is the same button for
-any other place in the grid (a card head, a toolbar); it shows only where that pane's area is not arranged. The grid owns the open state.
+`PaneHeader drawerOpener` (`pane`, `icon`, `label`) draws the opener of a `collapse="drawer"` pane inside the pane head; it shows only where that pane's area is not arranged. The grid owns the open state.
 
 ## Rules
 PADDING-3 and PADDING-4 by contact ([../presentation.md](../presentation.md) Space law 3), BOUNDARY-1 for the dividers,
