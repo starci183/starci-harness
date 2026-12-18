@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 1.1.0-alpha.268 - 2026-12-18
 
+- Changed: the CLI requires @starci/hfs@6.18.12, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Added (h-gx-a08-fast-gate-disables): `.github/workflows/cache-verify.yml` triggers on lint-rule package version bumps and pin changes; `cli/src/harness/a08-enforcement.test.ts` guards the cache-verify trigger and preserves `markers.ts:66` (`--max-warnings` non-zero budget check); require `@starci/hfs@6.18.12`.
 
 ## 1.1.0-alpha.267 - 2026-12-18
