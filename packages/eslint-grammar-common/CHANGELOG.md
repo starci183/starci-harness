@@ -5,6 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.65.0 - 2026-12-18
 
 - Added `starci-grammar/fragment-reason-form` at error level: requires every `<Fragment reason="...">` to declare an `external: <product>` reason rather than using `Fragment` for first-party UI.
+- Updated `media.spec.ts` to resolve Grammar media components across both `core/leaf` and `core/branch` after `Video` promotion (`M18` / `A19-04`).
 
 ## 0.64.6 - 2026-12-18
 
