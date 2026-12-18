@@ -32,9 +32,12 @@ export interface SkippedLane {
 
 /**
  * The lanes one batch takes: those that passed their own gate (the branch pushed at HEAD by `lane gate --push`, a clean tree, not landed yet), only the
- * ones `only` names when it is given, oldest first, at most `max`. Every other lane is listed with its reason. Pure.
+ * ones `only` names when it is given, oldest first, at most `max`. With `ungated` (`lane batch --ungated`) a lane need not have passed its own gate: any
+ * committed lane with a clean tree that is not landed (so its HEAD is ahead of the land branch) is taken, pushed or not, and the batch gate is its only
+ * gate; a landed lane still has been inside a green gate, the batch's. Every other lane is listed with its reason, which names `--ungated` when that
+ * flag would have taken it. Pure.
  */
-export const selectLanes = (candidates: readonly LaneCandidate[], given: { readonly only?: readonly string[] | undefined; readonly max: number }): { readonly chosen: LaneCandidate[]; readonly skipped: SkippedLane[] } => {
+export const selectLanes = (candidates: readonly LaneCandidate[], given: { readonly only?: readonly string[] | undefined; readonly max: number; readonly ungated?: boolean }): { readonly chosen: LaneCandidate[]; readonly skipped: SkippedLane[] } => {
     const skipped: SkippedLane[] = []
     const only = given.only === undefined ? undefined : new Set(given.only)
     if (only !== undefined) for (const lane of only) if (!candidates.some((candidate) => candidate.lane === lane)) skipped.push({ lane, reason: "no lane worktree of that name in the lanes folder" })
@@ -43,9 +46,9 @@ export const selectLanes = (candidates: readonly LaneCandidate[], given: { reado
         if (only !== undefined && !only.has(candidate.lane)) continue
         if (candidate.landed) skipped.push({ lane: candidate.lane, reason: "already landed" })
         else if (!candidate.clean) skipped.push({ lane: candidate.lane, reason: "tracked changes are not committed" })
-        else if (candidate.pushed === undefined) skipped.push({ lane: candidate.lane, reason: `origin has no ${candidate.branch}: it has not passed lane gate --push` })
-        else if (candidate.pushed !== candidate.head) skipped.push({ lane: candidate.lane, reason: `HEAD ${candidate.head.slice(0, 10)} is not origin/${candidate.branch} ${candidate.pushed.slice(0, 10)}: its newest commits have not passed lane gate --push` })
-        else ready.push(candidate)
+        else if (given.ungated === true || candidate.pushed === candidate.head) ready.push(candidate)
+        else if (candidate.pushed === undefined) skipped.push({ lane: candidate.lane, reason: `origin has no ${candidate.branch}: it has not passed lane gate --push (lane batch --ungated takes it)` })
+        else skipped.push({ lane: candidate.lane, reason: `HEAD ${candidate.head.slice(0, 10)} is not origin/${candidate.branch} ${candidate.pushed.slice(0, 10)}: its newest commits have not passed lane gate --push (lane batch --ungated takes it)` })
     }
     const ordered = ready.toSorted((left, right) => left.committedAt - right.committedAt || left.lane.localeCompare(right.lane))
     const chosen = ordered.slice(0, given.max)
