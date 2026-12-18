@@ -241,7 +241,9 @@ focus, closes on Escape and returns focus to its trigger. A dialog's size is its
 size. A drawer comes from an edge. An alert dialog confirms one irreversible decision: dismiss first and
 focused, confirm last. `Dialog presentation="inline"` draws the dialog's own panel in place, in the flow of its box, with no
 backdrop, portal, trap or scroll lock: a picture of a dialog for a demo frame, a reel or a design board, a labelled group that
-nothing dismisses; the default `modal` is every other rule of this section.
+nothing dismisses; passing `progress={0..1}` on `presentation="inline"` scrubs the inline backdrop dimming, panel opacity and
+entrance rise/scale inside the positioned frame through `--_dialog-progress`, so a reel never hand-builds a dialog. The default
+`modal` is every other rule of this section.
 
 ### Menu
 
