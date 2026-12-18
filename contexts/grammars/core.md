@@ -39,6 +39,7 @@ scoped rules `src/core/styles.css`, root `CoreGrammarRoot` (`src/core/index.ts`)
 | Button | Vendor variants through the tokens: commit is the violet fill with white text, alternative the neutral fill with accent text; pill corner; vendor press |
 | Tabs | Underline: accent indicator, current label in `--accent-soft-foreground` |
 | Chip | Badge, with or without its dot, as the vendor soft chip: tone tint with its soft foreground |
+| Figure unit | `Text unit` (0.64.79): the unit after a `figure` value in the `--muted` ink at the body step, on the value's line, as a figure cell's unit |
 | Input | Surface-coloured fill, transparent border, control radius; inside a surface the vendor's neutral fill |
 | Select | As Input; selection indicator at the end; option rows as List |
 | CopyField | As Input; the copy action a muted in-field glyph at the end, the success foreground while copied, danger when the copy failed |

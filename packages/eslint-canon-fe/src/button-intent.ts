@@ -321,9 +321,9 @@ const itemKeys = (context: AnyContext, opening: TSESTree.JSXOpeningElement, call
   const keys = new Set<string>()
   const item = callback.params[0]
   if (!item) return keys
-  for (let current: Node | undefined = opening; current && current !== callback; current = current.parent) {
-    const element = current.type === "JSXOpeningElement" ? current : current.type === "JSXElement" ? current.openingElement : null
-    if (!element) continue
+  for (let current: Node | undefined = opening.parent; current && current !== callback; current = current.parent) {
+    if (current.type !== "JSXElement") continue
+    const element = current.openingElement
     const key = attributeValue(element.attributes.find((entry): entry is TSESTree.JSXAttribute => entry.type === "JSXAttribute" && entry.name.name === "key"))
     if (key && itemBound(context, key, callback)) keys.add(textOf(context, key))
   }

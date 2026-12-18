@@ -122,6 +122,9 @@ relationship is a different shape.
 | Title and one supporting line | A row, cell or surface names a thing | Title, then one muted qualifying line, stacked at the tightest gap by `Stack gap="identity"` |
 | Pending is the same tree | Data is loading | The finished tree at rest: same sections, cards and row count, skeleton on every owner, never a spinner; an action that must not fire yet is disabled, not removed |
 | One emphasised card | Peers share a view and one is recommended or chosen | `emphasis="accent"` on that one card only, with the reason in words; the peers keep the same props, so the difference reads as rank |
+| Figure and its unit | A value is read first and carries a unit (a plan's price "/tháng", a count's "người") | `Text role="figure"` (or `"display.figure"` on the site) with `unit`: Common draws the unit on the value's line, lighter (body size, muted; `.starci-core-text-unit`), the look of a figure cell's `unit`; never a second, smaller `Text` (lint `same-line-size`) |
+| The lead peer's commit | Peers each have an action and the view recommends one | The recommended card's action is the view's one `primary`, chosen by one guard that picks one item (its `key` or index equal to a value chosen outside the items, CTA-6b); every other peer's action is `border` |
+| The site's request form | A public site page asks the visitor to write in (contact, sign-up, quote) | A card whose one content is the `Form` with its `Button type="submit"`, beside the pitch (CARD-OBJECT case-2); in the console a form stands flat |
 | Single-column form | A step asks for input | `Form`, fields in one column, the status sentence, one commit; secondary ways onward follow as text actions, never a second commit |
 
 ## Playbook shapes
