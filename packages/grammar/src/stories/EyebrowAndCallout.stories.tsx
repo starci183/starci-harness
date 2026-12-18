@@ -4,42 +4,63 @@ import * as G from '../common/index.js';
 import { BookGlyph, Matrix, State, noop } from './fixtures.js';
 
 /**
- * Eyebrow (leaf) and Alert kind="callout" (Principle 6 brand accent callout vs meaning notices).
+ * `PageHeader eyebrow` (data field, Q04=B) and `Alert kind="callout"` (Principle 6 brand accent callout vs meaning notices).
  * Draws every state in both Core and Offset Pop families, light and dark via the Storybook toolbar,
  * with real English and Vietnamese copy.
  */
-const meta: Meta = { title: 'Content/Eyebrow and Callout', parameters: { layout: 'padded' } };
+const meta: Meta = { title: 'Content/PageHeader eyebrow and Callout', parameters: { layout: 'padded' } };
 export default meta;
 type Story = StoryObj;
 
-/** Eyebrow pill with short/long real labels, loading shimmer, and composed beside a Heading inside a SurfaceCard. */
-export const EyebrowStates: Story = {
+/** `PageHeader eyebrow` with short/long real labels, description, actions, and loading skeleton parity. */
+export const PageHeaderEyebrowStates: Story = {
   render: () => (
-    <Matrix maxWidth={640}>
-      <State label="Short and long real labels">
-        <G.Eyebrow>Product updates</G.Eyebrow>
-        <G.Eyebrow>Giải pháp điều phối tự động cho đội ngũ vận hành</G.Eyebrow>
+    <Matrix maxWidth={800}>
+      <State label="Short real eyebrow above PageHeader heading" direction="column">
+        <G.Page
+          header={{
+            breadcrumbs: 'root',
+            eyebrow: 'Product updates',
+            title: 'Automation workflows',
+            description: 'Connect every channel, classify requests automatically, and keep approval in your team.',
+            actions: <G.Button variant="primary" onPress={noop}>Create workflow</G.Button>,
+          }}
+        >
+          <G.Text>Workflow summary body.</G.Text>
+        </G.Page>
       </State>
-      <State label="isLoading: skeleton parity keeps pill geometry">
-        <G.Eyebrow isLoading>Product updates</G.Eyebrow>
+      <State label="Long Vietnamese eyebrow above PageHeader heading" direction="column">
+        <G.Page
+          header={{
+            breadcrumbs: 'root',
+            eyebrow: 'Giải pháp điều phối tự động cho đội ngũ vận hành',
+            title: 'Một nơi thống nhất cho toàn bộ quy trình chăm sóc khách hàng',
+            description: 'Theo dõi trạng thái xử lý theo thời gian thực và kiểm soát mọi thay đổi trên một bảng điều khiển.',
+          }}
+        >
+          <G.Text>Nội dung tóm tắt quy trình chăm sóc khách hàng.</G.Text>
+        </G.Page>
       </State>
-      <State label="Composed beside Heading and Text in a SurfaceCard" direction="column">
-        <G.SurfaceCard>
-          <G.Stack gap="inline">
-            <G.Eyebrow>Vận hành thông minh</G.Eyebrow>
-            <G.Heading level={2}>Một nơi thống nhất cho toàn bộ quy trình chăm sóc khách hàng</G.Heading>
-            <G.Text tone="muted">
-              Kết nối mọi kênh nhắn tin, phân loại yêu cầu tự động và giữ quyền duyệt ở đội ngũ của bạn.
-            </G.Text>
-          </G.Stack>
-        </G.SurfaceCard>
+      <State label="isLoading: skeleton parity keeps eyebrow pill geometry" direction="column">
+        <G.Page
+          isLoading
+          header={{
+            breadcrumbs: 'root',
+            eyebrow: 'Product updates',
+            title: 'Automation workflows',
+            description: 'Loading page header with eyebrow.',
+          }}
+        >
+          <G.Text>Loading workflow summary body.</G.Text>
+        </G.Page>
       </State>
     </Matrix>
   ),
   play: async ({ canvasElement }) => {
-    const eyebrows = canvasElement.querySelectorAll<HTMLElement>('[data-component="Eyebrow"]');
-    expect(eyebrows.length).toBeGreaterThanOrEqual(3);
-    expect(eyebrows[0]?.getAttribute('data-tier')).toBe('leaf');
+    const eyebrows = canvasElement.querySelectorAll<HTMLElement>('[data-grammar-page-header-eyebrow="true"]');
+    expect(eyebrows.length).toBe(3);
+    const pills = canvasElement.querySelectorAll<HTMLElement>('.starci-core-page-header-eyebrow-pill');
+    expect(pills.length).toBe(3);
   },
 };
 

@@ -347,12 +347,7 @@ with no shadow and no border, in every family. A negative tone is announced asse
 negative one, stays until dismissed. With `kind="callout"` the band is a static contextual or editorial note (`role="note"`, not a live
 announcement) and omits the default status glyph unless `leading` is supplied; paired with `tone="accent"` (`--accent-soft` /
 `--accent-soft-foreground`) it serves brand callouts and context strips while meaning notices keep their meaning tones.
-
-### Eyebrow
-
-An `Eyebrow` (tier `leaf`) is a short topic or category pill standing above a heading, led by a brand accent dot. It takes plain text only
-(`LabelChild`), accepts no `className`, `style`, or look props, paints through HeroUI/Common semantic tokens (`--border`, `--background`,
-`--foreground`, `--accent`) across light and dark modes, and honours `isLoading` via `withRegionLoading`.
+A page heading kicker is passed as the `eyebrow?: string` data field on `PageHeader` (never a standalone `Eyebrow` component).
 
 ### Quote
 

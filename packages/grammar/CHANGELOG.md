@@ -17,7 +17,7 @@ Versioned history starts at beta; earlier history is in git.
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
 ## 0.65.0 - 2026-12-18
 
-- Added `Eyebrow` and `Callout` content components with fact-only props and loading parity (A19-11).
+- Added `PageHeader eyebrow?: string` data field (Q04=B, replacing standalone `Eyebrow`) and `Alert kind="callout"` with Principle 6 accent tone separation and loading parity (A19-11).
 
 ## 0.64.81 - 2026-12-18
 

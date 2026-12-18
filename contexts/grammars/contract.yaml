@@ -358,16 +358,6 @@ roles:
     grammarMayChange: [tone paint, toast spacing]
     dna: [DNA-COMMON-ONE-TOASTER, DNA-COMMON-TOASTER-LIVE, DNA-COMMON-ONE-TOASTSTACK, DNA-COMMON-TOASTSTACK-IN-ROOT, DNA-COMMON-TOASTSTACK-TYPE, DNA-COMMON-ALERT-TONE-PAIR-INFORMATIVE, DNA-COMMON-TOAST-TONE-INFORMATIVE, DNA-COMMON-ALERT-TONE-PAIR-SUCCESS, DNA-COMMON-ALERT-TONE-PAIR-WARNING, DNA-COMMON-ALERT-TONE-PAIR-DANGER, DNA-COMMON-ALERT-TONE-PAIR-DEFAULT, DNA-COMMON-ALERT-TONE-PAIR-ACCENT, DNA-COMMON-RETRY-ONE-LOOK]
 
-  - id: eyebrow
-    ui: ui/components/typography.md
-    renderers: [Eyebrow]
-    vendorParity: []                              # no HeroUI part: a native pill kicker above a heading
-    slots: ["children: LabelChild (plain text only)"]
-    variants: none
-    sizes: none
-    states: [default, isLoading]
-    grammarMayChange: [pill border and ground paint, leading dot accent paint, radius from the theme token]
-
   - id: empty-state
     ui: ui/components/empty-state.md
     renderers: [EmptyNotice]

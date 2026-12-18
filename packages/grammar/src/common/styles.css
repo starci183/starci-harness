@@ -10,7 +10,6 @@
 @import "./components-overlays.css";
 @import "./components-navigation.css";
 @import "./components-media.css";
-@import "./components-eyebrow.css";
 @import "./components-motion.css";
 @import "./components-interval-chart.css";
 @import "./components-legend.css";
@@ -631,6 +630,50 @@
         flex: 1 1 auto;
         flex-direction: column;
         gap: 0.25rem;
+    }
+
+    .starci-core-page-header-eyebrow {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+    }
+
+    .starci-core-page-header-eyebrow-pill {
+        display: inline-flex;
+        max-inline-size: 100%;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        padding-block: var(--grammar-identity-gap);
+        padding-inline: var(--grammar-row-gap);
+        border: var(--grammar-seam-width) solid var(--border);
+        border-radius: var(--grammar-radius-pill);
+        background: var(--background);
+        color: var(--foreground);
+        font-size: var(--grammar-type-label-group-size);
+        font-weight: var(--grammar-type-label-group-weight);
+        line-height: var(--grammar-type-label-group-line);
+    }
+
+    .starci-core-page-header-eyebrow-dot {
+        inline-size: var(--starci-core-status-dot-size);
+        block-size: var(--starci-core-status-dot-size);
+        flex: none;
+        border-radius: var(--grammar-radius-round);
+        background: var(--accent);
+    }
+
+    .starci-core-page-header-eyebrow-label {
+        min-inline-size: 0;
+    }
+
+    @media (forced-colors: active) {
+        .starci-core-page-header-eyebrow-pill {
+            border-color: CanvasText;
+        }
+
+        .starci-core-page-header-eyebrow-dot {
+            background: Highlight;
+        }
     }
 
     .starci-core-page-header-title-line,
