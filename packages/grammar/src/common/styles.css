@@ -1135,10 +1135,12 @@
 
     /*
      * Page fill="container" (0.64.80): a bleed or panes page that fills its PARENT box, not the window. A bounded frame (a demo window, a framed preview) is the
-     * room: the page is 100% of it, the fill box takes what the band leaves, and no viewport height, fill measure or floor applies. Every window-sized rule above
-     * (the fill height, the flow and stacked-grow floors, the fill minimum) yields here, by the extra attribute.
+     * room: the page is 100% of it, the fill box takes what the band leaves, and no viewport height, fill measure or floor applies. It also takes the compact
+     * container inset (`--grammar-inset-open`, 1.5rem) on itself so its header band and outer panes share the narrower edge without an app ever setting
+     * `--grammar-page-inset` inline. Every window-sized rule above (the fill height, the flow and stacked-grow floors, the fill minimum) yields here, by the extra attribute.
      */
     .starci-core-page[data-grammar-page-fill="container"] {
+        --grammar-page-inset: var(--grammar-inset-open);
         flex: 1 1 0%;
         block-size: 100%;
         min-block-size: 0;

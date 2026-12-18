@@ -52,6 +52,7 @@ for (const chrome of ["bleed", "panes"] as const) {
     expect(!inViewport.includes("data-grammar-page-fill") && !inViewport.includes("data-grammar-fill-scope"), `Page ${chrome} default: it must stay a window fill, with no container attribute`)
 }
 expect(/\.starci-core-page\[data-grammar-page-fill="container"\]\s*\{[^}]*block-size:\s*100%/.test(css), 'no rule makes the container page 100% of its parent')
+expect(/\.starci-core-page\[data-grammar-page-fill="container"\]\s*\{[^}]*--grammar-page-inset:\s*var\(--grammar-inset-open\)/.test(css), "no rule gives the container page its compact page inset (--grammar-inset-open)")
 expect(/\[data-grammar-page-fill="container"\]\s*>\s*\.starci-core-page-body\.starci-core-page-fill\s*\{[^}]*min-block-size:\s*0/.test(css), "no rule lets the container fill box shrink to its parent (min-block-size: 0)")
 
 // ---------- Board card handle and ghost
@@ -93,6 +94,7 @@ expect(!plainFooter.includes("data-grammar-footer-columns") && !plainFooter.incl
 for (const count of [2, 3, 4, 5, 6]) expect(css.includes(`data-grammar-footer-columns="${String(count)}"`) || count === 2, `no Footer rule for ${String(count)} columns`)
 expect(/data-grammar-footer-brand-placement="last"\]\s*\.starci-core-footer-brand\s*\{[^}]*order:\s*1/.test(css), "no rule places the brand last")
 expect(/data-grammar-footer-link-tone="muted"\][^{]*\.starci-core-link\s*\{[^}]*color:\s*var\(--muted\)/.test(css), "no rule draws the links muted")
+expect(/\.starci-core-footer-group-label\s*\{[^}]*color:\s*var\(--foreground\)/.test(css) && /\.starci-core-footer-group-label\s*\{[^}]*font-size:\s*var\(--grammar-type-title-section-size\)/.test(css), "Footer group label has no default foreground and section-title emphasis rule")
 
 // ---------- Reveal
 const reveal = render(createElement(Reveal, { finishBy: "10vh" }, body))
