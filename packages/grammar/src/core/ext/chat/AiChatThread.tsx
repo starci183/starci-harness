@@ -108,7 +108,7 @@ const appendedText = (message: AppendMessage): string =>
  * the composer is one bordered box (the core Textarea, Enter sends, Shift+Enter breaks the line, 1 to 6 lines, and a foot row with the hint and the send), the send turning into stop while an
  * answer runs. The frame is the chat frame: head, thread and composer on the one white ground, hairlines between them, only the thread scrolls.
  */
-export const AiChatThread = ({ messages, isRunning, onSend, onStop, onRetry, preview, onApprove, onRevise, labels, header, assistantAvatar, afterMessages, composerHint, disabled = false, className }: AiChatThreadProps) => {
+export const AiChatThread = ({ messages, isRunning, onSend, onStop, onRetry, preview, onApprove, onRevise, labels, header, assistantAvatar, afterMessages, composerHint, disabled = false }: AiChatThreadProps) => {
     const [draft, setDraft] = useState("")
     const composerId = `ai-chat-composer-${useId()}`
     const byId = useMemo(() => new Map(messages.map((message) => [message.id, message])), [messages])
@@ -149,7 +149,7 @@ export const AiChatThread = ({ messages, isRunning, onSend, onStop, onRetry, pre
         <AssistantRuntimeProvider runtime={runtime}>
             <ThreadScopeContext.Provider value={scope}>
                 <ThreadPrimitive.Root
-                    className={className === undefined ? "starci-ai-chat" : `starci-ai-chat ${className}`}
+                    className="starci-ai-chat"
                     data-component="AiChatThread"
                     data-tier="ext"
                     data-contract="A11Y-1 A11Y-2 FEEDBACK-1"
