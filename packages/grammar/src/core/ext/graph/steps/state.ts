@@ -1,7 +1,8 @@
 "use client"
 
 import { createElement as h, type ReactElement } from "react"
-import { InlineStatus } from "../../../index.js"
+import { Badge, InlineStatus, type BadgeTone } from "../../../index.js"
+import { EdgeSlotContext } from "../../../edgeSlotContext.js"
 import { MARK_STATE_ACTIVITY, TILE_ACTIVITY_LOOK, type TileActivity, type TileActivityTone } from "../../../leaf/IconTile/index.js"
 import type { InlineStatusState } from "../../../leaf/InlineStatus/index.js"
 import type { StepCardMode, StepCardModeLabels } from "../StepCard.js"
@@ -28,7 +29,11 @@ export const stepStateTone = (state: InlineStatusState): TileActivityTone => {
  * moves its content down so its tile keeps 4px clear of it.
  */
 export const stateChip = (status: StepRunStatus): ReactElement =>
-    h("span", { className: "starci-step-state starci-type-caption", "data-slot": "top", "data-tone": stepStateTone(status.state), "data-state": status.state }, h(InlineStatus, { state: status.state, label: status.label }))
+    h(
+        "span",
+        { className: "starci-step-state starci-type-caption", "data-slot": "top", "data-tone": stepStateTone(status.state), "data-state": status.state },
+        h(EdgeSlotContext.Provider, { value: true }, h(InlineStatus, { state: status.state, label: status.label })),
+    )
 
 /**
  * The setup slots every step shape and loop node shares with `StepCard`: the mode badge (`auto` none, `ask` amber, `studio` purple, `manual` grey, the
@@ -44,8 +49,15 @@ export interface StepSetupSlots {
 /** Whether a step draws a mode badge: a mode other than `auto` and the app's words for it. */
 export const hasModeBadge = ({ mode, modeLabels }: StepSetupSlots): boolean => mode !== undefined && mode !== "auto" && modeLabels !== undefined
 
-/** The mode badge's element: the app's words (`ask` amber, `studio` purple, `manual` grey; `auto` draws none), as it has always rendered. */
-export const modeChip = (mode: Exclude<StepCardMode, "auto">, words: string): ReactElement => h("span", { className: "starci-step-card-mode starci-type-caption", "data-mode": mode }, words)
+const MODE_TONE: Readonly<Record<Exclude<StepCardMode, "auto">, BadgeTone>> = {
+    ask: "warning",
+    studio: "accent",
+    manual: "neutral",
+}
+
+/** The mode badge's element: the core `Badge` in the mode's tone (`ask` warning, `studio` accent, `manual` neutral; `auto` draws none). */
+export const modeChip = (mode: Exclude<StepCardMode, "auto">, words: string): ReactElement =>
+    h("span", { className: "starci-step-card-mode", "data-mode": mode }, h(Badge, { tone: MODE_TONE[mode] }, words))
 
 export const modeBadge = ({ mode, modeLabels }: StepSetupSlots): ReactElement | null =>
     mode === undefined || mode === "auto" || modeLabels === undefined ? null : modeChip(mode, modeLabels[mode])
@@ -100,5 +112,9 @@ export const topSlot = (slots: StepSlotSlots): ReactElement | null => {
     if (shown === "status" && slots.status !== undefined) return stateChip(slots.status)
     const tag = shown as StepEditTag
     const words = slots.tagLabels?.[tag] ?? ""
-    return h("span", { className: "starci-step-state starci-step-tag starci-type-caption", "data-slot": "top", "data-tag": tag, title: words }, words)
+    return h(
+        "span",
+        { className: "starci-step-state starci-step-tag starci-type-caption", "data-slot": "top", "data-tag": tag, title: words },
+        h(EdgeSlotContext.Provider, { value: true }, h(Badge, { tone: "neutral" }, words)),
+    )
 }

@@ -10,6 +10,7 @@ import { ChipHostContext } from "../../hostContexts.js"
 import { useCustomTone } from "../../useCustomTone.js"
 import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 import { useOverlayCountHost } from "../../overlayCountContext.js"
+import { useOnEdge } from "../../edgeSlotContext.js"
 
 /** Core's built-in tones (HeroUI's palette) and the quiet `muted`; an app adds its own through `GrammarToneRegistry` (`tone="info"` where declared). */
 export type BadgeBuiltInTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger" | "muted" | "pink"
@@ -91,6 +92,7 @@ const BadgeInner = (props: BadgeProps) => {
     const custom = useCustomTone(tone, BUILT_IN_TONES)
     const countHost = useOverlayCountHost()
     const hostAttr = badgeHost === null ? {} : { "data-grammar-badge-host": badgeHost }
+    const onEdge = useOnEdge()
     if (kind === "count") {
         return (
             <span
@@ -121,6 +123,7 @@ const BadgeInner = (props: BadgeProps) => {
                 data-contract="TRUTH-1"
                 data-grammar-badge-dot="true"
                 data-grammar-badge-live={isLive ? "true" : undefined}
+                data-grammar-on-edge={onEdge ? "true" : undefined}
                 data-tone={dotTone}
                 data-badge-tone={tone}
                 data-loading={isLoading ? "true" : "false"}
@@ -149,6 +152,7 @@ const BadgeInner = (props: BadgeProps) => {
             data-component="Badge"
             data-contract="TRUTH-1"
             data-tone={tone}
+            data-grammar-on-edge={onEdge ? "true" : undefined}
             data-loading={isLoading ? "true" : "false"}
             {...hostAttr}
             {...(onAccent ? { "data-grammar-on-accent": "" } : {})}

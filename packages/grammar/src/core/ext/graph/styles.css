@@ -203,17 +203,8 @@
         z-index: 1;
         display: inline-flex;
         align-items: center;
-        box-sizing: border-box;
-        block-size: 1.125rem;
-        padding-inline: 0.25rem;
-        background: var(--surface);
-        border-radius: var(--grammar-radius-pill);
         white-space: nowrap;
         transform: translate(-50%, -50%);
-    }
-
-    .starci-graph-node-tag {
-        padding-inline: 0;
     }
 
     .starci-graph-chips {
@@ -656,11 +647,6 @@
         min-inline-size: 0;
     }
 
-    .starci-step-card-line .starci-core-text {
-        color: var(--muted);
-        line-height: var(--grammar-leading-snug);
-    }
-
     /* The footer row: the mode badge 8px under the description, right-aligned, on a row of its own. */
     .starci-step-card-foot {
         display: flex;
@@ -748,26 +734,10 @@
         opacity: var(--grammar-opacity-faded);
     }
 
-    /* The mode badge: ask amber, studio purple, manual grey; auto has none. On a plain card it stands in the footer row; on a control step in the head's corner. */
+    /* The mode badge is the core Badge in the footer row (A14-02); this wrapper holds placement only. */
     .starci-step-card-mode {
-        padding-inline: 0.5rem;
-        border-radius: var(--grammar-radius-pill);
+        display: inline-flex;
         white-space: nowrap;
-    }
-
-    .starci-step-card-mode[data-mode="ask"] {
-        color: var(--warning-soft-foreground);
-        background: var(--warning-soft);
-    }
-
-    .starci-step-card-mode[data-mode="studio"] {
-        color: var(--starci-graph-studio-ink);
-        background: var(--starci-graph-studio-soft);
-    }
-
-    .starci-step-card-mode[data-mode="manual"] {
-        color: var(--default-foreground);
-        background: var(--default);
     }
 
     /* A control step's mode badge stands in a footer row under its rows (rule 3: never in a corner), 8px over and under it. */

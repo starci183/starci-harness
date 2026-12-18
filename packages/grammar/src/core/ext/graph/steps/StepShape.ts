@@ -207,7 +207,7 @@ export const StepShape = (props: StepShapeProps): ReactElement => {
     const box = stepShapeSize(shape, props)
     const below = box.height - height
     // The description is secondary text (12/17, muted) that wraps to two lines and ends in an ellipsis; the shape grows to hold it (`stepShapeSize`).
-    const sub = subtitle === undefined || subtitle === "" ? null : h("span", { className: "starci-step-shape-description", title: subtitle }, h(Text, { role: "caption", overflow: "clamp-2" }, subtitle))
+    const sub = subtitle === undefined || subtitle === "" ? null : h("span", { className: "starci-step-shape-description", title: subtitle }, h(Text, { role: "caption", tone: "muted", overflow: "clamp-2" }, subtitle))
     return h(
         "span",
         {

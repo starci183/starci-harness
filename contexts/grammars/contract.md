@@ -646,7 +646,7 @@ replaces the strip. A strip that owns its visible heading supplies `title`. An a
 
 A diagram draws a structure the reader follows: `MermaidDiagram` renders an article's Mermaid source on the core's graph ext canvas
 (`@starci/grammar/core/ext/graph`, Mermaid the parser, xyflow the renderer, in the grammar's tokens); a node graph is the core's graph ext (`@starci/grammar/core/ext/graph`: a run's flow, a data ERD, a knowledge map, and
-`PlacedGraph` for caller-laid-out step canvases with typed node/edge/edge-label slots, camera bridge, and `height` facts `frame | content | inline | panel | stage | pane`; [graph](../ui/components/graph.md)), never a `Fragment` and never an app's own xyflow. A
+`PlacedGraph` for caller-laid-out step canvases with typed node/edge/edge-label slots, camera bridge, and `height` facts `frame | content | inline | panel | stage | pane`; [graph](../ui/components/graph.md)), never a `Fragment` and never an app's own xyflow. Graph pills and descriptions compose core `Badge`, `InlineStatus` (reading `EdgeSlotContext` when straddling a border or line so each owns its own surface mask and hairline border), and `Text` tones (`tone="muted"`) with no cross-component CSS overrides. A
 diagram is one named image in a frame that reserves its height in every state: the loading skeleton keeps that box,
 and a source the renderer refuses stays in the region as code under an error. A grammar decides the frame and the paint; the reserved box and the error carrier are the same
 everywhere.

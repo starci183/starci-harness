@@ -439,7 +439,7 @@ export const StepCard = (props: StepCardProps): ReactElement => {
                 h(Text, { role: "label.item", overflow: control ? "truncate" : "clamp-2" }, title),
                 control && hasSub ? h(Text, { role: "label.field", overflow: "truncate" }, subtitle) : null,
                 // The description stands in the name's column, beside the tile, never under it (owner 2026-12-02, final).
-                !control && hasSub ? h("span", { className: "starci-step-card-line", title: subtitle }, h(Text, { role: "caption", overflow: "clamp-2" }, subtitle)) : null,
+                !control && hasSub ? h("span", { className: "starci-step-card-line", title: subtitle }, h(Text, { role: "caption", tone: "muted", overflow: "clamp-2" }, subtitle)) : null,
             ),
         ),
         control ? h("span", { className: "starci-step-card-rows" }, rows.map((item, index) => row(item, index, renderPort))) : null,

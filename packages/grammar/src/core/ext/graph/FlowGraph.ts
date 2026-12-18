@@ -8,6 +8,7 @@ import { layoutLayered } from "./layered.js"
 import { foldFlow, type FlowCollapse } from "./collapse.js"
 import type { CanvasLayout } from "./shared/canvas.js"
 import { Badge, IconTile, InlineStatus, Text, type IconSource } from "../../index.js"
+import { EdgeSlotContext } from "../../edgeSlotContext.js"
 import { focusStep } from "./shared/status.js"
 import { useLayoutDirection } from "./shared/phone.js"
 import { GraphCanvas, type Placement } from "./shared/canvas.js"
@@ -97,7 +98,11 @@ const nodeMark = (status: FlowStatus, icon: ReactNode | IconSource): ReactElemen
 
 /** The status on the card's top edge: the core's InlineStatus in a caption line (the chip size: a 20px glyph and 12px words, the owner's icon rule), on the surface so the edge never crosses it. */
 const statusChip = (status: FlowStatus, word: string): ReactElement =>
-    h("span", { className: "starci-graph-status starci-type-caption", "data-slot": "top", "data-status": status }, h(InlineStatus, { state: markState(status), label: word }))
+    h(
+        "span",
+        { className: "starci-graph-status starci-type-caption", "data-slot": "top", "data-status": status },
+        h(EdgeSlotContext.Provider, { value: true }, h(InlineStatus, { state: markState(status), label: word })),
+    )
 
 /**
  * The node's ONE badge slot, centred on its top border (owner 2026-12-18, rule 7; a diamond's top vertex): the run status, or, on a node with a `tag` and no
@@ -105,7 +110,11 @@ const statusChip = (status: FlowStatus, word: string): ReactElement =>
  */
 const topSlot = (data: FlowRfNode["data"]): ReactElement =>
     data.node.tag !== undefined && data.node.tag !== "" && data.node.status === undefined
-        ? h("span", { className: "starci-graph-status starci-graph-node-tag", "data-slot": "top" }, h(Badge, { tone: badgeTone(statusTone(data.status)) }, data.node.tag))
+        ? h(
+              "span",
+              { className: "starci-graph-status starci-graph-node-tag", "data-slot": "top" },
+              h(EdgeSlotContext.Provider, { value: true }, h(Badge, { tone: badgeTone(statusTone(data.status)) }, data.node.tag)),
+          )
         : statusChip(data.status, data.statusWord)
 
 /** The rise of a node's top chip in graph units: every node but an end draws one (the run status or its tag), 18 tall and centred on its top border. */
@@ -204,7 +213,7 @@ const makeNodeTypes = (Link: ElementType | undefined): NodeTypes => {
                 "span",
                 { className: "starci-graph-node-text" },
                 h(Text, { role: "label.item", overflow: "truncate" }, node.label),
-                sub === undefined ? null : h(Text, { role: "label.field", overflow: "truncate" }, sub),
+                sub === undefined ? null : h(Text, { role: "label.field", tone: "muted", overflow: "truncate" }, sub),
             ),
             node.count === undefined || node.count === ""
                 ? null
