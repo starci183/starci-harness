@@ -169,7 +169,9 @@ const SkeletonBubble = ({ side, hasAvatar, lines = 2 }: { readonly side: Message
     >
         {hasAvatar ? <div className="starci-core-message-bubble-avatar"><Skeleton shape="circle" size="md" /></div> : null}
         <div className="starci-core-message-bubble-stack">
-            <div className="starci-core-message-bubble-body starci-core-message-bubble-skeleton-body"><Skeleton shape="text" lines={lines} /></div>
+            <OutgoingBubbleContext.Provider value={{ onAccent: side === "outgoing", isPicking: false }}>
+                <div className="starci-core-message-bubble-body starci-core-message-bubble-skeleton-body"><Skeleton shape="text" lines={lines} /></div>
+            </OutgoingBubbleContext.Provider>
         </div>
     </div>
 )
@@ -248,6 +250,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
             data-grammar-bubble-toolbar={hasToolbar ? "true" : undefined}
             data-grammar-bubble-picking={isPicking ? "true" : undefined}
             data-grammar-bubble-avatar={avatar == null ? undefined : "true"}
+            data-grammar-message-actions-host={messageActions !== undefined ? "true" : undefined}
             onKeyDown={(event) => { if (event.key === "Escape") setIsPicking(false) }}
         >
             {avatar == null ? null : <div className="starci-core-message-bubble-avatar" {...(avatarVisible ? {} : { "aria-hidden": true, "data-grammar-avatar-spacer": "true" })}>{avatar}</div>}
