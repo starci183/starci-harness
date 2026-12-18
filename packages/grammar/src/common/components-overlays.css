@@ -1331,7 +1331,7 @@
     }
 
     .starci-core-meter-track:not(.starci-core-meter-segments) {
-        background: var(--starci-core-track, color-mix(in oklab, var(--foreground) 10%, var(--surface))) !important;
+        background: var(--grammar-bar-track) !important;
     }
 
     /* The loading meter root keeps the meter's column (label above the bar) and is inert. */
@@ -1373,15 +1373,10 @@
     }
 
     .starci-core-meter-segment {
-        min-width: 0;
         height: 100%;
         flex: 1 1 0;
         border-radius: inherit;
-        background: var(--starci-core-track, color-mix(in oklab, var(--foreground) 10%, var(--surface)));
-    }
-
-    .starci-core-meter-segment[data-grammar-meter-segment="filled"] {
-        background: var(--starci-core-overlay-tone);
+        --_bar-fill: var(--starci-core-overlay-tone);
     }
 
     /* ---------------------------------------------------------------- reduced motion */
@@ -1433,17 +1428,6 @@
 
         .starci-core-meter-fill {
             forced-color-adjust: none;
-            background: CanvasText;
-        }
-
-        .starci-core-meter-segment {
-            forced-color-adjust: none;
-            outline: 1px solid CanvasText;
-            outline-offset: -1px;
-            background: Canvas;
-        }
-
-        .starci-core-meter-segment[data-grammar-meter-segment="filled"] {
             background: CanvasText;
         }
     }

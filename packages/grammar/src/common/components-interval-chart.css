@@ -43,13 +43,7 @@
         color: var(--foreground);
     }
 
-    .starci-core-interval-plot {
-        position: relative;
-        display: block;
-        block-size: 1.75rem;
-        min-width: 0;
-    }
-
+    /* Range track and soft-tone fills are owned by `components-bar-track.css`. */
     .starci-core-interval-axis {
         position: absolute;
         inset-inline: 0;
@@ -66,15 +60,7 @@
         min-inline-size: 2px;
         block-size: 0.75rem;
         border-radius: var(--grammar-radius-pill);
-        background: var(--default);
     }
-
-    .starci-core-interval-range[data-grammar-skeleton="true"] { background: var(--surface-secondary); }
-    .starci-core-interval-range[data-grammar-tone="accent"] { background: var(--accent-soft); }
-    .starci-core-interval-range[data-grammar-tone="success"] { background: var(--success-soft); }
-    .starci-core-interval-range[data-grammar-tone="info"] { background: var(--info-soft); }
-    .starci-core-interval-range[data-grammar-tone="warning"] { background: var(--warning-soft); }
-    .starci-core-interval-range[data-grammar-tone="danger"] { background: var(--danger-soft); }
 
     .starci-core-interval-point {
         position: absolute;

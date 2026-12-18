@@ -6,6 +6,7 @@ import { Icon } from "../../leaf/Icon/index.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { useIsLoading, useRegionOwnsBusy } from "../../regionScope.js"
+import { BarFill, BarTrack } from "../../barTrack.js"
 import type { NoChildren } from "../../tier.js"
 
 /** The tone of one stage's fill: a HeroUI status or brand token, so a stage is told from the next by more than its place. */
@@ -162,13 +163,13 @@ export const FunnelChart = ({ label, stages, empty, format = String, isLoading: 
                                     <span className="starci-core-funnel-value">{isLoading ? <Skeleton shape="text" /> : stage.value}</span>
                                 )}
                             </span>
-                            <span className="starci-core-funnel-track" aria-hidden="true">
-                                <span
+                            <BarTrack className="starci-core-funnel-track" size="md">
+                                <BarFill
                                     className="starci-core-funnel-bar"
-                                    data-grammar-tone={isLoading ? undefined : stage.tone ?? "accent"}
-                                    data-grammar-skeleton={isLoading ? "true" : undefined}
+                                    tone={stage.tone ?? "accent"}
+                                    isSkeleton={isLoading}
                                 />
-                            </span>
+                            </BarTrack>
                         </li>
                     )
                 })}

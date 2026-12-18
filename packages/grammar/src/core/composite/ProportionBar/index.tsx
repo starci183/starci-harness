@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { useIsLoading, useRegionOwnsBusy } from "../../regionScope.js"
+import { BarFill, BarTrack } from "../../barTrack.js"
 import type { NoChildren } from "../../tier.js"
 
 /** The tone of one part: a HeroUI status or brand token, so a part is told from the next by more than its place. */
@@ -66,21 +67,21 @@ export const ProportionBar = ({ label, parts, empty, isLoading: ownLoading, erro
             data-size={size}
             {...(isLoading ? { "data-loading": "true", ...(ownsBusy ? {} : { "aria-busy": true }) } : {})}
         >
-            <div className="starci-core-proportion-track" aria-hidden="true">
+            <BarTrack className="starci-core-proportion-track" size={size}>
                 {shown.map((part, index) => {
                     const share = isLoading ? 100 / shown.length : (Math.max(0, part.value) / sum) * 100
                     const style: SegmentStyle = { "--starci-core-proportion-share": `${share}%` }
                     return share === 0 ? null : (
-                        <span
+                        <BarFill
                             key={part.id}
                             className="starci-core-proportion-segment"
                             style={style}
-                            data-grammar-tone={part.tone ?? SEQUENCE[index % SEQUENCE.length]}
-                            data-grammar-skeleton={isLoading ? "true" : undefined}
+                            tone={part.tone ?? SEQUENCE[index % SEQUENCE.length]}
+                            isSkeleton={isLoading}
                         />
                     )
                 })}
-            </div>
+            </BarTrack>
             <ul className="starci-core-proportion-legend" aria-label={label}>
                 {shown.map((part, index) => (
                     <li key={part.id} className="starci-core-proportion-item">

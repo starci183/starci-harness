@@ -570,7 +570,7 @@ columns of rows (stages; each column carries `data-grammar-board-column` with it
 its title and count, answers for its own empty state, and a loading board keeps its titles and draws its rows as geometry. A
 `ScheduleGrid` places entries by row and column (a week by hour, people by day, a month by week) in a real table with a
 caption, column headings and a heading per row; below 48rem of its own width it reads as an agenda in which each entry names
-its column and empty cells are not drawn, and a loading grid keeps its headings and draws shimmering entries. Bars, lines and
+its column and empty cells are not drawn, and a loading grid keeps its headings and draws shimmering entries. Every measure bar and chart (`Progress`, `Meter`, `ProportionBar`, `SegmentBar`, `FunnelChart`, `IntervalChart`) shares one internal track-and-fill anatomy (`--grammar-bar-track`, `--_bar-fill`, `--grammar-bar-{sm,md,lg}` and `--grammar-bar-radius-{sm,md,lg}`), with brand `--accent` as the default measure fill (Decision 9). Bars, lines and
 sparklines are the charts extension's (`@starci/grammar/core/ext/recharts`); core draws no chart of its own.
 
 The Grammar has no group of attached buttons: a choice among a few has one component by meaning. `Tabs` switches a view or, with
