@@ -313,7 +313,8 @@ void test("trust per step: a failed build names the steps skipped behind it, so 
         assert.ok(!named.some((step) => step.endsWith("packages/heroicons")), "a package that does not need grammar is verified")
         const under = await fullGateUnder(repo, () => Promise.resolve(JSON.stringify(verdict)))
         for (const step of named) assert.ok(!under.reused.includes(step.replace("types", "typecheck")), `${step} is not reused`)
-        assert.ok(under.reused.includes("test packages/heroicons") && under.reused.includes("build packages/heroicons"), "the packages the red build does not touch are reused")
+        // every build runs in a full gate: `check esm-dist` loads each package from its built dist whatever the cache proves (core/release/gate.ts)
+        assert.ok(under.reused.includes("test packages/heroicons") && under.reused.includes("declarations packages/heroicons"), "the packages the red build does not touch are reused")
     } finally {
         repo.done()
     }
