@@ -1,5 +1,5 @@
 /* xyflow's base sheet travels with the ext, so an app imports nothing from xyflow. */
-@import "@xyflow/react/dist/style.css";
+@import "@xyflow/react/dist/style.css" layer(starci-grammar-ext);
 @import "./shared/styles.css";
 @import "./erd/styles.css";
 @import "./knowledge/styles.css";
@@ -9,766 +9,768 @@
 @import "./vault/styles.css";
 @import "./vault/knowledge-graph.css";
 
-/* The tones. A status sets the tone of a node's border; a kind (or a `tone`) sets the tone of its icon tile. */
-.starci-graph-node[data-tone="success"],
-.starci-graph-container[data-tone="success"] {
-    --starci-graph-tone: var(--success);
-    --starci-graph-tone-soft: var(--success-soft);
-    --starci-graph-tone-ink: var(--success-soft-foreground);
-}
-
-.starci-graph-node[data-tone="accent"],
-.starci-graph-container[data-tone="accent"] {
-    --starci-graph-tone: var(--accent);
-    --starci-graph-tone-soft: var(--accent-soft);
-    --starci-graph-tone-ink: var(--accent-soft-foreground);
-}
-
-.starci-graph-node[data-tone="info"],
-.starci-graph-container[data-tone="info"] {
-    --starci-graph-tone: var(--starci-graph-info);
-    --starci-graph-tone-soft: var(--starci-graph-info-soft);
-    --starci-graph-tone-ink: var(--starci-graph-info-ink);
-}
-
-.starci-graph-node[data-tone="warning"],
-.starci-graph-container[data-tone="warning"] {
-    --starci-graph-tone: var(--warning);
-    --starci-graph-tone-soft: var(--warning-soft);
-    --starci-graph-tone-ink: var(--warning-soft-foreground);
-}
-
-.starci-graph-node[data-tone="danger"],
-.starci-graph-container[data-tone="danger"] {
-    --starci-graph-tone: var(--danger);
-    --starci-graph-tone-soft: var(--danger-soft);
-    --starci-graph-tone-ink: var(--danger-soft-foreground);
-}
-
-.starci-graph-node[data-tone="muted"] {
-    --starci-graph-tone: color-mix(in oklab, var(--muted) 70%, var(--border));
-}
-
-.starci-graph-node {
-    --starci-graph-tile-soft: var(--starci-graph-tone-soft);
-    --starci-graph-tile-ink: var(--starci-graph-tone-ink);
-}
-
-[data-tile-tone="accent"] {
-    --starci-graph-tile-soft: var(--accent-soft);
-    --starci-graph-tile-ink: var(--accent-soft-foreground);
-}
-
-[data-tile-tone="info"] {
-    --starci-graph-tile-soft: var(--starci-graph-info-soft);
-    --starci-graph-tile-ink: var(--starci-graph-info-ink);
-}
-
-[data-tile-tone="success"] {
-    --starci-graph-tile-soft: var(--success-soft);
-    --starci-graph-tile-ink: var(--success-soft-foreground);
-}
-
-[data-tile-tone="warning"] {
-    --starci-graph-tile-soft: var(--warning-soft);
-    --starci-graph-tile-ink: var(--warning-soft-foreground);
-}
-
-[data-tile-tone="danger"] {
-    --starci-graph-tile-soft: var(--danger-soft);
-    --starci-graph-tile-ink: var(--danger-soft-foreground);
-}
-
-[data-tile-tone="muted"],
-[data-tile-tone="default"] {
-    --starci-graph-tile-soft: var(--default);
-    --starci-graph-tile-ink: var(--default-foreground);
-}
-
-/* A flow node: 248 wide, radius 16, a status border, the soft shadow of the flow map. */
-.starci-graph-node,
-.starci-graph-entity {
-    box-sizing: border-box;
-    position: relative;
-    inline-size: 248px;
-    background: var(--surface);
-    color: var(--foreground);
-    border: 1.5px solid var(--starci-graph-tone);
-    border-radius: var(--grammar-radius-surface);
-}
-
-.starci-graph-node {
-    min-block-size: 64px;
-}
-
-/* The body fills the card, so a link node is pressed anywhere on its card (the hit area is the drawn card). */
-.starci-graph-node-body {
-    position: absolute;
-    inset: 0;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.25rem;
-    padding: 0.5rem 0.75rem;
-    color: inherit;
-    text-decoration: none;
-    border-radius: inherit;
-}
-
-/* A step card (0.64.2) fills the card from its top: StepCard keeps its own head padding and rows. */
-.starci-graph-node[data-step-card="true"] .starci-graph-node-body {
-    justify-content: flex-start;
-    gap: 0;
-    padding: 0;
-}
-
-.starci-graph-node[data-direction="LR"][data-ports="true"] .starci-graph-node-body {
-    padding-inline-end: var(--starci-graph-ports-inline);
-}
-
-.starci-graph-node[data-direction="TB"][data-ports="true"] .starci-graph-node-body {
-    padding-block-end: var(--starci-graph-ports-block);
-}
-
-.starci-graph-node-link:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: -2px;
-}
-
-.starci-graph-node-head {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    min-inline-size: 0;
-}
-
-/* A node that has not been reached is the dashed, quieter state box; a skipped one is faded and dotted. */
-.starci-graph-node--todo {
-    --starci-graph-tone: color-mix(in oklab, var(--muted) 60%, var(--border));
-    border-style: dashed;
-    box-shadow: none;
-    opacity: var(--grammar-opacity-hover);
-}
-
-.starci-graph-node--skipped {
-    box-shadow: none;
-    opacity: var(--grammar-opacity-faded);
-}
-
-.starci-graph-node[data-dimmed="true"] {
-    opacity: var(--grammar-opacity-faded);
-}
-
-.starci-graph-node[data-placeholder="true"] {
-    border-style: dashed;
-    box-shadow: none;
-    color: var(--muted);
-}
-
-/* Selected: one 2px border in the node's own tone (the foreground for a plain one) and a soft tint of it; never a second ring. */
-.starci-graph-node[data-selected="true"],
-.starci-graph-entity[data-selected="true"] {
-    border-width: 2px;
-    border-style: solid;
-    border-color: var(--starci-graph-tone-select, var(--starci-graph-tone));
-    background: color-mix(in oklab, var(--starci-graph-tone-select, var(--starci-graph-tone)) 8%, var(--surface));
-}
-
-.starci-graph-node--todo[data-selected="true"],
-.starci-graph-node--skipped[data-selected="true"],
-.starci-graph-entity[data-selected="true"] {
-    --starci-graph-tone-select: var(--foreground);
-}
-
-/* The round tile: 40px, the node's own glyph on a plate in the soft pair of the state's tone, still: a running node's one motion is its chip's glyph. */
-/* The node's mark is the core's IconTile (state and the node's icon); this box only places it. */
-.starci-graph-node-icon {
-    display: inline-flex;
-    flex: none;
-}
-
-/* The status: a small chip that cuts the card's top edge, a glyph and a word in the tone of the state (the card ground behind it only keeps the border from running through the words). */
-/* The status is the core's InlineStatus, set on the card's top edge on the surface (so the border never runs through its words). */
-/*
- * The node's ONE badge slot (owner 2026-12-18, rule 7): centred on the top border (a diamond's top vertex) and straddling it, 18 tall: the run status, or
- * a setup node's tag (the core's Badge). A wire into the top ends on its top (`withChipRise`). No badge sits in a corner.
- */
-.starci-graph-status {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 50%;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    box-sizing: border-box;
-    block-size: 1.125rem;
-    padding-inline: 0.25rem;
-    background: var(--surface);
-    border-radius: var(--grammar-radius-pill);
-    white-space: nowrap;
-    transform: translate(-50%, -50%);
-}
-
-.starci-graph-node-tag {
-    padding-inline: 0;
-}
-
-.starci-graph-chips {
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 0.25rem;
-    min-inline-size: 0;
-}
-
-.starci-graph-agent {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    min-inline-size: 0;
-    color: var(--muted);
-    font-size: var(--grammar-type-label-field-size);
-    line-height: var(--grammar-leading-xs);
-}
-
-.starci-graph-agent-avatar {
-    display: inline-flex;
-    flex: none;
-    overflow: hidden;
-    inline-size: 1rem;
-    block-size: 1rem;
-    border-radius: var(--grammar-radius-round);
-}
-
-.starci-graph-agent-avatar > * {
-    inline-size: 100%;
-    block-size: 100%;
-}
-
-/* A schema entity: a head like a flow node, then a row per field. */
-.starci-graph-entity-head {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    block-size: 56px;
-    padding-inline: 0.75rem;
-}
-
-.starci-graph-entity-count {
-    flex: none;
-    color: var(--muted);
-    font-size: var(--grammar-type-label-item-size);
-    line-height: var(--grammar-type-label-item-line);
-    font-weight: var(--grammar-type-label-item-weight);
-}
-
-.starci-graph-entity-fields {
-    margin: 0;
-    padding: 0 0.75rem 0.5rem;
-    list-style: none;
-    border-block-start: 1px solid var(--border);
-}
-
-.starci-graph-entity-field {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
-    block-size: 24px;
-    align-items: center;
-    font-size: var(--grammar-type-label-field-size);
-    line-height: var(--grammar-type-caption-line);
-}
-
-.starci-graph-entity-type,
-.starci-graph-entity-more {
-    color: var(--muted);
-}
-
-/* Output ports of a card: a row along the bottom (TB) or a column down the end side (LR), each pill with the handle its edge leaves from. */
-.starci-graph-ports {
-    position: absolute;
-    display: flex;
-    border-radius: inherit;
-}
-
-.starci-graph-node[data-direction="TB"] .starci-graph-ports {
-    inset-inline: 0;
-    inset-block-end: 0;
-    block-size: 2rem;
-    border-block-start: 1px solid var(--border);
-}
-
-.starci-graph-node[data-direction="LR"] .starci-graph-ports {
-    inset-block: 0.5rem;
-    inset-inline-end: 0;
-    inline-size: 6.5rem;
-    flex-direction: column;
-    border-inline-start: 1px solid var(--border);
-}
-
-/* Each port is the core's Badge, centred in its cell beside the handle its edge leaves from. */
-.starci-graph-ports > .starci-graph-port {
-    position: relative;
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: center;
-    min-inline-size: 0;
-    padding-inline: 0.5rem;
-}
-
-/* A decision diamond: its outline is an SVG polygon, its label inside, the label of each port beside the vertex its branch leaves. */
-.starci-graph-node[data-shape="diamond"] {
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-}
-
-.starci-graph-node[data-shape="diamond"][data-selected="true"] {
-    background: transparent;
-}
-
-.starci-graph-diamond-shape {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    overflow: visible;
-}
-
-.starci-graph-diamond-shape polygon {
-    fill: var(--surface);
-    stroke: var(--starci-graph-tone);
-    stroke-width: 1.5;
-    stroke-linejoin: round;
-}
-
-.starci-graph-node--todo .starci-graph-diamond-shape polygon {
-    stroke-dasharray: 5 4;
-}
-
-
-.starci-graph-node[data-shape="diamond"][data-selected="true"] .starci-graph-diamond-shape polygon {
-    stroke: var(--starci-graph-tone-select, var(--starci-graph-tone));
-    stroke-width: 2;
-    stroke-dasharray: none;
-    fill: color-mix(in oklab, var(--starci-graph-tone-select, var(--starci-graph-tone)) 8%, var(--surface));
-}
-
-.starci-graph-diamond-text {
-    position: absolute;
-    inset-block: 0;
-    inset-inline: 25%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.25rem;
-    text-align: center;
-}
-
-.starci-graph-diamond-link {
-    position: absolute;
-    inset: 0;
-    color: inherit;
-    text-decoration: none;
-}
-
-.starci-graph-diamond-label {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    font-size: var(--grammar-type-label-item-size);
-    line-height: var(--grammar-type-label-item-line);
-    font-weight: var(--grammar-type-label-item-weight);
-}
-
-/* A container: a group is a solid box with a header, a loop is a dashed frame with its exits on its end edge. */
-.starci-graph-container {
-    box-sizing: border-box;
-    position: relative;
-    color: var(--foreground);
-    border-radius: var(--grammar-radius-surface);
-}
-
-.starci-graph-container {
-    --starci-graph-tone: var(--border);
-}
-
-.starci-graph-container[data-tone="default"] {
-    --starci-graph-tone: color-mix(in oklab, var(--muted) 60%, var(--border));
-}
-
-.starci-graph-container[data-tone="muted"] {
-    --starci-graph-tone: color-mix(in oklab, var(--muted) 70%, var(--border));
-}
-
-.starci-graph-container[data-container] {
-    border: 1px solid var(--starci-graph-tone);
-    background: color-mix(in oklab, var(--starci-graph-tone) 5%, transparent);
-}
-
-.starci-graph-container[data-status="todo"] {
-    opacity: var(--grammar-opacity-hover);
-}
-
-.starci-graph-container[data-status="skipped"] {
-    opacity: var(--grammar-opacity-faded);
-}
-
-.starci-graph-container[data-selected="true"] {
-    border-style: solid;
-    border-width: 2px;
-}
-
-.starci-graph-container[data-dimmed="true"] {
-    opacity: var(--grammar-opacity-faded);
-}
-
-.starci-graph-container-head {
-    position: absolute;
-    inset-block-start: 0.375rem;
-    inset-inline: 0;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    block-size: 2.5rem;
-    padding-inline: var(--grammar-inset-card);
-    min-inline-size: 0;
-}
-
-.starci-graph-container-label {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    font-size: var(--grammar-type-label-item-size);
-    line-height: var(--grammar-type-label-item-line);
-    font-weight: var(--grammar-type-label-item-weight);
-}
-
-.starci-graph-container-description,
-.starci-graph-container-note {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    color: var(--muted);
-    font-size: var(--grammar-type-label-field-size);
-    line-height: var(--grammar-type-caption-line);
-}
-
-.starci-graph-container-note {
-    position: absolute;
-    inset-block-end: 0.5rem;
-    inset-inline: 1rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .starci-graph .starci-graph-edge--running .react-flow__edge-path,
-    .starci-graph-skeleton-bone {
-        animation: none;
+@layer starci-grammar-ext {
+    /* The tones. A status sets the tone of a node's border; a kind (or a `tone`) sets the tone of its icon tile. */
+    .starci-graph-node[data-tone="success"],
+    .starci-graph-container[data-tone="success"] {
+        --starci-graph-tone: var(--success);
+        --starci-graph-tone-soft: var(--success-soft);
+        --starci-graph-tone-ink: var(--success-soft-foreground);
     }
-}
 
-.starci-graph-node-text {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-inline-size: 0;
-}
+    .starci-graph-node[data-tone="accent"],
+    .starci-graph-container[data-tone="accent"] {
+        --starci-graph-tone: var(--accent);
+        --starci-graph-tone-soft: var(--accent-soft);
+        --starci-graph-tone-ink: var(--accent-soft-foreground);
+    }
 
-.starci-graph-node-count {
-    flex: none;
-}
+    .starci-graph-node[data-tone="info"],
+    .starci-graph-container[data-tone="info"] {
+        --starci-graph-tone: var(--starci-graph-info);
+        --starci-graph-tone-soft: var(--starci-graph-info-soft);
+        --starci-graph-tone-ink: var(--starci-graph-info-ink);
+    }
+
+    .starci-graph-node[data-tone="warning"],
+    .starci-graph-container[data-tone="warning"] {
+        --starci-graph-tone: var(--warning);
+        --starci-graph-tone-soft: var(--warning-soft);
+        --starci-graph-tone-ink: var(--warning-soft-foreground);
+    }
+
+    .starci-graph-node[data-tone="danger"],
+    .starci-graph-container[data-tone="danger"] {
+        --starci-graph-tone: var(--danger);
+        --starci-graph-tone-soft: var(--danger-soft);
+        --starci-graph-tone-ink: var(--danger-soft-foreground);
+    }
+
+    .starci-graph-node[data-tone="muted"] {
+        --starci-graph-tone: color-mix(in oklab, var(--muted) 70%, var(--border));
+    }
+
+    .starci-graph-node {
+        --starci-graph-tile-soft: var(--starci-graph-tone-soft);
+        --starci-graph-tile-ink: var(--starci-graph-tone-ink);
+    }
+
+    .starci-graph [data-tile-tone="accent"] {
+        --starci-graph-tile-soft: var(--accent-soft);
+        --starci-graph-tile-ink: var(--accent-soft-foreground);
+    }
+
+    .starci-graph [data-tile-tone="info"] {
+        --starci-graph-tile-soft: var(--starci-graph-info-soft);
+        --starci-graph-tile-ink: var(--starci-graph-info-ink);
+    }
+
+    .starci-graph [data-tile-tone="success"] {
+        --starci-graph-tile-soft: var(--success-soft);
+        --starci-graph-tile-ink: var(--success-soft-foreground);
+    }
+
+    .starci-graph [data-tile-tone="warning"] {
+        --starci-graph-tile-soft: var(--warning-soft);
+        --starci-graph-tile-ink: var(--warning-soft-foreground);
+    }
+
+    .starci-graph [data-tile-tone="danger"] {
+        --starci-graph-tile-soft: var(--danger-soft);
+        --starci-graph-tile-ink: var(--danger-soft-foreground);
+    }
+
+    .starci-graph [data-tile-tone="muted"],
+    .starci-graph [data-tile-tone="default"] {
+        --starci-graph-tile-soft: var(--default);
+        --starci-graph-tile-ink: var(--default-foreground);
+    }
+
+    /* A flow node: 248 wide, radius 16, a status border, the soft shadow of the flow map. */
+    .starci-graph-node,
+    .starci-graph-entity {
+        box-sizing: border-box;
+        position: relative;
+        inline-size: 248px;
+        background: var(--surface);
+        color: var(--foreground);
+        border: 1.5px solid var(--starci-graph-tone);
+        border-radius: var(--grammar-radius-surface);
+    }
+
+    .starci-graph-node {
+        min-block-size: 64px;
+    }
+
+    /* The body fills the card, so a link node is pressed anywhere on its card (the hit area is the drawn card). */
+    .starci-graph-node-body {
+        position: absolute;
+        inset: 0;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.25rem;
+        padding: 0.5rem 0.75rem;
+        color: inherit;
+        text-decoration: none;
+        border-radius: inherit;
+    }
+
+    /* A step card (0.64.2) fills the card from its top: StepCard keeps its own head padding and rows. */
+    .starci-graph-node[data-step-card="true"] .starci-graph-node-body {
+        justify-content: flex-start;
+        gap: 0;
+        padding: 0;
+    }
+
+    .starci-graph-node[data-direction="LR"][data-ports="true"] .starci-graph-node-body {
+        padding-inline-end: var(--starci-graph-ports-inline);
+    }
+
+    .starci-graph-node[data-direction="TB"][data-ports="true"] .starci-graph-node-body {
+        padding-block-end: var(--starci-graph-ports-block);
+    }
+
+    .starci-graph-node-link:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: -2px;
+    }
+
+    .starci-graph-node-head {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-inline-size: 0;
+    }
+
+    /* A node that has not been reached is the dashed, quieter state box; a skipped one is faded and dotted. */
+    .starci-graph-node--todo {
+        --starci-graph-tone: color-mix(in oklab, var(--muted) 60%, var(--border));
+        border-style: dashed;
+        box-shadow: none;
+        opacity: var(--grammar-opacity-hover);
+    }
+
+    .starci-graph-node--skipped {
+        box-shadow: none;
+        opacity: var(--grammar-opacity-faded);
+    }
+
+    .starci-graph-node[data-dimmed="true"] {
+        opacity: var(--grammar-opacity-faded);
+    }
+
+    .starci-graph-node[data-placeholder="true"] {
+        border-style: dashed;
+        box-shadow: none;
+        color: var(--muted);
+    }
+
+    /* Selected: one 2px border in the node's own tone (the foreground for a plain one) and a soft tint of it; never a second ring. */
+    .starci-graph-node[data-selected="true"],
+    .starci-graph-entity[data-selected="true"] {
+        border-width: 2px;
+        border-style: solid;
+        border-color: var(--starci-graph-tone-select, var(--starci-graph-tone));
+        background: color-mix(in oklab, var(--starci-graph-tone-select, var(--starci-graph-tone)) 8%, var(--surface));
+    }
+
+    .starci-graph-node--todo[data-selected="true"],
+    .starci-graph-node--skipped[data-selected="true"],
+    .starci-graph-entity[data-selected="true"] {
+        --starci-graph-tone-select: var(--foreground);
+    }
+
+    /* The round tile: 40px, the node's own glyph on a plate in the soft pair of the state's tone, still: a running node's one motion is its chip's glyph. */
+    /* The node's mark is the core's IconTile (state and the node's icon); this box only places it. */
+    .starci-graph-node-icon {
+        display: inline-flex;
+        flex: none;
+    }
+
+    /* The status: a small chip that cuts the card's top edge, a glyph and a word in the tone of the state (the card ground behind it only keeps the border from running through the words). */
+    /* The status is the core's InlineStatus, set on the card's top edge on the surface (so the border never runs through its words). */
+    /*
+     * The node's ONE badge slot (owner 2026-12-18, rule 7): centred on the top border (a diamond's top vertex) and straddling it, 18 tall: the run status, or
+     * a setup node's tag (the core's Badge). A wire into the top ends on its top (`withChipRise`). No badge sits in a corner.
+     */
+    .starci-graph-status {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 50%;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        box-sizing: border-box;
+        block-size: 1.125rem;
+        padding-inline: 0.25rem;
+        background: var(--surface);
+        border-radius: var(--grammar-radius-pill);
+        white-space: nowrap;
+        transform: translate(-50%, -50%);
+    }
+
+    .starci-graph-node-tag {
+        padding-inline: 0;
+    }
+
+    .starci-graph-chips {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0.25rem;
+        min-inline-size: 0;
+    }
+
+    .starci-graph-agent {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        min-inline-size: 0;
+        color: var(--muted);
+        font-size: var(--grammar-type-label-field-size);
+        line-height: var(--grammar-leading-xs);
+    }
+
+    .starci-graph-agent-avatar {
+        display: inline-flex;
+        flex: none;
+        overflow: hidden;
+        inline-size: 1rem;
+        block-size: 1rem;
+        border-radius: var(--grammar-radius-round);
+    }
+
+    .starci-graph-agent-avatar > * {
+        inline-size: 100%;
+        block-size: 100%;
+    }
+
+    /* A schema entity: a head like a flow node, then a row per field. */
+    .starci-graph-entity-head {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        block-size: 56px;
+        padding-inline: 0.75rem;
+    }
+
+    .starci-graph-entity-count {
+        flex: none;
+        color: var(--muted);
+        font-size: var(--grammar-type-label-item-size);
+        line-height: var(--grammar-type-label-item-line);
+        font-weight: var(--grammar-type-label-item-weight);
+    }
+
+    .starci-graph-entity-fields {
+        margin: 0;
+        padding: 0 0.75rem 0.5rem;
+        list-style: none;
+        border-block-start: 1px solid var(--border);
+    }
+
+    .starci-graph-entity-field {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        block-size: 24px;
+        align-items: center;
+        font-size: var(--grammar-type-label-field-size);
+        line-height: var(--grammar-type-caption-line);
+    }
+
+    .starci-graph-entity-type,
+    .starci-graph-entity-more {
+        color: var(--muted);
+    }
+
+    /* Output ports of a card: a row along the bottom (TB) or a column down the end side (LR), each pill with the handle its edge leaves from. */
+    .starci-graph-ports {
+        position: absolute;
+        display: flex;
+        border-radius: inherit;
+    }
+
+    .starci-graph-node[data-direction="TB"] .starci-graph-ports {
+        inset-inline: 0;
+        inset-block-end: 0;
+        block-size: 2rem;
+        border-block-start: 1px solid var(--border);
+    }
+
+    .starci-graph-node[data-direction="LR"] .starci-graph-ports {
+        inset-block: 0.5rem;
+        inset-inline-end: 0;
+        inline-size: 6.5rem;
+        flex-direction: column;
+        border-inline-start: 1px solid var(--border);
+    }
+
+    /* Each port is the core's Badge, centred in its cell beside the handle its edge leaves from. */
+    .starci-graph-ports > .starci-graph-port {
+        position: relative;
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 0;
+        padding-inline: 0.5rem;
+    }
+
+    /* A decision diamond: its outline is an SVG polygon, its label inside, the label of each port beside the vertex its branch leaves. */
+    .starci-graph-node[data-shape="diamond"] {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .starci-graph-node[data-shape="diamond"][data-selected="true"] {
+        background: transparent;
+    }
+
+    .starci-graph-diamond-shape {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: visible;
+    }
+
+    .starci-graph-diamond-shape polygon {
+        fill: var(--surface);
+        stroke: var(--starci-graph-tone);
+        stroke-width: 1.5;
+        stroke-linejoin: round;
+    }
+
+    .starci-graph-node--todo .starci-graph-diamond-shape polygon {
+        stroke-dasharray: 5 4;
+    }
 
 
-/*
- * The shapes of the spine layout (`shapeOf`, owner 2026-11-26), read from a step's kind: an action a rounded card (above), an if a diamond, a switch a flat
- * hexagon with its count badge, a wait a pill (its clock), an end the end dot (below), a parallel step a square-cornered rectangle, a step that runs another workflow
- * a hexagon with a dashed outline. Every shape keeps its ports at the middles of its box's sides.
- */
-.starci-graph-node[data-shape="pill"] {
-    border-radius: var(--grammar-radius-pill);
-}
+    .starci-graph-node[data-shape="diamond"][data-selected="true"] .starci-graph-diamond-shape polygon {
+        stroke: var(--starci-graph-tone-select, var(--starci-graph-tone));
+        stroke-width: 2;
+        stroke-dasharray: none;
+        fill: color-mix(in oklab, var(--starci-graph-tone-select, var(--starci-graph-tone)) 8%, var(--surface));
+    }
 
-.starci-graph-node[data-shape="pill"] .starci-graph-node-body {
-    padding-inline: 0.75rem;
-}
+    .starci-graph-diamond-text {
+        position: absolute;
+        inset-block: 0;
+        inset-inline: 25%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        text-align: center;
+    }
 
-/*
- * An end (owner 2026-12-02): a state machine's final state, never a pill. The node draws no border, ground or chip: a 32 ring in the foreground ink
- * (2px) round a filled 20 dot (the ring's ground the surface between them), at the top-mid top-down with its reason under it, at the start across with its
- * reason after it; the reason one muted caption line.
- */
-.starci-graph-node[data-shape="end"] {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.25rem;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-}
+    .starci-graph-diamond-link {
+        position: absolute;
+        inset: 0;
+        color: inherit;
+        text-decoration: none;
+    }
 
-.starci-graph-node[data-shape="end"][data-direction="LR"] {
-    flex-direction: row;
-    gap: 0.5rem;
-}
+    .starci-graph-diamond-label {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        font-size: var(--grammar-type-label-item-size);
+        line-height: var(--grammar-type-label-item-line);
+        font-weight: var(--grammar-type-label-item-weight);
+    }
 
-.starci-graph-end-mark {
-    box-sizing: border-box;
-    flex: none;
-    inline-size: 2rem;
-    block-size: 2rem;
-    border: 2px solid var(--foreground);
-    border-radius: var(--grammar-radius-round);
-    background: radial-gradient(circle, var(--foreground) 0 0.625rem, var(--surface) 0.625rem);
-}
+    /* A container: a group is a solid box with a header, a loop is a dashed frame with its exits on its end edge. */
+    .starci-graph-container {
+        box-sizing: border-box;
+        position: relative;
+        color: var(--foreground);
+        border-radius: var(--grammar-radius-surface);
+    }
 
-.starci-graph-node[data-shape="end"][data-selected="true"] .starci-graph-end-mark {
-    border-color: var(--accent);
-}
+    .starci-graph-container {
+        --starci-graph-tone: var(--border);
+    }
 
-.starci-graph-end-reason {
-    display: flex;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-}
+    .starci-graph-container[data-tone="default"] {
+        --starci-graph-tone: color-mix(in oklab, var(--muted) 60%, var(--border));
+    }
 
-.starci-graph-node[data-shape="rect"] {
-    border-radius: var(--grammar-radius-chip);
-}
+    .starci-graph-container[data-tone="muted"] {
+        --starci-graph-tone: color-mix(in oklab, var(--muted) 70%, var(--border));
+    }
 
-.starci-graph-node:is([data-shape="hexagon"], [data-shape="call"]) {
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-}
+    .starci-graph-container[data-container] {
+        border: 1px solid var(--starci-graph-tone);
+        background: color-mix(in oklab, var(--starci-graph-tone) 5%, transparent);
+    }
 
-.starci-graph-node:is([data-shape="hexagon"], [data-shape="call"]) .starci-graph-node-body {
-    padding-inline: 1.5rem;
-}
+    .starci-graph-container[data-status="todo"] {
+        opacity: var(--grammar-opacity-hover);
+    }
 
-.starci-graph-shape-outline {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    overflow: visible;
-    pointer-events: none;
-}
+    .starci-graph-container[data-status="skipped"] {
+        opacity: var(--grammar-opacity-faded);
+    }
 
-.starci-graph-shape-outline polygon {
-    fill: var(--surface);
-    stroke: var(--starci-graph-tone);
-    stroke-width: 1.5;
-    stroke-linejoin: round;
-}
+    .starci-graph-container[data-selected="true"] {
+        border-style: solid;
+        border-width: 2px;
+    }
 
-.starci-graph-node[data-shape="call"] .starci-graph-shape-outline polygon,
-.starci-graph-node--todo .starci-graph-shape-outline polygon {
-    stroke-dasharray: 5 4;
-}
+    .starci-graph-container[data-dimmed="true"] {
+        opacity: var(--grammar-opacity-faded);
+    }
 
-.starci-graph-node:is([data-shape="hexagon"], [data-shape="call"])[data-selected="true"] .starci-graph-shape-outline polygon {
-    stroke: var(--starci-graph-tone-select, var(--starci-graph-tone));
-    stroke-width: 2;
-    fill: color-mix(in oklab, var(--starci-graph-tone-select, var(--starci-graph-tone)) 8%, var(--surface));
-}
+    .starci-graph-container-head {
+        position: absolute;
+        inset-block-start: 0.375rem;
+        inset-inline: 0;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        block-size: 2.5rem;
+        padding-inline: var(--grammar-inset-card);
+        min-inline-size: 0;
+    }
 
-/*
- * StepCard (0.64.2, the owner's node design 2026-11-27): the inside of one workflow step card. The studio purple is the graph's own pair (HeroUI has no
- * purple); the seam above each row is the owner's 0.5px line.
- */
-/* The studio pair of the mode badge, shared by the card, the step shapes and the loop node (HeroUI has no purple). */
-.starci-step-card,
-.starci-step-shape,
-.starci-loop-node {
-    --starci-graph-studio: oklch(55% 0.2 300);
-    --starci-graph-studio-soft: oklch(95% 0.04 300);
-    --starci-graph-studio-ink: oklch(45% 0.18 300);
-}
+    .starci-graph-container-label {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: var(--grammar-type-label-item-size);
+        line-height: var(--grammar-type-label-item-line);
+        font-weight: var(--grammar-type-label-item-weight);
+    }
 
-.starci-step-card {
-    --starci-step-card-seam: 0.5px;
+    .starci-graph-container-description,
+    .starci-graph-container-note {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        color: var(--muted);
+        font-size: var(--grammar-type-label-field-size);
+        line-height: var(--grammar-type-caption-line);
+    }
 
-    position: relative;
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    box-sizing: border-box;
-    inline-size: 100%;
-    min-inline-size: 0;
-}
+    .starci-graph-container-note {
+        position: absolute;
+        inset-block-end: 0.5rem;
+        inset-inline: 1rem;
+    }
 
-.dark :is(.starci-step-card, .starci-step-shape, .starci-loop-node),
-[data-theme="dark"] :is(.starci-step-card, .starci-step-shape, .starci-loop-node) {
-    --starci-graph-studio: oklch(72% 0.15 300);
-    --starci-graph-studio-soft: oklch(31% 0.08 300);
-    --starci-graph-studio-ink: oklch(84% 0.1 300);
-}
+    @media (prefers-reduced-motion: reduce) {
+        .starci-graph .starci-graph-edge--running .react-flow__edge-path,
+        .starci-graph-skeleton-bone {
+            animation: none;
+        }
+    }
 
-/* The head: the kind's 40 round tile beside the kind line over the name, 8px above and below it (owner 2026-12-01: "icontile 40px ở tất cả node"). */
-/* The head: the 40 tile at the top beside its column (the kind line, the name and the description), 8px from the top (14 under a status pill). */
-.starci-step-card-head {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem 0;
-    min-inline-size: 0;
-}
+    .starci-graph-node-text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-inline-size: 0;
+    }
 
-.starci-step-card[data-status="true"] .starci-step-card-head {
-    padding-block-start: calc(0.75rem + var(--grammar-hairline) * 2);
-}
+    .starci-graph-node-count {
+        flex: none;
+    }
 
-/* A triggers pill sits on the bottom edge: the card keeps room inside for its upper half. */
-.starci-step-card[data-triggers="true"] {
-    padding-block-end: 0.75rem;
-}
 
-.starci-step-card-text {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-inline-size: 0;
-}
+    /*
+     * The shapes of the spine layout (`shapeOf`, owner 2026-11-26), read from a step's kind: an action a rounded card (above), an if a diamond, a switch a flat
+     * hexagon with its count badge, a wait a pill (its clock), an end the end dot (below), a parallel step a square-cornered rectangle, a step that runs another workflow
+     * a hexagon with a dashed outline. Every shape keeps its ports at the middles of its box's sides.
+     */
+    .starci-graph-node[data-shape="pill"] {
+        border-radius: var(--grammar-radius-pill);
+    }
 
-/* The small kind line over the name ("Hành động", "AI", "Chờ sự kiện"), muted. */
-.starci-step-card-kind {
-    overflow: hidden;
-    color: var(--muted);
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
+    .starci-graph-node[data-shape="pill"] .starci-graph-node-body {
+        padding-inline: 0.75rem;
+    }
 
-/*
- * What the step does (owner 2026-12-02, final): secondary text, 12/17, muted, in the name's column beside the tile, wrapping to two lines then an
- * ellipsis, never out of the card.
- */
-.starci-step-card-line {
-    display: flex;
-    padding-block-start: 0.25rem;
-    min-inline-size: 0;
-}
+    /*
+     * An end (owner 2026-12-02): a state machine's final state, never a pill. The node draws no border, ground or chip: a 32 ring in the foreground ink
+     * (2px) round a filled 20 dot (the ring's ground the surface between them), at the top-mid top-down with its reason under it, at the start across with its
+     * reason after it; the reason one muted caption line.
+     */
+    .starci-graph-node[data-shape="end"] {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.25rem;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
 
-.starci-step-card-line .starci-core-text {
-    color: var(--muted);
-    line-height: var(--grammar-leading-snug);
-}
+    .starci-graph-node[data-shape="end"][data-direction="LR"] {
+        flex-direction: row;
+        gap: 0.5rem;
+    }
 
-/* The footer row: the mode badge 8px under the description, right-aligned, on a row of its own. */
-.starci-step-card-foot {
-    display: flex;
-    justify-content: flex-end;
-    padding: 0.5rem 0.75rem 0;
-}
+    .starci-graph-end-mark {
+        box-sizing: border-box;
+        flex: none;
+        inline-size: 2rem;
+        block-size: 2rem;
+        border: 2px solid var(--foreground);
+        border-radius: var(--grammar-radius-round);
+        background: radial-gradient(circle, var(--foreground) 0 0.625rem, var(--surface) 0.625rem);
+    }
 
-/* A control step's head is 56px: its 40 tile, its name and the subtitle that says its kind and count of ways; every card keeps the same 40 tile. */
-.starci-step-card[data-rows] .starci-step-card-head {
-    block-size: 3.5rem;
-    box-sizing: border-box;
-    padding: 0 0.75rem;
-}
+    .starci-graph-node[data-shape="end"][data-selected="true"] .starci-graph-end-mark {
+        border-color: var(--accent);
+    }
 
-.starci-step-card-rows {
-    display: flex;
-    flex-direction: column;
-}
+    .starci-graph-end-reason {
+        display: flex;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
 
-/*
- * One way out: 8px by 12px, 32px tall, a 0.5px seam above it (the first row too), its words and its port (a hollow dot) on the right edge. Every tone draws
- * in the one line colour (owner 2026-12-01, "chốt 1 màu thôi"); only the run's state colours a row (a taken row is success green).
- */
-.starci-step-card-row {
-    --starci-step-card-row-tone: var(--muted);
+    .starci-graph-node[data-shape="rect"] {
+        border-radius: var(--grammar-radius-chip);
+    }
 
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    block-size: 2rem;
-    box-sizing: border-box;
-    padding: 0.5rem 0.75rem;
-    border-block-start: var(--starci-step-card-seam) solid var(--separator);
-    min-inline-size: 0;
-}
+    .starci-graph-node:is([data-shape="hexagon"], [data-shape="call"]) {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+    }
 
-/* The row's port: a 10px hollow dot on the surface, ringed in the row's colour (the line colour, green on a taken row), its centre on the card's right border at the row's middle. */
-.starci-step-card-row-dot {
-    position: absolute;
-    inset-block-start: 50%;
-    inset-inline-end: -0.3125rem;
-    inline-size: 0.625rem;
-    block-size: 0.625rem;
-    box-sizing: border-box;
-    translate: 0 -50%;
-    background: var(--surface);
-    border: calc(var(--grammar-hairline) * 2) solid var(--starci-step-card-row-tone);
-    border-radius: var(--grammar-radius-round);
-    pointer-events: none;
-}
+    .starci-graph-node:is([data-shape="hexagon"], [data-shape="call"]) .starci-graph-node-body {
+        padding-inline: 1.5rem;
+    }
 
-.starci-step-card-row-label {
-    display: flex;
-    flex: 1;
-    min-inline-size: 0;
-}
+    .starci-graph-shape-outline {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: visible;
+        pointer-events: none;
+    }
 
-.starci-step-card-row-state {
-    display: inline-flex;
-    flex: none;
-}
+    .starci-graph-shape-outline polygon {
+        fill: var(--surface);
+        stroke: var(--starci-graph-tone);
+        stroke-width: 1.5;
+        stroke-linejoin: round;
+    }
 
-/* The port stands on the card's right edge at the row's middle; the canvas's handle inside it positions itself on that edge. */
-.starci-step-card-row-port {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: 0;
-    z-index: 1;
-}
+    .starci-graph-node[data-shape="call"] .starci-graph-shape-outline polygon,
+    .starci-graph-node--todo .starci-graph-shape-outline polygon {
+        stroke-dasharray: 5 4;
+    }
 
-/* A replay: the row the run took lights up in the run's success green (a state, never the row's meaning), the others fade. */
-.starci-step-card-row[data-state="taken"] {
-    --starci-step-card-row-tone: var(--success);
+    .starci-graph-node:is([data-shape="hexagon"], [data-shape="call"])[data-selected="true"] .starci-graph-shape-outline polygon {
+        stroke: var(--starci-graph-tone-select, var(--starci-graph-tone));
+        stroke-width: 2;
+        fill: color-mix(in oklab, var(--starci-graph-tone-select, var(--starci-graph-tone)) 8%, var(--surface));
+    }
 
-    background: color-mix(in oklab, var(--starci-step-card-row-tone) 12%, transparent);
-}
+    /*
+     * StepCard (0.64.2, the owner's node design 2026-11-27): the inside of one workflow step card. The studio purple is the graph's own pair (HeroUI has no
+     * purple); the seam above each row is the owner's 0.5px line.
+     */
+    /* The studio pair of the mode badge, shared by the card, the step shapes and the loop node (HeroUI has no purple). */
+    .starci-step-card,
+    .starci-step-shape,
+    .starci-loop-node {
+        --starci-graph-studio: oklch(55% 0.2 300);
+        --starci-graph-studio-soft: oklch(95% 0.04 300);
+        --starci-graph-studio-ink: oklch(45% 0.18 300);
+    }
 
-.starci-step-card-row[data-state="taken"] .starci-step-card-row-label {
-    color: var(--foreground);
-    font-weight: var(--grammar-weight-medium);
-}
+    .starci-step-card {
+        --starci-step-card-seam: 0.5px;
 
-.starci-step-card-row[data-state="dimmed"] {
-    opacity: var(--grammar-opacity-faded);
-}
+        position: relative;
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        box-sizing: border-box;
+        inline-size: 100%;
+        min-inline-size: 0;
+    }
 
-/* The mode badge: ask amber, studio purple, manual grey; auto has none. On a plain card it stands in the footer row; on a control step in the head's corner. */
-.starci-step-card-mode {
-    padding-inline: 0.5rem;
-    border-radius: var(--grammar-radius-pill);
-    white-space: nowrap;
-}
+    .dark :is(.starci-step-card, .starci-step-shape, .starci-loop-node),
+    [data-theme="dark"] :is(.starci-step-card, .starci-step-shape, .starci-loop-node) {
+        --starci-graph-studio: oklch(72% 0.15 300);
+        --starci-graph-studio-soft: oklch(31% 0.08 300);
+        --starci-graph-studio-ink: oklch(84% 0.1 300);
+    }
 
-.starci-step-card-mode[data-mode="ask"] {
-    color: var(--warning-soft-foreground);
-    background: var(--warning-soft);
-}
+    /* The head: the kind's 40 round tile beside the kind line over the name, 8px above and below it (owner 2026-12-01: "icontile 40px ở tất cả node"). */
+    /* The head: the 40 tile at the top beside its column (the kind line, the name and the description), 8px from the top (14 under a status pill). */
+    .starci-step-card-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem 0;
+        min-inline-size: 0;
+    }
 
-.starci-step-card-mode[data-mode="studio"] {
-    color: var(--starci-graph-studio-ink);
-    background: var(--starci-graph-studio-soft);
-}
+    .starci-step-card[data-status="true"] .starci-step-card-head {
+        padding-block-start: calc(0.75rem + var(--grammar-hairline) * 2);
+    }
 
-.starci-step-card-mode[data-mode="manual"] {
-    color: var(--default-foreground);
-    background: var(--default);
-}
+    /* A triggers pill sits on the bottom edge: the card keeps room inside for its upper half. */
+    .starci-step-card[data-triggers="true"] {
+        padding-block-end: 0.75rem;
+    }
 
-/* A control step's mode badge stands in a footer row under its rows (rule 3: never in a corner), 8px over and under it. */
-.starci-step-card[data-rows] .starci-step-card-foot {
-    padding-block: 0.5rem;
+    .starci-step-card-text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-inline-size: 0;
+    }
+
+    /* The small kind line over the name ("Hành động", "AI", "Chờ sự kiện"), muted. */
+    .starci-step-card-kind {
+        overflow: hidden;
+        color: var(--muted);
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    /*
+     * What the step does (owner 2026-12-02, final): secondary text, 12/17, muted, in the name's column beside the tile, wrapping to two lines then an
+     * ellipsis, never out of the card.
+     */
+    .starci-step-card-line {
+        display: flex;
+        padding-block-start: 0.25rem;
+        min-inline-size: 0;
+    }
+
+    .starci-step-card-line .starci-core-text {
+        color: var(--muted);
+        line-height: var(--grammar-leading-snug);
+    }
+
+    /* The footer row: the mode badge 8px under the description, right-aligned, on a row of its own. */
+    .starci-step-card-foot {
+        display: flex;
+        justify-content: flex-end;
+        padding: 0.5rem 0.75rem 0;
+    }
+
+    /* A control step's head is 56px: its 40 tile, its name and the subtitle that says its kind and count of ways; every card keeps the same 40 tile. */
+    .starci-step-card[data-rows] .starci-step-card-head {
+        block-size: 3.5rem;
+        box-sizing: border-box;
+        padding: 0 0.75rem;
+    }
+
+    .starci-step-card-rows {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /*
+     * One way out: 8px by 12px, 32px tall, a 0.5px seam above it (the first row too), its words and its port (a hollow dot) on the right edge. Every tone draws
+     * in the one line colour (owner 2026-12-01, "chốt 1 màu thôi"); only the run's state colours a row (a taken row is success green).
+     */
+    .starci-step-card-row {
+        --starci-step-card-row-tone: var(--muted);
+
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        block-size: 2rem;
+        box-sizing: border-box;
+        padding: 0.5rem 0.75rem;
+        border-block-start: var(--starci-step-card-seam) solid var(--separator);
+        min-inline-size: 0;
+    }
+
+    /* The row's port: a 10px hollow dot on the surface, ringed in the row's colour (the line colour, green on a taken row), its centre on the card's right border at the row's middle. */
+    .starci-step-card-row-dot {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-end: -0.3125rem;
+        inline-size: 0.625rem;
+        block-size: 0.625rem;
+        box-sizing: border-box;
+        translate: 0 -50%;
+        background: var(--surface);
+        border: calc(var(--grammar-hairline) * 2) solid var(--starci-step-card-row-tone);
+        border-radius: var(--grammar-radius-round);
+        pointer-events: none;
+    }
+
+    .starci-step-card-row-label {
+        display: flex;
+        flex: 1;
+        min-inline-size: 0;
+    }
+
+    .starci-step-card-row-state {
+        display: inline-flex;
+        flex: none;
+    }
+
+    /* The port stands on the card's right edge at the row's middle; the canvas's handle inside it positions itself on that edge. */
+    .starci-step-card-row-port {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        z-index: 1;
+    }
+
+    /* A replay: the row the run took lights up in the run's success green (a state, never the row's meaning), the others fade. */
+    .starci-step-card-row[data-state="taken"] {
+        --starci-step-card-row-tone: var(--success);
+
+        background: color-mix(in oklab, var(--starci-step-card-row-tone) 12%, transparent);
+    }
+
+    .starci-step-card-row[data-state="taken"] .starci-step-card-row-label {
+        color: var(--foreground);
+        font-weight: var(--grammar-weight-medium);
+    }
+
+    .starci-step-card-row[data-state="dimmed"] {
+        opacity: var(--grammar-opacity-faded);
+    }
+
+    /* The mode badge: ask amber, studio purple, manual grey; auto has none. On a plain card it stands in the footer row; on a control step in the head's corner. */
+    .starci-step-card-mode {
+        padding-inline: 0.5rem;
+        border-radius: var(--grammar-radius-pill);
+        white-space: nowrap;
+    }
+
+    .starci-step-card-mode[data-mode="ask"] {
+        color: var(--warning-soft-foreground);
+        background: var(--warning-soft);
+    }
+
+    .starci-step-card-mode[data-mode="studio"] {
+        color: var(--starci-graph-studio-ink);
+        background: var(--starci-graph-studio-soft);
+    }
+
+    .starci-step-card-mode[data-mode="manual"] {
+        color: var(--default-foreground);
+        background: var(--default);
+    }
+
+    /* A control step's mode badge stands in a footer row under its rows (rule 3: never in a corner), 8px over and under it. */
+    .starci-step-card[data-rows] .starci-step-card-foot {
+        padding-block: 0.5rem;
+    }
 }

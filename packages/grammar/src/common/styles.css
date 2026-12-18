@@ -1,5 +1,5 @@
 /* Common owns only universal structure/scales. Families supply material DNA. */
-@layer starci-grammar-theme, starci-grammar-common, starci-grammar-core, starci-grammar-offset-pop;
+@layer starci-grammar-theme, starci-grammar-common, starci-ai-chat, starci-markdown, starci-grammar-ext, starci-grammar-core, starci-grammar-offset-pop;
 @import "./ramps.css";
 @import "./tones-info.css";
 @import "./tones-soft.css";
@@ -8313,10 +8313,9 @@
 }
 
 /*
- * Element reset of a list section's rows. It lives in Tailwind's `base` layer, which a host declares before `utilities`; the rows
- * carry the look, the list keeps its semantics.
+ * Element reset of a list section's rows in `starci-grammar-common`; the rows carry the look, the list keeps its semantics.
  */
-@layer base {
+@layer starci-grammar-common {
     .starci-core-section-list {
         display: flex;
         flex-direction: column;

@@ -7,7 +7,7 @@
  * `--offset-pop-shadow-ink` is the colour of the hard offset; unset, the family reads `--foreground`.
  * FULL WHITE (0.64.18): the page ground `--background` IS the surface `--surface` in both modes, as in Core: no cream page under white cards.
  */
-@layer starci-grammar-theme, starci-grammar-common, starci-grammar-core, starci-grammar-offset-pop;
+@layer starci-grammar-theme, starci-grammar-common, starci-ai-chat, starci-markdown, starci-grammar-ext, starci-grammar-core, starci-grammar-offset-pop;
 
 @layer starci-grammar-theme {
     :root,
