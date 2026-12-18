@@ -27,6 +27,11 @@ export const MOVED: Readonly<Record<string, Level>> = Object.freeze({
   "starci-grammar/no-grammar-internals": 2,
 })
 
+/** Rules added to Common after the split, each at error (level 2). */
+export const ADDED: Readonly<Record<string, Level>> = Object.freeze({
+  "starci-grammar/no-component-reach": 2,
+})
+
 export const baseline: Baseline = JSON.parse(readFileSync(new URL("effective-config-before-split.json", import.meta.url), "utf8"))
 
 /** What one factory resolves for one file: its Grammar rule levels, or null when no block matches. */
@@ -69,5 +74,5 @@ export const expectedAfterSplit = (key: string, file: string): Readonly<Record<s
     const cut = entry.lastIndexOf(":")
     return [entry.slice(0, cut), Number(entry.slice(cut + 1)) as Level]
   }))
-  return { ...before, ...MOVED }
+  return { ...before, ...MOVED, ...ADDED }
 }
