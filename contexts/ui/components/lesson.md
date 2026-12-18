@@ -49,7 +49,7 @@ takes none. Measure: judgement.
 Code has its own colours, the `--grammar-code-*` tokens of `common/tones-code.css`, light and dark. They never borrow a status tone or the
 brand (`--accent`): a red brand never turns keywords red, and red is only `deleted`, the removed side of a diff. Every surface that shows
 code reads them: the lesson `CodeBlock` (its `scheme="dark" | "light"` sets the block's `data-theme`, so the dark or light set applies inside
-it), `FencedCodeBlock` and the `renderCode` slot wrapper, inline code in a `MarkdownArticle`, and the markdown ext's Shiki variables
+it), `FencedCodeBlock` and the `renderCode` slot wrapper, inline code in `Markdown kind="article"`, and the markdown ext's Shiki variables
 (`--shiki-token-*`), diffs and compare included.
 
 | token | role | light | dark |

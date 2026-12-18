@@ -38,7 +38,7 @@ Choice `video.choose.player`: whether native browser controls suffice or a struc
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| chapters | a recorded product walkthrough or multi-chapter clip needing chapter jumps, playback speed, a sound toggle, or a loading placeholder | `VideoPlayer` (`label`, `chapters`, `sources` or media slot, `speedOptions`, `hasAudio`, `isLoading`) | type: `label` required (`NoChildren`); `DNA-COMMON-ONE-CONTROL-SIZE` |
+| chapters | a recorded product walkthrough or multi-chapter clip needing chapter jumps, playback rates, caption, or structured controls | `Video` (`chapters`, `rates`, `caption`, `controls`, `isLoading`) | type: `label` required (`NoChildren`); `DNA-COMMON-ONE-CONTROL-SIZE` |
 | native | a single recording using native browser controls or an ambient loop | `Video` | lint `starci-grammar/no-raw-media` (R442) |
 
 ## Variants

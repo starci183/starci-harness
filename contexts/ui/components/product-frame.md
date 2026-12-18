@@ -12,11 +12,11 @@ Choice `product-frame.choose.role`: what frames a live product preview or demo c
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
 | screen | a live product screen or interactive preview composed from real Grammar components that must scale down uniformly from its authored `width` and `height` | `ProductFrame` (`width`, `height`, optional `title` bar) | type: `width` and `height` required; lint `no-component-reach`, `no-inline-style` |
-| demo-stage | a timed multi-step product demo canvas hosting spotlight, pointer, connector beam, toast overlay, or scene cross-fade layers over `ProductFrame`s | `DemoStage` (`label`, `width`, `height`, `step`, `children`, overlay slots) | lint `no-inline-style`, `no-component-reach` |
+| demo-stage | a timed multi-step product demo canvas hosting spotlight, pointer, connector beam, toast overlay, or scene cross-fade layers over `ProductFrame`s | `DemoStage` of `@starci/grammar/ext/demo` (`label`, `width`, `height`, `step`, `children`, overlay slots) | lint `ext-boundary`, `no-inline-style`, `no-component-reach` |
 | external | a mockup depicting another company's product (ChatGPT, Claude, third-party phone app) | `<Fragment reason="external: <product>">` with colocated `*.fragment.css` | lint `fragment-reason-form`, `fragment-scope` |
 
 ## Variants
-`width` and `height` declare the authored design dimensions of the screen; Grammar computes the scale factor and clips the frame with its surface corner and hairline border. On `DemoStage`, `step` drives choreography through data attributes rather than inline `style`.
+`width` and `height` declare the authored design dimensions of the screen; Grammar computes the scale factor and clips the frame with its surface corner and hairline border. On `@starci/grammar/ext/demo` `DemoStage`, `step` drives choreography through data attributes rather than inline `style`.
 
 ## Size
 Container-owned: fills its host width and preserves the `width / height` ratio.
@@ -26,7 +26,7 @@ Ready (scaled live subtree), inert when non-interactive, loading skeleton holdin
 
 ## Owner split
 - **Grammar owns:** uniform scaling, aspect-ratio box, surface border/corner/shadow, step-driven overlay mechanics.
-- **Knowledge decides:** when a screen is `ProductFrame`, `DemoStage`, or an `external:` Fragment.
+- **Knowledge decides:** when a screen is `ProductFrame`, `@starci/grammar/ext/demo` `DemoStage`, or an `external:` Fragment.
 - **App author decides:** authored `width`, `height`, title, and the Grammar screen composed inside.
 
 ## Rules

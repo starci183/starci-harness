@@ -12,7 +12,7 @@ Choice `editorial.choose.role`: which editorial primitive carries the document u
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
 | clause | a numbered legal clause, policy rule, or narrative article paragraph | `Clause` (`number`, `body`, optional `heading`, `id`, `kind`, `isLoading`) | type: `number` and `body` required (`NoChildren`); lint `no-raw-structural-element` |
-| figure | a captioned figure pairing any Grammar frame, product window, diagram, table, or media with a `<figcaption>` without cropping (bitmaps cropped to an aspect ratio stay `MediaFrame`) | `FigureFrame` (`children`, `caption`, optional `label`, `source`, `id`) | type: `caption` required; lint `no-raw-structural-element` |
+| figure | a captioned figure pairing any Grammar frame, product window, diagram, table, or media with a `<figcaption>` without cropping (bitmaps sized or cropped to an aspect ratio/measure stay `Image`) | `FigureFrame` (`children`, `caption`, optional `label`, `source`, `id`) | type: `caption` required; lint `no-raw-structural-element` |
 | changelog | a dated release-note or changelog record with version, category, summary, and change items | `ChangelogEntry` (`date`, `dateTime`, `title`, optional `headingLevel`, `summary`, `category`, `version`, `items`, `isLoading`) | type: `date`, `dateTime`, and `title` required (`NoChildren`) |
 
 ## Variants
@@ -26,7 +26,7 @@ Ready and `isLoading` skeleton parity (`Clause`, `ChangelogEntry`).
 
 ## Owner split
 - **Grammar owns:** semantic `<figure>`/`<figcaption>`, `<time dateTime>`, clause number column alignment, and spacing roles.
-- **Knowledge decides:** when a block is `Clause`, `FigureFrame`, `ChangelogEntry`, or `MediaFrame`.
+- **Knowledge decides:** when a block is `Clause`, `FigureFrame`, `ChangelogEntry`, or `Image` (`measure`).
 - **App author decides:** clause numbers, captions, release dates, and document copy.
 
 ## Rules
