@@ -24,6 +24,7 @@ interface Baseline {
 export const MOVED: Readonly<Record<string, Level>> = Object.freeze({
   "starci-grammar/fragment-only-library": 2,
   "starci-grammar/fragment-css-import": 2,
+  "starci-grammar/no-grammar-internals": 2,
 })
 
 export const baseline: Baseline = JSON.parse(readFileSync(new URL("effective-config-before-split.json", import.meta.url), "utf8"))
