@@ -41,7 +41,7 @@ export const GRAMMAR_OWNERS: Readonly<Record<string, string>> = Object.freeze({
   nav: "NavLandmark, Page or TopBar",
   section: "Section or SurfaceCard",
   main: "WorkspaceShell",
-  figure: "MediaFrame", figcaption: "MediaFrame",
+  figure: "Image, Illustration or Video", figcaption: "Image, Illustration or Video",
 })
 
 /** The slots of app source that compose the grammar: features, components, routes and hooks. */
