@@ -693,6 +693,19 @@ roles:
     grammarMayChange: [overlay surface, border edge, corner radius and popover elevation via Common root tokens]
     dna: [DNA-COMMON-CARET-MENU-SURFACE, DNA-COMMON-SELECTION-TOOLBAR-ROLE]
 
+  - id: step-sequence
+    ui: ui/scale.md
+    renderers: [StepSequence]
+    vendorParity: []
+    slots: ["StepSequence: label (required ordered-list landmark name), steps (id, title, description, meta, facts), relation (ordered, chained, cycle), orientation (horizontal, vertical), focalStepId, cycleNote, footerNote, isLoading; composes IconTile (step arm) via StepHostContext at row size on the existing place ramp (item | row | head)"]
+    variants:
+      relation: { values: [ordered, chained, cycle], default: ordered, chosenBy: "app from the fact about the sequence: independent ordered steps, chained stages linked in order, or a repeating cycle where the last step feeds back into the first", applies: StepSequence }
+      orientation: { values: [horizontal, vertical], default: horizontal, chosenBy: "app from reading axis on wide viewports; stacks automatically on narrow viewports", applies: StepSequence }
+    sizes: "StepSequence composes IconTile (step arm) at --grammar-tile-row-size (40px) via StepHostContext with --grammar-radius-round; StepSequence uses Common spacing roles and stacks to one column below 48rem"
+    states: [ready, focal step marked with accent tone and border, chained connectors, cycle return closure, loading with skeleton parity]
+    grammarMayChange: [tile and card paint through HeroUI semantic tokens]
+    dna: []
+
   - id: shell
     ui: ui/composition.md
     renderers: [WorkspaceShell, TopBar, Sidebar, BottomNav, Page, Grid, SiteHeader, DocsFrame]

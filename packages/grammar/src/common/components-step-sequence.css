@@ -1,0 +1,183 @@
+/*
+ * Common anatomy for StepSequence (composite).
+ * Composes IconTile (step arm) via StepHostContext; uses Common spacing roles and HeroUI semantic tokens only.
+ */
+@layer starci-grammar-common {
+    .starci-core-step-sequence {
+        box-sizing: border-box;
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: var(--grammar-section-gap);
+    }
+
+    .starci-core-step-sequence-list {
+        box-sizing: border-box;
+        display: grid;
+        min-width: 0;
+        grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+        gap: var(--grammar-inset);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .starci-core-step-sequence[data-grammar-orientation="vertical"] .starci-core-step-sequence-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .starci-core-step-sequence-item {
+        box-sizing: border-box;
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+        padding: var(--grammar-inset);
+        border: 1px solid var(--border);
+        border-radius: var(--grammar-radius-surface);
+        background: var(--surface);
+    }
+
+    .starci-core-step-sequence-item[data-grammar-step-focal="true"] {
+        border-color: var(--accent);
+    }
+
+    .starci-core-step-sequence[data-grammar-orientation="vertical"] .starci-core-step-sequence-item {
+        flex-direction: row;
+        align-items: flex-start;
+    }
+
+    .starci-core-step-sequence-head {
+        display: flex;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-core-step-sequence-connector {
+        flex: 1 1 auto;
+        min-inline-size: var(--grammar-inline-gap);
+        block-size: 1px;
+        background: var(--border);
+    }
+
+    .starci-core-step-sequence[data-grammar-orientation="vertical"] .starci-core-step-sequence-connector {
+        display: none;
+    }
+
+    .starci-core-step-sequence-body {
+        display: flex;
+        min-width: 0;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: var(--grammar-identity-gap);
+    }
+
+    .starci-core-step-sequence-title {
+        margin: 0;
+        color: var(--foreground);
+        font-size: var(--grammar-text-md);
+        font-weight: var(--grammar-weight-medium);
+        line-height: var(--grammar-leading-md);
+        overflow-wrap: anywhere;
+    }
+
+    .starci-core-step-sequence-description {
+        margin: 0;
+        color: var(--muted);
+        font-size: var(--grammar-text-md);
+        font-weight: var(--grammar-weight-regular);
+        line-height: var(--grammar-leading-md);
+        overflow-wrap: anywhere;
+    }
+
+    .starci-core-step-sequence-meta {
+        margin: 0;
+        padding-block-start: var(--grammar-inline-gap);
+        color: var(--muted);
+        font-size: var(--grammar-text-xs);
+        font-weight: var(--grammar-weight-regular);
+        line-height: var(--grammar-leading-xs);
+        overflow-wrap: anywhere;
+    }
+
+    .starci-core-step-sequence-facts {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: var(--grammar-identity-gap);
+        margin: 0;
+        padding-block-start: var(--grammar-inline-gap);
+        border-block-start: 1px solid var(--border);
+    }
+
+    .starci-core-step-sequence-fact {
+        display: flex;
+        min-width: 0;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: var(--grammar-identity-gap) var(--grammar-inline-gap);
+    }
+
+    .starci-core-step-sequence-fact-label {
+        color: var(--muted);
+        font-size: var(--grammar-text-xs);
+        font-weight: var(--grammar-weight-regular);
+        line-height: var(--grammar-leading-xs);
+    }
+
+    .starci-core-step-sequence-fact-value {
+        margin: 0;
+        color: var(--foreground);
+        font-size: var(--grammar-text-xs);
+        font-weight: var(--grammar-weight-medium);
+        line-height: var(--grammar-leading-xs);
+        overflow-wrap: anywhere;
+    }
+
+    .starci-core-step-sequence-cycle {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: var(--grammar-row-gap);
+        margin: 0;
+        color: var(--muted);
+        font-size: var(--grammar-text-xs);
+        font-weight: var(--grammar-weight-regular);
+        line-height: var(--grammar-leading-xs);
+    }
+
+    .starci-core-step-sequence-cycle-rule {
+        flex: 1 1 auto;
+        block-size: 1px;
+        background: var(--border);
+    }
+
+    .starci-core-step-sequence-cycle-note {
+        min-width: 0;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .starci-core-step-sequence-footer {
+        margin: 0;
+        padding: var(--grammar-row-gap) var(--grammar-inset);
+        border: 1px solid var(--border);
+        border-radius: var(--grammar-radius-surface);
+        background: var(--surface-secondary);
+        color: var(--muted);
+        font-size: var(--grammar-text-xs);
+        font-weight: var(--grammar-weight-regular);
+        line-height: var(--grammar-leading-xs);
+        overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 48rem) {
+        .starci-core-step-sequence-list {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .starci-core-step-sequence-connector {
+            display: none;
+        }
+    }
+}
