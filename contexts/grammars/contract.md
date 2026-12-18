@@ -364,10 +364,27 @@ props.
 
 ### ColorSwatch
 
-`ColorSwatch` previews an actual color value as content, with a required accessible `label`; the vendor owns the typed
-`color` data, its paint and transparency checkerboard. The fixed small square preview takes no children or appearance
-props. Visible name and value copy accompany it through existing text and layout components. Loading preserves its
-geometry under the inert skeleton. A color value is not a semantic status tone and the swatch selects or drags nothing.
+`ColorSwatch` previews either an actual color value as content (`color`, delegated to HeroUI's swatch with its
+checkerboard) or a registered CSS design token (`token="--accent"`, painted directly from the active theme without raw
+hex literals in app code). Both forms require an accessible `label` and take no children or appearance props. A token
+swatch may carry a `description` and a `copiedLabel`: when `copiedLabel` is supplied, pressing the swatch copies its
+computed colour to the clipboard and announces the copied value in a polite status badge. Loading preserves its geometry
+under the inert skeleton.
+
+### SpecimenCard
+
+`SpecimenCard` displays either a brand artwork lockup (`kind="artwork"`, with an `artwork` slot, required `label`,
+optional `caption`, and `artworkInk`: `"dark"`, `"light"`, or `"accent"` stating the artwork's ink so `SpecimenCard`
+selects a high-contrast surface automatically) or a typography specimen (`kind="type"`, with display `glyph`,
+real-language `sample`, and optional `marks`). It is a `composite` (`NoChildren`) that takes no `className`, `style`,
+or look props, and honours region loading with an inert skeleton.
+
+### PlaceholderSlot
+
+`PlaceholderSlot` marks an unfilled example slot with a dashed `--separator` boundary and a Grammar `Badge` example tag
+so readers never mistake it for live customer data. `kind="mark"` frames a placeholder mark (`label`, optional `tag`);
+`kind="card"` frames a story-card format (`tag` required, `eyebrow`, `headline`, optional `meta`, `summary`, `footnote`).
+It is a `composite` (`NoChildren`) and honours region loading with an inert skeleton.
 
 ### Figure destinations
 
