@@ -12,10 +12,10 @@ import type { Parsed } from './manifest-shape.mjs';
 import { ROOT_PACKAGE_SLOTS } from './architecture/root-packages.mjs';
 import { declaredPackageSlots } from './coverage-scope.mjs';
 import { packageLintScopes, type PackageLint } from './package-slots.mjs';
+import { byCodeUnit } from '../lib/list.mjs';
 
 /** What each canon lints of the root packages, and the source globs of the nivoos packages hfs.json declares (`packages/<name>/src/**`, slot app.nivoos-package, nivoos-side.mts): the SDK authoring lint profile judges those, and neither canon scope does. */
 export interface PackageLintView extends PackageLint { nivoos: string[] }
-import { byCodeUnit } from '../lib/list.mjs';
 
 /** The frozen view of one side of an app that the lint factories hand their rules (`settings.starci.hfs`). */
 export interface HfsView {

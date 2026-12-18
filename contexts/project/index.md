@@ -134,7 +134,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [code/shared/format.md](../code/shared/format.md) · 2 KB — How source text is laid out.
   - sections: SHARED-FORMAT-1 Prettier is the only formatter · SHARED-FORMAT-2 Line endings and editor settings are managed files
 - [code/shared/imports.md](../code/shared/imports.md) · 3 KB — Through which path a file imports and what it exports.
-  - sections: SHARED-IMPORTS-1 Across owners through the owner's entry; inside one owner, relative · SHARED-IMPORTS-2 Type-only bindings use `import type` · SHARED-IMPORTS-3 Every export has a consumer; every import is used
+  - sections: SHARED-IMPORTS-1 Across owners through the owner's entry; inside one owner, relative · SHARED-IMPORTS-2 Type-only bindings use `import type` · SHARED-IMPORTS-3 Every export has a consumer; every import is used · SHARED-IMPORTS-4 Every import comes before any other statement
 - [code/shared/loosening.md](../code/shared/loosening.md) · 3 KB — What makes a check pass without the code satisfying it.
   - sections: SHARED-LOOSENING-1 No inline suppression, escape marker or swallowed failure · SHARED-LOOSENING-2 A wrong rule is changed in its owner, never around it
 - [code/shared/naming.md](../code/shared/naming.md) · 2 KB — The identifier forms both sides share.
@@ -181,8 +181,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: One word, one meaning: "slot" · Slot fields · Rule parameters (`ruleParams`) · Rules · The harness's own shape · Editing · Rule notes
 - [hfs/harness.yaml](../hfs/harness.yaml) · 23 KB — The harness repository's own HFS: what may exist in this repository (hfs.json kind runtime) and where.
   - ids: app.package, app.tree, cache.check, charts.chart, charts.config, charts.readme, cli.entry, cli.harness, cli.harness-fixtures, cli.package, cli.shared, cli.verb-data, cli.verbs, contexts.harness-shape, contexts.knowledge, contexts.load-order, github.actions, github.ci, github.meta, github.scripts, github.workflows, images.dockerfile, images.readme, images.sources and 49 more
-- [hfs/rules.yaml](../hfs/rules.yaml) · 202 KB — The HFS rule catalog: one entry per rule, its finding code, its law in one sentence, the failure codes it reports and the enforcers that judge it.
-  - ids: PROJECT-LINT-7, R01, R02, R03, R04, R05, R06, R07, R09, R10, R100, R101, R102, R103, R104, R106, R107, R108, R109, R11, R110, R113, R12, R13 and 309 more
+- [hfs/rules.yaml](../hfs/rules.yaml) · 203 KB — The HFS rule catalog: one entry per rule, its finding code, its law in one sentence, the failure codes it reports and the enforcers that judge it.
+  - ids: PROJECT-LINT-7, R01, R02, R03, R04, R05, R06, R07, R09, R10, R100, R101, R102, R103, R104, R106, R107, R108, R109, R11, R110, R113, R12, R13 and 310 more
 - [hfs/slots.yaml](../hfs/slots.yaml) · 110 KB — The HFS slot manifest: what may exist in an app repository and where.
   - ids: PROJECT-1, R399, app.agent-output, app.browser, app.browser-config, app.build-output, app.ci, app.ci-authorize-deploy-key, app.ci-cache-verify, app.ci-db, app.ci-deploy, app.ci-desktop-release, app.ci-e2e, app.ci-images, app.ci-stack-deploy, app.db, app.db.bootstrap, app.db.migrations, app.db.migrations.archive, app.db.pending, app.declaration, app.dependabot, app.deploy, app.desktop and 170 more
 - [project/README.md](../project/README.md) · 16 KB — What a StarCi project is, how a piece of product work travels from a goal to a settled commit, and where to read for each kind of task.

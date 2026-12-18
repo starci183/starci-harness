@@ -94,6 +94,11 @@ export const why = {
     en: "`<file>` has a `<what>` directive below another statement.",
     fix: "Put the directive on the first line of the module, above every import; Next.js reads it only there.",
   },
+  "imports-first": {
+    code: "HFS_IMPORTS_FIRST",
+    en: "`<file>` has an import below `<what>`.",
+    fix: "Move every import above the first other statement of the module; the lint fix moves the imports up and leaves the code where it is.",
+  },
   "explicit-export-surface": {
     code: "HFS_EXPLICIT_EXPORT_SURFACE",
     en: "`<file>` exports `<what>` with a type left to inference.",

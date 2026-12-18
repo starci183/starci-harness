@@ -38,12 +38,12 @@ import { planQueue } from './add-queue.mjs';
 import { addBuiltinCli, fillKnownForms, formsOf, CLI_INSTALL, planKind, readAddContext } from './add-plan.mjs';
 import { contractOf, type ContractKind } from '../runtime/scripts/hfs/contract-kind.mjs';
 import type { AddKindSpec } from './add-plan.mjs';
-export { apiTemplates } from './add-plan.mjs';
 import { jsonText, packageJsonText, peerDependencies } from './app.mjs';
 import { bundledPins } from '../runtime/scripts/hfs/canon-pins.mjs';
 import { byCodeUnit } from '../report/order.mjs';
 import { registerDomainService, registerPackageExports } from './package-exports.mjs';
 import { ENVIRONMENT_LEVELS, isUnitId } from '../runtime/scripts/lib/stack-units.mjs';
+export { apiTemplates } from './add-plan.mjs';
 
 /** The options any noun reads; each noun takes the ones it needs. */
 export interface AddOptions {
