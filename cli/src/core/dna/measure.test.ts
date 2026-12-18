@@ -122,3 +122,52 @@ void test("two filled primaries in one Section fail, naming the region and the f
     assert.match(law.examples[0]?.path ?? "", /data-component="Section"/)
     assert.match(law.law, /the fix keeps one primary Button and sets the others to border/)
 })
+
+// DNA-COMMON-ICON-TILE-ROUND, read from the real contract: the round role is a share of the box (50%), so a tile is judged by the px its own box gives,
+// whatever the node around it measures; a square tile still fails.
+const tileLaw = ((): string => {
+    const lines = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "contexts", "grammars", "contract.yaml"), "utf8").split("\n")
+    const start = lines.findIndex((line) => line.trim() === "- id: DNA-COMMON-ICON-TILE-ROUND")
+    const end = lines.findIndex((line, index) => index > start && line.trim().startsWith("- id: "))
+    return lines.slice(start, end).join("\n")
+})()
+
+const TILE_CONTRACT = ["schema: starci/grammar-contract", "grammars: [core]", "mustKeep:", "  shape: {}", "  common:", tileLaw, "  core: []", ""].join("\n")
+
+const tilePage = (radius: string): string =>
+    [
+        "<!doctype html><html><body><div data-grammar-family=\"core\" class=\"grammar-common-root\" style=\"--grammar-radius-round:50%\">",
+        // A wide positioned node around a 40px tile: 50% of the node would be 97px, the tile's own half is 20.
+        "<div style=\"position:relative;width:194px\"><span>",
+        `<span data-component="IconTile" class="starci-core-icon-tile" style="display:inline-block;width:40px;height:40px;border-radius:${radius}"></span>`,
+        "</span></div></div></body></html>",
+    ].join("\n")
+
+const runTileLaw = async (page: string): Promise<readonly LawRow[]> => {
+    const folder = mkdtempSync(join(tmpdir(), "starci-dna-tile-"))
+    mkdirSync(join(folder, "grammars"), { recursive: true })
+    mkdirSync(join(folder, "ui", "proof"), { recursive: true })
+    writeFileSync(join(folder, "ui", "proof", "thresholds.yaml"), "schema: x\n")
+    writeFileSync(join(folder, "grammars", "contract.yaml"), TILE_CONTRACT)
+    writeFileSync(join(folder, "index.html"), page)
+    const context = { cwd: folder, tree: "none" as const, treeRoot: undefined, verbs: [], json: false, progress: (): void => undefined }
+    const result = await dnaCheckVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: join(folder, "grammars", "contract.yaml"), widths: "1280", routes: "index.html" })
+    return result.data.laws
+}
+
+void test("a round IconTile (50%) in a wide node is green, in px as well as in a share", { skip: browser === undefined }, async () => {
+    for (const radius of ["50%", "20px"]) {
+        const laws = await runTileLaw(tilePage(radius))
+        assert.equal(laws[0]?.id, "DNA-COMMON-ICON-TILE-ROUND")
+        assert.equal(laws[0].evaluated, 2, "both themes are measured")
+        assert.equal(laws[0].status, "green", `${radius}: ${String(laws[0].broken)} of ${String(laws[0].evaluated)} broken`)
+    }
+})
+
+void test("a square or rounded-rect IconTile still fails the round law", { skip: browser === undefined }, async () => {
+    for (const radius of ["0", "8px", "12px"]) {
+        const laws = await runTileLaw(tilePage(radius))
+        assert.equal(laws[0]?.status, "red", `${radius} must be red`)
+        assert.equal(laws[0].broken, 2)
+    }
+})

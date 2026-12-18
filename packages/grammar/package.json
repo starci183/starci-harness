@@ -1,6 +1,6 @@
 {
   "name": "@starci/grammar",
-  "version": "0.64.80",
+  "version": "0.64.81",
   "description": "Reusable StarCi React components, compositions, and packaged visual DNA.",
   "keywords": [
     "starci",
