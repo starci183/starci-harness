@@ -671,3 +671,7 @@ for factual status lists. `CheckList` accepts no `children` (`NoChildren`), no `
 inline documents on the 14px UI text step with 14px `h2`–`h4`) or `"article"` (for standalone long-form published articles,
 guides and help docs, which read Grammar's reading type ramp `--grammar-type-reading-body-*` and `--grammar-type-reading-title-*`
 and render paragraphs with `Text role="reading.body"` so no app overrides Markdown styles with `!` utilities).
+
+### Step sequence
+
+`IconTile` (`step` arm) draws a round numbered tile (`1`–`99`, tabular numerals) defaulting to `item` (20px) for inline checklists and supporting the existing place ramp (`item` 20px, `row` 40px, `head` 48px) directly or via `StepHostContext`, with `tone="neutral"` or `tone="accent"` for a focal step. `StepSequence` (composite) provides `StepHostContext` (`row`) and composes `IconTile` (`step` arm) into an ordered list of numbered stages whose `relation` states the fact of how the steps connect: `ordered` (independent numbered steps), `chained` (linked stages with connectors, optional per-stage `meta` and `facts`, and optional `footerNote`), or `cycle` (a repeating cycle whose last step returns to the first with `cycleNote`). A single focal step is named by `focalStepId`. Horizontal sequences stack automatically below 48rem with zero horizontal scroll, and `isLoading` preserves box geometry with skeleton parity. Unlike `Stepper`, `StepSequence` presents a timeless sequence rather than live run or form progress.

@@ -1,13 +1,14 @@
 "use client"
 
 import { cn, skeletonVariants } from "@heroui/react"
-import type { ReactNode } from "react"
+import { useContext, type ReactNode } from "react"
 import { Icon, type IconSource } from "../Icon/index.js"
 import type { NoChildren } from "../../tier.js"
 import type { CustomTone } from "../../../common/tones.js"
 import { useCustomTone } from "../../useCustomTone.js"
 import { MARK_STATE_TONE, StatusGlyph, StatusTile, type MarkState } from "../../statusMark.js"
 import { isToneSlot, toneSlotStyle, type ToneSlot } from "../../toneSlot.js"
+import { StepHostContext } from "../../stepHostContext.js"
 
 export type IconTileBuiltInTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger"
 /** HeroUI's palette tones, and any tone the app declared in `GrammarToneRegistry`. */
@@ -56,10 +57,10 @@ type IconTileIdentity = IconTileShared & {
 
 /**
  * (D) A step tile (owner 2026-11-27 "icon tile cũng hỗ trợ số trong mình chứ? để làm step by step"): the step's NUMBER on the same plate and tone
- * as an identity tile, for a step-by-step list. A number is ALWAYS the round 20 item tile (owner 2026-12-02, "1,2,3 → size 20; chỉ có icon mới 40"):
- * `size` is not read for a step, so no app draws a number at 40. The numeral is the Grammar's own font in tabular figures at the caption size.
- * Read as `ariaLabel`, default `Step N`. The intended look of a list: the current step
- * `tone="accent"`, a pending step `tone="neutral"` (the default), and a finished step switches to the status mark (`state: "done"`, the check).
+ * as an identity tile, for a step-by-step list or `StepSequence`. Defaults to the round 20 `item` tile for inline checklists; callers or a parent
+ * host (`StepHostContext`, e.g. `StepSequence`) may place it on the existing place ramp (`item` 20, `row` 40, `head` 48). The numeral is the
+ * Grammar's own font in tabular figures. Read as `ariaLabel`, default `Step N`. The intended look: focal or current step `tone="accent"`, ordinary
+ * step `tone="neutral"` (the default), and a finished step switches to the status mark (`state: "done"`, the check).
  */
 type IconTileStep = IconTileShared & {
     /** The step's number, a whole number from 1 to 99 (a value outside is clamped, a fraction dropped). */
@@ -204,9 +205,11 @@ const TONE_CONTRACT: Partial<Record<IconTileBuiltInTone, string>> = {
  * with `step` the step tile (D), its number on the identity plate.
  */
 export const IconTile = (props: IconTileProps) => {
-    // A done step is the bare check on the success soft plate, the 20 status mark (a number is always 20).
+    const stepHostSize = useContext(StepHostContext)
+    // A done step is the bare check on the success soft plate, matching the step tile's place size.
     if (props.step !== undefined && props.progress === "done" && props.isLoading !== true) {
-        return <StatusTile tone={MARK_STATE_TONE.done} state="done" label={props.ariaLabel ?? `Step ${String(stepNumber(props.step))}`} size="item"><StatusGlyph kind="done" /></StatusTile>
+        const resolvedStepSize: IconTileSize = props.size ?? stepHostSize ?? "item"
+        return <StatusTile tone={MARK_STATE_TONE.done} state="done" label={props.ariaLabel ?? `Step ${String(stepNumber(props.step))}`} size={resolvedStepSize === "item" ? "item" : "row"}><StatusGlyph kind="done" /></StatusTile>
     }
     if (props.state !== undefined && props.isLoading !== true && props.artwork == null) {
         const { state, source, ariaLabel, image } = props
@@ -240,8 +243,11 @@ const IdentityTile = ({
     activity,
     step,
     progress,
-    size = "row",
+    size: ownSize,
 }: IconTileProps) => {
+    const stepHostSize = useContext(StepHostContext)
+    const size: IconTileSize = ownSize ?? "row"
+    const stepSize: IconTileSize = ownSize ?? stepHostSize ?? "item"
     // a loading status mark keeps the 40px plate in the state's tone; its glyph is not drawn
     const look = activity === undefined ? undefined : TILE_ACTIVITY_LOOK[activity]
     const slot = state === undefined && look === undefined && isToneSlot(ownTone) ? ownTone : undefined
@@ -266,7 +272,7 @@ const IdentityTile = ({
             {...(number === undefined ? {} : { "data-grammar-step": String(number) })}
             {...(number === undefined || progress === undefined ? {} : { "data-grammar-step-progress": progress })}
             {...(look === undefined ? {} : { "data-grammar-activity": activity, "data-grammar-emphasis": look.emphasis, "data-grammar-motion": look.motion, "data-grammar-dimmed": look.isDimmed ? "true" : "false" })}
-            data-size={number !== undefined ? "item" : state === undefined ? size : size === "item" ? "item" : "row"}
+            data-size={number !== undefined ? stepSize : state === undefined ? size : size === "item" ? "item" : "row"}
             data-artwork={showsArtwork ? "true" : "false"}
             {...(image === undefined ? {} : { "data-grammar-tile-image": "true" })}
             data-loading={isLoading ? "true" : "false"}
