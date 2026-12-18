@@ -892,12 +892,12 @@ roles:
     ui: ui/components/layout.md
     renderers: [BentoGrid, BentoTile]
     vendorParity: []
-    slots: ["BentoGrid: children (BentoTile items), label", "BentoTile: children, span (2 | 3 | 4 | 6), emphasis (default | accent)"]
+    slots: ["BentoGrid: children (BentoTile items), label", "BentoTile: children, span (2 | 3 | 4 | 6), isFeatured"]
     variants:
       span: { values: [2, 3, 4, 6], chosenBy: relative column prominence on the 6-column desktop grid, default: 2 }
-      emphasis: { values: [default, accent], chosenBy: whether one tile is featured, default: default }
+      isFeatured: { values: [false, true], chosenBy: whether this tile is the featured item of the grid, default: false }
     sizes: "6-column desktop grid collapsing to 2-column tablet and 1-column mobile via container queries"
-    states: [default, accented]
+    states: [default, featured]
     grammarMayChange: [tile surface, border and accent edge through tokens]
     dna: [DNA-COMMON-BENTO-TILE-SURFACE]
     lint: [starci-grammar/tier-props]
@@ -909,9 +909,9 @@ roles:
     slots: ["label, items ({ id, marker, title, description, state? })"]
     variants:
       kind: { values: [levels, ladder], chosenBy: peer horizontal levels vs cumulative stepped rungs, default: levels }
-      state: { values: [default, highlighted, tentative], chosenBy: semantic status of the rung, default: default }
+      state: { values: [default, current, tentative], chosenBy: semantic status of the rung, default: default }
     sizes: "container-responsive horizontal levels or stepped vertical ladder"
-    states: [default, highlighted with aria-current="step", tentative dashed edge, inert when region loading]
+    states: [default, current with aria-current="step", tentative dashed edge, inert when region loading]
     grammarMayChange: [marker badge, surface and border through tokens]
     dna: [DNA-COMMON-TIER-SCALE-ORDERED]
     lint: [starci-grammar/tier-props]
@@ -2586,7 +2586,7 @@ mustKeep:
       owner: ui/components/layout.md
     - id: DNA-COMMON-TIER-SCALE-ORDERED
       role: tier-scale
-      law: "TierScale renders an ordered list whose highlighted rung carries aria-current=\"step\" and whose tentative rung draws a dashed border."
+      law: "TierScale renders an ordered list whose current rung carries aria-current=\"step\" and whose tentative rung draws a dashed border."
       measure:
         kind: style
         select: '[data-component="TierScale"] [data-grammar-tier-state="tentative"]'

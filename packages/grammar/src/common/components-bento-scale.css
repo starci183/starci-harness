@@ -33,7 +33,7 @@
         overflow: hidden;
     }
 
-    .starci-core-bento-tile[data-grammar-bento-emphasis="accent"] {
+    .starci-core-bento-tile[data-grammar-bento-featured="true"] {
         border-color: var(--accent);
     }
 
@@ -87,7 +87,7 @@
         color: var(--foreground);
     }
 
-    .starci-core-tier-scale-item[data-grammar-tier-state="highlighted"] {
+    .starci-core-tier-scale-item[data-grammar-tier-state="current"] {
         border-color: var(--accent);
         background: var(--surface-secondary);
     }
@@ -114,7 +114,7 @@
         line-height: var(--grammar-type-caption-line);
     }
 
-    .starci-core-tier-scale-item[data-grammar-tier-state="highlighted"] .starci-core-tier-scale-marker {
+    .starci-core-tier-scale-item[data-grammar-tier-state="current"] .starci-core-tier-scale-marker {
         background: var(--accent);
         color: var(--accent-foreground);
     }

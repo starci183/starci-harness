@@ -37,7 +37,7 @@ export { MetaFacts, type MetaFact, type MetaFactAvatar, type MetaFactLead, type 
 export { CheckList, type CheckListItem, type CheckListItemKind, type CheckListProps, type CheckListTone } from "../core/composite/CheckList/index.js"
 export { MediaFrame, type MediaFrameProps } from "../core/leaf/MediaFrame/index.js"
 export { MediaRow, type MediaRowPosition, type MediaRowProps } from "../core/frame/MediaRow/index.js"
-export { BentoGrid, BentoTile, type BentoGridProps, type BentoTileEmphasis, type BentoTileProps, type BentoTileSpan } from "../core/frame/BentoGrid/index.js"
+export { BentoGrid, BentoTile, type BentoGridProps, type BentoTileProps, type BentoTileSpan } from "../core/frame/BentoGrid/index.js"
 export { TierScale, type TierScaleItem, type TierScaleItemState, type TierScaleKind, type TierScaleProps } from "../core/composite/TierScale/index.js"
 export { MediaGrid, type FileKind, type MediaGridLayout, type MediaGridProps, type MediaItem, type MediaItemSource } from "../core/composite/MediaGrid/index.js"
 export { FILE_GLYPHS } from "../core/fileGlyph.js"

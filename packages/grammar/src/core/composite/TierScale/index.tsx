@@ -5,7 +5,7 @@ import type { NoChildren } from "../../tier.js"
 
 export type TierScaleKind = "levels" | "ladder"
 
-export type TierScaleItemState = "default" | "highlighted" | "tentative"
+export type TierScaleItemState = "default" | "current" | "tentative"
 
 /** One ranked level or rung in a `TierScale`. */
 export type TierScaleItem = {
@@ -14,7 +14,7 @@ export type TierScaleItem = {
     readonly marker: string
     readonly title: string
     readonly description: string
-    /** Semantic status of this rung: `"default"`, `"highlighted"` (current/recommended), or `"tentative"` (aspirational/non-binding). */
+    /** Semantic status of this rung: `"default"`, `"current"` (active/selected tier), or `"tentative"` (aspirational/non-binding). */
     readonly state?: TierScaleItemState
 }
 
@@ -32,7 +32,7 @@ export type TierScaleProps = NoChildren & {
 
 /**
  * COMPOSITE - `TierScale`: an ordered `<ol>` scale of ranked levels (`kind="levels"`) or cumulative stepped rungs
- * (`kind="ladder"`). Each rung carries a marker, title, description, and optional semantic state (`highlighted` or `tentative`).
+ * (`kind="ladder"`). Each rung carries a marker, title, description, and optional semantic state (`current` or `tentative`).
  */
 const TierScaleInner = ({ label, items, kind = "levels" }: TierScaleProps) => (
     <div className="starci-core-tier-scale-container" data-component="TierScale" data-tier="composite" data-grammar-tier-scale-kind={kind}>
@@ -45,7 +45,7 @@ const TierScaleInner = ({ label, items, kind = "levels" }: TierScaleProps) => (
                         className="starci-core-tier-scale-item"
                         data-grammar-tier-state={state}
                         data-grammar-tier-step={String(Math.min(index, 4))}
-                        {...(state === "highlighted" ? { "aria-current": "step" as const } : {})}
+                        {...(state === "current" ? { "aria-current": "step" as const } : {})}
                     >
                         <span className="starci-core-tier-scale-marker">{item.marker}</span>
                         <div className="starci-core-tier-scale-body">

@@ -21,7 +21,7 @@ export const AsymmetricBentoGrid: Story = {
     <Matrix maxWidth={1040}>
       <State label="6-column BentoGrid with 4 / 2 / 3 / 3 spans" direction="column">
         <G.BentoGrid label="Platform capabilities">
-          <G.BentoTile span={4} emphasis="accent">
+          <G.BentoTile span={4} isFeatured>
             <G.Stack gap="row">
               <G.Badge tone="accent">Automated approvals</G.Badge>
               <G.Heading level={3} scale="title">Every outbound action pauses for owner confirmation</G.Heading>
@@ -68,7 +68,7 @@ export const AsymmetricBentoGrid: Story = {
     const tiles = canvasElement.querySelectorAll('[data-component="BentoTile"]');
     await expect(tiles.length).toBe(4);
     await expect(tiles[0]?.getAttribute('data-grammar-bento-span')).toBe('4');
-    await expect(tiles[0]?.getAttribute('data-grammar-bento-emphasis')).toBe('accent');
+    await expect(tiles[0]?.getAttribute('data-grammar-bento-featured')).toBe('true');
   },
 };
 
@@ -76,7 +76,7 @@ export const AsymmetricBentoGrid: Story = {
 export const TierScales: Story = {
   render: () => (
     <Matrix maxWidth={1040}>
-      <State label='TierScale kind="levels" (peer levels A to E with highlighted level D)' direction="column">
+      <State label='TierScale kind="levels" (peer levels A to E with current level D)' direction="column">
         <G.TierScale
           label="Autonomy levels"
           kind="levels"
@@ -84,7 +84,7 @@ export const TierScales: Story = {
             { id: 'a', marker: 'A', title: 'Observe only', description: 'Reads incoming data and drafts notes without touching external tools.' },
             { id: 'b', marker: 'B', title: 'Suggest reply', description: 'Prepares responses and checklists for a teammate to send manually.' },
             { id: 'c', marker: 'C', title: 'Run internal', description: 'Updates internal trackers and routes tasks inside the workspace.' },
-            { id: 'd', marker: 'D', title: 'Act on approval', description: 'Executes customer-facing actions once an owner confirms.', state: 'highlighted' },
+            { id: 'd', marker: 'D', title: 'Act on approval', description: 'Executes customer-facing actions once an owner confirms.', state: 'current' },
             { id: 'e', marker: 'E', title: 'Scheduled autonomy', description: 'Runs pre-approved recurring workflows within strict spend caps.' },
           ]}
         />
@@ -104,9 +104,9 @@ export const TierScales: Story = {
     </Matrix>
   ),
   play: async ({ canvasElement }) => {
-    const highlighted = canvasElement.querySelectorAll('[data-grammar-tier-state="highlighted"]');
-    await expect(highlighted.length).toBe(1);
-    await expect(highlighted[0]?.getAttribute('aria-current')).toBe('step');
+    const current = canvasElement.querySelectorAll('[data-grammar-tier-state="current"]');
+    await expect(current.length).toBe(1);
+    await expect(current[0]?.getAttribute('aria-current')).toBe('step');
     const tentative = canvasElement.querySelectorAll('[data-grammar-tier-state="tentative"]');
     await expect(tentative.length).toBe(1);
   },

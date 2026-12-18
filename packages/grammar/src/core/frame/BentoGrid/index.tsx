@@ -2,8 +2,6 @@ import type { ReactNode } from "react"
 
 export type BentoTileSpan = 2 | 3 | 4 | 6
 
-export type BentoTileEmphasis = "default" | "accent"
-
 export type BentoGridProps = {
     /** `BentoTile` items arranged across the 6-column responsive bento grid. */
     readonly children: ReactNode
@@ -19,8 +17,8 @@ export type BentoTileProps = {
      * Collapses cleanly to 2 columns on tablet and 1 column on narrow containers. Default `2`.
      */
     readonly span?: BentoTileSpan
-    /** Semantic emphasis for a single featured tile (`"accent"` draws the brand accent edge). Default `"default"`. */
-    readonly emphasis?: BentoTileEmphasis
+    /** Whether this tile is the featured item of the grid. Default `false`. */
+    readonly isFeatured?: boolean
 }
 
 /**
@@ -38,13 +36,13 @@ export const BentoGrid = ({ children, label }: BentoGridProps) => (
 /**
  * FRAME - `BentoTile`: one cell inside a `BentoGrid`, owning its surface edge, corner radius and column span.
  */
-export const BentoTile = ({ children, span = 2, emphasis = "default" }: BentoTileProps) => (
+export const BentoTile = ({ children, span = 2, isFeatured = false }: BentoTileProps) => (
     <li
         className="starci-core-bento-tile"
         data-component="BentoTile"
         data-tier="frame"
         data-grammar-bento-span={String(span)}
-        data-grammar-bento-emphasis={emphasis}
+        {...(isFeatured ? { "data-grammar-bento-featured": "true" } : {})}
     >
         {children}
     </li>
