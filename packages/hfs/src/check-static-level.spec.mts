@@ -26,7 +26,7 @@ test('every family declares its cost, and the fast level is every static family 
   for (const family of statics) assert.ok(FAST_FAMILIES.includes(family), `the static family ${family} runs at the fast level`);
   assert.deepEqual([...FAST_FAMILIES], [...DEV_LEVEL_FAMILIES]);
   assert.deepEqual([...FAST_FAMILIES].sort(), [...new Set([...statics, ...LANE_FAMILIES])].sort());
-  assert.deepEqual([...FAST_FAMILIES].sort(), ['db', 'format', 'hfs', 'secrets', 'test', 'types', 'uiaudit']);
+  assert.deepEqual([...FAST_FAMILIES].sort(), ['db', 'format', 'hfs', 'lint', 'secrets', 'test', 'types', 'uiaudit']);
   for (const family of FULL_ONLY_FAMILIES) assert.equal(FAMILY_COST[family].cost, 'heavy', `only a heavy family waits for the main cut: ${family}`);
   // The rules the release found red on a green fast level: the plaintext secret scan and the doc paths (hfs family), the sync and the schemas (hfs family).
   for (const family of ['hfs', 'secrets'] as const) assert.equal(FAMILY_COST[family].cost, 'static');
@@ -39,7 +39,7 @@ test('every step of the check graph is a family step or declares its cost; a sta
 });
 
 test('the fast level\'s start line names what it runs and what it leaves to the main cut, the heavy hfs parts by name', () => {
-  for (const name of ['hfs rules', 'secrets', 'format', 'db', 'types (package builds, codegen, tsc)', "the lane's own tests (changed and related unit specs)", 'deps (the CLI)']) assert.ok(FAST_GATES.some((gate) => gate.startsWith(name)), name);
+  for (const name of ['hfs rules', 'secrets', 'format', 'db', 'types (package builds, codegen, tsc)', "the lane's own lint", "the lane's own tests (changed and related unit specs)", 'deps (the CLI)']) assert.ok(FAST_GATES.some((gate) => gate.startsWith(name)), name);
   const skipped = FAST_SKIPPED.join(', ');
   for (const part of Object.keys(HEAVY_HFS_PARTS)) assert.match(skipped, new RegExp(part, 'u'));
   for (const family of ['lint', 'wiring', 'sonar', 'build', 'audit']) assert.match(skipped, new RegExp(`\\b${family}\\b`, 'u'));

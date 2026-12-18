@@ -13,8 +13,12 @@ import path from 'node:path';
 import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import { DEV_LEVEL_FAMILIES, FAMILY_COST, FULL_ONLY_FAMILIES, HEAVY_HFS_PARTS } from './gate-cost.mjs';
+import { git } from './git.mjs';
 import { createJestEnvironment, type JestEnvironment } from './test-family.mjs';
 import type { FamilyId } from './types.mjs';
+import { eslintRepository, runLinter, type LinterRunner } from '../lint/run.mjs';
+import { appRelativeMessages, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
+import { stylelintFindings } from '../report/stylelint-findings.mjs';
 
 /** The levels of `app check`: `full` (the default, every gate, the main cut and the release verbs) and `dev` (the fast level of a landing on dev). */
 export const CHECK_LEVELS = ['full', 'dev'] as const;
@@ -34,11 +38,12 @@ const RUN_NAMES: Readonly<Partial<Record<FamilyId, string>>> = {
   db: 'db',
   uiaudit: 'ui-audit list',
   types: 'types (package builds, codegen, tsc)',
+  lint: "the lane's own lint (changed TS/TSX, CSS and Grammar importers)",
   test: "the lane's own tests (changed and related unit specs)",
 };
 
 /** How the start line names a family only the main cut runs. */
-const SKIP_NAMES: Readonly<Partial<Record<FamilyId, string>>> = { test: 'whole-repo tests and coverage' };
+const SKIP_NAMES: Readonly<Partial<Record<FamilyId, string>>> = { test: 'whole-repo tests and coverage', lint: 'whole-repo lint' };
 
 /** What the fast level runs, by name, in the order of the start line: the CLI's deps check is the last. */
 export const FAST_GATES: readonly string[] = [...FAST_FAMILIES.map((family) => RUN_NAMES[family] ?? family), 'deps (the CLI)'];
@@ -47,6 +52,7 @@ export const FAST_GATES: readonly string[] = [...FAST_FAMILIES.map((family) => R
 export const FAST_SKIPPED: readonly string[] = [
   `heavy hfs parts (${Object.keys(HEAVY_HFS_PARTS).join(', ')}; reused from the committed cache when unchanged)`,
   'project and nivoos package checks (checks)',
+  'whole-repo lint',
   'whole-repo tests and coverage',
   ...FULL_ONLY_FAMILIES.filter((family) => FAMILY_COST[family].cost === 'heavy').map((family) => SKIP_NAMES[family] ?? family),
 ];
@@ -94,4 +100,188 @@ export async function runLaneTests({ repoRoot, tracked, changed, execute, jest: 
   } finally {
     fs.rmSync(scratch, { recursive: true, force: true });
   }
+}
+
+// --- diff-scoped lint at the fast level (A08) -------------------------------------------------------------------------------------------------------------
+
+const LINT_CODE_FILE = /\.(?:[cm]?[jt]sx?)$/;
+const LINT_CSS_FILE = /\.css$/;
+const LINT_IGNORED_DIR = /(?:^|\/)(?:node_modules|__generated__|dist|\.next|coverage)\//;
+const GRAMMAR_MANIFESTS = new Set(['package.json', 'fe/package.json', 'package-lock.json', 'fe/package-lock.json']);
+const GRAMMAR_IMPORT_RE = /\b(?:import|export)\s+([\s\S]*?)\s+from\s+['"]@starci\/grammar(?:\/[^'"]*)?['"]/g;
+const GRAMMAR_SIDE_EFFECT_RE = /\bimport\s+['"]@starci\/grammar(?:\/[^'"]*)?['"]/;
+const EXPORTED_SYMBOL_RE = /^[+-]\s*export\s+(?:default\s+)?(?:declare\s+)?(?:const|let|var|function|class|type|interface|enum)\s+([A-Za-z_$][\w$]*)/gm;
+
+/** Whether `file` (app-relative posix) is a lintable TS/JS source file outside ignored directories. */
+export const isLintableCode = (file: string): boolean => LINT_CODE_FILE.test(file) && !LINT_IGNORED_DIR.test(file);
+
+/** Whether `file` (app-relative posix) is a lintable CSS stylesheet under fe/ outside ignored directories. */
+export const isLintableCss = (file: string): boolean => file.startsWith('fe/') && LINT_CSS_FILE.test(file) && !LINT_IGNORED_DIR.test(file);
+
+/** What a diff reveals about `@starci/grammar`: whether Grammar was bumped, and which exports changed (`'all'` when bumped via manifest/lockfile or barrel). */
+export interface GrammarBump {
+  readonly bumped: boolean;
+  readonly changedExports: readonly string[] | 'all';
+}
+
+/** Detects whether the lane diff bumped `@starci/grammar` (manifest/lockfile version change or `packages/grammar/` source change). */
+export function detectGrammarBump({ repoRoot, changed, base, diffOf }: {
+  repoRoot: string;
+  changed: readonly string[];
+  base?: string | null | undefined;
+  diffOf?: ((file: string) => string) | undefined;
+}): GrammarBump {
+  const normalized = changed.map(posix);
+  const readDiff = diffOf ?? ((file: string): string => {
+    if (!base) return '';
+    const answer = git(repoRoot, ['diff', base, '--', file]);
+    return answer.ok ? answer.stdout : '';
+  });
+  const grammarFiles = normalized.filter((file) => file.startsWith('packages/grammar/'));
+  if (grammarFiles.length > 0) {
+    const exports = new Set<string>();
+    let whole = false;
+    for (const file of grammarFiles) {
+      const diff = readDiff(file);
+      if (diff === '' || /(?:^|\/)index\.tsx?$/.test(file)) { whole = true; continue; }
+      for (const match of diff.matchAll(EXPORTED_SYMBOL_RE)) {
+        if (match[1]) exports.add(match[1]);
+      }
+    }
+    return { bumped: true, changedExports: whole || exports.size === 0 ? 'all' : [...exports].sort() };
+  }
+  for (const file of normalized) {
+    if (!GRAMMAR_MANIFESTS.has(file)) continue;
+    const diff = readDiff(file);
+    if (/^[+-].*"@starci\/grammar"/m.test(diff)) return { bumped: true, changedExports: 'all' };
+  }
+  return { bumped: false, changedExports: [] };
+}
+
+/** Extracts the imported symbol names (or `'*'` for namespace/side-effect imports) from `@starci/grammar` imports in `source`. */
+export function importedGrammarSymbols(source: string): { names: string[]; wildcard: boolean } {
+  const names = new Set<string>();
+  let wildcard = GRAMMAR_SIDE_EFFECT_RE.test(source);
+  for (const match of source.matchAll(GRAMMAR_IMPORT_RE)) {
+    const clause = (match[1] ?? '').trim();
+    if (clause.startsWith('*') || clause.includes('* as ')) { wildcard = true; continue; }
+    const brace = /\{([^}]*)\}/.exec(clause);
+    if (brace?.[1]) {
+      for (const part of brace[1].split(',')) {
+        const cleaned = part.replace(/\btype\s+/g, '').trim();
+        const imported = cleaned.split(/\s+as\s+/)[0]?.trim();
+        if (imported) names.add(imported);
+      }
+    } else if (clause) {
+      wildcard = true;
+    }
+  }
+  return { names: [...names].sort(), wildcard };
+}
+
+/** Every tracked `fe/` TS/TSX file importing `@starci/grammar` (or any changed Grammar export when `changedExports` is a subset). */
+export function grammarImporters({ repoRoot, tracked, changedExports, readFile }: {
+  repoRoot: string;
+  tracked: readonly string[];
+  changedExports: readonly string[] | 'all';
+  readFile?: ((file: string) => string | null) | undefined;
+}): string[] {
+  if (changedExports !== 'all' && changedExports.length === 0) return [];
+  const wanted = changedExports === 'all' ? null : new Set(changedExports);
+  const read = readFile ?? ((file: string): string | null => {
+    try { return fs.readFileSync(path.join(repoRoot, file), 'utf8'); } catch { return null; }
+  });
+  const hits: string[] = [];
+  for (const raw of tracked) {
+    const file = posix(raw);
+    if (!file.startsWith('fe/') || !isLintableCode(file)) continue;
+    const text = read(file);
+    if (text === null || !text.includes('@starci/grammar')) continue;
+    const imported = importedGrammarSymbols(text);
+    if (imported.wildcard || imported.names.length > 0 && (wanted === null || imported.names.some((name) => wanted.has(name)))) {
+      hits.push(file);
+    }
+  }
+  return hits.sort();
+}
+
+/** The diff-scoped lint targets of a lane: changed TS/TSX files, changed CSS files, and Grammar importers when Grammar is bumped. */
+export interface LaneLintTargets {
+  readonly eslint: readonly string[];
+  readonly stylelint: readonly string[];
+  readonly grammarBumped: boolean;
+  readonly grammarImporters: readonly string[];
+}
+
+/** Computes the diff-scoped lint targets for `app check --level dev`. */
+export function laneLintTargets({ repoRoot, tracked, changed, base, changedExports, readFile, diffOf }: {
+  repoRoot: string;
+  tracked: readonly string[];
+  changed: readonly string[];
+  base?: string | null | undefined;
+  changedExports?: readonly string[] | 'all' | undefined;
+  readFile?: ((file: string) => string | null) | undefined;
+  diffOf?: ((file: string) => string) | undefined;
+}): LaneLintTargets {
+  const allChanged = changed.map(posix);
+  const existing = new Set(tracked.map(posix));
+  const normalized = allChanged.filter((file) => existing.size === 0 || existing.has(file));
+  const code = new Set(normalized.filter(isLintableCode));
+  const stylelint = [...new Set(normalized.filter(isLintableCss).map((file) => file.slice('fe/'.length)))].sort();
+  const bump = changedExports !== undefined
+    ? { bumped: changedExports === 'all' || changedExports.length > 0, changedExports }
+    : detectGrammarBump({ repoRoot, changed: allChanged, base, diffOf });
+  const importers = bump.bumped ? grammarImporters({ repoRoot, tracked, changedExports: bump.changedExports, readFile }) : [];
+  for (const file of importers) code.add(file);
+  return { eslint: [...code].sort(), stylelint, grammarBumped: bump.bumped, grammarImporters: importers };
+}
+
+/** What the lane's diff-scoped lint came to: ESLint + stylelint results, errors, duration and summary lines. */
+export interface LaneLint {
+  readonly targets: LaneLintTargets;
+  readonly eslint: Omit<Awaited<ReturnType<typeof eslintRepository>>, 'graphs'>;
+  readonly stylelint: { results: unknown[]; errors: string[] };
+  readonly durationMs: number;
+  readonly lines: string[];
+}
+
+/**
+ * Runs diff-scoped lint for `app check --level dev`: ESLint (`--max-warnings=0`) on changed TS/TSX plus Grammar importers when Grammar is bumped,
+ * and stylelint on changed `fe/` CSS. Never lints unchanged files outside the diff + Grammar importer set.
+ */
+export async function runLaneLint({ repoRoot, tracked, changed, base, run, changedExports, readFile, diffOf }: {
+  repoRoot: string;
+  tracked: readonly string[];
+  changed: readonly string[];
+  base?: string | null | undefined;
+  run?: LinterRunner | undefined;
+  changedExports?: readonly string[] | 'all' | undefined;
+  readFile?: ((file: string) => string | null) | undefined;
+  diffOf?: ((file: string) => string) | undefined;
+}): Promise<LaneLint> {
+  const started = Date.now();
+  const targets = laneLintTargets({ repoRoot, tracked, changed, base, changedExports, readFile, diffOf });
+  let eslint: Omit<Awaited<ReturnType<typeof eslintRepository>>, 'graphs'> = { findings: [], errors: [], raw: [], engine: { sides: {} } };
+  if (targets.eslint.length > 0) {
+    const app = readRepoDeclaration(loadSlotManifest(), repoRoot);
+    const ran = await eslintRepository({ repoRoot, app, changed: targets.eslint, existing: targets.eslint, run });
+    eslint = { findings: ran.findings, errors: ran.errors, raw: ran.raw, engine: ran.engine };
+  }
+  const stylelint: { results: unknown[]; errors: string[] } = { results: [], errors: [] };
+  if (targets.stylelint.length > 0) {
+    const feRoot = path.join(repoRoot, 'fe');
+    const ran = await (run ?? runLinter)({ cwd: feRoot, pkg: 'stylelint', bin: 'stylelint', args: [...targets.stylelint, '--formatter', 'json'] });
+    const appRelative = appRelativeMessages('fe', feRoot);
+    for (const result of ran.results ?? []) for (const warning of result.warnings ?? []) warning.text = appRelative(warning.text);
+    stylelint.results = ran.results ?? [];
+    if (ran.error) stylelint.errors.push(ran.error);
+  }
+  const durationMs = Date.now() - started;
+  const styleCount = stylelintFindings(stylelint.results as Parameters<typeof stylelintFindings>[0], repoRoot).length;
+  const totalFindings = eslint.findings.length + styleCount;
+  const grammarNote = targets.grammarBumped ? ` (includes ${String(targets.grammarImporters.length)} Grammar importer(s))` : '';
+  const summary = targets.eslint.length === 0 && targets.stylelint.length === 0
+    ? `  lane lint: no changed TS/TSX or CSS files (${(durationMs / 1000).toFixed(2)}s)`
+    : `  lane lint: eslint ${String(targets.eslint.length)} file(s), stylelint ${String(targets.stylelint.length)} file(s)${grammarNote}, ${String(totalFindings)} finding(s) (${(durationMs / 1000).toFixed(2)}s)`;
+  return { targets, eslint, stylelint, durationMs, lines: [summary] };
 }

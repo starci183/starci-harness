@@ -23,7 +23,7 @@ interface GraphHandoff { out: string; canons: { name: string; entry: string }[] 
 interface StreamJob { file: string; batch: number }
 interface Job { files: string[]; fix: boolean; texts?: { file: string; text: string }[]; graph?: GraphHandoff; stream?: StreamJob }
 interface Message { ruleId?: string | null; message: string; line?: number; column?: number; endLine?: number; severity?: number; fatal?: boolean }
-interface Result { errorCount: number; fatalErrorCount: number; filePath?: string; messages?: Message[] }
+interface Result { errorCount: number; fatalErrorCount: number; warningCount?: number; filePath?: string; messages?: Message[] }
 interface Eslint { lintFiles(files: string[]): Promise<Result[]>; lintText(code: string, options: { filePath: string }): Promise<Result[]> }
 interface EslintApi { ESLint: { new (options: { cwd: string; fix: boolean }): Eslint; outputFixes(results: Result[]): Promise<void> } }
 
@@ -71,7 +71,7 @@ async function main(): Promise<number> {
   if (job.fix) await ESLint.outputFixes(results);
   if (job.graph !== undefined) await handOutGraph(job.graph, cwd);
   process.stdout.write(JSON.stringify(results));
-  return results.some((result) => result.errorCount > 0 || result.fatalErrorCount > 0) ? 1 : 0;
+  return results.some((result) => result.errorCount > 0 || result.fatalErrorCount > 0 || (result.warningCount ?? 0) > 0) ? 1 : 0;
 }
 
 main().then(

@@ -11,7 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { main } from './main.mjs';
 import type { FamilyId } from '../cache/types.mjs';
-import { CHECK_LEVELS, checkLevelOf, FAST_FAMILIES, FAST_SKIPPED, fastLevelLine, laneSpecs, runLaneTests } from '../cache/fast-level.mjs';
+import { CHECK_LEVELS, checkLevelOf, FAST_FAMILIES, FAST_SKIPPED, detectGrammarBump, fastLevelLine, grammarImporters, laneLintTargets, laneSpecs, runLaneLint, runLaneTests } from '../cache/fast-level.mjs';
 import type { JestEnvironment } from '../cache/test-family.mjs';
 import { push, ref, repository, ZERO } from './helpers/pre-push-fixture.mjs';
 import { APP_CHECK_COMMAND } from '../release/gate.mjs';
@@ -36,7 +36,7 @@ test('the fast level runs exactly its gates and names, first, every gate it skip
   assert.equal(checkLevelOf('fast'), undefined);
   const fast = await probe(t, ['--level', 'dev', '--env', 'prod']);
   assert.deepEqual(fast.calls, [[...FAST_FAMILIES]]);
-  assert.deepEqual([...FAST_FAMILIES].sort(), ['db', 'format', 'hfs', 'secrets', 'test', 'types', 'uiaudit']);
+  assert.deepEqual([...FAST_FAMILIES].sort(), ['db', 'format', 'hfs', 'lint', 'secrets', 'test', 'types', 'uiaudit']);
   const first = fast.err.split('\n')[0] ?? '';
   assert.equal(first, fastLevelLine(), 'the skip line is the first thing the run prints');
   for (const skipped of FAST_SKIPPED) assert.ok(first.includes(skipped), skipped);
@@ -135,4 +135,76 @@ test('the release gate (app release, release cut and release push judge through 
   const at = APP_CHECK_COMMAND.indexOf('--level');
   assert.equal(checkLevelOf(at === -1 ? undefined : APP_CHECK_COMMAND[at + 1]), 'full');
   assert.deepEqual(APP_CHECK_COMMAND.slice(0, 6), ['npx', 'starci', 'app', 'check', '--env', 'prod']);
+});
+
+test('diff-scoped lane lint selects changed TS/TSX, changed CSS, and Grammar importers when Grammar is bumped', async (t) => {
+  const files: Record<string, string> = {
+    'fe/apps/web/src/a.tsx': 'import { IconTile, Button } from "@starci/grammar/common";\nexport const A = () => null;\n',
+    'fe/apps/web/src/b.tsx': 'import { Badge } from "@starci/grammar/common";\nexport const B = () => null;\n',
+    'fe/apps/web/src/c.tsx': 'export const C = 1;\n',
+    'fe/apps/web/src/a.fragment.css': '.web-a { display: flex; }\n',
+    'fe/apps/web/src/modules/api/graphql/__generated__/gql.ts': 'export const g = 1;\n',
+    'be/src/app.ts': 'export const app = 1;\n',
+    'fe/package.json': '{"dependencies":{"@starci/grammar":"1.0.1"}}\n',
+  };
+  const tracked = Object.keys(files);
+  const readFile = (file: string) => files[file] ?? null;
+
+  const plain = laneLintTargets({
+    repoRoot: os.tmpdir(), tracked,
+    changed: ['fe/apps/web/src/c.tsx', 'fe/apps/web/src/a.fragment.css', 'fe/apps/web/src/modules/api/graphql/__generated__/gql.ts'],
+    readFile, diffOf: () => '',
+  });
+  assert.deepEqual(plain.eslint, ['fe/apps/web/src/c.tsx'], 'only changed TS/TSX outside __generated__');
+  assert.deepEqual(plain.stylelint, ['apps/web/src/a.fragment.css'], 'changed fe CSS side-relative');
+  assert.equal(plain.grammarBumped, false);
+
+  const narrow = laneLintTargets({
+    repoRoot: os.tmpdir(), tracked,
+    changed: ['packages/grammar/src/core/IconTile.tsx'],
+    readFile,
+    diffOf: () => '+export const IconTile = () => null;\n',
+  });
+  assert.equal(narrow.grammarBumped, true);
+  assert.deepEqual(narrow.grammarImporters, ['fe/apps/web/src/a.tsx'], 'only files importing the changed Grammar export');
+
+  const bumped = detectGrammarBump({
+    repoRoot: os.tmpdir(),
+    changed: ['fe/package.json'],
+    diffOf: () => '-  "@starci/grammar": "1.0.0",\n+  "@starci/grammar": "1.0.1",\n',
+  });
+  assert.deepEqual(bumped, { bumped: true, changedExports: 'all' });
+  assert.deepEqual(grammarImporters({ repoRoot: os.tmpdir(), tracked, changedExports: 'all', readFile }), ['fe/apps/web/src/a.tsx', 'fe/apps/web/src/b.tsx']);
+
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-lane-lint-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }] } } }));
+  const seen: { pkg: string; args: string[]; list?: readonly string[] }[] = [];
+  const lane = await runLaneLint({
+    repoRoot: root, tracked,
+    changed: ['fe/apps/web/src/c.tsx', 'fe/apps/web/src/a.fragment.css', 'fe/package.json'],
+    readFile,
+    diffOf: (file) => (file === 'fe/package.json' ? '+"@starci/grammar": "1.0.1"\n' : ''),
+    run: async (spec) => {
+      seen.push({ pkg: spec.pkg, args: spec.args, ...(spec.list ? { list: spec.list } : {}) });
+      if (spec.pkg === 'eslint') {
+        return { results: (spec.list ?? []).map((f) => ({ filePath: path.join(spec.cwd, f), messages: [] })) };
+      }
+      return { results: [{ source: path.join(spec.cwd, 'apps/web/src/a.fragment.css'), warnings: [] }] };
+    },
+  });
+  assert.equal(seen.length, 2, 'runs both eslint and stylelint');
+  assert.ok(seen[0]?.args.includes('--max-warnings=0'), 'eslint runs error-only with --max-warnings=0');
+  assert.deepEqual(seen[0]?.list, ['apps/web/src/a.tsx', 'apps/web/src/b.tsx', 'apps/web/src/c.tsx']);
+  assert.deepEqual(seen[1]?.args, ['apps/web/src/a.fragment.css', '--formatter', 'json']);
+  assert.match(lane.lines[0] ?? '', /lane lint: eslint 3 file\(s\), stylelint 1 file\(s\) \(includes 2 Grammar importer\(s\)\), 0 finding\(s\)/u);
+});
+
+test('pre-commit enforces --max-warnings=0 on every side and codegen-graphql drops the blanket eslint-disable header', () => {
+  const preCommit = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-commit', import.meta.url), 'utf8');
+  const eslintLines = preCommit.split(/\r?\n/).filter((line) => line.includes('npx eslint '));
+  assert.equal(eslintLines.length, 3, 'be, fe, and packages eslint lines');
+  for (const line of eslintLines) assert.match(line, /--max-warnings=0/, line);
+  const codegen = fs.readFileSync(new URL('../templates/app/codegen-graphql.mts.partial', import.meta.url), 'utf8');
+  assert.match(codegen, /disableHeader/, 'codegen template strips the client-preset disable header');
 });

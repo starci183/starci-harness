@@ -61,6 +61,18 @@ if (schemas.length === 0 || operationRoots.length === 0) {
         },
         true,
     )
+    // __generated__ is already in the canon IGNORED globs, so drop the redundant blanket disable header emitted by client-preset.
+    const disableHeader = new RegExp(`^/\\*\\s*${["eslint", "disable"].join("-")}\\s*\\*/\\r?\\n`)
+    for (const root of operationRoots) {
+        const generated = `${root}/__generated__`
+        if (!fs.existsSync(generated)) continue
+        for (const entry of fs.readdirSync(generated)) {
+            if (!entry.endsWith(".ts")) continue
+            const target = `${generated}/${entry}`
+            const text = fs.readFileSync(target, "utf8")
+            if (disableHeader.test(text)) fs.writeFileSync(target, text.replace(disableHeader, ""))
+        }
+    }
     // Stamp only a successful generation, using the same sorted paths and LF-normalized schemas as R52.
     const hash = createHash("sha256")
     for (const schema of schemas) {

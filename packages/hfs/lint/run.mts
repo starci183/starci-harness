@@ -357,7 +357,7 @@ async function launchEslint({ app, repoRoot, opts, changed, existing, run = runL
     catch (error) { launches.push({ side, scopeError: `eslint source scope is unavailable in ${packages ? `${PACKAGES}/` : `${side}/`}: ${String((error as Error | undefined)?.message ?? error)}` }); continue; }
     // nothing the root config selects below packages/ is a scope with no file, not a run
     if (packages && !expected.length) { launches.push({ side, skipped: 'no package source' }); continue; }
-    const head = ['--format', 'json', ...(opts.fix ? ['--fix'] : [])];
+    const head = ['--format', 'json', '--max-warnings=0', ...(opts.fix ? ['--fix'] : [])];
     // the child that builds the canon's project graph for its rules hands the snapshot out when the caller keeps the graph findings (the cache); the packages are no side folder and have no graph
     const graph = handOutGraph && !packages ? graphCanonsOf(repoRoot, cwd, side) : undefined;
     // The files of a diff go to ONE child through a file (a diff of hundreds of long paths outgrows the Windows command line, and each extra

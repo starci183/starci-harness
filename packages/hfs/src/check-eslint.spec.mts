@@ -196,7 +196,7 @@ test('CLI app check refuses an unavailable ESLint transport with exit 2 and pres
 });
 
 
-test('a counting-cohort warning is reported and counted per rule and never enters the verdict, however many there are', async context => {
+test('error-only lint gate (--max-warnings=0, no warn budget): any ESLint warning enters the verdict as a blocking error', async context => {
   const app = fixture(context), runs: Run[] = [];
   const base = transport(app, runs);
   const warning = { ruleId: 'starci-fe/no-spacing-utility', severity: 1, message: '`gap-4` writes a distance the Grammar owns.', line: 2, column: 1 };
@@ -205,12 +205,11 @@ test('a counting-cohort warning is reported and counted per rule and never enter
     return { results: (run.results ?? []).map((result: { filePath: string; messages: unknown[] }) => ({ ...result, messages: [...result.messages, ...Array.from({ length: 25 }, () => warning)] })) };
   };
   const checked = await invoke(['check', '--gate', 'lint', '--side', 'be'], app, ({ repoRoot }) => cleanCheck(repoRoot), counting);
-  assert.equal(checked.exit, 0, 'warnings never enter the verdict, however many there are');
-  assert.equal(checked.report.gate.pass, true);
-  assert.deepEqual(checked.report.counts, { error: 0, warning: 25, info: 0, blocking: 0, reportOnly: 0, byCode: { 'starci-fe/no-spacing-utility': { level: 'warning', count: 25 } } });
-  assert.deepEqual(checked.report.counting, { 'starci-fe/no-spacing-utility': 25 });
-  assert.equal(checked.report.findings.filter(finding => finding.severity === 'warning').length, 25);
-  assert.equal(checked.report.findings.filter(finding => finding.severity === 'warning' && finding.level === 'warning').length, 25, 'a counting-cohort finding is a warning, never an error');
+  assert.equal(checked.exit, 1, 'no warn budget: warnings fail the gate as errors');
+  assert.equal(checked.report.gate.pass, false);
+  assert.deepEqual(checked.report.counts, { error: 25, warning: 0, info: 0, blocking: 25, reportOnly: 0, byCode: { 'starci-fe/no-spacing-utility': { level: 'error', count: 25, blocking: 25 } } });
+  assert.deepEqual(checked.report.counting, {});
+  assert.equal(checked.report.findings.filter(finding => finding.level === 'error').length, 25);
 });
 
 
