@@ -102,7 +102,10 @@ A card is ONE object on its own surface (a customer, an agent, a provider, a pla
 overlay; a collection (a list, a table, facts, figures, disclosures, a choice) is never a card and stands flat in a `Section`
 ([ui/composition](../ui/composition.md) COLLECTION-2). A card never stands inside another card; a `Dialog`, `Drawer` or `Popover` may
 host an object card with the same look, so the card has one depth and no nested edge exists. Its body is a
-compiler-checked `kind`: `body` (the default, the object's free content) and `tile`. `wholeAction` exists only where the card
+compiler-checked `kind`: `body` (the default, the object's free content), `spotlight` (a featured showcase object with open inset
+`--grammar-inset-open`, `--grammar-radius-overlay` corners and an optional full-bleed `media` half on wide viewports) and `tile`.
+Both `body` and `spotlight` accept `groundTone` (`accent`, `success`, `info`, `warning`, `danger` in their soft pairs, or `neutral`
+on `--surface-secondary`), matching `tile`. `wholeAction` exists only where the card
 holds no inner control. A `body` card takes one `actions` band at its foot, under a `--separator` hairline, for the object's
 commands (approve and decline, reconnect, choose); `Tabs`, `SearchField` and `Divider` there throw in development
 (`useRefuseInCardActions`, `src/core/zoneContext.tsx`). The card holds its content 16 in and its label 8 above the surface (4 in a
@@ -633,3 +636,10 @@ for factual status lists. `CheckList` accepts no `children` (`NoChildren`), no `
 - **`ResizableSplitPane`** (frame): a two- or three-column workspace split (`leading?`, primary `children`, `trailing?`) with interactive pointer-capture and keyboard-accessible vertical separators (`role="separator"`, Arrow/Shift+Arrow/Home/End keys, clamped between `minWidth` and `maxWidth`).
 - **`PrimaryRailLayout` sticky aside (`isRailSticky`)**: pins the rail region at Common's sticky rail offset when laid out side by side and stacks naturally in reading order on narrow containers.
 - **`TableOfContents` anchor nav (`groups`, `count`, `footer`)**: supports flat `items` or named `groups` of anchors, an optional tabular `count` per item (such as FAQ group counts), and an optional `footer` slot (such as an article share row), with scroll-spy and `aria-current="location"` across both forms.
+
+### Markdown
+
+`Markdown` takes a content-kind fact prop `kind`: `"note"` (the default, for console notes, comments and
+inline documents on the 14px UI text step with 14px `h2`–`h4`) or `"article"` (for standalone long-form published articles,
+guides and help docs, which read Grammar's reading type ramp `--grammar-type-reading-body-*` and `--grammar-type-reading-title-*`
+and render paragraphs with `Text role="reading.body"` so no app overrides Markdown styles with `!` utilities).

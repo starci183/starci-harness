@@ -544,17 +544,10 @@ export const MediaFrame: Story = {
 
 export const MarkdownArticle: Story = {
   render: () => (
-    <G.MarkdownArticle ariaLabel="Guide article">
-      <h1>Articles in English</h1>
-      <p>Use <strong>a</strong> before consonant sounds and <strong>an</strong> before vowel sounds.</p>
-      <h2>Examples</h2>
-      <ul>
-        <li>a book</li>
-        <li>an hour</li>
-      </ul>
-      <blockquote>Sound, not spelling, decides.</blockquote>
-      <p>Inline <code>code</code> and a <a href="#reference">reference link</a>.</p>
-    </G.MarkdownArticle>
+    <G.Markdown
+      ariaLabel="Guide article"
+      source={`# Articles in English\n\nUse **a** before consonant sounds and **an** before vowel sounds.\n\n## Examples\n\n- a book\n- an hour\n\n> Sound, not spelling, decides.\n\nInline \`code\` and a [reference link](#reference).`}
+    />
   ),
 };
 

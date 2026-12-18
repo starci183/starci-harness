@@ -2,10 +2,19 @@ import type { ReactNode } from "react"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { fencedCodeBlockClassName, fencedCodeHeaderClassName, markdownArticleClassName, markdownTableFrameClassName } from "./classNames.js"
 
+/**
+ * Content kind of a Markdown document:
+ * - `"note"` (default): console note, comment or inline document on the UI text step (14px body, 14px h2-h4).
+ * - `"article"`: standalone long-form published article (blog post, guide, help doc) on the reading type ramp.
+ */
+export type MarkdownArticleKind = "note" | "article"
+
 export type MarkdownArticleProps = {
     readonly children: ReactNode
     readonly ariaLabel?: string
     readonly measure?: "reading" | "compact"
+    /** Whether the content is a short console `"note"` (default) or a long-form published `"article"`. */
+    readonly kind?: MarkdownArticleKind
 }
 
 type FencedCodeBlockFrameProps = {
@@ -113,6 +122,7 @@ export const MarkdownArticle = (props: MarkdownArticleProps) => (
         aria-label={props.ariaLabel}
         className={markdownArticleClassName}
         data-grammar-markdown-measure={props.measure ?? "reading"}
+        data-grammar-markdown-kind={props.kind ?? "note"}
         data-component="MarkdownArticle"
         data-tier="frame"
     >
