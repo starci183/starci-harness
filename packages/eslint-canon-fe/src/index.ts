@@ -31,6 +31,7 @@ import { recommended as landmarkRecommended, rules as landmarkRules } from "./la
 import { recommended as listsRecommended, rules as listsRules } from "./lists.ts"
 import { recommended as loadingRecommended, rules as loadingRules } from "./loading.ts"
 import { recommended as directiveFirstRecommended, rules as directiveFirstRules } from "./directive-first.ts"
+import { recommended as importsFirstRecommended, rules as importsFirstRules } from "./imports-first.ts"
 import { recommended as rendererPurityRecommended, rules as rendererPurityRules } from "./renderer-purity.ts"
 import { recommended as explicitSurfaceRecommended, rules as explicitSurfaceRules } from "./explicit-surface.ts"
 import { recommended as skeletonStatesRecommended, rules as skeletonStatesRules } from "./skeleton-states.ts"
@@ -59,6 +60,7 @@ import { buildFeConfig, buildPlainSourceConfig, COUNTING, scopeToPackages, type 
 import type { Rule, Rules } from "./lib/rule.ts"
 import { why } from "./lib/why.ts"
 import { recommended as uiRulingsRecommended, rules as uiRulingsRules } from "./ui-rulings.ts"
+import { recommended as functionBudgetRecommended, rules as functionBudgetRules } from "./function-budget.ts"
 
 /** One law's rules and the level it asks for each; the views are replaced when a later law takes a rule over. */
 interface Contribution {
@@ -100,6 +102,7 @@ const CONTRIBUTIONS: Contribution[] = [
   { law: "lists", rules: exemptFragmentRules(listsRules), recommended: listsRecommended },
   { law: "loading", rules: exemptFragmentRules(loadingRules), recommended: loadingRecommended },
   { law: "directive-first", rules: directiveFirstRules, recommended: directiveFirstRecommended },
+  { law: "imports-first", rules: importsFirstRules, recommended: importsFirstRecommended },
   { law: "renderer-purity", rules: exemptFragmentRules(rendererPurityRules), recommended: rendererPurityRecommended },
   { law: "explicit-surface", rules: exemptFragmentRules(explicitSurfaceRules), recommended: explicitSurfaceRecommended },
   { law: "skeleton-states", rules: exemptFragmentRules(skeletonStatesRules), recommended: skeletonStatesRecommended },
@@ -356,7 +359,6 @@ export const starciTypedSourceConfig = ({ root }: { readonly root?: unknown } = 
 }
 
 // A21 append-only registration: keep the already exported plugin and recommendation live.
-import { recommended as functionBudgetRecommended, rules as functionBudgetRules } from "./function-budget.ts"
 CONTRIBUTIONS.push({ law: "function-budget", rules: functionBudgetRules, recommended: functionBudgetRecommended })
 lawOwners.push("function-budget")
 ruleDeclarations.push(...Object.keys(functionBudgetRules).map((name) => ({ law: "function-budget", name })))

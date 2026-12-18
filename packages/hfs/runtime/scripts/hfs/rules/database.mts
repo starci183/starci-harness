@@ -15,6 +15,8 @@ import { BOOTSTRAP_FILE, DB_DIR, migrationDatabase, DB_MIGRATION_SHAPE, isActive
 import { isSeedFile } from './seeds.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import { eachInOrder } from '../../lib/in-order.mjs';
+import { DB_RLS_REQUIRED as RLS_REQUIRED_CODE } from './database-constants.mjs';
+import type { Finding, Parsed } from './rule-types.mjs';
 
 export { migrationStamp } from './database-migrations.mjs';
 export {
@@ -33,8 +35,6 @@ export {
   DB_STORAGE_POLICY,
   DB_MIGRATION_PATH,
 } from './database-constants.mjs';
-import { DB_RLS_REQUIRED as RLS_REQUIRED_CODE } from './database-constants.mjs';
-import type { Finding, Parsed } from './rule-types.mjs';
 
 /** The schemas the app's tables live in; no schema is exposed to a browser, which reaches data only through the back end. */
 const APP_SCHEMAS = new Set(['public']);

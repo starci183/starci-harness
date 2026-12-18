@@ -16,8 +16,6 @@ import path from 'node:path';
 import { isPlainObject as plain } from '../runtime/engine/plain-object.mjs';
 import { byCodeUnit } from '../runtime/engine/by-code-unit.mjs';
 import { BOOTSTRAP_FILE } from '../runtime/scripts/hfs/rules/database-constants.mjs';
-
-export { BOOTSTRAP_FILE };
 import { StackError, approvalMissing, failure, refusal } from '../stack/errors.mjs';
 import { readDeclaration, runVerb } from '../release/index.mjs';
 import { DbVerbError } from '../runtime/scripts/hfs/db-errors.mjs';
@@ -31,6 +29,8 @@ import { withReplayFile } from './role-replay.mjs';
 import { LEGACY_LEDGER, legacyRows } from './ledger-move.mjs';
 import { localDatabaseTarget } from './local-target.mjs';
 import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index.mjs';
+
+export { BOOTSTRAP_FILE };
 
 const DATABASE_CODE = 'DB_CONFIG_INVALID';
 

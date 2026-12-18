@@ -50,9 +50,9 @@ import { starciLocalRoot } from '../runtime-root.mjs';
 import { machineSchemaMethods } from './machine-schema.mjs';
 import { machineConnectionMethods, corruptDiagnostic, MACHINE_BUSY_TIMEOUT_MS, MACHINE_CORRUPT_CODE, CORRUPT_RETRY_DELAYS_MS,
   waitForRetry, isCorruptError, errText } from './machine-connection.mjs';
-export { MACHINE_BUSY_CODE, isMachineBusy, isBusyError } from './machine-connection.mjs';
 import { providerReservationMethods } from './provider-reservations.mjs';
 import { tempRoot } from '../temp-root.mjs';
+export { MACHINE_BUSY_CODE, isMachineBusy, isBusyError } from './machine-connection.mjs';
 
 const require = createRequire(import.meta.url);
 
