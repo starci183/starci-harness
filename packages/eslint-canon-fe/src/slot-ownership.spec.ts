@@ -27,6 +27,7 @@ import { projectFixture } from "../../eslint-canon-be/fixtures/project/tester.ts
 import { rules } from "./project-graph.ts"
 import { canonTester } from "../fixtures/typed/tester.ts"
 import type { Rule } from "./lib/rule.ts"
+import { RUNTIME_ROOT } from "./lib/package-root.ts"
 
 /** The rule project-graph publishes as `name`; a missing one fails the run. */
 const ruleOf = (name: string): Rule => {
@@ -34,7 +35,6 @@ const ruleOf = (name: string): Rule => {
   if (rule === undefined) throw new Error(`project-graph publishes no ${name}`)
   return rule
 }
-import { RUNTIME_ROOT } from "./lib/package-root.ts"
 
 const EXPORT = "export const value = 1;\n"
 /** A slot row of the manifest, read as data. */

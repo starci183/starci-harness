@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.19 - 2026-12-18
+
+- `imports-first` (R462, `HFS_IMPORTS_FIRST`) at error, slot-free: every import of a module comes before its other statements, after the directive prologue only. The fix moves the imports up and never moves another statement. The plugin entry imports its appended `function-budget` law at the top, and three specs that declared a helper above their last imports now import first.
+
 ## 9.22.18 - 2026-12-18
 
 - Added `starci-fe/no-app-inline-style` at error level: refuses inline JSX `style={...}`, imperative DOM `.style.*` mutations, and raw color literals (`#rgb`, `rgb()`, `oklch()`) in app TS/TSX source; third-party mockup palettes belong in colocated `*.fragment.css` sheets driven by `data-*` attributes.

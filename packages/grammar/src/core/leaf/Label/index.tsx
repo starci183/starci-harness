@@ -1,4 +1,6 @@
 import { createElement } from "react"
+import { SkeletonPlaceholder } from "../Skeleton/index.js"
+import { getLabelClassName, getLabelContract } from "./classNames.js"
 
 /**
  * The document-outline rank a surface's visible name takes. Surfaces default to `3` (a card under
@@ -9,8 +11,6 @@ export type SurfaceHeadingLevel = 2 | 3 | 4 | 5 | 6
 
 /** The default rank of a surface name. */
 export const DEFAULT_SURFACE_HEADING_LEVEL: SurfaceHeadingLevel = 3
-import { SkeletonPlaceholder } from "../Skeleton/index.js"
-import { getLabelClassName, getLabelContract } from "./classNames.js"
 
 export type LabelProps = {
     /** Unresolved name: the words are laid out unseen under a Skeleton, so the label keeps its ready box. */

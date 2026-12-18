@@ -10,6 +10,11 @@ import { projectFixture } from '../../eslint-canon-be/fixtures/project/tester.ts
 import { rules } from './project-graph.ts';
 import { canonTester } from '../fixtures/typed/tester.ts';
 import type { Rule } from './lib/rule.ts';
+import { checkArchitecture } from '@starci/hfs/runtime/scripts/hfs/architecture/index.mjs';
+import { checkGrammar } from '@starci/hfs/runtime/scripts/hfs/architecture/frontend-grammar.mjs';
+import { loadArchitectureConfig } from '@starci/hfs/runtime/scripts/hfs/architecture/config.mjs';
+import { buildTypeScriptContext, relativePath } from '@starci/hfs/runtime/scripts/hfs/architecture/typescript.mjs';
+import { LINT_ENFORCERS } from '@starci/hfs/runtime/scripts/hfs/architecture/surface.mjs';
 
 /** The rule project-graph publishes as `name`; a missing one fails the run. */
 const ruleOf = (name: string): Rule => {
@@ -17,11 +22,6 @@ const ruleOf = (name: string): Rule => {
   if (rule === undefined) throw new Error(`project-graph publishes no ${name}`);
   return rule;
 };
-import { checkArchitecture } from '@starci/hfs/runtime/scripts/hfs/architecture/index.mjs';
-import { checkGrammar } from '@starci/hfs/runtime/scripts/hfs/architecture/frontend-grammar.mjs';
-import { loadArchitectureConfig } from '@starci/hfs/runtime/scripts/hfs/architecture/config.mjs';
-import { buildTypeScriptContext, relativePath } from '@starci/hfs/runtime/scripts/hfs/architecture/typescript.mjs';
-import { LINT_ENFORCERS } from '@starci/hfs/runtime/scripts/hfs/architecture/surface.mjs';
 
 const ts: typeof TypeScript = createRequire(import.meta.url)('typescript');
 const entry = 'apps/web/src/app/page.tsx';
