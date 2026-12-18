@@ -131,7 +131,7 @@ const ConsoleBar = ({ workspace }: { readonly workspace: string }) => {
         <G.Cluster gap="inline" align="center" wrap={false} justify="end">
           <G.IconButton source={SearchGlyph} label="Tìm kiếm" variant="border" />
           <G.IconButton source={BellGlyph} label="Thông báo" variant="border" />
-          <G.AvatarButton name="Lan Nguyễn" size="md" />
+          <G.Avatar name="Lan Nguyễn" size="md" onPress={() => undefined} />
         </G.Cluster>
       }
     />

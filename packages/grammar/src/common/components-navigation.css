@@ -1090,7 +1090,7 @@
 
     /*
      * `size="control"`: the bare pressable's press target is the one control size (0.64.49, DNA-COMMON-ONE-CONTROL-SIZE), at least 40 on both axes
-     * with its content centred: an AvatarButton (a 24 mark too), a RowExpander caret, an account lockup in a bar. It still draws no box.
+     * with its content centred: an interactive Avatar (a 24 mark too), a RowExpander caret, an account lockup in a bar. It still draws no box.
      */
     [data-component="PlainPressable"][data-grammar-control-size="control"] {
         display: inline-flex;
@@ -1206,22 +1206,8 @@
         }
     }
 
-    /* --- AvatarButton size="floating": the 56px launcher with an optional status badge at the top end corner --- */
-    .starci-core-avatar-button-floating {
-        position: relative;
-        display: inline-flex;
-        flex: none;
-        border-radius: var(--grammar-radius-round);
-        box-shadow: var(--overlay-shadow);
-    }
-
-    .starci-core-avatar-button-floating [data-component="Avatar"] {
-        --avatar-size: var(--grammar-avatar-floating-size);
-        inline-size: var(--grammar-avatar-floating-size);
-        block-size: var(--grammar-avatar-floating-size);
-    }
-
-    .starci-core-avatar-button-status {
+    /* --- Avatar status badge at the top end corner --- */
+    .starci-core-avatar-status {
         position: absolute;
         inset-block-start: 0.25rem;
         inset-inline-end: 0.25rem;

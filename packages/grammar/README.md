@@ -49,7 +49,7 @@ lists the published values.
 Every control has ONE size, the field height 40 (`--starci-core-field-min-height`), wherever it stands: a page head, a toolbar, a form,
 a card, a drawer, a pane head, a row, a phone (owner 2026-12-02; `contexts/ui/scale.md` "One control size", law
 `DNA-COMMON-ONE-CONTROL-SIZE`, lint `starci-grammar/one-control-size`). That covers Input, SearchField, Select in every appearance,
-ComboBox, NumberField, the date and time fields, CopyField, Button, IconButton, AddChip, `RowMore`, the RowExpander and AvatarButton
+ComboBox, NumberField, the date and time fields, CopyField, Button, IconButton, AddChip, `RowMore`, the RowExpander and interactive Avatar
 press targets and every accordion or disclosure trigger row. `size="sm"` on a Button, IconButton or field is deprecated and renders as
 `md`: drop it. Only `lg` (48, the landing hero) is another step. The `Leaves/One control size` story shows them side by side.
 
@@ -61,11 +61,11 @@ stories show the three looks in light and dark, including a toned primary, desti
 The [app-shell canon](../../contexts/ui/composition.md) owns `FE-APP-SHELL-1` through `FE-APP-SHELL-7`.
 The `Compositions/App shell` stories show the fixed shell, grouped sidebar, icon rail and mobile drawer.
 
-- `size="control"` is available on `TextAction`, `IdentityLockup`, `Switch`, `Avatar` and `AvatarButton`; `Button`, `IconButton`, `Input` and `SearchField` take the one control height.
+- `size="control"` is available on `TextAction`, `IdentityLockup`, `Switch` and `PlainPressable`; `Button`, `IconButton`, `Input` and `SearchField` take the one control height, and interactive `Avatar` (`onPress`) wraps in `PlainPressable size="control"`.
 - `SidebarItem.badge`, `badgeLabel` and `badgeMax` show and announce unread counts in both sidebar presentations. `SidebarGroup.placement="end"` places settings groups after the main groups and pushes them to the bottom.
 - The collapsed Sidebar uses Grammar's internal `AnchoredTooltip` on hover and focus. HeroUI Tooltip positions the annotation beside the selected collection item and portals it into the same family DOM scope, preserving HeroUI's collection anatomy. `onAction` runs for every activated destination, including the selected item, so a drawer can close consistently.
 - A fixed `WorkspaceShell` frames its `compactHeader` slot as the mobile opener band; pass a client `Drawer` with an ellipsis `IconButton` trigger. The `navigationDrawer` form owns the same band when it supplies the opener.
-- `AvatarButton seed` passes the stable identity id to Grammar's shared `Avatar`, which draws two initials on a name-coloured plate whenever `src` is absent; an uploaded `src` takes precedence.
+- `Avatar seed` passes the stable identity id, which draws two initials on a name-coloured plate whenever `src` is absent; an uploaded `src` takes precedence.
 - `DropdownMenuItem.mark` accepts a decorative identity mark and is mutually exclusive with `iconSource`. A destructive item uses `tone="danger"`.
 
 Compose the interactive shell in a Client Component, where its glyph functions, callbacks and
@@ -442,7 +442,7 @@ an item with a submenu).
 
 ```tsx
 <DropdownMenu
-  trigger={<AvatarButton name="Alex Morgan" />}
+  trigger={<Avatar name="Alex Morgan" onPress={() => undefined} />}
   placement="bottom end"
   entries={[
     { kind: "section", id: "workspace", label: "Workspace", selection: { mode: "single", selectedIds, onChange },
@@ -532,7 +532,7 @@ for `--grammar-spotlight-duration` (3s), then it settles (no ring) and calls `on
 `prefers-reduced-motion: reduce` keeps the static ring for the same time with no pulse. The ring is an outline and a box-shadow, so it
 takes no layout space. The frame is an inline-block hugging the target (a block with `isBlock`); `shape` is `"rounded"` (default),
 `"pill"` or `"circle"`, matching the target. Do not draw it with outline utilities in the app.
-`AvatarButton size="floating"` is the 56px launcher for a floating assistant (elevated shadow); `status={{ tone, label }}` draws a
+`Avatar size="lg" onPress={...}` is the 56px launcher for a floating assistant; `status={{ tone, label }}` draws a
 StatusDot badge on a surface ring at the top end corner (mirrored in RTL), and `label` is the button's accessible description.
 
 `DataTable.getCellInteraction(row, columnId)` optionally supplies `onAction`, `onDragOver`,
@@ -569,7 +569,7 @@ defines the native loading and caption behaviour.
 `thumbIcon` / `selectedThumbIcon` for a glyph inside the thumb, so a sun/moon theme switch is
 `<Switch kind="toggle" label="Dark mode" isLabelHidden thumbIcon={Sun} selectedThumbIcon={Moon} />`.
 
-`Switch kind="toggle"` (`size="control"`) and `Avatar` / `AvatarButton size="control"` share the control height (2.75rem, the
+`Switch kind="toggle"` (`size="control"`) and `Avatar` (`onPress`, via `PlainPressable size="control"`) share the control height (2.75rem, the
 IconButton of a bar), so a language button, a theme switch, a bell and an avatar line up at one height; `Switch
 isLabelHidden` keeps its label as the accessible name and draws nothing. `WorkspaceShell viewport="fixed"` is one
 viewport tall (`100dvh`) with the header on top and the navigation and primary regions scrolling on their own, so an
@@ -580,13 +580,13 @@ reuses the shared overlay contract, so optional `isOpen` / `onOpenChange` remain
 coordinated client interactions. The opener is the Drawer's own trigger, which owns activation,
 dismissal and focus return.
 
-`AvatarButton` is a circle-only avatar that is a pressable without a button look (no padding, background, border or
+`Avatar` with `onPress` is a circle-only avatar that is a pressable without a button look (no padding, background, border or
 shape in any state, no hover effect, a zoom-out on press, a focus ring, and no zoom under
 `prefers-reduced-motion`; an account-menu trigger) and `IdentityLockup` a mark beside a title and a muted subtitle with no caret (a workspace
 switcher trigger). Both work as the `trigger` of `DropdownMenu` and `Popover`. `IdentityLockup`'s uploaded mark has a transparent box; without an image it uses Avatar's initials. The mark is an uncropped square by default (`markShape="rounded"` opts in to a
 corner) and `Avatar` takes `shape="square" | "rounded"`.
 
-Personal avatars are circles. `Avatar`, `AvatarButton` and each `AvatarGroup` member draw two
+Personal avatars are circles. `Avatar` and each `AvatarGroup` member draw two
 initials whenever `src` is absent, drawn by DiceBear's Initials style (the potted-plant Sprouts style is gone), generated locally by `@dicebear/core` with the
 pinned `@dicebear/styles` Initials style (CC0): nothing is fetched and no name leaves the page; the SVG carries no dicebear.com URL. THE INITIALS
 RULE: the first letter of the first word plus the first letter of the last word, uppercased with
@@ -598,10 +598,10 @@ is a solid colour from the style's `backgroundColor` list, which Grammar fills w
 in light and the dark success, warning and danger, `--foreground`); a hash of `seed` (the stable member or agent id, so a rename keeps the colour), else the name, picks
 one, and the style draws white or black letters, at least 4.5:1 on every entry. The same seed is always the same colour.
 An uploaded `src` overrides the initials, which stay under it while it loads. The round crop and the size ramp are the Avatar's. Images have `alt=""`; the avatar shell carries its name, or `isDecorative`
-hides it beside a visible name. `AvatarButton` names the button and keeps its inner avatar
+hides it beside a visible name. With `onPress`, `Avatar` names the button and keeps its inner avatar
 decorative.
 
-`kind="person" | "agent"` defaults to `person` on `Avatar`, `AvatarButton` and `AvatarGroup` items.
+`kind="person" | "agent"` defaults to `person` on `Avatar` and `AvatarGroup` items.
 Agent names are free text and use the same initials rule. An agent's avatar is initials only, like a person's
 (no AI pill on the avatar); `kind="agent"` only names it `Name (AI)` for assistive technology.
 The visible "AI" is the small neutral Chip that follows the NAME: `AgentName` (`isAgent`, `agentLabel` default `AI`), placed
@@ -617,7 +617,7 @@ The package requires Node 22 or newer.
 
 ```tsx
 <Avatar name={user.name} seed={user.id} isDecorative />
-<AvatarButton name={user.name} seed={user.id} src={user.avatarUrl} />
+<Avatar name={user.name} seed={user.id} src={user.avatarUrl} onPress={openAccount} />
 <Avatar name="Thao Van Mkt" seed="agent-1" kind="agent" />
 <AvatarGroup label="Team" items={members.map(user => ({ id: user.id, name: user.name, seed: user.id }))}
   overflowLabel={count => `${count} more members`} />

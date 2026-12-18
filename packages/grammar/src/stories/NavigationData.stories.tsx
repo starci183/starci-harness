@@ -114,10 +114,10 @@ export const PlainPressable: Story = {
   render: () => (
     <Matrix>
       <State label="Avatar button (round, 40px, press zoom-out, no hover)">
-        <G.AvatarButton name="Alex Morgan" seed="user-alex" onPress={() => undefined} />
-        <G.AvatarButton name="Sam Lee" seed="user-sam" src={placeholderImage('S', 200)} onPress={() => undefined} />
-        <G.AvatarButton name="Robin Park" onPress={() => undefined} />
-        <G.AvatarButton name={"Th\u1ea3o V\u00e2n Mkt"} kind="agent" seed="agent-marketing" onPress={() => undefined} />
+        <G.Avatar name="Alex Morgan" seed="user-alex" onPress={() => undefined} />
+        <G.Avatar name="Sam Lee" seed="user-sam" src={placeholderImage('S', 200)} onPress={() => undefined} />
+        <G.Avatar name="Robin Park" onPress={() => undefined} />
+        <G.Avatar name={"Th\u1ea3o V\u00e2n Mkt"} kind="agent" seed="agent-marketing" onPress={() => undefined} />
       </State>
       <State label="Identity lockup (no caret)">
         <G.IdentityLockup title="Hakuen" subtitle="Owner" onPress={() => undefined} />

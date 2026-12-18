@@ -69,11 +69,11 @@ const Controls = () => {
                     <G.AddChip label="Thêm cách bắt đầu" onPress={noop} />
                 </Row>
             </State>
-            <State label="Press targets: RowExpander, AvatarButton md and sm, compact Switch (40 targets)" direction="column">
+            <State label="Press targets: RowExpander, interactive Avatar md and sm, compact Switch (40 targets)" direction="column">
                 <Row name="targets">
                     <G.RowExpander isExpanded={open} label="Xem chi tiết" onExpandedChange={setOpen} />
-                    <G.AvatarButton name="Alex Morgan" />
-                    <G.AvatarButton name="Alex Morgan" size="sm" />
+                    <G.Avatar name="Alex Morgan" onPress={() => undefined} />
+                    <G.Avatar name="Alex Morgan" size="sm" onPress={() => undefined} />
                     <G.Switch label="Bật" isLabelHidden kind="compact" />
                 </Row>
             </State>

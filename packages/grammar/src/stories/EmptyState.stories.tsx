@@ -126,7 +126,7 @@ const CentredShell = ({ globals, page }: { readonly globals: Readonly<Record<str
     <G.StaticsProvider baseUrl="/media">
       <G.WorkspaceShell
         viewport="fixed"
-        header={<G.TopBar position="static" brand={<G.IdentityLockup title="Studio" subtitle="Owner" />} actions={<G.AvatarButton name="Alex Morgan" size="md" />} />}
+        header={<G.TopBar position="static" brand={<G.IdentityLockup title="Studio" subtitle="Owner" />} actions={<G.Avatar name="Alex Morgan" size="md" onPress={() => undefined} />} />}
         navigation={<G.Sidebar label="Workspace" groups={CENTRED_GROUPS} selectedKey="leads" />}
         navigationLabel="Workspace navigation"
         navigationTrack="intrinsic"

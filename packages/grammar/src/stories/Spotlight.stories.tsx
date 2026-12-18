@@ -5,7 +5,7 @@ import { Matrix, State } from "./fixtures.js"
 
 /*
  * Spotlight rings its target with the accent for the spotlight duration (3s), pulsing softly, then settles and calls `onEnd`.
- * AvatarButton `size="floating"` is the 56px launcher with an optional StatusDot badge at the top end corner.
+ * Interactive `Avatar` (`size="lg"` 56px, `onPress`) supports an optional StatusDot badge at the top end corner.
  */
 
 const meta: Meta = { title: "Navigation & Data/Spotlight" }
@@ -18,7 +18,7 @@ const Replay = ({ shape = "rounded", isBlock = false }: { readonly shape?: G.Spo
   return (
     <G.Cluster gap="inline">
       <G.Spotlight isActive={isActive} shape={shape} isBlock={isBlock} onEnd={() => { setIsActive(false); setEnded((count) => count + 1) }}>
-        {shape === "circle" ? <G.AvatarButton name="Alex Morgan" /> : <G.Button variant="primary">Start here</G.Button>}
+        {shape === "circle" ? <G.Avatar name="Alex Morgan" onPress={() => undefined} /> : <G.Button variant="primary">Start here</G.Button>}
       </G.Spotlight>
       <G.Button variant="border" onPress={() => setIsActive(true)}>{`Point again (ended ${ended}x)`}</G.Button>
     </G.Cluster>
@@ -46,18 +46,18 @@ export const SpotlightStates: Story = {
   ),
 }
 
-export const AvatarButtonFloating: Story = {
+export const AvatarLauncher: Story = {
   render: () => (
     <Matrix>
-      <State label="Floating launcher, 56px, no status">
-        <G.AvatarButton name="Assistant" kind="agent" seed="assistant" size="floating" onPress={() => undefined} />
+      <State label="Launcher, 56px, no status">
+        <G.Avatar name="Assistant" kind="agent" seed="assistant" size="lg" onPress={() => undefined} />
       </State>
       <State label="With status (success badge at the top end corner; its label describes the button)">
-        <G.AvatarButton name="Assistant" kind="agent" seed="assistant" size="floating" status={{ tone: "success", label: "Online" }} onPress={() => undefined} />
-        <G.AvatarButton name="Assistant" kind="agent" seed="assistant" size="floating" status={{ tone: "warning", label: "2 suggestions waiting" }} onPress={() => undefined} />
+        <G.Avatar name="Assistant" kind="agent" seed="assistant" size="lg" status={{ tone: "success", label: "Online" }} onPress={() => undefined} />
+        <G.Avatar name="Assistant" kind="agent" seed="assistant" size="lg" status={{ tone: "warning", label: "2 suggestions waiting" }} onPress={() => undefined} />
       </State>
       <State label="Spotlighted launcher">
-        <G.Spotlight isActive shape="circle"><G.AvatarButton name="Assistant" kind="agent" seed="assistant" size="floating" status={{ tone: "accent", label: "New" }} onPress={() => undefined} /></G.Spotlight>
+        <G.Spotlight isActive shape="circle"><G.Avatar name="Assistant" kind="agent" seed="assistant" size="lg" status={{ tone: "accent", label: "New" }} onPress={() => undefined} /></G.Spotlight>
       </State>
     </Matrix>
   ),

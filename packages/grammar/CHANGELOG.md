@@ -105,6 +105,9 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.83 - 2026-12-18
 
 - Moved the Button pill border-radius rule from `core/styles.css` into `common/styles.css` (Decision 3), deleted 5 dead CSS variables in `core/styles.css`, fixed `ramps.css` corner comments and `core/ext/markdown/styles.css` header drift, and updated `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE` to `--info-soft` / `--info-soft-foreground` (Decision 2) alongside the README accent-vs-meaning tones section.
+## 0.65.0 - 2026-12-18
+
+- Merged `AvatarButton` into `Avatar` (Q06=B, Law 1): `Avatar` now accepts optional interactive facts `onPress`, `isDisabled`, and `status` (`AvatarStatus`), wrapping itself in a circle `PlainPressable` (`size="control"`) when `onPress` is provided and drawing the top-end status dot when `status` is set. Deleted `AvatarButton` and its exports with zero interim aliases.
 
 ## 0.64.85 - 2026-12-18
 

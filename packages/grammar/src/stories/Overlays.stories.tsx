@@ -366,7 +366,7 @@ const AvatarMenuDemo = () => {
       <G.DropdownMenu
         defaultOpen
         placement="bottom end"
-        trigger={<G.AvatarButton name="Alex Morgan" />}
+        trigger={<G.Avatar name="Alex Morgan" onPress={() => undefined} />}
         entries={[
           {
             kind: 'section',
@@ -407,7 +407,7 @@ const SwitchMenuDemo = () => {
       <G.DropdownMenu
         defaultOpen
         placement="bottom end"
-        trigger={<G.AvatarButton name="Alex Morgan" />}
+        trigger={<G.Avatar name="Alex Morgan" onPress={() => undefined} />}
         entries={[
           {
             kind: 'section',

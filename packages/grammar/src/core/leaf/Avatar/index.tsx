@@ -2,10 +2,13 @@
 
 import { withRegionLoading } from "../../regionScope.js"
 import { Avatar as HeroAvatar } from "@heroui/react"
-import { createElement, isValidElement, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react"
+import { createElement, isValidElement, useEffect, useId, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react"
 import { avatarDataUri } from "./dicebear.js"
 import { avatarHue, avatarInitials } from "./identity.js"
+import { PlainPressable } from "../../PlainPressable.js"
+import { navigationClassName } from "../../navigationClassNames.js"
 import { Skeleton } from "../Skeleton/index.js"
+import { StatusDotMark, type StatusDotTone } from "../StatusDot/index.js"
 import type { IconSource } from "../Icon/index.js"
 import type { NoChildren } from "../../tier.js"
 import { isToneSlot, toneSlotStyle, type ToneSlot } from "../../toneSlot.js"
@@ -36,6 +39,12 @@ export type AvatarShape = "circle" | "square" | "rounded"
  * mailbox no brand names.
  */
 export type AvatarChannel = keyof typeof CHANNEL_LOGOS | "email"
+
+/** Live status drawn as a dot badge at the avatar's top end corner; `label` describes the status in words. */
+export type AvatarStatus = {
+    readonly tone: StatusDotTone
+    readonly label: string
+}
 
 /** The vendor size each step stands on; the sheet draws `sm` at 24px (`--grammar-avatar-sm-size`), `md` at 40px (`--grammar-avatar-md-size`) and `lg` at 56px (`--grammar-avatar-lg-size`). */
 export const vendorAvatarSize = (size: AvatarSize): "sm" | "md" | "lg" => size
@@ -74,6 +83,12 @@ export type AvatarProps = NoChildren & {
     readonly channel?: AvatarChannel
     /** The channel's name in the app's language ("Email", "Tin nhắn Zalo"); the brand's name when omitted. Only with `channel`. */
     readonly channelLabel?: string
+    /** Live status dot badge at the avatar's top end corner (mirrored in RTL) on a surface ring; `label` describes the avatar/control. */
+    readonly status?: AvatarStatus
+    /** When present, the avatar acts as an interactive pressable control (`PlainPressable` circle, 40px control touch target; `name` labels the button). */
+    readonly onPress?: () => void
+    /** Disables the pressable control when `onPress` is provided. */
+    readonly isDisabled?: boolean
     /** Unresolved identity: an unnamed Skeleton; the owner carries aria-busy (STATE-8). */
     readonly isLoading?: boolean
 }
@@ -245,7 +260,8 @@ export const AvatarChannelBadge = ({ channel, label }: { readonly channel: Avata
     )
 }
 
-const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = "md", shape = "circle", isDecorative = false, isCurrent = false, tone = "default", channel, channelLabel, isLoading = false }: AvatarProps) => {
+const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = "md", shape = "circle", isDecorative = false, isCurrent = false, tone = "default", channel, channelLabel, status, onPress, isDisabled, isLoading = false }: AvatarProps) => {
+    const statusId = useId()
     const avatarClassName = "starci-core-avatar"
     const group = useAvatarGroupContext()
     const { plate, style } = avatarToneProps(tone)
@@ -258,8 +274,10 @@ const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = 
             <Skeleton shape="circle" size={size === "lg" ? "md" : size} />
         </span>
     )
+    const isInteractive = onPress !== undefined
+    const hasStatus = status !== undefined
     const avatar = (
-        <HeroAvatar {...avatarA11yProps(name, isDecorative, kind)} className={avatarClassName}
+        <HeroAvatar {...avatarA11yProps(name, isInteractive || isDecorative, kind)} className={avatarClassName}
             data-component="Avatar" data-contract="A11Y-2" data-tier="leaf" data-grammar-avatar-size={size}
             data-grammar-avatar-shape={shape} data-grammar-avatar-kind={kind} data-grammar-current={isCurrent ? "true" : "false"}
             data-grammar-avatar-tone={plate}
@@ -270,11 +288,29 @@ const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = 
             {avatarParts(name, src, fallback, seed, plate, mark)}
         </HeroAvatar>
     )
-    if (channel === undefined) return avatar
+    const core = isInteractive ? (
+        <PlainPressable
+            aria-label={avatarAccessibleName(name, kind)}
+            shape="circle"
+            size="control"
+            {...(hasStatus ? { "aria-describedby": statusId } : {})}
+            onPress={onPress}
+            {...(isDisabled === undefined ? {} : { isDisabled })}
+        >
+            {avatar}
+        </PlainPressable>
+    ) : avatar
+    if (channel === undefined && !hasStatus) return core
     return (
         <span className="starci-core-avatar-badged" data-grammar-avatar-size={size} data-grammar-avatar-badged="true">
-            {avatar}
-            <AvatarChannelBadge channel={channel} {...(channelLabel === undefined ? {} : { label: channelLabel })} />
+            {core}
+            {channel === undefined ? null : <AvatarChannelBadge channel={channel} {...(channelLabel === undefined ? {} : { label: channelLabel })} />}
+            {hasStatus ? (
+                <span className="starci-core-avatar-status" data-grammar-avatar-status="true">
+                    <StatusDotMark tone={status.tone} />
+                    <span id={statusId} className={navigationClassName("starci-core-nav-visually-hidden")}>{status.label}</span>
+                </span>
+            ) : null}
         </span>
     )
 }

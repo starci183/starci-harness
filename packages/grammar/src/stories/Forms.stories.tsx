@@ -419,7 +419,7 @@ export const Switch: Story = {
       </State>
       <State label="Control height (2.5rem, 40px), label hidden but accessible">
         <G.Switch label="Dark mode" isLabelHidden size="control" thumbIcon={SettingsGlyph} selectedThumbIcon={StarGlyph} />
-        <G.AvatarButton name="Alex Morgan" size="md" />
+        <G.Avatar name="Alex Morgan" size="md" onPress={() => undefined} />
         <G.IconButton source={SettingsGlyph} label="Settings" />
       </State>
       <State label="Invalid">
