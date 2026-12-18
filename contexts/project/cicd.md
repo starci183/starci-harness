@@ -229,9 +229,12 @@ The key sits under `devSync`, whose reader keeps keys it does not know, so a CLI
    version step recomputed against that dev (a version dev took meanwhile is never reused: dev at 1.0.1 makes the batch 1.0.2) and the generated
    contexts files regenerated. Then it gets the fast re-check of a lane landing (`recheckMoved` in `cli/src/core/lane/land-direct.ts`, the same
    function `lane gate --land` runs, never the whole gate again), and is pushed. A push refused because dev moved again repeats this,
-   `LAND_PUSH_TRIES` (3) pushes at most. A lane that no longer merges with the newest dev refuses `LANE_LAND_CONFLICT` naming the lane and its files.
-   The green group is reported `not-landed`, with the reason and that its gate was green, never dropped in silence. Each lane stays pushed for the
-   next batch once it has merged dev and passed `lane gate --push` again. Red splits the batch in halves, each on its own branch and gate, at most
+   `LAND_PUSH_TRIES` (3) pushes at most. A lane that no longer merges with the newest dev is dropped from that landing alone: its merge is aborted,
+   it is reported `conflict` with `LANE_LAND_CONFLICT`, the files git stopped on and that the gate was green, and the rest of the group is rebuilt
+   without it the same way (each lane merged with its trailer, the version step recomputed once by the pin raise over the lanes that stay, the
+   contexts regenerated), re-checked by `recheckMoved` and pushed. Only when every lane conflicts does nothing land: the group is reported
+   `not-landed` with `LANE_LAND_CONFLICT` naming each lane and its files, never dropped in silence. A dropped lane stays pushed for the next batch
+   once it has merged dev and passed `lane gate --push` again. Red splits the batch in halves, each on its own branch and gate, at most
    `maxParallelGates` at once, until each red is one lane: those are reported and not landed, the rest land. A parent red only together (both halves
    green) lands its first half and holds the second for the next batch; a gate with no verdict blames no lane. No check is dropped to make a batch pass.
 5. **Clean as it goes.** Each group's worktree is removed as soon as nothing needs it, never all at the end: a red or unjudged group right after its

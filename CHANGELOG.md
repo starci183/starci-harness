@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.273 - 2026-12-19
+
+- Fixed (h-lane-batch-conflict-drop-one): `lane batch --push --land` no longer lands nothing when one lane of a green group conflicts with a dev that moved while it gated (h-batch-9: 5/5 green, one `index.md` conflict, nothing landed). The rebuild on the new dev drops only the conflicting lanes, each reported `conflict` with `LANE_LAND_CONFLICT` and its files, rebuilds the rest (each lane merged with its `Landed-lane` trailer, one version step through `raisePins`, contexts regenerated), runs `recheckMoved` and pushes, within `LAND_PUSH_TRIES`. When every lane conflicts nothing lands, as before.
+
 ## 1.1.0-alpha.272 - 2026-12-19
 
 - Fixed (h-lane-batch-land-moved-dev): `lane batch --push --land` no longer discards a green batch when dev moves while it gates. It judged the move by `origin/dev` read after the gate, which any fetch on the machine had already moved, so it skipped the merge and the push failed `LANE_LAND_PUSH` (not a fast-forward; h-batch-4, h-batch-5). The move is now judged by ancestry; a moved dev rebuilds the group on it (each lane merged again with its `Landed-lane` trailer, the version step recomputed against the new dev, generated contexts regenerated), runs the re-check `lane gate --land` runs (`recheckMoved`, shared) and pushes, retrying a push dev refused because it moved again up to `LAND_PUSH_TRIES` (3). A lane that no longer merges refuses `LANE_LAND_CONFLICT` naming the lane, and the report says the gate was green.

@@ -36,6 +36,7 @@ import type { GroupGate, LaneCandidate, PackageAt, PackageBump, SkippedLane } fr
  *    branch and gate, at most maxParallelGates at once, until the failing lanes are isolated; they are reported and not landed, the rest land.
  *    When the land branch moved while the group gated, the group is rebuilt on its newest commit (the lanes merged again, the bump recomputed against it)
  *    and re-checked as a lane landing re-checks (`recheckMoved`), then pushed; a push refused because it moved again repeats that, LAND_PUSH_TRIES at most.
+ *    A lane that no longer merges with the moved land branch is dropped from that landing and reported LANE_LAND_CONFLICT with its files; the rest land.
  */
 
 /** The root of the starci-harness package this process runs (dist/core/lane/ is three levels below it). */
@@ -70,6 +71,8 @@ export interface BatchLaneOutcome {
     /** The commit of the land branch that carries the lane (its merge commit), once landed. */
     readonly sha?: string
     readonly detail?: string
+    /** The files git stopped on, for a lane that conflicts with the land branch. */
+    readonly files?: readonly string[]
     readonly cleanup?: string
 }
 
@@ -258,6 +261,8 @@ interface GroupLanded {
     readonly rechecked: boolean
     /** The group as it landed: rebuilt on the moved land branch (new merge commits, bumps against it) when it moved, else the group as gated. */
     readonly group: BatchGroup
+    /** The lanes of the gated group that no longer merged with the moved land branch: dropped from the landing, each with its files. */
+    readonly dropped: readonly LeftOutLane[]
 }
 
 /** The most pushes one green group's landing tries: a push refused because the land branch moved again is rebuilt, re-checked and pushed again, at most this often. */
@@ -267,31 +272,37 @@ export const LAND_PUSH_TRIES = 3
  * Rebuilds a green group on `base`, the land branch's newest commit, in its own batch worktree (no other checkout is touched): its branch starts again at
  * `base`, each lane is merged again (`integrate`: one merge commit per lane with its Landed-lane trailer), the version step is recomputed against `base`
  * (`bumpOnce`, so a version dev took meanwhile is never reused) and a harness tree's generated contexts files are regenerated as its gate did. A lane that
- * no longer merges refuses LANE_LAND_CONFLICT naming the lane and its files: the group stays green and unlanded, never discarded in silence.
+ * no longer merges is dropped from the landing (its merge aborted, the rest rebuilt without it) and returned with its files, to be reported
+ * LANE_LAND_CONFLICT; when no lane merges, it refuses LANE_LAND_CONFLICT naming each lane: the group stays green and unlanded, never discarded in silence.
  */
-const rebuildGroup = async (group: BatchGroup, base: string, into: string, say: (line: string) => void): Promise<BatchGroup> => {
+const rebuildGroup = async (group: BatchGroup, base: string, into: string, say: (line: string) => void): Promise<{ readonly group: BatchGroup; readonly dropped: readonly LeftOutLane[] }> => {
     const remote = `origin/${into}`
     const reset = await gitOut(group.worktree, ["reset", "-q", "--hard", base])
     if (!reset.ok) throw new Refusal("LANE_LAND_REBUILD", `git reset --hard ${base.slice(0, 10)} in ${group.worktree}: ${reset.err}`)
     const stamp = new Date().toISOString().replace(/[-:]/gu, "").replace(/\..*/u, "")
-    const names = group.lanes.map((each) => each.lane.lane)
     const done = await integrate(group.worktree, group.branch, into, group.lanes.map((each) => each.lane), stamp)
-    if (done.leftOut.length > 0) {
-        const lanes = done.leftOut.map((out) => `lane ${out.lane} (${out.detail})`).join("; ")
-        throw new Refusal("LANE_LAND_CONFLICT", `${remote} moved to ${base.slice(0, 10)} while ${group.branch} gated, and it conflicts with ${lanes}: the gate of ${group.branch} (${names.join(", ")}) was green but nothing landed; merge ${remote} into that lane, resolve, run lane gate --push on it, then lane batch again`)
+    const conflicts = done.leftOut.map((out) => `lane ${out.lane} (${out.detail})`).join("; ")
+    if (done.merged.length === 0) {
+        throw new Refusal("LANE_LAND_CONFLICT", `${remote} moved to ${base.slice(0, 10)} while ${group.branch} gated, and it conflicts with ${conflicts}: the gate of ${group.branch} (${group.lanes.map((each) => each.lane.lane).join(", ")}) was green but nothing landed; merge ${remote} into each lane, resolve, run lane gate --push on it, then lane batch again`)
     }
-    const bumps = await bumpOnce(group.worktree, base, group.branch, names)
+    if (done.leftOut.length > 0) say(`${group.branch}: ${remote} ${base.slice(0, 10)} conflicts with ${conflicts}: dropped from the landing, the rest rebuilt without it`)
+    const bumps = await bumpOnce(group.worktree, base, group.branch, done.merged.map((each) => each.lane.lane))
     await commitGenerated(group.worktree, say)
     say(`${group.branch} rebuilt on ${remote} ${base.slice(0, 10)}: ${String(done.merged.length)} lane merge(s)${bumps.length === 0 ? "" : `, ${bumps.map((bump) => `${bump.name} ${bump.from} -> ${bump.to}`).join(", ")}`}`)
-    return { ...group, lanes: done.merged, bumps }
+    return { group: { ...group, lanes: done.merged, bumps }, dropped: done.leftOut }
 }
+
+/** The report of a lane dropped from a green group's landing because the moved land branch conflicts with it. Pure. */
+const droppedDetail = (out: LeftOutLane, branch: string, remote: string): string =>
+    `LANE_LAND_CONFLICT: ${remote} moved while ${branch} gated and conflicts with lane ${out.lane} (${out.detail}): the gate was green, the lane was dropped from the landing and the rest landed; merge ${remote} into the lane, resolve, run lane gate --push on it, then lane batch again`
 
 /**
  * Lands a green group on `into` as it is, its merge commits kept (never squashed), under the dev lock: fetch; when the land branch's tip is not in the
  * group's history (it moved while the group gated: judged by ancestry, never by a remote ref read after the gate, which another fetch may already have
  * moved), the group is rebuilt on it (`rebuildGroup`) and re-checked as a lane landing re-checks (`recheckMoved`); then the tip is pushed, a fast-forward,
- * never forced. A push refused because the land branch moved again goes round once more, LAND_PUSH_TRIES pushes at most. Refuses LANE_LAND_CONFLICT (the
- * lane named), LANE_LAND_RED and LANE_LAND_PUSH as a lane landing does; the lock is released in every case.
+ * never forced. A push refused because the land branch moved again goes round once more, LAND_PUSH_TRIES pushes at most. A lane the rebuild drops
+ * (it conflicts with the moved land branch) is returned in `dropped`; the rest land. Refuses LANE_LAND_CONFLICT when every lane conflicts,
+ * LANE_LAND_RED and LANE_LAND_PUSH as a lane landing does; the lock is released in every case.
  */
 const landGroup = async (gated: BatchGroup, given: { readonly dir: string; readonly into: string; readonly profile: LandProfileName; readonly say: (line: string) => void }, deps: LandDeps): Promise<GroupLanded> => {
     const { into, say } = given
@@ -301,6 +312,7 @@ const landGroup = async (gated: BatchGroup, given: { readonly dir: string; reado
     try {
         let group = gated
         let rechecked = false
+        const dropped: LeftOutLane[] = []
         for (let attempt = 1; ; attempt += 1) {
             const fetched = await gitOut(group.worktree, ["fetch", "-q", "origin"])
             if (!fetched.ok) throw new Refusal("LANE_LAND_FETCH", `git fetch origin: ${fetched.err}`)
@@ -311,14 +323,16 @@ const landGroup = async (gated: BatchGroup, given: { readonly dir: string; reado
             else {
                 const from = (await gitOut(group.worktree, ["merge-base", "HEAD", base])).out
                 say(`${into} moved since the gate of ${group.branch} (${from.slice(0, 10) || "none"} -> ${base.slice(0, 10)}): rebuilt on it, then the fast re-check of the merged tree`)
-                group = await rebuildGroup(group, base, into, say)
+                const rebuilt = await rebuildGroup(group, base, into, say)
+                group = rebuilt.group
+                dropped.push(...rebuilt.dropped)
                 await recheckMoved({ root: group.worktree, profile: given.profile, lane: group.branch, remote, base, fix: "fix it in the lane that breaks it, then run lane batch again", say }, deps)
                 rechecked = true
             }
             const sha = (await gitOut(group.worktree, ["rev-parse", "HEAD"])).out
             say(`landing ${group.branch} (${String(group.lanes.length)} lane(s), one merge commit each) as ${sha.slice(0, 10)} on ${remote} ${base.slice(0, 10)} (push ${String(attempt)} of ${String(LAND_PUSH_TRIES)})`)
             const pushed = await deps.push(group.worktree, given.profile, sha, into)
-            if (pushed.exitCode === 0) return { sha, base, rechecked, group }
+            if (pushed.exitCode === 0) return { sha, base, rechecked, group, dropped }
             const refused = `${pushed.stdout}\n${pushed.stderr}`.trim().split("\n").slice(-3).join(" ").slice(0, 400)
             const again = await gitOut(group.worktree, ["fetch", "-q", "origin"])
             const now = again.ok ? (await gitOut(group.worktree, ["rev-parse", "--verify", "-q", `${remote}^{commit}`])).out : ""
@@ -422,7 +436,7 @@ export const runLaneBatch = async (given: { readonly main: string; readonly dir:
         const first = await integrate(whole, name, into, given.lanes, stamp)
         for (const out of first.leftOut) {
             say(`${out.lane}: left out of ${name}: ${out.detail}`)
-            outcomes.push({ lane: out.lane, outcome: "conflict", batch: name, detail: out.detail })
+            outcomes.push({ lane: out.lane, outcome: "conflict", batch: name, detail: out.detail, files: out.files })
         }
         const mergeable = first.merged.map((each) => each.lane)
         const groupOf = async (lanes: readonly LaneCandidate[], path: string): Promise<BatchGroup | GroupGate> => {
@@ -475,6 +489,11 @@ export const runLaneBatch = async (given: { readonly main: string; readonly dir:
                 }
                 // A group rebuilt on a moved land branch lands with new merge commits and bumps: the statuses and the report name those.
                 groups.set(green.path, landed.group)
+                for (const out of landed.dropped) {
+                    const detail = droppedDetail(out, group.branch, `origin/${into}`)
+                    say(`${out.lane}: NOT landed: ${detail}`)
+                    outcomes.push({ lane: out.lane, outcome: "conflict", batch: group.branch, detail, files: out.files })
+                }
                 await afterLanding(landed.group, landed, { main, dir, into, profile: given.profile, say }, deps.land)
                 for (const each of landed.group.lanes) {
                     const cleanup = await deps.cleanup({ root: each.lane.path, lane: each.lane.lane, branch: each.lane.branch, laneSha: each.lane.head, dir, keep: given.keep })
