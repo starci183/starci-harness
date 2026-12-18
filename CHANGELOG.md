@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.270 - 2026-12-18
+
+- Fixed (h-lane-settings-keep-lanebatch): every CLI write of `.config/settings.yaml` (`devSync.local` of a dev publish, `vps add|set|remove`, `host up`'s adopted services) goes through one round-trip writer, `editSettings`: it sets only the key it owns in the file's own YAML document and keeps every other key, comment and order byte for byte. The writers re-serialised the whole file from the parsed object, so a key the running build's schema did not know was dropped (a dev publish by a CLI older than `devSync.laneBatch` erased that block) and every default was written into the file.
+
 ## 1.1.0-alpha.269 - 2026-12-18
 
 - Fixed (h-lane-batch-early-cleanup): `lane batch` removes each group's worktree as soon as nothing needs it instead of all of them after the last landing: a red or unjudged group right after its gate (its halves get worktrees of their own), a held green group once the search ends, a green group once it landed, did not land or was only gated. A red batch of five lanes that halves twice held seven full checkouts at once until the run ended; it now holds at most the groups still to gate or land. The final sweep still removes whatever an error leaves.

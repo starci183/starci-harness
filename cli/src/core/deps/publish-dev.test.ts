@@ -165,6 +165,28 @@ void test("devSync.local is written into an absent settings file, and a damaged 
     }
 })
 
+void test("writing devSync.local round-trips settings.yaml: laneBatch, comments, other keys and keys this build does not know stay byte-identical", () => {
+    const folder = mkdtempSync(join(tmpdir(), "starci-settings-"))
+    try {
+        const file = join(folder, ".config", "settings.yaml")
+        mkdirSync(join(folder, ".config"), { recursive: true })
+        const laneBatch = "  laneBatch:\n    enabled: true # owner turned it on\n    maxLanes: 6\n    maxParallelGates: 3\n"
+        const tail = "ciWatch:\n  notifySession: 0f2c-session\n"
+        writeFileSync(file, `# my own header\nschema: starci/machines\nmachines: {}\ndevSync:\n  afterLand: true\n  local:\n    - "@starci/hfs@6.17.9-dev.9"\n${laneBatch}  futureKey: kept\n${tail}`)
+        writeDevSyncLocal(file, ["@starci/grammar@0.55.1-dev.1"])
+        const after = readFileSync(file, "utf8")
+        assert.ok(after.includes(laneBatch), "laneBatch is byte-identical")
+        assert.ok(after.includes("  futureKey: kept\n"), "a devSync key this build's schema does not know is kept")
+        assert.ok(after.startsWith("# my own header\nschema: starci/machines\nmachines: {}\ndevSync:\n  afterLand: true\n"), "the header and the keys before stay as they were")
+        assert.ok(after.endsWith(tail))
+        assert.doesNotMatch(after, /debounceSeconds|landInto|stallMinutes/u, "no default is written into the file")
+        assert.deepEqual(loadDevSettings(file).devSync.local, ["@starci/grammar@0.55.1-dev.1"])
+        assert.deepEqual(loadDevSettings(file).devSync.laneBatch, { enabled: true, maxLanes: 6, maxParallelGates: 3 })
+    } finally {
+        rmSync(folder, { recursive: true, force: true })
+    }
+})
+
 void test("a failed package is reported and the rest of the line is published: only the packages that pin it are left out, the record stays and devSync.local keeps their old builds", async () => {
     const folder = mkdtempSync(join(tmpdir(), "starci-publish-dev-"))
     try {
