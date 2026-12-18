@@ -83,6 +83,15 @@
         text-decoration-line: none;
     }
 
+    /* Touch target floor on coarse pointers (A19-21): keeps text links >= 44px tall on touch devices without altering desktop inline prose. */
+    @media (pointer: coarse) {
+        .starci-core-link[data-grammar-link-content="text"] {
+            display: inline-flex;
+            min-block-size: var(--grammar-touch-size);
+            align-items: center;
+        }
+    }
+
     /* ---------- Breadcrumbs ---------- */
     .starci-core-breadcrumbs {
         min-width: 0;

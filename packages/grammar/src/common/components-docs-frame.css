@@ -1,0 +1,58 @@
+/*
+ * DOCS FRAME (A19-21): three-rail or two-rail documentation reading layout.
+ * The grid tracks follow from `data-grammar-docs-rails` (derived from which content slots are supplied):
+ * single-column reading order below 64rem, multi-column with sticky side rails from 64rem.
+ */
+@layer starci-grammar-common {
+    .starci-core-docs-frame {
+        container: grammar-docs / inline-size;
+        min-inline-size: 0;
+    }
+
+    .starci-core-docs-frame-grid {
+        display: grid;
+        min-inline-size: 0;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+        gap: var(--grammar-section-gap);
+    }
+
+    .starci-core-docs-frame-navigation,
+    .starci-core-docs-frame-article,
+    .starci-core-docs-frame-aside {
+        min-inline-size: 0;
+    }
+
+    .starci-core-docs-frame-navigation,
+    .starci-core-docs-frame-aside {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+    }
+
+    .starci-core-docs-frame-aside {
+        border-inline-start: var(--grammar-hairline) solid var(--separator);
+        padding-inline-start: var(--grammar-inset);
+    }
+
+    @container grammar-docs (min-width: 64rem) {
+        .starci-core-docs-frame[data-grammar-docs-rails="both"] > .starci-core-docs-frame-grid {
+            grid-template-columns: 13rem minmax(0, 1fr) 12rem;
+        }
+
+        .starci-core-docs-frame[data-grammar-docs-rails="navigation"] > .starci-core-docs-frame-grid {
+            grid-template-columns: 13rem minmax(0, 1fr);
+        }
+
+        .starci-core-docs-frame[data-grammar-docs-rails="aside"] > .starci-core-docs-frame-grid {
+            grid-template-columns: minmax(0, 1fr) 18rem;
+        }
+
+        .starci-core-docs-frame-navigation,
+        .starci-core-docs-frame-aside {
+            position: sticky;
+            inset-block-start: var(--grammar-section-gap);
+            align-self: start;
+        }
+    }
+}
