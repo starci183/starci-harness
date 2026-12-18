@@ -7,6 +7,7 @@ import { AgentName } from "../../leaf/AgentName/index.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { useId, type ReactNode } from "react"
 import { SurfaceNesting, assertNoSurfaceInSurface, useSurfaceHost } from "../../surfaceContext.js"
+import { useBentoContext } from "../../bentoContext.js"
 import { assertPresentationState, treatmentFor, type PresentationState } from "../../state.js"
 import type { CardHead, ItemMenu, TileData, TileGroundTone, WholeCardAction } from "../../surfaceCardData.js"
 import { VerticalScrollRegionPart } from "../VerticalScrollRegion/index.js"
@@ -196,6 +197,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
         ? <SurfaceCardTile data={props} headingId={headingId} headingLevel={headingLevel} isLoading={isLoading} isDisabled={disabled} />
         : <LoadingScope isLoading={isLoading}>{props.children}</LoadingScope>
 
+    const inBentoFeatured = useBentoContext()?.isFeatured === true
     const surface = (
         <Card.Content
             aria-label={labelled === undefined && !isTile ? accessibleName : undefined}
@@ -210,6 +212,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             data-grammar-state={state}
             data-grammar-treatment={stateTreatment.tone}
             data-grammar-surface-emphasis={emphasis}
+            data-grammar-in-bento-featured={inBentoFeatured ? "true" : undefined}
             {...(props.isHighlight === true ? {} : toneEdgeProps(props.tone))}
             data-grammar-surface-highlight={props.isHighlight === true ? highlightToneOf(props.tone) : undefined}
             data-grammar-surface-ground={groundTone}

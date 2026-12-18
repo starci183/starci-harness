@@ -1750,6 +1750,11 @@
         box-shadow: 0 0 0 var(--grammar-ring-width) color-mix(in oklab, var(--accent) 22%, transparent);
     }
 
+    /* Featured card inside a BentoCell (via BentoContext): SurfaceCard owns its featured edge. */
+    .starci-core-surface[data-grammar-in-bento-featured="true"] {
+        border-color: var(--accent);
+    }
+
     /*
      * THE HIGHLIGHT (SurfaceCard isHighlight, owner 2026-12-02): the one card on a page that waits on the reader. Its edge stays the neutral --border all
      * round; the only colour is one short solid streak in the tone's strong colour (--danger or --warning) travelling round the edge, one lap per

@@ -4,7 +4,8 @@ import * as G from '../common/index.js';
 import { Matrix, placeholderImage, State } from './fixtures.js';
 
 /**
- * A19-23: Generic asymmetric BentoGrid/BentoTile (frame), TierScale (composite), and MediaRow (frame).
+ * A19-23: Generic asymmetric BentoGrid/BentoCell (layout-only frame wrapping SurfaceCard, with BentoContext for featured),
+ * TierScale (composite), and MediaRow (frame).
  *
  * Rendered across Core and Offset Pop families, light and dark modes via the Storybook toolbar.
  */
@@ -15,60 +16,72 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-/** Asymmetric 6-column BentoGrid composing real Grammar parts (ProportionBar, Badge, Image, Link). */
+/** Asymmetric 6-column BentoGrid composing SurfaceCard inside layout-only BentoCell (with BentoContext for featured). */
 export const AsymmetricBentoGrid: Story = {
   render: () => (
     <Matrix maxWidth={1040}>
       <State label="6-column BentoGrid with 4 / 2 / 3 / 3 spans" direction="column">
         <G.BentoGrid label="Platform capabilities">
-          <G.BentoTile span={4} isFeatured>
-            <G.Stack gap="row">
-              <G.Badge tone="accent">Automated approvals</G.Badge>
-              <G.Heading level={3} scale="title">Every outbound action pauses for owner confirmation</G.Heading>
-              <G.Text tone="muted">
-                Rules route invoices, refunds, and customer messages through a single review queue with audit logs.
-              </G.Text>
-            </G.Stack>
-            <G.ProportionBar
-              label="Monthly workflow distribution"
-              empty={<G.Text tone="muted">No runs recorded this month.</G.Text>}
-              parts={[
-                { id: 'auto', label: 'Completed', value: 68, tone: 'success' },
-                { id: 'review', label: 'Awaiting approval', value: 24, tone: 'warning' },
-                { id: 'manual', label: 'Escalated', value: 8, tone: 'neutral' },
-              ]}
-            />
-          </G.BentoTile>
-          <G.BentoTile span={2}>
-            <G.Stack gap="row">
-              <G.Heading level={3} scale="title">Live throughput</G.Heading>
-              <G.Text role="figure" unit="runs/day">1,420</G.Text>
-              <G.Text role="caption" tone="muted">Measured across active workspaces over the past 30 days.</G.Text>
-            </G.Stack>
-          </G.BentoTile>
-          <G.BentoTile span={3}>
-            <G.Image src={placeholderImage('Operations console', 210)} alt="Operations console overview" ratio="16:9" fit="cover" />
-            <G.Stack gap="identity">
-              <G.Heading level={3} scale="title">Shared workspace memory</G.Heading>
-              <G.Text tone="muted">Policies, SOPs, and customer history stay indexed beside every run.</G.Text>
-            </G.Stack>
-          </G.BentoTile>
-          <G.BentoTile span={3}>
-            <G.Stack gap="row">
-              <G.Heading level={3} scale="title">Role-scoped credentials</G.Heading>
-              <G.Text tone="muted">Each connector runs with least-privilege tokens and automatic expiry alerts.</G.Text>
-              <G.Link href="#security" variant="head">Read security model</G.Link>
-            </G.Stack>
-          </G.BentoTile>
+          <G.BentoCell span={4} isFeatured>
+            <G.SurfaceCard ariaLabel="Automated approvals">
+              <G.Stack gap="row">
+                <G.Badge tone="accent">Automated approvals</G.Badge>
+                <G.Heading level={3} scale="title">Every outbound action pauses for owner confirmation</G.Heading>
+                <G.Text tone="muted">
+                  Rules route invoices, refunds, and customer messages through a single review queue with audit logs.
+                </G.Text>
+                <G.ProportionBar
+                  label="Monthly workflow distribution"
+                  empty={<G.Text tone="muted">No runs recorded this month.</G.Text>}
+                  parts={[
+                    { id: 'auto', label: 'Completed', value: 68, tone: 'success' },
+                    { id: 'review', label: 'Awaiting approval', value: 24, tone: 'warning' },
+                    { id: 'manual', label: 'Escalated', value: 8, tone: 'neutral' },
+                  ]}
+                />
+              </G.Stack>
+            </G.SurfaceCard>
+          </G.BentoCell>
+          <G.BentoCell span={2}>
+            <G.SurfaceCard ariaLabel="Live throughput">
+              <G.Stack gap="row">
+                <G.Heading level={3} scale="title">Live throughput</G.Heading>
+                <G.Text role="figure" unit="runs/day">1,420</G.Text>
+                <G.Text role="caption" tone="muted">Measured across active workspaces over the past 30 days.</G.Text>
+              </G.Stack>
+            </G.SurfaceCard>
+          </G.BentoCell>
+          <G.BentoCell span={3}>
+            <G.SurfaceCard ariaLabel="Shared workspace memory">
+              <G.Stack gap="row">
+                <G.Image src={placeholderImage('Operations console', 210)} alt="Operations console overview" ratio="16:9" fit="cover" />
+                <G.Stack gap="identity">
+                  <G.Heading level={3} scale="title">Shared workspace memory</G.Heading>
+                  <G.Text tone="muted">Policies, SOPs, and customer history stay indexed beside every run.</G.Text>
+                </G.Stack>
+              </G.Stack>
+            </G.SurfaceCard>
+          </G.BentoCell>
+          <G.BentoCell span={3}>
+            <G.SurfaceCard ariaLabel="Role-scoped credentials">
+              <G.Stack gap="row">
+                <G.Heading level={3} scale="title">Role-scoped credentials</G.Heading>
+                <G.Text tone="muted">Each connector runs with least-privilege tokens and automatic expiry alerts.</G.Text>
+                <G.Link href="#security" variant="head">Read security model</G.Link>
+              </G.Stack>
+            </G.SurfaceCard>
+          </G.BentoCell>
         </G.BentoGrid>
       </State>
     </Matrix>
   ),
   play: async ({ canvasElement }) => {
-    const tiles = canvasElement.querySelectorAll('[data-component="BentoTile"]');
-    await expect(tiles.length).toBe(4);
-    await expect(tiles[0]?.getAttribute('data-grammar-bento-span')).toBe('4');
-    await expect(tiles[0]?.getAttribute('data-grammar-bento-featured')).toBe('true');
+    const cells = canvasElement.querySelectorAll('[data-component="BentoCell"]');
+    await expect(cells.length).toBe(4);
+    await expect(cells[0]?.getAttribute('data-grammar-bento-span')).toBe('4');
+    await expect(cells[0]?.getAttribute('data-grammar-bento-featured')).toBe('true');
+    const featuredSurface = cells[0]?.querySelector('[data-grammar-in-bento-featured="true"]');
+    await expect(featuredSurface).not.toBeNull();
   },
 };
 

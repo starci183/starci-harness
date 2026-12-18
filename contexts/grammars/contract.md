@@ -696,6 +696,6 @@ and render paragraphs with `Text role="reading.body"` so no app overrides Markdo
 
 ### BentoGrid, TierScale and MediaRow
 
-- **`BentoGrid` + `BentoTile`** (frame): a 6-column container-responsive asymmetric grid where each tile declares its relative prominence (`span: 2 | 3 | 4 | 6`) and optional `isFeatured`, composing real Grammar parts inside.
+- **`BentoGrid` + `BentoCell`** (frame, layout only): a 6-column container-responsive asymmetric grid where each `BentoCell` declares its relative prominence (`span: 2 | 3 | 4 | 6`) and optional `isFeatured` (communicated via `BentoContext` so a nested `SurfaceCard` owns its featured edge in its own CSS section; `BentoCell` draws no card chrome).
 - **`TierScale`** (composite): an ordered `<ol>` scale of ranked levels (`kind="levels"`) or cumulative stepped rungs (`kind="ladder"`), where each rung carries a marker, title, description, and semantic state (`default`, `current` with `aria-current="step"`, or `tentative` dashed edge).
 - **`MediaRow`** (frame): pairs a `media` slot beside its copy (`children`) inside cards, panes or message frames, collapsing to a vertical stack below `24rem` container width.

@@ -1,9 +1,9 @@
 /*
- * Common anatomy for BentoGrid / BentoTile, TierScale, and MediaRow.
+ * Common anatomy for BentoGrid / BentoCell (layout only), TierScale, and MediaRow.
  * Every colour, radius, spacing step and type role reads Common tokens only.
  */
 @layer starci-grammar-common {
-    /* ---------- BentoGrid & BentoTile ---------- */
+    /* ---------- BentoGrid & BentoCell (layout only; SurfaceCard owns card chrome) ---------- */
     .starci-core-bento-container {
         container: starci-core-bento / inline-size;
         min-width: 0;
@@ -19,22 +19,14 @@
         gap: var(--grammar-row-gap);
     }
 
-    .starci-core-bento-tile {
+    .starci-core-bento-cell {
         display: flex;
         min-width: 0;
         flex-direction: column;
-        justify-content: space-between;
-        gap: var(--grammar-row-gap);
-        padding: var(--grammar-inset-card);
-        border: var(--grammar-border-edge);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface);
-        color: var(--foreground);
-        overflow: hidden;
     }
 
-    .starci-core-bento-tile[data-grammar-bento-featured="true"] {
-        border-color: var(--accent);
+    .starci-core-bento-cell > * {
+        flex: 1 1 auto;
     }
 
     @container starci-core-bento (min-width: 36rem) {
@@ -42,8 +34,8 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
-        .starci-core-bento-tile[data-grammar-bento-span="4"],
-        .starci-core-bento-tile[data-grammar-bento-span="6"] {
+        .starci-core-bento-cell[data-grammar-bento-span="4"],
+        .starci-core-bento-cell[data-grammar-bento-span="6"] {
             grid-column: span 2;
         }
     }
@@ -53,10 +45,10 @@
             grid-template-columns: repeat(6, minmax(0, 1fr));
         }
 
-        .starci-core-bento-tile[data-grammar-bento-span="2"] { grid-column: span 2; }
-        .starci-core-bento-tile[data-grammar-bento-span="3"] { grid-column: span 3; }
-        .starci-core-bento-tile[data-grammar-bento-span="4"] { grid-column: span 4; }
-        .starci-core-bento-tile[data-grammar-bento-span="6"] { grid-column: span 6; }
+        .starci-core-bento-cell[data-grammar-bento-span="2"] { grid-column: span 2; }
+        .starci-core-bento-cell[data-grammar-bento-span="3"] { grid-column: span 3; }
+        .starci-core-bento-cell[data-grammar-bento-span="4"] { grid-column: span 4; }
+        .starci-core-bento-cell[data-grammar-bento-span="6"] { grid-column: span 6; }
     }
 
     /* ---------- TierScale ---------- */

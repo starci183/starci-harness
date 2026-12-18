@@ -890,16 +890,16 @@ roles:
 
   - id: bento-grid
     ui: ui/components/layout.md
-    renderers: [BentoGrid, BentoTile]
+    renderers: [BentoGrid, BentoCell]
     vendorParity: []
-    slots: ["BentoGrid: children (BentoTile items), label", "BentoTile: children, span (2 | 3 | 4 | 6), isFeatured"]
+    slots: ["BentoGrid: children (BentoCell items), label", "BentoCell: children (SurfaceCard or frame), span (2 | 3 | 4 | 6), isFeatured (publishes BentoContext; SurfaceCard owns its featured edge)"]
     variants:
       span: { values: [2, 3, 4, 6], chosenBy: relative column prominence on the 6-column desktop grid, default: 2 }
-      isFeatured: { values: [false, true], chosenBy: whether this tile is the featured item of the grid, default: false }
+      isFeatured: { values: [false, true], chosenBy: whether this cell holds the featured item of the grid (communicated via BentoContext to SurfaceCard), default: false }
     sizes: "6-column desktop grid collapsing to 2-column tablet and 1-column mobile via container queries"
     states: [default, featured]
-    grammarMayChange: [tile surface, border and accent edge through tokens]
-    dna: [DNA-COMMON-BENTO-TILE-SURFACE]
+    grammarMayChange: [grid gap and responsive track breakpoints through tokens; SurfaceCard owns card chrome]
+    dna: [DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT]
     lint: [starci-grammar/tier-props]
 
   - id: tier-scale
@@ -2576,13 +2576,15 @@ mustKeep:
       law: "A long-form published Markdown (kind='article') reads Grammar's reading type ramp (--grammar-type-reading-body-size and --grammar-type-reading-title-size for h2) with no app-side `!` override."
       measure: { kind: style, select: '.starci-core-markdown-article[data-grammar-markdown-kind="article"]', checks: [{ metric: font-size, op: "=", value: { token: --grammar-type-reading-body-size } }, { metric: line-height, op: "=", value: { token: --grammar-type-reading-body-line } }] }
       owner: grammars/contract.md
-    - id: DNA-COMMON-BENTO-TILE-SURFACE
+    - id: DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT
       role: bento-grid
-      law: "Each BentoTile draws a bordered surface box using Grammar's surface corner radius role and card inset."
+      law: "BentoCell is layout-only (no card chrome) and publishes BentoContext when isFeatured; nested SurfaceCard owns its featured edge via data-grammar-in-bento-featured."
       measure:
-        kind: style
-        select: '[data-component="BentoTile"]'
-        checks: [{ metric: border-top-style, op: "=", value: solid }]
+        kind: attr
+        select: '[data-component="BentoCell"][data-grammar-bento-featured="true"] [data-grammar-in-bento-featured="true"]'
+        metric: data-grammar-in-bento-featured
+        op: "="
+        value: "true"
       owner: ui/components/layout.md
     - id: DNA-COMMON-TIER-SCALE-ORDERED
       role: tier-scale

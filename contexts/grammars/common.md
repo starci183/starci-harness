@@ -220,7 +220,7 @@ A grammar file lists only the shapes it composes differently.
 
 ## BentoGrid, TierScale and MediaRow
 
-- **`BentoGrid` + `BentoTile`** (`src/core/frame/BentoGrid/index.tsx`, `src/common/components-bento-scale.css`): 6-column container-responsive asymmetric grid (`span: 2 | 3 | 4 | 6`, `isFeatured?: boolean`). Collapses to 2 columns on tablet and 1 column on narrow containers.
+- **`BentoGrid` + `BentoCell`** (`src/core/frame/BentoGrid/index.tsx`, `src/core/bentoContext.tsx`, `src/common/components-bento-scale.css`): 6-column container-responsive asymmetric layout grid (`span: 2 | 3 | 4 | 6`, `isFeatured?: boolean`). `BentoCell` draws no card chrome and wraps `SurfaceCard`; featured cells publish `BentoContext` so `SurfaceCard` owns its featured edge. Collapses to 2 columns on tablet and 1 column on narrow containers.
 - **`TierScale`** (`src/core/composite/TierScale/index.tsx`): ordered `<ol>` scale of ranked levels (`kind="levels"`) or cumulative stepped rungs (`kind="ladder"`), with semantic rung states (`default`, `current`, `tentative`).
 - **`MediaRow`** (`src/core/frame/MediaRow/index.tsx`): pairs a `media` slot beside `children` (`mediaPosition?: "start" | "end"`), collapsing below `24rem` container width so it fits inside cards and message frames.
 

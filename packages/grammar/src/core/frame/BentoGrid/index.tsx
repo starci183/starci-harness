@@ -1,28 +1,38 @@
-import type { ReactNode } from "react"
+"use client"
 
-export type BentoTileSpan = 2 | 3 | 4 | 6
+import type { ReactNode } from "react"
+import { BentoContext, type BentoContextValue } from "../../bentoContext.js"
+
+export { BentoContext, type BentoContextValue } from "../../bentoContext.js"
+
+export type BentoCellSpan = 2 | 3 | 4 | 6
 
 export type BentoGridProps = {
-    /** `BentoTile` items arranged across the 6-column responsive bento grid. */
+    /** `BentoCell` layout items arranged across the 6-column responsive bento grid. */
     readonly children: ReactNode
-    /** Optional accessible name for the list of tiles. */
+    /** Optional accessible name for the list of cells. */
     readonly label?: string
 }
 
-export type BentoTileProps = {
-    /** Content of the tile (composed from Grammar components: media, headings, copy, links, charts). */
+export type BentoCellProps = {
+    /** A `SurfaceCard` (or other Grammar frame) placed in this grid cell. `BentoCell` draws no card chrome of its own. */
     readonly children: ReactNode
     /**
      * Column span across the 6-column desktop grid (`2` = one third, `3` = half, `4` = two thirds, `6` = full width).
      * Collapses cleanly to 2 columns on tablet and 1 column on narrow containers. Default `2`.
      */
-    readonly span?: BentoTileSpan
-    /** Whether this tile is the featured item of the grid. Default `false`. */
+    readonly span?: BentoCellSpan
+    /**
+     * Whether this cell holds the featured item of the grid. Default `false`.
+     * Published via `BentoContext` so a nested `SurfaceCard` owns its featured edge in its own CSS section.
+     */
     readonly isFeatured?: boolean
 }
 
+const FEATURED_CONTEXT: BentoContextValue = { isFeatured: true }
+
 /**
- * FRAME - `BentoGrid`: a 6-column responsive asymmetric grid whose `BentoTile` children declare their relative
+ * FRAME - `BentoGrid`: a 6-column responsive asymmetric layout grid whose `BentoCell` children declare their relative
  * column span (`2 | 3 | 4 | 6`). Collapses to 2 columns on medium containers and 1 column on narrow containers.
  */
 export const BentoGrid = ({ children, label }: BentoGridProps) => (
@@ -34,16 +44,18 @@ export const BentoGrid = ({ children, label }: BentoGridProps) => (
 )
 
 /**
- * FRAME - `BentoTile`: one cell inside a `BentoGrid`, owning its surface edge, corner radius and column span.
+ * FRAME - `BentoCell`: layout-only cell inside a `BentoGrid` owning column span and `BentoContext` (zero card chrome).
+ * Wrap a `SurfaceCard` inside `BentoCell`; when `isFeatured` is true, `SurfaceCard` reads `BentoContext` and draws
+ * its featured edge in its own CSS section.
  */
-export const BentoTile = ({ children, span = 2, isFeatured = false }: BentoTileProps) => (
+export const BentoCell = ({ children, span = 2, isFeatured = false }: BentoCellProps) => (
     <li
-        className="starci-core-bento-tile"
-        data-component="BentoTile"
+        className="starci-core-bento-cell"
+        data-component="BentoCell"
         data-tier="frame"
         data-grammar-bento-span={String(span)}
         {...(isFeatured ? { "data-grammar-bento-featured": "true" } : {})}
     >
-        {children}
+        {isFeatured ? <BentoContext.Provider value={FEATURED_CONTEXT}>{children}</BentoContext.Provider> : children}
     </li>
 )
