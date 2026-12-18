@@ -343,6 +343,14 @@ piece: it is a `SurfaceCard kind="tile"` with `poster.bleed`.
   `data-grammar-in-rail-layout`) and own their look in their own stylesheet sections with no look props (`band`,
   `line`, `divided`) and no parent-to-child descendant overrides.
 
+### Graph tile and avatar convergence
+
+Diagram logo chips (`LogoChip`) and edit chips in `core/ext/graph` compose `IconTile` directly; `MermaidDiagram`
+provides `DiagramChipContext` (`src/core/diagramChipContext.tsx`) so `IconTile` self-stamps
+`data-grammar-in-diagram` and owns its diagram chip sizing in its own CSS section while remaining round. Graph
+legend kind marks compose `StatusDotMark` instead of custom `[data-tile-tone]` swatches, and `FlowGraph` renders
+agent avatars at Grammar's own size ramp (`Avatar size="sm"`, 24px) with no external cropping wrapper.
+
 ### EntryFrame
 
 `EntryFrame` owns one full-height entry task. Its required `label` names the main landmark. Required named frame

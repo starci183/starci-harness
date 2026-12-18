@@ -184,7 +184,6 @@ const exitStyle = (at: { readonly x: number; readonly y: number } | undefined): 
 const nodeFlags = (data: FlowRfNode["data"]): Record<string, string | undefined> => ({
     "data-status": data.status,
     "data-tone": statusTone(data.status),
-    "data-tile-tone": data.tileTone,
     "data-kind": data.node.kind,
     "data-wait": data.status === "wait" ? data.node.wait?.kind : undefined,
     "data-selected": data.selected ? "true" : undefined,
@@ -267,7 +266,7 @@ const makeNodeTypes = (Link: ElementType | undefined): NodeTypes => {
             chips(node.chips),
             node.agent === undefined && node.agentName === undefined
                 ? null
-                : h("span", { key: "agent", className: "starci-graph-agent" }, node.agent === undefined ? null : h("span", { className: "starci-graph-agent-avatar", "aria-hidden": true }, node.agent), node.agentName === undefined ? null : h("span", { className: "starci-graph-agent-name" }, node.agentName)),
+                : h("span", { key: "agent", className: "starci-graph-agent" }, node.agent === undefined ? null : node.agent, node.agentName === undefined ? null : h("span", { className: "starci-graph-agent-name" }, node.agentName)),
         ]
         return h(
             "div",

@@ -2,7 +2,8 @@
 
 import { Background, EdgeLabelRenderer, Handle, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore, type Edge, type EdgeProps, type EdgeTypes, type Node, type NodeProps, type NodeTypes } from "@xyflow/react"
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode, type RefObject } from "react"
-import { Alert, Drawer, FencedCodeBlock, Icon, Skeleton, Text } from "../../../index.js"
+import { Alert, Drawer, FencedCodeBlock, IconTile, Skeleton, Text } from "../../../index.js"
+import { DiagramChipContext } from "../../../diagramChipContext.js"
 import { TablerPencil } from "../../../leaf/Icon/tabler.js"
 import type { NoChildren } from "../../../tier.js"
 import type { FlowLayout, SizedNode } from "../layout.js"
@@ -239,8 +240,8 @@ const ShapeNode = ({ data }: NodeProps<Node<ShapeData>>): ReactElement => {
                     </span>
                 ) : null}
                 {node.edit === true ? (
-                    <span className="starci-graph-diagram-chip starci-graph-diagram-edit" data-grammar-mermaid-edit="true" aria-hidden="true">
-                        <Icon source={TablerPencil} usage="text" />
+                    <span className="starci-graph-diagram-edit" data-grammar-mermaid-edit="true" aria-hidden="true">
+                        <IconTile source={TablerPencil} tone="accent" size="item" />
                     </span>
                 ) : null}
             </span>
@@ -864,9 +865,10 @@ const Canvas = ({ drawn, icons, own, label, words, height, scheme, themeRevision
             onKeyDown={onKeyDown}
             style={{ blockSize: height }}
         >
-            <span ref={probe} className="starci-graph-diagram-chip starci-graph-diagram-probe" aria-hidden="true" />
-            <span ref={plateProbe} className="starci-graph-diagram-chip starci-graph-diagram-probe" data-logo-fill="plate" aria-hidden="true" />
+            <span ref={probe} className="starci-graph-diagram-probe" aria-hidden="true" />
+            <span ref={plateProbe} className="starci-graph-diagram-probe" data-logo-fill="plate" aria-hidden="true" />
             <div className="starci-graph-canvas" role={drawingRole} aria-label={label}>
+                <DiagramChipContext.Provider value={true}>
                 <FocusContext.Provider value={graph === null ? null : focusApi}>
                     <ReactFlow
                         nodes={elements.nodes}
@@ -909,6 +911,7 @@ const Canvas = ({ drawn, icons, own, label, words, height, scheme, themeRevision
                         <OpenOnce drawing={drawn} />
                     </ReactFlow>
                 </FocusContext.Provider>
+                </DiagramChipContext.Provider>
             </div>
             {graph === null ? null : <NodeDrawer node={briefNode} data={briefData} words={words} onClose={() => setOpened(null)} />}
             <div className="starci-graph-diagram-controls">

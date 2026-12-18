@@ -33,7 +33,11 @@ to the caller:
   (`AiChat` via `ComposerContext`, `owner: src/core/composerContext.tsx`) signals `Textarea` to stamp
   `data-grammar-in-composer` and drop its outer field chrome in its own CSS section, and a framed-ground host
   (`Mascot` or media `Link` via `FramedGroundContext`, `owner: src/core/framedGroundContext.tsx`) signals `Image` to
-  stamp `data-grammar-in-framed-ground` and own its plate-less look in its own CSS section. The app
+  stamp `data-grammar-in-framed-ground` and own its plate-less look in its own CSS section. In graph
+  diagrams, `MermaidDiagram` provides `DiagramChipContext` (`owner: src/core/diagramChipContext.tsx`) so `IconTile`
+  self-stamps `data-grammar-in-diagram` and owns its diagram chip sizing without duplicate graph chip CSS, while
+  `FlowLegend` kind marks use `StatusDotMark` and `FlowGraph` agent avatars use Grammar's `sm` size ramp without
+  external cropping. The app
   omits these props; lint refuses a static one. Host contexts follow the same Law 7 pattern: `Footer` provides
   `LinkHostContext` (`src/core/linkHostContext.tsx`) so `Link` owns its directory and muted-footer ink/underline;
   `Badge` provides `ChipHostContext` (`src/core/hostContexts.tsx`) so `InlineStatus` inherits chip sizing;

@@ -9,6 +9,7 @@ import type { CustomTone } from "../../../common/tones.js"
 import { useCustomTone } from "../../useCustomTone.js"
 import { MARK_STATE_TONE, StatusGlyph, StatusTile, type MarkState } from "../../statusMark.js"
 import { useMarkerHost } from "../../markerContext.js"
+import { useInDiagramChip } from "../../diagramChipContext.js"
 import { isToneSlot, toneSlotStyle, type ToneSlot } from "../../toneSlot.js"
 import { StepHostContext } from "../../stepHostContext.js"
 
@@ -173,7 +174,18 @@ type IconTileStatus = IconTileShared & {
     readonly step?: never
 }
 
-export type IconTileProps = IconTileIdentity | IconTileStatus | IconTileActivity | IconTileStep
+/** An identity tile carrying custom artwork (for example a brand logo in a diagram) with no fallback icon source. */
+type IconTileArtwork = IconTileShared & {
+    readonly artwork: ReactNode
+    readonly source?: never
+    readonly image?: never
+    readonly progress?: never
+    readonly state?: never
+    readonly activity?: never
+    readonly step?: never
+}
+
+export type IconTileProps = IconTileIdentity | IconTileArtwork | IconTileStatus | IconTileActivity | IconTileStep
 
 /** The progress of a numbered step tile: the reader's current step, a done one, or one not reached yet. */
 export type StepProgress = "current" | "done" | "todo"
@@ -271,6 +283,7 @@ const IdentityTile = ({
     const showsArtwork = !isLoading && artwork != null
     const custom = useCustomTone(tone, SLOT_AND_BUILT_IN_TONES)
     const markerHost = useMarkerHost()
+    const inDiagram = useInDiagramChip()
     const toneRule = isLoading || showsArtwork ? undefined : (TONE_CONTRACT as Record<string, string | undefined>)[tone]
     const number = step === undefined ? undefined : stepNumber(step)
     // A step tile is one image to a screen reader: its name, never the bare numeral (a loading tile is hidden, as every tile is).
@@ -289,6 +302,7 @@ const IdentityTile = ({
             {...(look === undefined ? {} : { "data-grammar-activity": activity, "data-grammar-emphasis": look.emphasis, "data-grammar-motion": look.motion, "data-grammar-dimmed": look.isDimmed ? "true" : "false" })}
             data-size={number !== undefined ? stepSize : state === undefined ? size : size === "item" ? "item" : "row"}
             {...(markerHost === false ? {} : { "data-grammar-in-marker": "", "data-grammar-marker-host": markerHost })}
+            {...(inDiagram ? { "data-grammar-in-diagram": "" } : {})}
             data-artwork={showsArtwork ? "true" : "false"}
             {...(image === undefined ? {} : { "data-grammar-tile-image": "true" })}
             data-loading={isLoading ? "true" : "false"}

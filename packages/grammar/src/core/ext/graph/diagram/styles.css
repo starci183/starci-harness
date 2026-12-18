@@ -230,49 +230,38 @@
      * sets to the brand's hex when it keeps 3:1 on the chip (logoInk.ts), else the node's ink.
      */
     /*
-     * A logo chip stands outside a diagram too (owner 2026-11-28: the StarCi standard's tech stack row on the submit page): it carries its own size,
-     * mark and tint, the diagram's values, so a chip outside `.starci-graph-diagram` is not left without them (its svg had no size and vanished).
+     * Diagram chip sizing tokens read by IconTile[data-grammar-in-diagram] (A14-01, Law 7) and the hidden 1px contrast probe.
      */
-    :where(.starci-graph-diagram-chip) {
+    :where(.starci-graph-diagram-canvas, .starci-graph-diagram-icon, .starci-graph-diagram-probe) {
         --_graph-diagram-chip-size: 26px;
         --_graph-diagram-chip-mark: 18px;
         --_graph-diagram-chip-fill: color-mix(in oklab, var(--foreground) 5%, var(--surface));
+        --starci-graph-diagram-chip-size: var(--_graph-diagram-chip-size);
+        --starci-graph-diagram-chip-mark: var(--_graph-diagram-chip-mark);
+        --starci-graph-diagram-chip-fill: var(--_graph-diagram-chip-fill);
+        --starci-graph-diagram-plate-fill: var(--_graph-diagram-plate-fill, color-mix(in oklab, var(--foreground) 88%, var(--surface)));
     }
 
-    .starci-graph-diagram-chip {
+    .starci-graph-diagram-icon,
+    .starci-graph-diagram-edit {
         display: inline-flex;
         flex: none;
         align-items: center;
-        justify-content: center;
-        inline-size: var(--_graph-diagram-chip-size);
-        block-size: var(--_graph-diagram-chip-size);
-        color: var(--_graph-diagram-ink, var(--foreground));
-        background: var(--_graph-diagram-chip-fill);
-        border-radius: var(--grammar-radius-chip);
     }
 
-    /* Outside a diagram (a tech stack row, a list's line) the logo chip is round like every mark that rides a line (owner 2026-11-28: "logo… tròn"). */
-    .starci-graph-diagram-chip:not(.starci-graph-diagram .starci-graph-diagram-chip) { border-radius: var(--grammar-radius-pill); }
-
-    .starci-graph-diagram-chip > :is(img, svg, picture) {
-        inline-size: var(--_graph-diagram-chip-mark);
-        block-size: var(--_graph-diagram-chip-mark);
-    }
-
-    /* "The learner edits here" (`class O edit`): a pencil in the accent tint, no file name. */
-    .starci-graph-diagram-chip.starci-graph-diagram-edit {
-        color: var(--accent-soft-foreground);
-        background: var(--accent-soft);
-    }
-
-    /* The probe the canvas reads the chip's colour from: a chip nobody sees. */
-    .starci-graph-diagram-chip.starci-graph-diagram-probe {
+    /* The probe the canvas reads the chip's colour from: a hidden 1px element, never a visible chip. */
+    .starci-graph-diagram-probe {
         position: absolute;
         inset: 0 auto auto 0;
         inline-size: 1px;
         block-size: 1px;
+        background: var(--starci-graph-diagram-chip-fill);
         visibility: hidden;
         pointer-events: none;
+    }
+
+    .starci-graph-diagram-probe[data-logo-fill="plate"] {
+        background: var(--starci-graph-diagram-plate-fill);
     }
 
     /* A service's port (`O[orders :4001]`): a muted pill apart from the name, in the caption size. */
@@ -898,11 +887,6 @@
         line-height: var(--grammar-type-caption-line);
         background: var(--_graph-diagram-cache-lid);
         border-radius: var(--grammar-radius-pill);
-    }
-
-    /* A logo whose brand colour would vanish on the plain chip stands on the inverse plate, still in its brand colour (`logoPaint`). */
-    .starci-graph-diagram-chip[data-logo-fill="plate"] {
-        background: var(--_graph-diagram-plate-fill);
     }
 
     /* The frame of an architecture drawing (Docker on the learner's machine): a dashed line, no fill, its logo and name in the foreground, top left. */

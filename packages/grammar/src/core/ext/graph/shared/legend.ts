@@ -1,9 +1,13 @@
 import { Fragment, createElement as h, type ReactElement } from "react"
 import { InlineStatus, Text } from "../../../index.js"
+import { StatusDotMark, type StatusDotTone } from "../../../leaf/StatusDot/index.js"
 import { edgeClassName, edgeKindClassName, kindTone, markState, type EdgeStyle } from "./status.js"
 import { GRAPH_EDGE_KINDS, type FlowKindTones, type FlowLegendItem, type GraphEdgeKind } from "../types.js"
 
 const isKind = (value: string): value is GraphEdgeKind => (GRAPH_EDGE_KINDS as readonly string[]).includes(value)
+
+const legendDotTone = (tone: string): StatusDotTone =>
+    tone === "accent" || tone === "info" || tone === "success" || tone === "warning" || tone === "danger" ? tone : "neutral"
 
 export interface FlowLegendProps {
     readonly items: readonly FlowLegendItem[]
@@ -23,7 +27,7 @@ const swatch = (item: FlowLegendItem, kindTones: FlowKindTones | undefined): Rea
         )
     }
     if (item.kind === "loop") return h("span", { className: "starci-graph-legend-loop", "aria-hidden": true })
-    return h("span", { className: "starci-graph-legend-kind", "data-shape": item.shape, "data-tile-tone": item.kind === undefined ? "default" : kindTone(item.kind, kindTones), "aria-hidden": true })
+    return h(StatusDotMark, { tone: legendDotTone(item.kind === undefined ? "default" : kindTone(item.kind, kindTones)) })
 }
 
 /** The legend of a graph: a row of swatches (a step kind, a node state, a loop frame or an edge style) with the app's words. `FlowGraph` draws it under its canvas when it gets `legend`; inside a card, place it under the card. */

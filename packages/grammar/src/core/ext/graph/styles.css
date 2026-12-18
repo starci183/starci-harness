@@ -51,42 +51,6 @@
         --_graph-tone: color-mix(in oklab, var(--muted) 70%, var(--border));
     }
 
-    .starci-graph-node {
-        --_graph-tile-soft: var(--_graph-tone-soft);
-        --_graph-tile-ink: var(--_graph-tone-ink);
-    }
-
-    .starci-graph [data-tile-tone="accent"] {
-        --_graph-tile-soft: var(--accent-soft);
-        --_graph-tile-ink: var(--accent-soft-foreground);
-    }
-
-    .starci-graph [data-tile-tone="info"] {
-        --_graph-tile-soft: var(--_graph-info-soft);
-        --_graph-tile-ink: var(--_graph-info-ink);
-    }
-
-    .starci-graph [data-tile-tone="success"] {
-        --_graph-tile-soft: var(--success-soft);
-        --_graph-tile-ink: var(--success-soft-foreground);
-    }
-
-    .starci-graph [data-tile-tone="warning"] {
-        --_graph-tile-soft: var(--warning-soft);
-        --_graph-tile-ink: var(--warning-soft-foreground);
-    }
-
-    .starci-graph [data-tile-tone="danger"] {
-        --_graph-tile-soft: var(--danger-soft);
-        --_graph-tile-ink: var(--danger-soft-foreground);
-    }
-
-    .starci-graph [data-tile-tone="muted"],
-    .starci-graph [data-tile-tone="default"] {
-        --_graph-tile-soft: var(--default);
-        --_graph-tile-ink: var(--default-foreground);
-    }
-
     /* A flow node: 248 wide, radius 16, a status border, the soft shadow of the flow map. */
     .starci-graph-node,
     .starci-graph-entity {
@@ -222,20 +186,6 @@
         color: var(--muted);
         font-size: var(--grammar-type-label-field-size);
         line-height: var(--grammar-leading-xs);
-    }
-
-    .starci-graph-agent-avatar {
-        display: inline-flex;
-        flex: none;
-        overflow: hidden;
-        inline-size: 1rem;
-        block-size: 1rem;
-        border-radius: var(--grammar-radius-round);
-    }
-
-    .starci-graph-agent-avatar > * {
-        inline-size: 100%;
-        block-size: 100%;
     }
 
     /* A schema entity: a head like a flow node, then a row per field. */
