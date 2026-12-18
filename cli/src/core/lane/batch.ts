@@ -3,7 +3,7 @@ import { basename, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
-import { captureGit, gitOutcome as gitOut, isAncestor, mainCheckout, mergeOrAbort, nulPaths, repositoryRoot, trackedWorkChanges } from "../../shared/git.js"
+import { gitOutcome as gitOut, isAncestor, mainCheckout, mergeOrAbort, nulPaths, repositoryRoot, trackedWorkChanges } from "../../shared/git.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
 import { listPackages } from "../../shared/workspace.js"
@@ -13,6 +13,7 @@ import type { LandProfileName } from "../../harness/land-profile.js"
 import { devSyncForRepo, laneBatchOf, loadDevSettings, machinesFile } from "../../harness/machines.js"
 import type { LaneBatchSettings } from "../../harness/machines.js"
 import { cleanupLanded } from "../../harness/land-cleanup.js"
+import { removeWorktreeFolder } from "../../harness/land.js"
 import type { LandCleanup } from "../../harness/land-cleanup.js"
 import { pinnedManifest } from "../deps/publish-pins.js"
 import { realLandDeps } from "./land-direct.js"
@@ -143,14 +144,12 @@ export const integrate = async (worktree: string, batch: string, into: string, l
     const merged: MergedLane[] = []
     const leftOut: LeftOutLane[] = []
     for (const lane of lanes) {
-        const run = await gitOut(worktree, [...COMMIT, "merge", "--no-ff", "--no-edit", "-m", batchMergeMessage(stamp, batch, { lane: lane.lane, branch: lane.branch, sha: lane.head }, into), lane.head])
+        const run = await mergeOrAbort(worktree, lane.head, ["--no-ff", "-m", batchMergeMessage(stamp, batch, { lane: lane.lane, branch: lane.branch, sha: lane.head }, into)])
         if (run.ok) {
             merged.push({ lane, merge: (await gitOut(worktree, ["rev-parse", "HEAD"])).out })
             continue
         }
-        const files = (await gitOut(worktree, ["diff", "--name-only", "--diff-filter=U"])).out.split("\n").filter((file) => file !== "")
-        await gitOut(worktree, ["merge", "--abort"])
-        leftOut.push({ lane: lane.lane, files, detail: files.length > 0 ? `conflicts in ${files.join(", ")}` : `git merge: ${run.err.split("\n")[0] ?? ""}` })
+        leftOut.push({ lane: lane.lane, files: run.files, detail: run.files.length > 0 ? `conflicts in ${run.files.join(", ")}` : `git merge: ${run.err.split("\n")[0] ?? ""}` })
     }
     return { merged, leftOut }
 }
@@ -419,8 +418,8 @@ export const runLaneBatch = async (given: { readonly main: string; readonly dir:
     } finally {
         // The batch worktrees are this run's own: removed, their branches kept (a pushed batch branch stays on origin for inspection).
         for (const worktree of worktrees.toReversed()) {
-            const removed = await captureGit(["worktree", "remove", "--force", worktree], main)
-            if (removed.exitCode !== 0) say(`${worktree}: not removed (${removed.stderr.trim().split("\n")[0] ?? ""}); remove it with git worktree remove --force`)
+            const removed = await removeWorktreeFolder(main, worktree, false, [], true)
+            if (!removed.removed) say(`${worktree}: not removed (${removed.detail}); remove it with starci lane remove ${worktree} --execute`)
         }
     }
     const order = new Map(given.lanes.map((lane, index) => [lane.lane, index]))
