@@ -11,6 +11,7 @@ import type { NoChildren } from "../../tier.js"
 import { isToneSlot, toneSlotStyle, type ToneSlot } from "../../toneSlot.js"
 import { TablerMessageDots } from "../Icon/tabler.js"
 import { CHANNEL_LOGOS } from "./channelLogos.js"
+import { useAvatarGroupContext } from "../../avatarGroupContext.js"
 
 /**
  * The round-mark sizes (owner 2026-11-22: "giữ 2 size phổ biến 40 và 24 thôi, không có 32. 24 là size icon, avatargroup lúc này như icon, còn 40 là size phổ thông"):
@@ -246,11 +247,14 @@ export const AvatarChannelBadge = ({ channel, label }: { readonly channel: Avata
 
 const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = "md", shape = "circle", isDecorative = false, isCurrent = false, tone = "default", channel, channelLabel, isLoading = false }: AvatarProps) => {
     const avatarClassName = "starci-core-avatar"
+    const group = useAvatarGroupContext()
     const { plate, style } = avatarToneProps(tone)
     if (isLoading) return (
         <span aria-hidden="true" className={"starci-core-avatar starci-core-avatar-skeleton"}
             data-component="Avatar" data-contract="STATE-8" data-tier="leaf" data-grammar-avatar-size={size}
-            data-grammar-avatar-shape={shape} data-grammar-current="false" data-grammar-skeleton="true">
+            data-grammar-avatar-shape={shape} data-grammar-current="false" data-grammar-skeleton="true"
+            {...(group === undefined ? {} : { "data-grammar-in-avatar-group": group.layout })}
+            {...(group?.layout === "grid" ? { "data-grammar-cluster-slot": group.slot } : {})}>
             <Skeleton shape="circle" size={size === "lg" ? "md" : size} />
         </span>
     )
@@ -259,6 +263,8 @@ const AvatarInner = ({ name, src, seed, kind = "person", mark, fallback, size = 
             data-component="Avatar" data-contract="A11Y-2" data-tier="leaf" data-grammar-avatar-size={size}
             data-grammar-avatar-shape={shape} data-grammar-avatar-kind={kind} data-grammar-current={isCurrent ? "true" : "false"}
             data-grammar-avatar-tone={plate}
+            {...(group === undefined ? {} : { "data-grammar-in-avatar-group": group.layout })}
+            {...(group?.layout === "grid" ? { "data-grammar-cluster-slot": group.slot } : {})}
             {...(style === undefined ? {} : { style })}
             size={vendorAvatarSize(size)}>
             {avatarParts(name, src, fallback, seed, plate, mark)}

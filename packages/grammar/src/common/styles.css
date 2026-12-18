@@ -5815,7 +5815,7 @@
     }
 
     /* A ToneSlot (0.55.1): the app's own soft pair, { soft, ink } on two variables; a lone avatar, a row member or a grid tile alike. */
-    :is(.starci-core-avatar, .starci-core-avatar-group-member)[data-grammar-avatar-tone="slot"] [data-grammar-avatar-fallback="true"] {
+    .starci-core-avatar[data-grammar-avatar-tone="slot"] [data-grammar-avatar-fallback="true"] {
         display: grid;
         place-items: center;
         background: var(--grammar-tone-slot-soft);
@@ -6546,6 +6546,50 @@
         --avatar-size: var(--grammar-avatar-lg-size);
         inline-size: var(--grammar-avatar-lg-size);
         block-size: var(--grammar-avatar-lg-size);
+    }
+
+    /*
+     * Avatar inside an AvatarGroup grid cluster (via AvatarGroupContext): Avatar owns its own cluster ring,
+     * round clip, member box sizing and danger outline rather than AvatarGroup reaching into it.
+     */
+    .starci-core-avatar[data-grammar-in-avatar-group="grid"] {
+        position: absolute;
+        box-sizing: border-box;
+        inline-size: var(--starci-cluster-member) !important;
+        block-size: var(--starci-cluster-member) !important;
+        min-inline-size: 0;
+        min-block-size: 0;
+        aspect-ratio: 1 / 1;
+        border-radius: var(--grammar-radius-round) !important;
+        overflow: hidden;
+        font-size: inherit;
+        box-shadow: 0 0 0 var(--grammar-hairline) var(--background);
+    }
+
+    .starci-core-avatar[data-grammar-in-avatar-group="grid"][data-grammar-cluster-slot="whole"] {
+        inline-size: 100% !important;
+        block-size: 100% !important;
+        --starci-avatar-letters-size: calc(var(--starci-cluster-size) * var(--grammar-avatar-initials-ratio));
+        --starci-avatar-mark-size: calc(var(--starci-cluster-size) * var(--grammar-avatar-mark-ratio));
+    }
+
+    .starci-core-avatar[data-grammar-in-avatar-group="grid"][data-grammar-avatar-tone="danger"] {
+        outline: var(--grammar-ring-width) solid var(--danger);
+        outline-offset: 0;
+        z-index: 1;
+    }
+
+    .starci-core-avatar[data-grammar-in-avatar-group="grid"] > * {
+        border-radius: inherit;
+    }
+
+    .starci-core-avatar[data-grammar-in-avatar-group="grid"] [data-grammar-avatar-fallback] {
+        inline-size: 100%;
+        block-size: 100%;
+    }
+
+    .starci-core-avatar[data-grammar-in-avatar-group="grid"] img {
+        object-fit: cover;
     }
 
     .starci-core-avatar-skeleton[data-grammar-avatar-size] > * {

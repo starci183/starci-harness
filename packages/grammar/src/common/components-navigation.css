@@ -1231,16 +1231,14 @@
         position: relative;
         display: inline-flex;
         flex: none;
+        border-radius: var(--grammar-radius-round);
+        box-shadow: var(--overlay-shadow);
     }
 
     .starci-core-avatar-button-floating [data-component="Avatar"] {
         --avatar-size: var(--grammar-avatar-floating-size);
         inline-size: var(--grammar-avatar-floating-size);
         block-size: var(--grammar-avatar-floating-size);
-    }
-
-    .starci-core-avatar-button-floating [data-component="PlainPressable"] {
-        box-shadow: var(--overlay-shadow) !important;
     }
 
     .starci-core-avatar-button-status {
