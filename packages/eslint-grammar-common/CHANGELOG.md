@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.5 - 2026-12-18
+
+- Added `starci-grammar/no-hand-built-lookalike` at error level (including inside `Fragment` bodies): flags hand-built IconTile, Badge, Avatar, SurfaceCard, and Tabs lookalikes authored in TSX so apps compose Grammar components directly.
+
 ## 0.64.4 - 2026-12-18
 
 - Added `starci-grammar/no-component-reach` at error level (including inside `Fragment` bodies): flags Tailwind arbitrary descendant selectors (`[&_svg]`, `[&_*]`, `[&>*]`, `[&_[data-...]]`) and size/scale/position/stacking utilities (`size-*`, `w-*`, `h-*`, `aspect-*`, `scale-*`, `z-*`, `absolute`, `fixed`) reaching into or resizing Grammar components.
