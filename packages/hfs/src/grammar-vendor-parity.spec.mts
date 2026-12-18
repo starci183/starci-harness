@@ -195,6 +195,75 @@ test('lock-layer mirror declarations keep 100% parity strictness without wrapper
     ['stale'],
     '6. redundant override on a pure mirror lock is caught as stale',
   );
+
+  // 7. Gap A PASS: `--grammar-*` token aliasing a measured vendor token passes with 0 findings
+  assert.deepEqual(
+    judge({
+      text,
+      styles: [
+        { file: 'common/tokens.css', text: ':root { --grammar-radius-item: var(--radius-2xl); }' },
+        ...sheet('@layer starci-grammar-lock { [data-grammar-menu-item] { border-radius: var(--grammar-radius-item) !important; } }'),
+      ],
+    }),
+    [],
+    '7. Gap A: --grammar-* alias resolving to measured vendor token passes',
+  );
+
+  // 8. Gap A FAIL: `--grammar-*` token aliasing a non-matching value or foreign vendor token still fires RED `style:`
+  for (const badDef of ['4px', 'var(--radius-sm)']) {
+    assert.deepEqual(
+      rules(judge({
+        text,
+        styles: [
+          { file: 'common/tokens.css', text: `:root { --grammar-radius-bad: ${badDef}; }` },
+          ...sheet('@layer starci-grammar-lock { [data-grammar-menu-item] { border-radius: var(--grammar-radius-bad) !important; } }'),
+        ],
+      })),
+      ['style'],
+      `8. Gap A: --grammar-* alias resolving to ${badDef} is still red`,
+    );
+  }
+
+  // 9. Gap B PASS & FAIL: neutral keyword resets (`border-color: transparent`, `box-shadow: none`) pass when vendor uses them or paints absent default, while resetting a non-neutral vendor default (`rounded-2xl` -> `0`) stays RED `style:`
+  const synthRef = {
+    ...references,
+    dropdown: {
+      ...references.dropdown,
+      parts: {
+        ...references.dropdown.parts,
+        Item: { ...references.dropdown.parts.Item, paints: [...new Set([...references.dropdown.parts.Item.paints, 'border', 'shadow'])] },
+      },
+      css: {
+        ...references.dropdown.css,
+        rules: [
+          ...references.dropdown.css.rules,
+          { file: 'menu.css', selectors: ['.menu-item'], apply: ['border-transparent'], declarations: [], wraps: [] },
+        ],
+      },
+    },
+  };
+  const judgeSynth = (css: string) => parityFindings({
+    grammars: GRAMMARS,
+    references: synthRef,
+    manifest: manifest(row()),
+    sources: [{ file: DROPDOWN_FILE, text }],
+    styles: sheet(css),
+  });
+  assert.deepEqual(
+    judgeSynth('@layer starci-grammar-lock { [data-grammar-menu-item] { border-color: transparent !important; box-shadow: none !important; } }'),
+    [],
+    '9a. Gap B: border-transparent mirror and absent-shadow neutral reset pass',
+  );
+  assert.deepEqual(
+    rules(judgeSynth('@layer starci-grammar-lock { [data-grammar-menu-item] { border-radius: 0 !important; } }')),
+    ['style'],
+    '9b. Gap B: neutral reset cannot override a non-neutral vendor default (rounded-2xl)',
+  );
+  assert.deepEqual(
+    rules(judgeSynth('@layer starci-grammar-lock { [data-grammar-menu-item] { box-shadow: 0 2px 4px red !important; } }')),
+    ['style'],
+    '9c. Gap B: non-neutral shadow on absent vendor default stays red',
+  );
 });
 
 test('DNA arrangement never authorizes a paint override and canon entries belong in DNA', () => {

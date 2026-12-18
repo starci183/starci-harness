@@ -80,6 +80,14 @@ const ACCESSIBILITY_MEDIA = /forced-colors|prefers-contrast|pointer:\s*coarse/;
 const LOCK_LAYER = /^@layer\s+starci-grammar-lock(?:-|$)/;
 const IMPORTANT_SUFFIX = /\s*!important\s*$/i;
 const VAR_TOKEN_RE = /var\(\s*(--[a-z0-9-]+)\b/gi;
+/** Neutral no-op resets that preserve an absent vendor default when `vendorVal` has no measured rule for that family. */
+const NEUTRAL_LOCK_VALUES = new Set([
+  'background-color:transparent',
+  'border-color:transparent',
+  'border-radius:0',
+  'box-shadow:none',
+  'outline:none',
+]);
 const OVERRIDE_KINDS = ['slot', 'style', 'default', 'role'];
 const PARITY_MODES = ['strict', 'custom'];
 const overrideKey = (kind: string, target: string): string => `${kind}:${target}`;
@@ -272,6 +280,48 @@ function vendorDefaults(reference: Doc, part: string, family: string): Doc[] {
   });
 }
 
+/** Collect custom-property definitions (`--token: value`) from Grammar stylesheets so alias tokens (e.g. `--grammar-*`) resolve to their underlying vendor tokens without allowlists. */
+function customPropertyDefs(styles: readonly SourceText[]): Map<string, string[]> {
+  const defs = new Map<string, string[]>();
+  for (const { text } of styles) {
+    for (const rule of cssRules(text)) {
+      for (const entry of rule.declarations ?? []) {
+        const property = entry.property.trim().toLowerCase();
+        if (!property.startsWith('--')) continue;
+        const value = entry.value.replace(IMPORTANT_SUFFIX, '').trim().replaceAll(/\s+/g, ' ');
+        if (!value) continue;
+        const list = defs.get(property) ?? [];
+        if (!list.includes(value)) list.push(value);
+        defs.set(property, list);
+      }
+    }
+  }
+  return defs;
+}
+
+/** Resolve a custom property (following `var(--other)` chains) to the set of concrete vendor tokens or exact values it aliases. */
+function tokenMatchesVendor(
+  token: string,
+  property: string,
+  tokens: ReadonlySet<string>,
+  exactValues: ReadonlySet<string>,
+  defs: ReadonlyMap<string, readonly string[]>,
+  seen: ReadonlySet<string> = new Set(),
+): boolean {
+  const key = token.toLowerCase();
+  if (tokens.has(key)) return true;
+  if (seen.has(key)) return false;
+  const targets = defs.get(key);
+  if (!targets || targets.length === 0) return false;
+  const nextSeen = new Set(seen);
+  nextSeen.add(key);
+  return targets.some((raw) => {
+    if (exactValues.has(`${property}:${raw}`)) return true;
+    const refs = [...raw.matchAll(VAR_TOKEN_RE)].map((match) => match[1]!.toLowerCase());
+    return refs.length > 0 && refs.every((ref) => tokenMatchesVendor(ref, property, tokens, exactValues, defs, nextSeen));
+  });
+}
+
 /** Extract CSS custom property names and exact normalized values referenced by measured vendor declarations and `@apply` utilities. */
 function vendorMirrorTokens(vendorVal: readonly Doc[]): { tokens: Set<string>; exactValues: Set<string> } {
   const tokens = new Set<string>();
@@ -286,6 +336,9 @@ function vendorMirrorTokens(vendorVal: readonly Doc[]): { tokens: Set<string>; e
       const util = String(rawUtil).split(':').at(-1) ?? '';
       if (util === 'outline-none') exactValues.add('outline:none');
       else if (util === 'bg-transparent') exactValues.add('background-color:transparent');
+      else if (util === 'border-transparent') exactValues.add('border-color:transparent');
+      else if (util === 'shadow-none') exactValues.add('box-shadow:none');
+      else if (util === 'rounded-none') exactValues.add('border-radius:0');
       else if (util === 'bg-field') tokens.add('--field-background');
       else if (util.startsWith('bg-')) tokens.add(`--${util.slice(3)}`);
       else if (util.startsWith('border-')) tokens.add(`--${util.slice(7)}`);
@@ -306,13 +359,22 @@ function vendorMirrorTokens(vendorVal: readonly Doc[]): { tokens: Set<string>; e
 
 /**
  * True iff every declaration in `grammarVal` is an `!important` cascade lock whose stripped value
- * mathematically mirrors the vendor's measured default in `vendorVal` (zero allowlists).
+ * mathematically mirrors the vendor's measured default in `vendorVal` (zero allowlists), resolving
+ * Grammar custom-property aliases (e.g. `--grammar-*`) against the passed stylesheets.
  */
 function isVendorMirrorLock(
   grammarVal: { apply: string[]; declarations: { property: string; value: string }[]; wraps: string[] },
   vendorVal: readonly Doc[],
+  propDefs: ReadonlyMap<string, readonly string[]>,
 ): boolean {
-  if (grammarVal.apply.length > 0 || grammarVal.declarations.length === 0 || vendorVal.length === 0) return false;
+  if (grammarVal.apply.length > 0 || grammarVal.declarations.length === 0) return false;
+  if (vendorVal.length === 0) {
+    return grammarVal.declarations.every(({ property, value }) => {
+      if (!IMPORTANT_SUFFIX.test(value)) return false;
+      const clean = value.replace(IMPORTANT_SUFFIX, '').trim().replaceAll(/\s+/g, ' ');
+      return NEUTRAL_LOCK_VALUES.has(`${property}:${clean}`);
+    });
+  }
   const { tokens, exactValues } = vendorMirrorTokens(vendorVal);
   return grammarVal.declarations.every(({ property, value }) => {
     if (!IMPORTANT_SUFFIX.test(value)) return false;
@@ -320,12 +382,12 @@ function isVendorMirrorLock(
     if (exactValues.has(`${property}:${clean}`)) return true;
     const refs = [...clean.matchAll(VAR_TOKEN_RE)].map((match) => match[1]!.toLowerCase());
     if (refs.length === 0) return false;
-    return refs.every((token) => tokens.has(token));
+    return refs.every((token) => tokenMatchesVendor(token, property, tokens, exactValues, propDefs));
   });
 }
 
 /** The paint families Grammar CSS repaints on a vendor part through a stamp of the subject compound, as style findings. */
-function styleFindings({ file, selector, families, stamps, references, allowed, rule, grammar }: { file: string; selector: string; families: readonly string[]; stamps: ReadonlyMap<string, readonly Stamp[]>; references: Record<string, Doc>; allowed: Allowed; rule: Doc; grammar: Doc }): StyleFinding[] {
+function styleFindings({ file, selector, families, stamps, references, allowed, rule, grammar, propDefs }: { file: string; selector: string; families: readonly string[]; stamps: ReadonlyMap<string, readonly Stamp[]>; references: Record<string, Doc>; allowed: Allowed; rule: Doc; grammar: Doc; propDefs: ReadonlyMap<string, readonly string[]> }): StyleFinding[] {
   const found: StyleFinding[] = [];
   const subject = subjectCompound(selector);
   const subjectClasses = selectorClasses(subject);
@@ -343,7 +405,7 @@ function styleFindings({ file, selector, families, stamps, references, allowed, 
         seen.add(target);
         const grammarVal = familyValue(rule, family);
         const vendorVal = vendorDefaults(references[entry.dir], entry.part, family);
-        if (inLockLayer && isVendorMirrorLock(grammarVal, vendorVal)) continue;
+        if (inLockLayer && isVendorMirrorLock(grammarVal, vendorVal, propDefs)) continue;
         if (!allowed('style', target)) found.push({
           ...finding('style', file, 0, `${selector} restyles ${family} of HeroUI ${entry.name}.${entry.part}, which the vendor decides (stamp ${token} on ${entry.file}; override target style:${target})`),
           selector, part: `${entry.name}.${entry.part}`, property: family, wrapperRow: entry.file, family: grammar.id,
@@ -360,12 +422,13 @@ function cssFindings({ styles, references, stamps, allowed, grammarFor }: { styl
     classes: new Set<string>(Object.values(references).flatMap((reference) => reference.css.classes)),
     slots: new Set<string | null>(Object.values(references).flatMap((reference) => reference.css.dataSlots)),
   };
+  const propDefs = customPropertyDefs(styles);
   const found: ParityFinding[] = [];
   for (const { file, text } of styles.filter((sheet) => grammarFor(sheet.file)?.vendor?.parity === 'strict')) {
     for (const rule of cssRules(text)) {
       const families = rule.wraps.some((wrap) => ACCESSIBILITY_MEDIA.test(wrap)) ? [] : repaintFamilies(rule);
       for (const selector of rule.selectors) {
-        found.push(...slotFindings({ file, selector, vendor, allowed }), ...(families.length ? styleFindings({ file, selector, families, stamps, references, allowed, rule, grammar: grammarFor(file) }) : []));
+        found.push(...slotFindings({ file, selector, vendor, allowed }), ...(families.length ? styleFindings({ file, selector, families, stamps, references, allowed, rule, grammar: grammarFor(file), propDefs }) : []));
       }
     }
   }
