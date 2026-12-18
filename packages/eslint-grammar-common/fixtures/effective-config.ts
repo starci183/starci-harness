@@ -20,11 +20,12 @@ interface Baseline {
   readonly files: Readonly<Record<string, Readonly<Record<string, string | null>>>>
 }
 
-/** The rules that moved from the canon's `starci-fe/` plugin to Common's `starci-grammar/`, with the level both ran at. */
+/** The rules that moved from the canon's `starci-fe/` plugin to Common's `starci-grammar/`, or were added after the split, with their error level. */
 export const MOVED: Readonly<Record<string, Level>> = Object.freeze({
   "starci-grammar/fragment-only-library": 2,
   "starci-grammar/fragment-css-import": 2,
   "starci-grammar/no-grammar-internals": 2,
+  "starci-grammar/no-hand-built-lookalike": 2,
 })
 
 /** Rules added to Common after the split, each at error (level 2). */

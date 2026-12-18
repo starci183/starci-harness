@@ -24,6 +24,7 @@ import { rules as linkPlacementRules } from "./link-placement.ts"
 import { rules as mascotRules } from "./mascot.ts"
 import { rules as mediaRules } from "./media.ts"
 import { rules as menuEntriesRules } from "./menu-entries.ts"
+import { rules as noHandBuiltLookalikeRules } from "./no-hand-built-lookalike.ts"
 import { rules as noRawScrollRules } from "./no-raw-scroll.ts"
 import { rules as noRawSpacingStyleRules } from "./no-raw-spacing-style.ts"
 import { rules as noRawTypeSizeRules } from "./no-raw-type-size.ts"
@@ -75,8 +76,8 @@ const exemptFragment = (rule: Rule.RuleModule): Rule.RuleModule => {
   return rule
 }
 
-/** The rules that judge the `<Fragment>` element itself (its reason) or the stylesheet a region loads, and so are not wrapped: they would otherwise be silenced by the region they guard. */
-const JUDGES_FRAGMENT_ITSELF: ReadonlySet<string> = new Set(["fragment-has-reason", "fragment-css-import", "no-grammar-internals", "no-component-reach"])
+/** The rules that judge the `<Fragment>` element itself (its reason), the stylesheet a region loads, Grammar internals, component reach, or hand-built Grammar lookalikes inside Fragments, and so are not wrapped. */
+const JUDGES_FRAGMENT_ITSELF: ReadonlySet<string> = new Set(["fragment-has-reason", "fragment-css-import", "no-grammar-internals", "no-component-reach", "no-hand-built-lookalike"])
 
 const DECLARED: readonly { readonly law: string; readonly rules: Readonly<Record<string, Rule.RuleModule>> }[] = [
   { law: "fragment", rules: fragmentRules },
@@ -97,6 +98,7 @@ const DECLARED: readonly { readonly law: string; readonly rules: Readonly<Record
   { law: "mascot", rules: mascotRules },
   { law: "media", rules: mediaRules },
   { law: "menu-entries", rules: menuEntriesRules },
+  { law: "no-hand-built-lookalike", rules: noHandBuiltLookalikeRules },
   { law: "no-raw-scroll", rules: noRawScrollRules },
   { law: "no-raw-spacing-style", rules: noRawSpacingStyleRules },
   { law: "no-raw-type-size", rules: noRawTypeSizeRules },
