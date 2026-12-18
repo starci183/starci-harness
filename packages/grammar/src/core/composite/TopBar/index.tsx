@@ -5,6 +5,8 @@ import { createContext, useContext, useSyncExternalStore, type AriaAttributes, t
 import { BadgeHostContext } from "../../badgeHostContext.js"
 import { GroundScope } from "../../groundContext.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
+import { Badge } from "../../leaf/Badge/index.js"
+import { OverlayCountContext } from "../../overlayCountContext.js"
 import { IconButton, iconButtonBadgeText } from "../../leaf/IconButton/index.js"
 import { glyphSource, type GlyphName } from "../../leaf/Icon/glyphs.js"
 import type { DropdownMenuItem } from "../../branch/DropdownMenu/index.js"
@@ -192,7 +194,7 @@ export const TopBar = ({ brand, navigation, actions, customButtons, menu, search
                 {...(menu.controls === undefined ? {} : { "aria-controls": menu.controls })}
             >
                 {menu.icon}
-                {iconButtonBadgeText(menu.badge) === null ? null : <span aria-hidden="true" className="starci-core-icon-button-badge starci-core-top-bar-menu-badge" data-grammar-badge-tone={menu.badgeTone ?? "neutral"}>{iconButtonBadgeText(menu.badge)}</span>}
+                {iconButtonBadgeText(menu.badge) === null ? null : <OverlayCountContext.Provider value="overlay"><span aria-hidden="true" className="starci-core-icon-button-badge"><Badge kind="count" tone={menu.badgeTone ?? "neutral"}>{iconButtonBadgeText(menu.badge) ?? ""}</Badge></span></OverlayCountContext.Provider>}
             </HeroButton>
         )}
         <div className="starci-core-top-bar-brand" data-grammar-top-bar-brand="true">

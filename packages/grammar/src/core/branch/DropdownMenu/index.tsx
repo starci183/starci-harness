@@ -5,6 +5,7 @@ import { Description as HeroDescription, Dropdown as HeroDropdown, Header as Her
 import type { ReactNode } from "react"
 import { useCollectionItemPresentation, type ItemDescriptionLines } from "../../collectionItem.js"
 import { overlayOpenProps, useOverlayContainer, type OverlayOpenState } from "../../overlayScope.js"
+import { Badge } from "../../leaf/Badge/index.js"
 import { Icon, type IconSource } from "../../leaf/Icon/index.js"
 import { iconButtonBadgeText } from "../../leaf/IconButton/index.js"
 import { kbdChordContent } from "../../leaf/Kbd/index.js"
@@ -163,7 +164,7 @@ export const DropdownMenu = ({
                         <HeroDescription data-grammar-item-description="true" data-grammar-description-lines={item.descriptionLines ?? presentation.descriptionLines}>{item.description}</HeroDescription>
                     </div>
                 )}
-                {badgeText === null ? null : <span aria-hidden="true" className="starci-core-menu-item-badge" data-grammar-menu-badge="true" data-grammar-badge-tone={item.badgeTone ?? "neutral"}>{badgeText}</span>}
+                {badgeText === null ? null : <span aria-hidden="true" className="starci-core-menu-item-badge" data-grammar-menu-badge="true" data-grammar-badge-tone={item.badgeTone ?? "neutral"}><Badge kind="count" tone={item.badgeTone ?? "neutral"}>{badgeText}</Badge></span>}
                 {item.shortcut === undefined ? null : (
                     <HeroKbd data-grammar-menu-shortcut="true" slot="keyboard" variant="light">{kbdChordContent(item.shortcut)}</HeroKbd>
                 )}

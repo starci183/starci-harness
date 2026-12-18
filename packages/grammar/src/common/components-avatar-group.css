@@ -109,22 +109,12 @@
         overflow: hidden;
     }
 
-    /*
-     * The "+N" mark is always the neutral muted pair (owner 2026-11-22: "+2 màu muted chớ"): the default plate and the muted ink at the letters' size share, on the
-     * same surface ring as the other marks; never a generated (hashed) or accent colour, at 24 and at 40.
-     */
+    /* Layout slot for AvatarGroup's "+N" count Badge (`Badge kind="count"` inside `OverlayCountContext("avatar-overflow")` owns the muted plate & type). */
     .starci-core-avatar-overflow {
         display: grid;
         place-items: center;
         inline-size: 100%;
         block-size: 100%;
-        background: var(--default);
-        color: var(--muted);
-        font-size: var(--starci-avatar-letters-size);
-        font-weight: var(--grammar-weight-medium);
-        line-height: var(--grammar-leading-none);
-        white-space: nowrap;
-        user-select: none;
     }
 
     /*

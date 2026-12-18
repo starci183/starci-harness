@@ -247,26 +247,13 @@
         block-size: 100%;
     }
 
+    /* Corner-anchored layout slot for Ribbon's count Badge (`Badge kind="count"` owns the pill look). */
     .starci-core-ribbon-badge {
         position: absolute;
         inset-block-start: 0;
         inset-inline-end: 0;
-        box-sizing: border-box;
-        min-inline-size: 1rem;
-        padding-inline: var(--grammar-identity-gap);
-        border-radius: var(--grammar-radius-pill);
-        background: var(--accent);
-        color: var(--accent-foreground);
-        font-size: var(--grammar-text-2xs);
-        font-weight: var(--grammar-weight-medium);
-        line-height: var(--grammar-leading-xs);
-        text-align: center;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .starci-core-ribbon-button[data-tone="danger"] .starci-core-ribbon-badge {
-        background: var(--danger);
-        color: var(--danger-foreground);
+        display: inline-flex;
+        pointer-events: none;
     }
 
     /* The count beside its glyph, on the strip's ground: the caption size in the tab's own ink. */

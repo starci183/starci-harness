@@ -194,6 +194,7 @@ the last chip.
 
 A chip is a label, not a target, on two axes: tone (which settled fact) and emphasis. Its label starts with an
 uppercase letter. A grammar's Badge is the vendor chip at soft emphasis and below the ramp, so status reads as
+non-interactive; with `kind="count"` it is the single owner of every numeric/overflow count pill (Tabs, Sidebar, BottomNav, DropdownMenu, Board, IconButton, TopBar, Ribbon, and AvatarGroup), adapting opaque overlay backing, board-header ground, and avatar-overflow geometry through `OverlayCountContext`.
 tinted text, never as a filled button-like shape; its `muted` tone drops the fill for a quiet marker.
 
 `StatusDot` is a status drawn as a dot alone, static or `echo`, named by its `aria-label`; the dot is a solid disc in its tone (never a ring), 6px, and it and its size token are shared with `Badge isDot`, the status with its words, whose `isLive` makes it the state of a live feed. A dot is the live state of a system process (an agent, a connection, a run, a sync, presence): a record's business status or result is a `Badge tone` without a dot, and one entity carries at most one dotted `Badge`.

@@ -48,10 +48,7 @@
         box-shadow: var(--grammar-shadow-popover);
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-count {
-        border: var(--offset-pop-outline-width) solid var(--border);
-        color: var(--foreground);
-    }
+    /* Board count pill now uses `Badge kind="count"`, which receives Offset Pop's 2px ink outline from `offset-pop/styles.css`. */
 
     /* The drop slot and the end band keep their dashed line at the family's outline width; their colours stay Common's (accent for a drop, danger for a refusal). */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-slot,

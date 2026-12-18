@@ -191,6 +191,7 @@ relationship is a different shape.
 | Product changelog feed | Dated release notes grouped by week or month | `Section` with `Heading` per period and one `ChangelogEntry` per release (`date`, `dateTime`, `title`, optional `category`, `version`, `summary`, `items`) |
 | Markdown & code blocks | A document renders Markdown prose, fenced code or diffs | `Markdown` (core, via shared `parseMdast` and `safeUrls`) for standard CommonMark/GFM, or `@starci/grammar/core/ext/markdown` for rich lesson/doc directives, both composing Grammar's core `MarkdownArticle` and `CodeBlock` with zero duplicate code-grid CSS |
 | Outgoing bubble children | `Text`, `Badge`, `Quote`, `ReplyStrip`, `MessageActions` inside `MessageBubble`, or `ChatFrame` inside `Drawer` | `MessageBubble` provides `OutgoingBubbleContext` (`onAccent`, `isPicking`) and `Drawer` provides `DrawerChatContext`; each child self-stamps (`data-grammar-on-accent`, `data-grammar-picking`, `data-grammar-drawer-chat`) and owns its look in its own CSS section (no parent-to-child look selectors, no look props) |
+| Numeric or overflow count pill | A tab, nav item, menu item, board column, icon button, ribbon, or avatar group displays a count | `Badge kind="count"` with `tone` (default `neutral`); hosts that overlap icons, sit on board headers, or fill avatar-overflow cells supply `OverlayCountContext` — never hand-styled count spans |
 
 ## Playbook shapes
 
