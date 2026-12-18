@@ -14,7 +14,7 @@ const hfs = loadHfs(import.meta.url)
 export default [...starciFeConfig({ hfs }), ...offsetPopGrammarConfig({ hfs })]
 ```
 
-The inherited rule IDs use the `starci-grammar` prefix. It depends on Common directly and not on the core grammar's lint package. `rules`, `recommended`, `ruleOwners`, `lawOwners`, `ruleDeclarations`, `why` and the default plugin expose the same authoritative objects as the matching Common contract. The package has its own canon pin and generated runtime copy and follows the Grammar version.
+The inherited rule IDs use the `starci-grammar` prefix. It depends on Common directly and not on the core grammar's lint package. Common peers only `@starci/hfs` (with `eslint` and `typescript`), never `@starci/eslint-canon-fe`. `rules`, `recommended`, `ruleOwners`, `lawOwners`, `ruleDeclarations`, `why` and the default plugin expose the same authoritative objects as the matching Common contract. The package has its own canon pin and generated runtime copy and follows the Grammar version.
 
 ## Migrating from @starci/eslint-canon-fe 8.x
 
