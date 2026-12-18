@@ -9,14 +9,12 @@ Versioned history starts at beta; earlier history is in git.
 - Added `overlayRootOf`, `VisuallyHidden` leaf, and `Fragment box="fill"` (`A19-01`).
 - Added `SpecimenCard`, `PlaceholderSlot`, and token-driven copyable `ColorSwatch` (`A19-25`).
 - Added `ScrollStage` frame component for pinned scrollytelling stages with reduced-motion static fallback (`A19-06`).
+- Added `Clause`, `FigureFrame`, and `ChangelogEntry` editorial primitives for structured documentation, captioned media figures, and release notes.
 
 ## 0.64.87 - 2026-12-18
 
 - Added `Board carriedId` (`A19-12B`) so a carried board card dims cleanly via Grammar state without imperative DOM style mutations, plus `BoardCarried` stories and contract records.
 - Added `CaretMenu` and `SelectionToolbar` floating editor menu overlays (A19-20).
-## 0.65.0 - 2026-12-18
-
-- Added `Clause`, `FigureFrame`, and `ChangelogEntry` editorial primitives for structured documentation, captioned media figures, and release notes.
 
 ## 0.64.86 - 2026-12-18
 
