@@ -18,6 +18,7 @@ const DROPZONE = "packages/grammar/src/common/components-dropzone.css"
 const RAMPS = "packages/grammar/src/common/ramps.css"
 const CHAT_EXT = "packages/grammar/src/core/ext/chat/styles.css"
 const GRAPH_EXT = "packages/grammar/src/core/ext/graph/vault/knowledge-graph.css"
+const GRAPH_STEPS = "packages/grammar/src/core/ext/graph/steps/styles.css"
 const OFFSET_POP = "packages/grammar/src/offset-pop/styles.css"
 const OFFSET_POP_NAV = "packages/grammar/src/offset-pop/components-navigation.css"
 
@@ -132,6 +133,12 @@ const INVALID_CASES: readonly { readonly id: string; readonly file: string; read
     code: `/* @grammar-owner: Alert, Toast */\n:is(.starci-core-alert, .starci-core-toast) .starci-core-button { color: var(--foreground); }`,
     match: /Button/,
   },
+  {
+    id: "NEG-19 StepCard -> Badge (graph steps ext)",
+    file: GRAPH_STEPS,
+    code: `/* @grammar-owner: StepCard */\n.starci-step-node .starci-core-badge { background: var(--surface); border-color: var(--border); }`,
+    match: /Badge/,
+  },
 ]
 
 const VALID_CASES: readonly { readonly id: string; readonly file: string; readonly code: string }[] = [
@@ -224,6 +231,11 @@ const VALID_CASES: readonly { readonly id: string; readonly file: string; readon
     id: "POS-18 Root-only token sheet skipped (ramps.css)",
     file: RAMPS,
     code: `@layer starci-grammar-theme {\n  .grammar-common-root { --grammar-radius-round: 9999px; --grammar-bar-track: var(--starci-core-track); }\n}`,
+  },
+  {
+    id: "POS-19 Own child parts inside StepCard (graph steps ext)",
+    file: GRAPH_STEPS,
+    code: `/* @grammar-owner: StepCard */\n.starci-step-node .starci-step-header { color: var(--foreground); font-weight: 500; }`,
   },
 ]
 

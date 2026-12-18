@@ -272,6 +272,7 @@ const CLASS_PREFIX_OWNERS: readonly (readonly [string, string])[] = [
   ["starci-ai-chat", "AiChat"],
   ["starci-knowledge-graph", "KnowledgeGraph"],
   ["starci-graph", "Graph"],
+  ["starci-step", "StepCard"],
   ["starci-markdown", "Markdown"],
 ]
 
