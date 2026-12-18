@@ -14,7 +14,7 @@ the whole file and reads a section when it needs it: `starci contexts anchor <an
   - Roles · `contexts/grammars/contract.md#roles` · 1 KB — Each heading is one role of contract.yaml `roles`.
     - Card · `contexts/grammars/contract.md#card` · 4 KB — A card is ONE object on its own surface (a customer, an agent, a provider, a plan, a message, an approval), a dialog or an overlay; a collection (a list, a table, facts, figures, ...
     - Button · `contexts/grammars/contract.md#button` · 2 KB — Button is a command (`onPress`) or a destination (`href`) drawn as a button; the kind decides semantics, the shape only paints.
-    - Tabs · `contexts/grammars/contract.md#tabs` · 1 KB — Tabs switch whole panels; each tab owns its panel.
+    - Tabs · `contexts/grammars/contract.md#tabs` · 2 KB — Tabs switch whole panels; each tab owns its panel.
     - Removable filter chips · `contexts/grammars/contract.md#removable-filter-chips` · 1 KB — Peer values that filter a collection which stays in place are `Tabs kind="filter"`.
     - Chip · `contexts/grammars/contract.md#chip` · 1 KB — A chip is a label, not a target, on two axes: tone (which settled fact) and emphasis.
     - Input · `contexts/grammars/contract.md#input` · 2 KB — A field is a label, a control, a description and an error slot, drawn in that order, HeroUI's: the label is the accessible name and sits on the control, the description is ...
