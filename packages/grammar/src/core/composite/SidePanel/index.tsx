@@ -2,6 +2,7 @@
 
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react"
 import { Focusable } from "react-aria-components"
+import { SidePanelContext } from "../../sidePanelContext.js"
 import { Tooltip } from "../../branch/Tooltip/index.js"
 import { withRegionInert } from "../../regionScope.js"
 import type { NoChildren } from "../../tier.js"
@@ -93,7 +94,7 @@ export const SidePanel = withRegionInert(({ tabs, activeId, onSelect, label = "S
             )}
             {active === undefined ? null : (
                 <div className="starci-core-side-panel-body" role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-tab-${active.id}`} tabIndex={0}>
-                    {active.content}
+                    <SidePanelContext.Provider value={true}>{active.content}</SidePanelContext.Provider>
                 </div>
             )}
         </div>

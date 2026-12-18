@@ -1336,8 +1336,8 @@
      * inset: both keep half the gap to the rule. Stacked (the default form), the rule is horizontal above the rail, or below it when the rail reads first; side by
      * side (inside the container query) it is vertical on the rail's inner side and the rail region stretches to the row, so the rule spans the taller column.
      */
-    .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > .starci-core-rail-region { position: relative; }
-    .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > .starci-core-rail-region::before {
+    .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > [data-grammar-rail-region="true"] { position: relative; }
+    .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > [data-grammar-rail-region="true"]::before {
         position: absolute;
         inset-block-start: calc(-0.5 * var(--grammar-region-gap) - 0.5 * var(--grammar-seam-width));
         inset-inline: 0;
@@ -1346,19 +1346,19 @@
         content: "";
         pointer-events: none;
     }
-    .starci-core-primary-rail-layout[data-grammar-layout-divided="true"][data-grammar-layout-collapsed-order="rail-first"] > .starci-core-rail-region::before {
+    .starci-core-primary-rail-layout[data-grammar-layout-divided="true"][data-grammar-layout-collapsed-order="rail-first"] > [data-grammar-rail-region="true"]::before {
         inset-block: auto calc(-0.5 * var(--grammar-region-gap) - 0.5 * var(--grammar-seam-width));
     }
     @container starci-core-primary-rail (min-width: 56.001rem) {
-        .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > .starci-core-rail-region { align-self: stretch; }
-        .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > .starci-core-rail-region::before,
-        .starci-core-primary-rail-layout[data-grammar-layout-divided="true"][data-grammar-layout-collapsed-order="rail-first"] > .starci-core-rail-region::before {
+        .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > [data-grammar-rail-region="true"] { align-self: stretch; }
+        .starci-core-primary-rail-layout[data-grammar-layout-divided="true"] > [data-grammar-rail-region="true"]::before,
+        .starci-core-primary-rail-layout[data-grammar-layout-divided="true"][data-grammar-layout-collapsed-order="rail-first"] > [data-grammar-rail-region="true"]::before {
             inset-block: 0;
             inset-inline: calc(-0.5 * var(--grammar-region-gap) - 0.5 * var(--grammar-seam-width)) auto;
             block-size: auto;
             inline-size: var(--grammar-seam-width);
         }
-        .starci-core-primary-rail-layout[data-grammar-layout-divided="true"][data-grammar-layout-rail-position="leading"] > .starci-core-rail-region::before {
+        .starci-core-primary-rail-layout[data-grammar-layout-divided="true"][data-grammar-layout-rail-position="leading"] > [data-grammar-rail-region="true"]::before {
             inset-inline: auto calc(-0.5 * var(--grammar-region-gap) - 0.5 * var(--grammar-seam-width));
         }
     }
@@ -2837,6 +2837,10 @@
     }
 
         /* actionPlacement="end": the commands stay at the end of the row at every width (the grid the wide row uses), the copy truncates. */
+    .starci-core-list-row[data-grammar-in-side-panel="true"] {
+        border-radius: var(--grammar-radius-item);
+    }
+
     .starci-core-list-row[data-grammar-action-placement="end"] {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
@@ -7246,6 +7250,7 @@
     }
 
     /* A state said in words (`Text tone`, 0.64.28): the tone's soft foreground (hue-800), the soft tone rule's ink, no dot and no plate. */
+    .starci-core-text[data-tone="info"] { color: var(--info-soft-foreground); }
     .starci-core-text[data-tone="success"] { color: var(--success-soft-foreground); }
     .starci-core-text[data-tone="warning"] { color: var(--warning-soft-foreground); }
     .starci-core-text[data-tone="danger"] { color: var(--danger-soft-foreground); }
