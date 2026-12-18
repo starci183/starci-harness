@@ -1,7 +1,7 @@
 "use client"
 
 import { Button as HeroButton } from "@heroui/react"
-import { createContext, useContext, useSyncExternalStore, type ComponentPropsWithoutRef, type ReactNode } from "react"
+import { createContext, useContext, useSyncExternalStore, type AriaAttributes, type AriaRole, type ReactNode } from "react"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { IconButton, iconButtonBadgeText } from "../../leaf/IconButton/index.js"
 import { glyphSource, type GlyphName } from "../../leaf/Icon/glyphs.js"
@@ -121,7 +121,12 @@ export type TopBarSearch = {
     readonly compact?: ReactNode
 }
 
-export type TopBarProps = NoChildren & Omit<ComponentPropsWithoutRef<"header">, "children" | "className" | "title"> & (WithSubnavigation | WithoutSubnavigation) & {
+export type TopBarProps = NoChildren & AriaAttributes & (WithSubnavigation | WithoutSubnavigation) & {
+    readonly id?: string
+    readonly role?: AriaRole
+    readonly lang?: string
+    readonly dir?: "ltr" | "rtl" | "auto"
+    readonly "data-testid"?: string
     /** The fitting row of links and action buttons (see `TopBarFit`): what does not fit moves into the menu. */
     readonly fit?: TopBarFit
     /** App-owned identity (logo, product name) - usually a link home. */
