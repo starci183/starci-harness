@@ -505,12 +505,27 @@ roles:
     renderers: [Fragment]
     vendorParity: []                              # no HeroUI part: a Common region
     slots: ["children: the app's own markup, code and libraries (its own plain div and CSS included)", "reason: required, why no Grammar component fits"]
-    variants: {}
+    variants:
+      box: { values: [fill], chosenBy: whether the external region must fill its host container in Grammar's own common layer }
     sizes: none
     states: []
     grammarMayChange: ["nothing: it adds no paint, inset or radius"]
-    dna: [DNA-COMMON-FRAGMENT-REASON, DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
+    dna: [DNA-COMMON-FRAGMENT-REASON, DNA-COMMON-FRAGMENT-FILL-BOX, DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
     lint: [starci-grammar/fragment-has-reason, starci-grammar/no-graph-or-animation-library, starci-grammar/ext-boundary, starci-grammar/fragment-only-library, starci-grammar/fragment-css-import]
+
+  - id: visually-hidden
+    ui: ui/components/fragment.md
+    renderers: [VisuallyHidden]
+    vendorParity: []                              # no HeroUI part: a Common accessibility leaf
+    slots: ["children: screen-reader-only text"]
+    variants:
+      as: { values: [span, div], chosenBy: semantic inline or block context, default: span }
+      live: { values: [off, polite, assertive], chosenBy: whether assistive technology announces updates }
+    sizes: "1px clipped off-flow box"
+    states: [hidden visually, exposed to assistive technology]
+    grammarMayChange: ["nothing: sr-only clipping is universal"]
+    dna: [DNA-COMMON-VISUALLY-HIDDEN-CLIP]
+    lint: [starci-grammar/tier-props]
 
   - id: message-status
     ui: ui/components/message-bubble.md
@@ -2275,6 +2290,22 @@ mustKeep:
       role: fragment
       law: "A Fragment region names its reason, a non-empty string literal saying why no Grammar component fits; the reason serves the lint and is listed by the Fragment inventory."
       measure: { kind: source, check: "lint:starci-grammar/fragment-has-reason" }
+      owner: ui/components/fragment.md
+    - id: DNA-COMMON-FRAGMENT-FILL-BOX
+      role: fragment
+      law: "Fragment box=\"fill\" renders a border-box block filling its host container in Grammar's own common layer with no paint, inset or radius."
+      measure:
+        kind: style
+        select: '[data-component="Fragment"][data-grammar-fragment-box="fill"]'
+        checks: [{ metric: display, op: "=", value: block }, { metric: box-sizing, op: "=", value: border-box }]
+      owner: ui/components/fragment.md
+    - id: DNA-COMMON-VISUALLY-HIDDEN-CLIP
+      role: visually-hidden
+      law: "VisuallyHidden clips screen-reader-only text to a 1px off-flow box so assistive technology reads it without affecting visual layout."
+      measure:
+        kind: style
+        select: '[data-component="VisuallyHidden"]'
+        checks: [{ metric: position, op: "=", value: absolute }, { metric: overflow, op: "=", value: hidden }]
       owner: ui/components/fragment.md
     - id: DNA-COMMON-STEP-NODE-ANATOMY
       role: workflow-graph

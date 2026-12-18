@@ -538,7 +538,11 @@ and `isLoading` (header and cells kept, numbers as geometry, nothing focusable).
 
 ### Fragment
 
-Fragment is Common's escape hatch, so its law is stated once in [common](common.md#fragment), not per grammar: every grammar has it, and a grammar changes none of it.
+Fragment is Common's escape hatch, so its law is stated once in [common](common.md#fragment), not per grammar: every grammar has it, and a grammar changes none of it. By default it renders no wrapper element; `box="fill"` renders a plain fill-container box in Grammar's own common layer with no paint, inset or radius, so external regions fill their host without opening `@layer starci-grammar-common`.
+
+### VisuallyHidden
+
+`VisuallyHidden` is Common's accessibility leaf: it renders screen-reader-only text (`children: string`, optional `as="span" | "div"`, `id`, `live`) clipped to a 1px off-flow box so assistive technology reads it without affecting layout. It replaces direct `.starci-core-visually-hidden` class use in app code. For portalled app overlays that need the nearest `.grammar-common-root` host, Common exports `overlayRootOf(el)`.
 
 ### Page
 
