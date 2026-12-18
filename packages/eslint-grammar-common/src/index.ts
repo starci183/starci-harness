@@ -36,6 +36,7 @@ import { rules as rowTitleLinkRules } from "./row-title-link.ts"
 import { rules as rowsInCardRules } from "./rows-in-card.ts"
 import { rules as noCardLeadDescriptionRules } from "./no-card-lead-description.ts"
 import { rules as noGrammarInternalsRules } from "./no-grammar-internals.ts"
+import { rules as noComponentReachRules } from "./no-component-reach.ts"
 import { rules as noNestedLabelRules } from "./no-nested-label.ts"
 import { rules as sectionHeadActionRules } from "./section-head-action.ts"
 import { rules as siteTypeRoleRules } from "./site-type-role.ts"
@@ -75,7 +76,7 @@ const exemptFragment = (rule: Rule.RuleModule): Rule.RuleModule => {
 }
 
 /** The rules that judge the `<Fragment>` element itself (its reason) or the stylesheet a region loads, and so are not wrapped: they would otherwise be silenced by the region they guard. */
-const JUDGES_FRAGMENT_ITSELF: ReadonlySet<string> = new Set(["fragment-has-reason", "fragment-css-import", "no-grammar-internals"])
+const JUDGES_FRAGMENT_ITSELF: ReadonlySet<string> = new Set(["fragment-has-reason", "fragment-css-import", "no-grammar-internals", "no-component-reach"])
 
 const DECLARED: readonly { readonly law: string; readonly rules: Readonly<Record<string, Rule.RuleModule>> }[] = [
   { law: "fragment", rules: fragmentRules },
@@ -109,6 +110,7 @@ const DECLARED: readonly { readonly law: string; readonly rules: Readonly<Record
   { law: "rows-in-card", rules: rowsInCardRules },
   { law: "no-card-lead-description", rules: noCardLeadDescriptionRules },
   { law: "no-grammar-internals", rules: noGrammarInternalsRules },
+  { law: "no-component-reach", rules: noComponentReachRules },
   { law: "no-nested-label", rules: noNestedLabelRules },
   { law: "section-head-action", rules: sectionHeadActionRules },
   { law: "site-type-role", rules: siteTypeRoleRules },
