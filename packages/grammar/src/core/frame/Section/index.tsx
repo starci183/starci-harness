@@ -167,7 +167,9 @@ const listRows = (props: ListSection, isLoading: boolean) => {
  */
 export const FilterRow = ({ filter, isLoading }: { readonly filter: ReactNode; readonly isLoading: boolean }) => filter === undefined ? null : (
     <div className="starci-core-section-filter" data-contract="GAP-2">
-        {isLoading ? <SkeletonPlaceholder shape="block">{filter}</SkeletonPlaceholder> : filter}
+        <PaneHostContext.Provider value="section-filter">
+            {isLoading ? <SkeletonPlaceholder shape="block">{filter}</SkeletonPlaceholder> : filter}
+        </PaneHostContext.Provider>
     </div>
 )
 

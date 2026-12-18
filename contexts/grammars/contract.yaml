@@ -2229,8 +2229,13 @@ mustKeep:
       owner: ui/components/message-bubble.md
     - id: DNA-COMMON-PANE-FOOTER-NO-BAND
       role: pane-grid
-      law: "A pane footer (a form's action bar) starts at its own hairline: its stack is never a head-row spacer and a PaneSection rule start in it draws no second line under the footer's."
+      law: "A pane footer (a form's action bar) starts at its own hairline: its stack is never a head-row spacer and a PaneSection rule start in it reads PaneHostContext(pane-footer) and draws no second line under the footer's."
       measure: { kind: style, select: '.starci-core-pane-footer > .starci-core-pane-stack', checks: [{ metric: padding-block-start, op: "=", value: 0px }] }
+      owner: contract roles.pane-grid
+    - id: DNA-COMMON-PANE-HOST-CONTEXT-STAMPS
+      role: pane-grid
+      law: "PaneSection, Tabs and Rail read PaneHostContext and self-stamp their host state (data-grammar-pane-host, data-grammar-tabs-host, data-grammar-in-rail-layout) instead of relying on cross-component descendant overrides."
+      measure: { kind: attr, select: '[data-component="Rail"][data-grammar-in-rail-layout]', metric: data-component, op: "=", value: Rail }
       owner: contract roles.pane-grid
     - id: DNA-COMMON-PANE-SECTION-RULE
       role: pane-grid

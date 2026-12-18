@@ -17,6 +17,7 @@ import {
 } from "./classNames.js"
 import type { NoChildren } from "../../tier.js"
 import { useRefuseInCardActions, useTabsLineDefault } from "../../zoneContext.js"
+import { usePaneHost } from "../../paneContext.js"
 
 /** One stable peer destination rendered by the Core tab object. */
 export type TabItem = {
@@ -291,6 +292,8 @@ const TabsInner = (props: TabsProps) => {
     useRefuseInCardActions("Tabs")
     // The line owner is the host's, never a prop: the page header band wraps its strip in `TabsLineHost` (draws no line of its own, the indicator overlaps the host's divider); a standalone strip draws `--separator` itself.
     const hostLine = useTabsLineDefault()
+    const paneHost = usePaneHost()
+    const tabsHost = paneHost === "section-filter" || paneHost === "pane-section" || paneHost === "pane-head-slot-filter" ? paneHost : undefined
     const line: string = isPillLook ? "none" : hostLine
     // A primary strip is for a mode or a period of the same data: a few short fixed options, never a destination and never counted.
     if (isPill && process.env.NODE_ENV !== "production" && (items.length < 2 || items.length > 4 || items.some((item) => item.count !== undefined || item.href !== undefined || item.isAttention !== undefined))) {
@@ -488,7 +491,7 @@ const TabsInner = (props: TabsProps) => {
     const hasEnd = !isPill && props.end !== undefined && props.end !== null && props.end !== false
     // A progress strip (0.64.65): `advance` or any underline tab carrying a `progress` share; the fill replaces the selected underline (the stylesheet hides the vendor indicator).
     const hasProgress = !isPillLook && (hasAdvance || items.some((item) => item.progress !== undefined))
-    const frameData = { ...(hasEnd ? { "data-grammar-tabs-has-end": "true" } : {}), "data-component": "Tabs", "data-tier": "branch", "data-grammar-tabs": "true", "data-grammar-tabs-inset": inset, "data-grammar-tabs-variant": isPillLook ? "primary" : "secondary", "data-grammar-tabs-kind": isPill ? "switch" : kind, ...(filterPill ? { "data-grammar-tabs-shape": "pill" } : {}), "data-grammar-tabs-line": line, "data-grammar-tabs-folds": folds ? "true" : "false", ...(hasProgress ? { "data-grammar-tabs-progress": "true" } : {}), ...(hasAdvance ? { "data-grammar-tabs-advance": "true", "data-grammar-tabs-advance-state": isAdvancePaused ? "paused" : "running" } : {}), ...(none ? { "data-grammar-tabs-none": "true" } : {}) } as const
+    const frameData = { ...(hasEnd ? { "data-grammar-tabs-has-end": "true" } : {}), ...(tabsHost === undefined ? {} : { "data-grammar-tabs-host": tabsHost }), "data-component": "Tabs", "data-tier": "branch", "data-grammar-tabs": "true", "data-grammar-tabs-inset": inset, "data-grammar-tabs-variant": isPillLook ? "primary" : "secondary", "data-grammar-tabs-kind": isPill ? "switch" : kind, ...(filterPill ? { "data-grammar-tabs-shape": "pill" } : {}), "data-grammar-tabs-line": line, "data-grammar-tabs-folds": folds ? "true" : "false", ...(hasProgress ? { "data-grammar-tabs-progress": "true" } : {}), ...(hasAdvance ? { "data-grammar-tabs-advance": "true", "data-grammar-tabs-advance-state": isAdvancePaused ? "paused" : "running" } : {}), ...(none ? { "data-grammar-tabs-none": "true" } : {}) } as const
 
     // `filter`: the tabs that do not fit fold into a "+n" menu. All tabs draw once to be measured (the widths are kept), then
     // the fit is recomputed from those widths whenever the frame resizes; the selected tab is always one of the shown.

@@ -27,7 +27,7 @@ import { TabsLineHost } from "../../zoneContext.js"
 import { VerticalScrollRegionPart } from "../VerticalScrollRegion/index.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { useOverlayContainer } from "../../overlayScope.js"
-import { PaneContext, PaneOpenerContext, usePaneContext, type PaneContextValue, type PaneInset, type PaneOpenerValue } from "../../paneContext.js"
+import { PaneContext, PaneHeadRowContext, PaneHostContext, PaneOpenerContext, usePaneContext, usePaneHeadRow, type PaneContextValue, type PaneHeadRowMode, type PaneInset, type PaneOpenerValue } from "../../paneContext.js"
 import {
     buildResponsivePaneGridModels,
     paneBreakpoints,
@@ -234,17 +234,20 @@ export const Pane = (props: PaneProps) => {
     }
     const style: CustomProperties = { gridArea: area, ...vars }
     // The head band: the title row, row 1 (its bottom line the band's edge) and row 2 on the pane's toolbar tier, all in the one sticky head.
+    const headHost = head?.tabs === undefined ? "pane-head-slot" : head.tabs[1] === undefined ? "pane-head-slot-tabs" : "pane-head-slot-filter"
     const headBand = head === undefined ? null : (
-        <PaneSection align={head.tabs === undefined ? "center" : "start"}>
-            <PaneHeader
-                title={head.title}
-                {...(head.description === undefined ? {} : { description: head.description })}
-                {...(head.actions === undefined ? {} : { actions: head.actions })}
-                {...(head.onClose === undefined ? {} : { close: { label: head.closeLabel ?? "", onPress: head.onClose } })}
-            />
-            {head.tabs === undefined ? null : <TabsLineHost><Tabs {...head.tabs[0]} inset="none" /></TabsLineHost>}
-            {head.tabs?.[1] === undefined ? null : <PageToolbar {...toolbarOfRow(head.tabs[1])} />}
-        </PaneSection>
+        <PaneHostContext.Provider value={headHost}>
+            <PaneSection align={head.tabs === undefined ? "center" : "start"}>
+                <PaneHeader
+                    title={head.title}
+                    {...(head.description === undefined ? {} : { description: head.description })}
+                    {...(head.actions === undefined ? {} : { actions: head.actions })}
+                    {...(head.onClose === undefined ? {} : { close: { label: head.closeLabel ?? "", onPress: head.onClose } })}
+                />
+                {head.tabs === undefined ? null : <TabsLineHost><Tabs {...head.tabs[0]} inset="none" /></TabsLineHost>}
+                {head.tabs?.[1] === undefined ? null : <PageToolbar {...toolbarOfRow(head.tabs[1])} />}
+            </PaneSection>
+        </PaneHostContext.Provider>
     )
     const stack = <div className="starci-core-pane-stack" data-grammar-pane-stack="true">{headBand}{children}</div>
     const body = scroll
@@ -263,7 +266,9 @@ export const Pane = (props: PaneProps) => {
         <>
             {scroll ? body : <div className="starci-core-pane-body" data-grammar-pane-body="true">{body}</div>}
             <div className="starci-core-pane-footer" data-grammar-pane-footer-slot="true">
-                <div className="starci-core-pane-stack">{footer}</div>
+                <div className="starci-core-pane-stack">
+                    <PaneHostContext.Provider value="pane-footer">{footer}</PaneHostContext.Provider>
+                </div>
             </div>
         </>
     )
@@ -380,6 +385,7 @@ const paneHasHead = (pane: Element): boolean => {
  */
 const useHeadRowMode = () => {
     const ref = useRef<HTMLDivElement>(null)
+    const [headRowMode, setHeadRowMode] = useState<PaneHeadRowMode>("none")
     useEffect(() => {
         const tracks = ref.current
         if (tracks === null || tracks.closest(".starci-core-pane") !== null) return undefined
@@ -389,8 +395,9 @@ const useHeadRowMode = () => {
             // A head that ends in its own tab strip (owner 2026-12-02: split panes, each with its own head and tabs) is a sub-head taller than the row: no
             // shared row line can cross it, so every head of the grid then stands alone on its own line.
             const tabbed = leaves.some((pane) => paneHasHead(pane) && pane.querySelector(".starci-core-pane-stack > .starci-core-pane-section:first-child > .starci-core-tabs-frame") !== null)
-            const mode = heads === 0 ? "none" : heads === leaves.length && !tabbed ? "row" : "lone"
+            const mode: PaneHeadRowMode = heads === 0 ? "none" : heads === leaves.length && !tabbed ? "row" : "lone"
             if (tracks.getAttribute("data-grammar-head-row") !== mode) tracks.setAttribute("data-grammar-head-row", mode)
+            setHeadRowMode((previous) => (previous === mode ? previous : mode))
             // A row that holds a tab-strip head (note tabs, a side panel) is the strips' height, the touch size (0.64.55): every head of it, a PaneHeader too, is 44.
             const size = mode === "row" && leaves.some(paneHasTabStripHead) ? "tab" : null
             if (size === null) tracks.removeAttribute("data-grammar-head-row-size")
@@ -439,7 +446,7 @@ const useHeadRowMode = () => {
             resizes.disconnect()
         }
     }, [])
-    return ref
+    return [ref, headRowMode] as const
 }
 
 /** The grid's own width under which its panes stack (the compact boundary, 48rem of 16px). */
@@ -501,7 +508,9 @@ export const PaneGrid = (props: PaneGridProps) => {
     const stray = flat.find((child) => !isPane(child))
     if (stray !== undefined) throw new Error(`PANE_GRID_CHILD_NOT_PANE: ${childTypeName(stray)}`)
     const panes = flat.filter(isPane)
-    const tracksRef = useHeadRowMode()
+    const [tracksRef, ownHeadRowMode] = useHeadRowMode()
+    const inheritedHeadRow = usePaneHeadRow()
+    const headRowMode = parent === undefined ? ownHeadRowMode : inheritedHeadRow ?? ownHeadRowMode
     const gridRef = useStackedMode()
     const drawers = panes.filter((pane) => pane.props.collapse === "drawer")
     const hasBar = (pane: ReactElement<PaneProps>) => pane.props.trigger === undefined || pane.props.trigger === "bar"
@@ -567,9 +576,11 @@ export const PaneGrid = (props: PaneGridProps) => {
             )}
             <PaneModelsContext.Provider value={models}>
                 <PaneOpenerContext.Provider value={opener}>
-                    <div ref={tracksRef} className="starci-core-pane-grid-tracks" data-contract="GAP-0" style={style}>
-                        {panes}
-                    </div>
+                    <PaneHeadRowContext.Provider value={headRowMode}>
+                        <div ref={tracksRef} className="starci-core-pane-grid-tracks" data-contract="GAP-0" style={style}>
+                            {panes}
+                        </div>
+                    </PaneHeadRowContext.Provider>
                 </PaneOpenerContext.Provider>
             </PaneModelsContext.Provider>
         </section>

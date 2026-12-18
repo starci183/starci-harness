@@ -335,6 +335,12 @@ runs, and under reduced motion it never counts. `StickyStory` (`label`, `steps` 
 in the middle of the viewport; on a phone and under reduced motion there is no stage and each step shows its own panel below its text. `ScrollStage` (`steps`, `label`, optional controlled `step`, `onStepChange`, `onReducedMotionChange`, `children`) is a `frame` that pins a viewport-height stage under the site header across a discrete scroll runway, reporting the active step and drawing a vertical step-progress indicator on wide screens (`--accent` on the active dot, `--border` on inactive dots) while collapsing to an unpinned static flow under reduced motion. The picture-led marketing card is not a sixth
 piece: it is a `SurfaceCard kind="tile"` with `poster.bleed`.
 
+- **Context instead of props (Law 7).** `PaneGrid`, `Pane`, `Section` (`FilterRow`) and `PrimaryRailLayout` publish
+  `PaneHostContext` and `PaneHeadRowContext` (`src/core/paneContext.tsx`). `PaneSection`, `Tabs` and `Rail` read
+  their host context, self-stamp (`data-grammar-pane-head`, `data-grammar-pane-host`, `data-grammar-tabs-host`,
+  `data-grammar-in-rail-layout`) and own their look in their own stylesheet sections with no look props (`band`,
+  `line`, `divided`) and no parent-to-child descendant overrides.
+
 ### EntryFrame
 
 `EntryFrame` owns one full-height entry task. Its required `label` names the main landmark. Required named frame
