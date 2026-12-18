@@ -13,6 +13,7 @@ import { rules as cardContentRules } from "./card-content.ts"
 import { rules as cardIsObjectRules } from "./card-is-object.ts"
 import { rules as choiceControlsRules } from "./choice-controls.ts"
 import { rules as fragmentRules } from "./fragment.ts"
+import { rules as fragmentReasonFormRules } from "./fragment-reason-form.ts"
 import { rules as drawingRules } from "./drawing.ts"
 import { rules as fieldLabelRules } from "./field-label.ts"
 import { rules as gapProximityRules } from "./gap-proximity.ts"
@@ -77,10 +78,11 @@ const exemptFragment = (rule: Rule.RuleModule): Rule.RuleModule => {
 }
 
 /** The rules that judge the `<Fragment>` element itself (its reason), the stylesheet a region loads, Grammar internals, component reach, or hand-built Grammar lookalikes inside Fragments, and so are not wrapped. */
-const JUDGES_FRAGMENT_ITSELF: ReadonlySet<string> = new Set(["fragment-has-reason", "fragment-css-import", "no-grammar-internals", "no-component-reach", "no-hand-built-lookalike"])
+const JUDGES_FRAGMENT_ITSELF: ReadonlySet<string> = new Set(["fragment-has-reason", "fragment-reason-form", "fragment-css-import", "no-grammar-internals", "no-component-reach", "no-hand-built-lookalike"])
 
 const DECLARED: readonly { readonly law: string; readonly rules: Readonly<Record<string, Rule.RuleModule>> }[] = [
   { law: "fragment", rules: fragmentRules },
+  { law: "fragment-reason-form", rules: fragmentReasonFormRules },
   { law: "app-shell", rules: appShellRules },
   { law: "avatar-row-uses-group", rules: avatarRowUsesGroupRules },
   { law: "button-arrow", rules: buttonArrowRules },
