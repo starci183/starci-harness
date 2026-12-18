@@ -45,6 +45,12 @@ so an app wraps them in no `Cluster` or `Grid` and gives them no width. The `fil
 or pane body (lint `starci-grammar/tabs-in-well` passes it there). Story `Surfaces/Section filter row (0.43.1)` (one row wide
 and the narrow step, compact and field selects).
 
+## Inert actions
+
+`ListRowData.actionsInert` (0.64.80) draws the row's `action`, `menu` and `control` as a picture: no pointer, no focus, out of the accessibility tree (`inert`), and a press over them reaches the row beneath, so a
+pressable row still opens. It is for a row shown, not used (a product demo, a reel, a design board, a phone menu whose whole row is the press); a command that exists but is unavailable is `isDisabled`, a different fact. The
+chevron-only end of a pressable row (a row with `href` or `onPress` and no command) is a mark too and never takes a press, so no app overrides the pointer on `starci-core-list-row-actions`.
+
 ## Row edge tone
 A row that waits for the reader (a pending approval) or leads its list (the most recently opened) takes `edgeTone` (`RowEdgeTone`: `accent`, `success`, `warning`, `danger`): a
 2px bar on its start edge in the theme token of the tone (`--accent`, `--success`, `--warning`, `--danger`), an inset shadow so the content never moves,

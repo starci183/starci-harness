@@ -133,7 +133,7 @@ const ListRowView = ({ row, isLoading = false, dragDom }: ListRowProps & { reado
     const isFoot = row.actionPlacement === "foot"
     const skeletonActions = <span className="starci-core-list-row-actions"><span className="starci-core-list-row-skeleton-action"><Skeleton shape="rect" /></span></span>
     const actions = (
-        <span className="starci-core-list-row-actions" data-contract="GAP-2">
+        <span className="starci-core-list-row-actions" data-contract="GAP-2" {...(row.actionsInert === true ? { "data-grammar-actions-inert": "true", inert: true } : {})}>
             {row.control == null ? null : <span className="starci-core-list-row-control" data-contract="GAP-2">{row.control}</span>}
             {row.action === undefined ? null : <RowAction action={row.action} />}
             {row.menu === undefined ? null : (

@@ -228,7 +228,9 @@ the popover portals into the root so it keeps the grammar; its options are list 
 A dialog, an alert dialog, a drawer, a popover or a tooltip. Every modal overlay is named and closable, traps
 focus, closes on Escape and returns focus to its trigger. A dialog's size is its maximum width, not a control
 size. A drawer comes from an edge. An alert dialog confirms one irreversible decision: dismiss first and
-focused, confirm last.
+focused, confirm last. `Dialog presentation="inline"` draws the dialog's own panel in place, in the flow of its box, with no
+backdrop, portal, trap or scroll lock: a picture of a dialog for a demo frame, a reel or a design board, a labelled group that
+nothing dismisses; the default `modal` is every other rule of this section.
 
 ### Menu
 
@@ -298,7 +300,7 @@ Four pieces give a public page its movement, over one set of ramps: `Reveal`, `M
 reaches further), and no piece, and no app, writes a duration or a distance of its own. Every piece draws its static, complete content first and adds movement only under
 `prefers-reduced-motion: no-preference`, so reduced motion, a failed script and a browser without scroll timelines all land on the same complete content.
 
-`Reveal` (`kind`: `rise` or `stagger`) fades a region, or each direct child in turn, up as it enters the viewport: by `animation-timeline: view()` with no script where the
+`Reveal` (`kind`: `rise` or `stagger`; `finishBy`, a `vh`, `px` or `%` length, the distance into the viewport by which the rise is done, an early finish for a band that is mostly on screen as it arrives) fades a region, or each direct child in turn, up as it enters the viewport: by `animation-timeline: view()` with no script where the
 browser has it, otherwise by a small observer that marks only a region that starts below the fold. `Marquee` (`label`, its items) is an endless strip that pauses under the pointer
 and while focus is inside; it draws its content twice and the repeat is `aria-hidden` and `inert`; under reduced motion it is one wrapped run. `CountUp` (`value`, `locale`,
 `format`, `prefix`, `suffix`) counts to its value the first time it is seen; the final value is the text from the server's first byte, the moving figure is `aria-hidden` while it
@@ -328,6 +330,9 @@ Each `Figure` may carry a native `href`, optional `Link.onFollow` and `isDisable
 target through the root router and draws no chevron or arrow (`DNA-COMMON-FIGURE-LINK-CUE`: the pointer cursor and the row hover surface are the cue); values retain their default-tone figure treatment (DISCIPLINE-2). Loading, disabled
 figures and pending cards open nothing. A figure without `href` carries no follow handler or disabled destination state.
 ### Item actions
+
+`ListRowData.actionsInert` draws a row's command, menu and control as a picture (a demo, a reel): they take no pointer, no focus and no place in the accessibility tree, and a press over them reaches the row. The
+chevron-only end of a pressable row is the same kind of mark and never takes a press itself.
 
 `ItemAction.isPending` forwards the Button's action-owned spinner and duplicate-press guard in both row and tile actions;
 it differs from the unresolved-content `isLoading` geometry.
@@ -472,7 +477,7 @@ notice. An empty region reads the same way, its message as the title and its des
 ### Data views
 
 Three data views answer situations no other component does, each in the four states of a region. A `Board` is peer
-columns of rows (stages) that scroll as one row and snap, one stage at a time on a phone; each column stands on the white ground, a section step from the next, and its items are object cards, 8 apart, with
+columns of rows (stages; each column carries `data-grammar-board-column` with its id and each card `data-grammar-row-id` with its row id, the documented handle `boardCardOf(root, id)` selects by, and `BoardCardGhost` or `boardCardGhostHtml` draw a card again, lifted, outside any column) that scroll as one row and snap, one stage at a time on a phone; each column stands on the white ground, a section step from the next, and its items are object cards, 8 apart, with
 its title and count, answers for its own empty state, and a loading board keeps its titles and draws its rows as geometry. A
 `ScheduleGrid` places entries by row and column (a week by hour, people by day, a month by week) in a real table with a
 caption, column headings and a heading per row; below 48rem of its own width it reads as an agenda in which each entry names
@@ -503,7 +508,7 @@ the inset, the separator and where tabs stand are the same everywhere. The page 
 vertical rhythm: the band and the body, and the body's sections, sit a region step apart, and the body clips past its content
 box so nothing in it reaches across the gutter. Layout frames place regions and never inset a page. A page without a band
 starts its body one region step down. A bleed page is an app surface: no gutter, no block padding and no clip, its body filling
-the region, under the band or the trail alone. A document page (`chrome="document"`) is a long scrolling document, a public site page or a landing: its body is as tall as its content and never clips, with no gutter, no block padding and no measure of its own, so its sections own their measure and the document scrolls. It is laid out as the same children with no Page: a page with no band and no trail draws no box (`display: contents`), and under a band or the trail alone the body follows one region step down in one plain block. A panes page (`chrome="panes"`) is a tabbed app page whose body is one pane grid:
+the region, under the band or the trail alone. A document page (`chrome="document"`) is a long scrolling document, a public site page or a landing: its body is as tall as its content and never clips, with no gutter, no block padding and no measure of its own, so its sections own their measure and the document scrolls. It is laid out as the same children with no Page: a page with no band and no trail draws no box (`display: contents`), and under a band or the trail alone the body follows one region step down in one plain block. A bleed or panes page fills the window by default; `fill="container"` fills its parent box instead (a bounded frame, a demo window, a framed preview): the page is 100% of the parent, the fill box takes what the band leaves, and no viewport height, fill measure or `minHeight` floor applies. A panes page (`chrome="panes"`) is a tabbed app page whose body is one pane grid:
 the band (with or without tabs) or the trail, then the grid attached to the band's separator with no gap, block padding, radius
 or card, reaching both content edges and the viewport bottom less the grammar's bottom chrome (the page measures the fill box
 itself). `isLoading` passes to the band; the body's blocks own their loading. Every console page states its trail: `header.breadcrumbs`,

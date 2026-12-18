@@ -9,6 +9,13 @@ import { IconButton } from "../../leaf/IconButton/index.js"
 
 export type DialogSize = "sm" | "md" | "lg" | "full"
 
+/**
+ * How the dialog is shown. `modal` (default): the dialog above the page, over its backdrop, with focus trapped and page scroll locked. `inline` (0.64.80): the dialog's
+ * own look drawn in place, in the flow of the box it stands in, with no backdrop, no portal, no trap and no scroll lock: a picture of a dialog for a demo frame, a reel, a
+ * design board or a docs page. Nothing in it dismisses it (there is no Escape and no outside press); a trigger is not drawn.
+ */
+export type DialogPresentation = "modal" | "inline"
+
 /** Footer content, or a function receiving `close` for actions that should dismiss the dialog. */
 export type OverlayFooter = ReactNode | ((close: () => void) => ReactNode)
 
@@ -30,11 +37,16 @@ export type DialogProps = OverlayOpenState & {
     /** Name for the header close button. Omit only when the footer offers its own way out. */
     readonly closeLabel?: string
     readonly size?: DialogSize
+    /** `modal` (default) or `inline`, the look in place with no overlay (`DialogPresentation`). `isOpen={false}` draws nothing in either. */
+    readonly presentation?: DialogPresentation
     /** Close when the person presses outside the dialog. Default `true`. */
     readonly isDismissable?: boolean
     /** Disable Escape. Default `false`; keep Escape unless leaving would lose unsaved work. */
     readonly isKeyboardDismissDisabled?: boolean
 }
+
+/** The close of an inline dialog: it has nothing to dismiss. */
+const noop = (): void => undefined
 
 /**
  * FRAME - `Dialog` (modal): a focused task above the page.
@@ -54,12 +66,50 @@ export const Dialog = ({
     trigger,
     closeLabel,
     size = "md",
+    presentation = "modal",
     isDismissable = true,
     isKeyboardDismissDisabled = false,
     ...openState
 }: DialogProps) => {
     const { anchor, container } = useOverlayContainer("Dialog")
     const descriptionId = useId()
+    const titleId = useId()
+
+    if (presentation === "inline") {
+        if (openState.isOpen === false) return null
+        return (
+            <div className="starci-core-dialog-container" data-size={size} data-grammar-dialog-presentation="inline">
+                <section
+                    data-tier="frame"
+                    data-component="Dialog"
+                    data-size={size}
+                    data-grammar-overlay-surface="dialog"
+                    data-grammar-nesting="surface"
+                    data-contract="BOUNDARY-6"
+                    role="group"
+                    aria-labelledby={titleId}
+                    {...(description === undefined ? {} : { "aria-describedby": descriptionId })}
+                    className="starci-core-dialog"
+                >
+                    <LoadingScope isLoading={false}><SurfaceNesting host="overlay">
+                        <header className="starci-core-overlay-header">
+                            <div className="starci-core-overlay-heading-group">
+                                <h2 id={titleId} className="starci-core-overlay-title">{title}</h2>
+                                {description === undefined ? null : <div id={descriptionId} className="starci-core-overlay-description">{description}</div>}
+                            </div>
+                            {closeLabel === undefined ? null : <IconButton variant="border" label={closeLabel} onPress={noop} />}
+                        </header>
+                        {children === undefined ? null : (
+                            <div className="starci-core-overlay-body" {...(isLoading ? { "aria-busy": true, "data-grammar-loading-region": "true" } : {})}><LoadingScope isLoading={isLoading}>{children}</LoadingScope></div>
+                        )}
+                        {footer === undefined ? null : (
+                            <footer className="starci-core-overlay-footer">{typeof footer === "function" ? footer(noop) : footer}</footer>
+                        )}
+                    </SurfaceNesting></LoadingScope>
+                </section>
+            </div>
+        )
+    }
 
     const surface = container === null ? null : (
         <HeroModal.Backdrop
