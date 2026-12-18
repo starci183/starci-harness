@@ -168,10 +168,14 @@
         border-block-end: var(--offset-pop-outline-width) solid var(--border);
     }
 
-    /* 0.47.1: a tile `groundTone` is the tone's soft pair over the family's surface paint. */
+    /* A tile's status `tone` is the tone's soft pair over the family's surface paint; `kind="spotlight"` owns its soft ground. */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"][data-grammar-surface-ground] {
         color: var(--_ground-ink);
         background: var(--_ground);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"][data-grammar-surface-kind="spotlight"] {
+        background: var(--surface-secondary);
     }
 
     /* The reader's own message is the family's pink with its ink; inline content keeps the ink via OutgoingBubbleContext self-stamps (Law 7). */

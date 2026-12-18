@@ -59,7 +59,7 @@ const bleedTile = (name: string, base: TilePoster, extra: Partial<TileData> = {}
     ...extra,
 } as TileData)
 
-/** A product picture is full-bleed: flush to the card's top and side edges, clipped by its corners; every aspect and fit, absence, loading, groundTone, a tile grid. */
+/** A product picture is full-bleed: flush to the card's top and side edges, clipped by its corners; every aspect and fit, absence, loading, status tone, a tile grid. */
 export const BleedPosters: Story = {
     render: () => (
         <Matrix maxWidth={1000}>
@@ -72,12 +72,12 @@ export const BleedPosters: Story = {
                     </G.Grid>
                 </div>
             </State>
-            <State label="absence, loading and groundTone" direction="column">
+            <State label="absence, loading and status tone" direction="column">
                 <div data-story-bleed="states">
                     <G.Grid kind="cards" size="tile" columns={3} gap="inline">
                         <G.SurfaceCard kind="tile" {...bleedTile("No picture", { absence: "No picture" })} />
                         <G.SurfaceCard kind="tile" {...bleedTile("Loading", { absence: "No picture" })} isLoading />
-                        <G.SurfaceCard kind="tile" {...bleedTile("Sold out", { image: { src: placeholderImage("Sold out"), alt: "Sold out" }, aspect: "square" }, { groundTone: "danger" })} />
+                        <G.SurfaceCard kind="tile" {...bleedTile("Sold out", { image: { src: placeholderImage("Sold out"), alt: "Sold out" }, aspect: "square" })} tone="danger" />
                     </G.Grid>
                 </div>
             </State>

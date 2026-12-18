@@ -340,9 +340,6 @@ type TileIdentity =
     | { readonly poster: TilePoster; readonly mark?: TileMark }
     | { readonly mark?: undefined; readonly poster?: undefined }
 
-/** The tone of a tile's whole ground (0.47.1): the same four tones, soft pair, as `DataTableRow.groundTone`. */
-export type TileGroundTone = RowGroundTone
-
 /**
  * One stronger plain value at the START of the action row (a price, a count): bold text, no chip, truncating on one line; the `action`
  * and the `menu` stay at the end of the same row. A tile with a `figure` has no single `badge` (the foot holds one or the other).
@@ -367,11 +364,6 @@ export type TileData = {
     readonly description?: string
     /** Short factual lines, separate from the name and the operational badges: one muted line each (a string is one line). */
     readonly facts?: string | readonly string[]
-    /**
-     * A status the whole tile answers (0.47.1; a table free, busy or waiting to pay on a floor plan): the tile takes the soft pair of the theme's
-     * token of that tone, its words the pair's foreground, in both families. It sits beside the badge, which still carries the words; colour is never the only cue.
-     */
-    readonly groundTone?: TileGroundTone
     /**
      * The tile's state in words at the TOP END of its first line (0.64.47; a provider tile: "1 tài khoản · Lỗi", "Chưa kết nối"): a dot of the tone and the words, one line,
      * truncating. It is not a command and not a chip: a tile with a `wholeAction` stays one link. The tile draws no foot when the status is all it has to say.

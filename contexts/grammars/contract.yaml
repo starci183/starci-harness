@@ -111,7 +111,7 @@ roles:
     ui: ui/components/card.md
     renderers: [SurfaceCard, EntitySummaryCard]
     vendorParity: [card]
-    slots: ["label (a card that heads a section: outside the material)", "name with mark or typed poster, or the name alone (tile identity inside)", "groundTone (body, spotlight, tile): accent, success, info, warning, danger in the tone's soft pair, or neutral (--surface-secondary) on body/spotlight", "spotlight media: optional full-bleed media half beside the content on wide viewports", "Grid kind=cards size: card (16rem track floor) or tile (9rem, two to a row on a phone)", "tile poster: Image-owned data or localized absence, one preserved media frame; poster bleed: the frame flush to the card's top and side edges, clipped by its corners", "tile facts: plain text; badge or up to three typed badges; primary ItemAction and typed overflow ItemMenu", fact, labelEnd, content, "actions (body/spotlight: the one band of commands at the object's foot, under a --separator hairline; Tabs, SearchField and Divider throw there in development)", note, "wholeAction: excludes inner actions and menu", "ItemAction: Button.isPending preserves action-owned busy state"]
+    slots: ["label (a card that heads a section: outside the material)", "name with mark or typed poster, or the name alone (tile identity inside)", "tone (body/spotlight: 1px status border; tile: non-neutral status soft ground pair, no groundTone look prop)", "spotlight: owns its soft ground in CSS automatically; optional full-bleed media half beside the content on wide viewports", "Grid kind=cards size: card (16rem track floor) or tile (9rem, two to a row on a phone)", "tile poster: Image-owned data or localized absence, one preserved media frame; poster bleed: the frame flush to the card's top and side edges, clipped by its corners", "tile facts: plain text; badge or up to three typed badges; primary ItemAction and typed overflow ItemMenu", fact, labelEnd, content, "actions (body/spotlight: the one band of commands at the object's foot, under a --separator hairline; Tabs, SearchField and Divider throw there in development)", note, "wholeAction: excludes inner actions and menu", "ItemAction: Button.isPending preserves action-owned busy state"]
     variants:
       kind: { values: [body, tile, spotlight], chosenBy: app, compiler: "a discriminated union; a card is one object, a dialog or an overlay, and a collection (list, table, facts, figures, disclosures, a choice) is never a card; spotlight is a featured showcase object with open inset, overlay corner radius and optional split media" }
       labelPlacement: { values: [outside, inside], chosenBy: "the card's kind, never an app or a family: outside for a card that heads a section, inside for a tile repeated in a grid" }
@@ -2007,22 +2007,22 @@ mustKeep:
       owner: contract roles.card
     - id: DNA-COMMON-TILE-GROUND-ACCENT
       role: card
-      law: "A tile whose groundTone is accent is the theme's accent soft pair: the ground is --accent-soft and its words --accent-soft-foreground, in both families and both themes; a status the whole tile answers, beside the badge that says it in words."
+      law: "A tile whose status tone is accent is the theme's accent soft pair: the ground is --accent-soft and its words --accent-soft-foreground, in both families and both themes; a status the whole tile answers, beside the badge that says it in words."
       measure: { kind: style, select: '[data-grammar-surface-ground="accent"]', checks: [{ metric: background-color, op: "=", value: { token: --accent-soft } }, { metric: color, op: "=", value: { token: --accent-soft-foreground } }] }
       owner: contract roles.card
     - id: DNA-COMMON-TILE-GROUND-SUCCESS
       role: card
-      law: "A tile whose groundTone is success is the theme's success soft pair: the ground is --success-soft and its words --success-soft-foreground, in both families and both themes; a status the whole tile answers, beside the badge that says it in words."
+      law: "A tile whose status tone is success is the theme's success soft pair: the ground is --success-soft and its words --success-soft-foreground, in both families and both themes; a status the whole tile answers, beside the badge that says it in words."
       measure: { kind: style, select: '[data-grammar-surface-ground="success"]', checks: [{ metric: background-color, op: "=", value: { token: --success-soft } }, { metric: color, op: "=", value: { token: --success-soft-foreground } }] }
       owner: contract roles.card
     - id: DNA-COMMON-TILE-GROUND-WARNING
       role: card
-      law: "A tile whose groundTone is warning is the theme's warning soft pair: the ground is --warning-soft and its words --warning-soft-foreground, in both families and both themes; a status the whole tile answers, beside the badge that says it in words."
+      law: "A tile whose status tone is warning is the theme's warning soft pair: the ground is --warning-soft and its words --warning-soft-foreground, in both families and both themes; a status the whole tile answers, beside the badge that says it in words."
       measure: { kind: style, select: '[data-grammar-surface-ground="warning"]', checks: [{ metric: background-color, op: "=", value: { token: --warning-soft } }, { metric: color, op: "=", value: { token: --warning-soft-foreground } }] }
       owner: contract roles.card
     - id: DNA-COMMON-TILE-GROUND-DANGER
       role: card
-      law: "A tile whose groundTone is danger is the theme's danger soft pair: the ground is --danger-soft and its words --danger-soft-foreground, in both families and both themes; a status the whole tile answers, beside the badge that says it in words."
+      law: "A tile whose status tone is danger is the theme's danger soft pair: the ground is --danger-soft and its words --danger-soft-foreground, in both families and both themes; a status the whole tile answers, beside the badge that says it in words."
       measure: { kind: style, select: '[data-grammar-surface-ground="danger"]', checks: [{ metric: background-color, op: "=", value: { token: --danger-soft } }, { metric: color, op: "=", value: { token: --danger-soft-foreground } }] }
       owner: contract roles.card
     - id: DNA-COMMON-GRID-TILE-FLOOR

@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Removed the `emphasis?: "accent"` look prop from `SurfaceCard` (Law 2, `M19`); `SurfaceCard` now reads `FeaturedSurfaceContext` (`<FeaturedSurface>` / `Grid kind="featured"`) and stamps `data-grammar-surface-featured="true"` in its own CSS section.
+- Removed the `groundTone` look prop (`SurfaceCardGroundTone`, `TileGroundTone`) from `SurfaceCard` (`#20.1`): `kind="spotlight"` owns its soft ground automatically in CSS, and `kind="tile"` derives its soft status ground from the existing `tone` fact prop.
+
 ## 0.64.98 - 2026-12-18
 
 - Converged `@starci/grammar/core/ext/graph` diagram chips, legend tones, and agent avatars onto core `IconTile`, `StatusDotMark`, and `Avatar` (`A14-01`).
@@ -88,9 +93,6 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.83 - 2026-12-18
 
 - Moved the Button pill border-radius rule from `core/styles.css` into `common/styles.css` (Decision 3), deleted 5 dead CSS variables in `core/styles.css`, fixed `ramps.css` corner comments and `core/ext/markdown/styles.css` header drift, and updated `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE` to `--info-soft` / `--info-soft-foreground` (Decision 2) alongside the README accent-vs-meaning tones section.
-## 0.65.0 - 2026-12-18
-
-- Removed the `emphasis?: "accent"` look prop from `SurfaceCard` (Law 2, `M19`); `SurfaceCard` now reads `FeaturedSurfaceContext` (`<FeaturedSurface>` / `Grid kind="featured"`) and stamps `data-grammar-surface-featured="true"` in its own CSS section.
 
 ## 0.64.85 - 2026-12-18
 

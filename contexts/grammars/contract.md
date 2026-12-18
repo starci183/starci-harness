@@ -108,9 +108,8 @@ overlay; a collection (a list, a table, facts, figures, disclosures, a choice) i
 ([ui/composition](../ui/composition.md) COLLECTION-2). A card never stands inside another card; a `Dialog`, `Drawer` or `Popover` may
 host an object card with the same look, so the card has one depth and no nested edge exists. Its body is a
 compiler-checked `kind`: `body` (the default, the object's free content), `spotlight` (a featured showcase object with open inset
-`--grammar-inset-open`, `--grammar-radius-overlay` corners and an optional full-bleed `media` half on wide viewports) and `tile`.
-Both `body` and `spotlight` accept `groundTone` (`accent`, `success`, `info`, `warning`, `danger` in their soft pairs, or `neutral`
-on `--surface-secondary`), matching `tile`. `wholeAction` exists only where the card
+`--grammar-inset-open`, `--grammar-radius-overlay` corners, its own soft ground in CSS, and an optional full-bleed `media` half on wide viewports) and `tile`.
+The card's own `kind` decides its ground (`SurfaceCard` takes no `groundTone` look prop). `wholeAction` exists only where the card
 holds no inner control. A `body` card takes one `actions` band at its foot, under a `--separator` hairline, for the object's
 commands (approve and decline, reconnect, choose); `Tabs`, `SearchField` and `Divider` there throw in development
 (`useRefuseInCardActions`, `src/core/zoneContext.tsx`). The card holds its content 16 in and its label 8 above the surface (4 in a
@@ -135,8 +134,8 @@ up to three operational badges accompanies it. The primary `ItemAction` remains 
 secondary commands use typed `menu` data. `wholeAction` excludes both inner action and menu, so nested interactive
 targets do not compile. Loading keeps the poster and action geometry inert. A tile takes no `label`, `fact` or
 `labelEnd`; its name and mark or poster carry its identity, and a tile with neither (a table of a floor plan) is named by its `name` alone.
-`groundTone` (`accent`, `success`, `warning`, `danger`) paints the whole tile with the tone's soft pair, its words the pair's
-foreground, in both families (`DataTableRow.groundTone` is the row's twin); the badge still carries the status in words. A marked tile
+A tile's status `tone` (`accent`, `success`, `info`, `warning`, `danger`) paints the whole tile with the tone's soft pair, its words the pair's
+foreground, in both families; the badge still carries the status in words. A marked tile
 shorter than its row keeps its rows at the top (`align-content: start`) instead of stretching them to the row's height.
 `poster.bleed: true` makes the poster a full-bleed cover: flush to the card's top and both side edges, clipped by the card's top corners
 (the card clips; the picture has no radius of its own), while the name, badges, facts and figure keep the card's padding below it. It holds
