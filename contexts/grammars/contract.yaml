@@ -348,14 +348,26 @@ roles:
     ui: ui/components/toast-alert.md
     renderers: [Alert, Toaster, toastQueue, ToastStack, stackToast]
     vendorParity: [alert, spinner]
-    slots: [title, description, action, dismissLabel]
+    slots: [title, description, leading, action, secondaryAction, actions, form, dismissLabel]
     variants:
-      tone: { values: PresentationState, chosenBy: app from a settled fact }
+      tone: { values: "PresentationState | accent | CustomTone", chosenBy: "app from a settled fact; accent is brand-only (welcome, context strip, editorial callout) and never replaces meaning tones" }
+      kind: { values: [notice, callout], chosenBy: "app from the fact: notice (default) is a live status announcement; callout is a static contextual or editorial note (role=note, no default status glyph unless leading is passed)", default: notice }
       urgency: { values: [polite, assertive], chosenBy: tone }
     sizes: none
-    states: [persistent (action or negative), timed, paused on hover or focus]
+    states: [persistent (action or negative), timed, paused on hover or focus, callout (static note), isLoading]
     grammarMayChange: [tone paint, toast spacing]
     dna: [DNA-COMMON-ONE-TOASTER, DNA-COMMON-TOASTER-LIVE, DNA-COMMON-ONE-TOASTSTACK, DNA-COMMON-TOASTSTACK-IN-ROOT, DNA-COMMON-TOASTSTACK-TYPE, DNA-COMMON-ALERT-TONE-PAIR-INFORMATIVE, DNA-COMMON-TOAST-TONE-INFORMATIVE, DNA-COMMON-ALERT-TONE-PAIR-SUCCESS, DNA-COMMON-ALERT-TONE-PAIR-WARNING, DNA-COMMON-ALERT-TONE-PAIR-DANGER, DNA-COMMON-ALERT-TONE-PAIR-DEFAULT, DNA-COMMON-ALERT-TONE-PAIR-ACCENT, DNA-COMMON-RETRY-ONE-LOOK]
+
+  - id: eyebrow
+    ui: ui/components/typography.md
+    renderers: [Eyebrow]
+    vendorParity: []                              # no HeroUI part: a native pill kicker above a heading
+    slots: ["children: LabelChild (plain text only)"]
+    variants:
+      ground: { values: [default, brand], chosenBy: "app from the place it sits: default on a page/surface ground, brand on a dark brand band", default: default }
+    sizes: none
+    states: [default, brand-ground, isLoading]
+    grammarMayChange: [pill border and ground paint, leading dot accent paint, radius from the theme token]
 
   - id: empty-state
     ui: ui/components/empty-state.md
