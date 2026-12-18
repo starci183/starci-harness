@@ -476,6 +476,14 @@ its ratio (16:9, 9:16 or 1:1), shows the poster, requests no stream until it nea
 fails or nothing listed can play. Captions and subtitles are WebVTT `tracks`. `autoPlay` is muted and inline and does nothing under reduced
 motion. A raw `video` is refused (R442).
 
+### VideoPlayer
+
+A `VideoPlayer` (tier `branch`) composes the same native, HLS and MPEG-DASH playback engine as `Video` with Grammar-owned interactive
+controls: play/pause (`IconButton`), elapsed/total time, seek scrubber (`Slider`), mute/unmute, WebVTT captions toggle when `tracks` are
+supplied, optional playback speed selector (`rates` as a `radiogroup`), optional `chapters` strip with per-chapter progress and jump-to-time
+buttons, poster play cue, and an optional `caption`. It takes `NoChildren`, accepts no `className`, `style`, or look props, honours
+`isLoading` via `withRegionGeometry`, and disables controls cleanly on `error` or `unsupported` states.
+
 ### Illustration
 
 An illustration is decorative art for a hero, a marketing band or a page-level state: it says nothing the words beside it do not and is hidden

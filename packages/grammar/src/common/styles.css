@@ -10,6 +10,7 @@
 @import "./components-overlays.css";
 @import "./components-navigation.css";
 @import "./components-media.css";
+@import "./components-video-player.css";
 @import "./components-motion.css";
 @import "./components-scroll-stage.css";
 @import "./components-interval-chart.css";

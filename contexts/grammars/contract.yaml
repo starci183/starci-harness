@@ -428,6 +428,20 @@ roles:
     states: [idle (the poster, nothing requested), loading (a shimmer over the poster), ready, "error (a notice in the box)", "unsupported (no listed source can play)", isLoading]
     grammarMayChange: [plate paint, notice paint, radius from the theme token]
 
+  - id: video-player
+    ui: ui/components/video.md
+    renderers: [VideoPlayer]
+    vendorParity: []                              # no HeroUI part: native video with Grammar-owned IconButton/Slider controls; reuses Video's native/HLS/DASH playback engine
+    slots: ["title (the accessible name)", "sources: src or staticsKey with a type (video/mp4, video/webm, video/ogg, application/vnd.apple.mpegurl, application/x-mpegURL, application/dash+xml), in order of preference", "poster: src or staticsKey", "tracks: WebVTT captions or subtitles (toggled from the controls bar)", "chapters: named timeline jump targets with per-chapter progress", "rates: playback speeds offered as a radiogroup when two or more are listed", "caption: optional note beneath the player", labels]
+    variants:
+      ratio: { values: ["16:9", "9:16", "1:1"], chosenBy: app by video.choose.ratio, default: "16:9" }
+      playback: { values: [native, native-hls, hls.js, dash.js], chosenBy: "the grammar, from each source's type and the browser's capability; the first listed source that can play wins" }
+      autoPlay: { meaning: "muted and inline by construction, skipped under reduced motion", chosenBy: app by video.choose.behaviour }
+      loading: { values: [lazy, eager], meaning: { lazy: "no stream is requested until the box is within 200px of the viewport", eager: "attached at once" }, default: lazy }
+    sizes: none
+    states: [idle (poster and play cue, nothing requested), loading (shimmer over the stage), ready, playing, paused, muted, captions-on, "error (in-place notice, controls disabled)", "unsupported (no listed source can play, controls disabled)", isLoading]
+    grammarMayChange: [stage plate and border paint, controls bar surface and border paint, active chapter and rate accent tint, radius from the theme token]
+
   - id: illustration
     ui: ui/components/illustration.md
     renderers: [Illustration]
