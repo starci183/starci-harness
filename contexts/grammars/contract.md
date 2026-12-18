@@ -693,3 +693,9 @@ and render paragraphs with `Text role="reading.body"` so no app overrides Markdo
 ### Step sequence
 
 `IconTile` (`step` arm) draws a round numbered tile (`1`–`99`, tabular numerals) defaulting to `item` (20px) for inline checklists and supporting the existing place ramp (`item` 20px, `row` 40px, `head` 48px) directly or via `StepHostContext`, with `tone="neutral"` or `tone="accent"` for a focal step. `StepSequence` (composite) provides `StepHostContext` (`row`) and composes `IconTile` (`step` arm) into an ordered list of numbered stages whose `relation` states the fact of how the steps connect: `ordered` (independent numbered steps), `chained` (linked stages with connectors, optional per-stage `meta` and `facts`, and optional `footerNote`), or `cycle` (a repeating cycle whose last step returns to the first with `cycleNote`). A single focal step is named by `focalStepId`. Horizontal sequences stack automatically below 48rem with zero horizontal scroll, and `isLoading` preserves box geometry with skeleton parity. Unlike `Stepper`, `StepSequence` presents a timeless sequence rather than live run or form progress.
+
+### BentoGrid, TierScale and MediaRow
+
+- **`BentoGrid` + `BentoTile`** (frame): a 6-column container-responsive asymmetric grid where each tile declares its relative prominence (`span: 2 | 3 | 4 | 6`) and optional `emphasis="accent"`, composing real Grammar parts inside.
+- **`TierScale`** (composite): an ordered `<ol>` scale of ranked levels (`kind="levels"`) or cumulative stepped rungs (`kind="ladder"`), where each rung carries a marker, title, description, and semantic state (`default`, `highlighted` with `aria-current="step"`, or `tentative` dashed edge).
+- **`MediaRow`** (frame): pairs a `media` slot beside its copy (`children`) inside cards, panes or message frames, collapsing to a vertical stack below `24rem` container width.

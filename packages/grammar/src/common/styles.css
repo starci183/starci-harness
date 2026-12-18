@@ -42,6 +42,7 @@
 @import "./components-fragment.css";
 @import "./components-editorial.css";
 @import "./components-wizard.css";
+@import "./components-bento-scale.css";
 
 @layer starci-grammar-common {
     .grammar-common-root {
