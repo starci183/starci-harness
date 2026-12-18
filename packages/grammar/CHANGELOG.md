@@ -6,6 +6,7 @@ Versioned history starts at beta; earlier history is in git.
 
 - Upgraded `Video` (tier `branch`, `M18` / `A19-04`) with Grammar-owned transport controls (play/pause, seek scrubber, mute, WebVTT captions toggle, `rates`, `chapters`, and `caption`) when `controls !== false` while keeping `controls={false}` as a bare video frame, plus stories and contract records.
 - Extended `IconTile` (`step` arm) to honor the existing place ramp (`item` 20 default, `row` 40, `head` 48) and `StepHostContext`, and added `StepSequence` composite for numbered step rows, chains, and cycles (`A19-10` / `M04`).
+- Added `Clause`, `FigureFrame`, and `ChangelogEntry` editorial primitives for structured documentation, captioned media figures, and release notes.
 
 ## 0.64.88 - 2026-12-18
 

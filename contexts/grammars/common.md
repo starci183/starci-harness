@@ -165,6 +165,9 @@ relationship is a different shape.
 | Carried board card | An overlay or demo reel lifts a card out of a `Board` | Pass `carriedId` on `Board` (Grammar stamps `data-grammar-board-carried` and hides the source card in place while keeping its box geometry) and draw the lifted copy with `BoardCardGhost` or `boardCardGhostHtml`; locate the source card via `boardCardOf(root, id)`, never by mutating DOM `style` |
 | Featured showcase panel | A public page highlights a flagship solution, featured article or soft comparison panel | `SurfaceCard kind="spotlight"` (with optional `groundTone` and optional split `media` half), or `SurfaceCard groundTone="accent" \| "neutral"` for standard body cards; never a look prop |
 | Long-form published article | A blog post, guide or help doc renders Markdown prose | `Markdown kind="article"`, which steps onto Grammar's reading type ramp (`--grammar-type-reading-*`) instead of the 14px console note scale |
+| Numbered prose & legal clauses | Legal terms or a numbered editorial column | `Clause` (`kind="paragraph"` for run-in legal clauses, `kind="entry"` for a numbered reading column) paired with `Text role="lead"` and `Quote` |
+| Captioned product figure | An article or doc explains a window, diagram or table | `FigureFrame` wrapping the Grammar frame with a required `caption` (and optional `label` and `source`) |
+| Product changelog feed | Dated release notes grouped by week or month | `Section` with `Heading` per period and one `ChangelogEntry` per release (`date`, `dateTime`, `title`, optional `category`, `version`, `summary`, `items`) |
 
 ## Playbook shapes
 
