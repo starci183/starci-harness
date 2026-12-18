@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.271 - 2026-12-19
+
+- Fixed (h-lane-land-raises-pins): a batch landing's version step raises every exact pin of the package in the same commit, through one pin raise (`cli/src/core/lane/raise-pins.ts`): its rows of `contexts/stack/pins.yaml` and of each `canon-pins.yaml` take the new version and `range` `~<new>`, a manifest that pins it exactly and installs it from its folder (gallery's Grammar) takes it too, and a published dependent whose pin or pin data moved steps once itself, to a fixpoint. It moved only the pins a lane had raised, so a batch left the pin files behind its bumps (`RELEASE_PIN_UNPUBLISHED`, a red hfs canon-pins spec). A pin the CLI installs from npm still follows npm.
+
 ## 1.1.0-alpha.270 - 2026-12-18
 
 - Fixed (h-lane-settings-keep-lanebatch): every CLI write of `.config/settings.yaml` (`devSync.local` of a dev publish, `vps add|set|remove`, `host up`'s adopted services) goes through one round-trip writer, `editSettings`: it sets only the key it owns in the file's own YAML document and keeps every other key, comment and order byte for byte. The writers re-serialised the whole file from the parsed object, so a key the running build's schema did not know was dropped (a dev publish by a CLI older than `devSync.laneBatch` erased that block) and every default was written into the file.
