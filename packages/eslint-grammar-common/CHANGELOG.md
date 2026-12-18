@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.6 - 2026-12-18
+
+- Synced bundled `runtime/knowledge/ui/presentation/grammar-laws.yaml` to align `ONE-CONTROL-SIZE` with `size="sm"` removal and eliminate contract drift.
+
 ## 0.64.5 - 2026-12-18
 
 - Added `starci-grammar/no-hand-built-lookalike` at error level (including inside `Fragment` bodies): flags hand-built IconTile, Badge, Avatar, SurfaceCard, and Tabs lookalikes authored in TSX so apps compose Grammar components directly.
