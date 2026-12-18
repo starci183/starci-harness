@@ -2,13 +2,14 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.65.0 - 2026-12-18
+## 0.64.86 - 2026-12-18
 
 - Added `DataTable` phone cards, multiline prose cells and `scrollHint` fact prop (A19-14).
 - Added optional `@starci/grammar/core/ext/demo` extension (`DemoStage`, `DemoStageScene`, `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`) and `@starci/grammar/core/ext/demo.css` wrapped in `@layer starci-grammar-ext` (`A19-18`, `Q15=B`), keeping core/common free of demo choreography runtime and styles.
 - Added `ResizableSplitPane` (interactive pointer/keyboard drag split workspace), `PrimaryRailLayout isRailSticky`, and `TableOfContents` `groups`/`count`/`footer` support (`A19-08`).
 
 - Added `PageHeader eyebrow?: string` data field (Q04=B, replacing standalone `Eyebrow`) and `Alert kind="callout"` with Principle 6 accent tone separation and loading parity (A19-11).
+
 ## 0.64.84 - 2026-12-18
 
 - `LeadingNumber` and `Label` import before their declarations (R462 `HFS_IMPORTS_FIRST`); no behaviour change.

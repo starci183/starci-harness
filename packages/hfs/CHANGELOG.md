@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.15 - 2026-12-18
+
+- Pins raised in h-batch-7: @starci/grammar 0.64.86 (canon-pins.yaml).
+
 ## 6.18.14 - 2026-12-18
 
 - The rule catalog carries R462 `HFS_IMPORTS_FIRST` (`imports-first` of both canons). The runtime and verb sources that wrote an export or a declaration above an import (`db/migrate`, `engine/db/machine`, `rules/database`, `view`, `scaffold/add`, `stack/config`) and the front-end template `next.config.ts` now import first; no behaviour change. The stack pins and the bundled canon pins name `@starci/hfs@6.18.14`.
