@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Taught `IconTile` to read `MarkerContext` (with `.starci-core-icon-tile-dot` and zero look props) and deleted the 3 parent contextual overrides in Stepper, Timeline, and EmptyNotice (`A10-01`).
+
 ## 0.64.92 - 2026-12-18
 
 - Tightened `BrandTheme` to typed surface props, enforced token-only `ToneSlot` (`TokenVarRef`), and verified WCAG AA 4.5:1 tone contrast (A12-02).
