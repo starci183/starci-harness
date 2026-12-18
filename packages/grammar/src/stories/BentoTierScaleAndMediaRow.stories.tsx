@@ -112,6 +112,31 @@ export const TierScales: Story = {
   },
 };
 
+/** TierScale inside a loading SurfaceCard region (exercises `withRegionInert` region loading parity). */
+export const TierScaleLoading: Story = {
+  render: () => (
+    <Matrix maxWidth={1040}>
+      <State label="TierScale inside loading SurfaceCard region" direction="column">
+        <G.SurfaceCard label="Thang phân quyền trợ lý" isLoading>
+          <G.TierScale
+            label="Autonomy levels"
+            kind="levels"
+            items={[
+              { id: 'a', marker: 'A', title: 'Quan sát', description: 'Đọc dữ liệu đến và ghi chú nội bộ, chưa chạm công cụ ngoài.' },
+              { id: 'b', marker: 'B', title: 'Gợi ý phản hồi', description: 'Soạn sẵn câu trả lời để nhân viên kiểm tra trước khi gửi.' },
+              { id: 'c', marker: 'C', title: 'Hành động có duyệt', description: 'Thực thi ngay sau khi chủ cửa hàng bấm xác nhận.', state: 'current' },
+            ]}
+          />
+        </G.SurfaceCard>
+      </State>
+    </Matrix>
+  ),
+  play: async ({ canvasElement }) => {
+    const scale = canvasElement.querySelector('[data-component="TierScale"]');
+    await expect(scale).not.toBeNull();
+  },
+};
+
 /** MediaRow pairing media beside copy inside a card or message frame (start and end media positions). */
 export const MediaRowsInContext: Story = {
   render: () => (
