@@ -350,38 +350,38 @@
     }
 
     /*
-     * `band` (A19-17): full-width horizontal page band (`plain`, `surface`, `inverse`, `accent`).
+     * `sectionRole` (A19-17): full-width top-level page section (`content`, `alternate`, `callout`, `brand`).
      * Keeps `overflow: visible` (never `overflow-x: clip` or `hidden`) so sticky descendants such as legal or docs
-     * tables of contents keep sticking. Content centres at `--starci-core-page-measure` inside `.starci-core-section-band-inner`.
+     * tables of contents keep sticking. Content centres at `--starci-core-page-measure` inside `.starci-core-section-role-inner`.
      */
-    .starci-core-section[data-grammar-section-band] {
+    .starci-core-section[data-grammar-section-role] {
         width: 100%;
         overflow: visible;
         padding-block: calc(var(--grammar-region-gap) * 1.5);
     }
 
-    .starci-core-section[data-grammar-section-band="plain"] {
+    .starci-core-section[data-grammar-section-role="content"] {
         background: var(--background);
         color: var(--foreground);
     }
 
-    .starci-core-section[data-grammar-section-band="surface"] {
+    .starci-core-section[data-grammar-section-role="alternate"] {
         background: var(--surface-secondary);
         color: var(--foreground);
         border-block: var(--grammar-seam-width) solid var(--separator);
     }
 
-    .starci-core-section[data-grammar-section-band="inverse"] {
+    .starci-core-section[data-grammar-section-role="callout"] {
         background: var(--foreground);
         color: var(--background);
     }
 
-    .starci-core-section[data-grammar-section-band="accent"] {
+    .starci-core-section[data-grammar-section-role="brand"] {
         background: var(--accent);
         color: var(--accent-foreground);
     }
 
-    .starci-core-section-band-inner {
+    .starci-core-section-role-inner {
         display: flex;
         min-width: 0;
         width: 100%;

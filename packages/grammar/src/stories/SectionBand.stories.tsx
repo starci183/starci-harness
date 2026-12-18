@@ -2,65 +2,65 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 import { Matrix, State } from './fixtures.js';
 
-const meta: Meta = { title: 'Surfaces/Section band and anchor' };
+const meta: Meta = { title: 'Surfaces/Section roles and anchor' };
 export default meta;
 type Story = StoryObj;
 
-const bandRows: readonly G.SectionRow[] = [
+const workflowRows: readonly G.SectionRow[] = [
   { id: 'order-intake', title: 'Order intake and confirmation', description: 'Reads incoming messages, drafts the order summary, and waits for owner approval before posting.' },
   { id: 'shipping-updates', title: 'Shipping status updates', description: 'Notifies customers automatically when carrier tracking moves to out for delivery.' },
 ];
 
-export const BandRoles: Story = {
+export const SectionRoles: Story = {
   render: () => (
     <Matrix maxWidth={1080}>
-      <State label="Plain band on the default page canvas with centred content measure" direction="column">
+      <State label="Content role on the default page canvas with centred reading measure" direction="column">
         <G.Section
-          band="plain"
+          sectionRole="content"
           anchorId="overview"
-          title="Plain page band"
+          title="Document overview"
           caption="Centres content within the page measure and keeps overflow visible so sticky descendants stick."
         >
           <G.Text>
-            A plain band holds long-form reading or legal copy without clipping overflow, so a sticky table of contents beside the document stays pinned while scrolling.
+            A content section holds long-form reading or legal copy without clipping overflow, so a sticky table of contents beside the document stays pinned while scrolling.
           </G.Text>
         </G.Section>
       </State>
-      <State label="Surface band on the secondary surface with seam borders" direction="column">
+      <State label="Alternate role for a secondary subject region with seam borders" direction="column">
         <G.Section
-          band="surface"
+          sectionRole="alternate"
           anchorId="workflows"
           kind="list"
           title="Automated workflows"
-          count={bandRows.length}
-          items={bandRows}
+          count={workflowRows.length}
+          items={workflowRows}
           empty={<G.EmptyNotice message="No workflows yet." />}
         />
       </State>
-      <State label="Inverse band with inverted foreground and background contrast" direction="column">
-        <G.Section band="inverse" anchorId="security" ariaLabel="Security commitments">
+      <State label="Callout role for a high-contrast commitment region" direction="column">
+        <G.Section sectionRole="callout" anchorId="security" ariaLabel="Security commitments">
           <G.Stack gap="row">
             <G.Heading level={2}>Workspace data stays isolated</G.Heading>
             <G.Text>
               Every tenant runs with scoped credentials, audit logs, and explicit approval rules for external writes.
             </G.Text>
             <G.Cluster gap="inline">
-              <G.Button variant="primary" ground="inverse">Read security policy</G.Button>
-              <G.Button variant="border" ground="inverse">View audit log format</G.Button>
+              <G.Button variant="primary">Read security policy</G.Button>
+              <G.Button variant="border">View audit log format</G.Button>
             </G.Cluster>
           </G.Stack>
         </G.Section>
       </State>
-      <State label="Accent band for a brand call to action (Principle 6: brand role only)" direction="column">
-        <G.Section band="accent" anchorId="get-started" ariaLabel="Get started">
+      <State label="Brand role for a brand call to action (Principle 6: brand role only)" direction="column">
+        <G.Section sectionRole="brand" anchorId="get-started" ariaLabel="Get started">
           <G.Stack gap="row">
             <G.Heading level={2}>Start with one real workflow today</G.Heading>
             <G.Text>
               Connect your inbox and review the first ten runs before enabling automatic replies.
             </G.Text>
             <G.Cluster gap="inline">
-              <G.Button variant="primary" ground="accent">Create workspace</G.Button>
-              <G.Button variant="border" ground="accent">Talk to sales</G.Button>
+              <G.Button variant="primary">Create workspace</G.Button>
+              <G.Button variant="border">Talk to sales</G.Button>
             </G.Cluster>
           </G.Stack>
         </G.Section>
@@ -100,7 +100,7 @@ export const AnchorHostAndStates: Story = {
             <G.Text>Loading support workflows.</G.Text>
           </G.Section>
           <G.Section
-            band="surface"
+            sectionRole="alternate"
             anchorId="support-error"
             title="Billing integrations"
             error={{ message: 'The billing section could not be loaded.' }}

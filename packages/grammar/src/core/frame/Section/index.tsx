@@ -17,20 +17,21 @@ export type { SectionHeadingLevel, SectionHeadProps } from "./head.js"
 export type SectionRow = ListRowData
 
 /**
- * Full-width horizontal page band role (A19-17): states the semantic band role, never a colour or pixel look.
- * - `plain`: default page canvas (`--background` / `--foreground`) at the page measure;
- * - `surface`: alternating recessed band (`--surface-secondary` / `--foreground`) with seam hairlines;
- * - `inverse`: high-contrast inverted band (`--foreground` / `--background`), matching `Button ground="inverse"`;
- * - `accent`: brand call-to-action band (`--accent` / `--accent-foreground`, Principle 6: brand role only), matching `Button ground="accent"`.
+ * Full-width page section role (A19-17): states the content role of a top-level page section, never a colour,
+ * surface, or pixel look.
+ * - `content`: primary reading or document flow on the page canvas (`--background` / `--foreground`);
+ * - `alternate`: alternating secondary subject region (`--surface-secondary` / `--foreground`) separated by seams;
+ * - `callout`: high-contrast emphasis or commitment region (`--foreground` / `--background`);
+ * - `brand`: brand call-to-action region (`--accent` / `--accent-foreground`, Principle 6: brand role only).
  *
- * A band centres its content at `--starci-core-page-measure` with horizontal page inset and keeps `overflow: visible`
- * so sticky descendants (such as a legal or docs table of contents) continue to stick.
+ * Each role spans the page width, centres its inner content at `--starci-core-page-measure` with horizontal page inset,
+ * and keeps `overflow: visible` so sticky descendants (such as a legal or docs table of contents) continue to stick.
  */
-export type SectionBand = "plain" | "surface" | "inverse" | "accent"
+export type SectionRole = "content" | "alternate" | "callout" | "brand"
 
-type SectionBandHost = {
-    /** Full-width horizontal page band role (`plain`, `surface`, `inverse`, `accent`). Omit for an ordinary in-flow section. */
-    readonly band?: SectionBand
+type SectionRoleHost = {
+    /** Full-width top-level page section role (`content`, `alternate`, `callout`, `brand`). Omit for an ordinary in-flow section. */
+    readonly sectionRole?: SectionRole
     /**
      * In-page jump target id (A19-17): sets the section landmark's `id` and applies sticky-header scroll clearance
      * (`scroll-margin-block-start`) so fragment links land with the section head visible.
@@ -133,7 +134,7 @@ type SublabelSection = (RegionSection | ListSection) & {
     readonly id?: string
 } & { readonly [Key in keyof Omit<SectionHeadProps, "id">]?: never } & { readonly ariaLabel?: never }
 
-export type SectionProps = SectionStatus & SectionCaption & SectionBandHost & (
+export type SectionProps = SectionStatus & SectionCaption & SectionRoleHost & (
     | (SectionHeadProps & NoSublabel & (RegionSection | ListSection))
     | (HeadlessList & NoSublabel)
     | (HeadlessRegion & NoSublabel)
@@ -215,7 +216,7 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
  * A table is never a card either: a `Section` (its head, its `filter`) over a flat `DataTable` whose `footer` holds the pager.
  */
 export const Section = (props: SectionProps) => {
-    const { title, description, count, isAttention, fact, meta, action, headingLevel = 2, id, error, band, anchorId } = props
+    const { title, description, count, isAttention, fact, meta, action, headingLevel = 2, id, error, sectionRole, anchorId } = props
     const sectionId = anchorId ?? id
     const isLoading = useIsLoading(props.isLoading)
     const failed = !isLoading && error !== undefined
@@ -256,14 +257,14 @@ export const Section = (props: SectionProps) => {
             data-component="Section"
             data-tier="frame"
             data-grammar-section-kind={props.kind ?? "region"}
-            data-grammar-section-band={band}
+            data-grammar-section-role={sectionRole}
             data-grammar-section-anchor={anchorId === undefined ? undefined : "true"}
             data-grammar-skeleton={isLoading ? "true" : undefined}
             data-grammar-section-fill={props.fill === true ? "true" : undefined}
             data-grammar-section-sublabel={props.sublabel === undefined ? undefined : "true"}
             data-contract="GAP-3 MARGIN-0 PADDING-0"
         >
-            {band === undefined ? content : <div className="starci-core-section-band-inner">{content}</div>}
+            {sectionRole === undefined ? content : <div className="starci-core-section-role-inner">{content}</div>}
         </section>
     )
 }
