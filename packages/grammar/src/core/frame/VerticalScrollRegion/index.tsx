@@ -1,4 +1,4 @@
-import { createElement, type ComponentProps, type ReactNode } from "react"
+import { createElement, type AriaAttributes, type AriaRole, type ComponentProps, type CSSProperties, type ReactNode, type Ref } from "react"
 import { ScrollShadow } from "@heroui/react"
 
 /**
@@ -17,8 +17,14 @@ export type VerticalScrollRegionOverflow = "always" | "needed"
  */
 export type VerticalScrollRegionTone = "surface" | "background"
 
-export type VerticalScrollRegionProps = Omit<ComponentProps<"div">, "children" | "className"> & {
+export type VerticalScrollRegionProps = AriaAttributes & {
     readonly children: ReactNode
+    readonly id?: string
+    readonly role?: AriaRole
+    readonly lang?: string
+    readonly dir?: "ltr" | "rtl" | "auto"
+    readonly tabIndex?: number
+    readonly "data-testid"?: string
     readonly isScrollable: boolean
     /**
      * The element the region renders when it is NOT scrollable. A list owner passes `ul`/`ol` so its
@@ -60,16 +66,25 @@ export const scrollRegionFocusProps = (
  * What a Grammar frame passes when it draws a scroll region inside its own anatomy: the public props and the class and style
  * its stylesheet names. An app never sees them; `VerticalScrollRegion` takes neither.
  */
-export type VerticalScrollRegionPartProps = VerticalScrollRegionProps & { readonly className?: string | undefined }
+export type VerticalScrollRegionPartProps = VerticalScrollRegionProps & {
+    readonly className?: string | undefined
+    readonly style?: CSSProperties | undefined
+    readonly ref?: Ref<HTMLDivElement> | undefined
+    readonly [data: `data-${string}`]: string | undefined
+}
 
 /** The region as a frame's own part, with the class and style its stylesheet names. */
 export const VerticalScrollRegionPart = (props: VerticalScrollRegionPartProps) => {
     const { children, isScrollable, as: Element = "div", isFocusable = true, hideScrollBar = true, overflow = "always", tone: _deprecatedTone, ...regionProps } = props
     const contract = overflow === "needed" ? "MEASURE-7 OVERFLOW-4" : "MEASURE-7 OVERFLOW-3"
+    const component = regionProps["data-component"] ?? "VerticalScrollRegion"
+    const tier = regionProps["data-tier"] ?? "frame"
     return isScrollable
-        ? <ScrollShadow data-component="VerticalScrollRegion" data-tier="frame" {...regionProps} {...scrollRegionFocusProps(regionProps, isFocusable)} data-contract={contract} data-grammar-overflow={overflow} data-grammar-scroll-region="vertical" hideScrollBar={hideScrollBar} orientation="vertical">{children}</ScrollShadow>
-        : createElement(Element, { "data-component": "VerticalScrollRegion", "data-tier": "frame", ...regionProps }, children)
+        ? <ScrollShadow {...regionProps} {...scrollRegionFocusProps(regionProps, isFocusable)} data-component={component} data-tier={tier} data-contract={contract} data-grammar-overflow={overflow} data-grammar-scroll-region="vertical" hideScrollBar={hideScrollBar} orientation="vertical">{children}</ScrollShadow>
+        : createElement(Element, { ...regionProps, "data-component": component, "data-tier": tier }, children)
 }
 
 /** Use HeroUI's Vertical ScrollShadow without making consumers own its DOM contract. */
-export const VerticalScrollRegion = (props: VerticalScrollRegionProps) => <VerticalScrollRegionPart {...props} />
+export const VerticalScrollRegion = (props: VerticalScrollRegionProps) => (
+    <VerticalScrollRegionPart {...props} data-component="VerticalScrollRegion" data-tier="frame" />
+)

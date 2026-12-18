@@ -115,12 +115,14 @@ export const SixRoles: Story = {
 /** One knob: the same roles and parts under a Grammar root whose `--radius` is 4px (surface 6, item 4, overlay 8; round, pill and chip unchanged). */
 export const OneKnob: Story = {
   render: (_, { globals }) => (
-    <G.GrammarRoot {...familyScope(globals)} style={{ '--radius': '0.25rem' } as CSSProperties}>
-      <Matrix>
-        <Roles />
-        <Parts />
-        <Nesting />
-      </Matrix>
-    </G.GrammarRoot>
+    <div style={{ '--radius': '0.25rem' } as CSSProperties}>
+      <G.GrammarRoot {...familyScope(globals)}>
+        <Matrix>
+          <Roles />
+          <Parts />
+          <Nesting />
+        </Matrix>
+      </G.GrammarRoot>
+    </div>
   ),
 };

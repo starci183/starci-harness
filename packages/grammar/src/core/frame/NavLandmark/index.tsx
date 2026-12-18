@@ -1,9 +1,13 @@
-import type { ComponentPropsWithoutRef, ReactNode } from "react"
+import type { AriaAttributes, ReactNode } from "react"
 
 /** `bar` clusters the links in a roomy top bar; `scrolling` keeps one tight row that scrolls sideways when narrow. */
 export type NavLandmarkLayout = "bar" | "scrolling"
 
-export type NavLandmarkProps = Omit<ComponentPropsWithoutRef<"nav">, "aria-label" | "aria-labelledby" | "children" | "className" | "role"> & {
+export type NavLandmarkProps = Omit<AriaAttributes, "aria-label" | "aria-labelledby"> & {
+    readonly id?: string
+    readonly lang?: string
+    readonly dir?: "ltr" | "rtl" | "auto"
+    readonly "data-testid"?: string
     /** The landmark's accessible name, so a screen reader can tell this navigation from another. */
     readonly label: string
     /** How the links are laid out. */
