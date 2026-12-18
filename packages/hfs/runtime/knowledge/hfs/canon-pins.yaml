@@ -100,7 +100,7 @@ pins:
     source: packages/eslint-grammar-offset-pop/package.json
     why: 'the Offset Pop Grammar component API lint, versioned with @starci/grammar; its shared component contract comes from the Common lint (`@starci/eslint-grammar-common`) without copying rules.'
   '@starci/stylelint-canon':
-    version: 2.10.0
+    version: 2.10.1
     group: starci
     install: registry
     side: fe
@@ -190,7 +190,7 @@ pins:
     source: packages/bus/package.json
     why: 'the typed event bus of a back end: in-process EventEmitter2 or NATS JetStream, reached only through platform/event-bus or integrations/bus (R90).'
   '@starci/hfs':
-    version: 6.18.11
+    version: 6.18.12
     group: starci
     install: registry
     side: both
