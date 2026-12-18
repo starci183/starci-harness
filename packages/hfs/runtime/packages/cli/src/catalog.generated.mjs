@@ -166,6 +166,12 @@ export const CATALOG = {
           "positional": [],
           "json": "flag"
         },
+        "esm-dist": {
+          "summary": "load every back-end @starci package from its built dist through jest and the jest-preset (an ESM-only package the preset does not compile, or an exports map whose require entry is ESM, is red); needs every package and @starci/jest-preset built",
+          "flags": [],
+          "positional": [],
+          "json": "flag"
+        },
         "heavy-sites": {
           "summary": "audit the CLI's source: every spawn of a heavy command (an npm install or build, a command check, tsc, eslint, a test runner, a container) goes through the host heavy-command governor; red names each site that bypasses it",
           "flags": [],

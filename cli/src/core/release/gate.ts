@@ -52,6 +52,7 @@ export const CI_LIGHT_GATES: readonly (readonly string[])[] = [
     ["check", "shape"],
     ["check", "pins"],
     ["check", "publish-shape"],
+    ["check", "esm-dist"],
     ["check", "heavy-sites"],
     ["contexts", "anchor"],
     ["contexts", "search"],
@@ -262,7 +263,9 @@ export const neededFolders = (steps: readonly GateStep[], reused: readonly boole
     const needed = new Set<string>()
     steps.forEach((step, index) => {
         if (step.kind === "install" || reused[index] === true) return
-        for (const dir of step.kind === "check" ? [CLI_DIR] : orderOf(step.dir)) needed.add(dir)
+        // `check esm-dist` loads every package from its built dist: all of them are built before it, whatever the cache already proves
+        const dirs = step.kind === "check" ? [CLI_DIR, ...(step.args?.includes("esm-dist") === true ? plan.packages.flatMap((pkg) => pkg.build) : [])] : orderOf(step.dir)
+        for (const dir of dirs) needed.add(dir)
     })
     return needed
 }

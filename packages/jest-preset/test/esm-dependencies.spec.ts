@@ -66,3 +66,15 @@ test('every ESM-only @starci package of this repository is loadable through jest
   assert.equal(result.status, 0, result.output);
   assert.ok(compiles(path.join(root, 'be'))('/a/node_modules/@starci/swarm/dist/index.js'));
 });
+
+test('drift the manifest cannot show fails the jest run: a require entry under a CommonJS-marked dist/cjs whose file is really ESM (what check esm-dist catches at publish)', (t) => {
+  const { root } = workspace(t, {
+    ...pkg('be', 'drifted', { type: 'module', exports: { '.': { import: './dist/esm/index.js', require: './dist/cjs/index.js' } } }),
+    'be/node_modules/drifted/dist/cjs/package.json': { type: 'commonjs' },
+    'be/node_modules/drifted/dist/cjs/index.js': ESM_SOURCE,
+    'be/node_modules/drifted/dist/esm/index.js': ESM_SOURCE,
+  });
+  const result = jestLoad(root, ['drifted']);
+  assert.notEqual(result.status, 0);
+  assert.match(result.output, /Unexpected token 'export'/);
+});

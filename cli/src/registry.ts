@@ -51,6 +51,7 @@ import { checkSecretsVerb } from "./core/check/secrets.js"
 import { checkShapeVerb } from "./core/check/shape.js"
 import { checkPinsVerb } from "./core/check/pins.js"
 import { checkPublishShapeVerb } from "./core/check/publish-shape.js"
+import { checkEsmDistVerb } from "./core/check/esm-dist.js"
 import { checkHeavySitesVerb } from "./core/check/heavy-sites.js"
 import { checkCiVerb } from "./core/check/ci.js"
 import { workflowDefineVerb } from "./core/workflow/define.js"
@@ -226,6 +227,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     checkShapeVerb,
     checkPinsVerb,
     checkPublishShapeVerb,
+    checkEsmDistVerb,
     checkHeavySitesVerb,
     checkCiVerb,
     workflowDefineVerb,
