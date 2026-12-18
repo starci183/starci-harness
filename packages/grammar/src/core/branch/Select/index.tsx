@@ -2,6 +2,7 @@
 
 import { LoadingScope, withRegionLoading } from "../../regionScope.js"
 import { useCollectionItemPresentation, type ItemDescriptionLines } from "../../collectionItem.js"
+import { useInSectionFilter } from "../../sectionFilterContext.js"
 import {
     Description as HeroDescription,
     Label as HeroLabel,
@@ -134,6 +135,7 @@ const SelectControl = ({
 }: Omit<SelectProps, "isLoading">) => {
     const [heldValue] = useState<string | null>(value ?? defaultValue ?? null)
     const { anchor, portalProps } = useGrammarPortal()
+    const inSectionFilter = useInSectionFilter()
     const readOnly = field.isReadOnly === true
     const selection = readOnly
         ? { value: value === undefined ? heldValue : value }
@@ -147,6 +149,7 @@ const SelectControl = ({
             data-contract="A11Y-1 STATE-1 STATE-6"
             className="starci-core-select"
             data-grammar-select-appearance={appearance}
+            {...(inSectionFilter ? { "data-grammar-in-section-filter": "true" } : {})}
             fullWidth
             {...vendorFieldProps({ ...field, isPending })}
             // The vendor draws its own English "Select an item" when none is given; the Grammar speaks no language of its own, so the default is an empty (but sized) value.

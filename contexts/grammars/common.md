@@ -36,11 +36,13 @@ to the caller:
   `LinkHostContext` (`src/core/linkHostContext.tsx`) so `Link` owns its directory and muted-footer ink/underline;
   `Badge` provides `ChipHostContext` (`src/core/hostContexts.tsx`) so `InlineStatus` inherits chip sizing;
   `ChatFrame` provides `ChatThreadContext` (`src/core/hostContexts.tsx`) so `EmptyNotice` drops its card box in a
-  thread; and `PaneGrid`, `Pane`, `Section`, `PrimaryRailLayout`, `DataTable` footer and `CommandPalette` provide
+  thread; `PaneGrid`, `Pane`, `Section`, `PrimaryRailLayout`, `DataTable` footer and `CommandPalette` provide
   `PaneHostContext` / `PaneHeadRowContext` (`src/core/paneContext.tsx`) so `PaneSection`, `Tabs`, `Rail`, `EmptyNotice`,
   `Pagination` and `ListBox` self-stamp (`data-grammar-pane-head`, `data-grammar-pane-host`, `data-grammar-tabs-host`,
   `data-grammar-in-rail-layout`) and own their host rules in their own CSS sections without look props or cross-component
-  descendant rules.
+  descendant rules; `Section` filter rows provide `SectionFilterContext` (so `Select` owns its single-line trigger
+  wrapping); and row-more hosts stamp `data-grammar-row-more-host` (so `RowMore` owns its hover/focus reveal without
+  cross-component CSS overrides).
 - **Typed meaning instead of looks.** A command picks one of four looks (`variant`: primary, border, danger, link), a destination is an `href`, a status is a
   `PresentationState` (`neutral`, `informative`, `affirmative`, `cautionary`, `negative`, `pending`,
   `unavailable`; `owner: src/common/state.ts`). A state paints a fact authority already settled; it never
