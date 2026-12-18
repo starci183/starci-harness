@@ -1895,12 +1895,7 @@ mustKeep:
     - id: DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE
       role: motion
       law: "Decorative DemoStage choreography overlays (spotlight, pointer, beam) are aria-hidden and non-interactive."
-      measure:
-        kind: bundle
-        checks:
-          - { select: '[data-component="DemoStageSpotlight"]', kind: attr, metric: aria-hidden, value: "true" }
-          - { select: '[data-component="DemoStagePointer"]', kind: attr, metric: aria-hidden, value: "true" }
-          - { select: '[data-component="DemoStageBeam"]', kind: attr, metric: aria-hidden, value: "true" }
+      measure: { kind: attr, select: ':is([data-component="DemoStageSpotlight"],[data-component="DemoStagePointer"],[data-component="DemoStageBeam"])', metric: aria-hidden, op: "=", value: "true" }
       owner: contract roles.motion
     - id: DNA-COMMON-CHAT-SURFACES
       role: pane-grid
