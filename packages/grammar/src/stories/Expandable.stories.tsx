@@ -48,7 +48,7 @@ export const SkeletonBoxes: Story = {
 export const Loading: Story = {
     render: () => (
         <G.SurfaceCard isLoading>
-            <G.Expandable kind="clamp" content={LONG} expandLabel="Xem thêm" collapseLabel="Thu gọn" />
+            <G.Expandable content={LONG} moreLabel="Xem thêm" lessLabel="Thu gọn" />
         </G.SurfaceCard>
     ),
 }
