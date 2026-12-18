@@ -313,7 +313,7 @@ roles:
     sizes: "chips 18 tall (STEP_PILL), straddling their border by 9 (STEP_CHIP_RISE, STEP_PILL.below)"
     states: [setup, editor (edit tag), run (status), not reached (dashed, neutral)]
     grammarMayChange: [chip and outline paint through tokens]
-    dna: [DNA-CORE-STEP-NODE-ANATOMY, DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
+    dna: [DNA-COMMON-STEP-NODE-ANATOMY, DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
     lint: [starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library]
 
   - id: menu
@@ -2173,7 +2173,7 @@ mustKeep:
       law: "A Fragment region names its reason, a non-empty string literal saying why no Grammar component fits; the reason serves the lint and is listed by the Fragment inventory."
       measure: { kind: source, check: "lint:starci-grammar/fragment-has-reason" }
       owner: ui/components/fragment.md
-    - id: DNA-CORE-STEP-NODE-ANATOMY
+    - id: DNA-COMMON-STEP-NODE-ANATOMY
       role: workflow-graph
       law: "A workflow node (card, if diamond, switch hexagon, parallel, wait, loop) has ONE badge slot, centred on its top border or vertex and straddling it: the run status in a run, else the editor's one edit tag (problem over changed over new); the wire in ends on the top of the chip shown. The triggers chip is centred on the bottom border and the way out starts at its bottom; with no trigger the way out is the hollow dot at the bottom border's middle. The mode chip stands in the body's footer row. An execution node has one in and one out port; only an if has two (yes down, no right). A wire's words are a pill centred on its line. No badge sits in a corner. Owner-locked 2026-12-08, rule 7 2026-12-18."
       measure: { kind: source, check: "story:Graph/Step anatomy (rules 1-7) play (window.__stepAnatomy)" }
