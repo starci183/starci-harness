@@ -8,7 +8,7 @@ The default answer is no. Every component is a choice each later author has to m
 
 ## The laws
 
-Six laws decide every addition; each names what holds it.
+Eight laws decide every addition; each names what holds it.
 
 | Law | Says | Held by |
 |---|---|---|
@@ -18,6 +18,8 @@ Six laws decide every addition; each names what holds it.
 | 4 Wrong composition fails in order | it does not compile, then does not lint, then does not render | types, the R-numbered rules, a development throw, DNA laws |
 | 5 The app owns its paint, the grammar its structure | neither reaches into the other | [theme](#paint), `starci/theme-layer-shape` |
 | 6 A claim names its enforcer | CONTRIB-8, and every enforcer runs | [who holds each proof](../ui/proof.md#who-holds-each-proof) |
+| 7 One component owns its look | a component's paint, edge, corner, type and shadow are set only in its own section; a parent varies a child by context the child reads or by a fact prop, never by a rule that reaches into the child | `component-owns-look` (stylelint-canon), the lock layer |
+| 8 No interim (owner 2026-12-18: "k tạm kỉ luật để hoàn thiện cả harness lẫn 3 repo") | a gap is filled in Grammar first and the app follows; no app fills it on its own, not even "for now" | `fragment-reason-form`: a Fragment reason reads `external: <product>` only |
 
 ## The question to ask first
 
@@ -28,10 +30,37 @@ Before writing anything, answer these in order. Stop at the first that settles i
 2. **Does an existing `kind`, slot or field cover it?** Add a field, not a component.
 3. **Is it a capability or a feature?** Name three unrelated products that would use it, chat, billing and a game say. If you cannot, it
    belongs in the app. A feature that looks generic is still a feature: a pricing tick, a leaderboard medal, a conversation list.
-4. **Could an app fill the gap with a `Fragment` region for now?** One screen needing it is not a reason. Two apps needing it are.
+4. **Does one screen need it, or the product?** One screen is not a reason. A role two products would use is. An app never fills the
+   gap in the meantime (law 8): a `Fragment` is only for drawing another company's product (`external: ChatGPT`), never a stop-gap.
 5. **What is removed or narrowed by adding it?** A new component that overlaps an old one replaces it in the same change.
 
 Write the answers in the change's description. No answer, no component.
+
+## Field, context or component
+
+When question 1 or 2 did not settle it, decide which one it is. Stop at the first row that holds.
+
+| Step | When | Add | Example |
+|---|---|---|---|
+| 1 Compose | existing components composed together give it | nothing | an icon, a title and a line of text is `SurfaceCard` with `IconTile`, `Heading` and `Text` |
+| 2 Context | it changes only because of where it sits | the parent provides a context; the child reads it and switches its own look in its own section | an `IconTile` inside a `Stepper` marker draws without its plate: `Stepper` provides `MarkerContext`, and `IconTile` stamps `data-grammar-in-marker` on itself |
+| 3 Fact field | same role, same anatomy, same element and ARIA role, same core behaviour, and the difference is a fact the caller knows | one optional prop, a closed named union, stating a fact | `Badge kind="count"`, `Dialog presentation="inline"`, `Tabs advance={{ every: 6000 }}`, `Dialog progress={0..1}` |
+| 4 Component | a new role (it needs a new noun), another element or ARIA role, a required part added or removed, a new state machine, or the new prop would make half of the old props meaningless | a new component, and what it overlaps is removed in the same change | `ProductFrame` (holds a screen at its design size and scales the whole block to fit), `CheckList`, `VideoPlayer`, `ResizableSplitPane` |
+
+A prop never chooses a look (law 2). These are wrong, with the right form beside them:
+
+| Wrong | Why | Right |
+|---|---|---|
+| `IconTile plate="none"` | chooses a look | context: the marker the tile sits in |
+| `Footer groupLabel="strong"` | chooses a look | the Footer's own default decides the label's weight |
+| `Page inset="compact"` | chooses a look | `Page fill="container"` states the fact, and the Page picks its own inset |
+| `Tabs indicator="progress"` | chooses a look | `Tabs advance` states the behaviour, and the progress bar follows from it |
+| `Hero align="center"` | chooses a look | the Hero centres itself when it has no media |
+| `IconTile shape="square"` | a look, and refused by the owner (2026-12-18: "không vuông") | none: every tile is round |
+
+Names are roles, in English, never a page (`CheckList`, not `SiteFooterStrong`). A name that means the same as an existing one goes
+back to step 3. When unsure, draft both forms with a usage snippet each, decide by this table, and ask the owner with the snippets if
+it is still open. Never add one to close an item.
 
 ## One job
 
@@ -88,6 +117,37 @@ frame's, so overlays need no exception.
 State what it may hold and where it may sit, then make the wrong form fail: type first, then lint, then a development throw from context, then a DNA law
 on the render. A one-file lint alone is not enough when the usual caller is a wrapper in another file: add the case to the render graph
 (`FE_SURFACE_NESTING`). A surface is never placed in a surface. It reads the surface context itself; a caller never passes depth.
+
+## Where it goes
+
+| What | Where |
+|---|---|
+| The component | `packages/grammar/src/core/<tier>/<Name>/index.tsx`; the tier is chosen by the table above |
+| Its look | its own section of `packages/grammar/src/common/styles.css` or its own `components-<group>.css`, selected by its own class or by stamps it sets on itself; never `.parent .child` |
+| A family's departure | `src/core/` or `src/offset-pop/`, only for that family, on the component's own class |
+| Context it reads | beside the parent that provides it, exported from the same tier |
+| Stories | `packages/grammar/src/stories/<Name>.stories.tsx`, every state, both families, light and dark |
+| Role and laws | `contexts/grammars/contract.yaml` and `contract.md`; laws measure the component on its own stories and on the stories where it sits inside another component |
+| Lint for what a type cannot stop | `packages/eslint-grammar-common` (spec, `why`, doc page, R-number in `hfs/rules.yaml`) |
+| Choose row, only for what a type cannot decide | `contexts/ui/components/<role>.md` |
+
+Example: the Stepper marker, done right.
+
+```tsx
+// src/core/composite/Stepper/index.tsx
+<MarkerContext.Provider value={true}>
+    <IconTile icon={HeroCheckCircle} tone="success" size="item" />
+</MarkerContext.Provider>
+
+// src/core/leaf/IconTile/index.tsx
+const inMarker = useContext(MarkerContext)
+<span className="starci-core-icon-tile" data-grammar-in-marker={inMarker ? "" : undefined} ...>
+```
+```css
+/* IconTile's own section */
+.starci-core-icon-tile[data-grammar-in-marker] { background: transparent; color: inherit; }
+/* Deleted from offset-pop/components-navigation.css:85: the Stepper rule that reached into the tile */
+```
 
 ## Paint
 
