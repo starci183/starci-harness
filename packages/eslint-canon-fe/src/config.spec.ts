@@ -91,6 +91,7 @@ test("the factory returns an ignore block, a typed source block and the Sonar wa
   assert.ok(!globsOf(source).some((glob) => glob.startsWith("packages/ui/")), "no package is named literally")
   assert.equal(parserOptionsOf(source)["projectService"], true, "the source is linted with types")
   assert.equal(parserOptionsOf(source)["tsconfigRootDir"], ROOT)
+  assert.deepEqual(parserOptionsOf(source)["cacheLifetime"], { glob: "Infinity" }, "tsconfig glob lookups are cached for the full lint run")
   assert.equal(settingsHfsOf(source), hfs, "every rule reads the slot view")
   assert.throws(() => starciFeConfig({}), /loadHfs/)
   assert.throws(() => starciFeConfig(), /loadHfs/)
