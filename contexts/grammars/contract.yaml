@@ -109,9 +109,9 @@ roles:
     ui: ui/components/card.md
     renderers: [SurfaceCard, EntitySummaryCard]
     vendorParity: [card]
-    slots: ["label (a card that heads a section: outside the material)", "name with mark or typed poster, or the name alone (tile identity inside)", "tile groundTone: accent, success, warning or danger, the whole tile in the tone's soft pair", "Grid kind=cards size: card (16rem track floor) or tile (9rem, two to a row on a phone)", "tile poster: Image-owned data or localized absence, one preserved media frame; poster bleed: the frame flush to the card's top and side edges, clipped by its corners", "tile facts: plain text; badge or up to three typed badges; primary ItemAction and typed overflow ItemMenu", fact, labelEnd, content, "actions (body: the one band of commands at the object's foot, under a --separator hairline; Tabs, SearchField and Divider throw there in development)", note, "wholeAction: excludes inner actions and menu", "ItemAction: Button.isPending preserves action-owned busy state"]
+    slots: ["label (a card that heads a section: outside the material)", "name with mark or typed poster, or the name alone (tile identity inside)", "groundTone (body, spotlight, tile): accent, success, info, warning, danger in the tone's soft pair, or secondary (--surface-secondary) on body/spotlight", "spotlight media: optional full-bleed media half beside the content on wide viewports", "Grid kind=cards size: card (16rem track floor) or tile (9rem, two to a row on a phone)", "tile poster: Image-owned data or localized absence, one preserved media frame; poster bleed: the frame flush to the card's top and side edges, clipped by its corners", "tile facts: plain text; badge or up to three typed badges; primary ItemAction and typed overflow ItemMenu", fact, labelEnd, content, "actions (body/spotlight: the one band of commands at the object's foot, under a --separator hairline; Tabs, SearchField and Divider throw there in development)", note, "wholeAction: excludes inner actions and menu", "ItemAction: Button.isPending preserves action-owned busy state"]
     variants:
-      kind: { values: [body, tile], chosenBy: app, compiler: "a discriminated union; a card is one object, a dialog or an overlay, and a collection (list, table, facts, figures, disclosures, a choice) is never a card" }
+      kind: { values: [body, tile, spotlight], chosenBy: app, compiler: "a discriminated union; a card is one object, a dialog or an overlay, and a collection (list, table, facts, figures, disclosures, a choice) is never a card; spotlight is a featured showcase object with open inset, overlay corner radius and optional split media" }
       labelPlacement: { values: [outside, inside], chosenBy: "the card's kind, never an app or a family: outside for a card that heads a section, inside for a tile repeated in a grid" }
       measure: { values: [content, narrow, formCompact], chosenBy: app }
       emphasis: { values: [none, accent], chosenBy: "app: the one card a set of peers recommends or the reader has chosen, with the reason in words beside it" }
@@ -2344,7 +2344,6 @@ mustKeep:
       law: "Every CheckList item leads with a round 20px mark disc (--grammar-tile-item-size, --grammar-radius-round) holding a Heroicons outline glyph through Icon (HeroCheck when included, HeroMinus when excluded), painted via --<tone>-soft and --<tone>-soft-foreground (or --default / --muted for neutral)."
       measure: { kind: style, select: '[data-component="CheckList"] .starci-core-checklist-mark', checks: [{ metric: width, op: "=", value: { token: --grammar-tile-item-size } }, { metric: height, op: "=", value: { token: --grammar-tile-item-size } }, { metric: border-radius, op: "=", value: "50%" }] }
       owner: grammars/contract.md
-
     - id: DNA-COMMON-SPLIT-PANE-SEPARATOR
       role: resizable-split-pane
       law: "Each resize handle in ResizableSplitPane is a focusable vertical ARIA separator carrying aria-label, aria-valuenow, aria-valuemin and aria-valuemax."
@@ -2369,6 +2368,16 @@ mustKeep:
         select: '[data-component="TableOfContents"] [data-grammar-toc-active="true"]'
         checks: [{ metric: text-decoration-line, op: "=", value: none }]
       owner: ui/components/layout.md
+    - id: DNA-COMMON-SPOTLIGHT-CARD-INSET
+      role: card
+      law: "A spotlight SurfaceCard (kind='spotlight') owns its open inset (--grammar-inset-open) and overlay corner radius (--grammar-radius-overlay) without any look prop."
+      measure: { kind: style, select: '.starci-core-surface[data-grammar-surface-kind="spotlight"] > .starci-core-surface-content', checks: [{ metric: padding-top, op: "=", value: { token: --grammar-inset-open } }, { metric: padding-left, op: "=", value: { token: --grammar-inset-open } }] }
+      owner: grammars/contract.md
+    - id: DNA-COMMON-MARKDOWN-ARTICLE-READING-SCALE
+      role: page
+      law: "A long-form published Markdown or MarkdownArticle (kind='article') reads Grammar's reading type ramp (--grammar-type-reading-body-size and --grammar-type-reading-title-size for h2) with no app-side `!` override."
+      measure: { kind: style, select: '.starci-core-markdown-article[data-grammar-markdown-kind="article"]', checks: [{ metric: font-size, op: "=", value: { token: --grammar-type-reading-body-size } }, { metric: line-height, op: "=", value: { token: --grammar-type-reading-body-line } }] }
+      owner: grammars/contract.md
   core:
     - id: DNA-CORE-PAGE-HEADER-HAIRLINE
       role: page

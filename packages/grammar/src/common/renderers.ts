@@ -89,12 +89,12 @@ export { ChoiceCard, CHOICE_CARD_SHORT_MAX, choiceCardCellsOf, choiceCardMoveOf,
 export { HorizontalScrollRegion, type HorizontalScrollRegionProps } from "../core/frame/HorizontalScrollRegion/index.js"
 export { VerticalScrollRegion, type VerticalScrollRegionProps } from "../core/frame/VerticalScrollRegion/index.js"
 export type { ErrorData } from "../core/loadingState.js"
-export { SurfaceCard, type SurfaceCardHighlightTone, type SurfaceCardProps, type SurfaceCardTone } from "../core/frame/SurfaceCard/index.js"
+export { SurfaceCard, type SurfaceCardGroundTone, type SurfaceCardHighlightTone, type SurfaceCardProps, type SurfaceCardTone } from "../core/frame/SurfaceCard/index.js"
 export type {
     AvatarData, BadgeData, CardHead, Figure, FigureAction, FigureDelta, FigureFlag, ImageData, ItemAction, ItemLeading, ItemMenu, ListRowData, RowDrag, RowEdgeTone, RowGroundTone, TileData, TileGroundTone, TileMark, TilePoster, WholeCardAction,
 } from "../core/surfaceCardData.js"
 export type { AccentCorner } from "../core/accentCorner.js"
-export { FencedCodeBlock, MarkdownArticle, MarkdownTableFrame, type CodeLineRange, type FencedCodeBlockProps, type MarkdownArticleProps, type MarkdownTableFrameProps } from "../core/frame/MarkdownArticle/index.js"
+export { FencedCodeBlock, MarkdownArticle, MarkdownTableFrame, type CodeLineRange, type FencedCodeBlockProps, type MarkdownArticleKind, type MarkdownArticleProps, type MarkdownTableFrameProps } from "../core/frame/MarkdownArticle/index.js"
 export { Markdown, type MarkdownCode, type MarkdownDiagram, type MarkdownLabels, type MarkdownProps, type MarkdownTerm } from "../core/frame/Markdown/index.js"
 export { Tabs, type PrimaryTabItem, type PrimaryTabItems, type PrimaryTabsProps, type SecondaryTabsProps, type TabItem, type TabsAdvance, type TabsProps } from "../core/branch/Tabs/index.js"
 export { Tooltip, type TooltipPlacement, type TooltipProps } from "../core/branch/Tooltip/index.js"

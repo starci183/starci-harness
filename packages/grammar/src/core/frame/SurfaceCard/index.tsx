@@ -8,7 +8,7 @@ import { IconButton } from "../../leaf/IconButton/index.js"
 import { useId, type ReactNode } from "react"
 import { SurfaceNesting, assertNoSurfaceInSurface, useSurfaceHost } from "../../surfaceContext.js"
 import { assertPresentationState, treatmentFor, type PresentationState } from "../../state.js"
-import type { CardHead, ItemMenu, TileData, WholeCardAction } from "../../surfaceCardData.js"
+import type { CardHead, ItemMenu, TileData, TileGroundTone, WholeCardAction } from "../../surfaceCardData.js"
 import { VerticalScrollRegionPart } from "../VerticalScrollRegion/index.js"
 import { DEFAULT_SURFACE_HEADING_LEVEL, Label, type SurfaceHeadingLevel } from "../../leaf/Label/index.js"
 import { Sublabel } from "../../leaf/Sublabel/index.js"
@@ -40,6 +40,9 @@ type Head = Omit<CardHead, "label" | "ariaLabel">
 
 /** The tone of a card's edge: every Grammar tone, each with its standard `--<tone>-border` token (the one tone-edge rule, `toneEdge.ts`). */
 export type SurfaceCardTone = ToneEdge
+
+/** Soft ground of a body or spotlight card: a Grammar tone's soft pair (`--<tone>-soft` / `--<tone>-soft-foreground`), or `"secondary"` (`--surface-secondary`). */
+export type SurfaceCardGroundTone = TileGroundTone | "secondary"
 
 /** The tone of a highlighted card's travelling streak (`isHighlight`): danger or warning only; any other `tone` draws the danger streak. */
 export type SurfaceCardHighlightTone = "danger" | "warning"
@@ -88,6 +91,11 @@ type BodyCard = Shell & OptionallyNamed & Head & {
     readonly kind?: "body"
     readonly children: ReactNode
     /**
+     * Soft ground for a panel on a tinted or secondary surface (`accent`, `success`, `info`, `warning`, `danger`, or `secondary`).
+     * Uses `--<tone>-soft` / `--<tone>-soft-foreground` (or `--surface-secondary` for `secondary`).
+     */
+    readonly groundTone?: SurfaceCardGroundTone
+    /**
      * `accent`: the one card a set of peers recommends or the reader has chosen (the popular plan, the chosen path), drawn with a 1px
      * accent edge and the 3px accent ring; the reason stays in words beside it (a badge). Absent: the plain edge.
      */
@@ -104,6 +112,16 @@ type BodyCard = Shell & OptionallyNamed & Head & {
 }
 
 /**
+ * A spotlight card: a featured showcase object (a flagship solution, a featured article, a comparison panel) with open inset,
+ * overlay corner radius, optional soft `groundTone`, and an optional full-bleed `media` half beside the content on wide viewports.
+ */
+type SpotlightCard = Omit<BodyCard, "kind"> & {
+    readonly kind: "spotlight"
+    /** Full-bleed media (typically an `Image`) drawn beside the content on wide viewports and above it on narrow ones. */
+    readonly media?: ReactNode
+}
+
+/**
  * A tile: a peer you recognise and open (a provider, a connector). It has no `label`, `fact` or `labelEnd`: its name
  * sits inside with its mark or media, supporting facts and one action with optional overflow commands.
  */
@@ -115,7 +133,7 @@ type TileCard = Shell & TileData & {
     readonly labelEnd?: undefined
 }
 
-export type SurfaceCardProps = BodyCard | TileCard
+export type SurfaceCardProps = BodyCard | SpotlightCard | TileCard
 
 /**
  * The one card: ONE object with its own face (a customer, an agent, a provider, a plan, a message, an approval), never a collection.
@@ -140,6 +158,8 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
     const disabled = isLoading || state === "unavailable" || state === "pending"
     const isTile = props.kind === "tile"
     const body = props.kind === "tile" ? undefined : props
+    const spotlightMedia = props.kind === "spotlight" ? props.media : undefined
+    const groundTone = props.groundTone
     const labelled = body?.label
     const sublabel = body?.sublabel
     const accessibleName = isTile ? props.name : props.ariaLabel ?? props.label ?? sublabel
@@ -192,9 +212,15 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             data-grammar-surface-emphasis={emphasis}
             {...(props.isHighlight === true ? {} : toneEdgeProps(props.tone))}
             data-grammar-surface-highlight={props.isHighlight === true ? highlightToneOf(props.tone) : undefined}
-            data-grammar-surface-ground={props.kind === "tile" ? props.groundTone : undefined}
+            data-grammar-surface-ground={groundTone}
+            data-grammar-surface-split={spotlightMedia === undefined ? undefined : "true"}
             data-grammar-surface-bleed={props.kind === "tile" && props.poster?.bleed === true ? "true" : undefined}
         >
+            {spotlightMedia === undefined || failure !== undefined ? null : (
+                <div className="starci-core-surface-media" data-grammar-surface-media="true">
+                    <LoadingScope isLoading={isLoading}>{spotlightMedia}</LoadingScope>
+                </div>
+            )}
             <VerticalScrollRegionPart
                 className={surfaceContentClassName}
                 data-contract="PADDING-4"

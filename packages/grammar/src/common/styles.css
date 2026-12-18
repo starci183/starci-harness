@@ -1799,8 +1799,46 @@
     .starci-core-surface[data-grammar-surface-ground="info"] { --starci-core-ground: var(--info-soft); --starci-core-ground-ink: var(--info-soft-foreground); }
     .starci-core-surface[data-grammar-surface-ground="warning"] { --starci-core-ground: var(--warning-soft); --starci-core-ground-ink: var(--warning-soft-foreground); }
     .starci-core-surface[data-grammar-surface-ground="danger"] { --starci-core-ground: var(--danger-soft); --starci-core-ground-ink: var(--danger-soft-foreground); }
+    .starci-core-surface[data-grammar-surface-ground="secondary"] { --starci-core-ground: var(--surface-secondary); --starci-core-ground-ink: var(--foreground); }
     .starci-core-surface[data-grammar-surface-ground] { background: var(--starci-core-ground); color: var(--starci-core-ground-ink); }
     .starci-core-surface[data-grammar-surface-ground] :is(.starci-core-label, .starci-core-tile-byline, .starci-core-tile-description, .starci-core-tile-figure) { color: inherit; }
+
+    /* Spotlight card: featured showcase object with open inset, overlay corner radius, and optional 2-column media split on wide viewports. */
+    .starci-core-surface[data-grammar-surface-kind="spotlight"] {
+        border-radius: var(--grammar-radius-overlay);
+        overflow: hidden;
+    }
+
+    .starci-core-surface[data-grammar-surface-kind="spotlight"] > .starci-core-surface-content {
+        padding-block: var(--grammar-inset-open);
+        padding-inline: var(--grammar-inset-open);
+    }
+
+    .starci-core-surface[data-grammar-surface-kind="spotlight"][data-grammar-surface-split="true"] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .starci-core-surface-media {
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .starci-core-surface[data-grammar-surface-kind="spotlight"][data-grammar-surface-split="true"] > .starci-core-surface-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .starci-core-surface[data-grammar-surface-split="true"] > .starci-core-surface-actions {
+        grid-column: 1 / -1;
+    }
+
+    @media (min-width: 48rem) {
+        .starci-core-surface[data-grammar-surface-kind="spotlight"][data-grammar-surface-split="true"] {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
 
     [data-grammar-scroll="contained"] {
         max-height: var(--starci-core-contained-max-height);
@@ -3151,6 +3189,39 @@
     .starci-core-markdown-article h2 { font-weight: var(--grammar-weight-bold); }
     .starci-core-markdown-article h3 { margin-block-start: var(--grammar-row-gap); }
     .starci-core-markdown-article h4 { margin-block-start: var(--grammar-inline-gap); color: var(--muted); }
+
+    /*
+     * Long-form published article (`kind="article"`): steps onto Grammar's reading type ramp (ramps.css) so blog posts,
+     * guides and public docs read at their natural article scale without any app-side `!` override.
+     */
+    .starci-core-markdown-article[data-grammar-markdown-kind="article"] {
+        gap: var(--grammar-inset-card);
+        font-size: var(--grammar-type-reading-body-size);
+        font-weight: var(--grammar-type-reading-body-weight);
+        line-height: var(--grammar-type-reading-body-line);
+    }
+
+    .starci-core-markdown-article[data-grammar-markdown-kind="article"] h2 {
+        margin-block-start: var(--grammar-region-gap);
+        font-size: var(--grammar-type-reading-title-size);
+        font-weight: var(--grammar-type-reading-title-weight);
+        line-height: var(--grammar-type-reading-title-line);
+        letter-spacing: var(--grammar-type-reading-title-tracking);
+    }
+
+    .starci-core-markdown-article[data-grammar-markdown-kind="article"] h3 {
+        margin-block-start: var(--grammar-section-gap);
+        font-size: var(--grammar-type-title-card-size);
+        font-weight: var(--grammar-type-title-card-weight);
+        line-height: var(--grammar-type-title-card-line);
+    }
+
+    .starci-core-markdown-article[data-grammar-markdown-kind="article"] h4 {
+        margin-block-start: var(--grammar-row-gap);
+        font-size: var(--grammar-type-title-section-size);
+        font-weight: var(--grammar-type-title-section-weight);
+        line-height: var(--grammar-type-title-section-line);
+    }
 
     .starci-core-markdown-article :where(p, ul, ol, blockquote, pre, table) {
         margin: 0;

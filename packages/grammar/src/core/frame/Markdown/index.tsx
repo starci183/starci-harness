@@ -10,7 +10,7 @@ import { Image } from "../../leaf/Image/index.js"
 import { Link } from "../../leaf/Link/index.js"
 import { MediaFrame } from "../../leaf/MediaFrame/index.js"
 import { Text } from "../../leaf/Text/index.js"
-import { FencedCodeBlock, MarkdownArticle, MarkdownTableFrame } from "../MarkdownArticle/index.js"
+import { FencedCodeBlock, MarkdownArticle, MarkdownTableFrame, type MarkdownArticleKind } from "../MarkdownArticle/index.js"
 import { SidenoteTerm } from "../Sidenotes/index.js"
 import type { NoChildren } from "../../tier.js"
 import { CopyAction } from "./CopyAction.js"
@@ -68,6 +68,8 @@ export type MarkdownProps = NoChildren & {
     readonly source: string
     /** The line length of the frame; `reading` by default. */
     readonly measure?: "reading" | "compact"
+    /** Whether the content is a short console `"note"` (default) or a long-form published `"article"`. */
+    readonly kind?: MarkdownArticleKind
     /** Accessible name of the whole document, when it is worth naming. */
     readonly ariaLabel?: string
     readonly labels?: MarkdownLabels
@@ -105,6 +107,7 @@ const DEFAULT_LABELS: Required<MarkdownLabels> = {
 }
 
 type Context = {
+    readonly kind: MarkdownArticleKind
     readonly labels: Required<MarkdownLabels>
     readonly isExternal: (href: string) => boolean
     readonly definitions: ReadonlyMap<string, Definition>
@@ -290,7 +293,7 @@ const Block = (props: { readonly node: RootContent; readonly context: Context; r
             if (imageOnly(node.children)) return node.children.map((child, index) => <Figure key={index} node={child} context={context} />)
             return props.isTight
                 ? <Inline nodes={node.children} context={context} />
-                : <Text as="p"><Inline nodes={node.children} context={context} /></Text>
+                : <Text as="p" {...(context.kind === "article" ? { role: "reading.body" as const } : {})}><Inline nodes={node.children} context={context} /></Text>
         case "blockquote":
             return <blockquote><Blocks nodes={node.children} context={context} /></blockquote>
         case "thematicBreak":
@@ -367,7 +370,7 @@ const Block = (props: { readonly node: RootContent; readonly context: Context; r
  * `renderCode` (optional) draws the code body of a fence (syntax highlighting supplied by the app); the frame, language label and Copy stay here.
  * Contract: overflow OVERFLOW-4 (tables and code scroll inline inside their frames).
  */
-export const Markdown = ({ source, measure, ariaLabel, labels, isExternal = isExternalUrl, renderCode, renderDiagram, terms = NO_TERMS }: MarkdownProps) => {
+export const Markdown = ({ source, measure, kind = "note", ariaLabel, labels, isExternal = isExternalUrl, renderCode, renderDiagram, terms = NO_TERMS }: MarkdownProps) => {
     const tree = useMemo(() => parse(source), [source])
     const { copy, copied, copyError, diagram, diagramError, table, taskDone, taskOpen, externalHint } = { ...DEFAULT_LABELS, ...stripUndefined(labels) }
     const context = useMemo<Context>(() => {
@@ -375,6 +378,7 @@ export const Markdown = ({ source, measure, ariaLabel, labels, isExternal = isEx
         const diagrams: CodeNode[] = []
         collect(tree, definitions, diagrams)
         return {
+            kind,
             labels: { copy, copied, copyError, diagram, diagramError, table, taskDone, taskOpen, externalHint },
             isExternal,
             renderCode,
@@ -383,9 +387,9 @@ export const Markdown = ({ source, measure, ariaLabel, labels, isExternal = isEx
             diagramLabels: new Map(diagrams.map((node, index) => [node, diagrams.length > 1 ? `${diagram} ${index + 1}` : diagram])),
             termMarks: termMarksOf(tree, terms),
         }
-    }, [tree, terms, isExternal, renderCode, renderDiagram, copy, copied, copyError, diagram, diagramError, table, taskDone, taskOpen, externalHint])
+    }, [tree, kind, terms, isExternal, renderCode, renderDiagram, copy, copied, copyError, diagram, diagramError, table, taskDone, taskOpen, externalHint])
     return (
-        <MarkdownArticle {...(measure === undefined ? {} : { measure })} {...(ariaLabel === undefined ? {} : { ariaLabel })}>
+        <MarkdownArticle {...(measure === undefined ? {} : { measure })} kind={kind} {...(ariaLabel === undefined ? {} : { ariaLabel })}>
             <Blocks nodes={tree.children} context={context} />
         </MarkdownArticle>
     )
