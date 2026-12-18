@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Converged Graph ext pills and text tones onto `Badge`/`InlineStatus` with `EdgeSlotContext` and `Text` tones (A14-02).
+
 ## 0.64.93 - 2026-12-18
 
 - Taught `IconTile` to read `MarkerContext` (with `.starci-core-icon-tile-dot` and zero look props) and deleted the 3 parent contextual overrides in Stepper, Timeline, and EmptyNotice (`A10-01`).
@@ -87,9 +91,6 @@ Versioned history starts at beta; earlier history is in git.
 - Wrapped all 9 `@starci/grammar/core/ext/graph` stylesheets in `@layer starci-grammar-ext`, scoped `[data-tile-tone]` under `.starci-graph`, moved `components-spacing.css` and the stray `@layer base` block into Grammar layers, and unified the `@layer` order declaration across `common/styles.css`, `core/theme.css`, and `offset-pop/theme.css`.
 
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
-## 0.65.0 - 2026-12-18
-
-- Converged Graph ext pills and text tones onto `Badge`/`InlineStatus` with `EdgeSlotContext` and `Text` tones (A14-02).
 
 ## 0.64.81 - 2026-12-18
 
