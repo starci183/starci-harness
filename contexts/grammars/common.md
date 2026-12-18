@@ -157,6 +157,7 @@ relationship is a different shape.
 | Idiom | When | Composition |
 |---|---|---|
 | Sections, not zones | One heading holds several kinds of content | One `Section` per content under the heading (a figures strip above the section it summarises, the filter row, the list or table, its caption); never a card holding them, never inner cards or a `Divider` ([ui/composition](../ui/composition.md) COLLECTION-4) |
+| Full-width page bands & anchors | A page alternates full-width horizontal bands or exposes in-page jump targets | `Section band="plain" \| "surface" \| "inverse" \| "accent"` (full-width band centred at `--starci-core-page-measure`, `overflow: visible` so sticky descendants keep sticking) and `anchorId` (sets `id` with sticky-header scroll clearance); pair `Button ground="inverse" \| "accent"` inside inverse/accent bands |
 | Object actions | An object card has its ways onward | The card's one `actions` band at its foot, under its hairline |
 | Neutral summary band | A region states a measure before its evidence | The first band on the secondary surface; it is a summary, never a verdict. It takes a state colour only for a proven outcome |
 | Art is a band | Generated imagery belongs to a surface | Its own full-bleed band, the asset's ratio kept, no inset frame; decorative art is `aria-hidden` |

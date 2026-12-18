@@ -340,6 +340,58 @@
         min-block-size: 0;
     }
 
+    /*
+     * `anchorId` (A19-17): an in-page jump target clears any sticky top bar or site header so fragment navigation
+     * lands with the section head visible.
+     */
+    .starci-core-section[data-grammar-section-anchor="true"],
+    .starci-core-section[id] {
+        scroll-margin-block-start: calc(var(--starci-core-band-height) + var(--grammar-region-gap) + var(--grammar-row-gap));
+    }
+
+    /*
+     * `band` (A19-17): full-width horizontal page band (`plain`, `surface`, `inverse`, `accent`).
+     * Keeps `overflow: visible` (never `overflow-x: clip` or `hidden`) so sticky descendants such as legal or docs
+     * tables of contents keep sticking. Content centres at `--starci-core-page-measure` inside `.starci-core-section-band-inner`.
+     */
+    .starci-core-section[data-grammar-section-band] {
+        width: 100%;
+        overflow: visible;
+        padding-block: calc(var(--grammar-region-gap) * 1.5);
+    }
+
+    .starci-core-section[data-grammar-section-band="plain"] {
+        background: var(--background);
+        color: var(--foreground);
+    }
+
+    .starci-core-section[data-grammar-section-band="surface"] {
+        background: var(--surface-secondary);
+        color: var(--foreground);
+        border-block: var(--grammar-seam-width) solid var(--separator);
+    }
+
+    .starci-core-section[data-grammar-section-band="inverse"] {
+        background: var(--foreground);
+        color: var(--background);
+    }
+
+    .starci-core-section[data-grammar-section-band="accent"] {
+        background: var(--accent);
+        color: var(--accent-foreground);
+    }
+
+    .starci-core-section-band-inner {
+        display: flex;
+        min-width: 0;
+        width: 100%;
+        max-inline-size: var(--starci-core-page-measure);
+        margin-inline: auto;
+        padding-inline: var(--grammar-page-inset);
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+    }
+
     /* The head row: the copy and the page command are companions of one unit (GAP-2); the command hugs its label. */
     .starci-core-section-header {
         display: flex;

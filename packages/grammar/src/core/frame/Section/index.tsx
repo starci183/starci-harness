@@ -16,6 +16,28 @@ export type { SectionHeadingLevel, SectionHeadProps } from "./head.js"
 /** One row of a list section: the `ListRowData` a Board item has too, drawn by the same `ListRow`. */
 export type SectionRow = ListRowData
 
+/**
+ * Full-width horizontal page band role (A19-17): states the semantic band role, never a colour or pixel look.
+ * - `plain`: default page canvas (`--background` / `--foreground`) at the page measure;
+ * - `surface`: alternating recessed band (`--surface-secondary` / `--foreground`) with seam hairlines;
+ * - `inverse`: high-contrast inverted band (`--foreground` / `--background`), matching `Button ground="inverse"`;
+ * - `accent`: brand call-to-action band (`--accent` / `--accent-foreground`, Principle 6: brand role only), matching `Button ground="accent"`.
+ *
+ * A band centres its content at `--starci-core-page-measure` with horizontal page inset and keeps `overflow: visible`
+ * so sticky descendants (such as a legal or docs table of contents) continue to stick.
+ */
+export type SectionBand = "plain" | "surface" | "inverse" | "accent"
+
+type SectionBandHost = {
+    /** Full-width horizontal page band role (`plain`, `surface`, `inverse`, `accent`). Omit for an ordinary in-flow section. */
+    readonly band?: SectionBand
+    /**
+     * In-page jump target id (A19-17): sets the section landmark's `id` and applies sticky-header scroll clearance
+     * (`scroll-margin-block-start`) so fragment links land with the section head visible.
+     */
+    readonly anchorId?: string
+}
+
 type RegionSection = {
     readonly kind?: "region"
     /** What the section holds, set one row step apart under its head (proximity: a container in it takes the inline step or less). */
@@ -111,7 +133,7 @@ type SublabelSection = (RegionSection | ListSection) & {
     readonly id?: string
 } & { readonly [Key in keyof Omit<SectionHeadProps, "id">]?: never } & { readonly ariaLabel?: never }
 
-export type SectionProps = SectionStatus & SectionCaption & (
+export type SectionProps = SectionStatus & SectionCaption & SectionBandHost & (
     | (SectionHeadProps & NoSublabel & (RegionSection | ListSection))
     | (HeadlessList & NoSublabel)
     | (HeadlessRegion & NoSublabel)
@@ -193,7 +215,8 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
  * A table is never a card either: a `Section` (its head, its `filter`) over a flat `DataTable` whose `footer` holds the pager.
  */
 export const Section = (props: SectionProps) => {
-    const { title, description, count, isAttention, fact, meta, action, headingLevel = 2, id, error } = props
+    const { title, description, count, isAttention, fact, meta, action, headingLevel = 2, id, error, band, anchorId } = props
+    const sectionId = anchorId ?? id
     const isLoading = useIsLoading(props.isLoading)
     const failed = !isLoading && error !== undefined
     const headingId = useId()
@@ -204,22 +227,8 @@ export const Section = (props: SectionProps) => {
         if (failed) return <>{filter}<ErrorView error={error} /></>
         return <>{filter}<LoadingScope isLoading={isLoading}>{props.children}</LoadingScope></>
     })()
-    return (
-        <section
-            id={id}
-            aria-labelledby={title === undefined ? undefined : headingId}
-            aria-label={title === undefined ? props.sublabel ?? ("ariaLabel" in props ? props.ariaLabel : undefined) : undefined}
-            aria-busy={isLoading ? true : undefined}
-            data-grammar-loading-region={isLoading ? "true" : undefined}
-            className="starci-core-section"
-            data-component="Section"
-            data-tier="frame"
-            data-grammar-section-kind={props.kind ?? "region"}
-            data-grammar-skeleton={isLoading ? "true" : undefined}
-            data-grammar-section-fill={props.fill === true ? "true" : undefined}
-            data-grammar-section-sublabel={props.sublabel === undefined ? undefined : "true"}
-            data-contract="GAP-3 MARGIN-0 PADDING-0"
-        >
+    const content = (
+        <>
             {props.sublabel === undefined ? null : <Sublabel>{props.sublabel}</Sublabel>}
             {title === undefined ? null : <SectionHead
                 headingId={headingId}
@@ -234,6 +243,27 @@ export const Section = (props: SectionProps) => {
             />}
             {body}
             {failed ? null : <SectionCaption lines={[description, props.caption]} isLoading={isLoading} />}
+        </>
+    )
+    return (
+        <section
+            id={sectionId}
+            aria-labelledby={title === undefined ? undefined : headingId}
+            aria-label={title === undefined ? props.sublabel ?? ("ariaLabel" in props ? props.ariaLabel : undefined) : undefined}
+            aria-busy={isLoading ? true : undefined}
+            data-grammar-loading-region={isLoading ? "true" : undefined}
+            className="starci-core-section"
+            data-component="Section"
+            data-tier="frame"
+            data-grammar-section-kind={props.kind ?? "region"}
+            data-grammar-section-band={band}
+            data-grammar-section-anchor={anchorId === undefined ? undefined : "true"}
+            data-grammar-skeleton={isLoading ? "true" : undefined}
+            data-grammar-section-fill={props.fill === true ? "true" : undefined}
+            data-grammar-section-sublabel={props.sublabel === undefined ? undefined : "true"}
+            data-contract="GAP-3 MARGIN-0 PADDING-0"
+        >
+            {band === undefined ? content : <div className="starci-core-section-band-inner">{content}</div>}
         </section>
     )
 }

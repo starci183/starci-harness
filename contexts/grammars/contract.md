@@ -620,6 +620,8 @@ A region (`kind="region"`, the default) holds children under an optional `filter
 region's are one flat wrapping row: the filter tabs, the search and its selects share a line on one bottom edge; below the narrow
 step the tabs and the search take a line each and the compact selects share the next at their content width. A region the page title already names supplies `ariaLabel` in place of `title`, as a headless list or strip does.
 
+A full-width horizontal page band passes `band` (`plain` on the default page canvas, `surface` on `--surface-secondary` with `--grammar-seam-width` hairlines, `inverse` on `--foreground`/`--background`, or `accent` on `--accent`/`--accent-foreground` for a brand call to action only). A band centres its content within `--starci-core-page-measure` with horizontal page inset and keeps `overflow: visible` (`DNA-COMMON-SECTION-BAND-OVERFLOW`) so sticky descendants such as a legal or docs table of contents keep sticking. Any section that serves as an in-page jump target passes `anchorId`, which sets its `id` and applies sticky-header scroll clearance (`scroll-margin-block-start`, `DNA-COMMON-SECTION-ANCHOR-OFFSET`).
+
 `kind="figures"` is the one look of key figures, FLAT, wherever it stands (the page, a pane, a drawer; owner 2026-12-11, "A đi",
 `DNA-COMMON-FIGURES-FLAT`): no tile, no ground, no outer border and no drop shadow; the figures touch and are parted by inner 1px `--border`
 hairlines only (a vertical one between two figures of a row, a horizontal one between rows, a plus sign on a phone 2 x 2, none on the strip's edge),
