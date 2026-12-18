@@ -63,7 +63,7 @@ Versioned history starts at beta; earlier history is in git.
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
 ## 0.65.0 - 2026-12-18
 
-- Added small fact props across `Form` (`isDisabled`, `layout="inline"`), `Image` (data-URI support), `MediaFrame`, and `WorkspaceShell` (`A19-24`) with zero look props, stories, and contract records.
+- Removed `MediaFrame` (Law 1: converged onto `Image` / `Illustration` / `Video`) and added `Image measure` (`"full" | "compact" | "reading"`) + inline `data:` URI support alongside `Form` (`isDisabled`, `layout="inline"`) and `WorkspaceShell` (`fullscreenLayer`) (`A19-24`), with stories and contract records.
 
 ## 0.64.81 - 2026-12-18
 

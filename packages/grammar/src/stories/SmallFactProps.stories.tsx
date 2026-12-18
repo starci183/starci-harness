@@ -8,8 +8,8 @@ const SAMPLE_QR_DATA_URI =
   );
 
 /**
- * Small fact props batch (A19-24): Form `isDisabled` & `layout="inline"`, MediaFrame `measure`,
- * Image inline `data:` URI source, and WorkspaceShell `fullscreenLayer`.
+ * Small fact props batch (A19-24): Form `isDisabled` & `layout="inline"`, Image `measure`
+ * (`full` | `compact` | `reading`) & inline `data:` URI source, and WorkspaceShell `fullscreenLayer`.
  */
 const meta: Meta = {
   title: 'Common/Small Fact Props (A19-24)',
@@ -38,20 +38,28 @@ export const FormDisabledAndInline: Story = {
   ),
 };
 
-/** MediaFrame `measure` caps a spot picture (`compact`) or editorial figure (`reading`) to the Grammar measure ramp. */
-export const MediaFrameMeasures: Story = {
+/** Image `measure` caps a spot picture (`compact`) or editorial figure (`reading`) to the Grammar measure ramp. */
+export const ImageMeasures: Story = {
   render: () => (
     <G.Stack gap="section">
-      <G.MediaFrame
+      <G.Image
         measure="compact"
-        aspect="square"
-        media={<G.Image src={SAMPLE_QR_DATA_URI} alt="Workspace setup QR code" width={192} height={192} ratio="1:1" fit="contain" />}
+        src={SAMPLE_QR_DATA_URI}
+        alt="Workspace setup QR code"
+        width={192}
+        height={192}
+        ratio="1:1"
+        fit="contain"
         caption="Compact measure with inline data-URI QR image (paints immediately without shimmer)."
       />
-      <G.MediaFrame
+      <G.Image
         measure="reading"
-        aspect="landscape"
-        media={<G.Image src={SAMPLE_QR_DATA_URI} alt="Reading column diagram" width={640} height={400} ratio="16:9" fit="contain" />}
+        src={SAMPLE_QR_DATA_URI}
+        alt="Reading column diagram"
+        width={640}
+        height={400}
+        ratio="16:9"
+        fit="contain"
         caption="Reading measure capped to --starci-core-reading-measure."
       />
     </G.Stack>

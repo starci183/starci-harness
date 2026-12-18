@@ -64,7 +64,7 @@ the box is the ramp, and a control is pressed where it is drawn: no invisible hi
 **Corners are roles.** Every corner is one of six roles of Common (`round`, `pill`, `surface`, `item`, `overlay`, `chip`,
 contract `tokens.corner`, `--grammar-radius-*`), derived from the one knob `radius`; HeroUI's `field-radius` is the surface role, set by
 Common, so a field and a card share a corner ([ui/presentation](../ui/presentation.md#radius) RADIUS-1 to RADIUS-8). An app tunes only
-`radius` and never writes a literal corner or a Grammar radius token, which would freeze one grammar's value into every grammar. One corner may stand out: a MediaFrame names it in
+`radius` and never writes a literal corner or a Grammar radius token, which would freeze one grammar's value into every grammar. One corner may stand out: a SurfaceCard names it in
 `accentCorner` (a logical corner, `start-start` to `end-end`), drawn at the Common accent radius
 `--grammar-accent-corner` while the others keep the family's radius; an app never rounds one
 corner itself.
@@ -484,7 +484,7 @@ async-decoded by default (inline `data:` URIs such as browser-generated QR codes
 a shimmer stands in the box while a remote image loads and a neutral glyph on the plate when it fails; a caption makes it a
 figure, and `zoom` opens it in a lightbox on the Grammar's overlay mechanics. The corner is the theme's one radius. The file is a `src`
 or a `staticsKey` resolved by the nearest `StaticsProvider` (an app's statics, addressed by key, never by host); a raw `img` is refused
-(R442). `MediaFrame` frames media at `measure="full"` (default), `"compact"` or `"reading"`.
+(R442). `Image` frames pictures directly at `measure="full"` (default), `"compact"` or `"reading"` (replacing `MediaFrame`, which is removed per Law 1).
 
 ### Video
 
@@ -505,7 +505,7 @@ controls cleanly on `error` or `unsupported`, and skips `autoPlay` (always muted
 An illustration is decorative art for a hero, a marketing band or a page-level state: it says nothing the words beside it do not and is hidden
 from assistive technology unless its `alt` names it. It claims a ratio (or fills its host), and below 48rem a `compact` source and ratio may
 replace the wide crop (art direction through `picture`). Its states are a shimmer while it loads and the bare plate when it fails. Generated art
-reaches the page through `Mascot`, `Illustration` or a `MediaFrame` (R338). A raw `picture` is refused (R442).
+reaches the page through `Mascot`, `Illustration` or `Image` (R338). A raw `picture` is refused (R442).
 
 ### Avatar
 
@@ -523,9 +523,9 @@ A mascot is generated character art on its own size scale, so one character come
 square boxes `sm`, `md` and `lg` (Common tokens `--grammar-mascot-*`, 96, 160 and 240 px) and `hero`, which fills its
 host's height up to a cap for a split screen. The art is always contained, never cropped, on a transparent ground
 with no loading plate; below 48rem a square step drops one step, and a hero is absent below 64rem unless the app keeps
-it. It is decorative unless its `alt` names it. It carries the asset-slot props of `Image` and `MediaFrame`, so the
+it. It is decorative unless its `alt` names it. It carries the asset-slot props of `Image`, so the
 render is tied to the request that generated it; generated art reaches the page only through `Mascot` or a
-`MediaFrame` (lint R338, R339). The scale is Common's: a grammar changes nothing about it.
+`Image` (lint R338, R339). The scale is Common's: a grammar changes nothing about it.
 
 ### CalendarDay
 

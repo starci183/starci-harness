@@ -35,7 +35,6 @@ export { SocialSignIn, type SocialSignInProps, type SocialSignInProvider } from 
 export { AddChip, type AddChipProps } from "../core/leaf/AddChip/index.js"
 export { MetaFacts, type MetaFact, type MetaFactAvatar, type MetaFactLead, type MetaFactsProps } from "../core/composite/MetaFacts/index.js"
 export { CheckList, type CheckListItem, type CheckListItemKind, type CheckListProps, type CheckListTone } from "../core/composite/CheckList/index.js"
-export { MediaFrame, type MediaFrameProps } from "../core/leaf/MediaFrame/index.js"
 export { MediaRow, type MediaRowPosition, type MediaRowProps } from "../core/frame/MediaRow/index.js"
 export { BentoGrid, BentoCell, BentoContext, type BentoGridProps, type BentoCellProps, type BentoCellSpan, type BentoContextValue } from "../core/frame/BentoGrid/index.js"
 export { TierScale, type TierScaleItem, type TierScaleItemState, type TierScaleKind, type TierScaleProps } from "../core/composite/TierScale/index.js"

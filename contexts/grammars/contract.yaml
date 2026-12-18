@@ -406,12 +406,12 @@ roles:
     ui: ui/components/image.md
     renderers: [Image]
     vendorParity: []                              # no HeroUI part: a native img in a reserved box
-    slots: ["source: src (URL or inline data: URI) or staticsKey (exactly one)", "alt (required; empty only for decorative art)", "renditions: src or staticsKey with width or density, and sizes", caption, "zoom: openLabel, closeLabel", "provenance: assetSlot, assetSha256, assetPrompt", "MediaFrame: media, caption, aspect, fit, treatment, measure (full | compact | reading), accentCorner"]
+    slots: ["source: src (URL or inline data: URI) or staticsKey (exactly one)", "alt (required; empty only for decorative art)", "renditions: src or staticsKey with width or density, and sizes", caption, "zoom: openLabel, closeLabel", "provenance: assetSlot, assetSha256, assetPrompt", "measure: full | compact | reading"]
     variants:
       ratio: { values: ["1:1", "4:3", "3:4", "16:9", "9:16", "21:9", auto], chosenBy: app by image.choose.ratio, default: auto }
       fit: { values: [cover, contain], chosenBy: app by image.choose.fit, default: cover }
       loading: { values: [lazy, eager], chosenBy: "app: eager for the first screen only; inline data: URIs paint synchronously without shimmer", default: lazy }
-      measure: { values: [full, compact, reading], chosenBy: "app on MediaFrame: full band width (default), compact spot picture, or reading column", default: full }
+      measure: { values: [full, compact, reading], chosenBy: "app on Image: full container width (default), compact spot picture/QR, or reading column figure", default: full }
     sizes: none
     states: [loading (shimmer in the ready box), loaded, "error (a neutral glyph on the plate, the alt kept)", isLoading (the ready box under a shimmer), "zoom open (a lightbox)"]
     grammarMayChange: [plate paint, glyph, radius from the theme token]
@@ -463,7 +463,7 @@ roles:
     ui: ui/components/mascot.md
     renderers: [Mascot]
     vendorParity: []                              # no HeroUI part: Common's Image under a sized box
-    slots: [src, alt, "provenance: assetSlot, assetSha256, assetPrompt (Image and MediaFrame's AssetSlotProps)"]
+    slots: [src, alt, "provenance: assetSlot, assetSha256, assetPrompt (Image's AssetSlotProps)"]
     variants:
       meaning: { values: ["decorative (alt empty, aria-hidden)", "meaningful (a non-empty alt names it)"], chosenBy: app, default: decorative }
       visibility: { values: [wide, always], meaning: { wide: "a hero is absent below 64rem", always: "a hero is kept, as the lg box" }, chosenBy: app, default: wide }
@@ -1201,12 +1201,10 @@ mustKeep:
       owner: ui/presentation.md R3
       followUp: "no story draws a bare Divider in a bounded frame"
     - id: DNA-COMMON-ACCENT-CORNER
-      role: mascot
-      law: The corner a MediaFrame names in accentCorner is drawn at the Common accent radius.
+      role: card
+      law: The corner a SurfaceCard names in accentCorner is drawn at the Common accent radius.
       measure: { kind: style, select: '[data-grammar-accent-corner="end-end"]', metric: border-end-end-radius, op: "=", value: { token: --grammar-accent-corner } }
       owner: grammars/contract.md (Corners are roles)
-    # --- lists
-      followUp: "no story draws a MediaFrame with accentCorner"
     - id: DNA-COMMON-LIST-SEAMS
       role: list
       law: n rows of a list are divided by exactly n-1 seams, or by gap and no seam.
