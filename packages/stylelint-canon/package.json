@@ -42,7 +42,7 @@
     "@starci/eslint-grammar-common": "file:../eslint-grammar-common",
     "@starci/tsconfig": "file:../tsconfig",
     "@types/node": "24.19.2",
-    "postcss": "8.5.28",
+    "postcss": "8.5.35",
     "postcss-value-parser": "4.2.0",
     "stylelint": "17.15.0",
     "typescript": "5.9.3"
