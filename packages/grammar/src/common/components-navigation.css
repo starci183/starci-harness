@@ -1774,6 +1774,13 @@
 
     .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-truncate="true"] { max-inline-size: 0; }
 
+    /* Multiline prose columns wrap naturally inside their column and align to the top. */
+    .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-multiline="true"] {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        vertical-align: top;
+    }
+
     .starci-core-data-table-truncate {
         display: block;
         min-inline-size: 0;
@@ -1949,6 +1956,155 @@
         color: var(--muted);
         font-size: var(--grammar-text-xs);
         font-weight: var(--grammar-weight-medium);
+    }
+
+    /*
+     * PHONE CARDS (`phone="cards"`). Under 768px (or inside a narrow container) each row becomes a card:
+     * the row-header column as its title, and every remaining column stacked below with its column label.
+     */
+    .starci-core-data-table-cards {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+        min-inline-size: 0;
+    }
+
+    .starci-core-data-table-card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+        min-inline-size: 0;
+        padding: var(--grammar-card-padding-block) var(--grammar-card-padding-inline);
+        border: var(--grammar-seam-width) solid var(--border);
+        border-radius: var(--grammar-radius-surface);
+        background: var(--surface);
+    }
+
+    .starci-core-data-table-card[data-grammar-table-row-pressable="true"] { cursor: pointer; }
+    .starci-core-data-table-card[data-grammar-table-row-link="true"] { position: relative; }
+
+    .starci-core-data-table-card[data-grammar-table-row-selectable="true"] {
+        position: relative;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+        touch-action: manipulation;
+    }
+
+    .starci-core-data-table-card[data-edge-tone] {
+        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--starci-core-row-edge-color);
+    }
+
+    .starci-core-data-table-card[data-ground-tone="accent"] { --starci-core-row-ground: var(--accent-soft); --starci-core-row-ground-ink: var(--accent-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="success"] { --starci-core-row-ground: var(--success-soft); --starci-core-row-ground-ink: var(--success-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="info"] { --starci-core-row-ground: var(--info-soft); --starci-core-row-ground-ink: var(--info-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="warning"] { --starci-core-row-ground: var(--warning-soft); --starci-core-row-ground-ink: var(--warning-soft-foreground); }
+    .starci-core-data-table-card[data-ground-tone="danger"] { --starci-core-row-ground: var(--danger-soft); --starci-core-row-ground-ink: var(--danger-soft-foreground); }
+
+    .starci-core-data-table-card[data-ground-tone] {
+        background: var(--starci-core-row-ground);
+        color: var(--starci-core-row-ground-ink);
+    }
+
+    .starci-core-data-table-card[data-grammar-selected="true"] {
+        background: var(--accent-soft);
+        color: var(--accent-soft-foreground);
+    }
+
+    .starci-core-data-table-card[data-grammar-selected="true"] .starci-core-data-table-list-mark {
+        border-color: var(--accent);
+        background: var(--accent);
+        color: var(--accent-foreground);
+    }
+
+    .starci-core-data-table-cards[data-grammar-selecting="true"] .starci-core-data-table-list-select {
+        position: relative;
+        display: inline-flex;
+        flex: none;
+        inline-size: 1.5rem;
+        block-size: 1.5rem;
+        overflow: visible;
+        clip-path: none;
+    }
+
+    .starci-core-data-table-card:has(.starci-core-data-table-list-link:is(:focus-visible, [data-focus-visible="true"])) {
+        outline: 2px solid var(--focus);
+        outline-offset: -2px;
+    }
+
+    .starci-core-data-table-card[data-grammar-table-row-link="true"] :is(button, input, select, textarea, [role="button"], a:not(.starci-core-data-table-list-link)) {
+        position: relative;
+        z-index: 1;
+    }
+
+    .starci-core-data-table-card-title {
+        min-inline-size: 0;
+        font-size: var(--grammar-text-md);
+        font-weight: var(--grammar-weight-medium);
+        line-height: var(--grammar-leading-md);
+        overflow-wrap: anywhere;
+    }
+
+    .starci-core-data-table-card-title[data-grammar-list-select-host="true"] {
+        display: flex;
+        align-items: center;
+        gap: var(--grammar-row-gap);
+    }
+
+    .starci-core-data-table-card-fields {
+        display: flex;
+        flex-direction: column;
+        min-inline-size: 0;
+        margin: 0;
+    }
+
+    .starci-core-data-table-card-field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-inline-size: 0;
+        padding-block: var(--grammar-inline-gap);
+        border-block-start: var(--grammar-seam-width) solid var(--separator);
+    }
+
+    .starci-core-data-table-card-field:last-child {
+        padding-block-end: 0;
+    }
+
+    .starci-core-data-table-card-label {
+        color: var(--muted);
+        font-size: var(--grammar-type-label-field-size);
+        font-weight: var(--grammar-type-label-field-weight);
+        line-height: var(--grammar-type-label-field-line);
+    }
+
+    .starci-core-data-table-card-value {
+        min-inline-size: 0;
+        margin: 0;
+        font-size: var(--grammar-text-md);
+        font-weight: var(--grammar-weight-regular);
+        line-height: var(--grammar-leading-md);
+        overflow-wrap: anywhere;
+    }
+
+    .starci-core-data-table-card-value[data-grammar-table-numeric="true"] {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .starci-core-data-table-card.starci-core-data-table-card-totals {
+        background: var(--surface-secondary);
+    }
+
+    .starci-core-data-table-card-totals .starci-core-data-table-card-title {
+        font-weight: var(--grammar-weight-semibold);
+    }
+
+    .starci-core-data-table-scroll-hint {
+        margin: 0;
+        padding-block-start: var(--grammar-inline-gap);
+        color: var(--muted);
+        font-size: var(--grammar-text-xs);
+        line-height: var(--grammar-leading-xs);
     }
 
     /* Narrow mode: low-priority columns stack under the first column's content as secondary text. */

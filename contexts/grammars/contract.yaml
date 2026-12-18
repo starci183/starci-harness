@@ -332,13 +332,14 @@ roles:
     ui: ui/components/list-table.md
     renderers: [ListBox, DataTable]
     vendorParity: [list-box, table, checkbox, accordion]
-    slots: ["items: label, description, leading, trailing, href", "Section list trail: aligned (the rows' time, chip and command in shared columns, each row a subgrid)", "ListRowData actionsInert: the command, menu and control drawn as a picture (no pointer, no focus, not in the accessibility tree; a press over them reaches the row); the chevron-only end of a pressable row never takes a press", "ListRowData leading image: the subject's picture ringed by its activity or state plate", "ListRowData: string title; href links its title with optional Link.onFollow; without href, no onFollow", "ListRowData actionsAtRest: shown (default) or hidden (the command and menu drawn on hover, focus inside or an open menu, always under hover none; the box kept)", "columns: editor, priority", "rows: href", emptyContent]
+    slots: ["items: label, description, leading, trailing, href", "Section list trail: aligned (the rows' time, chip and command in shared columns, each row a subgrid)", "ListRowData actionsInert: the command, menu and control drawn as a picture (no pointer, no focus, not in the accessibility tree; a press over them reaches the row); the chevron-only end of a pressable row never takes a press", "ListRowData leading image: the subject's picture ringed by its activity or state plate", "ListRowData: string title; href links its title with optional Link.onFollow; without href, no onFollow", "ListRowData actionsAtRest: shown (default) or hidden (the command and menu drawn on hover, focus inside or an open menu, always under hover none; the box kept)", "columns: editor, priority, isMultiline (cells hold wrapping prose sentences)", "rows: href", "DataTable scrollHint (app-owned words shown under a sideways-scrolling table while it overflows)", emptyContent]
     variants:
       descriptionLines: { values: [wrap, 1, 2, 3], meaning: { wrap: the ListBox default, 1: the ListRow default }, chosenBy: app }
       leadingSize: { values: [sm, md, lg], chosenBy: app from the leading content }
       selectionIndicator: { values: [check, none], chosenBy: app }
       inset: { values: [default, panel], chosenBy: context }
       emphasis: { values: [unread], chosenBy: app from the fact (a ListBox item, and a ListRowData: strong title weight and an accent dot) }
+      phone: { values: [list, table, cards], meaning: { list: compact list items without column labels, table: horizontal-scrolling table with optional scrollHint, cards: labelled cards stacking each remaining column under its column heading }, chosenBy: app from the row content }
     sizes: leading slot sm/md/lg match the control ladder
     states: [hover, focus-visible, selected, disabled, loading (same rows at rest), empty]
     grammarMayChange: [row state paint, seam paint]

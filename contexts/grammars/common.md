@@ -138,6 +138,7 @@ relationship is a different shape.
 | The site's request form | A public site page asks the visitor to write in (contact, sign-up, quote) | A card whose one content is the `Form` with its `Button type="submit"`, beside the pitch (CARD-OBJECT case-2); in the console a form stands flat |
 | Single-column form | A step asks for input | `Form`, fields in one column, the status sentence, one commit; secondary ways onward follow as text actions, never a second commit |
 | Check-bullet list | A plan, feature set, rule list or fit/no-fit comparison states included or excluded points | `CheckList` (`<ul>`/`<li>` with a required round 20px Heroicons check or minus disc per item, typed `items` and `tone`, automatically tightening its gap inside a `SurfaceCard` via surface context; never a `Stack` of hand-aligned icons or Unicode ticks) |
+| Prose or comparison table | A table carries wrapping sentences or folds into labelled cards on a phone | `DataTable` with `isMultiline` on prose columns, `phone="cards"` for labelled phone cards, or `phone="table"` with `scrollHint` when a matrix keeps its columns and scrolls sideways |
 
 ## Playbook shapes
 
