@@ -26,7 +26,7 @@
         --starci-avatar-letters-size: calc(var(--starci-cluster-member) * 0.5);
     }
 
-    .starci-core-avatar-cluster > .starci-core-avatar-group-count {
+    .starci-core-avatar-group-count[data-grammar-cluster-slot] {
         position: absolute;
         box-sizing: border-box;
         inline-size: var(--starci-cluster-member) !important;
