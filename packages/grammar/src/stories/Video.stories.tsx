@@ -4,11 +4,12 @@ import * as G from '../common/index.js';
 import { Matrix, State } from './fixtures.js';
 
 /**
- * VideoPlayer: interactive video player with Grammar-owned play/pause, seek scrubber,
- * mute, WebVTT captions, playback speed, chapter navigation and poster controls.
+ * Video: native, HLS and MPEG-DASH playback with Grammar-owned play/pause, seek scrubber,
+ * mute, WebVTT captions, playback speed, chapter navigation and poster controls. Setting
+ * `controls={false}` renders a bare video frame for ambient loops.
  * Covers both Core and Offset Pop families in light and dark modes via the Storybook toolbar.
  */
-const meta: Meta = { title: 'Media/VideoPlayer', parameters: { layout: 'padded' } };
+const meta: Meta = { title: 'Media/Video', parameters: { layout: 'padded' } };
 export default meta;
 type Story = StoryObj;
 
@@ -18,17 +19,17 @@ const TRACKS = [
   { src: '/media/captions.vtt', kind: 'captions', srcLang: 'en', label: 'English captions', isDefault: true },
 ] as const;
 
-const CHAPTERS: readonly G.VideoPlayerChapter[] = [
+const CHAPTERS: readonly G.VideoChapter[] = [
   { id: 'connect', label: 'Connect workspace channels', startSeconds: 0 },
   { id: 'route', label: 'Route incoming customer requests', startSeconds: 1.5 },
   { id: 'review', label: 'Review and approve team replies', startSeconds: 3 },
 ];
 
-/** Standard player with poster, WebVTT captions, seek scrubber, mute and play/pause controls. */
+/** Standard interactive Video with poster, WebVTT captions, seek scrubber, mute and play/pause controls. */
 export const Default: Story = {
   render: () => (
     <div style={{ maxWidth: 640 }}>
-      <G.VideoPlayer
+      <G.Video
         title="Workspace walkthrough recording"
         sources={SOURCES}
         poster={POSTER}
@@ -40,25 +41,26 @@ export const Default: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const root = canvasElement.querySelector<HTMLElement>('[data-component="VideoPlayer"]');
+    const root = canvasElement.querySelector<HTMLElement>('[data-component="Video"]');
     expect(root).not.toBeNull();
     expect(root?.getAttribute('data-tier')).toBe('branch');
+    expect(root?.getAttribute('data-grammar-video-controls')).toBe('true');
 
     const muteButton = canvas.getByRole('button', { name: 'Mute audio' });
     await userEvent.click(muteButton);
-    expect(root?.getAttribute('data-grammar-video-player-muted')).toBe('true');
+    expect(root?.getAttribute('data-grammar-video-muted')).toBe('true');
 
     const captionsButton = canvas.getByRole('button', { name: 'Hide captions' });
     await userEvent.click(captionsButton);
-    expect(root?.getAttribute('data-grammar-video-player-captions')).toBe('false');
+    expect(root?.getAttribute('data-grammar-video-captions')).toBe('false');
   },
 };
 
-/** Full product demo player with chapter navigation, playback speed selector and caption. */
+/** Full product demo Video with chapter navigation, playback speed selector and caption. */
 export const ChaptersAndSpeed: Story = {
   render: () => (
     <div style={{ maxWidth: 680 }}>
-      <G.VideoPlayer
+      <G.Video
         title="Automated order intake demo"
         sources={SOURCES}
         poster={POSTER}
@@ -82,12 +84,36 @@ export const ChaptersAndSpeed: Story = {
   },
 };
 
-/** Aspect ratios (16:9, 9:16, 1:1) and states: loading shimmer, error, unsupported with custom labels, and autoPlay loop. */
+/** Bare video mode (`controls={false}`) for muted ambient loops without transport controls. */
+export const BareAmbientLoop: Story = {
+  render: () => (
+    <div style={{ maxWidth: 360 }}>
+      <G.Video
+        title="Square product loop"
+        sources={SOURCES}
+        poster={POSTER}
+        ratio="1:1"
+        controls={false}
+        autoPlay
+        loop
+        loading="eager"
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const root = canvasElement.querySelector<HTMLElement>('[data-component="Video"]');
+    expect(root).not.toBeNull();
+    expect(root?.getAttribute('data-grammar-video-controls')).toBe('false');
+    expect(canvasElement.querySelector('.starci-core-video-controls')).toBeNull();
+  },
+};
+
+/** Aspect ratios (16:9, 9:16, 1:1) and states: loading shimmer, error, and unsupported with custom Vietnamese labels. */
 export const StatesAndRatios: Story = {
   render: () => (
     <Matrix maxWidth={640}>
       <State label="isLoading: skeleton parity in the ready box" direction="column">
-        <G.VideoPlayer
+        <G.Video
           title="Loading walkthrough"
           sources={SOURCES}
           poster={POSTER}
@@ -97,14 +123,14 @@ export const StatesAndRatios: Story = {
         />
       </State>
       <State label="error: missing media file" direction="column">
-        <G.VideoPlayer
+        <G.Video
           title="Missing recording"
           sources={[{ src: '/media/does-not-exist.webm', type: 'video/webm' }]}
           loading="eager"
         />
       </State>
       <State label="unsupported: no playable source, custom labels" direction="column">
-        <G.VideoPlayer
+        <G.Video
           title="Unsupported recording"
           sources={[]}
           loading="eager"
@@ -115,22 +141,9 @@ export const StatesAndRatios: Story = {
           }}
         />
       </State>
-      <State label="1:1 ratio with autoPlay and loop" direction="column">
-        <div style={{ maxWidth: 360 }}>
-          <G.VideoPlayer
-            title="Square product loop"
-            sources={SOURCES}
-            poster={POSTER}
-            ratio="1:1"
-            autoPlay
-            loop
-            loading="eager"
-          />
-        </div>
-      </State>
       <State label="9:16 portrait ratio" direction="column">
         <div style={{ maxWidth: 260 }}>
-          <G.VideoPlayer
+          <G.Video
             title="Portrait walkthrough"
             sources={SOURCES}
             poster={POSTER}
@@ -143,7 +156,7 @@ export const StatesAndRatios: Story = {
   ),
 };
 
-/** VideoPlayer composed beside neighbours inside a SurfaceCard and in a narrow container. */
+/** Video composed beside neighbours inside a SurfaceCard and in a narrow container. */
 export const InsideSurfaceAndNarrow: Story = {
   render: () => (
     <Matrix maxWidth={680}>
@@ -154,7 +167,7 @@ export const InsideSurfaceAndNarrow: Story = {
             <G.Text tone="muted">
               Watch how incoming messages are triaged, drafted and approved in under two minutes.
             </G.Text>
-            <G.VideoPlayer
+            <G.Video
               title="Onboarding walkthrough"
               sources={SOURCES}
               poster={POSTER}
@@ -168,7 +181,7 @@ export const InsideSurfaceAndNarrow: Story = {
       </State>
       <State label="Narrow container (320px rail)" direction="column">
         <div style={{ maxWidth: 320 }}>
-          <G.VideoPlayer
+          <G.Video
             title="Compact rail recording"
             sources={SOURCES}
             poster={POSTER}

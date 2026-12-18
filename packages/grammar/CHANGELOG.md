@@ -39,7 +39,7 @@ Versioned history starts at beta; earlier history is in git.
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
 ## 0.65.0 - 2026-12-18
 
-- Added `VideoPlayer` branch component (`A19-04`) with typed media sources, poster, sound toggle, caption tracks, and reduced-motion controls, plus stories and contract records.
+- Upgraded `Video` (tier `branch`, `M18` / `A19-04`) with Grammar-owned transport controls (play/pause, seek scrubber, mute, WebVTT captions toggle, `rates`, `chapters`, and `caption`) when `controls !== false` while keeping `controls={false}` as a bare video frame, plus stories and contract records.
 
 ## 0.64.81 - 2026-12-18
 

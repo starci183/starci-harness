@@ -436,20 +436,17 @@ or a `staticsKey` resolved by the nearest `StaticsProvider` (an app's statics, a
 
 ### Video
 
-A video is one element for every recording: MP4 and WebM natively, HLS natively where the platform reads it and through hls.js elsewhere,
-and MPEG-DASH through dash.js. Its `sources` are listed in order of preference and the first one the browser can play is loaded; the player
-libraries are the Grammar's own dependencies, imported dynamically only when a source needs them and never fetched from a CDN. The box claims
-its ratio (16:9, 9:16 or 1:1), shows the poster, requests no stream until it nears the viewport, and ends in an in-place notice when the stream
-fails or nothing listed can play. Captions and subtitles are WebVTT `tracks`. `autoPlay` is muted and inline and does nothing under reduced
-motion. A raw `video` is refused (R442).
-
-### VideoPlayer
-
-A `VideoPlayer` (tier `branch`) composes the same native, HLS and MPEG-DASH playback engine as `Video` with Grammar-owned interactive
+A `Video` (tier `branch`) is one element for every recording: MP4 and WebM natively, HLS natively where the platform reads it and through
+hls.js elsewhere, and MPEG-DASH through dash.js. Its `sources` are listed in order of preference and the first one the browser can play is
+loaded; the player libraries are the Grammar's own dependencies, imported dynamically only when a source needs them and never fetched from a
+CDN. The box claims its ratio (16:9, 9:16 or 1:1), shows the poster, requests no stream until it nears the viewport, and ends in an in-place
+notice when the stream fails or nothing listed can play. When `controls !== false` (the default), `Video` renders Grammar-owned transport
 controls: play/pause (`IconButton`), elapsed/total time, seek scrubber (`Slider`), mute/unmute, WebVTT captions toggle when `tracks` are
 supplied, optional playback speed selector (`rates` as a `radiogroup`), optional `chapters` strip with per-chapter progress and jump-to-time
-buttons, poster play cue, and an optional `caption`. It takes `NoChildren`, accepts no `className`, `style`, or look props, honours
-`isLoading` via `withRegionGeometry`, and disables controls cleanly on `error` or `unsupported` states.
+buttons, and a poster play cue; `controls={false}` renders a bare video frame for ambient loops. An optional `caption` renders beneath the
+player. `Video` takes `NoChildren`, accepts no `className`, `style`, or look props, honours `isLoading` via `withRegionGeometry`, disables
+controls cleanly on `error` or `unsupported`, and skips `autoPlay` (always muted and inline) under reduced motion. A raw `video` is refused
+(R442).
 
 ### Illustration
 
