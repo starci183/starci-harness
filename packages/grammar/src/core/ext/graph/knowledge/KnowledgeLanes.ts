@@ -341,8 +341,7 @@ export const KnowledgeLanes = (props: KnowledgeLanesProps): ReactElement => {
         setWires(drawn)
     }, [active, filter, model, phone, resized])
 
-    const classes = props.className === undefined ? "starci-knowledge-lanes" : `starci-knowledge-lanes ${props.className}`
-    const frame = { className: classes, role: "region", "aria-label": label }
+    const frame = { className: "starci-knowledge-lanes", role: "region", "aria-label": label }
     if (isLoading) return h("div", { ...frame, "aria-busy": true }, h(LanesSkeleton))
     if (items.length === 0) return h("div", { ...frame, "data-empty": "true" }, emptyLabel === undefined ? null : h("p", { className: "starci-knowledge-lanes-empty" }, emptyLabel))
 

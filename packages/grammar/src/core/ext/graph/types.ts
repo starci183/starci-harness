@@ -287,5 +287,4 @@ export interface GraphCanvasProps {
     readonly islands?: "wrap" | "stack"
     /** The width the islands wrap at, in graph units. Default 1200. */
     readonly islandsWidth?: number
-    readonly className?: string
 }

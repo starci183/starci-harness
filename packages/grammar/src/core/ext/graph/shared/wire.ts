@@ -65,8 +65,6 @@ export interface StepWireProps {
     readonly onInsert?: (edgeId: string) => void
     /** The insert button's words for assistive technology, the app's ("Thêm bước vào đây"). */
     readonly insertLabel?: string
-    /** An extra class on the wire's group (the app's own hooks). */
-    readonly className?: string
 }
 
 /** One straight run of a route: its ends, its length and its middle. */
@@ -126,7 +124,7 @@ const placesOf = (points: readonly Point[], pill: { readonly width: number; read
  * whose point touches the target's border. The line stops where the V's stroke starts, so the two never overlap into a blob. Its words are a pill on the
  * line; an editable wire adds its "+" insert button.
  */
-export const StepWire = ({ points, tone, run, toward, road, label, labelAt, arrow = true, id, editable, onInsert, insertLabel, className }: StepWireProps): ReactElement | null => {
+export const StepWire = ({ points, tone, run, toward, road, label, labelAt, arrow = true, id, editable, onInsert, insertLabel }: StepWireProps): ReactElement | null => {
     const first = points[0]
     const end = points[points.length - 1]
     const before = [...points].reverse().find((point) => end !== undefined && (point.x !== end.x || point.y !== end.y))
@@ -150,7 +148,7 @@ export const StepWire = ({ points, tone, run, toward, road, label, labelAt, arro
     }
     return h(
         "g",
-        { className: className === undefined ? "starci-graph-wire" : `starci-graph-wire ${className}`, "data-tone": tone, "data-run": run, "data-toward": run === "taken" && toward !== undefined ? stepStateTone(toward) : undefined, "data-road": road, "data-wire": id },
+        { className: "starci-graph-wire", "data-tone": tone, "data-run": run, "data-toward": run === "taken" && toward !== undefined ? stepStateTone(toward) : undefined, "data-road": road, "data-wire": id },
         h("path", { className: "starci-graph-wire-line", d: roundedPath(line, WIRE.corner), ...(style === undefined ? {} : { style }) }),
         h("circle", { className: "starci-graph-wire-dot", cx: first.x, cy: first.y, r: WIRE.dot }),
         arrow

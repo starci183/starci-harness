@@ -122,7 +122,6 @@ export interface KnowledgeMapProps {
     readonly emptyLabel?: string
     /** True while the data is fetched: a skeleton with no text. */
     readonly isLoading?: boolean
-    readonly className?: string
 }
 
 /**
@@ -186,5 +185,4 @@ export interface KnowledgeLanesProps {
     readonly isLoading?: boolean
     /** Shown instead of the grid when there are no items. */
     readonly emptyLabel?: string
-    readonly className?: string
 }
