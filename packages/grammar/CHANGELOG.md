@@ -12,6 +12,7 @@ Versioned history starts at beta; earlier history is in git.
 - Upgraded `Video` (tier `branch`, `M18` / `A19-04`) with Grammar-owned transport controls (play/pause, seek scrubber, mute, WebVTT captions toggle, `rates`, `chapters`, and `caption`) when `controls !== false` while keeping `controls={false}` as a bare video frame, plus stories and contract records.
 - Extended `IconTile` (`step` arm) to honor the existing place ramp (`item` 20 default, `row` 40, `head` 48) and `StepHostContext`, and added `StepSequence` composite for numbered step rows, chains, and cycles (`A19-10` / `M04`).
 - Added `Clause`, `FigureFrame`, and `ChangelogEntry` editorial primitives for structured documentation, captioned media figures, and release notes.
+- Removed `MediaFrame` (Law 1: converged onto `Image` / `Illustration` / `Video`) and added `Image measure` (`"full" | "compact" | "reading"`) + inline `data:` URI support alongside `Form` (`isDisabled`, `layout="inline"`) and `WorkspaceShell` (`fullscreenLayer`) (`A19-24`), with stories and contract records.
 
 ## 0.64.88 - 2026-12-18
 
@@ -20,7 +21,6 @@ Versioned history starts at beta; earlier history is in git.
 - Added `overlayRootOf`, `VisuallyHidden` leaf, and `Fragment box="fill"` (`A19-01`).
 - Added `SpecimenCard`, `PlaceholderSlot`, and token-driven copyable `ColorSwatch` (`A19-25`).
 - Added `ScrollStage` frame component for pinned scrollytelling stages with reduced-motion static fallback (`A19-06`).
-- Removed `MediaFrame` (Law 1: converged onto `Image` / `Illustration` / `Video`) and added `Image measure` (`"full" | "compact" | "reading"`) + inline `data:` URI support alongside `Form` (`isDisabled`, `layout="inline"`) and `WorkspaceShell` (`fullscreenLayer`) (`A19-24`), with stories and contract records.
 
 ## 0.64.87 - 2026-12-18
 
