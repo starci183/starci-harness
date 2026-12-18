@@ -154,6 +154,37 @@
     }
 
     /*
+     * Dialog presentation="inline" with `progress={0..1}`: Grammar owns the scrubbed stage inside a demo frame —
+     * backdrop dimming, panel opacity, and the modal rise/scale entrance driven by `--_dialog-progress`.
+     */
+    .starci-core-dialog-inline-stage {
+        position: absolute;
+        inset: 0;
+        z-index: var(--z-index-overlay);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--grammar-page-inset);
+    }
+
+    .starci-core-dialog-inline-backdrop {
+        position: absolute;
+        inset: 0;
+        background: color-mix(in srgb, var(--foreground) 40%, transparent);
+        opacity: var(--_dialog-progress);
+        pointer-events: none;
+    }
+
+    .starci-core-dialog-inline-stage > .starci-core-dialog-container[data-grammar-dialog-presentation="inline"] {
+        position: relative;
+    }
+
+    .starci-core-dialog-inline-stage > .starci-core-dialog-container[data-grammar-dialog-presentation="inline"] > .starci-core-dialog {
+        opacity: var(--_dialog-progress);
+        transform: translateY(calc((1 - var(--_dialog-progress)) * var(--grammar-motion-travel))) scale(calc(0.98 + var(--_dialog-progress) * 0.02));
+    }
+
+    /*
      * THE COMMAND PALETTE (0.46.0) is a dialog that stands at the top of the page, not in its middle, so the results growing and shrinking while the person types
      * never move the field. On a phone (below 40rem) it takes the full width at the top and stays as tall as its results (0.48.0: it no longer fills the screen,
      * which left a tall empty sheet under a short list), capped by the screen; the results scroll inside.
@@ -1368,6 +1399,10 @@
 
         .starci-core-progress-circle [data-slot="progress-circle-fill-circle"] {
             transition: none;
+        }
+
+        .starci-core-dialog-inline-stage > .starci-core-dialog-container[data-grammar-dialog-presentation="inline"] > .starci-core-dialog {
+            transform: none;
         }
 
         /* The typing dots stay put and only pulse in opacity, in turn. */
