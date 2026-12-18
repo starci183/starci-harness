@@ -8493,11 +8493,11 @@
     }
 
     /*
-     * Quote variant="block" (owner 2026-11-28 "quote bự lên, có icon quote, border left no round"): a pull quote. The quote mark in the
-     * accent in its own column, the words one step above the body (lg), a straight 3px accent rule on the start edge (the app hook
-     * `--starci-core-quote-edge` styles only the line variant now) and square corners: a rule is never rounded.
+     * Quote (owner 2026-11-28 "quote bự lên, có icon quote, border left no round"; M13 removed variant="line" in favour of ReplyStrip):
+     * a pull quote with the quote mark in the accent in its own column, the words one step above the body (lg),
+     * a straight 3px accent rule on the start edge, and square corners (a rule is never rounded).
      */
-    .starci-core-quote[data-grammar-quote-variant="block"] {
+    blockquote.starci-core-quote {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
         column-gap: var(--grammar-inline-gap);
@@ -8507,18 +8507,18 @@
         border-radius: 0;
     }
 
-    .starci-core-quote[data-grammar-quote-variant="block"] > :not(.starci-core-quote-mark) { grid-column: 2; }
+    blockquote.starci-core-quote > :not(.starci-core-quote-mark) { grid-column: 2; }
     .starci-core-quote-mark { grid-column: 1; grid-row: 1 / span 3; inline-size: 1.5rem; block-size: 1.5rem; color: var(--accent); }
-    .starci-core-quote[data-grammar-quote-variant="block"] .starci-core-quote-words { font-size: var(--grammar-text-lg); line-height: var(--grammar-leading-lg); }
+    blockquote.starci-core-quote .starci-core-quote-words { font-size: var(--grammar-text-lg); line-height: var(--grammar-leading-lg); }
 
     /*
-     * A nested block quote speaks at the body (owner 2026-11-28 "sao size unhappy = stock?", law DNA-COMMON-TYPE-NESTED-NOT-LARGER): inside an
+     * A nested quote speaks at the body (owner 2026-11-28 "sao size unhappy = stock?", law DNA-COMMON-TYPE-NESTED-NOT-LARGER): inside an
      * Accordion or Disclosure body, a Section within a Section, or a card, the block's heading is an item label (14 / 500), so words at `lg`
      * (16) read as that block's heading. There they take the body role (14, its line, 400) and stay prominent by the accent rule and the
-     * quote mark. A block quote standing on the page (a lesson's opening mentor quote) keeps `lg`. Context only, no prop: :where() keeps the
+     * quote mark. A quote standing on the page (a lesson's opening mentor quote) keeps `lg`. Context only, no prop: :where() keeps the
      * rule at the base rule's weight and it wins by order.
      */
-    .starci-core-quote[data-grammar-quote-variant="block"][data-grammar-quote-nested="true"] .starci-core-quote-words {
+    blockquote.starci-core-quote[data-grammar-quote-nested="true"] .starci-core-quote-words {
         font-size: var(--grammar-type-body-size);
         line-height: var(--grammar-type-body-line);
         font-weight: var(--grammar-type-body-weight);
@@ -8550,35 +8550,6 @@
 
     .starci-core-quote .starci-core-skeleton { --starci-core-skeleton-line: 0.875rem; }
 
-    /*
-     * Quote variant="line": one muted line over an answer, a rule on the start edge and no ground, the source then the words, ellipsized. Its size is the caption's
-     * on every face, so it reads as the answer's context, never as a second message.
-     */
-    .starci-core-quote[data-grammar-quote-variant="line"] {
-        display: block;
-        overflow: hidden;
-        padding-block: 0;
-        padding-inline: var(--grammar-inline-gap) 0;
-        border-inline-start: var(--grammar-ring-width) solid var(--border);
-        border-radius: 0;
-        background: transparent;
-        color: var(--muted);
-        font-size: var(--grammar-text-sm);
-        line-height: var(--grammar-leading-sm);
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .starci-core-quote[data-grammar-quote-variant="line"] :is(.starci-core-quote-source, .starci-core-quote-words) {
-        display: inline;
-        color: inherit;
-        font-size: inherit;
-        line-height: inherit;
-        white-space: nowrap;
-    }
-
-    .starci-core-quote[data-grammar-quote-variant="line"] .starci-core-quote-source { margin-inline-end: var(--grammar-identity-gap); }
-
     /* On the brand face of an outgoing bubble (`OutgoingBubbleContext`), Quote owns its own on-accent look. */
     .starci-core-quote[data-grammar-on-accent] {
         background: color-mix(in oklab, var(--accent-foreground) 16%, transparent);
@@ -8589,13 +8560,6 @@
         color: inherit;
         opacity: var(--grammar-opacity-secondary);
     }
-
-    .starci-core-quote[data-grammar-quote-variant="line"][data-grammar-on-accent] {
-        border-inline-start-color: currentcolor;
-        background: transparent;
-        opacity: var(--grammar-opacity-secondary);
-    }
-
     @media (forced-colors: active) {
         .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body,
         .starci-core-message-bubble-body { border: 1px solid CanvasText; }
