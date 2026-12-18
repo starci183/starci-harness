@@ -2057,9 +2057,32 @@
         transform-origin: right center;
     }
 
+    @keyframes starci-core-tab-advance {
+        from {
+            transform: scaleX(0);
+        }
+        to {
+            transform: scaleX(1);
+        }
+    }
+
+    .starci-core-tabs-frame[data-grammar-tabs-advance="true"] .starci-core-tab-progress-fill[data-grammar-tab-advancing="true"] {
+        transition: none;
+        animation: starci-core-tab-advance var(--_tab-advance-duration) var(--grammar-loop-easing) forwards;
+    }
+
+    .starci-core-tabs-frame[data-grammar-tabs-advance="true"][data-grammar-tabs-advance-state="paused"] .starci-core-tab-progress-fill[data-grammar-tab-advancing="true"] {
+        animation-play-state: paused;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .starci-core-tab-progress-fill {
             transition: none;
+        }
+
+        .starci-core-tabs-frame[data-grammar-tabs-advance="true"] .starci-core-tab-progress-fill[data-grammar-tab-advancing="true"] {
+            animation: none;
+            transform: scaleX(1);
         }
     }
 

@@ -171,6 +171,12 @@ Each item accepts `isDisabled`, forwarded to HeroUI's tab: unavailable tabs reta
 are skipped by keyboard traversal and cannot select or navigate their `href`. The controlled `selectedKey` still
 owns the visible panel, including when every item is temporarily disabled.
 
+An auto-advancing underline strip (a reel of demos, a story, or a carousel of cases) passes `advance={{ every }}` (in
+milliseconds, with optional `isPaused`): `Tabs` cycles through enabled tabs on that interval, draws the active tab's
+filling progress line automatically (replacing the static selected underline), and pauses on pointer hover, focus inside
+the strip, a hidden document, `isPaused`, and `prefers-reduced-motion: reduce` (where the active tab shows a static mark).
+When an external player owns the clock, items may instead pass per-tab `progress` (`0..1`).
+
 ### Removable filter chips
 
 Peer values that filter a collection which stays in place are `Tabs kind="filter"`. A removable group may end with `onClearAll` and `clearAllLabel`: a "Clear all" text action
