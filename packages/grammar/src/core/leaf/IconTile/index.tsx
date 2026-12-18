@@ -3,6 +3,7 @@
 import { cn, skeletonVariants } from "@heroui/react"
 import { useContext, type ReactNode } from "react"
 import { Icon, type IconSource } from "../Icon/index.js"
+import { HeroCheck, HeroXMark } from "../Icon/heroicons.js"
 import type { NoChildren } from "../../tier.js"
 import type { CustomTone } from "../../../common/tones.js"
 import { useCustomTone } from "../../useCustomTone.js"
@@ -207,6 +208,7 @@ const TONE_CONTRACT: Partial<Record<IconTileBuiltInTone, string>> = {
  */
 export const IconTile = (props: IconTileProps) => {
     const stepHostSize = useContext(StepHostContext)
+    const markerHost = useMarkerHost()
     // A done step is the bare check on the success soft plate, matching the step tile's place size.
     if (props.step !== undefined && props.progress === "done" && props.isLoading !== true) {
         const resolvedStepSize: IconTileSize = props.size ?? stepHostSize ?? "item"
@@ -215,6 +217,17 @@ export const IconTile = (props: IconTileProps) => {
     if (props.state !== undefined && props.isLoading !== true && props.artwork == null) {
         const { state, source, ariaLabel, image } = props
         const isItem = props.size === "item"
+        // Timeline marker host (A13-02): IconTile owns the dot-and-arc / check / x presentation directly via MarkerContext.
+        if (markerHost === "timeline" && isItem && source === undefined && image === undefined) {
+            const timelineTone = state === "done" ? "success" : state === "running" ? "warning" : state === "error" ? "danger" : "neutral"
+            return (
+                <StatusTile tone={timelineTone} state={state} label={ariaLabel} size="item">
+                    {state === "done" ? <HeroCheck aria-hidden="true" className="starci-core-status-glyph" data-grammar-status-glyph="done" />
+                        : state === "error" ? <HeroXMark aria-hidden="true" className="starci-core-status-glyph" data-grammar-status-glyph="error" />
+                        : <span aria-hidden="true" className="starci-core-icon-tile-dot" data-grammar-status-glyph={state} />}
+                </StatusTile>
+            )
+        }
         // At the checklist's 24 a line not run yet is the empty circle alone: its plate is the outline, no ring drawn inside it.
         // Waiting at 20 is a line not reached yet, the same empty circle (owner 2026-11-28: no ring inside a ring).
         // Running at 20 is the circle itself turning (owner 2026-11-28: "quay xung quanh cái tròn"), drawn by its own edge, no glyph inside.

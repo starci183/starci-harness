@@ -3470,11 +3470,10 @@
         color: var(--muted);
     }
 
-    [data-grammar-state-mark="check"] {
-        width: 1.25rem;
-        height: 1.25rem;
+    /* StateMark composes IconTile inside MarkerContext(state) (A13-02); layout-only wrapper here. */
+    .starci-core-state-mark {
+        display: inline-flex;
         flex: none;
-        color: var(--success);
     }
 
     .starci-core-rail {
@@ -6728,6 +6727,12 @@
 
     @media (forced-colors: active) {
         .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"] .starci-core-icon-tile-dot { background: CanvasText; }
+    }
+
+    /* StateMark host (A13-02): IconTile renders the bare check mark at item size without a plate in Common. */
+    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="state"] {
+        background: transparent;
+        color: var(--success);
     }
 
     /*

@@ -484,6 +484,10 @@ export const MarkerContextAndHeadTile: Story = {
         <G.EmptyNotice message="Chưa có quy trình nào" description="Tạo quy trình đầu tiên để trợ lý tự động chăm sóc khách." actionLabel="Tạo quy trình" onAction={noop} />
         <G.EmptyNotice isAllClear message="Đã xử lý xong toàn bộ" description="Không còn yêu cầu nào chờ duyệt." />
       </State>
+      <State label="StateMark composing IconTile + MarkerContext(state) (A13-02)">
+        <G.StateMark state="affirmative" />
+        <G.StateMark state="neutral" />
+      </State>
     </Matrix>
   ),
 };

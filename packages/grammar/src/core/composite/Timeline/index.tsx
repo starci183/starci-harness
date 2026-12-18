@@ -6,9 +6,9 @@ import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { useIsLoading } from "../../regionScope.js"
 import type { NoChildren } from "../../tier.js"
-import { StatusTile, type MarkState } from "../../statusMark.js"
+import type { MarkState } from "../../statusMark.js"
+import { IconTile } from "../../leaf/IconTile/index.js"
 import { MarkerContext } from "../../markerContext.js"
-import { HeroCheck, HeroXMark } from "../../leaf/Icon/heroicons.js"
 
 export type TimelineItem = {
     readonly id: string
@@ -65,19 +65,8 @@ export const timelineMarkState = (item: Pick<TimelineItem, "state" | "status" | 
     }
 }
 
-/** The tone of a step's plate: success done, warning running (owner 2026-12-10: "khi đang cài màu vàng là được"), danger error; the rest is a grey dot. */
-const TIMELINE_TONE: Readonly<Record<MarkState, "success" | "warning" | "danger" | "neutral">> = {
-    done: "success", running: "warning", error: "danger", waiting: "neutral", skipped: "neutral", notRun: "neutral",
-}
-
-/** One step's mark: the round 20 tile, a check or an x on a soft plate, the turning amber dot, or a grey dot alone. Decorative: the words say the state. */
-const TimelineMark = ({ mark }: { readonly mark: MarkState }) => (
-    <StatusTile tone={TIMELINE_TONE[mark]} state={mark} size="item">
-        {mark === "done" ? <HeroCheck aria-hidden="true" className="starci-core-status-glyph" data-grammar-status-glyph="done" />
-            : mark === "error" ? <HeroXMark aria-hidden="true" className="starci-core-status-glyph" data-grammar-status-glyph="error" />
-            : <span aria-hidden="true" className="starci-core-icon-tile-dot" data-grammar-status-glyph={mark} />}
-    </StatusTile>
-)
+/** One step's mark: composes IconTile inside MarkerContext(timeline) (A13-02). Decorative: the words say the state. */
+const TimelineMark = ({ mark }: { readonly mark: MarkState }) => <IconTile state={mark} size="item" />
 
 const DEFAULT_ENTRIES: ReadonlyArray<TimelineItem> = Array.from({ length: LOADING_ROWS }, (_, index) => ({ id: String(index), title: " ", timeLabel: " ", description: " " }))
 
