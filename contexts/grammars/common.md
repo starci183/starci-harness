@@ -155,6 +155,7 @@ from all three is asked, not invented.
 | Result | One card with the display heading, the score and its facts as real labelled values, one commit onward and a quieter way to review; an earned reward announced politely as a toast |
 | Browse and pick | A labelled search field; filters as `Tabs kind="filter"`; a list box when picking is the task, a `Section kind="list"` when rows only report; pagination; pending keeps the list shape |
 | Data status of a region | Loading, forbidden, failed and empty (a signed-out viewer never reaches a region: the session gate redirects) render through the product's one status view in that region's place, inside the unchanged surface; the recipe belongs to [code/fe](../code/fe/README.md) |
+| Documentation or long-form reading page | `DocsFrame` with `children` as the article and optional `navigation` (contents rail) and `aside` (on-this-page outline); narrative copy beside a wider media or summary showcase uses `Grid kind="pair" relation="narrative-media"` |
 
 A grammar file lists only the shapes it composes differently.
 

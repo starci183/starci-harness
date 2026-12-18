@@ -269,6 +269,7 @@ takes `media` as the existing `ImageProps` data and a required accessible destin
 The compiler rejects mixing the forms. Image owns aspect, fit, dimensions, provenance, load state and fallback;
 In a media destination, `plate="none"` preserves a cut-out mark's transparent, unclipped shape. Navigation, disabled state, external-tab safety,
 focus and `onFollow` are the same for both forms. Media keeps its supplied destination name while the image loads or fails.
+On coarse pointers (`@media (pointer: coarse)`), text links automatically maintain a `min-block-size` of `--grammar-touch-size` (44px) with no prop.
 
 ### Grid
 
@@ -277,11 +278,19 @@ working `sections`, a reading `pair`, one `featured` focus with symmetric suppor
 `week-summary` of daily metrics. `sections` holds children whose named regions remain independent. `pair` requires
 `leading` and `trailing`; `featured` requires `leading`, `featured` and `trailing`. Both slot forms reject children,
 arbitrary column counts and look props. Their DOM and focus order remains the supplied reading order. A pair's
-portions are equal; a featured focus stays between symmetric support tracks. These roles use the section gap and
+portions are equal by default (`relation="equal"`), or `relation="narrative-media"` when narrative copy stands beside a wider media, demo or summary frame (5/7 tracks from 48rem); a featured focus stays between symmetric support tracks. These roles use the section gap and
 keep one reading column when constrained (a `main-rail` takes the region gap); independent sections follow the wide workspace viewport, while a pair
 and featured layout answer their own container. Choose by the content relation, never the desired breakpoint. A `main-rail` whose two columns are separate subjects
 of one page takes `isDivided`: one rule in the `--border` token in the middle of the region gap, vertical side by side and horizontal once stacked
 (`DNA-COMMON-MAIN-RAIL-DIVIDER`); no column draws its own rule.
+
+### DocsFrame
+
+`DocsFrame` is a documentation reading frame that arranges a primary reading article (`children`) beside an optional
+leading contents rail (`navigation`) and an optional trailing on-this-page aside (`aside`). Track geometry and sticky
+rail positioning follow solely from which content slots are supplied (`both`, `navigation`, `aside`, `none`): single
+column in reading order below 64rem, multi-column with sticky side rails from 64rem. No caller passes column widths or
+breakpoint overrides.
 
 `Grid kind="cards"` takes `size`: `card` (the default) holds a track floor of 16rem, so a phone shows one card per row; `tile` lowers
 the floor to 9rem for small peers (a product, a table), so two stand side by side at 390 and a wide page fits as many as `columns` allows.
