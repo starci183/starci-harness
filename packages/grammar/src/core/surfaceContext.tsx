@@ -36,3 +36,14 @@ export const assertNoSurfaceInSurface = (host: SurfaceHost | null): void => {
     if (host === null || !REFUSED_HOSTS.has(host) || process.env.NODE_ENV === "production") return
     throw new Error("SurfaceCard stands inside another SurfaceCard: a card never stands inside a card. A card is one object: put the content in the card's own body, or stand the collection flat in a Section.")
 }
+
+/** Whether the surrounding layout (e.g. `Grid kind="featured"`, a featured bento cell, or a recommended peer slot) marks this surface as featured. */
+export const FeaturedSurfaceContext = createContext<boolean>(false)
+
+/** Marks the `SurfaceCard` inside it as featured via context (Law 2: no look prop on `SurfaceCard`); renders no wrapper element. */
+export const FeaturedSurface = ({ children, isFeatured = true }: { readonly children: ReactNode; readonly isFeatured?: boolean }) => (
+    <FeaturedSurfaceContext.Provider value={isFeatured}>{children}</FeaturedSurfaceContext.Provider>
+)
+
+/** Whether a `SurfaceCard` sits inside a featured host context. */
+export const useIsFeaturedSurface = (): boolean => useContext(FeaturedSurfaceContext)

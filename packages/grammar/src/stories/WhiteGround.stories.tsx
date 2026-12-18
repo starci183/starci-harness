@@ -56,32 +56,33 @@ export const ObjectCard: Story = {
         action={{ label: 'Manage', press: noop }}
         menu={providerMenu}
       />
-      <G.SurfaceCard
-        ariaLabel="Refund approval"
-        emphasis="accent"
-        actions={(
-          <G.Cluster gap="inline">
-            <G.Button variant="primary" onPress={noop}>Approve refund</G.Button>
-            <G.Button variant="border" onPress={noop}>Decline</G.Button>
-          </G.Cluster>
-        )}
-      >
-        <G.Stack gap="row">
-          <G.Cluster gap="inline" justify="between">
-            <G.Heading level={3}>Refund approval</G.Heading>
-            <G.Badge tone="warning">Waiting 12 min</G.Badge>
-          </G.Cluster>
-          <G.Text tone="muted">The sales assistant asks to refund a paid order.</G.Text>
-          <G.DescriptionList
-            items={[
-              { id: 'customer', term: 'Customer', description: 'Nguyen Thi Lan' },
-              { id: 'order', term: 'Order', description: 'DH-1042' },
-              { id: 'amount', term: 'Amount', description: '1,250,000 VND' },
-              { id: 'reason', term: 'Reason', description: 'Delivered late' },
-            ]}
-          />
-        </G.Stack>
-      </G.SurfaceCard>
+      <G.FeaturedSurface>
+        <G.SurfaceCard
+          ariaLabel="Refund approval"
+          actions={(
+            <G.Cluster gap="inline">
+              <G.Button variant="primary" onPress={noop}>Approve refund</G.Button>
+              <G.Button variant="border" onPress={noop}>Decline</G.Button>
+            </G.Cluster>
+          )}
+        >
+          <G.Stack gap="row">
+            <G.Cluster gap="inline" justify="between">
+              <G.Heading level={3}>Refund approval</G.Heading>
+              <G.Badge tone="warning">Waiting 12 min</G.Badge>
+            </G.Cluster>
+            <G.Text tone="muted">The sales assistant asks to refund a paid order.</G.Text>
+            <G.DescriptionList
+              items={[
+                { id: 'customer', term: 'Customer', description: 'Nguyen Thi Lan' },
+                { id: 'order', term: 'Order', description: 'DH-1042' },
+                { id: 'amount', term: 'Amount', description: '1,250,000 VND' },
+                { id: 'reason', term: 'Reason', description: 'Delivered late' },
+              ]}
+            />
+          </G.Stack>
+        </G.SurfaceCard>
+      </G.FeaturedSurface>
     </G.Grid>
   ),
 };

@@ -87,10 +87,12 @@ const StreakProgress = () => (
 const Profile = () => (
   <G.Grid kind="cards">
     {/* Next step · Keep learning */}
-    <G.SurfaceCard label="Bước tiếp theo" emphasis="accent" actions={<G.Button variant="primary" onPress={noop}>Học tiếp</G.Button>}>
-      {/* Lesson 2 · Ordering food */}
-      <G.Text>Bài 2 · Gọi món</G.Text>
-    </G.SurfaceCard>
+    <G.FeaturedSurface>
+      <G.SurfaceCard label="Bước tiếp theo" actions={<G.Button variant="primary" onPress={noop}>Học tiếp</G.Button>}>
+        {/* Lesson 2 · Ordering food */}
+        <G.Text>Bài 2 · Gọi món</G.Text>
+      </G.SurfaceCard>
+    </G.FeaturedSurface>
     {/* Profile */}
     <G.SurfaceCard label="Hồ sơ">
       <G.Section kind="list" layout="keyValue" ariaLabel="Hồ sơ" empty={null} items={[ // Profile

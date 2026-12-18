@@ -128,12 +128,12 @@
         border-radius: var(--offset-pop-control-radius);
     }
 
-    /* ---------------------------------------------------------------- an emphasised SurfaceCard */
+    /* ---------------------------------------------------------------- a featured SurfaceCard */
     /*
-     * `emphasis="accent"` (the card peers recommend, or the reader chose) keeps the ink outline and throws its hard offset in the pink: the
+     * A featured `SurfaceCard` (via `FeaturedSurfaceContext`, e.g. `Grid kind="featured"`) keeps the ink outline and throws its hard offset in the pink: the
      * selection is marked by the one accent, and the outline stays the family's. The family's card rule would otherwise hide Common's accent edge.
      */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"][data-grammar-surface-emphasis="accent"] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"][data-grammar-surface-featured="true"] {
         box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-y) 0 var(--accent);
     }
 
@@ -156,7 +156,7 @@
             box-shadow: none;
         }
 
-        .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"][data-grammar-surface-emphasis="accent"] {
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"][data-grammar-surface-featured="true"] {
             border-color: Highlight;
             box-shadow: none;
         }

@@ -12,6 +12,7 @@ export {
     type GrammarFamilyStyles,
 } from "./registry.js"
 export type { LabelChild, NoChildren } from "../core/tier.js"
+export { FeaturedSurface, FeaturedSurfaceContext, useIsFeaturedSurface } from "../core/surfaceContext.js"
 export { assertToneDeclared, checkToneContrast, customToneProps, isCustomTone, MEANING_TONES, METER_ACCENT_TONES, parseCssColorToHex, TONE_TOKEN_SUFFIXES, TONE_VARIABLES, type CustomTone, type MeaningTone, type ToneContrastResult } from "./tones.js"
 
 // The tones an app adds (tone-registry.ts): an app merges into it from here, `declare module "@starci/grammar/common" { interface GrammarToneRegistry { info: true } }`.

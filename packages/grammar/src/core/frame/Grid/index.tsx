@@ -1,6 +1,7 @@
 import { Children, type ReactNode } from "react"
 import { FormGrid, type FormGridColumns } from "../FormGrid/index.js"
 import { PrimaryRailLayout, type PrimaryRailLayoutProps } from "../PrimaryRailLayout/index.js"
+import { FeaturedSurface } from "../../surfaceContext.js"
 import type { NoChildren } from "../../tier.js"
 
 /**
@@ -92,7 +93,7 @@ const RelatedRegions = (props: GridSectionsProps | GridPairProps | GridFeaturedP
             {props.kind === "sections" ? props.children : (
                 <>
                     <div data-grammar-grid-slot="leading">{props.leading}</div>
-                    {props.kind === "featured" ? <div data-grammar-grid-slot="featured">{props.featured}</div> : null}
+                    {props.kind === "featured" ? <div data-grammar-grid-slot="featured"><FeaturedSurface>{props.featured}</FeaturedSurface></div> : null}
                     <div data-grammar-grid-slot="trailing">{props.trailing}</div>
                 </>
             )}

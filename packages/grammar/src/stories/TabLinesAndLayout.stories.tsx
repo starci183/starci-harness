@@ -111,9 +111,11 @@ export const SurfaceRadiusToken: Story = {
         <G.SurfaceCard label="Body">
           <G.Text>A body card.</G.Text>
         </G.SurfaceCard>
-        <G.SurfaceCard label="Recommended" emphasis="accent">
-          <G.Text>An emphasised card.</G.Text>
-        </G.SurfaceCard>
+        <G.FeaturedSurface>
+          <G.SurfaceCard label="Recommended">
+            <G.Text>A featured card.</G.Text>
+          </G.SurfaceCard>
+        </G.FeaturedSurface>
         <G.Board label="Board" columns={[{ id: 'a', title: 'New', count: 1, items: [{ id: 'm1', title: 'Alex Morgan', description: 'Owner' }], empty: <G.Text tone="muted">Nothing.</G.Text> }]} />
       </Matrix>
     );

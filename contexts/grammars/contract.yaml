@@ -116,7 +116,7 @@ roles:
       kind: { values: [body, tile, spotlight], chosenBy: app, compiler: "a discriminated union; a card is one object, a dialog or an overlay, and a collection (list, table, facts, figures, disclosures, a choice) is never a card; spotlight is a featured showcase object with open inset, overlay corner radius and optional split media" }
       labelPlacement: { values: [outside, inside], chosenBy: "the card's kind, never an app or a family: outside for a card that heads a section, inside for a tile repeated in a grid" }
       measure: { values: [content, narrow, formCompact], chosenBy: app }
-      emphasis: { values: [none, accent], chosenBy: "app: the one card a set of peers recommends or the reader has chosen, with the reason in words beside it" }
+      featured: { values: [false, true], chosenBy: "context (FeaturedSurfaceContext, e.g. Grid kind=featured): never a look prop on SurfaceCard; the reason stays in words beside it" }
       isHighlight: { values: [false, true], chosenBy: "app: the one card on a page that waits on the reader now (tone danger or warning), the neutral edge and a travelling streak" }
     sizes: none
     states: [neutral, pending, PresentationState]

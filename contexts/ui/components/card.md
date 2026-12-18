@@ -30,12 +30,12 @@ Choice `card.choose.label`: where the card's name sits. The kind decides, in bot
 
 An agent's card (a `label` that names an AI agent) takes `isAgent` on the head: the head draws the AI Chip right after the label, which [identity-mark](identity-mark.md) "The AI Chip" owns.
 
-Choice `card.choose.emphasis`: whether a card stands out from its peers.
+Choice `card.choose.emphasis`: whether a card stands out from its peers (provided by host context, never a look prop on `SurfaceCard`).
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| accent | the one card a set of peers recommends or the reader has chosen (the popular plan, the chosen path) | `emphasis="accent"`: a 1px accent edge and the accent ring (`--grammar-ring-width`, the accent at 22%); the reason stays in words beside it (a badge) | judgement |
-| plain | every other card | no emphasis | judgement |
+| featured | the one card a set of peers recommends or the reader has chosen (the popular plan, the chosen path) | `FeaturedSurfaceContext` (`<FeaturedSurface>` or `Grid kind="featured"`): `SurfaceCard` stamps `data-grammar-surface-featured="true"` for a 1px accent edge and accent ring (`--grammar-ring-width`, the accent at 22%); the reason stays in words beside it (a badge) | judgement |
+| plain | every other card | no featured context | judgement |
 
 A card carries its own title, fact, action and note: the title is its `label`, the fact its `fact`, the action its `labelEnd`
 and the note its `note`. A `Section` whose only child is one card is a heading over one card and is refused (R354), as is a card

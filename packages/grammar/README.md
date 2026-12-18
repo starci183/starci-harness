@@ -167,7 +167,7 @@ tokens the family root sets once, so no renderer needs a rule of its own:
 and the small offset, and the press collapses it. Progress, ProportionBar, SegmentBar and FunnelChart
 tracks get the ink ring, and Meter keeps its own track. Open GradedChoice answers are pressable
 stickers. SchemaForm marks, the agent's proposal and ConflictCard sides are outlined. A
-`SurfaceCard emphasis="accent"` throws its offset in pink, because it is the chosen card. Every row seam (a
+A featured `SurfaceCard` (via `FeaturedSurfaceContext`) throws its offset in pink, because it is the chosen card. Every row seam (a
 list row, a disclosure item, a note, schema or schedule row, a DataTable row and its mobile list, a description pair, an
 upload or media row, an interval row) is one 2px ink line: the family root sets Common's `--grammar-seam-width` to
 `--offset-pop-outline-width`, and Core leaves it the 1px hairline. An app changes corners only through `--radius`;
@@ -645,7 +645,7 @@ gap, width or breakpoint props; content relation chooses the kind.
 the page and the footer closes it; `artwork` and `intro` belong to the default `split` layout only.
 
 `Text size="figure"` is the leading value of a region (FONT-5), such as a plan's price; `Stepper completeMarker="check"` marks a
-complete step with a check; `SurfaceCard emphasis="accent"` rings the one card its peers recommend, with the reason in a badge.
+complete step with a check; a featured `SurfaceCard` (`<FeaturedSurface>` / `Grid kind="featured"`) rings the one card its peers recommend, with the reason in a badge.
 
 A `Figure` may carry `trend` (`"up" | "down" | "flat"`, with `trendSense` `"higher-is-better"` by default, and `trendLabel` for the words):
 its meta line starts with a decorative triangle in the success or danger colour (a dash for `flat`) and says the direction in

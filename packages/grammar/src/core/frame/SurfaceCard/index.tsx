@@ -6,7 +6,7 @@ import { DropdownMenu } from "../../branch/DropdownMenu/index.js"
 import { AgentName } from "../../leaf/AgentName/index.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { useId, type ReactNode } from "react"
-import { SurfaceNesting, assertNoSurfaceInSurface, useSurfaceHost } from "../../surfaceContext.js"
+import { SurfaceNesting, assertNoSurfaceInSurface, useIsFeaturedSurface, useSurfaceHost } from "../../surfaceContext.js"
 import { useBentoContext } from "../../bentoContext.js"
 import { assertPresentationState, treatmentFor, type PresentationState } from "../../state.js"
 import type { CardHead, ItemMenu, TileData, TileGroundTone, WholeCardAction } from "../../surfaceCardData.js"
@@ -98,11 +98,6 @@ type BodyCard = Shell & OptionallyNamed & Head & {
      * Uses `--<tone>-soft` / `--<tone>-soft-foreground` (or `--surface-secondary` for `neutral`).
      */
     readonly groundTone?: SurfaceCardGroundTone
-    /**
-     * `accent`: the one card a set of peers recommends or the reader has chosen (the popular plan, the chosen path), drawn with a 1px
-     * accent edge and the 3px accent ring; the reason stays in words beside it (a badge). Absent: the plain edge.
-     */
-    readonly emphasis?: "accent"
     /** The whole card is one destination or command; the card then holds no control of its own. */
     readonly wholeAction?: WholeCardAction
     /** The card's ⋯ actions, with or without a `wholeAction`: the trigger stands at the top end above the whole-card link and is its own tab stop. */
@@ -168,7 +163,8 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
     const accessibleName = isTile ? props.name : props.ariaLabel ?? props.label ?? sublabel
     const headingLevel = props.headingLevel ?? DEFAULT_SURFACE_HEADING_LEVEL
     const measure: SurfaceCardMeasure = props.measure ?? "content"
-    const emphasis = body?.emphasis
+    const featured = useIsFeaturedSurface()
+    const isFeatured = !isTile && featured
     const wholeAction = isTile ? props.wholeAction : body?.wholeAction
     const actions = body?.actions
     const hasNamedHeading = labelled !== undefined
@@ -216,7 +212,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             data-grammar-surface-height={height}
             data-grammar-state={state}
             data-grammar-treatment={stateTreatment.tone}
-            data-grammar-surface-emphasis={emphasis}
+            data-grammar-surface-featured={isFeatured ? "true" : undefined}
             data-grammar-in-bento-featured={inBentoFeatured ? "true" : undefined}
             {...(props.isHighlight === true ? {} : toneEdgeProps(props.tone))}
             data-grammar-surface-highlight={props.isHighlight === true ? highlightToneOf(props.tone) : undefined}
@@ -271,7 +267,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             data-grammar-surface-sublabel={sublabel === undefined ? undefined : "true"}
             data-grammar-surface-card="true"
             data-grammar-nesting="surface"
-            data-grammar-surface-emphasis={emphasis}
+            data-grammar-surface-featured={isFeatured ? "true" : undefined}
             data-component="SurfaceCard"
             data-tier="frame"
             render={(cardProps) => <section {...cardProps} />}

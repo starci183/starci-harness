@@ -116,8 +116,9 @@ commands (approve and decline, reconnect, choose); `Tabs`, `SearchField` and `Di
 (`useRefuseInCardActions`, `src/core/zoneContext.tsx`). The card holds its content 16 in and its label 8 above the surface (4 in a
 cards grid). `measure` is `content` (the default, the card fills its host), `narrow` (30rem, start-aligned) or `formCompact`
 (the centred measure of the one form with no page around it). On the public site a card may hold a request form that sends (a
-contact, sign-up or quote request; lint `card-is-object` case-2). `emphasis="accent"` marks the one card a set of peers recommends or
-the reader has chosen. Its edge and its whole-action fills are [ui/presentation](../ui/presentation.md#boundary) BOUNDARY-6
+contact, sign-up or quote request; lint `card-is-object` case-2). A featured `SurfaceCard` reads `FeaturedSurfaceContext` (e.g.
+inside `Grid kind="featured"` or `<FeaturedSurface>`) and stamps `data-grammar-surface-featured="true"` itself; `SurfaceCard`
+takes no `emphasis` look prop (Law 2). Its edge and its whole-action fills are [ui/presentation](../ui/presentation.md#boundary) BOUNDARY-6
 (`DNA-CORE-EDGE-TOP`). A grammar decides the
 material (fill, edge, radius); the slots, the kinds and the refusal of nesting are the same everywhere.
 

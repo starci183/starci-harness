@@ -1771,8 +1771,8 @@
         flex: 1 1 auto;
     }
 
-    /* Emphasis: the one card its peers recommend, or the reader has chosen, keeps its ground and takes a 1px accent edge and the accent ring. */
-    .starci-core-surface[data-grammar-surface-emphasis="accent"] {
+    /* Featured surface (via FeaturedSurfaceContext): the one card its host marks as featured keeps its ground and takes a 1px accent edge and the accent ring. */
+    .starci-core-surface[data-grammar-surface-featured="true"] {
         border-color: var(--accent);
         box-shadow: 0 0 0 var(--grammar-ring-width) color-mix(in oklab, var(--accent) 22%, transparent);
     }

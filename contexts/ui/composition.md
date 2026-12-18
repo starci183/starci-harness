@@ -98,7 +98,7 @@ depends on where the Button sits ([../grammars/contract.md](../grammars/contract
 ### CTA-1 One primary per view
 A view (a page, or an open modal overlay; the page behind a modal is inert) has exactly one `variant="primary"` (the commit). It is the
 next step of the page's one job. Every other next step on that view is `border`. A collection item holds no primary, except the one
-lead item a set of peers recommends (the lead path, the popular plan, drawn `emphasis="accent"`): it may hold the view's primary when
+lead item a set of peers recommends (the lead path, the popular plan, wrapped in `<FeaturedSurface>` / `Grid kind="featured"`): it may hold the view's primary when
 its guard picks ONE item (its `key` or index equal to a value chosen outside the items, never a flag each item carries; lint
 `no-commit-in-collection-item`, CTA-6b). While a collection is empty, its
 `EmptyNotice` owns the command as the primary and the header omits it; once content exists the header owns it.

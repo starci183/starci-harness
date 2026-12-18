@@ -28,25 +28,23 @@ export const PricingGrid: Story = {
       />
       <G.Grid kind="cards" columns={3}>
         {PLANS.map((plan) => (
-          <G.SurfaceCard
-            key={plan.id}
-            ariaLabel={plan.name}
-            {...('popular' in plan ? { emphasis: 'accent' as const } : {})}
-          >
-            <G.Stack gap="row">
-              <G.Cluster gap="inline" justify="between">
-                <G.Heading level={2}>{plan.name}</G.Heading>
-                {'popular' in plan ? <G.Badge tone="accent">Most popular</G.Badge> : null}
-              </G.Cluster>
-              <G.Text role="figure" tabular unit={plan.unit}>{plan.price}</G.Text>
-              <G.Button variant={'popular' in plan ? 'primary' : 'border'} width="fill">{`Choose ${plan.name}`}</G.Button>
-            </G.Stack>
-            <G.Stack gap="row">
-              {plan.features.map((feature) => (
-                <G.Text key={feature} role="body" startContent={<G.Icon source={TablerCircleCheck} usage="control" />}>{feature}</G.Text>
-              ))}
-            </G.Stack>
-          </G.SurfaceCard>
+          <G.FeaturedSurface key={plan.id} isFeatured={'popular' in plan}>
+            <G.SurfaceCard ariaLabel={plan.name}>
+              <G.Stack gap="row">
+                <G.Cluster gap="inline" justify="between">
+                  <G.Heading level={2}>{plan.name}</G.Heading>
+                  {'popular' in plan ? <G.Badge tone="accent">Most popular</G.Badge> : null}
+                </G.Cluster>
+                <G.Text role="figure" tabular unit={plan.unit}>{plan.price}</G.Text>
+                <G.Button variant={'popular' in plan ? 'primary' : 'border'} width="fill">{`Choose ${plan.name}`}</G.Button>
+              </G.Stack>
+              <G.Stack gap="row">
+                {plan.features.map((feature) => (
+                  <G.Text key={feature} role="body" startContent={<G.Icon source={TablerCircleCheck} usage="control" />}>{feature}</G.Text>
+                ))}
+              </G.Stack>
+            </G.SurfaceCard>
+          </G.FeaturedSurface>
         ))}
       </G.Grid>
     </G.Stack>
