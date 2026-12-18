@@ -218,6 +218,12 @@ A grammar file lists only the shapes it composes differently.
 - **`PrimaryRailLayout isRailSticky`** (`src/core/frame/PrimaryRailLayout/index.tsx`): pins `.starci-core-rail-region` at `var(--starci-core-rail-offset, var(--starci-core-band-offset))` inside the wide container query so sticky asides work on both leading and trailing rails without app CSS.
 - **`TableOfContents`** (`src/core/composite/TableOfContents/index.tsx`, `src/common/components-lesson.css`): accepts either flat `items` or grouped `groups` (`TableOfContentsGroup[]`), optional per-item `count` in tabular figures, and an optional `footer` slot under the outline.
 
+## BentoGrid, TierScale and MediaRow
+
+- **`BentoGrid` + `BentoCell`** (`src/core/frame/BentoGrid/index.tsx`, `src/core/bentoContext.tsx`, `src/common/components-bento-scale.css`): 6-column container-responsive asymmetric layout grid (`span: 2 | 3 | 4 | 6`, `isFeatured?: boolean`). `BentoCell` draws no card chrome and wraps `SurfaceCard`; featured cells publish `BentoContext` so `SurfaceCard` owns its featured edge. Collapses to 2 columns on tablet and 1 column on narrow containers.
+- **`TierScale`** (`src/core/composite/TierScale/index.tsx`): ordered `<ol>` scale of ranked levels (`kind="levels"`) or cumulative stepped rungs (`kind="ladder"`), with semantic rung states (`default`, `current`, `tentative`).
+- **`MediaRow`** (`src/core/frame/MediaRow/index.tsx`): pairs a `media` slot beside `children` (`mediaPosition?: "start" | "end"`), collapsing below `24rem` container width so it fits inside cards and message frames.
+
 ## Lint
 
 `@starci/eslint-grammar-common` (`commonGrammarConfig`) holds every Grammar API check: renderer use, anatomy, composition, spacing, size, states, Fragment, and the vendor and
