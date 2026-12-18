@@ -1,0 +1,118 @@
+"use client"
+
+import type { ReactNode } from "react"
+import { Icon } from "../../leaf/Icon/index.js"
+import { HeroCheck, HeroMinus } from "../../leaf/Icon/heroicons.js"
+import { Skeleton, SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
+import { useRegionOwnsBusy, withRegionLoading } from "../../regionScope.js"
+import { useSurfaceHost } from "../../surfaceContext.js"
+import type { NoChildren } from "../../tier.js"
+
+/** Meaning or brand tone for a checklist's check-mark discs. */
+export type CheckListTone = "accent" | "success" | "info" | "warning" | "danger" | "neutral"
+
+/**
+ * Semantic state of one item: `"included"` draws the Heroicons check mark on a toned disc;
+ * `"excluded"` draws the Heroicons minus mark on a neutral disc (e.g. a "not included" or "not for" list).
+ */
+export type CheckListItemKind = "included" | "excluded"
+
+export type CheckListItem = {
+    /** Stable key for the list item. */
+    readonly id: string
+    /** The statement of the item (plain text or inline emphasis such as `<strong>` or `<Code>`). */
+    readonly label: ReactNode
+    /** Optional secondary explanation under the label. */
+    readonly description?: ReactNode
+    /** Whether this item is included (check mark, default) or excluded (minus mark). */
+    readonly kind?: CheckListItemKind
+    /** Optional per-item tone override; defaults to the list's `tone` (or `"neutral"` when `kind="excluded"`). */
+    readonly tone?: CheckListTone
+}
+
+export type CheckListProps = NoChildren & {
+    /** Names the list for assistive technology when no visible heading already labels it. */
+    readonly label?: string
+    /** Items rendered as a semantic `<ul>` with a required round check-mark disc per item. */
+    readonly items: ReadonlyArray<CheckListItem>
+    /**
+     * Default tone of the check-mark discs for included items.
+     * `"accent"` (default) for brand/plan/feature checklists; meaning tones for status/outcome lists.
+     */
+    readonly tone?: CheckListTone
+    /**
+     * Skeleton parity (STATE-8): preserves known item boxes unseen under a shimmer and draws matching shimmer discs;
+     * with no items yet, renders three placeholder rows. Marks the list `aria-busy`.
+     */
+    readonly isLoading?: boolean
+}
+
+const LOADING_PLACEHOLDER_IDS = ["loading-1", "loading-2", "loading-3"] as const
+
+/**
+ * COMPOSITE - `CheckList`: a semantic `<ul>`/`<li>` check-bullet list with a required round mark disc per item.
+ * Uses Heroicons outline `HeroCheck` (for `included`) and `HeroMinus` (for `excluded`) through `Icon` — never Unicode glyphs.
+ * Reads `SurfaceHostContext` (`useSurfaceHost`): tightens its item gap automatically when seated inside a `SurfaceCard`.
+ * Contract: A11Y-2 (decorative mark disc), TRUTH-1 (tone paints the disc via `--<tone>-soft` / `--<tone>-soft-foreground`).
+ */
+const CheckListInner = ({ label, items, tone = "accent", isLoading = false }: CheckListProps) => {
+    const ownsBusy = useRegionOwnsBusy()
+    const surfaceHost = useSurfaceHost()
+    if (!isLoading && items.length === 0) return null
+
+    return (
+        <ul
+            className="starci-core-checklist"
+            aria-label={label}
+            data-component="CheckList"
+            data-tier="composite"
+            data-contract="A11Y-2 TRUTH-1"
+            data-grammar-in-surface={surfaceHost === "card" ? "" : undefined}
+            {...(isLoading ? { "data-loading": "true", ...(ownsBusy ? {} : { "aria-busy": true }) } : {})}
+        >
+            {isLoading && items.length === 0
+                ? LOADING_PLACEHOLDER_IDS.map((id) => (
+                      <li key={id} className="starci-core-checklist-item">
+                          <span className="starci-core-checklist-lead" aria-hidden="true">
+                              <span className="starci-core-checklist-mark" data-grammar-skeleton="true" />
+                          </span>
+                          <span className="starci-core-checklist-body">
+                              <span className="starci-core-checklist-label">
+                                  <Skeleton shape="text" />
+                              </span>
+                          </span>
+                      </li>
+                  ))
+                : items.map((item) => {
+                      const kind: CheckListItemKind = item.kind ?? "included"
+                      const itemTone: CheckListTone = item.tone ?? (kind === "excluded" ? "neutral" : tone)
+                      const Glyph = kind === "excluded" ? HeroMinus : HeroCheck
+                      return (
+                          <li key={item.id} className="starci-core-checklist-item" data-grammar-checklist-kind={kind}>
+                              <span className="starci-core-checklist-lead" aria-hidden="true">
+                                  <span
+                                      className="starci-core-checklist-mark"
+                                      data-grammar-tone={isLoading ? undefined : itemTone}
+                                      data-grammar-skeleton={isLoading ? "true" : undefined}
+                                  >
+                                      {isLoading ? null : <Icon source={Glyph} usage="text" />}
+                                  </span>
+                              </span>
+                              <span className="starci-core-checklist-body">
+                                  <span className="starci-core-checklist-label">
+                                      {isLoading ? <SkeletonPlaceholder>{item.label}</SkeletonPlaceholder> : item.label}
+                                  </span>
+                                  {item.description === undefined ? null : (
+                                      <span className="starci-core-checklist-description">
+                                          {isLoading ? <SkeletonPlaceholder>{item.description}</SkeletonPlaceholder> : item.description}
+                                      </span>
+                                  )}
+                              </span>
+                          </li>
+                      )
+                  })}
+        </ul>
+    )
+}
+
+export const CheckList = withRegionLoading(CheckListInner)
