@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Added `PageHeader eyebrow?: string` data field (Q04=B, replacing standalone `Eyebrow`) and `Alert kind="callout"` with Principle 6 accent tone separation and loading parity (A19-11).
+
 ## 0.64.83 - 2026-12-18
 
 - Moved the Button pill border-radius rule from `core/styles.css` into `common/styles.css` (Decision 3), deleted 5 dead CSS variables in `core/styles.css`, fixed `ramps.css` corner comments and `core/ext/markdown/styles.css` header drift, and updated `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE` to `--info-soft` / `--info-soft-foreground` (Decision 2) alongside the README accent-vs-meaning tones section.
@@ -15,9 +19,6 @@ Versioned history starts at beta; earlier history is in git.
 - Wrapped all 9 `@starci/grammar/core/ext/graph` stylesheets in `@layer starci-grammar-ext`, scoped `[data-tile-tone]` under `.starci-graph`, moved `components-spacing.css` and the stray `@layer base` block into Grammar layers, and unified the `@layer` order declaration across `common/styles.css`, `core/theme.css`, and `offset-pop/theme.css`.
 
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
-## 0.65.0 - 2026-12-18
-
-- Added `PageHeader eyebrow?: string` data field (Q04=B, replacing standalone `Eyebrow`) and `Alert kind="callout"` with Principle 6 accent tone separation and loading parity (A19-11).
 
 ## 0.64.81 - 2026-12-18
 
