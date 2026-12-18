@@ -185,7 +185,7 @@ export const why: Record<string, WhyEntry> = {
   "card-is-object": {
     code: "FE_CARD_IS_OBJECT",
     en: "A `SurfaceCard` in `<file>` holds only a collection, a form or a placeholder (a `DataTable`, a `Section`, a `DescriptionList`, a `DisclosureList`, a `Form` or a lone field, an `EmptyNotice`, `Markdown`, a chart): a card is one object.",
-    fix: "Drop the card and stand the content flat: a table is `<Section title ...><DataTable .../></Section>`, a list `Section kind=\"list\"`, facts `<Section title ...><DescriptionList isDivided items={...} /></Section>`, disclosures `<Section title ...><DisclosureList .../></Section>`, a form or field `<Section title ...><Form .../></Section>`, an empty state an `EmptyNotice` on its own, markdown or a chart a `Section`. A card keeps an object's name and facts beside a control; a sign-in form with no page around it keeps `measure=\"formCompact\"`.",
+    fix: "Drop the card and stand the content flat: a table is `<Section title ...><DataTable .../></Section>`, a list `Section kind=\"list\"`, facts `<Section title ...><DescriptionList isDivided items={...} /></Section>`, disclosures `<Section title ...><DisclosureList .../></Section>`, a form or field `<Section title ...><Form .../></Section>`, an empty state an `EmptyNotice` on its own, markdown or a chart a `Section`. A card keeps an object's name and facts beside a control; a sign-in form with no page around it keeps `measure=\"formCompact\"`; on the public site a request form that sends (a `Form` holding a `Button type=\"submit\"`, a contact or sign-up request) may keep its card.",
   },
   "surface-card-kind": {
     code: "FE_SURFACE_CARD_KIND",
@@ -235,7 +235,7 @@ export const why: Record<string, WhyEntry> = {
   "same-line-size": {
     code: "FE_SAME_LINE_SIZE",
     en: "The Text children of one Cluster line in `<file>` have different sizes.",
-    fix: "One line, one size: give every Text of the line the same step: 14 (md, sm), 12 (xs) or display (figure); sm and md are the same 14. A Badge or chip may stay as it is.",
+    fix: "One line, one size: give every Text of the line the same step: 14 (md, sm), 12 (xs) or display (figure); sm and md are the same 14. A Badge or chip may stay as it is. A figure's lighter unit (a price's \"/tháng\") is the figure's own `unit` (`<Text role=\"figure\" unit=\"/tháng\">490.000đ</Text>`), and `unit` is for a figure role only.",
   },
   "row-title-link": {
     code: "FE_ROW_TITLE_LINK",

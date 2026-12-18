@@ -1,13 +1,16 @@
 /**
  * CTA-6: the one primary. A Grammar Button has three looks: `primary`, `border` (the default) and
  * `danger`. A render shows at most one `primary`, and a collection item none; every other command is `border`, a destruction `danger`.
+ * One item of a `.map` may hold the view's one primary when its guard provably picks ONE item (CTA-6b, the lead item): the callback's
+ * index compared equal to a value that does not depend on the item (`index === 1`), or the item's React `key` compared equal to such a
+ * value (`path.number === lead`), keys being unique among siblings. Every other primary in an item stays refused.
  */
 import { attributeValue, stringOf, walk } from "./lib/ast.ts"
 import { functionOf, importOf, isFn, patternPath, unwrap, variableOf } from "./lib/bindings.ts"
 import { typedPropertyStrings } from "./lib/typed-class-values.ts"
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import ts from "typescript"
-import type { PathStep } from "./lib/bindings.ts"
+import type { FunctionNode, PathStep } from "./lib/bindings.ts"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "./lib/rule.ts"
 
 /** A same-file variable definition: its declarator holds the binding pattern and the initializer. */
@@ -242,24 +245,132 @@ const singleCommitPerRender = defineRule({
   },
 })
 
-/** A repeated row's command is border; the enclosing view keeps the primary. */
+/** A test held true (`positive`) or false on the way to a primary. */
+interface Held {
+  readonly test: Node
+  readonly positive: boolean
+}
+
+/** The tests an element stands under between it and the callback that renders it: each conditional, `if` and `&&` arm. */
+const heldOnPath = (opening: Node, callback: Node): Held[] => {
+  const held: Held[] = []
+  let child: Node = opening
+  for (let current: Node | undefined = opening.parent; current && current !== callback; current = current.parent) {
+    if ((current.type === "ConditionalExpression" || current.type === "IfStatement") && child !== current.test) held.push({ test: current.test, positive: child === current.consequent })
+    if (current.type === "LogicalExpression" && child === current.right && current.operator !== "??") held.push({ test: current.left, positive: current.operator === "&&" })
+    child = current
+  }
+  return held
+}
+
+/** Each way a variant value becomes `primary`, as the tests held on that way; an unconditional primary is one empty way. */
+const primaryArms = (context: AnyContext, input: Node | null | undefined, seen: Seen = new Set()): Held[][] => {
+  const node = unwrap(input)
+  if (!node || seen.has(node)) return []
+  const next = new Set(seen).add(node)
+  if (node.type === "ConditionalExpression") {
+    const { test } = node
+    return [
+      ...primaryArms(context, node.consequent, next).map((arm) => [{ test, positive: true }, ...arm]),
+      ...primaryArms(context, node.alternate, next).map((arm) => [{ test, positive: false }, ...arm]),
+    ]
+  }
+  if (node.type === "LogicalExpression" && node.operator === "&&") return primaryArms(context, node.right, next).map((arm) => [{ test: node.left, positive: true }, ...arm])
+  if (node.type === "Identifier") {
+    const definition = variableDefinition(context, node)
+    if (definition?.node.id.type === "Identifier" && definition.node.init) return primaryArms(context, definition.node.init, next)
+  }
+  return valuesOf(context, node).includes("primary") ? [[]] : []
+}
+
+/** The two sides of an equality a held test proves, or null when it proves none (`a === b` true, `a !== b` false, either side of a true `&&`). */
+const equalitiesOf = (input: Node, positive: boolean): [Node, Node][] => {
+  const node = unwrap(input)
+  if (node.type === "UnaryExpression" && node.operator === "!") return equalitiesOf(node.argument, !positive)
+  if (node.type === "LogicalExpression" && node.operator === "&&" && positive) return [...equalitiesOf(node.left, true), ...equalitiesOf(node.right, true)]
+  if (node.type !== "BinaryExpression" || node.left.type === "PrivateIdentifier") return []
+  const equal = node.operator === "===" || node.operator === "=="
+  const unequal = node.operator === "!==" || node.operator === "!="
+  return (equal && positive) || (unequal && !positive) ? [[node.left, node.right]] : []
+}
+
+/** True when the node is inside the callback (its parameters included). */
+const within = (node: Node, callback: Node): boolean => node.range[0] >= callback.range[0] && node.range[1] <= callback.range[1]
+
+/** True when an expression reads a binding the callback declares: the item, the index or a name derived from them inside the callback. */
+const itemBound = (context: AnyContext, root: Node, callback: Node): boolean => {
+  let bound = false
+  walk(context.sourceCode, root, (node) => {
+    if (bound) return false
+    if (isFn(node)) return false
+    if (node.type !== "Identifier") return undefined
+    const parent = node.parent
+    if (parent?.type === "MemberExpression" && parent.property === node && !parent.computed) return undefined
+    if (parent?.type === "Property" && parent.key === node && !parent.computed) return undefined
+    if (variableOf(context, node)?.defs.some((definition) => within(definition.name, callback))) bound = true
+    return undefined
+  })
+  return bound
+}
+
+/** Normalized source text, so `path.number` and `path . number` compare alike. */
+const textOf = (context: AnyContext, node: Node): string => context.sourceCode.getText(node).replace(/\s+/g, "")
+
+/** The `key` expressions of the elements between an opening and its callback that read the callback's item: unique among siblings. */
+const itemKeys = (context: AnyContext, opening: TSESTree.JSXOpeningElement, callback: FunctionNode): Set<string> => {
+  const keys = new Set<string>()
+  const item = callback.params[0]
+  if (!item) return keys
+  for (let current: Node | undefined = opening; current && current !== callback; current = current.parent) {
+    const element = current.type === "JSXOpeningElement" ? current : current.type === "JSXElement" ? current.openingElement : null
+    if (!element) continue
+    const key = attributeValue(element.attributes.find((entry): entry is TSESTree.JSXAttribute => entry.type === "JSXAttribute" && entry.name.name === "key"))
+    if (key && itemBound(context, key, callback)) keys.add(textOf(context, key))
+  }
+  return keys
+}
+
+/** True when the node is the callback's index parameter (its second). */
+const isIndex = (context: AnyContext, input: Node, callback: FunctionNode): boolean => {
+  const node = unwrap(input)
+  const index = callback.params[1]
+  return node.type === "Identifier" && index?.type === "Identifier" && Boolean(variableOf(context, node)?.defs.some((definition) => definition.name === index))
+}
+
+/** True when a held test proves the item is the ONE item picked: its index or its key equals a value that does not depend on the item. */
+const picksOne = (context: AnyContext, held: Held, opening: TSESTree.JSXOpeningElement, callback: FunctionNode): boolean => {
+  const keys = itemKeys(context, opening, callback)
+  return equalitiesOf(held.test, held.positive).some(([left, right]) => [[left, right], [right, left]].some(([selector, value]) => {
+    if (!selector || !value || itemBound(context, value, callback)) return false
+    return isIndex(context, selector, callback) || (keys.has(textOf(context, selector)) && itemBound(context, selector, callback))
+  }))
+}
+
+/** True when every way the opening shows a primary inside the callback is guarded so that only one item takes it (CTA-6b). */
+const leadOnly = (context: AnyContext, opening: TSESTree.JSXOpeningElement, callback: FunctionNode): boolean => {
+  const path = heldOnPath(opening, callback)
+  const arms = propsOf(context, opening, "variant").flatMap((prop): Held[][] => prop.value ? primaryArms(context, prop.value) : prop.text === "primary" || prop.texts?.includes("primary") ? [[]] : [])
+  return arms.length > 0 && arms.every((arm) => [...path, ...arm].some((held) => picksOne(context, held, opening, callback)))
+}
+
+/** A repeated row's command is border; the enclosing view keeps the primary, which one lead item of a `.map` may hold (CTA-6b). */
 const noCommitInCollectionItem = defineRule({
   meta: { type: "problem", docs: { description: "CTA-6: collection item renders cannot expose a variant=\"primary\" Button." }, schema: [], messages: {
-    FE_NO_COMMIT_IN_COLLECTION_ITEM: "FE_NO_COMMIT_IN_COLLECTION_ITEM: collection items cannot use variant=\"primary\". An item's command is border (the default); the view keeps its one primary.",
+    FE_NO_COMMIT_IN_COLLECTION_ITEM: "FE_NO_COMMIT_IN_COLLECTION_ITEM: collection items cannot use variant=\"primary\". An item's command is border (the default); the view keeps its one primary. One lead item of a .map may hold it when the guard picks one item: its key or the index equal to a value chosen outside the items (`path.number === lead`, `index === 1`).",
   } },
   create(context) {
     const reported = new Set<Node>()
-    const report = (opening: TSESTree.JSXOpeningElement): void => {
-      if (!reported.has(opening) && isButton(context, opening) && hasValue(context, opening, "variant", "primary")) {
+    const report = (opening: TSESTree.JSXOpeningElement, mapped?: FunctionNode): void => {
+      if (!reported.has(opening) && isButton(context, opening) && hasValue(context, opening, "variant", "primary") && !(mapped && leadOnly(context, opening, mapped))) {
         reported.add(opening)
         context.report({ node: opening, messageId: "FE_NO_COMMIT_IN_COLLECTION_ITEM" })
       }
     }
-    const scanCallback = (callback: { readonly body: Node } | null): void => {
+    const scanCallback = (callback: FunctionNode | null, isMap = false): void => {
       if (!callback) return
       walk(context.sourceCode, callback.body, (node) => {
         if (isFn(node) && !inlineRenderCallback(node)) return false
-        if (node.type === "JSXOpeningElement") report(node)
+        if (node.type === "JSXOpeningElement") report(node, isMap ? callback : undefined)
         return undefined
       })
     }
@@ -278,7 +389,7 @@ const noCommitInCollectionItem = defineRule({
         if (callee.type !== "MemberExpression") return
         const name = memberName(callee)
         if (name !== "map") return
-        scanCallback(functionOf(context, call.arguments[0]))
+        scanCallback(functionOf(context, call.arguments[0]), true)
       },
     }
   },

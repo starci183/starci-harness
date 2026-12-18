@@ -89,7 +89,8 @@ border is `outline`, danger is `danger`, link is `ghost` (`BUTTON_VENDOR_VARIANT
 notice's action (an `Alert`) is its primary in the notice's colour. `IconButton` takes the same four looks.
 
 The view keeps one primary (lint `single-commit-per-render`, `DNA-COMMON-ONE-ACCENT-FILL`) and a collection item none (lint
-`no-commit-in-collection-item`); only the primary carries a leading icon (the types); a retry is `border` (`RETRY_VARIANT`).
+`no-commit-in-collection-item`), except the one lead item a set of peers recommends, whose guard picks one item (its `key` or index equal to a
+value chosen outside the items; CTA-6b in `packages/eslint-canon-fe/docs/button-intent.md`); only the primary carries a leading icon (the types); a retry is `border` (`RETRY_VARIANT`).
 
 ## Roles
 
@@ -106,7 +107,8 @@ holds no inner control. A `body` card takes one `actions` band at its foot, unde
 commands (approve and decline, reconnect, choose); `Tabs`, `SearchField` and `Divider` there throw in development
 (`useRefuseInCardActions`, `src/core/zoneContext.tsx`). The card holds its content 16 in and its label 8 above the surface (4 in a
 cards grid). `measure` is `content` (the default, the card fills its host), `narrow` (30rem, start-aligned) or `formCompact`
-(the centred measure of the one form with no page around it). `emphasis="accent"` marks the one card a set of peers recommends or
+(the centred measure of the one form with no page around it). On the public site a card may hold a request form that sends (a
+contact, sign-up or quote request; lint `card-is-object` case-2). `emphasis="accent"` marks the one card a set of peers recommends or
 the reader has chosen. Its edge and its whole-action fills are [ui/presentation](../ui/presentation.md#boundary) BOUNDARY-6
 (`DNA-CORE-EDGE-TOP`). A grammar decides the
 material (fill, edge, radius); the slots, the kinds and the refusal of nesting are the same everywhere.

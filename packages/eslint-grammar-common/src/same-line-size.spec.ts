@@ -39,14 +39,27 @@ test("FE_SAME_LINE_SIZE: Texts of one Cluster with different sizes are red", () 
       // a role states its step: caption is the 12 step, label.item and body the 14 step
       { filename: BLOCK, code: IMPORT + "export const A = () => <Cluster><Text role=\"caption\">A</Text><Text size=\"xs\">B</Text></Cluster>" },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Cluster><Text role=\"label.item\">A</Text><Text role=\"body\">B</Text></Cluster>" },
+      // a figure's lighter unit is the figure's own `unit`: one Text, one line
+      { filename: BLOCK, code: IMPORT + "export const A = () => <Text role=\"figure\" tabular unit=\"/tháng\">490.000đ</Text>" },
+      { filename: BLOCK, code: IMPORT + "export const A = () => <Text role=\"display.figure\" unit={plan.unit}>{plan.price}</Text>" },
+      { filename: BLOCK, code: IMPORT + "export const A = () => <Cluster><Text role=\"figure\" unit=\"người\">12</Text><Badge>+2</Badge></Cluster>" },
+      // a role that is not a literal is left to the compiler
+      { filename: BLOCK, code: IMPORT + "export const A = () => <Text role={role} unit=\"/tháng\">490.000đ</Text>" },
     ],
     invalid: [
       { filename: BLOCK, code: IMPORT + "export const A = () => <Cluster><Text role=\"body\">A</Text><Text role=\"caption\">B</Text></Cluster>", errors: [{ messageId: "mixed" }] },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Cluster><Text>A</Text><Text size=\"xs\">B</Text></Cluster>", errors: [{ messageId: "mixed" }] },
-      { filename: BLOCK, code: IMPORT + "export const A = () => <Cluster><Text size=\"figure\">12</Text><Text size=\"xs\" tone=\"muted\">runs</Text></Cluster>", errors: [{ messageId: "mixed" }] },
+      { filename: BLOCK, code: IMPORT + "export const A = () => <Cluster><Text size=\"figure\">12</Text><Text size=\"xs\" tone=\"muted\">runs</Text></Cluster>", errors: [{ messageId: "unit" }] },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Cluster><Text size=\"sm\">A</Text><Badge>New</Badge><Text size=\"xs\">B</Text><Text size=\"figure\">C</Text></Cluster>", errors: [{ messageId: "mixed" }, { messageId: "mixed" }] },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Cluster><Text>A</Text>{show && <Text size=\"xs\">B</Text>}</Cluster>", errors: [{ messageId: "mixed" }] },
       { filename: BLOCK, code: IMPORT + "export const A = () => <Text>Total <Text size=\"figure\">12</Text></Text>", errors: [{ messageId: "mixed" }] },
+      // a smaller Text inside or beside a figure is the unit written by hand: the message names `unit`
+      { filename: BLOCK, code: IMPORT + "export const A = () => <Text role=\"figure\" tabular>{price}<Text as=\"span\" role=\"body\" tone=\"muted\">{unit}</Text></Text>", errors: [{ messageId: "unit", data: { size: "md", first: "figure" } }] },
+      { filename: BLOCK, code: IMPORT + "export const A = () => <Cluster><Text role=\"display.figure\">490.000đ</Text><Text role=\"caption\">/tháng</Text></Cluster>", errors: [{ messageId: "unit", data: { size: "xs", first: "display.figure" } }] },
+      // `unit` belongs to a figure: on body, a caption or no role it would mix two sizes on one line
+      { filename: BLOCK, code: IMPORT + "export const A = () => <Text unit=\"/tháng\">490.000đ</Text>", errors: [{ messageId: "unitRole", data: { role: "body" } }] },
+      { filename: BLOCK, code: IMPORT + "export const A = () => <Text role=\"caption\" unit=\"giờ\">3</Text>", errors: [{ messageId: "unitRole", data: { role: "caption" } }] },
+      { filename: BLOCK, code: IMPORT + "export const A = () => <Text role=\"title.section\" unit=\"/tháng\">Gói PRO</Text>", errors: [{ messageId: "unitRole", data: { role: "title.section" } }] },
     ],
   })
 })

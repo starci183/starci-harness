@@ -107,7 +107,7 @@ export const why = {
   "no-commit-in-collection-item": {
     code: "FE_NO_COMMIT_IN_COLLECTION_ITEM",
     en: "`<file>` repeats a variant=\"primary\" Button inside a collection item render.",
-    fix: "An item's command is border (the default); keep the enclosing view's one primary unique.",
+    fix: "An item's command is border (the default); keep the enclosing view's one primary unique. One lead item of a .map may hold it when its guard picks one item: the item's key or the callback index equal to a value chosen outside the items (`path.number === lead`, `index === 1`), never a flag every item may carry.",
   },
   "no-app-surface-paint": {
     code: "FE_GRAMMAR_LAYOUT_ONLY",

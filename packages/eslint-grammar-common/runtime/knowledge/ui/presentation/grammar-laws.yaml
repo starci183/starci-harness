@@ -138,6 +138,10 @@ rules:
         when: Texts stand side by side in one Cluster
         assert: |-
           They share one size step (14: md and sm are the same; 12: xs; display: figure); a Badge or a chip is exempt.
+      - id: case-2
+        when: A figure (role figure or display.figure) has a unit, such as a price's "/tháng"
+        assert: |-
+          The unit is the figure's own `unit` prop, drawn lighter on the value's line (DISCIPLINE-2); a second, smaller Text beside or inside the figure is refused, and `unit` on any other role is refused.
   - id: ROW-TITLE-LINK
     title: A row title is never a link when the row opens
     governs: The primary of a ListRow or a DataTable row.
@@ -308,6 +312,11 @@ rules:
           disclosures `<Section title ...><DisclosureList .../></Section>`, a form or field `<Section title ...><Form .../></Section>`, an empty state an `EmptyNotice` on its own,
           markdown or a chart a `Section`. A body card with more than one content (an object's name or facts beside a control) is an object. A card with `measure="formCompact"`
           (the sign-in form with no page around it) and a `kind="tile"` card are not judged.
+      - id: case-2
+        when: On the public site (a Site… or Marketing… owner, the (site) route group, a site… module), a body SurfaceCard's one content is a Form that holds a Button type="submit"
+        assert: |-
+          The form is the site's request (a contact, sign-up or quote request beside its pitch) that the visitor fills and sends as one message: one object, so the card stays.
+          A console form, a site form that sends nothing, a lone field, a Fieldset and every collection are case-1 on the site too.
   - id: DATA-TABLE-SURFACE
     title: A table has one flat look
     governs: The `surface` prop of a DataTable.

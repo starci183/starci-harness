@@ -3,6 +3,7 @@ import type { TSESTree } from "@typescript-eslint/types"
 import { isProductSource } from "./shared/scope.ts"
 import { attributeOf, elementNameOf, grammarName, hasSpread, nameOf, renderedChildren, stringProp } from "./lib/grammar-jsx.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
+import { isSiteFile } from "./lib/site-scope.ts"
 import type { Context, Node } from "./lib/types.ts"
 /**
  * A card is one object (CARD-OBJECT): a customer, an agent, a provider, a plan, a message, an approval, a dialog or an overlay. A collection (a list, a
@@ -21,6 +22,9 @@ import type { Context, Node } from "./lib/types.ts"
  *
  * WHAT IT LEAVES ALONE. A card with `measure="formCompact"` (the sign-in form with no page around it), a `kind="tile"` card, a body card with more than one
  * content (an object's name or facts beside a control is an object), a card with a JSX spread, a non-Grammar `SurfaceCard`, and non-product source.
+ * On the public site (`isSiteFile`), a card whose one content is a `Form` that sends (it holds a Grammar `Button type="submit"`) is the site's
+ * request: a contact, sign-up or quote request standing beside its pitch, which the visitor fills and sends as one message (CARD-OBJECT case-2).
+ * A console form, a site form that sends nothing, a lone field, a `Fieldset` and every collection stay refused on the site too.
  *
  * NO AUTOFIX. The move changes the structure (the card's `label` becomes the `Section` title), which the author reads.
  */
@@ -90,26 +94,51 @@ const isBodyCard = (opening: TSESTree.JSXOpeningElement): boolean => {
   return attribute === undefined || stringProp(opening, "kind") === "body"
 }
 
+/** The lone content found: what it is, and its element. */
+type Lone = Replacement & { readonly element: TSESTree.JSXElement }
+
 /** The one content a list of rendered children holds, looked through the layout wrappers, or null when it holds none or more than one. */
-const loneContent = (context: Context, children: readonly Node[]): Replacement | null => {
+const loneContent = (context: Context, children: readonly Node[]): Lone | null => {
   if (children.length !== 1) return null
   const child = children[0]
   if (child === undefined || child.type !== "JSXElement") return null
   const opening = child.openingElement
   if (elementNameOf(child) === null || hasSpread(opening)) return null
   const grammar = grammarName(context, opening)
-  if (grammar === "Section") return sectionContent(stringProp(opening, "kind"))
+  if (grammar === "Section") return { ...sectionContent(stringProp(opening, "kind")), element: child }
   if (grammar !== null && WRAPPERS.has(grammar)) return loneContent(context, renderedChildren(child.children))
   if (opening.name.type === "JSXIdentifier" && opening.name.name === "div") return loneContent(context, renderedChildren(child.children))
   if (grammar === null) return null
-  return CONTENT.get(nameOf(opening.name) ?? "") ?? null
+  const found = CONTENT.get(nameOf(opening.name) ?? "")
+  return found === undefined ? null : { ...found, element: child }
 }
+
+/** True when a Grammar `Button type="submit"` stands anywhere inside the element: the form sends. */
+const sends = (context: Context, root: TSESTree.JSXElement): boolean => {
+  const visit = (node: Node): boolean => {
+    if (node.type === "JSXElement") {
+      const opening = node.openingElement
+      if (grammarName(context, opening) === "Button" && stringProp(opening, "type") === "submit") return true
+      return node.children.some(visit)
+    }
+    if (node.type === "JSXFragment") return node.children.some(visit)
+    if (node.type === "JSXExpressionContainer") return node.expression.type !== "JSXEmptyExpression" && visit(node.expression)
+    if (node.type === "LogicalExpression") return visit(node.right)
+    if (node.type === "ConditionalExpression") return visit(node.consequent) || visit(node.alternate)
+    return false
+  }
+  return root.children.some(visit)
+}
+
+/** CARD-OBJECT case-2: on the public site, a card whose one content is a `Form` that sends is the site's request, one object. */
+const isSiteRequest = (context: Context, lone: Lone): boolean =>
+  grammarName(context, lone.element.openingElement) === "Form" && isSiteFile(context, context.filename) && sends(context, lone.element)
 
 /** A card is one object: a collection, a form or a placeholder is never its only content. */
 export const cardIsObject: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "CARD-OBJECT: a body SurfaceCard is one object; a card whose only content is a table, a list, facts, disclosures, a form, a field, an empty notice, markdown or a chart is refused." },
+    docs: { description: "CARD-OBJECT: a body SurfaceCard is one object; a card whose only content is a table, a list, facts, disclosures, a form, a field, an empty notice, markdown or a chart is refused (the public site's request form that sends is one object)." },
     schema: [],
     messages: {
       collection: "SurfaceCard holds only {{content}}: a card is one object (a customer, an agent, a plan, a message). {{fix}}",
@@ -123,7 +152,7 @@ export const cardIsObject: Rule.RuleModule = defineRule({
         if (grammarName(context, opening) !== "SurfaceCard" || hasSpread(opening) || !isBodyCard(opening)) return
         if (stringProp(opening, "measure") === "formCompact") return
         const found = loneContent(context, renderedChildren(element.children))
-        if (found === null) return
+        if (found === null || isSiteRequest(context, found)) return
         context.report({ node: opening, messageId: "collection", data: { content: found.content, fix: found.fix } })
       },
     }

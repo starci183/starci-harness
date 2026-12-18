@@ -88,6 +88,13 @@ assert.doesNotThrow(() => {
       grammar + 'const Page=()=> <><ListRow><Button variant="border" /></ListRow><Button variant="primary" /></>',
       grammar + 'const Page=()=> <Button variant="primary" />',
       grammar + 'const Page=()=> rows.map(row => <Row onPress={()=>save(row)} />)',
+      // CTA-6b: the ONE lead item of a .map holds the view's primary when its guard provably picks one item
+      grammar + 'const Page=({lead})=> rows.map(row => <Button key={row.id} variant={row.id === lead ? "primary" : "border"} />)',
+      grammar + 'const Page=({paths})=> { const lead = paths.find((path) => path.isLead === true)?.number; return paths.map((path) => <Card key={path.number}><Button variant={path.number === lead ? "primary" : "border"} /></Card>) }',
+      grammar + 'const Page=({actions})=> actions.map((action, index) => <Button key={action.href} variant={index === actions.length - 1 ? "primary" : "border"} />)',
+      grammar + 'const Page=()=> actions.map((action, index) => <Button key={action.href} variant={index !== 1 ? "border" : "primary"} />)',
+      grammar + 'const Page=()=> rows.map((row, index) => index === 0 && <Button key={row.id} variant="primary" />)',
+      grammar + 'const Page=({lead})=> rows.map(row => { const variant = lead === row.id ? "primary" : "border"; return <Button key={row.id} variant={variant} /> })',
     ],
     invalid: [
       fixture('const Page=()=> rows.map(row => <Button key={row.id} variant="primary" />)', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
@@ -103,6 +110,16 @@ assert.doesNotThrow(() => {
       fixture('const Page=()=> <Table.Row><Button variant="primary" /></Table.Row>', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
       fixture('const Page=()=> <GridList.Item><Button variant="primary" /></GridList.Item>', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
       fixture('const Page=()=> rows.map(row => <ListRow><Button variant="primary" /></ListRow>)', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
+      // CTA-6b holds only for a guard that picks ONE item: a flag every item may carry, all-but-one, or a value read from the item is refused
+      fixture('const Page=()=> rows.map(row => <Button key={row.id} variant={row.isLead ? "primary" : "border"} />)', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
+      fixture('const Page=()=> rows.map(row => <Button key={row.id} variant={row.isLead === true ? "primary" : "border"} />)', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
+      fixture('const Page=()=> actions.map((action, index) => <Button key={action.href} variant={index === 0 ? "border" : "primary"} />)', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
+      fixture('const Page=()=> rows.map(row => <Button key={row.id} variant={row.id === row.leadId ? "primary" : "border"} />)', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
+      fixture('const Page=({lead})=> rows.map(row => <Button key={row.id} variant={row.kind === lead ? "primary" : "border"} />)', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
+      fixture('const Page=()=> rows.map(row => { const lead = row.id; return <Button key={row.id} variant={row.id === lead ? "primary" : "border"} /> })', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
+      fixture('const Page=()=> rows.map((row, index) => <Button key={row.id} variant={index === 0 || row.hot ? "primary" : "border"} />)', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
+      fixture('const Page=()=> rows.map((row, index) => <ListRow key={row.id}><Button variant={index === 0 ? "primary" : "border"} /></ListRow>)', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
+      fixture('const Page=()=> <DataTable renderCell={(row, index)=> <Button variant={index === 0 ? "primary" : "border"} />} />', "FE_NO_COMMIT_IN_COLLECTION_ITEM"),
     ],
   })
 

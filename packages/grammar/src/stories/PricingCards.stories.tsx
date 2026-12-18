@@ -7,12 +7,12 @@ export default meta;
 type Story = StoryObj;
 
 const PLANS = [
-  { id: 'starter', name: 'Starter', price: '$99/month', features: ['Up to 2 people', '2,000 AI credits a month'] },
-  { id: 'team', name: 'Team', price: '$249/month', features: ['Up to 5 people', '8,000 AI credits a month'], popular: true },
-  { id: 'business', name: 'Business', price: '$499/month', features: ['Up to 15 people', '24,000 AI credits a month'] },
+  { id: 'starter', name: 'Starter', price: '$99', unit: '/month', features: ['Up to 2 people', '2,000 AI credits a month'] },
+  { id: 'team', name: 'Team', price: '$249', unit: '/month', features: ['Up to 5 people', '8,000 AI credits a month'], popular: true },
+  { id: 'business', name: 'Business', price: '$499', unit: '/month', features: ['Up to 15 people', '24,000 AI credits a month'] },
 ] as const;
 
-/** A pricing grid: the leading value of each card at the figure size (FONT-5), the recommended plan with the accent ring and a badge, steps finished with a check. */
+/** A pricing grid: the leading value of each card at the figure size (FONT-5) with its lighter unit (`Text unit`, DISCIPLINE-2), the recommended plan with the accent ring and a badge, steps finished with a check. */
 export const PricingGrid: Story = {
   render: () => (
     <G.Stack gap="region">
@@ -38,7 +38,7 @@ export const PricingGrid: Story = {
                 <G.Heading level={2}>{plan.name}</G.Heading>
                 {'popular' in plan ? <G.Badge tone="accent">Most popular</G.Badge> : null}
               </G.Cluster>
-              <G.Text role="figure">{plan.price}</G.Text>
+              <G.Text role="figure" tabular unit={plan.unit}>{plan.price}</G.Text>
               <G.Button variant={'popular' in plan ? 'primary' : 'border'} width="fill">{`Choose ${plan.name}`}</G.Button>
             </G.Stack>
             <G.Stack gap="row">

@@ -48,6 +48,13 @@ export type TextProps = {
     readonly mono?: boolean
     /** Tabular figures (`tabular-nums`): digits of equal width, so a column or a counter does not jitter. */
     readonly tabular?: boolean
+    /**
+     * The unit of a figure (`role="figure"` or `"display.figure"`, 0.64.79): the "/tháng" after a price, the "người" after a count. It
+     * stands right after the value on the value's baseline, lighter than the value (DISCIPLINE-2): the body size and weight in the muted
+     * ink, the look of a figure cell's unit in `Section kind="figures"`. It belongs to the figure's one line, so it is never a second,
+     * smaller `Text` beside or inside the figure (`starci-grammar/same-line-size` refuses that, and a `unit` on any other role).
+     */
+    readonly unit?: ReactNode
     readonly isLoading?: boolean
     readonly isSuperseded?: boolean
 }
@@ -124,6 +131,9 @@ const SKELETON_BAR_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).b
     className: "starci-core-text-skeleton",
 })
 
+/** The class of a figure's unit: `.starci-core-text-unit` in `src/common/styles.css`. */
+const UNIT_CLASS_NAME = "starci-core-text-unit"
+
 /** One resolved line of copy with explicit semantics, hierarchy and announcement behavior. */
 export const Text = ({
     as: Element = "div",
@@ -137,6 +147,7 @@ export const Text = ({
     overflow,
     mono = false,
     tabular = false,
+    unit,
     isLoading = false,
     isSuperseded = false,
 }: TextProps) => {
@@ -167,6 +178,7 @@ export const Text = ({
         >
             {showsStartContent ? startContent : null}
             {isLoading ? <span className={SKELETON_BAR_CLASS_NAME} data-empty={children == null ? "true" : undefined}>{children ?? "\u00a0"}</span> : children}
+            {unit == null ? null : <span className={UNIT_CLASS_NAME} data-grammar-text-unit="true">{unit}</span>}
         </Element>
     )
 }

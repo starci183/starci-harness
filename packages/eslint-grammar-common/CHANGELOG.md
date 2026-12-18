@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.2 - 2026-12-18
+
+- `card-is-object` (CARD-OBJECT case-2): on the public site, a body `SurfaceCard` whose one content is a Grammar `Form` holding a Grammar `Button type="submit"` is the site's request (a contact, sign-up or quote request beside its pitch) and is no longer refused. A console form, a site form that sends nothing, a lone field, a `Fieldset`, a `Section` around the form and every collection stay refused, on the site too.
+- The public site (`lib/site-scope`, read by `card-is-object` and `site-type-role`) now includes a `Site…` or `Marketing…` owner of the app's UI package (`fe.package.ui`, the folder under its layer folder: `packages/app-ui/src/leaves/SiteCompanyForm`), the site's renderers shared by its apps.
+- `same-line-size`: a smaller `Text` beside or inside a `figure` or `display.figure` Text is reported with the new message `unit`, which names the figure's own `Text unit` (`@starci/grammar` 0.64.79); a `unit` on a `Text` whose literal role is not a figure role is refused (message `unitRole`). Grammar-laws SAME-LINE-SIZE case-2 and CARD-OBJECT case-2 added. Rule ids and levels unchanged.
+
 ## 0.64.1 - 2026-12-17
 
 - Common is now the base: the package depends on neither lint canon. The shared source readers (`ast`, `bindings`, `scope`, `hfs`, `owner-source`, `root-page`, `page-body`, `fe-stack`, `class-text`, `typed-class-values`, `drawing-scope`, `rule`, `eslint-boundary`, the lint scope of `config-scope`) and the Fragment region detection (`fragment`: `isGrammarFragment`, `fragmentContext`, `exemptFragment`, the same-file helper and constant exemption) moved here from `@starci/eslint-canon-fe` and are exported as `@starci/eslint-grammar-common/lib/<name>.mjs`; the canon peers this package and re-exports them.

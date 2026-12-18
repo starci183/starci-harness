@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.79 - 2026-12-18
+
+- Added `Text unit` (owner 2026-12-18, NIVO pricing): the unit of a figure, such as a price's "/tháng" or a count's "người", for `role="figure"` and `role="display.figure"`. Grammar draws it right after the value on the value's line, lighter than the value (DISCIPLINE-2): the body role's size, line and weight in the muted ink (`.starci-core-text-unit`), the look of a figure cell's unit in `Section kind="figures"`; a loading figure keeps its place unseen. The line holds one `Text`, so `starci-grammar/same-line-size` (`@starci/eslint-grammar-common` 0.64.2) reads one size. The `Surfaces/Pricing cards` story draws its prices with it. No codemod needed. Apps: a figure whose unit was a nested smaller `Text` (`<Text role="figure">{price}<Text as="span" role="body" tone="muted">{unit}</Text></Text>`) becomes `<Text role="figure" unit={unit}>{price}</Text>`, same look.
+
 ## 0.64.78 - 2026-12-18
 
 - Added `Page chrome="document"` (and `layout="document"`, type `PageDocumentProps`) for long scrolling pages such as a public site or a landing. The body is as tall as its content and never clips (no fill box, no `minHeight`), with no gutter, no block padding and no measure, so the document scrolls. With no `header` the page and its body are `display: contents` and draw no box: the children lay out as with no Page. Under the trail alone or a band the body is one plain block a region step below it. `bleed` is unchanged. No codemod needed. Apps: nothing to change; use `chrome="document"` in place of `chrome="bleed"` for a long page.

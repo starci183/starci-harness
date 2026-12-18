@@ -7059,6 +7059,21 @@
 
     .starci-core-text[data-loading="true"] > :not(.starci-core-text-skeleton) { visibility: hidden; }
 
+    /*
+     * A figure's unit (`Text unit`, 0.64.79): "/tháng" after "490.000đ", "người" after "12". Lighter than the value (DISCIPLINE-2): the
+     * body role's size, line and weight in the muted ink, on the value's baseline, with no tracking or tabular figures of its own. It is
+     * part of the figure's one line (FONT-8 reads one Text), the look of a figure cell's unit in `Section kind="figures"`. A loading
+     * figure keeps its unit's place, unseen (the rule above).
+     */
+    .starci-core-text-unit {
+        color: var(--muted);
+        font-size: var(--grammar-type-body-size);
+        font-variant-numeric: normal;
+        font-weight: var(--grammar-type-body-weight);
+        letter-spacing: normal;
+        line-height: var(--grammar-type-body-line);
+    }
+
     .starci-core-text-skeleton {
         display: inline-block;
         max-inline-size: 100%;
