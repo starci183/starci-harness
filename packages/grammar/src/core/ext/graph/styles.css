@@ -8,6 +8,7 @@
 @import "./steps/styles.css";
 @import "./vault/styles.css";
 @import "./vault/knowledge-graph.css";
+@import "./placed/styles.css";
 
 @layer starci-grammar-ext {
     /* The tones. A status sets the tone of a node's border; a kind (or a `tone`) sets the tone of its icon tile. */

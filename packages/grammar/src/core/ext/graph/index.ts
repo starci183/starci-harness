@@ -36,6 +36,15 @@ export { LOOP_GLYPHS, LOOP_NODE, LOOP_NODE_FOOT, LoopNode, loopNodeBox, loopNode
 export { JUMP_PREFIX, STEP_JUMP, StepJump, layoutSteps, placeJumps, splitJumps, stepJumpPorts, type JumpPlace, type JumpSide, type SplitJumps, type SplitJumpsOptions, type StepJumpNode, type StepJumpProps, type StepsLaid } from "./steps/StepJump.js"
 export { StepPort, isEntryPort, type StepPortEnds, type StepPortProps } from "./steps/StepPort.js"
 export { StepCanvas, type StepCanvasNode, type StepCanvasProps, type StepCanvasWire } from "./steps/StepCanvas.js"
+export {
+    PlacedGraph,
+    type GraphCamera,
+    type PlacedGraphEdge,
+    type PlacedGraphEdgeRenderContext,
+    type PlacedGraphNode,
+    type PlacedGraphNodeRenderContext,
+    type PlacedGraphProps,
+} from "./placed/PlacedGraph.js"
 export { CornerUpLeft, TRIGGER_KIND_ICONS, type TriggerKind } from "./steps/glyphs.js"
 export { ROUND_STRIP_MAX, RoundStrip, roundStripItems, type LoopRound, type RoundStripProps, type RoundStripWords } from "./steps/RoundStrip.js"
 export { STEP_EDIT_TAGS, hasTopChip, stepEditTag, stepSlotOf, stepStateTone, type StepEditTag, type StepEditTagLabels, type StepRunStatus, type StepSetupSlots, type StepSlotSlots } from "./steps/state.js"
@@ -98,6 +107,7 @@ export type {
     GraphEdge,
     GraphEdgeKind,
     GraphEdgeVariant,
+    GraphHeight,
     GraphLinkComponent,
     GraphPosition,
     GraphPositions,
