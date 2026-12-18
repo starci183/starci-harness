@@ -5875,9 +5875,3 @@ rules:
     witness:
       - {path: packages/eslint-canon-be/src/imports-first.spec.ts, codes: [HFS_IMPORTS_FIRST]}
       - {path: packages/eslint-canon-fe/src/imports-first.spec.ts, codes: [HFS_IMPORTS_FIRST]}
-    cases:
-      - id: case-1
-        date: "2026-12-18"
-        source: owner
-        quote: "Close a lint gap in the harness at the root"
-        ruling: "An autofix in nivoos moved top-level statements above their own imports in 30 files; the CommonJS build read the bindings before they existed and crashed with Cannot access 'clock_1' before initialization. Neither canon had an imports-first rule; both now report it at error."
