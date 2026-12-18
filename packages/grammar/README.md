@@ -318,24 +318,11 @@ Each group below matches a Storybook group. Run `npm run storybook`: every story
 the family and theme chosen in the toolbar. It shows the default, disabled, invalid, pending and
 selected/current states where they apply. Overlay stories open by default.
 
-**Leaves (25).** Avatar, Badge, Button, CalendarDay, ColorSwatch, Divider, GrammarRoot, Heading, Icon,
-IconButton, IconTile, Illustration, Image, Kbd, Link, Mascot, Meter,
+**Leaves (24).** Avatar, Badge, Button, CalendarDay, ColorSwatch, Divider, GrammarRoot, Heading, Icon,
+IconButton, IconTile, Illustration, Image, Kbd, Link, Meter,
 Progress, RelativeTime, Skeleton, Spinner, StateMark, StatusDot, Text, TextAction.
 
-`Mascot` renders generated character art at one size scale: `size` `sm` (96px), `md` (160px, the default) or `lg`
-(240px) square, the Common tokens `--grammar-mascot-sm|md|lg`, or `hero`, which fills its host's height up to
-`--grammar-mascot-hero-max` (30rem) for a split screen such as a sign-in page. The art is always contained on a
-transparent ground with no plate. Below 48rem a square step drops one step (lg to md, md to sm); a hero is absent
-below 64rem unless `visibility="always"` keeps it, as the lg box. It is decorative by default (`alt=""` hides it from
-assistive technology; a non-empty `alt` names it) and takes the asset-slot props of `Image` and `MediaFrame`
-(`assetSlot`, `assetSha256`, `assetPrompt`); the grammar lint requires `assetSlot`
-(`starci-grammar/mascot-asset-slot-required`).
-
-```tsx
-<Mascot src="/images/mascot/welcome.webp" size="lg" assetSlot="onboarding.welcome" assetSha256={sha} />
-```
-
-**Media (Image, Video, Illustration).** Three leaves draw every picture, recording and piece of decorative art; a raw `img`, `video`
+**Media (Image, Video, Illustration).** Three leaves draw every picture, recording and piece of decorative or character art; a raw `img`, `video`
 or `picture` is refused (`starci-grammar/no-raw-media`, R442). Each names its file by `src` (a resolved URL) or by a `staticsKey` (an asset of the
 app's statics, resolved by one `StaticsProvider baseUrl` mounted once; a key is a relative path of plain segments).
 

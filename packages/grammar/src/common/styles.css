@@ -143,11 +143,6 @@
         --grammar-control-padding-inline-lg: 1.5rem;
         --grammar-button-icon-padding-sm: 0.75rem;
         --grammar-button-icon-padding: var(--grammar-inset-card);
-        /* The Mascot scale: square boxes sm 96px, md 160px, lg 240px; the hero fills its host's height up to the cap. */
-        --grammar-mascot-sm: 6rem;
-        --grammar-mascot-md: 10rem;
-        --grammar-mascot-lg: 15rem;
-        --grammar-mascot-hero-max: 30rem;
         /* The Illustration of a state (EmptyState scope page): 160px, 120px below 48rem. */
         --grammar-illustration-state: 10rem;
         --grammar-illustration-state-compact: 7.5rem;

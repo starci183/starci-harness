@@ -524,10 +524,10 @@ controls cleanly on `error` or `unsupported`, and skips `autoPlay` (always muted
 
 ### Illustration
 
-An illustration is decorative art for a hero, a marketing band or a page-level state: it says nothing the words beside it do not and is hidden
-from assistive technology unless its `alt` names it. It claims a ratio (or fills its host), and below 48rem a `compact` source and ratio may
-replace the wide crop (art direction through `picture`). Its states are a shimmer while it loads and the bare plate when it fails. Generated art
-reaches the page through `Mascot`, `Illustration` or `Image` (R338). A raw `picture` is refused (R442).
+An illustration is decorative or generated character art for a hero, a marketing band or a page-level state: it says nothing the words beside it do not and is hidden
+from assistive technology unless its `alt` names it. It claims a ratio (or fills its host), paints no plate in any fit (so transparent character art with `fit="contain"` stands directly on the ground under it), and below 48rem a `compact` source and ratio may
+replace the wide crop (art direction through `picture`). Its states are a shimmer while it loads and the empty box when it fails. Generated art
+reaches the page through `Illustration` or `Image` (R338), carrying `AssetSlotProps` provenance. A raw `picture` is refused (R442).
 
 ### Avatar
 
@@ -538,16 +538,6 @@ follows the NAME (`AgentName`, `isAgent` on the name slots); avatars in a row or
 at one size, with `max - 1` items then a "+N" tile (lint `avatar-row-uses-group`). The provider connections something uses are an `AvatarGroup` of `kind: "logo"` items (a
 brand logo on a white surface in both themes, fitted inside, a hairline edge), and a lone logo an `Avatar kind="logo"` of the same
 `size`; logos are sized by `size` alone. `AvatarGroup` publishes `AvatarGroupContext` so each `Avatar` inside a `row` or `grid` cluster stamps `data-grammar-in-avatar-group` and owns its own ring, clip and danger outline in `Avatar`'s own CSS section (no `ring`, `stacked` or `xs` props). The exported `PlainPressable` lets an app wrap its own content as a menu trigger.
-
-### Mascot
-
-A mascot is generated character art on its own size scale, so one character comes out at one size on every screen:
-square boxes `sm`, `md` and `lg` (Common tokens `--grammar-mascot-*`, 96, 160 and 240 px) and `hero`, which fills its
-host's height up to a cap for a split screen. The art is always contained, never cropped, on a transparent ground
-with no loading plate; below 48rem a square step drops one step, and a hero is absent below 64rem unless the app keeps
-it. It is decorative unless its `alt` names it. It carries the asset-slot props of `Image`, so the
-render is tied to the request that generated it; generated art reaches the page only through `Mascot` or a
-`Image` (lint R338, R339). The scale is Common's: a grammar changes nothing about it.
 
 ### CalendarDay
 

@@ -50,9 +50,8 @@ this file says why.
 | Menu | Outlined popover at the control radius; item states as List rows |
 | List | Hover is a yellow wash, keyboard focus a pink ring on the row edge, selected a soft pink pocket with a pink leading edge and `--accent-soft-foreground` label (O-9); static rows have no hover and a 2px ink seam |
 | Alert | Alert `surface` is a sticker with the tone on indicator and title; `soft` is the tone's palette fill with ink text (O-10); stacked toasts are spaced so each shadow clears the next |
-| EmptyState | Common's notice on the sticker; the first-run artwork is the Mascot below |
+| EmptyState | Common's notice on the sticker; the page-level artwork is Common's `Illustration` |
 | Avatar | Common initials and agent badge, inherited unchanged; `IconTile` reads `MarkerContext` (`data-grammar-in-marker`) in `Stepper` markers (drops its own plate) and `StateMark` (wears the filled success sticker with 2px ink outline) in `IconTile`'s own family section |
-| Mascot | Common's scale and transparent ground, inherited unchanged: no sticker, no ink outline (the family's framed Image skips an Image a Mascot draws) |
 | Shell | The contract shell: bar, sidebar and left drawer as stickers; no bottom dock (O-4) |
 | Page header | A surface band closed by the TopBar's ink rule at the outline width, a heavy heading; page tabs stand on the rule with the pink underline over it |
 | Page | Common's frame around the offset-pop band; the body's rhythm and gutter are Common's |

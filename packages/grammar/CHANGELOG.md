@@ -105,6 +105,9 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.83 - 2026-12-18
 
 - Moved the Button pill border-radius rule from `core/styles.css` into `common/styles.css` (Decision 3), deleted 5 dead CSS variables in `core/styles.css`, fixed `ramps.css` corner comments and `core/ext/markdown/styles.css` header drift, and updated `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE` to `--info-soft` / `--info-soft-foreground` (Decision 2) alongside the README accent-vs-meaning tones section.
+## 0.65.0 - 2026-12-18
+
+- Removed `Mascot` (`MascotProps`, `MascotSize`, `MascotVisibility`, `MASCOT_SIZE_TOKENS`, and `--grammar-mascot-*` tokens) and folded brand/character art into `Illustration` (`fit="contain"` on a transparent ground with `AssetSlotProps`; zero interim aliases, Q07=B).
 
 ## 0.64.85 - 2026-12-18
 

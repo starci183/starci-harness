@@ -8,7 +8,7 @@ import { reportUnresolvedStatics, useMediaUrl, type MediaSourceRef } from "../Im
 import type { ImageLoadState } from "../Image/index.js"
 import type { NoChildren } from "../../tier.js"
 
-/** Below 48rem (767.98px): the compact breakpoint the Mascot step-down and the crop of an Illustration share. */
+/** Below 48rem (767.98px): the compact breakpoint at which an Illustration swaps to its `compact` crop. */
 const COMPACT_MAX_PX = 767.98
 const COMPACT_QUERY = `(max-width: ${COMPACT_MAX_PX}px)`
 
@@ -32,11 +32,12 @@ export type IllustrationProps = NoChildren & AssetSlotProps & MediaSourceRef & {
 }
 
 /**
- * A decorative image region for hero and marketing art and for empty states: art that says nothing the words beside it do
+ * A decorative image region for hero, marketing, character/mascot art and page-level empty states: art that says nothing the words beside it do
  * not. The box claims its ratio, a shimmer stands in it until the art decodes, and a failed file leaves the box empty with no
- * mark (the art is never the only way to read the page). The box paints no plate in any fit (full white, 0.64.18): a transparent file stands on the
- * ground under it. Below 48rem a `compact` file and ratio may replace the wide crop
- * (art direction), so a banner crop does not shrink to a smudge on a phone. Decorative unless `alt` names it (A11Y-2).
+ * mark (the art is never the only way to read the page). The box paints no plate in any fit (full white, 0.64.18): a transparent file (such as
+ * brand character art with `fit="contain"`) stands directly on the ground under it. Below 48rem a `compact` file and ratio may replace the wide crop
+ * (art direction), so a banner crop does not shrink to a smudge on a phone. Decorative unless `alt` names it (A11Y-2); carries `AssetSlotProps`
+ * tying generated artwork to its asset-workflow slot.
  */
 const IllustrationInner = ({
     src,

@@ -47,9 +47,8 @@ scoped rules `src/core/styles.css`, root `CoreGrammarRoot` (`src/core/index.ts`)
 | Menu | Selection mark at the start (submenu mark at the end), 20px glyphs beside the words, a text-sized submenu caret (the icon size table), separators between sections (Common arrangement) |
 | List | Vendor rows; selection as a fill without a check where the list is navigation-like; unread rows at the Common unread weight |
 | Alert | The vendor Alert on its tone's soft pair, flat: x-soft row, x-soft-foreground glyph, title and description; toasts keep the vendor surface |
-| EmptyState | Common's notice on the region's surface; the first-run artwork is Common's `Mascot` at `md` |
+| EmptyState | Common's notice on the region's surface; the page-level artwork is Common's `Illustration` |
 | Avatar | Common initials coloured by seed; members ringed in the surface colour; the agent badge hidden below the `sm` step |
-| Mascot | Common's scale and transparent ground, inherited unchanged |
 | Shell | Common shell painted by `surface` and `separator`; the bar is a solid surface band with a full-width separator |
 | Page header | The same band as the bar: `surface` fill and a full-width 1px `separator` hairline at its bottom edge; page tabs stand on the hairline with the accent underline over it |
 | Page | Common's frame: the core band, the body in the measure and gutter a region step below it |
