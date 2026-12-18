@@ -2,7 +2,7 @@
 
 import { LoadingScope } from "../../regionScope.js"
 import { Modal as HeroModal } from "@heroui/react"
-import { useId, type ReactNode } from "react"
+import { useId, type CSSProperties, type ReactNode } from "react"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { overlayOpenProps, resolveTriggerlessOpenProps, useOverlayContainer, type OverlayOpenState } from "../../overlayScope.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
@@ -39,6 +39,12 @@ export type DialogProps = OverlayOpenState & {
     readonly size?: DialogSize
     /** `modal` (default) or `inline`, the look in place with no overlay (`DialogPresentation`). `isOpen={false}` draws nothing in either. */
     readonly presentation?: DialogPresentation
+    /**
+     * Scrubbed entrance progress (`0..1`) for `presentation="inline"` (e.g. a demo reel frame).
+     * Clamped to `[0, 1]`. When set, Grammar owns the inline backdrop dimming, dialog opacity and rise/scale transform
+     * through `--_dialog-progress`; ignored on `presentation="modal"`.
+     */
+    readonly progress?: number
     /** Close when the person presses outside the dialog. Default `true`. */
     readonly isDismissable?: boolean
     /** Disable Escape. Default `false`; keep Escape unless leaving would lose unsaved work. */
@@ -47,6 +53,12 @@ export type DialogProps = OverlayOpenState & {
 
 /** The close of an inline dialog: it has nothing to dismiss. */
 const noop = (): void => undefined
+
+/** Clamps a scrubbed inline progress value into `[0, 1]`. */
+const clampProgress = (value: number): number => {
+    if (!Number.isFinite(value)) return 0
+    return Math.min(1, Math.max(0, value))
+}
 
 /**
  * FRAME - `Dialog` (modal): a focused task above the page.
@@ -67,6 +79,7 @@ export const Dialog = ({
     closeLabel,
     size = "md",
     presentation = "modal",
+    progress,
     isDismissable = true,
     isKeyboardDismissDisabled = false,
     ...openState
@@ -77,7 +90,7 @@ export const Dialog = ({
 
     if (presentation === "inline") {
         if (openState.isOpen === false) return null
-        return (
+        const panel = (
             <div className="starci-core-dialog-container" data-size={size} data-grammar-dialog-presentation="inline">
                 <section
                     data-tier="frame"
@@ -107,6 +120,19 @@ export const Dialog = ({
                         )}
                     </SurfaceNesting></LoadingScope>
                 </section>
+            </div>
+        )
+        if (progress === undefined) return panel
+        const clamped = clampProgress(progress)
+        return (
+            <div
+                className="starci-core-dialog-inline-stage"
+                data-grammar-dialog-presentation="inline"
+                data-grammar-dialog-progress={String(clamped)}
+                style={{ "--_dialog-progress": String(clamped) } as CSSProperties}
+            >
+                <div className="starci-core-dialog-inline-backdrop" data-grammar-overlay-backdrop="Dialog" aria-hidden="true" />
+                {panel}
             </div>
         )
     }
