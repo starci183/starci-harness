@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Added `overlayRootOf`, `VisuallyHidden` leaf, and `Fragment box="fill"` (`A19-01`).
+
 ## 0.64.87 - 2026-12-18
 
 - Added `Board carriedId` (`A19-12B`) so a carried board card dims cleanly via Grammar state without imperative DOM style mutations, plus `BoardCarried` stories and contract records.
