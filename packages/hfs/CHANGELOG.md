@@ -2,12 +2,15 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.13 - 2026-12-18
+
+- `starci app db drift` no longer reports a system-catalog table as missing: an entity whose schema is `pg_catalog` or `information_schema`, or whose unqualified table PostgreSQL resolves in `pg_catalog` (searched before the search_path), maps a table PostgreSQL provides and is not compared. A schema-qualified column type (`extensions.halfvec`) compares by its bare name, the one TypeORM accepts.
+
 ## 6.18.12 - 2026-12-18
 
 - The bundled canon pins name `@starci/stylelint-canon@2.10.1` (`fragment-scope` refuses `@layer starci-*` and `@layer grammar-*` writes in app CSS).
 - The bundled canon pins name `@starci/stylelint-canon@2.10.1`.
 - Added (h-gx-a08-fast-gate-disables): diff-scoped lint in `app check --level dev` (changed TS/TSX, changed `fe/` CSS, plus `@starci/grammar` importers when Grammar is bumped), error-only lint gate (`--max-warnings=0`, no warn budget) in `app check` and `pre-commit`, HFS/CI disable grep gate refusing `eslint-disable`, `stylelint-disable`, `@ts-ignore`, `@ts-nocheck`, and `@ts-expect-error` in app source, and dropped the redundant `/* eslint-disable */` header from the GraphQL codegen template.
-- `starci app db drift` no longer reports a system-catalog table as missing: an entity whose schema is `pg_catalog` or `information_schema`, or whose unqualified table PostgreSQL resolves in `pg_catalog` (searched before the search_path), maps a table PostgreSQL provides and is not compared. A schema-qualified column type (`extensions.halfvec`) compares by its bare name, the one TypeORM accepts.
 
 ## 6.18.11 - 2026-12-18
 
