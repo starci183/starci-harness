@@ -6,7 +6,6 @@ import { captureTool } from "../../shared/exec.js"
 import { gitOutcome as gitOut, isAncestor, mainCheckout, mergeOrAbort, nulPaths, repositoryRoot, trackedWorkChanges } from "../../shared/git.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
-import { listPackages } from "../../shared/workspace.js"
 import { LANDED_TRAILER, checkLaneName, intoLockScope, landPaths, lanesDir, readStatuses, releaseLockFile, takeDevLock, writeStatus } from "../../harness/lane-state.js"
 import { MIGRATIONS_FOLDER, lockScope, profileNameFor } from "../../harness/land-profile.js"
 import type { LandProfileName } from "../../harness/land-profile.js"
@@ -15,11 +14,11 @@ import type { LaneBatchSettings } from "../../harness/machines.js"
 import { cleanupLanded } from "../../harness/land-cleanup.js"
 import { removeWorktreeFolder } from "../../harness/land.js"
 import type { LandCleanup } from "../../harness/land-cleanup.js"
-import { pinnedManifest } from "../deps/publish-pins.js"
 import { realLandDeps } from "./land-direct.js"
 import type { LandDeps } from "./land-direct.js"
 import { landInto } from "./gate.js"
-import { PUBLISHED_DIR, changelogOf, commonPrefix, foldChangelog, isolate, manifestPins, nextBatchName, pinDataRaised, planBumps, selectLanes } from "./batch-plan.js"
+import { PUBLISHED_DIR, changelogOf, commonPrefix, foldChangelog, isolate, nextBatchName, planBumps, selectLanes } from "./batch-plan.js"
+import { raisePins } from "./raise-pins.js"
 import type { GroupGate, LaneCandidate, PackageAt, PackageBump, SkippedLane } from "./batch-plan.js"
 
 /**
@@ -29,8 +28,8 @@ import type { GroupGate, LaneCandidate, PackageAt, PackageBump, SkippedLane } fr
  * 1. Collect: the ready lanes of the repository's worktrees in the lanes folder (pushed at HEAD by their green `lane gate --push`, clean, not landed), at most maxLanes.
  * 2. Integrate: a branch `<prefix>batch-<n>` from origin/<land branch> in its own worktree `<lanes>/_<branch>`, each lane merged with `git merge --no-ff` (one
  *    revertible merge commit per lane, carrying its Landed-lane trailer); a lane that does not merge is left out and reported.
- * 3. Bump once: each published package the batch changes gets one version step above the land branch's, its pins kept equal where a lane raised them, its
- *    changelog sections (merged by the union merge of .gitattributes) folded into one section.
+ * 3. Bump once: each published package the batch changes gets one version step above the land branch's, every exact pin of it raised in the same commit
+ *    (raise-pins.ts), its changelog sections (merged by the union merge of .gitattributes) folded into one section.
  * 4. Gate once: `starci lane gate <batch> [--push]` on the batch branch, the very gate a lane runs at its level. Green lands the batch on the land branch as it is
  *    (fast-forward, under the dev lock, with the dev publish, dev sync, CI watch and lane cleanup of a lane landing). Red halves the batch, each half on its own
  *    branch and gate, at most maxParallelGates at once, until the failing lanes are isolated; they are reported and not landed, the rest land.
@@ -180,27 +179,23 @@ const today = (): string => new Date().toISOString().slice(0, 10)
 
 /**
  * Bump once (step 3): each published package the batch changes gets ONE version step above `base` (`planBumps`), set in its package.json and its own lockfile's
- * root, the exact pins a lane raised (every workspace manifest, contexts/stack/pins.yaml, each canon-pins.yaml) moved to it, and its changelog folded into
- * one section; then committed on the batch branch. Returns the bumps (empty when the batch changes no published package).
+ * root; every exact pin of it raised in the same commit by the one pin raise (raise-pins.ts `raisePins`: contexts/stack/pins.yaml, each canon-pins.yaml,
+ * the manifests that pin it exactly, and a step of each published dependent whose pin moved); and its changelog folded into one section; then committed on
+ * the batch branch. Returns the bumps, those steps included (empty when the batch changes no published package).
  */
 export const bumpOnce = async (worktree: string, base: string, batch: string, lanes: readonly string[]): Promise<PackageBump[]> => {
     const changed = (await gitOut(worktree, ["diff", "--name-only", base, "HEAD"])).out.split("\n").filter((path) => path !== "")
-    const bumps = planBumps(await packagesAt(worktree, base), await packagesAt(worktree, "HEAD"), changed)
-    if (bumps.length === 0) return []
+    const [atBase, atHead] = [await packagesAt(worktree, base), await packagesAt(worktree, "HEAD")]
+    const planned = planBumps(atBase, atHead, changed)
+    if (planned.length === 0) return []
     const touched = new Set<string>()
     const write = (relative: string, next: string, before: string): void => {
         if (next === before) return
         writeFileSync(join(worktree, relative), next)
         touched.add(relative)
     }
-    for (const pkg of listPackages(worktree)) {
-        const relative = pkg.relativeDir === "" ? "package.json" : `${pkg.relativeDir}/package.json`
-        const text = readFileSync(join(worktree, relative), "utf8")
-        const own = bumps.find((bump) => bump.dir === pkg.relativeDir)
-        const pins = manifestPins(JSON.parse(text) as Record<string, unknown>, bumps)
-        if (own === undefined && pins.size === 0) continue
-        write(relative, pinnedManifest(text, own?.to, pins, false), text)
-    }
+    const { bumps, writes } = await raisePins(worktree, planned, atBase, atHead)
+    for (const each of writes) write(each.path, each.next, each.before)
     for (const bump of bumps) {
         const lock = `${bump.dir}/package-lock.json`
         if (existsSync(join(worktree, lock))) {
@@ -214,18 +209,15 @@ export const bumpOnce = async (worktree: string, base: string, batch: string, la
         if (existsSync(join(worktree, changelog))) {
             const text = readFileSync(join(worktree, changelog), "utf8")
             const dated = /^## \S+ - \d{4}-\d{2}-\d{2}/mu.test(text)
-            write(changelog, foldChangelog(text, bump.from, bump.to, { body: `- Landed in ${batch}: ${lanes.join(", ")}.`, suffix: dated ? ` - ${today()}` : "" }), text)
+            const body = bump.raisedPins === undefined ? `- Landed in ${batch}: ${lanes.join(", ")}.` : `- Pins raised in ${batch}: ${bump.raisedPins.join(", ")}.`
+            write(changelog, foldChangelog(text, bump.from, bump.to, { body, suffix: dated ? ` - ${today()}` : "" }), text)
         }
-    }
-    const pinFiles = nulPaths((await gitOut(worktree, ["ls-files", "-z"])).out).filter((path) => path === "contexts/stack/pins.yaml" || (path.endsWith("/canon-pins.yaml") && !path.split("/").includes("node_modules")))
-    for (const relative of pinFiles) {
-        const text = readFileSync(join(worktree, relative), "utf8")
-        write(relative, pinDataRaised(text, bumps), text)
     }
     if (touched.size > 0) {
         const added = await gitOut(worktree, ["add", "--", ...touched])
         if (!added.ok) throw new Refusal("LANE_BATCH_BUMP", `git add: ${added.err}`)
-        const message = [`${batch}: one version step per changed package`, "", ...bumps.map((bump) => `- ${bump.name} ${bump.from} -> ${bump.to}${bump.merged === bump.to ? "" : ` (the lanes left ${bump.merged})`}`)].join("\n")
+        const note = (bump: PackageBump): string => (bump.raisedPins !== undefined ? ` (its pins raised: ${bump.raisedPins.join(", ")})` : bump.merged === bump.to ? "" : ` (the lanes left ${bump.merged})`)
+        const message = [`${batch}: one version step per changed package, every exact pin raised`, "", ...bumps.map((bump) => `- ${bump.name} ${bump.from} -> ${bump.to}${note(bump)}`)].join("\n")
         const committed = await gitOut(worktree, [...COMMIT, "commit", "-q", "-m", message])
         if (!committed.ok) throw new Refusal("LANE_BATCH_BUMP", `git commit: ${committed.err}`)
     }

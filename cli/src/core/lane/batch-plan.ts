@@ -1,6 +1,6 @@
 import { Refusal } from "../../shared/errors.js"
 import { EXACT_VERSION } from "../deps/dev-local.js"
-import { compareVersions, siblingSpecs } from "../deps/publish-pins.js"
+import { compareVersions } from "../deps/publish-pins.js"
 
 /**
  * The pure decisions of batch landing (`starci lane batch`, core/lane/batch.ts): which lanes a batch takes, the halving search that isolates the lanes
@@ -157,6 +157,8 @@ export interface PackageBump {
     readonly to: string
     /** The version the merged lanes left in its package.json. */
     readonly merged: string
+    /** Set on a step no lane asked for: the pins that moved and made it (raise-pins.ts closeBumps), `<name> <version>`. */
+    readonly raisedPins?: readonly string[]
 }
 
 /** A changed path that never makes a package changed: the check cache records the gates write. */
@@ -181,7 +183,7 @@ export const planBumps = (base: readonly PackageAt[], merged: readonly PackageAt
 }
 
 /** A version a lane raised: an exact version above the base's `from`. Pure. */
-const raised = (value: string, from: string): boolean => EXACT_VERSION.test(value) && compareVersions(value, from) > 0
+export const raised = (value: string, from: string): boolean => EXACT_VERSION.test(value) && compareVersions(value, from) > 0
 
 const HEADING = /^## (\S+)(.*)$/u
 
@@ -231,50 +233,6 @@ export const foldChangelog = (text: string, from: string, to: string, fallback: 
     })()
     if (at === undefined && insertAt === kept.length && kept.at(-1) !== "") kept.push("")
     return [...kept.slice(0, insertAt), ...section, ...kept.slice(insertAt)].join("\n")
-}
-
-/**
- * A manifest's sibling pins the batch moves: each exact pin of a bumped package a lane raised above that package's base version is set to the batch
- * version, so every pin a lane raised equals the one version the batch gives; a pin no lane raised (at or below the base) stays. Pure.
- */
-export const manifestPins = (manifest: Readonly<Record<string, unknown>>, bumps: readonly PackageBump[]): Map<string, string> => {
-    const pins = new Map<string, string>()
-    for (const [name, spec] of siblingSpecs(manifest)) {
-        const bump = bumps.find((each) => each.name === name)
-        if (bump !== undefined && spec !== bump.to && raised(spec, bump.from)) pins.set(name, bump.to)
-    }
-    return pins
-}
-
-const ROW_KEY = /^ {2}(['"]?)([^'"\s#][^'"]*?)\1:(.*)$/u
-const BLOCK_FIELD = /^( {4}(?:version|range):[ \t]*)(['"]?)(~?)([^'"\s#]+)\2(.*)$/u
-const FLOW_FIELD = /((?:version|range):[ \t]*)(['"]?)(~?)([^'"\s,}#]+)\2/gu
-
-/**
- * A pin data text (contexts/stack/pins.yaml in its one-line rows, a canon-pins.yaml in block rows) with each `version` and `range` (`~x.y.z`) of a bumped
- * package that a lane raised above its base version set to the batch version; quoting, comments and every other line kept. Pure.
- */
-export const pinDataRaised = (text: string, bumps: readonly PackageBump[]): string => {
-    let bump: PackageBump | undefined
-    const moved = (value: string, current: PackageBump | undefined): string => (current !== undefined && value !== current.to && raised(value, current.from) ? current.to : value)
-    return text
-        .split("\n")
-        .map((line) => {
-            const row = ROW_KEY.exec(line)
-            if (row !== null) {
-                bump = bumps.find((each) => each.name === row[2])
-                const rest = row[3] ?? ""
-                if (bump === undefined || !rest.includes("{")) return line
-                const current = bump
-                const prefix = line.slice(0, line.length - rest.length)
-                return `${prefix}${rest.replace(FLOW_FIELD, (_all, key: string, quote: string, tilde: string, value: string) => `${key}${quote}${tilde}${moved(value, current)}${quote}`)}`
-            }
-            if (!line.startsWith("    ")) bump = undefined
-            const field = BLOCK_FIELD.exec(line)
-            if (field === null || bump === undefined) return line
-            return `${field[1] ?? ""}${field[2] ?? ""}${field[3] ?? ""}${moved(field[4] ?? "", bump)}${field[2] ?? ""}${field[5] ?? ""}`
-        })
-        .join("\n")
 }
 
 /** The next free batch name `<prefix>batch-<n>` among the branch names that exist (local and remote, without `origin/`). Pure. */
