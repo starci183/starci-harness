@@ -122,7 +122,7 @@ A section has exactly ONE Label (its head, 14 / 500) and Grammar sets it 12px (`
 
 - `SurfaceCard tone` (`neutral`, `accent`, `info`, `success`, `warning`, `danger`): only the 1px edge takes the tone's standard border token
   `--<tone>-border` ("card chờ duyệt có viền vàng" is `tone="warning"`); the fill stays the surface, and the reason is said in words (a status,
-  a needs-you line). Law `DNA-COMMON-CARD-TONE-BORDER`. A card in a chat bubble is `MessageCard` and has no tone edge; never wrap a SurfaceCard in the bubble
+  a needs-you line). Law `DNA-COMMON-CARD-TONE-BORDER`. A card in a chat bubble is `MessageBubble content="card"` and has no tone edge; never wrap a SurfaceCard in the bubble
   (the layout collapses and the edges double).
 - `SurfaceCard isHighlight` (with `tone` `danger`, the default, or `warning`; no other tone): the ONE card on a page that waits on the reader right now.
   Its edge is the neutral `--border` all round; the only colour is one short solid streak in the tone's strong colour (`--danger`, `--warning`)

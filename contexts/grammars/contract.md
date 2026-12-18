@@ -474,14 +474,13 @@ marks; readers retain accessible names and localized overflow copy. Its announce
 A message bubble is one message of a conversation; every conversation is `MessageBubble`s in a thread the app keeps, and no screen draws its own
 bubble. Every chat draws the same three faces (`DNA-COMMON-CHAT-SURFACES`): the thread stands on the one white ground (`--background`, which is `--surface`),
 the reader's own message (`side="outgoing"`) is the brand fill (`--accent`) with its foreground (`--accent-foreground`), and the
-other party's (incoming, and every `MessageCard`) is one flat look on every host, the `--surface` fill with the 1px edge line and no shadow
+other party's (incoming, text or `content="card"`) is one flat look on every host, the `--surface` fill with the 1px edge line and no shadow
 (`DNA-COMMON-CHAT-INCOMING-FLAT`). A chat is one `ChatFrame` on any host (`DNA-COMMON-CHAT-FRAME`): the header, the thread and the footer
 on that ground, two 1px lines between them, a `Pane content="chat"`, a `Drawer` body or a page section as its host; the thread is
 the only scroller (`DNA-COMMON-CHAT-FRAME-SCROLL`). When `ChatFrame` mounts inside a `Drawer`, it registers through `DrawerChatContext` so `Drawer` self-stamps `data-grammar-drawer-chat` and owns its chat-host ground and gap. `MessageBubble` provides `OutgoingBubbleContext` (`onAccent`, `isPicking`) so `Text`, `Badge`, `Quote` and `ReplyStrip` self-stamp `data-grammar-on-accent` and `MessageActions` self-stamps `data-grammar-picking`, each owning its own paint in its own stylesheet section (Law 7). The replies a card offers are `Section kind="list" layout="suggestions"`. The
 corner on the author's side tightens to point at the avatar. An app never restyles a face.
 
-A card's bottom area is its keyboard (`CardKeyboard`, role `card-keyboard`), drawn by the card face from `keyboard` and `replyKeyboard` data (and from
-`MessageCard actions`), never placed by an app: rows of 1 to 3 keys edge to edge of the card with a seam above, between rows and between keys, each key
+A card's bottom area is its keyboard (`CardKeyboard`, role `card-keyboard`), drawn by the card face from `MessageBubble content="card"` `keyboard` and `replyKeyboard` data, never placed by an app: rows of 1 to 3 keys edge to edge of the card with a seam above, between rows and between keys, each key
 44 tall at least, the primary filled, a danger key in the danger look, a plain key neutral; a pick list (label start, meta end); an input row (the app's
 field and the send key); the settled line of an answered card; and a reply keyboard attached under the face (one shared edge, its own rounded bottom
 corners). A text bubble refuses both props.

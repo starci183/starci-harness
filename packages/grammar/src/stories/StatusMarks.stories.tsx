@@ -77,8 +77,19 @@ export const WhichIsWhich: Story = {
           { id: 'r6', title: 'Chào khách mới', description: 'Lúc 18:00', leading: { icon: TablerUserPlus, state: 'notRun' }, value: <G.InlineStatus state="notRun" label="Chưa chạy" /> },
         ]} />
       </State>
-      <State label="A chat run card (MessageCard): the workflow's icon on its state's plate, the status as (A) in the chip slot">
-        <G.MessageCard avatar={<G.IconTile source={TablerFileText} state="waiting" />} title="Báo giá cho chị Hoa" chip={<G.InlineStatus state="waiting" label="Chờ bạn duyệt" />} body="3 sản phẩm, tổng 1.250.000đ." actions={[{ id: 'ok', label: 'Duyệt và gửi', kind: 'primary', onPress: noop }, { id: 'open', label: 'Xem chi tiết', kind: 'open', onPress: noop }]} meta="09:14" />
+      <State label="A chat run card (MessageBubble content=card): the workflow's icon on its state's plate, the status as (A) beside the title">
+        <G.MessageBubble
+          content="card"
+          meta="09:14"
+          avatar={<G.IconTile source={TablerFileText} state="waiting" />}
+          body={
+            <G.Stack gap="inline">
+              <G.Cluster gap="inline" align="center"><G.Text role="label.item">Báo giá cho chị Hoa</G.Text><G.InlineStatus state="waiting" label="Chờ bạn duyệt" /></G.Cluster>
+              <G.Text role="body">3 sản phẩm, tổng 1.250.000đ.</G.Text>
+            </G.Stack>
+          }
+          keyboard={{ kind: 'rows', label: 'Duyệt báo giá', rows: [[{ id: 'ok', label: 'Duyệt và gửi', kind: 'primary', onPress: noop }, { id: 'open', label: 'Xem chi tiết', opens: true, onPress: noop }]] }}
+        />
       </State>
       <State label="IconTile: one round 40px plate; identity tiles in their tone, then every status, then a subject on every state">
         <G.IconTile source={TablerMessages} />

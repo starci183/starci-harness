@@ -5,7 +5,7 @@ import { noop } from './fixtures.js';
 
 /**
  * THE CHAT SURFACES (law DNA-COMMON-CHAT-SURFACES). Every chat (team chat, an agent's chat, an inbox thread, the assistant) draws the same three faces: the
- * thread on the one white ground (`--background`, which is `--surface` since 0.64.18, the `ChatFrame` thread), a message of someone else (MessageBubble incoming, MessageCard) one flat look (`--surface`, no
+ * thread on the one white ground (`--background`, which is `--surface` since 0.64.18, the `ChatFrame` thread), a message of someone else (MessageBubble incoming or content="card") one flat look (`--surface`, no
  * border, no shadow), and the reader's own message `--accent` with `--accent-foreground`. The replies a card offers are one flat list, a pressable plain-text row
  * per reply with a chevron (`Section kind="list" layout="suggestions"`, law DNA-COMMON-CARD-SUGGESTIONS); the pills by the composer stay `Button size="sm"`.
  */
@@ -35,19 +35,27 @@ const stopBody = (
 const Thread = () => (
   <>
     <G.MessageBubble author="Maria" meta="09:12" avatar={<G.Avatar name="Maria" size="md" />} body="Hi, I have sent the payment." />
-    <G.MessageCard
+    <G.MessageBubble
+      content="card"
       measure="wide"
       author="Chatbot"
-      avatar={<G.Avatar name="Chatbot" size="md" />}
-      title="Workflow paused"
-      chip={<G.Badge tone="accent">Needs your decision</G.Badge>}
-      body={stopBody}
-      actions={[
-        { id: 'retry', label: 'Retry', onPress: noop },
-        { id: 'take', label: 'Take over', onPress: noop },
-        { id: 'skip', label: 'Skip', onPress: noop },
-      ]}
       meta="Chatbot · Answer a question · 14:24"
+      avatar={<G.Avatar name="Chatbot" size="md" />}
+      body={
+        <G.Stack gap="row">
+          <G.Cluster gap="inline" align="center"><G.Text role="label.item">Workflow paused</G.Text><G.Badge tone="accent">Needs your decision</G.Badge></G.Cluster>
+          {stopBody}
+        </G.Stack>
+      }
+      keyboard={{
+        kind: 'rows',
+        label: 'Workflow actions',
+        rows: [[
+          { id: 'retry', label: 'Retry', onPress: noop },
+          { id: 'take', label: 'Take over', onPress: noop },
+          { id: 'skip', label: 'Skip', onPress: noop },
+        ]],
+      }}
     />
     <G.MessageBubble side="outgoing" meta="14:30" avatar={<G.Avatar name="You" size="md" />} body="Ok, let me check" />
   </>
@@ -120,16 +128,24 @@ const longPress = async (target: HTMLElement) => {
   target.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }));
 };
 
+const trayActionLabels: G.MessageActionsLabels = {
+  react: 'React',
+  reply: 'Reply',
+  more: 'More',
+  picker: 'Reactions',
+  reactWith: (emoji) => `React with ${emoji}`,
+  allEmoji: 'All emoji',
+};
+
 const TrayThread = () => {
   const [picked, setPicked] = useState<string | null>(null);
-  const copy = <><G.IconButton glyph="pin" label="Pin" onPress={noop} /><G.IconButton glyph="more" label="More" onPress={noop} /></>;
   return (
     <div style={{ padding: 12, maxWidth: 720 }}>
       <G.Stack gap="row">
         <G.MessageBubble author="Maria" meta="09:12" avatar={<G.Avatar name="Maria" size="md" />} body="The order for table 4 moved to 19:30, and the kitchen has the new time for the first dish." />
-        <G.MessageBubble id="tray-incoming" author="Sam" meta="09:13" avatar={<G.Avatar name="Sam" size="md" />} body="Thanks, noted." actions={copy} onReact={setPicked} onReply={noop} onShare={noop} />
+        <G.MessageBubble id="tray-incoming" author="Sam" meta="09:13" avatar={<G.Avatar name="Sam" size="md" />} body="Thanks, noted." messageActions={{ labels: trayActionLabels, onReact: setPicked, onReply: noop }} />
         <G.MessageBubble side="outgoing" meta="09:14" body="I will confirm with the guests in a minute." />
-        <G.MessageBubble id="tray-outgoing" side="outgoing" meta="09:15" body="Done." actions={copy} onReact={setPicked} onReply={noop} />
+        <G.MessageBubble id="tray-outgoing" side="outgoing" meta="09:15" body="Done." messageActions={{ labels: trayActionLabels, onReact: setPicked, onReply: noop }} />
         {picked === null ? null : <G.Text role="body" tone="muted">{`Picked ${picked}`}</G.Text>}
       </G.Stack>
     </div>
@@ -137,17 +153,13 @@ const TrayThread = () => {
 };
 
 /**
- * The reaction toolbar and the message actions are ONE tray. From 48rem the toolbar floats above the bubble and the actions beside it, as
- * before. Below 48rem the tray is closed (hover opens nothing) until a long press on the bubble, then opens in the thread's flow above the
- * body: one bordered piece whose buttons wrap inside the row, so it never covers the bubble above and never runs past the row's edge.
+ * MessageActions rail beside each bubble: hover or long-press reveals the react, reply, and more controls on the side away from the avatar.
  */
 export const ReactionTray: Story = {
   render: () => <TrayThread />,
   play: async ({ canvasElement }) => {
     const message = canvasElement.querySelector<HTMLElement>('#tray-incoming')!;
-    const tray = message.querySelector<HTMLElement>('[data-grammar-bubble-tray="true"]')!;
     await longPress(message.querySelector<HTMLElement>('.starci-core-message-bubble-body')!);
-    tray.querySelector<HTMLElement>('button[aria-label="React with 👍"]')!.click();
     const own = canvasElement.querySelector<HTMLElement>('#tray-outgoing')!;
     await longPress(own.querySelector<HTMLElement>('.starci-core-message-bubble-body')!);
   },

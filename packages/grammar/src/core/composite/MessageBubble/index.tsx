@@ -10,9 +10,9 @@ import { MessageActions, type MessageActionsConfig } from "../MessageActions/ind
 import { MessageMarkdown } from "./MessageMarkdown.js"
 import { CardKeyboard, isEmptyKeyboard, type CardKeyboardData, type CardKeyboardRows } from "../CardKeyboard/index.js"
 import type { NoChildren } from "../../tier.js"
-import { DEFAULT_REACTION_LABELS, ReactionBar, ReactionPill, topReaction, useReactionBursts, type MessageReaction, type MessageReactionLabels } from "./Reactions.js"
+import { ReactionPill, topReaction, useReactionBursts, type MessageReaction } from "./Reactions.js"
 
-export type { MessageReaction, MessageReactionLabels } from "./Reactions.js"
+export type { MessageReaction } from "./Reactions.js"
 export { REACTION_EMOJI } from "./Reactions.js"
 
 /**
@@ -83,25 +83,17 @@ type MessageBubbleMessage = {
     readonly groupPosition?: MessageBubbleGroupPosition
     /** The emoji on this message. A pill overlaps the bubble's bottom corner (the end corner of an incoming one, the start corner of an outgoing one) with up to three emoji and the total. */
     readonly reactions?: ReadonlyArray<MessageReaction>
-    /** The viewer picked an emoji in the hover toolbar, or pressed the pill (which sends the viewer's top reaction, so the count may grow by taps). The app persists. */
-    readonly onReact?: (emoji: string) => void
-    /** The toolbar's reply button; omitted, no reply button. */
-    readonly onReply?: () => void
-    /** The toolbar's share (forward) button; omitted, no share button. */
-    readonly onShare?: () => void
-    /** The words of the toolbar and the pill; Vietnamese when omitted. */
-    readonly reactionLabels?: MessageReactionLabels
     /**
      * The hover rail beside the bubble (`MessageActions`): react, reply and more as ghost icon buttons on the side away from the avatar,
      * vertically centred on the bubble, shown on hover, on a long press or on keyboard focus inside the message. The bubble gives it its `side`; `reactions`
-     * still draws the chosen emoji as the chip on the bubble's bottom corner. Use it instead of `onReact`/`onReply`/`onShare`, not with them.
+     * still draws the chosen emoji as the chip on the bubble's bottom corner.
      */
     readonly messageActions?: MessageActionsConfig
     readonly hasAvatar?: never
 } & MessageBubbleFace
 
 /**
- * `content="text"` (default): the body is words in the bubble face. `content="card"`: the body is a structured card (what `MessageCard` renders): the face is the
+ * `content="text"` (default): the body is words in the bubble face. `content="card"`: the body is a structured card: the face is the
  * flat surface, its own padding and line breaks, capped at the same measure as a text bubble with the avatar at the start. Never wrap a SurfaceCard in the bubble
  * for that: the layout collapses and the edges double.
  */
@@ -178,7 +170,7 @@ const SkeletonBubble = ({ side, hasAvatar, lines = 2 }: { readonly side: Message
 
 /** One resolved message (the part that holds state: the long press, the reaction bursts). */
 const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
-    const { body: rawBody, format = "plain", side = "incoming", author, isAgent = false, agentLabel, avatar, meta, status, actions, actionsPlacement = "floating", measure = "standard", footer, isHighlight = false, id, groupPosition = "single", reactions, onReact, onReply, onShare, reactionLabels = DEFAULT_REACTION_LABELS, messageActions } = props
+    const { body: rawBody, format = "plain", side = "incoming", author, isAgent = false, agentLabel, avatar, meta, status, actions, actionsPlacement = "floating", measure = "standard", footer, isHighlight = false, id, groupPosition = "single", reactions, messageActions } = props
     const content = props.content ?? "text"
     const keyboard = props.content === "card" && props.keyboard !== undefined && !isEmptyKeyboard(props.keyboard) ? props.keyboard : undefined
     const replyKeyboard = props.content === "card" && props.replyKeyboard !== undefined && !isEmptyKeyboard(props.replyKeyboard) ? props.replyKeyboard : undefined
@@ -186,11 +178,9 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
     const actionsToolbar = actions == null ? null : <div className="starci-core-message-bubble-actions" data-grammar-bubble-actions="toolbar">{actions}</div>
     const hasHead = (author != null || meta != null || status != null) && (groupPosition === "single" || groupPosition === "first")
     const hasReactions = reactions !== undefined && reactions.some((reaction) => reaction.count > 0)
-    const hasToolbar = onReact !== undefined || onReply !== undefined || onShare !== undefined
     const hasFloatingActions = actions != null && actionsPlacement === "floating"
-    // The tray: the reaction toolbar and the floating actions as one piece. Wide, it adds no box (each part floats as before); below 48rem it
-    // is one in-flow row above the body, opened by a long press, so it never covers the bubble above nor runs past the row's edge.
-    const hasTray = hasToolbar || hasFloatingActions
+    // The tray: floating actions. Wide, it adds no box; below 48rem it is one in-flow row above the body, opened by a long press.
+    const hasTray = hasFloatingActions
     const { layer, burst } = useReactionBursts()
     const [isPicking, setIsPicking] = useState(false)
     const press = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -202,7 +192,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
         return () => document.removeEventListener("pointerdown", close)
     }, [isPicking])
     useEffect(() => () => { clearTimeout(press.current) }, [])
-    const react = (emoji: string) => { burst(emoji); (onReact ?? messageActions?.onReact)?.(emoji); setIsPicking(false) }
+    const react = (emoji: string) => { burst(emoji); messageActions?.onReact(emoji); setIsPicking(false) }
     const cancelPress = () => { clearTimeout(press.current) }
     const pressable = hasTray || messageActions !== undefined
     const bodyHost = useMemo(() => ({ onAccent: side === "outgoing", isPicking }), [side, isPicking])
@@ -247,7 +237,6 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
             data-grammar-bubble-actions-placement={actions == null ? undefined : actionsPlacement}
             data-grammar-bubble-group={groupPosition}
             data-grammar-bubble-reactions={hasReactions ? "true" : undefined}
-            data-grammar-bubble-toolbar={hasToolbar ? "true" : undefined}
             data-grammar-bubble-picking={isPicking ? "true" : undefined}
             data-grammar-bubble-avatar={avatar == null ? undefined : "true"}
             data-grammar-message-actions-host={messageActions !== undefined ? "true" : undefined}
@@ -270,7 +259,6 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
                         data-grammar-bubble-tray="true"
                         onClick={(event) => { if (event.target instanceof Element && event.target.closest("button") !== null) setIsPicking(false) }}
                     >
-                        {hasToolbar ? <ReactionBar labels={reactionLabels} onReact={onReact === undefined ? undefined : react} onReply={onReply} onShare={onShare} /> : null}
                         {hasFloatingActions ? actionsToolbar : null}
                     </div>
                 ) : null}
@@ -289,7 +277,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
                         </OutgoingBubbleContext.Provider>
                     </div>
                 )}
-                {hasReactions ? <ReactionPill reactions={reactions} labels={reactionLabels} onPress={() => { const emoji = topReaction(reactions); if (emoji !== undefined) react(emoji) }} /> : null}
+                {hasReactions ? <ReactionPill reactions={reactions} onPress={() => { const emoji = topReaction(reactions); if (emoji !== undefined) react(emoji) }} /> : null}
                 {layer}
                 {footer == null ? null : <div className="starci-core-message-bubble-footer">{footer}</div>}
             </div>

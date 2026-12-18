@@ -657,9 +657,7 @@ message, always shown on touch, and unchanged under reduced motion. `MessageBubb
 (ramps `--grammar-bubble-measure-standard` and `--grammar-bubble-measure-wide`). `CalendarDay` is the passive date heading of a calendar region: a vendor date-only value, full localized
 label and authoritative `isToday`; it owns native time/current-date semantics without selecting a date.
 
-`MessageCard` is an agent's rich message as data: `title` with an optional `chip`, then `body` or `details` (a compact `DescriptionList`), then
-`actions` (the `primary` first, an `open` action ending in the arrow last), then a muted xs `meta` line. It renders
-`MessageBubble content="card"` and is capped at the bubble measure (`measure="wide"` for the 70% step) with the `avatar` at the start. A `Tabs`
+`MessageBubble content="card"` draws an agent's rich message inside a thread (composing `Stack`, `DescriptionList`, and `keyboard` / `replyKeyboard`), capped at the bubble measure (`measure="wide"` for the 70% step) with the `avatar` at the start. A `Tabs`
 strip that ends a `PaneSection` stands on the band's one full-width separator; an
 `EmptyNotice` inside a thread (the `ChatFrame` thread) draws no card surface.
 
@@ -669,7 +667,7 @@ the thread as children (`MessageBubble`s and day `Divider`s, oldest first), `foo
 while the reader is at the foot), one 1px line and the footer, and fills the height its host gives it. A grid holds it as
 `<Pane area="chat" content="chat"><ChatFrame ... /></Pane>` (the pane takes no `footer`, `head`, `surface` or `inset`), a drawer as
 `<Drawer bodyInset="none"><ChatFrame ... /></Drawer>` (the sheet's title row and the frame header are one zone), a page as the frame in a box with a height.
-An incoming `MessageBubble` and every `MessageCard` are the flat `--surface` with no border and no shadow, an outgoing bubble is `--accent`, and every
+An incoming `MessageBubble` (text or `content="card"`) is the flat `--surface` with no border and no shadow, an outgoing bubble is `--accent`, and every
 bubble passes its `avatar`.
 
 The header of a `Page` heads one page: `breadcrumbs`, `title` (the page's `h1`), `description`, `meta`, `status` chips beside the
@@ -924,9 +922,7 @@ Avatar (`sm` 24 or `md` 40) holding small ROUND member avatars set close in a 2 
 one member fills it, two stand on the diagonal, three are two over one, four or more are three members and a count cell that
 reads the number of members (4, 5, 29). `photo` replaces the cluster with the group's own picture. Each member keeps its initials
 on its own colour (or its image) and a ring in the surface colour where the circles touch. `Avatar channel="messenger"` (and
-zalo, instagram, ...) adds a small round channel badge on a customer's avatar; `MessageFrame` draws a structured chat frame as one
-compact card (title, a status dot only for a real state, field rows, up to three actions) and falls back to its text line for an
-unknown kind; `MessageBubble format="markdown"` draws safe Markdown; `ChatFrame empty` centres an empty thread. Members accept
+zalo, instagram, ...) adds a small round channel badge on a customer's avatar; `MessageBubble content="card"` draws a structured chat card and `MessageBubble format="markdown"` draws safe Markdown; `ChatFrame empty` centres an empty thread. Members accept
 `seed`, `kind`, a `mark` (an icon on a brand-colour circle, for a provider or a channel, mixed freely with people)
 `tone="danger"` (a ring for a broken account) and a custom `fallback` for the loading image. `max` is the number of slots,
 "+N" included (default 4): up to `max - 1` items show and the last slot is "+N", in both layouts (the grid never exceeds

@@ -12,7 +12,7 @@ Every chat (team chat, an agent's chat, an inbox customer thread, the assistant)
 
 - **the thread** stands on the one white ground (`--background`, which is `--surface`; [presentation](../presentation.md) "One white ground"): the `ChatFrame` thread paints it and meets the header line above and the
   footer line below edge to edge;
-- **a message of someone else** (`MessageBubble` incoming, every `MessageCard`) has ONE look on every host, in every measure and content kind
+- **a message of someone else** (`MessageBubble` incoming, text or `content="card"`) has ONE look on every host, in every measure and content kind
   (text, card): the `--surface` fill, `--foreground` words, the 1px edge line, no shadow; a message is never a card, and no surface (a thread, a drawer
   of pinned messages, a white pane) changes it;
 - **the reader's own message** is `--accent` with `--accent-foreground`; inline links, mentions, code and muted lines inherit it. A
@@ -33,7 +33,7 @@ Every chat (team chat, an agent's chat, an inbox customer thread, the assistant)
   Story `Navigation & Data/Chat parts` `ChoiceCards`.
 
 Theme tokens only: the dark theme resolves from the same tokens. An app never restyles a face: no theme hook repaints a bubble, and no `className` or `style` on
-`MessageBubble`/`MessageCard`, no class string reaching `starci-core-message-*`.
+`MessageBubble`, no class string reaching `starci-core-message-*`.
 Story `Navigation & Data/Chat surfaces`.
 
 ## The chat frame
@@ -56,22 +56,18 @@ its own rule (a room list and the page header band stay white).
 | a drawer | `Drawer bodyInset="none"` holding the `ChatFrame`, no drawer `footer`: the sheet's title row and the frame header read as ONE header zone (no line, no gap between them) and only the thread scrolls |
 | a page section | the `ChatFrame` in a box whose height the page gives it |
 
-Story `Navigation & Data/Chat frame`: `InPane`, `InDrawer`, `Inline`, `WithoutFooter`, `LoadingAndError`; `Navigation & Data/Chat frame cards`: `EmptyThreadCentred`.
+Story `Navigation & Data/Chat frame`: `InPane`, `InDrawer`, `Inline`, `WithoutFooter`, `LoadingAndError`.
 
-## The frame card and Markdown in a message
+## Structured message cards and Markdown in a message
 
-A structured message (a new lead, a contact overdue, a booking made, a job cancelled, a system message: owner 2026-11-26, "thông báo cũng làm card đẹp chứ không chat suông") is ONE `MessageFrame`, whatever its kind. The app maps a frame it knows to `card` (its own copy and keys); Grammar draws the one compact card and knows no kind and no business.
+A structured message (a new lead, a contact overdue, a booking made, a job cancelled, a system message: owner 2026-11-26, "thông báo cũng làm card đẹp chứ không chat suông") is ONE `MessageBubble content="card"`, composing `Text` / `Badge` / `StatusDot` / `DescriptionList` in `body` and actions in `keyboard` / `replyKeyboard`. When a structured payload is absent or unknown, render a plain or Markdown `MessageBubble` (`format="markdown"`).
 
-- **The card**: the title; a status dot (`status`: a tone and its words) ONLY for a real state of the subject (overdue, cancelled, paused, failed), never to decorate; the field and value rows (`fields`, the compact description list); at most three `actions` (`DNA-COMMON-FRAME-CARD-MAX-ACTIONS`), the FIRST the card's one primary (`DNA-COMMON-FRAME-CARD-ONE-PRIMARY`), the others secondary, drawn as the card's keyboard; the muted `meta` line. The card is a `MessageCard` in its compact density (`MessageCard density="compact"` and `status`).
-- **The fallback**: a kind the app does not know (an older app, a newer sender), or a card with no title, is its `text` line in a bubble, so a message is never lost and never blank. `kind` only names the frame in the markup (`data-grammar-frame-kind`, `data-grammar-frame="card" | "text"`).
-- **Markdown in a bubble**: `MessageBubble format="markdown"` (and the text of a `MessageFrame`, markdown by default) draws a string body through `MessageMarkdown`: bold, italic, strikethrough, inline code, links, line breaks, paragraphs and lists (bulleted, numbered), and nothing else. The text is parsed to a syntax tree and mapped to Grammar's parts, so no HTML string is built; raw HTML, a heading, an image, a table, a fence or a quote keeps its words as plain text, and a link off http(s), mailto, tel or a relative path is shown as its words. An outgoing bubble keeps its foreground on the accent fill.
-
-Story `Navigation & Data/Chat frame cards`: `FrameCards`, `UnknownKindAndMarkdown`, `EmptyThreadCentred`.
+- **Markdown in a bubble**: `MessageBubble format="markdown"` draws a string body through `MessageMarkdown`: bold, italic, strikethrough, inline code, links, line breaks, paragraphs and lists (bulleted, numbered), and nothing else. The text is parsed to a syntax tree and mapped to Grammar's parts, so no HTML string is built; raw HTML, a heading, an image, a table, a fence or a quote keeps its words as plain text, and a link off http(s), mailto, tel or a relative path is shown as its words. An outgoing bubble keeps its foreground on the accent fill.
 
 ## The card keyboard
 
 A message card ends in at most ONE bottom area, the card keyboard (`CardKeyboard`, contract role `card-keyboard`), which the card face draws from data:
-`MessageBubble content="card" keyboard` (a `CardKeyboardData`), `MessageBubble content="card" replyKeyboard` (a `CardKeyboardRows`) and `MessageCard actions`.
+`MessageBubble content="card" keyboard` (a `CardKeyboardData`) and `MessageBubble content="card" replyKeyboard` (a `CardKeyboardRows`).
 An app never draws a keyboard from `Button width="fill"`, a `Grid kind="pair"` or `kind="cards"` and never places `CardKeyboard` itself; a text bubble refuses
 both props (types).
 
@@ -90,7 +86,7 @@ both props (types).
 
 The head of the card (one line of title, then its muted line or a status chip) and the body are the card's own `body`; the keyboard is always last in the face.
 
-Story `Navigation & Data/Card keyboard`: `KeyboardRows`, `PickList`, `InputRow`, `ReplyKeyboard`, `PlainSettledPending`, `MessageCardActions`, `Narrow`.
+Story `Navigation & Data/Card keyboard`: `KeyboardRows`, `PickList`, `InputRow`, `ReplyKeyboard`, `PlainSettledPending`, `StructuredCardActions`, `Narrow`.
 
 Choice `message-bubble.choose.keyboard`: what a card's bottom area is. The first row that applies wins.
 
@@ -122,7 +118,7 @@ Choice `message-bubble.choose.suggestions`: how a message offers replies the rea
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| in a card | a `MessageCard` (an agent's stop card, a question) offers replies to its own question | ONE flat list in the card `body`: `Section kind="list" layout="suggestions" ariaLabel empty={null} items` with one row per reply, `{ id, title: text, onPress: send(text) }` and nothing else: the plain text (14, regular, wrapping, never truncated), the whole row the one button, a trailing chevron that stays at the end of the row at every width (390 included), vertically centred, the text wrapping beside it; flat in the card (BOUNDARY-7), never a nested card, a grey box or a row of pills | `DNA-COMMON-CARD-SUGGESTIONS`; stories `Chat surfaces` `ChatPane`, `Flow graph selected (0.37.35)` `SuggestionsChevron390` |
+| in a card | a `MessageBubble content="card"` (an agent's stop card, a question) offers replies to its own question | ONE flat list in the card `body`: `Section kind="list" layout="suggestions" ariaLabel empty={null} items` with one row per reply, `{ id, title: text, onPress: send(text) }` and nothing else: the plain text (14, regular, wrapping, never truncated), the whole row the one button, a trailing chevron that stays at the end of the row at every width (390 included), vertically centred, the text wrapping beside it; flat in the card (BOUNDARY-7), never a nested card, a grey box or a row of pills | `DNA-COMMON-CARD-SUGGESTIONS`; stories `Chat surfaces` `ChatPane`, `Flow graph selected (0.37.35)` `SuggestionsChevron390` |
 | by the composer | the thread offers things to ask next, above the composer | a `Cluster gap="inline"` of border `Button` pills ([button](button.md) `button.choose.role:suggest`) |
 
 Choice `message-status.choose.fact`: which authority-owned message fact the footer reports.
@@ -140,7 +136,7 @@ Choice `message-bubble.choose.content`: what the bubble body is. The first row t
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
 | text | the message is words | `MessageBubble content="text"` (the default) | judgement |
-| card | an agent's rich message: a title with a chip, then a body or a key/value list, then actions | `MessageCard` (renders `MessageBubble content="card"`; a card that waits says so in its `chip` and words, never in an edge): title (one line) and `chip`, its muted `subtitle`, then `body` or a compact `details` list, then a meta line (12 muted), then the actions as the card's keyboard (rows of up to three keys edge to edge of the card, the primary first, an `open` action with the arrow last); capped at the bubble measure (`standard`, or `wide` 70%) with the avatar at the start, never full width; its content column fills the card, so a flat list (`Section kind="list"`) or a composer in `body` spans the card's inner width while the head, actions and meta start at the reading edge | story `Navigation & Data/Chat parts/MessageCards`, `Navigation & Data/Message card fill (0.37.30)`; `check:type` |
+| card | an agent's rich message: a title with a chip, then a body or a key/value list, then actions | `MessageBubble content="card"` composing `Stack` / `DescriptionList` in `body` and `keyboard` / `replyKeyboard` (a card that waits says so in its chip and words, never in an edge); capped at the bubble measure (`standard`, or `wide` 70%) with the avatar at the start, never full width | story `Navigation & Data/Chat parts/MessageCards`, `Navigation & Data/Card keyboard`; `check:type` |
 
 Chat surroundings: an `EmptyNotice` inside a thread (the `ChatFrame` thread, or a stack holding
 `MessageBubble`s) draws no card surface (no fill, border, radius or shadow; detected by context, no prop), and the header of a
@@ -149,16 +145,10 @@ chat frame ends in one full-width separator. Stories `EmptyNoticeInThread`, `Cha
 Grouping and reactions: `groupPosition` (`single` default, `first`, `middle`, `last`; the app computes it from the sender
 and the time gap) shapes the bubble like Messenger: a lone bubble is rounded 18, only the corners where two bubbles of one sender touch are 4
 (first: bottom on the sender's side; middle: both; last: top), logical corners so RTL mirrors; the avatar sits beside the last bubble and the
-earlier ones keep a spacer; the author line shows on single and first. An incoming bubble and a `MessageCard` are the flat surface on the
-thread; an outgoing bubble is the brand fill. Reactions are presentation only: `reactions` (`{ emoji, count, mine }`), `onReact`,
-`onReply`, `onShare`. The hover or long-press toolbar is a labelled `toolbar` with arrow keys (six emoji, reply, share), and with the floating
-`actions` it is ONE tray: from 48rem the toolbar floats above the bubble and the actions beside it; below 48rem hover opens nothing and a
-long press on the bubble (or keyboard focus inside the message) opens the tray in the thread's flow above the body, one bordered piece whose
-buttons wrap inside the row, so it never covers the bubble above nor runs past the row's edge (the play of story
-`Chat surfaces / Reaction tray` opens it for the shots at 1440 and 390; a static law cannot open the tray); a tap on one of its buttons closes it. The pill on the bottom
-corner shows up to three emoji and the total and adds the viewer's top reaction on press; each tap bursts floating emoji (none under reduced
-motion). The composer band (a `PaneSection as="footer"` or `rule="start"`) keeps the row gap between its divider and its rows. Stories
-`BubbleGrouping`, `Reactions`.
+earlier ones keep a spacer; the author line shows on single and first. An incoming bubble (text or `content="card"`) is the flat surface on the
+thread; an outgoing bubble is the brand fill. Reactions are presentation only: `reactions` (`{ emoji, count, mine }`) draws the pill on the bottom
+corner (up to three emoji and the total; pressing adds the viewer's top reaction via `messageActions.onReact` and bursts floating emoji, none under reduced
+motion), and `messageActions` mounts the `MessageActions` hover/long-press rail beside the bubble. Stories `BubbleGrouping`, `Reactions`.
 
 ## The hover rail: MessageActions
 

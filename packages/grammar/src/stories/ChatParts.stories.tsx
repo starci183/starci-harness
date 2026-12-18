@@ -5,7 +5,7 @@ import { noop } from "./fixtures.js"
 
 /*
  * Chat and pane-tab parts (0.31.0): a Tabs strip that ends a pane band stands on the band's one full-width line; a chat pane's head
- * band ends in one separator above the thread; MessageCard is an agent's rich message capped at the bubble measure; an EmptyNotice
+ * band ends in one separator above the thread; MessageBubble content="card" is an agent's rich message capped at the bubble measure; an EmptyNotice
  * inside a thread has no card surface.
  */
 
@@ -56,36 +56,48 @@ export const ChatPaneHeadLine: Story = {
     ),
 }
 
-const actions: ReadonlyArray<G.MessageCardAction> = [
-    { id: "open", kind: "open", label: "Open order", onPress: noop },
-    { id: "snooze", label: "Later", onPress: noop },
-    { id: "approve", kind: "primary", label: "Approve", onPress: noop },
-]
+const cardKeyboard: G.CardKeyboardData = {
+    kind: "rows",
+    label: "Order actions",
+    rows: [[
+        { id: "approve", kind: "primary", label: "Approve", onPress: noop },
+        { id: "snooze", label: "Later", onPress: noop },
+        { id: "open", opens: true, label: "Open order", onPress: noop },
+    ]],
+}
 
-/** MessageCard: title and chip, then the body or key/value details, then the actions (primary first, the "Open ..." arrow last), then the meta line. Capped at the bubble measure, avatar at the start. */
+/** MessageBubble content="card": title and chip, then the body or key/value details, then CardKeyboard actions, capped at the bubble measure with avatar at the start. */
 export const MessageCards: Story = {
   parameters: { grammar: { catalog: true } },
     render: () => (
         <div style={{ display: "grid", gap: "0.75rem", maxWidth: "64rem" }}>
             <G.MessageBubble author="Maria" meta="09:12" avatar={<G.Avatar name="Maria" size="md" />} body="Can you check the order for table 4?" />
-            <G.MessageCard
+            <G.MessageBubble
+                content="card"
                 author="Agent"
-                avatar={<G.Avatar name="Agent" size="md" />}
-                title="Order #1042 awaiting approval"
-                chip={<G.Badge tone="warning">Pending</G.Badge>}
-                body="The customer booked table 4 at 19:30; the kitchen needs the new time before the first dish."
-                actions={actions}
                 meta="Sales · 04:38"
+                avatar={<G.Avatar name="Agent" size="md" />}
+                body={
+                    <G.Stack gap="inline">
+                        <G.Cluster gap="inline" align="center"><G.Text role="label.item">Order #1042 awaiting approval</G.Text><G.Badge tone="warning">Pending</G.Badge></G.Cluster>
+                        <G.Text role="body">The customer booked table 4 at 19:30; the kitchen needs the new time before the first dish.</G.Text>
+                    </G.Stack>
+                }
+                keyboard={cardKeyboard}
             />
-            <G.MessageCard
+            <G.MessageBubble
+                content="card"
                 measure="wide"
                 author="Agent"
-                avatar={<G.Avatar name="Agent" size="md" />}
-                title="Table 4 booking"
-                chip={<G.Badge>New</G.Badge>}
-                details={[{ id: "time", term: "Time", description: "19:30" }, { id: "guests", term: "Guests", description: "4 people" }, { id: "owner", term: "Owner", description: "Maria" }]}
-                actions={actions}
                 meta="Sales · 04:40"
+                avatar={<G.Avatar name="Agent" size="md" />}
+                body={
+                    <G.Stack gap="inline">
+                        <G.Cluster gap="inline" align="center"><G.Text role="label.item">Table 4 booking</G.Text><G.Badge>New</G.Badge></G.Cluster>
+                        <G.DescriptionList items={[{ id: "time", term: "Time", description: "19:30" }, { id: "guests", term: "Guests", description: "4 people" }, { id: "owner", term: "Owner", description: "Maria" }]} />
+                    </G.Stack>
+                }
+                keyboard={cardKeyboard}
             />
         </div>
     ),
@@ -125,6 +137,15 @@ export const BubbleGrouping: Story = {
     ),
 }
 
+const actionLabels: G.MessageActionsLabels = {
+    react: "React",
+    reply: "Reply",
+    more: "More",
+    picker: "Reactions",
+    reactWith: (emoji) => `React with ${emoji}`,
+    allEmoji: "All emoji",
+}
+
 const ReactionsDemo = () => {
     const [reactions, setReactions] = useState<ReadonlyArray<G.MessageReaction>>([{ emoji: "❤️", count: 3, mine: 1 }, { emoji: "👍", count: 2, mine: false }])
     const react = (emoji: string) => setReactions((current) => {
@@ -134,14 +155,14 @@ const ReactionsDemo = () => {
     })
     return (
         <div style={{ display: "grid", gap: "2.5rem", maxWidth: "40rem", paddingBlock: "3rem" }}>
-            <G.MessageBubble author="Maria" avatar={<G.Avatar name="Maria" size="md" />} body="Hover (or long-press) for the toolbar; press the pill to add one more." reactions={reactions} onReact={react} onReply={noop} onShare={noop} />
-            <G.MessageBubble side="outgoing" body="Outgoing: the pill sits on the start corner." reactions={reactions} onReact={react} onReply={noop} />
-            <G.MessageCard author="Agent" avatar={<G.Avatar name="Agent" size="md" />} title="Order #1042" body="The same lifted card with the same pill." reactions={reactions} onReact={react} onShare={noop} />
+            <G.MessageBubble author="Maria" avatar={<G.Avatar name="Maria" size="md" />} body="Hover (or long-press) for MessageActions; press the pill to add one more." reactions={reactions} messageActions={{ labels: actionLabels, onReact: react, onReply: noop }} />
+            <G.MessageBubble side="outgoing" body="Outgoing: the pill sits on the start corner." reactions={reactions} messageActions={{ labels: actionLabels, onReact: react, onReply: noop }} />
+            <G.MessageBubble content="card" author="Agent" avatar={<G.Avatar name="Agent" size="md" />} body={<G.Stack gap="identity"><G.Text role="label.item">Order #1042</G.Text><G.Text role="body">The same card bubble with the same pill.</G.Text></G.Stack>} reactions={reactions} messageActions={{ labels: actionLabels, onReact: react }} />
         </div>
     )
 }
 
-/** ReactionBar (hover or long-press: six emoji, reply, share; arrow keys), ReactionPill (up to three emoji and the total; pressing adds the viewer's top reaction) and the burst. */
+/** MessageActions (hover or long-press: emoji picker, reply, menu), ReactionPill (up to three emoji and the total; pressing adds the viewer's top reaction) and the burst. */
 export const Reactions: Story = { render: () => <ReactionsDemo /> }
 
 const replyBody = (strip: ReactNode, words: string) => (
