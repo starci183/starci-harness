@@ -253,8 +253,8 @@ surface or the page canvas, bounded or searched, filtered or paged), a data tabl
 n rows have n-1 seams, separators are full bleed, and rows and captions share
 one content edge. A static row's description is one line, because the row is scanned; an option's description in
 a `ListBox` wraps, because it is read before picking, and a list clamps it only by `descriptionLines`. A table row
-with `href` is one link to its record; a column with `editor` hosts its field in the cell; `low`-priority columns
-fold into the first column as stacked secondary text on a narrow table. The leading slot follows the ramp, so a
+with `href` is one link to its record; a column with `editor` hosts its field in the cell; `isMultiline` marks a column whose cells hold wrapping prose sentences (cells wrap naturally and align to the top instead of truncating on one line); `low`-priority columns
+fold into the first column as stacked secondary text on a narrow table. Below 768 px (or inside a narrow container when `phone="cards"`), `DataTable` answers narrow widths through `phone`: `list` draws compact rows without column labels, `cards` draws each row as a card with its row-header column as the title and every remaining column stacked below with its column label (`<dl>`), and `table` keeps horizontal scroll with an optional `scrollHint` shown while the scroll region overflows. The leading slot follows the ramp, so a
 row's identity mark matches the controls beside it. A `ListRowData` title remains text; `href` turns that title into a
 native `Link`, whose `onFollow` reports navigation to its owning region. Without `href`, `onFollow` is unrepresentable.
 The title link and any row command or menu are separate targets, never nested. A row that opens something (`onPress`,
@@ -371,7 +371,10 @@ it differs from the unresolved-content `isLoading` geometry.
 An alert is feedback in the page; a toast is the same anatomy in the one region. The tone is a settled fact and
 is drawn as its soft pair: the row is the tone's soft tint at full strength and the glyph, title and description its soft foreground,
 with no shadow and no border, in every family. A negative tone is announced assertively, everything else politely. A toast with an action, or a
-negative one, stays until dismissed.
+negative one, stays until dismissed. With `kind="callout"` the band is a static contextual or editorial note (`role="note"`, not a live
+announcement) and omits the default status glyph unless `leading` is supplied; paired with `tone="accent"` (`--accent-soft` /
+`--accent-soft-foreground`) it serves brand callouts and context strips while meaning notices keep their meaning tones.
+A page heading kicker is passed as the `eyebrow?: string` data field on `PageHeader` (never a standalone `Eyebrow` component).
 
 ### Quote
 
@@ -593,6 +596,10 @@ Every upload is taken by the upload extension of the core grammar (`@starci/gram
 
 A chat with an assistant is the chat extension of the core grammar (`@starci/grammar/core/ext/chat`, `AiChatThread` over assistant-ui's headless primitives and its external store runtime), never assistant-ui or another chat library imported in an app and never a hand-built thread for an assistant. The library is imported only inside that extension; core never imports it; it is an optional peer dependency. The app owns the messages and the run; every part is Grammar: the chat frame on `--background`, the reader's turns neutral soft bubbles at the end side, an assistant turn plain markdown across a centred reading column, a tool call a folded row with its status mark, the proposed result a card whose approve is its one primary, and one bordered composer box, the core Textarea over a foot row with the hint and a send that turns into stop while an answer runs. Every word comes from the app's `labels`.
 
+### Demo choreography
+
+Choreographed product walkthroughs and Remotion reels use the optional demo extension of the core grammar (`@starci/grammar/core/ext/demo` and `@starci/grammar/core/ext/demo.css`, wrapped in `@layer starci-grammar-ext`): `DemoStage` (`width`, `height`, `label`, optional `camera`, `presence`, `isAmbientFloat`, `children`) and its parts (`DemoStageScene`, `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`). Core and Common never import it; apps that render product demos import the subpath entry and its sheet directly. Decorative overlays are `aria-hidden` and non-interactive, inactive scenes are `aria-hidden` and `inert`, and ambient float stops under reduced motion.
+
 ### Shell
 
 The shell is the frame of an app: one shell owns the bar, the navigation and the mobile drawer, and one owner
@@ -609,3 +616,9 @@ for `neutral`), with `accent` as the default for plan and feature lists and mean
 for factual status lists. `CheckList` accepts no `children` (`NoChildren`), no `className`, no `style` and no look props; it reads
 `SurfaceHostContext` (`useSurfaceHost`) and tightens its item gap automatically when seated inside a `SurfaceCard` (`data-grammar-in-surface`).
 `isLoading` preserves the ready item boxes under a shimmer (`SkeletonPlaceholder`) or draws three shimmer rows when no items are present yet.
+
+### ResizableSplitPane, Sticky Aside and Anchor Nav
+
+- **`ResizableSplitPane`** (frame): a two- or three-column workspace split (`leading?`, primary `children`, `trailing?`) with interactive pointer-capture and keyboard-accessible vertical separators (`role="separator"`, Arrow/Shift+Arrow/Home/End keys, clamped between `minWidth` and `maxWidth`).
+- **`PrimaryRailLayout` sticky aside (`isRailSticky`)**: pins the rail region at Common's sticky rail offset when laid out side by side and stacks naturally in reading order on narrow containers.
+- **`TableOfContents` anchor nav (`groups`, `count`, `footer`)**: supports flat `items` or named `groups` of anchors, an optional tabular `count` per item (such as FAQ group counts), and an optional `footer` slot (such as an article share row), with scroll-spy and `aria-current="location"` across both forms.

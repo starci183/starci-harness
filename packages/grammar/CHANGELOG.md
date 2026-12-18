@@ -2,6 +2,14 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.86 - 2026-12-18
+
+- Added `DataTable` phone cards, multiline prose cells and `scrollHint` fact prop (A19-14).
+- Added optional `@starci/grammar/core/ext/demo` extension (`DemoStage`, `DemoStageScene`, `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`) and `@starci/grammar/core/ext/demo.css` wrapped in `@layer starci-grammar-ext` (`A19-18`, `Q15=B`), keeping core/common free of demo choreography runtime and styles.
+- Added `ResizableSplitPane` (interactive pointer/keyboard drag split workspace), `PrimaryRailLayout isRailSticky`, and `TableOfContents` `groups`/`count`/`footer` support (`A19-08`).
+
+- Added `PageHeader eyebrow?: string` data field (Q04=B, replacing standalone `Eyebrow`) and `Alert kind="callout"` with Principle 6 accent tone separation and loading parity (A19-11).
+
 ## 0.64.84 - 2026-12-18
 
 - `LeadingNumber` and `Label` import before their declarations (R462 `HFS_IMPORTS_FIRST`); no behaviour change.
@@ -29,6 +37,7 @@ Versioned history starts at beta; earlier history is in git.
 - Wrapped all 9 `@starci/grammar/core/ext/graph` stylesheets in `@layer starci-grammar-ext`, scoped `[data-tile-tone]` under `.starci-graph`, moved `components-spacing.css` and the stray `@layer base` block into Grammar layers, and unified the `@layer` order declaration across `common/styles.css`, `core/theme.css`, and `offset-pop/theme.css`.
 
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
+
 ## 0.64.81 - 2026-12-18
 
 - Fixed the `IconTile` source comment: the corner is the round role (`--grammar-radius-round`), not the theme radius ramp. No rendering change; the `DNA-COMMON-ICON-TILE-ROUND` red over the `Graph/Step anatomy (rules 1-7)` stories was the DNA measure (the harness CLI), not a tile.

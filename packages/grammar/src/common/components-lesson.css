@@ -353,6 +353,49 @@
         line-height: var(--grammar-type-caption-line);
     }
 
+    .starci-core-toc-link:has(.starci-core-toc-count) {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-core-toc-count {
+        color: var(--muted);
+        font-size: var(--grammar-type-caption-size);
+        font-variant-numeric: tabular-nums;
+        line-height: var(--grammar-type-caption-line);
+    }
+
+    .starci-core-toc-groups {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+    }
+
+    .starci-core-toc-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-identity-gap);
+    }
+
+    .starci-core-toc-group-label {
+        margin: 0;
+        padding-inline-start: var(--grammar-row-gap);
+        color: var(--muted);
+        font-size: var(--grammar-type-label-group-size);
+        font-weight: var(--grammar-type-label-group-weight);
+        line-height: var(--grammar-type-label-group-line);
+    }
+
+    .starci-core-toc-footer {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-inline-gap);
+        padding-block-start: var(--grammar-row-gap);
+        border-block-start: var(--grammar-separator-edge);
+    }
+
     .starci-core-toc-note {
         margin: 0;
         padding-inline-start: var(--grammar-row-gap);

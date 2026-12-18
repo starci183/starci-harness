@@ -16,6 +16,12 @@ import { TablerAlertCircle, TablerAlertTriangle, TablerChevronRight, TablerCircl
 export type AlertUrgency = "polite" | "assertive"
 
 /**
+ * What the band is: `"notice"` (default) is a live status announcement (`role="status"` or `role="alert"`) with a tone glyph;
+ * `"callout"` is a static contextual or editorial note (`role="note"`, no live announcement, no default status glyph unless `leading` is supplied).
+ */
+export type AlertKind = "notice" | "callout"
+
+/**
  * What an Alert button does when pressed: a command (`onAction`) or a destination (`href`, an anchor: middle-click and copy-link work, as on a
  * Button with `href`). Exactly one of the two.
  */
@@ -65,8 +71,13 @@ type AlertBase = {
      */
     readonly form?: ReactNode
     /**
+     * What the band is: `"notice"` (default, a live status announcement) or `"callout"` (a static editorial or contextual note,
+     * `role="note"`, omitting the default status glyph unless `leading` is supplied).
+     */
+    readonly kind?: AlertKind
+    /**
      * How the banner is announced when it appears. Default: `assertive` (`role="alert"`) for a
-     * `negative` tone, `polite` (`role="status"`) for everything else.
+     * `negative` tone, `polite` (`role="status"`) for everything else. Ignored when `kind="callout"`.
      */
     readonly urgency?: AlertUrgency
     /**
@@ -152,7 +163,7 @@ const AlertGlyph = ({ meaning }: { readonly meaning: Exclude<PresentationState, 
 }
 
 const AlertInner = (props: AlertProps) => {
-    const { title, description, tone: readyTone = "informative", leading, action, secondaryAction, actions, form, urgency, isLoading = false } = props
+    const { title, description, tone: readyTone = "informative", kind = "notice", leading, action, secondaryAction, actions, form, urgency, isLoading = false } = props
     if (actions !== undefined && (action !== undefined || secondaryAction !== undefined) && process.env.NODE_ENV !== "production") {
         throw new Error("Alert `actions` (several equal actions) cannot stand beside `action` or `secondaryAction`: pass one or the other.")
     }
@@ -168,6 +179,8 @@ const AlertInner = (props: AlertProps) => {
     if (isDismissed) return null
 
     const resolvedUrgency = urgency ?? (meaning === "negative" ? "assertive" : "polite")
+    const isCallout = kind === "callout"
+    const roleAttr = isCallout ? "note" : resolvedUrgency === "assertive" ? "alert" : "status"
     const dismiss = () => {
         setIsDismissed(true)
         props.onDismiss?.()
@@ -178,20 +191,23 @@ const AlertInner = (props: AlertProps) => {
             data-tier="composite"
             data-component="Alert"
             data-grammar-tone={tone}
+            data-grammar-alert-kind={kind}
             {...(form === undefined ? {} : { "data-grammar-alert-form": "true" })}
             ref={custom.ref as never}
             {...custom.attrs}
-            data-urgency={resolvedUrgency}
+            {...(isCallout ? {} : { "data-urgency": resolvedUrgency })}
             data-contract="FEEDBACK-3"
-            {...(isLoading ? { "data-loading": "true", ...(ownsBusy ? {} : { "aria-busy": true }) } : { role: resolvedUrgency === "assertive" ? "alert" : "status" })}
+            {...(isLoading ? { "data-loading": "true", ...(ownsBusy ? {} : { "aria-busy": true }) } : { role: roleAttr })}
             status={vendorStatusFor(meaning)}
             className="starci-core-alert"
         >
-            {leading === undefined ? (
+            {leading !== undefined ? (
+                <span className="starci-core-alert-leading" data-grammar-alert-leading="true">{isLoading ? <SkeletonPlaceholder shape="block">{leading}</SkeletonPlaceholder> : leading}</span>
+            ) : isCallout ? null : (
                 <HeroAlert.Indicator className="starci-core-alert-indicator">
                     {meaning === "pending" ? <HeroSpinner aria-hidden="true" role="presentation" size="md" color="current" /> : <AlertGlyph meaning={meaning} />}
                 </HeroAlert.Indicator>
-            ) : <span className="starci-core-alert-leading" data-grammar-alert-leading="true">{isLoading ? <SkeletonPlaceholder shape="block">{leading}</SkeletonPlaceholder> : leading}</span>}
+            )}
             <HeroAlert.Content className="starci-core-alert-content">
                 <HeroAlert.Title className="starci-core-alert-title">{unseen(title)}</HeroAlert.Title>
                 {description === undefined ? null : (

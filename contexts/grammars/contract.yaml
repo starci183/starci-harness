@@ -332,13 +332,14 @@ roles:
     ui: ui/components/list-table.md
     renderers: [ListBox, DataTable]
     vendorParity: [list-box, table, checkbox, accordion]
-    slots: ["items: label, description, leading, trailing, href", "Section list trail: aligned (the rows' time, chip and command in shared columns, each row a subgrid)", "ListRowData actionsInert: the command, menu and control drawn as a picture (no pointer, no focus, not in the accessibility tree; a press over them reaches the row); the chevron-only end of a pressable row never takes a press", "ListRowData leading image: the subject's picture ringed by its activity or state plate", "ListRowData: string title; href links its title with optional Link.onFollow; without href, no onFollow", "ListRowData actionsAtRest: shown (default) or hidden (the command and menu drawn on hover, focus inside or an open menu, always under hover none; the box kept)", "columns: editor, priority", "rows: href", emptyContent]
+    slots: ["items: label, description, leading, trailing, href", "Section list trail: aligned (the rows' time, chip and command in shared columns, each row a subgrid)", "ListRowData actionsInert: the command, menu and control drawn as a picture (no pointer, no focus, not in the accessibility tree; a press over them reaches the row); the chevron-only end of a pressable row never takes a press", "ListRowData leading image: the subject's picture ringed by its activity or state plate", "ListRowData: string title; href links its title with optional Link.onFollow; without href, no onFollow", "ListRowData actionsAtRest: shown (default) or hidden (the command and menu drawn on hover, focus inside or an open menu, always under hover none; the box kept)", "columns: editor, priority, isMultiline (cells hold wrapping prose sentences)", "rows: href", "DataTable scrollHint (app-owned words shown under a sideways-scrolling table while it overflows)", emptyContent]
     variants:
       descriptionLines: { values: [wrap, 1, 2, 3], meaning: { wrap: the ListBox default, 1: the ListRow default }, chosenBy: app }
       leadingSize: { values: [sm, md, lg], chosenBy: app from the leading content }
       selectionIndicator: { values: [check, none], chosenBy: app }
       inset: { values: [default, panel], chosenBy: context }
       emphasis: { values: [unread], chosenBy: app from the fact (a ListBox item, and a ListRowData: strong title weight and an accent dot) }
+      phone: { values: [list, table, cards], meaning: { list: compact list items without column labels, table: horizontal-scrolling table with optional scrollHint, cards: labelled cards stacking each remaining column under its column heading }, chosenBy: app from the row content }
     sizes: leading slot sm/md/lg match the control ladder
     states: [hover, focus-visible, selected, disabled, loading (same rows at rest), empty]
     grammarMayChange: [row state paint, seam paint]
@@ -348,12 +349,13 @@ roles:
     ui: ui/components/toast-alert.md
     renderers: [Alert, Toaster, toastQueue, ToastStack, stackToast]
     vendorParity: [alert, spinner]
-    slots: [title, description, action, dismissLabel]
+    slots: [title, description, leading, action, secondaryAction, actions, form, dismissLabel]
     variants:
-      tone: { values: PresentationState, chosenBy: app from a settled fact }
+      tone: { values: "PresentationState | accent | CustomTone", chosenBy: "app from a settled fact; accent is brand-only (welcome, context strip, editorial callout) and never replaces meaning tones" }
+      kind: { values: [notice, callout], chosenBy: "app from the fact: notice (default) is a live status announcement; callout is a static contextual or editorial note (role=note, no default status glyph unless leading is passed)", default: notice }
       urgency: { values: [polite, assertive], chosenBy: tone }
     sizes: none
-    states: [persistent (action or negative), timed, paused on hover or focus]
+    states: [persistent (action or negative), timed, paused on hover or focus, callout (static note), isLoading]
     grammarMayChange: [tone paint, toast spacing]
     dna: [DNA-COMMON-ONE-TOASTER, DNA-COMMON-TOASTER-LIVE, DNA-COMMON-ONE-TOASTSTACK, DNA-COMMON-TOASTSTACK-IN-ROOT, DNA-COMMON-TOASTSTACK-TYPE, DNA-COMMON-ALERT-TONE-PAIR-INFORMATIVE, DNA-COMMON-TOAST-TONE-INFORMATIVE, DNA-COMMON-ALERT-TONE-PAIR-SUCCESS, DNA-COMMON-ALERT-TONE-PAIR-WARNING, DNA-COMMON-ALERT-TONE-PAIR-DANGER, DNA-COMMON-ALERT-TONE-PAIR-DEFAULT, DNA-COMMON-ALERT-TONE-PAIR-ACCENT, DNA-COMMON-RETRY-ONE-LOOK]
 
@@ -605,7 +607,7 @@ roles:
   - id: motion
     ui: ui/components/motion.md
     renderers: [Reveal, Marquee, CountUp, StickyStory]
-    vendorParity: []                              # no HeroUI part: four marketing-page pieces over the Grammar's own ramps
+    vendorParity: []                              # no HeroUI part: four motion pieces over the Grammar's own ramps; choreographed product demos live in optional core/ext/demo
     slots: ["Reveal: children, the one region (rise) or its direct children (stagger) that fade up on entering the viewport; finishBy, a vh, px or % length, the distance into the viewport by which the rise is done (an early finish for a band mostly on screen as it arrives)", "Marquee: label (the group's accessible name) and the items, drawn twice so the loop closes", "CountUp: value, locale, format (Intl.NumberFormat options), prefix, suffix", "StickyStory: label, steps (id, content, panel; two or more), stage (start or end)"]
     variants:
       kind: { values: [rise, stagger], chosenBy: "app by motion.choose.reveal: one region, or a set of peers that follow one another", default: rise, applies: Reveal }
@@ -743,6 +745,31 @@ roles:
     states: [ready, in-surface (reads SurfaceHostContext and tightens gap automatically inside a SurfaceCard), loading (skeleton parity on known items, or 3 shimmer rows when empty), empty (renders nothing)]
     grammarMayChange: [disc soft ground and ink through HeroUI tone tokens]
     dna: [DNA-COMMON-CHECKLIST-MARK-DISC]
+
+  - id: resizable-split-pane
+    ui: ui/components/layout.md
+    renderers: [ResizableSplitPane]
+    vendorParity: []
+    slots: ["children: primary flexible pane", "leading: optional start resizable pane config", "trailing: optional end resizable pane config", "onDraggingChange, label"]
+    variants: {}
+    sizes: "leading and trailing tracks clamped between minWidth and maxWidth; primary takes minmax(0, 1fr)"
+    states: [rest, dragging, keyboard-focused separator]
+    grammarMayChange: [separator hairline, hover/drag accent and focus ring through tokens]
+    dna: [DNA-COMMON-SPLIT-PANE-SEPARATOR]
+    lint: [starci-grammar/tier-props]
+
+  - id: sticky-aside-and-anchor-nav
+    ui: ui/components/layout.md
+    renderers: [PrimaryRailLayout, TableOfContents]
+    vendorParity: []
+    slots: ["PrimaryRailLayout: primary, rail, isRailSticky", "TableOfContents: title, items | groups, count per item, note, footer"]
+    variants:
+      isRailSticky: { values: [false, true], chosenBy: whether the rail stays pinned in view while the primary column scrolls }
+      kind: { values: [rail, bar], chosenBy: desktop rail outline or compact mobile selector bar, default: rail }
+    sizes: "PrimaryRailLayout rail tracks from compact to wide; TableOfContents follows body and caption type roles"
+    states: [flow, sticky beside primary, stacked narrow, active anchor with aria-current="location"]
+    grammarMayChange: [separator, active indicator and muted ink through tokens]
+    dna: [DNA-COMMON-PRIMARY-RAIL-STICKY, DNA-COMMON-TOC-ACTIVE-LOCATION]
     lint: [starci-grammar/tier-props]
 
 # The DNA: every constraint a grammar keeps, each one law with the measurement a DNA gate performs on a render.
@@ -1885,6 +1912,16 @@ mustKeep:
       law: "A ProductFrame uses the Common surface corner radius."
       measure: { kind: style, select: '[data-component="ProductFrame"]', metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-surface } }
       owner: contract roles.product-frame
+    - id: DNA-COMMON-DEMO-STAGE-FLOAT-REDUCED-STATIC
+      role: motion
+      law: "Under reduced motion a DemoStage or DemoStageScene with float motion (@starci/grammar/core/ext/demo) runs no ambient animation."
+      measure: { kind: style, context: { reducedMotion: reduce }, select: '[data-component="DemoStageScene"][data-grammar-demo-stage-motion="float"]', metric: animation-name, op: "=", value: none }
+      owner: core/ext/demo
+    - id: DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE
+      role: motion
+      law: "Decorative DemoStage choreography overlays (spotlight, pointer, beam in @starci/grammar/core/ext/demo) are aria-hidden and non-interactive."
+      measure: { kind: attr, select: ':is([data-component="DemoStageSpotlight"],[data-component="DemoStagePointer"],[data-component="DemoStageBeam"])', metric: aria-hidden, op: "=", value: "true" }
+      owner: core/ext/demo
     - id: DNA-COMMON-CHAT-SURFACES
       role: pane-grid
       law: "Every chat thread (the ChatFrame thread: team chat, an agent's chat, an inbox thread, the assistant) stands on the one white ground --background (which is --surface); it meets the header line above and the footer line below edge to edge."
@@ -2281,6 +2318,31 @@ mustKeep:
       law: "Every CheckList item leads with a round 20px mark disc (--grammar-tile-item-size, --grammar-radius-round) holding a Heroicons outline glyph through Icon (HeroCheck when included, HeroMinus when excluded), painted via --<tone>-soft and --<tone>-soft-foreground (or --default / --muted for neutral)."
       measure: { kind: style, select: '[data-component="CheckList"] .starci-core-checklist-mark', checks: [{ metric: width, op: "=", value: { token: --grammar-tile-item-size } }, { metric: height, op: "=", value: { token: --grammar-tile-item-size } }, { metric: border-radius, op: "=", value: "50%" }] }
       owner: grammars/contract.md
+
+    - id: DNA-COMMON-SPLIT-PANE-SEPARATOR
+      role: resizable-split-pane
+      law: "Each resize handle in ResizableSplitPane is a focusable vertical ARIA separator carrying aria-label, aria-valuenow, aria-valuemin and aria-valuemax."
+      measure:
+        kind: style
+        select: '[data-component="ResizableSplitPane"] [role="separator"]'
+        checks: [{ metric: cursor, op: "=", value: col-resize }]
+      owner: ui/components/layout.md
+    - id: DNA-COMMON-PRIMARY-RAIL-STICKY
+      role: sticky-aside-and-anchor-nav
+      law: "PrimaryRailLayout with isRailSticky pins the rail region in view while side by side and flows normally when stacked in one column."
+      measure:
+        kind: style
+        select: '[data-component="PrimaryRailLayout"] [data-grammar-layout-rail-sticky="true"] > .starci-core-rail-region'
+        checks: [{ metric: position, op: "=", value: sticky }]
+      owner: ui/components/layout.md
+    - id: DNA-COMMON-TOC-ACTIVE-LOCATION
+      role: sticky-aside-and-anchor-nav
+      law: "TableOfContents marks the active section link with aria-current=\"location\" across both flat items and grouped anchor lists."
+      measure:
+        kind: style
+        select: '[data-component="TableOfContents"] [data-grammar-toc-active="true"]'
+        checks: [{ metric: text-decoration-line, op: "=", value: none }]
+      owner: ui/components/layout.md
   core:
     - id: DNA-CORE-PAGE-HEADER-HAIRLINE
       role: page

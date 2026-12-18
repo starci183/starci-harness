@@ -130,6 +130,7 @@ relationship is a different shape.
 | Object actions | An object card has its ways onward | The card's one `actions` band at its foot, under its hairline |
 | Neutral summary band | A region states a measure before its evidence | The first band on the secondary surface; it is a summary, never a verdict. It takes a state colour only for a proven outcome |
 | Art is a band | Generated imagery belongs to a surface | Its own full-bleed band, the asset's ratio kept, no inset frame; decorative art is `aria-hidden` |
+| Page eyebrow and brand callout | A page heading opens with a topic pill, or a form/editorial section carries a non-live brand context band | `PageHeader eyebrow` (data field styled in `PageHeader`'s own CSS section, no standalone `Eyebrow` component) for the pill kicker above a page heading; `Alert kind="callout" tone="accent"` (`role="note"`, `--accent-soft` / `--accent-soft-foreground`) for brand callouts, keeping meaning tones for status notices |
 | Title and one supporting line | A row, cell or surface names a thing | Title, then one muted qualifying line, stacked at the tightest gap by `Stack gap="identity"` |
 | Pending is the same tree | Data is loading | The finished tree at rest: same sections, cards and row count, skeleton on every owner, never a spinner; an action that must not fire yet is disabled, not removed |
 | One emphasised card | Peers share a view and one is recommended or chosen | `emphasis="accent"` on that one card only, with the reason in words; the peers keep the same props, so the difference reads as rank |
@@ -138,6 +139,7 @@ relationship is a different shape.
 | The site's request form | A public site page asks the visitor to write in (contact, sign-up, quote) | A card whose one content is the `Form` with its `Button type="submit"`, beside the pitch (CARD-OBJECT case-2); in the console a form stands flat |
 | Single-column form | A step asks for input | `Form`, fields in one column, the status sentence, one commit; secondary ways onward follow as text actions, never a second commit |
 | Check-bullet list | A plan, feature set, rule list or fit/no-fit comparison states included or excluded points | `CheckList` (`<ul>`/`<li>` with a required round 20px Heroicons check or minus disc per item, typed `items` and `tone`, automatically tightening its gap inside a `SurfaceCard` via surface context; never a `Stack` of hand-aligned icons or Unicode ticks) |
+| Prose or comparison table | A table carries wrapping sentences or folds into labelled cards on a phone | `DataTable` with `isMultiline` on prose columns, `phone="cards"` for labelled phone cards, or `phone="table"` with `scrollHint` when a matrix keeps its columns and scrolls sideways |
 
 ## Playbook shapes
 
@@ -170,6 +172,12 @@ from all three is asked, not invented.
 | Documentation or long-form reading page | `DocsFrame` with `children` as the article and optional `navigation` (contents rail) and `aside` (on-this-page outline); narrative copy beside a wider media or summary showcase uses `Grid kind="pair" relation="narrative-media"` |
 
 A grammar file lists only the shapes it composes differently.
+
+## ResizableSplitPane, Sticky Aside and Anchor Nav
+
+- **`ResizableSplitPane`** (`src/core/frame/ResizableSplitPane/index.tsx`, `src/common/components-split-pane.css`): owns two- and three-pane drag-resized workspace splits (`leading?`, primary `children`, `trailing?`). Each resizable pane provides a focusable vertical `role="separator"` handle with pointer capture, rAF coalescing and Arrow/Home/End keyboard resizing; paint and focus rings read Common tokens only.
+- **`PrimaryRailLayout isRailSticky`** (`src/core/frame/PrimaryRailLayout/index.tsx`): pins `.starci-core-rail-region` at `var(--starci-core-rail-offset, var(--starci-core-band-offset))` inside the wide container query so sticky asides work on both leading and trailing rails without app CSS.
+- **`TableOfContents`** (`src/core/composite/TableOfContents/index.tsx`, `src/common/components-lesson.css`): accepts either flat `items` or grouped `groups` (`TableOfContentsGroup[]`), optional per-item `count` in tabular figures, and an optional `footer` slot under the outline.
 
 ## Lint
 

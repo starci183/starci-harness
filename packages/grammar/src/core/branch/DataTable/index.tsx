@@ -46,6 +46,11 @@ export type DataTableColumn<Row extends DataTableRow = DataTableRow> = {
     readonly minWidth?: number
     /** One line with an ellipsis, the full text in the cell's `title` (a tooltip). For a text column; usually the `fill` one. */
     readonly truncate?: boolean
+    /**
+     * The column holds multi-line prose or sentences rather than single-line tokens: cells wrap naturally inside the column and align to the top,
+     * instead of truncating on one line. Default false.
+     */
+    readonly isMultiline?: boolean
     /** The column leaves the table under this width: `"tablet"` (768) or `"desktop"` (1280). */
     readonly hideBelow?: "tablet" | "desktop"
 }
@@ -161,10 +166,16 @@ export type DataTableProps<Row extends DataTableRow> = NoChildren & DataTableRow
     /** Names this table's remembered column widths. Defaults to `label`. */
     readonly id?: string
     /**
-     * Under 768 px: `list` draws each row as a list item (the first column its title, the other columns one muted line of values), with no horizontal scroll; `table` keeps the table.
+     * Under 768 px (or when a `cards` table sits in a narrower container): `list` draws each row as a list item (the first column its title, the other columns one muted line of values),
+     * `cards` draws each row as a card whose first column is the title and every remaining column stacks below with its column label, with no horizontal scroll; `table` keeps the table.
      * Default `list` for a table of three or more columns, `table` otherwise.
      */
-    readonly phone?: "list" | "table"
+    readonly phone?: "list" | "table" | "cards"
+    /**
+     * App-owned words shown under a sideways-scrolling table while the scroll region overflows horizontally (e.g. "Swipe sideways to see more columns").
+     * Hidden when the table fits its container, is loading, failed, empty, or rendered as a phone list or cards.
+     */
+    readonly scrollHint?: string
     /**
      * The table fills the height its host gives it (a cell of a stretched grid, a `Section fill`): the white body grows to the frame's foot and the `footer` sticks to the bottom.
      * Default false: the table is as tall as its rows.
@@ -250,18 +261,22 @@ const widthOf = <Row extends DataTableRow>(column: DataTableColumn<Row>, columns
     if (column.width !== undefined) return column.width
     // A numeric column fits its content whatever the other columns say (0.37.5): it never wraps and never shrinks below its figure.
     if (column.isNumeric === true) return "fit"
+    // A multiline prose column fills available width so sentences wrap naturally instead of forcing nowrap.
+    if (column.isMultiline === true) return "fill"
     // SHORT COLUMNS NEVER WRAP (owner law, 0.37.9): every column that is not the fill column is `fit` (nowrap, as wide as its content); the one fill column takes the rest and truncates.
     if (columns.some((other) => other.width === "fill")) return "fit"
     const flexible = columns.find((other) => other.width === undefined && other.isNumeric !== true && other.isLabelHidden !== true)
     return flexible?.id === column.id ? "fill" : "fit"
 }
 
-/** A fill column truncates (one line, an ellipsis) unless it says `truncate={false}`; any other column states its own `truncate`. */
-const truncates = (width: DataTableColumnWidth | undefined, column: { readonly truncate?: boolean | undefined }): boolean => column.truncate ?? width === "fill"
+/** A fill column truncates (one line, an ellipsis) unless it says `truncate={false}` or `isMultiline`; any other column states its own `truncate`. */
+const truncates = (width: DataTableColumnWidth | undefined, column: { readonly truncate?: boolean | undefined; readonly isMultiline?: boolean | undefined }): boolean =>
+    column.isMultiline === true ? false : (column.truncate ?? width === "fill")
 
-const widthAttrs = (width: DataTableColumnWidth | undefined, column: { readonly minWidth?: number | undefined; readonly truncate?: boolean | undefined }) => ({
+const widthAttrs = (width: DataTableColumnWidth | undefined, column: { readonly minWidth?: number | undefined; readonly truncate?: boolean | undefined; readonly isMultiline?: boolean | undefined }) => ({
     ...(width === undefined ? {} : { "data-grammar-table-width": typeof width === "number" ? "fixed" : width }),
     ...(truncates(width, column) ? { "data-grammar-table-truncate": "true" } : {}),
+    ...(column.isMultiline === true ? { "data-grammar-table-multiline": "true" } : {}),
     ...(typeof width === "number" || column.minWidth !== undefined
         ? { style: { ...(typeof width === "number" ? { "--starci-core-col-width": `${width}px` } : {}), ...(column.minWidth === undefined ? {} : { "--starci-core-col-min": `${column.minWidth}px` }) } as CSSProperties }
         : {}),
@@ -405,6 +420,7 @@ export const DataTable = <Row extends DataTableRow>({
     resizable = false,
     id: tableId,
     phone,
+    scrollHint,
     fill = false,
     totals,
     selectedCountLabel,
@@ -419,7 +435,11 @@ export const DataTable = <Row extends DataTableRow>({
     const belowTablet = useViewportBelow(BELOW_PX.tablet)
     const belowDesktop = useViewportBelow(BELOW_PX.desktop)
     const available = columns.filter((column) => !((column.hideBelow === "tablet" && belowTablet) || (column.hideBelow === "desktop" && belowDesktop)))
-    const isList = belowTablet && (phone ?? (available.length >= 3 ? "list" : "table")) === "list" && !columns.some((column) => column.editor !== undefined)
+    const hasEditors = columns.some((column) => column.editor !== undefined)
+    const phoneMode = phone ?? (available.length >= 3 ? "list" : "table")
+    const isList = belowTablet && phoneMode === "list" && !hasEditors
+    const isCards = (belowTablet || (width !== null && width < BELOW_PX.phone)) && phoneMode === "cards" && !hasEditors
+    const isStacked = isList || isCards
     useEffect(() => {
         const element = scrollRef.current
         if (element === null) return
@@ -433,7 +453,7 @@ export const DataTable = <Row extends DataTableRow>({
         observer.observe(element)
         if (element.firstElementChild !== null) observer.observe(element.firstElementChild)
         return () => observer.disconnect()
-    }, [isList])
+    }, [isList, isCards])
     const hasHigh = available.some((column) => column.priority !== "low")
     const narrow = hasHigh && width !== null && width < collapseBelow
     const collapsed = narrow ? available.filter((column) => column.priority === "low") : []
@@ -453,7 +473,6 @@ export const DataTable = <Row extends DataTableRow>({
     }
     const rowHeaderId = shown.find((column) => column.isRowHeader)?.id ?? shown[0]?.id
     const hostColumnId = rowHeaderId
-    const hasEditors = columns.some((column) => column.editor !== undefined)
     const renderBody = (row: Row, column: DataTableColumn<Row>): ReactNode => column.editor === undefined
         ? truncates(widthOf(column, shown), column) ? <TruncateBox>{renderCell(row, column.id)}</TruncateBox> : renderCell(row, column.id)
         : <EditorHost>{column.editor(row)}</EditorHost>
@@ -661,8 +680,10 @@ export const DataTable = <Row extends DataTableRow>({
     )
     // Under 768 px a table of three or more columns is a list: the first column the title, the others one muted line of values.
     const [titleColumn, ...otherColumns] = shown
-    // Selection on a phone list (0.46.2): a long press on a row selects it, a press toggles while anything is selected, every row holds a real checkbox for the keyboard and assistive technology.
-    const selectableList = isList && selectionMode !== "none" && !isLoading && !failed
+    const cardTitleColumn = available.find((column) => column.isRowHeader) ?? available[0]
+    const cardOtherColumns = available.filter((column) => column.id !== cardTitleColumn?.id)
+    // Selection on a phone list or cards (0.46.2): a long press on a row selects it, a press toggles while anything is selected, every row holds a real checkbox for the keyboard and assistive technology.
+    const selectableList = isStacked && selectionMode !== "none" && !isLoading && !failed
     const selectedCount = selection === "all" ? rows.length : selection.length
     const selecting = selectableList && selectedCount > 0
     const commitSelection = (ids: ReadonlyArray<string>) => {
@@ -782,6 +803,81 @@ export const DataTable = <Row extends DataTableRow>({
             ) : null}
         </div>
     )
+    const cardRow = (row: Row) => {
+        const title = cardTitleColumn === undefined ? null : renderCell(row, cardTitleColumn.id)
+        const pressKeys = row.href !== undefined ? {} : { tabIndex: 0, onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); onRowAction?.(row.id) } } }
+        return (
+            <div
+                key={row.id}
+                role="listitem"
+                className="starci-core-data-table-card"
+                data-grammar-table-card="true"
+                data-grammar-selected={selectionMode !== "none" && isRowSelected(row.id) ? "true" : "false"}
+                data-grammar-table-row-pressable={onRowAction !== undefined || row.href !== undefined || selecting ? "true" : "false"}
+                data-grammar-table-row-link={row.href === undefined ? "false" : "true"}
+                {...(selectableList ? { "data-grammar-table-row-selectable": "true" } : {})}
+                {...(row.edgeTone === undefined ? {} : { "data-edge-tone": row.edgeTone })}
+                {...(row.groundTone === undefined ? {} : { "data-ground-tone": row.groundTone })}
+                {...(onRowAction === undefined ? {} : { onClick: () => onRowAction(row.id), ...pressKeys })}
+                {...selectionHandlers(row)}
+            >
+                <div className="starci-core-data-table-card-title" {...(selectableList ? { "data-grammar-list-select-host": "true" } : {})}>
+                    {selectableList ? (
+                        <label className="starci-core-data-table-list-select" data-grammar-list-select="true" onClick={(event) => event.stopPropagation()}>
+                            <input type="checkbox" checked={isRowSelected(row.id)} onChange={() => toggleRow(row.id)} aria-label={selectRowLabel?.(row) ?? row.id} />
+                            <span className="starci-core-data-table-list-mark" aria-hidden="true">
+                                <svg viewBox="0 0 20 20" focusable="false"><path d="M5 10.5 8.25 14 15 6.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></svg>
+                            </span>
+                        </label>
+                    ) : null}
+                    {row.href === undefined ? title : (
+                        <HeroLink
+                            className="starci-core-link starci-core-data-table-list-link"
+                            data-grammar-link-content="text"
+                            data-grammar-link-variant="plain"
+                            data-grammar-table-row-anchor="true"
+                            href={row.href}
+                        >
+                            {title}
+                        </HeroLink>
+                    )}
+                </div>
+                {cardOtherColumns.length === 0 ? null : (
+                    <dl className="starci-core-data-table-card-fields">
+                        {cardOtherColumns.map((column) => (
+                            <div key={column.id} className="starci-core-data-table-card-field" data-grammar-table-column-id={column.id}>
+                                <dt className={column.isLabelHidden === true ? "starci-core-visually-hidden" : "starci-core-data-table-card-label"}>{column.label}</dt>
+                                <dd className="starci-core-data-table-card-value" {...(column.isNumeric === true ? { "data-grammar-table-numeric": "true" } : {})}>{renderCell(row, column.id)}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                )}
+            </div>
+        )
+    }
+    const cardsBody = (
+        <div ref={scrollRef} className="starci-core-data-table-cards" role="list" aria-label={label} aria-busy={isLoading || undefined} data-grammar-table-state={state} {...(selectableList ? { "data-grammar-selecting": selecting ? "true" : "false" } : {})}>
+            {isLoading ? skeletonRows.map((row) => <div key={row.id} role="listitem" className="starci-core-data-table-card" data-grammar-table-card="true" data-grammar-skeleton="true"><Skeleton shape="text" /><Skeleton shape="text" /></div>) : null}
+            {failed ? <div className="starci-core-data-table-placeholder" data-grammar-table-error="true"><ErrorView error={error} /></div> : null}
+            {!isLoading && !failed && rows.length === 0 ? <div className="starci-core-data-table-placeholder" data-contract="STATE-3" data-grammar-table-empty="true">{emptyContent}</div> : null}
+            {entries.map(({ group, row }) => group !== undefined
+                ? <div key={`group-${group.id}`} role="presentation" className="starci-core-data-table-list-group"><span>{group.label}</span>{group.fact === undefined ? null : <span>{group.fact}</span>}</div>
+                : row === undefined ? null : cardRow(row))}
+            {showTotals ? (
+                <div role="listitem" className="starci-core-data-table-card starci-core-data-table-card-totals" data-grammar-table-card="true" data-grammar-table-totals="true">
+                    <div className="starci-core-data-table-card-title">{totals.label}</div>
+                    <dl className="starci-core-data-table-card-fields">
+                        {cardOtherColumns.filter((column) => totals.values[column.id] !== undefined).map((column) => (
+                            <div key={column.id} className="starci-core-data-table-card-field" data-grammar-table-column-id={column.id}>
+                                <dt className={column.isLabelHidden === true ? "starci-core-visually-hidden" : "starci-core-data-table-card-label"}>{column.label}</dt>
+                                <dd className="starci-core-data-table-card-value" data-grammar-table-numeric="true">{totals.values[column.id]}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </div>
+            ) : null}
+        </div>
+    )
     const selectionStatus = selectableList && selectedCountLabel !== undefined
         ? <span className="starci-core-visually-hidden" role="status" aria-live="polite">{selecting ? selectedCountLabel(selectedCount) : ""}</span>
         : null
@@ -801,11 +897,15 @@ export const DataTable = <Row extends DataTableRow>({
             data-grammar-table-sized={hasSizes ? "true" : "false"}
             data-grammar-table-resizable={resizable ? "true" : "false"}
             data-grammar-table-list={isList ? "true" : "false"}
+            data-grammar-table-cards={isCards ? "true" : "false"}
             data-grammar-table-fill={fill ? "true" : "false"}
         >
-            {isList ? listBody : <HeroTable.ScrollContainer ref={scrollRef} className="starci-core-data-table-scroll" data-contract="LAYOUT-3" data-grammar-table-scroll="true" {...(overflows ? { tabIndex: 0, role: "region", "aria-label": label, "data-grammar-table-overflows": "true" } : {})} style={scrollStyle} onKeyDownCapture={onCellKeyDown}>
+            {isList ? listBody : isCards ? cardsBody : <HeroTable.ScrollContainer ref={scrollRef} className="starci-core-data-table-scroll" data-contract="LAYOUT-3" data-grammar-table-scroll="true" {...(overflows ? { tabIndex: 0, role: "region", "aria-label": label, "data-grammar-table-overflows": "true" } : {})} style={scrollStyle} onKeyDownCapture={onCellKeyDown}>
                 {resizable ? <HeroTable.ResizableContainer onResizeEnd={onResizeEnd}>{content}</HeroTable.ResizableContainer> : content}
             </HeroTable.ScrollContainer>}
+            {scrollHint !== undefined && !isStacked && !isLoading && !failed && rows.length > 0 && overflows ? (
+                <p className="starci-core-data-table-scroll-hint" data-grammar-table-scroll-hint="true">{scrollHint}</p>
+            ) : null}
             {selectionStatus}
             {footer === undefined || isLoading || failed ? null : <HeroTable.Footer className="starci-core-data-table-footer" data-grammar-table-footer="true">{footer}</HeroTable.Footer>}
         </HeroTable>

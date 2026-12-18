@@ -58,6 +58,8 @@ export const isTabTuple = (tabs: PageHeaderTabs | TabRows): tabs is TabRows => A
 export type PageHeaderProps = PageHeaderTabRows & {
     /** The page heading, the document's one `h1` (FONT-4). */
     readonly title: ReactNode
+    /** Optional short topic/category pill kicker above the page heading, led by the brand accent dot (Q04=B). */
+    readonly eyebrow?: string
     /** `id` of the `h1`, for a region `aria-labelledby` that names the page by its heading. */
     readonly titleId?: string
     /** `title` draws the page title at the middle 24px step (a lobby or first-run head); the default is the standard page title. */
@@ -113,6 +115,7 @@ const slot = (content: ReactNode, isLoading: boolean, shape: "text" | "block" = 
  */
 export const PageHeader = ({
     title,
+    eyebrow,
     titleId,
     titleScale = "standard",
     breadcrumbs,
@@ -161,6 +164,18 @@ export const PageHeader = ({
                     <div className="starci-core-page-header-lead" data-contract="GAP-3">
                         {mark === undefined ? null : <div className="starci-core-page-header-mark" aria-hidden={isLoading || undefined}>{slot(mark, isLoading, "block")}</div>}
                         <div className="starci-core-page-header-copy" data-contract="GAP-1">
+                            {eyebrow === undefined ? null : (
+                                <div className="starci-core-page-header-eyebrow" data-grammar-page-header-eyebrow="true" aria-hidden={isLoading || undefined}>
+                                    {slot(
+                                        <span className="starci-core-page-header-eyebrow-pill">
+                                            <span className="starci-core-page-header-eyebrow-dot" aria-hidden="true" />
+                                            <span className="starci-core-page-header-eyebrow-label">{eyebrow}</span>
+                                        </span>,
+                                        isLoading,
+                                        "block",
+                                    )}
+                                </div>
+                            )}
                             <div className="starci-core-page-header-title-line" data-contract="GAP-2">
                                 <h1
                                     className="starci-core-section-title starci-core-page-header-title"

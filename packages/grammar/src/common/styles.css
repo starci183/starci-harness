@@ -34,6 +34,7 @@
 @import "./components-docs-frame.css";
 @import "./components-mobile.css";
 @import "./components-product-frame.css";
+@import "./components-split-pane.css";
 
 @layer starci-grammar-common {
     .grammar-common-root {
@@ -635,6 +636,50 @@
         gap: 0.25rem;
     }
 
+    .starci-core-page-header-eyebrow {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+    }
+
+    .starci-core-page-header-eyebrow-pill {
+        display: inline-flex;
+        max-inline-size: 100%;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        padding-block: var(--grammar-identity-gap);
+        padding-inline: var(--grammar-row-gap);
+        border: var(--grammar-seam-width) solid var(--border);
+        border-radius: var(--grammar-radius-pill);
+        background: var(--background);
+        color: var(--foreground);
+        font-size: var(--grammar-type-label-group-size);
+        font-weight: var(--grammar-type-label-group-weight);
+        line-height: var(--grammar-type-label-group-line);
+    }
+
+    .starci-core-page-header-eyebrow-dot {
+        inline-size: var(--starci-core-status-dot-size);
+        block-size: var(--starci-core-status-dot-size);
+        flex: none;
+        border-radius: var(--grammar-radius-round);
+        background: var(--accent);
+    }
+
+    .starci-core-page-header-eyebrow-label {
+        min-inline-size: 0;
+    }
+
+    @media (forced-colors: active) {
+        .starci-core-page-header-eyebrow-pill {
+            border-color: CanvasText;
+        }
+
+        .starci-core-page-header-eyebrow-dot {
+            background: Highlight;
+        }
+    }
+
     .starci-core-page-header-title-line,
     .starci-core-page-header-status,
     .starci-core-page-header-actions {
@@ -1229,6 +1274,11 @@
         .starci-core-primary-rail-layout[data-grammar-layout-rail="present"][data-grammar-layout-rail-position="leading"][data-grammar-layout-rail-width="medium"] { grid-template-columns: minmax(20rem, 22.5rem) minmax(0, 1fr); }
         .starci-core-primary-rail-layout[data-grammar-layout-rail="present"][data-grammar-layout-rail-position="leading"][data-grammar-layout-rail-width="wide"] { grid-template-columns: minmax(20rem, 24rem) minmax(0, 1fr); }
         .starci-core-primary-rail-layout[data-grammar-layout-rail-position="leading"] > .starci-core-rail-region { order: -1; }
+        .starci-core-primary-rail-layout[data-grammar-layout-rail-sticky="true"] > .starci-core-rail-region {
+            position: sticky;
+            inset-block-start: var(--starci-core-rail-offset, var(--starci-core-band-offset));
+            align-self: start;
+        }
     }
 
     .starci-core-primary-region,

@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from "react"
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react"
 import { withRegionInert } from "../../regionScope.js"
 import { Icon } from "../../leaf/Icon/index.js"
 import { glyphSource } from "../../leaf/Icon/glyphs.js"
@@ -13,12 +13,23 @@ export type TableOfContentsItem = {
     readonly label: string
     /** A short lead before the label (a time in the story, `23:58`), in tabular figures; absent when the section has none. */
     readonly meta?: string
+    /** Optional item count for the section (e.g. number of FAQ questions in a group), drawn in tabular figures at the end. */
+    readonly count?: number
 }
 
-export type TableOfContentsProps = NoChildren & {
+/** One named group of anchor links inside a grouped `TableOfContents`. */
+export type TableOfContentsGroup = {
+    readonly label: string
+    readonly items: readonly TableOfContentsItem[]
+}
+
+type TableOfContentsEntries =
+    | { readonly items: readonly TableOfContentsItem[]; readonly groups?: never }
+    | { readonly groups: readonly TableOfContentsGroup[]; readonly items?: never }
+
+export type TableOfContentsProps = NoChildren & TableOfContentsEntries & {
     /** The outline's heading ("In this part"); also its landmark name. */
     readonly title: string
-    readonly items: readonly TableOfContentsItem[]
     /**
      * The height (px) of what stays pinned over the page's top (a sticky bar): the outline sticks under it, a section counts as reached
      * when its top passes it, and a jump lands its heading just under it. Default 0.
@@ -36,6 +47,8 @@ export type TableOfContentsProps = NoChildren & {
     readonly note?: string
     /** The bar's line over the section in view, given its place and the count ("Chapter 2/9"). Default "2/9". */
     readonly position?: (index: number, total: number) => string
+    /** Optional footer slot under the outline (such as an article share row). */
+    readonly footer?: ReactNode
 }
 
 /** The bar's default line over the section in view. */
@@ -53,19 +66,23 @@ const reachedSection = (items: readonly TableOfContentsItem[], offset: number): 
 
 /**
  * COMPOSITE - `TableOfContents`: the sticky outline of a long page (owner 2026-11-23, a lesson's "why" part). Its sections are links on a
- * quiet rail; the one in view (scroll spy, whatever element scrolls) is marked on the rail in the foreground and `aria-current`. A press
+ * quiet rail (flat `items` or named `groups`); the one in view (scroll spy, whatever element scrolls) is marked on the rail in the foreground and `aria-current`. A press
  * jumps to the section (smoothly unless the reader asks for reduced motion), moves focus to it and updates the address hash. A section
- * may carry a short `meta` lead (a time). `kind="bar"` (0.58.0) is the same outline on a phone: one sticky selector naming the section in
+ * may carry a short `meta` lead (a time) or a trailing `count` (questions in a group), and the outline may carry a `footer` slot (e.g. a share row). `kind="bar"` (0.58.0) is the same outline on a phone: one sticky selector naming the section in
  * view, which opens the list.
  * Contract: A11Y-2 (a named navigation landmark), FOCUS-1, STATE-7 (controlled active section).
  */
-const TableOfContentsInner = ({ title, items, offset = 0, activeId, onActiveChange, kind = "rail", note, position = POSITION }: TableOfContentsProps) => {
-    const [ownActive, setOwnActive] = useState<string | undefined>(items[0]?.id)
+const TableOfContentsInner = ({ title, items, groups, offset = 0, activeId, onActiveChange, kind = "rail", note, position = POSITION, footer }: TableOfContentsProps) => {
+    const flatItems = useMemo(
+        () => (groups !== undefined ? groups.flatMap((group) => group.items) : (items ?? [])),
+        [groups, items],
+    )
+    const [ownActive, setOwnActive] = useState<string | undefined>(flatItems[0]?.id)
     const [isOpen, setOpen] = useState(false)
     const listId = useId()
     const active = activeId ?? ownActive
 
-    const last = useRef<string | undefined>(items[0]?.id)
+    const last = useRef<string | undefined>(flatItems[0]?.id)
     const settle = useCallback((id: string | undefined) => {
         if (id === undefined || id === last.current) return
         last.current = id
@@ -77,7 +94,7 @@ const TableOfContentsInner = ({ title, items, offset = 0, activeId, onActiveChan
         let frame = 0
         const update = () => {
             cancelAnimationFrame(frame)
-            frame = requestAnimationFrame(() => settle(reachedSection(items, offset)))
+            frame = requestAnimationFrame(() => settle(reachedSection(flatItems, offset)))
         }
         update()
         // Capture catches the scroll of any container, not only the window's.
@@ -88,7 +105,7 @@ const TableOfContentsInner = ({ title, items, offset = 0, activeId, onActiveChan
             document.removeEventListener("scroll", update, { capture: true })
             window.removeEventListener("resize", update)
         }
-    }, [items, offset, settle])
+    }, [flatItems, offset, settle])
 
     const jump = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
         const target = document.getElementById(id)
@@ -104,25 +121,40 @@ const TableOfContentsInner = ({ title, items, offset = 0, activeId, onActiveChan
         settle(id)
     }
 
-    const list = (
-        <ol className="starci-core-toc-list" id={listId}>
-            {items.map((item) => (
-                <li key={item.id} className="starci-core-toc-item">
-                    <a
-                        className="starci-core-toc-link"
-                        href={`#${item.id}`}
-                        data-grammar-toc-active={active === item.id ? "true" : "false"}
-                        {...(active === item.id ? { "aria-current": "location" as const } : {})}
-                        onClick={(event) => jump(event, item.id)}
-                    >
-                        {item.meta === undefined || item.meta === "" ? null : <span className="starci-core-toc-meta">{item.meta}</span>}
-                        <span className="starci-core-toc-label">{item.label}</span>
-                    </a>
-                </li>
+    const renderItem = (item: TableOfContentsItem) => (
+        <li key={item.id} className="starci-core-toc-item">
+            <a
+                className="starci-core-toc-link"
+                href={`#${item.id}`}
+                data-grammar-toc-active={active === item.id ? "true" : "false"}
+                {...(active === item.id ? { "aria-current": "location" as const } : {})}
+                onClick={(event) => jump(event, item.id)}
+            >
+                {item.meta === undefined || item.meta === "" ? null : <span className="starci-core-toc-meta">{item.meta}</span>}
+                <span className="starci-core-toc-label">{item.label}</span>
+                {item.count === undefined ? null : <span className="starci-core-toc-count">{item.count}</span>}
+            </a>
+        </li>
+    )
+
+    const list = groups !== undefined ? (
+        <div className="starci-core-toc-groups" id={listId}>
+            {groups.map((group) => (
+                <div key={group.label} className="starci-core-toc-group">
+                    <p className="starci-core-toc-group-label">{group.label}</p>
+                    <ol className="starci-core-toc-list">
+                        {group.items.map(renderItem)}
+                    </ol>
+                </div>
             ))}
+        </div>
+    ) : (
+        <ol className="starci-core-toc-list" id={listId}>
+            {flatItems.map(renderItem)}
         </ol>
     )
     const noteLine = note === undefined || note === "" ? null : <p className="starci-core-toc-note">{note}</p>
+    const footerSlot = footer === undefined ? null : <div className="starci-core-toc-footer">{footer}</div>
     const shared = {
         className: "starci-core-toc",
         "data-component": "TableOfContents",
@@ -133,9 +165,9 @@ const TableOfContentsInner = ({ title, items, offset = 0, activeId, onActiveChan
     } as const
 
     if (kind === "bar") {
-        const index = Math.max(0, items.findIndex((item) => item.id === active))
-        const current = items[index]
-        const lead = [position(index + 1, items.length), current?.meta ?? ""].filter((part) => part !== "").join(" · ")
+        const index = Math.max(0, flatItems.findIndex((item) => item.id === active))
+        const current = flatItems[index]
+        const lead = [position(index + 1, flatItems.length), current?.meta ?? ""].filter((part) => part !== "").join(" · ")
         return (
             <nav {...shared} data-grammar-toc-kind="bar" data-grammar-toc-open={isOpen ? "true" : "false"}>
                 <button type="button" className="starci-core-toc-bar" aria-expanded={isOpen} aria-controls={listId} onClick={() => setOpen((open) => !open)}>
@@ -150,6 +182,7 @@ const TableOfContentsInner = ({ title, items, offset = 0, activeId, onActiveChan
                 <div className="starci-core-toc-bar-panel" hidden={!isOpen}>
                     {list}
                     {noteLine}
+                    {footerSlot}
                 </div>
             </nav>
         )
@@ -160,6 +193,7 @@ const TableOfContentsInner = ({ title, items, offset = 0, activeId, onActiveChan
             <p className="starci-core-toc-title" aria-hidden="true">{title}</p>
             {list}
             {noteLine}
+            {footerSlot}
         </nav>
     )
 }
