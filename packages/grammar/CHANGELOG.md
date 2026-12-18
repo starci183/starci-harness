@@ -41,6 +41,10 @@ Versioned history starts at beta; earlier history is in git.
 
 - Added `Section` `sectionRole` (`"content" | "callout" | "brand"`, with adjacent `"content"` bands alternating automatically in CSS under `Page chrome="document"`), `eyebrow?: string`, and sticky-header scroll clearance on `Section` `id` (`A19-17`, `Q10=B`, `Q04=B`), stories in Core & Offset Pop, and contract records.
 
+## 0.64.84 - 2026-12-18
+
+- `LeadingNumber` and `Label` import before their declarations (R462 `HFS_IMPORTS_FIRST`); no behaviour change.
+
 ## 0.64.83 - 2026-12-18
 
 - Moved the Button pill border-radius rule from `core/styles.css` into `common/styles.css` (Decision 3), deleted 5 dead CSS variables in `core/styles.css`, fixed `ramps.css` corner comments and `core/ext/markdown/styles.css` header drift, and updated `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE` to `--info-soft` / `--info-soft-foreground` (Decision 2) alongside the README accent-vs-meaning tones section.
