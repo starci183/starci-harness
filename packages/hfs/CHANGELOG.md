@@ -7,6 +7,7 @@ Versioned history starts at beta; earlier history is in git.
 - The bundled canon pins name `@starci/stylelint-canon@2.10.1` (`fragment-scope` refuses `@layer starci-*` and `@layer grammar-*` writes in app CSS).
 - The bundled canon pins name `@starci/stylelint-canon@2.10.1`.
 - Added (h-gx-a08-fast-gate-disables): diff-scoped lint in `app check --level dev` (changed TS/TSX, changed `fe/` CSS, plus `@starci/grammar` importers when Grammar is bumped), error-only lint gate (`--max-warnings=0`, no warn budget) in `app check` and `pre-commit`, HFS/CI disable grep gate refusing `eslint-disable`, `stylelint-disable`, `@ts-ignore`, `@ts-nocheck`, and `@ts-expect-error` in app source, and dropped the redundant `/* eslint-disable */` header from the GraphQL codegen template.
+- The bundled canon pins name `@starci/grammar@0.64.83`, `@starci/gallery@0.1.34`, `@starci/eslint-canon-fe@9.22.18` and `@starci/eslint-grammar-common@0.64.6`, the versions their folders hold.
 
 ## 6.18.11 - 2026-12-18
 
