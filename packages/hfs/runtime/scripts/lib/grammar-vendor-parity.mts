@@ -76,6 +76,10 @@ const finding = (rule: string, file: string, line: number, message: string): Par
 
 /** Accessibility adaptations of the user's input or display (forced colours, contrast, the touch target floor) are not restyles of the vendor look. */
 const ACCESSIBILITY_MEDIA = /forced-colors|prefers-contrast|pointer:\s*coarse/;
+/** Cascade-lock layers that freeze HeroUI's own measured defaults against Tailwind `!important` utilities. */
+const LOCK_LAYER = /^@layer\s+starci-grammar-lock(?:-|$)/;
+const IMPORTANT_SUFFIX = /\s*!important\s*$/i;
+const VAR_TOKEN_RE = /var\(\s*(--[a-z0-9-]+)\b/gi;
 const OVERRIDE_KINDS = ['slot', 'style', 'default', 'role'];
 const PARITY_MODES = ['strict', 'custom'];
 const overrideKey = (kind: string, target: string): string => `${kind}:${target}`;
@@ -268,6 +272,58 @@ function vendorDefaults(reference: Doc, part: string, family: string): Doc[] {
   });
 }
 
+/** Extract CSS custom property names and exact normalized values referenced by measured vendor declarations and `@apply` utilities. */
+function vendorMirrorTokens(vendorVal: readonly Doc[]): { tokens: Set<string>; exactValues: Set<string> } {
+  const tokens = new Set<string>();
+  const exactValues = new Set<string>();
+  for (const entry of vendorVal) {
+    for (const decl of entry.declarations ?? []) {
+      const normalized = String(decl.value ?? '').trim().replaceAll(/\s+/g, ' ');
+      if (normalized) exactValues.add(`${decl.property}:${normalized}`);
+      for (const match of normalized.matchAll(VAR_TOKEN_RE)) tokens.add(match[1]!.toLowerCase());
+    }
+    for (const rawUtil of entry.apply ?? []) {
+      const util = String(rawUtil).split(':').at(-1) ?? '';
+      if (util === 'outline-none') exactValues.add('outline:none');
+      else if (util === 'bg-transparent') exactValues.add('background-color:transparent');
+      else if (util === 'bg-field') tokens.add('--field-background');
+      else if (util.startsWith('bg-')) tokens.add(`--${util.slice(3)}`);
+      else if (util.startsWith('border-')) tokens.add(`--${util.slice(7)}`);
+      else if (util.startsWith('rounded-')) tokens.add(`--radius-${util.slice(8)}`);
+      else if (util.startsWith('shadow-')) {
+        const stem = util.slice(7);
+        tokens.add(`--${stem}-shadow`);
+        tokens.add(`--shadow-${stem}`);
+      } else if (/^text-(?:xs|sm|base|lg|xl|[2-9]xl)$/.test(util)) {
+        tokens.add(`--text-${util.slice(5)}`);
+      } else if (util.startsWith('text-')) {
+        tokens.add(`--${util.slice(5)}`);
+      }
+    }
+  }
+  return { tokens, exactValues };
+}
+
+/**
+ * True iff every declaration in `grammarVal` is an `!important` cascade lock whose stripped value
+ * mathematically mirrors the vendor's measured default in `vendorVal` (zero allowlists).
+ */
+function isVendorMirrorLock(
+  grammarVal: { apply: string[]; declarations: { property: string; value: string }[]; wraps: string[] },
+  vendorVal: readonly Doc[],
+): boolean {
+  if (grammarVal.apply.length > 0 || grammarVal.declarations.length === 0 || vendorVal.length === 0) return false;
+  const { tokens, exactValues } = vendorMirrorTokens(vendorVal);
+  return grammarVal.declarations.every(({ property, value }) => {
+    if (!IMPORTANT_SUFFIX.test(value)) return false;
+    const clean = value.replace(IMPORTANT_SUFFIX, '').trim().replaceAll(/\s+/g, ' ');
+    if (exactValues.has(`${property}:${clean}`)) return true;
+    const refs = [...clean.matchAll(VAR_TOKEN_RE)].map((match) => match[1]!.toLowerCase());
+    if (refs.length === 0) return false;
+    return refs.every((token) => tokens.has(token));
+  });
+}
+
 /** The paint families Grammar CSS repaints on a vendor part through a stamp of the subject compound, as style findings. */
 function styleFindings({ file, selector, families, stamps, references, allowed, rule, grammar }: { file: string; selector: string; families: readonly string[]; stamps: ReadonlyMap<string, readonly Stamp[]>; references: Record<string, Doc>; allowed: Allowed; rule: Doc; grammar: Doc }): StyleFinding[] {
   const found: StyleFinding[] = [];
@@ -275,6 +331,7 @@ function styleFindings({ file, selector, families, stamps, references, allowed, 
   const subjectClasses = selectorClasses(subject);
   const tokens = [...subjectClasses.map((cls) => `.${cls}`), ...selectorAttributes(subject).map((attribute) => `[${attribute.name}]`)];
   const seen = new Set<string>();
+  const inLockLayer = (rule.wraps ?? []).some((wrap: string) => LOCK_LAYER.test(wrap));
   for (const token of tokens) {
     const isAttr = token.startsWith('[');
     for (const entry of (stamps.get(token) ?? []).filter((candidate) => candidate.family === grammar.id)) {
@@ -284,10 +341,13 @@ function styleFindings({ file, selector, families, stamps, references, allowed, 
         const target = `${entry.name}.${entry.part}:${family}`;
         if (seen.has(target)) continue;
         seen.add(target);
+        const grammarVal = familyValue(rule, family);
+        const vendorVal = vendorDefaults(references[entry.dir], entry.part, family);
+        if (inLockLayer && isVendorMirrorLock(grammarVal, vendorVal)) continue;
         if (!allowed('style', target)) found.push({
           ...finding('style', file, 0, `${selector} restyles ${family} of HeroUI ${entry.name}.${entry.part}, which the vendor decides (stamp ${token} on ${entry.file}; override target style:${target})`),
           selector, part: `${entry.name}.${entry.part}`, property: family, wrapperRow: entry.file, family: grammar.id,
-          grammarValue: familyValue(rule, family), vendorDefault: vendorDefaults(references[entry.dir], entry.part, family),
+          grammarValue: grammarVal, vendorDefault: vendorVal,
         });
       }
     }

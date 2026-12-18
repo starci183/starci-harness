@@ -148,6 +148,55 @@ test('Grammar CSS keyed on a stamp of a vendor part may not repaint what the ven
   assert.deepEqual(rules(judge({ text, styles: sheet('[data-grammar-menu-item] { padding: 0; }'), wrapper: declared })), []);
 });
 
+test('lock-layer mirror declarations keep 100% parity strictness without wrappers.yaml bloat (A16-PARITY-01)', () => {
+  const text = fixture('dropdown-menu.at-b0a5d1f77.tsx.txt');
+  const sheet = (css: string) => [{ file: 'common/x.css', text: css }];
+
+  // 1. PASS: !important mirror of HeroUI's measured token (`rounded-2xl` -> `var(--radius-2xl)`) inside `@layer starci-grammar-lock`
+  assert.deepEqual(
+    judge({ text, styles: sheet('@layer starci-grammar-lock { [data-grammar-menu-item] { border-radius: var(--radius-2xl) !important; } }') }),
+    [],
+    '1. mirror lock of measured vendor token passes with 0 findings',
+  );
+
+  // 2. FAIL: non-mirror repaint inside `@layer starci-grammar-lock` still fires RED `style:`
+  assert.deepEqual(
+    rules(judge({ text, styles: sheet('@layer starci-grammar-lock { [data-grammar-menu-item] { border-radius: 4px !important; } }') })),
+    ['style'],
+    '2. non-mirror literal value inside lock layer is still red',
+  );
+
+  // 3. FAIL: missing `!important` inside `@layer starci-grammar-lock` is NOT a cascade lock -> RED `style:`
+  assert.deepEqual(
+    rules(judge({ text, styles: sheet('@layer starci-grammar-lock { [data-grammar-menu-item] { border-radius: var(--radius-2xl); } }') })),
+    ['style'],
+    '3. non-important declaration inside lock layer is still red',
+  );
+
+  // 4. FAIL (Trap 2): targeting a raw HeroUI vendor class inside `@layer starci-grammar-lock` still fires RED `slot:`
+  assert.deepEqual(
+    rules(judge({ text, styles: sheet('@layer starci-grammar-lock { .menu-item { border-radius: var(--radius-2xl) !important; } }') })),
+    ['slot'],
+    '4. lock layer never bypasses slot parity',
+  );
+
+  // 5. PASS: genuine deviation inside `@layer starci-grammar-lock` with pinned `wrappers.yaml` override consumes override (0 style, 0 stale)
+  const declaredDeviation = row({ overrides: [{ kind: 'style', target: 'Dropdown.Item:padding', reason: 'deliberate deviation test' }] });
+  assert.deepEqual(
+    judge({ text, styles: sheet('@layer starci-grammar-lock { [data-grammar-menu-item] { padding: 0 !important; } }'), wrapper: declaredDeviation }),
+    [],
+    '5. genuine deviation inside lock layer consumes its wrappers.yaml override with 0 stale',
+  );
+
+  // 6. FAIL: redundant `wrappers.yaml` override on a pure mirror lock fires RED `stale:`
+  const redundantOverride = row({ overrides: [{ kind: 'style', target: 'Dropdown.Item:radius', reason: 'redundant for pure mirror lock' }] });
+  assert.deepEqual(
+    rules(judge({ text, styles: sheet('@layer starci-grammar-lock { [data-grammar-menu-item] { border-radius: var(--radius-2xl) !important; } }'), wrapper: redundantOverride })),
+    ['stale'],
+    '6. redundant override on a pure mirror lock is caught as stale',
+  );
+});
+
 test('DNA arrangement never authorizes a paint override and canon entries belong in DNA', () => {
   const text = fixture('dropdown-menu.at-b0a5d1f77.tsx.txt');
   const styles = [{ file: 'common/x.css', text: '[data-grammar-menu-item] { padding: 0; }' }];
