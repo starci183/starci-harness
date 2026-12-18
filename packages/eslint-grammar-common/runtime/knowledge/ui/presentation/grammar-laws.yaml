@@ -106,7 +106,7 @@ rules:
         when: A message card offers replies to send
         assert: |-
           They are one flat list, `Section kind="list" layout="suggestions"`, a plain-text row per reply whose whole
-          row sends it, with a trailing chevron; the suggestion pills by the composer stay `Button size="sm"`.
+          row sends it, with a trailing chevron; the suggestion pills by the composer stay neutral `Button`s at the one control size.
       - id: case-3
         when: A chat is drawn on any page (the chat page, an inbox thread between a list and an aside, an agent's chat tab, an aside or a drawer)
         assert: |-
@@ -114,14 +114,15 @@ rules:
           whatever it stands on; it states no `surface`. The rest of the page stands on the same ground.
           The composer field stays white, the 1px lines between the zones stay, and every message in the frame is flat.
   - id: SUGGESTION-BUTTONS
-    title: Suggestions and quick replies are a Cluster of neutral sm Buttons
+    title: Suggestions and quick replies are a Cluster of neutral Buttons
     governs: Anything that suggests something to say or ask.
     cases:
       - id: case-1
         when: A suggestion, quick reply or empty-state shortcut is drawn
         assert: |-
-          It is a `Cluster gap="inline"` (with `label`) of neutral `Button size="sm"`, which every Button size draws as a
-          pill; a Link row, TagGroup, Badge or Chip is never a suggestion.
+          It is a `Cluster gap="inline"` (with `label`) of neutral `Button`s at the one control size (40; `size="sm"` is
+          deprecated per ONE-CONTROL-SIZE), which every Button draws as a pill; a Link row, TagGroup, Badge or Chip is never
+          a suggestion.
   - id: TABLE-CELL-TYPE
     title: Table and row cells take the row type sizes
     governs: Text inside a DataTable cell or a ListRow.

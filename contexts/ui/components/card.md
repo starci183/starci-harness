@@ -67,7 +67,7 @@ muted under the card; a free-standing muted `Text` directly above a card is the 
 
 
 ## Icons are outline (ICONS-OUTLINE)
-Never a filled or solid icon (lint `starci-grammar/outline-icons-only` refuses a solid icon-set import anywhere). An icon that stands alone as the mark of a row, card, empty state or graph step gets an icon tile (a soft-tone square with an outline icon);
+Never a filled or solid icon (lint `starci-grammar/outline-icons-only` refuses a solid icon-set import anywhere). An icon that stands alone as the mark of a row, card, empty state or graph step gets an icon tile (a round soft-tone disc with an outline icon);
 an icon inline with text (a status beside a label, a search field, a button start icon, a link arrow, meta) is a plain outline icon at text size with no tile. A status is a tone-coloured outline icon with no tile (check-circle success,
 x-circle danger, a spinner for running): the Stepper and the disclosure step marks follow it.
 

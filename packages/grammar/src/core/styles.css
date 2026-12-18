@@ -4,27 +4,12 @@
     /*
      * Core is a family of rules over the app's HeroUI tokens and declares none of them. Its default palette is
      * `./theme.css`, which an app may import or replace with its own values on `:root`, `.light` and `.dark`.
-     * What stays here is geometry and motion, which HeroUI has no token for, derived from the app's `--radius`.
+     * Common holds the shared structural base and universal component rules; Core holds only real core-family deltas.
      */
     .grammar-common-root[data-grammar-family="core"] {
-        --starci-core-page-inset: var(--grammar-page-inset);
-        --starci-core-region-gap: var(--grammar-region-gap);
-        --starci-core-section-gap: var(--grammar-section-gap);
-        --starci-core-inline-gap: var(--grammar-inline-gap);
-        --starci-core-row-gap: var(--grammar-row-gap);
-
         min-width: 0;
         background: var(--background);
         color: var(--foreground);
         font-family: var(--font-sans);
-    }
-
-    /*
-     * ONE BUTTON RADIUS (owner, 2026-11-09): every Button size, sm included, is a pill (`--grammar-radius-pill`, the
-     * Grammar's map of HeroUI's full radius). The vendor's own corner is a step derived from the app's `--radius`, which drew
-     * an sm Button about 12px while md read as a pill. `!important`: the vendor button rule is unlayered.
-     */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-button {
-        border-radius: var(--grammar-radius-pill) !important;
     }
 }

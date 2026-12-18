@@ -7253,12 +7253,19 @@
     .starci-core-text-action-placeholder { display: contents; visibility: hidden; }
 
     /*
-     * --- Button: label weight ---
+     * --- Button: label weight and pill radius ---
      *
      * Every Button label is the label.item weight, 500 (owner 2026-11-23): Grammar states it instead of leaning on the vendor's `--font-weight-medium`,
      * which an app's Tailwind theme may leave undefined, so the label would inherit its parent's regular weight (a banner's description is 400).
+     *
+     * ONE BUTTON RADIUS (owner, 2026-11-09; moved into Common per Decision 3): every Button size, sm included, is a pill
+     * (`--grammar-radius-pill`, the Grammar's map of HeroUI's full radius), so it never depends on each brand's `--radius`.
+     * `!important`: the vendor button rule is unlayered.
      */
-    .starci-core-button { font-weight: var(--grammar-type-label-item-weight); }
+    .starci-core-button {
+        font-weight: var(--grammar-type-label-item-weight);
+        border-radius: var(--grammar-radius-pill) !important;
+    }
 
     /*
      * --- Button: full width ---

@@ -1,6 +1,6 @@
 /*
- * @starci/grammar/core/ext/markdown draws every element with Grammar core components and their CSS; this sheet holds only what Grammar has no part
- * for: the Shiki colours mapped onto the Grammar's code palette (common/tones-code.css, never a status tone or the brand), the line grid of a code block (gutter, highlighted line, diff row), the compare's
+ * @starci/grammar/core/ext/markdown composes Grammar core components for prose and chrome, and adds the extension-specific styles:
+ * the Shiki colours mapped onto the Grammar's code palette (common/tones-code.css, never a status tone or the brand), its own code-block line grid (gutter, highlighted line, diff row; overlaps CodeBlock until converged), the compare's
  * two columns, the highlight marks, and the mermaid figure (the one Grammar Fragment). Every colour is a Grammar token, unmixed.
  * Import it after the Grammar's styles.
  */

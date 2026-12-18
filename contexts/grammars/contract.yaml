@@ -43,7 +43,7 @@ tokens:
            field-background, field-foreground, field-placeholder, field-border, field-shadow]
   motion: [--grammar-motion-ease-out, --grammar-motion-ease-in-out, --grammar-motion-duration-base, --grammar-motion-duration-reveal, --grammar-motion-duration-count, --grammar-motion-stagger, --grammar-motion-distance-reveal, --grammar-motion-distance-step, --grammar-loop-marquee, --grammar-loop-marquee-compact, --grammar-story-pin-top, --grammar-story-height]   # 0.47.3 marketing motion: durations, easing and distances of Reveal, Marquee, CountUp and StickyStory; Common's ramps, a family overrides a step on its own root
   extension: [info, info-foreground]              # the one pair HeroUI lacks: each read falls back to accent, a family's theme.css sets both, an app may; no gate needs it set
-  shape: [radius]                                 # the one corner knob an app tunes; HeroUI's field-radius is the surface role, set by Common
+  shape: [radius]                                 # the primary corner knob an app tunes (HeroUI's field-radius is the surface role, set by Common); theme hooks such as --starci-core-quote-edge and --starci-core-surface-label-padding also tune geometry, and --grammar-radius-* roles remain CSS custom properties on .grammar-common-root
   corner: [--grammar-radius-round, --grammar-radius-pill, --grammar-radius-surface, --grammar-radius-item,
            --grammar-radius-overlay, --grammar-radius-chip]   # the six corner roles of Common's ramps.css; every component corner is one of them
   elevation: [shadow-surface]
@@ -1325,8 +1325,8 @@ mustKeep:
       owner: contract roles.alert
     - id: DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE
       role: dialog
-      law: "An informative alert dialog is neutral: its icon tile is --default-soft with --default-soft-foreground (unless the app writes --informative-soft), never the accent pair."
-      measure: { kind: style, select: '.starci-core-alert-dialog[data-grammar-tone="informative"] .starci-core-alert-dialog-icon', checks: [{ metric: background-color, op: "=", value: { token: --default-soft } }, { metric: color, op: "=", value: { token: --default-soft-foreground } }] }
+      law: "An informative alert dialog uses the info tone (blue, matching Alert informative): its icon tile is --info-soft with --info-soft-foreground (unless the app writes --informative-soft), never the accent pair."
+      measure: { kind: style, select: '.starci-core-alert-dialog[data-grammar-tone="informative"] .starci-core-alert-dialog-icon', checks: [{ metric: background-color, op: "=", value: { token: --info-soft } }, { metric: color, op: "=", value: { token: --info-soft-foreground } }] }
       owner: contract roles.dialog
     - id: DNA-COMMON-EMPTY-ACTIONS
       role: empty-state
