@@ -12,6 +12,7 @@
 import { themeLayerShape } from "./theme-layer-shape.ts"
 import { breakpointScale } from "./breakpoint-scale.ts"
 import { fragmentScope } from "./fragment-scope.ts"
+import { noHandBuiltLookalike } from "./no-hand-built-lookalike.ts"
 import { noClassSelector } from "./no-class-selector.ts"
 import { noCssModule } from "./no-css-module.ts"
 import { sourceResolves } from "./source-resolves.ts"
@@ -52,6 +53,7 @@ export const rules = {
   "no-css-module": noCssModule,
   "no-class-selector": noClassSelector,
   "fragment-scope": fragmentScope,
+  "no-hand-built-lookalike": noHandBuiltLookalike,
   "breakpoint-scale": breakpointScale,
   "spacing-scale": spacingScale,
   "source-resolves": sourceResolves,

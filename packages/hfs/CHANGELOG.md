@@ -5,6 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 6.18.12 - 2026-12-18
 
 - The bundled canon pins name `@starci/stylelint-canon@2.10.1` (`fragment-scope` refuses `@layer starci-*` and `@layer grammar-*` writes in app CSS).
+- The bundled canon pins name `@starci/stylelint-canon@2.10.1`.
 
 ## 6.18.11 - 2026-12-18
 

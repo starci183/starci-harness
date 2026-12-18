@@ -5,6 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 2.10.1 - 2026-12-18
 
 - Tightened `starci/fragment-scope` at error level to refuse `@layer starci-grammar-*` writes, Grammar-owned classes (`.starci-*`, `.grammar-*`, `.offset-pop-*`), and Grammar stamps (`[data-component]`, `[data-grammar-*]`, `[data-slot]`) inside `*.fragment.css` sheets.
+- Added `starci/no-hand-built-lookalike` at error level (including inside `*.fragment.css` sheets): flags hand-built IconTile, Badge, Avatar, SurfaceCard, and Tabs lookalikes authored with `@apply` or plain CSS declarations so apps compose Grammar components instead.
 
 ## 2.10.0 - 2026-12-18
 
