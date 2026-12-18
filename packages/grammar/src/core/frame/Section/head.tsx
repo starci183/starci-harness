@@ -10,6 +10,8 @@ export type SectionHeadingLevel = 2 | 3 | 4 | 5 | 6
  * label: `description` is drawn as a caption below the section's body.
  */
 export type SectionHeadProps = {
+    /** Short kicker or category line drawn directly above the section title (Q04=B). */
+    readonly eyebrow?: string
     /** The section's name. It is the heading of the region, and the region's accessible name. */
     readonly title: string
     /**
@@ -44,6 +46,7 @@ export type SectionHeadProps = {
 }
 
 type HeadDrawing = {
+    readonly eyebrow: string | undefined
     readonly title: string
     readonly count: number | undefined
     readonly isAttention: boolean | undefined
@@ -61,7 +64,7 @@ const hidden = (isLoading: boolean) => (isLoading ? { "aria-hidden": true } as c
  * The head of a section: a plain `div`, never `<header>` (outside a sectioning element a `<header>` is the page banner,
  * and the banner belongs to the application bar). The row is inline, the title and its line are identity.
  */
-export const SectionHead = ({ title, count, isAttention, fact, meta, action, isLoading, headingId, level }: HeadDrawing) => {
+export const SectionHead = ({ eyebrow, title, count, isAttention, fact, meta, action, isLoading, headingId, level }: HeadDrawing) => {
     const countPart = count === undefined || isLoading ? null : (
         <span key="count" className="starci-core-section-count" data-grammar-section-count={count} {...(isAttention === true ? { "data-grammar-attention": "true" } : {})} data-contract="TONE-2">{count}</span>
     )
@@ -69,8 +72,18 @@ export const SectionHead = ({ title, count, isAttention, fact, meta, action, isL
         <span key="fact" className="starci-core-section-count" data-grammar-section-count={fact} data-grammar-section-fact="true" data-contract="TONE-2">{fact}</span>
     )
     return (
-        <div className="starci-core-section-header" data-contract="GAP-2" data-grammar-section-header="true">
+        <div
+            className="starci-core-section-header"
+            data-contract="GAP-2"
+            data-grammar-section-header="true"
+            data-grammar-section-has-eyebrow={eyebrow === undefined ? undefined : "true"}
+        >
             <div className="starci-core-section-header-copy" data-contract="GAP-1">
+                {eyebrow === undefined ? null : (
+                    <span className="starci-core-section-eyebrow" data-contract="FONT-2 TONE-2" {...hidden(isLoading)}>
+                        {isLoading ? <SkeletonPlaceholder>{eyebrow}</SkeletonPlaceholder> : eyebrow}
+                    </span>
+                )}
                 {createElement(
                     `h${level}`,
                     { className: "starci-core-section-title", id: headingId, "data-contract": "MARGIN-0 FLOW-3" },
