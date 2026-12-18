@@ -28,6 +28,8 @@ export const useOnTintedGround = (): boolean => {
     return value === true || (typeof value === "object" && value !== null && value.kind === "tinted")
 }
 
+export const useOnTintedGround = (): boolean => useContext(GroundContext)?.kind === "tinted"
+
 export const GroundScope = ({ value, children }: { readonly value: GroundHost; readonly children: ReactNode }) => (
     <GroundContext.Provider value={value}>{children}</GroundContext.Provider>
 )
