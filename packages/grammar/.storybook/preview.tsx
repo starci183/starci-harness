@@ -2,7 +2,7 @@
 import type { Decorator, Preview } from '@storybook/react-vite';
 import { Button, Chip } from '@heroui/react';
 import React, { type CSSProperties, type ReactNode } from 'react';
-import '../src/layers.css';
+import '../src/common/layers.css';
 import '../node_modules/@heroui/styles/dist/heroui.min.css';
 import '../src/stories/tones.css';
 import commonCss from '../src/common/styles.css?inline';
