@@ -16,7 +16,7 @@ Choice `vault.choose.page`: which page holds linked notes. The first row that ap
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
 | vault | the person writes and links many notes and moves between them all day | `VaultFrame` with `Ribbon`, `FileTree`, `NoteTabs`, the app's own note editor in the `center` slot, a `SidePanel`, a `StatusBar` and the items mode of `CommandPalette` | judgement |
-| document | one long authored document is read, not written here | `MarkdownArticle` ([markdown](markdown.md)) | judgement |
+| document | one long authored document is read, not written here | `Markdown kind="article"` ([markdown](markdown.md)) | judgement |
 | list | the notes are rows to filter and open elsewhere | `Section kind="list"` ([list-table](list-table.md)) | judgement |
 
 ## Parts

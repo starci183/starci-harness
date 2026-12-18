@@ -18,6 +18,14 @@ Choice `menu.choose.placement`: whether a command is visible or in a menu. The f
 | visible | the item's most frequent command | a visible `border` button on the row | candidate: at most one visible command per item |
 | overflow | every other row command | a menu behind one icon button named for its item ("More actions for X") | judgement |
 
+Choice `menu.choose.anchor`: what anchors a floating menu or toolbar. The first row that applies wins.
+
+| Row | When | Choose | Measure |
+| --- | --- | --- | --- |
+| caret | a floating command or mention picker anchored to the text caret inside a rich editor (slash commands, `@` mentions) | `CaretMenu` (`label`, `anchorRect`, `items`, `isOpen`, `onSelect`, `onClose`) portalled into the Grammar overlay root | `DNA-COMMON-OVERLAY-IN-ROOT`; type: `items` typed (`NoChildren`) |
+| selection | a floating formatting toolbar anchored over a live text selection inside a rich editor | `SelectionToolbar` (`label`, `anchorRect`, `actions`, `isOpen`) portalled into the Grammar overlay root as an ARIA `toolbar` | `DNA-COMMON-OVERLAY-IN-ROOT`; `DNA-COMMON-ONE-CONTROL-SIZE` |
+| trigger | commands or choices opened by pressing a visible button or icon button | `DropdownMenu` (or `Popover` for non-menu content) | `DNA-COMMON-OVERLAY-IN-ROOT` |
+
 ## Variants
 Entries are grouped in sections with separators between sections; a destructive entry carries the danger tone
 and still goes through its confirm (CTA-4). The indicator side is the contract's arrangement.

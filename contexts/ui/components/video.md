@@ -34,6 +34,13 @@ Choice `video.choose.captions`: what the speech has.
 Choice `video.choose.ratio`: `16:9` (the default) for a landscape recording, `9:16` for a phone recording, `1:1` for a square one; the ratio
 of the file, never a crop.
 
+Choice `video.choose.player`: whether native browser controls suffice or a structured walkthrough player is needed.
+
+| Row | When | Choose | Measure |
+| --- | --- | --- | --- |
+| chapters | a recorded product walkthrough or multi-chapter clip needing chapter jumps, playback rates, caption, or structured controls | `Video` (`chapters`, `rates`, `caption`, `controls`, `isLoading`) | type: `label` required (`NoChildren`); `DNA-COMMON-ONE-CONTROL-SIZE` |
+| native | a single recording using native browser controls or an ambient loop | `Video` | lint `starci-grammar/no-raw-media` (R442) |
+
 ## Variants
 `ratio`, `controls`, `chapters`, `rates`, `caption`, `autoPlay`, `loop` and `loading` are facts about the video. A source and a track name their file by `src` or by a
 `staticsKey` (see [image](image.md) `image.choose.source`); the poster does too.

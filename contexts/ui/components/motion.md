@@ -17,6 +17,7 @@ Choice `motion.choose.piece`: which piece a movement is. The first row that appl
 | loop | a strip of logos or names that has no start and no end | `Marquee` | DNA-COMMON-MARQUEE-REDUCED-STATIC |
 | count | one figure that is worth watching arrive (a total, a percentage, a rating) | `CountUp` | DNA-COMMON-COUNT-UP-REDUCED-STATIC |
 | follow | one picture or product view that changes while two or more steps of text scroll past | `StickyStory` | DNA-COMMON-STICKY-STORY-PINS |
+| scroll-stage | a multi-beat narrative whose full interactive or multi-layer visual stage stays pinned while steps scroll past | `ScrollStage` (`label`, `steps`, `stage` slot); stacks each step with its visual panel under reduced motion or on narrow viewports | DNA reduced-motion static fallback; `starci-grammar/fragment-only-library` |
 | none | a state change, a press, an overlay | no piece: the Grammar's own transitions (`--starci-core-motion-duration`) | judgement |
 
 Choice `motion.choose.reveal`: what a `Reveal` wraps.

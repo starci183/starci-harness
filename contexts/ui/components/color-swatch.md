@@ -17,6 +17,13 @@ Choice `color-swatch.choose.role`: what the color means.
 | state | color communicates an operational outcome or category | the existing `Badge`, `StatusDot` or state carrier with its semantic tone | status keeps words and a non-color cue |
 | pick | a person chooses a colour (a tenant's brand accent, a label colour) | `ColorPicker`: one 40 field, the swatch button at its start and the hex as editable text; the swatch opens the vendor's colour area, hue slider and the app's `presets` | the value is any `#RRGGBB`; `onValueChange` hands canonical capitals |
 
+Choice `color-swatch.choose.specimen`: how a brand kit presents an approved specimen or an example slot. The first row that applies wins.
+
+| Row | When | Choose | Measure |
+| --- | --- | --- | --- |
+| specimen | an approved logo lockup (`kind: "artwork"`) or typography sample with diacritics (`kind: "type"`) | `SpecimenCard` (`kind: "artwork"` with `artwork`, `label`, `artworkInk`, `caption` \| `kind: "type"` with `glyph`, `sample`, `marks`, `label`; `isLoading`) | type: discriminated `kind` union (`NoChildren`) |
+| placeholder | an explicitly tagged example slot showing where a customer mark or story format will sit | `PlaceholderSlot` (`kind: "mark"` with `label`, `tag` \| `kind: "card"` with `tag`, `eyebrow`, `meta`, `headline`, `summary`, `footnote`; `isLoading`) | type: discriminated `kind` union (`NoChildren`) |
+
 ## Anatomy and states
 
 The vendor owns the swatch and its transparency checkerboard. Grammar uses one small square preview; the app supplies
