@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { main } from './main.mjs';
 import type { VerbContext, VerbResult } from '../release/index.mjs';
-import { compareEngineCatalog, compareSchema, driftCheck, loadEntityColumns, migrationFiles } from '../db/drift.mjs';
+import { bareType, compareEngineCatalog, compareSchema, driftCheck, loadEntityColumns, migrationFiles } from '../db/drift.mjs';
 import type { DriftFinding, EngineCatalog, EntityColumn, SchemaColumn } from '../db/drift.mjs';
 import { normalizeRelease } from '../release/gate.mjs';
 import { ciWorkflowCommands } from '../sync/ci-commands.mjs';
@@ -41,7 +41,7 @@ test('TypeORM metadata of the fixture entity normalises to the format_type spell
     ['status', 'character varying', false, null], ['kind', 'enum', false, 'order_kind'], ['note', 'text', true, null],
     ['tags', 'text[]', false, null], ['created_at', 'timestamp with time zone', false, null],
   ]);
-  assert.ok(columns.every((column) => column.entity === 'OrderEntity' && column.schema === 'public' && column.table === 'orders'));
+  assert.ok(columns.every((column) => column.entity === 'OrderEntity' && column.schema === 'public' && !column.schemaDeclared && column.table === 'orders'));
 });
 
 test('a matching entity is green, and a schema column no entity maps is fine', async () => {
@@ -59,6 +59,14 @@ test('a type mismatch is red', async () => {
   assert.match(linesOf(result).join('\n'), /BE_ENTITY_SCHEMA_DRIFT OrderEntity public\.orders\.total_cents: type mismatch: entity bigint, schema text/u);
 });
 
+test('the verb passes the pg_catalog relations the schema read found to the comparison', async () => {
+  const fixture = await loadEntityColumns(APP);
+  const attribute: EntityColumn = { entity: 'PgAttributeEntity', schema: 'public', schemaDeclared: false, table: 'pg_attribute', column: 'attname', type: 'text', enumName: null, nullable: false, view: false };
+  const read = async () => ({ ...(await stubbed(SCHEMA)()), systemRelations: ['pg_attribute'] });
+  assert.deepEqual(dataOf(await driftCheck(ctxOf(APP), { entityColumns: () => [...fixture, attribute], schema: read })).findings, []);
+  assert.deepEqual(kinds(await driftCheck(ctxOf(APP), { entityColumns: () => [...fixture, attribute], schema: stubbed(SCHEMA) })), ['missing-table attname']);
+});
+
 test('a missing column is red', async () => {
   const result = await driftCheck(ctxOf(APP), { schema: stubbed(schemaWith((row) => (row.column === 'note' ? null : row))) });
   assert.deepEqual(kinds(result), ['missing-column note']);
@@ -70,13 +78,43 @@ test('a nullability mismatch is red', async () => {
 });
 
 test('a missing table is one finding, and enums match by type and name', () => {
-  const entity = (column: string, type: string, extra: Partial<EntityColumn> = {}): EntityColumn => ({ entity: 'E', schema: 'public', table: 't', column, type, enumName: null, nullable: false, view: false, ...extra });
+  const entity = (column: string, type: string, extra: Partial<EntityColumn> = {}): EntityColumn => ({ entity: 'E', schema: 'public', schemaDeclared: false, table: 't', column, type, enumName: null, nullable: false, view: false, ...extra });
   const row = (column: string, type: string, extra: Partial<SchemaColumn> = {}): SchemaColumn => ({ schema: 'public', table: 't', column, type, enumName: null, nullable: false, view: false, ...extra });
   assert.deepEqual(compareSchema([entity('a', 'uuid'), entity('b', 'text')], []).map(({ kind }) => kind), ['missing-table']);
   assert.deepEqual(compareSchema([entity('k', 'enum', { enumName: 'kind' })], [row('k', 'enum', { enumName: 'kind' })]), []);
   assert.deepEqual(compareSchema([entity('k', 'enum', { enumName: 'kind' })], [row('k', 'enum', { enumName: 'other' })]).map(({ kind }) => kind), ['type-mismatch']);
   assert.deepEqual(compareSchema([entity('k', 'enum')], [row('k', 'text')]).map(({ kind }) => kind), ['type-mismatch']);
   assert.deepEqual(compareSchema([entity('v', 'text', { nullable: false })], [row('v', 'text', { nullable: true, view: true })]), []);
+});
+
+test('a system-schema table exists without a migration: named by the entity, or reached unqualified in pg_catalog', () => {
+  const attribute = (column: string, type: string, extra: Partial<EntityColumn> = {}): EntityColumn => ({ entity: 'PgAttributeEntity', schema: 'public', schemaDeclared: false, table: 'pg_attribute', column, type, enumName: null, nullable: false, view: false, ...extra });
+  const declared = { schema: 'pg_catalog', schemaDeclared: true };
+  assert.deepEqual(compareSchema([attribute('attrelid', 'integer', declared), attribute('attname', 'text', declared)], []), []);
+  assert.deepEqual(compareSchema([attribute('table_name', 'text', { table: 'columns', schema: 'information_schema', schemaDeclared: true })], []), []);
+  assert.deepEqual(compareSchema([attribute('attrelid', 'integer')], [], ['pg_attribute', 'pg_class']), []);
+  // An unqualified name pg_catalog does not hold is the app's own: a migration must make it.
+  assert.deepEqual(compareSchema([attribute('attrelid', 'integer')], [], ['pg_class']).map(({ kind, message }) => [kind, message]),
+    [['missing-table', 'PgAttributeEntity public.pg_attribute: the table is missing from the migrated schema']]);
+  // A schema the entity names is honoured: an app table of that name in public does not stand in for it.
+  assert.deepEqual(compareSchema([attribute('attrelid', 'integer', { schema: 'app', schemaDeclared: true })], [], ['pg_attribute']).map(({ kind }) => kind), ['missing-table']);
+});
+
+test('a schema-qualified type compares bare, and a real type mismatch stays red', () => {
+  const entity = (type: string): EntityColumn => ({ entity: 'VectorEmbeddingEntity', schema: 'public', schemaDeclared: false, table: 'vector_embeddings_v2', column: 'embedding', type, enumName: null, nullable: false, view: false });
+  const row = (type: string): SchemaColumn => ({ schema: 'public', table: 'vector_embeddings_v2', column: 'embedding', type, enumName: null, nullable: false, view: false });
+  assert.deepEqual(compareSchema([entity('halfvec')], [row('extensions.halfvec')]), []);
+  assert.deepEqual(compareSchema([entity('halfvec[]')], [row('"my ext".halfvec[]')]), []);
+  assert.deepEqual(compareSchema([entity('text')], [row('extensions.halfvec')]).map(({ kind, message }) => [kind, message]),
+    [['type-mismatch', 'VectorEmbeddingEntity public.vector_embeddings_v2.embedding: type mismatch: entity text, schema halfvec']]);
+  assert.deepEqual(compareSchema([entity('text')], [row('integer')]).map(({ kind }) => kind), ['type-mismatch']);
+});
+
+test('bareType drops only a leading schema qualifier', () => {
+  assert.equal(bareType('extensions.halfvec'), 'halfvec');
+  assert.equal(bareType('"Ext"".s".vector[]'), 'vector[]');
+  assert.equal(bareType('timestamp with time zone'), 'timestamp with time zone');
+  assert.equal(bareType('"char"'), '"char"');
 });
 
 test('the scratch database receives db/bootstrap.sql, then the active migrations in stamp order', () => {
