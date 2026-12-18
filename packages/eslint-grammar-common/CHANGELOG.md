@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.65.0 - 2026-12-18
+## 0.64.7 - 2026-12-18
 
 - Updated `media.spec.ts` to resolve Grammar media components across both `core/leaf` and `core/branch` after `Video` promotion (`M18` / `A19-04`).
 

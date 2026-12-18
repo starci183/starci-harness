@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.65.0 - 2026-12-18
+## 0.64.88 - 2026-12-18
 
 - Added `Dialog` `progress?: number` prop (`presentation="inline"`) for scrubbed frame entrances controlled by a scroll or demo stage.
 - Added `overlayRootOf`, `VisuallyHidden` leaf, and `Fragment box="fill"` (`A19-01`).
@@ -10,6 +10,7 @@ Versioned history starts at beta; earlier history is in git.
 - Added `ScrollStage` frame component for pinned scrollytelling stages with reduced-motion static fallback (`A19-06`).
 
 - Upgraded `Video` (tier `branch`, `M18` / `A19-04`) with Grammar-owned transport controls (play/pause, seek scrubber, mute, WebVTT captions toggle, `rates`, `chapters`, and `caption`) when `controls !== false` while keeping `controls={false}` as a bare video frame, plus stories and contract records.
+
 ## 0.64.87 - 2026-12-18
 
 - Added `Board carriedId` (`A19-12B`) so a carried board card dims cleanly via Grammar state without imperative DOM style mutations, plus `BoardCarried` stories and contract records.

@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.17 - 2026-12-18
+
+- Pins raised in h-batch-9: @starci/eslint-grammar-common 0.64.7 (canon-pins.yaml), @starci/grammar 0.64.88 (canon-pins.yaml).
+
 ## 6.18.16 - 2026-12-18
 
 - Pins raised in h-batch-8: @starci/grammar 0.64.87 (canon-pins.yaml).
