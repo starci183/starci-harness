@@ -15,6 +15,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 0.64.88 - 2026-12-18
 
+- Added `Section` `sectionRole` (`"content" | "callout" | "brand"`, with adjacent `"content"` bands alternating automatically in CSS under `Page chrome="document"`), `eyebrow?: string`, and sticky-header scroll clearance on `Section` `id` (`A19-17`, `Q10=B`, `Q04=B`), stories in Core & Offset Pop, and contract records.
 - Added `SurfaceCard` `kind="spotlight"` and `groundTone` (including `"neutral"`), added `Markdown` `kind?: "note" | "article"` (alongside `measure`), and removed `MarkdownArticle` from public `@starci/grammar` exports (kept strictly internal to `Markdown` and `ext/markdown`) (`A19-15` / `M15`).
 - Added `Dialog` `progress?: number` prop (`presentation="inline"`) for scrubbed frame entrances controlled by a scroll or demo stage.
 - Added `overlayRootOf`, `VisuallyHidden` leaf, and `Fragment box="fill"` (`A19-01`).
@@ -25,7 +26,6 @@ Versioned history starts at beta; earlier history is in git.
 
 - Added `Board carriedId` (`A19-12B`) so a carried board card dims cleanly via Grammar state without imperative DOM style mutations, plus `BoardCarried` stories and contract records.
 - Added `CaretMenu` and `SelectionToolbar` floating editor menu overlays (A19-20).
-- Added `Section` `sectionRole` (`"content" | "callout" | "brand"`, with adjacent `"content"` bands alternating automatically in CSS under `Page chrome="document"`), `eyebrow?: string`, and sticky-header scroll clearance on `Section` `id` (`A19-17`, `Q10=B`, `Q04=B`), stories in Core & Offset Pop, and contract records.
 
 ## 0.64.86 - 2026-12-18
 
