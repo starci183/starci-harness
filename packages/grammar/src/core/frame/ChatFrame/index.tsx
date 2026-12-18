@@ -4,6 +4,7 @@ import { Children, useCallback, useRef, type ReactNode, type Ref } from "react"
 import { VerticalScrollRegionPart } from "../VerticalScrollRegion/index.js"
 import { ErrorView, type ErrorData } from "../../loadingState.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
+import { ChatThreadContext } from "../../hostContexts.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 
 export type ChatFrameProps = {
@@ -91,7 +92,9 @@ export const ChatFrame = ({ label, header, children: messages, empty, footer, sc
                     role="log"
                     ref={threadRef}
                 >
-                    <div className="starci-core-chat-frame-thread-content" data-grammar-chat-empty={isEmpty ? "true" : undefined}>{content}</div>
+                    <div className="starci-core-chat-frame-thread-content" data-grammar-chat-empty={isEmpty ? "true" : undefined}>
+                        <ChatThreadContext.Provider value={true}>{content}</ChatThreadContext.Provider>
+                    </div>
                 </VerticalScrollRegionPart>
                 {footer === undefined ? null : <div className="starci-core-chat-frame-footer" data-grammar-chat-zone="footer">{footer}</div>}
             </div>

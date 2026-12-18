@@ -22,6 +22,7 @@ root:
   stamps: { data-grammar-family: "<id>" }       # the root declares no theme token and stamps no mode: the app sets HeroUI tokens, `.dark` on html
   themes: [light, dark, forced-colors, reduced-motion]
   overlays: portal into the nearest root           # Common mechanics; a grammar never re-portals
+  hostContexts: [LinkHostContext, ChipHostContext, ChatThreadContext, PaneHostContext]  # Law 7: parents provide host context; children self-stamp and own their look in their own CSS section
   navigation: navigate and useHref props mount the vendor RouterProvider; every Grammar href navigates through it
   toaster: one, rendered in place inside the root
   unknownGrammar: refuse                          # no default grammar, no silent fallback

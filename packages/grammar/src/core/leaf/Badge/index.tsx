@@ -6,6 +6,7 @@ import type { ReactNode } from "react"
 import { StatusDotMark } from "../StatusDot/index.js"
 import type { CustomTone } from "../../../common/tones.js"
 import { useBadgeHost } from "../../badgeHostContext.js"
+import { ChipHostContext } from "../../hostContexts.js"
 import { useCustomTone } from "../../useCustomTone.js"
 
 /** Core's built-in tones (HeroUI's palette) and the quiet `muted`; an app adds its own through `GrammarToneRegistry` (`tone="info"` where declared). */
@@ -103,7 +104,9 @@ const BadgeInner = (props: BadgeProps) => {
                 {...(isLoading ? { "aria-hidden": true } : isLive ? { role: "status", "aria-live": "polite" as const } : {})}
             >
                 <StatusDotMark tone={dotTone} echo={isLive} />
-                <span className="starci-core-badge-dot-label">{capitaliseFirst(startContent === undefined ? children ?? " " : <>{startContent}{children}</>)}</span>
+                <ChipHostContext.Provider value="badge">
+                    <span className="starci-core-badge-dot-label">{capitaliseFirst(startContent === undefined ? children ?? " " : <>{startContent}{children}</>)}</span>
+                </ChipHostContext.Provider>
             </Chip>
         )
     }
@@ -124,14 +127,16 @@ const BadgeInner = (props: BadgeProps) => {
             size="sm"
             {...(isLoading ? { "aria-hidden": true, className: SKELETON_CLASS_NAME } : {})}
         >
-            {tone === "muted" && !isLoading ? (
-                <span className="starci-core-badge-muted">{content}{children ?? " "}</span>
-            ) : (
-                <>
-                    {content}
-                    {children ?? " "}
-                </>
-            )}
+            <ChipHostContext.Provider value="badge">
+                {tone === "muted" && !isLoading ? (
+                    <span className="starci-core-badge-muted">{content}{children ?? " "}</span>
+                ) : (
+                    <>
+                        {content}
+                        {children ?? " "}
+                    </>
+                )}
+            </ChipHostContext.Provider>
         </Chip>
     )
 }

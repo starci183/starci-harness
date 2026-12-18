@@ -95,7 +95,9 @@
         border-block-start: var(--grammar-seam-width) solid var(--separator);
     }
 
-    .starci-core-dropzone-row > .starci-core-icon {
+    .starci-core-dropzone-row-icon {
+        display: inline-flex;
+        flex: none;
         color: var(--muted);
     }
 

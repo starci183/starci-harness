@@ -12,6 +12,8 @@ import { Text } from "../../leaf/Text/index.js"
 import { ErrorView } from "../../loadingState.js"
 import { StepMark } from "../../StepMark.js"
 import { useSurfaceHost } from "../../surfaceContext.js"
+import { useInChatThread } from "../../hostContexts.js"
+import { usePaneHost } from "../../paneContext.js"
 import { usePageStateFill } from "../../fillMeasure.js"
 import type { NoChildren } from "../../tier.js"
 
@@ -184,6 +186,8 @@ export const EmptyNotice = ({
     const openIndex = steps?.findIndex((step) => step.isDone !== true) ?? -1
     // Inside a card the card is the frame (0.36.2): the notice is words, never a second framed box.
     const inCard = useSurfaceHost() === "card"
+    const inThread = useInChatThread()
+    const inSection = usePaneHost() === "section"
     // A page-level state fills the page body below its own top (measured), so its stack sits in the body's middle (0.64.27).
     const fillRef = usePageStateFill(scope === "page" && !isError)
     const framed = frame === "card" && !inCard
@@ -215,6 +219,8 @@ export const EmptyNotice = ({
         data-grammar-empty-mark={isAllClear ? "success" : isLine ? "none" : media?.illustration === undefined ? "icon" : "illustration"}
         {...(isAllClear ? { "data-grammar-empty-kind": "all-clear" } : steps === undefined ? {} : { "data-grammar-empty-kind": "steps" })}
         {...(framed ? {} : { "data-grammar-empty-frame": "none" })}
+        {...(inThread ? { "data-grammar-in-thread": "true" } : {})}
+        {...(inSection ? { "data-grammar-in-section": "true" } : {})}
         className="starci-core-empty-notice"
     >
         {isLine ? null : isAllClear ? <IconTile state="done" /> : media?.illustration === undefined ? <IconTile source={media?.icon ?? glyphSource("empty")} tone="accent" /> : <span className="starci-core-notice-art" data-grammar-notice-art="true"><Illustration {...media.illustration} ratio="1:1" fit="contain" /></span>}

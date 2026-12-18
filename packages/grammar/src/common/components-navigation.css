@@ -37,6 +37,16 @@
 
     /* The plain variant (0.37.14): a destination with no accent, no underline and no icon; the component around it (a navigation row with its chevron, a shell brand) is the affordance. */
     .starci-core-link[data-grammar-link-content="text"][data-grammar-link-variant="plain"] { color: inherit; text-decoration-line: none; }
+    .starci-core-link:is([data-grammar-link-host="footer"], [data-grammar-link-host="footer-muted"]) {
+        display: inline-flex;
+        align-items: center;
+        text-decoration-line: none;
+    }
+    .starci-core-link:is([data-grammar-link-host="footer"], [data-grammar-link-host="footer-muted"]):hover {
+        text-decoration-line: underline;
+    }
+    .starci-core-link[data-grammar-link-host="footer-muted"] { color: var(--muted); }
+    .starci-core-link[data-grammar-link-host="footer-muted"]:hover { color: var(--foreground); }
 
     /* A Link inside a ListRow (via LinkHostContext) inherits row title typography and stretches its hit area over a pressable row. */
     .starci-core-link[data-grammar-link-host="row"] {
@@ -197,6 +207,12 @@
         align-items: center;
         justify-content: space-between;
         gap: var(--grammar-row-gap);
+    }
+
+    .starci-core-pagination[data-grammar-in-table-footer="true"] .starci-core-pagination-summary {
+        color: var(--muted);
+        font-size: var(--grammar-text-xs);
+        line-height: var(--grammar-leading-xs);
     }
 
     .starci-core-pagination-list {
@@ -842,16 +858,6 @@
         list-style: none;
     }
 
-    .starci-core-footer-links .starci-core-link {
-        display: inline-flex;
-        align-items: center;
-        text-decoration-line: none;
-    }
-
-    .starci-core-footer-links .starci-core-link:hover {
-        text-decoration-line: underline;
-    }
-
     /*
      * Footer columns, brand placement and link tone (0.64.80). `columns` sets the directory's columns at the full width: 2 on a phone, 3 from 48rem (when it has more),
      * the count from 64rem. `brandPlacement="last"` stands the brand block under the directory across the whole width, after a hairline, with the source order unchanged.
@@ -878,9 +884,6 @@
         padding-block-start: var(--grammar-section-gap);
         border-block-start: 1px solid var(--separator);
     }
-
-    .starci-core-footer[data-grammar-footer-link-tone="muted"] .starci-core-footer-links .starci-core-link { color: var(--muted); }
-    .starci-core-footer[data-grammar-footer-link-tone="muted"] .starci-core-footer-links .starci-core-link:hover { color: var(--foreground); }
 
     .starci-core-footer-legal {
         color: var(--muted);
@@ -1433,12 +1436,6 @@
 
     .starci-core-data-table-footer > * {
         flex: 1 1 auto;
-    }
-
-    .starci-core-data-table-footer .starci-core-pagination-summary {
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        line-height: var(--grammar-leading-xs);
     }
 
     .starci-core-data-table-scroll {
@@ -2566,6 +2563,13 @@
         box-shadow: none !important;
     }
 
+    /* Inside CommandPalette (virtual focus: caret stays in SearchField), the active row takes the --default fill with no focus ring. */
+    .starci-core-list-box-item[data-grammar-in-palette="true"]:is([data-focused="true"], [data-focus-visible="true"], [data-hovered="true"]) {
+        background: var(--default) !important;
+        outline: none !important;
+        box-shadow: none !important;
+    }
+
     [data-grammar-list-leading],
     [data-grammar-list-trailing] {
         display: inline-flex;
@@ -3197,7 +3201,7 @@
     }
 
     /* A calendar that is loading keeps its header and cells; the numbers are geometry and nothing takes focus. */
-    .starci-core-calendar[data-loading="true"] .starci-core-calendar-day {
+    .starci-core-calendar-day[data-loading="true"] {
         color: transparent;
         background: var(--surface-secondary);
         /* A transparent border inside the box keeps neighbouring geometry cells apart without changing the cell's box. */

@@ -8,6 +8,7 @@ import { Sublabel } from "../../leaf/Sublabel/index.js"
 import { FigureCells, figureItems } from "./FigureCells.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
+import { PaneHostContext } from "../../paneContext.js"
 import type { Figure, ListRowData } from "../../surfaceCardData.js"
 import type { NoChildren } from "../../tier.js"
 import { SectionCaption, SectionHead, type SectionHeadProps } from "./head.js"
@@ -238,7 +239,9 @@ export const Section = (props: SectionProps) => {
                 action={action}
                 isLoading={isLoading}
             />}
-            <SectionDepthScope>{body}</SectionDepthScope>
+            <SectionDepthScope>
+                <PaneHostContext.Provider value="section">{body}</PaneHostContext.Provider>
+            </SectionDepthScope>
             {failed ? null : <SectionCaption lines={[description, props.caption]} isLoading={isLoading} />}
         </>
     )

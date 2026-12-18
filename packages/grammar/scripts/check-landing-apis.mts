@@ -93,7 +93,7 @@ const plainFooter = render(createElement(Footer, { label: "Footer", brand: "Bran
 expect(!plainFooter.includes("data-grammar-footer-columns") && !plainFooter.includes("data-grammar-footer-brand-placement") && !plainFooter.includes("data-grammar-footer-link-tone"), "Footer states a column, placement or tone with none passed")
 for (const count of [2, 3, 4, 5, 6]) expect(css.includes(`data-grammar-footer-columns="${String(count)}"`) || count === 2, `no Footer rule for ${String(count)} columns`)
 expect(/data-grammar-footer-brand-placement="last"\]\s*\.starci-core-footer-brand\s*\{[^}]*order:\s*1/.test(css), "no rule places the brand last")
-expect(/data-grammar-footer-link-tone="muted"\][^{]*\.starci-core-link\s*\{[^}]*color:\s*var\(--muted\)/.test(css), "no rule draws the links muted")
+expect(/\.starci-core-link\[data-grammar-link-host="footer-muted"\]\s*\{[^}]*color:\s*var\(--muted\)/.test(css), "no rule draws the links muted")
 expect(/\.starci-core-footer-group-label\s*\{[^}]*color:\s*var\(--foreground\)/.test(css) && /\.starci-core-footer-group-label\s*\{[^}]*font-size:\s*var\(--grammar-type-title-section-size\)/.test(css), "Footer group label has no default foreground and section-title emphasis rule")
 
 // ---------- Reveal

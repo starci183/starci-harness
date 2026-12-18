@@ -69,7 +69,9 @@ export const announcementOf = (state: { readonly phase: DropzonePhase; readonly 
 
 const DropzoneRow = ({ item, labels, onRetry }: { readonly item: DropzoneItem; readonly labels: DropzoneLabels; readonly onRetry: ((id: string) => void) | undefined }) => (
     <li className="starci-core-dropzone-row" data-grammar-upload-status={item.status}>
-        <Icon source={KIND_ICON[fileKindOf(item.name, item.type)]} usage="control" />
+        <span className="starci-core-dropzone-row-icon" aria-hidden="true">
+            <Icon source={KIND_ICON[fileKindOf(item.name, item.type)]} usage="control" />
+        </span>
         <div className="starci-core-dropzone-row-main">
             <Text role="body" overflow="truncate">{item.name}</Text>
             <Progress label={labels.progressOf(item.name)} value={progressOfItem(item)} tone="success" />

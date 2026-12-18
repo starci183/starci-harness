@@ -3,6 +3,7 @@
 import { withRegionInert } from "../../regionScope.js"
 import { Pagination as HeroPagination } from "@heroui/react"
 import type { ReactNode } from "react"
+import { usePaneHost } from "../../paneContext.js"
 import type { NoChildren } from "../../tier.js"
 
 export type PaginationToken = number | "start-ellipsis" | "end-ellipsis"
@@ -66,6 +67,7 @@ const PaginationInner = ({
     pageLabel,
     summary,
 }: PaginationProps) => {
+    const inTableFooter = usePaneHost() === "table-footer"
     const tokens = paginationTokens(page, pageCount, siblingCount)
     const last = Math.max(1, pageCount)
     return (
@@ -74,6 +76,7 @@ const PaginationInner = ({
             className="starci-core-pagination"
             data-component="Pagination"
             data-tier="composite"
+            {...(inTableFooter ? { "data-grammar-in-table-footer": "true" } : {})}
         >
             {summary === undefined ? null : <HeroPagination.Summary className="starci-core-pagination-summary" data-grammar-pagination-summary="true">{summary}</HeroPagination.Summary>}
             <HeroPagination.Content className="starci-core-pagination-list" data-contract="FOCUS-2">

@@ -33,6 +33,7 @@ WHEN to use it; a grammar file ([core](core.md), [offset-pop](offset-pop.md)) sa
   in its situation: a graph when the reader must see a structure of steps, relations or clusters (a run's flow, a data
   ERD, a knowledge map); markdown for long authored documents. Everything else is core: a list, `Timeline`, `Stepper`,
   cards. Offset Pop gets no ext.
+- **Context over cross-component overrides (Law 7).** A component owns its own paint, edge, corner, type and shadow in its own stylesheet section. When a child adapts to its host (`Footer` → `Link` via `LinkHostContext`, `Badge` → `InlineStatus` via `ChipHostContext`, `ChatFrame` → `EmptyNotice` via `ChatThreadContext`, `Section` → `EmptyNotice` and `DataTable` footer → `Pagination` and `CommandPalette` → `ListBox` via `PaneHostContext`), the parent provides a React context and the child stamps a `data-grammar-*` attribute on itself rather than accepting look props or letting parent selectors reach into its classes.
 - **A lint factory**, even when it only re-exports Common's checks: a grammar without one would give its apps
   zero grammar rules without anyone noticing.
 - **Conformance**: every universal rule id is inherited or carries family evidence that names the mechanism.

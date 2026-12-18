@@ -10,6 +10,7 @@ import { Kbd } from "../../leaf/Kbd/index.js"
 import { SearchField } from "../../leaf/SearchField/index.js"
 import type { ErrorData } from "../../loadingState.js"
 import type { OverlayOpenState } from "../../overlayScope.js"
+import { PaneHostContext } from "../../paneContext.js"
 import { Dialog } from "../Dialog/index.js"
 import type { CommandPaletteEntry, CommandPaletteGroup, CommandPaletteItem } from "./data.js"
 
@@ -97,19 +98,21 @@ const PaletteBody = ({ label, query, onQueryChange, placeholder, clearLabel, gro
                     {...(placeholder === undefined ? {} : { placeholder })}
                     {...(clearLabel === undefined ? {} : { clearLabel })}
                 />
-                <ListBox
-                    label={label}
-                    sections={groups.map(toListSection)}
-                    selectionMode="none"
-                    size="sm"
-                    isLoading={isLoading}
-                    emptyContent={empty}
-                    {...(error === undefined ? {} : { error })}
-                    onAction={(id) => {
-                        onAction(id)
-                        overlay?.close()
-                    }}
-                />
+                <PaneHostContext.Provider value="command-palette">
+                    <ListBox
+                        label={label}
+                        sections={groups.map(toListSection)}
+                        selectionMode="none"
+                        size="sm"
+                        isLoading={isLoading}
+                        emptyContent={empty}
+                        {...(error === undefined ? {} : { error })}
+                        onAction={(id) => {
+                            onAction(id)
+                            overlay?.close()
+                        }}
+                    />
+                </PaneHostContext.Provider>
             </Autocomplete>
         </div>
     )

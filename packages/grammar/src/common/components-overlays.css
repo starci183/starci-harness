@@ -221,16 +221,6 @@
         }
     }
 
-    /*
-     * The row the arrows are on (virtual focus: the caret stays in the field) is drawn as a selected row, the --default fill, never the focus ring (0.48.0: the ring
-     * read as a heavy accent outline around every highlighted result).
-     */
-    .starci-core-command-palette .starci-core-list-box-item:is([data-focused="true"], [data-focus-visible="true"], [data-hovered="true"]) {
-        background: var(--default) !important;
-        outline: none !important;
-        box-shadow: none !important;
-    }
-
     /* The padding gives the field's focus ring room inside the body, which clips what overflows it. */
     .starci-core-command-palette {
         display: flex;

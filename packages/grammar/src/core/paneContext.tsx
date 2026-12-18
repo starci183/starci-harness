@@ -31,11 +31,12 @@ export const PaneOpenerContext = createContext<PaneOpenerValue | undefined>(unde
 
 export const usePaneContext = (): PaneContextValue | undefined => useContext(PaneContext)
 
-/** Where a child sits in the pane/section/overlay hierarchy; children read this to own their own look. */
+/** Where a child sits in the pane, section, table or overlay hierarchy; children read this to own their own look. */
 export type PaneHostKind =
     | "pane-head-row"
     | "pane-head-lone"
     | "pane-header"
+    | "section"
     | "section-filter"
     | "primary-rail"
     | "side-panel"

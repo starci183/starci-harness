@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type CSSProperties, type DragEventHandler,
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { useIsLoading } from "../../regionScope.js"
+import { PaneHostContext } from "../../paneContext.js"
 import type { RowEdgeTone, RowGroundTone } from "../../surfaceCardData.js"
 import type { NoChildren } from "../../tier.js"
 
@@ -907,7 +908,11 @@ export const DataTable = <Row extends DataTableRow>({
                 <p className="starci-core-data-table-scroll-hint" data-grammar-table-scroll-hint="true">{scrollHint}</p>
             ) : null}
             {selectionStatus}
-            {footer === undefined || isLoading || failed ? null : <HeroTable.Footer className="starci-core-data-table-footer" data-grammar-table-footer="true">{footer}</HeroTable.Footer>}
+            {footer === undefined || isLoading || failed ? null : (
+                <HeroTable.Footer className="starci-core-data-table-footer" data-grammar-table-footer="true">
+                    <PaneHostContext.Provider value="table-footer">{footer}</PaneHostContext.Provider>
+                </HeroTable.Footer>
+            )}
         </HeroTable>
     )
     return table
