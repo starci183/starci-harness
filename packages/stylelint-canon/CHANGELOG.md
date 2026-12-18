@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.10.3 - 2026-12-18
+
+- Updated `starci/globals-shape` at error level to require `@import "@starci/grammar/layers.css";` as the first import in every app `globals.css` (`A16-01A`).
+
 ## 2.10.2 - 2026-12-18
 
 - Added `starci/component-owns-look` at error level (Law 7, Decision 7): enforces `/* @grammar-owner: <Component> */` ownership sections and refuses cross-component look overrides across Grammar stylesheets (verified at 0 warnings across all 69 Grammar CSS files).
