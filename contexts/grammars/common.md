@@ -19,7 +19,9 @@ to the caller:
   `Popover`) opens a surface context. Fields, choice controls and `Tabs` read it to pick their look, the way HeroUI's
   own `secondary` field exists for a field inside a surface: on the canvas a field is a filled box, inside a surface it
   would vanish into the same white, so it takes the neutral fill. The same context refuses a card inside a card: it
-  throws in development (`owner: src/core/surfaceContext.tsx`). The app
+  throws in development (`owner: src/core/surfaceContext.tsx`). Likewise, `Board` and `BoardCardGhost` provide
+  `BoardCardContext` (`owner: src/core/boardCardContext.tsx`) so `ListRow` self-stamps `data-grammar-board-card="card" | "ghost"`
+  and owns the board card face in its own CSS section (Common and Offset Pop) with no look props. The app
   omits these props; lint refuses a static one.
 - **Typed meaning instead of looks.** A command picks one of four looks (`variant`: primary, border, danger, link), a destination is an `href`, a status is a
   `PresentationState` (`neutral`, `informative`, `affirmative`, `cautionary`, `negative`, `pending`,

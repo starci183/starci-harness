@@ -23,6 +23,7 @@ export const boardCardOf = (root: ParentNode, id: string): HTMLElement | null =>
 export const boardCardGhostHtml = (card: HTMLElement): string => {
     const copy = card.cloneNode(true) as HTMLElement
     for (const name of ["draggable", "data-grammar-row-origin", "data-grammar-board-carried", "data-grammar-row-id", "aria-hidden", "inert", "id", "tabindex"]) copy.removeAttribute(name)
+    copy.setAttribute("data-grammar-board-card", "ghost")
     const list = card.ownerDocument.createElement("ul")
     list.className = "starci-core-board-cards"
     list.setAttribute("data-grammar-board-ghost", "true")

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type DragEvent, type HTMLAttributes, type ReactNode, type RefObject } from "react"
 import { useDrop } from "react-aria-components"
+import { BoardCardContext } from "../../boardCardContext.js"
 import { HorizontalScrollRegionPart } from "../HorizontalScrollRegion/index.js"
 import { ListRow } from "../../composite/ListRow/index.js"
 import { Heading } from "../../leaf/Heading/index.js"
@@ -210,10 +211,12 @@ const BoardStage = ({ column, rows, isLoading, state, refusal, place, carriedId 
             </div>
             {refusal === undefined ? null : <p className="starci-core-board-refusal" data-grammar-board-refusal="true">{refusal}</p>}
             {rows.length === 0 && slot === null ? <div className="starci-core-board-cards" data-contract="GAP-2"><div className="starci-core-board-empty">{column.empty}</div></div> : (
-                <ul className="starci-core-board-cards" role="list" aria-label={column.title} data-contract="GAP-2">
-                    {slot}
-                    {rows.map((row) => <ListRow key={row.id} row={row} {...(carriedId !== undefined && row.id === carriedId ? { isCarried: true } : {})} />)}
-                </ul>
+                <BoardCardContext.Provider value="card">
+                    <ul className="starci-core-board-cards" role="list" aria-label={column.title} data-contract="GAP-2">
+                        {slot}
+                        {rows.map((row) => <ListRow key={row.id} row={row} {...(carriedId !== undefined && row.id === carriedId ? { isCarried: true } : {})} />)}
+                    </ul>
+                </BoardCardContext.Provider>
             )}
         </div>
     )
@@ -233,9 +236,11 @@ export const BoardCardGhost = ({ row }: BoardCardGhostProps) => {
     const { drag, ...still } = row
     void drag
     return (
-        <ul className="starci-core-board-cards" data-grammar-board-ghost="true" data-component="BoardCardGhost" data-tier="frame" aria-hidden="true" inert>
-            <ListRow row={{ ...still, actionsInert: true }} />
-        </ul>
+        <BoardCardContext.Provider value="ghost">
+            <ul className="starci-core-board-cards" data-grammar-board-ghost="true" data-component="BoardCardGhost" data-tier="frame" aria-hidden="true" inert>
+                <ListRow row={{ ...still, actionsInert: true }} />
+            </ul>
+        </BoardCardContext.Provider>
     )
 }
 

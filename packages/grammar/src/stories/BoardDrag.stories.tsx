@@ -138,3 +138,31 @@ export const MidDrag: Story = {
     (columns[2] as HTMLElement).dispatchEvent(dragEvent('dragover', transfer));
   },
 };
+
+/** Board cards and BoardCardGhost both own their card face through `BoardCardContext` (`ListRow` self-stamps `data-grammar-board-card="card" | "ghost"` with zero look props). */
+export const CardAndGhostOwnership: Story = {
+  render: () => {
+    const ghostRow: G.ListRowData = {
+      id: 'ghost-lead',
+      title: 'Nguyễn Minh Châu — Wholesale quote for 120 boxes',
+      description: 'Waiting for delivery schedule confirmation',
+      leading: { avatar: { name: 'Nguyễn Minh Châu' } },
+      action: { label: 'Call', press: () => undefined },
+      actionPlacement: 'foot',
+    };
+    return (
+      <G.Stack gap="section">
+        <Pipeline />
+        <div style={{ width: '18rem' }}>
+          <G.BoardCardGhost row={ghostRow} />
+        </div>
+      </G.Stack>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const card = boxOf(canvasElement, '[data-grammar-board-column="new"] [data-grammar-row-id="ada"]');
+    const ghost = boxOf(canvasElement, '[data-grammar-board-ghost="true"] [data-grammar-row-id="ghost-lead"]');
+    if (card.getAttribute('data-grammar-board-card') !== 'card') throw new Error('expected board column card to carry data-grammar-board-card="card"');
+    if (ghost.getAttribute('data-grammar-board-card') !== 'ghost') throw new Error('expected BoardCardGhost row to carry data-grammar-board-card="ghost"');
+  },
+};
