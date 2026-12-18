@@ -71,6 +71,15 @@ Optional `title` and `actions` add a window bar over the viewport, optional `foo
 demos without triggering card-in-card nesting errors; families inherit the frame automatically through Common's root
 tokens.
 
+## Editor menus
+
+`CaretMenu` (`src/core/branch/CaretMenu`) and `SelectionToolbar` (`src/core/branch/SelectionToolbar`), styled by
+`src/common/components-editor-menus.css`, provide Grammar-owned floating editor overlays over `--overlay`,
+`--grammar-border-edge`, `--grammar-radius-surface` and `--grammar-shadow-popover`. `CaretMenu` composes `ListBox`
+for caret-anchored suggestions while keeping editor focus; `SelectionToolbar` composes `IconButton` and `Input` for
+selection-anchored formatting and inline URL prompts with roving arrow-key navigation. When given `anchor`
+coordinates, each portals into the nearest `.grammar-common-root` clamped inside the viewport.
+
 ## Fragment
 
 Fragment is the Grammar's one escape hatch: a region that renders no element, only its children (like React's Fragment), where the app
