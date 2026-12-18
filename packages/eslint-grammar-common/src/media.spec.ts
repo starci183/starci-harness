@@ -5,7 +5,7 @@
  *   node --test src/media.spec.ts
  */
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import test from "node:test"
@@ -25,8 +25,11 @@ test("the law publishes one rule and it is an error", () => {
 })
 
 test("every raw tag the rule refuses names a Grammar component that exists", () => {
-  const grammar = join(HERE, "..", "..", "grammar", "src", "core", "leaf")
-  for (const component of ["Image", "Illustration", "Video"]) assert.ok(readFileSync(join(grammar, component, "index.tsx"), "utf8").includes(`export const ${component}`), component)
+  const core = join(HERE, "..", "..", "grammar", "src", "core")
+  for (const component of ["Image", "Illustration", "Video"]) {
+    const file = ["leaf", "branch"].map((tier) => join(core, tier, component, "index.tsx")).find((candidate) => existsSync(candidate))
+    assert.ok(file !== undefined && readFileSync(file, "utf8").includes(`export const ${component}`), component)
+  }
   assert.deepEqual(Object.keys(MEDIA_OWNERS).sort(), ["img", "picture", "video"])
 })
 
