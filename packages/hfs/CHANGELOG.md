@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.12 - 2026-12-18
+
+- Added (h-gx-a08-fast-gate-disables): diff-scoped lint in `app check --level dev` (changed TS/TSX, changed `fe/` CSS, plus `@starci/grammar` importers when Grammar is bumped), error-only lint gate (`--max-warnings=0`, no warn budget) in `app check` and `pre-commit`, HFS/CI disable grep gate refusing `eslint-disable`, `stylelint-disable`, `@ts-ignore`, `@ts-nocheck`, and `@ts-expect-error` in app source, and dropped the redundant `/* eslint-disable */` header from the GraphQL codegen template.
+
 ## 6.18.11 - 2026-12-18
 
 - The bundled canon pins name `@starci/grammar@0.64.81`, `@starci/gallery@0.1.33`, `@starci/eslint-grammar-core@0.64.15`, `@starci/eslint-grammar-offset-pop@0.64.5` and `@starci/jest-preset@2.12.8`.
