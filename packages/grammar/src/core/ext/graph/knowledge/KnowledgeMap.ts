@@ -609,8 +609,7 @@ export const KnowledgeMap = (props: KnowledgeMapProps): ReactElement => {
     )
     const tones = useMemo(() => toneOf(clusters), [clusters])
 
-    const classes = props.className === undefined ? "starci-graph starci-knowledge" : `starci-graph starci-knowledge ${props.className}`
-    const frame = { className: classes, role: "region", "aria-label": label }
+    const frame = { className: "starci-graph starci-knowledge", role: "region", "aria-label": label }
     if (isLoading) return h("div", { ...frame, "aria-busy": true }, h(MapSkeleton))
     if (layout.bubbles.length === 0) return h("div", { ...frame, "data-empty": true }, emptyLabel === undefined ? null : h("p", { className: "starci-knowledge-empty" }, emptyLabel))
 

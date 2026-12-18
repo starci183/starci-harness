@@ -3,966 +3,968 @@
  * sheet draws the diagram's own parts from the tokens: node shapes, containers, a sequence's headers, lifelines, messages, notes and block fields, and
  * the Grammar's diagram theme over Mermaid's own SVG for the kinds the canvas does not lay out.
  */
-.starci-graph-diagram {
-    /* A node's logo chip and the mark inside it, the chip's neutral tint, and the tint of a store (a database or a cache) and its lid. */
-    --starci-graph-diagram-chip-size: 26px;
-    --starci-graph-diagram-chip-mark: 18px;
-    --starci-graph-diagram-chip-fill: color-mix(in oklab, var(--foreground) 5%, var(--surface));
-    --starci-graph-diagram-store-fill: color-mix(in oklab, var(--foreground) 4%, var(--surface));
-    --starci-graph-diagram-store-lid: color-mix(in oklab, var(--foreground) 10%, var(--surface));
-
-    display: flex;
-    flex-direction: column;
-    gap: var(--grammar-identity-gap);
-    min-inline-size: 0;
-    margin: 0;
-}
-
-/* The canvas takes the height the component gives it (the reserved box, grown to the drawing). */
-.starci-graph-diagram > .starci-graph {
-    min-block-size: 0;
-    outline: none;
-}
-
-.starci-graph-diagram > .starci-graph:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-}
-
-.starci-graph-diagram .starci-graph-canvas {
-    block-size: 100%;
-}
-
-.starci-graph-diagram .react-flow__node {
-    cursor: inherit;
-}
-
-.starci-graph-diagram .react-flow__pane {
-    cursor: grab;
-}
-
-.starci-graph-diagram .react-flow__pane.dragging {
-    cursor: grabbing;
-}
-
-/* Loading and error keep the reserved box in the graph's frame. */
-.starci-graph-diagram-loading,
-.starci-graph-diagram-error {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    gap: var(--grammar-row-gap);
-    padding: var(--grammar-inset);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--grammar-radius-surface);
-}
-
-.starci-graph-diagram-loading > .starci-core-skeleton {
-    inline-size: 100%;
-    block-size: 100%;
-    aspect-ratio: auto;
-}
-
-/* The zoom buttons: the graph's 40px IconButtons, in a row along the bottom of a diagram (a diagram's frame is short). */
-.starci-graph-diagram-controls {
-    position: absolute;
-    inset-block-end: var(--grammar-inline-gap);
-    inset-inline-start: var(--grammar-inline-gap);
-    z-index: 5;
-}
-
-.starci-graph-diagram-controls .starci-graph-zoom {
-    flex-direction: row;
-}
-
-/* The one-line caption under the canvas: the caption role, muted. */
-.starci-graph-diagram-caption {
-    color: var(--muted);
-    font-size: var(--grammar-type-caption-size);
-    line-height: var(--grammar-type-caption-line);
-}
-
-/* ---------------------------------------------------------------- nodes */
-
-.starci-graph-diagram-node,
-.starci-graph-diagram-group {
-    --starci-graph-diagram-fill: var(--surface);
-    --starci-graph-diagram-edge: var(--border);
-    --starci-graph-diagram-ink: var(--foreground);
-}
-
-/* A store is tinted apart from a service's box; a tone below still paints over it. */
-.starci-graph-diagram-node[data-shape="cylinder"] {
-    --starci-graph-diagram-fill: var(--starci-graph-diagram-store-fill);
-}
-
-.starci-graph-diagram-group {
-    --starci-graph-diagram-fill: var(--surface-secondary);
-    --starci-graph-diagram-edge: var(--separator);
-    --starci-graph-diagram-ink: var(--muted);
-}
-
-/* A toned node: the tone's soft pair and its edge. A colour the source wrote (a classDef, a style line) never paints. */
-:is(.starci-graph-diagram-node, .starci-graph-diagram-group)[data-tone="danger"] {
-    --starci-graph-diagram-fill: var(--danger-soft);
-    --starci-graph-diagram-edge: var(--danger);
-    --starci-graph-diagram-ink: var(--danger-soft-foreground);
-}
-
-:is(.starci-graph-diagram-node, .starci-graph-diagram-group)[data-tone="success"] {
-    --starci-graph-diagram-fill: var(--success-soft);
-    --starci-graph-diagram-edge: var(--success);
-    --starci-graph-diagram-ink: var(--success-soft-foreground);
-}
-
-:is(.starci-graph-diagram-node, .starci-graph-diagram-group)[data-tone="accent"] {
-    --starci-graph-diagram-fill: var(--accent-soft);
-    --starci-graph-diagram-edge: var(--accent);
-    --starci-graph-diagram-ink: var(--accent-soft-foreground);
-}
-
-:is(.starci-graph-diagram-node, .starci-graph-diagram-group)[data-tone="info"] {
-    --starci-graph-diagram-fill: var(--info-soft);
-    --starci-graph-diagram-edge: var(--info);
-    --starci-graph-diagram-ink: var(--info-soft-foreground);
-}
-
-.starci-graph-diagram-node {
-    position: relative;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding-inline: var(--grammar-inline-gap);
-    color: var(--starci-graph-diagram-ink);
-    font-size: var(--grammar-type-label-field-size);
-    font-weight: var(--grammar-weight-medium);
-    line-height: var(--grammar-type-label-field-line);
-    text-align: center;
-    background: var(--starci-graph-diagram-fill);
-    border: var(--grammar-hairline) solid var(--starci-graph-diagram-edge);
-    border-radius: var(--grammar-radius-surface);
-}
-
-.starci-graph-diagram-words {
-    position: relative;
-    min-inline-size: 0;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-}
-
-.starci-graph-diagram-node[data-shape="round"] {
-    border-radius: var(--grammar-radius-surface);
-}
-
-.starci-graph-diagram-node:is([data-shape="stadium"], [data-shape="note"]) {
-    border-radius: var(--grammar-radius-pill);
-}
-
-.starci-graph-diagram-node[data-shape="circle"] {
-    border-radius: var(--grammar-radius-round);
-}
-
-/* A decision and a database draw their outline as a shape; the box itself is clear. */
-.starci-graph-diagram-node:is([data-shape="diamond"], [data-shape="cylinder"]) {
-    background: transparent;
-    border-color: transparent;
-}
-
-.starci-graph-diagram-outline {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    overflow: visible;
-}
-
-.starci-graph-diagram-outline :is(polygon, path) {
-    fill: var(--starci-graph-diagram-fill);
-    stroke: var(--starci-graph-diagram-edge);
-    stroke-width: var(--grammar-hairline);
-}
-
-/* A store's lid: the top of the cylinder, a shade deeper than its side, edged like the body. */
-.starci-graph-diagram-outline .starci-graph-diagram-lid {
-    fill: var(--starci-graph-diagram-store-lid);
-    stroke: var(--starci-graph-diagram-edge);
-    stroke-width: var(--grammar-hairline);
-}
-
-.starci-graph-diagram-node[data-tone] .starci-graph-diagram-outline .starci-graph-diagram-lid {
-    fill: color-mix(in oklab, var(--starci-graph-diagram-edge) 18%, var(--starci-graph-diagram-fill));
-}
-
-.starci-graph-diagram-node[data-shape="cylinder"] > :is(.starci-graph-diagram-words, .starci-graph-diagram-labelled) {
-    margin-block-start: var(--grammar-inline-gap);
-}
-
-/* A node's row: the logo chip before the words, the port pill and the edit chip after them, one gap apart (the gap the layout counts, ICON_GAP). */
-.starci-graph-diagram-labelled {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--grammar-inline-gap);
-    min-inline-size: 0;
-}
-
-.starci-graph-diagram-icon {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    inline-size: var(--grammar-type-label-field-line);
-    block-size: var(--grammar-type-label-field-line);
-}
-
-.starci-graph-diagram-icon > :is(img, svg, picture) {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: contain;
-}
-
-/*
- * The logo chip (LogoChip) and the edit chip: a small rounded tile of their own, the mark 18px inside. A logo fills with the chip's colour, which LogoChip
- * sets to the brand's hex when it keeps 3:1 on the chip (logoInk.ts), else the node's ink.
- */
-/*
- * A logo chip stands outside a diagram too (owner 2026-11-28: the StarCi standard's tech stack row on the submit page): it carries its own size,
- * mark and tint, the diagram's values, so a chip outside `.starci-graph-diagram` is not left without them (its svg had no size and vanished).
- */
-:where(.starci-graph-diagram-chip) {
-    --starci-graph-diagram-chip-size: 26px;
-    --starci-graph-diagram-chip-mark: 18px;
-    --starci-graph-diagram-chip-fill: color-mix(in oklab, var(--foreground) 5%, var(--surface));
-}
-
-.starci-graph-diagram-chip {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    inline-size: var(--starci-graph-diagram-chip-size);
-    block-size: var(--starci-graph-diagram-chip-size);
-    color: var(--starci-graph-diagram-ink, var(--foreground));
-    background: var(--starci-graph-diagram-chip-fill);
-    border-radius: var(--grammar-radius-chip);
-}
-
-/* Outside a diagram (a tech stack row, a list's line) the logo chip is round like every mark that rides a line (owner 2026-11-28: "logo… tròn"). */
-.starci-graph-diagram-chip:not(.starci-graph-diagram .starci-graph-diagram-chip) { border-radius: var(--grammar-radius-pill); }
-
-.starci-graph-diagram-chip > :is(img, svg, picture) {
-    inline-size: var(--starci-graph-diagram-chip-mark);
-    block-size: var(--starci-graph-diagram-chip-mark);
-}
-
-/* "The learner edits here" (`class O edit`): a pencil in the accent tint, no file name. */
-.starci-graph-diagram-chip.starci-graph-diagram-edit {
-    color: var(--accent-soft-foreground);
-    background: var(--accent-soft);
-}
-
-/* The probe the canvas reads the chip's colour from: a chip nobody sees. */
-.starci-graph-diagram-chip.starci-graph-diagram-probe {
-    position: absolute;
-    inset: 0 auto auto 0;
-    inline-size: 1px;
-    block-size: 1px;
-    visibility: hidden;
-    pointer-events: none;
-}
-
-/* A service's port (`O[orders :4001]`): a muted pill apart from the name, in the caption size. */
-.starci-graph-diagram-port {
-    flex: none;
-    padding-inline: var(--grammar-inline-gap);
-    color: var(--muted);
-    font-size: var(--grammar-type-caption-size);
-    font-weight: var(--grammar-weight-regular);
-    font-variant-numeric: tabular-nums;
-    line-height: var(--grammar-type-caption-line);
-    white-space: nowrap;
-    background: var(--starci-graph-diagram-chip-fill);
-    border-radius: var(--grammar-radius-round);
-}
-
-/* A state diagram's marks: the start a foreground dot, the end a dot in a ring, a fork or join a bar. */
-.starci-graph-diagram-node:is([data-shape="start"], [data-shape="end"], [data-shape="bar"]) {
-    padding: 0;
-    background: var(--foreground);
-    border-color: var(--foreground);
-    border-radius: var(--grammar-radius-round);
-}
-
-.starci-graph-diagram-node[data-shape="end"] {
-    outline: var(--grammar-stroke-fine) solid var(--foreground);
-    outline-offset: var(--grammar-hairline);
-    border-color: var(--surface);
-    border-width: 2px;
-}
-
-.starci-graph-diagram-node[data-shape="bar"] {
-    border-radius: var(--grammar-radius-chip);
-}
-
-/* A parallel's fork or join: the bar spans its branches, its words (a fork's "Song song") stand just above its left end, inside its span (right of an upright bar). */
-.starci-graph-diagram-bar-words {
-    position: absolute;
-    inset-block-end: calc(100% + 4px);
-    inset-inline-start: 0;
-    color: var(--muted);
-    font-size: var(--grammar-type-caption-size);
-    font-weight: var(--grammar-weight-regular);
-    line-height: var(--grammar-type-caption-line);
-    white-space: nowrap;
-}
-
-.starci-graph-diagram-node[data-shape="bar"][data-direction="LR"] .starci-graph-diagram-bar-words {
-    inset-block: 0 auto;
-    inset-inline-start: calc(100% + 6px);
-}
-
-.starci-graph-diagram-node[data-shape="note"] {
-    --starci-graph-diagram-fill: var(--accent-soft);
-    --starci-graph-diagram-edge: transparent;
-    --starci-graph-diagram-ink: var(--accent-soft-foreground);
-
-    font-weight: var(--grammar-weight-regular);
-}
-
-/* A subgraph or composite state: a quiet tinted field with a separator edge, its name muted in its top corner. */
-.starci-graph-diagram-group {
-    position: relative;
-    box-sizing: border-box;
-    background: var(--starci-graph-diagram-fill);
-    border: var(--grammar-hairline) solid var(--starci-graph-diagram-edge);
-    border-radius: var(--grammar-radius-surface);
-}
-
-/* A repeating container (foreach): the dashes mean "repeats", so the frame is the muted line, not the quiet separator. */
-.starci-graph-diagram-group[data-repeat="true"] {
-    --starci-graph-diagram-edge: var(--muted);
-
-    border-style: dashed;
-}
-
-.starci-graph-diagram-group-label {
-    position: absolute;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--grammar-identity-gap);
-    inset-block-start: var(--grammar-inline-gap);
-    inset-inline-start: var(--grammar-inline-gap);
-    color: var(--starci-graph-diagram-ink);
-    font-size: var(--grammar-type-label-field-size);
-    font-weight: var(--grammar-weight-medium);
-    line-height: var(--grammar-type-label-field-line);
-}
-
-/* A thick Mermaid link (`==>`) is the heavier stroke. */
-.starci-graph .starci-graph-diagram-edge--thick .react-flow__edge-path {
-    stroke-width: 2.5;
-}
-
-/*
- * What a flowchart's edge carries (owner 2026-11-26): a call is solid in the accent, its arrowhead too; data (`-.->`) is dashed in the muted neutral. A
- * tone below wins over both. A state diagram's transitions keep the quiet line.
- */
-.starci-graph .react-flow__edge.starci-graph-diagram-edge--call {
-    color: var(--accent);
-}
-
-.starci-graph .react-flow__edge.starci-graph-diagram-edge--data {
-    color: var(--muted);
-}
-
-.starci-graph :is(.starci-graph-diagram-edge--call, .starci-graph-diagram-edge--data) .react-flow__edge-path {
-    stroke: currentcolor;
-}
-
-.starci-graph .starci-graph-diagram-edge--data .react-flow__edge-path {
-    stroke-dasharray: 6 5;
-}
-
-/*
- * A toned edge (`edgeTones`, or `class <edge id> <tone>`): its line and arrowhead in the tone, a touch heavier so two flows read apart; its words are the
- * pill in the same tone (StepEdge's Badge). Each edge is its own line, so no tone is ever drawn over another's.
- */
-.starci-graph .react-flow__edge.starci-graph-diagram-edge--danger {
-    color: var(--danger);
-}
-
-.starci-graph .react-flow__edge.starci-graph-diagram-edge--success {
-    color: var(--success);
-}
-
-.starci-graph .react-flow__edge.starci-graph-diagram-edge--accent {
-    color: var(--accent);
-}
-
-.starci-graph .react-flow__edge.starci-graph-diagram-edge--info {
-    color: var(--info);
-}
-
-.starci-graph :is(.starci-graph-diagram-edge--danger, .starci-graph-diagram-edge--success, .starci-graph-diagram-edge--accent, .starci-graph-diagram-edge--info) .react-flow__edge-path {
-    stroke: currentcolor;
-    stroke-width: 2;
-}
-
-/* The legend under a diagram: the graph's legend row, flush with the caption, each swatch a short line in its tone. */
-.starci-graph-diagram .starci-graph-diagram-legend {
-    padding: 0;
-}
-
-.starci-graph-diagram-legend-line path {
-    fill: none;
-    stroke: var(--starci-graph-diagram-legend-tone, var(--foreground));
-    stroke-width: 2;
-    stroke-linecap: round;
-}
-
-.starci-graph-diagram-legend-line[data-tone="danger"] {
-    --starci-graph-diagram-legend-tone: var(--danger);
-}
-
-.starci-graph-diagram-legend-line[data-tone="success"] {
-    --starci-graph-diagram-legend-tone: var(--success);
-}
-
-.starci-graph-diagram-legend-line[data-tone="accent"] {
-    --starci-graph-diagram-legend-tone: var(--accent);
-}
-
-.starci-graph-diagram-legend-line[data-tone="info"] {
-    --starci-graph-diagram-legend-tone: var(--info);
-}
-
-/*
- * The calls-and-data legend chip (a flowchart with both kinds of edge): in the canvas's bottom right corner, in the controls row the fit rule keeps clear
- * of the drawing, so it never stands over a node.
- */
-.starci-graph-diagram-kinds {
-    position: absolute;
-    inset-block-end: var(--grammar-inline-gap);
-    inset-inline-end: var(--grammar-inline-gap);
-    z-index: 5;
-    box-sizing: border-box;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--grammar-identity-gap) var(--grammar-inline-gap);
-    max-inline-size: 45%;
-    min-block-size: 40px;
-    margin: 0;
-    padding: var(--grammar-identity-gap) var(--grammar-inline-gap);
-    color: var(--muted);
-    font-size: var(--grammar-type-caption-size);
-    line-height: var(--grammar-type-caption-line);
-    list-style: none;
-    background: var(--surface);
-    border: var(--grammar-hairline) solid var(--separator);
-    border-radius: var(--grammar-radius-surface);
-}
-
-/* The canvas is the container the legend chip reads: on a narrow canvas (a phone) its two kinds stack, so it stays clear of the zoom buttons. */
-.starci-graph-diagram-canvas {
-    container: starci-graph-diagram-canvas / inline-size;
-}
-
-@container starci-graph-diagram-canvas (width < 30rem) {
-    .starci-graph-diagram-kinds {
+@layer starci-grammar-ext {
+    .starci-graph-diagram {
+        /* A node's logo chip and the mark inside it, the chip's neutral tint, and the tint of a store (a database or a cache) and its lid. */
+        --starci-graph-diagram-chip-size: 26px;
+        --starci-graph-diagram-chip-mark: 18px;
+        --starci-graph-diagram-chip-fill: color-mix(in oklab, var(--foreground) 5%, var(--surface));
+        --starci-graph-diagram-store-fill: color-mix(in oklab, var(--foreground) 4%, var(--surface));
+        --starci-graph-diagram-store-lid: color-mix(in oklab, var(--foreground) 10%, var(--surface));
+
+        display: flex;
         flex-direction: column;
-        align-items: flex-start;
-        gap: 0;
+        gap: var(--grammar-identity-gap);
+        min-inline-size: 0;
+        margin: 0;
     }
-}
 
-.starci-graph-diagram-kind {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--grammar-identity-gap);
-    white-space: nowrap;
-}
+    /* The canvas takes the height the component gives it (the reserved box, grown to the drawing). */
+    .starci-graph-diagram > .starci-graph {
+        min-block-size: 0;
+        outline: none;
+    }
 
-.starci-graph-diagram-kind path {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 2;
-    stroke-linecap: round;
-}
+    .starci-graph-diagram > .starci-graph:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
 
-.starci-graph-diagram-kind[data-kind="data"] path {
-    stroke: var(--muted);
-    stroke-dasharray: 4 4;
-    stroke-linecap: butt;
-}
+    .starci-graph-diagram .starci-graph-canvas {
+        block-size: 100%;
+    }
 
-/* The legend's third mark: the node the learner edits, its accent frame in small (the Essentials canvas, owner 2026-11-26). */
-.starci-graph-diagram-kind-edit {
-    inline-size: 14px;
-    block-size: 14px;
-    box-sizing: border-box;
-    border: 1.5px solid var(--accent);
-    border-radius: var(--grammar-radius-item);
-}
+    .starci-graph-diagram .react-flow__node {
+        cursor: inherit;
+    }
 
-/*
- * Hover focus (owner 2026-11-26): pointing at or focusing a step lights it, its neighbours and the edges between them, and dims the rest; a container
- * keeps its frame. Pointer and keyboard alike; reduced motion drops the fade.
- */
-.starci-graph-diagram .starci-graph-diagram-node[role="button"] {
-    cursor: pointer;
-}
+    .starci-graph-diagram .react-flow__pane {
+        cursor: grab;
+    }
 
-.starci-graph-diagram .starci-graph-diagram-node[role="button"]:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-}
+    .starci-graph-diagram .react-flow__pane.dragging {
+        cursor: grabbing;
+    }
 
-.starci-graph-diagram-canvas :is(.react-flow__node, .react-flow__edge, .starci-graph-edge-pill) {
-    transition: opacity var(--starci-core-motion-duration) var(--starci-core-motion-easing);
-}
+    /* Loading and error keep the reserved box in the graph's frame. */
+    .starci-graph-diagram-loading,
+    .starci-graph-diagram-error {
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+        padding: var(--grammar-inset);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--grammar-radius-surface);
+    }
 
-.starci-graph-diagram-canvas :is(.react-flow__node.starci-graph-diagram-dim, .starci-graph-edge-pill[data-dimmed="true"]) {
-    opacity: var(--grammar-opacity-faded);
-}
+    .starci-graph-diagram-loading > .starci-core-skeleton {
+        inline-size: 100%;
+        block-size: 100%;
+        aspect-ratio: auto;
+    }
 
-.starci-graph-diagram-canvas .react-flow__edge.starci-graph-edge--dimmed {
-    opacity: var(--grammar-opacity-dimmed);
-}
+    /* The zoom buttons: the graph's 40px IconButtons, in a row along the bottom of a diagram (a diagram's frame is short). */
+    .starci-graph-diagram-controls {
+        position: absolute;
+        inset-block-end: var(--grammar-inline-gap);
+        inset-inline-start: var(--grammar-inline-gap);
+        z-index: 5;
+    }
 
-.starci-graph-diagram-canvas .react-flow__node:is(.starci-graph-diagram-focus, .starci-graph-diagram-near) .starci-graph-diagram-node:not([data-shape="diamond"], [data-shape="cylinder"], [data-shape="tube"]) {
-    border-color: var(--accent);
-}
+    .starci-graph-diagram-controls .starci-graph-zoom {
+        flex-direction: row;
+    }
 
-.starci-graph-diagram-canvas .react-flow__node:is(.starci-graph-diagram-focus, .starci-graph-diagram-near) .starci-graph-diagram-outline :is(polygon, path, ellipse) {
-    stroke: var(--accent);
-}
+    /* The one-line caption under the canvas: the caption role, muted. */
+    .starci-graph-diagram-caption {
+        color: var(--muted);
+        font-size: var(--grammar-type-caption-size);
+        line-height: var(--grammar-type-caption-line);
+    }
 
-.starci-graph .react-flow__edge.starci-graph-diagram-edge--near .react-flow__edge-path {
-    stroke-width: 2.5;
-}
+    /* ---------------------------------------------------------------- nodes */
 
-@media (prefers-reduced-motion: reduce) {
+    .starci-graph-diagram-node,
+    .starci-graph-diagram-group {
+        --starci-graph-diagram-fill: var(--surface);
+        --starci-graph-diagram-edge: var(--border);
+        --starci-graph-diagram-ink: var(--foreground);
+    }
+
+    /* A store is tinted apart from a service's box; a tone below still paints over it. */
+    .starci-graph-diagram-node[data-shape="cylinder"] {
+        --starci-graph-diagram-fill: var(--starci-graph-diagram-store-fill);
+    }
+
+    .starci-graph-diagram-group {
+        --starci-graph-diagram-fill: var(--surface-secondary);
+        --starci-graph-diagram-edge: var(--separator);
+        --starci-graph-diagram-ink: var(--muted);
+    }
+
+    /* A toned node: the tone's soft pair and its edge. A colour the source wrote (a classDef, a style line) never paints. */
+    :is(.starci-graph-diagram-node, .starci-graph-diagram-group)[data-tone="danger"] {
+        --starci-graph-diagram-fill: var(--danger-soft);
+        --starci-graph-diagram-edge: var(--danger);
+        --starci-graph-diagram-ink: var(--danger-soft-foreground);
+    }
+
+    :is(.starci-graph-diagram-node, .starci-graph-diagram-group)[data-tone="success"] {
+        --starci-graph-diagram-fill: var(--success-soft);
+        --starci-graph-diagram-edge: var(--success);
+        --starci-graph-diagram-ink: var(--success-soft-foreground);
+    }
+
+    :is(.starci-graph-diagram-node, .starci-graph-diagram-group)[data-tone="accent"] {
+        --starci-graph-diagram-fill: var(--accent-soft);
+        --starci-graph-diagram-edge: var(--accent);
+        --starci-graph-diagram-ink: var(--accent-soft-foreground);
+    }
+
+    :is(.starci-graph-diagram-node, .starci-graph-diagram-group)[data-tone="info"] {
+        --starci-graph-diagram-fill: var(--info-soft);
+        --starci-graph-diagram-edge: var(--info);
+        --starci-graph-diagram-ink: var(--info-soft-foreground);
+    }
+
+    .starci-graph-diagram-node {
+        position: relative;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-inline: var(--grammar-inline-gap);
+        color: var(--starci-graph-diagram-ink);
+        font-size: var(--grammar-type-label-field-size);
+        font-weight: var(--grammar-weight-medium);
+        line-height: var(--grammar-type-label-field-line);
+        text-align: center;
+        background: var(--starci-graph-diagram-fill);
+        border: var(--grammar-hairline) solid var(--starci-graph-diagram-edge);
+        border-radius: var(--grammar-radius-surface);
+    }
+
+    .starci-graph-diagram-words {
+        position: relative;
+        min-inline-size: 0;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    .starci-graph-diagram-node[data-shape="round"] {
+        border-radius: var(--grammar-radius-surface);
+    }
+
+    .starci-graph-diagram-node:is([data-shape="stadium"], [data-shape="note"]) {
+        border-radius: var(--grammar-radius-pill);
+    }
+
+    .starci-graph-diagram-node[data-shape="circle"] {
+        border-radius: var(--grammar-radius-round);
+    }
+
+    /* A decision and a database draw their outline as a shape; the box itself is clear. */
+    .starci-graph-diagram-node:is([data-shape="diamond"], [data-shape="cylinder"]) {
+        background: transparent;
+        border-color: transparent;
+    }
+
+    .starci-graph-diagram-outline {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: visible;
+    }
+
+    .starci-graph-diagram-outline :is(polygon, path) {
+        fill: var(--starci-graph-diagram-fill);
+        stroke: var(--starci-graph-diagram-edge);
+        stroke-width: var(--grammar-hairline);
+    }
+
+    /* A store's lid: the top of the cylinder, a shade deeper than its side, edged like the body. */
+    .starci-graph-diagram-outline .starci-graph-diagram-lid {
+        fill: var(--starci-graph-diagram-store-lid);
+        stroke: var(--starci-graph-diagram-edge);
+        stroke-width: var(--grammar-hairline);
+    }
+
+    .starci-graph-diagram-node[data-tone] .starci-graph-diagram-outline .starci-graph-diagram-lid {
+        fill: color-mix(in oklab, var(--starci-graph-diagram-edge) 18%, var(--starci-graph-diagram-fill));
+    }
+
+    .starci-graph-diagram-node[data-shape="cylinder"] > :is(.starci-graph-diagram-words, .starci-graph-diagram-labelled) {
+        margin-block-start: var(--grammar-inline-gap);
+    }
+
+    /* A node's row: the logo chip before the words, the port pill and the edit chip after them, one gap apart (the gap the layout counts, ICON_GAP). */
+    .starci-graph-diagram-labelled {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        min-inline-size: 0;
+    }
+
+    .starci-graph-diagram-icon {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        inline-size: var(--grammar-type-label-field-line);
+        block-size: var(--grammar-type-label-field-line);
+    }
+
+    .starci-graph-diagram-icon > :is(img, svg, picture) {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: contain;
+    }
+
+    /*
+     * The logo chip (LogoChip) and the edit chip: a small rounded tile of their own, the mark 18px inside. A logo fills with the chip's colour, which LogoChip
+     * sets to the brand's hex when it keeps 3:1 on the chip (logoInk.ts), else the node's ink.
+     */
+    /*
+     * A logo chip stands outside a diagram too (owner 2026-11-28: the StarCi standard's tech stack row on the submit page): it carries its own size,
+     * mark and tint, the diagram's values, so a chip outside `.starci-graph-diagram` is not left without them (its svg had no size and vanished).
+     */
+    :where(.starci-graph-diagram-chip) {
+        --starci-graph-diagram-chip-size: 26px;
+        --starci-graph-diagram-chip-mark: 18px;
+        --starci-graph-diagram-chip-fill: color-mix(in oklab, var(--foreground) 5%, var(--surface));
+    }
+
+    .starci-graph-diagram-chip {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        inline-size: var(--starci-graph-diagram-chip-size);
+        block-size: var(--starci-graph-diagram-chip-size);
+        color: var(--starci-graph-diagram-ink, var(--foreground));
+        background: var(--starci-graph-diagram-chip-fill);
+        border-radius: var(--grammar-radius-chip);
+    }
+
+    /* Outside a diagram (a tech stack row, a list's line) the logo chip is round like every mark that rides a line (owner 2026-11-28: "logo… tròn"). */
+    .starci-graph-diagram-chip:not(.starci-graph-diagram .starci-graph-diagram-chip) { border-radius: var(--grammar-radius-pill); }
+
+    .starci-graph-diagram-chip > :is(img, svg, picture) {
+        inline-size: var(--starci-graph-diagram-chip-mark);
+        block-size: var(--starci-graph-diagram-chip-mark);
+    }
+
+    /* "The learner edits here" (`class O edit`): a pencil in the accent tint, no file name. */
+    .starci-graph-diagram-chip.starci-graph-diagram-edit {
+        color: var(--accent-soft-foreground);
+        background: var(--accent-soft);
+    }
+
+    /* The probe the canvas reads the chip's colour from: a chip nobody sees. */
+    .starci-graph-diagram-chip.starci-graph-diagram-probe {
+        position: absolute;
+        inset: 0 auto auto 0;
+        inline-size: 1px;
+        block-size: 1px;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    /* A service's port (`O[orders :4001]`): a muted pill apart from the name, in the caption size. */
+    .starci-graph-diagram-port {
+        flex: none;
+        padding-inline: var(--grammar-inline-gap);
+        color: var(--muted);
+        font-size: var(--grammar-type-caption-size);
+        font-weight: var(--grammar-weight-regular);
+        font-variant-numeric: tabular-nums;
+        line-height: var(--grammar-type-caption-line);
+        white-space: nowrap;
+        background: var(--starci-graph-diagram-chip-fill);
+        border-radius: var(--grammar-radius-round);
+    }
+
+    /* A state diagram's marks: the start a foreground dot, the end a dot in a ring, a fork or join a bar. */
+    .starci-graph-diagram-node:is([data-shape="start"], [data-shape="end"], [data-shape="bar"]) {
+        padding: 0;
+        background: var(--foreground);
+        border-color: var(--foreground);
+        border-radius: var(--grammar-radius-round);
+    }
+
+    .starci-graph-diagram-node[data-shape="end"] {
+        outline: var(--grammar-stroke-fine) solid var(--foreground);
+        outline-offset: var(--grammar-hairline);
+        border-color: var(--surface);
+        border-width: 2px;
+    }
+
+    .starci-graph-diagram-node[data-shape="bar"] {
+        border-radius: var(--grammar-radius-chip);
+    }
+
+    /* A parallel's fork or join: the bar spans its branches, its words (a fork's "Song song") stand just above its left end, inside its span (right of an upright bar). */
+    .starci-graph-diagram-bar-words {
+        position: absolute;
+        inset-block-end: calc(100% + 4px);
+        inset-inline-start: 0;
+        color: var(--muted);
+        font-size: var(--grammar-type-caption-size);
+        font-weight: var(--grammar-weight-regular);
+        line-height: var(--grammar-type-caption-line);
+        white-space: nowrap;
+    }
+
+    .starci-graph-diagram-node[data-shape="bar"][data-direction="LR"] .starci-graph-diagram-bar-words {
+        inset-block: 0 auto;
+        inset-inline-start: calc(100% + 6px);
+    }
+
+    .starci-graph-diagram-node[data-shape="note"] {
+        --starci-graph-diagram-fill: var(--accent-soft);
+        --starci-graph-diagram-edge: transparent;
+        --starci-graph-diagram-ink: var(--accent-soft-foreground);
+
+        font-weight: var(--grammar-weight-regular);
+    }
+
+    /* A subgraph or composite state: a quiet tinted field with a separator edge, its name muted in its top corner. */
+    .starci-graph-diagram-group {
+        position: relative;
+        box-sizing: border-box;
+        background: var(--starci-graph-diagram-fill);
+        border: var(--grammar-hairline) solid var(--starci-graph-diagram-edge);
+        border-radius: var(--grammar-radius-surface);
+    }
+
+    /* A repeating container (foreach): the dashes mean "repeats", so the frame is the muted line, not the quiet separator. */
+    .starci-graph-diagram-group[data-repeat="true"] {
+        --starci-graph-diagram-edge: var(--muted);
+
+        border-style: dashed;
+    }
+
+    .starci-graph-diagram-group-label {
+        position: absolute;
+        display: inline-flex;
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+        inset-block-start: var(--grammar-inline-gap);
+        inset-inline-start: var(--grammar-inline-gap);
+        color: var(--starci-graph-diagram-ink);
+        font-size: var(--grammar-type-label-field-size);
+        font-weight: var(--grammar-weight-medium);
+        line-height: var(--grammar-type-label-field-line);
+    }
+
+    /* A thick Mermaid link (`==>`) is the heavier stroke. */
+    .starci-graph .starci-graph-diagram-edge--thick .react-flow__edge-path {
+        stroke-width: 2.5;
+    }
+
+    /*
+     * What a flowchart's edge carries (owner 2026-11-26): a call is solid in the accent, its arrowhead too; data (`-.->`) is dashed in the muted neutral. A
+     * tone below wins over both. A state diagram's transitions keep the quiet line.
+     */
+    .starci-graph .react-flow__edge.starci-graph-diagram-edge--call {
+        color: var(--accent);
+    }
+
+    .starci-graph .react-flow__edge.starci-graph-diagram-edge--data {
+        color: var(--muted);
+    }
+
+    .starci-graph :is(.starci-graph-diagram-edge--call, .starci-graph-diagram-edge--data) .react-flow__edge-path {
+        stroke: currentcolor;
+    }
+
+    .starci-graph .starci-graph-diagram-edge--data .react-flow__edge-path {
+        stroke-dasharray: 6 5;
+    }
+
+    /*
+     * A toned edge (`edgeTones`, or `class <edge id> <tone>`): its line and arrowhead in the tone, a touch heavier so two flows read apart; its words are the
+     * pill in the same tone (StepEdge's Badge). Each edge is its own line, so no tone is ever drawn over another's.
+     */
+    .starci-graph .react-flow__edge.starci-graph-diagram-edge--danger {
+        color: var(--danger);
+    }
+
+    .starci-graph .react-flow__edge.starci-graph-diagram-edge--success {
+        color: var(--success);
+    }
+
+    .starci-graph .react-flow__edge.starci-graph-diagram-edge--accent {
+        color: var(--accent);
+    }
+
+    .starci-graph .react-flow__edge.starci-graph-diagram-edge--info {
+        color: var(--info);
+    }
+
+    .starci-graph :is(.starci-graph-diagram-edge--danger, .starci-graph-diagram-edge--success, .starci-graph-diagram-edge--accent, .starci-graph-diagram-edge--info) .react-flow__edge-path {
+        stroke: currentcolor;
+        stroke-width: 2;
+    }
+
+    /* The legend under a diagram: the graph's legend row, flush with the caption, each swatch a short line in its tone. */
+    .starci-graph-diagram .starci-graph-diagram-legend {
+        padding: 0;
+    }
+
+    .starci-graph-diagram-legend-line path {
+        fill: none;
+        stroke: var(--starci-graph-diagram-legend-tone, var(--foreground));
+        stroke-width: 2;
+        stroke-linecap: round;
+    }
+
+    .starci-graph-diagram-legend-line[data-tone="danger"] {
+        --starci-graph-diagram-legend-tone: var(--danger);
+    }
+
+    .starci-graph-diagram-legend-line[data-tone="success"] {
+        --starci-graph-diagram-legend-tone: var(--success);
+    }
+
+    .starci-graph-diagram-legend-line[data-tone="accent"] {
+        --starci-graph-diagram-legend-tone: var(--accent);
+    }
+
+    .starci-graph-diagram-legend-line[data-tone="info"] {
+        --starci-graph-diagram-legend-tone: var(--info);
+    }
+
+    /*
+     * The calls-and-data legend chip (a flowchart with both kinds of edge): in the canvas's bottom right corner, in the controls row the fit rule keeps clear
+     * of the drawing, so it never stands over a node.
+     */
+    .starci-graph-diagram-kinds {
+        position: absolute;
+        inset-block-end: var(--grammar-inline-gap);
+        inset-inline-end: var(--grammar-inline-gap);
+        z-index: 5;
+        box-sizing: border-box;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--grammar-identity-gap) var(--grammar-inline-gap);
+        max-inline-size: 45%;
+        min-block-size: 40px;
+        margin: 0;
+        padding: var(--grammar-identity-gap) var(--grammar-inline-gap);
+        color: var(--muted);
+        font-size: var(--grammar-type-caption-size);
+        line-height: var(--grammar-type-caption-line);
+        list-style: none;
+        background: var(--surface);
+        border: var(--grammar-hairline) solid var(--separator);
+        border-radius: var(--grammar-radius-surface);
+    }
+
+    /* The canvas is the container the legend chip reads: on a narrow canvas (a phone) its two kinds stack, so it stays clear of the zoom buttons. */
+    .starci-graph-diagram-canvas {
+        container: starci-graph-diagram-canvas / inline-size;
+    }
+
+    @container starci-graph-diagram-canvas (width < 30rem) {
+        .starci-graph-diagram-kinds {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0;
+        }
+    }
+
+    .starci-graph-diagram-kind {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+        white-space: nowrap;
+    }
+
+    .starci-graph-diagram-kind path {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 2;
+        stroke-linecap: round;
+    }
+
+    .starci-graph-diagram-kind[data-kind="data"] path {
+        stroke: var(--muted);
+        stroke-dasharray: 4 4;
+        stroke-linecap: butt;
+    }
+
+    /* The legend's third mark: the node the learner edits, its accent frame in small (the Essentials canvas, owner 2026-11-26). */
+    .starci-graph-diagram-kind-edit {
+        inline-size: 14px;
+        block-size: 14px;
+        box-sizing: border-box;
+        border: 1.5px solid var(--accent);
+        border-radius: var(--grammar-radius-item);
+    }
+
+    /*
+     * Hover focus (owner 2026-11-26): pointing at or focusing a step lights it, its neighbours and the edges between them, and dims the rest; a container
+     * keeps its frame. Pointer and keyboard alike; reduced motion drops the fade.
+     */
+    .starci-graph-diagram .starci-graph-diagram-node[role="button"] {
+        cursor: pointer;
+    }
+
+    .starci-graph-diagram .starci-graph-diagram-node[role="button"]:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
     .starci-graph-diagram-canvas :is(.react-flow__node, .react-flow__edge, .starci-graph-edge-pill) {
-        transition: none;
+        transition: opacity var(--starci-core-motion-duration) var(--starci-core-motion-easing);
     }
-}
-
-/* The body of a node's drawer (owner 2026-11-28: pressing a node opens a drawer): its brief, then its facts. */
-.starci-graph-diagram-brief {
-    display: flex;
-    flex-direction: column;
-    gap: var(--grammar-row-gap);
-}
-
-.starci-graph-diagram-brief-text {
-    margin: 0;
-    white-space: pre-line;
-}
-
-.starci-graph-diagram-brief-facts {
-    display: grid;
-    gap: 0;
-    margin: 0;
-}
-
-.starci-graph-diagram-brief-fact {
-    display: flex;
-    gap: var(--grammar-inline-gap);
-}
-
-.starci-graph-diagram-brief-fact dt {
-    flex: none;
-    min-inline-size: 4rem;
-    color: var(--muted);
-}
-
-.starci-graph-diagram-brief-fact dd {
-    margin: 0;
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-}
-
-/* ---------------------------------------------------------------- a sequence */
-
-.starci-graph-diagram-participant[data-actor="true"] {
-    border-radius: var(--grammar-radius-pill);
-}
-
-.starci-graph-diagram-lifeline {
-    box-sizing: border-box;
-    inline-size: 0;
-    border-inline-start: var(--grammar-hairline) dashed var(--starci-graph-line);
-}
-
-.starci-graph-diagram-anchor {
-    inline-size: 1px;
-    block-size: 1px;
-}
-
-.starci-graph-diagram-note {
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding-inline: var(--grammar-inline-gap);
-    color: var(--accent-soft-foreground);
-    font-size: var(--grammar-type-label-field-size);
-    line-height: var(--grammar-type-label-field-line);
-    text-align: center;
-    background: var(--accent-soft);
-    border-radius: var(--grammar-radius-pill);
-}
-
-.starci-graph-diagram-message {
-    --starci-graph-diagram-line: var(--foreground);
-}
-
-.starci-graph-diagram-message[data-tone="danger"] {
-    --starci-graph-diagram-line: var(--danger);
-}
-
-.starci-graph-diagram-message[data-tone="success"] {
-    --starci-graph-diagram-line: var(--success);
-}
-
-.starci-graph-diagram-message[data-tone="accent"] {
-    --starci-graph-diagram-line: var(--accent);
-}
-
-.starci-graph-diagram-message[data-tone="info"] {
-    --starci-graph-diagram-line: var(--info);
-}
-
-.starci-graph-diagram-message-line {
-    fill: none;
-    stroke: var(--starci-graph-diagram-line);
-    stroke-width: var(--grammar-stroke-fine);
-}
-
-.starci-graph-diagram-message[data-reply="true"] .starci-graph-diagram-message-line {
-    stroke-dasharray: 5 4;
-}
-
-/* The one arrowhead of the graphs (StepEdge's): an open triangle at the target only. */
-.starci-graph-diagram-head {
-    fill: none;
-    stroke: var(--starci-graph-diagram-line);
-    stroke-width: var(--grammar-stroke-fine);
-    stroke-linejoin: round;
-}
-
-.starci-graph-diagram-cross {
-    fill: none;
-    stroke: var(--starci-graph-diagram-line);
-    stroke-width: var(--grammar-stroke-fine);
-}
-
-/* A message's words over its line, centred (beside its loop for a self-message); a toned one in the medium weight. */
-.starci-graph-diagram-message-text {
-    position: absolute;
-    inset: 0 auto auto 0;
-    display: inline-flex;
-    align-items: baseline;
-    justify-content: center;
-    gap: var(--grammar-identity-gap);
-    color: var(--foreground);
-    font-size: var(--grammar-type-label-field-size);
-    line-height: var(--grammar-type-label-field-line);
-    white-space: pre;
-    pointer-events: none;
-}
-
-.starci-graph-diagram-message-text[data-self="true"] {
-    justify-content: flex-start;
-}
-
-.starci-graph-diagram-message-text[data-tone] {
-    font-weight: var(--grammar-weight-medium);
-}
-
-.starci-graph-diagram-message-text[data-tone="danger"] {
-    color: var(--danger);
-}
-
-.starci-graph-diagram-message-text[data-tone="success"] {
-    color: var(--success-soft-foreground);
-}
-
-.starci-graph-diagram-message-text[data-tone="accent"] {
-    color: var(--accent-soft-foreground);
-}
-
-.starci-graph-diagram-message-text[data-tone="info"] {
-    color: var(--info-soft-foreground);
-}
-
-.starci-graph-diagram-message-number {
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-}
-
-/* A block: a quiet tinted field, its kind a small tag and its words in the top corner, a dashed divider per section. */
-.starci-graph-diagram-field {
-    position: relative;
-    box-sizing: border-box;
-    background: color-mix(in oklab, var(--surface-secondary) 70%, transparent);
-    border: var(--grammar-hairline) solid var(--separator);
-    border-radius: var(--grammar-radius-surface);
-}
-
-.starci-graph-diagram-field-head {
-    position: absolute;
-    inset-block-start: var(--grammar-identity-gap);
-    inset-inline-start: var(--grammar-identity-gap);
-    display: inline-flex;
-    align-items: center;
-    gap: var(--grammar-identity-gap);
-    font-size: var(--grammar-type-label-field-size);
-    line-height: var(--grammar-type-label-field-line);
-}
-
-.starci-graph-diagram-field-kind {
-    padding-inline: var(--grammar-identity-gap);
-    color: var(--muted);
-    font-weight: var(--grammar-weight-medium);
-    background: var(--surface);
-    border: var(--grammar-hairline) solid var(--separator);
-    border-radius: var(--grammar-radius-chip);
-}
-
-.starci-graph-diagram-field-label {
-    color: var(--muted);
-}
-
-.starci-graph-diagram-field-section {
-    position: absolute;
-    inset-inline: 0;
-    padding-inline-start: var(--grammar-inline-gap);
-    border-block-start: var(--grammar-hairline) dashed var(--separator);
-    font-size: var(--grammar-type-label-field-size);
-    line-height: var(--grammar-type-label-field-line);
-}
-
-/* ---------------------------------------------------------------- Mermaid's own drawing (gantt, pie, journey, ...) */
-
-.starci-graph-diagram-svg > svg {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-}
-
-/*
- * THE DIAGRAM THEME over Mermaid's own SVG: the Grammar's font at the caption role, boxes on the surface with a hairline edge, lines in the
- * foreground at the fine stroke, groups a quiet tinted field. Mermaid's own sheet sits in the theme layer, so these rules win.
- */
-[data-grammar-mermaid-svg] {
-    font-family: inherit;
-    font-size: var(--grammar-type-caption-size);
-    line-height: var(--grammar-type-caption-line);
-}
-
-[data-grammar-mermaid-svg] :where(text, tspan) {
-    font-family: inherit;
-}
-
-[data-grammar-mermaid-svg] :where(rect.actor, .node rect, .node polygon, .node circle, .node path.basic, .node ellipse) {
-    fill: var(--surface);
-    stroke: var(--border);
-    stroke-width: var(--grammar-hairline);
-}
-
-[data-grammar-mermaid-svg] :where(.node text, .node tspan, .nodeLabel) {
-    fill: var(--foreground);
-    color: var(--foreground);
-    font-weight: var(--grammar-weight-medium);
-}
-
-[data-grammar-mermaid-svg] :where(.flowchart-link, .edgePath .path, .transition) {
-    stroke: var(--foreground);
-    stroke-width: var(--grammar-stroke-fine);
-}
-
-[data-grammar-mermaid-svg] :where(marker path, marker circle, .marker, .arrowheadPath) {
-    fill: var(--foreground);
-    stroke: var(--foreground);
-}
-
-[data-grammar-mermaid-svg] :where(.edgeLabel rect, .labelBkg, .edgeLabel .background) {
-    fill: var(--surface);
-    opacity: 1;
-}
-
-[data-grammar-mermaid-svg] :where(.cluster rect) {
-    fill: var(--surface-secondary);
-    stroke: var(--separator);
-    stroke-width: var(--grammar-hairline);
-}
-
-[data-grammar-mermaid-svg] :where(.cluster-label text, .cluster-label tspan) {
-    fill: var(--muted);
-    font-weight: var(--grammar-weight-medium);
-}
-
-/* The node the learner edits (`class O edit`) wears the accent frame, so the eye finds it first; the pencil chip stays beside its words. */
-.starci-graph-diagram-node[data-edit="true"]:not([data-shape="diamond"], [data-shape="cylinder"], [data-shape="tube"]) {
-    border-color: var(--accent);
-    border-width: 1.5px;
-}
-
-/* ---------------------------------------------------------------- an architecture drawing (owner 2026-11-28) */
-
-/*
- * One concept for every architecture drawing: five node kinds, one shape each (a client a pill, a service a rounded box, a database an upright cylinder,
- * a cache a cylinder in its own tint with a "cache" tag, a queue a horizontal tube), each its name over a muted line (port, tables); the frame a dashed
- * line with no fill; three edge kinds, each with an arrowhead.
- */
-.starci-graph-diagram {
-    /* A cache reads apart from a database: the danger hue's quiet tint (the family of Redis's red) on its side and lid, never an alarm. */
-    --starci-graph-diagram-cache-fill: color-mix(in oklab, var(--danger) 6%, var(--surface));
-    --starci-graph-diagram-cache-lid: color-mix(in oklab, var(--danger) 14%, var(--surface));
-
-    /* A queue: the warning hue's quiet tint (the family of RabbitMQ's orange). */
-    --starci-graph-diagram-queue-fill: color-mix(in oklab, var(--warning) 6%, var(--surface));
-    --starci-graph-diagram-queue-lid: color-mix(in oklab, var(--warning) 16%, var(--surface));
-
-    /* The inverse plate a logo stands on when its brand colour would vanish on the plain chip (Express black in the dark theme). */
-    --starci-graph-diagram-plate-fill: color-mix(in oklab, var(--foreground) 88%, var(--surface));
-}
-
-.starci-graph-diagram-node[data-kind="service"] {
-    border-radius: var(--grammar-radius-surface);
-}
-
-.starci-graph-diagram-node[data-kind="cache"] {
-    --starci-graph-diagram-fill: var(--starci-graph-diagram-cache-fill);
-}
-
-.starci-graph-diagram-node[data-kind="cache"]:not([data-tone]) .starci-graph-diagram-outline .starci-graph-diagram-lid {
-    fill: var(--starci-graph-diagram-cache-lid);
-}
-
-/* A queue draws its tube as an outline, like a store; the box itself is clear. */
-.starci-graph-diagram-node[data-shape="tube"] {
-    --starci-graph-diagram-fill: var(--starci-graph-diagram-queue-fill);
-
-    padding-inline: var(--grammar-row-gap);
-    background: transparent;
-    border-color: transparent;
-}
-
-.starci-graph-diagram-node[data-shape="tube"]:not([data-tone]) .starci-graph-diagram-outline .starci-graph-diagram-lid {
-    fill: var(--starci-graph-diagram-queue-lid);
-}
-
-/* The tube's words stand left of its lid, inside its body. */
-.starci-graph-diagram-node[data-shape="tube"] > .starci-graph-diagram-stack {
-    margin-inline-end: var(--grammar-inline-gap);
-}
-
-/* An architecture node's column: a cache's tag, the name row, the muted lines, centred in the shape. */
-.starci-graph-diagram-stack {
-    position: relative;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    min-inline-size: 0;
-}
-
-.starci-graph-diagram-node[data-shape="cylinder"] > .starci-graph-diagram-stack {
-    margin-block-start: var(--grammar-inline-gap);
-}
-
-/* The muted line under an architecture node's name: its port and its tables, in the caption size. */
-.starci-graph-diagram-meta {
-    color: var(--muted);
-    font-size: var(--grammar-type-caption-size);
-    font-weight: var(--grammar-weight-regular);
-    font-variant-numeric: tabular-nums;
-    line-height: var(--grammar-type-caption-line);
-    white-space: pre-line;
-    overflow-wrap: anywhere;
-}
-
-/* A cache's tag over its name ("cache"): small, in the cache's tint. */
-.starci-graph-diagram-tag {
-    padding-inline: var(--grammar-identity-gap);
-    color: var(--danger-soft-foreground);
-    font-size: var(--grammar-type-caption-size);
-    font-weight: var(--grammar-weight-regular);
-    line-height: var(--grammar-type-caption-line);
-    background: var(--starci-graph-diagram-cache-lid);
-    border-radius: var(--grammar-radius-pill);
-}
-
-/* A logo whose brand colour would vanish on the plain chip stands on the inverse plate, still in its brand colour (`logoPaint`). */
-.starci-graph-diagram-chip[data-logo-fill="plate"] {
-    background: var(--starci-graph-diagram-plate-fill);
-}
-
-/* The frame of an architecture drawing (Docker on the learner's machine): a dashed line, no fill, its logo and name in the foreground, top left. */
-.starci-graph-diagram-group[data-frame="true"] {
-    --starci-graph-diagram-edge: var(--muted);
-    --starci-graph-diagram-ink: var(--foreground);
-
-    background: transparent;
-    border-style: dashed;
-    border-width: 1.5px;
-}
-
-.starci-graph-diagram-group[data-frame="true"] .starci-graph-diagram-group-label {
-    gap: var(--grammar-inline-gap);
-    inset-block-start: var(--grammar-identity-gap);
-}
-
-/* The three edge kinds each draw their head in their own line's colour; a call's head is filled. */
-.starci-graph :is(.starci-graph-diagram-edge--call, .starci-graph-diagram-edge--message, .starci-graph-diagram-edge--data) .starci-graph-edge-arrow {
-    stroke: currentcolor;
-}
-
-.starci-graph .starci-graph-edge-arrow[data-head="filled"] {
-    fill: currentcolor;
-    stroke-linejoin: round;
-}
-
-/* A message through a queue: dashed, an open head, in the info hue so it reads apart from a call. */
-.starci-graph .react-flow__edge.starci-graph-diagram-edge--message {
-    color: var(--info);
-}
-
-.starci-graph .starci-graph-diagram-edge--message .react-flow__edge-path {
-    stroke: currentcolor;
-    stroke-dasharray: 7 5;
-}
-
-/* A service reaching its own store: dotted, neutral, a small head. */
-.starci-graph .starci-graph-diagram-edge--data .react-flow__edge-path {
-    stroke-dasharray: 1.5 4;
-    stroke-linecap: round;
-}
-
-/* The legend's heads follow the lines: a call's filled, a message's open in the info hue, data's small. */
-.starci-graph-diagram-kind .starci-graph-diagram-kind-head {
-    stroke-linejoin: round;
-}
-
-.starci-graph-diagram-kind[data-kind="call"] .starci-graph-diagram-kind-head {
-    fill: var(--accent);
-}
-
-.starci-graph-diagram-kind[data-kind="message"] path {
-    stroke: var(--info);
-}
-
-.starci-graph-diagram-kind[data-kind="message"] path:first-child {
-    stroke-dasharray: 4 3;
-}
-
-.starci-graph-diagram-kind[data-kind="data"] .starci-graph-diagram-kind-head {
-    stroke-dasharray: none;
-    stroke-linecap: round;
+
+    .starci-graph-diagram-canvas :is(.react-flow__node.starci-graph-diagram-dim, .starci-graph-edge-pill[data-dimmed="true"]) {
+        opacity: var(--grammar-opacity-faded);
+    }
+
+    .starci-graph-diagram-canvas .react-flow__edge.starci-graph-edge--dimmed {
+        opacity: var(--grammar-opacity-dimmed);
+    }
+
+    .starci-graph-diagram-canvas .react-flow__node:is(.starci-graph-diagram-focus, .starci-graph-diagram-near) .starci-graph-diagram-node:not([data-shape="diamond"], [data-shape="cylinder"], [data-shape="tube"]) {
+        border-color: var(--accent);
+    }
+
+    .starci-graph-diagram-canvas .react-flow__node:is(.starci-graph-diagram-focus, .starci-graph-diagram-near) .starci-graph-diagram-outline :is(polygon, path, ellipse) {
+        stroke: var(--accent);
+    }
+
+    .starci-graph .react-flow__edge.starci-graph-diagram-edge--near .react-flow__edge-path {
+        stroke-width: 2.5;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .starci-graph-diagram-canvas :is(.react-flow__node, .react-flow__edge, .starci-graph-edge-pill) {
+            transition: none;
+        }
+    }
+
+    /* The body of a node's drawer (owner 2026-11-28: pressing a node opens a drawer): its brief, then its facts. */
+    .starci-graph-diagram-brief {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+    }
+
+    .starci-graph-diagram-brief-text {
+        margin: 0;
+        white-space: pre-line;
+    }
+
+    .starci-graph-diagram-brief-facts {
+        display: grid;
+        gap: 0;
+        margin: 0;
+    }
+
+    .starci-graph-diagram-brief-fact {
+        display: flex;
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-graph-diagram-brief-fact dt {
+        flex: none;
+        min-inline-size: 4rem;
+        color: var(--muted);
+    }
+
+    .starci-graph-diagram-brief-fact dd {
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+
+    /* ---------------------------------------------------------------- a sequence */
+
+    .starci-graph-diagram-participant[data-actor="true"] {
+        border-radius: var(--grammar-radius-pill);
+    }
+
+    .starci-graph-diagram-lifeline {
+        box-sizing: border-box;
+        inline-size: 0;
+        border-inline-start: var(--grammar-hairline) dashed var(--starci-graph-line);
+    }
+
+    .starci-graph-diagram-anchor {
+        inline-size: 1px;
+        block-size: 1px;
+    }
+
+    .starci-graph-diagram-note {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-inline: var(--grammar-inline-gap);
+        color: var(--accent-soft-foreground);
+        font-size: var(--grammar-type-label-field-size);
+        line-height: var(--grammar-type-label-field-line);
+        text-align: center;
+        background: var(--accent-soft);
+        border-radius: var(--grammar-radius-pill);
+    }
+
+    .starci-graph-diagram-message {
+        --starci-graph-diagram-line: var(--foreground);
+    }
+
+    .starci-graph-diagram-message[data-tone="danger"] {
+        --starci-graph-diagram-line: var(--danger);
+    }
+
+    .starci-graph-diagram-message[data-tone="success"] {
+        --starci-graph-diagram-line: var(--success);
+    }
+
+    .starci-graph-diagram-message[data-tone="accent"] {
+        --starci-graph-diagram-line: var(--accent);
+    }
+
+    .starci-graph-diagram-message[data-tone="info"] {
+        --starci-graph-diagram-line: var(--info);
+    }
+
+    .starci-graph-diagram-message-line {
+        fill: none;
+        stroke: var(--starci-graph-diagram-line);
+        stroke-width: var(--grammar-stroke-fine);
+    }
+
+    .starci-graph-diagram-message[data-reply="true"] .starci-graph-diagram-message-line {
+        stroke-dasharray: 5 4;
+    }
+
+    /* The one arrowhead of the graphs (StepEdge's): an open triangle at the target only. */
+    .starci-graph-diagram-head {
+        fill: none;
+        stroke: var(--starci-graph-diagram-line);
+        stroke-width: var(--grammar-stroke-fine);
+        stroke-linejoin: round;
+    }
+
+    .starci-graph-diagram-cross {
+        fill: none;
+        stroke: var(--starci-graph-diagram-line);
+        stroke-width: var(--grammar-stroke-fine);
+    }
+
+    /* A message's words over its line, centred (beside its loop for a self-message); a toned one in the medium weight. */
+    .starci-graph-diagram-message-text {
+        position: absolute;
+        inset: 0 auto auto 0;
+        display: inline-flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: var(--grammar-identity-gap);
+        color: var(--foreground);
+        font-size: var(--grammar-type-label-field-size);
+        line-height: var(--grammar-type-label-field-line);
+        white-space: pre;
+        pointer-events: none;
+    }
+
+    .starci-graph-diagram-message-text[data-self="true"] {
+        justify-content: flex-start;
+    }
+
+    .starci-graph-diagram-message-text[data-tone] {
+        font-weight: var(--grammar-weight-medium);
+    }
+
+    .starci-graph-diagram-message-text[data-tone="danger"] {
+        color: var(--danger);
+    }
+
+    .starci-graph-diagram-message-text[data-tone="success"] {
+        color: var(--success-soft-foreground);
+    }
+
+    .starci-graph-diagram-message-text[data-tone="accent"] {
+        color: var(--accent-soft-foreground);
+    }
+
+    .starci-graph-diagram-message-text[data-tone="info"] {
+        color: var(--info-soft-foreground);
+    }
+
+    .starci-graph-diagram-message-number {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* A block: a quiet tinted field, its kind a small tag and its words in the top corner, a dashed divider per section. */
+    .starci-graph-diagram-field {
+        position: relative;
+        box-sizing: border-box;
+        background: color-mix(in oklab, var(--surface-secondary) 70%, transparent);
+        border: var(--grammar-hairline) solid var(--separator);
+        border-radius: var(--grammar-radius-surface);
+    }
+
+    .starci-graph-diagram-field-head {
+        position: absolute;
+        inset-block-start: var(--grammar-identity-gap);
+        inset-inline-start: var(--grammar-identity-gap);
+        display: inline-flex;
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+        font-size: var(--grammar-type-label-field-size);
+        line-height: var(--grammar-type-label-field-line);
+    }
+
+    .starci-graph-diagram-field-kind {
+        padding-inline: var(--grammar-identity-gap);
+        color: var(--muted);
+        font-weight: var(--grammar-weight-medium);
+        background: var(--surface);
+        border: var(--grammar-hairline) solid var(--separator);
+        border-radius: var(--grammar-radius-chip);
+    }
+
+    .starci-graph-diagram-field-label {
+        color: var(--muted);
+    }
+
+    .starci-graph-diagram-field-section {
+        position: absolute;
+        inset-inline: 0;
+        padding-inline-start: var(--grammar-inline-gap);
+        border-block-start: var(--grammar-hairline) dashed var(--separator);
+        font-size: var(--grammar-type-label-field-size);
+        line-height: var(--grammar-type-label-field-line);
+    }
+
+    /* ---------------------------------------------------------------- Mermaid's own drawing (gantt, pie, journey, ...) */
+
+    .starci-graph-diagram-svg > svg {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+    }
+
+    /*
+     * THE DIAGRAM THEME over Mermaid's own SVG: the Grammar's font at the caption role, boxes on the surface with a hairline edge, lines in the
+     * foreground at the fine stroke, groups a quiet tinted field. Mermaid's own sheet sits in the theme layer, so these rules win.
+     */
+    [data-grammar-mermaid-svg] {
+        font-family: inherit;
+        font-size: var(--grammar-type-caption-size);
+        line-height: var(--grammar-type-caption-line);
+    }
+
+    [data-grammar-mermaid-svg] :where(text, tspan) {
+        font-family: inherit;
+    }
+
+    [data-grammar-mermaid-svg] :where(rect.actor, .node rect, .node polygon, .node circle, .node path.basic, .node ellipse) {
+        fill: var(--surface);
+        stroke: var(--border);
+        stroke-width: var(--grammar-hairline);
+    }
+
+    [data-grammar-mermaid-svg] :where(.node text, .node tspan, .nodeLabel) {
+        fill: var(--foreground);
+        color: var(--foreground);
+        font-weight: var(--grammar-weight-medium);
+    }
+
+    [data-grammar-mermaid-svg] :where(.flowchart-link, .edgePath .path, .transition) {
+        stroke: var(--foreground);
+        stroke-width: var(--grammar-stroke-fine);
+    }
+
+    [data-grammar-mermaid-svg] :where(marker path, marker circle, .marker, .arrowheadPath) {
+        fill: var(--foreground);
+        stroke: var(--foreground);
+    }
+
+    [data-grammar-mermaid-svg] :where(.edgeLabel rect, .labelBkg, .edgeLabel .background) {
+        fill: var(--surface);
+        opacity: 1;
+    }
+
+    [data-grammar-mermaid-svg] :where(.cluster rect) {
+        fill: var(--surface-secondary);
+        stroke: var(--separator);
+        stroke-width: var(--grammar-hairline);
+    }
+
+    [data-grammar-mermaid-svg] :where(.cluster-label text, .cluster-label tspan) {
+        fill: var(--muted);
+        font-weight: var(--grammar-weight-medium);
+    }
+
+    /* The node the learner edits (`class O edit`) wears the accent frame, so the eye finds it first; the pencil chip stays beside its words. */
+    .starci-graph-diagram-node[data-edit="true"]:not([data-shape="diamond"], [data-shape="cylinder"], [data-shape="tube"]) {
+        border-color: var(--accent);
+        border-width: 1.5px;
+    }
+
+    /* ---------------------------------------------------------------- an architecture drawing (owner 2026-11-28) */
+
+    /*
+     * One concept for every architecture drawing: five node kinds, one shape each (a client a pill, a service a rounded box, a database an upright cylinder,
+     * a cache a cylinder in its own tint with a "cache" tag, a queue a horizontal tube), each its name over a muted line (port, tables); the frame a dashed
+     * line with no fill; three edge kinds, each with an arrowhead.
+     */
+    .starci-graph-diagram {
+        /* A cache reads apart from a database: the danger hue's quiet tint (the family of Redis's red) on its side and lid, never an alarm. */
+        --starci-graph-diagram-cache-fill: color-mix(in oklab, var(--danger) 6%, var(--surface));
+        --starci-graph-diagram-cache-lid: color-mix(in oklab, var(--danger) 14%, var(--surface));
+
+        /* A queue: the warning hue's quiet tint (the family of RabbitMQ's orange). */
+        --starci-graph-diagram-queue-fill: color-mix(in oklab, var(--warning) 6%, var(--surface));
+        --starci-graph-diagram-queue-lid: color-mix(in oklab, var(--warning) 16%, var(--surface));
+
+        /* The inverse plate a logo stands on when its brand colour would vanish on the plain chip (Express black in the dark theme). */
+        --starci-graph-diagram-plate-fill: color-mix(in oklab, var(--foreground) 88%, var(--surface));
+    }
+
+    .starci-graph-diagram-node[data-kind="service"] {
+        border-radius: var(--grammar-radius-surface);
+    }
+
+    .starci-graph-diagram-node[data-kind="cache"] {
+        --starci-graph-diagram-fill: var(--starci-graph-diagram-cache-fill);
+    }
+
+    .starci-graph-diagram-node[data-kind="cache"]:not([data-tone]) .starci-graph-diagram-outline .starci-graph-diagram-lid {
+        fill: var(--starci-graph-diagram-cache-lid);
+    }
+
+    /* A queue draws its tube as an outline, like a store; the box itself is clear. */
+    .starci-graph-diagram-node[data-shape="tube"] {
+        --starci-graph-diagram-fill: var(--starci-graph-diagram-queue-fill);
+
+        padding-inline: var(--grammar-row-gap);
+        background: transparent;
+        border-color: transparent;
+    }
+
+    .starci-graph-diagram-node[data-shape="tube"]:not([data-tone]) .starci-graph-diagram-outline .starci-graph-diagram-lid {
+        fill: var(--starci-graph-diagram-queue-lid);
+    }
+
+    /* The tube's words stand left of its lid, inside its body. */
+    .starci-graph-diagram-node[data-shape="tube"] > .starci-graph-diagram-stack {
+        margin-inline-end: var(--grammar-inline-gap);
+    }
+
+    /* An architecture node's column: a cache's tag, the name row, the muted lines, centred in the shape. */
+    .starci-graph-diagram-stack {
+        position: relative;
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        min-inline-size: 0;
+    }
+
+    .starci-graph-diagram-node[data-shape="cylinder"] > .starci-graph-diagram-stack {
+        margin-block-start: var(--grammar-inline-gap);
+    }
+
+    /* The muted line under an architecture node's name: its port and its tables, in the caption size. */
+    .starci-graph-diagram-meta {
+        color: var(--muted);
+        font-size: var(--grammar-type-caption-size);
+        font-weight: var(--grammar-weight-regular);
+        font-variant-numeric: tabular-nums;
+        line-height: var(--grammar-type-caption-line);
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    /* A cache's tag over its name ("cache"): small, in the cache's tint. */
+    .starci-graph-diagram-tag {
+        padding-inline: var(--grammar-identity-gap);
+        color: var(--danger-soft-foreground);
+        font-size: var(--grammar-type-caption-size);
+        font-weight: var(--grammar-weight-regular);
+        line-height: var(--grammar-type-caption-line);
+        background: var(--starci-graph-diagram-cache-lid);
+        border-radius: var(--grammar-radius-pill);
+    }
+
+    /* A logo whose brand colour would vanish on the plain chip stands on the inverse plate, still in its brand colour (`logoPaint`). */
+    .starci-graph-diagram-chip[data-logo-fill="plate"] {
+        background: var(--starci-graph-diagram-plate-fill);
+    }
+
+    /* The frame of an architecture drawing (Docker on the learner's machine): a dashed line, no fill, its logo and name in the foreground, top left. */
+    .starci-graph-diagram-group[data-frame="true"] {
+        --starci-graph-diagram-edge: var(--muted);
+        --starci-graph-diagram-ink: var(--foreground);
+
+        background: transparent;
+        border-style: dashed;
+        border-width: 1.5px;
+    }
+
+    .starci-graph-diagram-group[data-frame="true"] .starci-graph-diagram-group-label {
+        gap: var(--grammar-inline-gap);
+        inset-block-start: var(--grammar-identity-gap);
+    }
+
+    /* The three edge kinds each draw their head in their own line's colour; a call's head is filled. */
+    .starci-graph :is(.starci-graph-diagram-edge--call, .starci-graph-diagram-edge--message, .starci-graph-diagram-edge--data) .starci-graph-edge-arrow {
+        stroke: currentcolor;
+    }
+
+    .starci-graph .starci-graph-edge-arrow[data-head="filled"] {
+        fill: currentcolor;
+        stroke-linejoin: round;
+    }
+
+    /* A message through a queue: dashed, an open head, in the info hue so it reads apart from a call. */
+    .starci-graph .react-flow__edge.starci-graph-diagram-edge--message {
+        color: var(--info);
+    }
+
+    .starci-graph .starci-graph-diagram-edge--message .react-flow__edge-path {
+        stroke: currentcolor;
+        stroke-dasharray: 7 5;
+    }
+
+    /* A service reaching its own store: dotted, neutral, a small head. */
+    .starci-graph .starci-graph-diagram-edge--data .react-flow__edge-path {
+        stroke-dasharray: 1.5 4;
+        stroke-linecap: round;
+    }
+
+    /* The legend's heads follow the lines: a call's filled, a message's open in the info hue, data's small. */
+    .starci-graph-diagram-kind .starci-graph-diagram-kind-head {
+        stroke-linejoin: round;
+    }
+
+    .starci-graph-diagram-kind[data-kind="call"] .starci-graph-diagram-kind-head {
+        fill: var(--accent);
+    }
+
+    .starci-graph-diagram-kind[data-kind="message"] path {
+        stroke: var(--info);
+    }
+
+    .starci-graph-diagram-kind[data-kind="message"] path:first-child {
+        stroke-dasharray: 4 3;
+    }
+
+    .starci-graph-diagram-kind[data-kind="data"] .starci-graph-diagram-kind-head {
+        stroke-dasharray: none;
+        stroke-linecap: round;
+    }
 }

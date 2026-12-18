@@ -2,832 +2,834 @@
  * The look of @starci/grammar/core/ext/graph, drawn only from the tokens of the Grammar theme in the page (no colour, radius or type size of its own).
  * The ext's styles.css imports it after xyflow's base sheet.
  */
-.starci-graph {
-    /* The info tone of a graph (an `info` node, container or tile). A running node and edge are this info tone too (owner 2026-11-30, "info soft và info soft bg"); never the brand accent. */
-    --starci-graph-info: var(--info);
-    --starci-graph-info-soft: var(--info-soft);
-    --starci-graph-info-ink: var(--info-soft-foreground);
-    --starci-graph-tone: var(--border);
-    --starci-graph-tone-soft: var(--default);
-    --starci-graph-tone-ink: var(--default-foreground);
-    --starci-graph-line: color-mix(in oklab, var(--foreground) 28%, var(--surface));
-    /* The dot grid of the panel: quiet but seen on the surface in light and dark alike (the border colour vanishes in a 1.4px dot). */
-    --starci-graph-grid: color-mix(in oklab, var(--foreground) 22%, var(--surface));
-    /* A graph's words are never under 13px: its core Badges (chips, tags, ports, the words on a line) take the label.field size, the size the layout measures them at. */
-    --grammar-type-badge-size: var(--grammar-type-label-field-size);
-    /* The most a `height="content"` graph grows to; set it on the graph (its className) to change it. */
-    --starci-graph-max-block-size: 80vh;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-    inline-size: 100%;
-    block-size: 100%;
-    min-block-size: 20rem;
-    overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--grammar-radius-surface);
-}
+@layer starci-grammar-ext {
+    .starci-graph {
+        /* The info tone of a graph (an `info` node, container or tile). A running node and edge are this info tone too (owner 2026-11-30, "info soft và info soft bg"); never the brand accent. */
+        --starci-graph-info: var(--info);
+        --starci-graph-info-soft: var(--info-soft);
+        --starci-graph-info-ink: var(--info-soft-foreground);
+        --starci-graph-tone: var(--border);
+        --starci-graph-tone-soft: var(--default);
+        --starci-graph-tone-ink: var(--default-foreground);
+        --starci-graph-line: color-mix(in oklab, var(--foreground) 28%, var(--surface));
+        /* The dot grid of the panel: quiet but seen on the surface in light and dark alike (the border colour vanishes in a 1.4px dot). */
+        --starci-graph-grid: color-mix(in oklab, var(--foreground) 22%, var(--surface));
+        /* A graph's words are never under 13px: its core Badges (chips, tags, ports, the words on a line) take the label.field size, the size the layout measures them at. */
+        --grammar-type-badge-size: var(--grammar-type-label-field-size);
+        /* The most a `height="content"` graph grows to; set it on the graph (its className) to change it. */
+        --starci-graph-max-block-size: 80vh;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        inline-size: 100%;
+        block-size: 100%;
+        min-block-size: 20rem;
+        overflow: hidden;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--grammar-radius-surface);
+    }
 
-/* A card on the panel is the surface and its border: no shadow, in any mode. */
-.starci-graph :is(.starci-graph-node, .starci-graph-entity, .starci-graph-container) {
-    box-shadow: none;
-}
+    /* A card on the panel is the surface and its border: no shadow, in any mode. */
+    .starci-graph :is(.starci-graph-node, .starci-graph-entity, .starci-graph-container) {
+        box-shadow: none;
+    }
 
-.starci-graph-canvas {
-    position: relative;
-    flex: 1;
-    min-block-size: 0;
-}
+    .starci-graph-canvas {
+        position: relative;
+        flex: 1;
+        min-block-size: 0;
+    }
 
-/* `height="content"`: the canvas is as tall as its drawing at 100% plus the fit insets (canvas.ts sets it), at least 20rem, at most the graph's most. */
-.starci-graph-canvas[data-hugs] {
-    flex: none;
-    block-size: clamp(20rem, var(--starci-graph-drawn-block-size), var(--starci-graph-max-block-size));
-}
+    /* `height="content"`: the canvas is as tall as its drawing at 100% plus the fit insets (canvas.ts sets it), at least 20rem, at most the graph's most. */
+    .starci-graph-canvas[data-hugs] {
+        flex: none;
+        block-size: clamp(20rem, var(--starci-graph-drawn-block-size), var(--starci-graph-max-block-size));
+    }
 
-.starci-graph .react-flow {
-    --xy-background-color-default: transparent;
-    background: transparent;
-    font-family: inherit;
-}
+    .starci-graph .react-flow {
+        --xy-background-color-default: transparent;
+        background: transparent;
+        font-family: inherit;
+    }
 
-.starci-graph-empty {
-    margin: 0;
-    padding: 2rem 0.75rem;
-    text-align: center;
-    color: var(--muted);
-    font-size: var(--grammar-type-label-item-size);
-    line-height: var(--grammar-type-label-item-line);
-}
+    .starci-graph-empty {
+        margin: 0;
+        padding: 2rem 0.75rem;
+        text-align: center;
+        color: var(--muted);
+        font-size: var(--grammar-type-label-item-size);
+        line-height: var(--grammar-type-label-item-line);
+    }
 
-/* The handles only anchor the edges: neither seen nor hit. */
-.starci-graph .react-flow__handle.starci-graph-handle {
-    inline-size: 1px;
-    block-size: 1px;
-    min-inline-size: 0;
-    min-block-size: 0;
-    opacity: 0;
-    pointer-events: none;
-    border: 0;
-}
+    /* The handles only anchor the edges: neither seen nor hit. */
+    .starci-graph .react-flow__handle.starci-graph-handle {
+        inline-size: 1px;
+        block-size: 1px;
+        min-inline-size: 0;
+        min-block-size: 0;
+        opacity: 0;
+        pointer-events: none;
+        border: 0;
+    }
 
-.starci-graph .react-flow__handle.starci-graph-handle-center {
-    inset: 50% auto auto 50%;
-    transform: translate(-50%, -50%);
-}
+    .starci-graph .react-flow__handle.starci-graph-handle-center {
+        inset: 50% auto auto 50%;
+        transform: translate(-50%, -50%);
+    }
 
-.starci-graph .react-flow__node {
-    cursor: pointer;
-}
+    .starci-graph .react-flow__node {
+        cursor: pointer;
+    }
 
-.starci-graph[data-editable="true"] .react-flow__node {
-    cursor: grab;
-}
+    .starci-graph[data-editable="true"] .react-flow__node {
+        cursor: grab;
+    }
 
-/* Edges: a quiet line with an arrow and a dot where it leaves. The run draws them: they flow while their source runs (blue), wait (amber, still), */
-/* are taken (solid success), fall back (dashed), or were not taken (faded and dotted). */
-.starci-graph .react-flow__edge-path {
-    stroke: var(--starci-graph-line);
-    stroke-width: 1.5;
-}
+    /* Edges: a quiet line with an arrow and a dot where it leaves. The run draws them: they flow while their source runs (blue), wait (amber, still), */
+    /* are taken (solid success), fall back (dashed), or were not taken (faded and dotted). */
+    .starci-graph .react-flow__edge-path {
+        stroke: var(--starci-graph-line);
+        stroke-width: 1.5;
+    }
 
-.starci-graph .react-flow__edge {
-    color: var(--starci-graph-line);
-}
+    .starci-graph .react-flow__edge {
+        color: var(--starci-graph-line);
+    }
 
-/* The dot an edge starts with and the open V it ends with (owner 2026-11-27): hollow, on the surface, in the line's colour and width (the rules after the edge looks). */
-.starci-graph-edge-dot {
-    --starci-graph-edge-width: 1.5px;
+    /* The dot an edge starts with and the open V it ends with (owner 2026-11-27): hollow, on the surface, in the line's colour and width (the rules after the edge looks). */
+    .starci-graph-edge-dot {
+        --starci-graph-edge-width: 1.5px;
 
-    fill: var(--surface);
-    stroke: currentcolor;
-    stroke-width: var(--starci-graph-edge-width);
-}
+        fill: var(--surface);
+        stroke: currentcolor;
+        stroke-width: var(--starci-graph-edge-width);
+    }
 
-.starci-graph-edge-arrow {
-    --starci-graph-edge-width: 1.5px;
+    .starci-graph-edge-arrow {
+        --starci-graph-edge-width: 1.5px;
 
-    fill: none;
-    stroke: currentcolor;
-    stroke-width: var(--starci-graph-edge-width);
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    translate: calc(var(--starci-graph-edge-width) / -2) 0;
-}
+        fill: none;
+        stroke: currentcolor;
+        stroke-width: var(--starci-graph-edge-width);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        translate: calc(var(--starci-graph-edge-width) / -2) 0;
+    }
 
-.starci-graph .starci-graph-edge--running {
-    color: var(--info);
-}
+    .starci-graph .starci-graph-edge--running {
+        color: var(--info);
+    }
 
-.starci-graph .starci-graph-edge--wait {
-    color: var(--warning);
-}
+    .starci-graph .starci-graph-edge--wait {
+        color: var(--warning);
+    }
 
-.starci-graph .starci-graph-edge--taken {
-    color: var(--success);
-}
+    .starci-graph .starci-graph-edge--taken {
+        color: var(--success);
+    }
 
-.starci-graph .starci-graph-edge--pending {
-    color: color-mix(in oklab, var(--muted) 55%, transparent);
-}
+    .starci-graph .starci-graph-edge--pending {
+        color: color-mix(in oklab, var(--muted) 55%, transparent);
+    }
 
-.starci-graph .starci-graph-edge--danger {
-    color: var(--danger);
-}
+    .starci-graph .starci-graph-edge--danger {
+        color: var(--danger);
+    }
 
-/*
- * Flowing into the running step (the routing law, rule 6a: one edge is one drawn line): the edge's own line in the info tone (owner 2026-11-30), its dashes moving towards the
- * step. No second path is drawn over or beside it.
- */
-.starci-graph .starci-graph-edge--running .react-flow__edge-path,
-.starci-graph .react-flow__edge.animated.starci-graph-edge--running .react-flow__edge-path {
-    stroke: var(--info);
-    stroke-width: 2;
-    stroke-dasharray: 8 6;
-    animation: starci-graph-dash var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
-}
+    /*
+     * Flowing into the running step (the routing law, rule 6a: one edge is one drawn line): the edge's own line in the info tone (owner 2026-11-30), its dashes moving towards the
+     * step. No second path is drawn over or beside it.
+     */
+    .starci-graph .starci-graph-edge--running .react-flow__edge-path,
+    .starci-graph .react-flow__edge.animated.starci-graph-edge--running .react-flow__edge-path {
+        stroke: var(--info);
+        stroke-width: 2;
+        stroke-dasharray: 8 6;
+        animation: starci-graph-dash var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
+    }
 
-/* Into a waiting step: solid amber, nothing moves. */
-.starci-graph .starci-graph-edge--wait .react-flow__edge-path {
-    stroke: var(--warning);
-    stroke-dasharray: none;
-    animation: none;
-}
+    /* Into a waiting step: solid amber, nothing moves. */
+    .starci-graph .starci-graph-edge--wait .react-flow__edge-path {
+        stroke: var(--warning);
+        stroke-dasharray: none;
+        animation: none;
+    }
 
-.starci-graph .starci-graph-edge--taken .react-flow__edge-path {
-    stroke: var(--success);
-    stroke-width: 2;
-    stroke-dasharray: none;
-}
+    .starci-graph .starci-graph-edge--taken .react-flow__edge-path {
+        stroke: var(--success);
+        stroke-width: 2;
+        stroke-dasharray: none;
+    }
 
-.starci-graph .starci-graph-edge--fallback .react-flow__edge-path {
-    stroke-dasharray: 8 5;
-}
+    .starci-graph .starci-graph-edge--fallback .react-flow__edge-path {
+        stroke-dasharray: 8 5;
+    }
 
-/* An untaken branch is dotted in the muted tone, never faded away: its words stand at the split and the line visibly reaches its target (the routing law, 6c). */
-.starci-graph .starci-graph-edge--skipped {
-    color: var(--muted);
-}
+    /* An untaken branch is dotted in the muted tone, never faded away: its words stand at the split and the line visibly reaches its target (the routing law, 6c). */
+    .starci-graph .starci-graph-edge--skipped {
+        color: var(--muted);
+    }
 
-.starci-graph .starci-graph-edge--skipped .react-flow__edge-path {
-    stroke: var(--muted);
-    stroke-dasharray: 2 5;
-    stroke-linecap: round;
-}
+    .starci-graph .starci-graph-edge--skipped .react-flow__edge-path {
+        stroke: var(--muted);
+        stroke-dasharray: 2 5;
+        stroke-linecap: round;
+    }
 
-.starci-graph .starci-graph-edge--pending .react-flow__edge-path {
-    stroke: color-mix(in oklab, var(--muted) 55%, transparent);
-    stroke-dasharray: 5 5;
-}
+    .starci-graph .starci-graph-edge--pending .react-flow__edge-path {
+        stroke: color-mix(in oklab, var(--muted) 55%, transparent);
+        stroke-dasharray: 5 5;
+    }
 
-.starci-graph .starci-graph-edge--back .react-flow__edge-path {
-    stroke-dasharray: 6 4;
-}
+    .starci-graph .starci-graph-edge--back .react-flow__edge-path {
+        stroke-dasharray: 6 4;
+    }
 
-.starci-graph .starci-graph-edge--placeholder .react-flow__edge-path {
-    stroke-dasharray: 2 4;
-}
+    .starci-graph .starci-graph-edge--placeholder .react-flow__edge-path {
+        stroke-dasharray: 2 4;
+    }
 
-.starci-graph .starci-graph-edge--danger .react-flow__edge-path {
-    stroke: var(--danger);
-}
+    .starci-graph .starci-graph-edge--danger .react-flow__edge-path {
+        stroke: var(--danger);
+    }
 
-.starci-graph .starci-graph-edge--dimmed {
-    opacity: var(--grammar-opacity-faded);
-}
+    .starci-graph .starci-graph-edge--dimmed {
+        opacity: var(--grammar-opacity-faded);
+    }
 
-/* The box an edge's words stand in (placed by the layout); the words are the core's Badge, on the surface. */
-.starci-graph-edge-pill {
-    position: absolute;
-    inset: 0 auto auto 0;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    background: var(--surface);
-    border-radius: var(--grammar-radius-pill);
-    white-space: nowrap;
-    pointer-events: none;
-}
+    /* The box an edge's words stand in (placed by the layout); the words are the core's Badge, on the surface. */
+    .starci-graph-edge-pill {
+        position: absolute;
+        inset: 0 auto auto 0;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: var(--surface);
+        border-radius: var(--grammar-radius-pill);
+        white-space: nowrap;
+        pointer-events: none;
+    }
 
-/*
- * A step graph's edge words sit ON the line (owner 2026-12-02, decision 3): a small pill centred on the route, sized by its words, the surface fill and a
- * 1px border, so the line passes behind it and the pill hides it.
- */
-.starci-graph-edge-pill[data-on-line="true"] {
-    overflow: visible;
-    border: var(--grammar-hairline) solid var(--border);
-}
+    /*
+     * A step graph's edge words sit ON the line (owner 2026-12-02, decision 3): a small pill centred on the route, sized by its words, the surface fill and a
+     * 1px border, so the line passes behind it and the pill hides it.
+     */
+    .starci-graph-edge-pill[data-on-line="true"] {
+        overflow: visible;
+        border: var(--grammar-hairline) solid var(--border);
+    }
 
-/* The words of an edge stand above every line (a frame's children raise their edges), on an opaque ground. */
-.starci-graph .react-flow__edgelabel-renderer {
-    z-index: 1000;
-}
+    /* The words of an edge stand above every line (a frame's children raise their edges), on an opaque ground. */
+    .starci-graph .react-flow__edgelabel-renderer {
+        z-index: 1000;
+    }
 
-/* The zoom of every mode: the core's 40px IconButtons in a column at the canvas's bottom left. */
-.starci-graph-zoom {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-}
+    /* The zoom of every mode: the core's 40px IconButtons in a column at the canvas's bottom left. */
+    .starci-graph-zoom {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
 
-/* The overview map: the cards as small muted blocks, the part in view cut out of a veil, in the surface and border tokens. */
-.starci-graph .starci-graph-minimap {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--grammar-radius-surface);
-    overflow: hidden;
-    --xy-minimap-mask-background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
-}
-
-.starci-graph .starci-graph-minimap .react-flow__minimap-node {
-    fill: var(--muted);
-    stroke: none;
-}
-
-@media (width < 48rem) {
+    /* The overview map: the cards as small muted blocks, the part in view cut out of a veil, in the surface and border tokens. */
     .starci-graph .starci-graph-minimap {
-        display: none;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--grammar-radius-surface);
+        overflow: hidden;
+        --xy-minimap-mask-background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
     }
-}
 
-/* The legend under the canvas: swatches in the same tones, quiet words. */
-.starci-graph-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 0.75rem;
-    margin: 0;
-    padding: 0.5rem 0.75rem;
-    list-style: none;
-    color: var(--muted);
-    font-size: var(--grammar-type-label-field-size);
-    line-height: var(--grammar-type-caption-line);
-}
-
-.starci-graph-legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.starci-graph-legend-kind {
-    box-sizing: border-box;
-    inline-size: 0.875rem;
-    block-size: 0.875rem;
-    background: var(--starci-graph-tile-soft);
-    border: 1px solid var(--starci-graph-tile-ink);
-    border-radius: var(--grammar-radius-chip);
-}
-
-.starci-graph-legend-kind[data-shape="diamond"] {
-    transform: rotate(45deg) scale(0.8);
-}
-
-.starci-graph-legend-loop {
-    box-sizing: border-box;
-    inline-size: 1.125rem;
-    block-size: 0.75rem;
-    border: 1.5px dashed var(--muted);
-    border-radius: var(--grammar-radius-chip);
-}
-
-
-.starci-graph-legend-edge {
-    display: inline-flex;
-}
-
-/* Loading: node-shaped bones and the lines between them, no text. */
-.starci-graph-skeleton {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    inline-size: 100%;
-    block-size: 100%;
-    min-block-size: inherit;
-}
-
-.starci-graph-skeleton-column {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-}
-
-.starci-graph-skeleton-line {
-    inline-size: 4rem;
-    border-block-start: 1.5px solid var(--starci-graph-line);
-}
-
-.starci-graph-skeleton-node {
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    inline-size: 248px;
-    block-size: 64px;
-    padding-inline: 0.75rem;
-    background: var(--surface);
-    border: 1.5px solid var(--border);
-    border-radius: var(--grammar-radius-surface);
-}
-
-.starci-graph-skeleton-lines {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
-.starci-graph-skeleton-tile {
-    display: inline-flex;
-    flex: none;
-}
-
-@keyframes starci-graph-dash {
-    to {
-        stroke-dashoffset: -14;
+    .starci-graph .starci-graph-minimap .react-flow__minimap-node {
+        fill: var(--muted);
+        stroke: none;
     }
-}
+
+    @media (width < 48rem) {
+        .starci-graph .starci-graph-minimap {
+            display: none;
+        }
+    }
+
+    /* The legend under the canvas: swatches in the same tones, quiet words. */
+    .starci-graph-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 0.75rem;
+        margin: 0;
+        padding: 0.5rem 0.75rem;
+        list-style: none;
+        color: var(--muted);
+        font-size: var(--grammar-type-label-field-size);
+        line-height: var(--grammar-type-caption-line);
+    }
+
+    .starci-graph-legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .starci-graph-legend-kind {
+        box-sizing: border-box;
+        inline-size: 0.875rem;
+        block-size: 0.875rem;
+        background: var(--starci-graph-tile-soft);
+        border: 1px solid var(--starci-graph-tile-ink);
+        border-radius: var(--grammar-radius-chip);
+    }
+
+    .starci-graph-legend-kind[data-shape="diamond"] {
+        transform: rotate(45deg) scale(0.8);
+    }
+
+    .starci-graph-legend-loop {
+        box-sizing: border-box;
+        inline-size: 1.125rem;
+        block-size: 0.75rem;
+        border: 1.5px dashed var(--muted);
+        border-radius: var(--grammar-radius-chip);
+    }
 
 
-@media (prefers-reduced-motion: reduce) {
-    .starci-graph .starci-graph-edge--running .react-flow__edge-path {
-        animation: none;
+    .starci-graph-legend-edge {
+        display: inline-flex;
+    }
+
+    /* Loading: node-shaped bones and the lines between them, no text. */
+    .starci-graph-skeleton {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 100%;
+        block-size: 100%;
+        min-block-size: inherit;
+    }
+
+    .starci-graph-skeleton-column {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .starci-graph-skeleton-line {
+        inline-size: 4rem;
+        border-block-start: 1.5px solid var(--starci-graph-line);
+    }
+
+    .starci-graph-skeleton-node {
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        inline-size: 248px;
+        block-size: 64px;
+        padding-inline: 0.75rem;
+        background: var(--surface);
+        border: 1.5px solid var(--border);
+        border-radius: var(--grammar-radius-surface);
+    }
+
+    .starci-graph-skeleton-lines {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .starci-graph-skeleton-tile {
+        display: inline-flex;
+        flex: none;
+    }
+
+    @keyframes starci-graph-dash {
+        to {
+            stroke-dashoffset: -14;
+        }
+    }
+
+
+    @media (prefers-reduced-motion: reduce) {
+        .starci-graph .starci-graph-edge--running .react-flow__edge-path {
+            animation: none;
+            stroke-dasharray: none;
+        }
+    }
+
+    /* Where an edge meets another edge's line (the routing law, rule 6): a small dot in the line's colour; the shared stretch is drawn once. */
+    .starci-graph .starci-graph-edge-join {
+        fill: currentcolor;
+        stroke: none;
+    }
+
+    /* Every edge starts at a small round dot centred on its node's border, in its road's colour (owner 2026-11-27), read-only or not. */
+
+    /*
+     * Edge kinds (GraphEdgeKind, owner 2026-11-26: "today they all look alike"): which road an edge is. `ok` and `parallel` are the solid neutral line, `yes`
+     * solid success green and stronger, `no` grey dots, `loop` accent dashes (its words carry the loop mark), `timeout` round amber dots, `refused` and
+     * `declined` thin red dashes. The kind sets the line; the run still says how far it went: a running edge flows blue (info), a waiting one is still amber, one the
+     * run has not reached or will not take fades in its own kind's look.
+     */
+    .starci-graph .starci-graph-edge--kind-ok,
+    .starci-graph .starci-graph-edge--kind-parallel {
+        color: var(--starci-graph-line);
+    }
+
+    .starci-graph .starci-graph-edge--kind-ok .react-flow__edge-path,
+    .starci-graph .starci-graph-edge--kind-parallel .react-flow__edge-path {
+        stroke: var(--starci-graph-line);
+        stroke-width: 1.5;
         stroke-dasharray: none;
     }
-}
 
-/* Where an edge meets another edge's line (the routing law, rule 6): a small dot in the line's colour; the shared stretch is drawn once. */
-.starci-graph .starci-graph-edge-join {
-    fill: currentcolor;
-    stroke: none;
-}
+    .starci-graph .starci-graph-edge--kind-yes {
+        color: var(--success);
+    }
 
-/* Every edge starts at a small round dot centred on its node's border, in its road's colour (owner 2026-11-27), read-only or not. */
+    .starci-graph .starci-graph-edge--kind-yes .react-flow__edge-path {
+        stroke: var(--success);
+        stroke-width: 2.5;
+        stroke-dasharray: none;
+    }
 
-/*
- * Edge kinds (GraphEdgeKind, owner 2026-11-26: "today they all look alike"): which road an edge is. `ok` and `parallel` are the solid neutral line, `yes`
- * solid success green and stronger, `no` grey dots, `loop` accent dashes (its words carry the loop mark), `timeout` round amber dots, `refused` and
- * `declined` thin red dashes. The kind sets the line; the run still says how far it went: a running edge flows blue (info), a waiting one is still amber, one the
- * run has not reached or will not take fades in its own kind's look.
- */
-.starci-graph .starci-graph-edge--kind-ok,
-.starci-graph .starci-graph-edge--kind-parallel {
-    color: var(--starci-graph-line);
-}
+    .starci-graph .starci-graph-edge--kind-no {
+        color: var(--muted);
+    }
 
-.starci-graph .starci-graph-edge--kind-ok .react-flow__edge-path,
-.starci-graph .starci-graph-edge--kind-parallel .react-flow__edge-path {
-    stroke: var(--starci-graph-line);
-    stroke-width: 1.5;
-    stroke-dasharray: none;
-}
+    .starci-graph .starci-graph-edge--kind-no .react-flow__edge-path {
+        stroke: var(--muted);
+        stroke-width: 1.5;
+        stroke-dasharray: 2 5;
+        stroke-linecap: round;
+    }
 
-.starci-graph .starci-graph-edge--kind-yes {
-    color: var(--success);
-}
+    .starci-graph .starci-graph-edge--kind-loop {
+        color: var(--accent);
+    }
 
-.starci-graph .starci-graph-edge--kind-yes .react-flow__edge-path {
-    stroke: var(--success);
-    stroke-width: 2.5;
-    stroke-dasharray: none;
-}
+    .starci-graph .starci-graph-edge--kind-loop .react-flow__edge-path {
+        stroke: var(--accent);
+        stroke-width: 1.5;
+        stroke-dasharray: 7 5;
+    }
 
-.starci-graph .starci-graph-edge--kind-no {
-    color: var(--muted);
-}
+    .starci-graph .starci-graph-edge--kind-timeout {
+        color: var(--warning);
+    }
 
-.starci-graph .starci-graph-edge--kind-no .react-flow__edge-path {
-    stroke: var(--muted);
-    stroke-width: 1.5;
-    stroke-dasharray: 2 5;
-    stroke-linecap: round;
-}
+    .starci-graph .starci-graph-edge--kind-timeout .react-flow__edge-path {
+        stroke: var(--warning);
+        stroke-width: 2.5;
+        stroke-dasharray: 0 6;
+        stroke-linecap: round;
+    }
 
-.starci-graph .starci-graph-edge--kind-loop {
-    color: var(--accent);
-}
+    .starci-graph .starci-graph-edge--kind-refused,
+    .starci-graph .starci-graph-edge--kind-declined {
+        color: var(--danger);
+    }
 
-.starci-graph .starci-graph-edge--kind-loop .react-flow__edge-path {
-    stroke: var(--accent);
-    stroke-width: 1.5;
-    stroke-dasharray: 7 5;
-}
+    .starci-graph .starci-graph-edge--kind-refused .react-flow__edge-path,
+    .starci-graph .starci-graph-edge--kind-declined .react-flow__edge-path {
+        stroke: var(--danger);
+        stroke-width: 1;
+        stroke-dasharray: 5 3;
+    }
 
-.starci-graph .starci-graph-edge--kind-timeout {
-    color: var(--warning);
-}
+    .starci-graph .starci-graph-edge--kinded.starci-graph-edge--pending,
+    .starci-graph .starci-graph-edge--kinded.starci-graph-edge--skipped {
+        opacity: var(--grammar-opacity-faded);
+    }
 
-.starci-graph .starci-graph-edge--kind-timeout .react-flow__edge-path {
-    stroke: var(--warning);
-    stroke-width: 2.5;
-    stroke-dasharray: 0 6;
-    stroke-linecap: round;
-}
+    .starci-graph .starci-graph-edge--kinded.starci-graph-edge--running {
+        color: var(--info);
+    }
 
-.starci-graph .starci-graph-edge--kind-refused,
-.starci-graph .starci-graph-edge--kind-declined {
-    color: var(--danger);
-}
-
-.starci-graph .starci-graph-edge--kind-refused .react-flow__edge-path,
-.starci-graph .starci-graph-edge--kind-declined .react-flow__edge-path {
-    stroke: var(--danger);
-    stroke-width: 1;
-    stroke-dasharray: 5 3;
-}
-
-.starci-graph .starci-graph-edge--kinded.starci-graph-edge--pending,
-.starci-graph .starci-graph-edge--kinded.starci-graph-edge--skipped {
-    opacity: var(--grammar-opacity-faded);
-}
-
-.starci-graph .starci-graph-edge--kinded.starci-graph-edge--running {
-    color: var(--info);
-}
-
-.starci-graph .starci-graph-edge--kinded.starci-graph-edge--running .react-flow__edge-path {
-    stroke: var(--info);
-    stroke-width: 2;
-    stroke-dasharray: 8 6;
-    animation: starci-graph-dash var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
-}
-
-.starci-graph .starci-graph-edge--kinded.starci-graph-edge--wait {
-    color: var(--warning);
-}
-
-.starci-graph .starci-graph-edge--kinded.starci-graph-edge--wait .react-flow__edge-path {
-    stroke: var(--warning);
-    stroke-dasharray: none;
-    animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
     .starci-graph .starci-graph-edge--kinded.starci-graph-edge--running .react-flow__edge-path {
+        stroke: var(--info);
+        stroke-width: 2;
+        stroke-dasharray: 8 6;
+        animation: starci-graph-dash var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
+    }
+
+    .starci-graph .starci-graph-edge--kinded.starci-graph-edge--wait {
+        color: var(--warning);
+    }
+
+    .starci-graph .starci-graph-edge--kinded.starci-graph-edge--wait .react-flow__edge-path {
+        stroke: var(--warning);
+        stroke-dasharray: none;
         animation: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .starci-graph .starci-graph-edge--kinded.starci-graph-edge--running .react-flow__edge-path {
+            animation: none;
+            stroke-dasharray: none;
+        }
+    }
+
+    /*
+     * A fork or merge bar of the spine layout: a thick neutral line across the gap between two rows. The branches of a fork leave it; the edges of a merge drop
+     * into it (each in its own kind's look) and its one neutral arrow leaves its middle into the target's top-mid.
+     */
+    .starci-graph .react-flow__node-bar {
+        cursor: default;
+        pointer-events: none;
+    }
+
+    .starci-graph-bar {
+        position: relative;
+        box-sizing: border-box;
+        background: var(--starci-graph-line);
+        border-radius: var(--grammar-radius-pill);
+        color: var(--starci-graph-line);
+    }
+
+    .starci-graph-bar-stem {
+        position: absolute;
+        overflow: visible;
+    }
+
+    .starci-graph-bar-stem-line {
+        fill: none;
+        stroke: var(--starci-graph-line);
+        stroke-width: 1.5;
+    }
+
+    /* A switch's cases: a case solid neutral, its default grey dots; the case the run took bold, its words after a check. Its split bar is hollow. */
+    .starci-graph .starci-graph-edge--kind-case {
+        color: var(--starci-graph-line);
+    }
+
+    .starci-graph .starci-graph-edge--kind-case .react-flow__edge-path {
+        stroke: var(--starci-graph-line);
+        stroke-width: 1.5;
         stroke-dasharray: none;
     }
-}
-
-/*
- * A fork or merge bar of the spine layout: a thick neutral line across the gap between two rows. The branches of a fork leave it; the edges of a merge drop
- * into it (each in its own kind's look) and its one neutral arrow leaves its middle into the target's top-mid.
- */
-.starci-graph .react-flow__node-bar {
-    cursor: default;
-    pointer-events: none;
-}
-
-.starci-graph-bar {
-    position: relative;
-    box-sizing: border-box;
-    background: var(--starci-graph-line);
-    border-radius: var(--grammar-radius-pill);
-    color: var(--starci-graph-line);
-}
-
-.starci-graph-bar-stem {
-    position: absolute;
-    overflow: visible;
-}
-
-.starci-graph-bar-stem-line {
-    fill: none;
-    stroke: var(--starci-graph-line);
-    stroke-width: 1.5;
-}
-
-/* A switch's cases: a case solid neutral, its default grey dots; the case the run took bold, its words after a check. Its split bar is hollow. */
-.starci-graph .starci-graph-edge--kind-case {
-    color: var(--starci-graph-line);
-}
-
-.starci-graph .starci-graph-edge--kind-case .react-flow__edge-path {
-    stroke: var(--starci-graph-line);
-    stroke-width: 1.5;
-    stroke-dasharray: none;
-}
-
-.starci-graph .starci-graph-edge--kind-default {
-    color: var(--muted);
-}
-
-.starci-graph .starci-graph-edge--kind-default .react-flow__edge-path {
-    stroke: var(--muted);
-    stroke-width: 1.5;
-    stroke-dasharray: 2 5;
-    stroke-linecap: round;
-}
-
-.starci-graph .starci-graph-edge--kind-case.starci-graph-edge--taken,
-.starci-graph .starci-graph-edge--kind-default.starci-graph-edge--taken {
-    color: var(--foreground);
-}
-
-.starci-graph .starci-graph-edge--kind-case.starci-graph-edge--taken .react-flow__edge-path,
-.starci-graph .starci-graph-edge--kind-default.starci-graph-edge--taken .react-flow__edge-path {
-    stroke: var(--foreground);
-    stroke-width: 3;
-    stroke-dasharray: none;
-}
-
-.starci-graph-bar[data-look="hollow"] {
-    background: var(--surface);
-    border: 1.5px solid var(--starci-graph-line);
-}
-
-/* The ends of every edge look (generated with the looks above, kept in their order): the dot and the V take the line's colour and width. */
-.starci-graph .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge-dot {
-    --starci-graph-edge-width: 1.5px;
-
-    stroke: var(--starci-graph-line);
-}
-
-.starci-graph .starci-graph-edge--running .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--running .starci-graph-edge-dot {
-    --starci-graph-edge-width: 2px;
-
-    stroke: var(--info);
-}
-
-.starci-graph .starci-graph-edge--wait .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--wait .starci-graph-edge-dot {
-    stroke: var(--warning);
-}
-
-.starci-graph .starci-graph-edge--taken .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--taken .starci-graph-edge-dot {
-    --starci-graph-edge-width: 2px;
-
-    stroke: var(--success);
-}
-
-.starci-graph .starci-graph-edge--skipped .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--skipped .starci-graph-edge-dot {
-    stroke: var(--muted);
-}
-
-.starci-graph .starci-graph-edge--pending .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--pending .starci-graph-edge-dot {
-    stroke: color-mix(in oklab, var(--muted) 55%, transparent);
-}
-
-.starci-graph .starci-graph-edge--danger .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--danger .starci-graph-edge-dot {
-    stroke: var(--danger);
-}
-
-.starci-graph .starci-graph-edge--kind-ok .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--kind-ok .starci-graph-edge-dot,
-.starci-graph .starci-graph-edge--kind-parallel .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--kind-parallel .starci-graph-edge-dot {
-    --starci-graph-edge-width: 1.5px;
-
-    stroke: var(--starci-graph-line);
-}
-
-.starci-graph .starci-graph-edge--kind-yes .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--kind-yes .starci-graph-edge-dot {
-    --starci-graph-edge-width: 2.5px;
-
-    stroke: var(--success);
-}
-
-.starci-graph .starci-graph-edge--kind-no .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--kind-no .starci-graph-edge-dot {
-    --starci-graph-edge-width: 1.5px;
-
-    stroke: var(--muted);
-}
-
-.starci-graph .starci-graph-edge--kind-loop .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--kind-loop .starci-graph-edge-dot {
-    --starci-graph-edge-width: 1.5px;
-
-    stroke: var(--accent);
-}
-
-.starci-graph .starci-graph-edge--kind-timeout .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--kind-timeout .starci-graph-edge-dot {
-    --starci-graph-edge-width: 2.5px;
-
-    stroke: var(--warning);
-}
-
-.starci-graph .starci-graph-edge--kind-refused .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--kind-refused .starci-graph-edge-dot,
-.starci-graph .starci-graph-edge--kind-declined .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--kind-declined .starci-graph-edge-dot {
-    --starci-graph-edge-width: 1px;
-
-    stroke: var(--danger);
-}
-
-.starci-graph .starci-graph-edge--kinded.starci-graph-edge--running .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--kinded.starci-graph-edge--running .starci-graph-edge-dot {
-    --starci-graph-edge-width: 2px;
-
-    stroke: var(--info);
-}
-
-.starci-graph .starci-graph-edge--kinded.starci-graph-edge--wait .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--kinded.starci-graph-edge--wait .starci-graph-edge-dot {
-    stroke: var(--warning);
-}
-
-.starci-graph .starci-graph-edge--kind-case .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--kind-case .starci-graph-edge-dot {
-    --starci-graph-edge-width: 1.5px;
-
-    stroke: var(--starci-graph-line);
-}
-
-.starci-graph .starci-graph-edge--kind-default .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--kind-default .starci-graph-edge-dot {
-    --starci-graph-edge-width: 1.5px;
-
-    stroke: var(--muted);
-}
-
-.starci-graph .starci-graph-edge--kind-case.starci-graph-edge--taken .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--kind-case.starci-graph-edge--taken .starci-graph-edge-dot,
-.starci-graph .starci-graph-edge--kind-default.starci-graph-edge--taken .starci-graph-edge-arrow,
-.starci-graph .starci-graph-edge--kind-default.starci-graph-edge--taken .starci-graph-edge-dot {
-    --starci-graph-edge-width: 3px;
-
-    stroke: var(--foreground);
-}
-
-/*
- * The wire of a workflow step graph (`StepWire`, owner 2026-12-02, final): ONE look, a solid 2px line in the secondary text colour (`--muted`), the start
- * dot hollow on the surface and the open V stroke-only, both in the wire's colour and width. What a road means is its words on the line; dashes mean
- * only a road the run did not take (dashed inline by `StepWire`, faded here), and the road the run took is solid success green.
- */
-.starci-graph-wire {
-    --starci-graph-wire-stroke: var(--muted);
-    --starci-graph-wire-width: 2px;
-
-    pointer-events: none;
-}
-
-.starci-graph-wire[data-run="taken"] {
-    --starci-graph-wire-stroke: var(--success);
-}
-
-/* A taken wire takes the tone of the step it leads to (`StepWire toward`): running blue, waiting on approval amber, failed red; done stays green. */
-.starci-graph-wire[data-run="taken"][data-toward="info"] { --starci-graph-wire-stroke: var(--info); }
-.starci-graph-wire[data-run="taken"][data-toward="warning"] { --starci-graph-wire-stroke: var(--warning); }
-.starci-graph-wire[data-run="taken"][data-toward="danger"] { --starci-graph-wire-stroke: var(--danger); }
-.starci-graph-wire[data-run="taken"][data-toward="pink"] { --starci-graph-wire-stroke: var(--grammar-pink); }
-
-/* A road the run did not take: dashed (inline) and faded. */
-.starci-graph-wire[data-run="untaken"] {
-    opacity: var(--grammar-opacity-faded);
-}
-
-/*
- * The insert button of an editable wire (owner 2026-12-02, decision 5): a round 20px bordered button on the surface at the middle of the line, the
- * Heroicons plus in the muted ink; it takes the pointer although the wire does not, and shows the focus ring from the keyboard.
- */
-.starci-graph-wire-insert {
-    cursor: pointer;
-    pointer-events: all;
-}
-
-.starci-graph-wire-insert-ring {
-    fill: var(--surface);
-    stroke: var(--border);
-    stroke-width: 1px;
-}
-
-.starci-graph-wire-insert-plus {
-    fill: none;
-    stroke: var(--muted);
-    stroke-width: 3px;
-    stroke-linecap: round;
-}
-
-.starci-graph-wire-insert:hover .starci-graph-wire-insert-ring {
-    stroke: var(--accent);
-}
-
-.starci-graph-wire-insert:hover .starci-graph-wire-insert-plus {
-    stroke: var(--accent);
-}
-
-.starci-graph-wire-insert:focus {
-    outline: none;
-}
-
-.starci-graph-wire-insert:focus-visible .starci-graph-wire-insert-ring {
-    stroke: var(--focus);
-    stroke-width: 2px;
-}
-
-/*
- * A case's or branch's words in a small pill centred ON the line (owner 2026-12-02, decision 3): the surface fill and a 1px border, so the line passes
- * behind it and the pill hides it; the way the run took says them bold after the check.
- */
-.starci-graph-wire-pill {
-    fill: var(--surface);
-    stroke: var(--starci-graph-wire-stroke);
-    stroke-width: 1px;
-}
-
-.starci-graph-wire-label {
-    fill: var(--muted);
-    font-size: var(--grammar-type-caption-size);
-    dominant-baseline: central;
-}
-
-.starci-graph-wire[data-run="taken"] .starci-graph-wire-label {
-    fill: var(--foreground);
-    font-weight: var(--grammar-type-label-item-weight);
-}
-
-/* The check before a taken case's words: the Heroicons outline check at 12px, in the words' ink, never a typed character. */
-.starci-graph-wire-check {
-    fill: none;
-    stroke: var(--foreground);
-    stroke-width: 3px;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-.starci-graph-wire-line {
-    fill: none;
-    stroke: var(--starci-graph-wire-stroke);
-    stroke-width: var(--starci-graph-wire-width);
-    stroke-linecap: round;
-}
-
-.starci-graph-wire-dot {
-    fill: var(--surface);
-    stroke: var(--starci-graph-wire-stroke);
-    stroke-width: var(--starci-graph-wire-width);
-}
-
-.starci-graph-wire-arrow {
-    fill: none;
-    stroke: var(--starci-graph-wire-stroke);
-    stroke-width: var(--starci-graph-wire-width);
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-
-/* The wire legend: bottom right inside the frame, a small bordered note on the surface; each entry a 16px stroke in its run's look, solid or dashed. */
-.starci-graph-wire-legend {
-    position: absolute;
-    inset-block-end: 0.5rem;
-    inset-inline-end: 0.75rem;
-    z-index: 5;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin: 0;
-    padding: 0.25rem 0.5rem;
-    list-style: none;
-    color: var(--foreground);
-    background: var(--surface);
-    border: var(--grammar-border-edge);
-    border-radius: var(--grammar-radius-surface);
-}
-
-.starci-graph-wire-legend-item {
-    --starci-graph-wire-legend-tone: var(--muted);
-
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    white-space: nowrap;
-}
-
-.starci-graph-wire-legend-swatch {
-    inline-size: 1rem;
-    border-block-start: calc(var(--grammar-hairline) * 2) solid var(--starci-graph-wire-legend-tone);
-}
-
-.starci-graph-wire-legend-swatch[data-dashed="true"] {
-    border-block-start-style: dashed;
-}
-
-.starci-graph-wire-legend-item[data-run="taken"] {
-    --starci-graph-wire-legend-tone: var(--success);
-}
-
-.starci-graph-wire-legend-item[data-run="untaken"] .starci-graph-wire-legend-swatch {
-    opacity: var(--grammar-opacity-faded);
-}
-
-/* The zoom bar: one row at the bottom left, "+", "−" and "Vừa khung · N%", each whole (the row takes its content's width). */
-.starci-graph-zoom-bar {
-    display: inline-flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 0.25rem;
-    inline-size: max-content;
-    white-space: nowrap;
+
+    .starci-graph .starci-graph-edge--kind-default {
+        color: var(--muted);
+    }
+
+    .starci-graph .starci-graph-edge--kind-default .react-flow__edge-path {
+        stroke: var(--muted);
+        stroke-width: 1.5;
+        stroke-dasharray: 2 5;
+        stroke-linecap: round;
+    }
+
+    .starci-graph .starci-graph-edge--kind-case.starci-graph-edge--taken,
+    .starci-graph .starci-graph-edge--kind-default.starci-graph-edge--taken {
+        color: var(--foreground);
+    }
+
+    .starci-graph .starci-graph-edge--kind-case.starci-graph-edge--taken .react-flow__edge-path,
+    .starci-graph .starci-graph-edge--kind-default.starci-graph-edge--taken .react-flow__edge-path {
+        stroke: var(--foreground);
+        stroke-width: 3;
+        stroke-dasharray: none;
+    }
+
+    .starci-graph-bar[data-look="hollow"] {
+        background: var(--surface);
+        border: 1.5px solid var(--starci-graph-line);
+    }
+
+    /* The ends of every edge look (generated with the looks above, kept in their order): the dot and the V take the line's colour and width. */
+    .starci-graph .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge-dot {
+        --starci-graph-edge-width: 1.5px;
+
+        stroke: var(--starci-graph-line);
+    }
+
+    .starci-graph .starci-graph-edge--running .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--running .starci-graph-edge-dot {
+        --starci-graph-edge-width: 2px;
+
+        stroke: var(--info);
+    }
+
+    .starci-graph .starci-graph-edge--wait .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--wait .starci-graph-edge-dot {
+        stroke: var(--warning);
+    }
+
+    .starci-graph .starci-graph-edge--taken .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--taken .starci-graph-edge-dot {
+        --starci-graph-edge-width: 2px;
+
+        stroke: var(--success);
+    }
+
+    .starci-graph .starci-graph-edge--skipped .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--skipped .starci-graph-edge-dot {
+        stroke: var(--muted);
+    }
+
+    .starci-graph .starci-graph-edge--pending .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--pending .starci-graph-edge-dot {
+        stroke: color-mix(in oklab, var(--muted) 55%, transparent);
+    }
+
+    .starci-graph .starci-graph-edge--danger .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--danger .starci-graph-edge-dot {
+        stroke: var(--danger);
+    }
+
+    .starci-graph .starci-graph-edge--kind-ok .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--kind-ok .starci-graph-edge-dot,
+    .starci-graph .starci-graph-edge--kind-parallel .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--kind-parallel .starci-graph-edge-dot {
+        --starci-graph-edge-width: 1.5px;
+
+        stroke: var(--starci-graph-line);
+    }
+
+    .starci-graph .starci-graph-edge--kind-yes .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--kind-yes .starci-graph-edge-dot {
+        --starci-graph-edge-width: 2.5px;
+
+        stroke: var(--success);
+    }
+
+    .starci-graph .starci-graph-edge--kind-no .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--kind-no .starci-graph-edge-dot {
+        --starci-graph-edge-width: 1.5px;
+
+        stroke: var(--muted);
+    }
+
+    .starci-graph .starci-graph-edge--kind-loop .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--kind-loop .starci-graph-edge-dot {
+        --starci-graph-edge-width: 1.5px;
+
+        stroke: var(--accent);
+    }
+
+    .starci-graph .starci-graph-edge--kind-timeout .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--kind-timeout .starci-graph-edge-dot {
+        --starci-graph-edge-width: 2.5px;
+
+        stroke: var(--warning);
+    }
+
+    .starci-graph .starci-graph-edge--kind-refused .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--kind-refused .starci-graph-edge-dot,
+    .starci-graph .starci-graph-edge--kind-declined .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--kind-declined .starci-graph-edge-dot {
+        --starci-graph-edge-width: 1px;
+
+        stroke: var(--danger);
+    }
+
+    .starci-graph .starci-graph-edge--kinded.starci-graph-edge--running .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--kinded.starci-graph-edge--running .starci-graph-edge-dot {
+        --starci-graph-edge-width: 2px;
+
+        stroke: var(--info);
+    }
+
+    .starci-graph .starci-graph-edge--kinded.starci-graph-edge--wait .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--kinded.starci-graph-edge--wait .starci-graph-edge-dot {
+        stroke: var(--warning);
+    }
+
+    .starci-graph .starci-graph-edge--kind-case .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--kind-case .starci-graph-edge-dot {
+        --starci-graph-edge-width: 1.5px;
+
+        stroke: var(--starci-graph-line);
+    }
+
+    .starci-graph .starci-graph-edge--kind-default .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--kind-default .starci-graph-edge-dot {
+        --starci-graph-edge-width: 1.5px;
+
+        stroke: var(--muted);
+    }
+
+    .starci-graph .starci-graph-edge--kind-case.starci-graph-edge--taken .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--kind-case.starci-graph-edge--taken .starci-graph-edge-dot,
+    .starci-graph .starci-graph-edge--kind-default.starci-graph-edge--taken .starci-graph-edge-arrow,
+    .starci-graph .starci-graph-edge--kind-default.starci-graph-edge--taken .starci-graph-edge-dot {
+        --starci-graph-edge-width: 3px;
+
+        stroke: var(--foreground);
+    }
+
+    /*
+     * The wire of a workflow step graph (`StepWire`, owner 2026-12-02, final): ONE look, a solid 2px line in the secondary text colour (`--muted`), the start
+     * dot hollow on the surface and the open V stroke-only, both in the wire's colour and width. What a road means is its words on the line; dashes mean
+     * only a road the run did not take (dashed inline by `StepWire`, faded here), and the road the run took is solid success green.
+     */
+    .starci-graph-wire {
+        --starci-graph-wire-stroke: var(--muted);
+        --starci-graph-wire-width: 2px;
+
+        pointer-events: none;
+    }
+
+    .starci-graph-wire[data-run="taken"] {
+        --starci-graph-wire-stroke: var(--success);
+    }
+
+    /* A taken wire takes the tone of the step it leads to (`StepWire toward`): running blue, waiting on approval amber, failed red; done stays green. */
+    .starci-graph-wire[data-run="taken"][data-toward="info"] { --starci-graph-wire-stroke: var(--info); }
+    .starci-graph-wire[data-run="taken"][data-toward="warning"] { --starci-graph-wire-stroke: var(--warning); }
+    .starci-graph-wire[data-run="taken"][data-toward="danger"] { --starci-graph-wire-stroke: var(--danger); }
+    .starci-graph-wire[data-run="taken"][data-toward="pink"] { --starci-graph-wire-stroke: var(--grammar-pink); }
+
+    /* A road the run did not take: dashed (inline) and faded. */
+    .starci-graph-wire[data-run="untaken"] {
+        opacity: var(--grammar-opacity-faded);
+    }
+
+    /*
+     * The insert button of an editable wire (owner 2026-12-02, decision 5): a round 20px bordered button on the surface at the middle of the line, the
+     * Heroicons plus in the muted ink; it takes the pointer although the wire does not, and shows the focus ring from the keyboard.
+     */
+    .starci-graph-wire-insert {
+        cursor: pointer;
+        pointer-events: all;
+    }
+
+    .starci-graph-wire-insert-ring {
+        fill: var(--surface);
+        stroke: var(--border);
+        stroke-width: 1px;
+    }
+
+    .starci-graph-wire-insert-plus {
+        fill: none;
+        stroke: var(--muted);
+        stroke-width: 3px;
+        stroke-linecap: round;
+    }
+
+    .starci-graph-wire-insert:hover .starci-graph-wire-insert-ring {
+        stroke: var(--accent);
+    }
+
+    .starci-graph-wire-insert:hover .starci-graph-wire-insert-plus {
+        stroke: var(--accent);
+    }
+
+    .starci-graph-wire-insert:focus {
+        outline: none;
+    }
+
+    .starci-graph-wire-insert:focus-visible .starci-graph-wire-insert-ring {
+        stroke: var(--focus);
+        stroke-width: 2px;
+    }
+
+    /*
+     * A case's or branch's words in a small pill centred ON the line (owner 2026-12-02, decision 3): the surface fill and a 1px border, so the line passes
+     * behind it and the pill hides it; the way the run took says them bold after the check.
+     */
+    .starci-graph-wire-pill {
+        fill: var(--surface);
+        stroke: var(--starci-graph-wire-stroke);
+        stroke-width: 1px;
+    }
+
+    .starci-graph-wire-label {
+        fill: var(--muted);
+        font-size: var(--grammar-type-caption-size);
+        dominant-baseline: central;
+    }
+
+    .starci-graph-wire[data-run="taken"] .starci-graph-wire-label {
+        fill: var(--foreground);
+        font-weight: var(--grammar-type-label-item-weight);
+    }
+
+    /* The check before a taken case's words: the Heroicons outline check at 12px, in the words' ink, never a typed character. */
+    .starci-graph-wire-check {
+        fill: none;
+        stroke: var(--foreground);
+        stroke-width: 3px;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .starci-graph-wire-line {
+        fill: none;
+        stroke: var(--starci-graph-wire-stroke);
+        stroke-width: var(--starci-graph-wire-width);
+        stroke-linecap: round;
+    }
+
+    .starci-graph-wire-dot {
+        fill: var(--surface);
+        stroke: var(--starci-graph-wire-stroke);
+        stroke-width: var(--starci-graph-wire-width);
+    }
+
+    .starci-graph-wire-arrow {
+        fill: none;
+        stroke: var(--starci-graph-wire-stroke);
+        stroke-width: var(--starci-graph-wire-width);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* The wire legend: bottom right inside the frame, a small bordered note on the surface; each entry a 16px stroke in its run's look, solid or dashed. */
+    .starci-graph-wire-legend {
+        position: absolute;
+        inset-block-end: 0.5rem;
+        inset-inline-end: 0.75rem;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0;
+        padding: 0.25rem 0.5rem;
+        list-style: none;
+        color: var(--foreground);
+        background: var(--surface);
+        border: var(--grammar-border-edge);
+        border-radius: var(--grammar-radius-surface);
+    }
+
+    .starci-graph-wire-legend-item {
+        --starci-graph-wire-legend-tone: var(--muted);
+
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        white-space: nowrap;
+    }
+
+    .starci-graph-wire-legend-swatch {
+        inline-size: 1rem;
+        border-block-start: calc(var(--grammar-hairline) * 2) solid var(--starci-graph-wire-legend-tone);
+    }
+
+    .starci-graph-wire-legend-swatch[data-dashed="true"] {
+        border-block-start-style: dashed;
+    }
+
+    .starci-graph-wire-legend-item[data-run="taken"] {
+        --starci-graph-wire-legend-tone: var(--success);
+    }
+
+    .starci-graph-wire-legend-item[data-run="untaken"] .starci-graph-wire-legend-swatch {
+        opacity: var(--grammar-opacity-faded);
+    }
+
+    /* The zoom bar: one row at the bottom left, "+", "−" and "Vừa khung · N%", each whole (the row takes its content's width). */
+    .starci-graph-zoom-bar {
+        display: inline-flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 0.25rem;
+        inline-size: max-content;
+        white-space: nowrap;
+    }
 }

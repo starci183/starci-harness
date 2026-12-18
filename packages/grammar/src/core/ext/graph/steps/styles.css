@@ -2,701 +2,703 @@
  * The step graph's control shapes, its bars, the compact loop node and the round strip (owner 2026-12-02). The outline of a shape is its own SVG, so the
  * canvas draws the node borderless at its box; a run state sets the outline's tone, the setup view keeps the neutral border colour.
  */
-.starci-step-shape,
-.starci-loop-node {
-    --starci-step-line: var(--border);
-    --starci-step-line-width: 1.5px;
-
-    position: relative;
-    display: flex;
-    box-sizing: border-box;
-    align-items: center;
-    justify-content: center;
-    min-inline-size: 0;
-}
-
-/* A triggers pill's lower half stands below a shape's frame (`--starci-shape-below`, 0 by default, set inline by a shape with a pill): the words centre in the frame only. */
-.starci-step-shape {
-    --starci-shape-below: 0px;
-
-    padding-block-end: var(--starci-shape-below);
-}
-
-/*
- * One state, one colour (owner 2026-12-02, final): a step's outline, its frame and its status pill take the same state colour, the tone's border token
- * (`--<tone>-border`) for the lines and its soft foreground for the pill's words; a step the run has not reached is dashed in the neutral border.
- */
-:is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="info"] {
-    --starci-step-line: var(--info-border);
-    --starci-step-state-ink: var(--info-soft-foreground);
-}
-
-:is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="success"] {
-    --starci-step-line: var(--success-border);
-    --starci-step-state-ink: var(--success-soft-foreground);
-}
-
-:is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="warning"] {
-    --starci-step-line: var(--warning-border);
-    --starci-step-state-ink: var(--warning-soft-foreground);
-}
-
-:is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="danger"] {
-    --starci-step-line: var(--danger-border);
-    --starci-step-state-ink: var(--danger-soft-foreground);
-}
-
-:is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="pink"] {
-    --starci-step-line: var(--grammar-pink);
-    --starci-step-state-ink: var(--grammar-pink-soft-foreground);
-}
-
-/* A step the run has not reached: its outline dashed in the neutral border. */
-.starci-step-shape[data-state="notRun"] .starci-step-shape-line {
-    stroke-dasharray: 4 3;
-}
-
-.starci-loop-node[data-state="notRun"],
-.starci-step-frame[data-state="notRun"] {
-    border-style: dashed;
-}
-
-/* The frame a canvas draws round a step card (`stepCardFrame`): the 1px border in the state's colour, the neutral border in the setup view. */
-.starci-step-frame {
-    --starci-step-line: var(--border);
-
-    border: var(--grammar-hairline) solid var(--starci-step-line);
-}
-
-.starci-step-shape[data-selected="true"],
-.starci-loop-node[data-selected="true"] {
-    --starci-step-line: var(--accent);
-    --starci-step-line-width: 2px;
-}
-
-.starci-step-shape[data-dimmed="true"],
-.starci-loop-node[data-dimmed="true"] {
-    opacity: var(--grammar-opacity-faded);
-}
-
-.starci-step-shape-outline {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: calc(100% - var(--starci-shape-below));
-    overflow: visible;
-    pointer-events: none;
-}
-
-.starci-step-shape-line {
-    fill: var(--surface);
-    stroke: var(--starci-step-line);
-    stroke-width: var(--starci-step-line-width);
-    stroke-linejoin: round;
-}
-
-.starci-step-shape[data-selected="true"] .starci-step-shape-line {
-    fill: color-mix(in oklab, var(--accent) 8%, var(--surface));
-}
-
-/*
- * An end is a state machine's final state (owner 2026-12-02): a filled dark dot inside a ring, both in the foreground ink, at the box's top-mid
- * (`STEP_END`: 32 across, a 2px ring, a 10px dot), and its reason as one muted caption line under it. The selection rings it in the accent.
- */
-.starci-step-shape[data-shape="end"] {
-    flex-direction: column;
-    justify-content: flex-end;
-}
-
-.starci-step-end-ring {
-    fill: var(--surface);
-    stroke: var(--foreground);
-    stroke-width: 2px;
-}
-
-.starci-step-end-dot {
-    fill: var(--foreground);
-}
-
-.starci-step-shape[data-shape="end"][data-selected="true"] .starci-step-end-ring {
-    stroke: var(--accent);
-}
-
-.starci-step-end-reason {
-    display: flex;
-    justify-content: center;
-    max-inline-size: 100%;
-    min-inline-size: 0;
-    color: var(--muted);
-}
-
-.starci-step-shape-body {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding-inline: 0.75rem;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-}
-
-/* A diamond's words keep to its middle half, where the outline leaves room. */
-.starci-step-shape[data-shape="if"] .starci-step-shape-body {
-    max-inline-size: 60%;
-    padding-inline: 0;
-}
-
-/* A hexagon's words keep clear of its points. */
-.starci-step-shape[data-shape="switch"] .starci-step-shape-body {
-    padding-inline: 1.5rem;
-}
-
-.starci-step-shape-text {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-inline-size: 0;
-    text-align: center;
-}
-
-.starci-step-shape[data-shape="wait"] .starci-step-shape-text {
-    align-items: flex-start;
-    text-align: start;
-}
-
-/* A shape's description: secondary text, 12/17, muted, wrapping to two lines then an ellipsis; the shape grows to hold it (`stepShapeSize`). */
-.starci-step-shape-description {
-    display: flex;
-    max-inline-size: 100%;
-    min-inline-size: 0;
-    margin-block-start: 0.25rem;
-}
-
-.starci-step-shape-description .starci-core-text {
-    color: var(--muted);
-    line-height: var(--grammar-leading-snug);
-}
-
-/* A shape under a status pill keeps its words clear of it. */
-.starci-step-shape[data-status="true"] .starci-step-shape-body {
-    padding-block-start: calc(var(--grammar-hairline) * 6);
-}
-
-.starci-step-shape-glyph {
-    display: inline-flex;
-    flex: none;
-    color: var(--muted);
-}
-
-.starci-step-shape-count {
-    display: inline-flex;
-    margin-block-start: 0.25rem;
-}
-
-/*
- * The status pill on the top edge (owner 2026-12-02, final): a bordered pill seated on the edge, the surface fill and a 1px border in the state's tone,
- * the look of the edge-label pills (identity-mark (A)). It stands CENTRED on the top-mid of every step (owner 2026-12-07: "chip ở giữa trên mỗi thẻ"):
- * a card, a hexagon's top edge, a diamond's vertex, a pill, a loop node; the chip and the step read as one outline, and a wire into the top ends on the
- * chip's top (`SizedNode.rise`, `STEP_CHIP_RISE`). A step the run has not reached says so in a dashed grey chip (`notRun`). A step card moves its head
- * down so the tile keeps 4px clear of it.
- */
-.starci-step-state {
-    --starci-step-line: var(--border);
-    --starci-step-state-ink: var(--foreground);
-
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 50%;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    box-sizing: border-box;
-    block-size: 1.125rem;
-    padding-inline: 0.5rem;
-    background: var(--surface);
-    border: var(--grammar-hairline) solid var(--starci-step-line);
-    border-radius: var(--grammar-radius-pill);
-    white-space: nowrap;
-    transform: translate(-50%, -50%);
-}
-
-.starci-loop-node[data-status="true"] .starci-loop-node-head {
-    padding-block-start: calc(var(--grammar-hairline) * 6);
-}
-
-.starci-step-state[data-state="notRun"] {
-    --starci-step-line: var(--border);
-    --starci-step-state-ink: var(--muted);
-
-    border-style: dashed;
-}
-
-.starci-step-state .starci-core-inline-status-label {
-    color: var(--starci-step-state-ink);
-}
-
-.starci-step-waiting {
-    color: var(--muted);
-    white-space: nowrap;
-}
-
-/* A port's point: the app's handle sits centred on it. */
-.starci-step-shape-port {
-    position: absolute;
-    inline-size: 0;
-    block-size: 0;
-}
-
-/* The bars: a split bar thin and hollow in the line colour, a fork or join bar solid. */
-.starci-step-bar {
-    position: relative;
-    display: block;
-    box-sizing: border-box;
-    background: var(--foreground);
-    border-radius: var(--grammar-radius-pill);
-}
-
-.starci-step-bar[data-look="split"] {
-    background: var(--surface);
-    border: calc(var(--grammar-hairline) * 2) solid var(--border);
-}
-
-.starci-step-bar[data-dimmed="true"] {
-    opacity: var(--grammar-opacity-faded);
-}
-
-.starci-step-bar-label {
-    position: absolute;
-    inset-block-start: 100%;
-    inset-inline-end: 0;
-    padding-block-start: 0.25rem;
-    color: var(--muted);
-    white-space: nowrap;
-}
-
-/* The compact loop node: a card's box and radius, its outline the border of the run state. */
-.starci-loop-node {
-    justify-content: flex-start;
-    padding-inline: 0.5rem;
-    background: var(--surface);
-    border: var(--starci-step-line-width) solid var(--starci-step-line);
-    border-radius: var(--grammar-radius-surface);
-    cursor: pointer;
-}
-
-.starci-loop-node[data-selected="true"] {
-    background: color-mix(in oklab, var(--accent) 8%, var(--surface));
-}
-
-.starci-loop-node-head {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: 0.5rem;
-    min-inline-size: 0;
-}
-
-.starci-loop-node-text {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-inline-size: 0;
-}
-
-.starci-loop-node-open {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    inline-size: 1.5rem;
-    block-size: 1.5rem;
-    padding: 0;
-    color: var(--muted);
-    background: transparent;
-    border: 0;
-    border-radius: var(--grammar-radius-pill);
-    cursor: pointer;
-}
-
-.starci-loop-node-open:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-}
-
-/* An exit: a pill straddling the node's edge where its way leaves (next at the bottom-mid, exhausted at the right-mid in the warning tone). */
-.starci-loop-node-exit {
-    position: absolute;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding-inline: 0.5rem;
-    color: var(--muted);
-    white-space: nowrap;
-    background: var(--surface);
-    border: var(--grammar-hairline) solid var(--border);
-    border-radius: var(--grammar-radius-pill);
-}
-
-/* The check before the taken way's words: the Heroicons outline check, never a typed character. */
-.starci-loop-node-exit-check {
-    display: inline-flex;
-    color: var(--success);
-}
-
-.starci-loop-node-exit[data-exit="next"] {
-    inset-block-end: 0;
-    inset-inline-start: 50%;
-    transform: translate(-50%, 50%);
-}
-
-.starci-loop-node-exit[data-exit="exhausted"] {
-    inset-block-start: 50%;
-    inset-inline-start: 100%;
-    color: var(--warning-soft-foreground);
-    border-color: var(--warning);
-    transform: translate(-50%, -50%);
-}
-
-.starci-loop-node-exit[data-taken="true"] {
-    color: var(--foreground);
-    font-weight: var(--grammar-type-label-item-weight);
-    border-color: var(--success);
-}
-
-/* The mode badge of a shape: the footer row of its words' column, inside the outline (owner 2026-12-18, rule 3: never on the border or in a corner). */
-.starci-step-shape-foot {
-    display: flex;
-    justify-content: center;
-    padding-block-start: 0.5rem;
-}
-
-/* A loop node is its head over the footer row of its mode badge (rule 3). */
-.starci-loop-node {
-    flex-direction: column;
-    align-items: stretch;
-}
-
-.starci-loop-node .starci-loop-node-foot {
-    padding: 0 0 0.5rem;
-}
-
-/*
- * The chips are centred on the border LINE's outer edge, the edge the layout box and its ports are counted from: a card's frame and a loop node draw their
- * border inside their box, so their top slot and triggers chip move out by that border (the wire in ends on the chip's top `STEP_CHIP_RISE` above the box,
- * the way out leaves `STEP_PILL.below` under it).
- */
-.starci-step-frame > .starci-step-card > .starci-step-state {
-    inset-block-start: calc(-1 * var(--grammar-hairline));
-}
-
-.starci-step-frame > .starci-step-card > .starci-step-triggers {
-    inset-block-end: calc(-1 * var(--grammar-hairline));
-}
-
-.starci-loop-node > .starci-step-state {
-    inset-block-start: calc(-1 * var(--starci-step-line-width));
-}
-
-.starci-loop-node[data-triggers="true"] > .starci-step-triggers {
-    inset-block-end: calc(-1 * var(--starci-step-line-width));
-}
-
-/* An edit tag in the top slot (rule 7): the status chip's pill, neutral (the app's neutral tag badge), its words in the foreground. */
-.starci-step-tag {
-    color: var(--foreground);
-}
-
-/* The round strip: one row of round 20 status tiles numbered under, the counts and the jump under them, the selected round's word last. */
-.starci-round-strip {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    min-inline-size: 0;
-}
-
-.starci-round-strip-line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.starci-round-strip-rounds {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 0.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.starci-round-strip-round {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-    min-inline-size: 2rem;
-    padding: 0.25rem;
-    color: var(--muted);
-    background: transparent;
-    border: var(--grammar-hairline) solid transparent;
-    border-radius: var(--grammar-radius-item);
-    cursor: pointer;
-}
-
-.starci-round-strip-round[aria-pressed="true"] {
-    color: var(--foreground);
-    border-color: var(--accent);
-    border-width: 2px;
-}
-
-.starci-round-strip-round[data-current="true"] .starci-round-strip-number {
-    color: var(--foreground);
-    font-weight: var(--grammar-type-label-item-weight);
-}
-
-.starci-round-strip-round:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-}
-
-.starci-round-strip-gap {
-    align-self: center;
-    padding-inline: 0.25rem;
-    color: var(--muted);
-}
-
-.starci-round-strip-tail {
-    color: var(--muted);
-}
-
-.starci-round-strip-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-}
-
-.starci-round-strip-counts {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-}
-
-.starci-round-strip-count {
-    display: inline-flex;
-}
-
-.starci-round-strip-jump {
-    padding: 0;
-    color: var(--accent);
-    background: transparent;
-    border: 0;
-    cursor: pointer;
-}
-
-.starci-round-strip-jump:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-}
-
-.starci-round-strip-chosen {
-    display: inline-flex;
-}
-
-/*
- * A jump (owner 2026-12-02, final): a small node beside its source, the card's border and radius on the surface, the target's small tile and its title
- * (muted, one line) over a small bordered back button with the return glyph; the whole node presses. In a run the way back the run took has a success
- * frame, one it did not take a dashed faded one; a jump into the selected step is tinted in the accent.
- */
-.starci-step-jump {
-    --starci-step-line: var(--border);
-    --starci-step-line-width: 1.5px;
-
-    position: relative;
-    display: flex;
-    box-sizing: border-box;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.25rem;
-    min-inline-size: 0;
-    padding: 0.5rem;
-    background: var(--surface);
-    border: var(--starci-step-line-width) solid var(--starci-step-line);
-    border-radius: var(--grammar-radius-surface);
-    cursor: pointer;
-}
-
-.starci-step-jump[data-run="taken"] {
-    --starci-step-line: var(--success-border);
-}
-
-.starci-step-jump[data-run="untaken"] {
-    border-style: dashed;
-    opacity: var(--grammar-opacity-faded);
-}
-
-.starci-step-jump[data-highlighted="true"] {
-    --starci-step-line: var(--accent);
-
-    background: color-mix(in oklab, var(--accent) 8%, var(--surface));
-}
-
-.starci-step-jump:hover {
-    --starci-step-line: var(--accent);
-}
-
-.starci-step-jump-head {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    min-inline-size: 0;
-}
-
-.starci-step-jump-title {
-    min-inline-size: 0;
-    color: var(--muted);
-}
-
-.starci-step-jump-back {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    gap: 0.25rem;
-    max-inline-size: 100%;
-    margin: 0;
-    padding: 0 0.5rem;
-    font: inherit;
-    color: var(--foreground);
-    background: var(--surface);
-    border: var(--grammar-hairline) solid var(--border);
-    border-radius: var(--grammar-radius-pill);
-    cursor: pointer;
-}
-
-.starci-step-jump-back:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-}
-
-.starci-step-jump-glyph {
-    display: inline-flex;
-    flex: none;
-    color: var(--muted);
-}
-
-/*
- * The flash of a step a jump landed on (`isFlashing`, the frame's `flash`; `STEP_FLASH_MS`, owner 2026-12-02, final): its outline pulses once in the
- * accent and fades; a reader who asked for reduced motion gets the accent outline for the same time, still.
- */
-:is(.starci-step-frame, .starci-step-shape, .starci-loop-node)[data-flash="true"] {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
-    /* STEP_FLASH_MS: the flash lasts as long as the app keeps the flag */
-    --starci-step-flash-duration: 1200ms;
-
-    animation: starci-step-flash var(--starci-step-flash-duration) var(--starci-core-motion-easing) both;
-}
-
-@keyframes starci-step-flash {
-    0%,
-    40% {
-        outline-color: var(--accent);
+@layer starci-grammar-ext {
+    .starci-step-shape,
+    .starci-loop-node {
+        --starci-step-line: var(--border);
+        --starci-step-line-width: 1.5px;
+
+        position: relative;
+        display: flex;
+        box-sizing: border-box;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 0;
     }
 
-    100% {
-        outline-color: transparent;
-    }
-}
+    /* A triggers pill's lower half stands below a shape's frame (`--starci-shape-below`, 0 by default, set inline by a shape with a pill): the words centre in the frame only. */
+    .starci-step-shape {
+        --starci-shape-below: 0px;
 
-@media (prefers-reduced-motion: reduce) {
+        padding-block-end: var(--starci-shape-below);
+    }
+
+    /*
+     * One state, one colour (owner 2026-12-02, final): a step's outline, its frame and its status pill take the same state colour, the tone's border token
+     * (`--<tone>-border`) for the lines and its soft foreground for the pill's words; a step the run has not reached is dashed in the neutral border.
+     */
+    :is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="info"] {
+        --starci-step-line: var(--info-border);
+        --starci-step-state-ink: var(--info-soft-foreground);
+    }
+
+    :is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="success"] {
+        --starci-step-line: var(--success-border);
+        --starci-step-state-ink: var(--success-soft-foreground);
+    }
+
+    :is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="warning"] {
+        --starci-step-line: var(--warning-border);
+        --starci-step-state-ink: var(--warning-soft-foreground);
+    }
+
+    :is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="danger"] {
+        --starci-step-line: var(--danger-border);
+        --starci-step-state-ink: var(--danger-soft-foreground);
+    }
+
+    :is(.starci-step-shape, .starci-loop-node, .starci-step-frame, .starci-step-state)[data-tone="pink"] {
+        --starci-step-line: var(--grammar-pink);
+        --starci-step-state-ink: var(--grammar-pink-soft-foreground);
+    }
+
+    /* A step the run has not reached: its outline dashed in the neutral border. */
+    .starci-step-shape[data-state="notRun"] .starci-step-shape-line {
+        stroke-dasharray: 4 3;
+    }
+
+    .starci-loop-node[data-state="notRun"],
+    .starci-step-frame[data-state="notRun"] {
+        border-style: dashed;
+    }
+
+    /* The frame a canvas draws round a step card (`stepCardFrame`): the 1px border in the state's colour, the neutral border in the setup view. */
+    .starci-step-frame {
+        --starci-step-line: var(--border);
+
+        border: var(--grammar-hairline) solid var(--starci-step-line);
+    }
+
+    .starci-step-shape[data-selected="true"],
+    .starci-loop-node[data-selected="true"] {
+        --starci-step-line: var(--accent);
+        --starci-step-line-width: 2px;
+    }
+
+    .starci-step-shape[data-dimmed="true"],
+    .starci-loop-node[data-dimmed="true"] {
+        opacity: var(--grammar-opacity-faded);
+    }
+
+    .starci-step-shape-outline {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: calc(100% - var(--starci-shape-below));
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    .starci-step-shape-line {
+        fill: var(--surface);
+        stroke: var(--starci-step-line);
+        stroke-width: var(--starci-step-line-width);
+        stroke-linejoin: round;
+    }
+
+    .starci-step-shape[data-selected="true"] .starci-step-shape-line {
+        fill: color-mix(in oklab, var(--accent) 8%, var(--surface));
+    }
+
+    /*
+     * An end is a state machine's final state (owner 2026-12-02): a filled dark dot inside a ring, both in the foreground ink, at the box's top-mid
+     * (`STEP_END`: 32 across, a 2px ring, a 10px dot), and its reason as one muted caption line under it. The selection rings it in the accent.
+     */
+    .starci-step-shape[data-shape="end"] {
+        flex-direction: column;
+        justify-content: flex-end;
+    }
+
+    .starci-step-end-ring {
+        fill: var(--surface);
+        stroke: var(--foreground);
+        stroke-width: 2px;
+    }
+
+    .starci-step-end-dot {
+        fill: var(--foreground);
+    }
+
+    .starci-step-shape[data-shape="end"][data-selected="true"] .starci-step-end-ring {
+        stroke: var(--accent);
+    }
+
+    .starci-step-end-reason {
+        display: flex;
+        justify-content: center;
+        max-inline-size: 100%;
+        min-inline-size: 0;
+        color: var(--muted);
+    }
+
+    .starci-step-shape-body {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding-inline: 0.75rem;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+    }
+
+    /* A diamond's words keep to its middle half, where the outline leaves room. */
+    .starci-step-shape[data-shape="if"] .starci-step-shape-body {
+        max-inline-size: 60%;
+        padding-inline: 0;
+    }
+
+    /* A hexagon's words keep clear of its points. */
+    .starci-step-shape[data-shape="switch"] .starci-step-shape-body {
+        padding-inline: 1.5rem;
+    }
+
+    .starci-step-shape-text {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-inline-size: 0;
+        text-align: center;
+    }
+
+    .starci-step-shape[data-shape="wait"] .starci-step-shape-text {
+        align-items: flex-start;
+        text-align: start;
+    }
+
+    /* A shape's description: secondary text, 12/17, muted, wrapping to two lines then an ellipsis; the shape grows to hold it (`stepShapeSize`). */
+    .starci-step-shape-description {
+        display: flex;
+        max-inline-size: 100%;
+        min-inline-size: 0;
+        margin-block-start: 0.25rem;
+    }
+
+    .starci-step-shape-description .starci-core-text {
+        color: var(--muted);
+        line-height: var(--grammar-leading-snug);
+    }
+
+    /* A shape under a status pill keeps its words clear of it. */
+    .starci-step-shape[data-status="true"] .starci-step-shape-body {
+        padding-block-start: calc(var(--grammar-hairline) * 6);
+    }
+
+    .starci-step-shape-glyph {
+        display: inline-flex;
+        flex: none;
+        color: var(--muted);
+    }
+
+    .starci-step-shape-count {
+        display: inline-flex;
+        margin-block-start: 0.25rem;
+    }
+
+    /*
+     * The status pill on the top edge (owner 2026-12-02, final): a bordered pill seated on the edge, the surface fill and a 1px border in the state's tone,
+     * the look of the edge-label pills (identity-mark (A)). It stands CENTRED on the top-mid of every step (owner 2026-12-07: "chip ở giữa trên mỗi thẻ"):
+     * a card, a hexagon's top edge, a diamond's vertex, a pill, a loop node; the chip and the step read as one outline, and a wire into the top ends on the
+     * chip's top (`SizedNode.rise`, `STEP_CHIP_RISE`). A step the run has not reached says so in a dashed grey chip (`notRun`). A step card moves its head
+     * down so the tile keeps 4px clear of it.
+     */
+    .starci-step-state {
+        --starci-step-line: var(--border);
+        --starci-step-state-ink: var(--foreground);
+
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 50%;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        box-sizing: border-box;
+        block-size: 1.125rem;
+        padding-inline: 0.5rem;
+        background: var(--surface);
+        border: var(--grammar-hairline) solid var(--starci-step-line);
+        border-radius: var(--grammar-radius-pill);
+        white-space: nowrap;
+        transform: translate(-50%, -50%);
+    }
+
+    .starci-loop-node[data-status="true"] .starci-loop-node-head {
+        padding-block-start: calc(var(--grammar-hairline) * 6);
+    }
+
+    .starci-step-state[data-state="notRun"] {
+        --starci-step-line: var(--border);
+        --starci-step-state-ink: var(--muted);
+
+        border-style: dashed;
+    }
+
+    .starci-step-state .starci-core-inline-status-label {
+        color: var(--starci-step-state-ink);
+    }
+
+    .starci-step-waiting {
+        color: var(--muted);
+        white-space: nowrap;
+    }
+
+    /* A port's point: the app's handle sits centred on it. */
+    .starci-step-shape-port {
+        position: absolute;
+        inline-size: 0;
+        block-size: 0;
+    }
+
+    /* The bars: a split bar thin and hollow in the line colour, a fork or join bar solid. */
+    .starci-step-bar {
+        position: relative;
+        display: block;
+        box-sizing: border-box;
+        background: var(--foreground);
+        border-radius: var(--grammar-radius-pill);
+    }
+
+    .starci-step-bar[data-look="split"] {
+        background: var(--surface);
+        border: calc(var(--grammar-hairline) * 2) solid var(--border);
+    }
+
+    .starci-step-bar[data-dimmed="true"] {
+        opacity: var(--grammar-opacity-faded);
+    }
+
+    .starci-step-bar-label {
+        position: absolute;
+        inset-block-start: 100%;
+        inset-inline-end: 0;
+        padding-block-start: 0.25rem;
+        color: var(--muted);
+        white-space: nowrap;
+    }
+
+    /* The compact loop node: a card's box and radius, its outline the border of the run state. */
+    .starci-loop-node {
+        justify-content: flex-start;
+        padding-inline: 0.5rem;
+        background: var(--surface);
+        border: var(--starci-step-line-width) solid var(--starci-step-line);
+        border-radius: var(--grammar-radius-surface);
+        cursor: pointer;
+    }
+
+    .starci-loop-node[data-selected="true"] {
+        background: color-mix(in oklab, var(--accent) 8%, var(--surface));
+    }
+
+    .starci-loop-node-head {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: 0.5rem;
+        min-inline-size: 0;
+    }
+
+    .starci-loop-node-text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-inline-size: 0;
+    }
+
+    .starci-loop-node-open {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        inline-size: 1.5rem;
+        block-size: 1.5rem;
+        padding: 0;
+        color: var(--muted);
+        background: transparent;
+        border: 0;
+        border-radius: var(--grammar-radius-pill);
+        cursor: pointer;
+    }
+
+    .starci-loop-node-open:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    /* An exit: a pill straddling the node's edge where its way leaves (next at the bottom-mid, exhausted at the right-mid in the warning tone). */
+    .starci-loop-node-exit {
+        position: absolute;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding-inline: 0.5rem;
+        color: var(--muted);
+        white-space: nowrap;
+        background: var(--surface);
+        border: var(--grammar-hairline) solid var(--border);
+        border-radius: var(--grammar-radius-pill);
+    }
+
+    /* The check before the taken way's words: the Heroicons outline check, never a typed character. */
+    .starci-loop-node-exit-check {
+        display: inline-flex;
+        color: var(--success);
+    }
+
+    .starci-loop-node-exit[data-exit="next"] {
+        inset-block-end: 0;
+        inset-inline-start: 50%;
+        transform: translate(-50%, 50%);
+    }
+
+    .starci-loop-node-exit[data-exit="exhausted"] {
+        inset-block-start: 50%;
+        inset-inline-start: 100%;
+        color: var(--warning-soft-foreground);
+        border-color: var(--warning);
+        transform: translate(-50%, -50%);
+    }
+
+    .starci-loop-node-exit[data-taken="true"] {
+        color: var(--foreground);
+        font-weight: var(--grammar-type-label-item-weight);
+        border-color: var(--success);
+    }
+
+    /* The mode badge of a shape: the footer row of its words' column, inside the outline (owner 2026-12-18, rule 3: never on the border or in a corner). */
+    .starci-step-shape-foot {
+        display: flex;
+        justify-content: center;
+        padding-block-start: 0.5rem;
+    }
+
+    /* A loop node is its head over the footer row of its mode badge (rule 3). */
+    .starci-loop-node {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .starci-loop-node .starci-loop-node-foot {
+        padding: 0 0 0.5rem;
+    }
+
+    /*
+     * The chips are centred on the border LINE's outer edge, the edge the layout box and its ports are counted from: a card's frame and a loop node draw their
+     * border inside their box, so their top slot and triggers chip move out by that border (the wire in ends on the chip's top `STEP_CHIP_RISE` above the box,
+     * the way out leaves `STEP_PILL.below` under it).
+     */
+    .starci-step-frame > .starci-step-card > .starci-step-state {
+        inset-block-start: calc(-1 * var(--grammar-hairline));
+    }
+
+    .starci-step-frame > .starci-step-card > .starci-step-triggers {
+        inset-block-end: calc(-1 * var(--grammar-hairline));
+    }
+
+    .starci-loop-node > .starci-step-state {
+        inset-block-start: calc(-1 * var(--starci-step-line-width));
+    }
+
+    .starci-loop-node[data-triggers="true"] > .starci-step-triggers {
+        inset-block-end: calc(-1 * var(--starci-step-line-width));
+    }
+
+    /* An edit tag in the top slot (rule 7): the status chip's pill, neutral (the app's neutral tag badge), its words in the foreground. */
+    .starci-step-tag {
+        color: var(--foreground);
+    }
+
+    /* The round strip: one row of round 20 status tiles numbered under, the counts and the jump under them, the selected round's word last. */
+    .starci-round-strip {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-inline-size: 0;
+    }
+
+    .starci-round-strip-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .starci-round-strip-rounds {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 0.25rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .starci-round-strip-round {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+        min-inline-size: 2rem;
+        padding: 0.25rem;
+        color: var(--muted);
+        background: transparent;
+        border: var(--grammar-hairline) solid transparent;
+        border-radius: var(--grammar-radius-item);
+        cursor: pointer;
+    }
+
+    .starci-round-strip-round[aria-pressed="true"] {
+        color: var(--foreground);
+        border-color: var(--accent);
+        border-width: 2px;
+    }
+
+    .starci-round-strip-round[data-current="true"] .starci-round-strip-number {
+        color: var(--foreground);
+        font-weight: var(--grammar-type-label-item-weight);
+    }
+
+    .starci-round-strip-round:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    .starci-round-strip-gap {
+        align-self: center;
+        padding-inline: 0.25rem;
+        color: var(--muted);
+    }
+
+    .starci-round-strip-tail {
+        color: var(--muted);
+    }
+
+    .starci-round-strip-foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .starci-round-strip-counts {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .starci-round-strip-count {
+        display: inline-flex;
+    }
+
+    .starci-round-strip-jump {
+        padding: 0;
+        color: var(--accent);
+        background: transparent;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .starci-round-strip-jump:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    .starci-round-strip-chosen {
+        display: inline-flex;
+    }
+
+    /*
+     * A jump (owner 2026-12-02, final): a small node beside its source, the card's border and radius on the surface, the target's small tile and its title
+     * (muted, one line) over a small bordered back button with the return glyph; the whole node presses. In a run the way back the run took has a success
+     * frame, one it did not take a dashed faded one; a jump into the selected step is tinted in the accent.
+     */
+    .starci-step-jump {
+        --starci-step-line: var(--border);
+        --starci-step-line-width: 1.5px;
+
+        position: relative;
+        display: flex;
+        box-sizing: border-box;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.25rem;
+        min-inline-size: 0;
+        padding: 0.5rem;
+        background: var(--surface);
+        border: var(--starci-step-line-width) solid var(--starci-step-line);
+        border-radius: var(--grammar-radius-surface);
+        cursor: pointer;
+    }
+
+    .starci-step-jump[data-run="taken"] {
+        --starci-step-line: var(--success-border);
+    }
+
+    .starci-step-jump[data-run="untaken"] {
+        border-style: dashed;
+        opacity: var(--grammar-opacity-faded);
+    }
+
+    .starci-step-jump[data-highlighted="true"] {
+        --starci-step-line: var(--accent);
+
+        background: color-mix(in oklab, var(--accent) 8%, var(--surface));
+    }
+
+    .starci-step-jump:hover {
+        --starci-step-line: var(--accent);
+    }
+
+    .starci-step-jump-head {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        min-inline-size: 0;
+    }
+
+    .starci-step-jump-title {
+        min-inline-size: 0;
+        color: var(--muted);
+    }
+
+    .starci-step-jump-back {
+        display: inline-flex;
+        align-items: center;
+        align-self: flex-start;
+        gap: 0.25rem;
+        max-inline-size: 100%;
+        margin: 0;
+        padding: 0 0.5rem;
+        font: inherit;
+        color: var(--foreground);
+        background: var(--surface);
+        border: var(--grammar-hairline) solid var(--border);
+        border-radius: var(--grammar-radius-pill);
+        cursor: pointer;
+    }
+
+    .starci-step-jump-back:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    .starci-step-jump-glyph {
+        display: inline-flex;
+        flex: none;
+        color: var(--muted);
+    }
+
+    /*
+     * The flash of a step a jump landed on (`isFlashing`, the frame's `flash`; `STEP_FLASH_MS`, owner 2026-12-02, final): its outline pulses once in the
+     * accent and fades; a reader who asked for reduced motion gets the accent outline for the same time, still.
+     */
     :is(.starci-step-frame, .starci-step-shape, .starci-loop-node)[data-flash="true"] {
-        animation: none;
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+        /* STEP_FLASH_MS: the flash lasts as long as the app keeps the flag */
+        --starci-step-flash-duration: 1200ms;
+
+        animation: starci-step-flash var(--starci-step-flash-duration) var(--starci-core-motion-easing) both;
     }
-}
 
-/*
- * The app's handle at a port in the Grammar look (`StepPort`, owner 2026-12-02, decision 5): hidden in a read-only graph (the wires still end on it);
- * in an edit graph a small 10px ring dot on the surface, the accent on hover, that a person drags a new wire from or onto.
- */
-.react-flow__handle.starci-step-port {
-    inline-size: 0.625rem;
-    min-inline-size: 0;
-    block-size: 0.625rem;
-    min-block-size: 0;
-    background: var(--surface);
-    border: calc(var(--grammar-hairline) * 2) solid var(--border);
-    border-radius: var(--grammar-radius-round);
-    opacity: 0;
-    pointer-events: none;
-}
+    @keyframes starci-step-flash {
+        0%,
+        40% {
+            outline-color: var(--accent);
+        }
 
-.react-flow__handle.starci-step-port--editable {
-    z-index: 2;
-    opacity: 1;
-    pointer-events: all;
-    cursor: crosshair;
-}
+        100% {
+            outline-color: transparent;
+        }
+    }
 
-.react-flow__handle.starci-step-port--editable:hover {
-    border-color: var(--accent);
-}
+    @media (prefers-reduced-motion: reduce) {
+        :is(.starci-step-frame, .starci-step-shape, .starci-loop-node)[data-flash="true"] {
+            animation: none;
+        }
+    }
 
-/*
- * The triggers pill of a step (owner 2026-12-02, final: every step is a door; the automatic triggers that point at it): one short bordered pill CENTRED on
- * the bottom border and straddling it (owner 2026-12-18, rule 2), mirroring the status pill on the top: the bolt and the app's words ("3 trigger"), the
- * surface fill and a 1px border. The way out starts at its bottom (`stepCardPorts`, `stepShapePorts`, `loopNodePorts`). A press opens the app's drawer.
- */
-.starci-step-triggers {
-    position: absolute;
-    inset-block-end: 0;
-    inset-inline-start: 50%;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    box-sizing: border-box;
-    block-size: 1.125rem;
-    margin: 0;
-    padding-inline: 0.5rem;
-    font: inherit;
-    color: var(--muted);
-    white-space: nowrap;
-    background: var(--surface);
-    border: var(--grammar-hairline) solid var(--border);
-    border-radius: var(--grammar-radius-pill);
-    transform: translate(-50%, 50%);
-}
+    /*
+     * The app's handle at a port in the Grammar look (`StepPort`, owner 2026-12-02, decision 5): hidden in a read-only graph (the wires still end on it);
+     * in an edit graph a small 10px ring dot on the surface, the accent on hover, that a person drags a new wire from or onto.
+     */
+    .react-flow__handle.starci-step-port {
+        inline-size: 0.625rem;
+        min-inline-size: 0;
+        block-size: 0.625rem;
+        min-block-size: 0;
+        background: var(--surface);
+        border: calc(var(--grammar-hairline) * 2) solid var(--border);
+        border-radius: var(--grammar-radius-round);
+        opacity: 0;
+        pointer-events: none;
+    }
 
-button.starci-step-triggers {
-    cursor: pointer;
-}
+    .react-flow__handle.starci-step-port--editable {
+        z-index: 2;
+        opacity: 1;
+        pointer-events: all;
+        cursor: crosshair;
+    }
 
-button.starci-step-triggers:hover {
-    border-color: var(--accent);
-}
+    .react-flow__handle.starci-step-port--editable:hover {
+        border-color: var(--accent);
+    }
 
-button.starci-step-triggers:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-}
+    /*
+     * The triggers pill of a step (owner 2026-12-02, final: every step is a door; the automatic triggers that point at it): one short bordered pill CENTRED on
+     * the bottom border and straddling it (owner 2026-12-18, rule 2), mirroring the status pill on the top: the bolt and the app's words ("3 trigger"), the
+     * surface fill and a 1px border. The way out starts at its bottom (`stepCardPorts`, `stepShapePorts`, `loopNodePorts`). A press opens the app's drawer.
+     */
+    .starci-step-triggers {
+        position: absolute;
+        inset-block-end: 0;
+        inset-inline-start: 50%;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        box-sizing: border-box;
+        block-size: 1.125rem;
+        margin: 0;
+        padding-inline: 0.5rem;
+        font: inherit;
+        color: var(--muted);
+        white-space: nowrap;
+        background: var(--surface);
+        border: var(--grammar-hairline) solid var(--border);
+        border-radius: var(--grammar-radius-pill);
+        transform: translate(-50%, 50%);
+    }
 
-.starci-step-triggers-glyph {
-    display: inline-flex;
-    flex: none;
-}
+    button.starci-step-triggers {
+        cursor: pointer;
+    }
 
-/*
- * The triggers pill on a shape or a loop: the card's own pill (`.starci-step-triggers`) centred on the frame's bottom border (a diamond's bottom vertex),
- * which is `--starci-shape-below` above the box's bottom; the wire leaves the box's bottom, the pill's bottom.
- */
-.starci-step-shape .starci-step-triggers {
-    inset-block-end: var(--starci-shape-below);
-}
+    button.starci-step-triggers:hover {
+        border-color: var(--accent);
+    }
 
-/* A loop's `next` exit is its way's label: under a triggers pill (which owns the bottom-mid) it stands just under the pill, on the wire, clear of it. */
-.starci-loop-node[data-triggers="true"] .starci-loop-node-exit[data-exit="next"] {
-    inset-block-end: calc(-1 * (1.125rem + 0.25rem));
+    button.starci-step-triggers:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    .starci-step-triggers-glyph {
+        display: inline-flex;
+        flex: none;
+    }
+
+    /*
+     * The triggers pill on a shape or a loop: the card's own pill (`.starci-step-triggers`) centred on the frame's bottom border (a diamond's bottom vertex),
+     * which is `--starci-shape-below` above the box's bottom; the wire leaves the box's bottom, the pill's bottom.
+     */
+    .starci-step-shape .starci-step-triggers {
+        inset-block-end: var(--starci-shape-below);
+    }
+
+    /* A loop's `next` exit is its way's label: under a triggers pill (which owns the bottom-mid) it stands just under the pill, on the wire, clear of it. */
+    .starci-loop-node[data-triggers="true"] .starci-loop-node-exit[data-exit="next"] {
+        inset-block-end: calc(-1 * (1.125rem + 0.25rem));
+    }
 }
