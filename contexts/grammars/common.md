@@ -86,6 +86,15 @@ coordinates, each portals into the nearest `.grammar-common-root` clamped inside
 
 `ScrollStage` (`core/frame/ScrollStage`, `common/components-scroll-stage.css`) is Common's pinned scroll-stage frame for stepped marketing storytelling: it sizes a vertical scroll runway from its discrete `steps` count (`--grammar-scroll-stage-step-height` and `--grammar-scroll-stage-tail-height`), pins `children` under the site header (`--grammar-scroll-stage-pin-top`), reports step transitions via `onStepChange` (or reflects a controlled `step`), and renders a vertical step-progress indicator (`role="img"`, `aria-label={label}`) on screens from `48rem` where the active dot reads `--accent` and inactive dots read `--border`. Under `prefers-reduced-motion: reduce`, the runway collapses to natural height, the frame unpins (`position: static`), progress dots are hidden, and `onReducedMotionChange` notifies callers so stage content renders its still layout.
 
+## Wizard
+
+`Wizard` (`src/core/composite/Wizard`, stylesheet `src/common/components-wizard.css`) is a `composite`-tier
+multi-step flow (`NoChildren`) that composes `Stepper`, `Heading`, `Text` and `Button` to manage ordered `steps`,
+per-step validation gating (`isNextDisabled`, `nextDisabledReason`), Back/Next/Finish actions, submitting and loading
+states, and an optional completed `result` panel with `onRestart`. Sequential flows render `Stepper kind="bar"` and
+flows with `allowStepSelect` render selectable `Stepper` markers; no child component's look is overridden from
+`Wizard`'s stylesheet.
+
 ## Fragment
 
 Fragment is the Grammar's one escape hatch: a region that renders no element by default, only its children (like React's Fragment), where the app

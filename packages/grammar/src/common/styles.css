@@ -41,6 +41,7 @@
 @import "./components-editor-menus.css";
 @import "./components-fragment.css";
 @import "./components-editorial.css";
+@import "./components-wizard.css";
 
 @layer starci-grammar-common {
     .grammar-common-root {

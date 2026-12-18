@@ -706,6 +706,18 @@ roles:
     grammarMayChange: [tile and card paint through HeroUI semantic tokens]
     dna: []
 
+  - id: wizard
+    ui: ui/components/wizard.md
+    renderers: [Wizard]
+    vendorParity: []                              # no HeroUI part: composite multi-step flow over Stepper, Heading, Text and Button
+    slots: ["label: required region name", "steps: ordered WizardStep items (id, label, title, description, content, isNextDisabled, nextDisabledReason, state, isDisabled)", "labels: app-owned progress/back/next/finish/restart/stepOf copy", "result: optional outcome panel rendered on completion"]
+    variants:
+      allowStepSelect: { values: [false, true], meaning: { false: "strictly sequential flow drawing Stepper kind=bar", true: "jumpable milestones drawing interactive Stepper markers" }, chosenBy: app, default: false }
+    sizes: card surface padding and section rhythm owned by packages/grammar/src/common/components-wizard.css
+    states: ["active (data-grammar-wizard-state=active: progress, active step body, Back/Next/Finish bar)", "result (data-grammar-wizard-state=result: completed result panel with optional restart)", "submitting (Finish pending, Back disabled)", "loading (aria-busy, Stepper loading, controls disabled)"]
+    grammarMayChange: [surface edge and corner radius via Common root tokens; child Stepper and Button own their own look]
+    dna: [DNA-COMMON-WIZARD-SURFACE-RADIUS, DNA-COMMON-WIZARD-STEPPER-PRESENT]
+
   - id: shell
     ui: ui/composition.md
     renderers: [WorkspaceShell, TopBar, Sidebar, BottomNav, Page, Grid, SiteHeader, DocsFrame]
@@ -2067,6 +2079,16 @@ mustKeep:
       law: "The active step dot of a ScrollStage uses the brand accent token."
       measure: { kind: style, select: '[data-component="ScrollStage"] .starci-core-scroll-stage-dot[data-active="true"]', metric: background-color, op: "=", value: { token: --accent } }
       owner: contract roles.motion
+    - id: DNA-COMMON-WIZARD-SURFACE-RADIUS
+      role: wizard
+      law: "A Wizard container uses the Common surface corner radius."
+      measure: { kind: style, select: '[data-component="Wizard"]', metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-surface } }
+      owner: contract roles.wizard
+    - id: DNA-COMMON-WIZARD-STEPPER-PRESENT
+      role: wizard
+      law: "An active Wizard renders a Stepper inside its progress region."
+      measure: { kind: attr, select: '[data-component="Wizard"][data-grammar-wizard-state="active"] [data-component="Stepper"]', metric: data-component, op: "=", value: Stepper }
+      owner: contract roles.wizard
     - id: DNA-COMMON-CHAT-SURFACES
       role: pane-grid
       law: "Every chat thread (the ChatFrame thread: team chat, an agent's chat, an inbox thread, the assistant) stands on the one white ground --background (which is --surface); it meets the header line above and the footer line below edge to edge."
