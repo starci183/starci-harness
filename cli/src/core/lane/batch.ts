@@ -346,11 +346,21 @@ export interface BatchDeps {
     readonly land: LandDeps
     /** The cleanup of a landed lane's worktree (harness/land-cleanup.ts). */
     readonly cleanup: (given: { readonly root: string; readonly lane: string; readonly branch: string; readonly laneSha: string; readonly dir: string; readonly keep: boolean }) => Promise<LandCleanup>
+    /** The batch's own worktrees: `add` makes the branch's worktree from the batch base, `remove` takes one away (default addBatchWorktree and removeWorktreeFolder). */
+    readonly worktrees?: BatchWorktrees
+}
+
+/** How a batch makes and removes the worktrees of its groups. */
+export interface BatchWorktrees {
+    readonly add: (branch: string) => Promise<string>
+    readonly remove: (worktree: string) => Promise<{ readonly removed: boolean; readonly detail: string }>
 }
 
 /**
  * Runs one batch over the chosen lanes (steps 2 to 4 of the module comment) from `base`, the origin/<into> commit just fetched. The main checkout is never
- * switched: each group has its own branch and worktree, removed at the end (the branches stay).
+ * switched: each group has its own branch and worktree, removed as soon as nothing needs it (the branches stay): a red or unjudged group right after its
+ * gate (its halves get worktrees of their own), a green group the search holds once the search ends, a green group once it landed or did not. A full
+ * checkout per group would otherwise pile up while a red batch halves; the final sweep removes whatever an error left.
  */
 export const runLaneBatch = async (given: { readonly main: string; readonly dir: string; readonly into: string; readonly base: string; readonly name: string; readonly lanes: readonly LaneCandidate[]; readonly profile: LandProfileName; readonly push: boolean; readonly land: boolean; readonly keep: boolean; readonly settings: LaneBatchSettings; readonly skipped: readonly SkippedLane[]; readonly say: (line: string) => void }, deps: BatchDeps): Promise<LaneBatch> => {
     const { main, dir, into, base, name, say } = given
@@ -358,10 +368,22 @@ export const runLaneBatch = async (given: { readonly main: string; readonly dir:
     const groups = new Map<string, BatchGroup>()
     const gates: { branch: string; lanes: string[]; verdict: string; detail: string }[] = []
     const outcomes: BatchLaneOutcome[] = []
-    const worktrees: string[] = []
+    const made = deps.worktrees ?? { add: (branch: string) => addBatchWorktree(main, dir, branch, base), remove: (worktree: string) => removeWorktreeFolder(main, worktree, false, [], true) }
+    const live = new Set<string>()
+    const add = async (branch: string): Promise<string> => {
+        const worktree = await made.add(branch)
+        live.add(worktree)
+        return worktree
+    }
+    // Removes one of this run's worktrees; a removal that fails is tried again by the final sweep, which says so when it fails there too.
+    const drop = async (worktree: string, last = false): Promise<void> => {
+        if (!live.has(worktree)) return
+        const removed = await made.remove(worktree)
+        if (removed.removed) live.delete(worktree)
+        else if (last) say(`${worktree}: not removed (${removed.detail}); remove it with starci lane remove ${worktree} --execute`)
+    }
     try {
-        const whole = await addBatchWorktree(main, dir, name, base)
-        worktrees.push(whole)
+        const whole = await add(name)
         const first = await integrate(whole, name, into, given.lanes, stamp)
         for (const out of first.leftOut) {
             say(`${out.lane}: left out of ${name}: ${out.detail}`)
@@ -371,10 +393,12 @@ export const runLaneBatch = async (given: { readonly main: string; readonly dir:
         const groupOf = async (lanes: readonly LaneCandidate[], path: string): Promise<BatchGroup | GroupGate> => {
             const branch = `${name}${path}`
             if (path === "") return { branch, worktree: whole, lanes: first.merged, bumps: await bumpOnce(whole, base, branch, lanes.map((lane) => lane.lane)) }
-            const worktree = await addBatchWorktree(main, dir, branch, base)
-            worktrees.push(worktree)
+            const worktree = await add(branch)
             const done = await integrate(worktree, branch, into, lanes, stamp)
-            if (done.leftOut.length > 0) return { verdict: "unjudged", detail: `${done.leftOut.map((out) => `${out.lane} (${out.detail})`).join(", ")} did not merge into ${branch} although it merged into ${name}` }
+            if (done.leftOut.length > 0) {
+                await drop(worktree)
+                return { verdict: "unjudged", detail: `${done.leftOut.map((out) => `${out.lane} (${out.detail})`).join(", ")} did not merge into ${branch} although it merged into ${name}` }
+            }
             return { branch, worktree, lanes: done.merged, bumps: await bumpOnce(worktree, base, branch, lanes.map((lane) => lane.lane)) }
         }
         const found = await isolate(mergeable, async (lanes, path) => {
@@ -388,39 +412,46 @@ export const runLaneBatch = async (given: { readonly main: string; readonly dir:
             groups.set(path, group)
             gates.push({ branch: group.branch, lanes: lanes.map((lane) => lane.lane), verdict: result.verdict, detail: result.detail })
             say(`${group.branch} (${lanes.map((lane) => lane.lane).join(", ")}): ${result.verdict}${result.verdict === "green" ? "" : ` (${result.detail})`}`)
+            // A group that is not green never lands: its halves, if the search splits it, are merged and gated in worktrees of their own.
+            if (result.verdict !== "green") await drop(group.worktree)
             return result
         }, given.settings.maxParallelGates)
+        // A green group the search holds (green alone, red together) does not land in this run.
+        const landing = new Set(found.green.map((green) => groups.get(green.path)?.worktree))
+        for (const group of groups.values()) if (!landing.has(group.worktree)) await drop(group.worktree)
         for (const red of found.red) outcomes.push({ lane: red.lane.lane, outcome: "red", batch: name, detail: red.detail })
         for (const held of found.held) for (const lane of held.lanes) outcomes.push({ lane: lane.lane, outcome: "held", batch: name, detail: held.detail })
         for (const unjudged of found.unjudged) for (const lane of unjudged.lanes) outcomes.push({ lane: lane.lane, outcome: "unjudged", batch: name, detail: unjudged.detail })
         for (const green of found.green) {
             const group = groups.get(green.path)
             if (group === undefined) continue
-            if (!given.land) {
-                for (const each of group.lanes) outcomes.push({ lane: each.lane.lane, outcome: "gated", batch: group.branch, detail: given.push ? `green; ${group.branch} pushed` : "green" })
-                continue
-            }
-            let landed: GroupLanded
             try {
-                landed = await landGroup(group, { dir, into, profile: given.profile, say }, deps.land)
-            } catch (error) {
-                const detail = error instanceof Refusal ? `${error.code}: ${error.message}` : firstLine(error)
-                say(`${group.branch}: NOT landed: ${detail}`)
-                for (const each of group.lanes) outcomes.push({ lane: each.lane.lane, outcome: "not-landed", batch: group.branch, detail })
-                continue
-            }
-            await afterLanding(group, landed, { main, dir, into, profile: given.profile, say }, deps.land)
-            for (const each of group.lanes) {
-                const cleanup = await deps.cleanup({ root: each.lane.path, lane: each.lane.lane, branch: each.lane.branch, laneSha: each.lane.head, dir, keep: given.keep })
-                outcomes.push({ lane: each.lane.lane, outcome: "landed", batch: group.branch, sha: each.merge, ...(landed.rechecked ? { detail: `${into} had moved: re-checked` } : {}), cleanup: cleanup.line })
+                if (!given.land) {
+                    for (const each of group.lanes) outcomes.push({ lane: each.lane.lane, outcome: "gated", batch: group.branch, detail: given.push ? `green; ${group.branch} pushed` : "green" })
+                    continue
+                }
+                let landed: GroupLanded
+                try {
+                    landed = await landGroup(group, { dir, into, profile: given.profile, say }, deps.land)
+                } catch (error) {
+                    const detail = error instanceof Refusal ? `${error.code}: ${error.message}` : firstLine(error)
+                    say(`${group.branch}: NOT landed: ${detail}`)
+                    for (const each of group.lanes) outcomes.push({ lane: each.lane.lane, outcome: "not-landed", batch: group.branch, detail })
+                    continue
+                }
+                await afterLanding(group, landed, { main, dir, into, profile: given.profile, say }, deps.land)
+                for (const each of group.lanes) {
+                    const cleanup = await deps.cleanup({ root: each.lane.path, lane: each.lane.lane, branch: each.lane.branch, laneSha: each.lane.head, dir, keep: given.keep })
+                    outcomes.push({ lane: each.lane.lane, outcome: "landed", batch: group.branch, sha: each.merge, ...(landed.rechecked ? { detail: `${into} had moved: re-checked` } : {}), cleanup: cleanup.line })
+                }
+            } finally {
+                // Gated, landed or not landed: this group's worktree is done; the next green group's is the one still in use.
+                await drop(group.worktree)
             }
         }
     } finally {
-        // The batch worktrees are this run's own: removed, their branches kept (a pushed batch branch stays on origin for inspection).
-        for (const worktree of worktrees.toReversed()) {
-            const removed = await removeWorktreeFolder(main, worktree, false, [], true)
-            if (!removed.removed) say(`${worktree}: not removed (${removed.detail}); remove it with starci lane remove ${worktree} --execute`)
-        }
+        // The batch worktrees are this run's own: whatever an error left is removed here, their branches kept (a pushed batch branch stays on origin for inspection).
+        for (const worktree of [...live].toReversed()) await drop(worktree, true)
     }
     const order = new Map(given.lanes.map((lane, index) => [lane.lane, index]))
     return {
