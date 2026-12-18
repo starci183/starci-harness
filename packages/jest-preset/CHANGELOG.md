@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.12.8 - 2026-12-18
+
+- Fixed (h-jest-preset-esm-k8s): back-end unit suites that import `@starci/kubernetes` or `@starci/swarm` (0.2.1) no longer fail with "Unexpected token 'export'" (about 40 suites of nivoos).
+- Changed: no list; jest-preset compiles every ESM-only package it finds installed. `ESM_ONLY_DEPENDENCIES` is deleted. The transform and `transformIgnorePatterns` are built from a scan of the installed packages (every `node_modules` from the back end up, nested ones included), by what each package.json says: an entry point (each `exports` subpath, or `main`) that a `require` reaches no CommonJS file of, judged by the target's extension (`.mjs`, `.cjs`) or, for `.js`, the nearest `type`. `.mjs` files are compiled too; a path is judged at its last `node_modules` segment; names are regex-escaped into one alternation; the scan is cached under `node_modules/.cache/starci-jest-preset` by the lockfile content.
+- Changed: `nats` 2.x and `@starci/common` (its `require` entry is `dist/cjs`, marked CommonJS by its own package.json) are CommonJS as installed and are no longer compiled; everything else of the old list is detected.
+- Added specs: a fixture unit suite per kind of ESM-only dependency, the old list found from real package.json shapes, and a check through jest itself (not Node's `require`) that every back-end `@starci` package of the repository is loadable, with a known undetected ESM-only package that must fail it.
+
 ## 2.12.7 - 2026-12-16
 
 - Compile `@starci/bus` and `nats` as ESM-only dependencies in the Jest preset transform.
