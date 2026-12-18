@@ -261,6 +261,13 @@ export interface GraphCanvasProps {
     readonly focusId?: string | undefined
     /** Pan and zoom. Default on; `false` draws a still picture (fitted on load, no zoom buttons or overview map). Selection and editing still work. */
     readonly interactive?: boolean
+    /**
+     * A still picture's zoom floor (0.64.79; read only when `interactive` is `false`): a graph whose whole fit would show under this zoom is held AT it
+     * instead (a landing reel at 0.8 keeps its cards readable). The picture opens with its first step (the topmost) at the top, centred across, and then
+     * follows `focusId`: whenever it names another step, the camera glides (not under reduced motion) to centre that step at the floor, never scrolling
+     * above the graph's top. A graph that fits at or above the floor is fitted whole, as without it. Left out, the still picture fits the whole graph.
+     */
+    readonly floorZoom?: number
     /** The zoom buttons, 32px. Default on while `interactive`. */
     readonly showControls?: boolean
     /** An overview map in the end-bottom corner. Off by default. */

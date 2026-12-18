@@ -7,7 +7,7 @@ import { ISLANDS_WIDTH, estimateLabel, layoutFlow, type Bar, type Box, type Flow
 import { GraphSkeleton } from "./skeleton.js"
 import { STYLE_RANK, dedupeRuns } from "./overlap.js"
 import { useGraphScheme } from "./scheme.js"
-import { clearOfControls, openView, type OpenFit } from "./view.js"
+import { clearOfControls, openView, type OpenFit, type ViewRect } from "./view.js"
 import { FlowZoom, zoomWords } from "./zoom.js"
 import type { GraphCanvasProps, GraphPosition, GraphPositions } from "../types.js"
 
@@ -227,6 +227,55 @@ const FocusStep = ({ id, fit }: { readonly id: string | undefined; readonly fit:
     return null
 }
 
+/** How long the still camera glides to the step it follows, in ms (0 under reduced motion). */
+const FOLLOW_MS = 500
+const followMs = (): number => (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : FOLLOW_MS)
+
+/**
+ * The view of a still picture held at its zoom floor (`GraphCanvasProps.floorZoom`), in frame pixels: the whole graph fitted when it fits at or above the
+ * floor; else at the floor, centred across on `focus` (or the first step) and, down, the focus centred but the graph's top never below `FIT_INSET`.
+ */
+export const floorView = (frame: { readonly width: number; readonly height: number }, bounds: ViewRect, focus: ViewRect | undefined, floor: number): { readonly x: number; readonly y: number; readonly zoom: number } => {
+    const fit = Math.min(1, (frame.width - 2 * FIT_INSET) / Math.max(1, bounds.width), (frame.height - 2 * FIT_INSET) / Math.max(1, bounds.height))
+    if (fit >= floor || focus === undefined) {
+        const zoom = Math.max(fit, floor)
+        return { x: (frame.width - bounds.width * zoom) / 2 - bounds.x * zoom, y: fit >= floor ? (frame.height - bounds.height * zoom) / 2 - bounds.y * zoom : FIT_INSET - bounds.y * zoom, zoom }
+    }
+    const x = frame.width / 2 - (focus.x + focus.width / 2) * floor
+    const y = Math.min(FIT_INSET - bounds.y * floor, frame.height / 2 - (focus.y + focus.height / 2) * floor)
+    return { x, y, zoom: floor }
+}
+
+/**
+ * The camera of a still picture with a zoom floor: once every node is measured it opens on the first step (or `id`), then follows `id` whenever it names
+ * another step, and holds again when the frame is resized.
+ */
+const StillFloor = ({ id, floor }: { readonly id: string | undefined; readonly floor: number }): null => {
+    const flow = useReactFlow()
+    const ready = useStore((state) => state.nodeLookup.size > 0 && [...state.nodeLookup.values()].every((node) => (node.measured.width ?? 0) > 0))
+    const width = useStore((state) => state.width)
+    const height = useStore((state) => state.height)
+    // The step the camera showed last (undefined before the first view), so only a change of step glides.
+    const shown = useRef<{ readonly id: string | undefined } | undefined>(undefined)
+    useEffect(() => {
+        if (!ready || width === 0 || height === 0) return
+        const nodes = flow.getNodes().filter((node) => node.parentId === undefined)
+        const boxOf = (nodeId: string): ViewRect | undefined => {
+            const inner = flow.getInternalNode(nodeId)
+            return inner === undefined ? undefined : { ...inner.internals.positionAbsolute, width: inner.measured.width ?? 0, height: inner.measured.height ?? 0 }
+        }
+        const first = [...nodes].sort((a, b) => a.position.y - b.position.y || a.position.x - b.position.x)[0]
+        const followed = id === undefined ? undefined : boxOf(id)
+        const focus = followed ?? (first === undefined ? undefined : boxOf(first.id))
+        // A step re-measured after a change of state reads 0 wide for a frame: wait for its size.
+        if (focus !== undefined && focus.width === 0) return
+        const moving = shown.current !== undefined && shown.current.id !== id
+        shown.current = { id }
+        void flow.setViewport(floorView({ width, height }, flow.getNodesBounds(nodes), focus, floor), moving ? { duration: followMs() } : undefined)
+    }, [ready, width, height, id, floor, flow])
+    return null
+}
+
 const Canvas = (props: CanvasInput): ReactElement => {
     const anchor = useRef<HTMLDivElement | null>(null)
     const scheme = useGraphScheme(anchor)
@@ -330,7 +379,7 @@ const Canvas = (props: CanvasInput): ReactElement => {
                     nodeTypes,
                     edgeTypes,
                     // Every graph opens fitted (FocusStep, `openView`): the whole graph, centred, never enlarged; a still picture too.
-                    fitView: !interactive,
+                    fitView: !interactive && props.floorZoom === undefined,
                     fitViewOptions: FIT_OPTIONS,
                     defaultViewport: { x: 0, y: 0, zoom: 1 },
                     minZoom: 0.1,
@@ -361,7 +410,7 @@ const Canvas = (props: CanvasInput): ReactElement => {
                     ...(props.ariaLabelConfig === undefined ? {} : { ariaLabelConfig: props.ariaLabelConfig }),
                 },
                 h(Background, { gap: 22, size: 1.4, color: "var(--starci-graph-grid)" }),
-                interactive ? h(FocusStep, { id: props.focusId, fit: openFit }) : null,
+                interactive ? h(FocusStep, { id: props.focusId, fit: openFit }) : props.floorZoom === undefined ? null : h(StillFloor, { id: props.focusId, floor: props.floorZoom }),
                 props.portOf === undefined || !arranged ? null : h(PortProbe, { sizes, portOf: props.portOf, onMeasured: (ports: MeasuredPorts) => { setMeasuredPorts((current) => (current?.base === base && current.ports === ports ? current : { base, ports })) } }),
                 controls,
                 props.minimap === true && interactive ? h(MiniMap, { pannable: true, zoomable: true, className: "starci-graph-minimap", ...(props.minimapLabel === undefined ? {} : { ariaLabel: props.minimapLabel }) }) : null,

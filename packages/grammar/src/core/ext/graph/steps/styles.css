@@ -220,6 +220,10 @@
     transform: translate(-50%, -50%);
 }
 
+.starci-loop-node[data-status="true"] .starci-loop-node-head {
+    padding-block-start: calc(var(--grammar-hairline) * 6);
+}
+
 .starci-step-state[data-state="notRun"] {
     --starci-step-line: var(--border);
     --starci-step-state-ink: var(--muted);
@@ -360,16 +364,47 @@
     border-color: var(--success);
 }
 
-.starci-step-shape .starci-step-card-mode {
-    position: absolute;
-    inset-block-end: 0.5rem;
-    inset-inline-end: 0.5rem;
+/* The mode badge of a shape: the footer row of its words' column, inside the outline (owner 2026-12-18, rule 3: never on the border or in a corner). */
+.starci-step-shape-foot {
+    display: flex;
+    justify-content: center;
+    padding-block-start: 0.5rem;
 }
 
-.starci-loop-node .starci-step-card-mode {
-    position: absolute;
-    inset-block-end: 0.5rem;
-    inset-inline-end: 0.5rem;
+/* A loop node is its head over the footer row of its mode badge (rule 3). */
+.starci-loop-node {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.starci-loop-node .starci-loop-node-foot {
+    padding: 0 0 0.5rem;
+}
+
+/*
+ * The chips are centred on the border LINE's outer edge, the edge the layout box and its ports are counted from: a card's frame and a loop node draw their
+ * border inside their box, so their top slot and triggers chip move out by that border (the wire in ends on the chip's top `STEP_CHIP_RISE` above the box,
+ * the way out leaves `STEP_PILL.below` under it).
+ */
+.starci-step-frame > .starci-step-card > .starci-step-state {
+    inset-block-start: calc(-1 * var(--grammar-hairline));
+}
+
+.starci-step-frame > .starci-step-card > .starci-step-triggers {
+    inset-block-end: calc(-1 * var(--grammar-hairline));
+}
+
+.starci-loop-node > .starci-step-state {
+    inset-block-start: calc(-1 * var(--starci-step-line-width));
+}
+
+.starci-loop-node[data-triggers="true"] > .starci-step-triggers {
+    inset-block-end: calc(-1 * var(--starci-step-line-width));
+}
+
+/* An edit tag in the top slot (rule 7): the status chip's pill, neutral (the app's neutral tag badge), its words in the foreground. */
+.starci-step-tag {
+    color: var(--foreground);
 }
 
 /* The round strip: one row of round 20 status tiles numbered under, the counts and the jump under them, the selected round's word last. */
@@ -610,19 +645,20 @@
 }
 
 /*
- * The triggers pill of a step (owner 2026-12-02, final: every step is a door; the automatic triggers that point at it): one short bordered pill seated on
- * the card's bottom edge, left-aligned, mirroring the status pill on the top: the bolt and the app's words ("3 trigger"), the surface fill and a 1px
- * border. A press opens the app's drawer.
+ * The triggers pill of a step (owner 2026-12-02, final: every step is a door; the automatic triggers that point at it): one short bordered pill CENTRED on
+ * the bottom border and straddling it (owner 2026-12-18, rule 2), mirroring the status pill on the top: the bolt and the app's words ("3 trigger"), the
+ * surface fill and a 1px border. The way out starts at its bottom (`stepCardPorts`, `stepShapePorts`, `loopNodePorts`). A press opens the app's drawer.
  */
 .starci-step-triggers {
     position: absolute;
     inset-block-end: 0;
-    inset-inline-start: 0.75rem;
+    inset-inline-start: 50%;
     z-index: 1;
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
     box-sizing: border-box;
+    block-size: 1.125rem;
     margin: 0;
     padding-inline: 0.5rem;
     font: inherit;
@@ -631,7 +667,7 @@
     background: var(--surface);
     border: var(--grammar-hairline) solid var(--border);
     border-radius: var(--grammar-radius-pill);
-    transform: translateY(50%);
+    transform: translate(-50%, 50%);
 }
 
 button.starci-step-triggers {
@@ -653,32 +689,14 @@ button.starci-step-triggers:focus-visible {
 }
 
 /*
- * The triggers pill on a shape or a loop (owner 2026-12-02, final): the card's own pill (`.starci-step-triggers`) seated on the frame's bottom edge, which is
- * `--starci-shape-below` above the box's bottom (the wire leaves the box's bottom, below the pill). A hexagon's flat bottom starts 22px in, a wait's round
- * ends 32px in, so the pill starts past them; a diamond has no flat bottom, so its pill straddles the lower-left edge, clear of the bottom vertex where the
- * wire leaves.
+ * The triggers pill on a shape or a loop: the card's own pill (`.starci-step-triggers`) centred on the frame's bottom border (a diamond's bottom vertex),
+ * which is `--starci-shape-below` above the box's bottom; the wire leaves the box's bottom, the pill's bottom.
  */
 .starci-step-shape .starci-step-triggers {
     inset-block-end: var(--starci-shape-below);
 }
 
-.starci-step-shape[data-shape="switch"] .starci-step-triggers {
-    inset-inline-start: 1.5rem;
-}
-
-.starci-step-shape[data-shape="wait"] .starci-step-triggers {
-    inset-inline-start: 2rem;
-}
-
-.starci-step-shape[data-shape="if"] .starci-step-triggers {
-    inset-block-end: auto;
-    inset-block-start: 80%;
-    inset-inline-start: 22%;
-    transform: translateY(-50%);
-}
-
-/* A loop's `next` exit is its way's label: with a triggers pill on the left it moves right of the wire, so the two pills never meet. */
+/* A loop's `next` exit is its way's label: under a triggers pill (which owns the bottom-mid) it stands just under the pill, on the wire, clear of it. */
 .starci-loop-node[data-triggers="true"] .starci-loop-node-exit[data-exit="next"] {
-    inset-inline-start: calc(50% + 0.5rem);
-    transform: translateY(50%);
+    inset-block-end: calc(-1 * (1.125rem + 0.25rem));
 }

@@ -304,6 +304,18 @@ roles:
     dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
     lint: [starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library]
 
+  - id: workflow-graph
+    ui: ui/components/graph.md
+    renderers: [StepCard, StepShape, LoopNode, FlowGraph]
+    vendorParity: []
+    slots: ["the ONE top slot (rule 7): status (run view) or tags with tagLabels (editor, one by priority problem, changed, new); status wins", "triggers with triggerLabel: the chip centred on the bottom border, the out port at its bottom", "mode with modeLabels: the body's footer row", "GraphCanvasProps.floorZoom with focusId: a still picture's zoom floor that follows the active step"]
+    variants: {}
+    sizes: "chips 18 tall (STEP_PILL), straddling their border by 9 (STEP_CHIP_RISE, STEP_PILL.below)"
+    states: [setup, editor (edit tag), run (status), not reached (dashed, neutral)]
+    grammarMayChange: [chip and outline paint through tokens]
+    dna: [DNA-CORE-STEP-NODE-ANATOMY, DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
+    lint: [starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library]
+
   - id: menu
     ui: ui/components/menu.md
     renderers: [DropdownMenu]
@@ -2161,6 +2173,11 @@ mustKeep:
       law: "A Fragment region names its reason, a non-empty string literal saying why no Grammar component fits; the reason serves the lint and is listed by the Fragment inventory."
       measure: { kind: source, check: "lint:starci-grammar/fragment-has-reason" }
       owner: ui/components/fragment.md
+    - id: DNA-CORE-STEP-NODE-ANATOMY
+      role: workflow-graph
+      law: "A workflow node (card, if diamond, switch hexagon, parallel, wait, loop) has ONE badge slot, centred on its top border or vertex and straddling it: the run status in a run, else the editor's one edit tag (problem over changed over new); the wire in ends on the top of the chip shown. The triggers chip is centred on the bottom border and the way out starts at its bottom; with no trigger the way out is the hollow dot at the bottom border's middle. The mode chip stands in the body's footer row. An execution node has one in and one out port; only an if has two (yes down, no right). A wire's words are a pill centred on its line. No badge sits in a corner. Owner-locked 2026-12-08, rule 7 2026-12-18."
+      measure: { kind: source, check: "story:Graph/Step anatomy (rules 1-7) play (window.__stepAnatomy)" }
+      owner: ui/components/graph.md
     - id: DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY
       role: fragment
       law: "Chart, graph, markdown and upload libraries (recharts; @xyflow/react, elkjs, d3-force; unified, remark-*, mdast-util-directive, shiki, beautiful-mermaid; react-dropzone; @assistant-ui/react) are imported only inside Grammar's core ext, each in its own ext (src/core/ext/recharts, src/core/ext/graph, src/core/ext/markdown, src/core/ext/dropzone, lazily, and src/core/ext/chat), and declared only as optional peers; the core entry, Common and the families never import an ext or its libraries, and an ext imports the core and itself. Apps never import those libraries directly: they draw through @starci/grammar/core/ext/recharts (EVERY chart and sparkline), @starci/grammar/core/ext/graph, @starci/grammar/core/ext/markdown, @starci/grammar/core/ext/dropzone (EVERY upload) and @starci/grammar/core/ext/chat (EVERY chat with an assistant), each only in its own situation. A rich text editor (@tiptap/*, prosemirror-*) and a PDF viewer (pdfjs-dist) are an app's own components, built from public Grammar parts: the Grammar never imports or declares those libraries. No animation library (motion, framer-motion, gsap, react-spring, lottie, ...) is imported or declared anywhere: Grammar motion is the CSS transitions its tokens drive."

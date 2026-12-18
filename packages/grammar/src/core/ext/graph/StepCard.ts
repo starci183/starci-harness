@@ -5,7 +5,7 @@ import { Icon, IconTile, InlineStatus, Text, type IconSource, type TileActivity 
 import type { IconTileTone } from "../../leaf/IconTile/index.js"
 import type { LayoutPort } from "./layout.js"
 import { TRIGGER_KIND_ICONS } from "./steps/glyphs.js"
-import { stateChip, stepStateTone, type StepRunStatus } from "./steps/state.js"
+import { hasTopChip, modeChip, stepStateTone, topSlot, type StepEditTag, type StepEditTagLabels, type StepRunStatus } from "./steps/state.js"
 
 /**
  * What a step of a workflow is, which picks the glyph of its tile (`STEP_CARD_KINDS`; the tile itself is neutral, the owner's one colour, 2026-12-01).
@@ -98,9 +98,16 @@ export interface StepCardProps {
      */
     readonly status?: StepRunStatus
     /**
+     * The editor's edit tags of the step (`problem` "Có lỗi", `changed` "Đã đổi", `new` "Mới"): the card shows ONE, by that priority, in the same centred
+     * top slot as the run status (owner 2026-12-18, rule 7: the top slot is the node's only badge slot; no badge sits in a corner). `status` wins.
+     */
+    readonly tags?: readonly StepEditTag[]
+    /** The words of the edit tags, the app's. Required to draw a tag. */
+    readonly tagLabels?: StepEditTagLabels
+    /**
      * How many automatic triggers point at this step (owner 2026-12-02, final: every step is a door a run may enter with its input; events, schedules,
-     * webhooks, room commands, declared agent tags; the manual run is never counted). Above 0, a short bordered pill seated on the bottom edge,
-     * left-aligned, mirroring the status pill: the bolt and the app's words (`triggerLabel(n)`, "3 trigger"). 0 or left out: nothing.
+     * webhooks, room commands, declared agent tags; the manual run is never counted). Above 0, a short bordered pill CENTRED on the bottom edge
+     * and straddling it (owner 2026-12-18, rule 2), mirroring the status pill; the way out leaves the pill's bottom (`stepCardPorts`): the bolt and the app's words (`triggerLabel(n)`, "3 trigger"). 0 or left out: nothing.
      */
     readonly triggers?: number
     /** The triggers pill's words for the count, the app's (`(n) => \`${n} trigger\``). Required to draw the pill. */
@@ -140,7 +147,7 @@ export const STEP_PILL = { height: 18, below: 9, statusDrop: 6, triggersRoom: 12
  * The text a card's height depends on (`StepCardProps`' own fields, so a canvas passes the props it draws the card with): the kind line, the name (up to
  * two lines), the description (`subtitle`, up to two lines) and the mode badge, which stands on a line of its own under the description.
  */
-export type StepCardText = Pick<StepCardProps, "title" | "subtitle" | "kindLabel" | "mode" | "modeLabels" | "status" | "triggers" | "triggerLabel">
+export type StepCardText = Pick<StepCardProps, "title" | "subtitle" | "kindLabel" | "mode" | "modeLabels" | "status" | "tags" | "tagLabels" | "triggers" | "triggerLabel">
 
 /** The lines a plain card draws: its kind line (0 or 1), its name (1 or 2), its description (0 to 2) and whether its mode badge takes a line. */
 export interface StepCardLines {
@@ -214,16 +221,18 @@ export const stepCardLines = (text: StepCardText, width: TextWidth = stepTextWid
 
 /**
  * The height a card's frame draws at, never less than 96 (`STEP_CARD.height`):
- * - a plain card: 8px (14 under a status pill, `STEP_PILL.statusDrop`), then the taller of the 40 tile and its column (the kind line, the name's one or
+ * - a plain card: 8px (14 under a top chip, the status or the edit tag, `STEP_PILL.statusDrop`), then the taller of the 40 tile and its column (the kind line, the name's one or
  *   two lines, and after 4px the description's one or two 17px lines), then the footer row of the mode badge (8px under, 16 tall) when it has one, then
  *   8px (20 over a triggers pill, `STEP_PILL.triggersRoom`, drawn only when `triggers` > 0);
- * - a control step: its 56px head plus one 32px row per way out (6px more under a status pill).
+ * - a control step: its 56px head plus one 32px row per way out (6px more under a top chip), then its mode badge's footer row (32) when it has one.
  * Pass the card's `text` (its props) so the real line counts are measured; left out, one line each (96 tall).
  */
 export const stepCardHeight = (rows: number, text?: StepCardText): number => {
-    const drop = text?.status === undefined ? 0 : STEP_PILL.statusDrop
+    const drop = hasTopChip(text) ? STEP_PILL.statusDrop : 0
     const pillRoom = hasTriggersPill(text) ? STEP_PILL.triggersRoom : 0
-    if (rows > 0) return Math.max(STEP_CARD.height, STEP_CARD.head + drop + rows * STEP_CARD.row + pillRoom)
+    const hasBadge = text?.mode !== undefined && text.mode !== "auto" && text.modeLabels !== undefined
+    // A control step's mode badge stands in a footer row under its rows (8px over and under its 16 line), never in a corner (rule 3).
+    if (rows > 0) return Math.max(STEP_CARD.height, STEP_CARD.head + drop + rows * STEP_CARD.row + (hasBadge ? STEP_CARD_TYPE.badge.gap * 2 + STEP_CARD_TYPE.badge.line : 0) + pillRoom)
     if (text === undefined) return STEP_CARD.height
     const lines = stepCardLines(text)
     const { inset, gap, kind, title, description, badge, tile } = STEP_CARD_TYPE
@@ -242,8 +251,9 @@ export const stepCardBox = (rows: number, text?: StepCardText): { readonly width
 })
 
 /**
- * The ports of a plain card in a top-down step graph: `in` at the top-mid; `out` at the bottom-mid of its box, so under a triggers pill the wire leaves below the
- * pill, never through it (owner 2026-12-02, final).
+ * The ports of a plain card in a top-down step graph (owner 2026-12-18, rules 1, 2 and 4: one in, one out): `in` at the top-mid; `out` at the bottom-mid of
+ * its box, which under a triggers pill is the pill's bottom (the pill is centred on the bottom border and half of it stands below the frame), so the wire
+ * starts at the pill's bottom, never beside or through it; with no pill it is the middle of the bottom border, where `StepWire` draws its hollow start dot.
  */
 export const stepCardPorts = (rows: number, text?: StepCardText): readonly LayoutPort[] => {
     const { width, height } = stepCardBox(rows, text)
@@ -384,9 +394,9 @@ export const triggersPill = (count: number, words: string, onPress: (() => void)
  * its words (`stepCardHeight`, never under 96). Its head is the step's glyph (`STEP_CARD_GLYPHS`) on a neutral tile (`STEP_CARD_KIND_TONE`), or on the
  * soft pair of the run's state when `activity` is given (still: on a running step only the status chip's glyph turns), beside a small muted kind line
  * (`kindLabel`) over the name in the medium weight, up to two lines, and in the same column the description (`subtitle`, 12/17, muted, up to two
- * lines); the mode badge on a footer row of its own, 8px under, right-aligned (`ask` amber, `studio` purple, `manual` grey; `auto` none). Words beyond
- * two lines end in an ellipsis. In a run the status pill sits on the top edge (`status`); a step automatic triggers point at carries its triggers pill on the
- * bottom edge (`triggers`).
+ * lines); the mode badge on a footer row of its own, 8px under, right-aligned (a control step's too, under its rows) (`ask` amber, `studio` purple, `manual` grey; `auto` none). Words beyond
+ * two lines end in an ellipsis. The ONE badge slot is centred on the top border: the status pill in a run (`status`), the edit tag in the editor (`tags`);
+ * a step automatic triggers point at carries its triggers pill centred on the bottom border (`triggers`).
  *
  * - **A control step** (`branch`, `loop`, `parallel`) keeps a 56px head (its name and the subtitle that says its kind and count of ways, one line each)
  *   and lists its ways out under it, one row each with an 8px by 12px padding and a 0.5px seam above every row (the first too); each row's port is a
@@ -398,7 +408,7 @@ export const triggersPill = (count: number, words: string, onPress: (() => void)
  * seats its status and triggers pills on its edges. Import `@starci/grammar/core/ext/graph.css` once.
  */
 export const StepCard = (props: StepCardProps): ReactElement => {
-    const { kind, activity, kindLabel, title, subtitle, icon, mode, modeLabels, rows = [], renderPort, status, triggers, triggerLabel, onTriggersPress } = props
+    const { kind, activity, kindLabel, title, subtitle, icon, mode, modeLabels, rows = [], renderPort, triggers, triggerLabel, onTriggersPress } = props
     const pill = triggers !== undefined && triggerLabel !== undefined && hasTriggersPill(props) ? triggerLabel(triggers) : undefined
     const source = icon ?? STEP_CARD_GLYPHS[kind]
     const badge = mode === undefined || mode === "auto" || modeLabels === undefined ? undefined : modeLabels[mode]
@@ -412,10 +422,10 @@ export const StepCard = (props: StepCardProps): ReactElement => {
             "data-activity": activity,
             "data-rows": control ? String(rows.length) : undefined,
             "data-mode": badge === undefined ? undefined : mode,
-            "data-status": status === undefined ? undefined : "true",
+            "data-status": hasTopChip(props) ? "true" : undefined,
             "data-triggers": pill === undefined ? undefined : "true",
         },
-        status === undefined ? null : stateChip(status),
+        topSlot(props),
         h(
             "span",
             { className: "starci-step-card-head" },
@@ -433,7 +443,8 @@ export const StepCard = (props: StepCardProps): ReactElement => {
             ),
         ),
         control ? h("span", { className: "starci-step-card-rows" }, rows.map((item, index) => row(item, index, renderPort))) : null,
-        badge === undefined ? null : control ? h("span", { className: "starci-step-card-mode starci-type-caption", "data-mode": mode }, badge) : h("span", { className: "starci-step-card-foot" }, h("span", { className: "starci-step-card-mode starci-type-caption", "data-mode": mode }, badge)),
+        // The mode badge stands in the body's footer row, on a plain card and a control step alike, never on the border or in a corner (rule 3).
+        badge === undefined || mode === undefined || mode === "auto" ? null : h("span", { className: "starci-step-card-foot" }, modeChip(mode, badge)),
         triggers === undefined || pill === undefined ? null : triggersPill(triggers, pill, onTriggersPress),
     )
 }

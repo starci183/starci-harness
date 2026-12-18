@@ -190,32 +190,28 @@
 
 /* The status: a small chip that cuts the card's top edge, a glyph and a word in the tone of the state (the card ground behind it only keeps the border from running through the words). */
 /* The status is the core's InlineStatus, set on the card's top edge on the surface (so the border never runs through its words). */
+/*
+ * The node's ONE badge slot (owner 2026-12-18, rule 7): centred on the top border (a diamond's top vertex) and straddling it, 18 tall: the run status, or
+ * a setup node's tag (the core's Badge). A wire into the top ends on its top (`withChipRise`). No badge sits in a corner.
+ */
 .starci-graph-status {
     position: absolute;
     inset-block-start: 0;
-    inset-inline-start: 1rem;
+    inset-inline-start: 50%;
     z-index: 1;
     display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    block-size: 1.125rem;
     padding-inline: 0.25rem;
     background: var(--surface);
     border-radius: var(--grammar-radius-pill);
     white-space: nowrap;
-    transform: translateY(-50%);
+    transform: translate(-50%, -50%);
 }
 
-.starci-graph-node[data-shape="diamond"] .starci-graph-status {
-    inset-inline-start: 0;
-}
-
-/* The tag is the core's Badge on the card's top edge, on the surface. */
 .starci-graph-node-tag {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0.75rem;
-    display: inline-flex;
-    background: var(--surface);
-    border-radius: var(--grammar-radius-pill);
-    transform: translateY(-50%);
+    padding-inline: 0;
 }
 
 .starci-graph-chips {
@@ -772,9 +768,7 @@
     background: var(--default);
 }
 
-/* A control step's mode badge would sit on its rows: it stands in the head's corner instead. */
-.starci-step-card[data-rows] .starci-step-card-mode {
-    position: absolute;
-    inset-block-start: 0.75rem;
-    inset-inline-end: 0.5rem;
+/* A control step's mode badge stands in a footer row under its rows (rule 3: never in a corner), 8px over and under it. */
+.starci-step-card[data-rows] .starci-step-card-foot {
+    padding-block: 0.5rem;
 }
