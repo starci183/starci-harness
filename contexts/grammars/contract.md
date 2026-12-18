@@ -253,8 +253,8 @@ surface or the page canvas, bounded or searched, filtered or paged), a data tabl
 n rows have n-1 seams, separators are full bleed, and rows and captions share
 one content edge. A static row's description is one line, because the row is scanned; an option's description in
 a `ListBox` wraps, because it is read before picking, and a list clamps it only by `descriptionLines`. A table row
-with `href` is one link to its record; a column with `editor` hosts its field in the cell; `low`-priority columns
-fold into the first column as stacked secondary text on a narrow table. The leading slot follows the ramp, so a
+with `href` is one link to its record; a column with `editor` hosts its field in the cell; `isMultiline` marks a column whose cells hold wrapping prose sentences (cells wrap naturally and align to the top instead of truncating on one line); `low`-priority columns
+fold into the first column as stacked secondary text on a narrow table. Below 768 px (or inside a narrow container when `phone="cards"`), `DataTable` answers narrow widths through `phone`: `list` draws compact rows without column labels, `cards` draws each row as a card with its row-header column as the title and every remaining column stacked below with its column label (`<dl>`), and `table` keeps horizontal scroll with an optional `scrollHint` shown while the scroll region overflows. The leading slot follows the ramp, so a
 row's identity mark matches the controls beside it. A `ListRowData` title remains text; `href` turns that title into a
 native `Link`, whose `onFollow` reports navigation to its owning region. Without `href`, `onFollow` is unrepresentable.
 The title link and any row command or menu are separate targets, never nested. A row that opens something (`onPress`,
