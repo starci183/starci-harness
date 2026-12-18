@@ -88,6 +88,11 @@ export const why: Record<string, Why> = {
     en: "The Fragment stylesheet `<file>` has `<what>` outside its region: a selector, keyframes name or custom property without the file's prefix, a `:root`, `html`, `body` or Grammar-stamp selector, or no declared prefix for `fragment.css`.",
     fix: "Prefix every top-level class, `@keyframes` and custom property with the file's kebab name (`site-hero.fragment.css` uses `.site-hero...`), or with a prefix of `starci.fragmentPrefixes` for `fragment.css`; delete the global selector.",
   },
+  "no-hand-built-lookalike": {
+    code: "FE_STYLE_TOKEN_ONLY",
+    en: "The Fragment stylesheet `<file>` hand-builds a Grammar component lookalike (`<what>`). App code composes Grammar components instead of redrawing tiles, badges, avatars, cards, tabs, quotes or tables in fragment CSS.",
+    fix: "Delete the lookalike rule and compose the corresponding Grammar component (`IconTile`, `Badge`, `Avatar`, `SurfaceCard`, `Tabs`, `Quote` or `DataTable`) instead.",
+  },
   "breakpoint-scale": {
     code: "FE_STYLE_TOKEN_ONLY",
     en: "A `@media` in `<file>` uses breakpoint `<what>` outside the grammar scale, so the layout changes at a width different from the other components.",
