@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.28.21 - 2026-12-18
+
+- `imports-first` (R462, `HFS_IMPORTS_FIRST`) at error: every import of a module comes before its other statements (the directive prologue aside); compiled to CommonJS a statement above an import read its binding before it existed ("Cannot access 'clock_1' before initialization"). The fix moves the imports up and never moves another statement. The plugin entry imports its appended laws (A21, A06) at the top.
+
 ## 3.28.20 - 2026-12-17
 
 - `no-non-ascii-source` (R89): a string or template literal that decodes, through a `\uXXXX`, `\u{...}` or `\xXX` escape, to a Vietnamese letter, an emoji, an ornament or any non-ASCII letter or combining mark is refused like the letter itself (message `escapedText`). Escapes that decode to a control, whitespace, zero-width or punctuation character, regex literals, JSX attribute text and `String.raw` text are not letters and pass; the catalog and i18n fixture slots stay exempt.

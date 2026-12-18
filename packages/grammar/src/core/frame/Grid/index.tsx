@@ -57,10 +57,15 @@ type GridSectionsProps = {
 }
 
 type GridPairProps = NoChildren & {
-    /** Two equal portions of one reading or comparison unit, in reading order. */
+    /** Two portions of one reading, comparison or showcase unit, in reading order. */
     readonly kind: "pair"
     readonly leading: ReactNode
     readonly trailing: ReactNode
+    /**
+     * What the two portions are: `equal` (default; two equal peers) or `narrative-media`
+     * (narrative copy beside a wider media, demo or summary frame: 5/7 tracks from 48rem).
+     */
+    readonly relation?: "equal" | "narrative-media"
 }
 
 type GridFeaturedProps = NoChildren & {
@@ -75,7 +80,14 @@ export type GridKind = "cards" | "form" | "main-rail" | "week" | "week-summary" 
 export type GridProps = GridCardsProps | GridFormProps | GridMainRailProps | GridWeekProps | GridSectionsProps | GridPairProps | GridFeaturedProps
 
 const RelatedRegions = (props: GridSectionsProps | GridPairProps | GridFeaturedProps) => (
-    <div className="starci-core-grid-relations" data-component="Grid" data-tier="frame" data-grammar-grid-kind={props.kind} data-contract="LAYOUT-2 GAP-4 RESPONSIVE-1">
+    <div
+        className="starci-core-grid-relations"
+        data-component="Grid"
+        data-tier="frame"
+        data-grammar-grid-kind={props.kind}
+        {...(props.kind === "pair" ? { "data-grammar-grid-relation": props.relation ?? "equal" } : {})}
+        data-contract="LAYOUT-2 GAP-4 RESPONSIVE-1"
+    >
         <div className="starci-core-grid-regions">
             {props.kind === "sections" ? props.children : (
                 <>

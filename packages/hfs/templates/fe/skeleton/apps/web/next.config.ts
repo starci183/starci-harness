@@ -1,6 +1,7 @@
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import type { NextConfig } from "next"
+import createNextIntlPlugin from "next-intl/plugin"
 
 /** The `next/image` remote patterns of the repo-owned statics: the origin and path of NEXT_PUBLIC_STATICS_URL, when the build holds it. */
 const staticsPatterns = (): NonNullable<NonNullable<NextConfig["images"]>["remotePatterns"]> => {
@@ -16,7 +17,6 @@ const staticsPatterns = (): NonNullable<NonNullable<NextConfig["images"]>["remot
         },
     ]
 }
-import createNextIntlPlugin from "next-intl/plugin"
 
 /** The request config lives in this app's i18n module. */
 const withNextIntl = createNextIntlPlugin("./src/modules/i18n/request.ts")

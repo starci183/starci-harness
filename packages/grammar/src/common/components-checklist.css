@@ -1,0 +1,112 @@
+/*
+ * Common anatomy for CheckList: a semantic <ul> of statements, each led by a round mark disc
+ * (--grammar-tile-item-size, 20px) carrying a Heroicons outline glyph (--grammar-icon-item, 12px,
+ * inherited by Icon usage="text" without any cross-component selector).
+ * Paint follows the tone contract: tinted ground in --<tone>-soft with --<tone>-soft-foreground ink;
+ * neutral uses --default / --muted.
+ */
+@layer starci-grammar-common {
+    .starci-core-checklist {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .starci-core-checklist[data-grammar-in-surface] {
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-core-checklist-item {
+        display: flex;
+        min-width: 0;
+        align-items: flex-start;
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-core-checklist-lead {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        block-size: var(--grammar-type-body-line);
+    }
+
+    .starci-core-checklist-mark {
+        box-sizing: border-box;
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        inline-size: var(--grammar-tile-item-size);
+        block-size: var(--grammar-tile-item-size);
+        border-radius: var(--grammar-radius-round);
+        background: var(--default);
+        color: var(--muted);
+        font-size: var(--grammar-icon-item);
+        line-height: var(--grammar-leading-none);
+    }
+
+    .starci-core-checklist-mark[data-grammar-tone="accent"] {
+        background: var(--accent-soft);
+        color: var(--accent-soft-foreground);
+    }
+
+    .starci-core-checklist-mark[data-grammar-tone="success"] {
+        background: var(--success-soft);
+        color: var(--success-soft-foreground);
+    }
+
+    .starci-core-checklist-mark[data-grammar-tone="info"] {
+        background: var(--info-soft);
+        color: var(--info-soft-foreground);
+    }
+
+    .starci-core-checklist-mark[data-grammar-tone="warning"] {
+        background: var(--warning-soft);
+        color: var(--warning-soft-foreground);
+    }
+
+    .starci-core-checklist-mark[data-grammar-tone="danger"] {
+        background: var(--danger-soft);
+        color: var(--danger-soft-foreground);
+    }
+
+    .starci-core-checklist-mark[data-grammar-tone="neutral"] {
+        background: var(--default);
+        color: var(--muted);
+    }
+
+    .starci-core-checklist-mark[data-grammar-skeleton="true"] {
+        background: var(--surface-secondary);
+        color: transparent;
+    }
+
+    .starci-core-checklist-body {
+        display: flex;
+        min-width: 0;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: var(--grammar-identity-gap);
+    }
+
+    .starci-core-checklist-label {
+        min-width: 0;
+        color: var(--foreground);
+        font-size: var(--grammar-type-body-size);
+        font-weight: var(--grammar-type-body-weight);
+        line-height: var(--grammar-type-body-line);
+        overflow-wrap: anywhere;
+    }
+
+    .starci-core-checklist-description {
+        min-width: 0;
+        color: var(--muted);
+        font-size: var(--grammar-type-caption-size);
+        font-weight: var(--grammar-type-caption-weight);
+        line-height: var(--grammar-type-caption-line);
+        overflow-wrap: anywhere;
+    }
+}

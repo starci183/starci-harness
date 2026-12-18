@@ -78,10 +78,15 @@ import { recommended as realtimeRecommended, rules as realtimeRules } from "./re
 import { recommended as featureThinRecommended, rules as featureThinRules } from "./feature-thin.ts"
 import { recommended as projectGraphRecommended, rules as projectGraphRules } from "./project-graph.ts"
 import { recommended as sonarParityRecommended, rules as sonarParityRules } from "./sonar-parity.ts"
+import { recommended as importsFirstRecommended, rules as importsFirstRules } from "./imports-first.ts"
 import type { TSESLint } from "@typescript-eslint/utils"
 import type { CanonPlugin } from "./lib/config.ts"
 import type { HfsView } from "./lib/hfs.ts"
 import type { Recommended, RuleEntry, RuleModule, Rules } from "./lib/rule.ts"
+import { recommended as functionBudgetRecommended, rules as functionBudgetRules } from "./function-budget.ts"
+import { recommended as edgeHardeningRecommended, rules as edgeHardeningRules } from "./edge-hardening.ts"
+import { recommended as healthReadyRecommended, rules as healthReadyRules } from "./health-ready.ts"
+import { recommended as jwtAlgRecommended, rules as jwtAlgRules } from "./jwt-alg.ts"
 
 /** One law's contribution: its name, its rules and the levels it asks for. */
 interface Contribution {
@@ -158,6 +163,7 @@ const CONTRIBUTIONS: Contribution[] = [
     { law: "realtime", rules: realtimeRules, recommended: realtimeRecommended },
     { law: "feature-thin", rules: featureThinRules, recommended: featureThinRecommended },
     { law: "sonar-parity", rules: sonarParityRules, recommended: sonarParityRecommended },
+    { law: "imports-first", rules: importsFirstRules, recommended: importsFirstRecommended },
 ]
 
 /** Every gathered law. */
@@ -275,7 +281,6 @@ export { linterOptions } from "./lib/config.ts"
 export { loadHfs, loadPackagesHfs } from "./lib/hfs.ts"
 
 // A21 append-only registration: keep the already exported plugin and recommendation live.
-import { recommended as functionBudgetRecommended, rules as functionBudgetRules } from "./function-budget.ts"
 CONTRIBUTIONS.push({ law: "function-budget", rules: functionBudgetRules, recommended: functionBudgetRecommended })
 lawOwners.push("function-budget")
 ruleDeclarations.push(...Object.keys(functionBudgetRules).map((name) => ({ law: "function-budget", name })))
@@ -283,9 +288,6 @@ Object.assign(ruleOwners, Object.fromEntries(Object.keys(functionBudgetRules).ma
 Object.assign(rules, functionBudgetRules)
 Object.assign(recommended, functionBudgetRecommended)
 // A06 registrations are appended: the coordinator union-merges this shared registry.
-import { recommended as edgeHardeningRecommended, rules as edgeHardeningRules } from "./edge-hardening.ts"
-import { recommended as healthReadyRecommended, rules as healthReadyRules } from "./health-ready.ts"
-import { recommended as jwtAlgRecommended, rules as jwtAlgRules } from "./jwt-alg.ts"
 
 for (const entry of [
     { law: "edge-hardening", rules: edgeHardeningRules, recommended: edgeHardeningRecommended },

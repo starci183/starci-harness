@@ -17,7 +17,7 @@ import type { Observed } from "./host-machine.js"
 import { judgeNeeds, readHostNeeds, requireHostServices, serverOfRecipient, targetOf } from "./host-needs.js"
 import { applyRoles, canonicalService, imageRepository, loadHostRoles, machineServices, placementImages, placementOf, roleService, serviceIds } from "./host-roles.js"
 import type { HostRoles, Placement } from "./host-roles.js"
-import { allMachines, checkPrivate, configDir, importedFields, machineSealedFile, machinesBaseOf, initSettings, readMachines, writeMachines } from "./machines.js"
+import { allMachines, checkPrivate, configDir, importedFields, machineSealedFile, machinesBaseOf, initSettings, readMachines, editSettings, writeMachine } from "./machines.js"
 import type { MachinesRead } from "./machines.js"
 import { loadServer, loadVpsPolicy } from "./vps/policy.js"
 import { loadService } from "./vps/services.js"
@@ -167,7 +167,7 @@ void test("a toggle settings.yaml holds for a service the catalog no longer has 
     const read = readMachines()
     const box = read.doc.machines["box-1"]
     assert.ok(box !== undefined)
-    writeMachines(read.file, { ...read.doc, machines: { ...read.doc.machines, "box-1": { ...box, services: { "monitor.jenkins": true } } } })
+    writeMachine(read.file, "box-1", { ...box, services: { "monitor.jenkins": true } })
     const stale = readMachines().doc.machines["box-1"]
     assert.ok(stale !== undefined, "settings.yaml still reads")
     assert.throws(() => machineScope("box-1", opsDir), (caught: { code?: string; message?: string }) => caught.code === "HOST_SERVICE_UNKNOWN" && (caught.message ?? "").includes("the machine toggles monitor.jenkins, which is no service") && (caught.message ?? "").includes("starci vps set box-1 --roles -monitor.jenkins"))
@@ -297,7 +297,7 @@ void test("config init preserves existing settings and creates only missing path
     const current = readMachines()
     assert.equal(current.doc.host?.diskFloorMb, 17000)
     assert.deepEqual(current.doc.machines["box-1"]?.roles, ["monitor"])
-    writeMachines(current.file, { ...current.doc, host: { diskWarnMb: 27000 } })
+    editSettings(current.file, ["host"], { diskWarnMb: 27000 })
     assert.equal(readMachines().doc.host?.diskWarnMb, 27000)
     assert.deepEqual(initSettings(true).steps, [])
 })
@@ -312,7 +312,7 @@ void test("settings are confined to the private folder and the exact machine sch
     assert.equal(doc.schema, "starci/machines")
     assert.equal(doc.host, undefined)
     assert.throws(() => readMachines(other), { code: "MACHINES_INVALID" })
-    assert.throws(() => { writeMachines(other, doc); }, { code: "MACHINES_INVALID" })
+    assert.throws(() => { writeMachine(other, "box-1", undefined); }, { code: "MACHINES_INVALID" })
     for (const invalid of ["schema: starci/machines-extra", "machines: {}", "schema: starci/machines\nunknown: true", "schema: [private-value"]) {
         writeFileSync(current.target, invalid)
         assert.throws(() => initSettings(true), { code: "MACHINES_INVALID", message: /^(?!.*private-value).+$/u })
@@ -500,7 +500,7 @@ void test("an app's hostServices are judged by settings.yaml: served by an order
     const served = judgeNeeds(catalog, read, production, "sv-a")
     assert.equal(served.state, "ok")
     assert.deepEqual(served.served, { "starci.embed": "local" }, "local first")
-    writeMachines(read.file, { ...read.doc, machines: { ...read.doc.machines, local: { roles: ["dev"], services: {}, settings: {}, adopted: {} } } })
+    writeMachine(read.file, "local", { roles: ["dev"], services: {}, settings: {}, adopted: {} })
     const missing = judgeNeeds(catalog, readMachines(), production, "sv-a")
     assert.equal(missing.code, "HOST_SERVICE_MISSING")
     assert.match(missing.detail, /none of local, sv-a hosts it/u)

@@ -48,3 +48,21 @@ Why: a symbol nothing uses is surface nobody maintains, and it hides the real pu
 
 Enforced by: R25 HFS_UNUSED_EXPORT (`dead-exports` in both canons), R235 SCAN_SMELL (`no-unused-import` in both
 canons), the compiler's `noUnusedLocals`.
+
+## SHARED-IMPORTS-4 Every import comes before any other statement
+
+A module opens with its directive prologue (`"use client"`, `"use strict"`), then every import, then its code. No
+statement, declaration or type alias is written above an import; an `import x = require("y")` counts as an import.
+
+Why: ESM hoists imports, so the order looks harmless, but a module compiled to CommonJS keeps source order: each import
+becomes a `require` at its own place, and code above it reads the binding before it exists ("Cannot access 'x' before
+initialization"). An autofix that once moved code above its imports in 30 files crashed a back end at load.
+
+```ts
+import { SystemClockService } from "@modules/platform/clock"
+
+export const testClock = new SystemClockService()
+```
+
+Enforced by: R462 HFS_IMPORTS_FIRST (`imports-first` in both canons, at error); its fix moves the imports up and never
+moves another statement.

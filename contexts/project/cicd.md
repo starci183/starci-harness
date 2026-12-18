@@ -223,6 +223,10 @@ The key sits under `devSync`, whose reader keeps keys it does not know, so a CLI
    dev publish, dev sync, CI watch and each lane's status and worktree cleanup. Red splits the batch in halves, each on its own branch and gate, at most
    `maxParallelGates` at once, until each red is one lane: those are reported and not landed, the rest land. A parent red only together (both halves
    green) lands its first half and holds the second for the next batch; a gate with no verdict blames no lane. No check is dropped to make a batch pass.
+5. **Clean as it goes.** Each group's worktree is removed as soon as nothing needs it, never all at the end: a red or unjudged group right after its
+   gate (its halves are merged and gated in worktrees of their own), a green group the search holds once the search ends, a green group once it has
+   landed (or did not land, or was only gated). So a red batch that halves holds a full checkout only for each group still to gate or land, not one per
+   group of the search; the branches stay. A removal that fails, or any worktree an error leaves, is removed by the batch's final sweep.
 
 **The harness's own dev and main.** The harness repository has the same two lines ([branches.md](branches.md) PROJECT-BRANCH-3; owner:
 "bản thân .claude cũng tách thành dev main được không? dev code xong merge nhanh để xài local"). Harness lanes land on its `dev` with

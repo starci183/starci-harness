@@ -171,6 +171,12 @@ Each item accepts `isDisabled`, forwarded to HeroUI's tab: unavailable tabs reta
 are skipped by keyboard traversal and cannot select or navigate their `href`. The controlled `selectedKey` still
 owns the visible panel, including when every item is temporarily disabled.
 
+An auto-advancing underline strip (a reel of demos, a story, or a carousel of cases) passes `advance={{ every }}` (in
+milliseconds, with optional `isPaused`): `Tabs` cycles through enabled tabs on that interval, draws the active tab's
+filling progress line automatically (replacing the static selected underline), and pauses on pointer hover, focus inside
+the strip, a hidden document, `isPaused`, and `prefers-reduced-motion: reduce` (where the active tab shows a static mark).
+When an external player owns the clock, items may instead pass per-tab `progress` (`0..1`).
+
 ### Removable filter chips
 
 Peer values that filter a collection which stays in place are `Tabs kind="filter"`. A removable group may end with `onClearAll` and `clearAllLabel`: a "Clear all" text action
@@ -269,6 +275,7 @@ takes `media` as the existing `ImageProps` data and a required accessible destin
 The compiler rejects mixing the forms. Image owns aspect, fit, dimensions, provenance, load state and fallback;
 In a media destination, `plate="none"` preserves a cut-out mark's transparent, unclipped shape. Navigation, disabled state, external-tab safety,
 focus and `onFollow` are the same for both forms. Media keeps its supplied destination name while the image loads or fails.
+On coarse pointers (`@media (pointer: coarse)`), text links automatically maintain a `min-block-size` of `--grammar-touch-size` (44px) with no prop.
 
 ### Grid
 
@@ -277,11 +284,19 @@ working `sections`, a reading `pair`, one `featured` focus with symmetric suppor
 `week-summary` of daily metrics. `sections` holds children whose named regions remain independent. `pair` requires
 `leading` and `trailing`; `featured` requires `leading`, `featured` and `trailing`. Both slot forms reject children,
 arbitrary column counts and look props. Their DOM and focus order remains the supplied reading order. A pair's
-portions are equal; a featured focus stays between symmetric support tracks. These roles use the section gap and
+portions are equal by default (`relation="equal"`), or `relation="narrative-media"` when narrative copy stands beside a wider media, demo or summary frame (5/7 tracks from 48rem); a featured focus stays between symmetric support tracks. These roles use the section gap and
 keep one reading column when constrained (a `main-rail` takes the region gap); independent sections follow the wide workspace viewport, while a pair
 and featured layout answer their own container. Choose by the content relation, never the desired breakpoint. A `main-rail` whose two columns are separate subjects
 of one page takes `isDivided`: one rule in the `--border` token in the middle of the region gap, vertical side by side and horizontal once stacked
 (`DNA-COMMON-MAIN-RAIL-DIVIDER`); no column draws its own rule.
+
+### DocsFrame
+
+`DocsFrame` is a documentation reading frame that arranges a primary reading article (`children`) beside an optional
+leading contents rail (`navigation`) and an optional trailing on-this-page aside (`aside`). Track geometry and sticky
+rail positioning follow solely from which content slots are supplied (`both`, `navigation`, `aside`, `none`): single
+column in reading order below 64rem, multi-column with sticky side rails from 64rem. No caller passes column widths or
+breakpoint overrides.
 
 `Grid kind="cards"` takes `size`: `card` (the default) holds a track floor of 16rem, so a phone shows one card per row; `tile` lowers
 the floor to 9rem for small peers (a product, a table), so two stand side by side at 390 and a wide page fits as many as `columns` allows.
@@ -318,6 +333,18 @@ bounded form or outcome. The desktop context and task panes are equal; on a phon
 the compact identity remains above the form. Tools stay at the top trailing edge and supporting navigation below
 the vertically centred form. The frame takes no width, gap, class or breakpoint prop. Artwork crop and paint stay
 with the app's asset composition inside `artwork`; no content slot owns the surrounding page layout.
+
+### ProductFrame
+
+`ProductFrame` is a `frame`-tier container that holds a product screen at its design viewport size (`width` and
+`height`, in CSS pixels) and scales the whole block proportionally to fit its host container via `ResizeObserver`
+(capped at 1:1 so it never upscales blurrily). Its viewport reserves the exact `width / height` aspect ratio from
+the first byte so layout never shifts, and Grammar owns its border edge (`--grammar-border-edge`), surface corner
+radius (`--grammar-radius-surface`), elevation shadow (`--grammar-shadow-popover`) and clipping (`overflow: hidden`).
+Optional `title` and `actions` draw a window header bar above the viewport, optional `footer` draws a foot band
+below it, and optional `label` names the region for assistive technology. It accepts no `className`, `style` or
+look props, and resets surface nesting for its inner stage so real Grammar screens render cleanly inside demos and
+showcases.
 
 ### ColorSwatch
 
@@ -574,3 +601,14 @@ A chat with an assistant is the chat extension of the core grammar (`@starci/gra
 The shell is the frame of an app: one shell owns the bar, the navigation and the mobile drawer, and one owner
 scrolls each axis. Every bar control is `control`. The only bottom bar is the `BottomNav` in `WorkspaceShell`
 `compactNavigation` (two to five places); otherwise on a phone the navigation is the drawer.
+
+### CheckList
+
+A check-bullet list (`CheckList`, composite tier) renders a semantic `<ul>`/`<li>` of typed `items`, each led by a required
+round 20px mark disc (`--grammar-tile-item-size`, `--grammar-radius-round`) carrying a Heroicons outline glyph through `Icon`
+(`HeroCheck` for `kind="included"`, the default; `HeroMinus` for `kind="excluded"` — never a Unicode check or dash character).
+Each disc reads its tone's soft ground and soft-foreground ink (`--<tone>-soft` / `--<tone>-soft-foreground`, or `--default` / `--muted`
+for `neutral`), with `accent` as the default for plan and feature lists and meaning tones (`success`, `info`, `warning`, `danger`, `neutral`)
+for factual status lists. `CheckList` accepts no `children` (`NoChildren`), no `className`, no `style` and no look props; it reads
+`SurfaceHostContext` (`useSurfaceHost`) and tightens its item gap automatically when seated inside a `SurfaceCard` (`data-grammar-in-surface`).
+`isLoading` preserves the ready item boxes under a shimmer (`SkeletonPlaceholder`) or draws three shimmer rows when no items are present yet.

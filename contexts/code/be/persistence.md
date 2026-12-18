@@ -81,6 +81,10 @@ counts the registry as a unit of its own, so it never closes a cycle among capab
 Inherited columns count as the entity's own: `starci app db drift` reads them from TypeORM's metadata and `sql-owner` (R86)
 reads an inherited primary key; `entity-extends-base` (R342) refuses an entity that declares a database-set `created_at` or
 `updated_at` (and the generated uuid `id` beside both) itself, and names the base to extend.
+A table of a system schema (`pg_catalog`, `information_schema`) is PostgreSQL's own and no migration makes it: `starci app db drift`
+does not compare an entity whose schema names one, or whose unqualified table PostgreSQL resolves in `pg_catalog` (searched
+before the search_path). A column type the migrated schema qualifies with its schema (`extensions.halfvec`) compares by its
+bare name, the one an entity declares.
 
 ## BE-PERSISTENCE-4 TypeScript holds no SQL text: entities or `callDbFunction`
 

@@ -13,8 +13,10 @@ import { captureGitSync } from "../../shared/git.js"
 import type { VerbContext } from "../../shared/verb.js"
 import { landPaths } from "../../harness/lane-state.js"
 import type { LandDeps } from "./land-direct.js"
-import { laneBatchVerb, readCandidates, runLaneBatch } from "./batch.js"
+import { addBatchWorktree, laneBatchVerb, readCandidates, runLaneBatch } from "./batch.js"
+import type { BatchGate } from "./batch.js"
 import { selectLanes } from "./batch-plan.js"
+import type { LaneCandidate } from "./batch-plan.js"
 
 const gitIn = (cwd: string, ...args: string[]): string => {
     const run = captureGitSync(["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], cwd)
@@ -80,7 +82,8 @@ const commit = (cwd: string, files: Record<string, string>, message: string): vo
 
 const manifest = (version: string): string => `${JSON.stringify({ name: "@t/x", version }, null, 2)}\n`
 
-void test("a batch of three ready lanes, one of them bad: the two good lanes land on dev with one merge commit each and one version step, the bad one is reported and not landed", async (t) => {
+/** A repository with a bare origin on dev, one lane worktree per entry of `lanes` (each pushed, as a green lane gate --push leaves it), and land seams that log. */
+const readyLanes = async (t: { after: (fn: () => void) => void }, lanes: Record<string, Record<string, string>>): Promise<{ readonly origin: string; readonly main: string; readonly dir: string; readonly start: string; readonly ordered: LaneCandidate[]; readonly log: string[]; readonly land: LandDeps }> => {
     const base = scratchState(t, undefined)
     const origin = join(base, "origin.git")
     gitIn(base, "init", "-q", "--bare", "-b", "dev", origin)
@@ -94,12 +97,6 @@ void test("a batch of three ready lanes, one of them bad: the two good lanes lan
     gitIn(main, "push", "-q", "origin", "dev")
     writeFileSync(join(base, "state", ".config", "settings.yaml"), stringify({ schema: "starci/machines", devSync: { laneBatch: { enabled: true }, repos: { [main]: { checkout: join(base, "devcheckout"), afterLand: true } } } }))
     const dir = join(base, "lanes")
-    const changelog = (bullet: string): string => `# Changelog\n\n## 1.0.1\n\n- ${bullet}\n\n## 1.0.0\n\n- first\n`
-    const lanes: Record<string, Record<string, string>> = {
-        a: { "a.txt": "a\n", "packages/x/package.json": manifest("1.0.1"), "packages/x/CHANGELOG.md": changelog("lane a") },
-        b: { "b.txt": "b\n", "packages/x/index.js": "export const b = 1\n", "packages/x/package.json": manifest("1.0.1"), "packages/x/CHANGELOG.md": changelog("lane b") },
-        c: { "bad.txt": "this lane fails its gate in any batch\n" },
-    }
     for (const [lane, files] of Object.entries(lanes)) {
         gitIn(main, "worktree", "add", "-q", "-b", `lane/${lane}`, join(dir, lane), "origin/dev")
         commit(join(dir, lane), files, `lane ${lane}`)
@@ -109,9 +106,9 @@ void test("a batch of three ready lanes, one of them bad: the two good lanes lan
     gitIn(main, "fetch", "-q", "origin")
     const start = gitIn(main, "rev-parse", "origin/dev")
     const { chosen } = selectLanes(await readCandidates(main, dir, "dev"), { max: 10 })
-    assert.deepEqual(chosen.map((lane) => lane.lane).toSorted((left, right) => left.localeCompare(right)), ["a", "b", "c"])
-    const ordered = ["a", "b", "c"].map((name) => chosen.find((lane) => lane.lane === name)).filter((lane) => lane !== undefined)
-    const gated: string[] = []
+    const names = Object.keys(lanes)
+    assert.deepEqual(chosen.map((lane) => lane.lane).toSorted((left, right) => left.localeCompare(right)), names.toSorted((left, right) => left.localeCompare(right)))
+    const ordered = names.map((name) => chosen.find((lane) => lane.lane === name)).filter((lane) => lane !== undefined)
     const log: string[] = []
     const land: LandDeps = {
         recheck: () => Promise.resolve(undefined),
@@ -121,16 +118,32 @@ void test("a batch of three ready lanes, one of them bad: the two good lanes lan
             log.push(`sync ${checkout.endsWith("devcheckout") ? "devcheckout" : checkout}`)
             return Promise.resolve()
         },
-        watchCi: (_root, _dir, _sha, names) => {
-            log.push(`watch ${names.join(",")}`)
+        watchCi: (_root, _dir, _sha, landed) => {
+            log.push(`watch ${landed.join(",")}`)
             return Promise.resolve()
         },
     }
-    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings: { enabled: true, maxLanes: 10, maxParallelGates: 2 }, skipped: [], say: () => undefined }, {
-        gate: (group) => {
-            gated.push(group.branch)
-            return Promise.resolve(existsSync(join(group.worktree, "bad.txt")) ? { verdict: "red", detail: "red: BAD" } : { verdict: "green", detail: "green" })
-        },
+    return { origin, main, dir, start, ordered, log, land }
+}
+
+/** The gate of the specs: red when the group's tree holds bad.txt, green otherwise. */
+const badFileGate = (gated: string[]): BatchGate => (group) => {
+    gated.push(group.branch)
+    return Promise.resolve(existsSync(join(group.worktree, "bad.txt")) ? { verdict: "red", detail: "red: BAD" } : { verdict: "green", detail: "green" })
+}
+
+const settings = { enabled: true, maxLanes: 10, maxParallelGates: 2 }
+
+void test("a batch of three ready lanes, one of them bad: the two good lanes land on dev with one merge commit each and one version step, the bad one is reported and not landed", async (t) => {
+    const changelog = (bullet: string): string => `# Changelog\n\n## 1.0.1\n\n- ${bullet}\n\n## 1.0.0\n\n- first\n`
+    const { origin, main, dir, start, ordered, log, land } = await readyLanes(t, {
+        a: { "a.txt": "a\n", "packages/x/package.json": manifest("1.0.1"), "packages/x/CHANGELOG.md": changelog("lane a") },
+        b: { "b.txt": "b\n", "packages/x/index.js": "export const b = 1\n", "packages/x/package.json": manifest("1.0.1"), "packages/x/CHANGELOG.md": changelog("lane b") },
+        c: { "bad.txt": "this lane fails its gate in any batch\n" },
+    })
+    const gated: string[] = []
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
+        gate: badFileGate(gated),
         land,
         cleanup: () => Promise.resolve({ removed: false, line: "kept: --keep given" }),
     })
@@ -158,4 +171,53 @@ void test("a batch of three ready lanes, one of them bad: the two good lanes lan
     assert.deepEqual(data.bumps, [{ branch: "batch-1-1", bumps: [{ dir: "packages/x", name: "@t/x", from: "1.0.0", to: "1.0.1", merged: "1.0.1" }] }])
     assert.equal(gitIn(main, "worktree", "list").includes("_batch-1"), false, "the batch worktrees are removed")
     assert.equal(existsSync(landPaths(dir).devLock), false)
+})
+
+void test("a red batch of five lanes that halves twice removes each sub-batch worktree once it is done: a red group right after its gate, a landed group right after its landing, never more than three at once", async (t) => {
+    const { main, dir, start, ordered, log, land } = await readyLanes(t, { a: { "a.txt": "a\n" }, b: { "b.txt": "b\n" }, c: { "c.txt": "c\n" }, d: { "d.txt": "d\n" }, e: { "bad.txt": "this lane fails its gate in any batch\n" } })
+    const gated: string[] = []
+    const live = new Set<string>()
+    let most = 0
+    const name = (worktree: string): string => worktree.slice(join(dir, "_").length)
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
+        gate: async (group) => {
+            const verdict = await badFileGate(gated)(group)
+            log.push(`gate ${group.branch} ${verdict.verdict}`)
+            return verdict
+        },
+        land,
+        cleanup: () => Promise.resolve({ removed: false, line: "kept: --keep given" }),
+        worktrees: {
+            add: async (branch) => {
+                const worktree = await addBatchWorktree(main, dir, branch, start)
+                live.add(worktree)
+                most = Math.max(most, live.size)
+                log.push(`add ${branch}`)
+                return worktree
+            },
+            remove: async (worktree) => {
+                const run = await captureTool("git", ["worktree", "remove", "--force", worktree], main)
+                live.delete(worktree)
+                log.push(`remove ${name(worktree)}`)
+                return { removed: run.exitCode === 0, detail: run.stderr }
+            },
+        },
+    })
+    assert.deepEqual(data.lanes.map((lane) => `${lane.lane} ${lane.outcome}${lane.batch === undefined ? "" : ` ${lane.batch}`}`), ["a landed batch-1-1", "b landed batch-1-1", "c landed batch-1-1", "d landed batch-1-2-1", "e red batch-1"])
+    const at = (event: string): number => {
+        const index = log.indexOf(event)
+        assert.notEqual(index, -1, `${event} happened:\n${log.join("\n")}`)
+        return index
+    }
+    const branches = ["batch-1", "batch-1-1", "batch-1-2", "batch-1-2-1", "batch-1-2-2"]
+    for (const branch of branches) assert.equal(log.filter((event) => event === `remove ${branch}`).length, 1, `${branch} removed once`)
+    for (const red of ["batch-1", "batch-1-2", "batch-1-2-2"]) {
+        assert.ok(at(`gate ${red} red`) < at(`remove ${red}`) && at(`remove ${red}`) < at("watch a,b,c"), `${red} is removed after its red gate, before any group lands:\n${log.join("\n")}`)
+    }
+    assert.ok(at("remove batch-1") < at("add batch-1-1") && at("remove batch-1-2") < at("add batch-1-2-1"), "a red parent is gone before its halves are made")
+    assert.ok(at("watch a,b,c") < at("remove batch-1-1") && at("remove batch-1-1") < at("watch d"), "the first green group is removed once it landed, while the second is still to land")
+    assert.ok(at("watch d") < at("remove batch-1-2-1"), "the second green group is removed once it landed")
+    assert.equal(most, 3, `at most three batch worktrees at once, not one per group (${String(branches.length)}):\n${log.join("\n")}`)
+    assert.equal(live.size, 0, "nothing is left for the final sweep")
+    assert.equal(gitIn(main, "worktree", "list").includes("_batch-1"), false)
 })

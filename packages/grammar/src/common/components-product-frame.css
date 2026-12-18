@@ -1,0 +1,101 @@
+/*
+ * ProductFrame: holds a product screen at its design viewport size and scales the whole block proportionally to fit its
+ * host container, with Grammar's own border edge, surface corner radius, elevation shadow and clipping.
+ */
+@layer starci-grammar-common {
+    .starci-core-product-frame {
+        --_product-frame-width: 100%;
+        --_product-frame-height: auto;
+        --_product-frame-aspect: auto;
+        --_product-frame-scale: 1;
+
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        inline-size: 100%;
+        max-inline-size: var(--_product-frame-width);
+        overflow: hidden;
+        border: var(--grammar-border-edge);
+        border-radius: var(--grammar-radius-surface);
+        background: var(--surface);
+        box-shadow: var(--grammar-shadow-popover);
+    }
+
+    .starci-core-product-frame-bar {
+        display: flex;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        min-block-size: var(--starci-core-control-min-size);
+        padding-block: var(--grammar-inset-nested);
+        padding-inline: var(--grammar-inset-card);
+        border-bottom: var(--grammar-separator-edge);
+        background: var(--surface-secondary);
+    }
+
+    .starci-core-product-frame-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+        flex-shrink: 0;
+    }
+
+    .starci-core-product-frame-dot {
+        display: block;
+        inline-size: var(--grammar-bar-md);
+        block-size: var(--grammar-bar-md);
+        border-radius: var(--grammar-radius-round);
+        background: var(--border);
+    }
+
+    .starci-core-product-frame-title {
+        min-width: 0;
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: var(--grammar-type-caption-size);
+        line-height: var(--grammar-type-caption-line);
+        font-weight: var(--grammar-type-caption-weight);
+        color: var(--muted);
+    }
+
+    .starci-core-product-frame-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        flex-shrink: 0;
+        margin-inline-start: auto;
+    }
+
+    .starci-core-product-frame-viewport {
+        position: relative;
+        inline-size: 100%;
+        aspect-ratio: var(--_product-frame-aspect);
+        overflow: hidden;
+        background: var(--background);
+    }
+
+    .starci-core-product-frame-stage {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        inline-size: var(--_product-frame-width);
+        block-size: var(--_product-frame-height);
+        transform: scale(var(--_product-frame-scale));
+        transform-origin: top left;
+    }
+
+    .starci-core-product-frame:dir(rtl) .starci-core-product-frame-stage {
+        transform-origin: top right;
+    }
+
+    .starci-core-product-frame-footer {
+        display: flex;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        padding-block: var(--grammar-inset);
+        padding-inline: var(--grammar-inset-card);
+        border-top: var(--grammar-separator-edge);
+        background: var(--surface);
+    }
+}

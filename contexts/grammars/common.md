@@ -60,6 +60,17 @@ navigation: it takes the app router's `navigate` and `useHref` once and mounts t
 Grammar `href` (a `Link`, a `Button`, a `Page` breadcrumb, a `ListBox` or `Menu` item, a `DataTable` row) navigates inside the app without a reload; the app mounts no router provider of its own. This is
 the only statement of these rules; grammar files and lint cite it.
 
+## ProductFrame
+
+`ProductFrame` (`src/core/frame/ProductFrame`, stylesheet `src/common/components-product-frame.css`) frames a product
+screen at its design viewport dimensions (`width`, `height`) and scales the whole stage proportionally via
+`ResizeObserver` to fit its host (never above 1:1), with Grammar's own surface border (`--grammar-border-edge`),
+surface corner radius (`--grammar-radius-surface`), elevation shadow (`--grammar-shadow-popover`) and clipping.
+Optional `title` and `actions` add a window bar over the viewport, optional `footer` adds a foot band, and optional
+`label` names the region. Its stage opens a fresh surface nesting scope so real Grammar compositions render inside
+demos without triggering card-in-card nesting errors; families inherit the frame automatically through Common's root
+tokens.
+
 ## Fragment
 
 Fragment is the Grammar's one escape hatch: a region that renders no element, only its children (like React's Fragment), where the app
@@ -127,6 +138,7 @@ relationship is a different shape.
 | The lead peer's commit | Peers each have an action and the view recommends one | The recommended card's action is the view's one `primary`, chosen by one guard that picks one item (its `key` or index equal to a value chosen outside the items, CTA-6b); every other peer's action is `border` |
 | The site's request form | A public site page asks the visitor to write in (contact, sign-up, quote) | A card whose one content is the `Form` with its `Button type="submit"`, beside the pitch (CARD-OBJECT case-2); in the console a form stands flat |
 | Single-column form | A step asks for input | `Form`, fields in one column, the status sentence, one commit; secondary ways onward follow as text actions, never a second commit |
+| Check-bullet list | A plan, feature set, rule list or fit/no-fit comparison states included or excluded points | `CheckList` (`<ul>`/`<li>` with a required round 20px Heroicons check or minus disc per item, typed `items` and `tone`, automatically tightening its gap inside a `SurfaceCard` via surface context; never a `Stack` of hand-aligned icons or Unicode ticks) |
 
 ## Playbook shapes
 
@@ -154,7 +166,9 @@ from all three is asked, not invented.
 | One question per screen | Progress from a real count; the prompt as the heading; the answer choices as the control itself (radio group or checkbox group), each choice a full-width row; one commit at the bottom, disabled until a choice exists so nothing moves; the outcome as an Alert in place above the action; an optional explanation in a bottom drawer. A wrong answer is an outcome, never a field error |
 | Result | One card with the display heading, the score and its facts as real labelled values, one commit onward and a quieter way to review; an earned reward announced politely as a toast |
 | Browse and pick | A labelled search field; filters as `Tabs kind="filter"`; a list box when picking is the task, a `Section kind="list"` when rows only report; pagination; pending keeps the list shape |
+| Timed showcase strip | `Tabs` (secondary underline) with `advance={{ every }}` (or per-item `progress` when an external player owns the clock); the active tab's progress line follows automatically and pauses on hover, focus, hidden document, `isPaused`, and reduced motion |
 | Data status of a region | Loading, forbidden, failed and empty (a signed-out viewer never reaches a region: the session gate redirects) render through the product's one status view in that region's place, inside the unchanged surface; the recipe belongs to [code/fe](../code/fe/README.md) |
+| Documentation or long-form reading page | `DocsFrame` with `children` as the article and optional `navigation` (contents rail) and `aside` (on-this-page outline); narrative copy beside a wider media or summary showcase uses `Grid kind="pair" relation="narrative-media"` |
 
 A grammar file lists only the shapes it composes differently.
 

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { existsSync, linkSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path"
-import { parse, stringify } from "yaml"
+import { parse, parseDocument, stringify } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../shared/errors.js"
 import { captureGitSync } from "../shared/git.js"
@@ -338,23 +338,34 @@ const storeSettings = (file: string, content: string, create: boolean): void => 
     }
 }
 
-/** Writes settings.yaml atomically with a header. */
-export const writeMachines = (file: string, doc: MachinesFile): void => {
-    if (file !== machinesFile()) throw new Refusal("MACHINES_INVALID", "machine settings moved during this operation; reload them before writing")
-    const header = "# The machines of this harness host, written by `starci vps add|set|remove` (contexts/harness/host.md \"Machines\").\n# Never pushed: it holds addresses, users, ports and key paths. No secret is ever written here.\n"
-    storeSettings(file, header + stringify(doc), false)
-}
+const SETTINGS_HEADER = "# The machines and dev settings of this harness host (contexts/harness/host.md \"Machines\").\n# Never pushed: it holds addresses, users, ports, key paths and devSync/ciWatch settings. No secret is ever written here.\n"
 
 /**
- * Sets `devSync.local` of settings.yaml to exactly `entries`, preserving `schema`, `host`, `machines`, `ciWatch`, and all other `devSync` keys
- * (an absent file is created). A damaged file refuses MACHINES_INVALID instead of being overwritten.
+ * The one writer of settings.yaml: sets the value at `path` (or deletes it when `value` is undefined) by a round trip of the file's own YAML document,
+ * so every other key, comment and its order stay byte for byte, including keys this build's schema does not know (a newer CLI's `devSync.laneBatch`
+ * read by an older one). It never re-serialises the file from a parsed, typed object, which drops what the schema strips and writes every default.
+ * An absent file is created with the header; a damaged one refuses MACHINES_INVALID and is never overwritten; the result is validated before the
+ * atomic write.
  */
+export const editSettings = (file: string, path: readonly string[], value: unknown): void => {
+    const exists = regular(file, "file")
+    const content = exists ? readFileSync(file, "utf8") : `${SETTINGS_HEADER}schema: ${settingsSchema}\n`
+    if (exists) parseMachines(file, content)
+    const doc = parseDocument(content)
+    if (value === undefined) doc.deleteIn(path)
+    else doc.setIn(path, doc.createNode(value))
+    storeSettings(file, doc.toString({ lineWidth: 0 }), false)
+}
+
+/** Writes one machine of settings.yaml (or forgets it with `undefined`); nothing else of the file changes (editSettings). */
+export const writeMachine = (file: string, name: string, machine: Machine | undefined): void => {
+    if (file !== machinesFile()) throw new Refusal("MACHINES_INVALID", "machine settings moved during this operation; reload them before writing")
+    editSettings(file, ["machines", name], machine)
+}
+
+/** Sets `devSync.local` of settings.yaml to exactly `entries`; nothing else of the file changes (editSettings). */
 export const writeDevSyncLocal = (file: string, entries: readonly string[]): void => {
-    const existing: MachinesFile = regular(file, "file") ? parseMachines(file, readFileSync(file, "utf8")) : { schema: settingsSchema, machines: {} }
-    const devSync = existing.devSync ?? devSyncSchema.parse({})
-    const next: MachinesFile = { ...existing, devSync: { ...devSync, local: [...entries] } }
-    const header = "# The machines and dev settings of this harness host (contexts/harness/host.md \"Machines\").\n# Never pushed: it holds addresses, users, ports, key paths and devSync/ciWatch settings. No secret is ever written here.\n"
-    storeSettings(file, header + stringify(next), false)
+    editSettings(file, ["devSync", "local"], [...entries])
 }
 
 /** Local steps of config init. The result never includes a setting or a machine name. */

@@ -13,6 +13,7 @@
 @import "./components-motion.css";
 @import "./components-interval-chart.css";
 @import "./components-legend.css";
+@import "./components-checklist.css";
 @import "./components-geo-map.css";
 @import "./components-schedule-span.css";
 @import "./components-funnel-chart.css";
@@ -30,7 +31,9 @@
 @import "./components-spacing.css";
 @import "./entry-frame.css";
 @import "./components-site-header.css";
+@import "./components-docs-frame.css";
 @import "./components-mobile.css";
+@import "./components-product-frame.css";
 
 @layer starci-grammar-common {
     .grammar-common-root {
@@ -2101,9 +2104,32 @@
         transform-origin: right center;
     }
 
+    @keyframes starci-core-tab-advance {
+        from {
+            transform: scaleX(0);
+        }
+        to {
+            transform: scaleX(1);
+        }
+    }
+
+    .starci-core-tabs-frame[data-grammar-tabs-advance="true"] .starci-core-tab-progress-fill[data-grammar-tab-advancing="true"] {
+        transition: none;
+        animation: starci-core-tab-advance var(--_tab-advance-duration) var(--grammar-loop-easing) forwards;
+    }
+
+    .starci-core-tabs-frame[data-grammar-tabs-advance="true"][data-grammar-tabs-advance-state="paused"] .starci-core-tab-progress-fill[data-grammar-tab-advancing="true"] {
+        animation-play-state: paused;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .starci-core-tab-progress-fill {
             transition: none;
+        }
+
+        .starci-core-tabs-frame[data-grammar-tabs-advance="true"] .starci-core-tab-progress-fill[data-grammar-tab-advancing="true"] {
+            animation: none;
+            transform: scaleX(1);
         }
     }
 
@@ -5953,6 +5979,14 @@
     @container grammar-relations (min-width: 33.5rem) {
         .starci-core-grid-relations[data-grammar-grid-kind="pair"] > .starci-core-grid-regions {
             grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    /* Narrative copy beside a wider media, demo or summary frame (A19-21): 5/7 tracks from 48rem. */
+    @container grammar-relations (min-width: 48rem) {
+        .starci-core-grid-relations[data-grammar-grid-kind="pair"][data-grammar-grid-relation="narrative-media"] > .starci-core-grid-regions {
+            grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+            align-items: center;
         }
     }
 
