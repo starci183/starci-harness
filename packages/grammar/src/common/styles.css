@@ -150,7 +150,7 @@
         /* The Illustration of a state (EmptyState scope page): 160px, 120px below 48rem. */
         --grammar-illustration-state: 10rem;
         --grammar-illustration-state-compact: 7.5rem;
-        /* The accent corner: the one logical corner a SurfaceCard or MediaFrame names in `accentCorner`. */
+        /* The accent corner: the one logical corner a SurfaceCard names in `accentCorner`. */
         --grammar-accent-corner: 2.5rem;
         min-width: 0;
     }
@@ -1278,43 +1278,6 @@
         border: 0;
     }
 
-    .starci-core-media-frame {
-        display: flex;
-        min-width: 0;
-        margin: 0;
-        flex-direction: column;
-        gap: 0.5rem;
-    }
-
-    .starci-core-media-viewport {
-        position: relative;
-        min-width: 0;
-        overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface-secondary);
-    }
-
-    .starci-core-media-frame[data-grammar-media-aspect="landscape"] .starci-core-media-viewport { aspect-ratio: 16 / 10; }
-    .starci-core-media-frame[data-grammar-media-aspect="portrait"] .starci-core-media-viewport { aspect-ratio: 4 / 5; }
-    .starci-core-media-frame[data-grammar-media-aspect="square"] .starci-core-media-viewport { aspect-ratio: 1; }
-
-    .starci-core-media-viewport > :where(img, picture, video, svg) {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .starci-core-media-frame[data-grammar-media-fit="contain"] .starci-core-media-viewport > :where(img, picture, video, svg) {
-        object-fit: contain;
-    }
-
-    .starci-core-media-frame[data-grammar-media-treatment="plain"] .starci-core-media-viewport {
-        border-color: transparent;
-        background: transparent;
-    }
-
     .starci-core-primary-rail-container {
         container: starci-core-primary-rail / inline-size;
         min-width: 0;
@@ -1764,10 +1727,6 @@
     }
 
     /* The accent corner: one logical corner of a media viewport at the Common accent radius. */
-    .starci-core-media-frame > .starci-core-media-viewport[data-grammar-accent-corner="start-start"] { border-start-start-radius: var(--grammar-accent-corner); }
-    .starci-core-media-frame > .starci-core-media-viewport[data-grammar-accent-corner="start-end"] { border-start-end-radius: var(--grammar-accent-corner); }
-    .starci-core-media-frame > .starci-core-media-viewport[data-grammar-accent-corner="end-start"] { border-end-start-radius: var(--grammar-accent-corner); }
-    .starci-core-media-frame > .starci-core-media-viewport[data-grammar-accent-corner="end-end"] { border-end-end-radius: var(--grammar-accent-corner); }
 
     /*
      * BOUNDARY-6: a card is one object, drawn the same on every ground: the surface, a 1px `--border` edge, the card radius and no
@@ -4008,6 +3967,16 @@
         max-block-size: calc(100dvh - 2 * var(--starci-core-workspace-floating-inset));
         overflow: auto;
         overscroll-behavior: contain;
+    }
+
+    .starci-core-workspace-shell-fullscreen-layer {
+        position: fixed;
+        inset: 0;
+        z-index: var(--z-index-overlay);
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: var(--grammar-inset-card);
+        background: var(--background);
     }
 
     /*

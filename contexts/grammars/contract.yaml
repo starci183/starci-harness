@@ -248,8 +248,9 @@ roles:
     variants:
       variant: { values: [primary, secondary], meaning: { primary: on the canvas, secondary: inside a surface }, chosenBy: context }
       formColumns: { values: [1, 2], meaning: { 2: Grid kind=form rows of two once its own width holds them }, chosenBy: app }
+      formLayout: { values: [stack, inline], meaning: { stack: "vertical column (default)", inline: "single wrapping row (e.g. email + submit)" }, chosenBy: "app on Form" }
     sizes: { steps: [md], default: md }
-    states: [rest, focus-visible, invalid, disabled, read-only, skeleton]
+    states: [rest, focus-visible, invalid, disabled, "Form isDisabled (wraps controls in a disabled fieldset and blocks submit)", read-only, skeleton]
     grammarMayChange: [fill, border, focus treatment]
     dna: [DNA-COMMON-FIELD-MD, DNA-COMMON-FIELD-ONE-LOOK, DNA-COMMON-FIELD-NAME-IS-LABEL, DNA-COMMON-FIELD-ERROR-DESCRIBES, DNA-COMMON-FIELD-ONE-RING, DNA-COMMON-FIELD-ANATOMY-ORDER, DNA-COMMON-FIELD-ROW-CONTROL-LINE, DNA-COMMON-CHOICE-RING, DNA-COMMON-ONE-CONTROL-SIZE, DNA-COMMON-COMPOSER-ONE-LINE]
 
@@ -405,11 +406,12 @@ roles:
     ui: ui/components/image.md
     renderers: [Image]
     vendorParity: []                              # no HeroUI part: a native img in a reserved box
-    slots: ["source: src or staticsKey (exactly one)", "alt (required; empty only for decorative art)", "renditions: src or staticsKey with width or density, and sizes", caption, "zoom: openLabel, closeLabel", "provenance: assetSlot, assetSha256, assetPrompt"]
+    slots: ["source: src (URL or inline data: URI) or staticsKey (exactly one)", "alt (required; empty only for decorative art)", "renditions: src or staticsKey with width or density, and sizes", caption, "zoom: openLabel, closeLabel", "provenance: assetSlot, assetSha256, assetPrompt", "measure: full | compact | reading"]
     variants:
       ratio: { values: ["1:1", "4:3", "3:4", "16:9", "9:16", "21:9", auto], chosenBy: app by image.choose.ratio, default: auto }
       fit: { values: [cover, contain], chosenBy: app by image.choose.fit, default: cover }
-      loading: { values: [lazy, eager], chosenBy: "app: eager for the first screen only", default: lazy }
+      loading: { values: [lazy, eager], chosenBy: "app: eager for the first screen only; inline data: URIs paint synchronously without shimmer", default: lazy }
+      measure: { values: [full, compact, reading], chosenBy: "app on Image: full container width (default), compact spot picture/QR, or reading column figure", default: full }
     sizes: none
     states: [loading (shimmer in the ready box), loaded, "error (a neutral glyph on the plate, the alt kept)", isLoading (the ready box under a shimmer), "zoom open (a lightbox)"]
     grammarMayChange: [plate paint, glyph, radius from the theme token]
@@ -461,7 +463,7 @@ roles:
     ui: ui/components/mascot.md
     renderers: [Mascot]
     vendorParity: []                              # no HeroUI part: Common's Image under a sized box
-    slots: [src, alt, "provenance: assetSlot, assetSha256, assetPrompt (Image and MediaFrame's AssetSlotProps)"]
+    slots: [src, alt, "provenance: assetSlot, assetSha256, assetPrompt (Image's AssetSlotProps)"]
     variants:
       meaning: { values: ["decorative (alt empty, aria-hidden)", "meaningful (a non-empty alt names it)"], chosenBy: app, default: decorative }
       visibility: { values: [wide, always], meaning: { wide: "a hero is absent below 64rem", always: "a hero is kept, as the lg box" }, chosenBy: app, default: wide }
@@ -734,7 +736,7 @@ roles:
     ui: ui/composition.md
     renderers: [WorkspaceShell, TopBar, Sidebar, BottomNav, Page, Grid, SiteHeader, DocsFrame, Footer]
     vendorParity: [drawer, list-box]
-    slots: ["header: identity, navigation, actions", navigation, compactHeader, "compactNavigation: a BottomNav of two to five places, its \"more\" place a bottom Drawer of a Sidebar, flat `more.items` or grouped `more.groups` (ui/components/bottom-nav.md)", primary, floatingLayer, "Sidebar item: label, source, description, trailing, href, badge with badgeLabel, badgeMax and badgeTone (neutral default, accent, success, warning, danger)", "SiteHeader (a public site's header, 0.64.65): label, navigationLabel, brand, entries (links, or menus of columns of items with an optional feature and overview), tools (ghost icon buttons), secondary, primary with shortLabel, phoneMenu words, wideFrom md|lg|xl, position, shrinksOnScroll", "DocsFrame (A19-21): children (primary reading article), optional navigation (leading contents rail), optional aside (trailing on-this-page rail), navigationLabel, asideLabel, label; track layout follows from present rails (`both`, `navigation`, `aside`, `none`)"]
+    slots: ["header: identity, navigation, actions", navigation, compactHeader, "compactNavigation: a BottomNav of two to five places, its \"more\" place a bottom Drawer of a Sidebar, flat `more.items` or grouped `more.groups` (ui/components/bottom-nav.md)", primary, floatingLayer, "fullscreenLayer: full-viewport layer covering the shell (e.g. a fullscreen dock)", "Sidebar item: label, source, description, trailing, href, badge with badgeLabel, badgeMax and badgeTone (neutral default, accent, success, warning, danger)", "SiteHeader (a public site's header, 0.64.65): label, navigationLabel, brand, entries (links, or menus of columns of items with an optional feature and overview), tools (ghost icon buttons), secondary, primary with shortLabel, phoneMenu words, wideFrom md|lg|xl, position, shrinksOnScroll", "DocsFrame (A19-21): children (primary reading article), optional navigation (leading contents rail), optional aside (trailing on-this-page rail), navigationLabel, asideLabel, label; track layout follows from present rails (`both`, `navigation`, `aside`, `none`)"]
     variants:
       viewport: { values: [fixed, flow], chosenBy: app kind (workspace or public site) }
       sidebarPresentation: { values: [rail, drawer], chosenBy: viewport width }
@@ -1212,12 +1214,10 @@ mustKeep:
       owner: ui/presentation.md R3
       followUp: "no story draws a bare Divider in a bounded frame"
     - id: DNA-COMMON-ACCENT-CORNER
-      role: mascot
-      law: The corner a MediaFrame names in accentCorner is drawn at the Common accent radius.
+      role: card
+      law: The corner a SurfaceCard names in accentCorner is drawn at the Common accent radius.
       measure: { kind: style, select: '[data-grammar-accent-corner="end-end"]', metric: border-end-end-radius, op: "=", value: { token: --grammar-accent-corner } }
       owner: grammars/contract.md (Corners are roles)
-    # --- lists
-      followUp: "no story draws a MediaFrame with accentCorner"
     - id: DNA-COMMON-LIST-SEAMS
       role: list
       law: n rows of a list are divided by exactly n-1 seams, or by gap and no seam.

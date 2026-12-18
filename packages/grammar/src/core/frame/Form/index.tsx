@@ -29,6 +29,10 @@ export type FormProps = {
     readonly validationBehavior?: "native" | "aria"
     /** A submit is in flight: the form announces busy and ignores another submit. */
     readonly isPending?: boolean
+    /** The whole form is closed for input: wraps the fields in a disabled fieldset and refuses submit. */
+    readonly isDisabled?: boolean
+    /** How the form's controls are arranged: stacked vertically (default) or in a single wrapping inline row (e.g. email + submit). */
+    readonly layout?: "stack" | "inline"
     /** The values are still arriving: every control in the form draws as the geometry of its ready box, inert, with its label kept (a region's flag is inherited). */
     readonly isLoading?: boolean
 }
@@ -49,12 +53,15 @@ export const Form = ({
     validationErrors,
     validationBehavior = "native",
     isPending = false,
+    isDisabled = false,
+    layout = "stack",
     isLoading: ownLoading,
 }: FormProps) => {
     const isLoading = useIsLoading(ownLoading)
     const errors = validationErrors === undefined
         ? undefined
         : Object.fromEntries(Object.entries(validationErrors).map(([key, value]) => [key, typeof value === "string" ? value : [...value]]))
+    const body = <LoadingScope isLoading={isLoading}>{children}</LoadingScope>
 
     return (
         <HeroForm
@@ -62,7 +69,9 @@ export const Form = ({
             data-component="Form"
             data-contract="FEEDBACK-1 ACTION-1 ACTION-2"
             data-grammar-pending={isPending ? "true" : "false"}
-            data-grammar-field-state={fieldPresentationState({ isPending })}
+            data-grammar-disabled={isDisabled ? "true" : "false"}
+            data-grammar-form-layout={layout}
+            data-grammar-field-state={fieldPresentationState({ isPending, isDisabled })}
             className="starci-core-form"
             validationBehavior={validationBehavior}
             {...(label === undefined ? {} : { "aria-label": label })}
@@ -74,7 +83,7 @@ export const Form = ({
             {...(isLoading ? { "data-grammar-loading-region": "true" } : {})}
             {...(onReset === undefined ? {} : { onReset: () => onReset() })}
             onSubmit={(event: FormEvent<HTMLFormElement>) => {
-                if (isPending) {
+                if (isPending || isDisabled) {
                     event.preventDefault()
                     return
                 }
@@ -83,7 +92,7 @@ export const Form = ({
                 onSubmit(new FormData(event.currentTarget), event)
             }}
         >
-            <LoadingScope isLoading={isLoading}>{children}</LoadingScope>
+            {isDisabled ? <fieldset className="starci-core-form-fieldset" disabled>{body}</fieldset> : body}
         </HeroForm>
     )
 }

@@ -58,7 +58,7 @@ export { Timeline, type TimelineItem, type TimelineProps } from "../core/composi
 export { Footer, type FooterBrandPlacement, type FooterColumns, type FooterLink, type FooterLinkGroup, type FooterLinkTone, type FooterProps } from "../core/composite/Footer/index.js"
 export { TopBar, useTopBarOverflowEntries, type TopBarActionItem, type TopBarCustomButton, type TopBarFit, type TopBarMenu, type TopBarNavigationItem, type TopBarProps, type TopBarSearch } from "../core/composite/TopBar/index.js"
 export { Avatar, avatarInitials, CHANNEL_LOGOS, type AvatarChannel, type AvatarKind, type AvatarMark, type AvatarTone, type AvatarProps, type AvatarShape, type AvatarSize, type AvatarGroupSize } from "../core/leaf/Avatar/index.js"
-export { Image, renditionSrcSet, type AssetSlotProps, type ImageFacts, type ImageLoadState, type ImageProps, type ImageRatio, type ImageRendition, type ImageZoom, type MediaSourceRef } from "../core/leaf/Image/index.js"
+export { Image, renditionSrcSet, type AssetSlotProps, type ImageFacts, type ImageLoadState, type ImageMeasure, type ImageProps, type ImageRatio, type ImageRendition, type ImageZoom, type MediaSourceRef } from "../core/leaf/Image/index.js"
 export { Illustration, type IllustrationCompact, type IllustrationProps, type IllustrationRatio } from "../core/leaf/Illustration/index.js"
 export { StaticsProvider, isStaticsKey, staticsUrl } from "../core/staticsScope.js"
 export { Link, type LinkKind, type LinkProps, type LinkVariant } from "../core/leaf/Link/index.js"

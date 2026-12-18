@@ -1032,6 +1032,21 @@
         gap: var(--grammar-section-gap);
     }
 
+    .starci-core-form[data-grammar-form-layout="inline"] {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-core-form-fieldset {
+        display: contents;
+        min-inline-size: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
     /* --- FileDropzone: a native file input stretched over the drop target --- */
     .starci-core-file-dropzone-target {
         position: relative;
