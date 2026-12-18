@@ -75,7 +75,7 @@ const TimelineMark = ({ mark }: { readonly mark: MarkState }) => (
     <StatusTile tone={TIMELINE_TONE[mark]} state={mark} size="item">
         {mark === "done" ? <HeroCheck aria-hidden="true" className="starci-core-status-glyph" data-grammar-status-glyph="done" />
             : mark === "error" ? <HeroXMark aria-hidden="true" className="starci-core-status-glyph" data-grammar-status-glyph="error" />
-            : <span aria-hidden="true" className="starci-core-timeline-dot" data-grammar-status-glyph={mark} />}
+            : <span aria-hidden="true" className="starci-core-icon-tile-dot" data-grammar-status-glyph={mark} />}
     </StatusTile>
 )
 
