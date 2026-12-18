@@ -1,4 +1,5 @@
-import { existsSync, readdirSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs"
 import { dirname, extname, join, resolve } from "node:path"
 import type { Config } from "jest"
 
@@ -150,21 +151,170 @@ function transform(tsconfig: string | Record<string, unknown>): Record<string, [
 }
 
 /**
- * The runtime dependencies of a back end that ship ECMAScript modules only: jest's CommonJS runtime cannot load them, so their
- * files are compiled to CommonJS like the repository's own (ts-jest with `allowJs`) instead of being skipped as node_modules.
- * `jose` is the Supabase access-token verifier of a back end (be.integrations.supabase), so a spec that imports its guard must load it. `@starci/ai-router`
- * is the AI pool module, `@starci/auth` the sign-in a back end composes in its passport or keycloak integration, `@starci/object-storage` the storage module it registers in its AppModule, `@starci/mail` the mailer of its mail integration, `@starci/bus` and `nats` the event-bus runtime it composes, `@starci/nest-kit` the module
- * definition of every module, `@starci/common` the coded error base every package error and every capability error derives from and `@starci/seed` the data standard's ports and git driver, so a spec that builds the AppModule or throws an error must load them.
+ * The runtime dependencies of a back end that ship ECMAScript modules only (jose, @kubernetes/client-node, openid-client, `@starci/kubernetes`, `@starci/swarm`, ...):
+ * jest's CommonJS runtime cannot load them, so their files are compiled to CommonJS like the repository's own (ts-jest with `allowJs`) instead of being skipped as
+ * node_modules. There is no list to keep: the packages are found from the install, by what each one's own package.json says (`isEsmOnly`), so a new package of ours
+ * or a third party's is compiled the day it is installed.
  */
-const ESM_ONLY_DEPENDENCIES = Object.freeze(["jose", "nats", String.raw`@starci[\\/]ai-router`, String.raw`@starci[\\/]auth`, String.raw`@starci[\\/]object-storage`, String.raw`@starci[\\/]mail`, String.raw`@starci[\\/]bus`, String.raw`@starci[\\/]nest-kit`, String.raw`@starci[\\/]common`, String.raw`@starci[\\/]seed`])
-const ESM_DEPENDENCY_TRANSFORM = String.raw`^.+[\\/]node_modules[\\/](?:${ESM_ONLY_DEPENDENCIES.join("|")})[\\/].+\.js$`
+type PackageManifest = { type?: unknown; main?: unknown; exports?: unknown }
 
-function esmDependencyTransform(): Record<string, [string, Record<string, unknown>]> {
-  return { [ESM_DEPENDENCY_TRANSFORM]: ["ts-jest", { tsconfig: { allowJs: true, module: "commonjs", target: "es2022", esModuleInterop: true }, diagnostics: false }] }
+/** The conditions jest resolves a `require` with, in the order a package lists them (node's rule: the first listed condition that matches wins). */
+const REQUIRE_CONDITIONS = new Set(["require", "node", "default", "node-addons"])
+/** The module kind of a file by its extension; a `.js` file takes the nearest package.json `type` (`undefined` meaning CommonJS). */
+const EXTENSION_KIND: Record<string, "module" | "commonjs"> = { ".mjs": "module", ".cjs": "commonjs", ".json": "commonjs", ".node": "commonjs" }
+
+/** The `type` of the nearest package.json at or above `folder`, up to and including `packageDir`. Read once per folder: `kinds` is the scan's memo. */
+function typeNear(folder: string, packageDir: string, kinds: Map<string, string | undefined>): string | undefined {
+  if (kinds.has(folder)) return kinds.get(folder)
+  const own = folder === packageDir || existsSync(join(folder, "package.json")) ? readManifest(folder)?.type : undefined
+  const kind = typeof own === "string" ? own : folder === packageDir || dirname(folder) === folder ? undefined : typeNear(dirname(folder), packageDir, kinds)
+  kinds.set(folder, kind)
+  return kind
 }
 
-/** node_modules stay untransformed except the ESM-only dependencies above. */
-const TRANSFORM_IGNORE_PATTERNS = Object.freeze([String.raw`[\\/]node_modules[\\/](?!(?:${ESM_ONLY_DEPENDENCIES.join("|")})[\\/])`])
+/** Whether `require()` of the target file gets CommonJS in jest: by its extension (`.mjs` is ESM, `.cjs` CommonJS), a `.js` file by the `type` that governs it. */
+function targetIsCommonJs(target: string, packageDir: string, kinds: Map<string, string | undefined>): boolean {
+  const byExtension = EXTENSION_KIND[extname(target)]
+  if (byExtension !== undefined) return byExtension === "commonjs"
+  return typeNear(dirname(resolve(packageDir, target)), packageDir, kinds) !== "module"
+}
+
+/** Whether a `require` of this `exports` value (or `main`) reaches a CommonJS file: the first matching condition of each object is followed, whatever it is called. */
+function reachesCommonJs(value: unknown, packageDir: string, kinds: Map<string, string | undefined>): boolean {
+  if (typeof value === "string") return targetIsCommonJs(value, packageDir, kinds)
+  if (Array.isArray(value)) return value.some((entry) => reachesCommonJs(entry, packageDir, kinds))
+  if (typeof value !== "object" || value === null) return false
+  for (const [condition, entry] of Object.entries(value)) {
+    if (REQUIRE_CONDITIONS.has(condition) && entry !== null) return reachesCommonJs(entry, packageDir, kinds)
+  }
+  return false
+}
+
+/** Whether a value names a file to load at all (a `types`-only entry does not): a string anywhere under a condition other than `types`. */
+function namesRuntimeFile(value: unknown): boolean {
+  if (typeof value === "string") return !/\.d\.[cm]?ts$/.test(value)
+  if (Array.isArray(value)) return value.some(namesRuntimeFile)
+  if (typeof value !== "object" || value === null) return false
+  return Object.entries(value).some(([condition, entry]) => condition !== "types" && namesRuntimeFile(entry))
+}
+
+/** The entry points of a package, each judged alone: every subpath of `exports`, or `exports` itself when it names conditions or a file, or `main` (`index.js` by default). */
+function entryPointsOf(manifest: PackageManifest): unknown[] {
+  const { exports, main } = manifest
+  if (exports === undefined || exports === null) return [typeof main === "string" ? main : "./index.js"]
+  if (typeof exports === "object" && !Array.isArray(exports) && Object.keys(exports).some((key) => key.startsWith("."))) return Object.values(exports)
+  return [exports]
+}
+
+/**
+ * Whether a package has an entry point jest's CommonJS runtime cannot load, so its files must be compiled: some entry (a subpath of `exports`, or `main`) names a runtime
+ * file and a `require` of it reaches no CommonJS file. Each entry is judged alone, and a CommonJS file is told from an ESM one by its extension (`.mjs`, `.cjs`) or, for
+ * `.js`, by the nearest package.json `type`, whichever condition (`require`, `node`, `default`) or plain string it sits under; an `import`-only subpath makes the package
+ * ESM-only even when `.` has a `require` entry, since compiling a CommonJS file is harmless and loading an ESM one fails.
+ */
+function isEsmOnly(manifest: PackageManifest, packageDir: string, kinds: Map<string, string | undefined> = new Map()): boolean {
+  return entryPointsOf(manifest).some((entry) => namesRuntimeFile(entry) && !reachesCommonJs(entry, packageDir, kinds))
+}
+
+function readManifest(dir: string): PackageManifest | undefined {
+  try {
+    const manifest: unknown = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"))
+    return typeof manifest === "object" && manifest !== null ? manifest : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** The folders of the packages directly in one `node_modules` (a scope folder is opened), as [name, folder]; `.bin` and other dot folders are no package. */
+function packagesIn(modules: string): Array<[string, string]> {
+  const names = readdirSync(modules).filter((entry) => !entry.startsWith("."))
+  return names.flatMap((entry): Array<[string, string]> => {
+    if (!entry.startsWith("@")) return [[entry, join(modules, entry)]]
+    return readdirSync(join(modules, entry)).filter((inner) => !inner.startsWith(".")).map((inner): [string, string] => [`${entry}/${inner}`, join(modules, entry, inner)])
+  })
+}
+
+/** Every ESM-only package name under one `node_modules`, the `node_modules` of each package (a dependency that was not hoisted) included. `seen` holds real paths, so a workspace link that points back cannot loop. */
+function scanModules(modules: string, found: Set<string>, seen: Set<string>): void {
+  const real = realpathSync(modules)
+  if (seen.has(real)) return
+  seen.add(real)
+  const kinds = new Map<string, string | undefined>()
+  for (const [name, folder] of packagesIn(modules)) {
+    const manifest = readManifest(folder)
+    if (manifest !== undefined && isEsmOnly(manifest, folder, kinds)) found.add(name)
+    if (existsSync(join(folder, "node_modules"))) scanModules(join(folder, "node_modules"), found, seen)
+  }
+}
+
+/** The nearest lockfile from `root` upward (the workspace root's when the back end sits in a workspace). */
+function lockfileOf(root: string): string | undefined {
+  for (let dir = resolve(root); ; dir = dirname(dir)) {
+    for (const name of ["package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml"]) if (existsSync(join(dir, name))) return join(dir, name)
+    if (dirname(dir) === dir) return undefined
+  }
+}
+
+/**
+ * The names of the ESM-only packages installed for `root`: those of every `node_modules` from `root` up to the filesystem root (the back end's own and the
+ * workspace root's) and of each package's nested `node_modules`. The scan reads the package.json of every package, so its result is kept in
+ * `node_modules/.cache/starci-jest-preset/esm-<hash>.json`, the hash being that of the folder and the CONTENT of the lockfile: CI and watch mode scan once per install, a changed
+ * lockfile makes a new key, and a repository without a lockfile scans every time. A cache that cannot be read or written is no cache. The names are sorted: one tree gives one config.
+ */
+function installedEsmPackages(root: string): string[] {
+  const lockfile = lockfileOf(root)
+  const modules = join(resolve(root), "node_modules")
+  const cacheFile = lockfile === undefined ? undefined : join(modules, ".cache", "starci-jest-preset", `esm-${createHash("sha256").update(resolve(root)).update(readFileSync(lockfile)).digest("hex").slice(0, 16)}.json`)
+  if (cacheFile !== undefined && existsSync(cacheFile)) {
+    try {
+      const cached: unknown = JSON.parse(readFileSync(cacheFile, "utf8"))
+      if (Array.isArray(cached) && cached.every((name) => typeof name === "string")) return cached as string[]
+    } catch {
+      // an unreadable cache is scanned again below
+    }
+  }
+  const found = new Set<string>()
+  const seen = new Set<string>()
+  for (let dir = resolve(root); ; dir = dirname(dir)) {
+    if (existsSync(join(dir, "node_modules"))) scanModules(join(dir, "node_modules"), found, seen)
+    if (dirname(dir) === dir) break
+  }
+  const names = [...found].sort()
+  if (cacheFile !== undefined) {
+    try {
+      mkdirSync(dirname(cacheFile), { recursive: true })
+      writeFileSync(cacheFile, JSON.stringify(names))
+    } catch {
+      // read-only install: the next start scans again
+    }
+  }
+  return names
+}
+
+/** A package name as a pattern: every regular-expression character escaped, the scope's slash matching both path separators. */
+function packagePattern(name: string): string {
+  return name.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`).replace("/", String.raw`[\\/]`)
+}
+
+/** The one alternation of the dependencies compiled to CommonJS for `root`: every ESM-only package installed (an install with none matches nothing). */
+function esmAlternation(root: string): string {
+  const names = installedEsmPackages(root).map(packagePattern)
+  return names.length === 0 ? "(?!)" : names.join("|")
+}
+
+/** The compiled files: a `.js` or `.mjs` file of an ESM-only package, but not one of a package inside it (that package is judged on its own). */
+function esmDependencyTransform(): Record<string, [string, Record<string, unknown>]> {
+  const pattern = String.raw`^.+[\\/]node_modules[\\/](?:${esmAlternation(process.cwd())})[\\/](?:(?![\\/]?node_modules[\\/]).)+\.m?js$`
+  return { [pattern]: ["ts-jest", { tsconfig: { allowJs: true, module: "commonjs", target: "es2022", esModuleInterop: true }, diagnostics: false }] }
+}
+
+/**
+ * node_modules stay untransformed except the ESM-only dependencies above. A path is judged at its LAST `node_modules` segment (jest skips a file when any
+ * segment matches, so an earlier one must not): `dep/node_modules/nested-esm/x.js` is compiled although `dep` is not ESM-only.
+ */
+function transformIgnorePatterns(root: string): string[] {
+  return [String.raw`[\\/]node_modules[\\/](?!.*[\\/]node_modules[\\/])(?!(?:${esmAlternation(root)})[\\/])`]
+}
 
 /** The unit project transpiles each file independently; helpers stay in tslib, source maps distinguish generated metadata, and type checks run separately. */
 const UNIT_COMPILER_OPTIONS = Object.freeze({ isolatedModules: true, importHelpers: true, sourceMap: true })
@@ -403,7 +553,7 @@ function starciJestConfig(options: StarciJestOptions): StarciJestConfig {
     rootDir: ".",
     roots: ["<rootDir>/src", "<rootDir>/apps"],
     moduleNameMapper: { ...MODULE_NAME_MAPPER },
-    transformIgnorePatterns: [...TRANSFORM_IGNORE_PATTERNS],
+    transformIgnorePatterns: transformIgnorePatterns(root),
   }
   const suite = (displayName: string, suffix: string, runner?: string): StarciJestProject => ({
     ...shared,
