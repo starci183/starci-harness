@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as G from "../common/index.js"
-import { StepDisc } from "../core/leaf/StepDisc/index.js"
+import { IconTile } from "../core/leaf/IconTile/index.js"
 import { StepSequence, type StepSequenceItem } from "../core/composite/StepSequence/index.js"
 import { Matrix, State } from "./fixtures.js"
 
-const meta: Meta = { title: "Leaves/Step disc and sequence" }
+const meta: Meta = { title: "Composites/Step sequence" }
 export default meta
 type Story = StoryObj
 
@@ -67,30 +67,36 @@ const CYCLE_STEPS: ReadonlyArray<StepSequenceItem> = [
     { id: "learn", title: "Update memory", description: "Capture outcomes so the next cycle starts sharper." },
 ]
 
-/** StepDisc on the Grammar tile ramp (`row` 40px, `head` 48px), neutral and focal accent tones, and loading parity. */
-export const DiscSizesAndTones: Story = {
+/** IconTile step arm across the existing place ramp (`item` 20px default, `row` 40px, `head` 48px), neutral and focal accent tones, and loading parity. */
+export const IconTileStepRamp: Story = {
     render: () => (
         <Matrix>
+            <State label="Item size (20px default) neutral and focal accent" direction="row">
+                <IconTile step={1} />
+                <IconTile step={2} />
+                <IconTile step={3} tone="accent" />
+                <IconTile step={12} />
+            </State>
             <State label="Row size (40px) neutral and focal accent" direction="row">
-                <StepDisc step={1} />
-                <StepDisc step={2} />
-                <StepDisc step={3} tone="accent" />
-                <StepDisc step={12} />
-                <StepDisc step={99} />
+                <IconTile step={1} size="row" />
+                <IconTile step={2} size="row" />
+                <IconTile step={3} size="row" tone="accent" />
+                <IconTile step={99} size="row" />
             </State>
             <State label="Head size (48px) neutral and focal accent" direction="row">
-                <StepDisc step={1} size="head" />
-                <StepDisc step={2} size="head" tone="accent" />
-                <StepDisc step={10} size="head" />
+                <IconTile step={1} size="head" />
+                <IconTile step={2} size="head" tone="accent" />
+                <IconTile step={10} size="head" />
             </State>
-            <State label="Loading parity (row and head)" direction="row">
-                <StepDisc step={1} isLoading />
-                <StepDisc step={2} size="head" isLoading />
+            <State label="Loading parity (item, row, head)" direction="row">
+                <IconTile step={1} isLoading />
+                <IconTile step={2} size="row" isLoading />
+                <IconTile step={3} size="head" isLoading />
             </State>
-            <State label="Beside neighbours inside a SurfaceCard" direction="column">
+            <State label="Step IconTile beside neighbours inside a SurfaceCard" direction="column">
                 <G.SurfaceCard>
                     <G.Cluster gap="row" align="center">
-                        <StepDisc step={1} ariaLabel="Step 1" />
+                        <IconTile step={1} size="row" ariaLabel="Step 1" />
                         <G.Stack gap="identity">
                             <G.Heading level={3}>Verify workspace domain</G.Heading>
                             <G.Text tone="muted">Add the TXT record to confirm ownership before inviting external partners.</G.Text>
@@ -102,15 +108,15 @@ export const DiscSizesAndTones: Story = {
     ),
 }
 
-/** Ordered steps in horizontal and vertical orientations. */
+/** Ordered steps in horizontal and vertical orientations (IconTile receives row size via StepHostContext). */
 export const OrderedSequence: Story = {
     render: () => (
         <Matrix>
             <State label="Ordered horizontal sequence" direction="column">
                 <StepSequence label="Workspace onboarding steps" steps={ONBOARDING_STEPS} />
             </State>
-            <State label="Ordered vertical sequence (head disc)" direction="column">
-                <StepSequence label="Vertical onboarding steps" steps={ONBOARDING_STEPS} orientation="vertical" discSize="head" />
+            <State label="Ordered vertical sequence" direction="column">
+                <StepSequence label="Vertical onboarding steps" steps={ONBOARDING_STEPS} orientation="vertical" />
             </State>
         </Matrix>
     ),

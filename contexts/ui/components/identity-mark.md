@@ -30,8 +30,7 @@ One question picks the size: **can the reader press it?** Then one more: **is it
 | **40** `size="row"` (default) | an ICON leading a row the reader presses or selects in a list: it leads something that opens, navigates or is chosen | a navigation row, a list row with its action, a workflow row with its glyph |
 | **20** `size="item"` | a mark that rides ONE line of content the reader only reads, and EVERY number (`step`, a number glyph), pressable or not | a workflow's subject tile inside a sentence or a chip, the steps of a procedure (install, pair, choose a folder), the stages of a run, an order's flow, the requests a file sends, the situations a lab tests, the parts of an open case, conditions, what a lesson teaches, the conditions of a submission; the numbered case heads of an accordion (1-7) |
 
-- A number → 20, always; an icon on a pressable row → 40; read only → 20; page head → 48. Grammar holds it: `IconTile step` reads no `size`, and the
-  markers of `Stepper` and the step mark of a setup checklist or a step disclosure (`StepMark`) are the 20 tile, so no app draws a number at 40.
+- A checklist or inline procedure number defaults to `item` (20); an icon on a pressable row → `row` (40); read only → `item` (20); page head → `head` (48). `IconTile step` defaults to `item` (20) for inline checklists and Stepper/StepMark markers, and accepts the existing place ramp (`item` / `row` / `head`) or `StepHostContext` (used by `StepSequence` at `row`) with `tone="accent"` allowed for focal steps.
 - A numbered step's progress (`IconTile step progress`, the Stepper and the step mark): the current step is its number on the info soft plate, a done
   step the bare check on the success soft plate, an error the bare x on danger soft, and a step not reached yet its number inside the outline circle
   (no plate, no ring inside). A numbered list that is no progress (the lessons of a course) leaves `progress` out: the number on its `tone`'s plate.

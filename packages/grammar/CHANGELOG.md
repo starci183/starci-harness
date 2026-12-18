@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Extended `IconTile` (`step` arm) to honor the existing place ramp (`item` 20 default, `row` 40, `head` 48) and `StepHostContext`, and added `StepSequence` composite for numbered step rows, chains, and cycles (`A19-10` / `M04`).
+
 ## 0.64.88 - 2026-12-18
 
 - Added `SurfaceCard` `kind="spotlight"` and `groundTone` (including `"neutral"`), added `Markdown` `kind?: "note" | "article"` (alongside `measure`), and removed `MarkdownArticle` from public `@starci/grammar` exports (kept strictly internal to `Markdown` and `ext/markdown`) (`A19-15` / `M15`).
@@ -50,9 +54,6 @@ Versioned history starts at beta; earlier history is in git.
 - Wrapped all 9 `@starci/grammar/core/ext/graph` stylesheets in `@layer starci-grammar-ext`, scoped `[data-tile-tone]` under `.starci-graph`, moved `components-spacing.css` and the stray `@layer base` block into Grammar layers, and unified the `@layer` order declaration across `common/styles.css`, `core/theme.css`, and `offset-pop/theme.css`.
 
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
-## 0.65.0 - 2026-12-18
-
-- Added `StepDisc` leaf and `StepSequence` composite for numbered step rows, chains, and loops (`A19-10`).
 
 ## 0.64.81 - 2026-12-18
 

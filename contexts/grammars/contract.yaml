@@ -694,17 +694,15 @@ roles:
 
   - id: step-sequence
     ui: ui/scale.md
-    renderers: [StepDisc, StepSequence]
+    renderers: [StepSequence]
     vendorParity: []
-    slots: ["StepDisc: step (1..99), size (row 40 or head 48 on the tile ramp), tone (neutral or accent for a focal step), ariaLabel, isLoading", "StepSequence: label (required ordered-list landmark name), steps (id, title, description, meta, facts), relation (ordered, chained, cycle), orientation (horizontal, vertical), focalStepId, cycleNote, footerNote, discSize (row or head), isLoading"]
+    slots: ["StepSequence: label (required ordered-list landmark name), steps (id, title, description, meta, facts), relation (ordered, chained, cycle), orientation (horizontal, vertical), focalStepId, cycleNote, footerNote, isLoading; composes IconTile (step arm) via StepHostContext at row size on the existing place ramp (item | row | head)"]
     variants:
-      size: { values: [row, head], default: row, chosenBy: "app from the tile size ramp (row 40 beside a step row or card, head 48 beside a section head)", applies: StepDisc }
-      tone: { values: [neutral, accent], default: neutral, chosenBy: "app from the fact: accent only for the focal step of a sequence", applies: StepDisc }
       relation: { values: [ordered, chained, cycle], default: ordered, chosenBy: "app from the fact about the sequence: independent ordered steps, chained stages linked in order, or a repeating cycle where the last step feeds back into the first", applies: StepSequence }
       orientation: { values: [horizontal, vertical], default: horizontal, chosenBy: "app from reading axis on wide viewports; stacks automatically on narrow viewports", applies: StepSequence }
-    sizes: "StepDisc uses --grammar-tile-row-size (40px) and --grammar-tile-head-size (48px) with --grammar-radius-round; StepSequence uses Common spacing roles and stacks to one column below 48rem"
+    sizes: "StepSequence composes IconTile (step arm) at --grammar-tile-row-size (40px) via StepHostContext with --grammar-radius-round; StepSequence uses Common spacing roles and stacks to one column below 48rem"
     states: [ready, focal step marked with accent tone and border, chained connectors, cycle return closure, loading with skeleton parity]
-    grammarMayChange: [disc and card paint through HeroUI semantic tokens]
+    grammarMayChange: [tile and card paint through HeroUI semantic tokens]
     dna: []
 
   - id: shell

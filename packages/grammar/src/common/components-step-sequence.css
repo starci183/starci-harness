@@ -1,42 +1,8 @@
 /*
- * Common anatomy for StepDisc (leaf) and StepSequence (composite).
- * StepDisc uses the Grammar tile size ramp (--grammar-tile-row-size 40px, --grammar-tile-head-size 48px),
- * round radius (--grammar-radius-round), and HeroUI semantic tokens only.
+ * Common anatomy for StepSequence (composite).
+ * Composes IconTile (step arm) via StepHostContext; uses Common spacing roles and HeroUI semantic tokens only.
  */
 @layer starci-grammar-common {
-    .starci-core-step-disc {
-        box-sizing: border-box;
-        display: inline-flex;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        inline-size: var(--grammar-tile-row-size);
-        block-size: var(--grammar-tile-row-size);
-        border-radius: var(--grammar-radius-round);
-        background: var(--default);
-        color: var(--default-foreground);
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-medium);
-        line-height: var(--grammar-leading-md);
-        font-variant-numeric: tabular-nums;
-    }
-
-    .starci-core-step-disc[data-size="head"] {
-        inline-size: var(--grammar-tile-head-size);
-        block-size: var(--grammar-tile-head-size);
-        font-size: var(--grammar-text-lg);
-    }
-
-    .starci-core-step-disc[data-tone="accent"] {
-        background: var(--accent-soft);
-        color: var(--accent-soft-foreground);
-    }
-
-    .starci-core-step-disc[data-loading="true"] {
-        background: var(--surface-secondary);
-        color: transparent;
-    }
-
     .starci-core-step-sequence {
         box-sizing: border-box;
         display: flex;
