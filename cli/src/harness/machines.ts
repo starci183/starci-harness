@@ -95,6 +95,20 @@ export const devSyncSchema = z.object({
             }),
         )
         .default({}),
+    /**
+     * Batch landing (`starci lane batch`, core/lane/batch.ts): the lanes that passed their own gate merged into one batch branch, bumped once, gated once and
+     * landed together, a red batch halved until the failing lanes are isolated. Off unless `enabled: true`: a missing key is off, and `lane gate` never reads it.
+     * Optional, never defaulted, so a file without it parses, prints and is rewritten exactly as before.
+     */
+    laneBatch: z
+        .object({
+            enabled: z.boolean().default(false),
+            /** The most ready lanes one batch takes (default 10). */
+            maxLanes: z.number().int().min(1).default(10),
+            /** The most gates of one batch run at once while it halves a red batch (default 2). */
+            maxParallelGates: z.number().int().min(1).default(2),
+        })
+        .optional(),
 })
 
 export const ciWatchSchema = z.object({
@@ -250,6 +264,18 @@ export const devSyncForRepo = (settings: DevSyncSettings, repo: string): DevSync
     const own = entries.find(([key]) => repoKey(key) === repoKey(repo))?.[1]
     if (own === undefined) return { ...settings, afterLand: false, checkout: undefined }
     return { ...settings, afterLand: own.afterLand, landInto: own.landInto ?? settings.landInto, checkout: own.checkout, env: own.env ?? settings.env, debounceSeconds: own.debounceSeconds ?? settings.debounceSeconds, processes: own.processes ?? settings.processes }
+}
+
+/** The batch landing settings of this machine, resolved: `devSync.laneBatch` with its defaults, off when the key is missing. Pure. */
+export interface LaneBatchSettings {
+    readonly enabled: boolean
+    readonly maxLanes: number
+    readonly maxParallelGates: number
+}
+
+export const laneBatchOf = (settings: DevSyncSettings): LaneBatchSettings => {
+    const own = settings.laneBatch
+    return { enabled: own?.enabled === true, maxLanes: own?.maxLanes ?? 10, maxParallelGates: own?.maxParallelGates ?? 2 }
 }
 
 /**

@@ -140,6 +140,10 @@ One verb gates and lands (PROJECT-BRANCH-2):
 
 `starci lane status` prints the dev lock, each lane's landing status and the lanes an integration branch holds that dev lacks.
 
+Many ready lanes may land together instead, as one batch: `starci lane batch --push --land` merges them into one branch (one merge commit per lane), bumps
+each changed package once, gates once and halves a red batch until the failing lanes are isolated. It is off unless `devSync.laneBatch.enabled` of the
+machine's settings is true, and `lane gate` is the same either way ([../project/cicd.md](../project/cicd.md) "Batch landing").
+
 ### Landing into an integration branch
 
 The owner's rule, in his words:
