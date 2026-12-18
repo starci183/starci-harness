@@ -33,6 +33,7 @@ export { BrandMark, type BrandMarkName, type BrandMarkProps } from "../core/leaf
 export { SocialSignIn, type SocialSignInProps, type SocialSignInProvider } from "../core/composite/SocialSignIn/index.js"
 export { AddChip, type AddChipProps } from "../core/leaf/AddChip/index.js"
 export { MetaFacts, type MetaFact, type MetaFactAvatar, type MetaFactLead, type MetaFactsProps } from "../core/composite/MetaFacts/index.js"
+export { CheckList, type CheckListItem, type CheckListItemKind, type CheckListProps, type CheckListTone } from "../core/composite/CheckList/index.js"
 export { MediaFrame, type MediaFrameProps } from "../core/leaf/MediaFrame/index.js"
 export { MediaGrid, type FileKind, type MediaGridLayout, type MediaGridProps, type MediaItem, type MediaItemSource } from "../core/composite/MediaGrid/index.js"
 export { FILE_GLYPHS } from "../core/fileGlyph.js"

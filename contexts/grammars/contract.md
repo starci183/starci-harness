@@ -571,3 +571,14 @@ A chat with an assistant is the chat extension of the core grammar (`@starci/gra
 The shell is the frame of an app: one shell owns the bar, the navigation and the mobile drawer, and one owner
 scrolls each axis. Every bar control is `control`. The only bottom bar is the `BottomNav` in `WorkspaceShell`
 `compactNavigation` (two to five places); otherwise on a phone the navigation is the drawer.
+
+### CheckList
+
+A check-bullet list (`CheckList`, composite tier) renders a semantic `<ul>`/`<li>` of typed `items`, each led by a required
+round 20px mark disc (`--grammar-tile-item-size`, `--grammar-radius-round`) carrying a Heroicons outline glyph through `Icon`
+(`HeroCheck` for `kind="included"`, the default; `HeroMinus` for `kind="excluded"` — never a Unicode check or dash character).
+Each disc reads its tone's soft ground and soft-foreground ink (`--<tone>-soft` / `--<tone>-soft-foreground`, or `--default` / `--muted`
+for `neutral`), with `accent` as the default for plan and feature lists and meaning tones (`success`, `info`, `warning`, `danger`, `neutral`)
+for factual status lists. `CheckList` accepts no `children` (`NoChildren`), no `className`, no `style` and no look props; it reads
+`SurfaceHostContext` (`useSurfaceHost`) and tightens its item gap automatically when seated inside a `SurfaceCard` (`data-grammar-in-surface`).
+`isLoading` preserves the ready item boxes under a shimmer (`SkeletonPlaceholder`) or draws three shimmer rows when no items are present yet.
