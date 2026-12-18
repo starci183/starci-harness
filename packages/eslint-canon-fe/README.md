@@ -67,6 +67,10 @@ written where they are exported, never inferred from a body or from other files;
 which annotation to add. It reads the classifier the lint result cache reads (`declarationSurface`, the bundled
 `runtime/scripts/lib/declaration-surface.mjs`), so it reports exactly the files the cache counts as open.
 
+[Imports first](../../contexts/code/shared/imports.md) (R462, SHARED-IMPORTS-4) is `imports-first` (`HFS_IMPORTS_FIRST`): every import
+of a module comes before its other statements, after the directive prologue only; its fix moves the imports up and never moves
+another statement.
+
 `projectGraph` and `projectGraphSnapshot` are the cache's two readers of the project graph the graph rules share: the first builds it
 afresh, the second answers from the graph the process has already built, which is how the ESLint child hands its graph to the cache.
 

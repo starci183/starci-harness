@@ -3,13 +3,6 @@ import { projectFixture } from "../../eslint-canon-be/fixtures/project/tester.ts
 import { rules } from "./project-graph.ts"
 import { canonTester } from "../fixtures/typed/tester.ts"
 import type { Rule } from "./lib/rule.ts"
-
-/** The rule project-graph publishes as `name`; a missing one fails the run. */
-const ruleOf = (name: string): Rule => {
-  const rule = rules[name]
-  if (rule === undefined) throw new Error(`project-graph publishes no ${name}`)
-  return rule
-}
 import { rules as boundaryRules } from "./client-boundary.ts"
 import { rules as drawingRules } from "./drawing.ts"
 import { rules as propsRules } from "./props-and-slots.ts"
@@ -17,6 +10,13 @@ import { rules as splitRules } from "./the-split.ts"
 import { rules as loadingRules } from "./loading.ts"
 import { navigationFromIntl, noNullSuspenseFallback } from "./next-conventions.ts"
 import { overlayHostFiles } from "../fixtures/overlay-host-files.ts"
+
+/** The rule project-graph publishes as `name`; a missing one fails the run. */
+const ruleOf = (name: string): Rule => {
+  const rule = rules[name]
+  if (rule === undefined) throw new Error(`project-graph publishes no ${name}`)
+  return rule
+}
 
 const overlay = "apps/web/src/features/overlays/ItemsOverlay/index.tsx"
 const block = "apps/web/src/components/blocks/ItemBlock/index.tsx"

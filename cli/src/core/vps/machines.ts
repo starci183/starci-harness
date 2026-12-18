@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { parse } from "yaml"
 import { applyRoles, applySetting, loadHostRoles, machineServices } from "../../harness/host-roles.js"
 import type { HostRoles } from "../../harness/host-roles.js"
-import { allMachines, importedFields, keyPath, LOCAL, MACHINE_NAME, machineNamed, machineSealedFile, readMachines, siteOf, writeMachines } from "../../harness/machines.js"
+import { allMachines, importedFields, keyPath, LOCAL, MACHINE_NAME, machineNamed, machineSealedFile, readMachines, siteOf, writeMachine } from "../../harness/machines.js"
 import type { Machine, MachinesRead } from "../../harness/machines.js"
 import { inventoryDir, loadVpsPolicy, locateFleetOps } from "../../harness/vps/policy.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
@@ -87,8 +87,7 @@ const loginOf = (flags: LoginFlags): Partial<Machine> => {
 
 /** Writes one machine of settings.yaml, the file's other machines kept; the entry is validated by reading the file back. */
 const putMachine = (read: MachinesRead, name: string, machine: Machine): void => {
-    writeMachines(read.file, { ...read.doc, machines: { ...read.doc.machines, [name]: machine } })
-    readMachines(read.file)
+    writeMachine(read.file, name, machine)
 }
 
 /** What `vps add` with --roles (or --import) registers. */
@@ -156,8 +155,7 @@ export const vpsRemoveVerb = defineVerb({
         if (flags.name === LOCAL) throw new Refusal("HOST_MACHINE_LOCAL", "local is this harness host and always present; `starci vps set local --roles ...` changes its roles")
         const read = readMachines()
         if (read.doc.machines[flags.name] === undefined) throw new Refusal("HOST_MACHINE_UNKNOWN", `no machine ${flags.name} in ${read.file}`)
-        const rest = Object.fromEntries(Object.entries(read.doc.machines).filter(([name]) => name !== flags.name))
-        writeMachines(read.file, { ...read.doc, machines: rest })
+        writeMachine(read.file, flags.name, undefined)
         return Promise.resolve({ data: { removed: flags.name, file: read.file }, message: `removed ${flags.name} from ${read.file}; the server and its sealed files are untouched` })
     },
 })
