@@ -3,7 +3,7 @@ import * as G from '../common/index.js';
 import { Matrix, State, placeholderImage } from './fixtures.js';
 
 /**
- * SurfaceCard (`kind="spotlight"`, `groundTone` on body/spotlight) and Markdown / MarkdownArticle (`kind="article"` vs `"note"`).
+ * SurfaceCard (`kind="spotlight"`, `groundTone` on body/spotlight) and Markdown (`kind="article"` vs `"note"`).
  * Renders in both Core and Offset Pop families, light and dark via the Storybook toolbar.
  */
 const meta: Meta = { title: 'Surfaces & Reading/Spotlight Card & Article Markdown', parameters: { layout: 'padded' } };

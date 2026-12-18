@@ -2375,7 +2375,7 @@ mustKeep:
       owner: grammars/contract.md
     - id: DNA-COMMON-MARKDOWN-ARTICLE-READING-SCALE
       role: page
-      law: "A long-form published Markdown or MarkdownArticle (kind='article') reads Grammar's reading type ramp (--grammar-type-reading-body-size and --grammar-type-reading-title-size for h2) with no app-side `!` override."
+      law: "A long-form published Markdown (kind='article') reads Grammar's reading type ramp (--grammar-type-reading-body-size and --grammar-type-reading-title-size for h2) with no app-side `!` override."
       measure: { kind: style, select: '.starci-core-markdown-article[data-grammar-markdown-kind="article"]', checks: [{ metric: font-size, op: "=", value: { token: --grammar-type-reading-body-size } }, { metric: line-height, op: "=", value: { token: --grammar-type-reading-body-line } }] }
       owner: grammars/contract.md
   core:

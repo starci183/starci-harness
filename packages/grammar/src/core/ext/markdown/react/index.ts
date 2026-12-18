@@ -12,7 +12,6 @@ import {
     Heading,
     Image,
     Link,
-    MarkdownArticle,
     MarkdownTableFrame,
     Skeleton,
     Stack,
@@ -20,6 +19,7 @@ import {
     Terminal,
     Text,
 } from "../../../index.js"
+import { MarkdownArticle } from "../../../frame/MarkdownArticle/index.js"
 import { createElement as h, Fragment, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react"
 import { compareSegments } from "../compare.js"
 import { parse, plainText } from "../parse.js"

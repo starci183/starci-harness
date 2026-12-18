@@ -63,13 +63,16 @@ export type MarkdownTerm = {
     readonly term: string
 }
 
+/** Whether the Markdown content is a short console `"note"` (default) or a long-form published `"article"`. */
+export type MarkdownKind = MarkdownArticleKind
+
 export type MarkdownProps = NoChildren & {
     /** The markdown (CommonMark with GitHub tables, task lists, strikethrough, autolinks and footnotes). Raw HTML is never rendered. */
     readonly source: string
     /** The line length of the frame; `reading` by default. */
     readonly measure?: "reading" | "compact"
     /** Whether the content is a short console `"note"` (default) or a long-form published `"article"`. */
-    readonly kind?: MarkdownArticleKind
+    readonly kind?: MarkdownKind
     /** Accessible name of the whole document, when it is worth naming. */
     readonly ariaLabel?: string
     readonly labels?: MarkdownLabels

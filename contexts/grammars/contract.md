@@ -639,7 +639,7 @@ for factual status lists. `CheckList` accepts no `children` (`NoChildren`), no `
 
 ### Markdown
 
-`Markdown` and `MarkdownArticle` take a content-kind fact prop `kind`: `"note"` (the default, for console notes, comments and
+`Markdown` takes a content-kind fact prop `kind`: `"note"` (the default, for console notes, comments and
 inline documents on the 14px UI text step with 14px `h2`–`h4`) or `"article"` (for standalone long-form published articles,
 guides and help docs, which read Grammar's reading type ramp `--grammar-type-reading-body-*` and `--grammar-type-reading-title-*`
 and render paragraphs with `Text role="reading.body"` so no app overrides Markdown styles with `!` utilities).
