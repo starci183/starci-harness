@@ -16,6 +16,7 @@ import { OUTSIDE_THE_SCAN_FILES } from "#runtime/scripts/lib/sonar-syntax-rules.
 import { sonarWayRules, sonarWayTestRules } from "#runtime/scripts/lib/sonar-way.mjs"
 import { eslintPlugin } from "./eslint-boundary.ts"
 import { isHfsView } from "./hfs.ts"
+import { feParserOptions } from "./parser-options.ts"
 import type { Rules } from "./rule.ts"
 import { PACKAGE_IGNORED, PACKAGE_SOURCE_FILES, PACKAGE_SPEC_FILES, SOURCE_FILES, TEST_SCOPE_BLOCK, linterOptions, scopeToPackages } from "@starci/eslint-grammar-common/lib/config-scope.mjs"
 
@@ -105,7 +106,7 @@ export const buildFeConfig = ({ hfs, plugin, source, reactHooks, tsPlugin, sonar
         parser: tsParser,
         ecmaVersion: "latest",
         sourceType: "module",
-        parserOptions: { projectService: true, tsconfigRootDir: hfs.repoRoot, ecmaFeatures: { jsx: true } },
+        parserOptions: feParserOptions(hfs.repoRoot),
       },
       linterOptions: { ...linterOptions },
       plugins: { "starci-fe": eslintPlugin(plugin), "react-hooks": reactHooks, "@typescript-eslint": tsPlugin },
@@ -177,7 +178,7 @@ export const buildPlainSourceConfig = ({ root, plugin, hooks, reactHooks, tsPlug
         parser: tsParser,
         ecmaVersion: "latest",
         sourceType: "module",
-        parserOptions: { projectService: true, tsconfigRootDir: root, ecmaFeatures: { jsx: true } },
+        parserOptions: feParserOptions(root),
       },
       linterOptions: { ...linterOptions },
       plugins: { "starci-fe": eslintPlugin(plugin), "react-hooks": reactHooks, "@typescript-eslint": tsPlugin },

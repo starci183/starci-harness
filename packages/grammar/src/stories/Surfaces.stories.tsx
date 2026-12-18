@@ -67,9 +67,13 @@ export const FloatingCard: Story = {
   render: (_, { globals }) => (
     <Matrix>
       {(['light', 'dark'] as const).map((theme) => (
-        <G.GrammarRoot key={theme} {...familyScope(globals)} data-story-dna-theme={theme} style={{ padding: '1.5rem', background: 'var(--background, Canvas)' }}>
-          <FloatingCardPage />
+        <div key={theme} data-story-dna-theme={theme}>
+        <G.GrammarRoot {...familyScope(globals)}>
+          <div style={{ padding: '1.5rem', background: 'var(--background, Canvas)' }}>
+            <FloatingCardPage />
+          </div>
         </G.GrammarRoot>
+        </div>
       ))}
     </Matrix>
   ),
@@ -106,11 +110,15 @@ export const SurfaceCard: Story = {
 export const AccentCorner: Story = {
   render: (_, { globals }) => (
     <Matrix maxWidth={720}>
-      <G.GrammarRoot {...familyScope(globals)} data-story-accent-corner="true" style={{ padding: '1.5rem' }}>
+      <div data-story-accent-corner="true">
+      <G.GrammarRoot {...familyScope(globals)}>
+        <div style={{ padding: '1.5rem' }}>
         <State label="media frame, accentCorner start-end" direction="column">
           <G.MediaFrame accentCorner="start-end" assetSlot="story.accent-corner" aspect="square" media={<img alt="" src={turtleUrl} />} />
         </State>
+        </div>
       </G.GrammarRoot>
+      </div>
     </Matrix>
   ),
 };

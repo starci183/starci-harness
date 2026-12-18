@@ -2,7 +2,6 @@
 
 import { Button as HeroButton } from "@heroui/react"
 import type { ReactNode } from "react"
-import { navigationClassName } from "./navigationClassNames.js"
 
 export type PlainPressableShape = "rounded" | "circle"
 
@@ -22,7 +21,6 @@ export type PlainPressableProps = {
     readonly shape?: PlainPressableShape
     /** `control`: the press target is the one control size, at least 40 on both axes, its content centred (DNA-COMMON-ONE-CONTROL-SIZE). */
     readonly size?: "control"
-    readonly className?: string
 }
 
 /*
@@ -37,13 +35,13 @@ export type PlainPressableProps = {
  * Contract: A11Y-2 (a named control), FOCUS-1 (a visible ring), MOTION-2 (reduced motion removes the zoom, never the control).
  */
 /** Exported from `@starci/grammar/common` (outside the tier ladder, not a registry component) so an app can wrap its own content as a DropdownMenu or Popover trigger; IdentityLockup and AvatarButton use it too. */
-export const PlainPressable = ({ children, "aria-label": ariaLabel, "aria-describedby": describedBy, "aria-expanded": expanded, onPress, isDisabled = false, shape = "rounded", size, className }: PlainPressableProps) => (
+export const PlainPressable = ({ children, "aria-label": ariaLabel, "aria-describedby": describedBy, "aria-expanded": expanded, onPress, isDisabled = false, shape = "rounded", size }: PlainPressableProps) => (
     <HeroButton
         data-component="PlainPressable"
         data-contract="A11Y-2 FOCUS-1 MOTION-2"
         data-grammar-pressable-shape={shape}
         data-grammar-control-size={size}
-        className={navigationClassName("starci-core-plain-pressable", className)}
+        className="starci-core-plain-pressable"
         type="button"
         isDisabled={isDisabled}
         {...(ariaLabel === undefined ? {} : { "aria-label": ariaLabel })}

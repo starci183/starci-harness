@@ -13,7 +13,8 @@ import {
     useMemo,
     useRef,
     useState,
-    type ComponentPropsWithoutRef,
+    type AriaAttributes,
+    type AriaRole,
     type CSSProperties,
     type ReactElement,
     type ReactNode,
@@ -288,7 +289,12 @@ export const Pane = (props: PaneProps) => {
         : <section {...shared} aria-label={label}>{content}</section>
 }
 
-export type PaneGridProps = Omit<ComponentPropsWithoutRef<"section">, "aria-label" | "children" | "className"> & {
+export type PaneGridProps = Omit<AriaAttributes, "aria-label"> & {
+    readonly id?: string
+    readonly role?: AriaRole
+    readonly lang?: string
+    readonly dir?: "ltr" | "rtl" | "auto"
+    readonly "data-testid"?: string
     /** Accessible name for the whole grid landmark. */
     readonly label: string
     /**

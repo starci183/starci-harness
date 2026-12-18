@@ -711,7 +711,8 @@ export const StepperOnTheCard: Story = {
   render: (_args, { globals }) => (
     <Matrix maxWidth={720}>
       {THEMES.map((theme) => (
-        <G.GrammarRoot key={theme} {...familyScope(globals)} style={{ padding: '1rem', background: 'var(--background, Canvas)' }}>
+        <G.GrammarRoot key={theme} {...familyScope(globals)}>
+          <div style={{ padding: '1rem', background: 'var(--background, Canvas)' }}>
           <State label={theme} direction="column">
             <div data-story-card={theme}>
               <G.SurfaceCard ariaLabel={`Onboarding on ${theme}`}>
@@ -719,6 +720,7 @@ export const StepperOnTheCard: Story = {
               </G.SurfaceCard>
             </div>
           </State>
+          </div>
         </G.GrammarRoot>
       ))}
     </Matrix>

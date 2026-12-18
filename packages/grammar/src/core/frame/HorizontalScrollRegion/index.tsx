@@ -1,6 +1,6 @@
 "use client"
 
-import { forwardRef, type ComponentProps, type ReactNode } from "react"
+import { forwardRef, type AriaAttributes, type AriaRole, type ReactNode } from "react"
 import { cn } from "@heroui/react"
 import { HorizontalScrollFrame } from "../../HorizontalScrollFrame.js"
 import { scrollRegionFocusProps } from "../VerticalScrollRegion/index.js"
@@ -15,8 +15,14 @@ import { scrollRegionFocusProps } from "../VerticalScrollRegion/index.js"
  */
 export type HorizontalScrollRegionOverflow = "always" | "needed"
 
-export type HorizontalScrollRegionProps = Omit<ComponentProps<"div">, "children" | "className"> & {
+export type HorizontalScrollRegionProps = AriaAttributes & {
     readonly children: ReactNode
+    readonly id?: string
+    readonly role?: AriaRole
+    readonly lang?: string
+    readonly dir?: "ltr" | "rtl" | "auto"
+    readonly tabIndex?: number
+    readonly "data-testid"?: string
     /** Uses the ScrollShadow-owned no-chrome treatment while retaining horizontal reachability. */
     readonly hideScrollBar?: boolean
     /** The region's own overflow answer; the stamp and the render both follow it. */
@@ -47,12 +53,12 @@ export const HorizontalScrollRegionPart = forwardRef<HTMLDivElement, HorizontalS
             carets={carets}
             scrollPreviousLabel={scrollPreviousLabel}
             scrollNextLabel={scrollNextLabel}
-            data-component="HorizontalScrollRegion"
-            data-tier="frame"
             {...regionProps}
             {...scrollRegionFocusProps(regionProps, isFocusable)}
             ref={ref}
             className={cn("starci-core-horizontal-scroll-region", className)}
+            data-component="HorizontalScrollRegion"
+            data-tier="frame"
             data-contract={contract}
             data-grammar-overflow={overflow}
             hideScrollBar={hideScrollBar}
