@@ -302,10 +302,10 @@ function esmAlternation(root: string): string {
   return names.length === 0 ? "(?!)" : names.join("|")
 }
 
-/** The compiled files: a `.js` or `.mjs` file of an ESM-only package, but not one of a package inside it (that package is judged on its own). */
+/** The compiled files (`import.meta` is rewritten, import-meta.ts): a `.js` or `.mjs` file of an ESM-only package, but not one of a package inside it (that package is judged on its own). */
 function esmDependencyTransform(): Record<string, [string, Record<string, unknown>]> {
   const pattern = String.raw`^.+[\\/]node_modules[\\/](?:${esmAlternation(process.cwd())})[\\/](?:(?![\\/]?node_modules[\\/]).)+\.m?js$`
-  return { [pattern]: ["ts-jest", { tsconfig: { allowJs: true, module: "commonjs", target: "es2022", esModuleInterop: true }, diagnostics: false }] }
+  return { [pattern]: [require.resolve("./import-meta.js"), { tsconfig: { allowJs: true, module: "commonjs", target: "es2022", esModuleInterop: true }, diagnostics: false }] }
 }
 
 /**
