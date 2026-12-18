@@ -1,7 +1,7 @@
 /*
- * @starci/grammar/core/ext/markdown composes Grammar core components for prose and chrome, and adds the extension-specific styles:
- * the Shiki colours mapped onto the Grammar's code palette (common/tones-code.css, never a status tone or the brand), its own code-block line grid (gutter, highlighted line, diff row; overlaps CodeBlock until converged), the compare's
- * two columns, the highlight marks, and the mermaid figure (the one Grammar Fragment). Every colour is a Grammar token, unmixed.
+ * @starci/grammar/core/ext/markdown draws every element with Grammar core components and their CSS (including CodeBlock for fenced code and
+ * diff blocks). This sheet holds only what Grammar core has no part for: the Shiki token bindings mapped onto Grammar's code palette
+ * (common/tones-code.css), the compare two-column grid, reader highlight marks/notes, and the mermaid figure. Every colour is a Grammar token.
  * Import it after the Grammar's styles.
  */
 @layer starci-markdown {
@@ -24,48 +24,6 @@
         flex-direction: column;
         gap: var(--grammar-row-gap);
     }
-
-    .starci-md-visually-hidden {
-        position: absolute;
-        inline-size: 1px;
-        block-size: 1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
-
-    /* ---------------------------------------------------------------- the line grid of a code block and a diff */
-    .starci-md-pre code {
-        display: grid;
-        min-inline-size: max-content;
-        white-space: pre;
-    }
-
-    .starci-md-line {
-        display: grid;
-        grid-template-columns: 2.5rem 1fr;
-    }
-
-    .starci-md-pre[data-kind="diff"] .starci-md-line {
-        grid-template-columns: 1.5rem 1fr;
-    }
-
-    .starci-md-gutter {
-        padding-inline-end: var(--grammar-inline-gap);
-        color: var(--grammar-code-gutter);
-        text-align: end;
-        user-select: none;
-    }
-
-    /* A comment is italic whatever the Shiki theme says (the code palette's comment ink, grey). */
-    .starci-md-pre [style*="--shiki-token-comment"] { font-style: italic; }
-
-    /* The marked line and the diff rows: the code palette's neutral blue tint with its edge, the inserted and the deleted row tints. */
-    .starci-md-line[data-highlighted="true"] { background: var(--grammar-code-highlight-line); box-shadow: inset var(--grammar-ring-width) 0 0 var(--grammar-code-highlight-edge); }
-    .starci-md-line[data-sign="add"] { background: var(--grammar-code-inserted-bg); }
-    .starci-md-line[data-sign="remove"] { background: var(--grammar-code-deleted-bg); }
-    .starci-md-line[data-sign="add"] .starci-md-gutter { color: var(--grammar-code-inserted); }
-    .starci-md-line[data-sign="remove"] .starci-md-gutter { color: var(--grammar-code-deleted); }
 
     /* ---------------------------------------------------------------- compare: two columns, the differing part tinted */
     .starci-md-compare {
@@ -102,13 +60,13 @@
     .starci-md-highlight[data-tone="danger"] { background: var(--danger-soft); color: var(--danger-soft-foreground); }
 
     /* A note line under the block where its highlight ends, in the tone's ink. */
+    .starci-md-highlight-note { margin: 0; }
     .starci-md-highlight-note[data-tone="neutral"] { color: var(--default-soft-foreground); }
     .starci-md-highlight-note[data-tone="accent"] { color: var(--accent-soft-foreground); }
     .starci-md-highlight-note[data-tone="info"] { color: var(--info-soft-foreground); }
     .starci-md-highlight-note[data-tone="success"] { color: var(--success-soft-foreground); }
     .starci-md-highlight-note[data-tone="warning"] { color: var(--warning-soft-foreground); }
     .starci-md-highlight-note[data-tone="danger"] { color: var(--danger-soft-foreground); }
-    .starci-md-highlight-note > p { margin: 0; color: inherit; }
 
     /* ---------------------------------------------------------------- the mermaid figure (a Grammar Fragment) */
     .starci-md-figure {

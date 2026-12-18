@@ -178,6 +178,7 @@ relationship is a different shape.
 | Numbered prose & legal clauses | Legal terms or a numbered editorial column | `Clause` (`kind="paragraph"` for run-in legal clauses, `kind="entry"` for a numbered reading column) paired with `Text role="lead"` and `Quote` |
 | Captioned product figure | An article or doc explains a window, diagram or table | `FigureFrame` wrapping the Grammar frame with a required `caption` (and optional `label` and `source`) |
 | Product changelog feed | Dated release notes grouped by week or month | `Section` with `Heading` per period and one `ChangelogEntry` per release (`date`, `dateTime`, `title`, optional `category`, `version`, `summary`, `items`) |
+| Markdown & code blocks | A document renders Markdown prose, fenced code or diffs | `Markdown` (core, via shared `parseMdast` and `safeUrls`) for standard CommonMark/GFM, or `@starci/grammar/core/ext/markdown` for rich lesson/doc directives, both composing Grammar's core `MarkdownArticle` and `CodeBlock` with zero duplicate code-grid CSS |
 
 ## Playbook shapes
 

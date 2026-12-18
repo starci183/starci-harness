@@ -2,9 +2,8 @@
 
 import {
     Alert,
-    Badge,
-    Button,
     Code,
+    CodeBlock as GrammarCodeBlock,
     Disclosure,
     Divider,
     FencedCodeBlock,
@@ -20,11 +19,12 @@ import {
     Text,
 } from "../../../index.js"
 import { MarkdownArticle } from "../../../frame/MarkdownArticle/index.js"
+import { isSafeImage, isSafeLink } from "../../../safeUrls.js"
 import { createElement as h, Fragment, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react"
 import { compareSegments } from "../compare.js"
 import { parse, plainText } from "../parse.js"
 import { profileOf, type Profile } from "../profiles.js"
-import type { Block, CalloutBlock, CodeBlock, CodeToken, CompareBlock, Diagrams, DiffBlock, Inline, MarkdownTree, MermaidBlock, ProfileName, SourcePoint, TabsBlock, TerminalBlock } from "../types.js"
+import type { Block, CalloutBlock, CodeBlock, CompareBlock, Diagrams, DiffBlock, Inline, MarkdownTree, MermaidBlock, ProfileName, SourcePoint, TabsBlock, TerminalBlock } from "../types.js"
 
 /** Shiki in the browser, lazily, for the lesson `CodeBlock` (and any code an app draws outside a markdown text). */
 export { useCodeTokens } from "./useCodeTokens.js"
@@ -124,9 +124,6 @@ interface Context {
     readonly inPreview: boolean
 }
 
-const SAFE_URL = /^(?:https?:|mailto:|tel:)/i
-const isSafeUrl = (url: string): boolean => SAFE_URL.test(url.trim()) || !/^[a-z][a-z\d+.-]*:/i.test(url.trim())
-
 /* ---------------------------------------------------------------- highlights */
 
 const Mark = (props: { readonly range: MarkdownHighlight; readonly context: Context; readonly children?: ReactNode }): ReactNode => {
@@ -180,7 +177,7 @@ const notesUnder = (node: Block, context: Context): ReactNode => {
     const notes = context.highlights.filter((range) => range.note !== undefined && range.end > offset && range.end <= end)
     if (notes.length === 0) return null
     return notes.map((range) =>
-        h("div", { key: range.id, className: "starci-md-highlight-note", "data-highlight-note": range.id, "data-tone": range.tone ?? "warning" }, h(Text, { as: "p", role: "caption" }, range.note)),
+        h("p", { key: range.id, className: "starci-md-highlight-note starci-type-caption", "data-highlight-note": range.id, "data-tone": range.tone ?? "warning" }, range.note),
     )
 }
 
@@ -209,10 +206,10 @@ const inlineNode = (node: Inline, context: Context): ReactNode => {
             return h("br")
         case "link": {
             const words = plainText(node.children)
-            return isSafeUrl(node.url) && words !== "" ? h(Link, { href: node.url, children: words }) : inlineList(node.children, context)
+            return isSafeLink(node.url) && words !== "" ? h(Link, { href: node.url, children: words }) : inlineList(node.children, context)
         }
         case "image":
-            return isSafeUrl(node.url) && node.url !== "" ? h(Image, { src: node.url, alt: node.alt, ratio: "auto", fit: "contain" } as never) : node.alt
+            return isSafeImage(node.url) && node.url !== "" ? h(Image, { src: node.url, alt: node.alt, ratio: "auto", fit: "contain" } as never) : node.alt
     }
 }
 
@@ -225,121 +222,34 @@ const highlightCode = (node: Extract<Inline, { type: "inlineCode" }>, context: C
     return range === undefined ? code : h(Mark, { range, context }, code)
 }
 
-/* ---------------------------------------------------------------- code */
-
-/** The Copy command of a block's header: Grammar's neutral `sm` Button; the result is announced politely. */
-const CopyAction = (props: { readonly code: string; readonly labels: MarkdownLabels }): ReactNode => {
-    const [state, setState] = useState<"idle" | "copied" | "failed">("idle")
-    const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-    useEffect(
-        () => () => {
-            if (timer.current !== null) clearTimeout(timer.current)
-        },
-        [],
-    )
-    const settle = (next: "copied" | "failed"): void => {
-        setState(next)
-        if (timer.current !== null) clearTimeout(timer.current)
-        timer.current = setTimeout(() => {
-            setState("idle")
-        }, 2000)
-    }
-    const copy = (): void => {
-        const clipboard = typeof navigator === "undefined" ? undefined : (navigator.clipboard as Clipboard | undefined)
-        if (clipboard === undefined) {
-            settle("failed")
-            return
-        }
-        clipboard.writeText(props.code).then(
-            () => {
-                settle("copied")
-            },
-            () => {
-                settle("failed")
-            },
-        )
-    }
-    return h(
-        Fragment,
-        null,
-        h(Button, { variant: "border", size: "sm", onPress: copy, children: state === "copied" ? props.labels.copied : props.labels.copy }),
-        h("span", { role: "status", className: "starci-md-visually-hidden" }, state === "copied" ? props.labels.copied : state === "failed" ? props.labels.copyError : ""),
-    )
-}
-
-const tokenSpans = (tokens: readonly CodeToken[] | undefined, text: string): ReactNode =>
-    tokens === undefined
-        ? text
-        : tokens.map((token, index) =>
-              h(
-                  "span",
-                  {
-                      key: index,
-                      style: {
-                          ...(token.color === undefined ? {} : { color: token.color }),
-                          ...(token.fontStyle === "italic" ? { fontStyle: "italic" } : token.fontStyle === "bold" ? { fontWeight: "var(--grammar-weight-medium)" } : {}),
-                      },
-                  },
-                  token.content,
-              ),
-          )
-
-/** The header of a block is Grammar's: the file (or the language) at the start, the language as a Badge and Copy at the end. */
-const header = (name: string | undefined, lang: string, code: string, labels: MarkdownLabels): { readonly language?: string; readonly action: ReactNode } => {
-    const label = name ?? (lang === "" ? undefined : lang)
-    const action = h(Fragment, null, name !== undefined && lang !== "" ? h(Badge, { tone: "neutral" }, lang) : null, h(CopyAction, { code, labels }))
-    return { ...(label === undefined ? {} : { language: label }), action }
-}
+/* ---------------------------------------------------------------- code (converged on core CodeBlock) */
 
 const CodeView = (props: { readonly node: CodeBlock; readonly labels: MarkdownLabels }): ReactNode => {
-    const { node } = props
-    const lines = node.code.split("\n")
+    const { node, labels } = props
     const name = node.file ?? node.title
-    return h(FencedCodeBlock, {
-        ...header(name, node.lang, node.code, props.labels),
-        label: name ?? (node.lang === "" ? props.labels.code : node.lang),
-        children: h(
-            "pre",
-            { tabIndex: 0, role: "region", "aria-label": name ?? (node.lang === "" ? props.labels.code : node.lang), "data-kind": "code", className: "starci-md-pre" },
-            h(
-                "code",
-                { className: "starci-type-code" },
-                lines.map((line, index) => {
-                    const number = node.start + index
-                    return h(
-                        "span",
-                        { key: index, className: "starci-md-line", ...(node.highlight.includes(number) ? { "data-highlighted": "true" } : {}) },
-                        h("span", { className: "starci-md-gutter", "aria-hidden": "true" }, String(number)),
-                        h("span", null, tokenSpans(node.tokens?.[index], line)),
-                    )
-                }),
-            ),
-        ),
+    return h(GrammarCodeBlock, {
+        code: node.code,
+        ...(node.lang === "" ? {} : { language: node.lang }),
+        ...(name === undefined ? {} : { path: name }),
+        start: node.start,
+        lineNumbers: true,
+        ...(node.highlight.length === 0 ? {} : { highlightLines: node.highlight }),
+        ...(node.tokens === undefined ? {} : { tokens: node.tokens }),
+        label: name ?? (node.lang === "" ? labels.code : node.lang),
+        labels: { copy: labels.copy, copied: labels.copied, copyError: labels.copyError },
     })
 }
 
 const DiffView = (props: { readonly node: DiffBlock; readonly labels: MarkdownLabels }): ReactNode => {
-    const { node } = props
+    const { node, labels } = props
     const lang = node.lang ?? "diff"
-    return h(FencedCodeBlock, {
-        ...header(node.title, lang, node.code, props.labels),
+    return h(GrammarCodeBlock, {
+        diff: node.lines.map((line) => ({ kind: line.sign === "+" ? ("add" as const) : line.sign === "-" ? ("del" as const) : ("same" as const), text: line.text })),
+        language: lang,
+        ...(node.title === undefined ? {} : { path: node.title }),
+        ...(node.tokens === undefined ? {} : { tokens: node.tokens }),
         label: node.title ?? lang,
-        children: h(
-            "pre",
-            { tabIndex: 0, role: "region", "aria-label": node.title ?? lang, "data-kind": "diff", className: "starci-md-pre" },
-            h(
-                "code",
-                { className: "starci-type-code" },
-                node.lines.map((line, index) =>
-                    h(
-                        "span",
-                        { key: index, className: "starci-md-line", "data-sign": line.sign === "+" ? "add" : line.sign === "-" ? "remove" : "same" },
-                        h("span", { className: "starci-md-gutter", "aria-hidden": "true" }, line.sign === "+" ? "+" : line.sign === "-" ? "−" : ""),
-                        h("span", null, tokenSpans(node.tokens?.[index], line.text)),
-                    ),
-                ),
-            ),
-        ),
+        labels: { copy: labels.copy, copied: labels.copied, copyError: labels.copyError },
     })
 }
 
@@ -363,7 +273,7 @@ const CompareView = (props: { readonly node: CompareBlock; readonly labels: Mark
                         label,
                         children: h(
                             "pre",
-                            { tabIndex: 0, role: "region", "aria-label": label, className: "starci-md-pre" },
+                            { tabIndex: 0, role: "region", "aria-label": label },
                             h("code", { className: "starci-type-code" }, segments.map((segment, index) => (segment.changed ? h("mark", { key: index, className: "starci-md-compare-change" }, segment.text) : h(Fragment, { key: index }, segment.text)))),
                         ),
                     }),
@@ -533,11 +443,11 @@ const blockNode = (node: Block, context: Context): ReactNode => {
 
 /**
  * Draws one text from Grammar core and nothing of its own: Heading and Text roles for headings, paragraphs and lists, Code for inline
- * code, Link, Image, Divider, Badge, FencedCodeBlock (Grammar's header, language Badge and Copy Button; the lines in the code role, Shiki's
- * colours mapped onto Grammar tokens), Terminal, Alert for callouts, Disclosure for an accordion, Tabs, MarkdownTableFrame for a table,
- * and one Grammar `Fragment`: the prerendered mermaid figure. `highlights` marks passages by source offsets in Grammar soft pairs,
- * with an optional note line under the block where each ends; a ref offers `scrollToHighlight(id)`. Import
- * `@starci/grammar/core/ext/markdown.css` once, after the Grammar's styles.
+ * code, Link, Image, Divider, CodeBlock (for fenced code and diff blocks: Grammar's header, line numbers, highlighted lines, diff signs,
+ * language Badge, Copy command, and Shiki colours mapped onto Grammar's code palette), Terminal, Alert for callouts, Disclosure for an
+ * accordion, Tabs, MarkdownTableFrame for a table, and one Grammar `Fragment`: the prerendered mermaid figure. `highlights` marks passages
+ * by source offsets in Grammar soft pairs, with an optional note line under the block where each ends; a ref offers `scrollToHighlight(id)`.
+ * Import `@starci/grammar/core/ext/markdown.css` once, after the Grammar's styles.
  */
 export const Markdown = (props: MarkdownProps): ReactNode => {
     const { profile = "prose", source, tree, diagrams, labels, highlights, onHighlightPress, isLoading = false, measure, ariaLabel, renderPreview, ref } = props
