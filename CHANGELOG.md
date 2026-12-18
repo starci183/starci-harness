@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.266 - 2026-12-18
+
+- Added (h-lane-batch-landing): `starci lane batch [--push --land] [--lanes a,b,c] [--dir <lanes>]`, batch landing as a merge queue. It takes the lanes that passed their own gate (at most `maxLanes`), merges them with `git merge --no-ff` into a branch `<prefix>batch-<n>` from the land branch (one revertible merge commit per lane; a lane that does not merge is left out), gives each changed package one version step, runs `lane gate` on the batch once, lands it green with the dev publish, dev sync, CI watch and lane cleanup of a lane landing, and halves a red batch (at most `maxParallelGates` gates at once) until the failing lanes are isolated and reported. Off unless `devSync.laneBatch.enabled` of the local settings is true (`LANE_BATCH_OFF`); `lane gate` is unchanged and never reaches it.
+
 ## 1.1.0-alpha.265 - 2026-12-18
 
 - Added (h-jest-preset-esm-dist): `starci check esm-dist`, a light gate of `check --release` that runs after every package is built. It installs each back-end `@starci` package's BUILT `dist` into a scratch consumer as npm would (files copied, dependencies linked) and requires every importable subpath in a jest run under the jest-preset (never Node's `require`, which loads ESM since Node 22.12). It catches what a manifest cannot: an `exports` map whose `require` entry names a file that is really ESM, or an ESM-only package the preset does not compile (RELEASE_ESM_DIST). A tree without the built preset or a built package is red naming what is missing. `neededFolders` builds every package for it.

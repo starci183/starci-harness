@@ -1,0 +1,161 @@
+// `starci lane batch` (core/lane/batch.ts): refused while devSync.laneBatch.enabled is not true; on temp git repositories, a batch of three ready lanes
+// with one bad lane lands the two good ones on dev with one merge commit each and one version step, and reports the bad one; and `lane gate` never
+// reaches the batch code. Built with the CLI, run by `npm test`.
+import assert from "node:assert/strict"
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join, resolve } from "node:path"
+import test from "node:test"
+import { fileURLToPath } from "node:url"
+import { stringify } from "yaml"
+import { captureTool } from "../../shared/exec.js"
+import { captureGitSync } from "../../shared/git.js"
+import type { VerbContext } from "../../shared/verb.js"
+import { landPaths } from "../../harness/lane-state.js"
+import type { LandDeps } from "./land-direct.js"
+import { laneBatchVerb, readCandidates, runLaneBatch } from "./batch.js"
+import { selectLanes } from "./batch-plan.js"
+
+const gitIn = (cwd: string, ...args: string[]): string => {
+    const run = captureGitSync(["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...args], cwd)
+    assert.equal(run.exitCode, 0, `git ${args.join(" ")}: ${run.stderr}`)
+    return run.stdout.trim()
+}
+
+/** A scratch state root whose settings.yaml is `settings` (none when undefined), restored after the test. */
+const scratchState = (t: { after: (fn: () => void) => void }, settings: Record<string, unknown> | undefined): string => {
+    const base = realpathSync(mkdtempSync(join(tmpdir(), "starci-lane-batch-")))
+    const before = process.env.STARCI_LOCAL_ROOT
+    process.env.STARCI_LOCAL_ROOT = join(base, "state")
+    for (const name of ["GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"]) process.env[name] = "t"
+    for (const name of ["GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"]) process.env[name] = "t@example.invalid"
+    t.after(() => {
+        if (before === undefined) delete process.env.STARCI_LOCAL_ROOT
+        else process.env.STARCI_LOCAL_ROOT = before
+        rmSync(base, { recursive: true, force: true })
+    })
+    mkdirSync(join(base, "state", ".config"), { recursive: true })
+    if (settings !== undefined) writeFileSync(join(base, "state", ".config", "settings.yaml"), stringify({ schema: "starci/machines", ...settings }))
+    return base
+}
+
+const contextAt = (cwd: string): VerbContext => ({ cwd, tree: "none", treeRoot: undefined, verbs: [], json: false, progress: () => undefined })
+
+const flags = { lanes: undefined, push: true, land: true, keep: false, into: undefined, prefix: undefined, wait: undefined, dir: undefined, profile: undefined }
+
+void test("off by default: lane batch is refused LANE_BATCH_OFF naming the setting, with no settings file, without the key, and with enabled: false", async (t) => {
+    for (const settings of [undefined, { devSync: { afterLand: true } }, { devSync: { laneBatch: { enabled: false, maxLanes: 3 } } }]) {
+        const base = scratchState(t, settings)
+        await assert.rejects(laneBatchVerb.run(contextAt(base), flags), (error: unknown) => {
+            assert.equal((error as { code?: string }).code, "LANE_BATCH_OFF")
+            assert.match((error as Error).message, /devSync\.laneBatch\.enabled: true/u)
+            return true
+        })
+    }
+})
+
+void test("lane gate never reaches the batch code: no module gate.js imports, directly or through others, is a batch module", () => {
+    const here = dirname(fileURLToPath(import.meta.url))
+    const seen = new Set<string>()
+    const visit = (file: string): void => {
+        if (seen.has(file) || !existsSync(file)) return
+        seen.add(file)
+        for (const match of readFileSync(file, "utf8").matchAll(/(?:from|import)\s*\(?\s*"(\.{1,2}\/[^"]+\.js)"/gu)) visit(resolve(dirname(file), match[1] ?? ""))
+    }
+    visit(join(here, "gate.js"))
+    assert.ok(seen.size > 10, `the import graph of gate.js was read (${String(seen.size)} modules)`)
+    const batch = [...seen].filter((file) => /[\\/]lane[\\/]batch(?:-plan)?\.js$/u.test(file))
+    assert.deepEqual(batch, [], "lane gate --push --land runs exactly as before: it cannot call the batch code")
+})
+
+/** Writes files and commits them in `cwd`. */
+const commit = (cwd: string, files: Record<string, string>, message: string): void => {
+    for (const [path, text] of Object.entries(files)) {
+        mkdirSync(dirname(join(cwd, path)), { recursive: true })
+        writeFileSync(join(cwd, path), text)
+    }
+    gitIn(cwd, "add", ".")
+    gitIn(cwd, "commit", "-q", "-m", message)
+}
+
+const manifest = (version: string): string => `${JSON.stringify({ name: "@t/x", version }, null, 2)}\n`
+
+void test("a batch of three ready lanes, one of them bad: the two good lanes land on dev with one merge commit each and one version step, the bad one is reported and not landed", async (t) => {
+    const base = scratchState(t, undefined)
+    const origin = join(base, "origin.git")
+    gitIn(base, "init", "-q", "--bare", "-b", "dev", origin)
+    const main = join(base, "main")
+    gitIn(base, "clone", "-q", origin, main)
+    gitIn(main, "switch", "-q", "-c", "dev")
+    const root = gitIn(process.cwd(), "rev-parse", "--show-toplevel")
+    mkdirSync(join(main, "packages", "x"), { recursive: true })
+    copyFileSync(join(root, ".gitattributes"), join(main, ".gitattributes"))
+    commit(main, { "packages/x/package.json": manifest("1.0.0"), "packages/x/CHANGELOG.md": "# Changelog\n\n## 1.0.0\n\n- first\n", "packages/x/index.js": "export {}\n" }, "start")
+    gitIn(main, "push", "-q", "origin", "dev")
+    writeFileSync(join(base, "state", ".config", "settings.yaml"), stringify({ schema: "starci/machines", devSync: { laneBatch: { enabled: true }, repos: { [main]: { checkout: join(base, "devcheckout"), afterLand: true } } } }))
+    const dir = join(base, "lanes")
+    const changelog = (bullet: string): string => `# Changelog\n\n## 1.0.1\n\n- ${bullet}\n\n## 1.0.0\n\n- first\n`
+    const lanes: Record<string, Record<string, string>> = {
+        a: { "a.txt": "a\n", "packages/x/package.json": manifest("1.0.1"), "packages/x/CHANGELOG.md": changelog("lane a") },
+        b: { "b.txt": "b\n", "packages/x/index.js": "export const b = 1\n", "packages/x/package.json": manifest("1.0.1"), "packages/x/CHANGELOG.md": changelog("lane b") },
+        c: { "bad.txt": "this lane fails its gate in any batch\n" },
+    }
+    for (const [lane, files] of Object.entries(lanes)) {
+        gitIn(main, "worktree", "add", "-q", "-b", `lane/${lane}`, join(dir, lane), "origin/dev")
+        commit(join(dir, lane), files, `lane ${lane}`)
+        // What a green lane gate --push leaves: the lane branch on origin at the lane's HEAD.
+        gitIn(join(dir, lane), "push", "-q", "origin", `lane/${lane}`)
+    }
+    gitIn(main, "fetch", "-q", "origin")
+    const start = gitIn(main, "rev-parse", "origin/dev")
+    const { chosen } = selectLanes(await readCandidates(main, dir, "dev"), { max: 10 })
+    assert.deepEqual(chosen.map((lane) => lane.lane).toSorted((left, right) => left.localeCompare(right)), ["a", "b", "c"])
+    const ordered = ["a", "b", "c"].map((name) => chosen.find((lane) => lane.lane === name)).filter((lane) => lane !== undefined)
+    const gated: string[] = []
+    const log: string[] = []
+    const land: LandDeps = {
+        recheck: () => Promise.resolve(undefined),
+        push: (cwd, _profile, sha) => captureTool("git", ["push", "origin", `${sha}:refs/heads/dev`], cwd),
+        publish: () => Promise.resolve({ published: [], failed: [] }),
+        requestSync: (checkout) => {
+            log.push(`sync ${checkout.endsWith("devcheckout") ? "devcheckout" : checkout}`)
+            return Promise.resolve()
+        },
+        watchCi: (_root, _dir, _sha, names) => {
+            log.push(`watch ${names.join(",")}`)
+            return Promise.resolve()
+        },
+    }
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings: { enabled: true, maxLanes: 10, maxParallelGates: 2 }, skipped: [], say: () => undefined }, {
+        gate: (group) => {
+            gated.push(group.branch)
+            return Promise.resolve(existsSync(join(group.worktree, "bad.txt")) ? { verdict: "red", detail: "red: BAD" } : { verdict: "green", detail: "green" })
+        },
+        land,
+        cleanup: () => Promise.resolve({ removed: false, line: "kept: --keep given" }),
+    })
+    assert.deepEqual(gated.toSorted((left, right) => left.localeCompare(right)), ["batch-1", "batch-1-1", "batch-1-2"], "the whole batch, then its halves")
+    assert.deepEqual(data.lanes.map((lane) => `${lane.lane} ${lane.outcome}`), ["a landed", "b landed", "c red"])
+    assert.deepEqual(log, ["sync devcheckout", "watch a,b"])
+    const dev = gitIn(origin, "rev-parse", "dev")
+    const merges = gitIn(origin, "rev-list", "--merges", `${start}..dev`).split("\n").filter((sha) => sha !== "")
+    assert.equal(merges.length, 2, "one merge commit per landed lane, never squashed")
+    for (const name of ["a", "b"]) {
+        const lane = ordered.find((each) => each.lane === name)
+        const own = merges.find((sha) => gitIn(origin, "rev-parse", `${sha}^2`) === lane?.head)
+        assert.ok(own !== undefined, `lane ${name} has its own merge commit, revertible with git revert -m 1`)
+        assert.match(gitIn(origin, "log", "-1", "--format=%B", own), new RegExp(`Landed-lane: ${name} [0-9a-f]{40}`, "u"))
+        const status = JSON.parse(readFileSync(join(landPaths(dir).status, `${name}.json`), "utf8")) as { state: string; sha: string; laneSha: string }
+        assert.deepEqual([status.state, status.sha, status.laneSha], ["landed", own, lane?.head])
+    }
+    assert.equal(captureGitSync(["merge-base", "--is-ancestor", ordered[2]?.head ?? "", dev], origin).exitCode, 1, "the bad lane is not on dev")
+    assert.equal(existsSync(join(landPaths(dir).status, "c.json")), false)
+    const shown = (path: string): string => gitIn(origin, "show", `dev:${path}`)
+    assert.equal((JSON.parse(shown("packages/x/package.json")) as { version: string }).version, "1.0.1", "one version step for the batch")
+    const notes = shown("packages/x/CHANGELOG.md")
+    assert.equal(notes.match(/^## 1\.0\.1$/gmu)?.length, 1, `one section for the batch version:\n${notes}`)
+    assert.ok(notes.includes("- lane a") && notes.includes("- lane b"), "both lanes' entries kept")
+    assert.deepEqual(data.bumps, [{ branch: "batch-1-1", bumps: [{ dir: "packages/x", name: "@t/x", from: "1.0.0", to: "1.0.1", merged: "1.0.1" }] }])
+    assert.equal(gitIn(main, "worktree", "list").includes("_batch-1"), false, "the batch worktrees are removed")
+    assert.equal(existsSync(landPaths(dir).devLock), false)
+})

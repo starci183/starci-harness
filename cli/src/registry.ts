@@ -156,6 +156,7 @@ import { opsReapVerb } from "./core/ops/reap.js"
 import { laneStatusVerb } from "./core/lane/status.js"
 import { laneCiWatchVerb } from "./core/lane/ci-watch.js"
 import { laneGateVerb } from "./core/lane/gate.js"
+import { laneBatchVerb } from "./core/lane/batch.js"
 import { hotfixAbortVerb, hotfixLandVerb, hotfixStatusVerb } from "./core/hotfix/hotfix.js"
 import { slotListVerb } from "./core/slot/list.js"
 import { slotReleaseVerb } from "./core/slot/release.js"
@@ -345,6 +346,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     devSyncRunnerVerb,
     devPromoteVerb,
     laneGateVerb,
+    laneBatchVerb,
     hotfixLandVerb,
     hotfixStatusVerb,
     hotfixAbortVerb,

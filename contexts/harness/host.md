@@ -104,7 +104,7 @@ configuration or sealed envelopes.
 The private `.config/` folder belongs to one harness installation:
 
 - `.config/settings.yaml` (`schema: starci/machines`): the one settings file per installation, holding `host`, `machines`,
-  `devSync`, and `ciWatch`, read fresh at each use by `harness/host-settings.ts` and `harness/machines.ts`.
+  `devSync` (with `devSync.laneBatch`, batch landing, off by default: [../project/cicd.md](../project/cicd.md) "Batch landing"), and `ciWatch`, read fresh at each use by `harness/host-settings.ts` and `harness/machines.ts`.
 - `.config/vps/<id>.yaml`: install and placement declaration per server.
 - `.config/vps/servers/<id>.yaml` and `.config/vps/servers/<id>.enc.yaml`: server inventory and the one sealed envelope per
   server or machine.

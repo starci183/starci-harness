@@ -1,0 +1,500 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { basename, join, resolve } from "node:path"
+import { fileURLToPath } from "node:url"
+import { Refusal } from "../../shared/errors.js"
+import { captureTool } from "../../shared/exec.js"
+import { captureGit, gitOutcome as gitOut, isAncestor, mainCheckout, mergeOrAbort, nulPaths, repositoryRoot, trackedWorkChanges } from "../../shared/git.js"
+import { WRITERS, defineVerb } from "../../shared/verb.js"
+import { assertPosixSh } from "../../shared/posix-sh.js"
+import { listPackages } from "../../shared/workspace.js"
+import { LANDED_TRAILER, checkLaneName, intoLockScope, landPaths, lanesDir, readStatuses, releaseLockFile, takeDevLock, writeStatus } from "../../harness/lane-state.js"
+import { MIGRATIONS_FOLDER, lockScope, profileNameFor } from "../../harness/land-profile.js"
+import type { LandProfileName } from "../../harness/land-profile.js"
+import { devSyncForRepo, laneBatchOf, loadDevSettings, machinesFile } from "../../harness/machines.js"
+import type { LaneBatchSettings } from "../../harness/machines.js"
+import { cleanupLanded } from "../../harness/land-cleanup.js"
+import type { LandCleanup } from "../../harness/land-cleanup.js"
+import { pinnedManifest } from "../deps/publish-pins.js"
+import { realLandDeps } from "./land-direct.js"
+import type { LandDeps } from "./land-direct.js"
+import { landInto } from "./gate.js"
+import { PUBLISHED_DIR, changelogOf, commonPrefix, foldChangelog, isolate, manifestPins, nextBatchName, pinDataRaised, planBumps, selectLanes } from "./batch-plan.js"
+import type { GroupGate, LaneCandidate, PackageAt, PackageBump, SkippedLane } from "./batch-plan.js"
+
+/**
+ * `starci lane batch`: batch landing, a merge queue over the lanes that passed their own gate (owner 2026-12-18). Off unless `devSync.laneBatch.enabled`
+ * of this machine's settings is true; `lane gate` never reads the setting and never runs this code.
+ *
+ * 1. Collect: the ready lanes of the repository's worktrees in the lanes folder (pushed at HEAD by their green `lane gate --push`, clean, not landed), at most maxLanes.
+ * 2. Integrate: a branch `<prefix>batch-<n>` from origin/<land branch> in its own worktree `<lanes>/_<branch>`, each lane merged with `git merge --no-ff` (one
+ *    revertible merge commit per lane, carrying its Landed-lane trailer); a lane that does not merge is left out and reported.
+ * 3. Bump once: each published package the batch changes gets one version step above the land branch's, its pins kept equal where a lane raised them, its
+ *    changelog sections (merged by the union merge of .gitattributes) folded into one section.
+ * 4. Gate once: `starci lane gate <batch> [--push]` on the batch branch, the very gate a lane runs at its level. Green lands the batch on the land branch as it is
+ *    (fast-forward, under the dev lock, with the dev publish, dev sync, CI watch and lane cleanup of a lane landing). Red halves the batch, each half on its own
+ *    branch and gate, at most maxParallelGates at once, until the failing lanes are isolated; they are reported and not landed, the rest land.
+ */
+
+/** The root of the starci-harness package this process runs (dist/core/lane/ is three levels below it). */
+const runningCli = (): string => join(fileURLToPath(new URL("../../..", import.meta.url)), "dist", "main.js")
+
+/** One lane merged into a batch branch: its merge commit on that branch. */
+export interface MergedLane {
+    readonly lane: LaneCandidate
+    readonly merge: string
+}
+
+/** A lane that did not merge into a batch branch, with the files git stopped on. */
+export interface LeftOutLane {
+    readonly lane: string
+    readonly files: readonly string[]
+    readonly detail: string
+}
+
+/** One group of lanes on its own batch branch and worktree. */
+export interface BatchGroup {
+    readonly branch: string
+    readonly worktree: string
+    readonly lanes: readonly MergedLane[]
+    readonly bumps: readonly PackageBump[]
+    /** The origin/<into> the gate judged the group on (undefined before its gate). */
+    gatedBase?: string
+}
+
+/** What became of one lane of the batch. */
+export interface BatchLaneOutcome {
+    readonly lane: string
+    readonly outcome: "landed" | "gated" | "red" | "conflict" | "held" | "unjudged" | "not-landed"
+    readonly batch?: string
+    /** The commit of the land branch that carries the lane (its merge commit), once landed. */
+    readonly sha?: string
+    readonly detail?: string
+    readonly cleanup?: string
+}
+
+/** What one `lane batch` did. */
+export interface LaneBatch {
+    readonly name: string
+    readonly into: string
+    readonly base: string
+    readonly settings: LaneBatchSettings
+    readonly skipped: readonly SkippedLane[]
+    readonly lanes: readonly BatchLaneOutcome[]
+    /** Each group the search gated: its branch, lanes and verdict. */
+    readonly gates: readonly { readonly branch: string; readonly lanes: readonly string[]; readonly verdict: string; readonly detail: string }[]
+    /** The version steps of each landed (or gated) group. */
+    readonly bumps: readonly { readonly branch: string; readonly bumps: readonly PackageBump[] }[]
+}
+
+/** Refuses LANE_BATCH_OFF unless this machine's settings turn batch landing on. */
+export const assertBatchEnabled = (settings: LaneBatchSettings, file: string): void => {
+    if (!settings.enabled) throw new Refusal("LANE_BATCH_OFF", `batch landing is off on this machine: set devSync.laneBatch.enabled: true in ${file} to turn it on (contexts/project/cicd.md "Batch landing"); until then each lane lands alone with starci lane gate --push --land`)
+}
+
+const firstLine = (error: unknown): string => ((error instanceof Error ? error.message : String(error)).split(/\r?\n/u)[0] ?? "").slice(0, 300)
+
+/** The lane worktrees of the repository at `main` inside the lanes folder `dir`, as the batch reads them (no fetch). */
+export const readCandidates = async (main: string, dir: string, into: string): Promise<LaneCandidate[]> => {
+    const listed = await gitOut(main, ["worktree", "list", "--porcelain"])
+    if (!listed.ok) throw new Refusal("LANE_BATCH_WORKTREES", `git worktree list: ${listed.err}`)
+    const folder = resolve(dir)
+    const caseless = (path: string): string => (process.platform === "win32" ? resolve(path).toLowerCase() : resolve(path))
+    const statuses = readStatuses(dir)
+    const found: LaneCandidate[] = []
+    for (const block of listed.out.split(/\r?\n\r?\n/u)) {
+        const lines = block.split(/\r?\n/u)
+        const path = lines.find((line) => line.startsWith("worktree "))?.slice("worktree ".length)
+        const head = lines.find((line) => line.startsWith("HEAD "))?.slice("HEAD ".length)
+        const branch = lines.find((line) => line.startsWith("branch "))?.slice("branch ".length).replace(/^refs\/heads\//u, "")
+        if (path === undefined || head === undefined || branch === undefined || !existsSync(path)) continue
+        if (!caseless(path).startsWith(`${caseless(folder)}${process.platform === "win32" ? "\\" : "/"}`) || basename(path).startsWith("_")) continue
+        if (branch === into || branch === "dev" || branch === "main" || /(?:^|-)batch-\d+(?:-|$)/u.test(branch)) continue
+        const lane = branch.startsWith("lane/") ? branch.slice("lane/".length) : basename(path)
+        try {
+            checkLaneName(lane)
+        } catch {
+            continue
+        }
+        const pushed = await gitOut(main, ["rev-parse", "--verify", "-q", `refs/remotes/origin/${branch}`])
+        const clean = (await trackedWorkChanges(path)).length === 0
+        const landed = statuses.some((status) => status.lane === lane && status.laneSha === head) || (await isAncestor(main, head, `origin/${into}`))
+        const time = Number((await gitOut(main, ["log", "-1", "--format=%ct", head])).out)
+        found.push({ lane, branch, path, head, pushed: pushed.ok && pushed.out !== "" ? pushed.out : undefined, clean, landed, committedAt: Number.isFinite(time) ? time : 0 })
+    }
+    return found
+}
+
+/** The message of a lane's merge commit on a batch branch: the lane, the batch, its branch and sha, and its Landed-lane trailer (lane status and the CI watch read it). Pure. */
+export const batchMergeMessage = (stamp: string, batch: string, lane: { readonly lane: string; readonly branch: string; readonly sha: string }, into: string): string =>
+    [`land lane ${lane.lane} onto ${into} in ${batch} (${stamp})`, "", `- ${lane.lane} (${lane.branch} ${lane.sha})`, "", `${LANDED_TRAILER}: ${lane.lane} ${lane.sha}`].join("\n")
+
+const COMMIT = ["-c", "commit.gpgsign=false"]
+
+/** Creates the batch branch `branch` from `base` in its own worktree `<dir>/_<branch>`, from the main checkout (which is never switched). */
+export const addBatchWorktree = async (main: string, dir: string, branch: string, base: string): Promise<string> => {
+    const worktree = join(dir, `_${branch}`)
+    const added = await gitOut(main, ["worktree", "add", "-q", "-b", branch, worktree, base])
+    if (!added.ok) throw new Refusal("LANE_BATCH_WORKTREE", `git worktree add ${worktree}: ${added.err}`)
+    return worktree
+}
+
+/** Merges each lane into the batch worktree with `git merge --no-ff`, in order; a lane that stops the merge is aborted and left out. */
+export const integrate = async (worktree: string, batch: string, into: string, lanes: readonly LaneCandidate[], stamp: string): Promise<{ readonly merged: MergedLane[]; readonly leftOut: LeftOutLane[] }> => {
+    const merged: MergedLane[] = []
+    const leftOut: LeftOutLane[] = []
+    for (const lane of lanes) {
+        const run = await gitOut(worktree, [...COMMIT, "merge", "--no-ff", "--no-edit", "-m", batchMergeMessage(stamp, batch, { lane: lane.lane, branch: lane.branch, sha: lane.head }, into), lane.head])
+        if (run.ok) {
+            merged.push({ lane, merge: (await gitOut(worktree, ["rev-parse", "HEAD"])).out })
+            continue
+        }
+        const files = (await gitOut(worktree, ["diff", "--name-only", "--diff-filter=U"])).out.split("\n").filter((file) => file !== "")
+        await gitOut(worktree, ["merge", "--abort"])
+        leftOut.push({ lane: lane.lane, files, detail: files.length > 0 ? `conflicts in ${files.join(", ")}` : `git merge: ${run.err.split("\n")[0] ?? ""}` })
+    }
+    return { merged, leftOut }
+}
+
+/** The published packages at a commit: each PUBLISHED_DIR folder's package.json as git holds it there. */
+const packagesAt = async (worktree: string, commit: string): Promise<PackageAt[]> => {
+    const listed = await gitOut(worktree, ["ls-tree", "-r", "--name-only", "-z", commit])
+    return (await Promise.all(nulPaths(listed.out).filter((path) => path.endsWith("/package.json") && PUBLISHED_DIR.test(path.slice(0, -"/package.json".length))).map(async (path) => {
+        const shown = await gitOut(worktree, ["show", `${commit}:${path}`])
+        try {
+            const manifest = JSON.parse(shown.out) as { name?: unknown; version?: unknown; private?: unknown }
+            return typeof manifest.name === "string" && typeof manifest.version === "string" ? [{ dir: path.slice(0, -"/package.json".length), name: manifest.name, version: manifest.version, private: manifest.private === true }] : []
+        } catch {
+            return []
+        }
+    }))).flat()
+}
+
+/** A JSON file rewritten in its own indent, line ending and final newline. */
+const jsonText = (original: string, value: unknown): string => {
+    const indent = /^([ \t]+)"/mu.exec(original)?.[1] ?? "  "
+    const eol = original.includes("\r\n") ? "\r\n" : "\n"
+    return `${JSON.stringify(value, null, indent).replaceAll("\n", eol)}${/\r?\n$/u.test(original) ? eol : ""}`
+}
+
+/** The ISO date of today, as a changelog heading carries it. */
+const today = (): string => new Date().toISOString().slice(0, 10)
+
+/**
+ * Bump once (step 3): each published package the batch changes gets ONE version step above `base` (`planBumps`), set in its package.json and its own lockfile's
+ * root, the exact pins a lane raised (every workspace manifest, contexts/stack/pins.yaml, each canon-pins.yaml) moved to it, and its changelog folded into
+ * one section; then committed on the batch branch. Returns the bumps (empty when the batch changes no published package).
+ */
+export const bumpOnce = async (worktree: string, base: string, batch: string, lanes: readonly string[]): Promise<PackageBump[]> => {
+    const changed = (await gitOut(worktree, ["diff", "--name-only", base, "HEAD"])).out.split("\n").filter((path) => path !== "")
+    const bumps = planBumps(await packagesAt(worktree, base), await packagesAt(worktree, "HEAD"), changed)
+    if (bumps.length === 0) return []
+    const touched = new Set<string>()
+    const write = (relative: string, next: string, before: string): void => {
+        if (next === before) return
+        writeFileSync(join(worktree, relative), next)
+        touched.add(relative)
+    }
+    for (const pkg of listPackages(worktree)) {
+        const relative = pkg.relativeDir === "" ? "package.json" : `${pkg.relativeDir}/package.json`
+        const text = readFileSync(join(worktree, relative), "utf8")
+        const own = bumps.find((bump) => bump.dir === pkg.relativeDir)
+        const pins = manifestPins(JSON.parse(text) as Record<string, unknown>, bumps)
+        if (own === undefined && pins.size === 0) continue
+        write(relative, pinnedManifest(text, own?.to, pins, false), text)
+    }
+    for (const bump of bumps) {
+        const lock = `${bump.dir}/package-lock.json`
+        if (existsSync(join(worktree, lock))) {
+            const text = readFileSync(join(worktree, lock), "utf8")
+            const parsed = JSON.parse(text) as { version?: unknown; packages?: Record<string, { version?: unknown }> }
+            const root = parsed.packages?.[""]
+            const next = { ...parsed, ...(typeof parsed.version === "string" ? { version: bump.to } : {}), ...(root !== undefined && parsed.packages !== undefined && typeof root.version === "string" ? { packages: { ...parsed.packages, "": { ...root, version: bump.to } } } : {}) }
+            write(lock, jsonText(text, next), text)
+        }
+        const changelog = changelogOf(bump.dir)
+        if (existsSync(join(worktree, changelog))) {
+            const text = readFileSync(join(worktree, changelog), "utf8")
+            const dated = /^## \S+ - \d{4}-\d{2}-\d{2}/mu.test(text)
+            write(changelog, foldChangelog(text, bump.from, bump.to, { body: `- Landed in ${batch}: ${lanes.join(", ")}.`, suffix: dated ? ` - ${today()}` : "" }), text)
+        }
+    }
+    const pinFiles = nulPaths((await gitOut(worktree, ["ls-files", "-z"])).out).filter((path) => path === "contexts/stack/pins.yaml" || (path.endsWith("/canon-pins.yaml") && !path.split("/").includes("node_modules")))
+    for (const relative of pinFiles) {
+        const text = readFileSync(join(worktree, relative), "utf8")
+        write(relative, pinDataRaised(text, bumps), text)
+    }
+    if (touched.size > 0) {
+        const added = await gitOut(worktree, ["add", "--", ...touched])
+        if (!added.ok) throw new Refusal("LANE_BATCH_BUMP", `git add: ${added.err}`)
+        const message = [`${batch}: one version step per changed package`, "", ...bumps.map((bump) => `- ${bump.name} ${bump.from} -> ${bump.to}${bump.merged === bump.to ? "" : ` (the lanes left ${bump.merged})`}`)].join("\n")
+        const committed = await gitOut(worktree, [...COMMIT, "commit", "-q", "-m", message])
+        if (!committed.ok) throw new Refusal("LANE_BATCH_BUMP", `git commit: ${committed.err}`)
+    }
+    return bumps
+}
+
+/** The gate of one batch group: the lane gate itself, run on the batch branch. */
+export type BatchGate = (group: BatchGroup) => Promise<GroupGate>
+
+/**
+ * The real gate of a batch group: `starci lane gate <branch> [--push]` in its worktree, by the CLI running this verb: the same merge of origin/<into>, the same
+ * gate at the same level (the harness FAST gate, or the app's own check and pre-push hook), the same push of the branch. Its refusal of a conflict with the
+ * newest land branch is the lanes' (red); any other refusal, out of memory or no verdict blames no lane (unjudged).
+ */
+export const realBatchGate = (given: { readonly dir: string; readonly into: string; readonly profile: LandProfileName; readonly push: boolean; readonly wait: string | undefined; readonly say: (line: string) => void }): BatchGate => async (group) => {
+    const args = [runningCli(), "lane", "gate", group.branch, "--json", "--dir", given.dir, "--profile", given.profile, ...(given.push ? ["--push"] : []), ...(given.into === "dev" ? [] : ["--into", given.into]), ...(given.wait === undefined ? [] : ["--wait", given.wait])]
+    given.say(`${group.branch}: lane gate${given.push ? " --push" : ""} of ${String(group.lanes.length)} lane(s)`)
+    const run = await captureTool(process.execPath, args, group.worktree)
+    let envelope: { ok?: boolean; code?: string; message?: string; data?: { verdict?: string; findings?: { code: string; path: string; message: string }[] } }
+    try {
+        envelope = JSON.parse(run.stdout.trim()) as typeof envelope
+    } catch {
+        return { verdict: "unjudged", detail: `lane gate printed no json (exit ${String(run.exitCode)}): ${`${run.stdout}\n${run.stderr}`.trim().split("\n").slice(-3).join(" ").slice(0, 400)}` }
+    }
+    if (envelope.ok !== true) return { verdict: envelope.code === "LANE_GATE_CONFLICT" ? "red" : "unjudged", detail: `${envelope.code ?? "refused"}: ${(envelope.message ?? "").slice(0, 400)}` }
+    const verdict = envelope.data?.verdict
+    const findings = (envelope.data?.findings ?? []).slice(0, 5).map((finding) => `${finding.code}${finding.path === "" ? "" : ` ${finding.path}`}`).join(", ")
+    if (verdict === "green") return { verdict: "green", detail: "green" }
+    if (verdict === "red") return { verdict: "red", detail: `red: ${findings}` }
+    return { verdict: "unjudged", detail: `${verdict ?? "no verdict"}${findings === "" ? "" : `: ${findings}`}` }
+}
+
+/** What landing one group did. */
+interface GroupLanded {
+    readonly sha: string
+    readonly base: string
+    readonly rechecked: boolean
+}
+
+/**
+ * Lands a green group on `into` as it is, its merge commits kept (never squashed): under the dev lock, fetch; when the land branch moved since the group's
+ * gate, merge it in and run the fast re-check of a lane landing (LandDeps.recheck); then push the tip, a fast-forward, never forced. Refuses
+ * LANE_LAND_CONFLICT, LANE_LAND_RED and LANE_LAND_PUSH as a lane landing does; the lock is released in every case.
+ */
+const landGroup = async (group: BatchGroup, given: { readonly dir: string; readonly into: string; readonly profile: LandProfileName; readonly say: (line: string) => void }, deps: LandDeps): Promise<GroupLanded> => {
+    const { into, say } = given
+    const remote = `origin/${into}`
+    const scope = intoLockScope(lockScope(given.profile), into)
+    await takeDevLock(given.dir, say, scope)
+    try {
+        const fetched = await gitOut(group.worktree, ["fetch", "-q", "origin"])
+        if (!fetched.ok) throw new Refusal("LANE_LAND_FETCH", `git fetch origin: ${fetched.err}`)
+        const based = await gitOut(group.worktree, ["rev-parse", "--verify", "-q", `${remote}^{commit}`])
+        if (!based.ok || based.out === "") throw new Refusal("LANE_LAND_NO_BRANCH", `origin has no branch ${into}`)
+        const base = based.out
+        const rechecked = group.gatedBase !== base
+        if (rechecked) {
+            const merge = await mergeOrAbort(group.worktree, remote)
+            if (!merge.ok) throw new Refusal("LANE_LAND_CONFLICT", `${remote} (${base.slice(0, 10)}) conflicts with ${group.branch}${merge.files.length > 0 ? ` in ${merge.files.join(", ")}` : `: ${merge.err}`}; run lane batch again`)
+            say(`${into} moved since the gate of ${group.branch} (${group.gatedBase?.slice(0, 10) ?? "none"} -> ${base.slice(0, 10)}): fast re-check of the merged tree`)
+            const red = await deps.recheck(group.worktree, given.profile, group.branch)
+            if (red !== undefined) throw new Refusal("LANE_LAND_RED", `the fast re-check after merging ${remote} ${base.slice(0, 10)} into ${group.branch} is red: ${red}`)
+        } else say(`${into} is where the gate of ${group.branch} merged it (${base.slice(0, 10)}): no re-check`)
+        const sha = (await gitOut(group.worktree, ["rev-parse", "HEAD"])).out
+        say(`landing ${group.branch} (${String(group.lanes.length)} lane(s), one merge commit each) as ${sha.slice(0, 10)} on ${remote} ${base.slice(0, 10)}`)
+        const pushed = await deps.push(group.worktree, given.profile, sha, into)
+        if (pushed.exitCode !== 0) throw new Refusal("LANE_LAND_PUSH", `the push of ${sha.slice(0, 10)} to ${into} failed (nothing forced): ${`${pushed.stdout}\n${pushed.stderr}`.trim().split("\n").slice(-3).join(" ").slice(0, 400)}`)
+        return { sha, base, rechecked }
+    } finally {
+        releaseLockFile(landPaths(given.dir, scope).devLock, process.pid)
+    }
+}
+
+/**
+ * After a group landed: each lane's landed status (its merge commit), then, on dev, the harness dev publish and the dev checkouts' debounced sync as a lane
+ * landing does them, then the CI watch of the landed tip for every lane of the group. Said, never thrown.
+ */
+const afterLanding = async (group: BatchGroup, landed: GroupLanded, given: { readonly main: string; readonly dir: string; readonly into: string; readonly profile: LandProfileName; readonly say: (line: string) => void }, deps: LandDeps): Promise<void> => {
+    const { into, profile, say } = given
+    const onDev = into === "dev"
+    for (const each of group.lanes) {
+        const migrations = (await gitOut(group.worktree, ["diff", "--name-only", "--diff-filter=A", `${each.merge}^1`, each.merge, "--", MIGRATIONS_FOLDER])).out.split("\n").filter((file) => file !== "")
+        writeStatus(given.dir, { lane: each.lane.lane, state: "landed", sha: each.merge, laneSha: each.lane.head, branch: each.lane.branch, ...(onDev ? {} : { into }), migrations, reason: `landed by lane batch ${group.branch}` })
+    }
+    const names = group.lanes.map((each) => each.lane.lane)
+    if (onDev) {
+        let published: readonly string[] = []
+        if (profile === "harness") {
+            try {
+                const done = await deps.publish(group.worktree, landed.sha, say)
+                published = done.published
+                const failed = done.failed.map((failure) => `${failure.package}@${failure.version} (${failure.reason})`)
+                say(`dev publish: ${published.length === 0 && failed.length === 0 ? "the landing changed no published package" : [published.length === 0 ? "" : `published ${published.join(", ")}`, failed.length === 0 ? "" : `FAILED ${failed.join("; ")}: run starci deps publish-dev --execute in the harness checkout once fixed`].filter((part) => part !== "").join("; ")}`)
+            } catch (error) {
+                say(`dev publish: deps publish-dev failed (${firstLine(error)}): run starci deps publish-dev --execute in the harness checkout`)
+            }
+        }
+        const settings = loadDevSettings().devSync
+        const own = devSyncForRepo(settings, given.main)
+        const checkouts = profile === "harness"
+            ? published.length === 0 ? [] : Object.entries(settings.repos).filter(([, entry]) => entry.afterLand).map(([key, entry]) => entry.checkout ?? key)
+            : own.afterLand ? [own.checkout ?? given.main] : []
+        if (profile === "app" && checkouts.length === 0) say(`dev sync: off for ${given.main} (devSync.afterLand / devSync.repos of the local settings): the dev checkout is NOT synced`)
+        for (const checkout of checkouts) {
+            try {
+                await deps.requestSync(checkout, `${group.branch} (${names.join(", ")}) landed as ${landed.sha.slice(0, 10)}`, say)
+            } catch (error) {
+                say(`dev sync of ${checkout}: NOT requested (${firstLine(error)}); run starci dev sync-runner --request --dir ${checkout}`)
+            }
+        }
+    } else say(`landed on ${into}, not on dev: no dev sync marked${profile === "harness" ? " and no dev publish" : ""}; dev takes it with starci dev promote --dir ${given.main} --from ${into} --execute`)
+    await deps.watchCi(given.main, given.dir, landed.sha, names, say)
+}
+
+/** The seams of a batch, real by default; the specs hand in their own. */
+export interface BatchDeps {
+    readonly gate: BatchGate
+    readonly land: LandDeps
+    /** The cleanup of a landed lane's worktree (harness/land-cleanup.ts). */
+    readonly cleanup: (given: { readonly root: string; readonly lane: string; readonly branch: string; readonly laneSha: string; readonly dir: string; readonly keep: boolean }) => Promise<LandCleanup>
+}
+
+/**
+ * Runs one batch over the chosen lanes (steps 2 to 4 of the module comment) from `base`, the origin/<into> commit just fetched. The main checkout is never
+ * switched: each group has its own branch and worktree, removed at the end (the branches stay).
+ */
+export const runLaneBatch = async (given: { readonly main: string; readonly dir: string; readonly into: string; readonly base: string; readonly name: string; readonly lanes: readonly LaneCandidate[]; readonly profile: LandProfileName; readonly push: boolean; readonly land: boolean; readonly keep: boolean; readonly settings: LaneBatchSettings; readonly skipped: readonly SkippedLane[]; readonly say: (line: string) => void }, deps: BatchDeps): Promise<LaneBatch> => {
+    const { main, dir, into, base, name, say } = given
+    const stamp = new Date().toISOString().replace(/[-:]/gu, "").replace(/\..*/u, "")
+    const groups = new Map<string, BatchGroup>()
+    const gates: { branch: string; lanes: string[]; verdict: string; detail: string }[] = []
+    const outcomes: BatchLaneOutcome[] = []
+    const worktrees: string[] = []
+    try {
+        const whole = await addBatchWorktree(main, dir, name, base)
+        worktrees.push(whole)
+        const first = await integrate(whole, name, into, given.lanes, stamp)
+        for (const out of first.leftOut) {
+            say(`${out.lane}: left out of ${name}: ${out.detail}`)
+            outcomes.push({ lane: out.lane, outcome: "conflict", batch: name, detail: out.detail })
+        }
+        const mergeable = first.merged.map((each) => each.lane)
+        const groupOf = async (lanes: readonly LaneCandidate[], path: string): Promise<BatchGroup | GroupGate> => {
+            const branch = `${name}${path}`
+            if (path === "") return { branch, worktree: whole, lanes: first.merged, bumps: await bumpOnce(whole, base, branch, lanes.map((lane) => lane.lane)) }
+            const worktree = await addBatchWorktree(main, dir, branch, base)
+            worktrees.push(worktree)
+            const done = await integrate(worktree, branch, into, lanes, stamp)
+            if (done.leftOut.length > 0) return { verdict: "unjudged", detail: `${done.leftOut.map((out) => `${out.lane} (${out.detail})`).join(", ")} did not merge into ${branch} although it merged into ${name}` }
+            return { branch, worktree, lanes: done.merged, bumps: await bumpOnce(worktree, base, branch, lanes.map((lane) => lane.lane)) }
+        }
+        const found = await isolate(mergeable, async (lanes, path) => {
+            const group = await groupOf(lanes, path)
+            if (!("branch" in group)) {
+                gates.push({ branch: `${name}${path}`, lanes: lanes.map((lane) => lane.lane), verdict: group.verdict, detail: group.detail })
+                return group
+            }
+            const result = await deps.gate(group)
+            group.gatedBase = (await gitOut(group.worktree, ["rev-parse", `origin/${into}`])).out
+            groups.set(path, group)
+            gates.push({ branch: group.branch, lanes: lanes.map((lane) => lane.lane), verdict: result.verdict, detail: result.detail })
+            say(`${group.branch} (${lanes.map((lane) => lane.lane).join(", ")}): ${result.verdict}${result.verdict === "green" ? "" : ` (${result.detail})`}`)
+            return result
+        }, given.settings.maxParallelGates)
+        for (const red of found.red) outcomes.push({ lane: red.lane.lane, outcome: "red", batch: name, detail: red.detail })
+        for (const held of found.held) for (const lane of held.lanes) outcomes.push({ lane: lane.lane, outcome: "held", batch: name, detail: held.detail })
+        for (const unjudged of found.unjudged) for (const lane of unjudged.lanes) outcomes.push({ lane: lane.lane, outcome: "unjudged", batch: name, detail: unjudged.detail })
+        for (const green of found.green) {
+            const group = groups.get(green.path)
+            if (group === undefined) continue
+            if (!given.land) {
+                for (const each of group.lanes) outcomes.push({ lane: each.lane.lane, outcome: "gated", batch: group.branch, detail: given.push ? `green; ${group.branch} pushed` : "green" })
+                continue
+            }
+            let landed: GroupLanded
+            try {
+                landed = await landGroup(group, { dir, into, profile: given.profile, say }, deps.land)
+            } catch (error) {
+                const detail = error instanceof Refusal ? `${error.code}: ${error.message}` : firstLine(error)
+                say(`${group.branch}: NOT landed: ${detail}`)
+                for (const each of group.lanes) outcomes.push({ lane: each.lane.lane, outcome: "not-landed", batch: group.branch, detail })
+                continue
+            }
+            await afterLanding(group, landed, { main, dir, into, profile: given.profile, say }, deps.land)
+            for (const each of group.lanes) {
+                const cleanup = await deps.cleanup({ root: each.lane.path, lane: each.lane.lane, branch: each.lane.branch, laneSha: each.lane.head, dir, keep: given.keep })
+                outcomes.push({ lane: each.lane.lane, outcome: "landed", batch: group.branch, sha: each.merge, ...(landed.rechecked ? { detail: `${into} had moved: re-checked` } : {}), cleanup: cleanup.line })
+            }
+        }
+    } finally {
+        // The batch worktrees are this run's own: removed, their branches kept (a pushed batch branch stays on origin for inspection).
+        for (const worktree of worktrees.toReversed()) {
+            const removed = await captureGit(["worktree", "remove", "--force", worktree], main)
+            if (removed.exitCode !== 0) say(`${worktree}: not removed (${removed.stderr.trim().split("\n")[0] ?? ""}); remove it with git worktree remove --force`)
+        }
+    }
+    const order = new Map(given.lanes.map((lane, index) => [lane.lane, index]))
+    return {
+        name,
+        into,
+        base,
+        settings: given.settings,
+        skipped: given.skipped,
+        lanes: outcomes.toSorted((left, right) => (order.get(left.lane) ?? 0) - (order.get(right.lane) ?? 0)),
+        gates,
+        bumps: [...groups.values()].filter((group) => outcomes.some((outcome) => outcome.batch === group.branch && (outcome.outcome === "landed" || outcome.outcome === "gated"))).map((group) => ({ branch: group.branch, bumps: group.bumps })),
+    }
+}
+
+/** The report lines of a batch. Pure. */
+const batchLines = (data: LaneBatch): string[] => [
+    `${data.name}: ${String(data.lanes.length)} lane(s) from ${data.into} ${data.base.slice(0, 10)}; ${String(data.lanes.filter((lane) => lane.outcome === "landed").length)} landed`,
+    ...data.lanes.map((lane) => `  ${lane.lane}: ${lane.outcome}${lane.sha === undefined ? "" : ` as ${lane.sha.slice(0, 10)}`}${lane.batch === undefined ? "" : ` (${lane.batch})`}${lane.detail === undefined ? "" : `: ${lane.detail}`}${lane.cleanup === undefined ? "" : `; ${lane.cleanup}`}`),
+    ...data.bumps.flatMap((group) => group.bumps.map((bump) => `  ${group.branch}: ${bump.name} ${bump.from} -> ${bump.to}`)),
+    ...data.skipped.map((skip) => `  skipped ${skip.lane}: ${skip.reason}`),
+]
+
+/** The lane names of `--lanes a,b,c`. */
+const laneList = (flag: string | undefined): string[] | undefined => (flag === undefined ? undefined : flag.split(",").map((lane) => lane.trim()).filter((lane) => lane !== "").map(checkLaneName))
+
+export const laneBatchVerb = defineVerb({
+    path: ["lane", "batch"],
+    summary: "batch landing, a merge queue (off unless devSync.laneBatch.enabled of the local settings is true; refused LANE_BATCH_OFF otherwise): take the lanes of this repository in the lanes folder that passed their own gate (pushed at HEAD by lane gate --push, clean, not landed; --lanes narrows them), at most laneBatch.maxLanes, oldest first; merge them into a branch <prefix>batch-<n> from origin/<land branch> with git merge --no-ff (one revertible merge commit per lane; a lane that does not merge is left out and reported); give each published package it changes ONE version step above the land branch's (pins a lane raised kept equal, changelog sections folded into one); run lane gate on the batch branch once, the same gate at the same level; green lands it as it is (fast-forward under the dev lock, with the dev publish, dev sync, CI watch and lane cleanup of a lane landing); red halves the batch, each half on its own branch and gate, at most laneBatch.maxParallelGates at once, until the failing lanes are isolated: they are reported and not landed, the rest land; lane gate itself is unchanged",
+    effect: "remote",
+    roles: WRITERS,
+    schema: "starci/lane-batch",
+    flags: {
+        lanes: { kind: "string", summary: "only these lanes, comma-separated (default: every ready lane of the lanes folder, up to laneBatch.maxLanes)" },
+        push: { kind: "boolean", summary: "push each batch branch whose gate is green (lane gate --push on it); without it the batch is gated and nothing is pushed" },
+        land: { kind: "boolean", summary: "after a green pushed gate, land each green group on the land branch, under the dev lock, its merge commits kept" },
+        keep: { kind: "boolean", summary: "with --land: keep each landed lane's worktree (default: removed as lane gate --land removes it)" },
+        into: { kind: "string", summary: "the branch to merge from and land into, overriding devSync.repos.<repo>.landInto of the local settings (default dev)" },
+        prefix: { kind: "string", summary: "the prefix of the batch branch (default: the <word>- every chosen lane's name starts with, e.g. h-, else none)" },
+        wait: { kind: "string", summary: "seconds each gate waits for its slot before SLOT_BUSY (default: until one frees)" },
+        dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml)" },
+        profile: { kind: "string", summary: "app or harness (default: harness in the harness checkout, else app)" },
+    },
+    run: async (context, flags) => {
+        const settings = laneBatchOf(loadDevSettings().devSync)
+        assertBatchEnabled(settings, machinesFile())
+        if (flags.land && !flags.push) throw new Refusal("CLI_USAGE", "--land lands pushed, gated batches: give --push too")
+        if (flags.keep && !flags.land) throw new Refusal("CLI_USAGE", "--keep keeps the worktrees of landed lanes: give --land too")
+        assertPosixSh("lane batch")
+        const say = context.progress
+        const root = await repositoryRoot(context.cwd)
+        const main = await mainCheckout(root)
+        const dir = lanesDir(flags.dir)
+        const into = landInto(flags.into, main)
+        const profile = profileNameFor(root, flags.profile)
+        const only = laneList(flags.lanes)
+        const fetched = await gitOut(main, ["fetch", "-q", "--prune", "origin"])
+        if (!fetched.ok) throw new Refusal("LANE_BATCH_FETCH", `git fetch origin: ${fetched.err}`)
+        const base = (await gitOut(main, ["rev-parse", "--verify", "-q", `origin/${into}^{commit}`])).out
+        if (base === "") throw new Refusal("LANE_LAND_NO_BRANCH", `origin has no branch ${into}`)
+        const { chosen, skipped } = selectLanes(await readCandidates(main, dir, into), { only, max: settings.maxLanes })
+        if (chosen.length === 0) {
+            const data: LaneBatch = { name: "", into, base, settings, skipped, lanes: [], gates: [], bumps: [] }
+            return { data, message: [`no lane is ready to land (${String(skipped.length)} skipped)`, ...skipped.map((skip) => `  ${skip.lane}: ${skip.reason}`)].join("\n"), exitCode: only === undefined ? 0 : 1 }
+        }
+        const branches = (await gitOut(main, ["for-each-ref", "--format=%(refname:short)", "refs/heads", "refs/remotes/origin"])).out.split("\n").map((ref) => ref.replace(/^origin\//u, ""))
+        const name = nextBatchName(flags.prefix ?? commonPrefix(chosen.map((lane) => lane.lane)), branches)
+        say(`${name}: ${chosen.map((lane) => lane.lane).join(", ")} from origin/${into} ${base.slice(0, 10)}`)
+        const data = await runLaneBatch({ main, dir, into, base, name, lanes: chosen, profile, push: flags.push, land: flags.land, keep: flags.keep, settings, skipped, say }, {
+            gate: realBatchGate({ dir, into, profile, push: flags.push, wait: flags.wait, say }),
+            land: realLandDeps,
+            cleanup: (each) => cleanupLanded(each),
+        })
+        const done = data.lanes.every((lane) => lane.outcome === (flags.land ? "landed" : "gated"))
+        return { data, message: batchLines(data).join("\n"), exitCode: done ? 0 : 1 }
+    },
+})

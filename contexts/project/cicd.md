@@ -191,6 +191,39 @@ empty restores the registry versions. `processes` names the stack processes of e
 setting names one the app does not declare, so the default `api`/`web` never reaches an app whose processes are `core`, `app`, `landing`. A sync
 that is refused or fails is written to the runner's status with its reason, and the next landing (or `--request`) tries again.
 
+### Batch landing
+
+Batch landing is a merge queue over the lanes that passed their own gate: `starci lane batch --push --land [--dir <lanes>] [--lanes a,b,c]`
+(`cli/src/core/lane/batch.ts`, owner 2026-12-18). It is **off unless this machine's settings turn it on**, in `devSync.laneBatch` of
+`.config/settings.yaml` (never pushed); a missing key is off, and the verb then refuses `LANE_BATCH_OFF` naming the setting:
+
+```yaml
+devSync:
+  laneBatch:
+    enabled: false        # true turns `starci lane batch` on; `lane gate --push --land` never reads it and is unchanged either way
+    maxLanes: 10          # the most ready lanes one batch takes, oldest first
+    maxParallelGates: 2   # the most gates of one batch at once while it halves a red batch
+```
+
+The key sits under `devSync`, whose reader keeps keys it does not know, so a CLI older than the verb (an app's pinned `starci-harness`, an older
+`_cli-<sha>` build) still reads the file; an older CLI that rewrites the file (`deps publish-dev` setting `local`) drops the key, which then reads as off.
+
+1. **Collect.** The repository's worktrees in the lanes folder (not a `_` folder) whose branch origin holds at HEAD (`lane gate --push` pushes it only
+   after a green gate), with no uncommitted tracked change and not landed yet; `--lanes` narrows them; at most `maxLanes`.
+2. **Integrate.** A branch `<prefix>batch-<n>` from `origin/<land branch>` (dev, or `landInto`, the target of `lane into`) in its own worktree
+   `<lanes>/_<branch>`; each lane merged with `git merge --no-ff`, one merge commit per lane with its `Landed-lane` trailer, so each lane reverts alone
+   (`git revert -m 1 <merge>`). A lane that does not merge is left out and reported.
+3. **Bump once.** Each published package (`cli`, `packages/<name>`) the batch changes gets ONE version step above the land branch's version (a
+   prerelease's next number, else the next patch), whatever the lanes raised it to; an exact pin a lane raised (a manifest's, `contexts/stack/pins.yaml`,
+   a `canon-pins.yaml`) moves to that version and a pin no lane raised stays; the lanes' changelog sections, merged by the union merge of
+   `.gitattributes`, fold into one section of that version. A lane gate has no version logic of its own (two lanes' identical bumps merge and share the
+   version, different ones conflict for the lane to resolve); the batch keeps that at its landing.
+4. **Gate once.** `starci lane gate <batch> [--push]` runs on the batch branch: the same gate at the same level a lane runs. Green lands the batch as it
+   is, a fast-forward of the land branch under the dev lock (dev moved since the gate: its merge and the fast re-check of a lane landing), then the
+   dev publish, dev sync, CI watch and each lane's status and worktree cleanup. Red splits the batch in halves, each on its own branch and gate, at most
+   `maxParallelGates` at once, until each red is one lane: those are reported and not landed, the rest land. A parent red only together (both halves
+   green) lands its first half and holds the second for the next batch; a gate with no verdict blames no lane. No check is dropped to make a batch pass.
+
 **The harness's own dev and main.** The harness repository has the same two lines ([branches.md](branches.md) PROJECT-BRANCH-3; owner:
 "bản thân .claude cũng tách thành dev main được không? dev code xong merge nhanh để xài local"). Harness lanes land on its `dev` with
 `lane gate --push --land` under the harness profile (the FAST gate `starci check --level dev`: builds, typechecks, publish checks and the
