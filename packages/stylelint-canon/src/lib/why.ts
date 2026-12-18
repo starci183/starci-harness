@@ -108,4 +108,9 @@ export const why: Record<string, Why> = {
     en: "`@source` in `<file>` points at a path that does not exist (`<what>`). Tailwind scans no file and silently drops the utilities the components use.",
     fix: "Fix the `@source` path so it points at a real directory, resolved from the CSS file itself.",
   },
+  "component-owns-look": {
+    code: "FE_STYLE_TOKEN_ONLY",
+    en: "A Grammar rule in `<file>` styles `<what>` outside its owning component section or through a foreign component ancestor.",
+    fix: "Move the look declaration into the component's own `/* @grammar-owner: <Component> */` section and drive contextual differences via React context or a fact prop.",
+  },
 }
