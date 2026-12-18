@@ -7,7 +7,7 @@ import {
     NavLandmark, OtpInput, Page, PinnedActionBar, PressableField,
     Progress, Quote, Clause, FigureFrame, ChangelogEntry, RelativeTime, ReplyStrip, ChoiceCard, CheckList, Section, Sidebar, StateMark, StatusDot,
     Stack, Cluster, Grid, Reveal, Marquee, ScrollStage, CountUp, StickyStory,
-    SurfaceCard, Tabs, Terminal, Text, InlineStatus, EntitySummaryCard,
+    SurfaceCard, Tabs, Terminal, Text, InlineStatus,
     TextAction, Tooltip, VerticalScrollRegion, VisuallyHidden, WorkspaceShell,
 } from "./renderers.js"
 import { ApprovalCard, ConflictCard, FunnelChart, IntervalChart, Legend, NoteList, NoteRow, PlaceholderSlot, ProductFrame, SchemaForm, SegmentBar, SpecimenCard, StepSequence, Wizard, WorkbenchSlot } from "./renderers.js"
@@ -35,7 +35,7 @@ export const COMMON_GRAMMAR_COMPONENTS = Object.freeze({
     NavLandmark, OtpInput, Page, PinnedActionBar, PressableField,
     Progress, Quote, Clause, FigureFrame, ChangelogEntry, RelativeTime, ReplyStrip, ChoiceCard, CheckList, Section, Sidebar, StateMark, StatusDot,
     Stack, Cluster, Grid, Reveal, Marquee, ScrollStage, CountUp, StickyStory,
-    SurfaceCard, Tabs, Terminal, Text, InlineStatus, EntitySummaryCard,
+    SurfaceCard, Tabs, Terminal, Text, InlineStatus,
     TextAction, Tooltip, VerticalScrollRegion, VisuallyHidden, WorkspaceShell,
     ...COMMON_FORMS_COMPONENTS,
     ...COMMON_OVERLAYS_COMPONENTS,

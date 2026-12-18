@@ -9,7 +9,7 @@ What the system did to get there (its runs, workflows, triggers, providers, code
 a business reader's summary. It may sit in a detail tab of the thing it describes, behind the summary, for the reader who asks.
 
 Every `screen.yaml` states the 2 or 3 questions its screen answers, as `questions` ([../project/gallery.md](../project/gallery.md)
-PROJECT-GALLERY-8). An agent's summary is the Grammar's `EntitySummaryCard`: its `role` sentence and its three weekly business figures
+PROJECT-GALLERY-8). An agent's summary is composed from `SurfaceCard wholeAction`, `AgentName`, `InlineStatus`, `Section kind="figures"`, and `AvatarGroup`: its role sentence and its three weekly business figures
 ("Every agent shows 3 weekly business figures"; owner: "agent nào cũng có 3 chỉ số tuần này… enforce interface"), results the owner reads,
 never run or workflow counts.
 
@@ -50,5 +50,5 @@ English engine text never reaches a business reader; the app writes its own Viet
 - The UI audit's content lenses **business**, **hand-composed** and **tech-leak** ([../project/gallery.md](../project/gallery.md)
   PROJECT-GALLERY-8 item 2): the auditor's judgement against this concept, with no word list.
 - The lane brief names the screen's questions before code (PROJECT-GALLERY-10).
-- The Grammar contract laws `DNA-COMMON-CONTENT-BUSINESS-FIRST`, `DNA-COMMON-ENTITY-SUMMARY-THREE-FIGURES` and
+- The Grammar contract laws `DNA-COMMON-CONTENT-BUSINESS-FIRST` and
   `DNA-COMMON-SCREEN-OWNER-REVIEWED` ([../grammars/contract.yaml](../grammars/contract.yaml)).

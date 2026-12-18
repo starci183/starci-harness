@@ -428,7 +428,7 @@ A screen is approved by its look, slowly, and the brief that builds it names the
 
 1. **Before any UI code, the lane brief lists the screen's questions and its component map.** The brief that starts a UI lane states the 2 or
    3 owner questions the screen answers (the same `questions` its `screen.yaml` will carry; [../ui/content.md](../ui/content.md) CONTENT-1)
-   and a map of every element on the screen to the Grammar component that draws it ("the agent's summary → `EntitySummaryCard`", "the run's
+   and a map of every element on the screen to the Grammar component that draws it ("the agent's summary → `SurfaceCard wholeAction` + `Section kind=\"figures\"`", "the run's
    steps → `Timeline` with `status`", "who is on it → `AvatarGroup`"), read from [../ui/situations.md](../ui/situations.md). An element with no
    component is not composed from primitives in the app: it goes to Grammar first, as its own lane, and the screen lane waits for it.
 2. **The order of a screen.** land → dev test → a QA polish pass → the owner's OK on the look → `screen.yaml`. The `screen.yaml` (and its

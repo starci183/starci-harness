@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Removed `EntitySummaryCard` (0 app call sites; `Q09=B`): compose entity summaries from `SurfaceCard wholeAction`, `AgentName`, `InlineStatus`, `Section kind="figures"`, and `AvatarGroup` (`hasMemberList={false}`).
+
 ## 0.64.99 - 2026-12-18
 
 - Retired `ToastStack` / `stackToast` / `TOAST_STACK_TIMEOUT` into `Toaster` / `toastQueue` with optional `meta?: string` on `ToastOptions` (`M02`).
