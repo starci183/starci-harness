@@ -371,7 +371,10 @@ it differs from the unresolved-content `isLoading` geometry.
 An alert is feedback in the page; a toast is the same anatomy in the one region. The tone is a settled fact and
 is drawn as its soft pair: the row is the tone's soft tint at full strength and the glyph, title and description its soft foreground,
 with no shadow and no border, in every family. A negative tone is announced assertively, everything else politely. A toast with an action, or a
-negative one, stays until dismissed.
+negative one, stays until dismissed. With `kind="callout"` the band is a static contextual or editorial note (`role="note"`, not a live
+announcement) and omits the default status glyph unless `leading` is supplied; paired with `tone="accent"` (`--accent-soft` /
+`--accent-soft-foreground`) it serves brand callouts and context strips while meaning notices keep their meaning tones.
+A page heading kicker is passed as the `eyebrow?: string` data field on `PageHeader` (never a standalone `Eyebrow` component).
 
 ### Quote
 

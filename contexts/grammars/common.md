@@ -130,6 +130,7 @@ relationship is a different shape.
 | Object actions | An object card has its ways onward | The card's one `actions` band at its foot, under its hairline |
 | Neutral summary band | A region states a measure before its evidence | The first band on the secondary surface; it is a summary, never a verdict. It takes a state colour only for a proven outcome |
 | Art is a band | Generated imagery belongs to a surface | Its own full-bleed band, the asset's ratio kept, no inset frame; decorative art is `aria-hidden` |
+| Page eyebrow and brand callout | A page heading opens with a topic pill, or a form/editorial section carries a non-live brand context band | `PageHeader eyebrow` (data field styled in `PageHeader`'s own CSS section, no standalone `Eyebrow` component) for the pill kicker above a page heading; `Alert kind="callout" tone="accent"` (`role="note"`, `--accent-soft` / `--accent-soft-foreground`) for brand callouts, keeping meaning tones for status notices |
 | Title and one supporting line | A row, cell or surface names a thing | Title, then one muted qualifying line, stacked at the tightest gap by `Stack gap="identity"` |
 | Pending is the same tree | Data is loading | The finished tree at rest: same sections, cards and row count, skeleton on every owner, never a spinner; an action that must not fire yet is disabled, not removed |
 | One emphasised card | Peers share a view and one is recommended or chosen | `emphasis="accent"` on that one card only, with the reason in words; the peers keep the same props, so the difference reads as rank |
