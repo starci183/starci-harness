@@ -147,11 +147,11 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: SHARED-TYPING-1 The repository tsconfig extends the canon preset and adds only paths · SHARED-TYPING-2 No type escape; untrusted values are `unknown` and narrowed · SHARED-TYPING-3 Arrays are `Array<T>` or `ReadonlyArray<T>` · SHARED-TYPING-4 The type-aware rules hold on both sides · SHARED-TYPING-5 An exported declaration states its type
 - [grammars/README.md](../grammars/README.md) · 15 KB — A grammar is the visual language an app's UI is drawn in.
   - sections: Three layers · The model: one contract, composed implementations · Files · Who owns what · Theming · Reading order for an author · Where feedback lands · Grammar lint
-- [grammars/common.md](../grammars/common.md) · 21 KB — Common is the layer every grammar is drawn over.
+- [grammars/common.md](../grammars/common.md) · 22 KB — Common is the layer every grammar is drawn over.
   - sections: Anatomy: wrap HeroUI once, never redraw it · Spacing: one scale, roles for gaps and levels for insets · Size and the Button looks · One root · ProductFrame · Editor menus · Fragment · Idioms · Playbook shapes · ResizableSplitPane, Sticky Aside and Anchor Nav · Lint
-- [grammars/contract.md](../grammars/contract.md) · 61 KB — Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on the same grammar come out the same.
+- [grammars/contract.md](../grammars/contract.md) · 62 KB — Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on the same grammar come out the same.
   - sections: What a grammar provides · The shared scale · Button variant · Roles
-- [grammars/contract.yaml](../grammars/contract.yaml) · 229 KB — What every grammar implements.
+- [grammars/contract.yaml](../grammars/contract.yaml) · 230 KB — What every grammar implements.
   - ids: DNA-<SCOPE>-<NAME>,, DNA-COMMON-ACCENT-CORNER, DNA-COMMON-AGENT-NAME-CHIP, DNA-COMMON-AGENT-NAME-CHIP-CAPTION, DNA-COMMON-AGENT-NAMED, DNA-COMMON-ALERT-ACTION-IN-TONE, DNA-COMMON-ALERT-TONE-PAIR-ACCENT, DNA-COMMON-ALERT-TONE-PAIR-DANGER, DNA-COMMON-ALERT-TONE-PAIR-DEFAULT, DNA-COMMON-ALERT-TONE-PAIR-INFORMATIVE, DNA-COMMON-ALERT-TONE-PAIR-SUCCESS, DNA-COMMON-ALERT-TONE-PAIR-WARNING, DNA-COMMON-ALERTDIALOG-DISMISS-FIRST, DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE, DNA-COMMON-AVATAR-CHANNEL-BADGE, DNA-COMMON-AVATAR-CLUSTER, DNA-COMMON-AVATAR-GROUP-ONE-SIZE, DNA-COMMON-AVATAR-INITIALS, DNA-COMMON-AVATAR-RAMP, DNA-COMMON-AVATAR-ROUND, DNA-COMMON-AVATAR-ROW-GROUP, DNA-COMMON-BADGE-BELOW-RAMP, DNA-COMMON-BADGE-DOT-CHIP-PARITY, DNA-COMMON-BADGE-DOT-GAP and 322 more
 - [grammars/contributing.md](../grammars/contributing.md) · 21 KB — How a component enters `@starci/grammar`, or a prop enters a component.
   - sections: The laws · The question to ask first · Field, context or component · One job · Naming · Which tier · Props · Composition · Where it goes · Paint · Accessibility · Server safety · Skeleton parity · What ships with it · Patch or minor · Proof by reading · Review of a Grammar change
@@ -318,7 +318,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Where it lives · Choose · API · States · Keyboard and announcements · Look
 - [ui/components/vault.md](../ui/components/vault.md) · 10 KB — Contract: vault and vault-graph.
   - sections: Job · Choose · Parts · The box rule of the knowledge graph · One nav item · The row's "..." · Keyboard · Owner split · Rules
-- [ui/components/video.md](../ui/components/video.md) · 3 KB — Contract: Video.
+- [ui/components/video.md](../ui/components/video.md) · 4 KB — Contract: Video.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/composition.md](../ui/composition.md) · 38 KB — Composition is decided while the page is still a description: which regions exist, which content outranks which, which action carries the decision, which conditions exist and who ...
   - sections: 1. Hierarchy · 2. Action and CTA · 3. Accent · 4. State and feedback · 5. Collection · 6. Layout · 7. Responsive · 8. Taste · 9. Coverage

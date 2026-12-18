@@ -1,4 +1,4 @@
-import type { MediaSourceRef } from "../Image/mediaSource.js"
+import type { MediaSourceRef } from "../../leaf/Image/mediaSource.js"
 
 /**
  * The container or manifest a source is: a file the browser plays itself (`video/mp4`, `video/webm`, `video/ogg`), an HLS

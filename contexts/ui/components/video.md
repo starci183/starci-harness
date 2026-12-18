@@ -35,7 +35,7 @@ Choice `video.choose.ratio`: `16:9` (the default) for a landscape recording, `9:
 of the file, never a crop.
 
 ## Variants
-`ratio`, `controls`, `autoPlay`, `loop` and `loading` are facts about the video. A source and a track name their file by `src` or by a
+`ratio`, `controls`, `chapters`, `rates`, `caption`, `autoPlay`, `loop` and `loading` are facts about the video. A source and a track name their file by `src` or by a
 `staticsKey` (see [image](image.md) `image.choose.source`); the poster does too.
 
 ## Size
@@ -43,10 +43,12 @@ No size scale: the box takes its host's width and holds the ratio; the app bound
 radius.
 
 ## States
-Before attaching: the poster in the ratio box (`preload="none"`, no network). Loading: a shimmer over the poster until the first frame.
-Ready: the browser's own player. Error: the stream or file failed, and unsupported: no listed source can play here; each draws a neutral
-notice with a glyph and one line, in the box, with the app's words through `labels` (English by default). `autoPlay` is muted and inline by
-construction and does nothing when the reader prefers reduced motion. Region loading draws the ready box under a shimmer.
+Before attaching: the poster in the ratio box (`preload="none"`, no network) with a play cue when `controls !== false`. Loading: a shimmer
+over the poster until the first frame. Ready: Grammar-owned transport controls (play/pause, time, seek scrubber, mute, captions toggle when
+`tracks` exist, optional `rates` radiogroup and `chapters` progress strip) when `controls !== false`, or a bare video frame when
+`controls={false}`. Error: the stream or file failed, and unsupported: no listed source can play here; each draws a neutral notice with a
+glyph and one line, in the box, with controls disabled and the app's words through `labels` (English by default). `autoPlay` is muted and
+inline by construction and does nothing when the reader prefers reduced motion. Region loading draws the ready box under a shimmer.
 
 ## Owner split
 - **Grammar owns:** the source pick, lazy attach, the dynamic load of hls.js and dash.js, the destroy on unmount, the states, the ratio box.
