@@ -90,6 +90,6 @@ test('a scope the caller enumerated is not enumerated again, and its size is wha
   // the fixture side holds no installed canon: without the handed scope the launch would be a scope error
   const out = await eslintRepository({ repoRoot: root, app, opts: { side: 'fe' }, run, scopes: { fe: scope } });
   assert.deepEqual(out.errors, []);
-  assert.deepEqual(calls, [{ args: ['--format', 'json', '.'], files: 5 }]);
+  assert.deepEqual(calls, [{ args: ['--format', 'json', '--max-warnings=0', '.'], files: 5 }]);
   assert.equal(out.raw.length, 5);
 });

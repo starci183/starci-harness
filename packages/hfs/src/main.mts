@@ -145,7 +145,7 @@ import { committedLintCounts, landingBase, rangeTouched, ratchetBase, ratchetFin
 import { TYPES_PACKAGE_BUILD_FAILED } from '../cache/built-packages.mjs';
 import { TYPES_CODEGEN_FAILED } from '../cache/codegen.mjs';
 import { newCodeSince, runSonarForApp, runTestForApp, runTestShard, runTypesForApp } from '../cache/app-families.mjs';
-import { CHECK_LEVELS, checkLevelOf, FAST_FAMILIES, FAST_GATES, FAST_SKIPPED, fastLevelLine, runLaneTests, type CheckLevel } from '../cache/fast-level.mjs';
+import { CHECK_LEVELS, checkLevelOf, FAST_FAMILIES, FAST_GATES, FAST_SKIPPED, fastLevelLine, runLaneLint, runLaneTests, type CheckLevel } from '../cache/fast-level.mjs';
 import { STEP_COST } from '../cache/gate-cost.mjs';
 import { TSC_HEAP_ENV } from '../cache/types-family.mjs';
 import { createDiskSession, type DiskSession } from '../cache/session.mjs';
@@ -687,10 +687,18 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     proved ??= withCheckProofs(seamResult ?? mergeAppPass({ repoRoot, tracked }, parts, session?.reports ?? []), { repoRoot, wiring: false, coverageFrom: modes.coverage === 'off' ? undefined : coverageFrom });
     return proved;
   };
+  // The fast level judges what the lane changed against the base its landing is judged from (the merge-base with origin/dev): its own lint and tests.
+  const laneBase = level === 'dev' ? landingBase(repoRoot, io.env, profile.branch).base : null;
+  const laneChanged = level === 'dev' ? changedSince(repoRoot, laneBase) : [];
   if (selected.has('lint')) {
     bodies.set('lint', async (step) => {
       const run = linterOf(io, step.execute);
-      if (session !== undefined) {
+      if (level === 'dev' && session !== undefined) {
+        const lane = await runLaneLint({ repoRoot, tracked, changed: laneChanged, base: laneBase, run });
+        eslint = lane.eslint;
+        style = lane.stylelint;
+        said.set('lint', lane.lines);
+      } else if (session !== undefined) {
         const app = readRepoDeclaration(loadSlotManifest(), repoRoot);
         // An ESLint child takes the eslint cap of ops/liveness.yaml, which the CLI hands over as the child's heap: a side runs as many chunks at once as the
         // room at the lint step's start holds of them and the lanes have free (the step runs alone, so every lane is free).
@@ -714,8 +722,6 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     const failedBuilds = typed.filter((finding) => ownCodes.includes(String(finding.code)));
     found.set('types', [...withWhy(failedBuilds, readWhy(skillRoot, [...new Set(failedBuilds.map((finding) => String(finding.code)))])), ...typed.filter((finding) => !ownCodes.includes(String(finding.code)))]);
   });
-  // The fast level judges what the lane changed against the base its landing is judged from (the merge-base with origin/dev): its own tests.
-  const laneChanged = level === 'dev' ? changedSince(repoRoot, landingBase(repoRoot, io.env, profile.branch).base) : [];
   if (session !== undefined && selected.has('test') && level === 'dev') {
     bodies.set('test', async (step) => {
       const lane = await runLaneTests({ repoRoot, tracked, changed: laneChanged, execute: step.execute });
@@ -771,7 +777,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     bodies.set('sonar-scan', async (step) => {
       // A finding of a family the profile reports (old lint debt on dev) never makes the run red: the scan runs and reports; new-code findings still do.
       const blocks = (finding: { level?: string; code?: string | null; engine?: string }): boolean => finding.level === 'error' && modes[familyOf(finding)] !== 'report';
-      const red = scanned().some((finding) => blocks(finding)) || (eslint?.findings ?? []).some((finding) => finding.severity !== 'warning' && (modes.lint !== 'report' || onChangedLine({ ...finding, level: 'error' }, since?.changed))) || (eslint?.errors.length ?? 0) > 0 || style.errors.length > 0 || stylelintFindings(style.results, repoRoot).some((finding) => finding.level === 'error' && modes.lint !== 'report');
+      const red = scanned().some((finding) => blocks(finding)) || (eslint?.findings ?? []).some((finding) => (modes.lint !== 'report' || onChangedLine({ ...finding, level: 'error' }, since?.changed))) || (eslint?.errors.length ?? 0) > 0 || style.errors.length > 0 || stylelintFindings(style.results, repoRoot).some((finding) => finding.level === 'error' && modes.lint !== 'report');
       if (red) { said.set('sonar-scan', ['  sonar scan: not run, other families are red (CI runs the sonar job after lint and coverage are green)']); return; }
       const progress = session.progress.step('sonar', 'Sonar scan against the server', 1);
       const scan = await runSonarScan({ repoRoot, env: io.env, io: { cwd: repoRoot, stdout: io.stdout, stderr: io.stderr, env: io.env, sops: io.sops, hostIdentity: io.hostIdentity, stackIo: io.stackIo }, run: step.parity, index: session.index, fresh: full?.has('sonar') === true,
@@ -803,7 +809,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   if (ending !== undefined) throw ending.error;
   const linted = eslint as CachedLinters['eslint'] | null;
   const extra: Dynamic[] = CHECK_GRAPH.flatMap((spec) => found.get(spec.id) ?? []);
-  const lines: string[] = ['test', 'checks', 'uiaudit', 'sonar', 'sonar-scan', 'ratchet'].flatMap((id) => said.get(id as StepId) ?? []);
+  const lines: string[] = ['test', 'lint', 'checks', 'uiaudit', 'sonar', 'sonar-scan', 'ratchet'].flatMap((id) => said.get(id as StepId) ?? []);
   // An app keeps main and dev (PROJECT-BRANCH-1): a whole run warns when it has no dev branch.
   const noDev = whole && session !== undefined ? devBranchFinding(repoRoot) : null;
   if (noDev !== null) extra.push(...withWhy([noDev] as Dynamic[], readWhy(skillRoot, [noDev.code])));
@@ -852,8 +858,8 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     return mine.length === 0 ? undefined : { reused: mine.reduce((sum, report) => sum + report.reused, 0), checked: mine.reduce((sum, report) => sum + report.checked, 0) };
   };
   const steps = runs.map((run) => stepRow(run, countsOf(run.id)));
-  // A rule of the canon's counting cohort is a warning: listed and counted, never part of the verdict.
-  const lintedFindings = [...(linted?.findings ?? []).map(finding => ({ ...finding, code: finding.code ?? finding.rule, level: finding.severity === 'warning' ? 'warning' : 'error' })), ...stylelintFindings(style.results, repoRoot)];
+  // Error-only lint gate (--max-warnings=0, no warn budget): every ESLint and stylelint finding enters the verdict as an error.
+  const lintedFindings = [...(linted?.findings ?? []).map(finding => ({ ...finding, code: finding.code ?? finding.rule, level: 'error' })), ...stylelintFindings(style.results, repoRoot)];
   // Where lint reports, a finding on a line this branch changed is new code: it becomes a blocking LINT_NEW_CODE_FINDING in place of its report-only listing.
   const newCode = since !== undefined && modes.lint === 'report' ? lintedFindings.filter((finding) => onChangedLine(finding, since.changed)) : [];
   const linterFindings = newCode.length === 0 ? lintedFindings : lintedFindings.filter((finding) => !newCode.includes(finding));

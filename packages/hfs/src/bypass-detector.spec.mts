@@ -76,14 +76,24 @@ test('HFS_BYPASS_MARKER: the tree rule and the staged pre-commit guard refuse a 
   assert.match(lines.find((line) => line.includes('scripts/bad.mjs')) ?? '', /scripts\/bad\.mjs:2 spells/);
 });
 
-test('HFS_BYPASS_MARKER: a suppression comment or a skipped test in TypeScript source is the canon lint\'s alone (R18, R48): one marker, one rule', (t) => {
+test('HFS_BYPASS_MARKER: inline disable and type-escape directives in app source fail the HFS gate, while skipped tests in TypeScript specs stay with R48', (t) => {
   const root = stagedRepo(t, {
-    'fe/src/bad.ts': `export const bad = 1;\n${form('eslint-disable line')}`,
+    'fe/src/bad-eslint.ts': `export const a = 1;\n${form('eslint-disable line')}`,
+    'fe/src/bad-style.css': `${form('stylelint-disable')}\n.x { color: red; }\n`,
+    'fe/src/bad-ts-ignore.tsx': `export const b = 1;\n${form('ts-ignore')}`,
+    'fe/src/bad-ts-expect.ts': `export const c = 1;\n${form('ts-expect-error')}`,
+    'fe/src/bad-ts-nocheck.ts': `${form('ts-nocheck')}export const d = 1;\n`,
     'be/src/bad.service.spec.ts': form('describe.skip'),
   });
-  const files = ['fe/src/bad.ts', 'be/src/bad.service.spec.ts'];
-  assert.deepEqual(bypassMarkerFindings({ repoRoot: root, files }), []);
-  assert.deepEqual(hygieneJudge(root, files).findings, []);
+  const files = ['fe/src/bad-eslint.ts', 'fe/src/bad-style.css', 'fe/src/bad-ts-ignore.tsx', 'fe/src/bad-ts-expect.ts', 'fe/src/bad-ts-nocheck.ts', 'be/src/bad.service.spec.ts'];
+  const expected = ['fe/src/bad-eslint.ts', 'fe/src/bad-style.css', 'fe/src/bad-ts-expect.ts', 'fe/src/bad-ts-ignore.tsx', 'fe/src/bad-ts-nocheck.ts'];
+  const found = bypassMarkerFindings({ repoRoot: root, files });
+  assert.deepEqual(found.map((f) => f.path).sort(), expected);
+  assert.ok(found.every((f) => f.code === 'HFS_BYPASS_MARKER' && f.level === 'error'));
+  const staged = hygieneJudge(root, files).findings;
+  assert.equal(staged.length, expected.length);
+  assert.ok(staged.every((f) => f.code === 'HFS_BYPASS_MARKER'));
+  for (const file of expected) assert.ok(staged.some((f) => f.message.startsWith(`${file}:`)), file);
 });
 
 test('HFS_BYPASS_MARKER: a relaxed gate configuration of an app is the same code, and its managed lists stay with the drift check', (t) => {

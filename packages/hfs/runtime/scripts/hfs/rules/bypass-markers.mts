@@ -28,8 +28,16 @@ const TRUTHS_FILE = new URL('../../../knowledge/hfs/design-truths.yaml', import.
 /** The finding message of one marker of `file`. */
 export const bypassMessage = (file: string, hit: Parsed) => `${file}:${hit.line} spells ${hit.label} (${hit.text.slice(0, 80)}); a check is satisfied, never bypassed: fix the cause and delete the marker`;
 
-/** A TypeScript source file: the canon lint reads its comments and its tests. */
+/** A TypeScript source file: the canon lint reads its tests. */
 const LINTED_SOURCE = /\.tsx?$/;
+/** Inline disable and type-escape directives that HFS always refuses in app source, even in linted TypeScript files (A08 CI/HFS grep gate). */
+const DISABLE_DIRECTIVES = new Set([
+  ['eslint', '-disable'].join(''),
+  ['stylelint', '-disable'].join(''),
+  ['@ts', '-ignore'].join(''),
+  ['@ts', '-nocheck'].join(''),
+  ['@ts', '-expect-error'].join(''),
+]);
 /** The managed one-line lint configs (R17) and the side tsconfig files (R22): their relaxations are those rules' findings. */
 const MANAGED_LINT_CONFIG = /(?:^|\/)(?:eslint|stylelint)\.config\.mjs$/;
 const SIDE_TSCONFIG = /^(?:be|fe)\/tsconfig\.json$/;
@@ -41,12 +49,13 @@ const ownedElsewhere = (entry: Parsed): boolean => (entry.kind === 'rule-off' &&
   || (entry.kind === 'exception-file' && LINT_SUPPRESSION_FILE.test(entry.file));
 
 /**
- * The markers of one product file this rule owns: every marker, less the suppression comments and test markers of a TypeScript source file,
- * which the canon lint owns. The tree rule and the staged guard of the pre-commit hook (sync/hygiene.mts) both read a file through it.
+ * The markers of one product file this rule owns: every marker, including inline disable and type-escape directives in TypeScript source
+ * (eslint-disable, stylelint-disable, @ts-ignore, @ts-nocheck, @ts-expect-error), less the test markers of a TypeScript source file,
+ * which the canon lint owns (R48). The tree rule and the staged guard of the pre-commit hook (sync/hygiene.mts) both read a file through it.
  */
 export const productBypassHits = (file: string, text: string, idle: ReadonlySet<string>): Parsed[] => {
   const linted = LINTED_SOURCE.test(file);
-  return bypassesIn(file, text, { idle }).filter((hit: Parsed) => !(linted && hit.via !== undefined));
+  return bypassesIn(file, text, { idle }).filter((hit: Parsed) => !(linted && hit.via !== undefined && !DISABLE_DIRECTIVES.has(hit.label)));
 };
 
 const markerFindings = ({ repoRoot, files }: { repoRoot: string; files: string[] }) => {

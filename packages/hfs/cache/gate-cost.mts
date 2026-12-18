@@ -2,8 +2,8 @@
 // The split is by COST, never by moment: a STATIC gate only reads files and settles in seconds against the committed cache (the hfs rules, the plaintext
 // secret scan, the managed-file sync, the declaration schemas, Prettier, the database rules, the ui-audit list), so it runs at every level, the fast level of a
 // landing on dev and the pre-push hook included; a HEAVY gate builds, boots, lints the whole program or runs a suite (wiring, lint, sonar, build, audit, the
-// whole unit suite), so it runs once at the main cut. Two heavy families still run at the fast level, scoped to the lane, because a red one breaks dev for
-// everyone at once: types (with its package builds and codegen) and the lane's own tests. The law this file holds: a release check that finds a finding of a
+// whole unit suite), so it runs once at the main cut. Three heavy families still run at the fast level, scoped to the lane, because a red one breaks dev for
+// everyone at once: types (with its package builds and codegen), diff-scoped lint (changed TS/TSX, CSS and Grammar importers), and the lane's own tests. The law this file holds: a release check that finds a finding of a
 // static gate the fast level did not run is a harness defect, so the fast level is computed from these declarations and `check-fast-level.spec.mts`
 // asserts every static gate is in it.
 import type { StepId } from './schedule.mjs';
@@ -32,7 +32,7 @@ export const FAMILY_COST: Readonly<Record<FamilyId, CostEntry>> = Object.freeze(
 });
 
 /** The heavy families the fast level still runs, scoped to the lane: a red one breaks dev for everyone at once. */
-export const LANE_FAMILIES: readonly FamilyId[] = Object.freeze(['types', 'test']);
+export const LANE_FAMILIES: readonly FamilyId[] = Object.freeze(['types', 'lint', 'test']);
 
 /** The steps of the check graph that belong to no family, with their cost: they run only where every family they read runs. */
 export const STEP_COST: Readonly<Partial<Record<StepId, CostEntry>>> = Object.freeze({

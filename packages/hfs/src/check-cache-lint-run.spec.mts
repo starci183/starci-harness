@@ -75,7 +75,7 @@ function linter(calls: Call[]): LinterRunner {
   return async ({ cwd, pkg, args, list }) => {
     assert.equal(pkg, 'eslint');
     const side = path.basename(cwd);
-    const requested = list === undefined ? args.slice(2) : [...list];
+    const requested = list === undefined ? args.filter((arg, index) => !arg.startsWith('-') && args[index - 1] !== '--format') : [...list];
     const files = requested[0] === '.' ? fs.readdirSync(path.join(cwd, 'src')).map((name) => `src/${name}`) : requested;
     calls.push({ side, files });
     return { results: files.map((file) => ({ filePath: path.join(cwd, file), messages: fs.readFileSync(path.join(cwd, file), 'utf8').includes('BAD') ? [{ ruleId: 'fake/no-bad', message: `BAD in ${file}`, line: 1, column: 1 }] : [] })) };

@@ -63,7 +63,7 @@ test('the packages are a lint scope of the app root: run from the root over pack
   assert.deepEqual(result.errors, []);
   assert.equal(specs.length, 1);
   assert.equal(specs[0]?.cwd, root);
-  assert.deepEqual(specs[0]?.args, ['--format', 'json', 'packages']);
+  assert.deepEqual(specs[0]?.args, ['--format', 'json', '--max-warnings=0', 'packages']);
   assert.equal(specs[0]?.files, 3, 'the build output, the installed packages and nothing else are left out of the scope');
   assert.deepEqual(result.engine.sides, { packages: { files: 3 } });
   assert.deepEqual(result.findings.map((finding) => [finding.path, finding.code, finding.rule, finding.line]), [['packages/sdk/src/node/index.ts', 'HFS_EXPLICIT_EXPORT_SURFACE', 'starci-be/explicit-export-surface', 1]]);
