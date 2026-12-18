@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.4 - 2026-12-18
+
+- Added `starci-grammar/no-component-reach` at error level (including inside `Fragment` bodies): flags Tailwind arbitrary descendant selectors (`[&_svg]`, `[&_*]`, `[&>*]`, `[&_[data-...]]`) and size/scale/position/stacking utilities (`size-*`, `w-*`, `h-*`, `aspect-*`, `scale-*`, `z-*`, `absolute`, `fixed`) reaching into or resizing Grammar components.
+
 ## 0.64.3 - 2026-12-18
 
 - New error-level rule `starci-grammar/no-grammar-internals` (active inside `<Fragment reason="...">` bodies too): flags Grammar and HeroUI internal class selectors (`.starci-core-*`, `.starci-*` except sanctioned public `starci-type-*`, `.grammar-*`, `.offset-pop-*`, `.heroui-*`), DOM stamp selectors and JSX stamp attributes (`data-component`, `data-grammar-*`, `data-starci-*`, `data-slot`; `<GrammarRoot data-grammar-family="...">` stays valid), DOM queries (`querySelector`, `querySelectorAll`, `closest`, `matches`, `getElementsByClassName`), and private Grammar custom properties (`--grammar-*`, `--starci-core-*`, `--offset-pop-*`) written in `style` objects or `setProperty` calls.
