@@ -6,6 +6,8 @@ import { PaneHostContext } from "../../paneContext.js"
 export type PrimaryRailLayoutProps = {
     readonly primary: ReactNode
     readonly rail?: ReactNode
+    /** Accessible name for the rail column; when provided, renders the rail as an `<aside aria-label>` landmark. */
+    readonly railLabel?: string
     readonly railWidth?: "compact" | "standard" | "medium" | "wide"
     readonly align?: "start" | "stretch"
     /**
@@ -39,6 +41,7 @@ export type PrimaryRailLayoutProps = {
 export const PrimaryRailLayout = ({
     primary,
     rail,
+    railLabel,
     railWidth = "standard",
     align = "start",
     collapsedOrder = "primary-first",
@@ -59,7 +62,11 @@ export const PrimaryRailLayout = ({
             {...(isRailSticky && rail !== undefined ? { "data-grammar-layout-rail-sticky": "true" } : {})}
         >
             <div className="starci-core-primary-region" data-grammar-primary-region="true">{primary}</div>
-            {rail === undefined ? null : (
+            {rail === undefined ? null : railLabel !== undefined ? (
+                <aside aria-label={railLabel} className="starci-core-rail-region" data-grammar-rail-region="true">
+                    <PaneHostContext.Provider value="primary-rail">{rail}</PaneHostContext.Provider>
+                </aside>
+            ) : (
                 <div className="starci-core-rail-region" data-grammar-rail-region="true">
                     <PaneHostContext.Provider value="primary-rail">{rail}</PaneHostContext.Provider>
                 </div>

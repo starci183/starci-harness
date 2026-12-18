@@ -26,7 +26,7 @@ const GROUPS: ReadonlyArray<G.SidebarGroup> = [
   { id: 'rest', label: 'Rest', items: [{ id: 'customers', label: 'Customers', source: GroupGlyph }, { id: 'connections', label: 'Connections', source: SettingsGlyph, badge: 99, badgeMax: 9 }] },
 ];
 
-const Rail = ({ isCollapsed }: { readonly isCollapsed: boolean }) => (
+const SidebarPreview = ({ isCollapsed }: { readonly isCollapsed: boolean }) => (
   <div style={{ width: isCollapsed ? undefined : '16rem', height: '30rem', display: 'flex' }}>
     <G.Sidebar label="Workspace" groups={GROUPS} selectedKey="overview" isCollapsed={isCollapsed} />
   </div>
@@ -34,12 +34,12 @@ const Rail = ({ isCollapsed }: { readonly isCollapsed: boolean }) => (
 
 /** Expanded: five tones of one rule, the capped count (`9+`) neutral. */
 export const Expanded: Story = {
-  render: () => <Rail isCollapsed={false} />,
+  render: () => <SidebarPreview isCollapsed={false} />,
 };
 
 /** The icon rail: the count keeps its tone and covers the glyph (the tint sits over the surface, never translucent over the glyph). */
 export const IconRail: Story = {
-  render: () => <Rail isCollapsed />,
+  render: () => <SidebarPreview isCollapsed />,
 };
 
 /** The drawer presentation (the compact width's sheet and navigation drawer): the same counts. */

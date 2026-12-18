@@ -265,7 +265,7 @@
         .starci-core-data-table-scroll,
         .starci-core-fenced-code-block pre,
         .starci-core-markdown-table-frame,
-        .starci-core-rail-body,
+        .starci-core-workspace-shell-rail-body,
         .starci-core-sidebar-list,
         .starci-core-terminal-log,
         .starci-core-mention-list,
@@ -1228,12 +1228,12 @@
 
     /*
      * Keyboard-reachable scroll owners (VerticalScrollRegion / HorizontalScrollRegion when focusable,
-     * the Rail body, fenced code and Markdown table frames) draw the same inset focus ring the chat
+     * the WorkspaceShell rail body, fenced code and Markdown table frames) draw the same inset focus ring the chat
      * scroll owners use, so a Tab stop that scrolls is never invisible.
      */
     [data-grammar-scroll-region][tabindex="0"]:focus-visible,
     .starci-core-horizontal-scroll-region[tabindex="0"]:focus-visible,
-    .starci-core-rail-body[tabindex="0"]:focus-visible,
+    .starci-core-workspace-shell-rail-body[tabindex="0"]:focus-visible,
     .starci-core-fenced-code-block pre[tabindex="0"]:focus-visible,
     .starci-core-markdown-table-frame[tabindex="0"]:focus-visible {
         outline: 2px solid var(--focus);
@@ -3489,26 +3489,15 @@
         flex: none;
     }
 
-    .starci-core-rail {
-        container-name: starci-core-rail;
-        container-type: inline-size;
-        width: 100%;
-        min-width: 0;
-    }
-
-    .starci-core-rail[data-grammar-rail-width="compact"] {
+    .starci-core-workspace-shell-rail[data-grammar-rail-width="compact"] {
         max-width: var(--starci-core-rail-compact);
     }
 
-    .starci-core-rail[data-grammar-collapse="collapsed"] {
-        max-width: var(--starci-core-rail-collapsed);
-    }
-
-    .starci-core-rail[data-grammar-rail-width="standard"] {
+    .starci-core-workspace-shell-rail[data-grammar-rail-width="standard"] {
         max-width: var(--starci-core-rail-standard);
     }
 
-    .starci-core-rail[data-grammar-rail-width="wide"] {
+    .starci-core-workspace-shell-rail[data-grammar-rail-width="wide"] {
         max-width: var(--starci-core-rail-wide);
     }
 
@@ -3518,14 +3507,13 @@
     }
 
     /*
-     * A sticky rail starts where the band stops.
+     * A sticky shell rail starts where the band stops.
      *
      * `--starci-core-rail-offset` is still the one a consumer sets; when it does not, the rail reads
      * the offset the sticky band publishes about itself, and only when there is no band at all does
-     * it fall back to the 5.5rem it always used. So `mode="sticky"` under a Grammar band needs no
-     * `calc()` at the call site, and a rail with no band above it is unchanged.
+     * it fall back to the 5.5rem it always used.
      */
-    .starci-core-rail-frame {
+    .starci-core-workspace-shell-rail-frame {
         display: flex;
         min-width: 0;
         max-height: calc(100dvh - var(--starci-core-band-offset) - 1.5rem);
@@ -3533,12 +3521,12 @@
         gap: var(--grammar-row-gap);
     }
 
-    .starci-core-rail[data-grammar-rail-mode="sticky"] .starci-core-rail-frame {
+    .starci-core-workspace-shell-rail[data-grammar-rail-mode="sticky"] .starci-core-workspace-shell-rail-frame {
         position: sticky;
         top: var(--starci-core-band-offset);
     }
 
-    .starci-core-rail-body {
+    .starci-core-workspace-shell-rail-body {
         min-width: 0;
         min-height: 0;
         flex: 1 1 0%;
@@ -3546,34 +3534,11 @@
         overscroll-behavior: contain;
     }
 
-    /* Grammar-owned content inset, selected by the attribute the branch already emits. */
-    .starci-core-rail-body[data-grammar-rail-inset="content"] {
+    .starci-core-workspace-shell-rail-body[data-grammar-rail-inset="content"] {
         padding: var(--grammar-inset);
     }
 
-    .starci-core-rail[data-grammar-rail-height="fill"],
-    .starci-core-rail[data-grammar-rail-height="fill"] .starci-core-rail-frame,
-    .starci-core-rail[data-grammar-rail-height="fill"] .starci-core-rail-body {
-        height: 100%;
-        min-height: 0;
-    }
-
-    .starci-core-rail[data-grammar-rail-height="fill"] .starci-core-rail-frame {
-        max-height: none;
-    }
-
-    .starci-core-rail[data-grammar-rail-height="fill"] .starci-core-rail-body {
-        flex: 1 1 0%;
-        overflow: hidden;
-    }
-
-    .starci-core-rail-footer {
-        display: flex;
-        align-items: center;
-        flex: none;
-    }
-
-    .starci-core-rail :where(button, [role="button"]) {
+    .starci-core-workspace-shell-rail :where(button, [role="button"]) {
         min-inline-size: 44px;
         min-block-size: 44px;
     }
@@ -3591,12 +3556,6 @@
 
         .starci-core-static-row {
             gap: var(--starci-core-row-gap-compact);
-        }
-    }
-
-    @container starci-core-rail (max-width: 18rem) {
-        .starci-core-rail-frame {
-            gap: var(--starci-core-rail-gap-compact);
         }
     }
 
@@ -3622,12 +3581,12 @@
     }
 
     @media (max-width: 47.999rem) {
-        .starci-core-rail[data-grammar-rail-mode="sticky"] .starci-core-rail-frame {
+        .starci-core-workspace-shell-rail[data-grammar-rail-mode="sticky"] .starci-core-workspace-shell-rail-frame {
             position: static;
             max-height: none;
         }
 
-        .starci-core-rail-body {
+        .starci-core-workspace-shell-rail-body {
             overflow-y: visible;
         }
     }
@@ -5159,7 +5118,7 @@
     }
 
     @container starci-core-workspace-shell (max-width: 72rem) {
-        .starci-core-workspace-shell-rail .starci-core-rail {
+        .starci-core-workspace-shell-rail {
             max-width: none;
         }
     }
@@ -5169,12 +5128,12 @@
      * stays here is the behaviour of a STACKED rail, which no rule outside the query contradicts.
      */
     @container starci-core-workspace-shell (max-width: 56rem) {
-        .starci-core-workspace-shell-rail .starci-core-rail-frame {
+        .starci-core-workspace-shell-rail-frame {
             position: static;
             max-height: none;
         }
 
-        .starci-core-workspace-shell-rail .starci-core-rail-body {
+        .starci-core-workspace-shell-rail-body {
             overflow-y: visible;
         }
     }
