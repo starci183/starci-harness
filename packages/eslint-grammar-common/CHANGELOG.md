@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.3 - 2026-12-18
+
+- New error-level rule `starci-grammar/no-grammar-internals` (active inside `<Fragment reason="...">` bodies too): flags Grammar and HeroUI internal class selectors (`.starci-core-*`, `.starci-*` except sanctioned public `starci-type-*`, `.grammar-*`, `.offset-pop-*`, `.heroui-*`), DOM stamp selectors and JSX stamp attributes (`data-component`, `data-grammar-*`, `data-starci-*`, `data-slot`; `<GrammarRoot data-grammar-family="...">` stays valid), DOM queries (`querySelector`, `querySelectorAll`, `closest`, `matches`, `getElementsByClassName`), and private Grammar custom properties (`--grammar-*`, `--starci-core-*`, `--offset-pop-*`) written in `style` objects or `setProperty` calls.
+
 ## 0.64.2 - 2026-12-18
 
 - `card-is-object` (CARD-OBJECT case-2): on the public site, a body `SurfaceCard` whose one content is a Grammar `Form` holding a Grammar `Button type="submit"` is the site's request (a contact, sign-up or quote request beside its pitch) and is no longer refused. A console form, a site form that sends nothing, a lone field, a `Fieldset`, a `Section` around the form and every collection stay refused, on the site too.
