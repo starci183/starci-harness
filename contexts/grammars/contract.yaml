@@ -177,7 +177,7 @@ roles:
     ui: ui/components/tabs.md
     renderers: [Tabs]
     vendorParity: [tabs]
-    slots: ["items: label, leading, count, href, isDisabled, progress (0..1, an auto-advancing strip's per-tab line; underline tabs only)", panels]
+    slots: ["items: label, leading, count, href, isDisabled, progress (0..1, an auto-advancing strip's per-tab line; underline tabs only)", "advance: { every, isPaused? } (auto-advances enabled underline tabs on a fixed ms interval, drawing the active tab's progress line automatically and pausing on hover, focus, hidden document, isPaused, and prefers-reduced-motion)", panels]
     variants:
       kind: { values: [views, filter], meaning: "views: switch views of a page, in the page head; filter: narrow one list (a Section's filter row, a list pane, or level 2 in a toolbar tier), the same underline with a count chip per tab, with no line of its own (its hit row the one control size, 40) only in a PageToolbar; a value of a form is a `Select` or `RadioGroup`, never a tab bar", chosenBy: app by tabs.choose.role }
       inset: { values: [page, none], chosenBy: app }
@@ -626,11 +626,22 @@ roles:
     grammarMayChange: ["nothing; the tracks, form measure, reading order and spacing are Common"]
     dna: []
 
+  - id: product-frame
+    ui: ui/components/product-frame.md
+    renderers: [ProductFrame]
+    vendorParity: []                              # no HeroUI part: Common scaled viewport frame over the Grammar's surface tokens
+    slots: ["children: the framed product screen rendered at its design viewport (width x height)", "width, height: positive CSS pixel dimensions of the design viewport", "label: optional accessible region name", "title: optional window bar title", "actions: optional trailing controls in the window bar", "footer: optional footer band below the viewport"]
+    variants: {}
+    sizes: max-inline-size capped at design width; viewport aspect-ratio equals width / height; inner stage scales proportionally via ResizeObserver (<= 1)
+    states: ["full (scale = 1 when host width >= design width)", "scaled (scale < 1 when host width < design width, data-grammar-product-frame-scaled=true)"]
+    grammarMayChange: [surface edge, corner radius and elevation shadow via Common root tokens]
+    dna: [DNA-COMMON-PRODUCT-FRAME-CLIP, DNA-COMMON-PRODUCT-FRAME-RADIUS]
+
   - id: shell
     ui: ui/composition.md
-    renderers: [WorkspaceShell, TopBar, Sidebar, BottomNav, Page, Grid, SiteHeader]
+    renderers: [WorkspaceShell, TopBar, Sidebar, BottomNav, Page, Grid, SiteHeader, DocsFrame]
     vendorParity: [drawer, list-box]
-    slots: ["header: identity, navigation, actions", navigation, compactHeader, "compactNavigation: a BottomNav of two to five places, its \"more\" place a bottom Drawer of a Sidebar, flat `more.items` or grouped `more.groups` (ui/components/bottom-nav.md)", primary, floatingLayer, "Sidebar item: label, source, description, trailing, href, badge with badgeLabel, badgeMax and badgeTone (neutral default, accent, success, warning, danger)", "SiteHeader (a public site's header, 0.64.65): label, navigationLabel, brand, entries (links, or menus of columns of items with an optional feature and overview), tools (ghost icon buttons), secondary, primary with shortLabel, phoneMenu words, wideFrom md|lg|xl, position, shrinksOnScroll"]
+    slots: ["header: identity, navigation, actions", navigation, compactHeader, "compactNavigation: a BottomNav of two to five places, its \"more\" place a bottom Drawer of a Sidebar, flat `more.items` or grouped `more.groups` (ui/components/bottom-nav.md)", primary, floatingLayer, "Sidebar item: label, source, description, trailing, href, badge with badgeLabel, badgeMax and badgeTone (neutral default, accent, success, warning, danger)", "SiteHeader (a public site's header, 0.64.65): label, navigationLabel, brand, entries (links, or menus of columns of items with an optional feature and overview), tools (ghost icon buttons), secondary, primary with shortLabel, phoneMenu words, wideFrom md|lg|xl, position, shrinksOnScroll", "DocsFrame (A19-21): children (primary reading article), optional navigation (leading contents rail), optional aside (trailing on-this-page rail), navigationLabel, asideLabel, label; track layout follows from present rails (`both`, `navigation`, `aside`, `none`)"]
     variants:
       viewport: { values: [fixed, flow], chosenBy: app kind (workspace or public site) }
       sidebarPresentation: { values: [rail, drawer], chosenBy: viewport width }
@@ -719,6 +730,20 @@ roles:
     grammarMayChange: [frame, column and tool row paint through tokens]
     dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY, DNA-COMMON-CHAT-FRAME-SCROLL]
     lint: [starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library]
+
+  - id: checklist
+    ui: ui/situations.md
+    renderers: [CheckList]
+    vendorParity: [skeleton]
+    slots: ["label (aria-label), items ({ id, label, description?, kind?, tone? }), tone, isLoading"]
+    variants:
+      kind: [included, excluded]
+      tone: [accent, success, info, warning, danger, neutral]
+    sizes: none
+    states: [ready, in-surface (reads SurfaceHostContext and tightens gap automatically inside a SurfaceCard), loading (skeleton parity on known items, or 3 shimmer rows when empty), empty (renders nothing)]
+    grammarMayChange: [disc soft ground and ink through HeroUI tone tokens]
+    dna: [DNA-COMMON-CHECKLIST-MARK-DISC]
+    lint: [starci-grammar/tier-props]
 
 # The DNA: every constraint a grammar keeps, each one law with the measurement a DNA gate performs on a render.
 # Layer 1 of grammars/README.md#three-layers: a DNA entry is a constraint, never a judgement; a choice rule moves here
@@ -1845,6 +1870,21 @@ mustKeep:
       law: "On a phone the steps of a StickyStory stand one under another, each with its own panel below its text."
       measure: { kind: style, context: { viewport: 390x844 }, select: '[data-component="StickyStory"] .starci-core-story-inline', metric: display, op: "!=", value: none }
       owner: contract roles.motion
+    - id: DNA-COMMON-PRODUCT-FRAME-CLIP
+      role: product-frame
+      law: "A ProductFrame and its viewport clip their scaled stage so framed content never overflows its boundary."
+      measure:
+        kind: style
+        op: "="
+        cases:
+          - { select: '[data-component="ProductFrame"]', metric: overflow, value: hidden }
+          - { select: '[data-component="ProductFrame"] [data-grammar-product-frame-viewport="true"]', metric: overflow, value: hidden }
+      owner: contract roles.product-frame
+    - id: DNA-COMMON-PRODUCT-FRAME-RADIUS
+      role: product-frame
+      law: "A ProductFrame uses the Common surface corner radius."
+      measure: { kind: style, select: '[data-component="ProductFrame"]', metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-surface } }
+      owner: contract roles.product-frame
     - id: DNA-COMMON-CHAT-SURFACES
       role: pane-grid
       law: "Every chat thread (the ChatFrame thread: team chat, an agent's chat, an inbox thread, the assistant) stands on the one white ground --background (which is --surface); it meets the header line above and the footer line below edge to edge."
@@ -2236,6 +2276,11 @@ mustKeep:
       law: "A screen's screen.yaml is written only after the owner approves its look: land, dev test, a QA polish pass, the owner's OK, then screen.yaml."
       measure: { kind: source, check: "review:project/gallery.md PROJECT-GALLERY-10" }
       owner: ui/content.md
+    - id: DNA-COMMON-CHECKLIST-MARK-DISC
+      role: checklist
+      law: "Every CheckList item leads with a round 20px mark disc (--grammar-tile-item-size, --grammar-radius-round) holding a Heroicons outline glyph through Icon (HeroCheck when included, HeroMinus when excluded), painted via --<tone>-soft and --<tone>-soft-foreground (or --default / --muted for neutral)."
+      measure: { kind: style, select: '[data-component="CheckList"] .starci-core-checklist-mark', checks: [{ metric: width, op: "=", value: { token: --grammar-tile-item-size } }, { metric: height, op: "=", value: { token: --grammar-tile-item-size } }, { metric: border-radius, op: "=", value: "50%" }] }
+      owner: grammars/contract.md
   core:
     - id: DNA-CORE-PAGE-HEADER-HAIRLINE
       role: page

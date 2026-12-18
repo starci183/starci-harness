@@ -30,7 +30,7 @@ import type { EmbedReading, MachineScope, ModelEndpoint, Observed, Parity, Servi
 import { composeLimits, containersScript, judgeRestart, limitsLine, lineDiff, readContainers, restartTarget } from "../../harness/host-restart.js"
 import { placementOf, roleService, stackKindOf } from "../../harness/host-roles.js"
 import type { Placement, ServedModel } from "../../harness/host-roles.js"
-import { readMachines, writeMachines } from "../../harness/machines.js"
+import { readMachines, writeMachine } from "../../harness/machines.js"
 import { lookupSecret } from "../../harness/secret-env.js"
 import { configDriftScript, contentDigest, readConfigDrift } from "../../harness/vps/drift.js"
 import type { DesiredFile } from "../../harness/vps/drift.js"
@@ -521,7 +521,7 @@ const recordAdopted = (scope: MachineScope, states: readonly ServiceState[]): vo
     const machine = read.doc.machines[scope.name] ?? { ...scope.machine }
     const at = new Date().toISOString()
     const next = { ...machine.adopted, ...Object.fromEntries(adopted.map((state) => [state.id, { as: state.found.map((item) => item.as).join(", "), image: state.found[0]?.image ?? "", at: machine.adopted[state.id]?.at ?? at }])) }
-    writeMachines(read.file, { ...read.doc, machines: { ...read.doc.machines, [scope.name]: { ...machine, adopted: next } } })
+    writeMachine(read.file, scope.name, { ...machine, adopted: next })
 }
 
 /** Takes the lock on the server itself (one writer per host, whatever machine drives it); HOST_BUSY names the holder. */
