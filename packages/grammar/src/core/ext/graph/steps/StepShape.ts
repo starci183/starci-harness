@@ -4,7 +4,7 @@ import { createElement as h, type ReactElement, type ReactNode } from "react"
 import { Badge, Icon, Text, type IconSource } from "../../../index.js"
 import type { LayoutPort } from "../layout.js"
 import { STEP_CARD_GLYPHS, STEP_PILL, linesOf, stepTextWidth, type TextWidth } from "../StepCard.js"
-import { modeBadge, stateChip, stepStateTone, waitingLine, type StepRunStatus, type StepSetupSlots } from "./state.js"
+import { hasModeBadge, hasTopChip, modeBadge, stepStateTone, topSlot, waitingLine, type StepEditTag, type StepEditTagLabels, type StepRunStatus, type StepSetupSlots } from "./state.js"
 import { triggersSlot, triggersWords, type StepTriggerSlots } from "./triggers.js"
 
 /**
@@ -40,7 +40,7 @@ export const STEP_END = { size: 32, ring: 2, dot: 10 } as const
  * What a shape's height depends on (`StepShapeProps`' own fields): its name (one line), its description (`subtitle`, 12/17, up to two lines), the
  * switch's count, the waiting line, the status pill on its top edge and the triggers pill on its bottom edge.
  */
-export type StepShapeText = Pick<StepShapeProps, "title" | "subtitle" | "count" | "waiting" | "status" | "triggers" | "triggerLabel">
+export type StepShapeText = Pick<StepShapeProps, "title" | "subtitle" | "count" | "waiting" | "status" | "tags" | "tagLabels" | "mode" | "modeLabels" | "triggers" | "triggerLabel">
 
 /** The room across a shape's description: a diamond's middle 60%, a hexagon less its points, a wait less its clock, a rectangle less its insets. */
 const SHAPE_ACROSS: Readonly<Record<StepShapeKind, number>> = { if: 117, switch: 148, parallel: 172, wait: 148, end: 160 }
@@ -50,17 +50,17 @@ const shapeHasPill = (shape: StepShapeKind, text: StepShapeText | undefined): bo
 
 /**
  * The frame a shape draws its outline at (owner 2026-12-02, final: a description wraps to two lines and never leaves its shape): `STEP_SHAPE[shape]`, taller
- * when its words need it. Its column is the name (20), after 4px the description's one or two 17px lines, the switch's count (4 + 20) and the waiting line
- * (16); a shape keeps 12px over and under it (6 more under a status pill, 12 more over a triggers pill: `STEP_PILL.triggersRoom`), and a diamond is tall
- * enough that the column fits its middle 40% (its triggers pill sits on the lower-left edge, outside that column, so a diamond never grows for it). An
- * end never grows.
+ * when its words need it. Its column is the name (20), after 4px the description's one or two 17px lines, the switch's count (4 + 20), the waiting line
+ * (16) and the mode badge's footer row (8 + 16; rule 3: in the body, never on the border); a shape keeps 12px over and under it (6 more under a top chip,
+ * 12 more over a triggers pill: `STEP_PILL.triggersRoom`), and a diamond is tall enough that the column fits its middle 40% (its triggers pill straddles
+ * its bottom vertex, under that column, so a diamond never grows for it). An end never grows.
  */
 export const stepShapeFrame = (shape: StepShapeKind, text?: StepShapeText, width: TextWidth = stepTextWidth): { readonly width: number; readonly height: number } => {
     const base = STEP_SHAPE[shape]
     if (text === undefined || shape === "end") return base
     const description = text.subtitle === undefined || text.subtitle === "" ? 0 : linesOf(text.subtitle, SHAPE_ACROSS[shape], 12, 400, 2, width)
-    const column = 20 + (description === 0 ? 0 : 4 + description * 17) + (text.count === undefined || text.count === "" ? 0 : 24) + (text.waiting === undefined || text.waiting === "" ? 0 : 16)
-    const drop = text.status === undefined ? 0 : 6
+    const column = 20 + (description === 0 ? 0 : 4 + description * 17) + (text.count === undefined || text.count === "" ? 0 : 24) + (text.waiting === undefined || text.waiting === "" ? 0 : 16) + (hasModeBadge(text) ? 8 + 16 : 0)
+    const drop = hasTopChip(text) ? 6 : 0
     const room = shape !== "if" && shapeHasPill(shape, text) ? STEP_PILL.triggersRoom : 0
     const height = shape === "if" ? Math.ceil((column + drop) / 0.4) : column + 24 + drop + room
     return { width: base.width, height: Math.max(base.height, height) }
@@ -68,12 +68,12 @@ export const stepShapeFrame = (shape: StepShapeKind, text?: StepShapeText, width
 
 /**
  * The layout box of a shape: its frame (`stepShapeFrame`) and, under a triggers pill, the pill's half that stands below the frame (`STEP_PILL.below`), so the
- * wire leaves below the pill, never through it, and the next step keeps clear of it. A diamond's pill stands inside its box, so its box is its frame. Lay the
- * node out at this box, and pass the same props to `stepShapePorts`.
+ * wire starts at the pill's bottom, never through it, and the next step keeps clear of it; a diamond's pill straddles its bottom vertex the same way. Lay
+ * the node out at this box, and pass the same props to `stepShapePorts`.
  */
 export const stepShapeSize = (shape: StepShapeKind, text?: StepShapeText, width: TextWidth = stepTextWidth): { readonly width: number; readonly height: number } => {
     const frame = stepShapeFrame(shape, text, width)
-    return shape !== "if" && shapeHasPill(shape, text) ? { width: frame.width, height: frame.height + STEP_PILL.below } : frame
+    return shapeHasPill(shape, text) ? { width: frame.width, height: frame.height + STEP_PILL.below } : frame
 }
 
 /**
@@ -97,8 +97,9 @@ export interface StepShapePort extends LayoutPort {
 
 /**
  * The ports of a shape, always at the middles of its box's sides (a diamond's vertices are those middles), for a top-down step graph: `in` at the top-mid;
- * `out` at the bottom-mid of the box (every shape but `end`; under a triggers pill, below it); the box's middle for `side` is the frame's; `side` at the right-mid (`if` and `wait` only). Pass the out ports to `layoutLayered` with their `at`
- * (FIXED_POS), so each wire leaves exactly its vertex or side middle.
+ * `out` at the bottom-mid of the box (every shape but `end`; under a triggers pill, centred on the bottom border or vertex, the pill's bottom: rule 2);
+ * `side` at the right-mid of the frame (`if` and `wait` only: an if's no goes right, its yes down, one wire per port). Pass the out ports to
+ * `layoutLayered` with their `at` (FIXED_POS), so each wire leaves exactly its vertex, side middle or pill bottom.
  */
 export const stepShapePorts = (shape: StepShapeKind, text?: StepShapeText): readonly StepShapePort[] => {
     const { width, height } = stepShapeSize(shape, text)
@@ -123,9 +124,14 @@ export interface StepShapeProps extends StepSetupSlots, StepTriggerSlots {
     /** The wait's glyph over the default clock. */
     readonly icon?: IconSource
     /**
-     * The run view: the state chip on the top edge and the outline in the state's tone. Left out, the setup view: a neutral outline and no chip.
+     * The run view: the state chip centred on the top edge (a diamond's top vertex) and the outline in the state's tone. Left out, the setup view: a
+     * neutral outline and no chip.
      */
     readonly status?: StepRunStatus
+    /** The editor's edit tags: ONE shown, by priority `problem`, `changed`, `new`, in the same top slot as `status` (rule 7; `status` wins). */
+    readonly tags?: readonly StepEditTag[]
+    /** The words of the edit tags, the app's. Required to draw a tag. */
+    readonly tagLabels?: StepEditTagLabels
     /** A step the run did not reach or did not take: the whole shape fades. */
     readonly dimmed?: boolean
     /** The canvas's selection: a 2px outline in the accent and a soft tint. */
@@ -208,7 +214,7 @@ export const StepShape = (props: StepShapeProps): ReactElement => {
             className: "starci-step-shape",
             "data-shape": shape,
             "data-tone": status === undefined ? undefined : stepStateTone(status.state),
-            "data-status": status === undefined ? undefined : "true",
+            "data-status": hasTopChip(props) ? "true" : undefined,
             "data-state": status?.state,
             "data-dimmed": dimmed === true ? "true" : undefined,
             "data-selected": isSelected === true ? "true" : undefined,
@@ -218,7 +224,7 @@ export const StepShape = (props: StepShapeProps): ReactElement => {
             title,
         },
         h("svg", { className: "starci-step-shape-outline", viewBox: `0 0 ${String(width)} ${String(height)}`, "aria-hidden": true }, outline(shape, width, height)),
-        status === undefined ? null : stateChip(status),
+        topSlot(props),
         h(
             "span",
             { className: "starci-step-shape-body" },
@@ -230,9 +236,10 @@ export const StepShape = (props: StepShapeProps): ReactElement => {
                 sub,
                 count === undefined || count === "" ? null : h("span", { className: "starci-step-shape-count" }, h(Badge, { tone: "neutral" }, count)),
                 waitingLine(props),
+                // The mode badge is the body's footer row, inside the outline (rule 3).
+                hasModeBadge(props) ? h("span", { className: "starci-step-shape-foot" }, modeBadge(props)) : null,
             ),
         ),
-        modeBadge(props),
         triggersSlot(props),
         ports(shape, renderPort, props),
     )
