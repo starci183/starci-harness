@@ -1,0 +1,234 @@
+/*
+ * `@starci/grammar/core/ext/demo.css`: optional product demonstration choreography extension
+ * (`DemoStage`, `DemoStageScene`, `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`).
+ *
+ * Every geometry, duration and z-index default is scoped to `.starci-core-demo-stage`; every paint reads HeroUI tokens.
+ * Ambient float and transitions run only under `prefers-reduced-motion: no-preference`.
+ * Import after the Grammar's styles.
+ */
+@layer starci-grammar-ext {
+    @keyframes grammar-demo-stage-float {
+        0%,
+        100% {
+            translate: 0 0;
+        }
+
+        50% {
+            translate: 0 calc(-1 * var(--grammar-demo-stage-float-distance));
+        }
+    }
+
+    .starci-core-demo-stage {
+        --grammar-demo-stage-width: 75rem;
+        --grammar-demo-stage-height: 46.875rem;
+        --grammar-demo-stage-tx: 0px;
+        --grammar-demo-stage-ty: 0px;
+        --grammar-demo-stage-zoom: 1;
+        --grammar-demo-stage-presence: 1;
+        --grammar-demo-stage-progress: 1;
+        --grammar-demo-stage-x: 0px;
+        --grammar-demo-stage-y: 0px;
+        --grammar-demo-stage-target-width: 0px;
+        --grammar-demo-stage-target-height: 0px;
+        --grammar-demo-stage-ring: 0;
+        --grammar-demo-stage-float-distance: 0.5rem;
+        --grammar-demo-stage-float-duration: 6s;
+        --grammar-demo-stage-spotlight-pad: 1rem;
+        --grammar-demo-stage-ring-stroke: 2px;
+        --grammar-demo-stage-scrim-spread: 250rem;
+        --grammar-demo-stage-scrim-mix: 55%;
+        --grammar-demo-stage-pointer-size: 1.625rem;
+        --grammar-demo-stage-pointer-scale: 1;
+        --grammar-demo-stage-pointer-press-scale: 0.82;
+        --grammar-demo-stage-ring-size: 2rem;
+        --grammar-demo-stage-ring-opacity: 0.3;
+        --grammar-demo-stage-ring-scale-start: 0.6;
+        --grammar-demo-stage-ring-scale-span: 1.8;
+        --grammar-demo-stage-beam-width: 2.5px;
+        --grammar-demo-stage-beam-glow-width: 8px;
+        --grammar-demo-stage-beam-glow-opacity: 0.16;
+        --grammar-demo-stage-beam-dash: 7 7;
+        --grammar-demo-stage-toast-x: 50%;
+        --grammar-demo-stage-toast-offset: 3.375rem;
+        --grammar-demo-stage-z-beam: 30;
+        --grammar-demo-stage-z-spotlight: 36;
+        --grammar-demo-stage-z-pointer: 40;
+        --grammar-demo-stage-z-toast: 41;
+
+        position: relative;
+        overflow: hidden;
+        inline-size: var(--grammar-demo-stage-width);
+        block-size: var(--grammar-demo-stage-height);
+        max-inline-size: 100%;
+        min-inline-size: 0;
+        border-radius: var(--grammar-radius-surface);
+        background-color: var(--background);
+    }
+
+    .starci-core-demo-stage-canvas {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        inline-size: var(--grammar-demo-stage-width);
+        block-size: var(--grammar-demo-stage-height);
+        transform-origin: 0 0;
+        transform: translate(var(--grammar-demo-stage-tx), var(--grammar-demo-stage-ty)) scale(var(--grammar-demo-stage-zoom));
+        opacity: var(--grammar-demo-stage-presence);
+    }
+
+    .starci-core-demo-stage-scene {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        opacity: var(--grammar-demo-stage-presence);
+    }
+
+    .starci-core-demo-stage-scene[data-active="false"] {
+        pointer-events: none;
+    }
+
+    .starci-core-demo-stage-scene[data-grammar-demo-stage-motion="rise"] {
+        translate: 0 calc((1 - var(--grammar-demo-stage-presence)) * var(--grammar-motion-distance-step));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .starci-core-demo-stage[data-grammar-demo-stage-float="true"] > .starci-core-demo-stage-canvas,
+        .starci-core-demo-stage-scene[data-grammar-demo-stage-motion="float"] {
+            animation: grammar-demo-stage-float var(--grammar-demo-stage-float-duration) var(--grammar-motion-ease-in-out) infinite;
+        }
+    }
+
+    /* ---------- DemoStageSpotlight ---------- */
+    .starci-core-demo-stage-spotlight {
+        position: absolute;
+        inset-inline-start: calc(var(--grammar-demo-stage-x) - var(--grammar-demo-stage-spotlight-pad));
+        inset-block-start: calc(var(--grammar-demo-stage-y) - var(--grammar-demo-stage-spotlight-pad));
+        inline-size: calc(var(--grammar-demo-stage-target-width) + var(--grammar-demo-stage-spotlight-pad) * 2);
+        block-size: calc(var(--grammar-demo-stage-target-height) + var(--grammar-demo-stage-spotlight-pad) * 2);
+        border: var(--grammar-demo-stage-ring-stroke) solid var(--accent);
+        border-radius: var(--grammar-radius-surface);
+        box-shadow: 0 0 0 var(--grammar-demo-stage-scrim-spread) color-mix(in oklab, var(--foreground) var(--grammar-demo-stage-scrim-mix), transparent);
+        opacity: var(--grammar-demo-stage-progress);
+        z-index: var(--grammar-demo-stage-z-spotlight);
+        pointer-events: none;
+    }
+
+    .starci-core-demo-stage-spotlight[data-grammar-demo-stage-celebrating="true"] {
+        border-color: var(--success);
+    }
+
+    /* ---------- DemoStagePointer ---------- */
+    .starci-core-demo-stage-pointer {
+        position: absolute;
+        inset-inline-start: 0;
+        inset-block-start: 0;
+        transform: translate(var(--grammar-demo-stage-x), var(--grammar-demo-stage-y)) scale(var(--grammar-demo-stage-pointer-scale));
+        opacity: var(--grammar-demo-stage-progress);
+        z-index: var(--grammar-demo-stage-z-pointer);
+        pointer-events: none;
+    }
+
+    .starci-core-demo-stage-pointer[data-grammar-demo-stage-pressed="true"] {
+        transform: translate(var(--grammar-demo-stage-x), var(--grammar-demo-stage-y)) scale(var(--grammar-demo-stage-pointer-press-scale));
+    }
+
+    .starci-core-demo-stage-pointer-glyph {
+        position: relative;
+        display: block;
+        inline-size: var(--grammar-demo-stage-pointer-size);
+        block-size: var(--grammar-demo-stage-pointer-size);
+    }
+
+    .starci-core-demo-stage-pointer-ring {
+        position: absolute;
+        inset-inline-start: calc(-0.5 * var(--grammar-demo-stage-ring-size));
+        inset-block-start: calc(-0.5 * var(--grammar-demo-stage-ring-size));
+        inline-size: var(--grammar-demo-stage-ring-size);
+        block-size: var(--grammar-demo-stage-ring-size);
+        border-radius: var(--grammar-radius-round);
+        background-color: var(--accent);
+        opacity: calc((1 - var(--grammar-demo-stage-ring)) * var(--grammar-demo-stage-ring-opacity));
+        transform: scale(calc(var(--grammar-demo-stage-ring-scale-start) + var(--grammar-demo-stage-ring) * var(--grammar-demo-stage-ring-scale-span)));
+    }
+
+    .starci-core-demo-stage-pointer[data-grammar-demo-stage-confirmed="true"] > .starci-core-demo-stage-pointer-ring {
+        background-color: var(--success);
+    }
+
+    /* ---------- DemoStageBeam ---------- */
+    .starci-core-demo-stage-beam {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: visible;
+        opacity: var(--grammar-demo-stage-progress);
+        z-index: var(--grammar-demo-stage-z-beam);
+        pointer-events: none;
+    }
+
+    .starci-core-demo-stage-beam-glow {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: var(--grammar-demo-stage-beam-glow-width);
+        opacity: var(--grammar-demo-stage-beam-glow-opacity);
+    }
+
+    .starci-core-demo-stage-beam-line {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: var(--grammar-demo-stage-beam-width);
+        stroke-dasharray: var(--grammar-demo-stage-beam-dash);
+    }
+
+    .starci-core-demo-stage-beam-anchor,
+    .starci-core-demo-stage-beam-pulse {
+        fill: var(--accent);
+    }
+
+    .starci-core-demo-stage-beam-arrival {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: var(--grammar-demo-stage-beam-width);
+    }
+
+    /* ---------- DemoStageToast ---------- */
+    .starci-core-demo-stage-toast {
+        position: absolute;
+        inset-inline-start: var(--grammar-demo-stage-toast-x);
+        inset-block-end: var(--grammar-demo-stage-toast-offset);
+        display: inline-flex;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        padding-block: var(--grammar-inset-nested);
+        padding-inline: var(--grammar-inset);
+        border-radius: var(--grammar-radius-pill);
+        background-color: var(--foreground);
+        color: var(--background);
+        font-size: var(--grammar-type-label-item-size);
+        line-height: var(--grammar-type-label-item-line);
+        font-weight: var(--grammar-type-label-item-weight);
+        white-space: nowrap;
+        opacity: var(--grammar-demo-stage-progress);
+        transform: translate(-50%, calc((1 - var(--grammar-demo-stage-progress)) * var(--grammar-motion-distance-step)));
+        z-index: var(--grammar-demo-stage-z-toast);
+        pointer-events: none;
+    }
+
+    .starci-core-demo-stage-toast[data-grammar-demo-stage-tone="success"] {
+        background-color: var(--success-soft);
+        color: var(--success-soft-foreground);
+    }
+
+    .starci-core-demo-stage-toast[data-grammar-demo-stage-tone="info"] {
+        background-color: var(--info-soft);
+        color: var(--info-soft-foreground);
+    }
+
+    .starci-core-demo-stage-toast-icon {
+        inline-size: var(--grammar-icon-control);
+        block-size: var(--grammar-icon-control);
+        flex-shrink: 0;
+    }
+}

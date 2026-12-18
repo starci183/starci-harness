@@ -606,7 +606,7 @@ roles:
   - id: motion
     ui: ui/components/motion.md
     renderers: [Reveal, Marquee, CountUp, StickyStory]
-    vendorParity: []                              # no HeroUI part: four marketing-page pieces over the Grammar's own ramps
+    vendorParity: []                              # no HeroUI part: four motion pieces over the Grammar's own ramps; choreographed product demos live in optional core/ext/demo
     slots: ["Reveal: children, the one region (rise) or its direct children (stagger) that fade up on entering the viewport; finishBy, a vh, px or % length, the distance into the viewport by which the rise is done (an early finish for a band mostly on screen as it arrives)", "Marquee: label (the group's accessible name) and the items, drawn twice so the loop closes", "CountUp: value, locale, format (Intl.NumberFormat options), prefix, suffix", "StickyStory: label, steps (id, content, panel; two or more), stage (start or end)"]
     variants:
       kind: { values: [rise, stagger], chosenBy: "app by motion.choose.reveal: one region, or a set of peers that follow one another", default: rise, applies: Reveal }
@@ -1886,6 +1886,16 @@ mustKeep:
       law: "A ProductFrame uses the Common surface corner radius."
       measure: { kind: style, select: '[data-component="ProductFrame"]', metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-surface } }
       owner: contract roles.product-frame
+    - id: DNA-COMMON-DEMO-STAGE-FLOAT-REDUCED-STATIC
+      role: motion
+      law: "Under reduced motion a DemoStage or DemoStageScene with float motion (@starci/grammar/core/ext/demo) runs no ambient animation."
+      measure: { kind: style, context: { reducedMotion: reduce }, select: '[data-component="DemoStageScene"][data-grammar-demo-stage-motion="float"]', metric: animation-name, op: "=", value: none }
+      owner: core/ext/demo
+    - id: DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE
+      role: motion
+      law: "Decorative DemoStage choreography overlays (spotlight, pointer, beam in @starci/grammar/core/ext/demo) are aria-hidden and non-interactive."
+      measure: { kind: attr, select: ':is([data-component="DemoStageSpotlight"],[data-component="DemoStagePointer"],[data-component="DemoStageBeam"])', metric: aria-hidden, op: "=", value: "true" }
+      owner: core/ext/demo
     - id: DNA-COMMON-CHAT-SURFACES
       role: pane-grid
       law: "Every chat thread (the ChatFrame thread: team chat, an agent's chat, an inbox thread, the assistant) stands on the one white ground --background (which is --surface); it meets the header line above and the footer line below edge to edge."
