@@ -130,29 +130,30 @@ export const LongCopyNarrowAndForeignTheme: Story = {
         </div>
       </State>
       <State label="Foreign theme tokens (teal accent, warm stone ground, tight radius)" direction="column">
-        <G.GrammarRoot
-          {...familyScope(globals)}
-          style={{
-            '--accent': 'oklch(52% 0.14 185)',
-            '--accent-foreground': 'oklch(99% 0 0)',
-            '--background': 'oklch(97.5% 0.01 85)',
-            '--surface': 'oklch(99.5% 0.005 85)',
-            '--foreground': 'oklch(22% 0.01 85)',
-            '--muted': 'oklch(48% 0.01 85)',
-            '--border': 'oklch(86% 0.01 85)',
-            '--radius': '0.25rem',
-            padding: 'var(--grammar-inset)',
-            background: 'var(--background)',
-            color: 'var(--foreground)',
-          } as CSSProperties}
-        >
-          <G.Hero
-            eyebrow="Foreign palette check"
-            title="Hero reads every colour and corner from theme tokens"
-            description="No hardcoded palette values or shadows inside Hero CSS."
-            primaryAction={{ label: 'Continue', onPress: noop }}
-            secondaryAction={{ label: 'Learn more', href: '#more' }}
-          />
+        <G.GrammarRoot {...familyScope(globals)}>
+          <div
+            style={{
+              '--accent': 'oklch(52% 0.14 185)',
+              '--accent-foreground': 'oklch(99% 0 0)',
+              '--background': 'oklch(97.5% 0.01 85)',
+              '--surface': 'oklch(99.5% 0.005 85)',
+              '--foreground': 'oklch(22% 0.01 85)',
+              '--muted': 'oklch(48% 0.01 85)',
+              '--border': 'oklch(86% 0.01 85)',
+              '--radius': '0.25rem',
+              padding: 'var(--grammar-inset)',
+              background: 'var(--background)',
+              color: 'var(--foreground)',
+            } as CSSProperties}
+          >
+            <G.Hero
+              eyebrow="Foreign palette check"
+              title="Hero reads every colour and corner from theme tokens"
+              description="No hardcoded palette values or shadows inside Hero CSS."
+              primaryAction={{ label: 'Continue', onPress: noop }}
+              secondaryAction={{ label: 'Learn more', href: '#more' }}
+            />
+          </div>
         </G.GrammarRoot>
       </State>
     </Matrix>
