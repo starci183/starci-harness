@@ -75,6 +75,12 @@ export type ListRowProps = NoChildren & {
      * renders no badge or command; the collection owns `aria-busy`.
      */
     readonly isLoading?: boolean
+    /**
+     * The row is currently carried outside its Board column (`Board carriedId`): Grammar stamps
+     * `data-grammar-board-carried=""` and hides it in place (`visibility: hidden`) while preserving
+     * its layout space, so callers never mutate DOM `style`.
+     */
+    readonly isCarried?: boolean
 }
 
 const Leading = ({ leading }: { readonly leading: ItemLeading }) => {
@@ -116,7 +122,7 @@ const RowAction = ({ action }: { readonly action: ItemAction }) => {
  * badges, one supporting line, one visible command and a menu, with an optional detail under the copy. It is an `<li>`
  * and is never rendered loose; the collection that holds it is the list.
  */
-const ListRowView = ({ row, isLoading = false, dragDom }: ListRowProps & { readonly dragDom?: RowDragDom | undefined }) => {
+const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: ListRowProps & { readonly dragDom?: RowDragDom | undefined }) => {
     const state = row.state ?? "neutral"
     const treatment = treatmentFor(state)
     const hasLeading = row.leading !== undefined
@@ -234,6 +240,7 @@ const ListRowView = ({ row, isLoading = false, dragDom }: ListRowProps & { reado
                 {...(row.onPress === undefined && row.href === undefined ? {} : { "data-grammar-row-pressable": "true" })}
                 {...(dragDom === undefined ? {} : { ...dragDom.props, ref: dragDom.ref, "data-grammar-row-draggable": "true" })}
                 {...(drag?.isOrigin === true ? { "data-grammar-row-origin": "true" } : {})}
+                {...(isCarried === true ? { "data-grammar-board-carried": "", "aria-hidden": true, inert: true } : {})}
                 {...(rowFocusable ? { tabIndex: 0, ...pressKeys, ...describedBy(dragDom?.props["aria-describedby"], drag?.keyHint === undefined ? undefined : hintId) } : {})}
                 data-grammar-row-id={row.id}
                 data-contract="GAP-3 PADDING-4 BOUNDARY-3"
@@ -297,7 +304,7 @@ const ListRowView = ({ row, isLoading = false, dragDom }: ListRowProps & { reado
  * (VoiceOver, TalkBack, NVDA, JAWS) starts it by activating the row, then reaches the stages one by one. A press on a control inside the row
  * (its title button, a link, its menu) stays that control's own and never starts a drag.
  */
-const DraggableListRow = ({ row, drag }: { readonly row: ListRowData; readonly drag: NonNullable<ListRowData["drag"]> }) => {
+const DraggableListRow = ({ row, drag, isCarried = false }: { readonly row: ListRowData; readonly drag: NonNullable<ListRowData["drag"]>; readonly isCarried?: boolean }) => {
     const node = useRef<HTMLLIElement | null>(null)
     const [preview] = useState<RefObject<DragPreviewRenderer | null>>(() => ({ current: (_items, place) => liftRow(node.current, place) }))
     const { dragProps } = useDrag({
@@ -317,11 +324,11 @@ const DraggableListRow = ({ row, drag }: { readonly row: ListRowData; readonly d
             onClick?.(event)
         },
     }
-    return <ListRowView row={row} dragDom={{ props, ref: node }} />
+    return <ListRowView row={row} isCarried={isCarried} dragDom={{ props, ref: node }} />
 }
 
-const ListRowInner = ({ row, isLoading = false }: ListRowProps) => (
-    row.drag === undefined || isLoading ? <ListRowView row={row} isLoading={isLoading} /> : <DraggableListRow row={row} drag={row.drag} />
+const ListRowInner = ({ row, isLoading = false, isCarried = false }: ListRowProps) => (
+    row.drag === undefined || isLoading ? <ListRowView row={row} isLoading={isLoading} isCarried={isCarried} /> : <DraggableListRow row={row} drag={row.drag} isCarried={isCarried} />
 )
 
 /**
