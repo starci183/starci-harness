@@ -7558,6 +7558,59 @@
     }
 
     /*
+     * CONTEXT-OWNED HOST GROUNDS (A10-02, contributing.md Law 7): Toast, Alert, CardKeyboard and header bars provide GroundContext;
+     * Button and IconButton stamp their own `data-grammar-*` attribute and own every look rule here instead of parents reaching in.
+     */
+    .starci-core-button[data-grammar-host-ground="toast"] {
+        background: var(--surface);
+        color: var(--surface-foreground);
+    }
+
+    .starci-core-button[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-grammar-button-ground], [data-loading="true"]) {
+        border-color: transparent !important;
+        background: var(--starci-core-alert-action) !important;
+        box-shadow: none !important;
+        color: var(--starci-core-alert-ink) !important;
+        font-weight: var(--grammar-type-label-item-weight);
+    }
+
+    .starci-core-button[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-grammar-button-ground], [data-loading="true"]):is(:hover, [data-hovered="true"], [data-pressed="true"]) {
+        background: var(--starci-core-alert-action-hover) !important;
+    }
+
+    .starci-core-button[data-grammar-in-key] {
+        min-block-size: var(--grammar-touch-size) !important;
+        block-size: auto !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        outline-offset: -2px;
+    }
+
+    .starci-core-button[data-grammar-in-key="plain"]:not(:hover, [data-hovered="true"], [data-pressed="true"]) {
+        background: transparent !important;
+    }
+
+    .starci-core-button[data-grammar-in-key][data-grammar-key-layout="list"] {
+        justify-content: space-between !important;
+        text-align: start;
+    }
+
+    .starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"] {
+        --button-bg: transparent;
+        --button-bg-hover: var(--default);
+        --button-bg-pressed: var(--default);
+        border-color: transparent !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: var(--foreground);
+    }
+
+    .starci-core-icon-button[data-grammar-host-ground="band"][data-variant="border"]:is(:hover, [data-hovered="true"], :active, [data-pressed="true"], [aria-expanded="true"]):not(:disabled, [data-disabled="true"]) {
+        background: var(--default) !important;
+    }
+
+    /*
      * A Button's focus ring is the keyboard's alone (FOCUS-2; owner 2026-11-23: never stuck after a mouse click). react-aria calls focus that script moves with no key or
      * pointer event before it "virtual" and marks it `data-focus-visible`, so a sheet that gives focus back to the button that opened it with a mouse click left the vendor's
      * ring on it. The browser's own :focus-visible tells a keyboard from a script that follows a pointer, so it alone draws the ring: a button react-aria marks and the

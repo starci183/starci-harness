@@ -3,6 +3,7 @@
 import { Alert as HeroAlert, Spinner as HeroSpinner } from "@heroui/react"
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react"
 import type { PresentationState } from "../../../common/state.js"
+import { GroundScope } from "../../groundContext.js"
 import { Button } from "../../leaf/Button/index.js"
 import { HeroCheckCircle, HeroExclamationTriangle, HeroInformationCircle, HeroXCircle, type HeroGlyph } from "../../leaf/Icon/heroicons.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
@@ -223,15 +224,17 @@ export const Toast = ({ toast, dismissLabel, onDismiss, isPaused = false }: Toas
             </div>
             {toast.action === undefined ? null : (
                 <span className="starci-core-toast-action" data-grammar-toast-action="true">
-                    <Button
-                        variant="border"
-                        onPress={() => {
-                            toast.action?.onAction()
-                            onDismiss()
-                        }}
-                    >
-                        {toast.action.label}
-                    </Button>
+                    <GroundScope value={{ kind: "toast" }}>
+                        <Button
+                            variant="border"
+                            onPress={() => {
+                                toast.action?.onAction()
+                                onDismiss()
+                            }}
+                        >
+                            {toast.action.label}
+                        </Button>
+                    </GroundScope>
                 </span>
             )}
             <IconButton variant="border" label={dismissLabel} onPress={onDismiss} />

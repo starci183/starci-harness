@@ -649,26 +649,7 @@
         white-space: nowrap;
     }
 
-    /*
-     * THE BAR'S ICON ACTIONS ARE GHOSTS (0.64.64, owner 2026-12-10: "nút đổi ngôn ngữ là icon button ghost 40px, không vòng viền"; the rule
-     * "icon actions are ghost icon buttons, never bordered circles"). An IconButton in a header bar (the TopBar's actions and custom buttons,
-     * an EntryFrame's tools, and since 0.64.65 a SiteHeader's tools and its phone menu button: a landing header's language globe kept its ring
-     * because the rule reached only the TopBar) wears no ring whatever look it was given, unless it is the bar's one primary: no border, no ground at rest, the
-     * neutral soft ground on hover and press, the glyph in the foreground, the 40 box and the keyboard ring kept. An app writes no variant for it.
-     */
-    :is(.starci-core-top-bar-actions, .starci-core-top-bar-custom, .starci-core-entry-tools, .starci-core-entry-bar-tools, .starci-core-site-header-tools) .starci-core-icon-button[data-variant="border"] {
-        --button-bg: transparent;
-        --button-bg-hover: var(--default);
-        --button-bg-pressed: var(--default);
-        border-color: transparent !important;
-        background: transparent !important;
-        box-shadow: none !important;
-        color: var(--foreground);
-    }
-
-    :is(.starci-core-top-bar-actions, .starci-core-top-bar-custom, .starci-core-entry-tools, .starci-core-entry-bar-tools, .starci-core-site-header-tools) .starci-core-icon-button[data-variant="border"]:is(:hover, [data-hovered="true"], :active, [data-pressed="true"], [aria-expanded="true"]):not(:disabled, [data-disabled="true"]) {
-        background: var(--default) !important;
-    }
+    /* Header-bar icon action ghost look is owned by IconButton (`[data-grammar-host-ground="band"]`) via GroundContext (A10-02). */
 
     .starci-core-top-bar-actions {
         display: flex;

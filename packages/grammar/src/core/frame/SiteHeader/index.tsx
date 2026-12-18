@@ -6,6 +6,7 @@ import { typeRoleClassName } from "../../../common/typeRoles.js"
 import { Section } from "../Section/index.js"
 import { Stack } from "../Stack/index.js"
 import { Drawer } from "../Drawer/index.js"
+import { GroundScope } from "../../groundContext.js"
 import { Button } from "../../leaf/Button/index.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { Icon, type IconSource } from "../../leaf/Icon/index.js"
@@ -441,7 +442,7 @@ export const SiteHeader = ({
                     ))}
                 </nav>
                 <div className="starci-core-site-header-end">
-                    {tools === undefined ? null : <div className="starci-core-site-header-tools">{tools}</div>}
+                    {tools === undefined ? null : <div className="starci-core-site-header-tools"><GroundScope value={{ kind: "band" }}>{tools}</GroundScope></div>}
                     {secondary === undefined ? null : (
                         <span className="starci-core-site-header-wide-only" data-grammar-site-header-wide="true">
                             <Button variant="border" href={secondary.href}>{secondary.label}</Button>
@@ -458,7 +459,9 @@ export const SiteHeader = ({
                         </>
                     )}
                     <span className="starci-core-site-header-phone-only starci-core-site-header-tools" data-grammar-site-header-phone="true">
-                        <PhoneMenu entries={entries} primary={primary} secondary={secondary} words={phoneMenu} navigationLabel={navigationLabel} />
+                        <GroundScope value={{ kind: "band" }}>
+                            <PhoneMenu entries={entries} primary={primary} secondary={secondary} words={phoneMenu} navigationLabel={navigationLabel} />
+                        </GroundScope>
                     </span>
                 </div>
             </div>

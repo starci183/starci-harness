@@ -49,23 +49,7 @@
 
     .starci-core-card-keyboard-key + .starci-core-card-keyboard-key { border-inline-start: var(--grammar-seam-width) solid var(--separator); }
 
-    .starci-core-card-keyboard-key > .starci-core-button {
-        min-block-size: var(--grammar-touch-size) !important;
-        block-size: auto !important;
-        border: 0 !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        outline-offset: -2px;
-    }
-
-    /* A plain key is the outline look without its outline: transparent on the card, the foreground as its ink. */
-    .starci-core-card-keyboard-key[data-grammar-key-kind="plain"] > .starci-core-button:not(:hover, [data-hovered="true"], [data-pressed="true"]) { background: transparent !important; }
-
-    /* A pick list: the label at the start, its fact at the end, on one line while it fits. */
-    .starci-core-card-keyboard[data-grammar-keyboard-kind="list"] .starci-core-card-keyboard-key > .starci-core-button {
-        justify-content: space-between !important;
-        text-align: start;
-    }
+    /* CardKeyboard key button look is owned by Button (`[data-grammar-in-key]`) via GroundContext (A10-02). */
 
     .starci-core-card-keyboard-meta {
         flex: none;

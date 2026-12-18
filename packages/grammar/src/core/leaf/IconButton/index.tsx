@@ -1,6 +1,7 @@
 "use client"
 
 import { HiddenSkeleton, withRegionInert } from "../../regionScope.js"
+import { useGroundContext } from "../../groundContext.js"
 import { Button as HeroButton, Link as HeroLink, Spinner as HeroSpinner, buttonVariants, cn, skeletonVariants } from "@heroui/react"
 import { Icon, type IconSource } from "../Icon/index.js"
 import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
@@ -109,6 +110,8 @@ const IconButtonFace = ({
     part,
 }: IconButtonProps) => {
     const partClass = part === "row-more" ? "starci-core-row-more" : part === "field-action" ? "starci-core-field-action" : undefined
+    const hostGround = useGroundContext()
+    const hostGroundAttr = hostGround?.kind === "band" ? { "data-grammar-host-ground": "band" } : {}
     const variant = BUTTON_VENDOR_VARIANT[look]
     // The deprecated `sm` is the one control size (0.64.49): no icon button draws under 40.
     const size = givenSize === "sm" ? "md" : givenSize
@@ -124,6 +127,7 @@ const IconButtonFace = ({
                 data-contract="A11Y-2"
                 data-active={isActive ? "true" : "false"}
                 data-variant={look}
+                {...hostGroundAttr}
                 data-size={size}
                 data-floating={isFloating ? "true" : "false"}
                 data-loading={isLoading ? "true" : "false"}
@@ -149,6 +153,7 @@ const IconButtonFace = ({
         data-contract="A11Y-2"
         data-active={isActive ? "true" : "false"}
         data-variant={look}
+        {...hostGroundAttr}
         data-size={size}
         data-floating={isFloating ? "true" : "false"}
         data-loading={isLoading ? "true" : "false"}
