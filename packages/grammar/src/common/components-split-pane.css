@@ -1,0 +1,87 @@
+/*
+ * Common anatomy for ResizableSplitPane: two- or three-column workspace split with interactive
+ * pointer-capture and keyboard-accessible vertical resize separators.
+ */
+@layer starci-grammar-common {
+    .starci-core-split-pane {
+        display: grid;
+        min-width: 0;
+        min-height: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .starci-core-split-pane[data-grammar-split-leading="present"][data-grammar-split-trailing="absent"] {
+        grid-template-columns: var(--_split-leading) minmax(0, 1fr);
+    }
+
+    .starci-core-split-pane[data-grammar-split-leading="absent"][data-grammar-split-trailing="present"] {
+        grid-template-columns: minmax(0, 1fr) var(--_split-trailing);
+    }
+
+    .starci-core-split-pane[data-grammar-split-leading="present"][data-grammar-split-trailing="present"] {
+        grid-template-columns: var(--_split-leading) minmax(0, 1fr) var(--_split-trailing);
+    }
+
+    .starci-core-split-pane[data-dragging="true"] {
+        user-select: none;
+    }
+
+    .starci-core-split-region {
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .starci-core-split-handle {
+        position: absolute;
+        inset-block: 0;
+        z-index: 2;
+        inline-size: var(--grammar-inline-gap);
+        cursor: col-resize;
+        touch-action: none;
+        background: transparent;
+    }
+
+    .starci-core-split-handle[data-grammar-split-handle="leading"] {
+        inset-inline-end: calc(-0.5 * var(--grammar-inline-gap));
+    }
+
+    .starci-core-split-handle[data-grammar-split-handle="trailing"] {
+        inset-inline-start: calc(-0.5 * var(--grammar-inline-gap));
+    }
+
+    .starci-core-split-handle::after {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 50%;
+        inline-size: var(--grammar-hairline);
+        transform: translateX(-50%);
+        background: var(--border);
+        content: "";
+        transition: background-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out), inline-size var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
+    }
+
+    .starci-core-split-handle:hover::after,
+    .starci-core-split-handle[data-dragging="true"]::after {
+        inline-size: var(--grammar-ring-width);
+        background: var(--accent);
+    }
+
+    .starci-core-split-handle:focus-visible {
+        outline: none;
+    }
+
+    .starci-core-split-handle:focus-visible::after {
+        inline-size: var(--grammar-ring-width);
+        background: var(--focus);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .starci-core-split-handle::after {
+            transition: none;
+        }
+    }
+}

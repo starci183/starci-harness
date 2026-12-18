@@ -172,6 +172,12 @@ from all three is asked, not invented.
 
 A grammar file lists only the shapes it composes differently.
 
+## ResizableSplitPane, Sticky Aside and Anchor Nav
+
+- **`ResizableSplitPane`** (`src/core/frame/ResizableSplitPane/index.tsx`, `src/common/components-split-pane.css`): owns two- and three-pane drag-resized workspace splits (`leading?`, primary `children`, `trailing?`). Each resizable pane provides a focusable vertical `role="separator"` handle with pointer capture, rAF coalescing and Arrow/Home/End keyboard resizing; paint and focus rings read Common tokens only.
+- **`PrimaryRailLayout isRailSticky`** (`src/core/frame/PrimaryRailLayout/index.tsx`): pins `.starci-core-rail-region` at `var(--starci-core-rail-offset, var(--starci-core-band-offset))` inside the wide container query so sticky asides work on both leading and trailing rails without app CSS.
+- **`TableOfContents`** (`src/core/composite/TableOfContents/index.tsx`, `src/common/components-lesson.css`): accepts either flat `items` or grouped `groups` (`TableOfContentsGroup[]`), optional per-item `count` in tabular figures, and an optional `footer` slot under the outline.
+
 ## Lint
 
 `@starci/eslint-grammar-common` (`commonGrammarConfig`) holds every Grammar API check: renderer use, anatomy, composition, spacing, size, states, Fragment, and the vendor and

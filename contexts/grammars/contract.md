@@ -613,3 +613,9 @@ for `neutral`), with `accent` as the default for plan and feature lists and mean
 for factual status lists. `CheckList` accepts no `children` (`NoChildren`), no `className`, no `style` and no look props; it reads
 `SurfaceHostContext` (`useSurfaceHost`) and tightens its item gap automatically when seated inside a `SurfaceCard` (`data-grammar-in-surface`).
 `isLoading` preserves the ready item boxes under a shimmer (`SkeletonPlaceholder`) or draws three shimmer rows when no items are present yet.
+
+### ResizableSplitPane, Sticky Aside and Anchor Nav
+
+- **`ResizableSplitPane`** (frame): a two- or three-column workspace split (`leading?`, primary `children`, `trailing?`) with interactive pointer-capture and keyboard-accessible vertical separators (`role="separator"`, Arrow/Shift+Arrow/Home/End keys, clamped between `minWidth` and `maxWidth`).
+- **`PrimaryRailLayout` sticky aside (`isRailSticky`)**: pins the rail region at Common's sticky rail offset when laid out side by side and stacks naturally in reading order on narrow containers.
+- **`TableOfContents` anchor nav (`groups`, `count`, `footer`)**: supports flat `items` or named `groups` of anchors, an optional tabular `count` per item (such as FAQ group counts), and an optional `footer` slot (such as an article share row), with scroll-spy and `aria-current="location"` across both forms.

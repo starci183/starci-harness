@@ -6,6 +6,7 @@ Versioned history starts at beta; earlier history is in git.
 
 - Added `DataTable` phone cards, multiline prose cells and `scrollHint` fact prop (A19-14).
 - Added optional `@starci/grammar/core/ext/demo` extension (`DemoStage`, `DemoStageScene`, `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`) and `@starci/grammar/core/ext/demo.css` wrapped in `@layer starci-grammar-ext` (`A19-18`, `Q15=B`), keeping core/common free of demo choreography runtime and styles.
+- Added `ResizableSplitPane` (interactive pointer/keyboard drag split workspace), `PrimaryRailLayout isRailSticky`, and `TableOfContents` `groups`/`count`/`footer` support (`A19-08`).
 
 ## 0.64.84 - 2026-12-18
 

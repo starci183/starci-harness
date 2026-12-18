@@ -40,7 +40,7 @@ export { GeoMap, type GeoMapLabels, type GeoMapPoint, type GeoMapProps, type Geo
 export { CodeBlock, diffAfter, diffCode, diffRows, parseUnifiedDiff, type CodeBlockLabels, type CodeBlockProps, type CodeBlockScheme, type CodeBlockSource, type CodeBlockToken, type CodeDiff, type CodeDiffKind, type CodeDiffLine, type CodeLineTokens } from "../core/frame/CodeBlock/index.js"
 export { Sidenotes, SidenoteTerm, type SidenoteItem, type SidenotesProps, type SidenoteTermProps } from "../core/frame/Sidenotes/index.js"
 export { GradedChoice, type GradedChoiceLabels, type GradedChoiceLocalProps, type GradedChoiceOption, type GradedChoiceProps, type GradedChoiceServerProps, type GradedChoiceVerdict } from "../core/composite/GradedChoice/index.js"
-export { TableOfContents, type TableOfContentsItem, type TableOfContentsProps } from "../core/composite/TableOfContents/index.js"
+export { TableOfContents, type TableOfContentsGroup, type TableOfContentsItem, type TableOfContentsProps } from "../core/composite/TableOfContents/index.js"
 export { ListBox, type ListBoxItem, type ListBoxSection, type ListBoxProps, type ListBoxSize } from "../core/branch/ListBox/index.js"
 export type { ItemDescriptionLines } from "../core/collectionItem.js"
 export { AvatarButton, type AvatarButtonProps, type AvatarButtonSize, type AvatarButtonStatus } from "../core/leaf/AvatarButton/index.js"

@@ -34,6 +34,7 @@
 @import "./components-docs-frame.css";
 @import "./components-mobile.css";
 @import "./components-product-frame.css";
+@import "./components-split-pane.css";
 
 @layer starci-grammar-common {
     .grammar-common-root {
@@ -1229,6 +1230,11 @@
         .starci-core-primary-rail-layout[data-grammar-layout-rail="present"][data-grammar-layout-rail-position="leading"][data-grammar-layout-rail-width="medium"] { grid-template-columns: minmax(20rem, 22.5rem) minmax(0, 1fr); }
         .starci-core-primary-rail-layout[data-grammar-layout-rail="present"][data-grammar-layout-rail-position="leading"][data-grammar-layout-rail-width="wide"] { grid-template-columns: minmax(20rem, 24rem) minmax(0, 1fr); }
         .starci-core-primary-rail-layout[data-grammar-layout-rail-position="leading"] > .starci-core-rail-region { order: -1; }
+        .starci-core-primary-rail-layout[data-grammar-layout-rail-sticky="true"] > .starci-core-rail-region {
+            position: sticky;
+            inset-block-start: var(--starci-core-rail-offset, var(--starci-core-band-offset));
+            align-self: start;
+        }
     }
 
     .starci-core-primary-region,
