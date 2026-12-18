@@ -35,6 +35,7 @@
 @import "./components-mobile.css";
 @import "./components-product-frame.css";
 @import "./components-split-pane.css";
+@import "./components-editor-menus.css";
 
 @layer starci-grammar-common {
     .grammar-common-root {
@@ -5462,6 +5463,11 @@
         inset-block-start: -9999px;
         inset-inline-start: -9999px;
         box-shadow: var(--grammar-shadow-popover);
+    }
+    /* A card carried outside its column (Board carriedId): hidden in place while preserving layout space, so callers never mutate DOM style. */
+    .starci-core-list-row[data-grammar-board-carried] {
+        visibility: hidden;
+        pointer-events: none;
     }
     /* A card drawn on its own (BoardCardGhost, boardCardGhostHtml, 0.64.80): the card face is the board's, lifted with the dragged card's soft shadow; nothing in it takes a pointer. */
     .starci-core-board-cards[data-grammar-board-ghost="true"] { pointer-events: none; }

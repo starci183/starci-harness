@@ -468,7 +468,7 @@ roles:
     ui: ui/components/data-views.md
     renderers: [Board, ScheduleGrid, ProportionBar, SegmentBar, IntervalChart, FunnelChart, Legend, GeoMap]
     vendorParity: []                              # no HeroUI part: Common regions built from the card, the table and the scroll region
-    slots: ["Board: the handles boardCardOf(root, id), BoardCardGhost (a card drawn lifted outside a column, from its row) and boardCardGhostHtml (the same from a card node); each column carries data-grammar-board-column and each card data-grammar-row-id", "Board: label, columns (id, title, count, items as list rows (actionsAtRest hidden: the card's secondary commands shown on hover, focus inside or an open menu, always on a touch screen), empty, canDrop answering boardAllow, boardRefuse(reason) or boardNeedsData(kind), dropHint), endBand (id, label, canDrop), onMove, onRefuse, onNeedsData, moveLabels", "ScheduleGrid: label, columns (todayAt), rows (isGroup, isCollapsed, parent), items placed by row and column (title, meta, tone, endColumn, progress, form, after, resize, onPress), cellLabels, empty, onDrop (source grid or outside), onCellPress, onRowToggle; startScheduleDrag for a list beside it", "ProportionBar: label, parts (id, label, value, valueLabel, tone), empty, size (sm, md, lg)", "SegmentBar: label, series (id, label, tone), rows (id, label, values, valueLabel), empty, size (sm, md, lg), quiet", "IntervalChart: label, rows (label, low, high, point, tone, isReference, valueLabel), empty, format", "FunnelChart: label, stages (label, count, value, tone, stepLabel), empty, format, layout (rows, steps), lost (label, count, note), quiet", "Legend: label, items (id, label, tone, form)", "GeoMap: label, points (id, lat, lng, count, label), labels, tiles (url, attribution, maxZoom), empty, height, defaultView, onSelect", "every view: isLoading, error (message, description, actionLabel, onAction)"]
+    slots: ["Board: the handles boardCardOf(root, id), BoardCardGhost (a card drawn lifted outside a column, from its row) and boardCardGhostHtml (the same from a card node); each column carries data-grammar-board-column and each card data-grammar-row-id; carriedId marks the carried source card with data-grammar-board-carried and hides it in place while preserving layout space", "Board: label, columns (id, title, count, items as list rows (actionsAtRest hidden: the card's secondary commands shown on hover, focus inside or an open menu, always on a touch screen), empty, canDrop answering boardAllow, boardRefuse(reason) or boardNeedsData(kind), dropHint), endBand (id, label, canDrop), carriedId, onMove, onRefuse, onNeedsData, moveLabels", "ScheduleGrid: label, columns (todayAt), rows (isGroup, isCollapsed, parent), items placed by row and column (title, meta, tone, endColumn, progress, form, after, resize, onPress), cellLabels, empty, onDrop (source grid or outside), onCellPress, onRowToggle; startScheduleDrag for a list beside it", "ProportionBar: label, parts (id, label, value, valueLabel, tone), empty, size (sm, md, lg)", "SegmentBar: label, series (id, label, tone), rows (id, label, values, valueLabel), empty, size (sm, md, lg), quiet", "IntervalChart: label, rows (label, low, high, point, tone, isReference, valueLabel), empty, format", "FunnelChart: label, stages (label, count, value, tone, stepLabel), empty, format, layout (rows, steps), lost (label, count, note), quiet", "Legend: label, items (id, label, tone, form)", "GeoMap: label, points (id, lat, lng, count, label), labels, tiles (url, attribution, maxZoom), empty, height, defaultView, onSelect", "every view: isLoading, error (message, description, actionLabel, onAction)"]
     variants:
       tone: { values: [neutral, accent, success, warning, danger], chosenBy: app from the entry's state (ScheduleGrid items, Legend items) }
     sizes: none
@@ -639,6 +639,17 @@ roles:
     states: ["full (scale = 1 when host width >= design width)", "scaled (scale < 1 when host width < design width, data-grammar-product-frame-scaled=true)"]
     grammarMayChange: [surface edge, corner radius and elevation shadow via Common root tokens]
     dna: [DNA-COMMON-PRODUCT-FRAME-CLIP, DNA-COMMON-PRODUCT-FRAME-RADIUS]
+
+  - id: editor-menus
+    ui: ui/components/editor-menus.md
+    renderers: [CaretMenu, SelectionToolbar]
+    vendorParity: []                              # no HeroUI part: floating editor overlays composing ListBox, IconButton and Input
+    slots: ["CaretMenu: label, isOpen, items (CaretMenuItem), activeId, onSelect, onDismiss, anchor (EditorAnchorRect), isLoading, emptyContent", "SelectionToolbar: label, isOpen, actions (SelectionToolbarAction), inlinePrompt (SelectionToolbarPrompt), anchor (EditorAnchorRect), onDismiss"]
+    variants: {}
+    sizes: floating overlay panel and compact action row owned by packages/grammar/src/common/components-editor-menus.css
+    states: ["open / closed", "floating (anchor coordinates provided; portalled into nearest .grammar-common-root)", "hosted (anchor omitted; rendered inside an editor-managed portal)", "SelectionToolbar actions / prompt modes", "CaretMenu loading / empty"]
+    grammarMayChange: [overlay surface, border edge, corner radius and popover elevation via Common root tokens]
+    dna: [DNA-COMMON-CARET-MENU-SURFACE, DNA-COMMON-SELECTION-TOOLBAR-ROLE]
 
   - id: shell
     ui: ui/composition.md
@@ -1923,6 +1934,21 @@ mustKeep:
       law: "Decorative DemoStage choreography overlays (spotlight, pointer, beam in @starci/grammar/core/ext/demo) are aria-hidden and non-interactive."
       measure: { kind: attr, select: ':is([data-component="DemoStageSpotlight"],[data-component="DemoStagePointer"],[data-component="DemoStageBeam"])', metric: aria-hidden, op: "=", value: "true" }
       owner: core/ext/demo
+    - id: DNA-COMMON-CARET-MENU-SURFACE
+      role: editor-menus
+      law: "A CaretMenu uses the Common overlay background and surface corner radius."
+      measure:
+        kind: style
+        select: '[data-component="CaretMenu"]'
+        checks:
+          - { metric: background-color, op: "=", value: { token: --overlay } }
+          - { metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-surface } }
+      owner: contract roles.editor-menus
+    - id: DNA-COMMON-SELECTION-TOOLBAR-ROLE
+      role: editor-menus
+      law: "A SelectionToolbar exposes role=toolbar and uses the Common surface corner radius."
+      measure: { kind: attr, select: '[data-component="SelectionToolbar"]', metric: role, op: "=", value: toolbar }
+      owner: contract roles.editor-menus
     - id: DNA-COMMON-CHAT-SURFACES
       role: pane-grid
       law: "Every chat thread (the ChatFrame thread: team chat, an agent's chat, an inbox thread, the assistant) stands on the one white ground --background (which is --surface); it meets the header line above and the footer line below edge to edge."

@@ -71,6 +71,15 @@ Optional `title` and `actions` add a window bar over the viewport, optional `foo
 demos without triggering card-in-card nesting errors; families inherit the frame automatically through Common's root
 tokens.
 
+## Editor menus
+
+`CaretMenu` (`src/core/branch/CaretMenu`) and `SelectionToolbar` (`src/core/branch/SelectionToolbar`), styled by
+`src/common/components-editor-menus.css`, provide Grammar-owned floating editor overlays over `--overlay`,
+`--grammar-border-edge`, `--grammar-radius-surface` and `--grammar-shadow-popover`. `CaretMenu` composes `ListBox`
+for caret-anchored suggestions while keeping editor focus; `SelectionToolbar` composes `IconButton` and `Input` for
+selection-anchored formatting and inline URL prompts with roving arrow-key navigation. When given `anchor`
+coordinates, each portals into the nearest `.grammar-common-root` clamped inside the viewport.
+
 ## Fragment
 
 Fragment is the Grammar's one escape hatch: a region that renders no element, only its children (like React's Fragment), where the app
@@ -141,6 +150,7 @@ relationship is a different shape.
 | Single-column form | A step asks for input | `Form`, fields in one column, the status sentence, one commit; secondary ways onward follow as text actions, never a second commit |
 | Check-bullet list | A plan, feature set, rule list or fit/no-fit comparison states included or excluded points | `CheckList` (`<ul>`/`<li>` with a required round 20px Heroicons check or minus disc per item, typed `items` and `tone`, automatically tightening its gap inside a `SurfaceCard` via surface context; never a `Stack` of hand-aligned icons or Unicode ticks) |
 | Prose or comparison table | A table carries wrapping sentences or folds into labelled cards on a phone | `DataTable` with `isMultiline` on prose columns, `phone="cards"` for labelled phone cards, or `phone="table"` with `scrollHint` when a matrix keeps its columns and scrolls sideways |
+| Carried board card | An overlay or demo reel lifts a card out of a `Board` | Pass `carriedId` on `Board` (Grammar stamps `data-grammar-board-carried` and hides the source card in place while keeping its box geometry) and draw the lifted copy with `BoardCardGhost` or `boardCardGhostHtml`; locate the source card via `boardCardOf(root, id)`, never by mutating DOM `style` |
 
 ## Playbook shapes
 

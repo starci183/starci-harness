@@ -346,6 +346,17 @@ below it, and optional `label` names the region for assistive technology. It acc
 look props, and resets surface nesting for its inner stage so real Grammar screens render cleanly inside demos and
 showcases.
 
+### Editor menus (`CaretMenu` and `SelectionToolbar`)
+
+`CaretMenu` and `SelectionToolbar` are `branch`-tier floating overlays (`NoChildren`) for rich text editors.
+`CaretMenu` composes `ListBox` to show caret-anchored suggestions (slash commands, note links, mentions, tags),
+keeping editor caret focus intact on pointer press and scrolling the active item into view. `SelectionToolbar`
+exposes `role="toolbar"` and composes `IconButton` (`variant="link"`) with horizontal arrow-key navigation plus an
+optional `inlinePrompt` (`Input` + confirm/remove actions) for inline editing such as link URLs. Both accept
+optional viewport `anchor` coordinates to portal into the nearest `.grammar-common-root` clamped inside the
+viewport, or omit `anchor` when hosted inside an editor-managed portal, and accept no `className`, `style` or look
+props.
+
 ### ColorSwatch
 
 `ColorSwatch` previews an actual color value as content, with a required accessible `label`; the vendor owns the typed
@@ -514,7 +525,7 @@ notice. An empty region reads the same way, its message as the title and its des
 ### Data views
 
 Three data views answer situations no other component does, each in the four states of a region. A `Board` is peer
-columns of rows (stages; each column carries `data-grammar-board-column` with its id and each card `data-grammar-row-id` with its row id, the documented handle `boardCardOf(root, id)` selects by, and `BoardCardGhost` or `boardCardGhostHtml` draw a card again, lifted, outside any column) that scroll as one row and snap, one stage at a time on a phone; each column stands on the white ground, a section step from the next, and its items are object cards, 8 apart, with
+columns of rows (stages; each column carries `data-grammar-board-column` with its id and each card `data-grammar-row-id` with its row id, the documented handle `boardCardOf(root, id)` selects by; `carriedId` marks the carried source card with `data-grammar-board-carried` and hides it in place while preserving layout space, and `BoardCardGhost` or `boardCardGhostHtml` draw a card again, lifted, outside any column) that scroll as one row and snap, one stage at a time on a phone; each column stands on the white ground, a section step from the next, and its items are object cards, 8 apart, with
 its title and count, answers for its own empty state, and a loading board keeps its titles and draws its rows as geometry. A
 `ScheduleGrid` places entries by row and column (a week by hour, people by day, a month by week) in a real table with a
 caption, column headings and a heading per row; below 48rem of its own width it reads as an agenda in which each entry names

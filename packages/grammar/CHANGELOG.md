@@ -5,6 +5,10 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.65.0 - 2026-12-18
 
 - Upgraded `Video` (tier `branch`, `M18` / `A19-04`) with Grammar-owned transport controls (play/pause, seek scrubber, mute, WebVTT captions toggle, `rates`, `chapters`, and `caption`) when `controls !== false` while keeping `controls={false}` as a bare video frame, plus stories and contract records.
+## 0.64.87 - 2026-12-18
+
+- Added `Board carriedId` (`A19-12B`) so a carried board card dims cleanly via Grammar state without imperative DOM style mutations, plus `BoardCarried` stories and contract records.
+- Added `CaretMenu` and `SelectionToolbar` floating editor menu overlays (A19-20).
 
 ## 0.64.86 - 2026-12-18
 
