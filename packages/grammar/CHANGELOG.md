@@ -50,6 +50,9 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.84 - 2026-12-18
 
 - `LeadingNumber` and `Label` import before their declarations (R462 `HFS_IMPORTS_FIRST`); no behaviour change.
+## 0.65.0 - 2026-12-18
+
+- `Button` and `IconButton` own their toast, alert, band, tinted-ground, and `CardKeyboard` looks via `GroundContext`, removing parent CSS overrides (A10-02).
 
 ## 0.64.83 - 2026-12-18
 
@@ -74,10 +77,6 @@ Versioned history starts at beta; earlier history is in git.
 - Wrapped all 9 `@starci/grammar/core/ext/graph` stylesheets in `@layer starci-grammar-ext`, scoped `[data-tile-tone]` under `.starci-graph`, moved `components-spacing.css` and the stray `@layer base` block into Grammar layers, and unified the `@layer` order declaration across `common/styles.css`, `core/theme.css`, and `offset-pop/theme.css`.
 
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
-## 0.65.0 - 2026-12-18
-
-- `Button` and `IconButton` own their toast, alert, band, tinted-ground, and `CardKeyboard` looks via `GroundContext`, removing parent CSS overrides (A10-02).
-
 ## 0.64.81 - 2026-12-18
 
 - Fixed the `IconTile` source comment: the corner is the round role (`--grammar-radius-round`), not the theme radius ramp. No rendering change; the `DNA-COMMON-ICON-TILE-ROUND` red over the `Graph/Step anatomy (rules 1-7)` stories was the DNA measure (the harness CLI), not a tile.
