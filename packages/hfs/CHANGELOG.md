@@ -9,6 +9,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 6.18.34 - 2026-12-19
 
 - Retargeted `R339` from retired `Mascot` (`FE_MASCOT_ASSET_SLOT_MISSING`) to `Illustration` (`FE_ILLUSTRATION_ASSET_SLOT_MISSING`, `illustration-asset-slot-required`) and synced `R338` to reference `Illustration` and framed `Image` (Q07 / `#29`).
+- `grammar-vendor-parity`: aligned `WRAPPERS_SCHEMA` with `starci/vendor-wrappers`, fixed bare `data-grammar-*` attribute stamp matching against foreign `starci-*` component classes, and added value-verified `isVendorMirrorLock` inside `@layer starci-grammar-lock*` (resolving CSS custom-property aliases and neutral keyword resets with zero allowlists).
 
 ## 6.18.33 - 2026-12-19
 
