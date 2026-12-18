@@ -18,6 +18,13 @@ same screen, and a grammar-invented height reads as a second component. The empt
 ## Job
 Draw a set of items as stages, as entries on two axes, or as a few amounts to compare, in the four states of a region.
 
+## Board handles
+
+A product demo, a reel or a test that must find a Board card or draw one again never writes a Grammar class (0.64.79). Each column carries `data-grammar-board-column` (its id) and each card `data-grammar-row-id` (its row id), and
+`boardCardOf(root, id)` is the one lookup: the card's `<li>`, or `null`. A card drawn outside its column (a lifted card in flight, a ghost, a card carried to its new column by the app's own motion) is `BoardCardGhost row={row}`
+(from the row data) or `boardCardGhostHtml(card)` (markup of the card node, drawn inside its own card list): the card face, a soft lifted shadow, `aria-hidden`, `inert`, and its commands drawn as a picture
+([list-table](list-table.md) "Inert actions"). The app places, scales and moves the box around it; the ghost takes the width of that box.
+
 ## Choose
 
 Choice `data-views.choose.view`: which view a set of items takes. The first row that applies wins.

@@ -822,6 +822,36 @@
         text-decoration-line: underline;
     }
 
+    /*
+     * Footer columns, brand placement and link tone (0.64.79). `columns` sets the directory's columns at the full width: 2 on a phone, 3 from 48rem (when it has more),
+     * the count from 64rem. `brandPlacement="last"` stands the brand block under the directory across the whole width, after a hairline, with the source order unchanged.
+     * `linkTone="muted"` draws the links in the muted ink and brings the foreground back on hover.
+     */
+    .starci-core-footer[data-grammar-footer-columns] .starci-core-footer-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    @media (min-width: 48rem) {
+        .starci-core-footer:is([data-grammar-footer-columns="3"], [data-grammar-footer-columns="4"], [data-grammar-footer-columns="5"], [data-grammar-footer-columns="6"]) .starci-core-footer-directory {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .starci-core-footer[data-grammar-footer-columns="4"] .starci-core-footer-directory { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .starci-core-footer[data-grammar-footer-columns="5"] .starci-core-footer-directory { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .starci-core-footer[data-grammar-footer-columns="6"] .starci-core-footer-directory { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+
+    .starci-core-footer[data-grammar-footer-brand-placement="last"] .starci-core-footer-main { grid-template-columns: minmax(0, 1fr); }
+
+    .starci-core-footer[data-grammar-footer-brand-placement="last"] .starci-core-footer-brand {
+        order: 1;
+        padding-block-start: var(--grammar-section-gap);
+        border-block-start: 1px solid var(--separator);
+    }
+
+    .starci-core-footer[data-grammar-footer-link-tone="muted"] .starci-core-footer-links .starci-core-link { color: var(--muted); }
+    .starci-core-footer[data-grammar-footer-link-tone="muted"] .starci-core-footer-links .starci-core-link:hover { color: var(--foreground); }
+
     .starci-core-footer-legal {
         color: var(--muted);
         font-size: var(--grammar-text-sm);

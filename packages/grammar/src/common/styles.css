@@ -1077,6 +1077,23 @@
         min-height: calc(100dvh - var(--starci-core-fill-top) - var(--starci-core-fill-bottom));
     }
 
+    /*
+     * Page fill="container" (0.64.79): a bleed or panes page that fills its PARENT box, not the window. A bounded frame (a demo window, a framed preview) is the
+     * room: the page is 100% of it, the fill box takes what the band leaves, and no viewport height, fill measure or floor applies. Every window-sized rule above
+     * (the fill height, the flow and stacked-grow floors, the fill minimum) yields here, by the extra attribute.
+     */
+    .starci-core-page[data-grammar-page-fill="container"] {
+        flex: 1 1 0%;
+        block-size: 100%;
+        min-block-size: 0;
+    }
+
+    .starci-core-page[data-grammar-page-fill="container"] > .starci-core-page-body.starci-core-page-fill {
+        flex: 1 1 0%;
+        block-size: auto;
+        min-block-size: 0;
+    }
+
     /* The trail alone stands as the region's own child would: full width, wrapping inside it. */
     .starci-core-page-trail {
         display: flex;
@@ -2548,6 +2565,12 @@
     .starci-core-list-row-press:focus-visible { outline: none; }
     .starci-core-list-row-press:focus-visible::after { outline: 2px solid var(--focus); outline-offset: -2px; }
     .starci-core-list-row[data-grammar-row-pressable="true"] .starci-core-list-row-actions { position: relative; z-index: 1; }
+    /*
+     * A press over a part of the actions place that is no control reaches the row (0.64.79): the chevron-only end of a pressable row is a mark, not a button, and
+     * `actionsInert` actions are drawn for show. Both pass the pointer through, so the title's stretched hit area still opens the row.
+     */
+    .starci-core-list-row[data-grammar-chevron-only="true"] > .starci-core-list-row-actions,
+    .starci-core-list-row-actions[data-grammar-actions-inert="true"] { pointer-events: none; }
     .starci-core-list-row[data-grammar-row-draggable="true"] { cursor: grab; }
 
     /* The end group: the row's one fact and its state chips, before the commands. */
@@ -5364,6 +5387,9 @@
         inset-inline-start: -9999px;
         box-shadow: var(--grammar-shadow-popover);
     }
+    /* A card drawn on its own (BoardCardGhost, boardCardGhostHtml, 0.64.79): the card face is the board's, lifted with the dragged card's soft shadow; nothing in it takes a pointer. */
+    .starci-core-board-cards[data-grammar-board-ghost="true"] { pointer-events: none; }
+    .starci-core-board-cards[data-grammar-board-ghost="true"] > .starci-core-list-row { box-shadow: var(--grammar-shadow-popover); }
     .starci-core-board-slot {
         display: flex;
         min-block-size: 5rem;

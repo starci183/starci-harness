@@ -139,6 +139,21 @@
     }
 
     /*
+     * Dialog presentation="inline" (0.64.79): the dialog's own look in the flow of its box, with no backdrop and no portal. The vendor's modal surface paints the
+     * panel (the overlay ground, its ink and its shadow); here the panel carries them itself, so the picture is the modal's, sized by the same `size` widths.
+     */
+    .starci-core-dialog-container[data-grammar-dialog-presentation="inline"] {
+        max-height: none;
+        margin-inline: auto;
+    }
+
+    .starci-core-dialog-container[data-grammar-dialog-presentation="inline"] > .starci-core-dialog {
+        background: var(--overlay);
+        color: var(--overlay-foreground);
+        box-shadow: var(--overlay-shadow);
+    }
+
+    /*
      * THE COMMAND PALETTE (0.46.0) is a dialog that stands at the top of the page, not in its middle, so the results growing and shrinking while the person types
      * never move the field. On a phone (below 40rem) it takes the full width at the top and stays as tall as its results (0.48.0: it no longer fills the screen,
      * which left a tall empty sheet under a short list), capped by the screen; the results scroll inside.

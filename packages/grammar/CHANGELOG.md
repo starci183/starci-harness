@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.79 - 2026-12-18
+
+- Added public options in the places where an app reached into Grammar's own classes (the NIVO landing; no codemod): `Page fill="container"` (`chrome="bleed"` and `"panes"`; type `PageFill`) fills the page's parent box, not the window, with no viewport measure and no `minHeight` floor; `boardCardOf(root, id)` finds a Board card (each column now carries `data-grammar-board-column`, each card has `data-grammar-row-id`), `BoardCardGhost` (props `row`) and `boardCardGhostHtml(card)` draw a lifted or ghost card with the Board card look; `ListRowData.actionsInert` draws a row's command, menu and control as a picture, and the chevron-only end of a pressable row now lets a press through to the row; `Footer` takes `columns` (2 to 6), `brandPlacement` (`start`, `last`) and `linkTone` (`default`, `muted`); `Reveal` takes `finishBy` (`10vh`, `80px`, `15%`); `Dialog presentation="inline"` draws the dialog's panel in place with no overlay. A new contract check, `npm run check:landing-apis`, renders each. Apps: delete the overrides of `.starci-core-page`, `.starci-core-page-fill`, `.starci-core-board-cards`, `.starci-core-list-row-actions`, `.starci-core-footer-*` and `.starci-core-reveal` and the hand-built `starci-core-dialog`.
+
 ## 0.64.78 - 2026-12-18
 
 - Added `Page chrome="document"` (and `layout="document"`, type `PageDocumentProps`) for long scrolling pages such as a public site or a landing. The body is as tall as its content and never clips (no fill box, no `minHeight`), with no gutter, no block padding and no measure, so the document scrolls. With no `header` the page and its body are `display: contents` and draw no box: the children lay out as with no Page. Under the trail alone or a band the body is one plain block a region step below it. `bleed` is unchanged. No codemod needed. Apps: nothing to change; use `chrome="document"` in place of `chrome="bleed"` for a long page.

@@ -20,6 +20,13 @@ export type PageTrailContent = { readonly breadcrumbs: PageHeaderBreadcrumbs } &
 /** The id of the page body when page tabs control it: a route draws exactly one Page, so one id is unique. */
 const PAGE_PANEL_ID = "grammar-page-panel"
 
+/**
+ * What a filled page (`bleed`, `panes`) fills. `viewport` (default): the browser window, the height left below the band, less Grammar bottom chrome (measured,
+ * and the right answer for a route page). `container`: 100% of the page's parent, whatever box that is: a bounded frame (a demo window, a framed preview, a
+ * panel an app draws inside another page) whose own height is the room. A container page never reads the window: it takes no measure and no minimum height.
+ */
+export type PageFill = "viewport" | "container"
+
 /** The smallest height a filled body keeps on a short window: `sm` 20rem, `md` 28rem (default), `lg` 36rem, `none` no floor. */
 export type PageMinHeight = "none" | "sm" | "md" | "lg"
 
@@ -78,6 +85,8 @@ export type PageBleedProps = PageCommonProps & {
     readonly header?: PageHeaderContent | PageTrailContent
     /** Floor height of the body on a short window (default `md`). */
     readonly minHeight?: PageMinHeight
+    /** What the body fills: the window (default) or its parent box (`PageFill`). */
+    readonly fill?: PageFill
 }
 
 /**
@@ -100,6 +109,8 @@ export type PagePanesProps = PageCommonProps & {
     readonly header?: PageHeaderContent | PageTrailContent
     /** Floor height of the grid on a short window (default `md`). */
     readonly minHeight?: PageMinHeight
+    /** What the grid fills: the window (default) or its parent box (`PageFill`). */
+    readonly fill?: PageFill
     /** Exactly one PaneGrid. */
     readonly children: ReactElement<PaneGridProps>
 }
@@ -162,6 +173,7 @@ export const Page = (props: PageProps) => {
     const ownsPanel = views !== undefined && views.panelId === undefined && views.selectedKey !== null
     const panel = ownsPanel ? { id: PAGE_PANEL_ID, role: "tabpanel", "aria-label": views.label } : {}
     const trail = header !== undefined && !isBand(chrome, header) ? header.breadcrumbs : undefined
+    const fill: PageFill = props.chrome === "panes" || props.chrome === "bleed" ? props.fill ?? "viewport" : "viewport"
     return (
         <div
             className={"starci-core-page"}
@@ -172,6 +184,7 @@ export const Page = (props: PageProps) => {
             data-grammar-page-layout={layout}
             data-grammar-page-header={headerBand === undefined ? "false" : "true"}
             data-grammar-page-trail={trail === undefined ? "false" : "true"}
+            {...(fill === "container" ? { "data-grammar-page-fill": "container" } : {})}
             {...(props.headerCollapse === undefined ? {} : { "data-grammar-page-header-collapse": props.headerCollapse })}
             {...(isContentLoading ? { "data-grammar-content-loading": "true" } : {})}
         >
@@ -182,7 +195,7 @@ export const Page = (props: PageProps) => {
                 </div>
             )}
             {props.chrome === "panes" || props.chrome === "bleed" ? (
-                <FillBox minHeight={props.minHeight ?? "md"} {...panel}>{children}</FillBox>
+                <FillBox minHeight={props.minHeight ?? "md"} fill={fill} {...panel}>{children}</FillBox>
             ) : props.chrome === "document" ? (
                 <div className="starci-core-page-body" data-grammar-page-body="true" {...panel}>
                     {children}

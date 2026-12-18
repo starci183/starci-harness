@@ -78,6 +78,10 @@ Stories `Compositions/Page header tiers`, `Compositions/Page sub tabs`.
 ([contract](../../grammars/contract.md#page)); `Page`'s `measure` is the one measure of the header content and the
 body, so their edges agree by construction.
 
+`fill` (`bleed` and `panes` only): `viewport` (the default) fills the window below the band, the answer for a route page; `container` fills the page's parent box, for a page that stands in a
+bounded frame (a demo window, a framed preview, a panel inside another page). A container page is 100% of its parent and its fill box takes what the band leaves: it reads no window height,
+measures nothing and keeps no `minHeight` floor, so the app writes no height override of its own. Owner: `src/common/styles.css` (`[data-grammar-page-fill="container"]`).
+
 **The band stacks under the app bar** (owner 2026-12-02): the band is its own stacking context (`isolation: isolate`), so nothing inside it (an action's
 positioned button, a tooltip trigger, the tabs' indicator) paints over a sticky app bar or shell header when the page scrolls; the band and its actions
 pass UNDER the bar whole. A Page's band is sticky at its own level (`z-index` 3, under the bar's `--starci-core-top-bar-z` 40), and the page body is

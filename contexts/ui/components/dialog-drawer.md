@@ -24,6 +24,10 @@ Choice `dialog-drawer.choose.role`: what holds the task above the page. The firs
 The backdrop and the size are the contract's; the app picks a size only by content measure. Nested fields and tabs
 take their nested treatment from the overlay's surface.
 
+`Dialog presentation="inline"` (0.64.79) draws the dialog's own panel (heading, description, body, footer, close, the size's width, the overlay ground and shadow) in the flow of its box, with no
+backdrop, no portal, no focus trap, no scroll lock and no dismissal: a picture of a dialog for a demo frame, a reel or a design board, a labelled group (`role="group"`), never a modal. An app
+never rebuilds the panel from `starci-core-dialog` and the overlay classes. The app places the box (the dim ground behind it, if the picture wants one, is the app's); `isOpen={false}` draws nothing.
+
 ## Popover width
 A `Popover` is 26rem wide, or the viewport less 2rem: a panel of rows (a leading mark, copy, an action, a time: a notification list) lays out at a readable measure, and a short
 note stands in the same panel. The width is definite because a row list is a size container, which has no intrinsic width. There is no `width` or `size` prop: one look for every panel, so an app sets no width and

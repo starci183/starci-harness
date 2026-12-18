@@ -30,7 +30,7 @@ Choice `motion.choose.reveal`: what a `Reveal` wraps.
 Choice `motion.choose.cover`: the picture-led card of a marketing page (a feature, a template, a platform). No further piece exists: it is `SurfaceCard kind="tile"` with `poster.bleed` in `Grid kind="cards" size="tile"` ([card](card.md) `card.choose.role:tile`), inside a `Reveal kind="stagger"` when the set should arrive in turn. A card with a picture that is not a peer in a grid is a `body` card with an `Image` in its content.
 
 ## Variants
-- `Reveal` takes `kind` (`rise`, `stagger`). Nothing else: the duration, the distance and the stagger step are the ramps (`--grammar-motion-duration-reveal`, `--grammar-motion-distance-reveal`, `--grammar-motion-stagger`).
+- `Reveal` takes `kind` (`rise`, `stagger`) and `finishBy` (a `vh`, `px` or `%` length, 0.64.79): the rise starts as the region enters the viewport and is done by that distance, so `finishBy="10vh"` is an early finish for a band that is mostly on screen as it arrives. Nothing else: the duration, the distance and the stagger step are the ramps (`--grammar-motion-duration-reveal`, `--grammar-motion-distance-reveal`, `--grammar-motion-stagger`).
 - `Marquee` takes a `label` and its items. The pace is the ramp `--grammar-loop-marquee` (a shorter cycle on a phone). Give it enough items to fill its width once; it repeats them to close the loop.
 - `CountUp` takes `value`, the application's `locale`, `format` (`Intl.NumberFormat` options: grouping, decimals, `percent`, `compact`), `prefix` and `suffix`. The count's length is the ramp `--grammar-motion-duration-count`.
 - `StickyStory` takes a `label`, two or more `steps` (`id`, `content`, `panel`) and `stage` (`start` or `end`, the side of the pinned picture in reading order).

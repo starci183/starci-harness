@@ -37,6 +37,22 @@
             .starci-core-reveal[data-grammar-reveal-kind="stagger"] > :nth-child(n + 5) { animation-range: entry 21% cover 41%; }
         }
 
+        /*
+         * finishBy (0.64.79): the rise starts as the region's top touches the viewport's bottom edge and is done by the given distance (`--grammar-reveal-finish`, a length).
+         * A staggered piece finishes a little later, 4% of the entry range per place.
+         */
+        @supports (animation-timeline: view()) {
+            .starci-core-reveal[data-grammar-reveal-finish][data-grammar-reveal-kind="rise"],
+            .starci-core-reveal[data-grammar-reveal-finish][data-grammar-reveal-kind="stagger"] > :first-child {
+                animation-range: entry 0px entry var(--grammar-reveal-finish);
+            }
+
+            .starci-core-reveal[data-grammar-reveal-finish][data-grammar-reveal-kind="stagger"] > :nth-child(2) { animation-range: entry 0px entry calc(var(--grammar-reveal-finish) + 4%); }
+            .starci-core-reveal[data-grammar-reveal-finish][data-grammar-reveal-kind="stagger"] > :nth-child(3) { animation-range: entry 0px entry calc(var(--grammar-reveal-finish) + 8%); }
+            .starci-core-reveal[data-grammar-reveal-finish][data-grammar-reveal-kind="stagger"] > :nth-child(4) { animation-range: entry 0px entry calc(var(--grammar-reveal-finish) + 12%); }
+            .starci-core-reveal[data-grammar-reveal-finish][data-grammar-reveal-kind="stagger"] > :nth-child(n + 5) { animation-range: entry 0px entry calc(var(--grammar-reveal-finish) + 16%); }
+        }
+
         /* No scroll timeline: the observer marks a region that starts below the fold `pending` and then `in`; a region on screen is never marked. */
         @supports not (animation-timeline: view()) {
             .starci-core-reveal[data-grammar-reveal-kind="rise"][data-grammar-reveal-state],

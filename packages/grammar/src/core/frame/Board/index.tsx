@@ -191,6 +191,7 @@ const BoardStage = ({ column, rows, isLoading, state, refusal, place }: StagePro
         <div
             ref={ref}
             className="starci-core-board-column"
+            data-grammar-board-column={column.id}
             {...(state === undefined ? {} : { "data-grammar-drop": state })}
             // A keyboard or screen-reader drag focuses the stage it would drop on and reads its name.
             {...(place === null ? {} : { role: "group", "aria-label": column.title, tabIndex: -1 })}
@@ -208,6 +209,26 @@ const BoardStage = ({ column, rows, isLoading, state, refusal, place }: StagePro
                 </ul>
             )}
         </div>
+    )
+}
+
+export type BoardCardGhostProps = {
+    /** The card's row, as the column holds it. Its drag, its action and its menu are not drawn live: the ghost is a picture. */
+    readonly row: ListRowData
+}
+
+/**
+ * A card drawn on its own, outside any column, with the Board card look (0.64.79): the lifted card of a drag in a demo, a ghost under the pointer, a card carried to
+ * its new column by the app's own motion. It is the card face, its row and a soft shadow, aria-hidden and inert, and it takes the width of the box the app puts it in
+ * (the app places and moves that box; Grammar draws what is in it). Its commands are drawn, not pressed (`actionsInert`), and it is no drag source.
+ */
+export const BoardCardGhost = ({ row }: BoardCardGhostProps) => {
+    const { drag, ...still } = row
+    void drag
+    return (
+        <ul className="starci-core-board-cards" data-grammar-board-ghost="true" data-component="BoardCardGhost" data-tier="frame" aria-hidden="true" inert>
+            <ListRow row={{ ...still, actionsInert: true }} />
+        </ul>
     )
 }
 
