@@ -319,6 +319,18 @@ the compact identity remains above the form. Tools stay at the top trailing edge
 the vertically centred form. The frame takes no width, gap, class or breakpoint prop. Artwork crop and paint stay
 with the app's asset composition inside `artwork`; no content slot owns the surrounding page layout.
 
+### ProductFrame
+
+`ProductFrame` is a `frame`-tier container that holds a product screen at its design viewport size (`width` and
+`height`, in CSS pixels) and scales the whole block proportionally to fit its host container via `ResizeObserver`
+(capped at 1:1 so it never upscales blurrily). Its viewport reserves the exact `width / height` aspect ratio from
+the first byte so layout never shifts, and Grammar owns its border edge (`--grammar-border-edge`), surface corner
+radius (`--grammar-radius-surface`), elevation shadow (`--grammar-shadow-popover`) and clipping (`overflow: hidden`).
+Optional `title` and `actions` draw a window header bar above the viewport, optional `footer` draws a foot band
+below it, and optional `label` names the region for assistive technology. It accepts no `className`, `style` or
+look props, and resets surface nesting for its inner stage so real Grammar screens render cleanly inside demos and
+showcases.
+
 ### ColorSwatch
 
 `ColorSwatch` previews an actual color value as content, with a required accessible `label`; the vendor owns the typed

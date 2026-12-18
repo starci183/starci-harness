@@ -626,6 +626,17 @@ roles:
     grammarMayChange: ["nothing; the tracks, form measure, reading order and spacing are Common"]
     dna: []
 
+  - id: product-frame
+    ui: ui/components/product-frame.md
+    renderers: [ProductFrame]
+    vendorParity: []                              # no HeroUI part: Common scaled viewport frame over the Grammar's surface tokens
+    slots: ["children: the framed product screen rendered at its design viewport (width x height)", "width, height: positive CSS pixel dimensions of the design viewport", "label: optional accessible region name", "title: optional window bar title", "actions: optional trailing controls in the window bar", "footer: optional footer band below the viewport"]
+    variants: {}
+    sizes: max-inline-size capped at design width; viewport aspect-ratio equals width / height; inner stage scales proportionally via ResizeObserver (<= 1)
+    states: ["full (scale = 1 when host width >= design width)", "scaled (scale < 1 when host width < design width, data-grammar-product-frame-scaled=true)"]
+    grammarMayChange: [surface edge, corner radius and elevation shadow via Common root tokens]
+    dna: [DNA-COMMON-PRODUCT-FRAME-CLIP, DNA-COMMON-PRODUCT-FRAME-RADIUS]
+
   - id: shell
     ui: ui/composition.md
     renderers: [WorkspaceShell, TopBar, Sidebar, BottomNav, Page, Grid, SiteHeader]
@@ -1845,6 +1856,21 @@ mustKeep:
       law: "On a phone the steps of a StickyStory stand one under another, each with its own panel below its text."
       measure: { kind: style, context: { viewport: 390x844 }, select: '[data-component="StickyStory"] .starci-core-story-inline', metric: display, op: "!=", value: none }
       owner: contract roles.motion
+    - id: DNA-COMMON-PRODUCT-FRAME-CLIP
+      role: product-frame
+      law: "A ProductFrame and its viewport clip their scaled stage so framed content never overflows its boundary."
+      measure:
+        kind: style
+        op: "="
+        cases:
+          - { select: '[data-component="ProductFrame"]', metric: overflow, value: hidden }
+          - { select: '[data-component="ProductFrame"] [data-grammar-product-frame-viewport="true"]', metric: overflow, value: hidden }
+      owner: contract roles.product-frame
+    - id: DNA-COMMON-PRODUCT-FRAME-RADIUS
+      role: product-frame
+      law: "A ProductFrame uses the Common surface corner radius."
+      measure: { kind: style, select: '[data-component="ProductFrame"]', metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-surface } }
+      owner: contract roles.product-frame
     - id: DNA-COMMON-CHAT-SURFACES
       role: pane-grid
       law: "Every chat thread (the ChatFrame thread: team chat, an agent's chat, an inbox thread, the assistant) stands on the one white ground --background (which is --surface); it meets the header line above and the footer line below edge to edge."
