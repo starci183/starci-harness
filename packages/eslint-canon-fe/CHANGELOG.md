@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.18 - 2026-12-18
+
+- Scoped the frontend project-graph build per app workspace (`apps/<app>`) while dropping the redundant root `tsconfig.json`, preserved `FE_CROSS_APP_DUPLICATE` via a lightweight syntax-only cross-app token pass, and added `cacheLifetime: { glob: "Infinity" }` to `feParserOptions` so full type-aware ESLint runs locally on a nivoos app in under 3 minutes at ~4.2 GB peak RSS without loosening any rule.
+
 ## 9.22.17 - 2026-12-18
 
 - `no-commit-in-collection-item` (CTA-6b, the lead item): one item of a `.map` may hold the view's one primary when every way to it is guarded so that ONE item is picked: the callback's index equal to a value that does not read the item (`index === 1`, `index === actions.length - 1`), or the item's React `key` expression equal to such a value (`key={path.number}` with `path.number === lead`). A flag every item may carry (`row.isLead`), all-but-one (`index === 0 ? "border" : "primary"`), a value read from the item or derived inside the callback, an `||` of guards, a Grammar item (`ListRow`, `ListBox.Item`, `GridList.Item`, `Table.Row`) and a `DataTable` `renderCell` stay refused. `single-commit-per-render` is unchanged and still counts the lead's primary. Rule id and level unchanged.
