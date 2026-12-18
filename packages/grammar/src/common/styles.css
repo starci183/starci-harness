@@ -3010,7 +3010,8 @@
         margin-block-start: calc(-1 * var(--grammar-card-padding-block));
         margin-inline: calc(-1 * var(--grammar-card-padding-inline));
     }
-    .starci-core-tile-poster[data-grammar-tile-poster-bleed="true"] :is(.starci-core-image, .starci-core-skeleton, .starci-core-skeleton-placeholder, .starci-core-tile-poster-fill, .starci-core-tile-poster-absence) { border-radius: 0; }
+    .starci-core-tile-poster[data-grammar-tile-poster-bleed="true"] :is(.starci-core-tile-poster-fill, .starci-core-tile-poster-absence) { border-radius: 0; }
+    .starci-core-skeleton-placeholder[data-grammar-in-framed-ground="bleed"] { border-radius: 0; }
 
     .starci-core-tile-poster[data-aspect="square"] { aspect-ratio: 1; }
     .starci-core-tile-poster[data-aspect="portrait"] { aspect-ratio: 3 / 4; }

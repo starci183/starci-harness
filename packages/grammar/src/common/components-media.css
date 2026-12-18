@@ -30,6 +30,10 @@
         border-radius: inherit;
     }
 
+    .starci-core-image[data-grammar-in-framed-ground="bleed"] {
+        border-radius: 0;
+    }
+
     .starci-core-image[data-grammar-image-plate="none"] .starci-core-image-skeleton { display: none; }
 
     /* Framed-ground hosts (FramedGroundContext): Image owns its plate-less look in Mascot and media Link instead of parent overrides. */
