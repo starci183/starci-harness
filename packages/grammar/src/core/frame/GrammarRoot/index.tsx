@@ -1,10 +1,16 @@
 "use client"
 
-import type { ComponentPropsWithoutRef } from "react"
+import type { AriaAttributes, AriaRole, ReactNode } from "react"
 import { RouterProvider } from "react-aria-components"
 import { CollectionItemFamilyProvider } from "../../collectionItem.js"
 
-export type GrammarRootProps = Omit<ComponentPropsWithoutRef<"div">, "className" | "color"> & {
+export type GrammarRootProps = AriaAttributes & {
+    readonly children?: ReactNode
+    readonly id?: string
+    readonly role?: AriaRole
+    readonly lang?: string
+    readonly dir?: "ltr" | "rtl" | "auto"
+    readonly "data-testid"?: string
     /** Visual families install their scoped material contract on this neutral root. */
     readonly "data-grammar-family"?: string
     /**
