@@ -314,3 +314,54 @@ test('strict repaint findings retain the Grammar value, wrapper, DNA family and 
   assert.deepEqual(entry.grammarValue, { apply: [], declarations: [{ property: 'padding-inline', value: '0' }], wraps: ['@media (min-width: 40rem)'] });
   assert.ok((entry.vendorDefault as { apply: string[] }[]).some((rule) => rule.apply.some((utility) => utility.startsWith('px-'))));
 });
+
+test('WRAPPERS_SCHEMA matches contexts/vendor/wrappers.yaml (starci/vendor-wrappers)', () => {
+  assert.equal(WRAPPERS_SCHEMA, 'starci/vendor-wrappers');
+  const bad = parityFindings({
+    grammars: GRAMMARS,
+    references,
+    manifest: { schema: 'starci/vendor-heroui-wrappers', wrappers: [] },
+    sources: [{ file: DROPDOWN_FILE, text: fixture('dropdown-menu.at-b0a5d1f77.tsx.txt') }],
+    styles: [],
+  });
+  assert.deepEqual(rules(bad), ['manifest']);
+  assert.equal(bad[0]?.file, 'contexts/vendor/wrappers.yaml');
+});
+
+test('a bare data-grammar-* attribute stamp does not match a selector carrying a foreign starci-* component class', () => {
+  const text = `
+import { Dropdown as HeroDropdown } from "@heroui/react"
+export const M = () => (
+  <HeroDropdown>
+    <HeroDropdown.Popover>
+      <HeroDropdown.Menu>
+        <HeroDropdown.Item className="starci-core-menu-item" data-grammar-tone="danger">Delete</HeroDropdown.Item>
+      </HeroDropdown.Menu>
+    </HeroDropdown.Popover>
+  </HeroDropdown>
+)
+`;
+  const wrapper = row({ wraps: ['Dropdown'] });
+  // Foreign component class + shared [data-grammar-tone] attribute must NOT false-positive on Dropdown.Item.
+  const foreign = judge({
+    text,
+    wrapper,
+    styles: [{ file: 'common/x.css', text: '.starci-core-funnel-bar[data-grammar-tone="danger"] { background: var(--danger); }' }],
+  });
+  assert.deepEqual(foreign, []);
+  // Own wrapper class + [data-grammar-tone] MUST still be caught (and reported once, not duplicated).
+  const own = judge({
+    text,
+    wrapper,
+    styles: [{ file: 'common/x.css', text: '.starci-core-menu-item[data-grammar-tone="danger"] { background: var(--danger); }' }],
+  });
+  assert.deepEqual(rules(own), ['style']);
+  assert.ok(/HeroUI Dropdown\.Item/.test(own[0]?.message ?? ''));
+  // Bare [data-grammar-tone] with no foreign class MUST still be caught.
+  const bare = judge({
+    text,
+    wrapper,
+    styles: [{ file: 'common/x.css', text: '[data-grammar-tone="danger"] { background: var(--danger); }' }],
+  });
+  assert.deepEqual(rules(bare), ['style']);
+});

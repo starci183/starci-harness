@@ -33,12 +33,12 @@ import { byCodeUnit } from './list.mjs';
 import { classTokens, heroTags, importAliases, roleFindings, stringLiterals } from './grammar-vendor-parity-jsx.mjs';
 import type { HeroTag } from './grammar-vendor-parity-jsx.mjs';
 
-/** A vendor part's class or `data-grammar-*` stamp on a wrapper: which part it sits on and the file/family that stamps it. */
-interface Stamp { name: string; part: string; dir: string; file: string; family: string }
+/** A vendor part's class or `data-grammar-*` stamp on a wrapper: which part it sits on, its own classes, and the file/family that stamps it. */
+interface Stamp { name: string; part: string; dir: string; file: string; family: string; classes: ReadonlySet<string> }
 export { heroTags, importAliases } from './grammar-vendor-parity-jsx.mjs';
 
 export const CODE = 'GRAMMAR_VENDOR_PARITY';
-export const WRAPPERS_SCHEMA = 'starci/vendor-heroui-wrappers';
+export const WRAPPERS_SCHEMA = 'starci/vendor-wrappers';
 
 /** Which measured roles name component contracts: ARIA widgets/windows or an exact public structural role API. */
 export function classifyRoleContracts({ carriers, publicApis, ariaRoles }: {
@@ -218,8 +218,9 @@ function stampsOf(sources: readonly SourceText[], rows: ReadonlyMap<string, Doc>
       const name = aliases.get(tag.alias) as string;
       const dir = byName.get(name);
       if (dir === undefined || !references[dir].parts[tag.part]) continue;
-      const entry: Stamp = { name, part: tag.part, dir, file, family: grammarFor(file).id };
-      classTokens(text, tag.attrs).forEach((token) => add(`.${token}`, entry));
+      const tokens = classTokens(text, tag.attrs);
+      const entry: Stamp = { name, part: tag.part, dir, file, family: grammarFor(file).id, classes: new Set(tokens) };
+      tokens.forEach((token) => add(`.${token}`, entry));
       tag.attrs.filter((attr) => attr.name.startsWith('data-grammar-')).forEach((attr) => add(`[${attr.name}]`, entry));
     }
   }
@@ -271,12 +272,18 @@ function vendorDefaults(reference: Doc, part: string, family: string): Doc[] {
 function styleFindings({ file, selector, families, stamps, references, allowed, rule, grammar }: { file: string; selector: string; families: readonly string[]; stamps: ReadonlyMap<string, readonly Stamp[]>; references: Record<string, Doc>; allowed: Allowed; rule: Doc; grammar: Doc }): StyleFinding[] {
   const found: StyleFinding[] = [];
   const subject = subjectCompound(selector);
-  const tokens = [...selectorClasses(subject).map((cls) => `.${cls}`), ...selectorAttributes(subject).map((attribute) => `[${attribute.name}]`)];
+  const subjectClasses = selectorClasses(subject);
+  const tokens = [...subjectClasses.map((cls) => `.${cls}`), ...selectorAttributes(subject).map((attribute) => `[${attribute.name}]`)];
+  const seen = new Set<string>();
   for (const token of tokens) {
+    const isAttr = token.startsWith('[');
     for (const entry of (stamps.get(token) ?? []).filter((candidate) => candidate.family === grammar.id)) {
+      if (isAttr && subjectClasses.some((cls) => cls.startsWith('starci-') && !entry.classes.has(cls))) continue;
       const paints = references[entry.dir].parts[entry.part].paints;
       for (const family of families.filter((candidate) => paints.includes(candidate))) {
         const target = `${entry.name}.${entry.part}:${family}`;
+        if (seen.has(target)) continue;
+        seen.add(target);
         if (!allowed('style', target)) found.push({
           ...finding('style', file, 0, `${selector} restyles ${family} of HeroUI ${entry.name}.${entry.part}, which the vendor decides (stamp ${token} on ${entry.file}; override target style:${target})`),
           selector, part: `${entry.name}.${entry.part}`, property: family, wrapperRow: entry.file, family: grammar.id,
@@ -314,10 +321,10 @@ function cssFindings({ styles, references, stamps, allowed, grammarFor }: { styl
  *   styles      [{file, text}] every Grammar .css; a sheet is judged only when its Grammar declares `parity: strict`
  */
 export function parityFindings({ references: vendorReferences, manifest, sources, styles, grammars = [] }: { references: Record<string, Doc>; manifest: Doc; sources: readonly SourceText[]; styles: readonly SourceText[]; grammars?: readonly Doc[] }): ParityFinding[] {
-  if (manifest?.schema !== WRAPPERS_SCHEMA) return [finding('manifest', 'knowledge/vendor/heroui/wrappers.yaml', 0, `schema must be ${WRAPPERS_SCHEMA}`)];
+  if (manifest?.schema !== WRAPPERS_SCHEMA) return [finding('manifest', 'contexts/vendor/wrappers.yaml', 0, `schema must be ${WRAPPERS_SCHEMA}`)];
   const wrappers: Doc[] = Array.isArray(manifest.wrappers) ? manifest.wrappers : [];
   const roleReference = vendorReferences.roles;
-  if (roleReference?.schema !== 'starci/vendor-heroui-roles' || !roleReference.roles || typeof roleReference.roles !== 'object' || Array.isArray(roleReference.roles) || Object.keys(roleReference.roles).length === 0 || Object.values<Doc>(roleReference.roles).some((entry) => !entry || typeof entry.componentRole !== 'boolean' || !Array.isArray(entry.contracts))) return [finding('reference', 'knowledge/vendor/heroui/roles.yaml', 0, 'the generated vendor role index is missing or malformed: regenerate the vendor reference')];
+  if (roleReference?.schema !== 'starci/vendor-heroui-roles' || !roleReference.roles || typeof roleReference.roles !== 'object' || Array.isArray(roleReference.roles) || Object.keys(roleReference.roles).length === 0 || Object.values<Doc>(roleReference.roles).some((entry) => !entry || typeof entry.componentRole !== 'boolean' || !Array.isArray(entry.contracts))) return [finding('reference', 'vendor/heroui/roles.yaml', 0, 'the generated vendor role index is missing or malformed: regenerate the vendor reference')];
   const references = Object.fromEntries(Object.entries(vendorReferences).filter(([, reference]) => reference.component));
   const byName = new Map(Object.entries(references).map(([dir, reference]) => [reference.component, dir]));
   const vendorRoles = new Set(Object.entries<Doc>(vendorReferences.roles?.roles ?? {}).filter(([, declaration]) => declaration.componentRole).map(([role]) => role));
