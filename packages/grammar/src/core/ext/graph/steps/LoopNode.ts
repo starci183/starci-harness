@@ -6,7 +6,7 @@ import { glyphSource } from "../../../leaf/Icon/glyphs.js"
 import type { LayoutPort } from "../layout.js"
 import { HeroCheck } from "../../../leaf/Icon/heroicons.js"
 import { STEP_CARD, STEP_CARD_GLYPHS, STEP_PILL, type StepCardActivity } from "../StepCard.js"
-import { modeBadge, stateChip, stepStateTone, waitingLine, type StepRunStatus, type StepSetupSlots } from "./state.js"
+import { hasModeBadge, hasTopChip, modeBadge, stepStateTone, topSlot, waitingLine, type StepEditTag, type StepEditTagLabels, type StepRunStatus, type StepSetupSlots } from "./state.js"
 import { triggersSlot, triggersWords, type StepTriggerSlots } from "./triggers.js"
 
 /**
@@ -45,23 +45,32 @@ export interface LoopExit {
 /** The box of a loop node: a step card's (196 by 96), the canvas lays it out at this size. */
 export const LOOP_NODE = { width: STEP_CARD.width, height: STEP_CARD.height } as const
 
+/** The footer row a loop node's mode badge stands on, inside its frame under the head (rule 3): 8px over its 16 line and 8 under it. */
+export const LOOP_NODE_FOOT = 24
+
+/** What a loop node's box depends on: its triggers pill and its mode badge. */
+export type LoopNodeText = StepTriggerSlots & Pick<StepSetupSlots, "mode" | "modeLabels">
+
+/** The frame height of a loop node: `LOOP_NODE.height`, and its mode badge's footer row (`LOOP_NODE_FOOT`) when it has one. */
+export const loopNodeFrame = (text?: LoopNodeText): number => LOOP_NODE.height + (text !== undefined && hasModeBadge(text) ? LOOP_NODE_FOOT : 0)
+
 /**
- * The layout box of a loop node: its frame (`LOOP_NODE`) and, under a triggers pill, the pill's half that stands below the frame (`STEP_PILL.below`), so the
- * `next` wire leaves below the pill. Pass the node's props (`triggers`, `triggerLabel`); left out, the frame.
+ * The layout box of a loop node: its frame (`loopNodeFrame`) and, under a triggers pill, the pill's half that stands below the frame (`STEP_PILL.below`),
+ * so the `next` wire starts at the pill's bottom. Pass the node's props (`triggers`, `triggerLabel`, `mode`, `modeLabels`); left out, the frame.
  */
-export const loopNodeBox = (text?: StepTriggerSlots): { readonly width: number; readonly height: number } => ({
+export const loopNodeBox = (text?: LoopNodeText): { readonly width: number; readonly height: number } => ({
     width: LOOP_NODE.width,
-    height: LOOP_NODE.height + (triggersWords(text) === undefined ? 0 : STEP_PILL.below),
+    height: loopNodeFrame(text) + (triggersWords(text) === undefined ? 0 : STEP_PILL.below),
 })
 
 /**
  * The ports of a loop node: `in` at its top-mid, `next` at the bottom-mid of its box (below a triggers pill), and `exhausted` at its right-mid of the
  * frame for an `until`.
  */
-export const loopNodePorts = (variant: LoopVariant, text?: StepTriggerSlots): readonly LayoutPort[] => {
+export const loopNodePorts = (variant: LoopVariant, text?: LoopNodeText): readonly LayoutPort[] => {
     const { width, height } = loopNodeBox(text)
     const ports: LayoutPort[] = [{ id: "in", side: "NORTH", at: { x: width / 2, y: 0 } }, { id: "next", side: "SOUTH", at: { x: width / 2, y: height } }]
-    if (variant === "until") ports.push({ id: "exhausted", side: "EAST", at: { x: width, y: LOOP_NODE.height / 2 } })
+    if (variant === "until") ports.push({ id: "exhausted", side: "EAST", at: { x: width, y: loopNodeFrame(text) / 2 } })
     return ports
 }
 
@@ -85,6 +94,10 @@ export interface LoopNodeProps extends StepSetupSlots, StepTriggerSlots {
      * state's tone. Left out, the setup view: a neutral outline and no chip.
      */
     readonly status?: StepRunStatus
+    /** The editor's edit tags: ONE shown, by priority `problem`, `changed`, `new`, in the same centred top slot as `status` (rule 7; `status` wins). */
+    readonly tags?: readonly StepEditTag[]
+    /** The words of the edit tags, the app's. Required to draw a tag. */
+    readonly tagLabels?: StepEditTagLabels
     /** The loop's ways out as pills on its edges (`next` bottom, `exhausted` right); left out, none are drawn. */
     readonly exits?: readonly LoopExit[]
     /** The round the run is at (or stopped at), given back by `onLoopOpen` so the app opens the body on it. */
@@ -126,11 +139,12 @@ export const LoopNode = (props: LoopNodeProps): ReactElement => {
             "data-selected": isSelected === true ? "true" : undefined,
             "data-flash": isFlashing === true ? "true" : undefined,
             "data-triggers": triggersWords(props) === undefined ? undefined : "true",
-            style: { inlineSize: LOOP_NODE.width, blockSize: LOOP_NODE.height },
+            "data-status": hasTopChip(props) ? "true" : undefined,
+            style: { inlineSize: LOOP_NODE.width, blockSize: loopNodeFrame(props) },
             title,
             onClick: onLoopOpen === undefined ? undefined : open,
         },
-        status === undefined ? null : stateChip(status),
+        topSlot(props),
         h(
             "span",
             { className: "starci-loop-node-head" },
@@ -145,7 +159,8 @@ export const LoopNode = (props: LoopNodeProps): ReactElement => {
             // The open mark is a real button, so the keyboard reaches it; its press bubbles to the node's one handler.
             h("button", { type: "button", className: "starci-loop-node-open", "aria-label": openLabel }, h(Icon, { source: glyphSource("chevron-end"), usage: "text" })),
         ),
-        modeBadge(props),
+        // The mode badge is the body's footer row, under the head, never on the border (rule 3).
+        hasModeBadge(props) ? h("span", { className: "starci-step-card-foot starci-loop-node-foot" }, modeBadge(props)) : null,
         triggersSlot(props),
         exits.map((exit) =>
             h(

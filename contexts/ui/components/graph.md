@@ -113,7 +113,7 @@ interface FlowGraphProps extends GraphCanvasProps {
 }
 ```
 
-`GraphCanvasProps` (shared with `SchemaMap`): `label`, `direction` (`LR` default, `TB`), `isLoading`, `emptyLabel`, `selectedId` and `onSelect(id | null)`, `onNodePress(id)`, `focusId` (the node the first view is centred on when even the least fitted zoom cannot show the whole graph), `interactive` (default on; `false` is a still picture, fitted, with no zoom group), `showControls`, `minimap` and `minimapLabel`, `ariaLabelConfig`, `editable`, `positions`, `onPositionsChange`, `resetLabel`, `islands`, `islandsWidth`, `className`.
+`GraphCanvasProps` (shared with `SchemaMap`): `label`, `direction` (`LR` default, `TB`), `isLoading`, `emptyLabel`, `selectedId` and `onSelect(id | null)`, `onNodePress(id)`, `focusId` (the node the first view is centred on when even the least fitted zoom cannot show the whole graph), `interactive` (default on; `false` is a still picture, fitted, with no zoom group), `floorZoom` (0.64.79, a still picture only: a graph whose whole fit would be under this zoom is held AT it, opens with its first step at the top and follows `focusId`, the step centred at the floor and never past the graph's top; `FlowGraph`'s `focusId` falls back to the running step, so a run reel follows its active step; a graph that fits at or above the floor is fitted whole), `showControls`, `minimap` and `minimapLabel`, `ariaLabelConfig`, `editable`, `positions`, `onPositionsChange`, `resetLabel`, `islands`, `islandsWidth`, `className`.
 
 ### Nodes
 
@@ -125,7 +125,7 @@ interface FlowNode {
     kind?: "event" | "action" | "condition" | "switch" | "ask" | "wait" | "parallel" | "call" | "end"   // sets the tile's tone and, on the spine, the shape; trigger, execute, output are read as event, action, end
     tone?: GraphTone                 // the tile's tone, over the kind's
     shape?: "card" | "diamond" | "hexagon" | "pill" | "end" | "rect" | "call"   // left out on the spine, read from the kind (below); an end step is always "end"
-    tag?: string                     // a pill on the card's top-right corner
+    tag?: string                     // shown in the node's ONE top slot, centred on its top border, when the node has no status of its own (rule 7)
     outputs?: FlowPort[]             // named output ports { id, label, tone?: "danger", isDefault?: boolean }
     chips?: FlowChip[]               // pills under the title, three at most, the rest "+N"
     agent?: ReactNode; agentName?: string   // a 16px avatar slot and a name
@@ -273,6 +273,35 @@ const [open, setOpen] = useState<string | null>(null)
 
 `isLoading` is a skeleton graph of node-shaped bones and the lines between them, with no text, and `aria-busy`. It is also shown for the moment ELK takes to place a new graph.
 
+## The workflow node anatomy (owner-locked 2026-12-08; rule 7 2026-12-18)
+
+Every node of a step graph (`StepCard`, every `StepShape`, `LoopNode`; and `FlowGraph`'s own cards and diamonds) follows these rules, in the Grammar, never
+in an app's CSS. Stories `Graph/Step anatomy (rules 1-7)` draw each rule on every shape and MEASURE it in their `play` (chip centre x equals the node's
+centre x, the chip straddles its border, the wire in ends on the chip's top, the out port at the triggers chip's bottom; the numbers in
+`window.__stepAnatomy`).
+
+1. **One badge slot, centred on the top border** (rule 7), straddling it (a diamond's top vertex). The run view shows the run status chip (`status`,
+   `InlineStatus` unchanged: done check-circle success, running arrow-path info turning, waiting clock warning, error x-circle danger; not reached the idle
+   minus-circle, neutral and dashed). The editor shows the edit tag in the SAME slot (`tags: StepEditTag[]`, `tagLabels`): one of them, by priority `problem`
+   ("Có lỗi"), `changed` ("Đã đổi"), `new` ("Mới") (`stepEditTag`, `STEP_EDIT_TAGS`), the slot's bordered pill, neutral, the app's word, as the app's neutral
+   tag badge drew it (no glyph and no tone of its own). With both, the status wins (`stepSlotOf`). `hasTopChip(props)` says whether the slot draws a chip.
+   The wire in always ends on the top of the chip shown: give the node `rise: stepChipRise(props)` (`STEP_CHIP_RISE`, 9, when a chip is shown; 0 without);
+   `FlowGraph` cuts its own wires there. A chip moves the node's content down 6 (`STEP_PILL.statusDrop`).
+2. **Triggers chip centred on the bottom border**, straddling it (a diamond's bottom vertex), the bolt then "N trigger"; the way out starts at the chip's
+   bottom (`stepCardPorts`, `stepShapePorts`, `loopNodePorts`: `out` / `next` at the box's bottom-mid, the box `STEP_PILL.below` taller than the frame). No
+   trigger: the way out is at the middle of the bottom border, where `StepWire` draws its hollow start dot.
+3. **Mode chip in the body's footer row** ("Hỏi trước", "Studio", "Tự làm"; words only, as before), never on a border or in a corner: a card's under its
+   description (a control card's under its rows), right-aligned; a shape's centred under its words inside the outline (its frame grows 24, `stepShapeFrame`);
+   a loop's footer row under its head (`LOOP_NODE_FOOT`, 24; `loopNodeFrame`, `loopNodeBox(props)` take `mode` and `modeLabels`).
+4. **An execution node has one in port and one out port** (`stepCardPorts`). Only an if has several: yes `out` down from the bottom vertex, no `side`
+   right, one wire per port.
+5. A card's frame and a loop node draw their border inside their box: their chips sit on the border line's outer edge, so the measures above hold to the
+   pixel.
+6. **A wire's words**: a pill centred on its line, the words inside it (`StepWire label`).
+7. **No badge in a corner.** The old corner tag of `FlowGraph` (`.starci-graph-node-tag` at the top-right) and a control card's corner mode badge are gone.
+
+Known gap kept: `StepCard rows` still draws a control step as a card with one out port per row; an app draws an if as `StepShape shape="if"`.
+
 ## StepCard: the inside of a workflow step card
 
 `StepCard` (0.64.2, the owner's node design 2026-11-27) is the card of one plain step of a workflow graph (an action, an AI step, an approval, a wait, code), for a canvas that draws its own nodes (an app's
@@ -295,16 +324,16 @@ a step are its `triggers` pill. A control step of a step graph is no card: it is
   words in the tooltip). A footer chip (the mode badge) stands on a footer row of its own 8px under the description, right-aligned. A control step's
   head is its name over its subtitle ("Rẽ nhánh · 3 đường"), one line each, with no kind line. An end is no card: it is the end dot (`StepShape
   shape="end"`, FlowGraph's end).
-- **Status pill** (owner 2026-12-02, final; `status`, `StepRunStatus`): the run's state as a bordered pill seated on the top edge, left (the state's glyph
+- **Status pill** (owner 2026-12-02, final; `status`, `StepRunStatus`): the run's state as a bordered pill in the ONE top slot, centred on the top edge (rule 7; the editor's `tags` take the same slot) (the state's glyph
   and the app's words, "Xong · <1s"), the surface fill and a 1px border, the look of the edge-label pills (rule 3); the head moves down so the tile keeps
   4px clear of it. **One state, one colour**: the pill's border and words and the frame's border (`stepCardFrame(status)`) take the state's colour, the
   tone's `--<tone>-border` and `--<tone>-soft-foreground`: done success green, error danger red, running info, waiting warning; a step the run has not
   reached (`notRun`) a dashed neutral frame (`--border`).
 - **Triggers pill** (owner 2026-12-02, final; `triggers?: number`, `triggerLabel(n)`, `onTriggersPress`). Every step is a door a run may enter with
   its input, so nothing marks a door. `triggers` counts the automatic triggers that point at the step (events, schedules, webhooks, room commands,
-  declared agent tags; the manual run is never counted). Above 0, a short bordered pill seated on the BOTTOM edge, left-aligned, mirroring the status
+  declared agent tags; the manual run is never counted). Above 0, a short bordered pill CENTRED on the BOTTOM edge (rule 2), mirroring the status
   pill: the bolt and the app's words (`triggerLabel(n)`, "3 trigger"), pressable (`onTriggersPress`: the app opens its drawer with each trigger's name,
-  time and source); 0 or left out, nothing. Only the pill reserves room (`stepCardHeight`), and the card's way out leaves below it (`stepCardBox`,
+  time and source); 0 or left out, nothing. Only the pill reserves room (`stepCardHeight`), and the card's way out starts at its bottom (`stepCardBox`,
   `stepCardPorts`). The same in a run. `FlowStepCard.triggers` and `triggerLabel` pass it through `FlowGraph`. The drawer's rows take
   `TRIGGER_KIND_ICONS` (`TriggerKind`: `event` bolt, `schedule` calendar-time, `webhook` webhook, `roomCommand` terminal-2, `agentTag` at, `manual`
   hand-finger; Tabler outline).
@@ -364,14 +393,12 @@ the layout stay the canvas's. Every word is the app's. Owner: `@starci/grammar s
   timeout), the `LayoutPort`s `layoutLayered` takes (FIXED_POS); `renderPort(port)` puts the app's handle there.
 - **Triggers pill and run state on every shape and the loop** (owner 2026-12-02, final: a workflow that starts with a wait must still show its trigger). `StepShape`
   (every shape but an end: an end is entered by a run, never by a trigger) and `LoopNode` take the card's props, `triggers`, `triggerLabel(n)` and `onTriggersPress`, and
-  draw the card's own pill ("3 trigger", the bolt, `triggersPill`) seated on the frame's BOTTOM edge: a parallel's at 0.75rem, a hexagon's at 1.5rem and a wait's at
-  2rem (past the flat bottom's ends), a loop's at 0.75rem, and a diamond's on its LOWER-LEFT edge (22% across, 80% down), clear of the bottom vertex where the way
-  leaves. The words stay clear of it (a shape other than the diamond is 12px taller, `STEP_PILL.triggersRoom`; the diamond already keeps its column in its middle
+  draw the card's own pill ("3 trigger", the bolt, `triggersPill`) CENTRED on the frame's BOTTOM edge (0.64.79, rule 2; a diamond's on its bottom vertex).
+  The words stay clear of it (a shape other than the diamond is 12px taller, `STEP_PILL.triggersRoom`; the diamond already keeps its column in its middle
   40%). The pill's lower half stands below the frame (`STEP_PILL.below`, 9), so the layout box is taller: `stepShapeFrame(shape, props)` is the outline's height,
-  `stepShapeSize(shape, props)` the box (frame plus 9; the diamond's pill is inside its box, so its box is its frame) and `loopNodeBox(props)` the loop's;
-  `stepShapePorts` and `loopNodePorts(variant, props)` put `out` and `next` at the BOX's bottom-mid, below the pill, so the wire (and its label, drawn by the
-  app on the edge) starts below it and never meets it; `side` and `exhausted` stay at the frame's right-mid. A loop's own `next` exit label, which straddles the
-  frame's bottom-mid, moves right of the wire under a triggers pill so the two pills never meet. 0 or left out draws nothing and changes no size. The status
+  `stepShapeSize(shape, props)` the box (frame plus 9, the diamond's too) and `loopNodeBox(props)` the loop's;
+  `stepShapePorts` and `loopNodePorts(variant, props)` put `out` and `next` at the BOX's bottom-mid, the pill's bottom, so the wire starts there; `side` and
+  `exhausted` stay at the frame's right-mid. A loop's own `next` exit label stands just under the triggers pill, on the wire. 0 or left out draws nothing and changes no size. The status
   pill and the frame colour were already on every shape and the loop (`status`: done green, error red, running info, waiting amber; `notRun` the outline dashed grey),
   and are the same in setup and run. Stories `Graph/Step shapes (0.64)`: `ShapeTriggers` (every shape with 0, 1 and 3 triggers in setup, done, error and not reached; a dot at the box's `out` port), `LoopTriggers`.
 - **`StepBar`** (`look`: `split`, `fork`, `join`; `count`; its box `stepBarSize(look, count)`): a switch's split bar thin and hollow in the line colour, a
