@@ -52,6 +52,25 @@ export { Stack, type StackAlign, type StackMeasure, type StackProps } from "../c
 export { Cluster, type ClusterAlign, type ClusterGap, type ClusterJustify, type ClusterProps } from "../core/frame/Cluster/index.js"
 export { Reveal, type RevealFinish, type RevealKind, type RevealProps } from "../core/frame/Reveal/index.js"
 export { Marquee, type MarqueeProps } from "../core/frame/Marquee/index.js"
+export {
+    DemoStage,
+    DemoStageBeam,
+    DemoStagePointer,
+    DemoStageScene,
+    DemoStageSpotlight,
+    DemoStageToast,
+    type DemoStageBeamProps,
+    type DemoStageCamera,
+    type DemoStageMotion,
+    type DemoStagePoint,
+    type DemoStagePointerProps,
+    type DemoStageProps,
+    type DemoStageRect,
+    type DemoStageSceneProps,
+    type DemoStageSpotlightProps,
+    type DemoStageToastProps,
+    type DemoStageToastTone,
+} from "../core/frame/DemoStage/index.js"
 export { ExpandableText, type ExpandableTextProps } from "../core/branch/ExpandableText/index.js"
 export { CountUp, type CountUpProps } from "../core/branch/CountUp/index.js"
 export { StickyStory, type StickyStoryProps, type StickyStoryStep } from "../core/branch/StickyStory/index.js"

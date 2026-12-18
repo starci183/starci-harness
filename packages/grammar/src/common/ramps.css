@@ -266,6 +266,42 @@
         /* StickyStory: how far from the top the stage pins, and the height of the stage and of each step beside it. */
         --grammar-story-pin-top: 7rem;
         --grammar-story-height: 32.5rem;
+        /* DemoStage: bounded coordinate-space stage and choreography overlays (A19-18). */
+        --grammar-demo-stage-width: 75rem;
+        --grammar-demo-stage-height: 46.875rem;
+        --grammar-demo-stage-tx: 0px;
+        --grammar-demo-stage-ty: 0px;
+        --grammar-demo-stage-zoom: 1;
+        --grammar-demo-stage-presence: 1;
+        --grammar-demo-stage-progress: 1;
+        --grammar-demo-stage-x: 0px;
+        --grammar-demo-stage-y: 0px;
+        --grammar-demo-stage-target-width: 0px;
+        --grammar-demo-stage-target-height: 0px;
+        --grammar-demo-stage-ring: 0;
+        --grammar-demo-stage-float-distance: 0.5rem;
+        --grammar-demo-stage-float-duration: 6s;
+        --grammar-demo-stage-spotlight-pad: 1rem;
+        --grammar-demo-stage-ring-stroke: 2px;
+        --grammar-demo-stage-scrim-spread: 250rem;
+        --grammar-demo-stage-scrim-mix: 55%;
+        --grammar-demo-stage-pointer-size: 1.625rem;
+        --grammar-demo-stage-pointer-scale: 1;
+        --grammar-demo-stage-pointer-press-scale: 0.82;
+        --grammar-demo-stage-ring-size: 2rem;
+        --grammar-demo-stage-ring-opacity: 0.3;
+        --grammar-demo-stage-ring-scale-start: 0.6;
+        --grammar-demo-stage-ring-scale-span: 1.8;
+        --grammar-demo-stage-beam-width: 2.5px;
+        --grammar-demo-stage-beam-glow-width: 8px;
+        --grammar-demo-stage-beam-glow-opacity: 0.16;
+        --grammar-demo-stage-beam-dash: 7 7;
+        --grammar-demo-stage-toast-x: 50%;
+        --grammar-demo-stage-toast-offset: 3.375rem;
+        --grammar-demo-stage-z-beam: 30;
+        --grammar-demo-stage-z-spotlight: 36;
+        --grammar-demo-stage-z-pointer: 40;
+        --grammar-demo-stage-z-toast: 41;
 
         /* GEOMETRY of the parts: sizes, measures and layers that have no HeroUI token. Spacing is in styles.css. */
         --starci-core-control-min-size: 2.5rem;

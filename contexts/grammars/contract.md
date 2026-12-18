@@ -322,7 +322,7 @@ browser has it, otherwise by a small observer that marks only a region that star
 and while focus is inside; it draws its content twice and the repeat is `aria-hidden` and `inert`; under reduced motion it is one wrapped run. `CountUp` (`value`, `locale`,
 `format`, `prefix`, `suffix`) counts to its value the first time it is seen; the final value is the text from the server's first byte, the moving figure is `aria-hidden` while it
 runs, and under reduced motion it never counts. `StickyStory` (`label`, `steps` of `id`, `content` and `panel`, `stage`) pins a stage on a wide screen and shows the panel of the step
-in the middle of the viewport; on a phone and under reduced motion there is no stage and each step shows its own panel below its text. The picture-led marketing card is not a fifth
+in the middle of the viewport; on a phone and under reduced motion there is no stage and each step shows its own panel below its text. `DemoStage` (`width`, `height`, `label`, optional `camera`, `presence`, `isAmbientFloat`, `children`) and its choreography parts (`DemoStageScene`, `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`) provide a bounded coordinate-space stage for Remotion reels and interactive product walkthroughs, driven strictly by fact coordinates and normalized `0..1` progress over HeroUI tokens with ambient float cancelled under reduced motion. The picture-led marketing card is not an extra
 piece: it is a `SurfaceCard kind="tile"` with `poster.bleed`.
 
 ### EntryFrame

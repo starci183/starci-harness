@@ -11,6 +11,7 @@
 @import "./components-navigation.css";
 @import "./components-media.css";
 @import "./components-motion.css";
+@import "./components-demo-stage.css";
 @import "./components-interval-chart.css";
 @import "./components-legend.css";
 @import "./components-checklist.css";
