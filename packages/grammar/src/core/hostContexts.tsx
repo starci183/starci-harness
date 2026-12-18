@@ -2,8 +2,8 @@
 
 import { createContext, useContext } from "react"
 
-/** Provided by Badge (and Graph edge slots) so InlineStatus and Badge size themselves in their own section. */
-export type ChipHost = "badge" | "edge"
+/** Provided by Badge so InlineStatus sizes itself in its own section (edge slots are owned by EdgeSlotContext). */
+export type ChipHost = "badge"
 
 export const ChipHostContext = createContext<ChipHost | null>(null)
 
