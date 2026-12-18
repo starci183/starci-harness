@@ -105,3 +105,13 @@ const linkStory = (width: string | number): Story => ({
 
 export const LinkTabsOpenOnRoute1440: Story = linkStory(1440);
 export const LinkTabsOpenOnRoute390: Story = linkStory(PHONE);
+
+
+/** Loading region parity: Tabs stays inert and hides unresolved counts while its hosting region loads. */
+export const Loading: Story = {
+  render: () => (
+    <G.SurfaceCard isLoading>
+      <G.Tabs label="Loading views" selectedKey="overview" onSelect={() => undefined} items={views.map((item, idx) => ({ ...item, count: idx + 2 }))} />
+    </G.SurfaceCard>
+  ),
+};
