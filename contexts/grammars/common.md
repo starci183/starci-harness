@@ -60,6 +60,17 @@ navigation: it takes the app router's `navigate` and `useHref` once and mounts t
 Grammar `href` (a `Link`, a `Button`, a `Page` breadcrumb, a `ListBox` or `Menu` item, a `DataTable` row) navigates inside the app without a reload; the app mounts no router provider of its own. This is
 the only statement of these rules; grammar files and lint cite it.
 
+## ProductFrame
+
+`ProductFrame` (`src/core/frame/ProductFrame`, stylesheet `src/common/components-product-frame.css`) frames a product
+screen at its design viewport dimensions (`width`, `height`) and scales the whole stage proportionally via
+`ResizeObserver` to fit its host (never above 1:1), with Grammar's own surface border (`--grammar-border-edge`),
+surface corner radius (`--grammar-radius-surface`), elevation shadow (`--grammar-shadow-popover`) and clipping.
+Optional `title` and `actions` add a window bar over the viewport, optional `footer` adds a foot band, and optional
+`label` names the region. Its stage opens a fresh surface nesting scope so real Grammar compositions render inside
+demos without triggering card-in-card nesting errors; families inherit the frame automatically through Common's root
+tokens.
+
 ## Fragment
 
 Fragment is the Grammar's one escape hatch: a region that renders no element, only its children (like React's Fragment), where the app
