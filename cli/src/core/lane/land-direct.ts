@@ -90,6 +90,17 @@ export const realLandDeps: LandDeps = {
 }
 
 /**
+ * The re-check of a merged tree after the land branch moved past what the gate judged, the one a lane landing and a batch landing (core/lane/batch.ts) both
+ * run: `deps.recheck` (the fast re-check, never the whole gate again); red refuses LANE_LAND_RED naming `lane` and how to `fix` it; green commits the check
+ * cache records the re-check wrote, which judge the merged tree that lands, so they land with it.
+ */
+export const recheckMoved = async (given: { readonly root: string; readonly profile: LandProfileName; readonly lane: string; readonly remote: string; readonly base: string; readonly fix: string; readonly say: (line: string) => void }, deps: Pick<LandDeps, "recheck">): Promise<void> => {
+    const red = await deps.recheck(given.root, given.profile, given.lane)
+    if (red !== undefined) throw new Refusal("LANE_LAND_RED", `the fast re-check of ${given.lane} after merging ${given.remote} ${given.base.slice(0, 10)} is red: ${red}; ${given.fix}`)
+    await commitCacheRecords(given.root, given.profile, given.say)
+}
+
+/**
  * Lands the gated lane at `root` on `into` (default dev). `gatedBase` is the origin/<into> commit the gate merged (undefined when it merged nothing).
  * Refuses LANE_LAND_NO_BRANCH (origin lacks `into`), LANE_LAND_CONFLICT (the files), LANE_LAND_RED (the re-check after the branch moved) and LANE_LAND_PUSH;
  * the lock is released in every case.
@@ -115,10 +126,7 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
         const rechecked = given.gatedBase !== base
         if (rechecked) {
             say(`${into} moved since the gate (${given.gatedBase?.slice(0, 10) ?? "no merge"} -> ${base.slice(0, 10)}): fast re-check of the merged tree`)
-            const red = await deps.recheck(root, profile, lane)
-            if (red !== undefined) throw new Refusal("LANE_LAND_RED", `the fast re-check after merging ${remote} ${base.slice(0, 10)} is red: ${red}; fix it in the lane and run lane gate --push --land again`)
-            // The records the re-check wrote judge the merged tree the squash carries, so they land with it.
-            await commitCacheRecords(root, profile, say)
+            await recheckMoved({ root, profile, lane, remote, base, fix: "fix it in the lane and run lane gate --push --land again", say }, deps)
         } else say(`${into} is where the gate merged it (${base.slice(0, 10)}): no re-check`)
         const laneSha = (await gitOut(root, ["rev-parse", "HEAD"])).out
         const tree = (await gitOut(root, ["rev-parse", "HEAD^{tree}"])).out

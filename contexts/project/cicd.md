@@ -222,8 +222,16 @@ The key sits under `devSync`, whose reader keeps keys it does not know, so a CLI
    `.gitattributes`, fold into one section of that version. A lane gate has no version logic of its own (two lanes' identical bumps merge and share the
    version, different ones conflict for the lane to resolve); the batch keeps that at its landing.
 4. **Gate once.** `starci lane gate <batch> [--push]` runs on the batch branch: the same gate at the same level a lane runs. Green lands the batch as it
-   is, a fast-forward of the land branch under the dev lock (dev moved since the gate: its merge and the fast re-check of a lane landing), then the
-   dev publish, dev sync, CI watch and each lane's status and worktree cleanup. Red splits the batch in halves, each on its own branch and gate, at most
+   is, a fast-forward of the land branch under the dev lock, then the dev publish, dev sync, CI watch and each lane's status and worktree cleanup.
+   **Dev moved while it gated.** A gate takes about half an hour, and other landings move dev meanwhile. Whether it moved is judged by ancestry (the
+   newest `origin/<land branch>` is not in the batch's history), never by a remote ref read after the gate, which any fetch on the machine moves. The
+   group is then rebuilt on the newest dev in its own worktree: the lanes merged again (one merge commit each with its `Landed-lane` trailer), the
+   version step recomputed against that dev (a version dev took meanwhile is never reused: dev at 1.0.1 makes the batch 1.0.2) and the generated
+   contexts files regenerated. Then it gets the fast re-check of a lane landing (`recheckMoved` in `cli/src/core/lane/land-direct.ts`, the same
+   function `lane gate --land` runs, never the whole gate again), and is pushed. A push refused because dev moved again repeats this,
+   `LAND_PUSH_TRIES` (3) pushes at most. A lane that no longer merges with the newest dev refuses `LANE_LAND_CONFLICT` naming the lane and its files.
+   The green group is reported `not-landed`, with the reason and that its gate was green, never dropped in silence. Each lane stays pushed for the
+   next batch once it has merged dev and passed `lane gate --push` again. Red splits the batch in halves, each on its own branch and gate, at most
    `maxParallelGates` at once, until each red is one lane: those are reported and not landed, the rest land. A parent red only together (both halves
    green) lands its first half and holds the second for the next batch; a gate with no verdict blames no lane. No check is dropped to make a batch pass.
 5. **Clean as it goes.** Each group's worktree is removed as soon as nothing needs it, never all at the end: a red or unjudged group right after its
