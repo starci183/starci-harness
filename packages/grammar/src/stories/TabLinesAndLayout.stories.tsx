@@ -120,7 +120,7 @@ export const SurfaceRadiusToken: Story = {
     return (
       <Matrix>
         <div data-story-radius="default">{cards}</div>
-        <G.GrammarRoot data-story-radius="override" {...familyScope(globals)} style={{ '--radius': '0.25rem' } as React.CSSProperties}>{cards}</G.GrammarRoot>
+        <div data-story-radius="override" style={{ '--radius': '0.25rem' } as React.CSSProperties}><G.GrammarRoot {...familyScope(globals)}>{cards}</G.GrammarRoot></div>
       </Matrix>
     );
   },

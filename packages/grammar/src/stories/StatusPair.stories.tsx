@@ -50,7 +50,9 @@ export const SurfaceCardFooter: Story = {
   render: (_, { globals }) => (
     <Matrix maxWidth={720}>
       {(['light', 'dark'] as const).map((theme) => (
-        <G.GrammarRoot key={theme} {...familyScope(globals)} data-story-footer-theme={theme} style={{ padding: '1.5rem', background: 'var(--background, Canvas)' }}>
+        <div key={theme} data-story-footer-theme={theme}>
+        <G.GrammarRoot {...familyScope(globals)}>
+          <div style={{ padding: '1.5rem', background: 'var(--background, Canvas)' }}>
           <State label={`${theme}: a plain-text footer`} direction="column">
             <div style={{ width: 640, maxWidth: '100%' }}>
               <G.Section
@@ -81,7 +83,9 @@ export const SurfaceCardFooter: Story = {
               </G.SurfaceCard>
             </div>
           </State>
+          </div>
         </G.GrammarRoot>
+        </div>
       ))}
     </Matrix>
   ),
@@ -92,7 +96,9 @@ export const FiguresStripWithMeter: Story = {
   render: (_, { globals }) => (
     <Matrix maxWidth={720}>
       {(['light', 'dark'] as const).map((theme) => (
-        <G.GrammarRoot key={theme} {...familyScope(globals)} data-story-bands-theme={theme} style={{ padding: '1.5rem', background: 'var(--background, Canvas)' }}>
+        <div key={theme} data-story-bands-theme={theme}>
+        <G.GrammarRoot {...familyScope(globals)}>
+          <div style={{ padding: '1.5rem', background: 'var(--background, Canvas)' }}>
           <State label={`${theme}: the figures and a Meter`} direction="column">
             <div style={{ width: 672, maxWidth: '100%' }}>
               <G.Stack gap="region">
@@ -101,7 +107,9 @@ export const FiguresStripWithMeter: Story = {
               </G.Stack>
             </div>
           </State>
+          </div>
         </G.GrammarRoot>
+        </div>
       ))}
     </Matrix>
   ),
@@ -112,7 +120,9 @@ export const BareMarks: Story = {
   render: (_, { globals }) => (
     <Matrix maxWidth={720}>
       {(['light', 'dark'] as const).map((theme) => (
-        <G.GrammarRoot key={theme} {...familyScope(globals)} data-story-marks-theme={theme} style={{ padding: '1.5rem', background: 'var(--background, Canvas)' }}>
+        <div key={theme} data-story-marks-theme={theme}>
+        <G.GrammarRoot {...familyScope(globals)}>
+          <div style={{ padding: '1.5rem', background: 'var(--background, Canvas)' }}>
           <State label={`${theme}: step error and paused, connection lost`} direction="column">
             <G.Stepper
               label={`Setup ${theme}`}
@@ -126,7 +136,9 @@ export const BareMarks: Story = {
             />
             <G.Badge isDot tone="danger">Connection lost</G.Badge>
           </State>
+          </div>
         </G.GrammarRoot>
+        </div>
       ))}
     </Matrix>
   ),
@@ -139,7 +151,9 @@ export const MessageBubbles: Story = {
   render: (_, { globals }) => (
     <Matrix maxWidth={720}>
       {(['light', 'dark'] as const).map((theme) => (
-        <G.GrammarRoot key={theme} {...familyScope(globals)} data-story-chat-theme={theme} style={{ padding: '1rem', background: 'var(--background, Canvas)' }}>
+        <div key={theme} data-story-chat-theme={theme}>
+        <G.GrammarRoot {...familyScope(globals)}>
+          <div style={{ padding: '1rem', background: 'var(--background, Canvas)' }}>
           <State label={`${theme}: both sides`} direction="column">
             <G.MessageBubble author="Linh" meta="09:12" body={<>
               <G.Text as="span" isStrong>@You</G.Text> can the order for table 4 move to 19:30? See <G.Link href="#menu">the booking sheet</G.Link> and <G.Code>T4-1930</G.Code>.
@@ -150,7 +164,9 @@ export const MessageBubbles: Story = {
             <G.MessageBubble author="Linh" meta="09:20" isHighlight body={longMessage} />
             <G.MessageBubble author="You" meta="09:21" side="outgoing" isHighlight body={longMessage} />
           </State>
+          </div>
         </G.GrammarRoot>
+        </div>
       ))}
     </Matrix>
   ),
