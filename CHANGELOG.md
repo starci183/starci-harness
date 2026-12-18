@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 1.1.0-alpha.265 - 2026-12-18
 
+- Changed: the CLI requires @starci/hfs@6.18.11, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Added (h-jest-preset-esm-dist): `starci check esm-dist`, a light gate of `check --release` that runs after every package is built. It installs each back-end `@starci` package's BUILT `dist` into a scratch consumer as npm would (files copied, dependencies linked) and requires every importable subpath in a jest run under the jest-preset (never Node's `require`, which loads ESM since Node 22.12). It catches what a manifest cannot: an `exports` map whose `require` entry names a file that is really ESM, or an ESM-only package the preset does not compile (RELEASE_ESM_DIST). A tree without the built preset or a built package is red naming what is missing. `neededFolders` builds every package for it.
 
 ## 1.1.0-alpha.264 - 2026-12-18
