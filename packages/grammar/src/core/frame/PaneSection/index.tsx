@@ -2,7 +2,7 @@
 
 import { createElement, useEffect, type ReactNode } from "react"
 import { VerticalScrollRegionPart } from "../VerticalScrollRegion/index.js"
-import { PaneHostContext, usePaneContext, usePaneHeadRow, usePaneHost } from "../../paneContext.js"
+import { PaneHostContext, usePageChrome, usePaneContext, usePaneHeadRow, usePaneHost } from "../../paneContext.js"
 import { ErrorView, type ErrorData } from "../../loadingState.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
 
@@ -53,6 +53,7 @@ export const PaneSection = ({ children: content, grow = false, scroll, align = "
     const pane = usePaneContext()
     const paneHost = usePaneHost()
     const headRow = usePaneHeadRow()
+    const pageChrome = usePageChrome()
     const isLoading = useIsLoading(ownLoading)
     const childHost = paneHost === "pane-head-slot-filter" ? "pane-head-slot-filter" : "pane-section"
     const children = !isLoading && error !== undefined
@@ -63,6 +64,7 @@ export const PaneSection = ({ children: content, grow = false, scroll, align = "
     const selfHost = paneHost === "pane-head-slot" || paneHost === "pane-head-slot-tabs" || paneHost === "pane-head-slot-filter" || paneHost === "pane-footer" ? paneHost : undefined
     const shared = {
         "data-component": "PaneSection",
+        ...(pageChrome?.chrome === "panes" ? { "data-grammar-in-panes-page": "true" } : {}),
         "data-tier": "frame",
         "data-grammar-pane-head": headRow === "row" || headRow === "lone" ? headRow : undefined,
         "data-grammar-pane-host": selfHost,

@@ -27,7 +27,7 @@ import { TabsLineHost } from "../../zoneContext.js"
 import { VerticalScrollRegionPart } from "../VerticalScrollRegion/index.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { useOverlayContainer } from "../../overlayScope.js"
-import { PaneContext, PaneHeadRowContext, PaneHostContext, PaneOpenerContext, usePaneContext, usePaneHeadRow, type PaneContextValue, type PaneHeadRowMode, type PaneInset, type PaneOpenerValue } from "../../paneContext.js"
+import { PaneContext, PaneHeadRowContext, PaneHostContext, PaneOpenerContext, usePageChrome, usePaneContext, usePaneHeadRow, type PaneContextValue, type PaneHeadRowMode, type PaneInset, type PaneOpenerValue } from "../../paneContext.js"
 import {
     buildResponsivePaneGridModels,
     paneBreakpoints,
@@ -402,6 +402,14 @@ const useHeadRowMode = () => {
             const size = mode === "row" && leaves.some(paneHasTabStripHead) ? "tab" : null
             if (size === null) tracks.removeAttribute("data-grammar-head-row-size")
             else if (tracks.getAttribute("data-grammar-head-row-size") !== size) tracks.setAttribute("data-grammar-head-row-size", size)
+            const inWorkspace = tracks.getAttribute("data-grammar-in-workspace-page") === "true"
+            for (const pane of leaves) {
+                const stack = pane.querySelector(".starci-core-pane-stack")
+                if (stack === null || stack.closest(".starci-core-pane-footer") !== null) continue
+                const spacer = inWorkspace && mode === "row" && !paneHasHead(pane)
+                if (spacer) stack.setAttribute("data-grammar-head-spacer", "true")
+                else stack.removeAttribute("data-grammar-head-spacer")
+            }
         }
         /*
          * The head height grows with a head that wraps (0.64.66). Every head is `--grammar-pane-head-size` tall and the grid's one divider stands at that
@@ -552,6 +560,7 @@ export const PaneGrid = (props: PaneGridProps) => {
         } as Partial<PaneProps>)
         : pane
 
+    const pageChrome = usePageChrome()
     return (
         <section
             {...sectionProps}
@@ -577,7 +586,7 @@ export const PaneGrid = (props: PaneGridProps) => {
             <PaneModelsContext.Provider value={models}>
                 <PaneOpenerContext.Provider value={opener}>
                     <PaneHeadRowContext.Provider value={headRowMode}>
-                        <div ref={tracksRef} className="starci-core-pane-grid-tracks" data-contract="GAP-0" style={style}>
+                        <div ref={tracksRef} className="starci-core-pane-grid-tracks" data-contract="GAP-0" {...(pageChrome?.layout === "workspace" ? { "data-grammar-in-workspace-page": "true" } : {})} style={style}>
                             {panes}
                         </div>
                     </PaneHeadRowContext.Provider>

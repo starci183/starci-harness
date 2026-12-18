@@ -1,4 +1,5 @@
 import { ContentZoneLoading } from "../../regionScope.js"
+import { PageChromeScope } from "../../paneContext.js"
 import { isValidElement, type ReactElement, type ReactNode } from "react"
 import { Breadcrumbs } from "../../composite/Breadcrumbs/index.js"
 import { PageContainerPart, type PageContainerProps } from "../PageContainer/index.js"
@@ -195,14 +196,14 @@ export const Page = (props: PageProps) => {
                 </div>
             )}
             {props.chrome === "panes" || props.chrome === "bleed" ? (
-                <FillBox minHeight={props.minHeight ?? "md"} fill={fill} {...panel}>{children}</FillBox>
+                <FillBox minHeight={props.minHeight ?? "md"} fill={fill} {...panel}><PageChromeScope chrome={chrome} layout={layout}>{children}</PageChromeScope></FillBox>
             ) : props.chrome === "document" ? (
                 <div className="starci-core-page-body" data-grammar-page-body="true" {...panel}>
-                    {children}
+                    <PageChromeScope chrome={chrome} layout={layout}>{children}</PageChromeScope>
                 </div>
             ) : (
                 <PageContainerPart className="starci-core-page-body" data-grammar-page-body="true" measure={measure} {...panel}>
-                    {children}
+                    <PageChromeScope chrome={chrome} layout={layout}>{children}</PageChromeScope>
                 </PageContainerPart>
             )}
         </div>

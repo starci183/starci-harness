@@ -60,3 +60,18 @@ export type PaneHeadRowMode = "row" | "lone" | "none"
 export const PaneHeadRowContext = createContext<PaneHeadRowMode | null>(null)
 
 export const usePaneHeadRow = (): PaneHeadRowMode | null => useContext(PaneHeadRowContext)
+
+/** Page chrome and layout published by `Page` so `PaneGrid` and `PaneSection` own their workspace/panes styles (Law 7). */
+export type PageChromeInfo = { readonly chrome: string; readonly layout: string }
+
+export const PageChromeContext = createContext<PageChromeInfo | null>(null)
+
+export const PageChromeScope = ({
+    chrome,
+    layout,
+    children,
+}: PageChromeInfo & { readonly children: import("react").ReactNode }) => (
+    <PageChromeContext.Provider value={{ chrome, layout }}>{children}</PageChromeContext.Provider>
+)
+
+export const usePageChrome = (): PageChromeInfo | null => useContext(PageChromeContext)

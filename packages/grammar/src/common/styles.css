@@ -4452,7 +4452,10 @@
         position: sticky;
         z-index: 2;
         top: 0;
-        /* A pane head is ALWAYS white (0.37.1), on a pink pane and on a surface pane alike: it was the canvas colour, a pink band inside the white aside. */
+    }
+
+    /* A pane head is ALWAYS white (0.37.1), owned by PaneSection via PageChromeContext (Law 7). */
+    .starci-core-pane-section[data-grammar-in-panes-page="true"]:is(header, :has(> .starci-core-pane-header)):first-child {
         background: var(--surface);
     }
 
@@ -4464,11 +4467,11 @@
      * divider at the foot of the row across every pane, crossing the vertical pane dividers. A pane that holds panes of its own is not a head or a spacer; a pane with no head keeps the
      * row: its stack starts below it, white above the line, so the line and the content still align.
      */
-    .starci-core-page[data-grammar-page-layout="workspace"] .starci-core-pane-grid-tracks[data-grammar-head-row="row"]:not(.starci-core-pane *):has(.starci-core-pane-stack > header.starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *), .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > .starci-core-pane-header, .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > :is(.starci-core-note-tabs, .starci-core-side-panel)) {
+    .starci-core-pane-grid-tracks[data-grammar-in-workspace-page="true"][data-grammar-head-row="row"]:not(.starci-core-pane *):has(.starci-core-pane-stack > header.starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *), .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > .starci-core-pane-header, .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > :is(.starci-core-note-tabs, .starci-core-side-panel)) {
         position: relative;
     }
 
-    .starci-core-page[data-grammar-page-layout="workspace"] .starci-core-pane-grid-tracks[data-grammar-head-row="row"]:not(.starci-core-pane *):has(.starci-core-pane-stack > header.starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *), .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > .starci-core-pane-header, .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > :is(.starci-core-note-tabs, .starci-core-side-panel))::after {
+    .starci-core-pane-grid-tracks[data-grammar-in-workspace-page="true"][data-grammar-head-row="row"]:not(.starci-core-pane *):has(.starci-core-pane-stack > header.starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *), .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > .starci-core-pane-header, .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > :is(.starci-core-note-tabs, .starci-core-side-panel))::after {
         content: "";
         position: absolute;
         z-index: 3;
@@ -4479,7 +4482,7 @@
         pointer-events: none;
     }
 
-    .starci-core-page[data-grammar-page-layout="workspace"] .starci-core-pane-grid-tracks[data-grammar-head-row="row"]:not(.starci-core-pane *):has(.starci-core-pane-stack > header.starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *), .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > .starci-core-pane-header, .starci-core-pane-stack > .starci-core-pane-section:first-child:not(.starci-core-pane-stack > :not(:first-child) *) > :is(.starci-core-note-tabs, .starci-core-side-panel)) .starci-core-pane-stack:not(:has(> header.starci-core-pane-section:first-child)):not(:has(> .starci-core-pane-section:first-child > .starci-core-pane-header)):not(:has(> .starci-core-pane-section:first-child > :is(.starci-core-note-tabs, .starci-core-side-panel))):not(:has(.starci-core-pane-grid)):not(.starci-core-pane-stack > :not(:first-child) *):not(.starci-core-pane-footer > .starci-core-pane-stack) {
+    .starci-core-pane-stack[data-grammar-head-spacer="true"] {
         padding-block-start: var(--grammar-pane-head-size);
         background: linear-gradient(var(--surface) 0 0) top / 100% var(--grammar-pane-head-size) no-repeat;
     }
