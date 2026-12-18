@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.11 - 2026-12-18
+
+- The bundled canon pins name `@starci/grammar@0.64.81`, `@starci/gallery@0.1.33`, `@starci/eslint-grammar-core@0.64.15`, `@starci/eslint-grammar-offset-pop@0.64.5` and `@starci/jest-preset@2.12.8`.
+
 ## 6.18.10 - 2026-12-18
 
 - The bundled canon pins name `@starci/grammar@0.64.80`, `@starci/gallery@0.1.32`, `@starci/eslint-canon-fe@9.22.17` and `@starci/eslint-grammar-common@0.64.2`.
