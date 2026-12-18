@@ -42,6 +42,7 @@
 @import "./components-fragment.css";
 @import "./components-editorial.css";
 @import "./components-wizard.css";
+@import "./components-bento-scale.css";
 
 @layer starci-grammar-common {
     .grammar-common-root {
@@ -1747,6 +1748,11 @@
     .starci-core-surface[data-grammar-surface-emphasis="accent"] {
         border-color: var(--accent);
         box-shadow: 0 0 0 var(--grammar-ring-width) color-mix(in oklab, var(--accent) 22%, transparent);
+    }
+
+    /* Featured card inside a BentoCell (via BentoContext): SurfaceCard owns its featured edge. */
+    .starci-core-surface[data-grammar-in-bento-featured="true"] {
+        border-color: var(--accent);
     }
 
     /*

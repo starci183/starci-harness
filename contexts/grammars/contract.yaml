@@ -888,6 +888,47 @@ roles:
     dna: []
     lint: [starci-grammar/tier-props]
 
+  - id: bento-grid
+    ui: ui/components/layout.md
+    renderers: [BentoGrid, BentoCell]
+    vendorParity: []
+    slots: ["BentoGrid: children (BentoCell items), label", "BentoCell: children (SurfaceCard or frame), span (2 | 3 | 4 | 6), isFeatured (publishes BentoContext; SurfaceCard owns its featured edge)"]
+    variants:
+      span: { values: [2, 3, 4, 6], chosenBy: relative column prominence on the 6-column desktop grid, default: 2 }
+      isFeatured: { values: [false, true], chosenBy: whether this cell holds the featured item of the grid (communicated via BentoContext to SurfaceCard), default: false }
+    sizes: "6-column desktop grid collapsing to 2-column tablet and 1-column mobile via container queries"
+    states: [default, featured]
+    grammarMayChange: [grid gap and responsive track breakpoints through tokens; SurfaceCard owns card chrome]
+    dna: [DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT]
+    lint: [starci-grammar/tier-props]
+
+  - id: tier-scale
+    ui: ui/components/layout.md
+    renderers: [TierScale]
+    vendorParity: []
+    slots: ["label, items ({ id, marker, title, description, state? })"]
+    variants:
+      kind: { values: [levels, ladder], chosenBy: peer horizontal levels vs cumulative stepped rungs, default: levels }
+      state: { values: [default, current, tentative], chosenBy: semantic status of the rung, default: default }
+    sizes: "container-responsive horizontal levels or stepped vertical ladder"
+    states: [default, current with aria-current="step", tentative dashed edge, inert when region loading]
+    grammarMayChange: [marker badge, surface and border through tokens]
+    dna: [DNA-COMMON-TIER-SCALE-ORDERED]
+    lint: [starci-grammar/tier-props]
+
+  - id: media-row
+    ui: ui/components/layout.md
+    renderers: [MediaRow]
+    vendorParity: []
+    slots: ["media, children, mediaPosition (start | end)"]
+    variants:
+      mediaPosition: { values: [start, end], chosenBy: which side the media stands on when side by side, default: start }
+    sizes: "media beside copy from 24rem container width; stacks media-first below"
+    states: [side-by-side, stacked]
+    grammarMayChange: [gap through spacing tokens]
+    dna: []
+    lint: [starci-grammar/tier-props]
+
 # The DNA: every constraint a grammar keeps, each one law with the measurement a DNA gate performs on a render.
 # Layer 1 of grammars/README.md#three-layers: a DNA entry is a constraint, never a judgement; a choice rule moves here
 # only once it has a measure. A gate run for grammar <id> measures `common` plus `<id>`; roles[].dna lists the ids.
@@ -2535,6 +2576,24 @@ mustKeep:
       law: "A long-form published Markdown (kind='article') reads Grammar's reading type ramp (--grammar-type-reading-body-size and --grammar-type-reading-title-size for h2) with no app-side `!` override."
       measure: { kind: style, select: '.starci-core-markdown-article[data-grammar-markdown-kind="article"]', checks: [{ metric: font-size, op: "=", value: { token: --grammar-type-reading-body-size } }, { metric: line-height, op: "=", value: { token: --grammar-type-reading-body-line } }] }
       owner: grammars/contract.md
+    - id: DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT
+      role: bento-grid
+      law: "BentoCell is layout-only (no card chrome) and publishes BentoContext when isFeatured; nested SurfaceCard owns its featured edge via data-grammar-in-bento-featured."
+      measure:
+        kind: attr
+        select: '[data-component="BentoCell"][data-grammar-bento-featured="true"] [data-grammar-in-bento-featured="true"]'
+        metric: data-grammar-in-bento-featured
+        op: "="
+        value: "true"
+      owner: ui/components/layout.md
+    - id: DNA-COMMON-TIER-SCALE-ORDERED
+      role: tier-scale
+      law: "TierScale renders an ordered list whose current rung carries aria-current=\"step\" and whose tentative rung draws a dashed border."
+      measure:
+        kind: style
+        select: '[data-component="TierScale"] [data-grammar-tier-state="tentative"]'
+        checks: [{ metric: border-top-style, op: "=", value: dashed }]
+      owner: ui/components/layout.md
   core:
     - id: DNA-CORE-PAGE-HEADER-HAIRLINE
       role: page
