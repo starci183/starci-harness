@@ -1,11 +1,12 @@
 /*
- * DEMO STAGE (A19-18): bounded coordinate-space stage and choreography overlays
+ * `@starci/grammar/core/ext/demo.css`: optional product demonstration choreography extension
  * (`DemoStage`, `DemoStageScene`, `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`).
  *
- * Every geometry, duration and z-index reads a ramp token from `ramps.css`; every paint reads HeroUI tokens.
+ * Every geometry, duration and z-index default is scoped to `.starci-core-demo-stage`; every paint reads HeroUI tokens.
  * Ambient float and transitions run only under `prefers-reduced-motion: no-preference`.
+ * Import after the Grammar's styles.
  */
-@layer starci-grammar-common {
+@layer starci-grammar-ext {
     @keyframes grammar-demo-stage-float {
         0%,
         100% {
@@ -18,6 +19,42 @@
     }
 
     .starci-core-demo-stage {
+        --grammar-demo-stage-width: 75rem;
+        --grammar-demo-stage-height: 46.875rem;
+        --grammar-demo-stage-tx: 0px;
+        --grammar-demo-stage-ty: 0px;
+        --grammar-demo-stage-zoom: 1;
+        --grammar-demo-stage-presence: 1;
+        --grammar-demo-stage-progress: 1;
+        --grammar-demo-stage-x: 0px;
+        --grammar-demo-stage-y: 0px;
+        --grammar-demo-stage-target-width: 0px;
+        --grammar-demo-stage-target-height: 0px;
+        --grammar-demo-stage-ring: 0;
+        --grammar-demo-stage-float-distance: 0.5rem;
+        --grammar-demo-stage-float-duration: 6s;
+        --grammar-demo-stage-spotlight-pad: 1rem;
+        --grammar-demo-stage-ring-stroke: 2px;
+        --grammar-demo-stage-scrim-spread: 250rem;
+        --grammar-demo-stage-scrim-mix: 55%;
+        --grammar-demo-stage-pointer-size: 1.625rem;
+        --grammar-demo-stage-pointer-scale: 1;
+        --grammar-demo-stage-pointer-press-scale: 0.82;
+        --grammar-demo-stage-ring-size: 2rem;
+        --grammar-demo-stage-ring-opacity: 0.3;
+        --grammar-demo-stage-ring-scale-start: 0.6;
+        --grammar-demo-stage-ring-scale-span: 1.8;
+        --grammar-demo-stage-beam-width: 2.5px;
+        --grammar-demo-stage-beam-glow-width: 8px;
+        --grammar-demo-stage-beam-glow-opacity: 0.16;
+        --grammar-demo-stage-beam-dash: 7 7;
+        --grammar-demo-stage-toast-x: 50%;
+        --grammar-demo-stage-toast-offset: 3.375rem;
+        --grammar-demo-stage-z-beam: 30;
+        --grammar-demo-stage-z-spotlight: 36;
+        --grammar-demo-stage-z-pointer: 40;
+        --grammar-demo-stage-z-toast: 41;
+
         position: relative;
         overflow: hidden;
         inline-size: var(--grammar-demo-stage-width);

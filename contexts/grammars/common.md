@@ -71,10 +71,6 @@ Optional `title` and `actions` add a window bar over the viewport, optional `foo
 demos without triggering card-in-card nesting errors; families inherit the frame automatically through Common's root
 tokens.
 
-## DemoStage
-
-`DemoStage` (`core/frame/DemoStage`, `common/components-demo-stage.css`) is Common's bounded coordinate-space frame for choreographed product demonstrations (Remotion reels and interactive walkthroughs). It hosts camera framing (`camera: { x, y, zoom }`), `DemoStageScene` layers (`presence`, `motion: "none" | "fade" | "rise" | "float"`, `isActive`), and decorative choreography overlays (`DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, and `DemoStageToast`), all driven by fact coordinates and `0..1` progress over HeroUI semantic tokens and Common ramps with zero raw colours or app-side `style` props. Decorative overlays are `aria-hidden` and `pointer-events: none`, inactive scenes are `aria-hidden` and `inert`, and ambient float animations stop under `prefers-reduced-motion: reduce`.
-
 ## Fragment
 
 Fragment is the Grammar's one escape hatch: a region that renders no element, only its children (like React's Fragment), where the app

@@ -1,3 +1,9 @@
+/**
+ * `@starci/grammar/core/ext/demo`: optional product demonstration choreography extension of the core grammar
+ * (`DemoStage`, `DemoStageScene`, `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`).
+ * The ext imports core's icons and types; core and Common never import it. Import `@starci/grammar/core/ext/demo.css`
+ * after the Grammar's styles.
+ */
 import type { CSSProperties, ReactNode } from "react"
 import { HeroCheckCircle } from "../../leaf/Icon/heroicons.js"
 import type { NoChildren } from "../../tier.js"

@@ -53,6 +53,11 @@
       "import": "./dist/core/ext/chat/index.js"
     },
     "./core/ext/chat.css": "./dist/core/ext/chat/styles.css",
+    "./core/ext/demo": {
+      "types": "./dist/core/ext/demo/index.d.ts",
+      "import": "./dist/core/ext/demo/index.js"
+    },
+    "./core/ext/demo.css": "./dist/core/ext/demo/styles.css",
     "./core.css": "./dist/core/styles.css",
     "./core/styles.css": "./dist/core/styles.css",
     "./core/theme.css": "./dist/core/theme.css",

@@ -1,8 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import "../core/ext/demo/styles.css"
+import {
+    DemoStage,
+    DemoStageBeam,
+    DemoStagePointer,
+    DemoStageScene,
+    DemoStageSpotlight,
+    DemoStageToast,
+} from "../core/ext/demo/index.js"
 import * as G from "../common/index.js"
 import { Matrix, State } from "./fixtures.js"
 
-const meta: Meta = { title: "Marketing/DemoStage" }
+const meta: Meta = { title: "Extensions/DemoStage" }
 export default meta
 type Story = StoryObj
 
@@ -10,14 +19,14 @@ type Story = StoryObj
 export const FullChoreography: Story = {
     render: () => (
         <Matrix maxWidth={960}>
-            <G.DemoStage width={880} height={420} label="Automated approval walkthrough">
-                <G.DemoStageScene presence={0} motion="fade" isActive={false}>
+            <DemoStage width={880} height={420} label="Automated approval walkthrough">
+                <DemoStageScene presence={0} motion="fade" isActive={false}>
                     <G.SurfaceCard>
                         <G.Heading level={3}>Previous scene</G.Heading>
                         <G.Text>Hidden from assistive technology while the active scene runs.</G.Text>
                     </G.SurfaceCard>
-                </G.DemoStageScene>
-                <G.DemoStageScene presence={1} motion="rise" isActive>
+                </DemoStageScene>
+                <DemoStageScene presence={1} motion="rise" isActive>
                     <G.Inset>
                         <G.Grid kind="cards" columns={2}>
                             <G.SurfaceCard>
@@ -36,8 +45,8 @@ export const FullChoreography: Story = {
                             </G.SurfaceCard>
                         </G.Grid>
                     </G.Inset>
-                </G.DemoStageScene>
-                <G.DemoStageBeam
+                </DemoStageScene>
+                <DemoStageBeam
                     from={{ x: 380, y: 140 }}
                     to={{ x: 500, y: 140 }}
                     stageWidth={880}
@@ -45,24 +54,24 @@ export const FullChoreography: Story = {
                     progress={0.65}
                     arrivalProgress={0.35}
                 />
-                <G.DemoStageSpotlight
+                <DemoStageSpotlight
                     target={{ x: 460, y: 40, width: 380, height: 180 }}
                     progress={0.9}
                     isCelebrating
                 />
-                <G.DemoStagePointer
+                <DemoStagePointer
                     target={{ x: 620, y: 150 }}
                     progress={1}
                     isPressed
                     pressProgress={0.4}
                     isConfirmed
                 />
-                <G.DemoStageToast
+                <DemoStageToast
                     message="Refund approved and sent to customer"
                     progress={1}
                     tone="success"
                 />
-            </G.DemoStage>
+            </DemoStage>
         </Matrix>
     ),
     play: async ({ canvasElement }) => {
@@ -103,13 +112,13 @@ export const AmbientFloatAndCamera: Story = {
     render: () => (
         <Matrix maxWidth={960}>
             <State label="Zoomed camera focus with ambient float" direction="column">
-                <G.DemoStage
+                <DemoStage
                     width={640}
                     height={300}
                     label="Focused workspace preview"
                     camera={{ x: 320, y: 150, zoom: 1.08 }}
                 >
-                    <G.DemoStageScene motion="float">
+                    <DemoStageScene motion="float">
                         <G.Inset>
                             <G.SurfaceCard>
                                 <G.Stack gap="row">
@@ -118,8 +127,8 @@ export const AmbientFloatAndCamera: Story = {
                                 </G.Stack>
                             </G.SurfaceCard>
                         </G.Inset>
-                    </G.DemoStageScene>
-                </G.DemoStage>
+                    </DemoStageScene>
+                </DemoStage>
             </State>
         </Matrix>
     ),
@@ -130,15 +139,15 @@ export const ToastTonesAndHiddenOverlays: Story = {
     render: () => (
         <Matrix maxWidth={960}>
             <State label="Neutral, success and info stage toasts" direction="column">
-                <G.DemoStage width={760} height={220} label="Stage toast tones">
-                    <G.DemoStageSpotlight target={{ x: 20, y: 20, width: 100, height: 40 }} progress={0} />
-                    <G.DemoStagePointer target={{ x: 50, y: 50 }} progress={0} />
-                    <G.DemoStageBeam from={{ x: 10, y: 10 }} to={{ x: 200, y: 100 }} stageWidth={760} stageHeight={220} progress={0} />
-                    <G.DemoStageToast message="Hidden at zero progress" progress={0} />
-                    <G.DemoStageToast message="Syncing workspace rules" progress={1} x={150} tone="neutral" />
-                    <G.DemoStageToast message="Proposal approved" progress={1} x={390} tone="success" />
-                    <G.DemoStageToast message="Waiting on reply" progress={1} x={610} tone="info" />
-                </G.DemoStage>
+                <DemoStage width={760} height={220} label="Stage toast tones">
+                    <DemoStageSpotlight target={{ x: 20, y: 20, width: 100, height: 40 }} progress={0} />
+                    <DemoStagePointer target={{ x: 50, y: 50 }} progress={0} />
+                    <DemoStageBeam from={{ x: 10, y: 10 }} to={{ x: 200, y: 100 }} stageWidth={760} stageHeight={220} progress={0} />
+                    <DemoStageToast message="Hidden at zero progress" progress={0} />
+                    <DemoStageToast message="Syncing workspace rules" progress={1} x={150} tone="neutral" />
+                    <DemoStageToast message="Proposal approved" progress={1} x={390} tone="success" />
+                    <DemoStageToast message="Waiting on reply" progress={1} x={610} tone="info" />
+                </DemoStage>
             </State>
         </Matrix>
     ),

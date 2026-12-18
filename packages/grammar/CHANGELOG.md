@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Added optional `@starci/grammar/core/ext/demo` extension (`DemoStage`, `DemoStageScene`, `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`) and `@starci/grammar/core/ext/demo.css` wrapped in `@layer starci-grammar-ext` (`A19-18`, `Q15=B`), keeping core/common free of demo choreography runtime and styles.
+
 ## 0.64.84 - 2026-12-18
 
 - `LeadingNumber` and `Label` import before their declarations (R462 `HFS_IMPORTS_FIRST`); no behaviour change.
@@ -29,9 +33,6 @@ Versioned history starts at beta; earlier history is in git.
 - Wrapped all 9 `@starci/grammar/core/ext/graph` stylesheets in `@layer starci-grammar-ext`, scoped `[data-tile-tone]` under `.starci-graph`, moved `components-spacing.css` and the stray `@layer base` block into Grammar layers, and unified the `@layer` order declaration across `common/styles.css`, `core/theme.css`, and `offset-pop/theme.css`.
 
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
-## 0.65.0 - 2026-12-18
-
-- Added `DemoStage` frame component (`A19-18`) for structured product demonstration overlays and choreography states driven by fact props, with stories and contract records.
 
 ## 0.64.81 - 2026-12-18
 

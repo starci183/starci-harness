@@ -322,7 +322,7 @@ browser has it, otherwise by a small observer that marks only a region that star
 and while focus is inside; it draws its content twice and the repeat is `aria-hidden` and `inert`; under reduced motion it is one wrapped run. `CountUp` (`value`, `locale`,
 `format`, `prefix`, `suffix`) counts to its value the first time it is seen; the final value is the text from the server's first byte, the moving figure is `aria-hidden` while it
 runs, and under reduced motion it never counts. `StickyStory` (`label`, `steps` of `id`, `content` and `panel`, `stage`) pins a stage on a wide screen and shows the panel of the step
-in the middle of the viewport; on a phone and under reduced motion there is no stage and each step shows its own panel below its text. `DemoStage` (`width`, `height`, `label`, optional `camera`, `presence`, `isAmbientFloat`, `children`) and its choreography parts (`DemoStageScene`, `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`) provide a bounded coordinate-space stage for Remotion reels and interactive product walkthroughs, driven strictly by fact coordinates and normalized `0..1` progress over HeroUI tokens with ambient float cancelled under reduced motion. The picture-led marketing card is not an extra
+in the middle of the viewport; on a phone and under reduced motion there is no stage and each step shows its own panel below its text. The picture-led marketing card is not a fifth
 piece: it is a `SurfaceCard kind="tile"` with `poster.bleed`.
 
 ### EntryFrame
@@ -592,6 +592,10 @@ Every upload is taken by the upload extension of the core grammar (`@starci/gram
 ### AI chat
 
 A chat with an assistant is the chat extension of the core grammar (`@starci/grammar/core/ext/chat`, `AiChatThread` over assistant-ui's headless primitives and its external store runtime), never assistant-ui or another chat library imported in an app and never a hand-built thread for an assistant. The library is imported only inside that extension; core never imports it; it is an optional peer dependency. The app owns the messages and the run; every part is Grammar: the chat frame on `--background`, the reader's turns neutral soft bubbles at the end side, an assistant turn plain markdown across a centred reading column, a tool call a folded row with its status mark, the proposed result a card whose approve is its one primary, and one bordered composer box, the core Textarea over a foot row with the hint and a send that turns into stop while an answer runs. Every word comes from the app's `labels`.
+
+### Demo choreography
+
+Choreographed product walkthroughs and Remotion reels use the optional demo extension of the core grammar (`@starci/grammar/core/ext/demo` and `@starci/grammar/core/ext/demo.css`, wrapped in `@layer starci-grammar-ext`): `DemoStage` (`width`, `height`, `label`, optional `camera`, `presence`, `isAmbientFloat`, `children`) and its parts (`DemoStageScene`, `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`). Core and Common never import it; apps that render product demos import the subpath entry and its sheet directly. Decorative overlays are `aria-hidden` and non-interactive, inactive scenes are `aria-hidden` and `inert`, and ambient float stops under reduced motion.
 
 ### Shell
 
