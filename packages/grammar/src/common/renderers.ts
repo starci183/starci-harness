@@ -13,6 +13,8 @@ export { NavLandmark, type NavLandmarkLayout, type NavLandmarkProps } from "../c
 export { Heading, type HeadingLevel, type HeadingProps, type HeadingScale } from "../core/leaf/Heading/index.js"
 export { Icon, type IconProps, type IconUsage, type IconSource, type IconSourceProps } from "../core/leaf/Icon/index.js"
 export { IconTile, MARK_STATE_ACTIVITY, TILE_ACTIVITIES, TILE_ACTIVITY_LOOK, type IconTileProps, type IconTileTone, type StepProgress, type TileActivity, type TileImage, type TileActivityTone, type TileActivityMotion } from "../core/leaf/IconTile/index.js"
+export { StepDisc, type StepDiscProps, type StepDiscSize, type StepDiscTone } from "../core/leaf/StepDisc/index.js"
+export { StepSequence, type StepSequenceFact, type StepSequenceItem, type StepSequenceOrientation, type StepSequenceProps, type StepSequenceRelation } from "../core/composite/StepSequence/index.js"
 export { isToneSlot, type ToneSlot } from "../core/toneSlot.js"
 export { InlineStatus, RUN_STATE_GLYPH, type InlineStatusProps, type InlineStatusState } from "../core/leaf/InlineStatus/index.js"
 export { MARK_STATES, MARK_STATE_TONE, isMarkState, type MarkState } from "../core/statusMark.js"
