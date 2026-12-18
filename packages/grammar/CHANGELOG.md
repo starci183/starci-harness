@@ -6,10 +6,9 @@ Versioned history starts at beta; earlier history is in git.
 
 - Removed public `className` from `PlainPressable` and `@starci/grammar/core/ext/chat` (`AiChatThread` and chat types), replacing internal look hooks with closed named props.
 - Closed the `style` and raw-attribute escape hole on frame components (`GrammarRoot`, `PaneGrid`, `PageContainer`, `NavLandmark`, `HorizontalScrollRegion`, `VerticalScrollRegion`, and `TopBar`): replaced `ComponentPropsWithoutRef<"div">` spreads with explicit prop contracts and spread Grammar stamps (`data-component`, `data-grammar-*`) after caller props.
-## 0.65.0 - 2026-12-18
+## 0.64.83 - 2026-12-18
 
 - Wrapped all 9 `@starci/grammar/core/ext/graph` stylesheets in `@layer starci-grammar-ext`, scoped `[data-tile-tone]` under `.starci-graph`, moved `components-spacing.css` and the stray `@layer base` block into Grammar layers, and unified the `@layer` order declaration across `common/styles.css`, `core/theme.css`, and `offset-pop/theme.css`.
-## 0.65.0 - 2026-12-18
 
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
 
