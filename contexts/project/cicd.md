@@ -209,7 +209,9 @@ The key sits under `devSync`, whose reader keeps keys it does not know, so a CLI
 `_cli-<sha>` build) still reads the file; an older CLI that rewrites the file (`deps publish-dev` setting `local`) drops the key, which then reads as off.
 
 1. **Collect.** The repository's worktrees in the lanes folder (not a `_` folder) whose branch origin holds at HEAD (`lane gate --push` pushes it only
-   after a green gate), with no uncommitted tracked change and not landed yet; `--lanes` narrows them; at most `maxLanes`.
+   after a green gate), with no uncommitted tracked change and not landed yet; `--lanes` narrows them; at most `maxLanes`. With `--ungated` origin
+   need not hold the HEAD: every committed lane with no uncommitted tracked change, not landed and ahead of the land branch is taken, pushed or not
+   (`--lanes` and `maxLanes` still apply). Without it a lane skipped only for want of its own gate is listed with "lane batch --ungated takes it".
 2. **Integrate.** A branch `<prefix>batch-<n>` from `origin/<land branch>` (dev, or `landInto`, the target of `lane into`) in its own worktree
    `<lanes>/_<branch>`; each lane merged with `git merge --no-ff`, one merge commit per lane with its `Landed-lane` trailer, so each lane reverts alone
    (`git revert -m 1 <merge>`). A lane that does not merge is left out and reported.
@@ -241,6 +243,15 @@ The key sits under `devSync`, whose reader keeps keys it does not know, so a CLI
    gate (its halves are merged and gated in worktrees of their own), a green group the search holds once the search ends, a green group once it has
    landed (or did not land, or was only gated). So a red batch that halves holds a full checkout only for each group still to gate or land, not one per
    group of the search; the branches stay. A removal that fails, or any worktree an error leaves, is removed by the batch's final sweep.
+
+**Ungated.** `starci lane batch --ungated --push --land` skips each lane's own gate (about 25 minutes and 3 machine slots per lane) and lets the
+batch gate be the only one: for a well-checked wave, where a red lane is rare. Integrate merges each lane's local HEAD, never `origin/<lane>`, so an
+unpushed lane needs no push first, and nothing after Collect changes: one batch gate at the full level, the halving of a red batch, the one version
+step of `raisePins`, the rebuild and `recheckMoved` of a moved dev, the dropping of a lane that conflicts. A lane red alone after the halving is
+reported and not landed with the failing group's findings; its branch is untouched and its worker fixes it. A landed lane is marked as a gated one is
+(its `_land-status` entry, the CI watch, the worktree cleanup); no step after the landing reads `origin/<lane>`, so the lane branch is not pushed.
+The invariant holds with or without the flag: **a landed lane has been inside a green gate**, the batch's own (or, when dev moved, its rebuilt tree's
+`recheckMoved`); `--ungated` drops only the lane's earlier gate alone, never the batch's.
 
 **The harness's own dev and main.** The harness repository has the same two lines ([branches.md](branches.md) PROJECT-BRANCH-3; owner:
 "bản thân .claude cũng tách thành dev main được không? dev code xong merge nhanh để xài local"). Harness lanes land on its `dev` with

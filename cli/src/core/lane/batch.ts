@@ -27,6 +27,8 @@ import type { GroupGate, LaneCandidate, PackageAt, PackageBump, SkippedLane } fr
  * of this machine's settings is true; `lane gate` never reads the setting and never runs this code.
  *
  * 1. Collect: the ready lanes of the repository's worktrees in the lanes folder (pushed at HEAD by their green `lane gate --push`, clean, not landed), at most maxLanes.
+ *    With `--ungated` a lane need not have passed its own gate: any committed lane with a clean tree, not landed and ahead of the land branch is taken,
+ *    pushed or not. Integrate merges each lane's local HEAD (never origin/<lane>), so an unpushed lane needs no push.
  * 2. Integrate: a branch `<prefix>batch-<n>` from origin/<land branch> in its own worktree `<lanes>/_<branch>`, each lane merged with `git merge --no-ff` (one
  *    revertible merge commit per lane, carrying its Landed-lane trailer); a lane that does not merge is left out and reported.
  * 3. Bump once: each published package the batch changes gets one version step above the land branch's, every exact pin of it raised in the same commit
@@ -37,6 +39,10 @@ import type { GroupGate, LaneCandidate, PackageAt, PackageBump, SkippedLane } fr
  *    When the land branch moved while the group gated, the group is rebuilt on its newest commit (the lanes merged again, the bump recomputed against it)
  *    and re-checked as a lane landing re-checks (`recheckMoved`), then pushed; a push refused because it moved again repeats that, LAND_PUSH_TRIES at most.
  *    A lane that no longer merges with the moved land branch is dropped from that landing and reported LANE_LAND_CONFLICT with its files; the rest land.
+ *
+ * The invariant, with or without `--ungated`: a landed lane has been inside a green gate. A batch lands only a group whose own gate was green (and, when
+ * the land branch moved, whose rebuilt tree passed `recheckMoved`); a lane red alone, held or unjudged is reported and never lands, its branch untouched.
+ * `--ungated` drops only the lane's own earlier gate, never the batch's.
  */
 
 /** The root of the starci-harness package this process runs (dist/core/lane/ is three levels below it). */
@@ -534,12 +540,13 @@ const laneList = (flag: string | undefined): string[] | undefined => (flag === u
 
 export const laneBatchVerb = defineVerb({
     path: ["lane", "batch"],
-    summary: "batch landing, a merge queue (off unless devSync.laneBatch.enabled of the local settings is true; refused LANE_BATCH_OFF otherwise): take the lanes of this repository in the lanes folder that passed their own gate (pushed at HEAD by lane gate --push, clean, not landed; --lanes narrows them), at most laneBatch.maxLanes, oldest first; merge them into a branch <prefix>batch-<n> from origin/<land branch> with git merge --no-ff (one revertible merge commit per lane; a lane that does not merge is left out and reported); give each published package it changes ONE version step above the land branch's (pins a lane raised kept equal, changelog sections folded into one); run lane gate on the batch branch once, the same gate at the same level; green lands it as it is (fast-forward under the dev lock, with the dev publish, dev sync, CI watch and lane cleanup of a lane landing); red halves the batch, each half on its own branch and gate, at most laneBatch.maxParallelGates at once, until the failing lanes are isolated: they are reported and not landed, the rest land; lane gate itself is unchanged",
+    summary: "batch landing, a merge queue (off unless devSync.laneBatch.enabled of the local settings is true; refused LANE_BATCH_OFF otherwise): take the lanes of this repository in the lanes folder that passed their own gate (pushed at HEAD by lane gate --push, clean, not landed; --ungated also takes committed lanes that did not pass their own gate; --lanes narrows them), at most laneBatch.maxLanes, oldest first; merge them into a branch <prefix>batch-<n> from origin/<land branch> with git merge --no-ff (one revertible merge commit per lane; a lane that does not merge is left out and reported); give each published package it changes ONE version step above the land branch's (pins a lane raised kept equal, changelog sections folded into one); run lane gate on the batch branch once, the same gate at the same level; green lands it as it is (fast-forward under the dev lock, with the dev publish, dev sync, CI watch and lane cleanup of a lane landing); red halves the batch, each half on its own branch and gate, at most laneBatch.maxParallelGates at once, until the failing lanes are isolated: they are reported and not landed, the rest land; lane gate itself is unchanged",
     effect: "remote",
     roles: WRITERS,
     schema: "starci/lane-batch",
     flags: {
         lanes: { kind: "string", summary: "only these lanes, comma-separated (default: every ready lane of the lanes folder, up to laneBatch.maxLanes)" },
+        ungated: { kind: "boolean", summary: "also take committed, clean, unlanded lanes that did not pass their own lane gate --push (the batch gate is their gate; a red one is isolated by halving and not landed)" },
         push: { kind: "boolean", summary: "push each batch branch whose gate is green (lane gate --push on it); without it the batch is gated and nothing is pushed" },
         land: { kind: "boolean", summary: "after a green pushed gate, land each green group on the land branch, under the dev lock, its merge commits kept" },
         keep: { kind: "boolean", summary: "with --land: keep each landed lane's worktree (default: removed as lane gate --land removes it)" },
@@ -566,7 +573,7 @@ export const laneBatchVerb = defineVerb({
         if (!fetched.ok) throw new Refusal("LANE_BATCH_FETCH", `git fetch origin: ${fetched.err}`)
         const base = (await gitOut(main, ["rev-parse", "--verify", "-q", `origin/${into}^{commit}`])).out
         if (base === "") throw new Refusal("LANE_LAND_NO_BRANCH", `origin has no branch ${into}`)
-        const { chosen, skipped } = selectLanes(await readCandidates(main, dir, into), { only, max: settings.maxLanes })
+        const { chosen, skipped } = selectLanes(await readCandidates(main, dir, into), { only, max: settings.maxLanes, ungated: flags.ungated })
         if (chosen.length === 0) {
             const data: LaneBatch = { name: "", into, base, settings, skipped, lanes: [], gates: [], bumps: [] }
             return { data, message: [`no lane is ready to land (${String(skipped.length)} skipped)`, ...skipped.map((skip) => `  ${skip.lane}: ${skip.reason}`)].join("\n"), exitCode: only === undefined ? 0 : 1 }

@@ -30,6 +30,29 @@ void test("selecting lanes: only lanes that passed their own gate (pushed at HEA
     assert.match(reasons.get("done") ?? "", /already landed/u)
 })
 
+void test("selecting lanes with --ungated: a committed, clean, unlanded lane is taken pushed or not; a dirty or landed lane never; --lanes and maxLanes still apply; without it the skip reasons name --ungated", () => {
+    const lanes = [
+        candidate("gated", { committedAt: 100 }),
+        candidate("ahead", { pushed: "older", committedAt: 200 }),
+        candidate("unpushed", { pushed: undefined, committedAt: 300 }),
+        candidate("late", { pushed: undefined, committedAt: 400 }),
+        candidate("dirty", { pushed: undefined, clean: false }),
+        candidate("done", { pushed: undefined, landed: true }),
+    ]
+    const ungated = selectLanes(lanes, { max: 3, ungated: true })
+    assert.deepEqual(ungated.chosen.map((lane) => lane.lane), ["gated", "ahead", "unpushed"])
+    const reasons = new Map(ungated.skipped.map((skip) => [skip.lane, skip.reason]))
+    assert.match(reasons.get("late") ?? "", /over maxLanes \(3\)/u)
+    assert.match(reasons.get("dirty") ?? "", /not committed/u)
+    assert.match(reasons.get("done") ?? "", /already landed/u)
+    assert.deepEqual(selectLanes(lanes, { only: ["unpushed", "dirty"], max: 10, ungated: true }).chosen.map((lane) => lane.lane), ["unpushed"])
+    const gatedOnly = selectLanes(lanes, { max: 10 })
+    assert.deepEqual(gatedOnly.chosen.map((lane) => lane.lane), ["gated"])
+    const without = new Map(gatedOnly.skipped.map((skip) => [skip.lane, skip.reason]))
+    for (const lane of ["ahead", "unpushed", "late"]) assert.match(without.get(lane) ?? "", /lane batch --ungated takes it/u)
+    for (const lane of ["dirty", "done"]) assert.doesNotMatch(without.get(lane) ?? "", /--ungated/u)
+})
+
 void test("selecting lanes: --lanes narrows the batch to the named lanes and names a lane that has no worktree", () => {
     const { chosen, skipped } = selectLanes([candidate("a"), candidate("b"), candidate("c")], { only: ["c", "a", "ghost"], max: 10 })
     assert.deepEqual(chosen.map((lane) => lane.lane), ["a", "c"])

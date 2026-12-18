@@ -1,6 +1,7 @@
 // `starci lane batch` (core/lane/batch.ts): refused while devSync.laneBatch.enabled is not true; on temp git repositories, a batch of three ready lanes
 // with one bad lane lands the two good ones on dev with one merge commit each and one version step, and reports the bad one; and `lane gate` never
-// reaches the batch code; when dev moves while a batch gates, the batch is rebuilt on it (a conflicting lane is dropped and named; the rest land). Built with the CLI, run by `npm test`.
+// reaches the batch code; when dev moves while a batch gates, the batch is rebuilt on it (a conflicting lane is dropped and named; the rest land); with
+// --ungated, committed lanes that never passed their own gate are batched (a red one isolated and not landed), a dirty lane never. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -43,7 +44,7 @@ const scratchState = (t: { after: (fn: () => void) => void }, settings: Record<s
 
 const contextAt = (cwd: string): VerbContext => ({ cwd, tree: "none", treeRoot: undefined, verbs: [], json: false, progress: () => undefined })
 
-const flags = { lanes: undefined, push: true, land: true, keep: false, into: undefined, prefix: undefined, wait: undefined, dir: undefined, profile: undefined }
+const flags = { lanes: undefined, ungated: false, push: true, land: true, keep: false, into: undefined, prefix: undefined, wait: undefined, dir: undefined, profile: undefined }
 
 void test("off by default: lane batch is refused LANE_BATCH_OFF naming the setting, with no settings file, without the key, and with enabled: false", async (t) => {
     for (const settings of [undefined, { devSync: { afterLand: true } }, { devSync: { laneBatch: { enabled: false, maxLanes: 3 } } }]) {
@@ -82,8 +83,11 @@ const commit = (cwd: string, files: Record<string, string>, message: string): vo
 
 const manifest = (version: string): string => `${JSON.stringify({ name: "@t/x", version }, null, 2)}\n`
 
-/** A repository with a bare origin on dev, one lane worktree per entry of `lanes` (each pushed, as a green lane gate --push leaves it), and land seams that log. */
-const readyLanes = async (t: { after: (fn: () => void) => void }, lanes: Record<string, Record<string, string>>): Promise<{ readonly origin: string; readonly main: string; readonly dir: string; readonly start: string; readonly ordered: LaneCandidate[]; readonly log: string[]; readonly land: LandDeps }> => {
+/**
+ * A repository with a bare origin on dev, one lane worktree per entry of `lanes` (each pushed, as a green lane gate --push leaves it, except the lanes
+ * `unpushed` names: committed only, as `lane batch --ungated` takes them), and land seams that log.
+ */
+const readyLanes = async (t: { after: (fn: () => void) => void }, lanes: Record<string, Record<string, string>>, unpushed: readonly string[] = []): Promise<{ readonly origin: string; readonly main: string; readonly dir: string; readonly start: string; readonly ordered: LaneCandidate[]; readonly log: string[]; readonly land: LandDeps }> => {
     const base = scratchState(t, undefined)
     const origin = join(base, "origin.git")
     gitIn(base, "init", "-q", "--bare", "-b", "dev", origin)
@@ -101,11 +105,11 @@ const readyLanes = async (t: { after: (fn: () => void) => void }, lanes: Record<
         gitIn(main, "worktree", "add", "-q", "-b", `lane/${lane}`, join(dir, lane), "origin/dev")
         commit(join(dir, lane), files, `lane ${lane}`)
         // What a green lane gate --push leaves: the lane branch on origin at the lane's HEAD.
-        gitIn(join(dir, lane), "push", "-q", "origin", `lane/${lane}`)
+        if (!unpushed.includes(lane)) gitIn(join(dir, lane), "push", "-q", "origin", `lane/${lane}`)
     }
     gitIn(main, "fetch", "-q", "origin")
     const start = gitIn(main, "rev-parse", "origin/dev")
-    const { chosen } = selectLanes(await readCandidates(main, dir, "dev"), { max: 10 })
+    const { chosen } = selectLanes(await readCandidates(main, dir, "dev"), { max: 10, ungated: unpushed.length > 0 })
     const names = Object.keys(lanes)
     assert.deepEqual(chosen.map((lane) => lane.lane).toSorted((left, right) => left.localeCompare(right)), names.toSorted((left, right) => left.localeCompare(right)))
     const ordered = names.map((name) => chosen.find((lane) => lane.lane === name)).filter((lane) => lane !== undefined)
@@ -360,4 +364,67 @@ void test("dev moves while the batch gates with a change that conflicts with one
     assert.ok(notes.includes("- lane a") && notes.includes("- lane c"), "both landed lanes' entries kept")
     assert.deepEqual(data.bumps, [{ branch: "batch-1", bumps: [{ dir: "packages/x", name: "@t/x", from: "1.0.0", to: "1.0.1", merged: "1.0.1" }] }])
     assert.equal(existsSync(landPaths(dir).devLock), false)
+})
+
+void test("--ungated: a committed lane that never passed lane gate --push is skipped without the flag (the reason names --ungated) and collected with it", async (t) => {
+    const { main, dir, ordered } = await readyLanes(t, { a: { "a.txt": "a\n" } }, ["a"])
+    assert.equal(ordered[0]?.pushed, undefined, "origin has no lane/a")
+    const without = selectLanes(await readCandidates(main, dir, "dev"), { max: 10 })
+    assert.deepEqual(without.chosen, [])
+    assert.match(without.skipped.find((skip) => skip.lane === "a")?.reason ?? "", /has not passed lane gate --push \(lane batch --ungated takes it\)/u)
+    const run = await laneBatchVerb.run(contextAt(main), { ...flags, dir })
+    assert.equal(run.data.lanes.length, 0, "the verb without --ungated batches nothing")
+    assert.match(run.message, /no lane is ready to land \(1 skipped\)\n {2}a: .*lane batch --ungated takes it/u)
+    const withFlag = selectLanes(await readCandidates(main, dir, "dev"), { max: 10, ungated: true })
+    assert.deepEqual(withFlag.chosen.map((lane) => [lane.lane, lane.head]), [["a", gitIn(join(dir, "a"), "rev-parse", "HEAD")]], "collected at its local HEAD")
+    assert.deepEqual(withFlag.skipped, [])
+})
+
+void test("--ungated: three unpushed lanes, one red: the batch halves, the two green lanes land with their Landed-lane trailers and one version step, the red lane is not landed and its branch is untouched", async (t) => {
+    const changelog = (bullet: string): string => `# Changelog\n\n## 1.0.1\n\n- ${bullet}\n\n## 1.0.0\n\n- first\n`
+    const { origin, main, dir, start, ordered, log, land } = await readyLanes(t, {
+        a: { "a.txt": "a\n", "packages/x/package.json": manifest("1.0.1"), "packages/x/CHANGELOG.md": changelog("lane a") },
+        b: { "b.txt": "b\n", "packages/x/package.json": manifest("1.0.1"), "packages/x/CHANGELOG.md": changelog("lane b") },
+        c: { "bad.txt": "this lane fails its gate in any batch\n" },
+    }, ["a", "b", "c"])
+    assert.deepEqual(ordered.map((lane) => lane.pushed), [undefined, undefined, undefined], "no lane passed its own gate")
+    const redBefore = gitIn(main, "rev-parse", "lane/c")
+    const gated: string[] = []
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
+        gate: badFileGate(gated),
+        land,
+        cleanup: () => Promise.resolve({ removed: false, line: "kept: --keep given" }),
+    })
+    assert.deepEqual(gated.toSorted((left, right) => left.localeCompare(right)), ["batch-1", "batch-1-1", "batch-1-2"], "the whole batch, then its halves")
+    assert.deepEqual(data.lanes.map((lane) => `${lane.lane} ${lane.outcome}`), ["a landed", "b landed", "c red"])
+    assert.equal(data.lanes.find((lane) => lane.lane === "c")?.detail, "red: BAD", "the red lane carries the failing group's findings")
+    assert.deepEqual(log, ["sync devcheckout", "watch a,b"])
+    const dev = gitIn(origin, "rev-parse", "dev")
+    const merges = gitIn(origin, "rev-list", "--merges", `${start}..dev`).split("\n").filter((sha) => sha !== "")
+    assert.equal(merges.length, 2, "one merge commit per landed lane")
+    for (const name of ["a", "b"]) {
+        const lane = ordered.find((each) => each.lane === name)
+        const own = merges.find((sha) => gitIn(origin, "rev-parse", `${sha}^2`) === lane?.head)
+        assert.ok(own !== undefined, `lane ${name}'s local HEAD is merged`)
+        assert.match(gitIn(origin, "log", "-1", "--format=%B", own), new RegExp(`Landed-lane: ${name} [0-9a-f]{40}`, "u"))
+        const status = JSON.parse(readFileSync(join(landPaths(dir).status, `${name}.json`), "utf8")) as { state: string; sha: string; laneSha: string }
+        assert.deepEqual([status.state, status.sha, status.laneSha], ["landed", own, lane?.head], "marked landed as a gated lane is")
+    }
+    assert.equal((JSON.parse(gitIn(origin, "show", "dev:packages/x/package.json")) as { version: string }).version, "1.0.1", "one version step for the batch")
+    assert.equal(gitIn(origin, "show", "dev:packages/x/CHANGELOG.md").match(/^## 1\.0\.1$/gmu)?.length, 1)
+    assert.notEqual(captureGitSync(["cat-file", "-e", `${ordered[2]?.head ?? ""}^{commit}`], origin).exitCode, 0, `the red lane's commit never reached origin, so not dev ${dev.slice(0, 10)}`)
+    assert.equal(existsSync(join(landPaths(dir).status, "c.json")), false)
+    assert.equal(gitIn(main, "rev-parse", "lane/c"), redBefore, "the red lane's branch is untouched")
+    assert.equal(gitIn(join(dir, "c"), "status", "--porcelain"), "", "and its worktree clean")
+    assert.equal(gitIn(origin, "branch", "--list", "lane/c"), "", "and never pushed")
+    assert.equal(existsSync(landPaths(dir).devLock), false)
+})
+
+void test("--ungated never collects a lane with an uncommitted tracked change", async (t) => {
+    const { main, dir } = await readyLanes(t, { a: { "a.txt": "a\n" }, b: { "b.txt": "b\n" } }, ["a", "b"])
+    writeFileSync(join(dir, "b", "b.txt"), "b, edited and not committed\n")
+    const { chosen, skipped } = selectLanes(await readCandidates(main, dir, "dev"), { max: 10, ungated: true })
+    assert.deepEqual(chosen.map((lane) => lane.lane), ["a"])
+    assert.deepEqual(skipped, [{ lane: "b", reason: "tracked changes are not committed" }])
+    assert.deepEqual(selectLanes(await readCandidates(main, dir, "dev"), { only: ["b"], max: 10, ungated: true }).chosen, [], "not even when --lanes names it")
 })

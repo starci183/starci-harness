@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.274 - 2026-12-19
+
+- Added (h-lane-batch-ungated): `starci lane batch --ungated` (opt-in, owner 2026-12-19) also collects lanes that did not pass their own `lane gate --push`: committed, no uncommitted tracked change, not landed and ahead of the land branch, pushed or not. Integrate merges each lane's local HEAD; everything after Collect is unchanged (one batch gate at the full level, halving a red batch, one version step with `raisePins`, the moved-dev rebuild with `recheckMoved`, dropping a conflicting lane), so a landed lane has still been inside a green gate. A lane red alone is reported not landed with its findings, its branch untouched. Without the flag nothing changes, except that a lane skipped only for want of its own gate says `lane batch --ungated takes it`.
+
 ## 1.1.0-alpha.273 - 2026-12-19
 
 - Fixed (h-lane-batch-conflict-drop-one): `lane batch --push --land` no longer lands nothing when one lane of a green group conflicts with a dev that moved while it gated (h-batch-9: 5/5 green, one `index.md` conflict, nothing landed). The rebuild on the new dev drops only the conflicting lanes, each reported `conflict` with `LANE_LAND_CONFLICT` and its files, rebuilds the rest (each lane merged with its `Landed-lane` trailer, one version step through `raisePins`, contexts regenerated), runs `recheckMoved` and pushes, within `LAND_PUSH_TRIES`. When every lane conflicts nothing lands, as before.
