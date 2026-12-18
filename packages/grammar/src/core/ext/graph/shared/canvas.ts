@@ -336,7 +336,8 @@ const Canvas = (props: CanvasInput): ReactElement => {
         if (drag.length > 0) setLive((current) => ({ ...current, ...Object.fromEntries(drag) }))
     }
 
-    const frame = { className: "starci-graph", role: "region", "aria-label": label, ref: anchor }
+    const heightAttr = props.height === undefined || props.height === "frame" ? undefined : props.height
+    const frame = { className: "starci-graph", role: "region", "aria-label": label, "data-height": heightAttr, ref: anchor }
     const ready = placed?.key === key ? placed.layout : undefined
     // `height="content"`: the frame hugs the drawing at 100% (the fit insets round it), capped by the theme's most; the CSS keeps its 20rem least.
     const hugs = props.height === "content"
@@ -365,7 +366,7 @@ const Canvas = (props: CanvasInput): ReactElement => {
 
     return h(
         "div",
-        { ...frame, ...frameHeight, "data-height": hugs ? "content" : undefined, "data-editable": editable ? "true" : undefined, onKeyDown },
+        { ...frame, ...frameHeight, "data-editable": editable ? "true" : undefined, onKeyDown },
         h(
             "div",
             { className: "starci-graph-canvas", ...canvasHeight },
