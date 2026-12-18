@@ -1,6 +1,7 @@
 /*
  * Common anatomy for Eyebrow: a short topic pill above a heading, led by the brand accent dot.
- * Structure, geometry and ground wiring only: every colour resolves through HeroUI / Common tokens.
+ * Structure and geometry only: every colour resolves through HeroUI / Common semantic tokens,
+ * adapting automatically across light/dark modes and visual families.
  */
 @layer starci-grammar-common {
     .starci-core-eyebrow {
@@ -30,16 +31,6 @@
 
     .starci-core-eyebrow-label {
         min-inline-size: 0;
-    }
-
-    .starci-core-eyebrow[data-grammar-eyebrow-ground="brand"] {
-        border-color: color-mix(in oklab, var(--accent-soft) 40%, transparent);
-        background: transparent;
-        color: var(--accent-soft);
-    }
-
-    .starci-core-eyebrow[data-grammar-eyebrow-ground="brand"] .starci-core-eyebrow-dot {
-        background: var(--accent-soft);
     }
 
     @media (forced-colors: active) {

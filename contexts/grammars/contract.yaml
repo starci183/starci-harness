@@ -363,10 +363,9 @@ roles:
     renderers: [Eyebrow]
     vendorParity: []                              # no HeroUI part: a native pill kicker above a heading
     slots: ["children: LabelChild (plain text only)"]
-    variants:
-      ground: { values: [default, brand], chosenBy: "app from the place it sits: default on a page/surface ground, brand on a dark brand band", default: default }
+    variants: none
     sizes: none
-    states: [default, brand-ground, isLoading]
+    states: [default, isLoading]
     grammarMayChange: [pill border and ground paint, leading dot accent paint, radius from the theme token]
 
   - id: empty-state

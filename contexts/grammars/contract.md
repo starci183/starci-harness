@@ -351,8 +351,8 @@ announcement) and omits the default status glyph unless `leading` is supplied; p
 ### Eyebrow
 
 An `Eyebrow` (tier `leaf`) is a short topic or category pill standing above a heading, led by a brand accent dot. It takes plain text only
-(`LabelChild`), accepts no `className`, `style`, or look props, switches its ink and dot by the fact `ground` (`"default"` on a page or
-surface ground, `"brand"` on a dark brand band), and honours `isLoading` via `withRegionLoading`.
+(`LabelChild`), accepts no `className`, `style`, or look props, paints through HeroUI/Common semantic tokens (`--border`, `--background`,
+`--foreground`, `--accent`) across light and dark modes, and honours `isLoading` via `withRegionLoading`.
 
 ### Quote
 

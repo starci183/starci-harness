@@ -4,7 +4,7 @@ export { GrammarRoot, type GrammarRootProps } from "../core/frame/GrammarRoot/in
 export { EntryFrame, type EntryFrameProps } from "../core/frame/EntryFrame/index.js"
 export { AgentName, type AgentNameProps } from "../core/leaf/AgentName/index.js"
 export { Badge, type BadgeProps, type BadgeTone } from "../core/leaf/Badge/index.js"
-export { Eyebrow, type EyebrowGround, type EyebrowProps } from "../core/leaf/Eyebrow/index.js"
+export { Eyebrow, type EyebrowProps } from "../core/leaf/Eyebrow/index.js"
 export { Button, type ButtonLook, type ButtonProps, type ButtonSize, type ButtonTone, type ButtonType, type ButtonVariant } from "../core/leaf/Button/index.js"
 export type { SurfaceHeadingLevel } from "../core/leaf/Label/index.js"
 export { Section, type SectionHeadingLevel, type SectionHeadProps, type SectionProps, type SectionRow } from "../core/frame/Section/index.js"

@@ -12,24 +12,13 @@ const meta: Meta = { title: 'Content/Eyebrow and Callout', parameters: { layout:
 export default meta;
 type Story = StoryObj;
 
-/** Eyebrow pill on default ground, on a brand band, with long text, loading shimmer, and beside a Heading. */
+/** Eyebrow pill with short/long real labels, loading shimmer, and composed beside a Heading inside a SurfaceCard. */
 export const EyebrowStates: Story = {
   render: () => (
     <Matrix maxWidth={640}>
-      <State label="Default ground (short and long real labels)">
+      <State label="Short and long real labels">
         <G.Eyebrow>Product updates</G.Eyebrow>
         <G.Eyebrow>Giải pháp điều phối tự động cho đội ngũ vận hành</G.Eyebrow>
-      </State>
-      <State label="Brand ground (dark accent band)" direction="column">
-        <div
-          style={{
-            padding: 'var(--grammar-inset-open)',
-            borderRadius: 'var(--grammar-radius-surface)',
-            background: 'var(--accent)',
-          }}
-        >
-          <G.Eyebrow ground="brand">Built for operations teams</G.Eyebrow>
-        </div>
       </State>
       <State label="isLoading: skeleton parity keeps pill geometry">
         <G.Eyebrow isLoading>Product updates</G.Eyebrow>
@@ -49,11 +38,8 @@ export const EyebrowStates: Story = {
   ),
   play: async ({ canvasElement }) => {
     const eyebrows = canvasElement.querySelectorAll<HTMLElement>('[data-component="Eyebrow"]');
-    expect(eyebrows.length).toBeGreaterThanOrEqual(4);
+    expect(eyebrows.length).toBeGreaterThanOrEqual(3);
     expect(eyebrows[0]?.getAttribute('data-tier')).toBe('leaf');
-    expect(eyebrows[0]?.getAttribute('data-grammar-eyebrow-ground')).toBe('default');
-    const brandEyebrow = canvasElement.querySelector<HTMLElement>('[data-grammar-eyebrow-ground="brand"]');
-    expect(brandEyebrow).not.toBeNull();
   },
 };
 
