@@ -104,7 +104,7 @@ overlay; a collection (a list, a table, facts, figures, disclosures, a choice) i
 host an object card with the same look, so the card has one depth and no nested edge exists. Its body is a
 compiler-checked `kind`: `body` (the default, the object's free content), `spotlight` (a featured showcase object with open inset
 `--grammar-inset-open`, `--grammar-radius-overlay` corners and an optional full-bleed `media` half on wide viewports) and `tile`.
-Both `body` and `spotlight` accept `groundTone` (`accent`, `success`, `info`, `warning`, `danger` in their soft pairs, or `secondary`
+Both `body` and `spotlight` accept `groundTone` (`accent`, `success`, `info`, `warning`, `danger` in their soft pairs, or `neutral`
 on `--surface-secondary`), matching `tile`. `wholeAction` exists only where the card
 holds no inner control. A `body` card takes one `actions` band at its foot, under a `--separator` hairline, for the object's
 commands (approve and decline, reconnect, choose); `Tabs`, `SearchField` and `Divider` there throw in development

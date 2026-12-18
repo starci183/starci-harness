@@ -36,7 +36,7 @@ const shortNoteSource = `
 Đã đồng bộ bảng giá mới lúc 09:15. Nếu khách hỏi gói **Scale**, gửi kèm bảng so sánh quyền lợi và lịch hẹn trao đổi 15 phút.
 `;
 
-/** Spotlight cards: brand accent ground, quiet secondary ground, split with full-bleed media, and body card with groundTone. */
+/** Spotlight cards: brand accent ground, quiet neutral ground, split with full-bleed media, and body card with groundTone. */
 export const SpotlightAndGroundToneCards: Story = {
   render: () => (
     <Matrix>
@@ -86,7 +86,7 @@ export const SpotlightAndGroundToneCards: Story = {
         </div>
       </State>
 
-      <State label="Body cards with soft groundTone (secondary & accent comparison)" direction="column">
+      <State label="Body cards with soft groundTone (neutral & accent comparison)" direction="column">
         <div style={{ maxWidth: '48rem' }}>
           <G.Grid kind="cards" columns={2}>
             <G.SurfaceCard groundTone="accent" height="fill">
@@ -95,7 +95,7 @@ export const SpotlightAndGroundToneCards: Story = {
                 <G.Text role="body">Cần tự động hoá các bước lặp lại nhưng vẫn giữ quyền phê duyệt rõ ràng trước khi gửi cho khách hàng.</G.Text>
               </G.Stack>
             </G.SurfaceCard>
-            <G.SurfaceCard groundTone="secondary" height="fill">
+            <G.SurfaceCard groundTone="neutral" height="fill">
               <G.Stack gap="row">
                 <G.Heading level={3} scale="title">Chưa phù hợp nếu bạn chỉ cần</G.Heading>
                 <G.Text role="body">Một công cụ ghi chú cá nhân đơn lẻ không có phân quyền hay bàn giao giữa nhiều thành viên.</G.Text>
@@ -107,7 +107,7 @@ export const SpotlightAndGroundToneCards: Story = {
 
       <State label="Spotlight card loading state (skeleton parity)" direction="column">
         <div style={{ maxWidth: '38rem' }}>
-          <G.SurfaceCard kind="spotlight" groundTone="secondary" isLoading>
+          <G.SurfaceCard kind="spotlight" groundTone="neutral" isLoading>
             <G.Stack gap="row">
               <G.Heading level={3} scale="title">Đang tải nội dung nổi bật</G.Heading>
               <G.Text role="body">Mô tả ngắn của thẻ nổi bật giữ nguyên khung kích thước trong khi dữ liệu đang tải.</G.Text>

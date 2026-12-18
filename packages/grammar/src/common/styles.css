@@ -1799,7 +1799,7 @@
     .starci-core-surface[data-grammar-surface-ground="info"] { --starci-core-ground: var(--info-soft); --starci-core-ground-ink: var(--info-soft-foreground); }
     .starci-core-surface[data-grammar-surface-ground="warning"] { --starci-core-ground: var(--warning-soft); --starci-core-ground-ink: var(--warning-soft-foreground); }
     .starci-core-surface[data-grammar-surface-ground="danger"] { --starci-core-ground: var(--danger-soft); --starci-core-ground-ink: var(--danger-soft-foreground); }
-    .starci-core-surface[data-grammar-surface-ground="secondary"] { --starci-core-ground: var(--surface-secondary); --starci-core-ground-ink: var(--foreground); }
+    .starci-core-surface[data-grammar-surface-ground="neutral"] { --starci-core-ground: var(--surface-secondary); --starci-core-ground-ink: var(--foreground); }
     .starci-core-surface[data-grammar-surface-ground] { background: var(--starci-core-ground); color: var(--starci-core-ground-ink); }
     .starci-core-surface[data-grammar-surface-ground] :is(.starci-core-label, .starci-core-tile-byline, .starci-core-tile-description, .starci-core-tile-figure) { color: inherit; }
 

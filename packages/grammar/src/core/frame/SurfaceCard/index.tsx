@@ -41,8 +41,8 @@ type Head = Omit<CardHead, "label" | "ariaLabel">
 /** The tone of a card's edge: every Grammar tone, each with its standard `--<tone>-border` token (the one tone-edge rule, `toneEdge.ts`). */
 export type SurfaceCardTone = ToneEdge
 
-/** Soft ground of a body or spotlight card: a Grammar tone's soft pair (`--<tone>-soft` / `--<tone>-soft-foreground`), or `"secondary"` (`--surface-secondary`). */
-export type SurfaceCardGroundTone = TileGroundTone | "secondary"
+/** Soft ground of a body or spotlight card: a Grammar tone's soft pair (`--<tone>-soft` / `--<tone>-soft-foreground`), or `"neutral"` (`--surface-secondary`). */
+export type SurfaceCardGroundTone = TileGroundTone | "neutral"
 
 /** The tone of a highlighted card's travelling streak (`isHighlight`): danger or warning only; any other `tone` draws the danger streak. */
 export type SurfaceCardHighlightTone = "danger" | "warning"
@@ -91,8 +91,8 @@ type BodyCard = Shell & OptionallyNamed & Head & {
     readonly kind?: "body"
     readonly children: ReactNode
     /**
-     * Soft ground for a panel on a tinted or secondary surface (`accent`, `success`, `info`, `warning`, `danger`, or `secondary`).
-     * Uses `--<tone>-soft` / `--<tone>-soft-foreground` (or `--surface-secondary` for `secondary`).
+     * Soft ground for a panel on a tinted or neutral surface (`accent`, `success`, `info`, `warning`, `danger`, or `neutral`).
+     * Uses `--<tone>-soft` / `--<tone>-soft-foreground` (or `--surface-secondary` for `neutral`).
      */
     readonly groundTone?: SurfaceCardGroundTone
     /**
