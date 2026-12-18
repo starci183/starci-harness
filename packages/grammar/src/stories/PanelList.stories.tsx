@@ -66,13 +66,15 @@ export const ScrollingIdentityColumns: Story = {
         <G.SurfaceCard ariaLabel="Conversation identities">
             <G.Heading level={2}>Conversation identities</G.Heading>
             <G.SearchField label="Find a conversation" />
-            <G.NavLandmark label="Conversation list" layout="scrolling" style={{ maxHeight: "8rem", overflowY: "auto", alignItems: "start" }}>
+            <div style={{ maxHeight: "8rem", overflowY: "auto", alignItems: "start" }}>
+            <G.NavLandmark label="Conversation list" layout="scrolling">
                 <G.ListBox label="Conversations" descriptionLines={1} inset="panel" defaultSelectedIds={["group"]} items={[
                     { id: "group", label: "Design team", description: "A 40px group identity", leading: <G.AvatarGroup label="Design team" layout="grid" items={[{ id: "mina", name: "Mina Nguyen" }, { id: "alex", name: "Alex Tran" }, { id: "kim", name: "Kim Le" }, { id: "robin", name: "Robin Park" }]} overflowLabel={(count) => `${count} more members`} /> },
                     { id: "person", label: "Mina Nguyen", description: "A smaller avatar in the same column", leading: <G.Avatar name="Mina Nguyen" size="md" /> },
                     { id: "icon", label: "Pinned conversations", description: "A glyph in the same column", leading: <G.Icon source={GroupGlyph} usage="control" /> },
                 ]} />
             </G.NavLandmark>
+            </div>
         </G.SurfaceCard>
     ),
 }
@@ -94,7 +96,8 @@ export const LeadingSlotSizes: Story = {
 /** A row's description is one line: the same preview defaults to one line and can opt into two or three. */
 export const PreviewLinesAndUnread: Story = {
     render: () => (
-        <G.NavLandmark label="Preview line limits" layout="scrolling" style={{ width: "20rem", maxWidth: "100%" }}>
+        <div style={{ width: "20rem", maxWidth: "100%" }}>
+        <G.NavLandmark label="Preview line limits" layout="scrolling">
             <G.ListBox label="Conversation previews" descriptionLines={1} defaultSelectedIds={["unread"]} items={[
                 { id: "read", label: "Read conversation with a long title that ends in an ellipsis", description: "Mina: Review the project notes and shared decisions before the meeting tomorrow morning. This preview keeps its full accessible text." },
                 { id: "unread", label: "Unread conversation", emphasis: "unread", description: "Alex: Review the project notes and shared decisions before the meeting tomorrow morning. This preview keeps its full accessible text.", trailing: <G.Badge tone="danger">5+</G.Badge> },
@@ -103,6 +106,7 @@ export const PreviewLinesAndUnread: Story = {
                 { id: "three", label: "Three-line preview", descriptionLines: 3, description: "Three lines are the largest preview. Review the project notes and shared decisions before the meeting tomorrow morning. Additional text stays in the accessible description while the visible preview ends in an ellipsis." },
             ]} />
         </G.NavLandmark>
+        </div>
     ),
 }
 

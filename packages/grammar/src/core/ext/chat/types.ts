@@ -87,5 +87,4 @@ export interface AiChatThreadProps {
     composerHint?: string
     /** The composer is read-only (the session is closed). */
     disabled?: boolean
-    className?: string
 }

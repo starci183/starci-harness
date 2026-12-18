@@ -5,6 +5,10 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.65.0 - 2026-12-18
 
 - Moved the Button pill border-radius rule from `core/styles.css` into `common/styles.css` (Decision 3), deleted 5 dead CSS variables in `core/styles.css`, fixed `ramps.css` corner comments and `core/ext/markdown/styles.css` header drift, and updated `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE` to `--info-soft` / `--info-soft-foreground` (Decision 2) alongside the README accent-vs-meaning tones section.
+## 0.64.82 - 2026-12-18
+
+- Removed public `className` from `PlainPressable` and `@starci/grammar/core/ext/chat` (`AiChatThread` and chat types), replacing internal look hooks with closed named props.
+- Closed the `style` and raw-attribute escape hole on frame components (`GrammarRoot`, `PaneGrid`, `PageContainer`, `NavLandmark`, `HorizontalScrollRegion`, `VerticalScrollRegion`, and `TopBar`): replaced `ComponentPropsWithoutRef<"div">` spreads with explicit prop contracts and spread Grammar stamps (`data-component`, `data-grammar-*`) after caller props.
 
 ## 0.64.81 - 2026-12-18
 

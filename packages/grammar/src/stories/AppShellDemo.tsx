@@ -57,7 +57,7 @@ export const AppShellDemo = ({ initialCollapsed, initialDrawerOpen = false, init
     navigationDrawer: { title: 'Navigation', openLabel: 'Open navigation', closeLabel: 'Close navigation', source: EllipsisGlyph, isOpen: drawerOpen, onOpenChange: setDrawerOpen, content: drawerContent },
   };
 
-  return <G.GrammarRoot {...scope} data-contract="FE-APP-SHELL-1 FE-APP-SHELL-2 FE-APP-SHELL-3 FE-APP-SHELL-4 FE-APP-SHELL-5 FE-APP-SHELL-6">
+  return <div data-contract="FE-APP-SHELL-1 FE-APP-SHELL-2 FE-APP-SHELL-3 FE-APP-SHELL-4 FE-APP-SHELL-5 FE-APP-SHELL-6"><G.GrammarRoot {...scope}>
     <G.WorkspaceShell
       viewport="fixed"
       header={<div className="app-shell-story-navbar">
@@ -81,5 +81,5 @@ export const AppShellDemo = ({ initialCollapsed, initialDrawerOpen = false, init
       primary={<G.Page header={{ title: 'Conversations', description: 'The sidebar and the page scroll independently. Collapse the sidebar, hover or focus an icon, and inspect its unread count.', actions: <G.Button variant="primary">Create conversation</G.Button> }}><div className="app-shell-story-content"><G.SurfaceCard label="Latest activity"><G.Text>Page actions stay with the page heading.</G.Text></G.SurfaceCard></div></G.Page>}
     />
     <G.Dialog title="Search workspace" closeLabel="Close search" isOpen={searchOpen} onOpenChange={setSearchOpen}><G.SearchField label="Search" isLabelHidden placeholder="Search conversations" autoFocus /></G.Dialog>
-  </G.GrammarRoot>;
+  </G.GrammarRoot></div>;
 };

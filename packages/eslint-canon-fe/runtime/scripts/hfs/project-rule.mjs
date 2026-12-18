@@ -7,7 +7,7 @@
 // fixture can hand the registered rule a manifest with a gap (two slots of equal specificity) that the shipped manifest, guarded by its specs, never has.
 // Both lint canons ship a byte copy of this file in runtime/ and build their rules with it.
 import path from 'node:path';
-import { projectGraph } from './project-graph.mjs';
+import { appScopeOf, projectGraph } from './project-graph.mjs';
 import { posixPath } from '@starci/hfs/runtime/scripts/lib/path-key.mjs';
 import { belongsTo, codeOf } from '@starci/hfs/runtime/scripts/hfs/architecture/surface.mjs';
 
@@ -24,7 +24,7 @@ export const projectRule = ({ enforcer, runtimeRoot, hfsOf }) => {
       const hfs = hfsOf(context);
       const rel = posixPath(path.relative(hfs.repoRoot, context.filename));
       if (rel.startsWith('@starci/hfs/runtime/scripts')) return {};
-      const { byFile } = projectGraph({ repoRoot: hfs.repoRoot, runtimeRoot: context.settings?.starci?.injectedRuntimeRoot ?? runtimeRoot, injectedTypeScript: context.settings?.starci?.injectedTypeScript?.() });
+      const { byFile } = projectGraph({ repoRoot: hfs.repoRoot, runtimeRoot: context.settings?.starci?.injectedRuntimeRoot ?? runtimeRoot, injectedTypeScript: context.settings?.starci?.injectedTypeScript?.(), scope: appScopeOf(rel) });
       const mine = (byFile.get(rel) ?? []).filter((finding) => belongsTo(enforcer, finding));
       return {
         Program(node) {

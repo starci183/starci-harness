@@ -37,6 +37,7 @@ import { recommended as skeletonStatesRecommended, rules as skeletonStatesRules 
 import { recommended as lintEscapeRecommended, rules as lintEscapeRules } from "./lint-escape-hatch.ts"
 import { recommended as namingRecommended, rules as namingRules } from "./naming.ts"
 import { recommended as nativeControlsRecommended, rules as nativeControlsRules } from "./native-controls.ts"
+import { recommended as noAppInlineStyleRecommended, rules as noAppInlineStyleRules } from "./no-app-inline-style.ts"
 import { recommended as nextConventionsRecommended, rules as nextConventionsRules } from "./next-conventions.ts"
 import { recommended as propsRecommended, rules as propsRules } from "./props-and-slots.ts"
 import { recommended as servedLocaleRecommended, rules as servedLocaleRules } from "./served-locale.ts"
@@ -105,6 +106,7 @@ const CONTRIBUTIONS: Contribution[] = [
   { law: "lint-escape-hatch", rules: lintEscapeRules, recommended: lintEscapeRecommended },
   { law: "naming", rules: namingRules, recommended: namingRecommended },
   { law: "native-controls", rules: exemptFragmentRules(nativeControlsRules), recommended: nativeControlsRecommended },
+  { law: "no-app-inline-style", rules: noAppInlineStyleRules, recommended: noAppInlineStyleRecommended },
   { law: "next-conventions", rules: nextConventionsRules, recommended: nextConventionsRecommended },
   { law: "props-and-slots", rules: propsRules, recommended: propsRecommended },
   { law: "served-locale", rules: servedLocaleRules, recommended: servedLocaleRecommended },
