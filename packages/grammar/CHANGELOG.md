@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Retired `ToastStack` / `stackToast` / `TOAST_STACK_TIMEOUT` into `Toaster` / `toastQueue` with optional `meta?: string` on `ToastOptions` (`M02`).
+- Retired `ProgressCircle` into `Progress` with optional `isIndeterminate?: boolean` (`M03`).
+
 ## 0.64.98 - 2026-12-18
 
 - Converged `@starci/grammar/core/ext/graph` diagram chips, legend tones, and agent avatars onto core `IconTile`, `StatusDotMark`, and `Avatar` (`A14-01`).
@@ -88,10 +93,6 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.83 - 2026-12-18
 
 - Moved the Button pill border-radius rule from `core/styles.css` into `common/styles.css` (Decision 3), deleted 5 dead CSS variables in `core/styles.css`, fixed `ramps.css` corner comments and `core/ext/markdown/styles.css` header drift, and updated `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE` to `--info-soft` / `--info-soft-foreground` (Decision 2) alongside the README accent-vs-meaning tones section.
-## 0.65.0 - 2026-12-18
-
-- Retired `ToastStack` / `stackToast` / `TOAST_STACK_TIMEOUT` into `Toaster` / `toastQueue` with optional `meta?: string` on `ToastOptions` (`M02`).
-- Retired `ProgressCircle` into `Progress` with optional `isIndeterminate?: boolean` (`M03`).
 
 ## 0.64.85 - 2026-12-18
 
@@ -102,6 +103,9 @@ Versioned history starts at beta; earlier history is in git.
 - Added `Tabs` `advance` fact prop with automatic progress indicator.
 
 - Added `ProductFrame` frame component for product screenshots and embedded live demos.
+## 0.64.83 - 2026-12-18
+
+- Moved the Button pill border-radius rule from `core/styles.css` into `common/styles.css` (Decision 3), deleted 5 dead CSS variables in `core/styles.css`, fixed `ramps.css` corner comments and `core/ext/markdown/styles.css` header drift, and updated `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE` to `--info-soft` / `--info-soft-foreground` (Decision 2) alongside the README accent-vs-meaning tones section.
 
 ## 0.64.82 - 2026-12-18
 
