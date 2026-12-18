@@ -20,7 +20,7 @@ the whole file and reads a section when it needs it: `starci contexts anchor <an
     - CTA-2 Command or destination · `CTA-2` · 1 KB — Consequence picks the element: going to an address is an anchor (`href`), changing state is a button with a real handler.
     - CTA-3 Disabled, pending and skeleton are three conditions · `CTA-3` · 1 KB — This is the one statement of this distinction; other rules cite it.
     - CTA-6 Four looks · `CTA-6` · 2 KB — A Button has four looks, one prop: `variant` is `primary` (solid, the one main action of the card or region), `border` (an outline, every other action; the default), `danger` (a ...
-    - CTA-1 One primary per view · `CTA-1` · 1 KB — A view (a page, or an open modal overlay; the page behind a modal is inert) has exactly one `variant="primary"` (the commit).
+    - CTA-1 One primary per view · `CTA-1` · 2 KB — A view (a page, or an open modal overlay; the page behind a modal is inert) has exactly one `variant="primary"` (the commit).
     - CTA-4 Destructive needs its own authority · `CTA-4` · 1 KB — Destructive is `variant="danger"`, at the entry and at the confirm, which stands inside an `AlertDialog` that holds no primary and puts initial focus on its `border` cancel.
     - CTA-5 Group order · `CTA-5` · 1 KB — A decision group runs **way out, alternative, primary**: the `border` way out first, the primary last, as separate buttons at the inline gap (GAP-2).
   - 3. Accent · `contexts/ui/composition.md#3-accent` · 1 KB — Accent is an allocation, not a paint.
@@ -61,7 +61,7 @@ the whole file and reads a section when it needs it: `starci contexts anchor <an
     - RESPONSIVE-4 Pressure that is not width · `RESPONSIVE-4` · 1 KB — Zoom, text scaling, translation growth, the virtual keyboard and safe areas recompose the layout; no fixed text height carries them.
   - 8. Taste · `contexts/ui/composition.md#8-taste` · 1 KB
     - DISCIPLINE-1 Reduce before adding · `DISCIPLINE-1` · 1 KB — Every element names its job for the page's one job; an element with no job is removed, not made quieter.
-    - DISCIPLINE-2 Numbers are the heroes of an overview · `DISCIPLINE-2` · 1 KB — Each lead figure is the largest text in its cell, at the leading-value rank in the default tone; its label is smaller and muted; its unit is lighter than the value; figures ...
+    - DISCIPLINE-2 Numbers are the heroes of an overview · `DISCIPLINE-2` · 1 KB — Each lead figure is the largest text in its cell, at the leading-value rank in the default tone; its label is smaller and muted; its unit is lighter than the value (a figure ...
     - DISCIPLINE-3 One signature moment per page · `DISCIPLINE-3` · 1 KB — The spec names the page's one signature moment: the brand art band where the brand record allows its mascot on this surface, otherwise one declared motif, otherwise none.
     - DISCIPLINE-4 Generated images carry their provenance and show no real person or brand · `DISCIPLINE-4` · 1 KB — An AI-generated image lives in the app's statics folder (`statics/` at the repository root, project/statics.md) with a sibling `<name>.prompt.yaml` holding `prompt`, `model`, ...
   - 9. Coverage · `contexts/ui/composition.md#9-coverage` · 1 KB

@@ -97,7 +97,10 @@ depends on where the Button sits ([../grammars/contract.md](../grammars/contract
 
 ### CTA-1 One primary per view
 A view (a page, or an open modal overlay; the page behind a modal is inert) has exactly one `variant="primary"` (the commit). It is the
-next step of the page's one job. Every other next step on that view is `border`. While a collection is empty, its
+next step of the page's one job. Every other next step on that view is `border`. A collection item holds no primary, except the one
+lead item a set of peers recommends (the lead path, the popular plan, drawn `emphasis="accent"`): it may hold the view's primary when
+its guard picks ONE item (its `key` or index equal to a value chosen outside the items, never a flag each item carries; lint
+`no-commit-in-collection-item`, CTA-6b). While a collection is empty, its
 `EmptyNotice` owns the command as the primary and the header omits it; once content exists the header owns it.
 Equal-consequence peers get no commit at all: no paint breaks a tie. A landing may repeat its one conversion
 command once, never in the same viewport (`budgets.commitPerView`).
@@ -242,7 +245,9 @@ peers is rows, a `Section kind="list"` or a table; recognising and opening a pee
 stand in a `Grid kind="cards"`. Equal labelled cards that each repeat a heading are neither. A surface never stands inside
 another surface. Measure: lint `card-is-object` in `@starci/eslint-grammar-common` refuses a `body` card whose only content,
 through layout wrappers, is a collection, a form or a placeholder (a `DataTable`, a `Section kind="list"`, a `DescriptionList`,
-a `DisclosureList`, a `Form`, a `Fieldset` or fields, an `EmptyNotice`, a chart), and passes `measure="formCompact"`. See
+a `DisclosureList`, a `Form`, a `Fieldset` or fields, an `EmptyNotice`, a chart), and passes `measure="formCompact"` and, on the
+public site only, the request form that sends (a contact, sign-up or quote request: a `Form` holding a `Button type="submit"`), which
+is the object the visitor sends (CARD-OBJECT case-2). See
 [components/card.md](components/card.md).
 
 ### COLLECTION-4 A collection stands flat in a Section
@@ -399,7 +404,8 @@ inline build.
 
 ### DISCIPLINE-2 Numbers are the heroes of an overview
 Each lead figure is the largest text in its cell, at the leading-value rank in the default tone; its label is
-smaller and muted; its unit is lighter than the value; figures compared across cells or updated in place use
+smaller and muted; its unit is lighter than the value (a figure cell's `unit`, or `Text role="figure" unit="/tháng"` for a
+figure standing alone, such as a plan's price); figures compared across cells or updated in place use
 tabular numerals (`Text tabular`). A figure never takes a status colour. A row of key figures is a `Section
 kind="figures"`, the flat figures (no tile, no ground, no line, whitespace between), at most `budgets.ribbonCells` cells, never a bordered card.
 Type counts: `type.region`, `type.view`. Proof: TASTE-6.

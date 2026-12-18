@@ -239,7 +239,8 @@ weights):
 - **FONT-8 One line, one size.** Words that stand side by side on one line share one size step: 14 (`md`, and `sm`, which is
   the same step), 12 (`xs`) or a display size (`figure`). A chip or `Badge` beside the words is below the ramp and exempt.
   Lint: `starci-grammar/same-line-size` (no mixed `Text` steps among the direct children of one `Cluster`; `sm` next to `md`
-  is valid, `xs` next to `md` is a finding). Measure: `check:type`.
+  is valid, `xs` next to `md` is a finding). A figure's lighter unit (a price's "/tháng") is not a second size on the line: it is
+  the figure's own `Text unit` (DISCIPLINE-2), and `unit` is for the `figure` and `display.figure` roles only. Measure: `check:type`.
 - **FONT-9 A table cell and a list row are read in a column of equals.** Their text is 14 only (primary 14 / 500, secondary 14
   muted) and 12 for a small name; a larger `Text` (`figure`), a `Heading` or an `h1`-`h6` there is a heading drawn
   in a list. The `DataTable` header is 14 / 500 muted, cells 14 / 400, the row header 14 / 500. Lint:

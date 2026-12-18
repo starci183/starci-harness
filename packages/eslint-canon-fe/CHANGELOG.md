@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.17 - 2026-12-18
+
+- `no-commit-in-collection-item` (CTA-6b, the lead item): one item of a `.map` may hold the view's one primary when every way to it is guarded so that ONE item is picked: the callback's index equal to a value that does not read the item (`index === 1`, `index === actions.length - 1`), or the item's React `key` expression equal to such a value (`key={path.number}` with `path.number === lead`). A flag every item may carry (`row.isLead`), all-but-one (`index === 0 ? "border" : "primary"`), a value read from the item or derived inside the callback, an `||` of guards, a Grammar item (`ListRow`, `ListBox.Item`, `GridList.Item`, `Table.Row`) and a `DataTable` `renderCell` stay refused. `single-commit-per-render` is unchanged and still counts the lead's primary. Rule id and level unchanged.
+
 ## 9.22.16 - 2026-12-17
 
 - The canon now consumes the base instead of owning it: the shared readers (`lib/ast`, `bindings`, `scope`, `hfs`, `hfs-view`, `owner-source`, `root-page`, `page-body`, `fe-stack`, `class-text`, `typed-class-values`, `drawing-scope`, `rule`, `eslint-boundary`, `path`), the lint scope (`SOURCE_FILES`, `linterOptions`, `scopeToPackages`, `PACKAGE_*`) and the Fragment region detection (`lib/fragment`) moved to `@starci/eslint-grammar-common` 0.64.1, which this package now peers (`~0.64.0`). `@starci/eslint-canon-fe/lib/*.mjs` keeps every name as a re-export, so no consumer changes. `lib/package-root` keeps `PACKAGE_ROOT` and `OWN_RUNTIME_ROOT`; `RUNTIME_ROOT` is Common's. No rule, level or id changed.

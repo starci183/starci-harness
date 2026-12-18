@@ -10,6 +10,10 @@ import { cardIsObject, recommended, rules } from "./card-is-object.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Runs/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
+const SITE_BLOCK = at("apps/web/src/components/blocks/SiteContact/component.tsx")
+const SITE_LEAF = at("packages/app-ui/src/leaves/SiteCompanyForm/index.tsx")
+const CONSOLE_LEAF = at("packages/app-ui/src/leaves/ProfileForm/index.tsx")
+const REQUEST = "<SurfaceCard><Form label=\"Contact\"><Stack gap=\"section\">{fields.map((f) => <Input key={f} label={f} />)}<Button variant=\"primary\" type=\"submit\">Send</Button></Stack></Form></SurfaceCard>"
 const IMPORTS = "import * as G from \"@starci/grammar/core\"\nimport { SurfaceCard, DataTable, ListBox, DisclosureList, Accordion, Timeline, BarChart, Sparkline, ProportionBar, MermaidDiagram, Section, Stack, Cluster, Grid, Text, Button, DescriptionList, Meter, Form, Fieldset, Input, Textarea, Select, ComboBox, SearchField, NumberField, RadioGroup, CheckboxGroup, EmptyNotice, Markdown, MarkdownArticle, Avatar } from \"@starci/grammar/core\"\n"
 const code = (body: string): string => `${IMPORTS}export const A = () => ${body}`
 const refused = { messageId: "collection" }
@@ -46,6 +50,10 @@ test("CARD-OBJECT: a card whose only content is a collection, a form or a placeh
       // not the Grammar's SurfaceCard or table
       { filename: BLOCK, code: "import { SurfaceCard } from \"./mine\"\nimport { DataTable } from \"@starci/grammar/core\"\nexport const A = () => <SurfaceCard><DataTable columns={c} rows={r} /></SurfaceCard>" },
       { filename: BLOCK, code: "import { SurfaceCard } from \"@starci/grammar/core\"\nimport { DataTable } from \"./mine\"\nexport const A = () => <SurfaceCard label=\"R\"><DataTable /></SurfaceCard>" },
+      // CARD-OBJECT case-2: the public site's request form that sends (a contact, sign-up or quote request) is one object
+      { filename: SITE_BLOCK, code: code(REQUEST) },
+      { filename: SITE_LEAF, code: code(REQUEST) },
+      { filename: SITE_LEAF, code: code("<SurfaceCard><Form action=\"/api/lead\"><Input label=\"Email\" />{open ? <Button type=\"submit\">Send</Button> : null}</Form></SurfaceCard>") },
       // a script is not product source
       { filename: SCRIPT, code: code("<SurfaceCard label=\"Runs\"><DataTable columns={c} rows={r} /></SurfaceCard>") },
     ],
@@ -89,6 +97,14 @@ test("CARD-OBJECT: a card whose only content is a collection, a form or a placeh
       { filename: BLOCK, code: code("<SurfaceCard label=\"Runs\">{ready && <DataTable columns={c} rows={r} />}</SurfaceCard>"), errors: [refused] },
       { filename: BLOCK, code: code("<SurfaceCard label=\"Runs\" labelEnd={<Button>Add</Button>}><BarChart data={d} /></SurfaceCard>"), errors: [refused] },
       { filename: BLOCK, code: code("<SurfaceCard label=\"Runs\" actions={<Button>Add</Button>}><DataTable columns={c} rows={r} /></SurfaceCard>"), errors: [refused] },
+      // CARD-OBJECT case-2 is the site's request only: the console's form, a site form that sends nothing, a lone field, a fieldset and a collection stay refused
+      { filename: BLOCK, code: code(REQUEST), errors: [refused] },
+      { filename: CONSOLE_LEAF, code: code(REQUEST), errors: [refused] },
+      { filename: SITE_LEAF, code: code("<SurfaceCard><Form label=\"Filter\"><Input label=\"Name\" /><Button>Apply</Button></Form></SurfaceCard>"), errors: [refused] },
+      { filename: SITE_LEAF, code: code("<SurfaceCard><SearchField label=\"Search\" /></SurfaceCard>"), errors: [refused] },
+      { filename: SITE_LEAF, code: code("<SurfaceCard><Fieldset legend=\"Name\"><Input label=\"Name\" /><Button type=\"submit\">Send</Button></Fieldset></SurfaceCard>"), errors: [refused] },
+      { filename: SITE_BLOCK, code: code("<SurfaceCard label=\"Plans\"><DataTable columns={c} rows={r} /></SurfaceCard>"), errors: [refused] },
+      { filename: SITE_BLOCK, code: code("<SurfaceCard><Section title=\"Contact\"><Form><Input label=\"Email\" /><Button type=\"submit\">Send</Button></Form></Section></SurfaceCard>"), errors: [refused] },
       // a form card that is not the compact sign-in measure
       { filename: BLOCK, code: code("<SurfaceCard measure=\"narrow\" label=\"Profile\"><Form onSubmit={s}><Input label=\"Name\" /></Form></SurfaceCard>"), errors: [refused] },
     ],
