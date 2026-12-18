@@ -109,8 +109,7 @@ for (const project of config.projects) {
 }
 module.exports = config
 `)
-        const run = await withHeavySlot("test", `esm-dist: ${manifest.name} through jest`, be, {}, (held) =>
-            captureTool(process.execPath, [join(preset, "node_modules", "jest", "bin", "jest.js"), "--selectProjects", "unit", "--ci", "--runInBand", "--cacheDirectory", join(scratch, ".jest-cache")], be, held.options))
+        const run = await withHeavySlot("test", `esm-dist: ${manifest.name} through jest`, be, {}, (held) => captureTool(process.execPath, [join(preset, "node_modules", "jest", "bin", "jest.js"), "--selectProjects", "unit", "--ci", "--runInBand", "--cacheDirectory", join(scratch, ".jest-cache")], be, held.options))
         return { ok: run.exitCode === 0, output: tail(run.stdout, run.stderr) }
     } finally {
         rmSync(scratch, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 })
