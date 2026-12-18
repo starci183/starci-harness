@@ -155,7 +155,7 @@ export const DropzoneView = ({ phase, labels, target, acceptedTypes, limits, dra
 /** The zone and its rows as Skeletons, at the ready box: the first read has nothing to show yet, or react-dropzone is still loading. */
 export const DropzoneSkeleton = ({ rows }: { readonly rows: number }) => (
     <div data-tier="ext" data-component="Dropzone" data-loading="true" aria-busy="true" className="starci-core-dropzone">
-        <Skeleton shape="box" width="100%" height="var(--starci-core-dropzone-height)" />
+        <Skeleton shape="box" width="100%" height="var(--_dropzone-height)" />
         {rows === 0 ? null : (
             <div className="starci-core-dropzone-list" aria-hidden="true">
                 {Array.from({ length: rows }, (_, index) => (

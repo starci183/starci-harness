@@ -373,7 +373,7 @@ const Canvas = (props: ErdMapProps): ReactElement => {
                     colorMode: scheme,
                     ...(props.ariaLabelConfig === undefined ? {} : { ariaLabelConfig: props.ariaLabelConfig }),
                 },
-                h(Background, { gap: 22, size: 1.4, color: "var(--starci-graph-grid)" }),
+                h(Background, { gap: 22, size: 1.4, color: "var(--_graph-grid)" }),
                 h(Viewport, { bounds, focus: focusOf(model, ready, props.focusId), shapes: shapesOf(model, ready), token: key, words: zoomWords(props.ariaLabelConfig) }),
             ),
         ),

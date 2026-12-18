@@ -6,11 +6,11 @@
 @layer starci-grammar-ext {
     .starci-graph-diagram {
         /* A node's logo chip and the mark inside it, the chip's neutral tint, and the tint of a store (a database or a cache) and its lid. */
-        --starci-graph-diagram-chip-size: 26px;
-        --starci-graph-diagram-chip-mark: 18px;
-        --starci-graph-diagram-chip-fill: color-mix(in oklab, var(--foreground) 5%, var(--surface));
-        --starci-graph-diagram-store-fill: color-mix(in oklab, var(--foreground) 4%, var(--surface));
-        --starci-graph-diagram-store-lid: color-mix(in oklab, var(--foreground) 10%, var(--surface));
+        --_graph-diagram-chip-size: 26px;
+        --_graph-diagram-chip-mark: 18px;
+        --_graph-diagram-chip-fill: color-mix(in oklab, var(--foreground) 5%, var(--surface));
+        --_graph-diagram-store-fill: color-mix(in oklab, var(--foreground) 4%, var(--surface));
+        --_graph-diagram-store-lid: color-mix(in oklab, var(--foreground) 10%, var(--surface));
 
         display: flex;
         flex-direction: column;
@@ -88,45 +88,45 @@
 
     .starci-graph-diagram-node,
     .starci-graph-diagram-group {
-        --starci-graph-diagram-fill: var(--surface);
-        --starci-graph-diagram-edge: var(--border);
-        --starci-graph-diagram-ink: var(--foreground);
+        --_graph-diagram-fill: var(--surface);
+        --_graph-diagram-edge: var(--border);
+        --_graph-diagram-ink: var(--foreground);
     }
 
     /* A store is tinted apart from a service's box; a tone below still paints over it. */
     .starci-graph-diagram-node[data-shape="cylinder"] {
-        --starci-graph-diagram-fill: var(--starci-graph-diagram-store-fill);
+        --_graph-diagram-fill: var(--_graph-diagram-store-fill);
     }
 
     .starci-graph-diagram-group {
-        --starci-graph-diagram-fill: var(--surface-secondary);
-        --starci-graph-diagram-edge: var(--separator);
-        --starci-graph-diagram-ink: var(--muted);
+        --_graph-diagram-fill: var(--surface-secondary);
+        --_graph-diagram-edge: var(--separator);
+        --_graph-diagram-ink: var(--muted);
     }
 
     /* A toned node: the tone's soft pair and its edge. A colour the source wrote (a classDef, a style line) never paints. */
     :is(.starci-graph-diagram-node, .starci-graph-diagram-group)[data-tone="danger"] {
-        --starci-graph-diagram-fill: var(--danger-soft);
-        --starci-graph-diagram-edge: var(--danger);
-        --starci-graph-diagram-ink: var(--danger-soft-foreground);
+        --_graph-diagram-fill: var(--danger-soft);
+        --_graph-diagram-edge: var(--danger);
+        --_graph-diagram-ink: var(--danger-soft-foreground);
     }
 
     :is(.starci-graph-diagram-node, .starci-graph-diagram-group)[data-tone="success"] {
-        --starci-graph-diagram-fill: var(--success-soft);
-        --starci-graph-diagram-edge: var(--success);
-        --starci-graph-diagram-ink: var(--success-soft-foreground);
+        --_graph-diagram-fill: var(--success-soft);
+        --_graph-diagram-edge: var(--success);
+        --_graph-diagram-ink: var(--success-soft-foreground);
     }
 
     :is(.starci-graph-diagram-node, .starci-graph-diagram-group)[data-tone="accent"] {
-        --starci-graph-diagram-fill: var(--accent-soft);
-        --starci-graph-diagram-edge: var(--accent);
-        --starci-graph-diagram-ink: var(--accent-soft-foreground);
+        --_graph-diagram-fill: var(--accent-soft);
+        --_graph-diagram-edge: var(--accent);
+        --_graph-diagram-ink: var(--accent-soft-foreground);
     }
 
     :is(.starci-graph-diagram-node, .starci-graph-diagram-group)[data-tone="info"] {
-        --starci-graph-diagram-fill: var(--info-soft);
-        --starci-graph-diagram-edge: var(--info);
-        --starci-graph-diagram-ink: var(--info-soft-foreground);
+        --_graph-diagram-fill: var(--info-soft);
+        --_graph-diagram-edge: var(--info);
+        --_graph-diagram-ink: var(--info-soft-foreground);
     }
 
     .starci-graph-diagram-node {
@@ -136,13 +136,13 @@
         align-items: center;
         justify-content: center;
         padding-inline: var(--grammar-inline-gap);
-        color: var(--starci-graph-diagram-ink);
+        color: var(--_graph-diagram-ink);
         font-size: var(--grammar-type-label-field-size);
         font-weight: var(--grammar-weight-medium);
         line-height: var(--grammar-type-label-field-line);
         text-align: center;
-        background: var(--starci-graph-diagram-fill);
-        border: var(--grammar-hairline) solid var(--starci-graph-diagram-edge);
+        background: var(--_graph-diagram-fill);
+        border: var(--grammar-hairline) solid var(--_graph-diagram-edge);
         border-radius: var(--grammar-radius-surface);
     }
 
@@ -180,20 +180,20 @@
     }
 
     .starci-graph-diagram-outline :is(polygon, path) {
-        fill: var(--starci-graph-diagram-fill);
-        stroke: var(--starci-graph-diagram-edge);
+        fill: var(--_graph-diagram-fill);
+        stroke: var(--_graph-diagram-edge);
         stroke-width: var(--grammar-hairline);
     }
 
     /* A store's lid: the top of the cylinder, a shade deeper than its side, edged like the body. */
     .starci-graph-diagram-outline .starci-graph-diagram-lid {
-        fill: var(--starci-graph-diagram-store-lid);
-        stroke: var(--starci-graph-diagram-edge);
+        fill: var(--_graph-diagram-store-lid);
+        stroke: var(--_graph-diagram-edge);
         stroke-width: var(--grammar-hairline);
     }
 
     .starci-graph-diagram-node[data-tone] .starci-graph-diagram-outline .starci-graph-diagram-lid {
-        fill: color-mix(in oklab, var(--starci-graph-diagram-edge) 18%, var(--starci-graph-diagram-fill));
+        fill: color-mix(in oklab, var(--_graph-diagram-edge) 18%, var(--_graph-diagram-fill));
     }
 
     .starci-graph-diagram-node[data-shape="cylinder"] > :is(.starci-graph-diagram-words, .starci-graph-diagram-labelled) {
@@ -234,9 +234,9 @@
      * mark and tint, the diagram's values, so a chip outside `.starci-graph-diagram` is not left without them (its svg had no size and vanished).
      */
     :where(.starci-graph-diagram-chip) {
-        --starci-graph-diagram-chip-size: 26px;
-        --starci-graph-diagram-chip-mark: 18px;
-        --starci-graph-diagram-chip-fill: color-mix(in oklab, var(--foreground) 5%, var(--surface));
+        --_graph-diagram-chip-size: 26px;
+        --_graph-diagram-chip-mark: 18px;
+        --_graph-diagram-chip-fill: color-mix(in oklab, var(--foreground) 5%, var(--surface));
     }
 
     .starci-graph-diagram-chip {
@@ -244,10 +244,10 @@
         flex: none;
         align-items: center;
         justify-content: center;
-        inline-size: var(--starci-graph-diagram-chip-size);
-        block-size: var(--starci-graph-diagram-chip-size);
-        color: var(--starci-graph-diagram-ink, var(--foreground));
-        background: var(--starci-graph-diagram-chip-fill);
+        inline-size: var(--_graph-diagram-chip-size);
+        block-size: var(--_graph-diagram-chip-size);
+        color: var(--_graph-diagram-ink, var(--foreground));
+        background: var(--_graph-diagram-chip-fill);
         border-radius: var(--grammar-radius-chip);
     }
 
@@ -255,8 +255,8 @@
     .starci-graph-diagram-chip:not(.starci-graph-diagram .starci-graph-diagram-chip) { border-radius: var(--grammar-radius-pill); }
 
     .starci-graph-diagram-chip > :is(img, svg, picture) {
-        inline-size: var(--starci-graph-diagram-chip-mark);
-        block-size: var(--starci-graph-diagram-chip-mark);
+        inline-size: var(--_graph-diagram-chip-mark);
+        block-size: var(--_graph-diagram-chip-mark);
     }
 
     /* "The learner edits here" (`class O edit`): a pencil in the accent tint, no file name. */
@@ -285,7 +285,7 @@
         font-variant-numeric: tabular-nums;
         line-height: var(--grammar-type-caption-line);
         white-space: nowrap;
-        background: var(--starci-graph-diagram-chip-fill);
+        background: var(--_graph-diagram-chip-fill);
         border-radius: var(--grammar-radius-round);
     }
 
@@ -326,9 +326,9 @@
     }
 
     .starci-graph-diagram-node[data-shape="note"] {
-        --starci-graph-diagram-fill: var(--accent-soft);
-        --starci-graph-diagram-edge: transparent;
-        --starci-graph-diagram-ink: var(--accent-soft-foreground);
+        --_graph-diagram-fill: var(--accent-soft);
+        --_graph-diagram-edge: transparent;
+        --_graph-diagram-ink: var(--accent-soft-foreground);
 
         font-weight: var(--grammar-weight-regular);
     }
@@ -337,14 +337,14 @@
     .starci-graph-diagram-group {
         position: relative;
         box-sizing: border-box;
-        background: var(--starci-graph-diagram-fill);
-        border: var(--grammar-hairline) solid var(--starci-graph-diagram-edge);
+        background: var(--_graph-diagram-fill);
+        border: var(--grammar-hairline) solid var(--_graph-diagram-edge);
         border-radius: var(--grammar-radius-surface);
     }
 
     /* A repeating container (foreach): the dashes mean "repeats", so the frame is the muted line, not the quiet separator. */
     .starci-graph-diagram-group[data-repeat="true"] {
-        --starci-graph-diagram-edge: var(--muted);
+        --_graph-diagram-edge: var(--muted);
 
         border-style: dashed;
     }
@@ -356,7 +356,7 @@
         gap: var(--grammar-identity-gap);
         inset-block-start: var(--grammar-inline-gap);
         inset-inline-start: var(--grammar-inline-gap);
-        color: var(--starci-graph-diagram-ink);
+        color: var(--_graph-diagram-ink);
         font-size: var(--grammar-type-label-field-size);
         font-weight: var(--grammar-weight-medium);
         line-height: var(--grammar-type-label-field-line);
@@ -419,25 +419,25 @@
 
     .starci-graph-diagram-legend-line path {
         fill: none;
-        stroke: var(--starci-graph-diagram-legend-tone, var(--foreground));
+        stroke: var(--_graph-diagram-legend-tone, var(--foreground));
         stroke-width: 2;
         stroke-linecap: round;
     }
 
     .starci-graph-diagram-legend-line[data-tone="danger"] {
-        --starci-graph-diagram-legend-tone: var(--danger);
+        --_graph-diagram-legend-tone: var(--danger);
     }
 
     .starci-graph-diagram-legend-line[data-tone="success"] {
-        --starci-graph-diagram-legend-tone: var(--success);
+        --_graph-diagram-legend-tone: var(--success);
     }
 
     .starci-graph-diagram-legend-line[data-tone="accent"] {
-        --starci-graph-diagram-legend-tone: var(--accent);
+        --_graph-diagram-legend-tone: var(--accent);
     }
 
     .starci-graph-diagram-legend-line[data-tone="info"] {
-        --starci-graph-diagram-legend-tone: var(--info);
+        --_graph-diagram-legend-tone: var(--info);
     }
 
     /*
@@ -597,7 +597,7 @@
     .starci-graph-diagram-lifeline {
         box-sizing: border-box;
         inline-size: 0;
-        border-inline-start: var(--grammar-hairline) dashed var(--starci-graph-line);
+        border-inline-start: var(--grammar-hairline) dashed var(--_graph-line);
     }
 
     .starci-graph-diagram-anchor {
@@ -620,28 +620,28 @@
     }
 
     .starci-graph-diagram-message {
-        --starci-graph-diagram-line: var(--foreground);
+        --_graph-diagram-line: var(--foreground);
     }
 
     .starci-graph-diagram-message[data-tone="danger"] {
-        --starci-graph-diagram-line: var(--danger);
+        --_graph-diagram-line: var(--danger);
     }
 
     .starci-graph-diagram-message[data-tone="success"] {
-        --starci-graph-diagram-line: var(--success);
+        --_graph-diagram-line: var(--success);
     }
 
     .starci-graph-diagram-message[data-tone="accent"] {
-        --starci-graph-diagram-line: var(--accent);
+        --_graph-diagram-line: var(--accent);
     }
 
     .starci-graph-diagram-message[data-tone="info"] {
-        --starci-graph-diagram-line: var(--info);
+        --_graph-diagram-line: var(--info);
     }
 
     .starci-graph-diagram-message-line {
         fill: none;
-        stroke: var(--starci-graph-diagram-line);
+        stroke: var(--_graph-diagram-line);
         stroke-width: var(--grammar-stroke-fine);
     }
 
@@ -652,14 +652,14 @@
     /* The one arrowhead of the graphs (StepEdge's): an open triangle at the target only. */
     .starci-graph-diagram-head {
         fill: none;
-        stroke: var(--starci-graph-diagram-line);
+        stroke: var(--_graph-diagram-line);
         stroke-width: var(--grammar-stroke-fine);
         stroke-linejoin: round;
     }
 
     .starci-graph-diagram-cross {
         fill: none;
-        stroke: var(--starci-graph-diagram-line);
+        stroke: var(--_graph-diagram-line);
         stroke-width: var(--grammar-stroke-fine);
     }
 
@@ -824,15 +824,15 @@
      */
     .starci-graph-diagram {
         /* A cache reads apart from a database: the danger hue's quiet tint (the family of Redis's red) on its side and lid, never an alarm. */
-        --starci-graph-diagram-cache-fill: color-mix(in oklab, var(--danger) 6%, var(--surface));
-        --starci-graph-diagram-cache-lid: color-mix(in oklab, var(--danger) 14%, var(--surface));
+        --_graph-diagram-cache-fill: color-mix(in oklab, var(--danger) 6%, var(--surface));
+        --_graph-diagram-cache-lid: color-mix(in oklab, var(--danger) 14%, var(--surface));
 
         /* A queue: the warning hue's quiet tint (the family of RabbitMQ's orange). */
-        --starci-graph-diagram-queue-fill: color-mix(in oklab, var(--warning) 6%, var(--surface));
-        --starci-graph-diagram-queue-lid: color-mix(in oklab, var(--warning) 16%, var(--surface));
+        --_graph-diagram-queue-fill: color-mix(in oklab, var(--warning) 6%, var(--surface));
+        --_graph-diagram-queue-lid: color-mix(in oklab, var(--warning) 16%, var(--surface));
 
         /* The inverse plate a logo stands on when its brand colour would vanish on the plain chip (Express black in the dark theme). */
-        --starci-graph-diagram-plate-fill: color-mix(in oklab, var(--foreground) 88%, var(--surface));
+        --_graph-diagram-plate-fill: color-mix(in oklab, var(--foreground) 88%, var(--surface));
     }
 
     .starci-graph-diagram-node[data-kind="service"] {
@@ -840,16 +840,16 @@
     }
 
     .starci-graph-diagram-node[data-kind="cache"] {
-        --starci-graph-diagram-fill: var(--starci-graph-diagram-cache-fill);
+        --_graph-diagram-fill: var(--_graph-diagram-cache-fill);
     }
 
     .starci-graph-diagram-node[data-kind="cache"]:not([data-tone]) .starci-graph-diagram-outline .starci-graph-diagram-lid {
-        fill: var(--starci-graph-diagram-cache-lid);
+        fill: var(--_graph-diagram-cache-lid);
     }
 
     /* A queue draws its tube as an outline, like a store; the box itself is clear. */
     .starci-graph-diagram-node[data-shape="tube"] {
-        --starci-graph-diagram-fill: var(--starci-graph-diagram-queue-fill);
+        --_graph-diagram-fill: var(--_graph-diagram-queue-fill);
 
         padding-inline: var(--grammar-row-gap);
         background: transparent;
@@ -857,7 +857,7 @@
     }
 
     .starci-graph-diagram-node[data-shape="tube"]:not([data-tone]) .starci-graph-diagram-outline .starci-graph-diagram-lid {
-        fill: var(--starci-graph-diagram-queue-lid);
+        fill: var(--_graph-diagram-queue-lid);
     }
 
     /* The tube's words stand left of its lid, inside its body. */
@@ -896,19 +896,19 @@
         font-size: var(--grammar-type-caption-size);
         font-weight: var(--grammar-weight-regular);
         line-height: var(--grammar-type-caption-line);
-        background: var(--starci-graph-diagram-cache-lid);
+        background: var(--_graph-diagram-cache-lid);
         border-radius: var(--grammar-radius-pill);
     }
 
     /* A logo whose brand colour would vanish on the plain chip stands on the inverse plate, still in its brand colour (`logoPaint`). */
     .starci-graph-diagram-chip[data-logo-fill="plate"] {
-        background: var(--starci-graph-diagram-plate-fill);
+        background: var(--_graph-diagram-plate-fill);
     }
 
     /* The frame of an architecture drawing (Docker on the learner's machine): a dashed line, no fill, its logo and name in the foreground, top left. */
     .starci-graph-diagram-group[data-frame="true"] {
-        --starci-graph-diagram-edge: var(--muted);
-        --starci-graph-diagram-ink: var(--foreground);
+        --_graph-diagram-edge: var(--muted);
+        --_graph-diagram-ink: var(--foreground);
 
         background: transparent;
         border-style: dashed;

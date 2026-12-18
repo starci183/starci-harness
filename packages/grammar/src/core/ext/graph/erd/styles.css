@@ -4,9 +4,9 @@
  */
 @layer starci-grammar-ext {
     .starci-graph[data-mode="erd"] {
-        --starci-erd-info: var(--info);
-        --starci-erd-info-soft: var(--info-soft);
-        --starci-erd-info-ink: var(--info-soft-foreground);
+        --_erd-info: var(--info);
+        --_erd-info-soft: var(--info-soft);
+        --_erd-info-ink: var(--info-soft-foreground);
     }
 
     .starci-graph-entity.starci-erd {
@@ -34,7 +34,7 @@
     }
 
     .starci-graph-entity.starci-erd[data-lit="true"]::after {
-        border-color: var(--starci-erd-info);
+        border-color: var(--_erd-info);
         border-width: 2px;
     }
 
@@ -119,8 +119,8 @@
     }
 
     .starci-erd-row[data-lit="true"] {
-        background: var(--starci-erd-info-soft);
-        color: var(--starci-erd-info-ink);
+        background: var(--_erd-info-soft);
+        color: var(--_erd-info-ink);
     }
 
     .starci-erd-field {
@@ -137,7 +137,7 @@
     }
 
     .starci-erd-row[data-link="true"] .starci-erd-type {
-        color: var(--starci-erd-info-ink);
+        color: var(--_erd-info-ink);
     }
 
     .starci-erd-row.starci-erd-more {
@@ -147,11 +147,11 @@
 
     /* A relation: a quiet line, the ends marked; lit, it is the info blue. */
     .starci-erd-edge {
-        color: var(--starci-graph-line);
+        color: var(--_graph-line);
     }
 
     .starci-erd-edge[data-lit="true"] {
-        color: var(--starci-erd-info);
+        color: var(--_erd-info);
     }
 
     .starci-graph .starci-erd-edge .react-flow__edge-path {
@@ -176,8 +176,8 @@
     }
 
     .starci-erd-pill[data-lit="true"] {
-        color: var(--starci-erd-info-ink);
-        border-color: var(--starci-erd-info);
+        color: var(--_erd-info-ink);
+        border-color: var(--_erd-info);
     }
 
 

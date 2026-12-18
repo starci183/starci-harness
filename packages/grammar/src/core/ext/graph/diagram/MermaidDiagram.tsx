@@ -905,7 +905,7 @@ const Canvas = ({ drawn, icons, own, label, words, height, scheme, themeRevision
                         colorMode={scheme}
                         proOptions={{ hideAttribution: true }}
                     >
-                        <Background gap={22} size={1.4} color="var(--starci-graph-grid)" />
+                        <Background gap={22} size={1.4} color="var(--_graph-grid)" />
                         <OpenOnce drawing={drawn} />
                     </ReactFlow>
                 </FocusContext.Provider>

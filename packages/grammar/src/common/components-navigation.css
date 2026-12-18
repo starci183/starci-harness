@@ -857,8 +857,8 @@
 
     /* ---------- Avatar / AvatarGroup ---------- */
     .starci-core-avatar {
-        --starci-avatar-letters-size: calc(var(--avatar-size) * var(--grammar-avatar-initials-ratio));
-        --starci-avatar-mark-size: calc(var(--avatar-size) * var(--grammar-avatar-mark-ratio));
+        --_avatar-letters-size: calc(var(--avatar-size) * var(--grammar-avatar-initials-ratio));
+        --_avatar-mark-size: calc(var(--avatar-size) * var(--grammar-avatar-mark-ratio));
         flex: 0 0 auto;
     }
 
@@ -878,7 +878,7 @@
     }
 
     .starci-core-avatar-letters {
-        font-size: var(--starci-avatar-letters-size);
+        font-size: var(--_avatar-letters-size);
         font-weight: var(--grammar-weight-semibold);
         line-height: var(--grammar-leading-none);
         white-space: nowrap;
@@ -887,25 +887,30 @@
 
     /*
      * A MARK (Avatar `mark`): an icon centred on a circle of one colour. The plate is a Grammar token by tone (solid by default), or a brand colour the app passes in as
-     * `--starci-avatar-mark-plate` (with `--starci-avatar-mark-ink` for the icon); the icon is a share of the avatar's size (ramps.css), so it reads at every step.
+     * `--_avatar-mark-plate` (with `--_avatar-mark-ink` for the icon); the icon is a share of the avatar's size (ramps.css), so it reads at every step.
      */
+    .starci-core-avatar {
+        --_avatar-mark-plate: transparent;
+        --_avatar-mark-ink: currentColor;
+    }
+
     .starci-core-avatar [data-grammar-avatar-mark] {
-        --starci-avatar-mark-plate: var(--accent);
-        --starci-avatar-mark-ink: var(--accent-foreground);
+        --_avatar-mark-plate: var(--accent);
+        --_avatar-mark-ink: var(--accent-foreground);
         display: grid;
         place-items: center;
-        background: var(--starci-avatar-mark-plate);
-        color: var(--starci-avatar-mark-ink);
+        background: var(--_avatar-mark-plate);
+        color: var(--_avatar-mark-ink);
     }
 
     .starci-core-avatar [data-grammar-avatar-mark="accent"] {
-        --starci-avatar-mark-plate: var(--accent-soft);
-        --starci-avatar-mark-ink: var(--accent-soft-foreground);
+        --_avatar-mark-plate: var(--accent-soft);
+        --_avatar-mark-ink: var(--accent-soft-foreground);
     }
 
     .starci-core-avatar [data-grammar-avatar-mark="strong"] {
-        --starci-avatar-mark-plate: var(--foreground);
-        --starci-avatar-mark-ink: var(--background);
+        --_avatar-mark-plate: var(--foreground);
+        --_avatar-mark-ink: var(--background);
     }
 
     /*
@@ -925,8 +930,8 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        inline-size: var(--starci-avatar-mark-size);
-        block-size: var(--starci-avatar-mark-size);
+        inline-size: var(--_avatar-mark-size);
+        block-size: var(--_avatar-mark-size);
     }
 
     .starci-core-avatar-mark-icon > * {
@@ -986,7 +991,7 @@
      * 0.4 at the 24px size where a third would be a speck.
      */
     .starci-core-avatar-badged {
-        --starci-avatar-badge-size: calc(var(--grammar-avatar-md-size) * 0.4);
+        --_avatar-badge-size: calc(var(--grammar-avatar-md-size) * 0.4);
         position: relative;
         display: inline-flex;
         flex: none;
@@ -994,44 +999,44 @@
     }
 
     .starci-core-avatar-badged[data-grammar-avatar-size="lg"] {
-        --starci-avatar-badge-size: calc(var(--grammar-avatar-lg-size) * 0.33);
+        --_avatar-badge-size: calc(var(--grammar-avatar-lg-size) * 0.33);
     }
 
     .starci-core-avatar-badged[data-grammar-avatar-size="sm"] {
-        --starci-avatar-badge-size: calc(var(--grammar-avatar-sm-size) * 0.5);
+        --_avatar-badge-size: calc(var(--grammar-avatar-sm-size) * 0.5);
     }
 
     .starci-core-avatar-channel {
-        --starci-avatar-channel-ink: var(--grammar-logo-ink);
+        --_avatar-channel-ink: var(--grammar-logo-ink);
         position: absolute;
-        inset-block-end: calc(var(--starci-avatar-badge-size) * -0.12);
-        inset-inline-end: calc(var(--starci-avatar-badge-size) * -0.12);
+        inset-block-end: calc(var(--_avatar-badge-size) * -0.12);
+        inset-inline-end: calc(var(--_avatar-badge-size) * -0.12);
         display: grid;
         place-items: center;
         box-sizing: border-box;
-        inline-size: var(--starci-avatar-badge-size);
-        block-size: var(--starci-avatar-badge-size);
+        inline-size: var(--_avatar-badge-size);
+        block-size: var(--_avatar-badge-size);
         aspect-ratio: 1 / 1;
         border-radius: var(--grammar-radius-round);
         background: var(--grammar-logo-surface);
-        color: var(--starci-avatar-channel-ink);
+        color: var(--_avatar-channel-ink);
         box-shadow: 0 0 0 var(--grammar-ring-width) var(--surface);
         pointer-events: none;
     }
 
-    .starci-core-avatar-channel[data-grammar-avatar-channel="messenger"] { --starci-avatar-channel-ink: var(--grammar-channel-messenger); }
-    .starci-core-avatar-channel[data-grammar-avatar-channel="instagram"] { --starci-avatar-channel-ink: var(--grammar-channel-instagram); }
-    .starci-core-avatar-channel[data-grammar-avatar-channel="facebook"] { --starci-avatar-channel-ink: var(--grammar-channel-facebook); }
-    .starci-core-avatar-channel[data-grammar-avatar-channel="whatsapp"] { --starci-avatar-channel-ink: var(--grammar-channel-whatsapp); }
-    .starci-core-avatar-channel[data-grammar-avatar-channel="telegram"] { --starci-avatar-channel-ink: var(--grammar-channel-telegram); }
-    .starci-core-avatar-channel[data-grammar-avatar-channel="zalo"] { --starci-avatar-channel-ink: var(--grammar-channel-zalo); }
-    .starci-core-avatar-channel[data-grammar-avatar-channel="gmail"] { --starci-avatar-channel-ink: var(--grammar-channel-gmail); }
-    .starci-core-avatar-channel[data-grammar-avatar-channel="line"] { --starci-avatar-channel-ink: var(--grammar-channel-line); }
-    .starci-core-avatar-channel[data-grammar-avatar-channel="viber"] { --starci-avatar-channel-ink: var(--grammar-channel-viber); }
-    .starci-core-avatar-channel[data-grammar-avatar-channel="wechat"] { --starci-avatar-channel-ink: var(--grammar-channel-wechat); }
-    .starci-core-avatar-channel[data-grammar-avatar-channel="youtube"] { --starci-avatar-channel-ink: var(--grammar-channel-youtube); }
-    .starci-core-avatar-channel[data-grammar-avatar-channel="discord"] { --starci-avatar-channel-ink: var(--grammar-channel-discord); }
-    .starci-core-avatar-channel[data-grammar-avatar-channel="googlechat"] { --starci-avatar-channel-ink: var(--grammar-channel-googlechat); }
+    .starci-core-avatar-channel[data-grammar-avatar-channel="messenger"] { --_avatar-channel-ink: var(--grammar-channel-messenger); }
+    .starci-core-avatar-channel[data-grammar-avatar-channel="instagram"] { --_avatar-channel-ink: var(--grammar-channel-instagram); }
+    .starci-core-avatar-channel[data-grammar-avatar-channel="facebook"] { --_avatar-channel-ink: var(--grammar-channel-facebook); }
+    .starci-core-avatar-channel[data-grammar-avatar-channel="whatsapp"] { --_avatar-channel-ink: var(--grammar-channel-whatsapp); }
+    .starci-core-avatar-channel[data-grammar-avatar-channel="telegram"] { --_avatar-channel-ink: var(--grammar-channel-telegram); }
+    .starci-core-avatar-channel[data-grammar-avatar-channel="zalo"] { --_avatar-channel-ink: var(--grammar-channel-zalo); }
+    .starci-core-avatar-channel[data-grammar-avatar-channel="gmail"] { --_avatar-channel-ink: var(--grammar-channel-gmail); }
+    .starci-core-avatar-channel[data-grammar-avatar-channel="line"] { --_avatar-channel-ink: var(--grammar-channel-line); }
+    .starci-core-avatar-channel[data-grammar-avatar-channel="viber"] { --_avatar-channel-ink: var(--grammar-channel-viber); }
+    .starci-core-avatar-channel[data-grammar-avatar-channel="wechat"] { --_avatar-channel-ink: var(--grammar-channel-wechat); }
+    .starci-core-avatar-channel[data-grammar-avatar-channel="youtube"] { --_avatar-channel-ink: var(--grammar-channel-youtube); }
+    .starci-core-avatar-channel[data-grammar-avatar-channel="discord"] { --_avatar-channel-ink: var(--grammar-channel-discord); }
+    .starci-core-avatar-channel[data-grammar-avatar-channel="googlechat"] { --_avatar-channel-ink: var(--grammar-channel-googlechat); }
 
     .starci-core-avatar-channel > svg {
         inline-size: 62%;
@@ -1220,7 +1225,7 @@
         position: absolute;
         inset-block-start: 0.25rem;
         inset-inline-end: 0.25rem;
-        --starci-core-status-dot-size: 0.625rem;
+        --_status-dot-size: 0.625rem;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -1366,12 +1371,12 @@
      * with the section title.
      */
     .starci-core-data-table {
-        --starci-core-table-bleed: var(--grammar-row-gap);
+        --_table-bleed: var(--grammar-row-gap);
         box-sizing: border-box;
         min-width: 0;
-        inline-size: calc(100% + 2 * var(--starci-core-table-bleed));
+        inline-size: calc(100% + 2 * var(--_table-bleed));
         max-width: none;
-        margin-inline: calc(-1 * var(--starci-core-table-bleed));
+        margin-inline: calc(-1 * var(--_table-bleed));
         padding: 0;
         border: 0;
         border-radius: 0;
@@ -1392,7 +1397,7 @@
     /* The footer (the pager) stands a row step under the last row's hairline, with no line of its own, on the content edge. */
     .starci-core-data-table-footer {
         min-width: 0;
-        padding-inline: var(--starci-core-table-bleed);
+        padding-inline: var(--_table-bleed);
         padding-block: var(--grammar-row-gap) 0;
         color: var(--muted);
         font-size: var(--grammar-text-xs);
@@ -1572,11 +1577,11 @@
 
     /* A row `edgeTone` (0.45.1) draws the same 2px bar on its start edge in its tone; a selected row, below, takes the accent soft fill and keeps this bar. */
     .starci-core-data-table-row[data-edge-tone] > :first-child {
-        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--starci-core-row-edge-color);
+        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color);
     }
 
     .starci-core-data-table-list-row[data-edge-tone] {
-        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--starci-core-row-edge-color);
+        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color);
     }
 
     /*
@@ -1584,22 +1589,23 @@
      * It sits beside `edgeTone` (the 2px bar, above) and under the selected row's fill (below, which comes later and wins). A pressable row darkens it a step on hover instead of
      * swapping it for the neutral hover fill.
      */
-    .starci-core-data-table-row[data-ground-tone="accent"], .starci-core-data-table-list-row[data-ground-tone="accent"] { --starci-core-row-ground: var(--accent-soft); --starci-core-row-ground-ink: var(--accent-soft-foreground); }
-    .starci-core-data-table-row[data-ground-tone="success"], .starci-core-data-table-list-row[data-ground-tone="success"] { --starci-core-row-ground: var(--success-soft); --starci-core-row-ground-ink: var(--success-soft-foreground); }
-    .starci-core-data-table-row[data-ground-tone="info"], .starci-core-data-table-list-row[data-ground-tone="info"] { --starci-core-row-ground: var(--info-soft); --starci-core-row-ground-ink: var(--info-soft-foreground); }
-    .starci-core-data-table-row[data-ground-tone="warning"], .starci-core-data-table-list-row[data-ground-tone="warning"] { --starci-core-row-ground: var(--warning-soft); --starci-core-row-ground-ink: var(--warning-soft-foreground); }
-    .starci-core-data-table-row[data-ground-tone="danger"], .starci-core-data-table-list-row[data-ground-tone="danger"] { --starci-core-row-ground: var(--danger-soft); --starci-core-row-ground-ink: var(--danger-soft-foreground); }
+    .starci-core-data-table-row, .starci-core-data-table-list-row { --_row-ground: transparent; --_row-ground-ink: var(--foreground); }
+    .starci-core-data-table-row[data-ground-tone="accent"], .starci-core-data-table-list-row[data-ground-tone="accent"] { --_row-ground: var(--accent-soft); --_row-ground-ink: var(--accent-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="success"], .starci-core-data-table-list-row[data-ground-tone="success"] { --_row-ground: var(--success-soft); --_row-ground-ink: var(--success-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="info"], .starci-core-data-table-list-row[data-ground-tone="info"] { --_row-ground: var(--info-soft); --_row-ground-ink: var(--info-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="warning"], .starci-core-data-table-list-row[data-ground-tone="warning"] { --_row-ground: var(--warning-soft); --_row-ground-ink: var(--warning-soft-foreground); }
+    .starci-core-data-table-row[data-ground-tone="danger"], .starci-core-data-table-list-row[data-ground-tone="danger"] { --_row-ground: var(--danger-soft); --_row-ground-ink: var(--danger-soft-foreground); }
 
     .starci-core-data-table-row[data-ground-tone], .starci-core-data-table-list-row[data-ground-tone] {
-        background: var(--starci-core-row-ground);
-        color: var(--starci-core-row-ground-ink);
+        background: var(--_row-ground);
+        color: var(--_row-ground-ink);
     }
 
-    .starci-core-data-table .starci-core-data-table-row[data-ground-tone] .starci-core-data-table-cell { color: var(--starci-core-row-ground-ink); }
+    .starci-core-data-table .starci-core-data-table-row[data-ground-tone] .starci-core-data-table-cell { color: var(--_row-ground-ink); }
 
     @media (hover: hover) {
         .starci-core-data-table .starci-core-data-table-row[data-ground-tone][data-grammar-table-row-pressable="true"]:hover .table__cell {
-            background: color-mix(in oklab, var(--starci-core-row-ground) 88%, var(--foreground));
+            background: color-mix(in oklab, var(--_row-ground) 88%, var(--foreground));
         }
     }
 
@@ -1699,13 +1705,13 @@
      * COLUMN SIZING (0.37.3). `fill` takes the rest of the row (with a minimum), `fit` is as wide as its content and never wraps, a number is fixed; `truncate` is one line with an
      * ellipsis. A table that sizes its columns fits its container.
      */
-    .starci-core-data-table { --starci-core-col-min: 8rem; }
+    .starci-core-data-table { --_col-min: 8rem; }
 
     .starci-core-data-table[data-grammar-table-sized="true"] .starci-core-data-table-content { width: 100%; }
 
     .starci-core-data-table :is(.starci-core-data-table-column, .starci-core-data-table-cell)[data-grammar-table-width="fill"] {
         inline-size: 100%;
-        min-inline-size: var(--starci-core-col-min);
+        min-inline-size: var(--_col-min);
     }
 
     .starci-core-data-table :is(.starci-core-data-table-column, .starci-core-data-table-cell)[data-grammar-table-width="fit"],
@@ -1795,7 +1801,7 @@
         flex-direction: column;
         gap: 0.25rem;
         /* The row step to its hairlines, the bleed on its sides, so its words stand on the content edge. */
-        padding: var(--grammar-row-gap) var(--starci-core-table-bleed);
+        padding: var(--grammar-row-gap) var(--_table-bleed);
         border-block-end: var(--grammar-seam-width) solid var(--separator);
     }
 
@@ -2107,28 +2113,33 @@
     }
 
     .starci-core-drag-item {
+        --_drag-item-leading: var(--separator);
         display: flex;
         min-width: 0;
         width: 100%;
         flex-direction: column;
         gap: 0.25rem;
         border: 1px solid var(--separator);
-        border-inline-start: 4px solid var(--starci-drag-item-leading, var(--separator));
+        border-inline-start: 4px solid var(--_drag-item-leading);
         border-radius: var(--grammar-radius-surface);
         background: var(--surface);
         padding: 0.25rem 0.5rem;
     }
 
-    .starci-core-drag-item[data-grammar-drag-tone="neutral"] { --starci-drag-item-leading: var(--muted); }
-    .starci-core-drag-item[data-grammar-drag-tone="accent"] { --starci-drag-item-leading: var(--accent); }
-    .starci-core-drag-item[data-grammar-drag-tone="success"] { --starci-drag-item-leading: var(--success); }
-    .starci-core-drag-item[data-grammar-drag-tone="info"] { --starci-drag-item-leading: var(--info); }
-    .starci-core-drag-item[data-grammar-drag-tone="warning"] { --starci-drag-item-leading: var(--warning); }
-    .starci-core-drag-item[data-grammar-drag-tone="danger"] { --starci-drag-item-leading: var(--danger); }
+    .starci-core-drag-item[data-grammar-drag-tone="neutral"] { --_drag-item-leading: var(--muted); }
+    .starci-core-drag-item[data-grammar-drag-tone="accent"] { --_drag-item-leading: var(--accent); }
+    .starci-core-drag-item[data-grammar-drag-tone="success"] { --_drag-item-leading: var(--success); }
+    .starci-core-drag-item[data-grammar-drag-tone="info"] { --_drag-item-leading: var(--info); }
+    .starci-core-drag-item[data-grammar-drag-tone="warning"] { --_drag-item-leading: var(--warning); }
+    .starci-core-drag-item[data-grammar-drag-tone="danger"] { --_drag-item-leading: var(--danger); }
+
+    .starci-core-drag-item[data-grammar-invalid="true"]:not([data-grammar-drag-tone]) {
+        --_drag-item-leading: var(--danger);
+    }
 
     .starci-core-drag-item[data-grammar-invalid="true"] {
         border-color: var(--danger);
-        border-inline-start-color: var(--starci-drag-item-leading, var(--danger));
+        border-inline-start-color: var(--_drag-item-leading);
         background: var(--danger-soft);
     }
 
@@ -2226,16 +2237,15 @@
      * value FONT-5 (tabular) with its unit muted on the same baseline, the meta FONT-2 muted. Loading keeps the same figures (STATE-8).
      */
     .starci-core-description-list[data-grammar-description-layout="stat-strip"] {
-        --starci-core-figure-size: var(--grammar-type-figure-size);
-        --starci-core-figure-pad-inline: 1.125rem;
-        --starci-core-figure-pad-block: 0.75rem;
+        --_figure-pad-inline: 1.125rem;
+        --_figure-pad-block: 0.75rem;
         display: grid;
         /* One column; the container queries below set the columns of the width. */
         grid-template-columns: minmax(0, 1fr);
         /* The strip has no gap: the figures touch and each draws its own inner hairlines; the room round a line is the figure's padding. */
         gap: 0;
         /* The padding of the first and last rows is not room between rows: the strip takes it back, so the figures start and end where the section's content does. */
-        margin-block: calc(-1 * var(--starci-core-figure-pad-block));
+        margin-block: calc(-1 * var(--_figure-pad-block));
         border: 0;
         background: transparent;
     }
@@ -2257,6 +2267,8 @@
      * outer side, so the text stands where the content does. No outer border, no ground, no tile.
      */
     .starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair {
+        --_figure-line-start: 0 0 transparent;
+        --_figure-line-top: 0 0 transparent;
         position: relative;
         display: grid;
         grid-row: span 5;
@@ -2266,10 +2278,10 @@
         min-width: 0;
         align-items: start;
         justify-items: start;
-        padding: var(--starci-core-figure-pad-block) var(--starci-core-figure-pad-inline);
+        padding: var(--_figure-pad-block) var(--_figure-pad-inline);
         border: 0;
         background: transparent;
-        box-shadow: var(--starci-core-figure-line-start, 0 0 transparent), var(--starci-core-figure-line-top, 0 0 transparent);
+        box-shadow: var(--_figure-line-start), var(--_figure-line-top);
     }
 
     /* The room between a figure's lines (the label, the value, the meta, the trend) is 0.25rem, on the line that has a line above it. */
@@ -2286,54 +2298,54 @@
 
     /* One column (a width under 18rem): a line between the rows only. */
     .starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair { padding-inline: 0; }
-    .starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair:nth-child(n+2) { --starci-core-figure-line-top: inset 0 1px 0 0 var(--border); }
+    .starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair:nth-child(n+2) { --_figure-line-top: inset 0 1px 0 0 var(--border); }
 
     /* Two columns (a phone, from 18rem): one vertical line in the middle, one horizontal between the rows. */
     @container starci-core-description-strip (min-width: 18rem) and (max-width: 39.999rem) {
         .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair { padding-inline: var(--starci-core-figure-pad-inline); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair { padding-inline: var(--_figure-pad-inline); }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(odd) { padding-inline-start: 0; }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(even) { padding-inline-end: 0; --starci-core-figure-line-start: inset 1px 0 0 0 var(--border); }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(-n+2) { --starci-core-figure-line-top: 0 0 transparent; }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(n+3) { --starci-core-figure-line-top: inset 0 1px 0 0 var(--border); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(even) { padding-inline-end: 0; --_figure-line-start: inset 1px 0 0 0 var(--border); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(-n+2) { --_figure-line-top: 0 0 transparent; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(n+3) { --_figure-line-top: inset 0 1px 0 0 var(--border); }
     }
 
     @container starci-core-description-strip (min-width: 18rem) and (max-width: 29.999rem) {
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair { padding-inline: var(--starci-core-figure-pad-inline); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair { padding-inline: var(--_figure-pad-inline); }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(odd) { padding-inline-start: 0; }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(even) { padding-inline-end: 0; --starci-core-figure-line-start: inset 1px 0 0 0 var(--border); }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(-n+2) { --starci-core-figure-line-top: 0 0 transparent; }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(n+3) { --starci-core-figure-line-top: inset 0 1px 0 0 var(--border); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(even) { padding-inline-end: 0; --_figure-line-start: inset 1px 0 0 0 var(--border); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(-n+2) { --_figure-line-top: 0 0 transparent; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(n+3) { --_figure-line-top: inset 0 1px 0 0 var(--border); }
     }
 
     @container starci-core-description-strip (min-width: 30rem) and (max-width: 51.999rem) {
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair { padding-inline: var(--starci-core-figure-pad-inline); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair { padding-inline: var(--_figure-pad-inline); }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(3n+1) { padding-inline-start: 0; }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(3n) { padding-inline-end: 0; }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:not(:nth-child(3n+1)) { --starci-core-figure-line-start: inset 1px 0 0 0 var(--border); }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(-n+3) { --starci-core-figure-line-top: 0 0 transparent; }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(n+4) { --starci-core-figure-line-top: inset 0 1px 0 0 var(--border); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:not(:nth-child(3n+1)) { --_figure-line-start: inset 1px 0 0 0 var(--border); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(-n+3) { --_figure-line-top: 0 0 transparent; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(n+4) { --_figure-line-top: inset 0 1px 0 0 var(--border); }
     }
 
     @container starci-core-description-strip (min-width: 40rem) {
         .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) { grid-template-columns: repeat(var(--starci-core-figure-count), minmax(0, 1fr)); }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair { padding-inline: var(--starci-core-figure-pad-inline); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair { padding-inline: var(--_figure-pad-inline); }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:first-child { padding-inline-start: 0; }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:last-child { padding-inline-end: 0; }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:not(:first-child) { --starci-core-figure-line-start: inset 1px 0 0 0 var(--border); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:not(:first-child) { --_figure-line-start: inset 1px 0 0 0 var(--border); }
         /* One row: three vertical lines at most and no horizontal one; the one-column rule above must not reach here. */
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(n+1) { --starci-core-figure-line-top: 0 0 transparent; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(n+1) { --_figure-line-top: 0 0 transparent; }
     }
 
     @container starci-core-description-strip (min-width: 52rem) {
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] { grid-template-columns: repeat(var(--starci-core-figure-count), minmax(0, 1fr)); }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair { padding-inline: var(--starci-core-figure-pad-inline); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair { padding-inline: var(--_figure-pad-inline); }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:first-child { padding-inline-start: 0; }
         .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:last-child { padding-inline-end: 0; }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:not(:first-child) { --starci-core-figure-line-start: inset 1px 0 0 0 var(--border); }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(n+1) { --starci-core-figure-line-top: 0 0 transparent; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:not(:first-child) { --_figure-line-start: inset 1px 0 0 0 var(--border); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="5"] .starci-core-description-pair:nth-child(n+1) { --_figure-line-top: 0 0 transparent; }
     }
 
     /* A short last row is never stretched (its figures keep their columns and the vertical lines stay straight), but the line above it runs the strip's whole width: the last figure draws it on over the empty cell. Only the layouts below that have an empty cell turn it on (`content`); a one-row strip and a full 2 x 2 draw nothing here. */
@@ -2543,7 +2555,7 @@
 
     /* A list option is a pressable row: at least the one control size (40) on every pointer and width (DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49). */
     .starci-core-list-box-item {
-        --grammar-list-leading-size: 2.5rem;
+        --_list-leading-size: 2.5rem;
         min-block-size: var(--starci-core-control-min-size);
     }
 
@@ -2552,16 +2564,16 @@
     }
 
     .starci-core-list-box-item[data-grammar-list-size="sm"] {
-        --grammar-list-leading-size: 2rem;
+        --_list-leading-size: 2rem;
     }
 
     .starci-core-list-box-item[data-grammar-list-size="lg"] {
-        --grammar-list-leading-size: 3rem;
+        --_list-leading-size: 3rem;
     }
 
     .starci-core-list-box-item > [data-grammar-list-leading="true"] {
-        inline-size: var(--grammar-list-leading-size);
-        block-size: var(--grammar-list-leading-size);
+        inline-size: var(--_list-leading-size);
+        block-size: var(--_list-leading-size);
         align-items: center;
         justify-content: center;
     }
@@ -2590,10 +2602,10 @@
 
     /* A skeleton option has the leading mark, the copy and the trailing node its ready option has. */
     .starci-core-list-box-skeleton-option [data-grammar-list-copy] { flex: 1 1 auto; }
-    .starci-core-list-box-skeleton-option[data-grammar-list-size="sm"] { --grammar-list-leading-size: 2rem; }
-    .starci-core-list-box-skeleton-option[data-grammar-list-size="md"] { --grammar-list-leading-size: 2.5rem; }
-    .starci-core-list-box-skeleton-option[data-grammar-list-size="lg"] { --grammar-list-leading-size: 3rem; }
-    .starci-core-list-box-skeleton-option > [data-grammar-list-leading="true"] { inline-size: var(--grammar-list-leading-size); block-size: var(--grammar-list-leading-size); align-items: center; justify-content: center; }
+    .starci-core-list-box-skeleton-option[data-grammar-list-size="sm"] { --_list-leading-size: 2rem; }
+    .starci-core-list-box-skeleton-option[data-grammar-list-size="md"] { --_list-leading-size: 2.5rem; }
+    .starci-core-list-box-skeleton-option[data-grammar-list-size="lg"] { --_list-leading-size: 3rem; }
+    .starci-core-list-box-skeleton-option > [data-grammar-list-leading="true"] { inline-size: var(--_list-leading-size); block-size: var(--_list-leading-size); align-items: center; justify-content: center; }
     .starci-core-list-box-skeleton-trailing { inline-size: 2.5rem; block-size: 1rem; }
     .starci-core-list-box-skeleton-trailing > .starci-core-skeleton { block-size: 100%; aspect-ratio: auto; }
 
@@ -2801,17 +2813,17 @@
      * 48rem a square step drops one step; a hero is absent below 64rem unless kept, then it is the lg box (md below 48rem).
      */
     .starci-core-mascot {
-        --starci-core-mascot-box: var(--grammar-mascot-md);
+        --_mascot-box: var(--grammar-mascot-md);
         display: block;
         flex: none;
         min-width: 0;
         max-inline-size: 100%;
         aspect-ratio: 1 / 1;
-        inline-size: var(--starci-core-mascot-box);
+        inline-size: var(--_mascot-box);
     }
 
-    .starci-core-mascot[data-grammar-mascot-size="sm"] { --starci-core-mascot-box: var(--grammar-mascot-sm); }
-    .starci-core-mascot[data-grammar-mascot-size="lg"] { --starci-core-mascot-box: var(--grammar-mascot-lg); }
+    .starci-core-mascot[data-grammar-mascot-size="sm"] { --_mascot-box: var(--grammar-mascot-sm); }
+    .starci-core-mascot[data-grammar-mascot-size="lg"] { --_mascot-box: var(--grammar-mascot-lg); }
 
     .starci-core-mascot[data-grammar-mascot-size="hero"] {
         aspect-ratio: auto;
@@ -2842,8 +2854,8 @@
     }
 
     @media (max-width: 47.999rem) {
-        .starci-core-mascot[data-grammar-mascot-size="md"] { --starci-core-mascot-box: var(--grammar-mascot-sm); }
-        .starci-core-mascot[data-grammar-mascot-size="lg"] { --starci-core-mascot-box: var(--grammar-mascot-md); }
+        .starci-core-mascot[data-grammar-mascot-size="md"] { --_mascot-box: var(--grammar-mascot-sm); }
+        .starci-core-mascot[data-grammar-mascot-size="lg"] { --_mascot-box: var(--grammar-mascot-md); }
 
         .starci-core-mascot[data-grammar-mascot-size="hero"][data-grammar-mascot-visibility="always"] {
             inline-size: var(--grammar-mascot-md);
@@ -2923,7 +2935,7 @@
      * reaches past the list.
      */
     .starci-core-timeline {
-        --starci-core-timeline-tile: var(--grammar-tile-item-size);
+        --_timeline-tile: var(--grammar-tile-item-size);
         display: flex;
         min-width: 0;
         max-width: 100%;
@@ -2937,7 +2949,7 @@
         position: relative;
         display: grid;
         min-width: 0;
-        grid-template-columns: var(--starci-core-timeline-tile) minmax(0, 1fr);
+        grid-template-columns: var(--_timeline-tile) minmax(0, 1fr);
         column-gap: var(--grammar-row-gap);
         padding-block-end: var(--grammar-section-gap);
     }
@@ -2946,9 +2958,9 @@
 
     .starci-core-timeline-item:not(:last-child)::before {
         position: absolute;
-        top: calc(var(--starci-core-timeline-tile) + var(--grammar-identity-gap));
+        top: calc(var(--_timeline-tile) + var(--grammar-identity-gap));
         bottom: var(--grammar-identity-gap);
-        inset-inline-start: calc(var(--starci-core-timeline-tile) / 2 - 1px);
+        inset-inline-start: calc(var(--_timeline-tile) / 2 - 1px);
         width: 2px;
         border-radius: var(--grammar-radius-pill);
         background: var(--separator);
@@ -2960,7 +2972,7 @@
     /* The tile sits on the title's centre line: the 20 line of the label.item role. */
     .starci-core-timeline-marker {
         display: inline-flex;
-        inline-size: var(--starci-core-timeline-tile);
+        inline-size: var(--_timeline-tile);
         block-size: var(--grammar-type-label-item-line);
         align-items: center;
         justify-content: center;
@@ -2975,27 +2987,29 @@
      * Attention entry: the whole row takes a tone background (the marker alone is too small to catch the eye). The row grows 0.5rem each side
      * and gives the same back as negative margin, so the markers and the copy keep their column; the connector moves with the padding.
      */
+    .starci-core-timeline-item { --_timeline-attention-tone: var(--warning); }
+
     .starci-core-timeline-item[data-grammar-attention="true"] {
-        --starci-core-timeline-attention-tone: var(--warning);
+        --_timeline-attention-tone: var(--warning);
         margin-inline: -0.5rem;
         margin-block-end: var(--grammar-inline-gap);
         padding: 0.5rem;
         border-radius: var(--grammar-radius-item);
-        background: color-mix(in oklab, var(--starci-core-timeline-attention-tone) 14%, transparent);
+        background: color-mix(in oklab, var(--_timeline-attention-tone) 14%, transparent);
     }
 
-    .starci-core-timeline-item[data-grammar-attention="true"][data-grammar-timeline-state="negative"] { --starci-core-timeline-attention-tone: var(--danger); }
-    .starci-core-timeline-item[data-grammar-attention="true"][data-grammar-timeline-state="affirmative"] { --starci-core-timeline-attention-tone: var(--success); }
-    .starci-core-timeline-item[data-grammar-attention="true"][data-grammar-timeline-state="informative"] { --starci-core-timeline-attention-tone: var(--informative, var(--accent)); }
+    .starci-core-timeline-item[data-grammar-attention="true"][data-grammar-timeline-state="negative"] { --_timeline-attention-tone: var(--danger); }
+    .starci-core-timeline-item[data-grammar-attention="true"][data-grammar-timeline-state="affirmative"] { --_timeline-attention-tone: var(--success); }
+    .starci-core-timeline-item[data-grammar-attention="true"][data-grammar-timeline-state="informative"] { --_timeline-attention-tone: var(--info); }
 
     .starci-core-timeline-item[data-grammar-attention="true"]:not(:last-child)::before {
-        top: calc(0.5rem + var(--starci-core-timeline-tile) + var(--grammar-identity-gap));
+        top: calc(0.5rem + var(--_timeline-tile) + var(--grammar-identity-gap));
         bottom: calc(var(--grammar-identity-gap) - 0.5rem - var(--grammar-inline-gap));
-        inset-inline-start: calc(0.5rem + var(--starci-core-timeline-tile) / 2 - 1px);
+        inset-inline-start: calc(0.5rem + var(--_timeline-tile) / 2 - 1px);
     }
 
     /* Loading timeline (knowledge STATE-8): a static 20 circle and a connector tint, the title and meta lines as Skeleton text. */
-    .starci-core-timeline-skeleton-marker > .starci-core-skeleton { inline-size: var(--starci-core-timeline-tile); block-size: var(--starci-core-timeline-tile); }
+    .starci-core-timeline-skeleton-marker > .starci-core-skeleton { inline-size: var(--_timeline-tile); block-size: var(--_timeline-tile); }
     .starci-core-timeline[data-loading="true"] .starci-core-timeline-item:not(:last-child)::before { background: color-mix(in srgb, var(--foreground) 9%, transparent); }
     .starci-core-timeline-item[data-grammar-skeleton="true"] .starci-core-timeline-title > .starci-core-skeleton-group { inline-size: 50%; }
     .starci-core-timeline-item[data-grammar-skeleton="true"] .starci-core-timeline-time > .starci-core-skeleton-group { inline-size: 25%; }

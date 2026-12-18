@@ -220,7 +220,7 @@ export const StepShape = (props: StepShapeProps): ReactElement => {
             "data-selected": isSelected === true ? "true" : undefined,
             "data-flash": isFlashing === true ? "true" : undefined,
             "data-triggers": shapeHasPill(shape, props) ? "true" : undefined,
-            style: { inlineSize: box.width, blockSize: box.height, ...(below === 0 ? {} : { "--starci-shape-below": `${String(below)}px` }) },
+            style: { inlineSize: box.width, blockSize: box.height, ...(below === 0 ? {} : { "--_shape-below": `${String(below)}px` }) },
             title,
         },
         h("svg", { className: "starci-step-shape-outline", viewBox: `0 0 ${String(width)} ${String(height)}`, "aria-hidden": true }, outline(shape, width, height)),

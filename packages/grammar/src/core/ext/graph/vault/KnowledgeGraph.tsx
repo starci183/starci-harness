@@ -247,7 +247,7 @@ const Canvas = ({ nodes, edges, bounds, labels, settings: given, onSettingsChang
                         selectable: false,
                         focusable: false,
                         data: { source: { x: source.x, y: source.y, ...knowledgeNodeSize(source) }, target: { x: target.x, y: target.y, ...knowledgeNodeSize(target) }, arrow: settings.showArrows },
-                        ...(settings.showArrows ? { markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: "var(--starci-knowledge-graph-line)" } } : {}),
+                        ...(settings.showArrows ? { markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: "var(--_knowledge-graph-line)" } } : {}),
                     },
                 ]
             }),
@@ -302,7 +302,7 @@ const Canvas = ({ nodes, edges, bounds, labels, settings: given, onSettingsChang
                         colorMode={scheme}
                         {...(labels.minimap === undefined ? {} : { ariaLabelConfig: { "minimap.ariaLabel": labels.minimap } })}
                     >
-                        <Background gap={22} size={1.4} color="var(--starci-graph-grid)" />
+                        <Background gap={22} size={1.4} color="var(--_graph-grid)" />
                         <FitOnLoad bounds={bounds} nodeKey={nodeKey} foot={compact ? COMPACT_FOOT : 0} least={compact ? FIT_MIN_ZOOM_COMPACT : FIT_MIN_ZOOM} focus={focus} onFit={(fit) => { fitRef.current = fit }} />
                         <LabelZoom threshold={settings.labelZoom} onHidden={setZoomHidden} />
                         <ZoomControls labels={labels} compact={compact} onFit={() => fitRef.current()} />

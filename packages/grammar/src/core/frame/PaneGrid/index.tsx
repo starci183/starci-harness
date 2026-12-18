@@ -412,12 +412,12 @@ const useHeadRowMode = () => {
             }
         }
         /*
-         * The head height grows with a head that wraps (0.64.66). Every head is `--grammar-pane-head-size` tall and the grid's one divider stands at that
+         * The head height grows with a head that wraps (0.64.66). Every head is `--_pane-head-size` tall and the grid's one divider stands at that
          * height, so a PaneHeader whose description wraps (a phone) crossed the line. A head is measured by its PaneHeader's own box, which stays natural
          * inside the fixed band: its height beyond the touch minimum is what the band lacks, and the tallest head sets one size for the whole row, so
          * the heads and the divider stay level. Written on the tracks (nested grids inherit it); removed again when nothing wraps.
          */
-        const GROW = "--grammar-pane-head-size"
+        const GROW = "--_pane-head-size"
         const grow = () => {
             let tallest: { readonly band: HTMLElement; readonly extra: number } | null = null
             for (const header of tracks.querySelectorAll<HTMLElement>(".starci-core-pane-header")) {
@@ -612,7 +612,7 @@ const PaneDrawer = ({ pane, placement, models }: {
     // The drawer portals into the nearest Grammar root, never the body: outside it no family selector, token or spacing rule applies.
     const { anchor, container } = useOverlayContainer("Drawer")
     if (props.collapse !== "drawer") return null
-    const drawerVars: CustomProperties = { "--starci-core-pane-be": "var(--grammar-pane-inset-block-end-outer)" }
+    const drawerVars: CustomProperties = { "--_pane-be": "var(--grammar-pane-inset-block-end-outer)" }
     const drawerHeaderStyle: CSSProperties = { paddingInline: "var(--grammar-pane-inset-inline)" }
     const triggerStyle: CustomProperties = {}
     const vars: Record<string, string> = {}

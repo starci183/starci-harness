@@ -31,7 +31,7 @@ export type StatusDotProps = NoChildren & {
 
 const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base()
 
-/** The one dot: size from the shared `--starci-core-status-dot-size` token, colour from the tone. */
+/** The one dot: size from the shared `--_status-dot-size` token, colour from the tone. */
 export const StatusDotMark = ({ tone, echo = false }: { readonly tone: StatusDotTone; readonly echo?: boolean }) => (
     <span
         aria-hidden="true"

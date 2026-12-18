@@ -8,12 +8,12 @@
     .starci-core-schedule .starci-core-schedule-plane { position: relative; width: 100%; min-width: 40rem; }
 
     .starci-core-schedule-item { position: relative; overflow: hidden; }
-    .starci-core-schedule-item[data-grammar-tone="accent"] { --starci-core-schedule-mark: var(--accent); }
-    .starci-core-schedule-item[data-grammar-tone="success"] { --starci-core-schedule-mark: var(--success); }
-    .starci-core-schedule-item[data-grammar-tone="info"] { --starci-core-schedule-mark: var(--info); }
-    .starci-core-schedule-item[data-grammar-tone="warning"] { --starci-core-schedule-mark: var(--warning); }
-    .starci-core-schedule-item[data-grammar-tone="danger"] { --starci-core-schedule-mark: var(--danger); }
-    .starci-core-schedule-item:not([data-grammar-tone="accent"], [data-grammar-tone="info"], [data-grammar-tone="success"], [data-grammar-tone="warning"], [data-grammar-tone="danger"]) { --starci-core-schedule-mark: var(--muted); }
+    .starci-core-schedule-item[data-grammar-tone="accent"] { --_schedule-mark: var(--accent); }
+    .starci-core-schedule-item[data-grammar-tone="success"] { --_schedule-mark: var(--success); }
+    .starci-core-schedule-item[data-grammar-tone="info"] { --_schedule-mark: var(--info); }
+    .starci-core-schedule-item[data-grammar-tone="warning"] { --_schedule-mark: var(--warning); }
+    .starci-core-schedule-item[data-grammar-tone="danger"] { --_schedule-mark: var(--danger); }
+    .starci-core-schedule-item:not([data-grammar-tone="accent"], [data-grammar-tone="info"], [data-grammar-tone="success"], [data-grammar-tone="warning"], [data-grammar-tone="danger"]) { --_schedule-mark: var(--muted); }
 
     .starci-core-schedule-item-title,
     .starci-core-schedule-item-meta,
@@ -23,8 +23,8 @@
         position: absolute;
         inset-block: 0;
         inset-inline-start: 0;
-        background: color-mix(in oklab, var(--starci-core-schedule-mark) 30%, transparent);
-        border-inline-end: 2px solid var(--starci-core-schedule-mark);
+        background: color-mix(in oklab, var(--_schedule-mark) 30%, transparent);
+        border-inline-end: 2px solid var(--_schedule-mark);
         pointer-events: none;
     }
 
@@ -43,7 +43,7 @@
         grid-row: 1 / span 2;
         inline-size: 0.75rem;
         block-size: 0.75rem;
-        background: var(--starci-core-schedule-mark);
+        background: var(--_schedule-mark);
         transform: rotate(45deg);
     }
 

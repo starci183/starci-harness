@@ -61,35 +61,35 @@
     }
 
     .starci-graph-view-node {
-        --starci-graph-view-ink: color-mix(in oklab, var(--muted) 70%, var(--background));
+        --_graph-view-ink: color-mix(in oklab, var(--muted) 70%, var(--background));
         cursor: pointer;
         transition: opacity var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
     }
 
     .starci-graph-view-node[data-kind="record"] {
-        --starci-graph-view-ink: var(--success);
+        --_graph-view-ink: var(--success);
     }
 
     .starci-graph-view-node[data-kind="file"] {
-        --starci-graph-view-ink: color-mix(in oklab, var(--muted) 40%, var(--background));
+        --_graph-view-ink: color-mix(in oklab, var(--muted) 40%, var(--background));
     }
 
-    .starci-graph-view-node[data-colour="accent"] { --starci-graph-view-ink: var(--accent); }
-    .starci-graph-view-node[data-colour="info"] { --starci-graph-view-ink: var(--info); }
-    .starci-graph-view-node[data-colour="success"] { --starci-graph-view-ink: var(--success); }
-    .starci-graph-view-node[data-colour="warning"] { --starci-graph-view-ink: var(--warning); }
-    .starci-graph-view-node[data-colour="danger"] { --starci-graph-view-ink: var(--danger); }
+    .starci-graph-view-node[data-colour="accent"] { --_graph-view-ink: var(--accent); }
+    .starci-graph-view-node[data-colour="info"] { --_graph-view-ink: var(--info); }
+    .starci-graph-view-node[data-colour="success"] { --_graph-view-ink: var(--success); }
+    .starci-graph-view-node[data-colour="warning"] { --_graph-view-ink: var(--warning); }
+    .starci-graph-view-node[data-colour="danger"] { --_graph-view-ink: var(--danger); }
 
     .starci-graph-view-node[data-tone="danger"] {
-        --starci-graph-view-ink: var(--danger);
+        --_graph-view-ink: var(--danger);
     }
 
     .starci-graph-view-node[data-current="true"] {
-        --starci-graph-view-ink: var(--accent);
+        --_graph-view-ink: var(--accent);
     }
 
     .starci-graph-view-mark {
-        fill: var(--starci-graph-view-ink);
+        fill: var(--_graph-view-ink);
     }
 
     .starci-graph-view-node:hover .starci-graph-view-mark,
@@ -185,20 +185,20 @@
     }
 
     .starci-graph-view-swatch {
-        --starci-graph-view-ink: var(--accent);
+        --_graph-view-ink: var(--accent);
         position: relative;
         display: inline-flex;
         inline-size: 1.25rem;
         block-size: 1.25rem;
         border-radius: var(--grammar-radius-round);
-        background: var(--starci-graph-view-ink);
+        background: var(--_graph-view-ink);
         cursor: pointer;
     }
 
-    .starci-graph-view-swatch[data-colour="info"] { --starci-graph-view-ink: var(--info); }
-    .starci-graph-view-swatch[data-colour="success"] { --starci-graph-view-ink: var(--success); }
-    .starci-graph-view-swatch[data-colour="warning"] { --starci-graph-view-ink: var(--warning); }
-    .starci-graph-view-swatch[data-colour="danger"] { --starci-graph-view-ink: var(--danger); }
+    .starci-graph-view-swatch[data-colour="info"] { --_graph-view-ink: var(--info); }
+    .starci-graph-view-swatch[data-colour="success"] { --_graph-view-ink: var(--success); }
+    .starci-graph-view-swatch[data-colour="warning"] { --_graph-view-ink: var(--warning); }
+    .starci-graph-view-swatch[data-colour="danger"] { --_graph-view-ink: var(--danger); }
 
     .starci-graph-view-swatch > input {
         position: absolute;
@@ -209,7 +209,7 @@
     }
 
     .starci-graph-view-swatch:has(input:checked) {
-        box-shadow: 0 0 0 var(--grammar-ring-width) var(--background), 0 0 0 calc(var(--grammar-ring-width) * 2) var(--starci-graph-view-ink);
+        box-shadow: 0 0 0 var(--grammar-ring-width) var(--background), 0 0 0 calc(var(--grammar-ring-width) * 2) var(--_graph-view-ink);
     }
 
     .starci-graph-view-swatch:has(input:focus-visible) {

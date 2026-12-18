@@ -13,61 +13,68 @@
      * for content that sits on a background of the tone.
      */
     :is(.starci-core-alert, .starci-core-toast, .starci-core-meter, .starci-core-alert-dialog) {
-        --starci-core-overlay-tone: var(--muted);
-        --starci-core-overlay-soft: var(--default-soft);
-        --starci-core-overlay-soft-foreground: var(--default-soft-foreground);
+        --_overlay-tone: var(--muted);
+        --_overlay-soft: var(--default-soft);
+        --_overlay-soft-foreground: var(--default-soft-foreground);
     }
 
-    /* informative on an alert dialog is the info tone (blue), as on an Alert, never the accent; an app that writes the optional --informative tokens keeps its own. An info toast is the white surface (below). */
+    /* informative on an alert dialog is the info tone (blue), as on an Alert, never the accent (Decision 2, Principle 6). An info toast is the white surface (below). */
     .starci-core-alert-dialog[data-grammar-tone="informative"] {
-        --starci-core-overlay-tone: var(--informative, var(--info));
-        --starci-core-overlay-soft: var(--informative-soft, var(--info-soft));
-        --starci-core-overlay-soft-foreground: var(--informative-soft-foreground, var(--info-soft-foreground));
+        --_overlay-tone: var(--info);
+        --_overlay-soft: var(--info-soft);
+        --_overlay-soft-foreground: var(--info-soft-foreground);
     }
 
-    /* A Meter's informative fill is a measure, not a notice: it stays the accent unless the app writes --informative. */
+    /* A Meter's informative fill is a measure, not a notice: it uses the brand accent (Decision 9). */
     .starci-core-meter[data-grammar-tone="informative"] {
-        --starci-core-overlay-tone: var(--informative, var(--accent));
-        --starci-core-overlay-soft: var(--informative-soft, var(--accent-soft));
-        --starci-core-overlay-soft-foreground: var(--informative-soft-foreground, var(--accent-soft-foreground));
+        --_overlay-tone: var(--accent);
+        --_overlay-soft: var(--accent-soft);
+        --_overlay-soft-foreground: var(--accent-soft-foreground);
     }
 
     :is(.starci-core-alert, .starci-core-toast, .starci-core-meter, .starci-core-alert-dialog)[data-grammar-tone="affirmative"] {
-        --starci-core-overlay-tone: var(--success);
-        --starci-core-overlay-soft: var(--success-soft, var(--default-soft));
-        --starci-core-overlay-soft-foreground: var(--success-soft-foreground);
+        --_overlay-tone: var(--success);
+        --_overlay-soft: var(--success-soft, var(--default-soft));
+        --_overlay-soft-foreground: var(--success-soft-foreground);
     }
 
     :is(.starci-core-alert, .starci-core-toast, .starci-core-meter, .starci-core-alert-dialog)[data-grammar-tone="cautionary"] {
-        --starci-core-overlay-tone: var(--warning);
-        --starci-core-overlay-soft: var(--warning-soft, var(--default-soft));
-        --starci-core-overlay-soft-foreground: var(--warning-soft-foreground);
+        --_overlay-tone: var(--warning);
+        --_overlay-soft: var(--warning-soft, var(--default-soft));
+        --_overlay-soft-foreground: var(--warning-soft-foreground);
     }
 
     :is(.starci-core-alert, .starci-core-toast, .starci-core-meter, .starci-core-alert-dialog)[data-grammar-tone="negative"] {
-        --starci-core-overlay-tone: var(--danger);
-        --starci-core-overlay-soft: var(--danger-soft, var(--default-soft));
-        --starci-core-overlay-soft-foreground: var(--danger-soft-foreground);
+        --_overlay-tone: var(--danger);
+        --_overlay-soft: var(--danger-soft, var(--default-soft));
+        --_overlay-soft-foreground: var(--danger-soft-foreground);
     }
 
-    :is(.starci-core-alert, .starci-core-toast, .starci-core-meter, .starci-core-alert-dialog)[data-grammar-tone="pending"],
-    .starci-core-meter[data-grammar-tone="neutral"] {
-        --starci-core-overlay-tone: var(--accent);
-        --starci-core-overlay-soft: var(--accent-soft, var(--default-soft));
-        --starci-core-overlay-soft-foreground: var(--accent-soft-foreground);
+    /* Principle 6: pending on notices (Alert, Toast, AlertDialog) is a meaning tone (info), never the brand accent. */
+    :is(.starci-core-alert, .starci-core-toast, .starci-core-alert-dialog)[data-grammar-tone="pending"] {
+        --_overlay-tone: var(--info);
+        --_overlay-soft: var(--info-soft);
+        --_overlay-soft-foreground: var(--info-soft-foreground);
+    }
+
+    /* Decision 9: Meter measure fills keep the brand accent. */
+    .starci-core-meter:is([data-grammar-tone="pending"], [data-grammar-tone="neutral"]) {
+        --_overlay-tone: var(--accent);
+        --_overlay-soft: var(--accent-soft, var(--default-soft));
+        --_overlay-soft-foreground: var(--accent-soft-foreground);
     }
 
     /*
      * A Meter's foreground tone is a measure that spends no accent: the fill is HeroUI's text colour on the default track,
      * for a screen whose one accent mass is its commit (ACCENT-6). The vendor's colour variant writes `--meter-fill` on the
      * same element and consumers import this sheet on either side of `@heroui/styles`, so layer rank cannot decide: the
-     * fill variable is `!important`. The segments read `--starci-core-overlay-tone`.
+     * fill variable is `!important`. The segments read `--_overlay-tone`.
      */
     .starci-core-meter[data-grammar-tone="foreground"] {
         --meter-fill: var(--foreground) !important;
-        --starci-core-overlay-tone: var(--foreground);
-        --starci-core-overlay-soft: var(--default-soft);
-        --starci-core-overlay-soft-foreground: var(--default-soft-foreground);
+        --_overlay-tone: var(--foreground);
+        --_overlay-soft: var(--default-soft);
+        --_overlay-soft-foreground: var(--default-soft-foreground);
     }
 
     /* ---------------------------------------------------------------- modal backdrop */
@@ -326,8 +333,8 @@
         align-items: center;
         justify-content: center;
         width: 2.5rem;
-        background: var(--starci-core-overlay-soft);
-        color: var(--starci-core-overlay-soft-foreground);
+        background: var(--_overlay-soft);
+        color: var(--_overlay-soft-foreground);
     }
 
     .starci-core-alert-dialog-icon > svg {
@@ -733,14 +740,14 @@
     }
 
     /* A result toast: the tone's soft pair with the tone's border step (`--<tone>-border`, common/tones-border.css, the one tone-edge derivation). */
-    .starci-core-toast[data-grammar-toast-ground="soft"][data-grammar-tone="negative"] { --starci-core-toast-edge: var(--danger-border); }
-    .starci-core-toast[data-grammar-toast-ground="soft"][data-grammar-tone="affirmative"] { --starci-core-toast-edge: var(--success-border); }
-    .starci-core-toast[data-grammar-toast-ground="soft"][data-grammar-tone="cautionary"] { --starci-core-toast-edge: var(--warning-border); }
+    .starci-core-toast[data-grammar-toast-ground="soft"][data-grammar-tone="negative"] { --_toast-edge: var(--danger-border); }
+    .starci-core-toast[data-grammar-toast-ground="soft"][data-grammar-tone="affirmative"] { --_toast-edge: var(--success-border); }
+    .starci-core-toast[data-grammar-toast-ground="soft"][data-grammar-tone="cautionary"] { --_toast-edge: var(--warning-border); }
 
     .starci-core-toast[data-grammar-toast-ground="soft"] {
-        border-color: var(--starci-core-toast-edge, var(--border));
-        background: var(--starci-core-overlay-soft);
-        color: var(--starci-core-overlay-soft-foreground);
+        border-color: var(--_toast-edge, var(--border));
+        background: var(--_overlay-soft);
+        color: var(--_overlay-soft-foreground);
     }
 
     /* The mark: the bare 24px glyph (or pending's 24px spinner); a result's in its soft foreground, an info toast's muted. */
@@ -750,7 +757,7 @@
     }
 
     .starci-core-toast[data-grammar-toast-ground="soft"] .starci-core-toast-indicator {
-        color: var(--starci-core-overlay-soft-foreground);
+        color: var(--_overlay-soft-foreground);
     }
 
     .starci-core-toast-glyph {
@@ -786,7 +793,7 @@
     }
 
     .starci-core-toast[data-grammar-toast-ground="soft"] .starci-core-toast-description {
-        color: var(--starci-core-overlay-soft-foreground);
+        color: var(--_overlay-soft-foreground);
     }
 
     /* Toast action button look is owned by Button (`[data-grammar-host-ground="toast"]`) via GroundContext (A10-02). */
@@ -810,31 +817,31 @@
      * below). The row wraps at a narrow width so the action stays inside it.
      */
     .starci-core-alert {
-        --starci-core-alert-soft: var(--default-soft);
-        --starci-core-alert-ink: var(--default-soft-foreground);
+        --_alert-soft: var(--default-soft);
+        --_alert-ink: var(--default-soft-foreground);
         min-width: 0;
         flex-wrap: wrap;
         border: 0;
         border-radius: var(--grammar-radius-surface);
-        background: var(--starci-core-alert-soft);
+        background: var(--_alert-soft);
         box-shadow: none;
-        color: var(--starci-core-alert-ink);
+        color: var(--_alert-ink);
     }
 
-    /* An informative notice is the built-in info tone (0.55.0, blue); an app that writes --informative* keeps its own. Accent stays the brand for "new" and "selected". */
-    .starci-core-alert[data-grammar-tone="informative"] { --starci-core-alert-soft: var(--informative-soft, var(--info-soft)); --starci-core-alert-ink: var(--informative-soft-foreground, var(--info-soft-foreground)); }
+    /* An informative notice is the built-in info tone (0.55.0, blue; Principle 6). Accent stays the brand for "new" and "selected". */
+    .starci-core-alert[data-grammar-tone="informative"] { --_alert-soft: var(--info-soft); --_alert-ink: var(--info-soft-foreground); }
     /* A tone the app declared: its soft pair, read through the component variables customToneProps sets. */
-    .starci-core-alert[data-grammar-tone-custom="true"] { --starci-core-alert-soft: var(--grammar-tone-soft); --starci-core-alert-ink: var(--grammar-tone-soft-foreground); }
+    .starci-core-alert[data-grammar-tone-custom="true"] { --_alert-soft: var(--grammar-tone-soft); --_alert-ink: var(--grammar-tone-soft-foreground); }
     /* accent: the brand soft pair, for a welcome or "new" band (G10b-2). */
-    .starci-core-alert[data-grammar-tone="accent"] { --starci-core-alert-soft: var(--accent-soft); --starci-core-alert-ink: var(--accent-soft-foreground); }
-    .starci-core-alert[data-grammar-tone="affirmative"] { --starci-core-alert-soft: var(--success-soft); --starci-core-alert-ink: var(--success-soft-foreground); }
-    .starci-core-alert[data-grammar-tone="cautionary"] { --starci-core-alert-soft: var(--warning-soft); --starci-core-alert-ink: var(--warning-soft-foreground); }
-    .starci-core-alert[data-grammar-tone="negative"] { --starci-core-alert-soft: var(--danger-soft); --starci-core-alert-ink: var(--danger-soft-foreground); }
+    .starci-core-alert[data-grammar-tone="accent"] { --_alert-soft: var(--accent-soft); --_alert-ink: var(--accent-soft-foreground); }
+    .starci-core-alert[data-grammar-tone="affirmative"] { --_alert-soft: var(--success-soft); --_alert-ink: var(--success-soft-foreground); }
+    .starci-core-alert[data-grammar-tone="cautionary"] { --_alert-soft: var(--warning-soft); --_alert-ink: var(--warning-soft-foreground); }
+    .starci-core-alert[data-grammar-tone="negative"] { --_alert-soft: var(--danger-soft); --_alert-ink: var(--danger-soft-foreground); }
 
     .starci-core-alert .starci-core-alert-indicator,
     .starci-core-alert .starci-core-alert-title,
     .starci-core-alert .starci-core-alert-description {
-        color: var(--starci-core-alert-ink);
+        color: var(--_alert-ink);
     }
 
     /* A row banner: the one press target is the whole banner (an invisible button stretched over it), a chevron at its end. */
@@ -845,7 +852,7 @@
     .starci-core-alert-row-press:focus-visible { outline: none; }
     .starci-core-alert-row-press:focus-visible::after { outline: 2px solid var(--focus); outline-offset: -2px; }
     .starci-core-alert-row-press-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .starci-core-alert-chevron { color: var(--starci-core-alert-ink); }
+    .starci-core-alert-chevron { color: var(--_alert-ink); }
 
     .starci-core-alert :is(.starci-core-alert-title, .starci-core-alert-description) {
         font-size: var(--grammar-type-label-item-size);
@@ -919,8 +926,8 @@
      * banner is neutral and its buttons are skeletons, so it takes none of this.
      */
     .starci-core-alert {
-        --starci-core-alert-action: color-mix(in oklab, var(--starci-core-alert-ink) 10%, transparent);
-        --starci-core-alert-action-hover: color-mix(in oklab, var(--starci-core-alert-ink) 16%, transparent);
+        --_alert-action: color-mix(in oklab, var(--_alert-ink) 10%, transparent);
+        --_alert-action-hover: color-mix(in oklab, var(--_alert-ink) 16%, transparent);
     }
     /* Alert action button look is owned by Button (`[data-grammar-host-ground="alert"]`) via GroundContext (A10-02). */
 
@@ -942,7 +949,7 @@
         inline-size: 100%;
         flex-direction: column;
         margin-block-start: var(--grammar-row-gap);
-        color: var(--starci-core-alert-ink);
+        color: var(--_alert-ink);
     }
 
     .starci-core-alert[data-grammar-alert-form="true"] > .starci-core-alert-actions {
@@ -1357,7 +1364,7 @@
         height: 100%;
         flex: 1 1 0;
         border-radius: inherit;
-        --_bar-fill: var(--starci-core-overlay-tone);
+        --_bar-fill: var(--_overlay-tone);
     }
 
     /* ---------------------------------------------------------------- reduced motion */

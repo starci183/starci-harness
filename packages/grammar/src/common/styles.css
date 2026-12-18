@@ -132,7 +132,7 @@
         --grammar-pane-inset-block-end-outer: var(--grammar-inset);
         --grammar-pane-inset-block-end-divider: var(--grammar-inset);
         /* The one head row of a workspace grid (0.37.1): a touch-size control between two block-start insets, the same height in every pane. */
-        --grammar-pane-head-size: calc(var(--grammar-touch-size) + 2 * var(--grammar-pane-inset-block-start));
+        --_pane-head-size: calc(var(--grammar-touch-size) + 2 * var(--grammar-pane-inset-block-start));
         /*
          * Control inline padding by size step (sm 8, md 12, lg 24). A Button with a glyph takes the vendor's measure on both
          * sides instead: 12 on sm, 16 on md and lg, the 16 read from the one token that carries that step. Block padding is
@@ -253,10 +253,10 @@
     @property --grammar-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
 
     @keyframes grammar-scroll-fade {
-        0% { --grammar-fade-start: 0px; --grammar-fade-end: var(--grammar-scroll-fade-size); }
-        4% { --grammar-fade-start: var(--grammar-scroll-fade-size); }
-        96% { --grammar-fade-end: var(--grammar-scroll-fade-size); }
-        100% { --grammar-fade-start: var(--grammar-scroll-fade-size); --grammar-fade-end: 0px; }
+        0% { --grammar-fade-start: 0px; --grammar-fade-end: var(--_scroll-fade-size); }
+        4% { --grammar-fade-start: var(--_scroll-fade-size); }
+        96% { --grammar-fade-end: var(--_scroll-fade-size); }
+        100% { --grammar-fade-start: var(--_scroll-fade-size); --grammar-fade-end: 0px; }
     }
 
     @supports (animation-timeline: scroll()) {
@@ -272,7 +272,7 @@
         .starci-core-breadcrumbs,
         .starci-core-top-bar-navigation,
         .starci-core-nav-landmark[data-grammar-nav-layout="scrolling"] {
-            --grammar-scroll-fade-size: 2rem;
+            --_scroll-fade-size: 2rem;
             animation: grammar-scroll-fade var(--starci-core-motion-duration) var(--grammar-loop-easing) both;
             animation-timeline: scroll(self);
             mask-image: linear-gradient(to bottom, transparent, var(--foreground) var(--grammar-fade-start), var(--foreground) calc(100% - var(--grammar-fade-end)), transparent);
@@ -854,7 +854,7 @@
      */
     .starci-core-page-toolbar {
         /* The level-2 tab's hit row: the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE), level with the search and the dropdowns on the same row. */
-        --grammar-toolbar-tab-size: var(--starci-core-control-min-size);
+        --_toolbar-tab-size: var(--starci-core-control-min-size);
         container: starci-core-page-toolbar / inline-size;
         display: flex;
         min-width: 0;
@@ -968,12 +968,12 @@
      * selected underline stands alone under its label. The text keeps the one tab size (check:type); the first label stays on the content edge.
      */
     .starci-core-page-toolbar .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__tab {
-        min-height: var(--grammar-toolbar-tab-size);
-        padding-inline: var(--starci-core-tab-padding-start, var(--grammar-inline-gap)) var(--grammar-inline-gap) !important;
+        min-height: var(--_toolbar-tab-size);
+        padding-inline: var(--_tab-padding-start, var(--grammar-inline-gap)) var(--grammar-inline-gap) !important;
     }
 
     .starci-core-page-toolbar .starci-core-tabs-frame[data-grammar-tabs-client="pending"] {
-        min-height: var(--grammar-toolbar-tab-size);
+        min-height: var(--_toolbar-tab-size);
     }
 
     @container starci-core-page-toolbar (max-width: 30rem) {
@@ -1474,9 +1474,11 @@
      * label gap are both --grammar-row-gap. A Sublabel (12 / 500 muted) names a group nested in a labelled section and stands one INLINE step (8) above its card; sibling groups
      * ALSO stand 8 apart (owner: they must read as belonging to their Label); the larger step (24) is only BETWEEN top-level Label sections. A section or card with a sublabel has no Label of its own (the types refuse both).
      */
+    .starci-core-surface-card { --_surface-card-gap: var(--grammar-row-gap); }
+
     .starci-core-section[data-grammar-section-sublabel="true"],
     .starci-core-surface-card[data-grammar-surface-sublabel="true"] {
-        --starci-core-surface-card-gap: var(--grammar-inline-gap);
+        --_surface-card-gap: var(--grammar-inline-gap);
         gap: var(--grammar-inline-gap);
     }
 
@@ -1636,11 +1638,11 @@
         min-width: 0;
         width: 100%;
         flex-direction: column;
-        gap: var(--starci-core-surface-card-gap, var(--grammar-row-gap));
+        gap: var(--_surface-card-gap, var(--grammar-row-gap));
     }
 
     .starci-core-grid[data-grammar-grid-kind="cards"] > .starci-core-surface-card {
-        --starci-core-surface-card-gap: var(--grammar-row-gap);
+        --_surface-card-gap: var(--grammar-row-gap);
         block-size: 100%;
     }
 
@@ -1787,29 +1789,37 @@
      * transparent border, so the streak follows the card's radius; the padding-box layer keeps the surface fill. No tint, no glow, no tone border.
      * Under reduced motion the streak stands still at the top-left corner and the neutral edge is 2px.
      */
-    @property --starci-core-highlight-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+    @property --_highlight-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+    .starci-core-surface {
+        --_tone-edge: transparent;
+        --_ground: var(--surface);
+        --_ground-ink: var(--surface-foreground);
+        --_highlight-length: 28deg;
+        --_highlight-streak: var(--danger);
+    }
 
     .starci-core-surface[data-grammar-surface-highlight] {
-        --starci-core-highlight-streak: var(--danger);
-        --starci-core-highlight-length: 28deg;
+        --_highlight-streak: var(--danger);
+        --_highlight-length: 28deg;
         border-color: transparent;
         background:
             linear-gradient(var(--surface), var(--surface)) padding-box,
-            conic-gradient(from var(--starci-core-highlight-angle), var(--starci-core-highlight-streak) 0deg var(--starci-core-highlight-length), var(--border) var(--starci-core-highlight-length) 360deg) border-box;
+            conic-gradient(from var(--_highlight-angle), var(--_highlight-streak) 0deg var(--_highlight-length), var(--border) var(--_highlight-length) 360deg) border-box;
         animation: starci-core-highlight-lap var(--grammar-loop-highlight) var(--grammar-loop-easing) infinite;
     }
 
-    .starci-core-surface[data-grammar-surface-highlight="warning"] { --starci-core-highlight-streak: var(--warning); }
+    .starci-core-surface[data-grammar-surface-highlight="warning"] { --_highlight-streak: var(--warning); }
 
     @keyframes starci-core-highlight-lap {
-        from { --starci-core-highlight-angle: 0deg; }
-        to { --starci-core-highlight-angle: 360deg; }
+        from { --_highlight-angle: 0deg; }
+        to { --_highlight-angle: 360deg; }
     }
 
     @media (prefers-reduced-motion: reduce) {
         /* Still: the streak spans the top-left corner (the sweep starts 300deg round from the top, so it ends just past the corner) on a 2px neutral edge. */
         .starci-core-surface[data-grammar-surface-highlight] {
-            --starci-core-highlight-angle: 300deg;
+            --_highlight-angle: 300deg;
             border-width: 2px;
             animation: none;
         }
@@ -1819,25 +1829,25 @@
      * THE TONE EDGE (src/core/toneEdge.ts): a card face that waits on the reader draws its own 1px edge in the tone's standard border token; the
      * fill, width and style stay the face's. The face that carries it is `SurfaceCard tone`.
      */
-    [data-grammar-tone-edge="neutral"] { --grammar-tone-edge: var(--default-border); }
-    [data-grammar-tone-edge="accent"] { --grammar-tone-edge: var(--accent-border); }
-    [data-grammar-tone-edge="info"] { --grammar-tone-edge: var(--info-border); }
-    [data-grammar-tone-edge="success"] { --grammar-tone-edge: var(--success-border); }
-    [data-grammar-tone-edge="warning"] { --grammar-tone-edge: var(--warning-border); }
-    [data-grammar-tone-edge="danger"] { --grammar-tone-edge: var(--danger-border); }
-    [data-grammar-tone-edge] { border-color: var(--grammar-tone-edge) !important; }
+    [data-grammar-tone-edge="neutral"] { --_tone-edge: var(--default-border); }
+    [data-grammar-tone-edge="accent"] { --_tone-edge: var(--accent-border); }
+    [data-grammar-tone-edge="info"] { --_tone-edge: var(--info-border); }
+    [data-grammar-tone-edge="success"] { --_tone-edge: var(--success-border); }
+    [data-grammar-tone-edge="warning"] { --_tone-edge: var(--warning-border); }
+    [data-grammar-tone-edge="danger"] { --_tone-edge: var(--danger-border); }
+    [data-grammar-tone-edge] { border-color: var(--_tone-edge) !important; }
 
     /*
      * 0.47.1: a tile `groundTone` paints the whole tile with its tone's soft pair, as `DataTableRow.groundTone` does a row; its quiet lines (byline, description,
      * facts) take the pair's foreground too, so nothing stays the neutral muted grey on the tint.
      */
-    .starci-core-surface[data-grammar-surface-ground="accent"] { --starci-core-ground: var(--accent-soft); --starci-core-ground-ink: var(--accent-soft-foreground); }
-    .starci-core-surface[data-grammar-surface-ground="success"] { --starci-core-ground: var(--success-soft); --starci-core-ground-ink: var(--success-soft-foreground); }
-    .starci-core-surface[data-grammar-surface-ground="info"] { --starci-core-ground: var(--info-soft); --starci-core-ground-ink: var(--info-soft-foreground); }
-    .starci-core-surface[data-grammar-surface-ground="warning"] { --starci-core-ground: var(--warning-soft); --starci-core-ground-ink: var(--warning-soft-foreground); }
-    .starci-core-surface[data-grammar-surface-ground="danger"] { --starci-core-ground: var(--danger-soft); --starci-core-ground-ink: var(--danger-soft-foreground); }
-    .starci-core-surface[data-grammar-surface-ground="neutral"] { --starci-core-ground: var(--surface-secondary); --starci-core-ground-ink: var(--foreground); }
-    .starci-core-surface[data-grammar-surface-ground] { background: var(--starci-core-ground); color: var(--starci-core-ground-ink); }
+    .starci-core-surface[data-grammar-surface-ground="accent"] { --_ground: var(--accent-soft); --_ground-ink: var(--accent-soft-foreground); }
+    .starci-core-surface[data-grammar-surface-ground="success"] { --_ground: var(--success-soft); --_ground-ink: var(--success-soft-foreground); }
+    .starci-core-surface[data-grammar-surface-ground="info"] { --_ground: var(--info-soft); --_ground-ink: var(--info-soft-foreground); }
+    .starci-core-surface[data-grammar-surface-ground="warning"] { --_ground: var(--warning-soft); --_ground-ink: var(--warning-soft-foreground); }
+    .starci-core-surface[data-grammar-surface-ground="danger"] { --_ground: var(--danger-soft); --_ground-ink: var(--danger-soft-foreground); }
+    .starci-core-surface[data-grammar-surface-ground="neutral"] { --_ground: var(--surface-secondary); --_ground-ink: var(--foreground); }
+    .starci-core-surface[data-grammar-surface-ground] { background: var(--_ground); color: var(--_ground-ink); }
     .starci-core-surface[data-grammar-surface-ground] :is(.starci-core-tile-byline, .starci-core-tile-description, .starci-core-tile-figure) { color: inherit; }
 
     /* Spotlight card: featured showcase object with open inset, overlay corner radius, and optional 2-column media split on wide viewports. */
@@ -1935,7 +1945,7 @@
     }
 
     [data-grammar-state="unavailable"] [data-grammar-state-mark] {
-        opacity: var(--starci-core-disabled-opacity);
+        opacity: var(--disabled-opacity);
     }
 
     [data-grammar-state="pending"] {
@@ -1984,12 +1994,17 @@
      * The offset is physical because `box-shadow` has no logical form; under `dir="rtl"` the edge
      * stays on the left. No shipped object mirrors yet, so this is consistent rather than a new gap.
      */
+    .starci-core-static-row {
+        --_verdict-edge: none;
+        --_row-edge-color: transparent;
+    }
+
     .starci-core-static-row[data-verdict="success"] {
-        --starci-core-verdict-edge: inset 2px 0 0 0 var(--success);
+        --_verdict-edge: inset 2px 0 0 0 var(--success);
     }
 
     .starci-core-static-row[data-verdict="danger"] {
-        --starci-core-verdict-edge: inset 2px 0 0 0 var(--danger);
+        --_verdict-edge: inset 2px 0 0 0 var(--danger);
     }
 
     /*
@@ -1999,23 +2014,23 @@
      */
     .starci-core-static-row[data-verdict="success"],
     .starci-core-static-row[data-verdict="danger"] {
-        box-shadow: var(--starci-core-verdict-edge, none);
+        box-shadow: var(--_verdict-edge, none);
     }
 
     /*
      * THE ROW EDGE TONE (0.45.1). A row `edgeTone` draws the same 2px leading edge as the verdict, in the theme token of its tone (accent, success,
      * warning, danger): an inset shadow, so the row's content never moves, painted under hover too. It wins over `verdict` when both are set.
-     * `DataTable` rows read `--starci-core-row-edge-color` the same way (see components-navigation.css).
+     * `DataTable` rows read `--_row-edge-color` the same way (see components-navigation.css).
      */
-    [data-edge-tone="accent"] { --starci-core-row-edge-color: var(--accent); }
+    [data-edge-tone="accent"] { --_row-edge-color: var(--accent); }
 
-    [data-edge-tone="success"] { --starci-core-row-edge-color: var(--success); }
-    [data-edge-tone="info"] { --starci-core-row-edge-color: var(--info); }
-    [data-edge-tone="warning"] { --starci-core-row-edge-color: var(--warning); }
-    [data-edge-tone="danger"] { --starci-core-row-edge-color: var(--danger); }
+    [data-edge-tone="success"] { --_row-edge-color: var(--success); }
+    [data-edge-tone="info"] { --_row-edge-color: var(--info); }
+    [data-edge-tone="warning"] { --_row-edge-color: var(--warning); }
+    [data-edge-tone="danger"] { --_row-edge-color: var(--danger); }
 
     .starci-core-static-row[data-edge-tone] {
-        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--starci-core-row-edge-color);
+        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color);
     }
 
     /* The note of a card is a small muted line under the card, the full width of the card. */
@@ -2096,7 +2111,7 @@
     /* The bar lands on the md control height whatever its labels, so a tab bar aligns with the controls beside it. */
     .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__tab {
         min-height: var(--starci-core-control-min-size);
-        padding-inline: var(--starci-core-tab-padding-start, var(--grammar-inset)) var(--grammar-inset) !important;
+        padding-inline: var(--_tab-padding-start, var(--grammar-inset)) var(--grammar-inset) !important;
         padding-block-end: 0 !important;
     }
 
@@ -2104,8 +2119,10 @@
      * Text edge: the first underline tab's label stands on the content edge it shares with the page title and the
      * card or pane box below; its hit area keeps the end padding, so two labels sit one section step apart.
      */
+    .starci-core-tabs-frame { --_tab-padding-start: var(--grammar-inset); }
+
     .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__tab:first-child {
-        --starci-core-tab-padding-start: 0px;
+        --_tab-padding-start: 0px;
     }
 
     /*
@@ -2173,7 +2190,7 @@
     .starci-core-tab-progress {
         position: absolute;
         inset-block-end: calc(-1 * var(--starci-core-tabs-line-width));
-        inset-inline: var(--starci-core-tab-padding-start, var(--grammar-inset)) var(--grammar-inset);
+        inset-inline: var(--_tab-padding-start, var(--grammar-inset)) var(--grammar-inset);
         block-size: 2px;
         overflow: hidden;
         border-radius: var(--grammar-radius-pill);
@@ -2379,7 +2396,7 @@
         margin: 0;
         align-items: flex-start;
         gap: var(--grammar-row-gap);
-        padding: var(--starci-core-row-inset, var(--grammar-inset));
+        padding: var(--_row-inset, var(--grammar-inset));
     }
 
     .starci-core-static-row + .starci-core-static-row {
@@ -2397,7 +2414,7 @@
         /* The rows lay out by the list's own width (leading | copy | actions from 28rem, key-value columns), as they did in a card. */
         container: starci-core-surface / inline-size;
         /* 0.64.48 (owner 2026-12-02, one row size): each row has the nav item's padding (4 block, 8 inline), so a list row is the Sidebar entry's box; the text stands 8 in from the title's edge while the hairline and the hover fill run from it to the list's end. No border around the list. */
-        --starci-core-row-inset: var(--grammar-nav-item-padding-block) var(--grammar-nav-item-padding-inline);
+        --_row-inset: var(--grammar-nav-item-padding-block) var(--grammar-nav-item-padding-inline);
         min-width: 0;
     }
 
@@ -2412,7 +2429,7 @@
      */
     :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) .starci-core-section-list,
     .starci-core-section-list[data-grammar-list-layout] {
-        --starci-core-row-inset: var(--grammar-nav-item-padding-block) 0;
+        --_row-inset: var(--grammar-nav-item-padding-block) 0;
     }
 
     /* Narrow rows (a phone): the meta and the commands wrap under the copy, both starting on the title's edge, so nothing floats on the end of the title line (0.48.0). */
@@ -2449,7 +2466,7 @@
 
     /* A settings list is flush with its title at the start, and its controls end at the same inset from the end as the commands and chevrons of a rows list (0.48.0). */
     .starci-core-section-list[data-grammar-list-layout="settings"] {
-        --starci-core-row-inset: var(--grammar-nav-item-padding-block) var(--grammar-nav-item-padding-inline) var(--grammar-nav-item-padding-block) 0;
+        --_row-inset: var(--grammar-nav-item-padding-block) var(--grammar-nav-item-padding-inline) var(--grammar-nav-item-padding-block) 0;
     }
 
     /*
@@ -2510,12 +2527,12 @@
      * the pair's ink over the title; a removed row's title is struck through, its label is not. A changed row's "from", arrow icon, "to" is the 12 muted line.
      * The meaning is the glyph and the label, never the colour alone. The loading block keeps the mark's column and the label's line: the same box.
      */
-    .starci-core-list-row[data-grammar-diff="added"] { --starci-row-diff-ground: var(--success-soft); --starci-row-diff-ink: var(--success-soft-foreground); }
-    .starci-core-list-row[data-grammar-diff="removed"] { --starci-row-diff-ground: var(--danger-soft); --starci-row-diff-ink: var(--danger-soft-foreground); }
-    .starci-core-list-row[data-grammar-diff="changed"] { --starci-row-diff-ground: var(--warning-soft); --starci-row-diff-ink: var(--warning-soft-foreground); }
-    .starci-core-list-row[data-grammar-diff] { background: var(--starci-row-diff-ground); }
+    .starci-core-list-row[data-grammar-diff="added"] { --_row-diff-ground: var(--success-soft); --_row-diff-ink: var(--success-soft-foreground); }
+    .starci-core-list-row[data-grammar-diff="removed"] { --_row-diff-ground: var(--danger-soft); --_row-diff-ink: var(--danger-soft-foreground); }
+    .starci-core-list-row[data-grammar-diff="changed"] { --_row-diff-ground: var(--warning-soft); --_row-diff-ink: var(--warning-soft-foreground); }
+    .starci-core-list-row[data-grammar-diff] { background: var(--_row-diff-ground); }
     .starci-core-list-row:is([data-grammar-diff], [data-grammar-diff-skeleton]) {
-        --starci-core-row-inset: var(--grammar-inset);
+        --_row-inset: var(--grammar-inset);
         /* The mark's column stands a row gap (12) from the copy at every width, the narrow (compact) row included. */
         column-gap: var(--grammar-row-gap);
         border-radius: var(--grammar-radius-item);
@@ -2539,7 +2556,7 @@
         flex: none;
         justify-content: center;
         inline-size: 1ch;
-        color: var(--starci-row-diff-ink);
+        color: var(--_row-diff-ink);
         font-family: var(--font-mono);
         font-size: var(--grammar-text-md);
         font-weight: var(--grammar-weight-medium);
@@ -2562,14 +2579,14 @@
     /* The label over the value: the caption role, in the pair's ink; never struck through. */
     .starci-core-list-row-diff-label {
         display: block;
-        color: var(--starci-row-diff-ink);
+        color: var(--_row-diff-ink);
         font-size: var(--grammar-type-caption-size);
         font-weight: var(--grammar-type-caption-weight);
         line-height: var(--grammar-type-caption-line);
         text-decoration-line: none;
     }
 
-    .starci-core-list-row[data-grammar-diff="removed"] .starci-core-list-row-name { text-decoration-line: line-through; text-decoration-color: var(--starci-row-diff-ink); }
+    .starci-core-list-row[data-grammar-diff="removed"] .starci-core-list-row-name { text-decoration-line: line-through; text-decoration-color: var(--_row-diff-ink); }
 
     .starci-core-list-row-change {
         display: inline-flex;
@@ -2889,23 +2906,23 @@
      * keeps its two-column rule (its value is the row's second column).
      */
     [data-grammar-list]:not([data-grammar-list-layout="keyValue"]) > .starci-core-list-row[data-grammar-row][data-grammar-value="true"] {
-        --starci-row-track-leading: ;
-        --starci-row-track-trail: ;
-        --starci-row-track-actions: ;
+        --_row-track-leading: ;
+        --_row-track-trail: ;
+        --_row-track-actions: ;
     }
 
-    [data-grammar-list]:not([data-grammar-list-layout="keyValue"]) > .starci-core-list-row[data-grammar-row][data-grammar-value="true"][data-grammar-leading="true"] { --starci-row-track-leading: auto; }
-    [data-grammar-list]:not([data-grammar-list-layout="keyValue"]) > .starci-core-list-row[data-grammar-row][data-grammar-value="true"][data-grammar-trail="true"] { --starci-row-track-trail: auto; }
-    [data-grammar-list]:not([data-grammar-list-layout="keyValue"]) > .starci-core-list-row[data-grammar-row][data-grammar-value="true"][data-grammar-actions="true"] { --starci-row-track-actions: auto; }
+    [data-grammar-list]:not([data-grammar-list-layout="keyValue"]) > .starci-core-list-row[data-grammar-row][data-grammar-value="true"][data-grammar-leading="true"] { --_row-track-leading: auto; }
+    [data-grammar-list]:not([data-grammar-list-layout="keyValue"]) > .starci-core-list-row[data-grammar-row][data-grammar-value="true"][data-grammar-trail="true"] { --_row-track-trail: auto; }
+    [data-grammar-list]:not([data-grammar-list-layout="keyValue"]) > .starci-core-list-row[data-grammar-row][data-grammar-value="true"][data-grammar-actions="true"] { --_row-track-actions: auto; }
 
     [data-grammar-list]:not([data-grammar-list-layout="keyValue"]) > .starci-core-list-row[data-grammar-row][data-grammar-value="true"][data-grammar-action-placement="end"] {
         display: grid;
-        grid-template-columns: var(--starci-row-track-leading) minmax(0, 1fr) auto var(--starci-row-track-trail) var(--starci-row-track-actions);
+        grid-template-columns: var(--_row-track-leading) minmax(0, 1fr) auto var(--_row-track-trail) var(--_row-track-actions);
     }
 
     @container starci-core-surface (min-width: 28.001rem) {
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"]) > .starci-core-list-row[data-grammar-row][data-grammar-value="true"] {
-            grid-template-columns: var(--starci-row-track-leading) minmax(0, 1fr) auto var(--starci-row-track-trail) var(--starci-row-track-actions);
+            grid-template-columns: var(--_row-track-leading) minmax(0, 1fr) auto var(--_row-track-trail) var(--_row-track-actions);
         }
     }
 
@@ -3511,14 +3528,14 @@
     .starci-core-rail-frame {
         display: flex;
         min-width: 0;
-        max-height: calc(100dvh - var(--starci-core-rail-offset, var(--starci-core-band-offset)) - 1.5rem);
+        max-height: calc(100dvh - var(--starci-core-band-offset) - 1.5rem);
         flex-direction: column;
-        gap: var(--starci-core-rail-gap, var(--grammar-row-gap));
+        gap: var(--grammar-row-gap);
     }
 
     .starci-core-rail[data-grammar-rail-mode="sticky"] .starci-core-rail-frame {
         position: sticky;
-        top: var(--starci-core-rail-offset, var(--starci-core-band-offset));
+        top: var(--starci-core-band-offset);
     }
 
     .starci-core-rail-body {
@@ -3664,8 +3681,8 @@
      *   > 72rem        a navigation AND a rail stand beside the primary at the same time
      */
     .starci-core-workspace-shell-layout {
-        --starci-core-workspace-navigation-track: minmax(14rem, var(--starci-core-workspace-navigation-width));
-        --starci-core-workspace-rail-track: minmax(16rem, var(--starci-core-rail-standard));
+        --_workspace-navigation-track: minmax(14rem, var(--starci-core-workspace-navigation-width));
+        --_workspace-rail-track: minmax(16rem, var(--starci-core-rail-standard));
         display: grid;
         min-width: 0;
         grid-template-areas: "navigation" "primary" "rail";
@@ -3674,7 +3691,7 @@
     }
 
     .starci-core-workspace-shell-layout[data-grammar-workspace-navigation-track="intrinsic"] {
-        --starci-core-workspace-navigation-track: max-content;
+        --_workspace-navigation-track: max-content;
     }
 
     /* Stacked, an absent region leaves no row behind - an empty one would still take a gap. */
@@ -3707,17 +3724,17 @@
     @container starci-core-workspace-shell (min-width: 56.001rem) {
         .starci-core-workspace-shell-layout[data-grammar-workspace-navigation="present"][data-grammar-workspace-rail="present"] {
             grid-template-areas: "navigation primary" "navigation rail";
-            grid-template-columns: var(--starci-core-workspace-navigation-track) minmax(0, 1fr);
+            grid-template-columns: var(--_workspace-navigation-track) minmax(0, 1fr);
         }
 
         .starci-core-workspace-shell-layout[data-grammar-workspace-navigation="absent"][data-grammar-workspace-rail="present"] {
             grid-template-areas: "primary rail";
-            grid-template-columns: minmax(0, 1fr) var(--starci-core-workspace-rail-track);
+            grid-template-columns: minmax(0, 1fr) var(--_workspace-rail-track);
         }
 
         .starci-core-workspace-shell-layout[data-grammar-workspace-navigation="present"][data-grammar-workspace-rail="absent"] {
             grid-template-areas: "navigation primary";
-            grid-template-columns: var(--starci-core-workspace-navigation-track) minmax(0, 1fr);
+            grid-template-columns: var(--_workspace-navigation-track) minmax(0, 1fr);
         }
 
         .starci-core-workspace-shell-layout[data-grammar-workspace-navigation="absent"][data-grammar-workspace-rail="absent"] {
@@ -3727,15 +3744,15 @@
 
         .starci-core-workspace-shell-layout[data-grammar-workspace-rail-position="leading"][data-grammar-workspace-navigation="absent"][data-grammar-workspace-rail="present"] {
             grid-template-areas: "rail rule primary";
-            grid-template-columns: var(--starci-core-workspace-rail-track) 1px minmax(0, 1fr);
+            grid-template-columns: var(--_workspace-rail-track) 1px minmax(0, 1fr);
             column-gap: 0;
         }
 
         .starci-core-workspace-shell-layout[data-grammar-workspace-rail-position="leading"][data-grammar-workspace-navigation="present"][data-grammar-workspace-rail="present"] {
             grid-template-areas: "navigation rail rule primary";
             grid-template-columns:
-                var(--starci-core-workspace-navigation-track)
-                var(--starci-core-workspace-rail-track)
+                var(--_workspace-navigation-track)
+                var(--_workspace-rail-track)
                 1px
                 minmax(0, 1fr);
             column-gap: 0;
@@ -3755,18 +3772,18 @@
         .starci-core-workspace-shell-layout[data-grammar-workspace-navigation="present"][data-grammar-workspace-rail="present"] {
             grid-template-areas: "navigation primary rail";
             grid-template-columns:
-                var(--starci-core-workspace-navigation-track)
+                var(--_workspace-navigation-track)
                 minmax(0, 1fr)
-                var(--starci-core-workspace-rail-track);
+                var(--_workspace-rail-track);
         }
     }
 
     .starci-core-workspace-shell-layout[data-grammar-workspace-rail-width="compact"] {
-        --starci-core-workspace-rail-track: minmax(14rem, var(--starci-core-rail-compact));
+        --_workspace-rail-track: minmax(14rem, var(--starci-core-rail-compact));
     }
 
     .starci-core-workspace-shell-layout[data-grammar-workspace-rail-width="wide"] {
-        --starci-core-workspace-rail-track: minmax(20rem, var(--starci-core-rail-wide));
+        --_workspace-rail-track: minmax(20rem, var(--starci-core-rail-wide));
     }
 
     .starci-core-workspace-shell-layout[data-grammar-workspace-align="start"] { align-items: start; }
@@ -3843,18 +3860,20 @@
      * icons under it are one vertical line. A collapsed icon rail starts it on the rail's own item column (its list inset), where the 40px mark covers the
      * 40px item buttons. The shell decides this, so an app passes no `startInset` and writes no offset. Below 48rem the sidebar leaves and the page inset stays.
      */
+    .starci-core-workspace-shell-header { --_workspace-brand-start: var(--grammar-page-inset); }
+
     @media (min-width: 48rem) {
         .starci-core-workspace-shell:has(> .starci-core-workspace-shell-layout[data-grammar-workspace-navigation="present"]) > .starci-core-workspace-shell-header {
-            --starci-core-workspace-brand-start: var(--grammar-sidebar-icon-inset);
+            --_workspace-brand-start: var(--grammar-sidebar-icon-inset);
         }
 
         .starci-core-workspace-shell:has(> .starci-core-workspace-shell-layout[data-grammar-workspace-navigation="present"] .starci-core-sidebar[data-collapsed="true"]) > .starci-core-workspace-shell-header {
-            --starci-core-workspace-brand-start: var(--grammar-inset);
+            --_workspace-brand-start: var(--grammar-inset);
         }
 
         .starci-core-workspace-shell-header[data-grammar-workspace-header-landmark="shell"],
         .starci-core-workspace-shell-header .starci-core-top-bar-main {
-            padding-inline-start: max(var(--starci-core-workspace-brand-start, var(--grammar-page-inset)), env(safe-area-inset-left));
+            padding-inline-start: max(var(--_workspace-brand-start, var(--grammar-page-inset)), env(safe-area-inset-left));
         }
     }
 
@@ -3877,7 +3896,7 @@
     @media (min-width: 48rem) and (max-width: 56rem) {
         .starci-core-workspace-shell[data-grammar-workspace-viewport="fixed"] > .starci-core-workspace-shell-layout[data-grammar-workspace-navigation="present"] {
             grid-template-areas: "navigation primary" "navigation rail";
-            grid-template-columns: var(--starci-core-workspace-navigation-track) minmax(0, 1fr);
+            grid-template-columns: var(--_workspace-navigation-track) minmax(0, 1fr);
         }
 
         .starci-core-workspace-shell[data-grammar-workspace-viewport="fixed"] > .starci-core-workspace-shell-layout[data-grammar-workspace-navigation="present"][data-grammar-workspace-rail="absent"] {
@@ -4197,7 +4216,6 @@
         flex: none;
         margin-inline-start: auto;
     }
-
     .starci-core-sidebar-footer {
         min-width: 0;
         padding: 0.75rem;
@@ -4344,13 +4362,13 @@
         min-height: 0;
         min-width: 0;
         overflow: hidden;
-        --starci-core-pane-d: var(--starci-core-pane-d-base);
+        --_pane-d: var(--starci-core-pane-d-base);
         --starci-core-pane-i: var(--starci-core-pane-i-base);
-        --starci-core-pane-is: var(--starci-core-pane-is-base);
-        --starci-core-pane-ie: var(--starci-core-pane-ie-base);
+        --_pane-is: var(--starci-core-pane-is-base);
+        --_pane-ie: var(--starci-core-pane-ie-base);
         --starci-core-pane-b: var(--starci-core-pane-b-base);
-        --starci-core-pane-be: var(--starci-core-pane-be-base);
-        display: var(--starci-core-pane-d, flex);
+        --_pane-be: var(--starci-core-pane-be-base);
+        display: var(--_pane-d, flex);
         flex-direction: column;
         border-inline-start: var(--starci-core-pane-i) solid var(--separator);
         border-block-start: var(--starci-core-pane-b) solid var(--separator);
@@ -4359,15 +4377,15 @@
     /*
      * The pane owns its content inset and publishes it as three custom properties; the pane itself is never padded, so
      * dividers, nested grids and scrollbars stay full-bleed. Block end faces the grid outer edge or a divider, chosen
-     * per breakpoint in --starci-core-pane-be. The drawer scroll region carries the same attribute.
+     * per breakpoint in --_pane-be. The drawer scroll region carries the same attribute.
      */
     .starci-core-pane[data-grammar-pane-inset="content"],
     .starci-core-pane-drawer-scroll[data-grammar-pane-inset="content"] {
         --starci-core-pane-inset-inline: var(--grammar-pane-inset-inline);
-        --starci-core-pane-inset-inline-start: var(--starci-core-pane-is, var(--grammar-pane-inset-inline));
-        --starci-core-pane-inset-inline-end: var(--starci-core-pane-ie, var(--grammar-pane-inset-inline));
+        --starci-core-pane-inset-inline-start: var(--_pane-is, var(--grammar-pane-inset-inline));
+        --starci-core-pane-inset-inline-end: var(--_pane-ie, var(--grammar-pane-inset-inline));
         --starci-core-pane-inset-block-start: var(--grammar-pane-inset-block-start);
-        --starci-core-pane-inset-block-end: var(--starci-core-pane-be, var(--grammar-pane-inset-block-end-outer));
+        --starci-core-pane-inset-block-end: var(--_pane-be, var(--grammar-pane-inset-block-end-outer));
     }
 
     .starci-core-pane[data-grammar-pane-inset="flush"] {
@@ -4459,7 +4477,7 @@
      * THE SHARED HEAD ROW (0.37.0, layout B; only when the page has a head, 0.37.1; across nested grids, 0.37.2): the panes of a workspace page share ONE head row.
      * The row is the top of the page's outer PaneGrid and reaches every pane that stands at the top of it, however many PaneGrids the app nests (a tab pane that holds a
      * grid of a main and an aside, whose main holds a list and a thread): a head is the first band of a pane's stack that is not under another band. A page in which no pane
-     * has a head has no row and no divider. Every head is the same height, --grammar-pane-head-size, white, with no divider of its own; the outer grid draws ONE continuous
+     * has a head has no row and no divider. Every head is the same height, --_pane-head-size, white, with no divider of its own; the outer grid draws ONE continuous
      * divider at the foot of the row across every pane, crossing the vertical pane dividers. A pane that holds panes of its own is not a head or a spacer; a pane with no head keeps the
      * row: its stack starts below it, white above the line, so the line and the content still align.
      */
@@ -4471,7 +4489,7 @@
         content: "";
         position: absolute;
         z-index: 3;
-        inset-block-start: calc(var(--grammar-pane-head-size) - var(--grammar-hairline));
+        inset-block-start: calc(var(--_pane-head-size) - var(--grammar-hairline));
         inset-inline: 0;
         block-size: var(--grammar-hairline);
         background: var(--separator);
@@ -4479,17 +4497,16 @@
     }
 
     .starci-core-pane-stack[data-grammar-head-spacer="true"] {
-        padding-block-start: var(--grammar-pane-head-size);
-        background: linear-gradient(var(--surface) 0 0) top / 100% var(--grammar-pane-head-size) no-repeat;
+        padding-block-start: var(--_pane-head-size);
+        background: linear-gradient(var(--surface) 0 0) top / 100% var(--_pane-head-size) no-repeat;
     }
-
     /*
      * TAB-STRIP HEADS (0.64.55, owner 2026-12-03: a vault page's explorer head, note tabs and side panel strip on ONE line). A grid whose row holds
      * a tab-strip head takes the touch size (44) as its head height (`data-grammar-head-row-size="tab"`, written by PaneGrid); PaneSection itself
      * reads `PaneHeadRowContext` and owns its head-row, lone-head and tab-strip-head styles in PaneSection's own section below.
      */
     .starci-core-pane-grid-tracks[data-grammar-head-row-size="tab"] {
-        --grammar-pane-head-size: var(--grammar-touch-size);
+        --_pane-head-size: var(--grammar-touch-size);
     }
 
     /*
@@ -4573,7 +4590,7 @@
         flex-direction: column;
         justify-content: center;
         gap: var(--grammar-row-gap);
-        min-block-size: var(--grammar-pane-head-size);
+        min-block-size: var(--_pane-head-size);
         /* the line counts inside the head height (0.64.55): a touch-size head ends on the same y as a PaneHeader head and a tab-strip head beside it */
         padding-block: var(--grammar-pane-inset-block-start) calc(var(--grammar-pane-inset-block-start) - var(--grammar-hairline));
         padding-inline: var(--grammar-pane-inset-inline);
@@ -4725,7 +4742,7 @@
         box-sizing: border-box;
         flex: none;
         justify-content: center;
-        block-size: var(--grammar-pane-head-size);
+        block-size: var(--_pane-head-size);
         padding-block: 0;
         border-block-end: 0;
         background: var(--surface);
@@ -4739,7 +4756,7 @@
         box-sizing: border-box;
         flex: none;
         justify-content: center;
-        block-size: var(--grammar-pane-head-size);
+        block-size: var(--_pane-head-size);
         padding-block: 0;
         border-block-end: 1px solid var(--separator);
         background: var(--surface);
@@ -4749,7 +4766,7 @@
         box-sizing: border-box;
         flex: none;
         justify-content: flex-end;
-        block-size: var(--grammar-pane-head-size);
+        block-size: var(--_pane-head-size);
         padding-block-start: 0;
     }
 
@@ -4763,7 +4780,7 @@
         inset-block-start: 0;
         box-sizing: border-box;
         justify-content: center;
-        block-size: var(--grammar-pane-head-size);
+        block-size: var(--_pane-head-size);
         padding-block: 0;
         border-block-end: 1px solid var(--separator);
         background: var(--surface);
@@ -5091,12 +5108,12 @@
         }
 
         .starci-core-pane {
-            --starci-core-pane-d: var(--starci-core-pane-d-medium);
+            --_pane-d: var(--starci-core-pane-d-medium);
             --starci-core-pane-i: var(--starci-core-pane-i-medium);
-            --starci-core-pane-is: var(--starci-core-pane-is-medium);
-            --starci-core-pane-ie: var(--starci-core-pane-ie-medium);
+            --_pane-is: var(--starci-core-pane-is-medium);
+            --_pane-ie: var(--starci-core-pane-ie-medium);
             --starci-core-pane-b: var(--starci-core-pane-b-medium);
-            --starci-core-pane-be: var(--starci-core-pane-be-medium);
+            --_pane-be: var(--starci-core-pane-be-medium);
         }
 
         .starci-core-pane-grid-triggers {
@@ -5120,12 +5137,12 @@
         }
 
         .starci-core-pane {
-            --starci-core-pane-d: var(--starci-core-pane-d-wide);
+            --_pane-d: var(--starci-core-pane-d-wide);
             --starci-core-pane-i: var(--starci-core-pane-i-wide);
-            --starci-core-pane-is: var(--starci-core-pane-is-wide);
-            --starci-core-pane-ie: var(--starci-core-pane-ie-wide);
+            --_pane-is: var(--starci-core-pane-is-wide);
+            --_pane-ie: var(--starci-core-pane-ie-wide);
             --starci-core-pane-b: var(--starci-core-pane-b-wide);
-            --starci-core-pane-be: var(--starci-core-pane-be-wide);
+            --_pane-be: var(--starci-core-pane-be-wide);
         }
 
         .starci-core-pane-grid-triggers {
@@ -5263,7 +5280,7 @@
         min-width: 0;
         flex-direction: column !important;
         /* The proximity default of the card root (see above): inline, identity in a cards Grid. */
-        gap: var(--starci-core-surface-card-gap, var(--grammar-row-gap)) !important;
+        gap: var(--_surface-card-gap, var(--grammar-row-gap)) !important;
         padding: 0 !important;
     }
 
@@ -5289,12 +5306,10 @@
     }
 
     /*
-     * The vendor Card.Header pads the label row; the zero beats it from either side of `@heroui/styles`. A family that
-     * insets the label sets `--starci-core-surface-label-padding` instead of a padding of its own: an important
-     * declaration in this earlier layer outranks every normal or important padding a family layer could write.
+     * The vendor Card.Header pads the label row; the zero beats it from either side of `@heroui/styles`.
      */
     .starci-core-surface-label {
-        padding: var(--starci-core-surface-label-padding, 0) !important;
+        padding: 0 !important;
     }
 
     .starci-core-surface {
@@ -5349,7 +5364,7 @@
     .starci-core-board-cards { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); margin: 0; padding: 0; list-style: none; container: starci-core-surface / inline-size; }
     /* Board card (BoardCardContext, Law 7): ListRow owns its own card face (surface ground, card radius, 1px `--border` edge, card padding, no shadow) when inside a Board column or BoardCardGhost. */
     .starci-core-list-row[data-grammar-board-card] {
-        --starci-core-row-inset: var(--grammar-card-padding-block) var(--grammar-card-padding-inline);
+        --_row-inset: var(--grammar-card-padding-block) var(--grammar-card-padding-inline);
         position: relative;
         border: 1px solid var(--border);
         border-radius: var(--grammar-radius-surface);
@@ -5934,34 +5949,40 @@
 
     /* A heading over a grid of cards sits 12 above it, further than the cards are from each other: every Section's own
        gap since 0.27, so no override is left here. */
+    .starci-core-grid {
+        --_grid-gap: var(--grammar-card-gap);
+        --_grid-min: 16rem;
+        --_grid-share: 100%;
+    }
+
     .starci-core-grid[data-grammar-grid-kind="cards"] {
         /* Cards are siblings of one row: the card gap (12 on a phone, 24 from 48rem) between them, and every card stretches to the height of the tallest (0.37.3). */
-        --starci-core-grid-gap: var(--grammar-card-gap);
-        --starci-core-grid-min: 16rem;
+        --_grid-gap: var(--grammar-card-gap);
+        --_grid-min: 16rem;
         display: grid;
         align-items: stretch;
         min-width: 0;
-        gap: var(--starci-core-grid-gap);
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--starci-core-grid-min)), 1fr));
+        gap: var(--_grid-gap);
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--_grid-min)), 1fr));
     }
 
-    .starci-core-grid[data-grammar-grid-kind="cards"][data-grammar-grid-gap="inline"] { --starci-core-grid-gap: var(--grammar-inline-gap); }
+    .starci-core-grid[data-grammar-grid-kind="cards"][data-grammar-grid-gap="inline"] { --_grid-gap: var(--grammar-inline-gap); }
     /* 0.47.1: `size="tile"` lowers the track floor to 9rem, so two small cards stand side by side at 390 (the 16rem floor of a card holds one). */
-    .starci-core-grid[data-grammar-grid-kind="cards"][data-grammar-grid-size="tile"] { --starci-core-grid-min: 9rem; }
+    .starci-core-grid[data-grammar-grid-kind="cards"][data-grammar-grid-size="tile"] { --_grid-min: 9rem; }
     .starci-core-grid[data-grammar-grid-kind="cards"][data-grammar-grid-align="start"] { align-items: start; }
     .starci-core-grid[data-grammar-grid-kind="cards"][data-grammar-grid-align="start"] > .starci-core-surface-card { block-size: auto; }
 
     /* A column cap: each track is at least the share of `n` columns, so a row never holds more than `n` cards. */
-    .starci-core-grid[data-grammar-grid-columns="2"] { --starci-core-grid-share: 2; }
-    .starci-core-grid[data-grammar-grid-columns="3"] { --starci-core-grid-share: 3; }
-    .starci-core-grid[data-grammar-grid-columns="4"] { --starci-core-grid-share: 4; }
-    .starci-core-grid[data-grammar-grid-columns="5"] { --starci-core-grid-share: 5; }
+    .starci-core-grid[data-grammar-grid-columns="2"] { --_grid-share: 2; }
+    .starci-core-grid[data-grammar-grid-columns="3"] { --_grid-share: 3; }
+    .starci-core-grid[data-grammar-grid-columns="4"] { --_grid-share: 4; }
+    .starci-core-grid[data-grammar-grid-columns="5"] { --_grid-share: 5; }
 
     .starci-core-grid:is([data-grammar-grid-columns="2"], [data-grammar-grid-columns="3"], [data-grammar-grid-columns="4"], [data-grammar-grid-columns="5"]) {
         grid-template-columns: repeat(
             auto-fill,
             minmax(
-                min(100%, max(var(--starci-core-grid-min), (100% - (var(--starci-core-grid-share) - 1) * var(--starci-core-grid-gap)) / var(--starci-core-grid-share))),
+                min(100%, max(var(--_grid-min), (100% - (var(--_grid-share) - 1) * var(--_grid-gap)) / var(--_grid-share))),
                 1fr
             )
         );
@@ -6075,6 +6096,8 @@
     .starci-core-nav-landmark[data-grammar-nav-layout="bar"] {
         gap: var(--grammar-section-gap);
     }
+
+    .starci-core-nav-landmark { --_scroll-fade-size: 0px; }
 
     .starci-core-nav-landmark[data-grammar-nav-layout="scrolling"] {
         gap: 0.25rem;
@@ -7468,6 +7491,10 @@
      * `!important`: the vendor button rule is unlayered.
      */
     .starci-core-button {
+        --_button-tone: var(--accent);
+        --_button-tone-ink: var(--accent-foreground);
+        --_button-band: var(--accent);
+        --_button-band-ink: var(--accent-foreground);
         font-weight: var(--grammar-type-label-item-weight);
         border-radius: var(--grammar-radius-pill) !important;
     }
@@ -7488,48 +7515,48 @@
      * A toned primary (0.55.0, `variant="primary" tone`): a SOLID fill in the tone's own colour, never an outline (owner: "button phải là màu tương ứng, ko phải border").
      * The vendor's `primary` carries the box; Grammar paints it the tone's pair, `--<tone>` filled and `--<tone>-foreground` inked.
      */
-    .starci-core-button[data-grammar-button-tone="accent"] { --starci-core-button-tone: var(--accent); --starci-core-button-tone-ink: var(--accent-foreground); }
-    .starci-core-button[data-grammar-button-tone="info"] { --starci-core-button-tone: var(--info); --starci-core-button-tone-ink: var(--info-foreground); }
-    .starci-core-button[data-grammar-button-tone="success"] { --starci-core-button-tone: var(--success); --starci-core-button-tone-ink: var(--success-foreground); }
-    .starci-core-button[data-grammar-button-tone="warning"] { --starci-core-button-tone: var(--warning); --starci-core-button-tone-ink: var(--warning-foreground); }
+    .starci-core-button[data-grammar-button-tone="accent"] { --_button-tone: var(--accent); --_button-tone-ink: var(--accent-foreground); }
+    .starci-core-button[data-grammar-button-tone="info"] { --_button-tone: var(--info); --_button-tone-ink: var(--info-foreground); }
+    .starci-core-button[data-grammar-button-tone="success"] { --_button-tone: var(--success); --_button-tone-ink: var(--success-foreground); }
+    .starci-core-button[data-grammar-button-tone="warning"] { --_button-tone: var(--warning); --_button-tone-ink: var(--warning-foreground); }
 
     .starci-core-button[data-grammar-button-tone] {
         border-color: transparent !important;
-        background: var(--starci-core-button-tone) !important;
-        color: var(--starci-core-button-tone-ink) !important;
+        background: var(--_button-tone) !important;
+        color: var(--_button-tone-ink) !important;
     }
 
     .starci-core-button[data-grammar-button-tone]:is(:hover, [data-hovered="true"], [data-pressed="true"]) {
-        background: color-mix(in oklab, var(--starci-core-button-tone) 88%, var(--starci-core-button-tone-ink)) !important;
+        background: color-mix(in oklab, var(--_button-tone) 88%, var(--_button-tone-ink)) !important;
     }
 
-    .starci-core-button[data-grammar-button-ground="accent"] { --starci-core-button-band: var(--accent); --starci-core-button-band-ink: var(--accent-foreground); }
-    .starci-core-button[data-grammar-button-ground="inverse"] { --starci-core-button-band: var(--foreground); --starci-core-button-band-ink: var(--background); }
+    .starci-core-button[data-grammar-button-ground="accent"] { --_button-band: var(--accent); --_button-band-ink: var(--accent-foreground); }
+    .starci-core-button[data-grammar-button-ground="inverse"] { --_button-band: var(--foreground); --_button-band-ink: var(--background); }
 
     .starci-core-button[data-grammar-button-ground][data-grammar-variant="primary"] {
-        border-color: var(--starci-core-button-band-ink) !important;
-        background: var(--starci-core-button-band-ink) !important;
+        border-color: var(--_button-band-ink) !important;
+        background: var(--_button-band-ink) !important;
         box-shadow: none !important;
-        color: var(--starci-core-button-band) !important;
+        color: var(--_button-band) !important;
     }
 
     .starci-core-button[data-grammar-button-ground]:not([data-grammar-variant="primary"]) {
-        border: 1px solid var(--starci-core-button-band-ink) !important;
+        border: 1px solid var(--_button-band-ink) !important;
         background: transparent !important;
         box-shadow: none !important;
-        color: var(--starci-core-button-band-ink) !important;
+        color: var(--_button-band-ink) !important;
     }
 
     .starci-core-button[data-grammar-button-ground][data-grammar-variant="primary"]:is(:hover, [data-hovered="true"], [data-pressed="true"]) {
-        background: color-mix(in oklab, var(--starci-core-button-band-ink) 88%, var(--starci-core-button-band)) !important;
+        background: color-mix(in oklab, var(--_button-band-ink) 88%, var(--_button-band)) !important;
     }
 
     .starci-core-button[data-grammar-button-ground]:not([data-grammar-variant="primary"]):is(:hover, [data-hovered="true"], [data-pressed="true"]) {
-        background: color-mix(in oklab, var(--starci-core-button-band-ink) 14%, transparent) !important;
+        background: color-mix(in oklab, var(--_button-band-ink) 14%, transparent) !important;
     }
 
     .starci-core-button[data-grammar-button-ground]:focus-visible {
-        outline: 2px solid var(--starci-core-button-band-ink) !important;
+        outline: 2px solid var(--_button-band-ink) !important;
         outline-offset: 2px;
     }
 
@@ -7676,31 +7703,31 @@
      */
     .grammar-common-root {
         /* The status dot is a solid, tone-filled disc, 6px, so it reads next to 12px badge text. Outline icons do not apply to it. */
-        --starci-core-status-dot-size: 0.375rem;
+        --_status-dot-size: 0.375rem;
     }
 
     .starci-core-status-dot-mark {
-        --starci-core-status-dot-color: var(--muted);
+        --_status-dot-color: var(--muted);
         position: relative;
         display: inline-block;
-        width: var(--starci-core-status-dot-size);
-        height: var(--starci-core-status-dot-size);
+        width: var(--_status-dot-size);
+        height: var(--_status-dot-size);
         flex: none;
         box-sizing: border-box;
         border-radius: var(--grammar-radius-round);
-        background: var(--starci-core-status-dot-color);
+        background: var(--_status-dot-color);
         /* The tone's light stop: the tone eased toward the surface. */
-        --starci-core-status-dot-light: color-mix(in oklab, var(--starci-core-status-dot-color) 40%, var(--surface));
+        --_status-dot-light: color-mix(in oklab, var(--_status-dot-color) 40%, var(--surface));
     }
 
     /* An app-declared tone paints the dot from the four variables its owner set on the root (the Badge or the StatusDot). */
-    .starci-core-status-dot-mark[data-grammar-tone-dot="true"] { --starci-core-status-dot-color: var(--grammar-tone); }
-    .starci-core-status-dot-mark[data-tone="accent"] { --starci-core-status-dot-color: var(--grammar-dot-accent); }
-    .starci-core-status-dot-mark[data-tone="success"] { --starci-core-status-dot-color: var(--grammar-dot-success); }
-    .starci-core-status-dot-mark[data-tone="info"] { --starci-core-status-dot-color: var(--grammar-dot-info); }
-    .starci-core-status-dot-mark[data-tone="warning"] { --starci-core-status-dot-color: var(--grammar-dot-warning); }
-    .starci-core-status-dot-mark[data-tone="danger"] { --starci-core-status-dot-color: var(--grammar-dot-danger); }
-    .starci-core-status-dot-mark[data-tone="pink"] { --starci-core-status-dot-color: var(--grammar-dot-pink); }
+    .starci-core-status-dot-mark[data-grammar-tone-dot="true"] { --_status-dot-color: var(--grammar-tone); }
+    .starci-core-status-dot-mark[data-tone="accent"] { --_status-dot-color: var(--grammar-dot-accent); }
+    .starci-core-status-dot-mark[data-tone="success"] { --_status-dot-color: var(--grammar-dot-success); }
+    .starci-core-status-dot-mark[data-tone="info"] { --_status-dot-color: var(--grammar-dot-info); }
+    .starci-core-status-dot-mark[data-tone="warning"] { --_status-dot-color: var(--grammar-dot-warning); }
+    .starci-core-status-dot-mark[data-tone="danger"] { --_status-dot-color: var(--grammar-dot-danger); }
+    .starci-core-status-dot-mark[data-tone="pink"] { --_status-dot-color: var(--grammar-dot-pink); }
 
     .starci-core-badge-dot {
         column-gap: var(--grammar-identity-gap);
@@ -7711,7 +7738,7 @@
      * the soft tone rule) in every tone, never the brighter dot stop beside darker words. The dot stops above stay for a StatusDot alone, with no words.
      */
     .starci-core-badge-dot .starci-core-status-dot-mark:is([data-tone], [data-grammar-tone-dot="true"]) {
-        --starci-core-status-dot-color: currentColor;
+        --_status-dot-color: currentColor;
     }
 
     .starci-core-badge-dot-label {
@@ -7736,7 +7763,7 @@
         position: absolute;
         inset: 0;
         border-radius: inherit;
-        box-shadow: 0 0 0 var(--grammar-stroke-fine) var(--starci-core-status-dot-light);
+        box-shadow: 0 0 0 var(--grammar-stroke-fine) var(--_status-dot-light);
         content: "";
         animation: starci-core-status-dot-echo var(--grammar-loop-pulse) var(--grammar-loop-echo-easing) infinite;
     }
@@ -7986,11 +8013,13 @@
     /* content="card": the body is a structured card on the surface face; the stack keeps the bubble measure, so a card is never full width. */
     .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-stack { width: var(--grammar-bubble-measure-standard); }
     .starci-core-message-bubble[data-grammar-bubble-content="card"][data-grammar-bubble-measure="wide"] .starci-core-message-bubble-stack { width: var(--grammar-bubble-measure-wide); }
+    .starci-core-message-bubble { --_card-face-inset: var(--grammar-inset-card); }
+
     .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-body {
-        --grammar-card-face-inset: var(--grammar-inset-card);
+        --_card-face-inset: var(--grammar-inset-card);
 
         align-self: stretch;
-        padding: var(--grammar-card-face-inset);
+        padding: var(--_card-face-inset);
         white-space: normal;
     }
 
@@ -8009,9 +8038,9 @@
      * inset, an inline gap between its parts), its status dot level with the title's first line, its field rows the compact description list.
      */
     .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-body:has(> .starci-core-message-card[data-grammar-message-card-density="compact"]) {
-        --grammar-card-face-inset: var(--grammar-row-gap);
+        --_card-face-inset: var(--grammar-row-gap);
 
-        padding: var(--grammar-card-face-inset);
+        padding: var(--_card-face-inset);
     }
 
     .starci-core-message-card[data-grammar-message-card-density="compact"] { gap: var(--grammar-inline-gap); }

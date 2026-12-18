@@ -14,77 +14,77 @@
     /* The tones. A status sets the tone of a node's border; a kind (or a `tone`) sets the tone of its icon tile. */
     .starci-graph-node[data-tone="success"],
     .starci-graph-container[data-tone="success"] {
-        --starci-graph-tone: var(--success);
-        --starci-graph-tone-soft: var(--success-soft);
-        --starci-graph-tone-ink: var(--success-soft-foreground);
+        --_graph-tone: var(--success);
+        --_graph-tone-soft: var(--success-soft);
+        --_graph-tone-ink: var(--success-soft-foreground);
     }
 
     .starci-graph-node[data-tone="accent"],
     .starci-graph-container[data-tone="accent"] {
-        --starci-graph-tone: var(--accent);
-        --starci-graph-tone-soft: var(--accent-soft);
-        --starci-graph-tone-ink: var(--accent-soft-foreground);
+        --_graph-tone: var(--accent);
+        --_graph-tone-soft: var(--accent-soft);
+        --_graph-tone-ink: var(--accent-soft-foreground);
     }
 
     .starci-graph-node[data-tone="info"],
     .starci-graph-container[data-tone="info"] {
-        --starci-graph-tone: var(--starci-graph-info);
-        --starci-graph-tone-soft: var(--starci-graph-info-soft);
-        --starci-graph-tone-ink: var(--starci-graph-info-ink);
+        --_graph-tone: var(--_graph-info);
+        --_graph-tone-soft: var(--_graph-info-soft);
+        --_graph-tone-ink: var(--_graph-info-ink);
     }
 
     .starci-graph-node[data-tone="warning"],
     .starci-graph-container[data-tone="warning"] {
-        --starci-graph-tone: var(--warning);
-        --starci-graph-tone-soft: var(--warning-soft);
-        --starci-graph-tone-ink: var(--warning-soft-foreground);
+        --_graph-tone: var(--warning);
+        --_graph-tone-soft: var(--warning-soft);
+        --_graph-tone-ink: var(--warning-soft-foreground);
     }
 
     .starci-graph-node[data-tone="danger"],
     .starci-graph-container[data-tone="danger"] {
-        --starci-graph-tone: var(--danger);
-        --starci-graph-tone-soft: var(--danger-soft);
-        --starci-graph-tone-ink: var(--danger-soft-foreground);
+        --_graph-tone: var(--danger);
+        --_graph-tone-soft: var(--danger-soft);
+        --_graph-tone-ink: var(--danger-soft-foreground);
     }
 
     .starci-graph-node[data-tone="muted"] {
-        --starci-graph-tone: color-mix(in oklab, var(--muted) 70%, var(--border));
+        --_graph-tone: color-mix(in oklab, var(--muted) 70%, var(--border));
     }
 
     .starci-graph-node {
-        --starci-graph-tile-soft: var(--starci-graph-tone-soft);
-        --starci-graph-tile-ink: var(--starci-graph-tone-ink);
+        --_graph-tile-soft: var(--_graph-tone-soft);
+        --_graph-tile-ink: var(--_graph-tone-ink);
     }
 
     .starci-graph [data-tile-tone="accent"] {
-        --starci-graph-tile-soft: var(--accent-soft);
-        --starci-graph-tile-ink: var(--accent-soft-foreground);
+        --_graph-tile-soft: var(--accent-soft);
+        --_graph-tile-ink: var(--accent-soft-foreground);
     }
 
     .starci-graph [data-tile-tone="info"] {
-        --starci-graph-tile-soft: var(--starci-graph-info-soft);
-        --starci-graph-tile-ink: var(--starci-graph-info-ink);
+        --_graph-tile-soft: var(--_graph-info-soft);
+        --_graph-tile-ink: var(--_graph-info-ink);
     }
 
     .starci-graph [data-tile-tone="success"] {
-        --starci-graph-tile-soft: var(--success-soft);
-        --starci-graph-tile-ink: var(--success-soft-foreground);
+        --_graph-tile-soft: var(--success-soft);
+        --_graph-tile-ink: var(--success-soft-foreground);
     }
 
     .starci-graph [data-tile-tone="warning"] {
-        --starci-graph-tile-soft: var(--warning-soft);
-        --starci-graph-tile-ink: var(--warning-soft-foreground);
+        --_graph-tile-soft: var(--warning-soft);
+        --_graph-tile-ink: var(--warning-soft-foreground);
     }
 
     .starci-graph [data-tile-tone="danger"] {
-        --starci-graph-tile-soft: var(--danger-soft);
-        --starci-graph-tile-ink: var(--danger-soft-foreground);
+        --_graph-tile-soft: var(--danger-soft);
+        --_graph-tile-ink: var(--danger-soft-foreground);
     }
 
     .starci-graph [data-tile-tone="muted"],
     .starci-graph [data-tile-tone="default"] {
-        --starci-graph-tile-soft: var(--default);
-        --starci-graph-tile-ink: var(--default-foreground);
+        --_graph-tile-soft: var(--default);
+        --_graph-tile-ink: var(--default-foreground);
     }
 
     /* A flow node: 248 wide, radius 16, a status border, the soft shadow of the flow map. */
@@ -95,7 +95,7 @@
         inline-size: 248px;
         background: var(--surface);
         color: var(--foreground);
-        border: 1.5px solid var(--starci-graph-tone);
+        border: 1.5px solid var(--_graph-tone);
         border-radius: var(--grammar-radius-surface);
     }
 
@@ -147,7 +147,7 @@
 
     /* A node that has not been reached is the dashed, quieter state box; a skipped one is faded and dotted. */
     .starci-graph-node--todo {
-        --starci-graph-tone: color-mix(in oklab, var(--muted) 60%, var(--border));
+        --_graph-tone: color-mix(in oklab, var(--muted) 60%, var(--border));
         border-style: dashed;
         box-shadow: none;
         opacity: var(--grammar-opacity-hover);
@@ -173,14 +173,14 @@
     .starci-graph-entity[data-selected="true"] {
         border-width: 2px;
         border-style: solid;
-        border-color: var(--starci-graph-tone-select, var(--starci-graph-tone));
-        background: color-mix(in oklab, var(--starci-graph-tone-select, var(--starci-graph-tone)) 8%, var(--surface));
+        border-color: var(--_graph-tone-select, var(--_graph-tone));
+        background: color-mix(in oklab, var(--_graph-tone-select, var(--_graph-tone)) 8%, var(--surface));
     }
 
     .starci-graph-node--todo[data-selected="true"],
     .starci-graph-node--skipped[data-selected="true"],
     .starci-graph-entity[data-selected="true"] {
-        --starci-graph-tone-select: var(--foreground);
+        --_graph-tone-select: var(--foreground);
     }
 
     /* The round tile: 40px, the node's own glyph on a plate in the soft pair of the state's tone, still: a running node's one motion is its chip's glyph. */
@@ -332,7 +332,7 @@
 
     .starci-graph-diamond-shape polygon {
         fill: var(--surface);
-        stroke: var(--starci-graph-tone);
+        stroke: var(--_graph-tone);
         stroke-width: 1.5;
         stroke-linejoin: round;
     }
@@ -343,10 +343,10 @@
 
 
     .starci-graph-node[data-shape="diamond"][data-selected="true"] .starci-graph-diamond-shape polygon {
-        stroke: var(--starci-graph-tone-select, var(--starci-graph-tone));
+        stroke: var(--_graph-tone-select, var(--_graph-tone));
         stroke-width: 2;
         stroke-dasharray: none;
-        fill: color-mix(in oklab, var(--starci-graph-tone-select, var(--starci-graph-tone)) 8%, var(--surface));
+        fill: color-mix(in oklab, var(--_graph-tone-select, var(--_graph-tone)) 8%, var(--surface));
     }
 
     .starci-graph-diamond-text {
@@ -387,20 +387,20 @@
     }
 
     .starci-graph-container {
-        --starci-graph-tone: var(--border);
+        --_graph-tone: var(--border);
     }
 
     .starci-graph-container[data-tone="default"] {
-        --starci-graph-tone: color-mix(in oklab, var(--muted) 60%, var(--border));
+        --_graph-tone: color-mix(in oklab, var(--muted) 60%, var(--border));
     }
 
     .starci-graph-container[data-tone="muted"] {
-        --starci-graph-tone: color-mix(in oklab, var(--muted) 70%, var(--border));
+        --_graph-tone: color-mix(in oklab, var(--muted) 70%, var(--border));
     }
 
     .starci-graph-container[data-container] {
-        border: 1px solid var(--starci-graph-tone);
-        background: color-mix(in oklab, var(--starci-graph-tone) 5%, transparent);
+        border: 1px solid var(--_graph-tone);
+        background: color-mix(in oklab, var(--_graph-tone) 5%, transparent);
     }
 
     .starci-graph-container[data-status="todo"] {
@@ -555,7 +555,7 @@
 
     .starci-graph-shape-outline polygon {
         fill: var(--surface);
-        stroke: var(--starci-graph-tone);
+        stroke: var(--_graph-tone);
         stroke-width: 1.5;
         stroke-linejoin: round;
     }
@@ -566,9 +566,9 @@
     }
 
     .starci-graph-node:is([data-shape="hexagon"], [data-shape="call"])[data-selected="true"] .starci-graph-shape-outline polygon {
-        stroke: var(--starci-graph-tone-select, var(--starci-graph-tone));
+        stroke: var(--_graph-tone-select, var(--_graph-tone));
         stroke-width: 2;
-        fill: color-mix(in oklab, var(--starci-graph-tone-select, var(--starci-graph-tone)) 8%, var(--surface));
+        fill: color-mix(in oklab, var(--_graph-tone-select, var(--_graph-tone)) 8%, var(--surface));
     }
 
     /*
@@ -580,12 +580,12 @@
     .starci-step-shape,
     .starci-loop-node {
         --starci-graph-studio: oklch(55% 0.2 300);
-        --starci-graph-studio-soft: oklch(95% 0.04 300);
-        --starci-graph-studio-ink: oklch(45% 0.18 300);
+        --_graph-studio-soft: oklch(95% 0.04 300);
+        --_graph-studio-ink: oklch(45% 0.18 300);
     }
 
     .starci-step-card {
-        --starci-step-card-seam: 0.5px;
+        --_step-card-seam: 0.5px;
 
         position: relative;
         display: flex;
@@ -599,8 +599,8 @@
     .dark :is(.starci-step-card, .starci-step-shape, .starci-loop-node),
     [data-theme="dark"] :is(.starci-step-card, .starci-step-shape, .starci-loop-node) {
         --starci-graph-studio: oklch(72% 0.15 300);
-        --starci-graph-studio-soft: oklch(31% 0.08 300);
-        --starci-graph-studio-ink: oklch(84% 0.1 300);
+        --_graph-studio-soft: oklch(31% 0.08 300);
+        --_graph-studio-ink: oklch(84% 0.1 300);
     }
 
     /* The head: the kind's 40 round tile beside the kind line over the name, 8px above and below it (owner 2026-12-01: "icontile 40px ở tất cả node"). */
@@ -671,7 +671,7 @@
      * in the one line colour (owner 2026-12-01, "chốt 1 màu thôi"); only the run's state colours a row (a taken row is success green).
      */
     .starci-step-card-row {
-        --starci-step-card-row-tone: var(--muted);
+        --_step-card-row-tone: var(--muted);
 
         position: relative;
         display: flex;
@@ -680,7 +680,7 @@
         block-size: 2rem;
         box-sizing: border-box;
         padding: 0.5rem 0.75rem;
-        border-block-start: var(--starci-step-card-seam) solid var(--separator);
+        border-block-start: var(--_step-card-seam) solid var(--separator);
         min-inline-size: 0;
     }
 
@@ -694,7 +694,7 @@
         box-sizing: border-box;
         translate: 0 -50%;
         background: var(--surface);
-        border: calc(var(--grammar-hairline) * 2) solid var(--starci-step-card-row-tone);
+        border: calc(var(--grammar-hairline) * 2) solid var(--_step-card-row-tone);
         border-radius: var(--grammar-radius-round);
         pointer-events: none;
     }
@@ -720,9 +720,9 @@
 
     /* A replay: the row the run took lights up in the run's success green (a state, never the row's meaning), the others fade. */
     .starci-step-card-row[data-state="taken"] {
-        --starci-step-card-row-tone: var(--success);
+        --_step-card-row-tone: var(--success);
 
-        background: color-mix(in oklab, var(--starci-step-card-row-tone) 12%, transparent);
+        background: color-mix(in oklab, var(--_step-card-row-tone) 12%, transparent);
     }
 
     .starci-step-card-row[data-state="taken"] .starci-step-card-row-label {
