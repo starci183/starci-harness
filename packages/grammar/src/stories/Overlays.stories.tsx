@@ -585,22 +585,22 @@ export const ToasterPhone: Story = {
   render: () => <ToasterDemo />,
 };
 
-const ToastStackDemo = () => {
+const ToasterMetaDemo = () => {
   const run = () => {
-    const id = G.stackToast.show({ title: 'Đang kiểm tra kết nối', tone: 'pending' });
-    setTimeout(() => G.stackToast.update(id, { title: 'Kết nối hoạt động tốt', meta: 'Phản hồi 120 ms', tone: 'affirmative' }), 1200);
+    const id = G.toastQueue.add({ title: 'Đang kiểm tra kết nối', tone: 'pending' });
+    setTimeout(() => G.toastQueue.replace(id, { title: 'Kết nối hoạt động tốt', meta: 'Phản hồi 120 ms', tone: 'affirmative' }), 1200);
   };
   return (
     <div style={{ display: 'flex', gap: '0.75rem' }}>
       <G.Button variant="border" onPress={run}>Check</G.Button>
-      <G.Button variant="border" onPress={() => G.stackToast.show({ title: 'Nhà cung cấp từ chối thao tác này.', tone: 'negative', action: { label: 'Thử lại', onAction: noop } })}>Fail</G.Button>
-      <G.Button variant="border" onPress={() => G.stackToast.clear()}>Clear</G.Button>
-      <G.ToastStack label="Thông báo" dismissLabel="Đóng" moreLabel={(count) => `+${count} thông báo`} />
+      <G.Button variant="border" onPress={() => G.toastQueue.add({ title: 'Nhà cung cấp từ chối thao tác này.', tone: 'negative', action: { label: 'Thử lại', onAction: noop } })}>Fail</G.Button>
+      <G.Button variant="border" onPress={() => G.toastQueue.clear()}>Clear</G.Button>
+      <G.Toaster label="Thông báo" dismissLabel="Đóng" moreLabel={(count) => `+${count} thông báo`} />
     </div>
   );
 };
 
-export const ToastStack: Story = {
+export const ToasterWithMeta: Story = {
   parameters: openParameters,
-  render: () => <ToastStackDemo />,
+  render: () => <ToasterMetaDemo />,
 };

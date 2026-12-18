@@ -69,8 +69,8 @@ negative banner's retry ("Thử lại") is the same tinted button, the one look 
 `AlertDialog`, never to a banner's action. Story `Overlays/Alert actions in tone (0.55.1)`.
 
 ## Toast
-One toast look, whoever draws it: `Toaster` with `toastQueue`, and `ToastStack` with `stackToast`. Both draw Grammar's `Toast` on one shared
-queue (`toastQueue`), and a queue is drawn by one region: when an app mounts several `Toaster`s or a `Toaster` beside the `ToastStack`, the first
+One toast look: `Toaster` with `toastQueue`. Every toast renders Grammar's `Toast` on one shared
+queue (`toastQueue`), and a queue is drawn by one region: when an app mounts several `Toaster`s, the first
 `Toaster` draws and the others render nothing, so a toast never appears twice.
 
 | Kind | Tone | Mark (Heroicons 24 outline) | Ground | Stays |
@@ -85,7 +85,7 @@ queue (`toastQueue`), and a queue is drawn by one region: when an app mounts sev
 - **Border:** a result toast's border is a 24% film of its soft foreground over the soft ground (the tone border; HeroUI ships no
   `--<tone>-border`); an info toast's is the hairline `--border`.
 - **Words:** a one-line title that says the result, 14 at 500; at most one description line under it, the reason or the next step, 14 at 400,
-  cut with an ellipsis (`DNA-COMMON-TOASTSTACK-TYPE`). On a result ground both are the soft foreground; on info the title is the foreground
+  cut with an ellipsis (`DNA-COMMON-TOAST-TYPE`). On a result ground both are the soft foreground; on info the title is the foreground
   and the description muted.
 - **Action:** at most one, the bordered button on white, whatever the ground; pressing it runs the action and closes the toast.
 - **Close:** the bordered `IconButton`, named by the app (`dismissLabel`); Escape on a focused toast closes it too.
@@ -96,11 +96,4 @@ queue (`toastQueue`), and a queue is drawn by one region: when an app mounts sev
 - **Placement:** bottom end on a desktop (`bottom-end` / `bottom end`), the full-width bottom band inside the page inset on a phone (390).
 - **Announcement:** an error is announced assertively, every other toast politely, once per update.
 
-`Toaster` props: `label`, `dismissLabel`, `moreLabel?`, `queue?`, `placement?`, `maxVisible?`. `ToastStack` props: `label`, `dismissLabel`,
-`moreLabel?`, `placement?`, `maxVisible?`. `toastQueue.add({ title, description?, tone?, action?, timeout? })` answers an id; `update(id, partial)`
-merges, `replace(id, options)` turns the toast into another, `dismiss(id)`, `clear()`. `stackToast.show({ title, description?, meta?, tone?,
-action?, timeout? })` answers an id, `update(id, options)` replaces that toast (one act is one toast: a check that starts pending is updated in
-place to its result), `dismiss(id)`, `clear()`; `meta` joins the description after a middle dot. A pending toast is the one act's own progress
-where the act's outcome is itself a toast; running work that has a place on the page keeps the initiator's pending (UX-4). Laws
-`DNA-COMMON-ONE-TOASTER`, `DNA-COMMON-TOASTER-LIVE`, `DNA-COMMON-ONE-TOASTSTACK`, `DNA-COMMON-TOASTSTACK-IN-ROOT`. Stories `Overlays/Toast Error`,
-`Toast Success`, `Toast Warning`, `Toast Info`, `Toast stack (5 toasts, +N row)`, `Toast stack at 390 (full-width bottom)`, `ToastStack`.
+`Toaster` props: `label`, `dismissLabel`, `moreLabel?`, `queue?`, `placement?`, `maxVisible?`. `toastQueue.add({ title, description?, meta?, tone?, action?, timeout? })` answers an id (`meta` joins the description after a middle dot); `update(id, partial)` merges, `replace(id, options)` turns the toast into another (one act is one toast: a check that starts pending is updated in place to its result), `dismiss(id)`, `clear()`. A pending toast is the one act's own progress where the act's outcome is itself a toast; running work that has a place on the page keeps the initiator's pending (UX-4). Laws `DNA-COMMON-ONE-TOASTER`, `DNA-COMMON-TOASTER-LIVE`, `DNA-COMMON-TOAST-TYPE`. Stories `Overlays/Toast Error`, `Toast Success`, `Toast Warning`, `Toast Info`, `Toast stack (5 toasts, +N row)`, `Toast stack at 390 (full-width bottom)`, `ToasterWithMeta`.

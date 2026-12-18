@@ -59,7 +59,7 @@ const Body = () => (
         <G.Meter label="Storage" value={18} valueLabel="1.8 of 10 GB" />
         <G.Meter label="Checks" value={1} maxValue={4} segments={4} valueLabel="1 of 4" />
         <G.ProportionBar label="Time spent" parts={[{ id: 'read', label: 'Reading', value: 30 }]} empty={null} />
-        <G.Cluster gap="inline"><G.ProgressCircle label="Uploading" value={25} /></G.Cluster>
+        <G.Progress label="Uploading" isIndeterminate />
       </G.Stack>
     </G.Section>
     <G.SurfaceCard label="Plan" kind="body">
