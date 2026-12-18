@@ -109,3 +109,4 @@ export { ApprovalCard, type ApprovalCardLabels, type ApprovalCardProps } from ".
 export { WorkbenchSlot, type WorkbenchSlotEmpty, type WorkbenchSlotProps } from "../core/frame/WorkbenchSlot/index.js"
 export { NoteList, NoteRow, type NoteListColumns, type NoteListProps, type NoteRowData } from "../core/frame/NoteList/index.js"
 export { ConflictCard, type ConflictCardProps, type ConflictChoice, type ConflictSide } from "../core/frame/ConflictCard/index.js"
+export { ProductFrame, type ProductFrameProps } from "../core/frame/ProductFrame/index.js"

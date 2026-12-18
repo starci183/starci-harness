@@ -33,6 +33,7 @@
 @import "./components-site-header.css";
 @import "./components-docs-frame.css";
 @import "./components-mobile.css";
+@import "./components-product-frame.css";
 
 @layer starci-grammar-common {
     .grammar-common-root {
