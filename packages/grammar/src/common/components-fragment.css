@@ -1,0 +1,14 @@
+/*
+ * Common anatomy for Fragment when `box="fill"` is set.
+ * A fill-container region box with no paint, inset or radius, sitting in Grammar's own common layer so
+ * external regions fill their host slot without apps opening `@layer starci-grammar-common`.
+ */
+@layer starci-grammar-common {
+    .starci-core-fragment-box[data-grammar-fragment-box="fill"] {
+        display: block;
+        box-sizing: border-box;
+        min-width: 0;
+        inline-size: 100%;
+        block-size: 100%;
+    }
+}

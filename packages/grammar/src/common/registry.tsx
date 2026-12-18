@@ -8,7 +8,7 @@ import {
     Progress, Quote, RelativeTime, ReplyStrip, ChoiceCard, CheckList, Section, Sidebar, StateMark, StatusDot,
     Stack, Cluster, Grid, Reveal, Marquee, CountUp, ExpandableText, StickyStory,
     SurfaceCard, Tabs, Terminal, Text, InlineStatus, EntitySummaryCard,
-    TextAction, Tooltip, VerticalScrollRegion, WorkspaceShell,
+    TextAction, Tooltip, VerticalScrollRegion, VisuallyHidden, WorkspaceShell,
 } from "./renderers.js"
 import { ApprovalCard, ConflictCard, FunnelChart, IntervalChart, Legend, NoteList, NoteRow, ProductFrame, SchemaForm, SegmentBar, WorkbenchSlot } from "./renderers.js"
 import { COMMON_FORMS_COMPONENTS } from "./renderers-forms.js"
@@ -36,7 +36,7 @@ export const COMMON_GRAMMAR_COMPONENTS = Object.freeze({
     Progress, Quote, RelativeTime, ReplyStrip, ChoiceCard, CheckList, Section, Sidebar, StateMark, StatusDot,
     Stack, Cluster, Grid, Reveal, Marquee, CountUp, ExpandableText, StickyStory,
     SurfaceCard, Tabs, Terminal, Text, InlineStatus, EntitySummaryCard,
-    TextAction, Tooltip, VerticalScrollRegion, WorkspaceShell,
+    TextAction, Tooltip, VerticalScrollRegion, VisuallyHidden, WorkspaceShell,
     ...COMMON_FORMS_COMPONENTS,
     ...COMMON_OVERLAYS_COMPONENTS,
     ...COMMON_NAVIGATION_COMPONENTS,

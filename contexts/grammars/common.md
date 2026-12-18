@@ -84,11 +84,12 @@ coordinates, each portals into the nearest `.grammar-common-root` clamped inside
 
 ## Fragment
 
-Fragment is the Grammar's one escape hatch: a region that renders no element, only its children (like React's Fragment), where the app
+Fragment is the Grammar's one escape hatch: a region that renders no element by default, only its children (like React's Fragment), where the app
 and its fans write any markup, any class name and use any library (a graph editor, an animation library) because no Grammar component fits.
-A region of the app's own plain elements and CSS (a sign-in brand art of absolutely positioned pieces) is the app's own `<div className="...">`
-inside `<Fragment reason="...">`: that div is the box, and it fills its host only when its own class says so. Fragment adds no paint, inset
-or radius, names its `reason` (for the lint and the inventory; with no element there is nothing to stamp), and is a last resort. The Grammar
+When an external region must fill its host slot (a grid cell, a flex row or a fixed-height preview frame), pass `box="fill"`: Fragment renders
+a plain border-box block (`inline-size: 100%; block-size: 100%; min-width: 0`) in Grammar's own `starci-grammar-common` layer, with no paint,
+inset or radius, so apps never open `@layer starci-grammar-common` in a fragment sheet. Without `box`, Fragment adds no element at all. It names
+its `reason` (for the lint and the inventory), and is a last resort. The Grammar
 lint reports nothing in its subtree, nor an import used only there; outside it every rule stays. The Grammar ships no graph component and
 imports no graph or animation library (its motion is the CSS transitions its tokens drive); an app uses such a library only inside Fragment,
 and every use is listed by the Fragment inventory.
@@ -128,6 +129,11 @@ same-file helper and constant exemption, `fragmentContext`) is Common's too (`@s
 leave a region alone, because Common is the base and the canon its consumer. Which modules are the Grammar and which names it owns (the family registry:
 `@starci/eslint-grammar-common/families`) is one list that the region detection, the stylelint Fragment-stylesheet law and the stylelint token vocabulary all read. The role's contract is
 [ui/components/fragment](../ui/components/fragment.md).
+
+## VisuallyHidden and overlayRootOf
+
+- **`VisuallyHidden`** (leaf, `src/core/leaf/VisuallyHidden/index.tsx`): renders screen-reader-only text (`children: string`, optional `as="span" | "div"`, `id`, `live`) clipped via `.starci-core-visually-hidden`. Apps use `<VisuallyHidden>` instead of writing `className="starci-core-visually-hidden"`.
+- **`overlayRootOf(el: Element | null): HTMLElement | null`** (DOM helper, `src/common/overlayRoot.ts`): finds the nearest `.grammar-common-root` ancestor around `el` (falling back to `el.ownerDocument.body`, or `null` when `el` is `null`), so app-managed portals (such as rich-text editor bubble menus or caret-anchored pickers) inherit family tokens and CSS without querying `.grammar-common-root` directly.
 
 ## Idioms
 
