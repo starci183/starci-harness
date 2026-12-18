@@ -79,5 +79,4 @@ export interface ErdMapProps {
     readonly focusId?: string
     /** The labels of the zoom controls (xyflow's `ariaLabelConfig`). */
     readonly ariaLabelConfig?: Readonly<Record<string, string>>
-    readonly className?: string
 }

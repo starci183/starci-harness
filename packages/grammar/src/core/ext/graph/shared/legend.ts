@@ -9,7 +9,6 @@ export interface FlowLegendProps {
     readonly items: readonly FlowLegendItem[]
     /** The same `kindTones` the graph gets, so a swatch has the tone of its kind. */
     readonly kindTones?: FlowKindTones
-    readonly className?: string
 }
 
 const swatch = (item: FlowLegendItem, kindTones: FlowKindTones | undefined): ReactElement => {
@@ -28,10 +27,10 @@ const swatch = (item: FlowLegendItem, kindTones: FlowKindTones | undefined): Rea
 }
 
 /** The legend of a graph: a row of swatches (a step kind, a node state, a loop frame or an edge style) with the app's words. `FlowGraph` draws it under its canvas when it gets `legend`; inside a card, place it under the card. */
-export const FlowLegend = ({ items, kindTones, className }: FlowLegendProps): ReactElement =>
+export const FlowLegend = ({ items, kindTones }: FlowLegendProps): ReactElement =>
     h(
         "ul",
-        { className: className === undefined ? "starci-graph-legend starci-type-caption" : `starci-graph-legend starci-type-caption ${className}` },
+        { className: "starci-graph-legend starci-type-caption" },
         // A state row is the core's InlineStatus (its glyph and the app's word); the other swatches stand before a caption.
         items.map((item, index) =>
             h("li", { key: index, className: "starci-graph-legend-item" }, item.status !== undefined ? h(InlineStatus, { state: markState(item.status), label: item.label }) : h(Fragment, null, swatch(item, kindTones), h(Text, { role: "caption" }, item.label))),

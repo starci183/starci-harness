@@ -266,8 +266,7 @@ const Canvas = (props: ErdMapProps): ReactElement => {
         // The layout depends on the structure (ids, rows, relations) only.
     }, [key])
 
-    const classes = props.className === undefined ? "starci-graph" : `starci-graph ${props.className}`
-    const outer = { className: classes, role: "region", "aria-label": label, "data-mode": "erd", ref: anchor }
+    const outer = { className: "starci-graph", role: "region", "aria-label": label, "data-mode": "erd", ref: anchor }
     const ready = placed?.key === key ? placed.layout : undefined
 
     if (isLoading) return h("div", { ...outer, "aria-busy": true }, h(GraphSkeleton))
