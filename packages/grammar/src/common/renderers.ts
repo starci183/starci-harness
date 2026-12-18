@@ -111,3 +111,5 @@ export { WorkbenchSlot, type WorkbenchSlotEmpty, type WorkbenchSlotProps } from 
 export { NoteList, NoteRow, type NoteListColumns, type NoteListProps, type NoteRowData } from "../core/frame/NoteList/index.js"
 export { ConflictCard, type ConflictCardProps, type ConflictChoice, type ConflictSide } from "../core/frame/ConflictCard/index.js"
 export { ProductFrame, type ProductFrameProps } from "../core/frame/ProductFrame/index.js"
+export { SpecimenCard, type SpecimenCardArtworkProps, type SpecimenCardProps, type SpecimenCardTypeProps, type SpecimenGround } from "../core/composite/SpecimenCard/index.js"
+export { PlaceholderSlot, type PlaceholderSlotCardProps, type PlaceholderSlotMarkProps, type PlaceholderSlotProps } from "../core/composite/PlaceholderSlot/index.js"

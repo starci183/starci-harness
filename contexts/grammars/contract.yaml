@@ -155,11 +155,37 @@ roles:
     ui: ui/components/color-swatch.md
     renderers: [ColorSwatch]
     vendorParity: [color-swatch]
-    slots: ["color: the vendor's typed actual color data", "label: required accessible color name"]
-    variants: {}
-    sizes: one small square vendor preview
-    states: [ready, loading with the same inert geometry]
+    slots: ["color: the vendor's typed actual color data (exclusive with token)", "token: registered CSS custom property name `--*` painted from the active theme (exclusive with color)", "label: required accessible color name", "description: optional role caption on a token swatch", "copiedLabel: optional copy-feedback prefix; when supplied, pressing copies the computed colour"]
+    variants:
+      mode: { values: [literal, token], chosenBy: app from whether the colour is content data (`color`) or a theme token (`token`) }
+    sizes: small square vendor preview for literal mode; framed swatch card for token mode
+    states: [ready, copied feedback when copyable, loading with the same inert geometry]
     grammarMayChange: []
+    dna: []
+
+  - id: specimen-card
+    ui: ui/components/specimen-card.md
+    renderers: [SpecimenCard]
+    vendorParity: []
+    slots: ["kind='artwork': artwork (named ReactNode slot), label, ground ('canvas' | 'subtle' | 'tinted'), caption", "kind='type': glyph, sample, marks, label"]
+    variants:
+      kind: { values: [artwork, type], chosenBy: app from whether the specimen shows a brand lockup or a typeface sample }
+      ground: { values: [canvas, subtle, tinted], default: canvas, chosenBy: app from the approved surface role for an artwork specimen }
+    sizes: fills its grid cell
+    states: [ready, loading with inert skeleton]
+    grammarMayChange: [card border and radius through the family card edge tokens]
+    dna: []
+
+  - id: placeholder-slot
+    ui: ui/components/placeholder-slot.md
+    renderers: [PlaceholderSlot]
+    vendorParity: []
+    slots: ["kind='mark': label, optional tag", "kind='card': required tag, eyebrow, meta, headline, summary, footnote"]
+    variants:
+      kind: { values: [mark, card], chosenBy: app from whether the unfilled slot holds a mark frame or a story-card format }
+    sizes: fills its grid cell
+    states: [ready, loading with inert skeleton]
+    grammarMayChange: [dashed boundary colour through `--separator` and card radius]
     dna: []
 
   - id: color-picker
