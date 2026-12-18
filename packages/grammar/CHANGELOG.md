@@ -2,13 +2,14 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Added `SpecimenCard`, `PlaceholderSlot`, and token-driven copyable `ColorSwatch` (`A19-25`).
+
 ## 0.64.87 - 2026-12-18
 
 - Added `Board carriedId` (`A19-12B`) so a carried board card dims cleanly via Grammar state without imperative DOM style mutations, plus `BoardCarried` stories and contract records.
 - Added `CaretMenu` and `SelectionToolbar` floating editor menu overlays (A19-20).
-## 0.65.0 - 2026-12-18
-
-- Added `SpecimenCard`, `PlaceholderSlot`, and token-driven copyable `ColorSwatch` (`A19-25`).
 
 ## 0.64.86 - 2026-12-18
 
