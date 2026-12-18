@@ -35,6 +35,7 @@
 @import "./components-mobile.css";
 @import "./components-product-frame.css";
 @import "./components-split-pane.css";
+@import "./components-editor-menus.css";
 
 @layer starci-grammar-common {
     .grammar-common-root {

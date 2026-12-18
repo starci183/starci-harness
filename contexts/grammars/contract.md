@@ -346,6 +346,17 @@ below it, and optional `label` names the region for assistive technology. It acc
 look props, and resets surface nesting for its inner stage so real Grammar screens render cleanly inside demos and
 showcases.
 
+### Editor menus (`CaretMenu` and `SelectionToolbar`)
+
+`CaretMenu` and `SelectionToolbar` are `branch`-tier floating overlays (`NoChildren`) for rich text editors.
+`CaretMenu` composes `ListBox` to show caret-anchored suggestions (slash commands, note links, mentions, tags),
+keeping editor caret focus intact on pointer press and scrolling the active item into view. `SelectionToolbar`
+exposes `role="toolbar"` and composes `IconButton` (`variant="link"`) with horizontal arrow-key navigation plus an
+optional `inlinePrompt` (`Input` + confirm/remove actions) for inline editing such as link URLs. Both accept
+optional viewport `anchor` coordinates to portal into the nearest `.grammar-common-root` clamped inside the
+viewport, or omit `anchor` when hosted inside an editor-managed portal, and accept no `className`, `style` or look
+props.
+
 ### ColorSwatch
 
 `ColorSwatch` previews an actual color value as content, with a required accessible `label`; the vendor owns the typed

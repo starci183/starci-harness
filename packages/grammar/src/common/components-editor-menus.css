@@ -1,0 +1,55 @@
+/*
+ * Floating editor menus: CaretMenu (caret-anchored suggestion list) and SelectionToolbar (selection-anchored format bar).
+ * Overlay surface, elevation, spacing and viewport-floating placement only; child ListBox, Input and IconButton own their look.
+ */
+@layer starci-grammar-common {
+    .starci-core-caret-menu {
+        --_caret-menu-x: 0px;
+        --_caret-menu-y: 0px;
+
+        display: flex;
+        flex-direction: column;
+        min-inline-size: var(--grammar-sidenote-width);
+        max-block-size: var(--starci-core-geomap-height);
+        overflow-y: auto;
+        padding: var(--grammar-identity-gap);
+        border: var(--grammar-border-edge);
+        border-radius: var(--grammar-radius-surface);
+        background: var(--overlay);
+        box-shadow: var(--grammar-shadow-popover);
+    }
+
+    .starci-core-caret-menu[data-grammar-caret-menu-floating="true"] {
+        position: fixed;
+        inset-inline-start: var(--_caret-menu-x);
+        inset-block-start: var(--_caret-menu-y);
+        z-index: var(--starci-core-workspace-floating-z);
+    }
+
+    .starci-core-selection-toolbar {
+        --_selection-toolbar-x: 0px;
+        --_selection-toolbar-y: 0px;
+
+        display: inline-flex;
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+        padding: var(--grammar-identity-gap);
+        border: var(--grammar-border-edge);
+        border-radius: var(--grammar-radius-surface);
+        background: var(--overlay);
+        box-shadow: var(--grammar-shadow-popover);
+    }
+
+    .starci-core-selection-toolbar[data-grammar-selection-toolbar-floating="true"] {
+        position: fixed;
+        inset-inline-start: var(--_selection-toolbar-x);
+        inset-block-start: var(--_selection-toolbar-y);
+        z-index: var(--starci-core-workspace-floating-z);
+    }
+
+    .starci-core-selection-toolbar-prompt {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+    }
+}
