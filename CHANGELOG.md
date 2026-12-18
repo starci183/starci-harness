@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.269 - 2026-12-18
+
+- Fixed (h-lane-batch-early-cleanup): `lane batch` removes each group's worktree as soon as nothing needs it instead of all of them after the last landing: a red or unjudged group right after its gate (its halves get worktrees of their own), a held green group once the search ends, a green group once it landed, did not land or was only gated. A red batch of five lanes that halves twice held seven full checkouts at once until the run ended; it now holds at most the groups still to gate or land. The final sweep still removes whatever an error leaves.
+
 ## 1.1.0-alpha.268 - 2026-12-18
 
 - Added (h-gx-a08-fast-gate-disables): `.github/workflows/cache-verify.yml` triggers on lint-rule package version bumps and pin changes; `cli/src/harness/a08-enforcement.test.ts` guards the cache-verify trigger and preserves `markers.ts:66` (`--max-warnings` non-zero budget check); require `@starci/hfs@6.18.12`.
