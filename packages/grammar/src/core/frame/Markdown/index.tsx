@@ -2,11 +2,13 @@
 
 import type { Code as CodeNode, Definition, PhrasingContent, Root, RootContent, Text as TextNode } from "mdast"
 import { useMemo, type ReactNode } from "react"
+import { Badge } from "../../leaf/Badge/index.js"
 import { Code } from "../../leaf/Code/index.js"
 import { Image } from "../../leaf/Image/index.js"
 import { Link } from "../../leaf/Link/index.js"
 import { Text } from "../../leaf/Text/index.js"
-import { FencedCodeBlock, MarkdownArticle, MarkdownTableFrame, type MarkdownArticleKind } from "../MarkdownArticle/index.js"
+import { CodeBlock } from "../CodeBlock/index.js"
+import { MarkdownArticle, MarkdownTableFrame, type MarkdownArticleKind } from "../MarkdownArticle/index.js"
 import { SidenoteTerm } from "../Sidenotes/index.js"
 import type { NoChildren } from "../../tier.js"
 import { CopyAction } from "./CopyAction.js"
@@ -77,7 +79,7 @@ export type MarkdownProps = NoChildren & {
     readonly isExternal?: (href: string) => boolean
     /**
      * Draws the body of a fenced code block (syntax highlighting): the app supplies the highlighter, Grammar depends on none. The slot replaces ONLY the
-     * code body; the `FencedCodeBlock` frame, its language label and its Copy action stay Grammar's, and Copy always writes the original `value`.
+     * code body; the `CodeBlock` frame, its language label and its Copy action stay Grammar's, and Copy always writes the original `value`.
      * Return the already-highlighted markup in a `data-grammar-fenced-code-highlight="true"` wrapper (Grammar styles the frame and scrolls it inline),
      * or `null` to keep the plain text (e.g. while the highlighter is still loading). A `mermaid` fence goes to `renderDiagram` when given.
      */
@@ -168,21 +170,32 @@ const TextOf = (props: { readonly node: TextNode; readonly context: Context }): 
     return parts
 }
 
-/** A fence: the plain block, or the frame around the app's highlighted body. */
+/** A fence: `CodeBlock` for plain code, or the same `CodeBlock` frame around the app's highlighted body. */
 const FenceOf = (props: { readonly node: CodeNode; readonly context: Context }) => {
     const { node, context } = props
-    const action = <CopyAction code={node.value} copyLabel={context.labels.copy} copiedLabel={context.labels.copied} copyErrorLabel={context.labels.copyError} />
     const language = node.lang == null || node.lang === "" ? undefined : node.lang
     const rendered = context.renderCode?.({ language: language ?? null, value: node.value }) ?? null
     if (rendered === null || rendered === false) {
-        return <FencedCodeBlock code={node.value} {...(language === undefined ? {} : { language })} action={action} />
+        return (
+            <CodeBlock
+                code={node.value}
+                {...(language === undefined ? {} : { language })}
+                lineNumbers={false}
+                labels={{ copy: context.labels.copy, copied: context.labels.copied, copyError: context.labels.copyError }}
+            />
+        )
     }
-    // The frame cannot measure a rendered body, so the one-line command (no language label) is decided here.
     const isOneLine = !node.value.trim().includes("\n")
+    const action = <CopyAction code={node.value} copyLabel={context.labels.copy} copiedLabel={context.labels.copied} copyErrorLabel={context.labels.copyError} />
     return (
-        <FencedCodeBlock {...(language === undefined ? {} : { language })} {...(isOneLine ? { showLanguage: false } : {})} action={action}>
-            {rendered}
-        </FencedCodeBlock>
+        <div className="starci-core-code-block" data-component="CodeBlock" data-tier="frame" data-contract="OVERFLOW-4" data-grammar-code-collapsed="false">
+            <div className="starci-core-code-block-head">
+                <span className="starci-core-code-block-title" />
+                {language !== undefined && !isOneLine ? <Badge>{language}</Badge> : null}
+                {action}
+            </div>
+            <div className="starci-core-code-block-body">{rendered}</div>
+        </div>
     )
 }
 
@@ -360,7 +373,7 @@ const Block = (props: { readonly node: RootContent; readonly context: Context; r
 /**
  * A document body: a markdown string drawn with the grammar's own parts inside the reading frame (`MarkdownArticle`).
  * Headings are `h2` to `h4` (an `h1` is demoted to `h2`), a paragraph is `Text`, inline code is `Code`, a link is `Link` (an external
- * one opens in its own context and ends in the arrow), a table sits in `MarkdownTableFrame`, a fence is a `FencedCodeBlock` with a Copy
+ * one opens in its own context and ends in the arrow), a table sits in `MarkdownTableFrame`, a fence is a `CodeBlock` with a Copy
  * action, a `mermaid` fence is what `renderDiagram` draws (the graph ext's `MermaidDiagram`; without it, the fence), an image is an `Image` captioned with its alt.
  *
  * The text is parsed to a syntax tree (mdast) and mapped node by node to elements: no HTML string is built or injected. Raw HTML is

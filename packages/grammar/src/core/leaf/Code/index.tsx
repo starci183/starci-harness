@@ -10,7 +10,7 @@ export type CodeProps = {
     readonly isLoading?: boolean
 }
 
-/** LEAF - `Code`: inline code, a `<code>` in the monospace stack on a soft plate. A block of code is `FencedCodeBlock`. */
+/** LEAF - `Code`: inline code, a `<code>` in the monospace stack on a soft plate. A block of code is `CodeBlock`. */
 export const Code = ({ children, isLoading = false }: CodeProps) => {
     const { onAccent } = useOutgoingBubble()
     const accentAttr = onAccent ? { "data-grammar-on-accent": "true" } : {}

@@ -14,7 +14,7 @@ Choice `lesson.choose.code`: how code stands on the page. The first row that app
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| article | the code is a fence inside a markdown body | `Markdown` (its `FencedCodeBlock`), see [text](text.md) | judgement |
+| article | the code is a fence inside a markdown body | `Markdown` (its `CodeBlock`), see [text](text.md) | judgement |
 | excerpt | the code stands on its own: an excerpt of a file the lesson points at | `CodeBlock` with `path`, `start` (the file's own number of the first line), `highlightLines` by those numbers and a `note` saying what to notice | judgement |
 | folded | the excerpt is reference the reader may skip (the lesson already said what it shows) | `CodeBlock` with `defaultCollapsed`: one row with the file, `lines 64–71 · 2 marked lines` and the badge | judgement |
 
@@ -48,8 +48,8 @@ takes none. Measure: judgement.
 ## Code palette
 Code has its own colours, the `--grammar-code-*` tokens of `common/tones-code.css`, light and dark. They never borrow a status tone or the
 brand (`--accent`): a red brand never turns keywords red, and red is only `deleted`, the removed side of a diff. Every surface that shows
-code reads them: the lesson `CodeBlock` (its `scheme="dark" | "light"` sets the block's `data-theme`, so the dark or light set applies inside
-it), `FencedCodeBlock` and the `renderCode` slot wrapper, inline code in `Markdown kind="article"`, and the markdown ext's Shiki variables
+code reads them: `CodeBlock` (its `scheme="dark" | "light"` sets the block's `data-theme`, so the dark or light set applies inside
+it), the `renderCode` slot wrapper, inline code in `Markdown kind="article"`, and the markdown ext's Shiki variables
 (`--shiki-token-*`), diffs and compare included.
 
 | token | role | light | dark |

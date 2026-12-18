@@ -221,7 +221,7 @@ first diagram that mounts, initialised with `theme: "base"`, `securityLevel: "st
 root's semantic tokens (so family, theme and token overrides apply), and re-rendered when the root's theme changes.
 `height` (`sm` 16rem, `md` 24rem, `lg` 32rem) is the least canvas box every state keeps; `isLoading` draws that box
 with a skeleton and loads nothing. A source Mermaid refuses becomes an error inside the same frame: an `Alert` with
-`errorTitle`, then the source as a `FencedCodeBlock`.
+`errorTitle`, then the source as a `CodeBlock`.
 
 The first view is always the whole drawing, contain-fitted (zoom = min(1, room width / width, room height / height)) and centred, clear of the zoom controls row, so no node is cut on any side. A tall drawing grows the canvas first (up to 45rem, 35rem on a phone); a flowchart or state diagram too wide to read across is laid out top-down (always under 480px). A drawing that still opens under zoom 0.85 (caption-role words under 11px) opens whole and small, and the reader zooms in by pinch, double tap or the controls.
 
@@ -610,7 +610,7 @@ The package requires Node 22 or newer.
   overflowLabel={count => `${count} more members`} />
 ```
 
-**Surfaces (13).** EmptyNotice, FencedCodeBlock, HorizontalScrollRegion, Markdown, MarkdownArticle,
+**Surfaces (12).** EmptyNotice, HorizontalScrollRegion, Markdown, MarkdownArticle,
 MarkdownTableFrame, MediaFrame, Section, StaticStateRow, SurfaceAccordionCard,
 SurfaceCard, VerticalScrollRegion.
 

@@ -113,6 +113,10 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.83 - 2026-12-18
 
 - Moved the Button pill border-radius rule from `core/styles.css` into `common/styles.css` (Decision 3), deleted 5 dead CSS variables in `core/styles.css`, fixed `ramps.css` corner comments and `core/ext/markdown/styles.css` header drift, and updated `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE` to `--info-soft` / `--info-soft-foreground` (Decision 2) alongside the README accent-vs-meaning tones section.
+## 0.65.0 - 2026-12-18
+
+- Merged `FencedCodeBlock` into `CodeBlock` (`M14`): `CodeBlock` now auto-hides the language badge for single-line commands without `path`, routes all `Markdown`, `ext/markdown/react`, `ext/chat`, and `ext/graph` (`MermaidDiagram`) fenced code blocks through `CodeBlock`, and removes the duplicate `FencedCodeBlock` export with zero interim aliases.
+- Consolidated plain GFM `source` rendering onto core `<Markdown source={...} />` (`Q13=B`): removed the duplicate `source` prop from `@starci/grammar/core/ext/markdown/react` so the markdown ext renders pre-parsed/directive `tree: MarkdownTree` documents exclusively.
 
 ## 0.64.85 - 2026-12-18
 

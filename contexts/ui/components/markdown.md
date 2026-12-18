@@ -12,11 +12,15 @@ Raw HTML is never drawn. The package holds no copy of its own: every word it sho
 
 ## Minimal use
 
+Plain CommonMark/GFM `source` strings use core `<Markdown source={...} />` from `@starci/grammar/common`. For long authored documents with directives (`:::callout`, `:::tabs`, `:::compare`, `:::terminal`), server Shiki highlighting, or source-offset highlights, parse or prepare a `MarkdownTree` and pass `tree` to `@starci/grammar/core/ext/markdown/react`:
+
 ```tsx
 // globals.css: @import "@starci/grammar/core.css"; then @import "@starci/grammar/core/ext/markdown.css";
+import { parse } from "@starci/grammar/core/ext/markdown"
 import { Markdown } from "@starci/grammar/core/ext/markdown/react"
 
-<Markdown source={"## Hello\n\nSome `code` and a list:\n\n- one\n- two"} labels={{ copy: t("copy"), copied: t("copied") }} />
+const tree = parse("## Hello\n\nSome `code` and a list:\n\n- one\n- two")
+return <Markdown tree={tree} labels={{ copy: t("copy"), copied: t("copied") }} />
 ```
 
 On a server, highlight first and pass the tree:
@@ -79,8 +83,8 @@ marked in each block. `note` is drawn as a caption line under the block where th
 
 ## Built on Grammar core
 
-The package draws headings as `Heading`, paragraphs and list items as `Text` in the body role, and inline code as `Code`. Code blocks
-are `FencedCodeBlock`, with Grammar's header, a language `Badge` and a `Button` for Copy; their lines use the code role. A terminal is
+The package draws headings as `Heading`, paragraphs and list items as `Text` in the body role, and inline code as `Code`. Code blocks and diffs
+are `CodeBlock`, with Grammar's header, a language `Badge` (hidden automatically for single-line commands without `path`) and a `Button` for Copy; their lines use the code role. A terminal is
 `Terminal`, a callout is `Alert`, an accordion is `Disclosure`, tabs are `Tabs`, a table is `MarkdownTableFrame`, a rule is `Divider`,
 and links and images are `Link` and `Image`. The only markup of its own is the mermaid figure, inside a Grammar `Fragment`.
 `@starci/grammar` is a peer (`~0.55.0`).

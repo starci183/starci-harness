@@ -553,14 +553,14 @@ export const MarkdownArticle: Story = {
   ),
 };
 
-export const FencedCodeBlock: Story = {
+export const CodeBlockFrame: Story = {
   render: () => (
     <Matrix maxWidth={640}>
-      <State label="Authored code with language and action" direction="column">
-        <G.FencedCodeBlock language="tsx" code={'import { CoreGrammarRoot } from "../common/index.js"\n\nexport const App = () => <CoreGrammarRoot>…</CoreGrammarRoot>'} action={<G.Button variant="border">Copy</G.Button>} />
+      <State label="Authored code with language and copy" direction="column">
+        <G.CodeBlock language="tsx" code={'import { CoreGrammarRoot } from "../common/index.js"\n\nexport const App = () => <CoreGrammarRoot>…</CoreGrammarRoot>'} lineNumbers={false} />
       </State>
-      <State label="Rendered children" direction="column">
-        <G.FencedCodeBlock language="sh"><code>npm install @acme/ui</code></G.FencedCodeBlock>
+      <State label="Single-line command (language badge hidden automatically)" direction="column">
+        <G.CodeBlock language="sh" code="npm install @acme/ui" lineNumbers={false} />
       </State>
     </Matrix>
   ),
@@ -661,13 +661,13 @@ export const NeedsApproval: Story = {
   ),
 };
 
-/** 0.37.15: a one-line command has no language label (the copy button stays); `showLanguage={false}` hides it for any block; a multi-line block keeps it. */
-export const FencedCodeLanguageLabel: Story = {
+/** A one-line command without `path` hides its language badge automatically (the Copy button stays); a multi-line block or a block with `path` keeps it. */
+export const CodeBlockLanguageLabel: Story = {
   render: () => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12, inlineSize: 420 }}>
-      <G.FencedCodeBlock language="bash" code="npm install @acme/ui" action={<G.Button variant="border">Copy</G.Button>} />
-      <G.FencedCodeBlock language="bash" showLanguage={false} code={'cd app\nnpm run dev'} action={<G.Button variant="border">Copy</G.Button>} />
-      <G.FencedCodeBlock language="bash" code={'cd app\nnpm run dev'} action={<G.Button variant="border">Copy</G.Button>} />
+      <G.CodeBlock language="bash" code="npm install @acme/ui" lineNumbers={false} />
+      <G.CodeBlock language="bash" path="scripts/install.sh" code="npm install @acme/ui" lineNumbers={false} />
+      <G.CodeBlock language="bash" code={'cd app\nnpm run dev'} lineNumbers={false} />
     </div>
   ),
 };

@@ -5,7 +5,7 @@ import { Disclosure } from "../../branch/Disclosure/index.js"
 import { DescriptionList } from "../../composite/DescriptionList/index.js"
 import { EmptyNotice } from "../../composite/EmptyNotice/index.js"
 import { Markdown } from "../../frame/Markdown/index.js"
-import { FencedCodeBlock } from "../../frame/MarkdownArticle/index.js"
+import { CodeBlock } from "../../frame/CodeBlock/index.js"
 import { SurfaceCard } from "../../frame/SurfaceCard/index.js"
 import { Avatar } from "../../leaf/Avatar/index.js"
 import { Button } from "../../leaf/Button/index.js"
@@ -83,7 +83,7 @@ export const AiChatToolCard = ({ part, labels }: { readonly part: ToolCallPart; 
                         )}
                         {result === null ? null : typeof part.result === "string"
                             ? <Text as="div"><span className="starci-ai-chat-multiline">{result}</span></Text>
-                            : <FencedCodeBlock language="json" label={part.title} code={result} />}
+                            : <CodeBlock language="json" label={part.title} code={result} lineNumbers={false} />}
                     </div>
                 )}
             />

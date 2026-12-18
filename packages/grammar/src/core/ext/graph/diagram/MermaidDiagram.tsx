@@ -2,7 +2,7 @@
 
 import { Background, EdgeLabelRenderer, Handle, Position, ReactFlow, ReactFlowProvider, useReactFlow, useStore, type Edge, type EdgeProps, type EdgeTypes, type Node, type NodeProps, type NodeTypes } from "@xyflow/react"
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode, type RefObject } from "react"
-import { Alert, Drawer, FencedCodeBlock, IconTile, Skeleton, Text } from "../../../index.js"
+import { Alert, CodeBlock, Drawer, IconTile, Skeleton, Text } from "../../../index.js"
 import { DiagramChipContext } from "../../../diagramChipContext.js"
 import { TablerPencil } from "../../../leaf/Icon/tabler.js"
 import type { NoChildren } from "../../../tier.js"
@@ -1116,7 +1116,7 @@ export const MermaidDiagram = ({ source, label, height = "sm", errorTitle = "Thi
             {state === "error" ? (
                 <div className="starci-graph-diagram-error" data-grammar-mermaid-error="true" style={{ minBlockSize: reserved }}>
                     <Alert tone="negative" title={errorTitle} />
-                    <FencedCodeBlock language="mermaid" label={sourceLabel ?? `${label} source`} code={source} />
+                    <CodeBlock language="mermaid" label={sourceLabel ?? `${label} source`} code={source} lineNumbers={false} />
                 </div>
             ) : ready === undefined ? (
                 <div className="starci-graph-diagram-loading" data-grammar-mermaid-canvas="true" style={{ blockSize: reserved }}>

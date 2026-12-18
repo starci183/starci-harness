@@ -5,7 +5,7 @@
  * brand-independent: no value reads --accent or --brand, so a red brand never turns keywords red. Every ink reaches WCAG AA 4.5:1 on the
  * ground and on each line tint (the highlighted line, the inserted and the deleted row) in both themes.
  *
- * Read by: the markdown ext's Shiki variables (core/ext/markdown/styles.css), FencedCodeBlock and its highlight slot, the lesson CodeBlock
+ * Read by: the markdown ext's Shiki variables (core/ext/markdown/styles.css), `CodeBlock` and its highlight slot,
  * (its `scheme="dark" | "light"` sets `data-theme` on the block, so these blocks apply inside it), inline code of a MarkdownArticle.
  * An app may set its own values (unlayered, or later in the theme layer) and wins.
  */

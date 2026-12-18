@@ -495,9 +495,9 @@ const content = (): ReadonlyArray<Pair> => [
         width: "28rem",
     },
     {
-        id: "fenced-code-block",
-        ready: <G.FencedCodeBlock language="bash" code={"npm ci\nnpm run build"} action={<G.Button onPress={noop}>Copy</G.Button>} />,
-        loading: <G.FencedCodeBlock language="bash" code={"npm ci\nnpm run build"} action={<G.Button onPress={noop}>Copy</G.Button>} isLoading />,
+        id: "code-block",
+        ready: <G.CodeBlock language="bash" code={"npm ci\nnpm run build"} lineNumbers={false} />,
+        loading: <G.CodeBlock language="bash" code={"npm ci\nnpm run build"} lineNumbers={false} isLoading />,
         width: "28rem",
     },
     {
@@ -513,7 +513,7 @@ const content = (): ReadonlyArray<Pair> => [
     },
 ]
 
-/** Code, Terminal, FencedCodeBlock, Alert and TagGroup. */
+/** Code, Terminal, CodeBlock, Alert and TagGroup. */
 export const Content: Story = sideBySide(content)
 export const ContentReady: Story = onePhase("grammar-content", "ready", content)
 export const ContentLoading: Story = onePhase("grammar-content", "loading", content)
