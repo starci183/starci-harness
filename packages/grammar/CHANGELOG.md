@@ -154,7 +154,7 @@ Versioned history starts at beta; earlier history is in git.
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
 ## 0.65.0 - 2026-12-18
 
-- Added 20 dedicated self-stories for non-DNA catalog components batch 2 (A18-STORY-08).
+- Added 19 dedicated self-stories for non-DNA catalog components batch 2 (A18-STORY-08).
 
 ## 0.64.81 - 2026-12-18
 

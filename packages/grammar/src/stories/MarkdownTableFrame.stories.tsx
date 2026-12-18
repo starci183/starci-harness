@@ -6,7 +6,7 @@ export default meta;
 type Story = StoryObj;
 
 const Scene = () => (
-  <G.MarkdownArticle ariaLabel="Pricing comparison">
+  <G.Section title="Pricing comparison">
     <G.MarkdownTableFrame label="So sánh gói dịch vụ">
       <table>
         <thead>
@@ -33,7 +33,7 @@ const Scene = () => (
         </tbody>
       </table>
     </G.MarkdownTableFrame>
-  </G.MarkdownArticle>
+  </G.Section>
 );
 
 export const CoreLight: Story = { globals: { grammarFamily: 'core', grammarTheme: 'light' }, render: () => <Scene /> };
