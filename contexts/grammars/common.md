@@ -80,6 +80,10 @@ for caret-anchored suggestions while keeping editor focus; `SelectionToolbar` co
 selection-anchored formatting and inline URL prompts with roving arrow-key navigation. When given `anchor`
 coordinates, each portals into the nearest `.grammar-common-root` clamped inside the viewport.
 
+## ScrollStage
+
+`ScrollStage` (`core/frame/ScrollStage`, `common/components-scroll-stage.css`) is Common's pinned scroll-stage frame for stepped marketing storytelling: it sizes a vertical scroll runway from its discrete `steps` count (`--grammar-scroll-stage-step-height` and `--grammar-scroll-stage-tail-height`), pins `children` under the site header (`--grammar-scroll-stage-pin-top`), reports step transitions via `onStepChange` (or reflects a controlled `step`), and renders a vertical step-progress indicator (`role="img"`, `aria-label={label}`) on screens from `48rem` where the active dot reads `--accent` and inactive dots read `--border`. Under `prefers-reduced-motion: reduce`, the runway collapses to natural height, the frame unpins (`position: static`), progress dots are hidden, and `onReducedMotionChange` notifies callers so stage content renders its still layout.
+
 ## Fragment
 
 Fragment is the Grammar's one escape hatch: a region that renders no element, only its children (like React's Fragment), where the app

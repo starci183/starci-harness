@@ -1,0 +1,65 @@
+/*
+ * SCROLL STAGE (A19-06): pins a viewport-height stage under the site header across a discrete scroll runway,
+ * with a vertical step-progress indicator on wide screens.
+ *
+ * Static base: unpinned, natural height, progress dots hidden. Pinning and runway height are enabled only
+ * under `prefers-reduced-motion: no-preference`, so reduced motion and no-script renders stay completely static.
+ */
+@layer starci-grammar-common {
+    .starci-core-scroll-stage {
+        position: relative;
+        min-inline-size: 0;
+    }
+
+    .starci-core-scroll-stage-frame {
+        position: static;
+        min-inline-size: 0;
+    }
+
+    .starci-core-scroll-stage-dots {
+        display: none;
+    }
+
+    .starci-core-scroll-stage-dot {
+        inline-size: var(--grammar-scroll-stage-dot-size);
+        block-size: var(--grammar-scroll-stage-dot-size);
+        border-radius: var(--grammar-radius-round);
+        background-color: var(--border);
+        transition: background-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
+    }
+
+    .starci-core-scroll-stage-dot[data-active="true"] {
+        background-color: var(--accent);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .starci-core-scroll-stage:not([data-grammar-scroll-stage-reduced="true"]) {
+            block-size: calc(
+                var(--grammar-scroll-stage-steps) * var(--grammar-scroll-stage-step-height) +
+                var(--grammar-scroll-stage-tail-height)
+            );
+        }
+
+        .starci-core-scroll-stage:not([data-grammar-scroll-stage-reduced="true"]) > .starci-core-scroll-stage-frame {
+            position: sticky;
+            inset-block-start: var(--grammar-scroll-stage-pin-top);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            block-size: calc(var(--grammar-scroll-stage-viewport) - var(--grammar-scroll-stage-pin-top));
+        }
+
+        @media (min-width: 48rem) {
+            .starci-core-scroll-stage:not([data-grammar-scroll-stage-reduced="true"]) .starci-core-scroll-stage-dots {
+                position: absolute;
+                inset-block-start: 50%;
+                inset-inline-end: 0;
+                display: flex;
+                flex-direction: column;
+                gap: var(--grammar-inline-gap);
+                transform: translateY(-50%);
+                pointer-events: none;
+            }
+        }
+    }
+}
