@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Unified `StateMark`, `StepMark`, `Stepper`, and `Timeline` status marks onto `IconTile` + `MarkerContext` with `.starci-core-icon-tile-dot` (`A13-02`).
+
 ## 0.64.94 - 2026-12-18
 
 - Moved `PaneSection`, `Tabs`, `PaneGrid`, and rail host styling to `PaneHostContext` self-stamps, removing parent cross-component overrides (A11-02).
@@ -93,9 +97,6 @@ Versioned history starts at beta; earlier history is in git.
 - Wrapped all 9 `@starci/grammar/core/ext/graph` stylesheets in `@layer starci-grammar-ext`, scoped `[data-tile-tone]` under `.starci-graph`, moved `components-spacing.css` and the stray `@layer base` block into Grammar layers, and unified the `@layer` order declaration across `common/styles.css`, `core/theme.css`, and `offset-pop/theme.css`.
 
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
-## 0.65.0 - 2026-12-18
-
-- Unified `StateMark`, `StepMark`, `Stepper`, and `Timeline` status marks onto `IconTile` + `MarkerContext` with `.starci-core-icon-tile-dot` (`A13-02`).
 
 ## 0.64.81 - 2026-12-18
 
