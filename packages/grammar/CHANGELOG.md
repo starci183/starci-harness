@@ -25,6 +25,7 @@ Versioned history starts at beta; earlier history is in git.
 
 - Added `Board carriedId` (`A19-12B`) so a carried board card dims cleanly via Grammar state without imperative DOM style mutations, plus `BoardCarried` stories and contract records.
 - Added `CaretMenu` and `SelectionToolbar` floating editor menu overlays (A19-20).
+- Added `Section` `sectionRole` (`"content" | "callout" | "brand"`, with adjacent `"content"` bands alternating automatically in CSS under `Page chrome="document"`), `eyebrow?: string`, and sticky-header scroll clearance on `Section` `id` (`A19-17`, `Q10=B`, `Q04=B`), stories in Core & Offset Pop, and contract records.
 
 ## 0.64.86 - 2026-12-18
 
@@ -33,13 +34,6 @@ Versioned history starts at beta; earlier history is in git.
 - Added `ResizableSplitPane` (interactive pointer/keyboard drag split workspace), `PrimaryRailLayout isRailSticky`, and `TableOfContents` `groups`/`count`/`footer` support (`A19-08`).
 
 - Added `PageHeader eyebrow?: string` data field (Q04=B, replacing standalone `Eyebrow`) and `Alert kind="callout"` with Principle 6 accent tone separation and loading parity (A19-11).
-
-## 0.64.84 - 2026-12-18
-
-- `LeadingNumber` and `Label` import before their declarations (R462 `HFS_IMPORTS_FIRST`); no behaviour change.
-## 0.65.0 - 2026-12-18
-
-- Added `Section` `sectionRole` (`"content" | "callout" | "brand"`, with adjacent `"content"` bands alternating automatically in CSS under `Page chrome="document"`), `eyebrow?: string`, and sticky-header scroll clearance on `Section` `id` (`A19-17`, `Q10=B`, `Q04=B`), stories in Core & Offset Pop, and contract records.
 
 ## 0.64.84 - 2026-12-18
 
