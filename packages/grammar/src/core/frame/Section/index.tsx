@@ -4,6 +4,7 @@ import { useId, type ReactNode } from "react"
 import { ListRow } from "../../composite/ListRow/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { SectionDepthScope } from "../../nestedBlockContext.js"
+import { SectionFilterContext } from "../../sectionFilterContext.js"
 import { Sublabel } from "../../leaf/Sublabel/index.js"
 import { FigureCells, figureItems } from "./FigureCells.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
@@ -168,7 +169,9 @@ const listRows = (props: ListSection, isLoading: boolean) => {
 export const FilterRow = ({ filter, isLoading }: { readonly filter: ReactNode; readonly isLoading: boolean }) => filter === undefined ? null : (
     <div className="starci-core-section-filter" data-contract="GAP-2">
         <PaneHostContext.Provider value="section-filter">
-            {isLoading ? <SkeletonPlaceholder shape="block">{filter}</SkeletonPlaceholder> : filter}
+            <SectionFilterContext.Provider value={true}>
+                {isLoading ? <SkeletonPlaceholder shape="block">{filter}</SkeletonPlaceholder> : filter}
+            </SectionFilterContext.Provider>
         </PaneHostContext.Provider>
     </div>
 )

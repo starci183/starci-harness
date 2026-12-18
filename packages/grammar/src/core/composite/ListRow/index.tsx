@@ -194,7 +194,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                     <span className="starci-core-list-row-leading" {...(row.leading?.step === undefined ? {} : { "data-grammar-leading-step": "true" })} data-grammar-leading-size={row.leading !== undefined && "state" in row.leading && row.leading.state !== undefined ? "md" : row.leading !== undefined && "size" in row.leading ? row.leading.size ?? "md" : "md"}>
                         {/* A diff row loads with the same gutter column (0.37.29): the mark's box is kept, its glyph not shown, so the loading row is the loaded row's box. */}
                         {row.diff === undefined ? null : <span className="starci-core-list-row-diff" data-grammar-diff-mark={row.diff} aria-hidden="true">{DIFF_GLYPHS[row.diff]}</span>}
-                        {!hasLeading ? null : row.leading?.step !== undefined ? <Skeleton shape="box" width="var(--grammar-tile-item-size)" height="var(--grammar-tile-item-size)" radius="full" /> : row.leading?.icon === undefined ? <Skeleton shape="circle" size="md" /> : <span className="starci-core-list-row-skeleton-tile"><Skeleton shape="rect" /></span>}
+                        {!hasLeading ? null : row.leading?.step !== undefined ? <Skeleton shape="box" width="var(--grammar-tile-item-size)" height="var(--grammar-tile-item-size)" radius="full" /> : row.leading?.icon === undefined ? <Skeleton shape="circle" size="md" /> : <span className="starci-core-list-row-skeleton-tile"><Skeleton shape="box" width="100%" height="100%" radius="full" /></span>}
                     </span>
                 ) : null}
                 <span className="starci-core-list-row-copy" data-contract="GAP-1">
@@ -212,7 +212,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                             : <span className="starci-core-list-row-meta"><SkeletonPlaceholder>{row.meta.text}</SkeletonPlaceholder></span>}
                         {row.badges === undefined ? null : row.badges.every((badge) => badge.label.trim() !== "")
                             ? <span className="starci-core-list-row-badges"><SkeletonPlaceholder shape="block">{row.badges.map((badge) => <RowBadge key={badge.label} badge={badge} />)}</SkeletonPlaceholder></span>
-                            : <span className="starci-core-list-row-skeleton-badge"><Skeleton shape="rect" /></span>}
+                            : <span className="starci-core-list-row-skeleton-badge"><Skeleton shape="box" width="100%" height="100%" radius="full" /></span>}
                         {hasChevron ? <RowChevron /> : null}
                     </span>
                 ) : null}
@@ -229,6 +229,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 className={`${staticRowClassName} starci-core-list-row`}
                 data-grammar-row="true"
                 {...(inSidePanel ? { "data-grammar-in-side-panel": "true" } : {})}
+                data-grammar-row-more-host="true"
                 data-component="ListRow"
                 data-tier="composite"
                 {...(boardRole === null ? {} : { "data-grammar-board-card": boardRole })}
