@@ -2,6 +2,17 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.79 - 2026-12-18
+
+- Changed (owner-locked workflow node anatomy, 2026-12-08, and rule 7, 2026-12-18; stories `Graph/Step anatomy (rules 1-7)`, which measure every rule in their `play`):
+  - **One badge slot** centred on the top border of every node (`StepCard`, every `StepShape`, `LoopNode`; a diamond's top vertex): the run status (`status`, `InlineStatus` unchanged) or, in the editor, ONE edit tag. New props `tags?: StepEditTag[]` (`"problem" | "changed" | "new"`) and `tagLabels?: StepEditTagLabels` on the three parts; the slot shows the first of `STEP_EDIT_TAGS` (problem, changed, new) the step carries, neutral, the app's word; `status` wins. New helpers `stepEditTag`, `stepSlotOf`, `hasTopChip` and `stepChipRise(props)` (the node's `SizedNode.rise`: `STEP_CHIP_RISE` whenever a chip is shown, so the wire in ends on the top of a tag chip too).
+  - **Triggers chip centred** on the bottom border of every node (G1; was left-aligned, a diamond's on its lower-left edge). The out port is the chip's bottom: a diamond's box now also takes `STEP_PILL.below` under a pill, like every other shape.
+  - **Mode chip in the body's footer row**: a shape's centred under its words inside the outline (`stepShapeFrame` grows 24 for it), a loop node's under its head (`LOOP_NODE_FOOT`, `loopNodeFrame`; `loopNodeBox` and `loopNodePorts` read `mode` and `modeLabels`, type `LoopNodeText`), a control card's under its rows (`stepCardHeight` grows 32); no longer in a corner.
+  - A card frame's and a loop node's chips sit on the border line's outer edge, so the chip's top is exactly `STEP_CHIP_RISE` above the box and the triggers chip's bottom exactly `STEP_PILL.below` under it.
+  - `FlowGraph`: the status chip is centred on the top border (was at the left), the node `tag` moves from the top-right corner into the same slot (shown when the node has no `status`), a diamond shows it too, and every wire into a node's top ends on the chip's top.
+- Added `GraphCanvasProps.floorZoom` (a still picture, `interactive={false}`, only): a graph whose whole fit is under the floor is held AT it, opens with its first step at the top and follows `focusId` (centred at the floor, never past the graph's top, gliding unless reduced motion); `FlowGraph` follows its running step. `shared.floorView` is the view it sets.
+- Migration (app-ui): pass `tags`/`tagLabels` instead of drawing a tag badge in a corner; give a node `rise: stepChipRise(props)`; pass `mode`/`modeLabels` to `stepShapeSize`, `stepShapePorts`, `loopNodeBox` and `loopNodePorts`; replace an own still-picture camera with `floorZoom` and `focusId`. No codemod.
+
 ## 0.64.78 - 2026-12-18
 
 - Added `Page chrome="document"` (and `layout="document"`, type `PageDocumentProps`) for long scrolling pages such as a public site or a landing. The body is as tall as its content and never clips (no fill box, no `minHeight`), with no gutter, no block padding and no measure, so the document scrolls. With no `header` the page and its body are `display: contents` and draw no box: the children lay out as with no Page. Under the trail alone or a band the body is one plain block a region step below it. `bleed` is unchanged. No codemod needed. Apps: nothing to change; use `chrome="document"` in place of `chrome="bleed"` for a long page.

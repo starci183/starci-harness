@@ -28,7 +28,7 @@ export const stepStateTone = (state: InlineStatusState): TileActivityTone => {
  * moves its content down so its tile keeps 4px clear of it.
  */
 export const stateChip = (status: StepRunStatus): ReactElement =>
-    h("span", { className: "starci-step-state starci-type-caption", "data-tone": stepStateTone(status.state), "data-state": status.state }, h(InlineStatus, { state: status.state, label: status.label }))
+    h("span", { className: "starci-step-state starci-type-caption", "data-slot": "top", "data-tone": stepStateTone(status.state), "data-state": status.state }, h(InlineStatus, { state: status.state, label: status.label }))
 
 /**
  * The setup slots every step shape and loop node shares with `StepCard`: the mode badge (`auto` none, `ask` amber, `studio` purple, `manual` grey, the
@@ -41,10 +41,64 @@ export interface StepSetupSlots {
     readonly waiting?: string
 }
 
-export const modeBadge = ({ mode, modeLabels }: StepSetupSlots): ReactElement | null => {
-    const badge = mode === undefined || mode === "auto" || modeLabels === undefined ? undefined : modeLabels[mode]
-    return badge === undefined ? null : h("span", { className: "starci-step-card-mode starci-type-caption", "data-mode": mode }, badge)
-}
+/** Whether a step draws a mode badge: a mode other than `auto` and the app's words for it. */
+export const hasModeBadge = ({ mode, modeLabels }: StepSetupSlots): boolean => mode !== undefined && mode !== "auto" && modeLabels !== undefined
+
+/** The mode badge's element: the app's words (`ask` amber, `studio` purple, `manual` grey; `auto` draws none), as it has always rendered. */
+export const modeChip = (mode: Exclude<StepCardMode, "auto">, words: string): ReactElement => h("span", { className: "starci-step-card-mode starci-type-caption", "data-mode": mode }, words)
+
+export const modeBadge = ({ mode, modeLabels }: StepSetupSlots): ReactElement | null =>
+    mode === undefined || mode === "auto" || modeLabels === undefined ? null : modeChip(mode, modeLabels[mode])
 
 export const waitingLine = ({ waiting }: StepSetupSlots): ReactElement | null =>
     waiting === undefined || waiting === "" ? null : h("span", { className: "starci-step-waiting starci-type-caption" }, waiting)
+
+/**
+ * An edit tag of the editor (owner 2026-12-18, rule 7): `problem` ("Có lỗi"), `changed` ("Đã đổi") or `new` ("Mới"), the app's words through
+ * `tagLabels`. A step shows ONE: the first of `STEP_EDIT_TAGS` it carries.
+ */
+export const STEP_EDIT_TAGS = ["problem", "changed", "new"] as const
+export type StepEditTag = (typeof STEP_EDIT_TAGS)[number]
+
+/** The words of each edit tag, in the app's language ("Có lỗi", "Đã đổi", "Mới"). */
+export type StepEditTagLabels = Readonly<Record<StepEditTag, string>>
+
+/**
+ * The node's ONE badge slot, centred on its top border (owner 2026-12-18, rule 7), shared by `StepCard`, `StepShape` and `LoopNode`: in the run view
+ * (`status`) it shows the run status chip; in the editor it shows the edit tag (`tags` with the app's `tagLabels`). When both are given, the run status
+ * wins. No badge of a step ever sits in a corner.
+ */
+export interface StepSlotSlots {
+    readonly status?: StepRunStatus
+    /** The edit tags that apply to the step in the editor; the slot shows one, by priority: `problem`, then `changed`, then `new`. */
+    readonly tags?: readonly StepEditTag[]
+    /** The words of the edit tags. Required to draw a tag. */
+    readonly tagLabels?: StepEditTagLabels
+}
+
+/** The edit tag a step shows: the first of `STEP_EDIT_TAGS` it carries, or undefined. */
+export const stepEditTag = (tags: readonly StepEditTag[] | undefined): StepEditTag | undefined => (tags === undefined ? undefined : STEP_EDIT_TAGS.find((tag) => tags.includes(tag)))
+
+/** What the top slot shows: `status` in a run, else the edit tag (when the app gives its words), else nothing. */
+export const stepSlotOf = (slots: StepSlotSlots | undefined): "status" | StepEditTag | undefined => {
+    if (slots?.status !== undefined) return "status"
+    const tag = stepEditTag(slots?.tags)
+    return tag === undefined || slots?.tagLabels === undefined ? undefined : tag
+}
+
+/** Whether the top slot draws a chip (a status or an edit tag), so the step keeps its content clear of it and a wire into its top ends on the chip's top. */
+export const hasTopChip = (slots: StepSlotSlots | undefined): boolean => stepSlotOf(slots) !== undefined
+
+/**
+ * The top slot's element: the status chip (`stateChip`, `InlineStatus` unchanged: the state's glyph and tone, then the words) or the edit tag chip (the
+ * same bordered pill, neutral, the app's word, as the app's neutral tag badge rendered it: no glyph and no tone of its own),
+ * centred on the top border (`.starci-step-state`, `data-slot="top"`), or null.
+ */
+export const topSlot = (slots: StepSlotSlots): ReactElement | null => {
+    const shown = stepSlotOf(slots)
+    if (shown === undefined) return null
+    if (shown === "status" && slots.status !== undefined) return stateChip(slots.status)
+    const tag = shown as StepEditTag
+    const words = slots.tagLabels?.[tag] ?? ""
+    return h("span", { className: "starci-step-state starci-step-tag starci-type-caption", "data-slot": "top", "data-tag": tag, title: words }, words)
+}

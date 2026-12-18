@@ -1,4 +1,5 @@
 import { STEP_PILL } from "../StepCard.js"
+import { hasTopChip, type StepSlotSlots } from "./state.js"
 import { portKey, type FlowLayout, type LinkEnds, type PortSide, type Route, type SizedNode } from "../layout.js"
 
 /**
@@ -6,6 +7,12 @@ import { portKey, type FlowLayout, type LinkEnds, type PortSide, type Route, typ
  * `SizedNode.rise`, so a wire into its top ends on the chip's top and the arrow touches the chip, never the card under it.
  */
 export const STEP_CHIP_RISE = STEP_PILL.height / 2
+
+/**
+ * The `SizedNode.rise` of a step: `STEP_CHIP_RISE` when its top slot draws a chip (the run status, or the editor's edit tag: `hasTopChip`), else 0. The
+ * wire into the step's top always ends on the top of whichever chip is shown (owner 2026-12-18, rule 7).
+ */
+export const stepChipRise = (slots: StepSlotSlots | undefined): number => (hasTopChip(slots) ? STEP_CHIP_RISE : 0)
 
 /** A box in the canvas frame. */
 interface Rect {

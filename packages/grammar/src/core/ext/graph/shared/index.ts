@@ -2,7 +2,7 @@
  * The parts every graph mode (flow, ERD, knowledge map) shares: the canvas panel with its dot grid, zoom controls and overview map, the legend, the edge with its
  * hollow circle and open triangle, the skeleton, the status, tone and glyph maps, and the ELK helpers. A mode imports them from here and never edits them.
  */
-export { GraphCanvas, measureLabel, type CanvasInput, type Placement } from "./canvas.js"
+export { GraphCanvas, floorView, measureLabel, type CanvasInput, type Placement } from "./canvas.js"
 export { LEAST_FIT, clearOfControls, openView, type OpenFit, type OpenView, type ViewInsets, type ViewRect } from "./view.js"
 export { FlowZoom, ZoomBar, ZoomButtons, zoomWords, type ZoomBarProps, type ZoomButtonsProps, type ZoomWords } from "./zoom.js"
 export { StepWire, WIRE, WireLegend, type StepWireProps, type WireLegendItem, type WireLegendProps } from "./wire.js"
