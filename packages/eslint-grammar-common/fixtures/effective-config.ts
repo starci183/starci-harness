@@ -31,6 +31,7 @@ export const MOVED: Readonly<Record<string, Level>> = Object.freeze({
 /** Rules added to Common after the split, each at error (level 2). */
 export const ADDED: Readonly<Record<string, Level>> = Object.freeze({
   "starci-grammar/no-component-reach": 2,
+  "starci-grammar/fragment-reason-form": 2,
 })
 
 export const baseline: Baseline = JSON.parse(readFileSync(new URL("effective-config-before-split.json", import.meta.url), "utf8"))
