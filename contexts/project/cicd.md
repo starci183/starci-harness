@@ -214,8 +214,11 @@ The key sits under `devSync`, whose reader keeps keys it does not know, so a CLI
    `<lanes>/_<branch>`; each lane merged with `git merge --no-ff`, one merge commit per lane with its `Landed-lane` trailer, so each lane reverts alone
    (`git revert -m 1 <merge>`). A lane that does not merge is left out and reported.
 3. **Bump once.** Each published package (`cli`, `packages/<name>`) the batch changes gets ONE version step above the land branch's version (a
-   prerelease's next number, else the next patch), whatever the lanes raised it to; an exact pin a lane raised (a manifest's, `contexts/stack/pins.yaml`,
-   a `canon-pins.yaml`) moves to that version and a pin no lane raised stays; the lanes' changelog sections, merged by the union merge of
+   prerelease's next number, else the next patch), whatever the lanes raised it to. In the same commit every exact pin of it is raised by the one pin
+   raise (`cli/src/core/lane/raise-pins.ts`): its rows of `contexts/stack/pins.yaml` and of each `canon-pins.yaml` (hfs bundles one) take that version
+   and `range` `~<version>`; a manifest that pins it exactly and installs it from its folder (a local devDependency: gallery pins the Grammar), or whose
+   pin a lane raised, takes it too, while a pin installed from npm (the CLI's `@starci/hfs`) waits for npm; and a published package whose pin or pin data
+   moved steps once itself, its own pins following, until nothing more moves. The lanes' changelog sections, merged by the union merge of
    `.gitattributes`, fold into one section of that version. A lane gate has no version logic of its own (two lanes' identical bumps merge and share the
    version, different ones conflict for the lane to resolve); the batch keeps that at its landing.
 4. **Gate once.** `starci lane gate <batch> [--push]` runs on the batch branch: the same gate at the same level a lane runs. Green lands the batch as it

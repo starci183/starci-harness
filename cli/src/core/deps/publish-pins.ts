@@ -17,7 +17,7 @@ import { EXACT_VERSION } from "./dev-local.js"
 export const PIN_FIELDS = ["dependencies", "peerDependencies", "optionalDependencies"] as const
 
 /** A spec that names no registry version (a folder, a link, a workspace member): never rewritten, it never ships as such. */
-const LOCAL_SPEC = /^(?:file|link|workspace):|^\.{1,2}\//
+export const LOCAL_SPEC = /^(?:file|link|workspace):|^\.{1,2}\//
 
 /** A manifest's sibling requirements in PIN_FIELDS, name to spec, local specs left out. Pure. */
 export const siblingSpecs = (manifest: Readonly<Record<string, unknown>>): Map<string, string> => {

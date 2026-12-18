@@ -2,9 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 1.1.0-alpha.271 - 2026-12-19
+## 1.1.0-alpha.272 - 2026-12-19
 
 - Fixed (h-lane-batch-land-moved-dev): `lane batch --push --land` no longer discards a green batch when dev moves while it gates. It judged the move by `origin/dev` read after the gate, which any fetch on the machine had already moved, so it skipped the merge and the push failed `LANE_LAND_PUSH` (not a fast-forward; h-batch-4, h-batch-5). The move is now judged by ancestry; a moved dev rebuilds the group on it (each lane merged again with its `Landed-lane` trailer, the version step recomputed against the new dev, generated contexts regenerated), runs the re-check `lane gate --land` runs (`recheckMoved`, shared) and pushes, retrying a push dev refused because it moved again up to `LAND_PUSH_TRIES` (3). A lane that no longer merges refuses `LANE_LAND_CONFLICT` naming the lane, and the report says the gate was green.
+
+## 1.1.0-alpha.271 - 2026-12-19
+
+- Fixed (h-lane-land-raises-pins): a batch landing's version step raises every exact pin of the package in the same commit, through one pin raise (`cli/src/core/lane/raise-pins.ts`): its rows of `contexts/stack/pins.yaml` and of each `canon-pins.yaml` take the new version and `range` `~<new>`, a manifest that pins it exactly and installs it from its folder (gallery's Grammar) takes it too, and a published dependent whose pin or pin data moved steps once itself, to a fixpoint. It moved only the pins a lane had raised, so a batch left the pin files behind its bumps (`RELEASE_PIN_UNPUBLISHED`, a red hfs canon-pins spec). A pin the CLI installs from npm still follows npm.
 
 ## 1.1.0-alpha.270 - 2026-12-18
 
