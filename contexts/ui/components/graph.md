@@ -332,7 +332,7 @@ a step are its `triggers` pill. A control step of a step graph is no card: it is
 - **Triggers pill** (owner 2026-12-02, final; `triggers?: number`, `triggerLabel(n)`, `onTriggersPress`). Every step is a door a run may enter with
   its input, so nothing marks a door. `triggers` counts the automatic triggers that point at the step (events, schedules, webhooks, room commands,
   declared agent tags; the manual run is never counted). Above 0, a short bordered pill CENTRED on the BOTTOM edge (rule 2), mirroring the status
-  pill: the bolt and the app's words (`triggerLabel(n)`, "3 trigger"), pressable (`onTriggersPress`: the app opens its drawer with each trigger's name,
+  pill: the bolt and the app's words (`triggerLabel(n)`, "3 trigger"), rendered as a core `Badge` inside `EdgeSlotContext` when read-only (`onTriggersPress` omitted) or as a `<button>` when pressable (`onTriggersPress`: the app opens its drawer with each trigger's name,
   time and source); 0 or left out, nothing. Only the pill reserves room (`stepCardHeight`), and the card's way out starts at its bottom (`stepCardBox`,
   `stepCardPorts`). The same in a run. `FlowStepCard.triggers` and `triggerLabel` pass it through `FlowGraph`. The drawer's rows take
   `TRIGGER_KIND_ICONS` (`TriggerKind`: `event` bolt, `schedule` calendar-time, `webhook` webhook, `roomCommand` terminal-2, `agentTag` at, `manual`

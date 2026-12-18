@@ -2,6 +2,8 @@
 
 import { createElement as h, type ReactElement, type ReactNode } from "react"
 import { Icon, IconTile, InlineStatus, Text, type IconSource, type TileActivity } from "../../index.js"
+import { EdgeSlotContext } from "../../edgeSlotContext.js"
+import { Badge } from "../../leaf/Badge/index.js"
 import type { IconTileTone } from "../../leaf/IconTile/index.js"
 import type { LayoutPort } from "./layout.js"
 import { TRIGGER_KIND_ICONS } from "./steps/glyphs.js"
@@ -364,20 +366,25 @@ const row = (item: StepCardRow, index: number, renderPort: StepCardProps["render
 }
 
 /**
- * The triggers pill on the bottom edge: the bolt and the app's words for the count, a button when the app opens a drawer on it (its press, Enter or
- * Space, never presses the card and never drags the canvas).
+ * The triggers pill on the bottom edge: the bolt and the app's words for the count. When `onPress` is omitted,
+ * renders a core `Badge` inside `EdgeSlotContext` (so `Badge` owns its surface mask and hairline border); when
+ * `onPress` is given, renders a button that opens the app's drawer without pressing the card or dragging the canvas.
  */
 export const triggersPill = (count: number, words: string, onPress: (() => void) | undefined): ReactElement => {
-    const inner = [
-        h("span", { key: "glyph", className: "starci-step-triggers-glyph", "aria-hidden": true }, h(Icon, { source: TRIGGER_KIND_ICONS.event, usage: "text" })),
-        h("span", { key: "words", className: "starci-step-triggers-words" }, words),
-    ]
-    const common = { className: "starci-step-triggers starci-type-caption nodrag nopan", "data-count": count, title: words }
-    if (onPress === undefined) return h("span", common, ...inner)
+    const glyph = h("span", { key: "glyph", className: "starci-step-triggers-glyph", "aria-hidden": true }, h(Icon, { source: TRIGGER_KIND_ICONS.event, usage: "text" }))
+    if (onPress === undefined) {
+        return h(
+            "span",
+            { className: "starci-step-triggers starci-step-triggers-badge nodrag nopan", "data-count": count, title: words },
+            h(EdgeSlotContext.Provider, { value: true }, h(Badge, { tone: "muted", startContent: glyph }, words)),
+        )
+    }
     return h(
         "button",
         {
-            ...common,
+            className: "starci-step-triggers starci-type-caption nodrag nopan",
+            "data-count": count,
+            title: words,
             type: "button",
             onClick: (event: { stopPropagation: () => void }) => {
                 event.stopPropagation()
@@ -385,7 +392,8 @@ export const triggersPill = (count: number, words: string, onPress: (() => void)
             },
             onPointerDown: (event: { stopPropagation: () => void }) => event.stopPropagation(),
         },
-        ...inner,
+        glyph,
+        h("span", { key: "words", className: "starci-step-triggers-words" }, words),
     )
 }
 

@@ -390,6 +390,32 @@ const RAW_LINKS: readonly (LinkEnds & { readonly tone: StepCardRowTone })[] = [
  * own route, the one label ("chạy tay") a real box ELK placed on its own edge. The line under it prints `findOverlaps` (the last run of the wires into
  * "merge"'s one entry port is a shared trunk it allows, so it reads none) and the spacing used.
  */
+/** Look at: the triggers pill on the bottom border. Without `onTriggersPress` it renders a core `Badge` inside `EdgeSlotContext` (read-only); with `onTriggersPress` it renders a pressable button that opens the triggers drawer. */
+export const TriggersPill: Story = {
+  render: () => {
+    const [opened, setOpened] = useState(0);
+    const triggerLabel = (count: number) => `${String(count)} trigger`;
+    return (
+      <Row>
+        <Frame text={{ title: 'Gửi tin xác nhận', subtitle: 'Zalo OA · khách', triggers: 2, triggerLabel }}>
+          <StepCard kind="action" title="Gửi tin xác nhận" subtitle="Zalo OA · khách" triggers={2} triggerLabel={triggerLabel} />
+        </Frame>
+        <Frame text={{ title: 'Soạn câu trả lời', subtitle: 'AI · lead-care', triggers: 3, triggerLabel }}>
+          <StepCard
+            kind="ai"
+            title="Soạn câu trả lời"
+            subtitle="AI · lead-care"
+            triggers={3}
+            triggerLabel={triggerLabel}
+            onTriggersPress={() => setOpened((n) => n + 1)}
+          />
+        </Frame>
+        {opened > 0 ? <p style={{ margin: 0, color: 'var(--muted)', fontSize: 12 }}>Mở danh sách trigger ({opened})</p> : null}
+      </Row>
+    );
+  },
+};
+
 export const LayeredRoutes: Story = {
   render: () => {
     const [layout, setLayout] = useState<FlowLayout | undefined>(undefined);
