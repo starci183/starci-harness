@@ -16,7 +16,7 @@
         list-style: none;
     }
 
-    .starci-core-checklist[data-grammar-checklist-density="compact"] {
+    .starci-core-checklist[data-grammar-in-surface] {
         gap: var(--grammar-inline-gap);
     }
 

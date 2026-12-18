@@ -579,5 +579,6 @@ round 20px mark disc (`--grammar-tile-item-size`, `--grammar-radius-round`) carr
 (`HeroCheck` for `kind="included"`, the default; `HeroMinus` for `kind="excluded"` — never a Unicode check or dash character).
 Each disc reads its tone's soft ground and soft-foreground ink (`--<tone>-soft` / `--<tone>-soft-foreground`, or `--default` / `--muted`
 for `neutral`), with `accent` as the default for plan and feature lists and meaning tones (`success`, `info`, `warning`, `danger`, `neutral`)
-for factual status lists. `CheckList` accepts no `children` (`NoChildren`), no `className` and no `style`; `isLoading` preserves
-the ready item boxes under a shimmer (`SkeletonPlaceholder`) or draws three shimmer rows when no items are present yet.
+for factual status lists. `CheckList` accepts no `children` (`NoChildren`), no `className`, no `style` and no look props; it reads
+`SurfaceHostContext` (`useSurfaceHost`) and tightens its item gap automatically when seated inside a `SurfaceCard` (`data-grammar-in-surface`).
+`isLoading` preserves the ready item boxes under a shimmer (`SkeletonPlaceholder`) or draws three shimmer rows when no items are present yet.

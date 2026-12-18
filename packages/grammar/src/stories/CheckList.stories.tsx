@@ -72,8 +72,8 @@ export const DefaultAndTones: Story = {
   ),
 };
 
-/** Fit / no-fit comparison using included (check) and excluded (minus) item kinds, and compact density. */
-export const IncludedExcludedAndCompact: Story = {
+/** Fit / no-fit comparison using included (check) and excluded (minus) item kinds, and wrapping in a narrow column. */
+export const IncludedExcludedAndNarrow: Story = {
   render: () => (
     <Matrix>
       <State label="Included (fit)" direction="column">
@@ -82,20 +82,20 @@ export const IncludedExcludedAndCompact: Story = {
       <State label="Excluded (not fit)" direction="column">
         <G.CheckList label="Chưa phù hợp khi" items={fitNoItems} />
       </State>
-      <State label="Compact density in a narrow 18rem column" direction="column">
+      <State label="In a narrow 18rem column" direction="column">
         <div style={{ maxWidth: '18rem' }}>
-          <G.CheckList label="Quyền lợi tóm tắt" items={planFeatures} density="compact" />
+          <G.CheckList label="Quyền lợi tóm tắt" items={planFeatures} />
         </div>
       </State>
     </Matrix>
   ),
 };
 
-/** Beside its neighbours: inside a SurfaceCard plan card with heading, price, button and CheckList. */
+/** Beside its neighbours: inside a SurfaceCard plan card (tightens gap automatically via SurfaceHostContext). */
 export const InsideSurfaceCard: Story = {
   render: () => (
     <Matrix>
-      <State label="Plan card" direction="column">
+      <State label="Plan card (in-surface context)" direction="column">
         <div style={{ maxWidth: '22rem' }}>
           <G.SurfaceCard emphasis="accent">
             <G.Stack gap="row">
@@ -103,7 +103,7 @@ export const InsideSurfaceCard: Story = {
               <G.Heading level={3} scale="title">Scale</G.Heading>
               <G.Text role="body" tone="muted">Dành cho đội ngũ vận hành nhiều kênh bán hàng và chăm sóc khách hàng.</G.Text>
               <G.Button variant="primary" width="fill">Bắt đầu dùng thử</G.Button>
-              <G.CheckList label="Tính năng gói Scale" items={planFeatures} density="compact" />
+              <G.CheckList label="Tính năng gói Scale" items={planFeatures} />
             </G.Stack>
           </G.SurfaceCard>
         </div>

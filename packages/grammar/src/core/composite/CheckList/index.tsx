@@ -5,6 +5,7 @@ import { Icon } from "../../leaf/Icon/index.js"
 import { HeroCheck, HeroMinus } from "../../leaf/Icon/heroicons.js"
 import { Skeleton, SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { useRegionOwnsBusy, withRegionLoading } from "../../regionScope.js"
+import { useSurfaceHost } from "../../surfaceContext.js"
 import type { NoChildren } from "../../tier.js"
 
 /** Meaning or brand tone for a checklist's check-mark discs. */
@@ -40,11 +41,6 @@ export type CheckListProps = NoChildren & {
      */
     readonly tone?: CheckListTone
     /**
-     * `"default"` separates items by `--grammar-row-gap`;
-     * `"compact"` separates items by `--grammar-inline-gap` inside a card or side pane.
-     */
-    readonly density?: "default" | "compact"
-    /**
      * Skeleton parity (STATE-8): preserves known item boxes unseen under a shimmer and draws matching shimmer discs;
      * with no items yet, renders three placeholder rows. Marks the list `aria-busy`.
      */
@@ -56,10 +52,12 @@ const LOADING_PLACEHOLDER_IDS = ["loading-1", "loading-2", "loading-3"] as const
 /**
  * COMPOSITE - `CheckList`: a semantic `<ul>`/`<li>` check-bullet list with a required round mark disc per item.
  * Uses Heroicons outline `HeroCheck` (for `included`) and `HeroMinus` (for `excluded`) through `Icon` — never Unicode glyphs.
+ * Reads `SurfaceHostContext` (`useSurfaceHost`): tightens its item gap automatically when seated inside a `SurfaceCard`.
  * Contract: A11Y-2 (decorative mark disc), TRUTH-1 (tone paints the disc via `--<tone>-soft` / `--<tone>-soft-foreground`).
  */
-const CheckListInner = ({ label, items, tone = "accent", density = "default", isLoading = false }: CheckListProps) => {
+const CheckListInner = ({ label, items, tone = "accent", isLoading = false }: CheckListProps) => {
     const ownsBusy = useRegionOwnsBusy()
+    const surfaceHost = useSurfaceHost()
     if (!isLoading && items.length === 0) return null
 
     return (
@@ -69,7 +67,7 @@ const CheckListInner = ({ label, items, tone = "accent", density = "default", is
             data-component="CheckList"
             data-tier="composite"
             data-contract="A11Y-2 TRUTH-1"
-            data-grammar-checklist-density={density}
+            data-grammar-in-surface={surfaceHost === "card" ? "" : undefined}
             {...(isLoading ? { "data-loading": "true", ...(ownsBusy ? {} : { "aria-busy": true }) } : {})}
         >
             {isLoading && items.length === 0
