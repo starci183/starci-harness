@@ -1961,17 +1961,17 @@ mustKeep:
     - id: DNA-COMMON-AVATAR-ROUND
       role: avatar
       law: "A circle Avatar is a true circle at every size: a square box clipped by a 50% radius, never squeezed or stretched into an oval by its row or its slot."
-      measure: { kind: style, select: '.starci-core-avatar:not([data-grammar-avatar-shape="square"])', metric: border-radius, op: "=", value: { token: --grammar-radius-round } }
+      measure: { kind: style, select: '.starci-core-avatar:not([data-grammar-avatar-shape="square"])', metric: radius, op: "=", value: { token: --grammar-radius-round } }
       owner: ui/components/identity-mark.md
     - id: DNA-COMMON-AVATAR-CLUSTER
       role: avatar
       law: "A group identity (AvatarGroup layout grid) is not one big circle cut into tiles: it is the square of one Avatar holding small round member avatars close in a 2 by 2 cluster (two on the diagonal, three as two over one, four or more as three and a count cell that reads the number of members); every member and the count cell is its own circle, and the cluster itself neither clips nor rounds."
-      measure: { kind: style, select: '.starci-core-avatar-cluster > :is(.starci-core-avatar-group-member, .starci-core-avatar-group-count)', metric: border-radius, op: "=", value: { token: --grammar-radius-round } }
+      measure: { kind: style, select: '.starci-core-avatar-cluster > :is(.starci-core-avatar-group-member, .starci-core-avatar-group-count)', metric: radius, op: "=", value: { token: --grammar-radius-round } }
       owner: ui/components/identity-mark.md
     - id: DNA-COMMON-AVATAR-CHANNEL-BADGE
       role: avatar
       law: "A customer's channel is a small round logo badge on the avatar's bottom end corner (Avatar channel), outside the avatar's clip, named by its label; it is never drawn inside the circle and never replaces the person's own image or initials."
-      measure: { kind: style, select: '.starci-core-avatar-channel', metric: border-radius, op: "=", value: { token: --grammar-radius-round } }
+      measure: { kind: style, select: '.starci-core-avatar-channel', metric: radius, op: "=", value: { token: --grammar-radius-round } }
       owner: ui/components/identity-mark.md
     - id: DNA-COMMON-CHAT-EMPTY-CENTRED
       role: pane-grid
@@ -2047,7 +2047,7 @@ mustKeep:
     - id: DNA-COMMON-ICON-TILE-ROUND
       role: avatar
       law: "Every IconTile is round, identity tiles and status marks alike."
-      measure: { kind: style, select: '.starci-core-icon-tile', metric: border-radius, op: "=", value: { token: --grammar-radius-round } }
+      measure: { kind: style, select: '.starci-core-icon-tile', metric: radius, op: "=", value: { token: --grammar-radius-round } }
       owner: ui/components/identity-mark.md
     - id: DNA-COMMON-FIELD-SURFACE-CORNER
       role: input

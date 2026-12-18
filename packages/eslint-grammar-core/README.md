@@ -18,6 +18,6 @@ export default [...starciFeConfig({ hfs }), ...coreGrammarConfig({ hfs })]
 `why`, `crossFileInputs`, the default plugin and the Fragment inventory (`fragmentInventory`, `formatFragmentInventory`, `fragmentUsesOf`) are Common's objects, re-exported. Every rule uses
 the `starci-grammar` namespace and runs at error, except the counting cohort at warn (`COUNTING` in the Common package).
 
-The package peers `@starci/eslint-grammar-common` by a same-minor range; Common peers `@starci/eslint-canon-fe` and `@starci/hfs`. `npm test` runs the config-diff spec, which proves the
+The package peers `@starci/eslint-grammar-common` by a same-minor range; Common peers `@starci/hfs` (with `eslint` and `typescript`) and no longer `@starci/eslint-canon-fe`, which it does not use. `npm test` runs the config-diff spec, which proves the
 factory resolves, over a representative file set, the rule levels `@starci/eslint-grammar-core` 0.64.12 resolved before Common was split out (plus the two Fragment rules that moved from the
 canon to Common). Its spec resolves `@starci/eslint-grammar-common` through its built `dist/`, so build that package first (`npm run build` in `packages/eslint-grammar-common`), then `npm install` here.

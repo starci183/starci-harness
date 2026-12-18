@@ -484,6 +484,9 @@ export const installProbe = (judgePart: Judge): void => {
         const raw = style(anchor).getPropertyValue(token).trim()
         if (raw === "") return null
         if (/color|background|fill|stroke/i.test(metric)) return canon(lengthOf(anchor, `var(${token})`, "background-color"))
+        // A radius token may be a share of the box (the round role is 50%): it is the same px the `radius` metric reads off the element, never a share of whatever
+        // the probe's containing block is (a tile in a wide node would want 97px of a 40px tile).
+        if (metric === "radius" && raw.endsWith("%")) return round((Number.parseFloat(raw) / 100) * Math.min(anchor.getBoundingClientRect().width, anchor.getBoundingClientRect().height))
         const resolved = lengthOf(anchor, `var(${token})`, "width")
         return resolved === "" || resolved === "auto" ? raw : resolved
     }

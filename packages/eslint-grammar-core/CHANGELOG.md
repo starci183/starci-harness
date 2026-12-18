@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.15 - 2026-12-18
+
+- README: `@starci/eslint-grammar-common` peers `@starci/hfs`, not `@starci/eslint-canon-fe`. No rule, level or id changed.
+
 ## 0.64.14 - 2026-12-17
 
 - Follows `@starci/eslint-grammar-common` 0.64.1 (the shared readers and the Fragment region detection moved into Common). No rule, level or id changed.
