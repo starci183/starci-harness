@@ -90,9 +90,69 @@ test("a Grammar class or stamp is refused anywhere in a selector, descendants in
   assert.deepEqual(await rule(".site-demo-main [data-selected=\"true\"] .site-card-starci { opacity: 1; }\n.site-grammar-art .site-starci-x { opacity: 1; }", SHARED), [])
 })
 
-test("an @layer wrapper is allowed and its rules are judged like top-level ones", async () => {
-  assert.deepEqual(await rule("@layer starci-grammar-common { .site-own-region { block-size: 100%; min-width: 0; } }", SHARED), [])
-  assert.equal((await rule("@layer starci-grammar-common { .own-region { block-size: 100%; } }", SHARED)).length, 1)
+test("a non-Grammar @layer wrapper is allowed and its rules are judged like top-level ones", async () => {
+  assert.deepEqual(await rule("@layer utilities { .site-own-region { block-size: 100%; min-width: 0; } }", SHARED), [])
+  assert.deepEqual(await rule("@layer { .site-own-region { block-size: 100%; } }", SHARED), [])
+  assert.deepEqual(await rule("@layer base, components, utilities;", SHARED), [])
+  assert.deepEqual(await rule("@layer site-own { .site-own-region { block-size: 100%; } }", SHARED), [])
+  assert.equal((await rule("@layer utilities { .own-region { block-size: 100%; } }", SHARED)).length, 1)
+})
+
+test("Scenario 6 (site.fragment.css:11): @layer starci-* and @layer grammar-* are refused in Fragment stylesheets", async () => {
+  const scenario6 = `
+@layer starci-grammar-common {
+    .site-own-region {
+        display: block;
+        box-sizing: border-box;
+        min-width: 0;
+        inline-size: 100%;
+        block-size: 100%;
+    }
+}
+`
+  const found = await rule(scenario6, SHARED)
+  assert.equal(found.length, 1)
+  assert.equal(found[0]?.severity, "error")
+  assert.match(textAt(found, 0), /@layer starci-grammar-common/)
+
+  for (const snippet of [
+    "@layer starci-grammar-lock { .site-hero { color: red; } }",
+    "@layer starci-grammar-lock;",
+    "@layer starci-ai-chat { .site-hero { color: red; } }",
+    "@layer grammar-common { .site-hero { color: red; } }",
+    "@layer grammar-lock;",
+    "@layer starci { .site-hero { color: red; } }",
+    "@layer grammar { .site-hero { color: red; } }",
+    "@layer STARCI-grammar-common { .site-hero { color: red; } }",
+    "@layer base, starci-grammar-common, utilities;",
+    "@layer starci-grammar-common.override { .site-hero { color: red; } }",
+    "@layer app.grammar-common { .site-hero { color: red; } }",
+    "@layer utilities { @layer starci-grammar-lock { .site-hero { color: red; } } }",
+    "@layer /* comment */ starci-grammar-common { .site-hero { color: red; } }",
+  ]) {
+    const warnings = await rule(snippet)
+    assert.equal(warnings.length, 1, snippet)
+    assert.equal(warnings[0]?.severity, "error", snippet)
+  }
+
+  const multi = await rule("@layer base, starci-grammar-common, grammar-lock, utilities;")
+  assert.equal(multi.length, 2)
+  assert.match(textAt(multi, 0), /@layer starci-grammar-common/)
+  assert.match(textAt(multi, 1), /@layer grammar-lock/)
+})
+
+test("@layer starci-* and @layer grammar-* are also refused in globals.css, ordinary CSS, CSS modules and brand.css", async () => {
+  for (const file of [FILES.globals, FILES.css, FILES.module, FILES.brand]) {
+    const hitStarci = await rule("@layer starci-grammar-common { .a { color: red; } }", file)
+    assert.equal(hitStarci.length, 1, `starci-* in ${file}`)
+    assert.equal(hitStarci[0]?.severity, "error", `starci-* severity in ${file}`)
+
+    const hitGrammar = await rule("@layer grammar-lock;", file)
+    assert.equal(hitGrammar.length, 1, `grammar-* in ${file}`)
+
+    const ok = await rule("@layer utilities { .a { color: red; } }", file)
+    assert.deepEqual(ok, [], `utilities allowed in ${file}`)
+  }
 })
 
 test("a Grammar private token is refused inside a prefixed selector (integrity rule, not scope)", async () => {
