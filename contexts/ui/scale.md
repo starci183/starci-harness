@@ -20,12 +20,11 @@ lệch hàng; button cũng thế, k có button nhỏ hơn"). **Every control has
 (`--starci-core-field-min-height` = `--starci-core-control-min-size`, 2.5rem), wherever it stands: a page head, a toolbar, a form, a
 card, a drawer, a pane head, a list or table row, a phone; on the same row as other controls or alone. It covers Input, SearchField,
 Select in every appearance (`field`, `pill`, `compact`: a look, never a smaller height), ComboBox, NumberField, DateField and TimeField
-and their pickers, CopyField, Button (primary, border, danger), IconButton, AddChip, the row "..." (`RowMore`), the RowExpander and
+and their pickers, CopyField, Button (primary, border, danger), IconButton, TagGroup's add control (`onAdd` + `addLabel`), the row "..." (`RowMore`), the RowExpander and
 interactive Avatar press targets, the Accordion, Disclosure (quiet included) and DisclosureList trigger rows, the toolbar's level-2 tab row,
 list options and every other pressable control.
 
-- **There is no smaller step.** `size="sm"` on a Button, IconButton or field is deprecated and renders as `md`; `RowMore size` and
-  `AddChip size` are gone. Law `DNA-COMMON-ONE-CONTROL-SIZE` (rendered, at least 40px), lint `starci-grammar/one-control-size` (a
+- **There is no smaller step.** `size="sm"` on a Button, IconButton or field is deprecated and renders as `md`; `RowMore size` is gone. Law `DNA-COMMON-ONE-CONTROL-SIZE` (rendered, at least 40px), lint `starci-grammar/one-control-size` (a
   literal `size="sm"` or `"xs"`, its fix drops the attribute; a counting rule at warn while the apps drop it, then blocking).
 - **Only `lg` differs**, and it is larger: 48px, the landing hero call to action, once per view.
 - **Not controls, so not bound:** status chips, count badges, the words of an underline tab (its hit row is still at least 40), inline
@@ -96,7 +95,7 @@ calendar days and the stepper and clear glyphs of fields. Proof: A11Y-4, TASTE-1
 
 | Component | Steps it publishes | Default | Reasoning |
 | --- | --- | --- | --- |
-| Button, IconButton, AddChip, RowMore | `md`, `lg` (Button and IconButton); `sm` deprecated, renders as `md` | `md` | one control size; an icon button is the same box as a square or circle; `lg` only for the landing hero |
+| Button, IconButton, TagGroup add control, RowMore | `md`, `lg` (Button and IconButton); `sm` deprecated, renders as `md` | `md` | one control size; an icon button is the same box as a square or circle; `lg` only for the landing hero |
 | Input, text field, search, number, date, time | `md` only (`size="sm"` deprecated, renders as `md`) | `md` | a field is read and typed into; a smaller field costs legibility, and mobile text must stay at the size that prevents focus zoom |
 | Select (every appearance), ComboBox trigger | `md` only | `md` | a field: same reason; `appearance="compact"` is a look at 40 |
 | Tabs | none: the bar is `md` | `md` | a tab bar aligns with the controls beside it; region tabs' pill track and page tabs' bar both land on `md`; every label is one size, 14, in every layer |

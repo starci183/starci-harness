@@ -1,9 +1,11 @@
 "use client"
 
 import { withRegionLoading } from "../../regionScope.js"
-import { Tag as HeroTag, TagGroup as HeroTagGroup } from "@heroui/react"
+import { Button as HeroButton, Spinner as HeroSpinner, Tag as HeroTag, TagGroup as HeroTagGroup, buttonVariants } from "@heroui/react"
 import { useEffect, useId, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from "react"
 import { FieldSkeletonScope } from "../../leaf/Field/index.js"
+import { Icon } from "../../leaf/Icon/index.js"
+import { glyphSource } from "../../leaf/Icon/glyphs.js"
 import { TextAction } from "../../leaf/TextAction/index.js"
 import type { NoChildren } from "../../tier.js"
 
@@ -64,7 +66,26 @@ type TagGroupReorder = {
     readonly reorderAnnouncement?: undefined
 }
 
-export type TagGroupProps = NoChildren & TagGroupRemoval & TagGroupReorder & {
+type TagGroupAdd = {
+    /**
+     * Appends one more item to the tag set: draws a dashed trailing add control (plus glyph and `addLabel`, at the 40px control size)
+     * at the end of the group.
+     */
+    readonly onAdd: () => void
+    /** App-owned command label for the trailing add control, e.g. "Thêm cách bắt đầu". */
+    readonly addLabel: string
+    /** Disables the trailing add control without disabling existing tags. */
+    readonly isAddDisabled?: boolean
+    /** The add action is running: replaces the plus glyph with a spinner while keeping the control box. */
+    readonly isAddPending?: boolean
+} | {
+    readonly onAdd?: undefined
+    readonly addLabel?: undefined
+    readonly isAddDisabled?: undefined
+    readonly isAddPending?: undefined
+}
+
+export type TagGroupProps = NoChildren & TagGroupRemoval & TagGroupReorder & TagGroupAdd & {
     /** Names the set of tags/chips, e.g. "Filters". */
     readonly label: string
     readonly items: ReadonlyArray<TagGroupItem>
@@ -119,6 +140,10 @@ const TagGroupControl = ({
     onReorder,
     reorderInstructions,
     reorderAnnouncement,
+    onAdd,
+    addLabel,
+    isAddDisabled = false,
+    isAddPending = false,
     emptyContent,
     size = "md",
 }: TagGroupProps) => {
@@ -254,12 +279,27 @@ const TagGroupControl = ({
         </HeroTagGroup.List>
     </HeroTagGroup>
     )
+    const addControl = onAdd === undefined || addLabel === undefined ? null : (
+        <HeroButton
+            data-grammar-tag-add="true"
+            data-contract="A11Y-2"
+            data-size="md"
+            data-action-pending={isAddPending ? "true" : "false"}
+            aria-busy={isAddPending || undefined}
+            isDisabled={isAddDisabled || isAddPending}
+            className={buttonVariants({ variant: "outline", size: "md", className: "starci-core-tag-add" })}
+            onPress={onAdd}
+        >
+            {isAddPending ? <HeroSpinner size="sm" color="current" aria-hidden="true" /> : <Icon source={glyphSource("plus")} usage="control" />}
+            <span data-grammar-tag-add-label="true">{addLabel}</span>
+        </HeroButton>
+    )
     const clearAll = onClearAll === undefined || clearAllLabel === undefined || items.length === 0 ? null : (
         <span className="starci-core-tag-clear" data-grammar-tag-clear="true">
             <TextAction appearance="muted" size="control" onPress={onClearAll}>{clearAllLabel}</TextAction>
         </span>
     )
-    const row = clearAll === null ? tags : <div className="starci-core-tag-filter-row" data-grammar-tag-filter-row="true">{tags}{clearAll}</div>
+    const row = addControl === null && clearAll === null ? tags : <div className="starci-core-tag-filter-row" data-grammar-tag-filter-row="true">{tags}{addControl}{clearAll}</div>
     if (!reorderable) return row
     // The vendor group forwards neither a ref nor key-capture and drag handlers, so the reorder layer listens on a
     // wrapper of its own that lays out as if absent (`display: contents`).

@@ -6459,33 +6459,6 @@
         margin: 0;
     }
 
-    /*
-     * The dashed "add" chip (`AddChip`, 0.64.28): the place one more item will stand. An empty pill (no fill) with a DASHED border in the border colour,
-     * the plus and the command in the muted ink at the control's 14 / 400; a hover fills it with the row hover ground and inks it in the foreground.
-     * Its height is the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE), so it lines up with the controls it follows.
-     */
-    .starci-core-add-chip {
-        --button-bg: transparent;
-        --button-bg-hover: var(--surface-secondary);
-        --button-bg-pressed: var(--surface-secondary);
-        --button-fg: var(--muted);
-        border-style: dashed;
-        border-color: var(--border);
-        border-radius: var(--grammar-radius-pill);
-        font-weight: var(--grammar-weight-regular);
-        block-size: var(--starci-core-control-min-size);
-        min-block-size: var(--starci-core-control-min-size);
-    }
-
-    @media (hover: hover) {
-        .starci-core-add-chip:hover:not(:disabled, [data-disabled="true"]) { --button-fg: var(--foreground); }
-    }
-
-    .starci-core-add-chip > .starci-core-icon {
-        display: block;
-        flex: none;
-    }
-
     .starci-core-icon-button[data-size="lg"] {
         width: 3rem !important;
         height: 3rem !important;

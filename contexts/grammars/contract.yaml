@@ -216,7 +216,7 @@ roles:
 
   - id: chip
     ui: ui/components/chip.md
-    renderers: [Badge, StatusDot, TagGroup, InlineStatus, AddChip]
+    renderers: [Badge, StatusDot, TagGroup, InlineStatus]
     vendorParity: [chip, tag-group, tag, tooltip]
     slots: [label, startContent, "aria-label (a StatusDot)"]
     variants:
@@ -226,8 +226,8 @@ roles:
       statusDot: { values: [echo, static], chosenBy: app }
       badgeDot: { values: [dot, live], chosenBy: app, meaning: "Badge isDot is a status with its words; isLive makes it a live feed (the dot echoes, a polite live region)" }
       reorder: { values: [none, TagGroup onReorder], chosenBy: app }
-      add: { values: [AddChip], chosenBy: app, meaning: "the place one more item of a set will stand: a dashed empty pill, the plus and the command, after the set" }
-    sizes: { addChip: { steps: [md], default: md }, badge: below the ramp, statusDot: { steps: [sm, md, lg], default: md }, badgeDot: { steps: [sm], equals: the vendor Chip of the same size }, tagGroup: { steps: [sm, md], default: sm } }
+      add: { values: [none, "TagGroup onAdd + addLabel"], chosenBy: app, meaning: "the place one more item of a set will stand: a dashed trailing pill with the plus and command at the end of TagGroup" }
+    sizes: { badge: below the ramp, statusDot: { steps: [sm, md, lg], default: md }, badgeDot: { steps: [sm], equals: the vendor Chip of the same size }, tagGroup: { steps: [sm, md], default: sm }, tagGroupAdd: { steps: [md], default: md } }
     states: [disabled, echo (StatusDot, off under reduced motion), live (Badge isDot isLive: a polite live region, the words carry the state)]
     grammarMayChange: [tone paint through tokens]
     dna: [DNA-COMMON-BADGE-TONE-INFO, DNA-COMMON-BADGE-BELOW-RAMP, DNA-COMMON-CHIP-NOT-TARGET, DNA-COMMON-CHIP-LABEL-UPPERCASE, DNA-COMMON-BADGE-DOT-CHIP-PARITY, DNA-COMMON-BADGE-DOT-GAP, DNA-COMMON-DOT-SIZE, DNA-COMMON-DOT-FILLED, DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, DNA-COMMON-DOT-NAMED, DNA-COMMON-ECHO-LIGHT-STOP, DNA-COMMON-ECHO-REDUCED-MOTION, DNA-COMMON-TAG-REMOVE, DNA-COMMON-TAG-REORDER-KEYS, DNA-COMMON-TONE-CUSTOM-COMPLETE, DNA-COMMON-INLINE-STATUS-NO-PLATE]
@@ -1028,8 +1028,8 @@ mustKeep:
       owner: ui/scale.md scale.choose.step
     - id: DNA-COMMON-ONE-CONTROL-SIZE
       role: [button, input, select, copy-field]
-      law: "Every control is the one control size, the field height 40px, wherever it stands (a page head, a toolbar, a form, a card, a drawer, a pane head, a row, a phone; owner 2026-12-02: \"button cũng thế, k có button nhỏ hơn\"): a Button, an IconButton, an AddChip, the row \"...\" (RowMore), every single-line field and Select appearance, and every accordion or disclosure trigger row is at least 40px tall. There is no sm step: a deprecated size sm renders as md (lint starci-grammar/one-control-size reports it); only lg (48px, the landing hero) is another step. Status chips, count badges, underline tab words, inline icons and avatars are not controls."
-      measure: { kind: box, select: ':is([data-component="Button"],[data-component="IconButton"],[data-component="AddChip"],[data-component="RowMore"],.starci-core-input-field,.starci-core-select-trigger,.starci-core-combo-box-group,.starci-core-search-field-group,.starci-core-number-field-group,.starci-core-date-group,.starci-core-copy-field-group,.starci-core-disclosure-trigger,.starci-core-generic-accordion-trigger)', metric: height, op: ">=", value: 40px }
+      law: "Every control is the one control size, the field height 40px, wherever it stands (a page head, a toolbar, a form, a card, a drawer, a pane head, a row, a phone; owner 2026-12-02: \"button cũng thế, k có button nhỏ hơn\"): a Button, an IconButton, a TagGroup add control (onAdd + addLabel), the row \"...\" (RowMore), every single-line field and Select appearance, and every accordion or disclosure trigger row is at least 40px tall. There is no sm step: a deprecated size sm renders as md (lint starci-grammar/one-control-size reports it); only lg (48px, the landing hero) is another step. Status chips, count badges, underline tab words, inline icons and avatars are not controls."
+      measure: { kind: box, select: ':is([data-component="Button"],[data-component="IconButton"],[data-grammar-tag-add="true"],[data-component="RowMore"],.starci-core-input-field,.starci-core-select-trigger,.starci-core-combo-box-group,.starci-core-search-field-group,.starci-core-number-field-group,.starci-core-date-group,.starci-core-copy-field-group,.starci-core-disclosure-trigger,.starci-core-generic-accordion-trigger)', metric: height, op: ">=", value: 40px }
       owner: ui/scale.md scale.one-control-size; contract sizes.control
     - id: DNA-COMMON-CONTROL-LG
       role: button

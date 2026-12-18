@@ -57,7 +57,7 @@ const Controls = () => {
                     <G.Select label="Gói" isLabelHidden appearance="compact" options={PLAN} defaultValue="team" />
                 </Row>
             </State>
-            <State label="Button primary, border, danger, the deprecated size sm (renders 40), IconButton, ghost row ..., AddChip" direction="column">
+            <State label="Button primary, border, danger, the deprecated size sm (renders 40), IconButton, ghost row ..., TagGroup onAdd" direction="column">
                 <Row name="buttons">
                     <G.Button variant="primary" onPress={noop}>Lưu</G.Button>
                     <G.Button variant="border" onPress={noop}>Huỷ</G.Button>
@@ -66,7 +66,7 @@ const Controls = () => {
                     <G.IconButton source={BellGlyph} label="Thông báo" />
                     <G.IconButton source={SettingsGlyph} label="Cài đặt" size="sm" />
                     <RowMore label="Thêm thao tác" />
-                    <G.AddChip label="Thêm cách bắt đầu" onPress={noop} />
+                    <G.TagGroup label="Cách bắt đầu" items={[]} onAdd={noop} addLabel="Thêm cách bắt đầu" />
                 </Row>
             </State>
             <State label="Press targets: RowExpander, interactive Avatar md and sm, compact Switch (40 targets)" direction="column">
