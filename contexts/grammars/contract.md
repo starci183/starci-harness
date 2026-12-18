@@ -362,6 +362,16 @@ optional viewport `anchor` coordinates to portal into the nearest `.grammar-comm
 viewport, or omit `anchor` when hosted inside an editor-managed portal, and accept no `className`, `style` or look
 props.
 
+### Wizard
+
+`Wizard` is a `composite`-tier multi-step flow (`NoChildren`) that owns the step state machine, progress indicator,
+active step body, Back/Next/Finish navigation bar, per-step validation gating and optional completed `result` panel.
+It composes `Stepper`, `Heading`, `Text` and `Button` without re-skinning them: strictly sequential flows draw
+`Stepper kind="bar"`, while flows with `allowStepSelect` draw interactive `Stepper` markers. Active step and
+completion state work either uncontrolled (starting at `steps[0]`) or controlled (`activeStepId`, `onStepChange`,
+`isComplete`, `onComplete`, `onRestart`). All UI copy comes from `labels`, and the component takes no `className`,
+`style` or look props.
+
 ### ColorSwatch
 
 `ColorSwatch` previews either an actual color value as content (`color`, delegated to HeroUI's swatch with its

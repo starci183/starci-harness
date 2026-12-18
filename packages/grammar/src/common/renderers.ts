@@ -119,3 +119,4 @@ export { ConflictCard, type ConflictCardProps, type ConflictChoice, type Conflic
 export { ProductFrame, type ProductFrameProps } from "../core/frame/ProductFrame/index.js"
 export { SpecimenCard, type SpecimenArtworkInk, type SpecimenCardArtworkProps, type SpecimenCardProps, type SpecimenCardTypeProps } from "../core/composite/SpecimenCard/index.js"
 export { PlaceholderSlot, type PlaceholderSlotCardProps, type PlaceholderSlotMarkProps, type PlaceholderSlotProps } from "../core/composite/PlaceholderSlot/index.js"
+export { Wizard, type WizardLabels, type WizardProps, type WizardStep } from "../core/composite/Wizard/index.js"

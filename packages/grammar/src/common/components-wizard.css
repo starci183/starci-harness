@@ -1,0 +1,62 @@
+/*
+ * Wizard: multi-step flow container holding the Stepper progress region, active step body, navigation action bar,
+ * and optional completed result panel. Structure, spacing and surface tokens only; child components own their own look.
+ */
+@layer starci-grammar-common {
+    .starci-core-wizard {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-section-gap);
+        min-width: 0;
+        padding-block: var(--grammar-card-padding-block);
+        padding-inline: var(--grammar-card-padding-inline);
+        border: var(--grammar-border-edge);
+        border-radius: var(--grammar-radius-surface);
+        background: var(--surface);
+    }
+
+    .starci-core-wizard-progress {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-inline-gap);
+        min-width: 0;
+    }
+
+    .starci-core-wizard-body {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+        min-width: 0;
+    }
+
+    .starci-core-wizard-head {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-identity-gap);
+        min-width: 0;
+    }
+
+    .starci-core-wizard-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--grammar-inline-gap);
+        padding-block-start: var(--grammar-inset);
+        border-top: var(--grammar-separator-edge);
+    }
+
+    .starci-core-wizard-actions-end {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        margin-inline-start: auto;
+    }
+
+    .starci-core-wizard-result {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-section-gap);
+        min-width: 0;
+    }
+}
