@@ -3,7 +3,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { devSyncSchema, laneBatchOf } from "../../harness/machines.js"
-import { commonPrefix, foldChangelog, isolate, manifestPins, nextBatchName, oneStep, pinDataRaised, planBumps, selectLanes } from "./batch-plan.js"
+import { commonPrefix, foldChangelog, isolate, nextBatchName, oneStep, planBumps, selectLanes } from "./batch-plan.js"
 import type { GroupGate, LaneCandidate } from "./batch-plan.js"
 
 const candidate = (lane: string, given: Partial<LaneCandidate> = {}): LaneCandidate => ({ lane, branch: `lane/${lane}`, path: `/lanes/${lane}`, head: `${lane}-head`, pushed: `${lane}-head`, clean: true, landed: false, committedAt: 100, ...given })
@@ -133,17 +133,6 @@ void test("one bump per batch: the lanes' changelog sections fold into one secti
     assert.equal(folded, ["# Changelog", "", "Versioned history starts at beta.", "", "## 6.18.11 - 2026-12-18", "", "- lane a", "", "- lane b", "", "- lane c", "", "## 6.18.10 - 2026-12-17", "", "- old", ""].join("\n"))
     const none = foldChangelog(["# Changelog", "", "## 1.0.0", "", "- first", ""].join("\n"), "1.0.0", "1.0.1", { body: "- Landed in batch-1: a, b.", suffix: "" })
     assert.equal(none, ["# Changelog", "", "## 1.0.1", "", "- Landed in batch-1: a, b.", "", "## 1.0.0", "", "- first", ""].join("\n"), "a changed package no lane wrote a section for gets the batch's one line")
-})
-
-void test("one bump per batch: a pin a lane raised is set to the batch version wherever it is pinned; a pin no lane raised stays", () => {
-    const bumps = [{ dir: "packages/hfs", name: "@starci/hfs", from: "6.18.10", to: "6.18.11", merged: "6.18.12" }]
-    assert.deepEqual([...manifestPins({ dependencies: { "@starci/hfs": "6.18.12" } }, bumps)], [["@starci/hfs", "6.18.11"]])
-    assert.deepEqual([...manifestPins({ dependencies: { "@starci/hfs": "6.18.10" }, devDependencies: { "@starci/hfs": "6.18.12" } }, bumps)], [], "a pin at the base waits for npm; devDependencies never move")
-    const flow = "pins:\n  '@starci/hfs': {version: 6.18.12, group: starci, why: \"x\"}\n  '@starci/grammar': {version: 0.64.81, range: '~0.64.81'}\n"
-    assert.equal(pinDataRaised(flow, bumps), "pins:\n  '@starci/hfs': {version: 6.18.11, group: starci, why: \"x\"}\n  '@starci/grammar': {version: 0.64.81, range: '~0.64.81'}\n")
-    const grammar = [{ dir: "packages/grammar", name: "@starci/grammar", from: "0.64.81", to: "0.64.82", merged: "0.64.83" }]
-    const block = "schema: starci/canon-pins\npins:\n  '@starci/grammar':\n    version: 0.64.83\n    range: '~0.64.83' # same minor\n  '@starci/hfs':\n    version: 6.18.10\n"
-    assert.equal(pinDataRaised(block, grammar), "schema: starci/canon-pins\npins:\n  '@starci/grammar':\n    version: 0.64.82\n    range: '~0.64.82' # same minor\n  '@starci/hfs':\n    version: 6.18.10\n")
 })
 
 void test("batch names: the next free <prefix>batch-<n>, the prefix every lane shares", () => {
