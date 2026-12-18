@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react"
 import { Badge } from "../Badge/index.js"
+import { BadgeHostContext } from "../../badgeHostContext.js"
 import type { NoChildren } from "../../tier.js"
 
 export type AgentNameProps = NoChildren & {
@@ -21,6 +22,8 @@ export type AgentNameProps = NoChildren & {
 export const AgentName = ({ name, isAgent = false, agentLabel = "AI" }: AgentNameProps) => isAgent ? (
     <span className="starci-core-agent-name" data-component="AgentName" data-tier="leaf" data-grammar-agent="true">
         {name}
-        <Badge>{agentLabel}</Badge>
+        <BadgeHostContext.Provider value="agent-name">
+            <Badge>{agentLabel}</Badge>
+        </BadgeHostContext.Provider>
     </span>
 ) : <>{name}</>

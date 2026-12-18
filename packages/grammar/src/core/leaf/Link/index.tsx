@@ -6,6 +6,7 @@ import type { CSSProperties } from "react"
 import { Icon } from "../Icon/index.js"
 import { glyphSource } from "../Icon/glyphs.js"
 import { Image, type ImageProps } from "../Image/index.js"
+import { useLinkHost } from "../../linkHostContext.js"
 import type { NoChildren } from "../../tier.js"
 
 export type LinkKind = "internal" | "external"
@@ -76,6 +77,13 @@ const LinkInner = ({
     onFollow,
 }: LinkProps) => {
     const external = kind === "external"
+    const linkHost = useLinkHost()
+    const linkHostAttr = linkHost === null
+        ? undefined
+        : linkHost.kind === "footer"
+            ? (linkHost.tone === "muted" ? "footer-muted" : "footer")
+            : linkHost.kind
+    const linkStretch = linkHost?.kind === "row" && linkHost.isPressable === true
     // A media link keeps the box it is given: the image fills the link's width and height instead of its container's.
     const mediaSize = media === undefined || (media.width === undefined && media.height === undefined) ? undefined : {
         kind: media.width !== undefined && media.height !== undefined ? "both" : media.width !== undefined ? "width" : "height",
@@ -97,6 +105,8 @@ const LinkInner = ({
             data-grammar-link-variant={media === undefined ? variant : "inline"}
             data-grammar-link-content={media === undefined ? "text" : "media"}
             data-grammar-link-size="inherit"
+            {...(linkHostAttr === undefined ? {} : { "data-grammar-link-host": linkHostAttr })}
+            {...(linkStretch ? { "data-grammar-link-stretch": "true" } : {})}
             {...(mediaSize === undefined ? {} : { "data-grammar-link-media-size": mediaSize.kind, style: mediaSize.style })}
             data-grammar-link-visited={visited}
             data-grammar-current={isCurrent ? "true" : "false"}

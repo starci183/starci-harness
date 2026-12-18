@@ -12,6 +12,10 @@ renderers it re-exports from `src/core/<tier>`, whose folder is the tier (leaf, 
 ## Anatomy: wrap HeroUI once, never redraw it
 
 Each renderer is a HeroUI component (or a composition of them) with its parts, roles, keyboard and focus kept;
+no component's CSS reaches into a child component (Law 7). When a child's typography or ink adapts to its host
+(`Heading` in `PaneHeader`, `Link` in `ListRow`, `Label` on a tinted `SurfaceCard` ground, `Badge` in `AgentName`),
+the parent provides an internal React context (`PaneHostContext`, `LinkHostContext`, `GroundContext`, `BadgeHostContext`),
+the child stamps its own `data-grammar-*` attribute and owns the rule in its own CSS section.
 [vendor/parity.yaml](../vendor/parity.yaml) lists what must stay. Common adds three things the vendor leaves
 to the caller:
 

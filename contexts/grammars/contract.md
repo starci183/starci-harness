@@ -469,7 +469,7 @@ corners). A text bubble refuses both props.
 ### EmptyState
 
 An empty state is the one answer for a region or a page with nothing to show, a no-match, or a failure: a centred stack of media, a
-title, a description and actions, in the place of what is missing inside the unchanged surface. The actions are one primary and at most one
+title, a description and actions, in the place of what is missing inside the unchanged surface. Its title composes `Text` directly (`title.page` on `scope="page"`, `title.section` on a region, `body` muted on `mark="none"`), so no parent rule reaches into `Text`. The actions are one primary and at most one
 secondary, and only when a real next step exists. The media follows the scope of the state. A state inside a page (`scope="region"`, the
 default) takes an icon on a soft brand-tone circle (the accent soft pair). A state of the whole page (`scope="page"`: a first visit, an empty
 page, a paywall, a 404, a 500) takes an `illustration`, drawn by Illustration at the state step (160px, 120px below 48rem), decorative and

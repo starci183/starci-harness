@@ -143,6 +143,7 @@ roles:
     renderers: [Link]
     vendorParity: [link]
     slots: ["children: string text label, exclusive with media", "media: existing ImageProps data, no arbitrary node", "label: required destination name for media", href, onFollow]
+    contextHosts: ["LinkHostContext (row/footer host typography and pressable hit-area stretching owned in Link's own CSS section)"]
     variants:
       content: { values: [text, media], chosenBy: app from the destination's content; compiler rejects mixing the forms }
       kind: { values: [internal, external], chosenBy: app from the destination }

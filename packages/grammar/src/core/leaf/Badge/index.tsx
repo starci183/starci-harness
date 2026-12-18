@@ -5,6 +5,7 @@ import { Chip, skeletonVariants } from "@heroui/react"
 import type { ReactNode } from "react"
 import { StatusDotMark } from "../StatusDot/index.js"
 import type { CustomTone } from "../../../common/tones.js"
+import { useBadgeHost } from "../../badgeHostContext.js"
 import { useCustomTone } from "../../useCustomTone.js"
 
 /** Core's built-in tones (HeroUI's palette) and the quiet `muted`; an app adds its own through `GrammarToneRegistry` (`tone="info"` where declared). */
@@ -76,7 +77,9 @@ const capitaliseFirst = (children: ReactNode): ReactNode => {
  */
 const BadgeInner = (props: BadgeProps) => {
     const { children, startContent, tone = "neutral", isLoading = false } = props
+    const badgeHost = useBadgeHost()
     const custom = useCustomTone(tone, BUILT_IN_TONES)
+    const hostAttr = badgeHost === null ? {} : { "data-grammar-badge-host": badgeHost }
     if (props.isDot === true) {
         const isLive = props.isLive === true
         const dotTone = tone === "muted" ? "neutral" : tone
@@ -90,6 +93,7 @@ const BadgeInner = (props: BadgeProps) => {
                 data-tone={dotTone}
                 data-badge-tone={tone}
                 data-loading={isLoading ? "true" : "false"}
+                {...hostAttr}
                 ref={custom.ref}
                 {...custom.attrs}
                 color={colorOf(dotTone)}
@@ -112,6 +116,7 @@ const BadgeInner = (props: BadgeProps) => {
             data-contract="TRUTH-1"
             data-tone={tone}
             data-loading={isLoading ? "true" : "false"}
+            {...hostAttr}
             ref={custom.ref}
             {...custom.attrs}
             color={colorOf(tone)}

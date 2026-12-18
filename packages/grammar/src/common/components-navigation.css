@@ -38,6 +38,24 @@
     /* The plain variant (0.37.14): a destination with no accent, no underline and no icon; the component around it (a navigation row with its chevron, a shell brand) is the affordance. */
     .starci-core-link[data-grammar-link-content="text"][data-grammar-link-variant="plain"] { color: inherit; text-decoration-line: none; }
 
+    /* A Link inside a ListRow (via LinkHostContext) inherits row title typography and stretches its hit area over a pressable row. */
+    .starci-core-link[data-grammar-link-host="row"] {
+        font-size: inherit;
+        font-weight: inherit;
+        line-height: inherit;
+    }
+
+    .starci-core-link[data-grammar-link-host="row"][data-grammar-link-stretch="true"] {
+        position: static;
+    }
+
+    .starci-core-link[data-grammar-link-host="row"][data-grammar-link-stretch="true"]::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+    }
+
     .starci-core-notice-link { font-size: var(--grammar-text-md); line-height: var(--grammar-leading-md); }
 
     /* The head variant (0.36.0): the label then an arrow that slides 3px toward the end on hover and focus; the underline on hover is the vendor's. */
@@ -969,17 +987,6 @@
         max-width: 100%;
         align-items: baseline;
         gap: var(--grammar-identity-gap);
-    }
-
-    .starci-core-agent-name > [data-component="Badge"][data-loading] {
-        flex: none;
-        block-size: var(--grammar-type-caption-line);
-        min-block-size: var(--grammar-type-caption-line);
-        padding-block: 0;
-        padding-inline: 0.25rem;
-        font-size: var(--grammar-type-caption-size);
-        line-height: var(--grammar-type-caption-line);
-        font-weight: var(--grammar-type-badge-weight);
     }
 
     /* A loading avatar (knowledge STATE-8): the Skeleton circle at the avatar's size. */
