@@ -38,4 +38,7 @@ test("the baseline is the whole of the former rule set: 58 rules, the counting c
     "starci-grammar/one-control-size",
   ])
   assert.equal(entries.filter((entry) => entry.endsWith(":0")).length, 0)
+  const effective = expectedAfterSplit("core/config", "apps/web/src/app/page.tsx")
+  assert.ok(effective !== null)
+  assert.deepEqual(Object.entries(effective).filter(([, level]) => level !== 2), [], "every resolved rule after A18-06 promotion is error (2)")
 })

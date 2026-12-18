@@ -12,9 +12,9 @@ const BLOCK = at("apps/web/src/components/blocks/Overview/component.tsx")
 const SCRIPT = at("scripts/render.tsx")
 const code = (body: string): string => `export const A = () => ${body}`
 
-test("the law publishes one rule and it counts at warn", () => {
+test("the law publishes one rule at error", () => {
   assert.deepEqual(Object.keys(rules), ["no-raw-spacing-style"])
-  assert.deepEqual(recommended, { "starci-grammar/no-raw-spacing-style": "warn" })
+  assert.deepEqual(recommended, { "starci-grammar/no-raw-spacing-style": "error" })
 })
 
 test("SPACING-ROLES: a gap, padding or margin in a JSX style is reported; other keys and other objects are not", () => {

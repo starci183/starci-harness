@@ -12,7 +12,7 @@ import { parseYaml } from "@starci/hfs/runtime/engine/yaml.mjs"
 import { gatheredPluginSpec } from "../../eslint-canon-be/fixtures/gathered-plugin.ts"
 import { FE_DECLARATION, fixtureHfs } from "../../eslint-canon-fe/fixtures/typed/tester.ts"
 import { rules as universal } from "../../eslint-canon-fe/src/index.ts"
-import plugin, { COUNTING, lawOwners, recommended, ruleDeclarations, rules, commonGrammarConfig, why } from "./index.ts"
+import plugin, { lawOwners, recommended, ruleDeclarations, rules, commonGrammarConfig, why } from "./index.ts"
 import { RULE_OWNERSHIP } from "./lib/rule-contract.ts"
 
 /**
@@ -115,7 +115,7 @@ test("the selected-family flat config attaches every rule at error and rejects a
   assert.equal(block.plugins?.["starci-grammar"], plugin)
   assert.deepEqual(block.files, ["apps/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"])
   assert.deepEqual(block.linterOptions, { noInlineConfig: true, reportUnusedDisableDirectives: "error" })
-  for (const name of Object.keys(rules)) assert.equal(block.rules?.[`starci-grammar/${name}`], `starci-grammar/${name}` in COUNTING ? "warn" : "error")
+  for (const name of Object.keys(rules)) assert.equal(block.rules?.[`starci-grammar/${name}`], "error")
   assert.throws(() => (commonGrammarConfig as () => Linter.Config[])(), /FE view/)
   assert.throws(() => commonGrammarConfig(refused({ hfs, family: "unknown" })), /does not match/)
   assert.throws(() => commonGrammarConfig(refused({ hfs: { ...hfs, grammar: "offset-pop" } })), /does not match/)
@@ -128,7 +128,7 @@ test("sides.fe.grammar core, the canonical id, loads the core family config with
   const hfs = fixtureHfs({ ...FE_DECLARATION, grammar: "core" })
   const block = only(commonGrammarConfig({ hfs }))
   assert.equal(block.plugins?.["starci-grammar"], plugin)
-  for (const name of Object.keys(rules)) assert.equal(block.rules?.[`starci-grammar/${name}`], `starci-grammar/${name}` in COUNTING ? "warn" : "error")
+  for (const name of Object.keys(rules)) assert.equal(block.rules?.[`starci-grammar/${name}`], "error")
   assert.deepEqual(only(commonGrammarConfig({ hfs, family: "core" })).rules, block.rules)
   assert.equal(warn.mock.callCount(), 0)
 })
@@ -140,12 +140,7 @@ test("only core and offset-pop are families; any other id, starci and starci-cor
   }
 })
 
-test("the counting cohort is closed: the type-roles, spacing-roles, link-placement and one-control-size rules alone run at warn, each until its entry is deleted", () => {
-  assert.deepEqual(Object.keys(COUNTING), ["starci-grammar/no-raw-type-size", "starci-grammar/no-raw-spacing-style", "starci-grammar/link-placement", "starci-grammar/one-control-size"])
-  assert.deepEqual(COUNTING["starci-grammar/no-raw-type-size"]?.law, "TYPE-ROLES")
-  assert.deepEqual(COUNTING["starci-grammar/no-raw-spacing-style"]?.law, "SPACING-ROLES")
-  assert.deepEqual(COUNTING["starci-grammar/one-control-size"]?.law, "ONE-CONTROL-SIZE")
-  assert.deepEqual(COUNTING["starci-grammar/link-placement"]?.law, "LINK-PLACEMENT")
+test("every published Grammar rule runs at error - no counting cohort or warn rule remains", () => {
   const loose = Object.entries(recommended).filter(([, level]) => level !== "error").map(([name]) => name)
-  assert.deepEqual(loose.toSorted(), Object.keys(COUNTING).toSorted())
+  assert.deepEqual(loose, [])
 })

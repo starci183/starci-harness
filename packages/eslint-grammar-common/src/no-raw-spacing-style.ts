@@ -14,7 +14,7 @@ import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
  * WHAT IT LEAVES ALONE. Every other style key (a width, a transform, a colour variable), an object that is not a JSX `style` (a chart
  * option, a canvas measure), Fragment regions and non-product source.
  *
- * It is a counting rule (`COUNTING` in index.ts): reported and counted at warn until both apps have moved onto the roles, then blocking.
+ * Runs at error alongside every other Grammar family rule.
  */
 
 /** A style key that writes a gap, a padding or a margin, on any side or axis. */
@@ -65,5 +65,5 @@ export const rules: Record<string, Rule.RuleModule> = {
 
 defineFamilyRules(rules, "knowledge/ui/presentation/grammar-laws.yaml#SPACING-ROLES")
 
-/** The rule runs in the counting cohort (index.ts `COUNTING`): a warning until both apps migrate. */
-export const recommended: Record<string, "warn"> = { "starci-grammar/no-raw-spacing-style": "warn" }
+/** Every raw spacing style in app source is an error. */
+export const recommended: Record<string, "error"> = { "starci-grammar/no-raw-spacing-style": "error" }

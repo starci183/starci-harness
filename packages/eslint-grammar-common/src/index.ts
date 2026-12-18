@@ -152,24 +152,8 @@ export const ruleOwners: Readonly<Record<string, string>> = Object.fromEntries(r
 /** Every rule of the selected family contract. */
 export const rules: Readonly<Record<string, Rule.RuleModule>> = Object.fromEntries(CONTRIBUTIONS.flatMap(({ rules }) => Object.entries(rules)))
 
-/**
- * THE COUNTING COHORT: a family rule that ships at `warn` while the apps migrate onto the API it asks for, with the law it
- * enforces and what ends it. `starci app check --gate lint` reports and counts its findings and never fails on them. THE SWITCH
- * to blocking is deleting the rule's entry here (a family minor): the rule then runs at error like every other. No other rule
- * may be below error, and there is no consumer override (the app's eslint.config.mjs is the managed one-liner, R17).
- */
-export const COUNTING: Readonly<Record<string, { readonly law: string; readonly until: string }>> = Object.freeze({
-  "starci-grammar/no-raw-type-size": { law: "TYPE-ROLES", until: "both apps have moved their raw type sizes onto the type roles" },
-  "starci-grammar/no-raw-spacing-style": { law: "SPACING-ROLES", until: "both apps have moved their raw style spacing onto the spacing roles" },
-  "starci-grammar/link-placement": { law: "LINK-PLACEMENT", until: "the owner makes the tight-spot rule blocking (owner 2026-12-03 asked for a hint at warn)" },
-  "starci-grammar/one-control-size": { law: "ONE-CONTROL-SIZE", until: "both apps have dropped size=\"sm\" from their Buttons, IconButtons and fields (the rule's fix does it)" },
-})
-
-/** The level of one published rule: warn in the counting cohort, error otherwise. */
-const levelOf = (name: string): "error" | "warn" => (`starci-grammar/${name}` in COUNTING ? "warn" : "error")
-
-/** Every family rule runs at error, the counting cohort at warn, with no consumer override surface. */
-export const recommended: Readonly<Record<string, "error" | "warn">> = Object.fromEntries(Object.keys(rules).map((name): [string, "error" | "warn"] => [`starci-grammar/${name}`, levelOf(name)]))
+/** Every family rule runs at error, with no consumer override surface. */
+export const recommended: Readonly<Record<string, "error">> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))
 
 /** The failure-code guidance of every rule. */
 export const why: Readonly<Record<string, { readonly code: string; readonly en: string; readonly fix: string }>> = familyWhy
@@ -187,7 +171,7 @@ const SERVED_FAMILIES: readonly string[] = Object.freeze(["core", "offset-pop"])
  * Add the complete selected-family contract to the universal front-end flat config.
  * Offset Pop uses the inherited Common renderer contract through its own package entry.
  * @param input - The selected FE slot view and family.
- * @returns A typed source block with every family rule at error (the counting cohort, `COUNTING`, at warn).
+ * @returns A typed source block with every family rule at error.
  */
 export const commonGrammarConfig: (input: {
   readonly hfs: GrammarHfsView
@@ -199,8 +183,8 @@ export const commonGrammarConfig: (input: {
   if (!SERVED_FAMILIES.includes(family) || hfs.grammar !== family) {
     throw new Error(`commonGrammarConfig family ${family} does not match the selected Grammar ${hfs.grammar}`)
   }
-  const missing = Object.keys(rules).filter((name) => recommended[`starci-grammar/${name}`] !== levelOf(name))
-  if (missing.length) throw new Error(`commonGrammarConfig requires every family rule at error (the counting cohort at warn): ${missing.join(", ")}`)
+  const missing = Object.keys(rules).filter((name) => recommended[`starci-grammar/${name}`] !== "error")
+  if (missing.length) throw new Error(`commonGrammarConfig requires every family rule at error: ${missing.join(", ")}`)
   return [{
     files: [...SOURCE_FILES],
     languageOptions: {

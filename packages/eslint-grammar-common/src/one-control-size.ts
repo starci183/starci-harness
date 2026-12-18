@@ -18,7 +18,7 @@ import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
  * `appearance="compact"` (a look at the one height, not a smaller step), the sizes of marks and labels that are not controls (`Avatar`, `Badge`,
  * `Spinner`, `Text`, `TagGroup`, `Dialog`), other components and non-product source.
  *
- * It is a counting rule (`COUNTING` in index.ts): reported and counted at warn while the apps drop their `size="sm"`, then blocking.
+ * Runs at error alongside every other Grammar family rule.
  */
 
 /** The Grammar controls whose `size` once had a smaller step. */
@@ -64,5 +64,5 @@ export const rules: Record<string, Rule.RuleModule> = {
 
 defineFamilyRules(rules, "knowledge/ui/presentation/grammar-laws.yaml#ONE-CONTROL-SIZE")
 
-/** The rule runs in the counting cohort (index.ts `COUNTING`): a warning until both apps drop `size="sm"`. */
-export const recommended: Record<string, "warn"> = { "starci-grammar/one-control-size": "warn" }
+/** Controls below the one control size are an error. */
+export const recommended: Record<string, "error"> = { "starci-grammar/one-control-size": "error" }

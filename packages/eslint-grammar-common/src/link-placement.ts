@@ -18,7 +18,7 @@ import type { Context } from "./lib/types.ts"
  * WHAT IT LEAVES ALONE. `link` anywhere else (a row, a cell, a narrow head, inside a control), every other look, a `variant` that is not a literal, and
  * non-product source. The tight spots themselves are judged in review (`button.choose.variant` row `link`).
  *
- * A hint (owner 2026-12-03: "at warn level"): it runs in the counting cohort (`COUNTING` in index.ts) and never fails a gate.
+ * Runs at error alongside every other Grammar family rule.
  */
 
 /** The slots where a button stands out in the open, by the Grammar component that owns them. */
@@ -83,5 +83,5 @@ export const rules: Record<string, Rule.RuleModule> = {
 
 defineFamilyRules(rules, "knowledge/ui/presentation/grammar-laws.yaml#LINK-PLACEMENT")
 
-/** The rule runs in the counting cohort (index.ts `COUNTING`): a hint at warn. */
-export const recommended: Record<string, "warn"> = { "starci-grammar/link-placement": "warn" }
+/** Misplaced link buttons are an error. */
+export const recommended: Record<string, "error"> = { "starci-grammar/link-placement": "error" }

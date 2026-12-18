@@ -3,17 +3,15 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../fixtures/typed/tester.ts"
-import { COUNTING } from "./lib/config.ts"
 import { baseUtility, noSpacingUtility, recommended, rules, spacingUtilities } from "./spacing.ts"
 
 const tester = slotTester()
 const BLOCK = at("apps/web/src/components/blocks/OfficeMessenger/index.tsx")
 const CLASS_NAMES = at("apps/web/src/components/blocks/OfficeMessenger/classNames.ts")
 
-test("every rule this law declares is exported under its published name, in the counting cohort", () => {
+test("every rule this law declares is exported under its published name, at error", () => {
   for (const [name, rule] of Object.entries(rules)) assert.ok(rule.meta && rule.create, `${name} is not a rule`)
-  assert.deepEqual(recommended, { "starci-fe/no-spacing-utility": "warn" })
-  assert.deepEqual(COUNTING["starci-fe/no-spacing-utility"], { rule: "R350" })
+  assert.deepEqual(recommended, { "starci-fe/no-spacing-utility": "error" })
 })
 
 test("a utility is read past its variants and importance, and only the spacing families count", () => {

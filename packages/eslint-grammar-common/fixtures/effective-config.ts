@@ -41,6 +41,14 @@ export const REMOVED: ReadonlySet<string> = new Set([
   "starci-grammar/mascot-asset-slot-required",
 ])
 
+/** Former counting-cohort rules promoted from warn (1) to error (2) in A18-06. */
+export const PROMOTED: Readonly<Record<string, Level>> = Object.freeze({
+  "starci-grammar/link-placement": 2,
+  "starci-grammar/no-raw-spacing-style": 2,
+  "starci-grammar/no-raw-type-size": 2,
+  "starci-grammar/one-control-size": 2,
+})
+
 export const baseline: Baseline = JSON.parse(readFileSync(new URL("effective-config-before-split.json", import.meta.url), "utf8"))
 
 /** What one factory resolves for one file: its Grammar rule levels, or null when no block matches. */
@@ -83,5 +91,5 @@ export const expectedAfterSplit = (key: string, file: string): Readonly<Record<s
     const cut = entry.lastIndexOf(":")
     return [entry.slice(0, cut), Number(entry.slice(cut + 1)) as Level]
   }).filter(([id]) => !REMOVED.has(id)))
-  return { ...before, ...MOVED, ...ADDED }
+  return { ...before, ...MOVED, ...ADDED, ...PROMOTED }
 }

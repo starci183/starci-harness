@@ -6,7 +6,7 @@ The `link` look of a Button or IconButton paints nothing (no background, border 
 
 ## `starci-grammar/link-placement`
 
-A hint in the counting cohort (`COUNTING` in `src/index.ts`): reported at warn, never failing a gate. In product source it reports a Grammar `Button` or `IconButton` with a literal `variant="link"` inside a `PageHeader` `actions`, the `actions` key of a `Page` `header`, or a `Dialog`, `Drawer` or `AlertDialog` `footer` (message `misplaced`). The tight spots themselves are judged in review.
+Runs at error. In product source it reports a Grammar `Button` or `IconButton` with a literal `variant="link"` inside a `PageHeader` `actions`, the `actions` key of a `Page` `header`, or a `Dialog`, `Drawer` or `AlertDialog` `footer` (message `misplaced`). The tight spots themselves are judged in review.
 
 **Invalid**
 
