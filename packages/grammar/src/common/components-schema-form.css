@@ -1,5 +1,5 @@
 /*
- * Common anatomy for SchemaForm and the agent surfaces beside it (ApprovalCard, WorkbenchSlot, NoteList, ConflictCard).
+ * Common anatomy for SchemaForm and the agent surfaces beside it (ApprovalCard, ConflictCard).
  *
  * SchemaForm: one control per field of a schema, the label over the control, a field the agent proposes a change to drawing the difference under it, the markers of a form filled by
  * two hands ("You edited", "Claude is writing") at the end of the label, and a required field left empty carrying its need in the warning ink. The `kv` layout is a card of facts:
@@ -105,28 +105,6 @@
 
     /* --- ApprovalCard: the card of facts, and the quick edit's Save and Cancel under it --- */
     .starci-core-approval-edit { display: flex; flex-wrap: wrap; gap: var(--grammar-inline-gap); padding-block-start: var(--grammar-inline-gap); }
-
-    /* --- WorkbenchSlot: the empty state is a plain statement over the fallback, never a centred illustration --- */
-    .starci-core-workbench-slot { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-card-padding-block); }
-    .starci-core-workbench-empty { display: flex; max-inline-size: 40rem; flex-direction: column; gap: var(--grammar-identity-gap); }
-
-    /* --- NoteList: rows on one surface with hairlines, a head of column titles; stacked below 40rem --- */
-    .starci-core-note-list { display: flex; min-width: 0; flex-direction: column; container: starci-core-note / inline-size; }
-    .starci-core-note-rows { display: flex; margin: 0; padding: 0; flex-direction: column; list-style: none; }
-    .starci-core-note-head, .starci-core-note-row { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: var(--grammar-inline-gap); padding-block: var(--grammar-card-padding-block); }
-    .starci-core-note-row { border-block-start: var(--grammar-seam-width) solid var(--separator); }
-    .starci-core-note-head { display: none; padding-block: var(--grammar-inline-gap); color: var(--muted); font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
-    .starci-core-note-copy { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-identity-gap); }
-    .starci-core-note-meta { color: var(--muted); font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
-    .starci-core-note-text { color: var(--foreground); overflow-wrap: anywhere; }
-    .starci-core-note-scope { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: var(--grammar-identity-gap); font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); }
-    .starci-core-note-usage { font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); }
-    .starci-core-note-usage[data-grammar-note-usage="none"] { color: var(--muted); }
-    .starci-core-note-actions { display: flex; justify-content: flex-end; gap: var(--grammar-identity-gap); }
-    @container starci-core-note (min-width: 40rem) {
-        .starci-core-note-head, .starci-core-note-row { grid-template-columns: minmax(0, 1fr) 9rem 8rem 5rem; column-gap: var(--grammar-card-padding-inline); align-items: center; }
-        .starci-core-note-head { display: grid; }
-    }
 
     /* --- ConflictCard: two named sides, side by side from 30rem --- */
     .starci-core-conflict-sides { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--grammar-card-padding-block); }

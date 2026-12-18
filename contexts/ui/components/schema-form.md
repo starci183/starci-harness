@@ -1,4 +1,4 @@
-# Schema form and agent surfaces: SchemaForm, ApprovalCard, WorkbenchSlot, NoteList, NoteRow, ConflictCard
+# Schema form and agent surfaces: SchemaForm, ApprovalCard, ConflictCard
 
 Contract: [schema-form](../../grammars/contract.md) and `agent-surfaces` of [contract.yaml](../../grammars/contract.yaml). Vendor: none of its own; the controls are [text-field](text-field.md), [select](select.md) and [upload](upload.md), the cards are [card](card.md).
 
@@ -13,8 +13,8 @@ Choice `schema-form.choose.surface`: which component draws the structured result
 | --- | --- | --- | --- |
 | fill | the person or the agent writes the fields of a result (a script, a brief, a quote) | `SchemaForm`: one control per field of the schema, the label over the control; `meters` reads a limit against an array's items (15 of 15 seconds) | candidate |
 | approve | one request waits for a yes and its facts are a schema's fields | `ApprovalCard`: `SurfaceCard` with the facts as words (`SchemaForm layout="kv" readOnly`), `editable` fields fixable in place with Save and Cancel, the one solid action Approve (held while a quick edit is open), the way into the full editor as a text button | candidate |
-| workbench | the first tab of an agent: what its pack draws for it | `WorkbenchSlot`; a pack with no workbench passes `empty` and a fallback (its recent runs): the slot says in words that the agent has no workbench yet and that it still works | judgement |
-| memory | what an agent remembers: each sentence with its kind, source, scope and use | `NoteList` of `NoteRowData` (the row alone is `NoteRow`); a note narrower than the shop carries the one command that widens it | judgement |
+| workbench | the first tab of an agent: what its pack draws for it | Compose `Section` + `EmptyNotice` when a pack has no workbench yet (over a fallback `Section kind="list"` of recent runs) | judgement |
+| memory | what an agent remembers: each sentence with its kind, source, scope and use | `Section kind="list"` (`ListRow`): title, description, meta, optional action and overflow menu | judgement |
 | clash | a new note disagrees with a remembered one | `ConflictCard`: the two sides as named groups, the ways to settle at the foot, none of them the solid one | judgement |
 
 Choice `schema-form.choose.control`: how a field of the schema is drawn. The first row that applies wins; the schema decides, the author never picks a control.

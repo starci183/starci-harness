@@ -105,6 +105,10 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.83 - 2026-12-18
 
 - Moved the Button pill border-radius rule from `core/styles.css` into `common/styles.css` (Decision 3), deleted 5 dead CSS variables in `core/styles.css`, fixed `ramps.css` corner comments and `core/ext/markdown/styles.css` header drift, and updated `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE` to `--info-soft` / `--info-soft-foreground` (Decision 2) alongside the README accent-vs-meaning tones section.
+## 0.65.0 - 2026-12-18
+
+- Removed `NoteList` and `NoteRow` (M11; zero app call sites, duplicated list rows — use `Section kind="list"` with `ListRow` instead).
+- Removed `WorkbenchSlot` (Q16=B; zero app call sites — compose `Section` + `EmptyNotice` directly).
 
 ## 0.64.85 - 2026-12-18
 

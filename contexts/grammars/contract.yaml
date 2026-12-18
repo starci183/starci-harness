@@ -526,13 +526,13 @@ roles:
 
   - id: agent-surfaces
     ui: ui/components/schema-form.md
-    renderers: [WorkbenchSlot, NoteList, NoteRow, ConflictCard]
-    vendorParity: []                              # no HeroUI part: Common frames and a row over the card and the buttons
-    slots: ["WorkbenchSlot: label, empty (title, description), children, isLoading", "NoteList: label, notes (id, kind, source, text, scope, usage, edit, menu), columns, empty, isLoading, error", "ConflictCard: title, current, proposed (label, text, source), choices, note, isLoading"]
+    renderers: [ConflictCard]
+    vendorParity: []                              # no HeroUI part: Common frame over the card and the buttons
+    slots: ["ConflictCard: title, current, proposed (label, text, source), choices, note, isLoading"]
     variants: {}
     sizes: none
-    states: [ready, loading, empty, error]
-    grammarMayChange: ["row and card gaps through the spacing tokens"]
+    states: [ready, loading]
+    grammarMayChange: ["card gaps through the spacing tokens"]
     dna: []
     lint: []
 
