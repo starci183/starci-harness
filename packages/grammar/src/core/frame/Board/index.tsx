@@ -125,6 +125,12 @@ export type BoardProps = {
     readonly onNeedsData?: (move: BoardMove, data: string) => void
     /** The band after the last stage that only a dragged card can reach (see `BoardEndBand`). It is drawn while a card is dragged and by the keyboard it is the stage after the last. */
     readonly endBand?: BoardEndBand
+    /**
+     * The id of a card currently carried outside its column (e.g. while an overlay or demo reel draws `BoardCardGhost`).
+     * When a card's row `id === carriedId`, Grammar stamps `data-grammar-board-carried=""` on that card and hides it while
+     * preserving its layout space, so callers never query internal classes or mutate `card.style.visibility`.
+     */
+    readonly carriedId?: string
 }
 
 /** What a drag over a stage resolved to: the answer and, for a refusal or a question, the move it is about. */
@@ -176,10 +182,11 @@ type StageProps = {
     /** The reason written under the head: the refusing stage's while the card is over it, and a refused drop's for a few seconds. */
     readonly refusal: string | undefined
     readonly place: DropPlace | null
+    readonly carriedId: string | undefined
 }
 
 /** One stage: the tinted column with its head, its refusal note and its cards (or its empty state), and a drop place while cards move. */
-const BoardStage = ({ column, rows, isLoading, state, refusal, place }: StageProps) => {
+const BoardStage = ({ column, rows, isLoading, state, refusal, place, carriedId }: StageProps) => {
     const { ref, dropProps } = useBoardDrop(column.id, place)
     const slot = state === undefined || state === "refused" ? null : (
         <li className="starci-core-board-slot" data-grammar-board-slot={state} aria-hidden="true">
@@ -205,7 +212,7 @@ const BoardStage = ({ column, rows, isLoading, state, refusal, place }: StagePro
             {rows.length === 0 && slot === null ? <div className="starci-core-board-cards" data-contract="GAP-2"><div className="starci-core-board-empty">{column.empty}</div></div> : (
                 <ul className="starci-core-board-cards" role="list" aria-label={column.title} data-contract="GAP-2">
                     {slot}
-                    {rows.map((row) => <ListRow key={row.id} row={row} />)}
+                    {rows.map((row) => <ListRow key={row.id} row={row} {...(carriedId !== undefined && row.id === carriedId ? { isCarried: true } : {})} />)}
                 </ul>
             )}
         </div>
@@ -265,7 +272,7 @@ const prefersReducedMotion = (): boolean => typeof window.matchMedia === "functi
  * stood, travels as a lifted card with a soft shadow, and the stage under it opens a drop slot (a dashed card-sized place with the stage's `dropHint`). An `endBand` is one more
  * place after the last stage, shown only while dragging.
  */
-export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextLabel, isLoading: ownLoading, error, onMove, moveLabels, onRefuse, onNeedsData, endBand }: BoardProps) => {
+export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextLabel, isLoading: ownLoading, error, onMove, moveLabels, onRefuse, onNeedsData, endBand, carriedId }: BoardProps) => {
     const isLoading = useIsLoading(ownLoading)
     const [draggingId, setDraggingId] = useState<string | null>(null)
     /** The card in flight, read at once by the drop places: a drag starts and is judged before React renders again. */
@@ -458,6 +465,7 @@ export const Board = ({ label, columns, filter, scrollPreviousLabel, scrollNextL
                             state={dropState(column.id)}
                             refusal={refusalOf(column.id)}
                             place={place}
+                            carriedId={carriedId}
                         />
                     ))}
                 </div>
