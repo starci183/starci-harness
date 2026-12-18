@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.82 - 2026-12-18
+
+- Closed the `style` and raw-attribute escape hole on frame components (`GrammarRoot`, `PaneGrid`, `PageContainer`, `NavLandmark`, `HorizontalScrollRegion`, `VerticalScrollRegion`, and `TopBar`): replaced `ComponentPropsWithoutRef<"div">` spreads with explicit prop contracts and spread Grammar stamps (`data-component`, `data-grammar-*`) after caller props.
+
 ## 0.64.81 - 2026-12-18
 
 - Fixed the `IconTile` source comment: the corner is the round role (`--grammar-radius-round`), not the theme radius ramp. No rendering change; the `DNA-COMMON-ICON-TILE-ROUND` red over the `Graph/Step anatomy (rules 1-7)` stories was the DNA measure (the harness CLI), not a tile.
