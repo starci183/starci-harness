@@ -11,6 +11,7 @@ Versioned history starts at beta; earlier history is in git.
 - Added `PlacedGraph` with height facts, camera bridge, and typed node/jump-node slots in `@starci/grammar/core/ext/graph` (`A19-19`), with stories and contract records.
 - Added `Hero` composite with automatic centred layout when no media slot is provided.
 - Removed `MediaFrame` (Law 1: converged onto `Image` / `Illustration` / `Video`) and added `Image measure` (`"full" | "compact" | "reading"`) + inline `data:` URI support alongside `Form` (`isDisabled`, `layout="inline"`) and `WorkspaceShell` (`fullscreenLayer`) (`A19-24`), with stories and contract records.
+- Eliminated the final 3 cross-component-ancestor CSS overrides via self-owned component rules (A11-06).
 
 ## 0.64.89 - 2026-12-18
 
@@ -66,9 +67,6 @@ Versioned history starts at beta; earlier history is in git.
 - Wrapped all 9 `@starci/grammar/core/ext/graph` stylesheets in `@layer starci-grammar-ext`, scoped `[data-tile-tone]` under `.starci-graph`, moved `components-spacing.css` and the stray `@layer base` block into Grammar layers, and unified the `@layer` order declaration across `common/styles.css`, `core/theme.css`, and `offset-pop/theme.css`.
 
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
-## 0.65.0 - 2026-12-18
-
-- Eliminated the final 3 cross-component-ancestor CSS overrides via self-owned component rules (A11-06).
 
 ## 0.64.81 - 2026-12-18
 
