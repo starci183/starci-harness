@@ -5,6 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 9.22.18 - 2026-12-18
 
 - Added `starci-fe/no-app-inline-style` at error level: refuses inline JSX `style={...}`, imperative DOM `.style.*` mutations, and raw color literals (`#rgb`, `rgb()`, `oklch()`) in app TS/TSX source; third-party mockup palettes belong in colocated `*.fragment.css` sheets driven by `data-*` attributes.
+- Scoped the frontend project-graph build per app workspace (`apps/<app>`) while dropping the redundant root `tsconfig.json`, preserved `FE_CROSS_APP_DUPLICATE` via a lightweight syntax-only cross-app token pass, and added `cacheLifetime: { glob: "Infinity" }` to `feParserOptions` so full type-aware ESLint runs locally on a nivoos app in under 3 minutes at ~4.2 GB peak RSS without loosening any rule.
 
 ## 9.22.17 - 2026-12-18
 
