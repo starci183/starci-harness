@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.271 - 2026-12-19
+
+- Fixed (h-lane-batch-land-moved-dev): `lane batch --push --land` no longer discards a green batch when dev moves while it gates. It judged the move by `origin/dev` read after the gate, which any fetch on the machine had already moved, so it skipped the merge and the push failed `LANE_LAND_PUSH` (not a fast-forward; h-batch-4, h-batch-5). The move is now judged by ancestry; a moved dev rebuilds the group on it (each lane merged again with its `Landed-lane` trailer, the version step recomputed against the new dev, generated contexts regenerated), runs the re-check `lane gate --land` runs (`recheckMoved`, shared) and pushes, retrying a push dev refused because it moved again up to `LAND_PUSH_TRIES` (3). A lane that no longer merges refuses `LANE_LAND_CONFLICT` naming the lane, and the report says the gate was green.
+
 ## 1.1.0-alpha.270 - 2026-12-18
 
 - Fixed (h-lane-settings-keep-lanebatch): every CLI write of `.config/settings.yaml` (`devSync.local` of a dev publish, `vps add|set|remove`, `host up`'s adopted services) goes through one round-trip writer, `editSettings`: it sets only the key it owns in the file's own YAML document and keeps every other key, comment and order byte for byte. The writers re-serialised the whole file from the parsed object, so a key the running build's schema did not know was dropped (a dev publish by a CLI older than `devSync.laneBatch` erased that block) and every default was written into the file.
