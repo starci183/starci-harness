@@ -2,7 +2,8 @@
 
 import { LoadingScope } from "../../regionScope.js"
 import { Drawer as HeroDrawer } from "@heroui/react"
-import { useId, type ReactNode } from "react"
+import { useCallback, useId, useState, type ReactNode } from "react"
+import { DrawerChatContext } from "../../outgoingBubbleContext.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { overlayOpenProps, resolveTriggerlessOpenProps, useOverlayContainer, type OverlayOpenState } from "../../overlayScope.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
@@ -75,6 +76,11 @@ export const Drawer = ({
     const { anchor, container } = useOverlayContainer("Drawer")
     const descriptionId = useId()
     const hasHandle = showHandle ?? placement === "bottom"
+    const [chatCount, setChatCount] = useState(0)
+    const registerChat = useCallback(() => {
+        setChatCount((count) => count + 1)
+        return () => setChatCount((count) => Math.max(0, count - 1))
+    }, [])
 
     const surface = container === null ? null : (
         <HeroDrawer.Backdrop
@@ -94,6 +100,7 @@ export const Drawer = ({
                     data-grammar-nesting="surface"
                     data-contract="FOCUS-3 LAYOUT-4 BOUNDARY-6"
                     {...(description === undefined ? {} : { "aria-describedby": descriptionId })}
+                    {...(chatCount > 0 ? { "data-grammar-drawer-chat": "" } : {})}
                     className="starci-core-drawer"
                 >
                     {({ close }) => (
@@ -111,7 +118,7 @@ export const Drawer = ({
                                 {closeLabel === undefined ? null : <IconButton variant="border" label={closeLabel} onPress={close} />}
                             </HeroDrawer.Header>
                             {children === undefined ? null : (
-                                <HeroDrawer.Body className="starci-core-overlay-body" {...(bodyInset === "none" ? { "data-grammar-body-inset": "none" } : {})} {...(isLoading ? { "aria-busy": true, "data-grammar-loading-region": "true" } : {})}><LoadingScope isLoading={isLoading}>{children}</LoadingScope></HeroDrawer.Body>
+                                <HeroDrawer.Body className="starci-core-overlay-body" {...(bodyInset === "none" ? { "data-grammar-body-inset": "none" } : {})} {...(isLoading ? { "aria-busy": true, "data-grammar-loading-region": "true" } : {})}><DrawerChatContext.Provider value={registerChat}><LoadingScope isLoading={isLoading}>{children}</LoadingScope></DrawerChatContext.Provider></HeroDrawer.Body>
                             )}
                             {footer === undefined ? null : (
                                 <HeroDrawer.Footer className="starci-core-overlay-footer">

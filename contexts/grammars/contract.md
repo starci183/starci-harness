@@ -456,8 +456,7 @@ the reader's own message (`side="outgoing"`) is the brand fill (`--accent`) with
 other party's (incoming, and every `MessageCard`) is one flat look on every host, the `--surface` fill with the 1px edge line and no shadow
 (`DNA-COMMON-CHAT-INCOMING-FLAT`). A chat is one `ChatFrame` on any host (`DNA-COMMON-CHAT-FRAME`): the header, the thread and the footer
 on that ground, two 1px lines between them, a `Pane content="chat"`, a `Drawer` body or a page section as its host; the thread is
-the only scroller (`DNA-COMMON-CHAT-FRAME-SCROLL`). Inline content (a link, a mention, code, a muted line) inherits the
-bubble's foreground so it reads on either face. The replies a card offers are `Section kind="list" layout="suggestions"`. The
+the only scroller (`DNA-COMMON-CHAT-FRAME-SCROLL`). When `ChatFrame` mounts inside a `Drawer`, it registers through `DrawerChatContext` so `Drawer` self-stamps `data-grammar-drawer-chat` and owns its chat-host ground and gap. `MessageBubble` provides `OutgoingBubbleContext` (`onAccent`, `isPicking`) so `Text`, `Badge`, `Quote` and `ReplyStrip` self-stamp `data-grammar-on-accent` and `MessageActions` self-stamps `data-grammar-picking`, each owning its own paint in its own stylesheet section (Law 7). The replies a card offers are `Section kind="list" layout="suggestions"`. The
 corner on the author's side tightens to point at the avatar. An app never restyles a face.
 
 A card's bottom area is its keyboard (`CardKeyboard`, role `card-keyboard`), drawn by the card face from `keyboard` and `replyKeyboard` data (and from

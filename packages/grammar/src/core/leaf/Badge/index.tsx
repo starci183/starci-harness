@@ -7,6 +7,7 @@ import { StatusDotMark } from "../StatusDot/index.js"
 import type { CustomTone } from "../../../common/tones.js"
 import { useBadgeHost } from "../../badgeHostContext.js"
 import { useCustomTone } from "../../useCustomTone.js"
+import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 
 /** Core's built-in tones (HeroUI's palette) and the quiet `muted`; an app adds its own through `GrammarToneRegistry` (`tone="info"` where declared). */
 export type BadgeBuiltInTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger" | "muted" | "pink"
@@ -78,6 +79,7 @@ const capitaliseFirst = (children: ReactNode): ReactNode => {
 const BadgeInner = (props: BadgeProps) => {
     const { children, startContent, tone = "neutral", isLoading = false } = props
     const badgeHost = useBadgeHost()
+    const { onAccent } = useOutgoingBubble()
     const custom = useCustomTone(tone, BUILT_IN_TONES)
     const hostAttr = badgeHost === null ? {} : { "data-grammar-badge-host": badgeHost }
     if (props.isDot === true) {
@@ -94,6 +96,7 @@ const BadgeInner = (props: BadgeProps) => {
                 data-badge-tone={tone}
                 data-loading={isLoading ? "true" : "false"}
                 {...hostAttr}
+                {...(onAccent ? { "data-grammar-on-accent": "" } : {})}
                 ref={custom.ref}
                 {...custom.attrs}
                 color={colorOf(dotTone)}
@@ -117,6 +120,7 @@ const BadgeInner = (props: BadgeProps) => {
             data-tone={tone}
             data-loading={isLoading ? "true" : "false"}
             {...hostAttr}
+            {...(onAccent ? { "data-grammar-on-accent": "" } : {})}
             ref={custom.ref}
             {...custom.attrs}
             color={colorOf(tone)}

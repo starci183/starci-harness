@@ -4746,12 +4746,6 @@
         min-height: 0;
     }
 
-    /* In a drawer the sheet's title row and the frame's header are ONE header zone: no gap and no line between them, and the body is bounded so only the thread scrolls. */
-    .starci-core-drawer:has(> .starci-core-overlay-body > .starci-core-chat-frame) {
-        gap: 0;
-        background: var(--background);
-    }
-
     .starci-core-overlay-body:has(> .starci-core-chat-frame) {
         display: flex;
         min-height: 0;
@@ -7263,6 +7257,10 @@
     .starci-core-text[data-tone="warning"] { color: var(--warning-soft-foreground); }
     .starci-core-text[data-tone="danger"] { color: var(--danger-soft-foreground); }
 
+    /* On an outgoing bubble's brand fill (`OutgoingBubbleContext`): inherit the bubble's ink; muted softens via opacity. */
+    [data-component="Text"][data-grammar-on-accent] { color: inherit; }
+    [data-component="Text"][data-tone="muted"][data-grammar-on-accent] { opacity: var(--grammar-opacity-secondary); }
+
     .starci-core-text[data-strong="true"] { font-weight: var(--grammar-weight-medium); }
 
     .starci-core-text[data-start-content="true"] {
@@ -7777,6 +7775,13 @@
         color: var(--grammar-tone-soft-foreground);
     }
 
+    /* On an outgoing bubble's brand fill (`OutgoingBubbleContext`): inverse pair (accent-foreground ground, accent ink). */
+    [data-component="Badge"][data-grammar-on-accent] {
+        border-color: transparent !important;
+        background: var(--accent-foreground) !important;
+        color: var(--accent) !important;
+    }
+
     .starci-core-badge-muted {
         display: inline-flex;
         align-items: center;
@@ -7963,33 +7968,12 @@
         color: var(--accent-foreground);
     }
 
-    .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body :is(a, code, kbd, mark, [data-component="Code"], [data-component="Kbd"], [data-component="Link"], [data-component="Text"], [data-component="TextAction"], [data-component="Markdown"]) {
+    .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body :is(a, code, kbd, mark) {
         color: inherit;
     }
 
-    .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body :is(a, [data-component="Link"]) { text-decoration: underline; }
-    .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body [data-component="Text"][data-tone="muted"] { opacity: var(--grammar-opacity-secondary); }
-    .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body :is(code, kbd, [data-component="Code"], [data-component="Kbd"]) { background: color-mix(in oklab, var(--accent-foreground) 16%, transparent); }
-
-    /*
-     * A chip and a quote on the brand fill (0.52.0): a Badge (a mention, a tag) is the inverse pair, the fill's foreground as its ground and
-     * the fill as its words; a Quote (the message replied to) is the foreground at the secondary tint, its words and byline inheriting it.
-     */
-    .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body [data-component="Badge"] {
-        border-color: transparent !important;
-        background: var(--accent-foreground) !important;
-        color: var(--accent) !important;
-    }
-
-    .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body .starci-core-quote {
-        background: color-mix(in oklab, var(--accent-foreground) 16%, transparent);
-        color: inherit;
-    }
-
-    .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body :is(.starci-core-quote-source, .starci-core-quote-byline) {
-        color: inherit;
-        opacity: var(--grammar-opacity-secondary);
-    }
+    .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body a { text-decoration: underline; }
+    .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body :is(code, kbd) { background: color-mix(in oklab, var(--accent-foreground) 16%, transparent); }
 
     .starci-core-message-bubble[data-grammar-bubble-highlight="true"] .starci-core-message-bubble-body {
         outline: 2px solid var(--focus);
@@ -8451,8 +8435,18 @@
 
     .starci-core-quote[data-grammar-quote-variant="line"] .starci-core-quote-source { margin-inline-end: var(--grammar-identity-gap); }
 
-    /* On the brand face of the reader's own bubble the line keeps the bubble's ink, softened, and its rule. */
-    .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body .starci-core-quote[data-grammar-quote-variant="line"] {
+    /* On the brand face of an outgoing bubble (`OutgoingBubbleContext`), Quote owns its own on-accent look. */
+    .starci-core-quote[data-grammar-on-accent] {
+        background: color-mix(in oklab, var(--accent-foreground) 16%, transparent);
+        color: inherit;
+    }
+
+    .starci-core-quote[data-grammar-on-accent] :is(.starci-core-quote-source, .starci-core-quote-byline) {
+        color: inherit;
+        opacity: var(--grammar-opacity-secondary);
+    }
+
+    .starci-core-quote[data-grammar-quote-variant="line"][data-grammar-on-accent] {
         border-inline-start-color: currentcolor;
         background: transparent;
         opacity: var(--grammar-opacity-secondary);

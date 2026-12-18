@@ -42,9 +42,8 @@
      * Shown on: hover of the message (a pointer that can hover), a long press (the bubble's picking state, or `isVisible`), keyboard focus anywhere inside the
      * message or the rail, and while the picker or the menu is open. Hidden, the buttons stay in the tab order (opacity, never visibility), so focus reveals them.
      */
-    .starci-core-message-actions:is(:focus-within, [data-grammar-message-actions-open="true"], [data-grammar-message-actions-visible="true"]),
-    :is(.starci-core-message-bubble, [data-grammar-message-actions-host]):focus-within .starci-core-message-actions,
-    .starci-core-message-bubble[data-grammar-bubble-picking="true"] .starci-core-message-actions {
+    .starci-core-message-actions:is(:focus-within, [data-grammar-message-actions-open="true"], [data-grammar-message-actions-visible="true"], [data-grammar-picking]),
+    :is(.starci-core-message-bubble, [data-grammar-message-actions-host]):focus-within .starci-core-message-actions {
         opacity: 1;
         pointer-events: auto;
     }

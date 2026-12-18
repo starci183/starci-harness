@@ -5,6 +5,7 @@ import { VerticalScrollRegionPart } from "../VerticalScrollRegion/index.js"
 import { ErrorView, type ErrorData } from "../../loadingState.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
+import { useRegisterDrawerChat } from "../../outgoingBubbleContext.js"
 
 export type ChatFrameProps = {
     /** The thread's accessible name (its `role="log"` region). */
@@ -67,6 +68,7 @@ const useFollowNewest = (scrollRef: Ref<HTMLDivElement> | undefined) => {
  * height its host gives it.
  */
 export const ChatFrame = ({ label, header, children: messages, empty, footer, scrollRef, isLoading: ownLoading, error }: ChatFrameProps) => {
+    useRegisterDrawerChat()
     const isLoading = useIsLoading(ownLoading)
     const threadRef = useFollowNewest(scrollRef)
     const isEmpty = !isLoading && error === undefined && empty !== undefined && Children.toArray(messages).length === 0

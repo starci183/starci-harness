@@ -5,6 +5,7 @@ import { useNestedQuote } from "../../nestedBlockContext.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { TablerQuote } from "../../leaf/Icon/tabler.js"
+import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 
 export type QuoteProps = {
     /**
@@ -39,6 +40,7 @@ export type QuoteProps = {
  */
 const QuoteInner = ({ children, text, source, byline, variant = "block", isLoading = false }: QuoteProps) => {
     const isNested = useNestedQuote()
+    const { onAccent } = useOutgoingBubble()
     if (isLoading) {
         return (
             <blockquote
@@ -50,6 +52,7 @@ const QuoteInner = ({ children, text, source, byline, variant = "block", isLoadi
                 data-grammar-quote-variant={variant}
             data-grammar-quote-nested={isNested ? "true" : undefined}
                 data-tier="composite"
+                {...(onAccent ? { "data-grammar-on-accent": "" } : {})}
             >
                 <Skeleton shape="text" lines={variant === "line" ? 1 : 2} />
             </blockquote>
@@ -63,6 +66,7 @@ const QuoteInner = ({ children, text, source, byline, variant = "block", isLoadi
             data-grammar-quote-variant={variant}
             data-grammar-quote-nested={isNested ? "true" : undefined}
             data-tier="composite"
+            {...(onAccent ? { "data-grammar-on-accent": "" } : {})}
             {...(variant === "line" && text !== undefined ? { title: source == null ? text : `${source} ${text}` } : {})}
         >
             {/* The block opens with the quote mark (owner 2026-11-28 "có icon quote"); decorative, the blockquote already says it is a quote. */}

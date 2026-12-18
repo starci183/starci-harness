@@ -2,6 +2,7 @@
 
 import type { NoChildren } from "../../tier.js"
 import { isToneSlot, toneSlotStyle, type ToneSlot } from "../../toneSlot.js"
+import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 
 export type ReplyStripProps = NoChildren & {
     /** Who wrote the message this one answers, drawn after the reply glyph in the medium weight. */
@@ -36,6 +37,7 @@ const ReplyGlyph = () => (
  * Contract: A11Y-2 (the glyph is decorative; the label names the strip), FOCUS-1 (a visible focus ring when it is a button).
  */
 export const ReplyStrip = ({ author, text, label, tone = "neutral", onPress }: ReplyStripProps) => {
+    const { onAccent } = useOutgoingBubble()
     const parts = (
         <>
             <ReplyGlyph />
@@ -50,6 +52,7 @@ export const ReplyStrip = ({ author, text, label, tone = "neutral", onPress }: R
         "data-tier": "composite",
         "aria-label": label,
         title: `${author}: ${text}`,
+        ...(onAccent ? { "data-grammar-on-accent": "" } : {}),
         ...(isToneSlot(tone) ? { "data-tone": "slot", style: toneSlotStyle(tone) } : {}),
     } as const
     if (onPress === undefined) {

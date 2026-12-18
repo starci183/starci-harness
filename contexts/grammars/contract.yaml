@@ -2185,7 +2185,7 @@ mustKeep:
       owner: ui/components/message-bubble.md
     - id: DNA-COMMON-CHAT-OUTGOING-ACCENT
       role: pane-grid
-      law: "The reader's own message (MessageBubble outgoing) is --accent with --accent-foreground; a link, a mention, code and a muted line in it inherit the foreground (a link keeps its underline). Theme tokens only, no colour of its own and no theme hook that repaints it."
+      law: "The reader's own message (MessageBubble outgoing) is --accent with --accent-foreground; MessageBubble provides OutgoingBubbleContext so Text, Badge, Quote and ReplyStrip self-stamp data-grammar-on-accent and own their on-accent paint in their own CSS sections, and MessageActions self-stamps data-grammar-picking from the same context. Theme tokens only, no colour of its own and no theme hook that repaints it."
       measure:
         kind: style
         select: '.starci-core-message-bubble[data-grammar-bubble-side="outgoing"]:not([data-grammar-skeleton="true"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body'

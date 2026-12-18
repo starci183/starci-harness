@@ -9,6 +9,7 @@ import { overlayOpenProps, useOverlayContainer } from "../../overlayScope.js"
 import type { NoChildren } from "../../tier.js"
 import { MESSAGE_REACTION_PICKER_EMOJI, messageActionsEdge, messageActionsMenuPlacement, messageActionsPickerPlacement, type MessageActionsSide } from "./logic.js"
 import { TablerArrowBackUp, TablerDotsVertical, TablerMoodSmile, TablerPlus } from "../../leaf/Icon/tabler.js"
+import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 
 export { MESSAGE_REACTION_PICKER_EMOJI, messageActionsEdge, messageActionsMenuPlacement, messageActionsPickerPlacement, type MessageActionsSide } from "./logic.js"
 
@@ -65,6 +66,7 @@ const ACTION = { variant: "ghost", size: "md", isIconOnly: true } as const
  * Contract: A11Y-2 (every button named by the app's label); picker FOCUS-3 MOTION-2.
  */
 const MessageActionsInner = ({ side, labels, onReact, onMore, onReply, menu, onMenuAction, reaction, isVisible = false, emoji = MESSAGE_REACTION_PICKER_EMOJI }: MessageActionsProps) => {
+    const { isPicking } = useOutgoingBubble()
     const [pickerOpen, setPickerOpen] = useState(false)
     const [menuOpen, setMenuOpen] = useState(false)
     const { anchor, container } = useOverlayContainer("MessageActions")
@@ -80,6 +82,7 @@ const MessageActionsInner = ({ side, labels, onReact, onMore, onReply, menu, onM
             data-grammar-message-actions-side={side}
             data-grammar-message-actions-open={pickerOpen || menuOpen ? "true" : "false"}
             data-grammar-message-actions-visible={isVisible ? "true" : "false"}
+            {...(isPicking ? { "data-grammar-picking": "" } : {})}
         >
             {anchor}
             <HeroPopover {...overlayOpenProps({ isOpen: pickerOpen, onOpenChange: setPickerOpen })}>
