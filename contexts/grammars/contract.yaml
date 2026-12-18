@@ -1957,9 +1957,10 @@ mustKeep:
       role: motion
       law: "Under reduced motion a ScrollStage does not pin and hides its step-progress dots."
       measure:
-        kind: bundle
+        kind: style
         context: { reducedMotion: reduce }
-        checks:
+        op: "="
+        cases:
           - { select: '[data-component="ScrollStage"] > .starci-core-scroll-stage-frame', metric: position, value: static }
           - { select: '[data-component="ScrollStage"] .starci-core-scroll-stage-dots', metric: display, value: none }
       owner: contract roles.motion
