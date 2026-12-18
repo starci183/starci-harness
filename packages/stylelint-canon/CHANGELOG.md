@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.10.1 - 2026-12-18
+
+- Added `starci/no-hand-built-lookalike` at error level (including inside `*.fragment.css` sheets): flags hand-built IconTile, Badge, Avatar, SurfaceCard, and Tabs lookalikes authored with `@apply` or plain CSS declarations so apps compose Grammar components instead.
+
 ## 2.10.0 - 2026-12-18
 
 - A brand package may publish an app palette. It declares the token prefix in its own `package.json`, `"starci": { "brand": { "prefix": "--nivo-" } }`
