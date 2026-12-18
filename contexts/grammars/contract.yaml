@@ -720,6 +720,21 @@ roles:
     dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY, DNA-COMMON-CHAT-FRAME-SCROLL]
     lint: [starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library]
 
+  - id: checklist
+    ui: ui/situations.md
+    renderers: [CheckList]
+    vendorParity: [skeleton]
+    slots: ["label (aria-label), items ({ id, label, description?, kind?, tone? }), tone, density, isLoading"]
+    variants:
+      kind: [included, excluded]
+      tone: [accent, success, info, warning, danger, neutral]
+      density: [default, compact]
+    sizes: none
+    states: [ready, loading (skeleton parity on known items, or 3 shimmer rows when empty), empty (renders nothing)]
+    grammarMayChange: [disc soft ground and ink through HeroUI tone tokens]
+    dna: [DNA-COMMON-CHECKLIST-MARK-DISC]
+    lint: [starci-grammar/tier-props]
+
 # The DNA: every constraint a grammar keeps, each one law with the measurement a DNA gate performs on a render.
 # Layer 1 of grammars/README.md#three-layers: a DNA entry is a constraint, never a judgement; a choice rule moves here
 # only once it has a measure. A gate run for grammar <id> measures `common` plus `<id>`; roles[].dna lists the ids.
@@ -2236,6 +2251,11 @@ mustKeep:
       law: "A screen's screen.yaml is written only after the owner approves its look: land, dev test, a QA polish pass, the owner's OK, then screen.yaml."
       measure: { kind: source, check: "review:project/gallery.md PROJECT-GALLERY-10" }
       owner: ui/content.md
+    - id: DNA-COMMON-CHECKLIST-MARK-DISC
+      role: checklist
+      law: "Every CheckList item leads with a round 20px mark disc (--grammar-tile-item-size, --grammar-radius-round) holding a Heroicons outline glyph through Icon (HeroCheck when included, HeroMinus when excluded), painted via --<tone>-soft and --<tone>-soft-foreground (or --default / --muted for neutral)."
+      measure: { kind: style, select: '[data-component="CheckList"] .starci-core-checklist-mark', checks: [{ metric: width, op: "=", value: { token: --grammar-tile-item-size } }, { metric: height, op: "=", value: { token: --grammar-tile-item-size } }, { metric: border-radius, op: "=", value: "50%" }] }
+      owner: grammars/contract.md
   core:
     - id: DNA-CORE-PAGE-HEADER-HAIRLINE
       role: page
