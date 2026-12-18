@@ -1,0 +1,140 @@
+/* Editorial primitives: Clause, Figure, ChangelogEntry. Common owns their structure and token reads. */
+@layer starci-grammar-common {
+    /* Clause: numbered legal paragraph or standalone numbered reading passage. */
+    .starci-core-clause {
+        margin: 0;
+        color: var(--foreground);
+        font-size: var(--grammar-text-md);
+        line-height: var(--grammar-leading-relaxed);
+    }
+
+    .starci-core-clause[data-grammar-clause-kind="paragraph"] .starci-core-clause-number {
+        margin-inline-end: var(--grammar-inline-gap);
+        font-weight: var(--grammar-weight-medium);
+        font-variant-numeric: tabular-nums;
+        color: var(--foreground);
+    }
+
+    .starci-core-clause[data-grammar-clause-kind="paragraph"] .starci-core-clause-heading {
+        font-weight: var(--grammar-weight-semibold);
+        color: var(--foreground);
+    }
+
+    .starci-core-clause[data-grammar-clause-kind="entry"] {
+        display: grid;
+        grid-template-columns: 2.5rem minmax(0, 1fr);
+        column-gap: var(--grammar-row-gap);
+        align-items: baseline;
+        border-block-start: 1px solid var(--border);
+        padding-block: var(--grammar-inset-card);
+    }
+
+    .starci-core-clause[data-grammar-clause-kind="entry"]:last-child {
+        border-block-end: 1px solid var(--border);
+    }
+
+    .starci-core-clause[data-grammar-clause-kind="entry"] .starci-core-clause-number {
+        font-variant-numeric: tabular-nums;
+        font-weight: var(--grammar-weight-medium);
+        color: var(--accent);
+    }
+
+    .starci-core-clause[data-grammar-clause-kind="entry"] .starci-core-clause-body {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-identity-gap);
+        min-inline-size: 0;
+    }
+
+    .starci-core-clause[data-grammar-clause-kind="entry"] .starci-core-clause-heading {
+        font-weight: var(--grammar-weight-semibold);
+        color: var(--foreground);
+    }
+
+    .starci-core-clause[data-grammar-clause-kind="entry"] .starci-core-clause-prose {
+        color: var(--muted);
+    }
+
+    /* FigureFrame: semantic <figure> pairing arbitrary content with its <figcaption>. */
+    .starci-core-figure-frame {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+    }
+
+    .starci-core-figure-frame-content {
+        min-inline-size: 0;
+    }
+
+    .starci-core-figure-frame-caption {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: var(--grammar-inline-gap);
+        row-gap: var(--grammar-identity-gap);
+        color: var(--muted);
+        font-size: var(--grammar-text-sm);
+        line-height: var(--grammar-leading-sm);
+    }
+
+    .starci-core-figure-frame-label {
+        font-weight: var(--grammar-weight-semibold);
+        color: var(--foreground);
+    }
+
+    .starci-core-figure-frame-source {
+        color: var(--muted);
+    }
+
+    /* ChangelogEntry: one dated release entry with category, heading, summary and change list. */
+    .starci-core-changelog-entry {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-inline-gap);
+        border-block-start: 1px solid var(--border);
+        padding-block-start: var(--grammar-inset-card);
+    }
+
+    .starci-core-changelog-entry-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-core-changelog-entry-date {
+        color: var(--muted);
+        font-size: var(--grammar-text-sm);
+        line-height: var(--grammar-leading-sm);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .starci-core-changelog-entry-version {
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: var(--grammar-text-sm);
+        line-height: var(--grammar-leading-sm);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .starci-core-changelog-entry-summary {
+        min-inline-size: 0;
+    }
+
+    .starci-core-changelog-entry-items {
+        margin: 0;
+        padding-inline-start: var(--grammar-inset-card);
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-identity-gap);
+        list-style-type: disc;
+        color: var(--muted);
+        font-size: var(--grammar-text-md);
+        line-height: var(--grammar-leading-md);
+    }
+
+    .starci-core-changelog-entry-item {
+        min-inline-size: 0;
+    }
+}

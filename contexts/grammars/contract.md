@@ -425,6 +425,14 @@ loading `Inset` is a loading region: its children draw the geometry of their rea
 `DisclosureList` joins sibling disclosures into one list divided by full-bleed lines, each section opening on its own. A loading region keeps
 the titles and draws each step mark and summary as geometry.
 
+### Editorial primitives (`Clause`, `FigureFrame`, `ChangelogEntry`)
+
+`Clause` is a numbered clause or passage of an editorial or legal document (`composite`, `NoChildren`), pairing its tabular `number` with its `body` (and optional `heading` and anchor `id`). `kind="paragraph"` (default) draws a run-in numbered paragraph (`1.1 ...`); `kind="entry"` draws a standalone numbered passage (`01`) in a reading column with its number in the start track over a hairline. Loading draws skeleton lines inside the unchanged container.
+
+`FigureFrame` is a semantic `<figure>` frame (`frame`, takes `children`) pairing arbitrary Grammar content (a product window, card, table, code block or media) with its required `<figcaption>`, plus optional reference `label`, `source` attribution and anchor `id`. Unlike `MediaFrame` (a leaf that crops bitmaps to an aspect viewport), `FigureFrame` never clips or re-frames its subject (named `FigureFrame` to avoid colliding with the KPI `Figure` data type).
+
+`ChangelogEntry` is one dated release or product changelog article (`composite`, `NoChildren`), pairing `<time dateTime>` with optional `version` and `category` `Badge`, a `Heading` at `headingLevel` (default 3), an optional muted `summary` and an optional bullet list of `items`. Loading draws skeleton lines inside the article container. Lead introductory prose on editorial and site pages uses the existing `Text role="lead"`.
+
 ### MessageBubble
 
 Message receipts and transport outcomes use `MessageStatus` in the existing footer slot, without widening the bubble's

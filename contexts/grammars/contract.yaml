@@ -825,6 +825,43 @@ roles:
     dna: [DNA-COMMON-PRIMARY-RAIL-STICKY, DNA-COMMON-TOC-ACTIVE-LOCATION]
     lint: [starci-grammar/tier-props]
 
+  - id: clause
+    ui: ui/components/clause.md
+    renderers: [Clause]
+    vendorParity: [skeleton]
+    slots: ["number (tabular clause identifier)", "body (prose or inline links/code)", "heading (optional short clause name)", "id (optional anchor)"]
+    variants:
+      kind: { values: [paragraph, entry], chosenBy: app }
+    sizes: none
+    states: [ready, loading (skeleton lines inside the clause container)]
+    grammarMayChange: [border hairline and number accent through tokens]
+    dna: []
+    lint: [starci-grammar/tier-props]
+
+  - id: figure-frame
+    ui: ui/components/figure-frame.md
+    renderers: [FigureFrame]
+    vendorParity: []
+    slots: ["children (subject frame: ProductFrame, SurfaceCard, Image, Video, DataTable or CodeBlock)", "caption (required <figcaption>)", "label (optional reference prefix such as Figure 1)", "source (optional attribution)", "id (optional anchor)"]
+    variants: {}
+    sizes: none
+    states: [ready]
+    grammarMayChange: [caption ink and label weight through tokens]
+    dna: []
+    lint: [starci-grammar/tier-props]
+
+  - id: changelog-entry
+    ui: ui/components/changelog-entry.md
+    renderers: [ChangelogEntry]
+    vendorParity: [skeleton]
+    slots: ["date (visible release date)", "dateTime (ISO 8601 <time>)", "title", "headingLevel (2, 3 or 4)", "summary (optional muted prose)", "category (optional Badge label and tone)", "version (optional monospace release tag)", "items (optional change bullet list)", "id (optional anchor)"]
+    variants: {}
+    sizes: none
+    states: [ready, loading (skeleton lines inside the article container)]
+    grammarMayChange: [top hairline and meta paint through tokens]
+    dna: []
+    lint: [starci-grammar/tier-props]
+
 # The DNA: every constraint a grammar keeps, each one law with the measurement a DNA gate performs on a render.
 # Layer 1 of grammars/README.md#three-layers: a DNA entry is a constraint, never a judgement; a choice rule moves here
 # only once it has a measure. A gate run for grammar <id> measures `common` plus `<id>`; roles[].dna lists the ids.
