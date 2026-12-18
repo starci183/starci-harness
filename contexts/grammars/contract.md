@@ -241,7 +241,9 @@ focus, closes on Escape and returns focus to its trigger. A dialog's size is its
 size. A drawer comes from an edge. An alert dialog confirms one irreversible decision: dismiss first and
 focused, confirm last. `Dialog presentation="inline"` draws the dialog's own panel in place, in the flow of its box, with no
 backdrop, portal, trap or scroll lock: a picture of a dialog for a demo frame, a reel or a design board, a labelled group that
-nothing dismisses; the default `modal` is every other rule of this section.
+nothing dismisses; passing `progress={0..1}` on `presentation="inline"` scrubs the inline backdrop dimming, panel opacity and
+entrance rise/scale inside the positioned frame through `--_dialog-progress`, so a reel never hand-builds a dialog. The default
+`modal` is every other rule of this section.
 
 ### Menu
 
@@ -314,9 +316,9 @@ content, empty states and actions remain inside their day regions. `Calendar` re
 
 ### Marketing motion
 
-Four pieces give a public page its movement, over one set of ramps: `Reveal`, `Marquee`, `CountUp` and `StickyStory`. The ramps are Common's
+Five pieces give a public page its movement, over one set of ramps: `Reveal`, `Marquee`, `CountUp`, `StickyStory` and `ScrollStage`. The ramps are Common's
 (`--grammar-motion-ease-out`, `-ease-in-out`, `-duration-base`, `-duration-reveal`, `-duration-count`, `-stagger`, `-distance-reveal`, `-distance-step`,
-`--grammar-loop-marquee`, `-compact`, `--grammar-story-pin-top`, `-height`); a family overrides a step on its own root (Offset Pop settles a rise with a small overshoot and
+`--grammar-loop-marquee`, `-compact`, `--grammar-story-pin-top`, `-height`, `--grammar-scroll-stage-pin-top`, `-viewport`, `-step-height`, `-tail-height`, `-dot-size`); a family overrides a step on its own root (Offset Pop settles a rise with a small overshoot and
 reaches further), and no piece, and no app, writes a duration or a distance of its own. Every piece draws its static, complete content first and adds movement only under
 `prefers-reduced-motion: no-preference`, so reduced motion, a failed script and a browser without scroll timelines all land on the same complete content.
 
@@ -325,7 +327,7 @@ browser has it, otherwise by a small observer that marks only a region that star
 and while focus is inside; it draws its content twice and the repeat is `aria-hidden` and `inert`; under reduced motion it is one wrapped run. `CountUp` (`value`, `locale`,
 `format`, `prefix`, `suffix`) counts to its value the first time it is seen; the final value is the text from the server's first byte, the moving figure is `aria-hidden` while it
 runs, and under reduced motion it never counts. `StickyStory` (`label`, `steps` of `id`, `content` and `panel`, `stage`) pins a stage on a wide screen and shows the panel of the step
-in the middle of the viewport; on a phone and under reduced motion there is no stage and each step shows its own panel below its text. The picture-led marketing card is not a fifth
+in the middle of the viewport; on a phone and under reduced motion there is no stage and each step shows its own panel below its text. `ScrollStage` (`steps`, `label`, optional controlled `step`, `onStepChange`, `onReducedMotionChange`, `children`) is a `frame` that pins a viewport-height stage under the site header across a discrete scroll runway, reporting the active step and drawing a vertical step-progress indicator on wide screens (`--accent` on the active dot, `--border` on inactive dots) while collapsing to an unpinned static flow under reduced motion. The picture-led marketing card is not a sixth
 piece: it is a `SurfaceCard kind="tile"` with `poster.bleed`.
 
 ### EntryFrame
@@ -362,10 +364,27 @@ props.
 
 ### ColorSwatch
 
-`ColorSwatch` previews an actual color value as content, with a required accessible `label`; the vendor owns the typed
-`color` data, its paint and transparency checkerboard. The fixed small square preview takes no children or appearance
-props. Visible name and value copy accompany it through existing text and layout components. Loading preserves its
-geometry under the inert skeleton. A color value is not a semantic status tone and the swatch selects or drags nothing.
+`ColorSwatch` previews either an actual color value as content (`color`, delegated to HeroUI's swatch with its
+checkerboard) or a registered CSS design token (`token="--accent"`, painted directly from the active theme without raw
+hex literals in app code). Both forms require an accessible `label` and take no children or appearance props. A token
+swatch may carry a `description` and a `copiedLabel`: when `copiedLabel` is supplied, pressing the swatch copies its
+computed colour to the clipboard and announces the copied value in a polite status badge. Loading preserves its geometry
+under the inert skeleton.
+
+### SpecimenCard
+
+`SpecimenCard` displays either a brand artwork lockup (`kind="artwork"`, with an `artwork` slot, required `label`,
+optional `caption`, and `artworkInk`: `"dark"`, `"light"`, or `"accent"` stating the artwork's ink so `SpecimenCard`
+selects a high-contrast surface automatically) or a typography specimen (`kind="type"`, with display `glyph`,
+real-language `sample`, and optional `marks`). It is a `composite` (`NoChildren`) that takes no `className`, `style`,
+or look props, and honours region loading with an inert skeleton.
+
+### PlaceholderSlot
+
+`PlaceholderSlot` marks an unfilled example slot with a dashed `--separator` boundary and a Grammar `Badge` example tag
+so readers never mistake it for live customer data. `kind="mark"` frames a placeholder mark (`label`, optional `tag`);
+`kind="card"` frames a story-card format (`tag` required, `eyebrow`, `headline`, optional `meta`, `summary`, `footnote`).
+It is a `composite` (`NoChildren`) and honours region loading with an inert skeleton.
 
 ### Figure destinations
 
@@ -541,7 +560,11 @@ and `isLoading` (header and cells kept, numbers as geometry, nothing focusable).
 
 ### Fragment
 
-Fragment is Common's escape hatch, so its law is stated once in [common](common.md#fragment), not per grammar: every grammar has it, and a grammar changes none of it.
+Fragment is Common's escape hatch, so its law is stated once in [common](common.md#fragment), not per grammar: every grammar has it, and a grammar changes none of it. By default it renders no wrapper element; `box="fill"` renders a plain fill-container box in Grammar's own common layer with no paint, inset or radius, so external regions fill their host without opening `@layer starci-grammar-common`.
+
+### VisuallyHidden
+
+`VisuallyHidden` is Common's accessibility leaf: it renders screen-reader-only text (`children: string`, optional `as="span" | "div"`, `id`, `live`) clipped to a 1px off-flow box so assistive technology reads it without affecting layout. It replaces direct `.starci-core-visually-hidden` class use in app code. For portalled app overlays that need the nearest `.grammar-common-root` host, Common exports `overlayRootOf(el)`.
 
 ### Page
 

@@ -41,7 +41,7 @@ tokens:
            success, success-foreground, success-soft-foreground, warning, warning-foreground, warning-soft-foreground,
            danger, danger-foreground, danger-soft-foreground,
            field-background, field-foreground, field-placeholder, field-border, field-shadow]
-  motion: [--grammar-motion-ease-out, --grammar-motion-ease-in-out, --grammar-motion-duration-base, --grammar-motion-duration-reveal, --grammar-motion-duration-count, --grammar-motion-stagger, --grammar-motion-distance-reveal, --grammar-motion-distance-step, --grammar-loop-marquee, --grammar-loop-marquee-compact, --grammar-story-pin-top, --grammar-story-height]   # 0.47.3 marketing motion: durations, easing and distances of Reveal, Marquee, CountUp and StickyStory; Common's ramps, a family overrides a step on its own root
+  motion: [--grammar-motion-ease-out, --grammar-motion-ease-in-out, --grammar-motion-duration-base, --grammar-motion-duration-reveal, --grammar-motion-duration-count, --grammar-motion-stagger, --grammar-motion-distance-reveal, --grammar-motion-distance-step, --grammar-loop-marquee, --grammar-loop-marquee-compact, --grammar-story-pin-top, --grammar-story-height, --grammar-scroll-stage-pin-top, --grammar-scroll-stage-viewport, --grammar-scroll-stage-step-height, --grammar-scroll-stage-tail-height, --grammar-scroll-stage-dot-size]   # 0.47.3 marketing motion: durations, easing and distances of Reveal, Marquee, CountUp, StickyStory and ScrollStage; Common's ramps, a family overrides a step on its own root
   extension: [info, info-foreground]              # the one pair HeroUI lacks: each read falls back to accent, a family's theme.css sets both, an app may; no gate needs it set
   shape: [radius]                                 # the primary corner knob an app tunes (HeroUI's field-radius is the surface role, set by Common); theme hooks such as --starci-core-quote-edge and --starci-core-surface-label-padding also tune geometry, and --grammar-radius-* roles remain CSS custom properties on .grammar-common-root
   corner: [--grammar-radius-round, --grammar-radius-pill, --grammar-radius-surface, --grammar-radius-item,
@@ -155,11 +155,37 @@ roles:
     ui: ui/components/color-swatch.md
     renderers: [ColorSwatch]
     vendorParity: [color-swatch]
-    slots: ["color: the vendor's typed actual color data", "label: required accessible color name"]
-    variants: {}
-    sizes: one small square vendor preview
-    states: [ready, loading with the same inert geometry]
+    slots: ["color: the vendor's typed actual color data (exclusive with token)", "token: registered CSS custom property name `--*` painted from the active theme (exclusive with color)", "label: required accessible color name", "description: optional role caption on a token swatch", "copiedLabel: optional copy-feedback prefix; when supplied, pressing copies the computed colour"]
+    variants:
+      mode: { values: [literal, token], chosenBy: app from whether the colour is content data (`color`) or a theme token (`token`) }
+    sizes: small square vendor preview for literal mode; framed swatch card for token mode
+    states: [ready, copied feedback when copyable, loading with the same inert geometry]
     grammarMayChange: []
+    dna: []
+
+  - id: specimen-card
+    ui: ui/components/specimen-card.md
+    renderers: [SpecimenCard]
+    vendorParity: []
+    slots: ["kind='artwork': artwork (named ReactNode slot), label, artworkInk ('dark' | 'light' | 'accent'), caption", "kind='type': glyph, sample, marks, label"]
+    variants:
+      kind: { values: [artwork, type], chosenBy: app from whether the specimen shows a brand lockup or a typeface sample }
+      artworkInk: { values: [dark, light, accent], default: dark, chosenBy: app from the ink the artwork is drawn in; SpecimenCard selects a high-contrast surface automatically }
+    sizes: fills its grid cell
+    states: [ready, loading with inert skeleton]
+    grammarMayChange: [card border and radius through the family card edge tokens]
+    dna: []
+
+  - id: placeholder-slot
+    ui: ui/components/placeholder-slot.md
+    renderers: [PlaceholderSlot]
+    vendorParity: []
+    slots: ["kind='mark': label, optional tag", "kind='card': required tag, eyebrow, meta, headline, summary, footnote"]
+    variants:
+      kind: { values: [mark, card], chosenBy: app from whether the unfilled slot holds a mark frame or a story-card format }
+    sizes: fills its grid cell
+    states: [ready, loading with inert skeleton]
+    grammarMayChange: [dashed boundary colour through `--separator` and card radius]
     dna: []
 
   - id: color-picker
@@ -260,6 +286,7 @@ roles:
     variants:
       dialogSize: { values: [sm, md, lg, full], chosenBy: app }
       presentation: { values: [modal, inline], default: modal, chosenBy: "app: inline draws the dialog's panel in place with no backdrop, portal or trap, for a demo frame, a reel or a design board", applies: Dialog }
+      progress: { values: "0..1 (clamped)", chosenBy: "app: on presentation=inline only, scrubs the inline backdrop dimming, dialog opacity and rise/scale entrance through --_dialog-progress", applies: Dialog }
       drawerPlacement: { values: [left, right, top, bottom], chosenBy: app }
       alertTone: { values: PresentationState, chosenBy: app }
     sizes: dialogSize is a max inline size, not a control size
@@ -505,12 +532,27 @@ roles:
     renderers: [Fragment]
     vendorParity: []                              # no HeroUI part: a Common region
     slots: ["children: the app's own markup, code and libraries (its own plain div and CSS included)", "reason: required, why no Grammar component fits"]
-    variants: {}
+    variants:
+      box: { values: [fill], chosenBy: whether the external region must fill its host container in Grammar's own common layer }
     sizes: none
     states: []
     grammarMayChange: ["nothing: it adds no paint, inset or radius"]
-    dna: [DNA-COMMON-FRAGMENT-REASON, DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
+    dna: [DNA-COMMON-FRAGMENT-REASON, DNA-COMMON-FRAGMENT-FILL-BOX, DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
     lint: [starci-grammar/fragment-has-reason, starci-grammar/no-graph-or-animation-library, starci-grammar/ext-boundary, starci-grammar/fragment-only-library, starci-grammar/fragment-css-import]
+
+  - id: visually-hidden
+    ui: ui/components/fragment.md
+    renderers: [VisuallyHidden]
+    vendorParity: []                              # no HeroUI part: a Common accessibility leaf
+    slots: ["children: screen-reader-only text"]
+    variants:
+      as: { values: [span, div], chosenBy: semantic inline or block context, default: span }
+      live: { values: [off, polite, assertive], chosenBy: whether assistive technology announces updates }
+    sizes: "1px clipped off-flow box"
+    states: [hidden visually, exposed to assistive technology]
+    grammarMayChange: ["nothing: sr-only clipping is universal"]
+    dna: [DNA-COMMON-VISUALLY-HIDDEN-CLIP]
+    lint: [starci-grammar/tier-props]
 
   - id: message-status
     ui: ui/components/message-bubble.md
@@ -606,16 +648,16 @@ roles:
 
   - id: motion
     ui: ui/components/motion.md
-    renderers: [Reveal, Marquee, CountUp, StickyStory]
-    vendorParity: []                              # no HeroUI part: four motion pieces over the Grammar's own ramps; choreographed product demos live in optional core/ext/demo
-    slots: ["Reveal: children, the one region (rise) or its direct children (stagger) that fade up on entering the viewport; finishBy, a vh, px or % length, the distance into the viewport by which the rise is done (an early finish for a band mostly on screen as it arrives)", "Marquee: label (the group's accessible name) and the items, drawn twice so the loop closes", "CountUp: value, locale, format (Intl.NumberFormat options), prefix, suffix", "StickyStory: label, steps (id, content, panel; two or more), stage (start or end)"]
+    renderers: [Reveal, Marquee, CountUp, StickyStory, ScrollStage]
+    vendorParity: []                              # no HeroUI part: five motion pieces over the Grammar's own ramps; choreographed product demos live in optional core/ext/demo
+    slots: ["Reveal: children, the one region (rise) or its direct children (stagger) that fade up on entering the viewport; finishBy, a vh, px or % length, the distance into the viewport by which the rise is done (an early finish for a band mostly on screen as it arrives)", "Marquee: label (the group's accessible name) and the items, drawn twice so the loop closes", "CountUp: value, locale, format (Intl.NumberFormat options), prefix, suffix", "StickyStory: label, steps (id, content, panel; two or more), stage (start or end)", "ScrollStage: steps (number of discrete scroll steps, at least two), label (accessible name for the step-progress indicator), optional controlled step, onStepChange, onReducedMotionChange, and children (the pinned stage content)"]
     variants:
       kind: { values: [rise, stagger], chosenBy: "app by motion.choose.reveal: one region, or a set of peers that follow one another", default: rise, applies: Reveal }
       stage: { values: [start, end], chosenBy: "app: the side the pinned stage stands on, in reading order", default: end, applies: StickyStory }
     sizes: none
-    states: ["static (the base of every piece: content complete, nothing hidden, moving or drawn twice; reduced motion, a failed script and a browser without scroll timelines land here)", "scroll-driven (animation-timeline: view(), no script)", "observed (a small observer marks the state where the browser has no scroll timeline)", "counting (CountUp: the moving figure is aria-hidden, the final value stays in the accessibility tree)", "paused (Marquee under the pointer or focus)", "pinned (StickyStory on a wide screen with motion allowed; on a phone each step shows its own panel below its text)"]
+    states: ["static (the base of every piece: content complete, nothing hidden, moving or drawn twice; reduced motion, a failed script and a browser without scroll timelines land here)", "scroll-driven (animation-timeline: view(), no script)", "observed (a small observer marks the state where the browser has no scroll timeline)", "counting (CountUp: the moving figure is aria-hidden, the final value stays in the accessibility tree)", "paused (Marquee under the pointer or focus)", "pinned (StickyStory on a wide screen with motion allowed; ScrollStage across its step runway under motion allowed, collapsing to static unpinned flow under reduced motion)"]
     grammarMayChange: [the ramp values of the motion tokens on the family root, the easing, the distance and the cycle]
-    dna: [DNA-COMMON-MOTION-TOKENS-BOUND, DNA-COMMON-REVEAL-REDUCED-STATIC, DNA-COMMON-MARQUEE-REDUCED-STATIC, DNA-COMMON-MARQUEE-COPY-HIDDEN, DNA-COMMON-MARQUEE-PAUSES, DNA-COMMON-COUNT-UP-REDUCED-STATIC, DNA-COMMON-STICKY-STORY-PINS, DNA-COMMON-STICKY-STORY-STAGE-HIDDEN, DNA-COMMON-STICKY-STORY-REDUCED-STATIC, DNA-COMMON-STICKY-STORY-REDUCED-PANELS, DNA-COMMON-STICKY-STORY-PHONE-STATIC, DNA-COMMON-STICKY-STORY-PHONE-PANELS]
+    dna: [DNA-COMMON-MOTION-TOKENS-BOUND, DNA-COMMON-REVEAL-REDUCED-STATIC, DNA-COMMON-MARQUEE-REDUCED-STATIC, DNA-COMMON-MARQUEE-COPY-HIDDEN, DNA-COMMON-MARQUEE-PAUSES, DNA-COMMON-COUNT-UP-REDUCED-STATIC, DNA-COMMON-STICKY-STORY-PINS, DNA-COMMON-STICKY-STORY-STAGE-HIDDEN, DNA-COMMON-STICKY-STORY-REDUCED-STATIC, DNA-COMMON-STICKY-STORY-REDUCED-PANELS, DNA-COMMON-STICKY-STORY-PHONE-STATIC, DNA-COMMON-STICKY-STORY-PHONE-PANELS, DNA-COMMON-SCROLL-STAGE-PINS, DNA-COMMON-SCROLL-STAGE-REDUCED-STATIC, DNA-COMMON-SCROLL-STAGE-PHONE-NO-DOTS, DNA-COMMON-SCROLL-STAGE-ACTIVE-ACCENT]
 
   - id: entry-frame
     ui: ui/components/entry-frame.md
@@ -1948,6 +1990,32 @@ mustKeep:
       law: "A SelectionToolbar exposes role=toolbar and uses the Common surface corner radius."
       measure: { kind: attr, select: '[data-component="SelectionToolbar"]', metric: role, op: "=", value: toolbar }
       owner: contract roles.editor-menus
+    - id: DNA-COMMON-SCROLL-STAGE-PINS
+      role: motion
+      law: "With motion allowed, the frame of a ScrollStage sticks under the site header across its step runway."
+      measure: { kind: style, select: '[data-component="ScrollStage"] > .starci-core-scroll-stage-frame', metric: position, op: "=", value: sticky }
+      owner: contract roles.motion
+    - id: DNA-COMMON-SCROLL-STAGE-REDUCED-STATIC
+      role: motion
+      law: "Under reduced motion a ScrollStage does not pin and hides its step-progress dots."
+      measure:
+        kind: style
+        context: { reducedMotion: reduce }
+        op: "="
+        cases:
+          - { select: '[data-component="ScrollStage"] > .starci-core-scroll-stage-frame', metric: position, value: static }
+          - { select: '[data-component="ScrollStage"] .starci-core-scroll-stage-dots', metric: display, value: none }
+      owner: contract roles.motion
+    - id: DNA-COMMON-SCROLL-STAGE-PHONE-NO-DOTS
+      role: motion
+      law: "On a phone a ScrollStage hides its vertical progress dots so they never crowd stage content."
+      measure: { kind: style, context: { viewport: 390x844 }, select: '[data-component="ScrollStage"] .starci-core-scroll-stage-dots', metric: display, op: "=", value: none }
+      owner: contract roles.motion
+    - id: DNA-COMMON-SCROLL-STAGE-ACTIVE-ACCENT
+      role: motion
+      law: "The active step dot of a ScrollStage uses the brand accent token."
+      measure: { kind: style, select: '[data-component="ScrollStage"] .starci-core-scroll-stage-dot[data-active="true"]', metric: background-color, op: "=", value: { token: --accent } }
+      owner: contract roles.motion
     - id: DNA-COMMON-CHAT-SURFACES
       role: pane-grid
       law: "Every chat thread (the ChatFrame thread: team chat, an agent's chat, an inbox thread, the assistant) stands on the one white ground --background (which is --surface); it meets the header line above and the footer line below edge to edge."
@@ -2275,6 +2343,22 @@ mustKeep:
       role: fragment
       law: "A Fragment region names its reason, a non-empty string literal saying why no Grammar component fits; the reason serves the lint and is listed by the Fragment inventory."
       measure: { kind: source, check: "lint:starci-grammar/fragment-has-reason" }
+      owner: ui/components/fragment.md
+    - id: DNA-COMMON-FRAGMENT-FILL-BOX
+      role: fragment
+      law: "Fragment box=\"fill\" renders a border-box block filling its host container in Grammar's own common layer with no paint, inset or radius."
+      measure:
+        kind: style
+        select: '[data-component="Fragment"][data-grammar-fragment-box="fill"]'
+        checks: [{ metric: display, op: "=", value: block }, { metric: box-sizing, op: "=", value: border-box }]
+      owner: ui/components/fragment.md
+    - id: DNA-COMMON-VISUALLY-HIDDEN-CLIP
+      role: visually-hidden
+      law: "VisuallyHidden clips screen-reader-only text to a 1px off-flow box so assistive technology reads it without affecting visual layout."
+      measure:
+        kind: style
+        select: '[data-component="VisuallyHidden"]'
+        checks: [{ metric: position, op: "=", value: absolute }, { metric: overflow, op: "=", value: hidden }]
       owner: ui/components/fragment.md
     - id: DNA-COMMON-STEP-NODE-ANATOMY
       role: workflow-graph

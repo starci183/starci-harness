@@ -2,9 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.65.0 - 2026-12-18
+## 0.64.88 - 2026-12-18
 
 - Added `SurfaceCard` `kind="spotlight"` and `groundTone` (including `"neutral"`), added `Markdown` `kind?: "note" | "article"` (alongside `measure`), and removed `MarkdownArticle` from public `@starci/grammar` exports (kept strictly internal to `Markdown` and `ext/markdown`) (`A19-15` / `M15`).
+- Added `Dialog` `progress?: number` prop (`presentation="inline"`) for scrubbed frame entrances controlled by a scroll or demo stage.
+- Added `overlayRootOf`, `VisuallyHidden` leaf, and `Fragment box="fill"` (`A19-01`).
+- Added `SpecimenCard`, `PlaceholderSlot`, and token-driven copyable `ColorSwatch` (`A19-25`).
+- Added `ScrollStage` frame component for pinned scrollytelling stages with reduced-motion static fallback (`A19-06`).
 
 ## 0.64.87 - 2026-12-18
 

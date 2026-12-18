@@ -11,6 +11,7 @@
 @import "./components-navigation.css";
 @import "./components-media.css";
 @import "./components-motion.css";
+@import "./components-scroll-stage.css";
 @import "./components-interval-chart.css";
 @import "./components-legend.css";
 @import "./components-checklist.css";
@@ -32,10 +33,12 @@
 @import "./entry-frame.css";
 @import "./components-site-header.css";
 @import "./components-docs-frame.css";
+@import "./components-specimen.css";
 @import "./components-mobile.css";
 @import "./components-product-frame.css";
 @import "./components-split-pane.css";
 @import "./components-editor-menus.css";
+@import "./components-fragment.css";
 
 @layer starci-grammar-common {
     .grammar-common-root {

@@ -54,7 +54,9 @@ Mount exactly one grammar root (`<Grammar>GrammarRoot`) around the whole app, wi
 imported once. Every overlay trigger renders inside it: `Dialog`, `AlertDialog`, `Drawer`, `Popover`,
 `DropdownMenu` and the field popovers portal into the nearest root (`owner: src/core/overlayScope.tsx`), so
 they keep the grammar's tokens, theme and forced-colours mapping; a trigger outside the root opens an unstyled
-overlay in `<body>`. Mount exactly one `Toaster` (or one `ToastStack`, the region of `stackToast`), inside the root; it renders in place with one polite and one
+overlay in `<body>`. `Dialog presentation="inline"` renders the dialog panel in place without a portal, and accepts
+`progress={0..1}` to scrub its inline backdrop dimming, opacity and entrance transform inside a positioned frame. Mount
+exactly one `Toaster` (or one `ToastStack`, the region of `stackToast`), inside the root; it renders in place with one polite and one
 assertive live region, so a second one duplicates every announcement. The root also owns client-side
 navigation: it takes the app router's `navigate` and `useHref` once and mounts the vendor `RouterProvider`, so every
 Grammar `href` (a `Link`, a `Button`, a `Page` breadcrumb, a `ListBox` or `Menu` item, a `DataTable` row) navigates inside the app without a reload; the app mounts no router provider of its own. This is
@@ -80,13 +82,18 @@ for caret-anchored suggestions while keeping editor focus; `SelectionToolbar` co
 selection-anchored formatting and inline URL prompts with roving arrow-key navigation. When given `anchor`
 coordinates, each portals into the nearest `.grammar-common-root` clamped inside the viewport.
 
+## ScrollStage
+
+`ScrollStage` (`core/frame/ScrollStage`, `common/components-scroll-stage.css`) is Common's pinned scroll-stage frame for stepped marketing storytelling: it sizes a vertical scroll runway from its discrete `steps` count (`--grammar-scroll-stage-step-height` and `--grammar-scroll-stage-tail-height`), pins `children` under the site header (`--grammar-scroll-stage-pin-top`), reports step transitions via `onStepChange` (or reflects a controlled `step`), and renders a vertical step-progress indicator (`role="img"`, `aria-label={label}`) on screens from `48rem` where the active dot reads `--accent` and inactive dots read `--border`. Under `prefers-reduced-motion: reduce`, the runway collapses to natural height, the frame unpins (`position: static`), progress dots are hidden, and `onReducedMotionChange` notifies callers so stage content renders its still layout.
+
 ## Fragment
 
-Fragment is the Grammar's one escape hatch: a region that renders no element, only its children (like React's Fragment), where the app
+Fragment is the Grammar's one escape hatch: a region that renders no element by default, only its children (like React's Fragment), where the app
 and its fans write any markup, any class name and use any library (a graph editor, an animation library) because no Grammar component fits.
-A region of the app's own plain elements and CSS (a sign-in brand art of absolutely positioned pieces) is the app's own `<div className="...">`
-inside `<Fragment reason="...">`: that div is the box, and it fills its host only when its own class says so. Fragment adds no paint, inset
-or radius, names its `reason` (for the lint and the inventory; with no element there is nothing to stamp), and is a last resort. The Grammar
+When an external region must fill its host slot (a grid cell, a flex row or a fixed-height preview frame), pass `box="fill"`: Fragment renders
+a plain border-box block (`inline-size: 100%; block-size: 100%; min-width: 0`) in Grammar's own `starci-grammar-common` layer, with no paint,
+inset or radius, so apps never open `@layer starci-grammar-common` in a fragment sheet. Without `box`, Fragment adds no element at all. It names
+its `reason` (for the lint and the inventory), and is a last resort. The Grammar
 lint reports nothing in its subtree, nor an import used only there; outside it every rule stays. The Grammar ships no graph component and
 imports no graph or animation library (its motion is the CSS transitions its tokens drive); an app uses such a library only inside Fragment,
 and every use is listed by the Fragment inventory.
@@ -126,6 +133,11 @@ same-file helper and constant exemption, `fragmentContext`) is Common's too (`@s
 leave a region alone, because Common is the base and the canon its consumer. Which modules are the Grammar and which names it owns (the family registry:
 `@starci/eslint-grammar-common/families`) is one list that the region detection, the stylelint Fragment-stylesheet law and the stylelint token vocabulary all read. The role's contract is
 [ui/components/fragment](../ui/components/fragment.md).
+
+## VisuallyHidden and overlayRootOf
+
+- **`VisuallyHidden`** (leaf, `src/core/leaf/VisuallyHidden/index.tsx`): renders screen-reader-only text (`children: string`, optional `as="span" | "div"`, `id`, `live`) clipped via `.starci-core-visually-hidden`. Apps use `<VisuallyHidden>` instead of writing `className="starci-core-visually-hidden"`.
+- **`overlayRootOf(el: Element | null): HTMLElement | null`** (DOM helper, `src/common/overlayRoot.ts`): finds the nearest `.grammar-common-root` ancestor around `el` (falling back to `el.ownerDocument.body`, or `null` when `el` is `null`), so app-managed portals (such as rich-text editor bubble menus or caret-anchored pickers) inherit family tokens and CSS without querying `.grammar-common-root` directly.
 
 ## Idioms
 
@@ -182,6 +194,7 @@ from all three is asked, not invented.
 | Timed showcase strip | `Tabs` (secondary underline) with `advance={{ every }}` (or per-item `progress` when an external player owns the clock); the active tab's progress line follows automatically and pauses on hover, focus, hidden document, `isPaused`, and reduced motion |
 | Data status of a region | Loading, forbidden, failed and empty (a signed-out viewer never reaches a region: the session gate redirects) render through the product's one status view in that region's place, inside the unchanged surface; the recipe belongs to [code/fe](../code/fe/README.md) |
 | Documentation or long-form reading page | `DocsFrame` with `children` as the article and optional `navigation` (contents rail) and `aside` (on-this-page outline); narrative copy beside a wider media or summary showcase uses `Grid kind="pair" relation="narrative-media"` |
+| Brand kit & example slots | Approved lockup and typography specimens use `SpecimenCard` (`kind="artwork"` with `artworkInk="dark" \| "light" \| "accent"` so the card chooses a high-contrast surface, or `kind="type"` with `glyph`, `sample`, `marks`); palette swatches painted from design tokens use `ColorSwatch` with `token="--*"` and optional `copiedLabel`; unfilled customer marks or story-card formats use `PlaceholderSlot` (`kind="mark"` or `kind="card"` with an explicit example `Badge`). |
 
 A grammar file lists only the shapes it composes differently.
 

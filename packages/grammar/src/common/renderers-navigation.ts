@@ -62,7 +62,7 @@ export { Image, renditionSrcSet, type AssetSlotProps, type ImageFacts, type Imag
 export { Illustration, type IllustrationCompact, type IllustrationProps, type IllustrationRatio } from "../core/leaf/Illustration/index.js"
 export { StaticsProvider, isStaticsKey, staticsUrl } from "../core/staticsScope.js"
 export { Link, type LinkKind, type LinkProps, type LinkVariant } from "../core/leaf/Link/index.js"
-export { ColorSwatch, type ColorSwatchProps } from "../core/leaf/ColorSwatch/index.js"
+export { ColorSwatch, type ColorSwatchLiteralProps, type ColorSwatchProps, type ColorSwatchToken, type ColorSwatchTokenProps } from "../core/leaf/ColorSwatch/index.js"
 export { Rating, type RatingProps } from "../core/branch/Rating/index.js"
 export { Video, pickVideoSource, playbackOf, type VideoLabels, type VideoPlayback, type VideoProps, type VideoRatio, type VideoSource, type VideoSourceType, type VideoStatus, type VideoSupport, type VideoTrack } from "../core/leaf/Video/index.js"
 
