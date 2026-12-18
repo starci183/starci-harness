@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Added `DocsFrame` frame component, `Grid` `narrative-media` pair relation, and `Link` coarse-pointer touch floor.
+
 ## 0.64.81 - 2026-12-18
 
 - Fixed the `IconTile` source comment: the corner is the round role (`--grammar-radius-round`), not the theme radius ramp. No rendering change; the `DNA-COMMON-ICON-TILE-ROUND` red over the `Graph/Step anatomy (rules 1-7)` stories was the DNA measure (the harness CLI), not a tile.
