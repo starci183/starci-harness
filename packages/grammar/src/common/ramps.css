@@ -266,6 +266,13 @@
         /* StickyStory: how far from the top the stage pins, and the height of the stage and of each step beside it. */
         --grammar-story-pin-top: 7rem;
         --grammar-story-height: 32.5rem;
+        /* ScrollStage: top offset below the site header, viewport height, runway height per step, tail buffer, default step count, and progress-dot size. */
+        --grammar-scroll-stage-pin-top: 3.5rem;
+        --grammar-scroll-stage-viewport: 100svh;
+        --grammar-scroll-stage-step-height: 75svh;
+        --grammar-scroll-stage-tail-height: 25svh;
+        --grammar-scroll-stage-steps: 2;
+        --grammar-scroll-stage-dot-size: 0.5rem;
 
         /* GEOMETRY of the parts: sizes, measures and layers that have no HeroUI token. Spacing is in styles.css. */
         --starci-core-control-min-size: 2.5rem;
@@ -446,6 +453,7 @@
             --grammar-type-display-figure-line: 4.75rem;
             --grammar-type-lead-size: 1.125rem;
             --grammar-type-lead-line: 1.75rem;
+            --grammar-scroll-stage-pin-top: 4rem;
         }
     }
 }

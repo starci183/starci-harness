@@ -313,9 +313,9 @@ content, empty states and actions remain inside their day regions. `Calendar` re
 
 ### Marketing motion
 
-Four pieces give a public page its movement, over one set of ramps: `Reveal`, `Marquee`, `CountUp` and `StickyStory`. The ramps are Common's
+Five pieces give a public page its movement, over one set of ramps: `Reveal`, `Marquee`, `CountUp`, `StickyStory` and `ScrollStage`. The ramps are Common's
 (`--grammar-motion-ease-out`, `-ease-in-out`, `-duration-base`, `-duration-reveal`, `-duration-count`, `-stagger`, `-distance-reveal`, `-distance-step`,
-`--grammar-loop-marquee`, `-compact`, `--grammar-story-pin-top`, `-height`); a family overrides a step on its own root (Offset Pop settles a rise with a small overshoot and
+`--grammar-loop-marquee`, `-compact`, `--grammar-story-pin-top`, `-height`, `--grammar-scroll-stage-pin-top`, `-viewport`, `-step-height`, `-tail-height`, `-dot-size`); a family overrides a step on its own root (Offset Pop settles a rise with a small overshoot and
 reaches further), and no piece, and no app, writes a duration or a distance of its own. Every piece draws its static, complete content first and adds movement only under
 `prefers-reduced-motion: no-preference`, so reduced motion, a failed script and a browser without scroll timelines all land on the same complete content.
 
@@ -324,7 +324,7 @@ browser has it, otherwise by a small observer that marks only a region that star
 and while focus is inside; it draws its content twice and the repeat is `aria-hidden` and `inert`; under reduced motion it is one wrapped run. `CountUp` (`value`, `locale`,
 `format`, `prefix`, `suffix`) counts to its value the first time it is seen; the final value is the text from the server's first byte, the moving figure is `aria-hidden` while it
 runs, and under reduced motion it never counts. `StickyStory` (`label`, `steps` of `id`, `content` and `panel`, `stage`) pins a stage on a wide screen and shows the panel of the step
-in the middle of the viewport; on a phone and under reduced motion there is no stage and each step shows its own panel below its text. The picture-led marketing card is not a fifth
+in the middle of the viewport; on a phone and under reduced motion there is no stage and each step shows its own panel below its text. `ScrollStage` (`steps`, `label`, optional controlled `step`, `onStepChange`, `onReducedMotionChange`, `children`) is a `frame` that pins a viewport-height stage under the site header across a discrete scroll runway, reporting the active step and drawing a vertical step-progress indicator on wide screens (`--accent` on the active dot, `--border` on inactive dots) while collapsing to an unpinned static flow under reduced motion. The picture-led marketing card is not a sixth
 piece: it is a `SurfaceCard kind="tile"` with `poster.bleed`.
 
 ### EntryFrame
