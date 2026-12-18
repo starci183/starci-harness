@@ -1,6 +1,6 @@
 // `starci lane batch` (core/lane/batch.ts): refused while devSync.laneBatch.enabled is not true; on temp git repositories, a batch of three ready lanes
 // with one bad lane lands the two good ones on dev with one merge commit each and one version step, and reports the bad one; and `lane gate` never
-// reaches the batch code; when dev moves while a batch gates, the batch is rebuilt on it (a conflict names the lane). Built with the CLI, run by `npm test`.
+// reaches the batch code; when dev moves while a batch gates, the batch is rebuilt on it (a conflicting lane is dropped and named; the rest land). Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -285,12 +285,12 @@ void test("dev moves while the batch gates (taking the batch's version) and agai
     assert.equal(existsSync(landPaths(dir).devLock), false)
 })
 
-void test("dev moves while the batch gates with a change that conflicts with one lane: the green batch is not landed and the refusal names the lane", async (t) => {
+void test("dev moves while the batch gates with a change that conflicts with every lane: the green batch is not landed and the refusal names each lane", async (t) => {
     const { origin, main, dir, start, ordered, land } = await readyLanes(t, { a: { "a.txt": "a\n" }, b: { "b.txt": "b\n" } })
     let moved: string | undefined
     const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
         gate: () => {
-            moved ??= moveDev(main, { "a.txt": "dev's own a\n" }, "dev moved with a conflicting a.txt")
+            moved ??= moveDev(main, { "a.txt": "dev's own a\n", "b.txt": "dev's own b\n" }, "dev moved with a conflicting a.txt and b.txt")
             return Promise.resolve({ verdict: "green", detail: "green" })
         },
         land,
@@ -299,10 +299,65 @@ void test("dev moves while the batch gates with a change that conflicts with one
     assert.deepEqual(data.lanes.map((lane) => `${lane.lane} ${lane.outcome}`), ["a not-landed", "b not-landed"])
     for (const lane of data.lanes) {
         assert.match(lane.detail ?? "", /^LANE_LAND_CONFLICT: /u)
-        assert.match(lane.detail ?? "", /lane a \(conflicts in a\.txt\)/u, "the refusal names the lane and its file")
+        assert.match(lane.detail ?? "", /lane a \(conflicts in a\.txt\); lane b \(conflicts in b\.txt\)/u, "the refusal names each lane and its file")
         assert.match(lane.detail ?? "", /was green but nothing landed/u, "the green verdict is said, never dropped in silence")
     }
     assert.equal(gitIn(origin, "rev-parse", "dev"), moved, "nothing landed")
     assert.equal(existsSync(join(landPaths(dir).status, "a.json")), false)
+    assert.equal(existsSync(landPaths(dir).devLock), false)
+})
+
+void test("dev moves while the batch gates with a change that conflicts with one lane of three: that lane is dropped and reported LANE_LAND_CONFLICT with its file, the other two land on the new dev with their trailers and one version step", async (t) => {
+    const changelog = (bullet: string): string => `# Changelog\n\n## 1.0.1\n\n- ${bullet}\n\n## 1.0.0\n\n- first\n`
+    const { origin, main, dir, start, ordered, log, land } = await readyLanes(t, {
+        a: { "a.txt": "a\n", "packages/x/package.json": manifest("1.0.1"), "packages/x/CHANGELOG.md": changelog("lane a") },
+        b: { "b.txt": "b\n" },
+        c: { "c.txt": "c\n", "packages/x/package.json": manifest("1.0.1"), "packages/x/CHANGELOG.md": changelog("lane c") },
+    })
+    let moved: string | undefined
+    const rechecks: string[] = []
+    const data = await runLaneBatch({ main, dir, into: "dev", base: start, name: "batch-1", lanes: ordered, profile: "app", push: true, land: true, keep: true, settings, skipped: [], say: () => undefined }, {
+        gate: () => {
+            moved ??= moveDev(main, { "b.txt": "dev's own b\n" }, "dev moved with a conflicting b.txt")
+            return Promise.resolve({ verdict: "green", detail: "green" })
+        },
+        land: {
+            ...land,
+            recheck: (root) => {
+                rechecks.push(gitIn(root, "rev-parse", "HEAD"))
+                return Promise.resolve(undefined)
+            },
+        },
+        cleanup: () => Promise.resolve({ removed: false, line: "kept: --keep given" }),
+    })
+    assert.deepEqual(data.lanes.map((lane) => `${lane.lane} ${lane.outcome}`), ["a landed", "b conflict", "c landed"])
+    const b = data.lanes.find((lane) => lane.lane === "b")
+    assert.match(b?.detail ?? "", /^LANE_LAND_CONFLICT: /u)
+    assert.match(b?.detail ?? "", /lane b \(conflicts in b\.txt\)/u, "the report names the lane and its file")
+    assert.deepEqual(b?.files, ["b.txt"])
+    assert.equal(rechecks.length, 1, "the rebuilt tree gets the fast re-check of a lane landing")
+    assert.deepEqual(log, ["sync devcheckout", "watch a,c"])
+    const dev = gitIn(origin, "rev-parse", "dev")
+    assert.equal(rechecks[0], dev, "the re-checked tree is the one pushed")
+    const merges = gitIn(origin, "rev-list", "--merges", "--reverse", `${moved ?? ""}..dev`).split("\n").filter((sha) => sha !== "")
+    assert.equal(merges.length, 2, "one merge commit per landed lane")
+    assert.equal(gitIn(origin, "rev-parse", `${merges[0] ?? ""}^1`), moved, "the first lane merge sits directly on the new dev")
+    for (const name of ["a", "c"]) {
+        const lane = ordered.find((each) => each.lane === name)
+        const own = merges.find((sha) => gitIn(origin, "rev-parse", `${sha}^2`) === lane?.head)
+        assert.ok(own !== undefined, `lane ${name} has its own merge commit`)
+        assert.match(gitIn(origin, "log", "-1", "--format=%B", own), new RegExp(`Landed-lane: ${name} [0-9a-f]{40}`, "u"))
+        const status = JSON.parse(readFileSync(join(landPaths(dir).status, `${name}.json`), "utf8")) as { state: string; sha: string }
+        assert.deepEqual([status.state, status.sha], ["landed", own])
+    }
+    assert.equal(captureGitSync(["merge-base", "--is-ancestor", ordered[1]?.head ?? "", dev], origin).exitCode, 1, "lane b is not on dev")
+    assert.equal(gitIn(origin, "show", "dev:b.txt"), "dev's own b", "dev keeps its own b.txt")
+    assert.equal(existsSync(join(landPaths(dir).status, "b.json")), false)
+    assert.equal((JSON.parse(gitIn(origin, "show", "dev:packages/x/package.json")) as { version: string }).version, "1.0.1", "the version step happens once: one step above dev, not one per rebuild or per lane")
+    const notes = gitIn(origin, "show", "dev:packages/x/CHANGELOG.md")
+    assert.equal(notes.match(/^## 1\.0\.1$/gmu)?.length, 1, `one section for the batch version:\n${notes}`)
+    assert.equal(/^## 1\.0\.2$/mu.test(notes), false, "no second step")
+    assert.ok(notes.includes("- lane a") && notes.includes("- lane c"), "both landed lanes' entries kept")
+    assert.deepEqual(data.bumps, [{ branch: "batch-1", bumps: [{ dir: "packages/x", name: "@t/x", from: "1.0.0", to: "1.0.1", merged: "1.0.1" }] }])
     assert.equal(existsSync(landPaths(dir).devLock), false)
 })
