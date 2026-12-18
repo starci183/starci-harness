@@ -1,11 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
-import { Matrix, State, placeholderImage } from './fixtures.js';
+import { Matrix, State } from './fixtures.js';
 
 /**
  * Loading parity stories for data & surface components from A18-STORY-06:
- * Accordion, Disclosure, Expandable, CodeBlock, MarkdownArticle, MediaFrame,
- * ApprovalCard, ConflictCard, NoteList, WorkbenchSlot.
+ * Accordion, Disclosure, Expandable, CodeBlock, ApprovalCard, ConflictCard.
  * Renders in Core & Offset Pop, light & dark via Storybook toolbar.
  */
 const meta: Meta = { title: 'States/Loading Gaps — Data & Surfaces', parameters: { layout: 'padded' } };
@@ -37,18 +36,6 @@ const formLabels: G.SchemaFormLabels = {
   uploadPrompt: 'Chọn tệp đính kèm',
   empty: 'Chưa có dữ liệu',
 };
-
-const sampleNotes: readonly G.NoteRowData[] = [
-  {
-    id: 'n1',
-    kind: 'Quy tắc',
-    source: 'Hội thoại thiết lập, 14 Th12',
-    text: 'Ưu đãi khách quay lại tối đa 10%, mức cao hơn cần quản lý duyệt.',
-    scope: { label: 'Toàn chi nhánh' },
-    usage: { label: '12 lượt áp dụng' },
-    edit: { label: 'Sửa', press: () => undefined },
-  },
-];
 
 const sampleCode = `export const verifyWebhook = (payload: string, signature: string): boolean => {\n  return timingSafeEqual(sign(payload), signature)\n}`;
 
@@ -93,31 +80,13 @@ export const DisclosureAccordionExpandable: Story = {
   ),
 };
 
-export const CodeMarkdownAndMediaFrame: Story = {
+export const CodeBlockLoading: Story = {
   render: () => (
     <Matrix maxWidth={720}>
       <State label="CodeBlock — ready vs loading" direction="column">
         <G.Stack gap="row">
           <G.CodeBlock code={sampleCode} language="ts" path="src/webhook/verify.ts" />
           <G.CodeBlock code={sampleCode} language="ts" path="src/webhook/verify.ts" isLoading />
-        </G.Stack>
-      </State>
-      <State label="MarkdownArticle & MediaFrame — ready vs region loading" direction="column">
-        <G.Stack gap="row">
-          <G.MarkdownArticle ariaLabel="Hướng dẫn nhanh">
-            <h2>Quy trình kiểm tra trước khi phát hành</h2>
-            <p>Xác nhận toàn bộ biến môi trường và khoá chữ ký webhook đã được cập nhật.</p>
-          </G.MarkdownArticle>
-          <G.SurfaceCard isLoading>
-            <G.MarkdownArticle ariaLabel="Hướng dẫn nhanh">
-              <h2>Quy trình kiểm tra trước khi phát hành</h2>
-              <p>Xác nhận toàn bộ biến môi trường và khoá chữ ký webhook đã được cập nhật.</p>
-            </G.MarkdownArticle>
-          </G.SurfaceCard>
-          <G.MediaFrame aspect="landscape" fit="cover" caption="Ảnh xem trước chiến dịch tháng 12" media={<G.Image src={placeholderImage('Campaign')} alt="Ảnh xem trước chiến dịch" ratio="16:9" fit="cover" />} />
-          <G.SurfaceCard isLoading>
-            <G.MediaFrame aspect="landscape" fit="cover" caption="Ảnh xem trước chiến dịch tháng 12" media={<G.Image src={placeholderImage('Campaign')} alt="Ảnh xem trước chiến dịch" ratio="16:9" fit="cover" />} />
-          </G.SurfaceCard>
         </G.Stack>
       </State>
     </Matrix>
@@ -169,18 +138,6 @@ export const AgentSurfacesLoading: Story = {
             choices={[{ label: 'Giữ quy tắc cũ', press: () => undefined }, { label: 'Áp dụng quy tắc mới', press: () => undefined }]}
             isLoading
           />
-        </G.Stack>
-      </State>
-      <State label="NoteList & WorkbenchSlot — ready vs loading" direction="column">
-        <G.Stack gap="row">
-          <G.NoteList label="Ghi chú vận hành" notes={sampleNotes} columns={{ note: 'Nội dung', scope: 'Phạm vi', usage: 'Sử dụng' }} empty={<G.EmptyNotice message="Chưa có ghi chú" />} />
-          <G.NoteList label="Ghi chú vận hành" notes={sampleNotes} columns={{ note: 'Nội dung', scope: 'Phạm vi', usage: 'Sử dụng' }} empty={<G.EmptyNotice message="Chưa có ghi chú" />} isLoading />
-          <G.WorkbenchSlot label="Bàn làm việc trợ lý" empty={{ title: 'Chưa có màn hình chuyên biệt', description: 'Trợ lý vẫn đang xử lý hàng đợi tự động.' }}>
-            <G.Text>Đang theo dõi 14 yêu cầu mở.</G.Text>
-          </G.WorkbenchSlot>
-          <G.WorkbenchSlot label="Bàn làm việc trợ lý" empty={{ title: 'Chưa có màn hình chuyên biệt', description: 'Trợ lý vẫn đang xử lý hàng đợi tự động.' }} isLoading>
-            <G.Text>Đang theo dõi 14 yêu cầu mở.</G.Text>
-          </G.WorkbenchSlot>
         </G.Stack>
       </State>
     </Matrix>

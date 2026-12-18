@@ -4,7 +4,7 @@ import { Matrix, State } from './fixtures.js';
 
 /**
  * Loading parity stories for controls & feedback components from A18-STORY-06:
- * AvatarGroup, GradedChoice, MessageStatus, PressableField, ProgressCircle, Rating, RelativeTime, Slider.
+ * AvatarGroup, GradedChoice, MessageStatus, PressableField, Rating, RelativeTime, Slider.
  * Renders in Core & Offset Pop, light & dark via Storybook toolbar.
  */
 const meta: Meta = { title: 'States/Loading Gaps — Controls & Feedback', parameters: { layout: 'padded' } };
@@ -51,22 +51,20 @@ export const ControlsDirectLoading: Story = {
 export const FeedbackAndMarksRegionLoading: Story = {
   render: () => (
     <Matrix maxWidth={680}>
-      <State label="AvatarGroup, ProgressCircle, RelativeTime, MessageStatus — ready" direction="column">
+      <State label="AvatarGroup, RelativeTime, MessageStatus — ready" direction="column">
         <G.Stack gap="row">
           <G.Cluster gap="row">
             <G.AvatarGroup label="Thành viên ca trực" items={members} max={3} overflowLabel={(count) => `+${String(count)} thành viên`} />
-            <G.ProgressCircle label="Tiến độ đồng bộ" value={72} />
             <G.RelativeTime dateTime="2026-12-18T06:00:00Z" locale="vi" />
           </G.Cluster>
           <G.MessageBubble side="outgoing" meta="09:15" body="Đã xác nhận lịch hẹn lúc 14:00 chiều nay." footer={<G.MessageStatus kind="receipt" state="seen" label="Đã xem" />} />
         </G.Stack>
       </State>
-      <State label="AvatarGroup, ProgressCircle, RelativeTime, MessageStatus — region loading" direction="column">
+      <State label="AvatarGroup, RelativeTime, MessageStatus — region loading" direction="column">
         <G.SurfaceCard isLoading>
           <G.Stack gap="row">
             <G.Cluster gap="row">
               <G.AvatarGroup label="Thành viên ca trực" items={members} max={3} overflowLabel={(count) => `+${String(count)} thành viên`} />
-              <G.ProgressCircle label="Tiến độ đồng bộ" value={72} />
               <G.RelativeTime dateTime="2026-12-18T06:00:00Z" locale="vi" />
             </G.Cluster>
             <G.MessageBubble side="outgoing" meta="09:15" body="Đã xác nhận lịch hẹn lúc 14:00 chiều nay." footer={<G.MessageStatus kind="receipt" state="seen" label="Đã xem" />} />

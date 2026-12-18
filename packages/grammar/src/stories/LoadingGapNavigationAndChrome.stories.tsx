@@ -4,7 +4,7 @@ import { Matrix, State } from './fixtures.js';
 
 /**
  * Loading parity stories for navigation & chrome components from A18-STORY-06:
- * Board, Drawer, PageIntro, PageToolbar, Pagination, TableOfContents, Tabs, IdentityLockup.
+ * Board, Drawer, PageToolbar, Pagination, TableOfContents, Tabs, IdentityLockup.
  * Renders in Core & Offset Pop, light & dark via Storybook toolbar.
  */
 const meta: Meta = { title: 'States/Loading Gaps — Navigation & Chrome', parameters: { layout: 'padded' } };
@@ -71,23 +71,6 @@ export const BoardAndDrawerLoading: Story = {
 export const PageChromeLoading: Story = {
   render: () => (
     <Matrix maxWidth={760}>
-      <State label="PageIntro — ready vs loading" direction="column">
-        <G.Stack gap="row">
-          <G.PageIntro
-            title="Trung tâm vận hành Quận 3"
-            headingLevel={2}
-            lines={[{ id: 'hours', text: 'Giờ hoạt động: 08:00 – 21:00 hằng ngày' }]}
-            description="Quản lý lịch hẹn, phân công nhân sự và phê duyệt yêu cầu từ khách hàng."
-          />
-          <G.PageIntro
-            title="Trung tâm vận hành Quận 3"
-            headingLevel={2}
-            lines={[{ id: 'hours', text: 'Giờ hoạt động: 08:00 – 21:00 hằng ngày' }]}
-            description="Quản lý lịch hẹn, phân công nhân sự và phê duyệt yêu cầu từ khách hàng."
-            isLoading
-          />
-        </G.Stack>
-      </State>
       <State label="PageToolbar — ready vs loading" direction="column">
         <G.Stack gap="row">
           <G.PageToolbar
