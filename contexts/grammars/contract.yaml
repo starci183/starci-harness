@@ -167,10 +167,10 @@ roles:
     ui: ui/components/specimen-card.md
     renderers: [SpecimenCard]
     vendorParity: []
-    slots: ["kind='artwork': artwork (named ReactNode slot), label, ground ('canvas' | 'subtle' | 'tinted'), caption", "kind='type': glyph, sample, marks, label"]
+    slots: ["kind='artwork': artwork (named ReactNode slot), label, artworkInk ('dark' | 'light' | 'accent'), caption", "kind='type': glyph, sample, marks, label"]
     variants:
       kind: { values: [artwork, type], chosenBy: app from whether the specimen shows a brand lockup or a typeface sample }
-      ground: { values: [canvas, subtle, tinted], default: canvas, chosenBy: app from the approved surface role for an artwork specimen }
+      artworkInk: { values: [dark, light, accent], default: dark, chosenBy: app from the ink the artwork is drawn in; SpecimenCard selects a high-contrast surface automatically }
     sizes: fills its grid cell
     states: [ready, loading with inert skeleton]
     grammarMayChange: [card border and radius through the family card edge tokens]

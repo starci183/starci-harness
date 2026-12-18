@@ -5,17 +5,17 @@ import { withRegionLoading } from "../../regionScope.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import type { NoChildren } from "../../tier.js"
 
-/** Semantic surface role under an artwork specimen: default canvas, subtle secondary ground, or accent-tinted ground. */
-export type SpecimenGround = "canvas" | "subtle" | "tinted"
+/** Fact about the artwork itself: which ink the artwork is drawn in, so SpecimenCard selects a high-contrast surface. */
+export type SpecimenArtworkInk = "dark" | "light" | "accent"
 
 export type SpecimenCardArtworkProps = NoChildren & {
     readonly kind: "artwork"
-    /** The approved brand lockup or artwork element displayed on the specimen ground. */
+    /** The approved brand lockup or artwork element displayed on the specimen surface. */
     readonly artwork: ReactNode
-    /** Accessible name of the specimen (e.g. "Primary lockup on canvas"). */
+    /** Accessible name of the specimen (e.g. "Primary dark lockup"). */
     readonly label: string
-    /** Semantic surface role the artwork is shown on (`"canvas"` default). */
-    readonly ground?: SpecimenGround
+    /** Which ink the artwork is drawn in (`"dark"` default); SpecimenCard chooses a high-contrast surface automatically. */
+    readonly artworkInk?: SpecimenArtworkInk
     /** Optional short caption shown beneath the artwork. */
     readonly caption?: string
     readonly isLoading?: boolean
@@ -58,12 +58,12 @@ const SpecimenCardInner = (props: SpecimenCardProps) => {
     }
 
     if (props.kind === "artwork") {
-        const ground = props.ground ?? "canvas"
+        const artworkInk = props.artworkInk ?? "dark"
         return (
             <figure
                 className="starci-core-specimen-card"
                 data-component="SpecimenCard"
-                data-grammar-specimen-ground={ground}
+                data-grammar-specimen-ink={artworkInk}
                 data-grammar-specimen-kind="artwork"
                 data-tier="composite"
                 aria-label={props.label}

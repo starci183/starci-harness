@@ -5,7 +5,7 @@ import * as G from '../common/index.js';
  * SPECIMEN CARD, PLACEHOLDER SLOT & TOKEN COLOR SWATCH (A19-25).
  * Drawn in both families (Core and Offset Pop through the Family toolbar) and both light and dark modes,
  * with real Vietnamese and English copy:
- * - `SpecimenCard` (`kind="artwork"` on `canvas`, `subtle`, and `tinted` grounds; `kind="type"` with Vietnamese diacritics);
+ * - `SpecimenCard` (`kind="artwork"` with `artworkInk="dark" | "light" | "accent"`; `kind="type"` with Vietnamese diacritics);
  * - `PlaceholderSlot` (`kind="mark"` dashed logo frames; `kind="card"` dashed story-card formats tagged as examples);
  * - `ColorSwatch` (registered CSS design token mode with copy-on-press feedback, alongside the existing literal color mode).
  */
@@ -19,30 +19,30 @@ const Frame = ({ children }: { readonly children: React.ReactNode }) => (
   </div>
 );
 
-/** Artwork specimens on canvas, subtle, and tinted grounds, plus a Vietnamese typography specimen. */
+/** Artwork specimens drawn in dark, light, and accent inks, plus a Vietnamese typography specimen. */
 export const SpecimenCards: Story = {
   render: () => (
     <Frame>
       <G.Grid kind="cards" columns={3} gap="card">
         <G.SpecimenCard
           kind="artwork"
-          ground="canvas"
-          label="Primary wordmark on canvas ground"
-          caption="Canvas ground — primary brand lockup"
+          artworkInk="dark"
+          label="Primary dark-ink wordmark"
+          caption="Dark-ink lockup — automatic light canvas"
           artwork={<G.Text role="title.page">NIVO OS</G.Text>}
         />
         <G.SpecimenCard
           kind="artwork"
-          ground="subtle"
-          label="Product lockup on subtle surface"
-          caption="Subtle ground — secondary surface"
+          artworkInk="light"
+          label="Light-ink inverted lockup"
+          caption="Light-ink lockup — automatic high-contrast surface"
           artwork={<G.Text role="title.page">NIVO</G.Text>}
         />
         <G.SpecimenCard
           kind="artwork"
-          ground="tinted"
-          label="Compact mark on accent-tinted ground"
-          caption="Tinted ground — accent soft"
+          artworkInk="accent"
+          label="Accent-ink compact mark"
+          caption="Accent-ink mark — automatic soft accent surface"
           artwork={<G.Text role="title.page">N</G.Text>}
         />
       </G.Grid>

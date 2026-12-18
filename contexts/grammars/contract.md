@@ -369,9 +369,10 @@ under the inert skeleton.
 ### SpecimenCard
 
 `SpecimenCard` displays either a brand artwork lockup (`kind="artwork"`, with an `artwork` slot, required `label`,
-optional `caption`, and semantic `ground`: `"canvas"`, `"subtle"`, or `"tinted"`) or a typography specimen
-(`kind="type"`, with display `glyph`, real-language `sample`, and optional `marks`). It is a `composite` (`NoChildren`)
-that takes no `className`, `style`, or colour props, and honours region loading with an inert skeleton.
+optional `caption`, and `artworkInk`: `"dark"`, `"light"`, or `"accent"` stating the artwork's ink so `SpecimenCard`
+selects a high-contrast surface automatically) or a typography specimen (`kind="type"`, with display `glyph`,
+real-language `sample`, and optional `marks`). It is a `composite` (`NoChildren`) that takes no `className`, `style`,
+or look props, and honours region loading with an inert skeleton.
 
 ### PlaceholderSlot
 

@@ -71,8 +71,8 @@
     }
 
     /*
-     * SpecimenCard: displays a brand artwork lockup on its approved semantic ground (canvas, subtle, tinted)
-     * or a typography specimen with display glyph, sample sentence and diacritic marks.
+     * SpecimenCard: displays a brand artwork lockup on a high-contrast surface chosen from the artwork's ink
+     * (dark, light, accent) or a typography specimen with display glyph, sample sentence and diacritic marks.
      */
     .starci-core-specimen-card {
         display: flex;
@@ -88,15 +88,17 @@
         color: var(--foreground);
     }
 
-    .starci-core-specimen-card[data-grammar-specimen-ground="canvas"] {
+    .starci-core-specimen-card[data-grammar-specimen-ink="dark"] {
         background: var(--background);
+        color: var(--foreground);
     }
 
-    .starci-core-specimen-card[data-grammar-specimen-ground="subtle"] {
-        background: var(--surface-secondary);
+    .starci-core-specimen-card[data-grammar-specimen-ink="light"] {
+        background: var(--foreground);
+        color: var(--background);
     }
 
-    .starci-core-specimen-card[data-grammar-specimen-ground="tinted"] {
+    .starci-core-specimen-card[data-grammar-specimen-ink="accent"] {
         background: var(--accent-soft);
         color: var(--accent-soft-foreground);
     }
