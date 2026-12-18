@@ -1,5 +1,5 @@
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline"
-import { Alert, FencedCodeBlock, Section, Text } from "@starci/grammar/core"
+import { Alert, CodeBlock, Section, Text } from "@starci/grammar/core"
 import type { DataSlot, SlotLabels } from "../../../modules/types"
 import { SlotView } from "../../composites/SlotView"
 
@@ -42,7 +42,7 @@ export const FlowCheckBlockBase = (props: FlowCheckBlockBaseProps) => {
                             {labels.noLanes}
                         </Text>
                     ) : (
-                        <FencedCodeBlock label={labels.code} code={check.flow.join("\n")} />
+                        <CodeBlock label={labels.code} code={check.flow.join("\n")} />
                     )
                 const head = {
                     title: labels.title,
