@@ -31,6 +31,7 @@
 @import "./components-spacing.css";
 @import "./entry-frame.css";
 @import "./components-site-header.css";
+@import "./components-docs-frame.css";
 @import "./components-mobile.css";
 
 @layer starci-grammar-common {
@@ -5910,6 +5911,14 @@
     @container grammar-relations (min-width: 33.5rem) {
         .starci-core-grid-relations[data-grammar-grid-kind="pair"] > .starci-core-grid-regions {
             grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    /* Narrative copy beside a wider media, demo or summary frame (A19-21): 5/7 tracks from 48rem. */
+    @container grammar-relations (min-width: 48rem) {
+        .starci-core-grid-relations[data-grammar-grid-kind="pair"][data-grammar-grid-relation="narrative-media"] > .starci-core-grid-regions {
+            grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+            align-items: center;
         }
     }
 
