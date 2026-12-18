@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.12.8 - 2026-12-18
+
+- Fixed (h-jest-preset-esm-k8s): back-end unit suites that import `@starci/kubernetes` or `@starci/swarm` (0.2.1) no longer fail with "Unexpected token 'export'". The ESM-only list gained `@starci/kubernetes`, `@starci/swarm`, `@kubernetes/client-node`, `openid-client` and `oauth4webapi`.
+- Added: every installed `@starci/*` package that declares `"type": "module"` is compiled to CommonJS too, found from its package.json under `node_modules/@starci` from the back end's folder upward, so a new ESM-only package of ours needs no list entry; the explicit list stays for third-party packages. Specs: a fixture unit suite that imports the ESM-only dependencies, and a check that every ESM-only back-end `@starci` package pinned in contexts/stack/pins.yaml is transformable.
+
 ## 2.12.7 - 2026-12-16
 
 - Compile `@starci/bus` and `nats` as ESM-only dependencies in the Jest preset transform.

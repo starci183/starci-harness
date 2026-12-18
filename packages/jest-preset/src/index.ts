@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { dirname, extname, join, resolve } from "node:path"
 import type { Config } from "jest"
 
@@ -154,17 +154,72 @@ function transform(tsconfig: string | Record<string, unknown>): Record<string, [
  * files are compiled to CommonJS like the repository's own (ts-jest with `allowJs`) instead of being skipped as node_modules.
  * `jose` is the Supabase access-token verifier of a back end (be.integrations.supabase), so a spec that imports its guard must load it. `@starci/ai-router`
  * is the AI pool module, `@starci/auth` the sign-in a back end composes in its passport or keycloak integration, `@starci/object-storage` the storage module it registers in its AppModule, `@starci/mail` the mailer of its mail integration, `@starci/bus` and `nats` the event-bus runtime it composes, `@starci/nest-kit` the module
- * definition of every module, `@starci/common` the coded error base every package error and every capability error derives from and `@starci/seed` the data standard's ports and git driver, so a spec that builds the AppModule or throws an error must load them.
+ * definition of every module, `@starci/common` the coded error base every package error and every capability error derives from and `@starci/seed` the data standard's ports and git driver, so a spec that builds the AppModule or throws an error must load them. `@starci/kubernetes` and `@starci/swarm` with their `@kubernetes/client-node`, `openid-client` and `oauth4webapi` are the cluster clients a back end's unit specs import.
+ * A new `@starci/*` package needs no entry here: `discoveredStarciEsmPackages` adds each installed one that declares `"type": "module"`.
  */
-const ESM_ONLY_DEPENDENCIES = Object.freeze(["jose", "nats", String.raw`@starci[\\/]ai-router`, String.raw`@starci[\\/]auth`, String.raw`@starci[\\/]object-storage`, String.raw`@starci[\\/]mail`, String.raw`@starci[\\/]bus`, String.raw`@starci[\\/]nest-kit`, String.raw`@starci[\\/]common`, String.raw`@starci[\\/]seed`])
-const ESM_DEPENDENCY_TRANSFORM = String.raw`^.+[\\/]node_modules[\\/](?:${ESM_ONLY_DEPENDENCIES.join("|")})[\\/].+\.js$`
+const ESM_ONLY_DEPENDENCIES = Object.freeze([
+  "jose",
+  "nats",
+  "openid-client",
+  "oauth4webapi",
+  String.raw`@kubernetes[\\/]client-node`,
+  String.raw`@starci[\\/]ai-router`,
+  String.raw`@starci[\\/]auth`,
+  String.raw`@starci[\\/]object-storage`,
+  String.raw`@starci[\\/]mail`,
+  String.raw`@starci[\\/]bus`,
+  String.raw`@starci[\\/]nest-kit`,
+  String.raw`@starci[\\/]common`,
+  String.raw`@starci[\\/]seed`,
+  String.raw`@starci[\\/]kubernetes`,
+  String.raw`@starci[\\/]swarm`,
+])
+
+/** A package folder name that is safe to write into a pattern as it is. */
+const PLAIN_PACKAGE_NAME = /^[a-z0-9][a-z0-9_-]*$/
+
+/** Whether the package.json at `file` declares `"type": "module"`: an unreadable or malformed file is no ESM package. */
+function declaresModuleType(file: string): boolean {
+  try {
+    return (JSON.parse(readFileSync(file, "utf8")) as { type?: unknown }).type === "module"
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The `@starci/*` packages installed for `root` that ship ESM only, read from their own package.json (`"type": "module"`) in every `node_modules/@starci`
+ * from `root` up to the filesystem root, so a new package of ours is transformable the day it is installed without a hand-kept entry. Sorted, so the same tree
+ * gives the same patterns. The list above stays the source for third-party packages, which declare nothing a preset can trust the same way.
+ */
+function discoveredStarciEsmPackages(root: string): string[] {
+  const found = new Set<string>()
+  for (let dir = resolve(root); ; dir = dirname(dir)) {
+    const scope = join(dir, "node_modules", "@starci")
+    if (existsSync(scope)) {
+      for (const entry of readdirSync(scope)) {
+        if (PLAIN_PACKAGE_NAME.test(entry) && declaresModuleType(join(scope, entry, "package.json"))) found.add(String.raw`@starci[\\/]${entry}`)
+      }
+    }
+    if (dirname(dir) === dir) break
+  }
+  return [...found].sort()
+}
+
+/** The pattern alternatives of every dependency compiled to CommonJS for `root`: the explicit list and the `@starci/*` packages that declare themselves ESM. */
+function esmOnlyDependencies(root: string): string[] {
+  return [...new Set([...ESM_ONLY_DEPENDENCIES, ...discoveredStarciEsmPackages(root)])]
+}
 
 function esmDependencyTransform(): Record<string, [string, Record<string, unknown>]> {
-  return { [ESM_DEPENDENCY_TRANSFORM]: ["ts-jest", { tsconfig: { allowJs: true, module: "commonjs", target: "es2022", esModuleInterop: true }, diagnostics: false }] }
+  const pattern = String.raw`^.+[\\/]node_modules[\\/](?:${esmOnlyDependencies(process.cwd()).join("|")})[\\/].+\.js$`
+  return { [pattern]: ["ts-jest", { tsconfig: { allowJs: true, module: "commonjs", target: "es2022", esModuleInterop: true }, diagnostics: false }] }
 }
 
 /** node_modules stay untransformed except the ESM-only dependencies above. */
-const TRANSFORM_IGNORE_PATTERNS = Object.freeze([String.raw`[\\/]node_modules[\\/](?!(?:${ESM_ONLY_DEPENDENCIES.join("|")})[\\/])`])
+function transformIgnorePatterns(root: string): string[] {
+  return [String.raw`[\\/]node_modules[\\/](?!(?:${esmOnlyDependencies(root).join("|")})[\\/])`]
+}
 
 /** The unit project transpiles each file independently; helpers stay in tslib, source maps distinguish generated metadata, and type checks run separately. */
 const UNIT_COMPILER_OPTIONS = Object.freeze({ isolatedModules: true, importHelpers: true, sourceMap: true })
@@ -403,7 +458,7 @@ function starciJestConfig(options: StarciJestOptions): StarciJestConfig {
     rootDir: ".",
     roots: ["<rootDir>/src", "<rootDir>/apps"],
     moduleNameMapper: { ...MODULE_NAME_MAPPER },
-    transformIgnorePatterns: [...TRANSFORM_IGNORE_PATTERNS],
+    transformIgnorePatterns: transformIgnorePatterns(root),
   }
   const suite = (displayName: string, suffix: string, runner?: string): StarciJestProject => ({
     ...shared,
