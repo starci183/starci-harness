@@ -100,7 +100,7 @@ pins:
     source: packages/eslint-grammar-offset-pop/package.json
     why: 'the Offset Pop Grammar component API lint, versioned with @starci/grammar; its shared component contract comes from the Common lint (`@starci/eslint-grammar-common`) without copying rules.'
   '@starci/stylelint-canon':
-    version: 2.10.0
+    version: 2.10.1
     group: starci
     install: registry
     side: fe
