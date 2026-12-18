@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.13 - 2026-12-18
+
+- `starci app db drift` no longer reports a system-catalog table as missing: an entity whose schema is `pg_catalog` or `information_schema`, or whose unqualified table PostgreSQL resolves in `pg_catalog` (searched before the search_path), maps a table PostgreSQL provides and is not compared. A schema-qualified column type (`extensions.halfvec`) compares by its bare name, the one TypeORM accepts.
+
 ## 6.18.12 - 2026-12-18
 
 - The bundled canon pins name `@starci/stylelint-canon@2.10.1` (`fragment-scope` refuses `@layer starci-*` and `@layer grammar-*` writes in app CSS).

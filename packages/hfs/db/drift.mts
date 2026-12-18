@@ -31,6 +31,7 @@ import { chooseDatabase, databasesOf, type DatabaseScope } from '../runtime/scri
 import { replaySql } from './role-replay.mjs';
 import type { EngineOwned } from '../runtime/scripts/hfs/engine-owned.mjs';
 import { engineOwnedOk } from '../runtime/scripts/hfs/engine-owned.mjs';
+import { SYSTEM_SCHEMAS } from '../runtime/scripts/hfs/architecture/sql-tokens.mjs';
 
 export { BOOTSTRAP_FILE };
 
@@ -44,8 +45,11 @@ const READY_POLL_MS = 500;
 // reason: typescript, typeorm and pg are the app's own, loaded by createRequire from its be/ install; their surfaces are not this package's dependencies
 type AppModule = any;
 
-/** One entity column as the comparison reads it. */
-export interface EntityColumn { entity: string; schema: string; table: string; column: string; type: string; enumName: string | null; nullable: boolean; view: boolean }
+/**
+ * One entity column as the comparison reads it. `schema` is the one the entity names, else public; `schemaDeclared` says whether the entity named it
+ * (an undeclared one resolves as PostgreSQL resolves an unqualified name: pg_catalog first).
+ */
+export interface EntityColumn { entity: string; schema: string; schemaDeclared: boolean; table: string; column: string; type: string; enumName: string | null; nullable: boolean; view: boolean }
 /** One column of the migrated schema, as SCHEMA_SQL answers it. */
 export interface SchemaColumn { schema: string; table: string; column: string; type: string; enumName: string | null; nullable: boolean; view: boolean }
 /** One drift finding. */
@@ -124,7 +128,8 @@ const PG_ALIASES = new Map([['serial', 'integer'], ['serial4', 'integer'], ['big
 function entityColumn(driver: AppModule, metadata: AppModule, column: AppModule): EntityColumn {
   const base = String(driver.normalizeType(column)).toLowerCase();
   const type = `${PG_ALIASES.get(base) ?? base}${column.isArray ? '[]' : ''}`;
-  return { entity: metadata.name, schema: metadata.schema ?? driver.options.schema ?? 'public', table: metadata.tableName, column: column.databaseName,
+  const declared = metadata.schema ?? driver.options.schema;
+  return { entity: metadata.name, schema: declared ?? 'public', schemaDeclared: declared !== undefined, table: metadata.tableName, column: column.databaseName,
     type, enumName: column.enumName ?? null, nullable: column.isNullable === true, view: metadata.tableType === 'view' };
 }
 
@@ -165,7 +170,11 @@ join pg_catalog.pg_class cl on cl.relnamespace = n.oid and cl.relname = c.table_
 join pg_catalog.pg_attribute a on a.attrelid = cl.oid and a.attname = c.column_name and a.attnum > 0 and not a.attisdropped
 join pg_catalog.pg_type t on t.oid = a.atttypid
 left join pg_catalog.pg_type e on e.oid = t.typelem and t.typcategory = 'A'
-where c.table_schema not in ('pg_catalog', 'information_schema')`;
+where c.table_schema not in (${[...SYSTEM_SCHEMAS].map((schema) => `'${schema}'`).join(', ')})`;
+
+/** The relations of pg_catalog, which PostgreSQL searches before the search_path for every unqualified name. */
+export const SYSTEM_RELATIONS_SQL = `select c.relname as "name" from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'pg_catalog' and c.relkind in ('r', 'p', 'v', 'm', 'f')`;
 
 /** The partitions, views, CHECK constraints local to their table (a partition inherits its parent's CHECKs: conislocal is false there) and non-inherited indexes of schema public, for the engine-owned comparison. */
 export const CATALOG_SQL = {
@@ -185,6 +194,9 @@ export interface EngineCatalog {
   checks: { relation: string; name: string }[];
   indexes: { relation: string; name: string }[];
 }
+
+/** What `migratedSchema` reads: the columns, the SQL files applied, how the database was reached, the engine catalog and the pg_catalog relation names. */
+export interface MigratedSchema { columns: SchemaColumn[]; files?: string[]; how?: string; catalog?: EngineCatalog; systemRelations?: string[] }
 
 const PUBLIC_RELATIONS_SQL = `select count(*)::int as "count" from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
 where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm', 'f')`;
@@ -263,7 +275,7 @@ async function bootstrapScratch(client: AppModule, root: string, databases: read
  * is bootstrapped (bootstrapScratch), then receives every active migration as its database's owner, each file in one transaction, then is read with
  * SCHEMA_SQL. A file that does not apply to an empty database is a red result of its own (DB_DRIFT_MIGRATION_FAILED). The container is removed in every case.
  */
-export async function migratedSchema(ctx: VerbContext, appRoot: string, { urlEnv }: { urlEnv?: string | undefined } = {}): Promise<{ columns: SchemaColumn[]; files: string[]; how: string; catalog: EngineCatalog }> {
+export async function migratedSchema(ctx: VerbContext, appRoot: string, { urlEnv }: { urlEnv?: string | undefined } = {}): Promise<MigratedSchema> {
   const root = path.resolve(appRoot);
   const files = migrationFiles(root);
   let Client: new (connection: Record<string, unknown>) => AppModule;
@@ -309,7 +321,8 @@ export async function migratedSchema(ctx: VerbContext, appRoot: string, { urlEnv
       partitions: (await client.query(CATALOG_SQL.partitions)).rows, views: (await client.query(CATALOG_SQL.views)).rows,
       checks: (await client.query(CATALOG_SQL.checks)).rows, indexes: (await client.query(CATALOG_SQL.indexes)).rows,
     };
-    return { columns: rows.map((row: SchemaColumn) => ({ ...row, type: String(row.type).toLowerCase() })), files, how: scratch.how, catalog };
+    const systemRelations = (await client.query(SYSTEM_RELATIONS_SQL)).rows.map((row: { name: string }) => row.name);
+    return { columns: rows.map((row: SchemaColumn) => ({ ...row, type: String(row.type).toLowerCase() })), files, how: scratch.how, catalog, systemRelations };
   } finally {
     await client?.end().catch(() => {});
     scratch.stop();
@@ -321,11 +334,27 @@ export async function migratedSchema(ctx: VerbContext, appRoot: string, { urlEnv
 const key = (...parts: string[]): string => parts.join('\u0000');
 
 /**
- * The drift findings of `entityColumns` against `schemaColumns` ({schema, table, column, type, enumName, nullable, view} each): a missing
- * table once per entity, then per column a missing column, a type mismatch (an enum matches an enum, by name when the entity names one) and,
- * outside views, a nullability mismatch. Schema columns no entity maps are not findings.
+ * A type name without the schema format_type qualifies it with when that schema is off the search_path (`extensions.halfvec` -> `halfvec`): an
+ * entity names the bare type, which is all TypeORM accepts.
  */
-export function compareSchema(entityColumns: readonly EntityColumn[], schemaColumns: readonly SchemaColumn[]): DriftFinding[] {
+export const bareType = (type: string): string => type.replace(/^(?:"(?:[^"]|"")+"|[a-z_][a-z0-9_$]*)\./u, '');
+
+/**
+ * The schema an entity column's table lives in: the one the entity names, else the one PostgreSQL resolves the unqualified name to, pg_catalog
+ * when it holds a relation of that name (it is searched before the search_path), else public.
+ */
+const resolvedSchema = (column: EntityColumn, systemRelations: ReadonlySet<string>): string =>
+  (!column.schemaDeclared && systemRelations.has(column.table) ? 'pg_catalog' : column.schema);
+
+/**
+ * The drift findings of `entityColumns` against `schemaColumns` ({schema, table, column, type, enumName, nullable, view} each): a missing
+ * table once per entity, then per column a missing column, a type mismatch (an enum matches an enum, by name when the entity names one; a
+ * schema-qualified type compares bare) and, outside views, a nullability mismatch. Schema columns no entity maps are not findings. A table of
+ * a system schema (SYSTEM_SCHEMAS), named by the entity or reached unqualified in pg_catalog (`systemRelations`), is PostgreSQL's own: no
+ * migration makes it, so it is not compared.
+ */
+export function compareSchema(entityColumns: readonly EntityColumn[], schemaColumns: readonly SchemaColumn[], systemRelations: readonly string[] = []): DriftFinding[] {
+  const system = new Set(systemRelations);
   const tables = new Set(schemaColumns.map((column) => key(column.schema, column.table)));
   const columns = new Map(schemaColumns.map((column) => [key(column.schema, column.table, column.column), column]));
   const findings: DriftFinding[] = [];
@@ -333,6 +362,7 @@ export function compareSchema(entityColumns: readonly EntityColumn[], schemaColu
   const found = (column: EntityColumn, kind: string, message: string, extra: Record<string, unknown> = {}): void => { findings.push({ code: DRIFT_CODE, level: 'error', kind, entity: column.entity,
     schema: column.schema, table: column.table, column: column.column, message: `${column.entity} ${column.schema}.${column.table}${kind === 'missing-table' ? '' : `.${column.column}`}: ${message}`, ...extra }); };
   for (const column of entityColumns) {
+    if (SYSTEM_SCHEMAS.has(resolvedSchema(column, system))) continue;
     const table = key(column.schema, column.table);
     if (!tables.has(table)) {
       if (!missingTables.has(table)) found(column, 'missing-table', 'the table is missing from the migrated schema');
@@ -341,12 +371,13 @@ export function compareSchema(entityColumns: readonly EntityColumn[], schemaColu
     }
     const actual = columns.get(key(column.schema, column.table, column.column));
     if (!actual) { found(column, 'missing-column', 'the column is missing from the migrated schema'); continue; }
-    const sameEnum = column.type === actual.type && actual.type.startsWith('enum') && (!column.enumName || column.enumName === actual.enumName);
-    const typeMatches = actual.type.startsWith('enum') ? sameEnum : column.type === actual.type;
+    const actualType = bareType(actual.type);
+    const sameEnum = column.type === actualType && actualType.startsWith('enum') && (!column.enumName || column.enumName === actual.enumName);
+    const typeMatches = actualType.startsWith('enum') ? sameEnum : column.type === actualType;
     if (!typeMatches) {
       const name = (type: string, enumName: string | null): string => (type.startsWith('enum') && enumName ? `${type} ${enumName}` : type);
-      found(column, 'type-mismatch', `type mismatch: entity ${name(column.type, column.enumName)}, schema ${name(actual.type, actual.enumName)}`,
-        { expected: column.type, actual: actual.type });
+      found(column, 'type-mismatch', `type mismatch: entity ${name(column.type, column.enumName)}, schema ${name(actualType, actual.enumName)}`,
+        { expected: column.type, actual: actualType });
     }
     if (!actual.view && !column.view && column.nullable !== actual.nullable) {
       found(column, 'nullable-mismatch', `nullability mismatch: entity ${column.nullable ? 'nullable' : 'not null'}, schema ${actual.nullable ? 'nullable' : 'not null'}`,
@@ -427,7 +458,7 @@ export function compareEngineCatalog(engine: EngineOwned, manifest: EntityManife
  */
 export async function driftCheck(ctx: VerbContext, options: {
   urlEnv?: string | undefined; entityColumns?: (root: string) => Promise<EntityColumn[]> | EntityColumn[];
-  schema?: (ctx: VerbContext, root: string, flags: { urlEnv?: string | undefined }) => Promise<{ columns: SchemaColumn[]; files?: string[]; how?: string; catalog?: EngineCatalog }>;
+  schema?: (ctx: VerbContext, root: string, flags: { urlEnv?: string | undefined }) => Promise<MigratedSchema>;
 } = {}): Promise<VerbResult> {
   const root = path.resolve(ctx.cwd);
   const engine = readEngineOwned(root);
@@ -436,7 +467,7 @@ export async function driftCheck(ctx: VerbContext, options: {
   const entityColumns = hasEntityList(root) ? await (options.entityColumns ?? loadEntityColumns)(root) : [];
   const schema = await (options.schema ?? migratedSchema)(ctx, root, { urlEnv: options.urlEnv });
   const empty: EngineCatalog = { partitions: [], views: [], checks: [], indexes: [] };
-  const findings = [...compareSchema(entityColumns, schema.columns), ...(engine && manifest ? compareEngineCatalog(engine, manifest, schema.catalog ?? empty) : [])];
+  const findings = [...compareSchema(entityColumns, schema.columns, schema.systemRelations), ...(engine && manifest ? compareEngineCatalog(engine, manifest, schema.catalog ?? empty) : [])];
   const entities = new Set(entityColumns.map((column) => column.entity)).size;
   const head = `${entities} entit${entities === 1 ? 'y' : 'ies'}, ${entityColumns.length} column(s) against ${schema.files?.length ?? 0} SQL file(s) applied to ${schema.how ?? 'the schema'}`;
   const lines = [head, ...findings.map((finding) => `${DRIFT_CODE} ${finding.message}`),
