@@ -136,7 +136,10 @@ A host with no settings.yaml (a CI runner) reads every default.
 
 ### Machines
 
-A machine is an entry of [settings.yaml](#host-settings) written by the CLI. A published CLI's own package is never
+A machine is an entry of [settings.yaml](#host-settings) written by the CLI. Every CLI write of settings.yaml (a machine, `devSync.local` of a dev
+publish) goes through one round-trip writer (`editSettings`, cli/src/harness/machines.ts): it sets only the key it owns in the file's own YAML
+document, so every other key, comment and order stays byte for byte, a key that build's schema does not know (`devSync.laneBatch`) included; it
+never re-serialises the file from a parsed object. A published CLI's own package is never
 its configuration directory. With no configuration home `vps add` refuses.
 A remote machine always has a login user: `--user`, or the `user:` of the inventory file it imports (with its `sshPort`). `local` (this host) is always present, with roles `starci` (sonar, registry, embed with its
 tunnel) and `dev`, until the owner changes it.
