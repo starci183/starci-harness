@@ -88,6 +88,10 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.83 - 2026-12-18
 
 - Moved the Button pill border-radius rule from `core/styles.css` into `common/styles.css` (Decision 3), deleted 5 dead CSS variables in `core/styles.css`, fixed `ramps.css` corner comments and `core/ext/markdown/styles.css` header drift, and updated `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE` to `--info-soft` / `--info-soft-foreground` (Decision 2) alongside the README accent-vs-meaning tones section.
+## 0.65.0 - 2026-12-18
+
+- Removed `ExpandableText` (zero interim aliases); use `Expandable` (`lines`, `moreLabel`, `lessLabel`, `isExpanded`, `onExpandedChange`) for all clamped prose (`M09`).
+- Removed `Expandable kind="details"` so `Expandable` owns only clamped prose; use `Disclosure kind="quiet"` for quiet optional/technical detail reveals (`Q12`).
 
 ## 0.64.85 - 2026-12-18
 

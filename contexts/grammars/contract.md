@@ -452,9 +452,9 @@ variant is one muted, ellipsized line with a rule on its start edge and no groun
 muted label above its content that also names the group. It is not a surface (a card inside it is refused like a card in a card). A
 loading `Inset` is a loading region: its children draw the geometry of their ready boxes and it carries the one `aria-busy`.
 
-`Disclosure` takes a `leading` step mark (the same mark as an accordion row) and its `summary` stays the meta at the end of the trigger row;
+`Disclosure` takes a `leading` step mark (the same mark as an accordion row) and its `summary` stays the meta at the end of the trigger row; `kind="quiet"` handles quiet optional details (such as "Evidence (2)" or "Chi tiết kỹ thuật" with a mono/code body).
 `DisclosureList` joins sibling disclosures into one list divided by full-bleed lines, each section opening on its own. A loading region keeps
-the titles and draws each step mark and summary as geometry.
+the titles and draws each step mark and summary as geometry. `Expandable` owns only clamped prose (`content`, `lines`, `moreLabel`, `lessLabel`), hiding its text-link toggle when the text already fits.
 
 ### Editorial primitives (`Clause`, `FigureFrame`, `ChangelogEntry`)
 

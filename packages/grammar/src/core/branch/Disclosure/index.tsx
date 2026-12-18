@@ -30,7 +30,7 @@ export type DisclosureProps = NoChildren & {
     readonly headingLevel?: 2 | 3 | 4 | 5 | 6
     /**
      * What the trigger is. `row` (default) is the full-size row of a list or a card. `quiet` is a small muted line (the secondary text colour, owner 2026-11-23), its caret 1em of its words, with the
-     * chevron after the words and the content folded under it (a note such as "Evidence (2)" that a reader may skip).
+     * chevron after the words and the content folded under it (an optional note or technical detail reveal such as "Evidence (2)" or "Chi tiết kỹ thuật" that a reader may skip).
      */
     readonly kind?: "row" | "quiet"
 }

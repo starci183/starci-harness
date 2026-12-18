@@ -4,33 +4,20 @@ import { withRegionInert } from "../../regionScope.js"
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import type { NoChildren } from "../../tier.js"
 
-type ExpandableBase = NoChildren & {
-    /** The trigger's words while folded, from the caller ("Xem thêm", "Chi tiết kỹ thuật"). */
-    readonly expandLabel: string
-    /** The trigger's words while open ("Thu gọn", "Ẩn chi tiết kỹ thuật"). */
-    readonly collapseLabel: string
+export type ExpandableProps = NoChildren & {
+    /** The prose content clamped while folded. The full text stays in the DOM. */
+    readonly content: ReactNode
+    /** How many lines show while folded (1–12). Default 3. */
+    readonly lines?: number
+    /** The trigger's words while folded (e.g. "Xem thêm"). Hidden automatically when the content fits within `lines`. */
+    readonly moreLabel: string
+    /** The trigger's words while open (e.g. "Thu gọn"). */
+    readonly lessLabel: string
     /** Controlled expansion. Omit for uncontrolled use with `defaultExpanded`. */
     readonly isExpanded?: boolean
     readonly defaultExpanded?: boolean
     readonly onExpandedChange?: (isExpanded: boolean) => void
 }
-
-export type ExpandableProps = ExpandableBase & (
-    | {
-        /** `details`: the trigger is the title; open, it reveals the content as a muted mono block (a raw error, a payload). */
-        readonly kind: "details"
-        /** The raw text the block shows, kept verbatim (whitespace and line breaks). */
-        readonly content: string
-        readonly lines?: never
-    }
-    | {
-        /** `clamp`: the content shows `lines` lines; the trigger under it opens the rest, and hides itself when the content fits. */
-        readonly kind: "clamp"
-        readonly content: ReactNode
-        /** How many lines show while folded (1-12). Default 3. */
-        readonly lines?: number
-    }
-)
 
 const clampLines = (lines: number) => Math.min(12, Math.max(1, Math.floor(Number.isFinite(lines) ? lines : 3)))
 
@@ -41,17 +28,23 @@ const clampLines = (lines: number) => Math.min(12, Math.max(1, Math.floor(Number
  */
 const TRIGGER_CLASS_NAME = "link starci-core-expandable-trigger"
 
-const ExpandableInner = (props: ExpandableProps) => {
-    const { kind, expandLabel, collapseLabel, isExpanded, defaultExpanded = false, onExpandedChange } = props
+const ExpandableInner = ({
+    content,
+    lines: rawLines = 3,
+    moreLabel,
+    lessLabel,
+    isExpanded,
+    defaultExpanded = false,
+    onExpandedChange,
+}: ExpandableProps) => {
     const [uncontrolled, setUncontrolled] = useState(defaultExpanded)
     const expanded = isExpanded ?? uncontrolled
     const contentId = useId()
     const clampRef = useRef<HTMLDivElement>(null)
-    // `clamp` only: whether the folded content overflows its lines; a content that fits needs no trigger
-    const [overflows, setOverflows] = useState(kind === "details")
-    const lines = kind === "clamp" ? clampLines(props.lines ?? 3) : 0
+    // Whether the folded content overflows its lines; a content that fits needs no trigger
+    const [overflows, setOverflows] = useState(false)
+    const lines = clampLines(rawLines)
     useLayoutEffect(() => {
-        if (kind !== "clamp") return undefined
         const element = clampRef.current
         if (element === null) return undefined
         const measure = () => {
@@ -66,7 +59,7 @@ const ExpandableInner = (props: ExpandableProps) => {
         const observer = new ResizeObserver(measure)
         observer.observe(element)
         return () => observer.disconnect()
-    }, [kind, lines, props.content])
+    }, [lines, content])
     const toggle = () => {
         const next = !expanded
         if (isExpanded === undefined) setUncontrolled(next)
@@ -81,21 +74,17 @@ const ExpandableInner = (props: ExpandableProps) => {
             data-contract="FOCUS-1"
             onClick={toggle}
         >
-            {expanded ? collapseLabel : expandLabel}
+            {expanded ? lessLabel : moreLabel}
         </button>
     )
-    if (kind === "details") {
-        return (
-            <div className="starci-core-expandable" data-component="Expandable" data-tier="branch" data-contract="STATE-7" data-kind="details" data-grammar-expandable-state={expanded ? "open" : "closed"}>
-                {trigger}
-                <pre id={contentId} className="starci-core-expandable-details" hidden={!expanded}>
-                    {props.content}
-                </pre>
-            </div>
-        )
-    }
     return (
-        <div className="starci-core-expandable" data-component="Expandable" data-tier="branch" data-contract="STATE-7" data-kind="clamp" data-grammar-expandable-state={expanded ? "open" : "closed"}>
+        <div
+            className="starci-core-expandable"
+            data-component="Expandable"
+            data-tier="branch"
+            data-contract="STATE-7"
+            data-grammar-expandable-state={expanded ? "open" : "closed"}
+        >
             <div
                 ref={clampRef}
                 id={contentId}
@@ -103,7 +92,7 @@ const ExpandableInner = (props: ExpandableProps) => {
                 data-grammar-expandable-state={expanded ? "open" : "closed"}
                 style={{ ["--starci-core-expandable-lines" as string]: String(lines) }}
             >
-                {props.content}
+                {content}
             </div>
             {overflows || expanded ? trigger : null}
         </div>
@@ -111,9 +100,10 @@ const ExpandableInner = (props: ExpandableProps) => {
 }
 
 /**
- * Content folded behind a text-link toggle. `details` hides a muted mono block under its title ("Chi tiết kỹ thuật"); `clamp` shows the first lines of a text
- * and opens the rest ("Xem thêm"), drawing no toggle when the text fits. The trigger is HeroUI's link on a native button with `aria-expanded` and
- * `aria-controls`; the labels come from the caller; nothing animates (no motion to reduce).
+ * Clamped prose folded behind a conditional text-link toggle: shows the first `lines` lines (default 3) and reveals the rest
+ * on press ("Xem thêm" / "Thu gọn"), drawing no toggle when the text already fits. For hidden optional sections or technical
+ * details, use `Disclosure kind="quiet"` instead. The trigger is HeroUI's link on a native button with `aria-expanded` and
+ * `aria-controls`; nothing animates (no motion to reduce).
  * Contract: root STATE-7 (controlled expansion), trigger FOCUS-1.
  */
 export const Expandable = withRegionInert(ExpandableInner)

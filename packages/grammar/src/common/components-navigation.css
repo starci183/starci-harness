@@ -3197,20 +3197,4 @@
         -webkit-line-clamp: var(--starci-core-expandable-lines);
         line-clamp: var(--starci-core-expandable-lines);
     }
-
-    .starci-core-expandable-details {
-        max-width: 100%;
-        margin: 0;
-        overflow-x: auto;
-        padding: var(--grammar-inline-gap);
-        border-radius: var(--grammar-radius-item);
-        background: var(--surface-secondary);
-        color: var(--muted);
-        font-family: var(--font-mono);
-        font-size: var(--grammar-text-xs);
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-    }
-
-    .starci-core-expandable-details[hidden] { display: none; }
 }
