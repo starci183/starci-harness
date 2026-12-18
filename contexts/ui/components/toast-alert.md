@@ -21,16 +21,16 @@ Choice `toast-alert.choose.owner`: who reports the outcome. The first row that a
 | page | something on the page needs the reader's attention | an `Alert` on the canvas, before the collection (HIERARCHY-3) | judgement |
 
 An `Alert` has one look in every grammar: its tone's soft pair on the row (`x-soft` ground; glyph, title and description
-`x-soft-foreground`, in every tone), flat, with no shadow or border, like a big chip (`DNA-COMMON-ALERT-TONE-PAIR-*`). Radius 12, a 12 by 16
+`x-soft-foreground`, in every tone), flat, with no shadow or border, like a big chip (`DNA-COMMON-ALERT-TONE-PAIR-*`). Corner `--grammar-radius-surface` (12 at `--radius: 8px`), a 12 by 16
 inset, a 12 gap; the mark is the original Heroicons 24 outline glyph at its native size and stroke, in `--<tone>-soft-foreground` on the `--<tone>-soft` box, with no tile and no plate; pending's spinner is 24 too, pulled up 2px onto the 20px title line; the title is 14/20 at 500 and the description 14/20 at 400 (the label.item role). Its meaning picks the tone: informative
 the built-in info tone (blue; never the accent pair: pink/red reads as an error; an app may write its own `--informative-soft` pair), affirmative success, cautionary warning, negative danger, and
-neutral, pending and unavailable the default pair. A `Toast` and the `AlertDialog` follow the same meaning (the dialog's informative icon tile the default soft pair, `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE`); an app that writes `--informative` tokens keeps its own. A toast's look is its own: see "Toast" below. A `Meter` is a measure, not a notice: a neutral or pending reading keeps the accent (ACCENT-4), and `tone="foreground"` fills it with `--foreground` on the empty track, the measure that spends no accent (ACCENT-6; `Progress` takes the same tone). The empty track of every measure (`Progress` and its steps, `Meter` and its segments, `ProgressCircle`, `ProportionBar`) is one visible neutral, the theme hook `--starci-core-track` (by default the foreground at 10% over the surface, a step lighter than the Switch off track), never `--default`, which a white theme sets to the surface. Its buttons take the banner's tone (`DNA-COMMON-ALERT-ACTION-IN-TONE`): see "Buttons in a banner" below.
+neutral, pending and unavailable the default pair. A `Toast` and the `AlertDialog` follow the same meaning (the dialog's informative icon tile uses the info soft pair `--info-soft` / `--info-soft-foreground`, blue, never `--accent` or `--default-soft`, `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE`); an app that writes `--informative` tokens keeps its own. A toast's look is its own: see "Toast" below. A `Meter` is a measure, not a notice: a neutral or pending reading keeps the accent (ACCENT-4), and `tone="foreground"` fills it with `--foreground` on the empty track, the measure that spends no accent (ACCENT-6; `Progress` takes the same tone). The empty track of every measure (`Progress` and its steps, `Meter` and its segments, `ProgressCircle`, `ProportionBar`) is one visible neutral, the theme hook `--starci-core-track` (by default the foreground at 10% over the surface, a step lighter than the Switch off track), never `--default`, which a white theme sets to the surface. Its buttons take the banner's tone (`DNA-COMMON-ALERT-ACTION-IN-TONE`): see "Buttons in a banner" below.
 
 ## Alert form slot
 An `Alert` that asks for a decision holds the fields of the draft in `form` (a `Section kind="list" layout="keyValue"` or a few fields), a named slot, since a composite takes no `children`. The form stands under the description on the text's edge, and the actions move to a row of their own under it, at the end: `secondaryAction` (`alternative`, "Reject") then `action` (the tone's intent, "Approve"). Not with an `action` of `kind: "row"` (a development error). Loading keeps the box with the form as geometry. Story `Overlays/Alert form slot (0.46.2)`.
 
 ## Variants
-Tone reports a real outcome (ACCENT-5); informative is neutral and spends none (red budget: [composition.md](../composition.md) ACCENT-6). The action's variant per tone is the
+Tone reports a real outcome (ACCENT-5); informative uses the info meaning tone (blue, never brand `--accent`) and spends none of the brand accent budget (red budget: [composition.md](../composition.md) ACCENT-6). The action's variant per tone is the
 contract's. A toast holds at most one action.
 
 ## Size
@@ -52,7 +52,7 @@ FEEDBACK-1..3, ACCENT-5, STATE-8. Proof: TRUTH-3, UX-4, UX-6, TASTE-5.
 A button inside a tinted `Alert` (info, warning, danger, success, and the accent, neutral or an app's own pair alike)
 takes the banner's tone. Its fill is one step stronger than the banner's soft background (`--starci-core-alert-action`: a film of the banner's ink,
 `--<tone>-soft-foreground`, at 10% over the soft box; 16% on hover and press), its label is that ink, the tone's strong text colour, at the button label
-weight 500 (the label.item role), and its shape is Grammar's button pill at `sm`. Tokens only, so the light and dark pairs both hold. Never a white or
+weight 500 (the label.item role), and its shape is Grammar's button pill (`--grammar-radius-pill`). Tokens only, so the light and dark pairs both hold. Never a white or
 neutral outline on the tint, never a solid primary.
 
 | prop | for | look |
