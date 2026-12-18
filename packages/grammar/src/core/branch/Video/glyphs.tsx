@@ -2,7 +2,7 @@ import { createElement, type ReactElement, type SVGProps } from "react"
 import type { HeroGlyph } from "../../leaf/Icon/heroicons.js"
 
 /*
- * Media-control glyphs for VideoPlayer: Heroicons 24 outline, drawn from @heroicons/react 2.2.0
+ * Media-control glyphs for Video: Heroicons 24 outline, drawn from @heroicons/react 2.2.0
  * (MIT, Copyright (c) Tailwind Labs, https://github.com/tailwindlabs/heroicons). Stroke 1.5 in
  * currentColor, round caps and joins, matching leaf/Icon/heroicons.tsx.
  */

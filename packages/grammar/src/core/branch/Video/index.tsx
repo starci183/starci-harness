@@ -12,24 +12,42 @@ import {
     type VideoPlayback,
     type VideoPlayerHandle,
     type VideoSource,
-} from "../../leaf/Video/playback.js"
-import type { VideoLabels, VideoRatio, VideoStatus, VideoTrack } from "../../leaf/Video/index.js"
+} from "./playback.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { Slider, type SliderValue } from "../../leaf/Slider/index.js"
 import { HeroExclamationTriangle, HeroNoSymbol } from "../../leaf/Icon/heroicons.js"
 import { HeroCaptions, HeroPause, HeroPlay, HeroSpeakerWave, HeroSpeakerXMark } from "./glyphs.js"
 import type { NoChildren } from "../../tier.js"
 
+export type { VideoPlayback, VideoSource, VideoSourceType, VideoSupport } from "./playback.js"
+export { pickVideoSource, playbackOf } from "./playback.js"
+
+export type VideoRatio = "16:9" | "9:16" | "1:1"
+export type VideoStatus = "idle" | "loading" | "ready" | "error" | "unsupported"
+
+/** A WebVTT resource timed to the media: captions (speech and relevant sounds) or subtitles (a translation of the speech). */
+export type VideoTrack = MediaSourceRef & {
+    readonly kind?: "captions" | "subtitles"
+    /** BCP 47 language tag of the track's text; required for subtitles. */
+    readonly srcLang?: string
+    /** Human-readable track name shown in the captions control. */
+    readonly label: string
+    /** The track shown at start. At most one. */
+    readonly isDefault?: boolean
+}
+
 /** One named chapter along the video timeline. */
-export type VideoPlayerChapter = {
+export type VideoChapter = {
     readonly id: string
     readonly label: string
     /** Start time in seconds (`>= 0`). */
     readonly startSeconds: number
 }
 
-/** Accessible names and status copy for VideoPlayer; defaults to English. */
-export type VideoPlayerLabels = VideoLabels & {
+/** Accessible names and status copy for Video; English by default, the app passes its own catalogue text. */
+export type VideoLabels = {
+    readonly error?: string
+    readonly unsupported?: string
     readonly play?: string
     readonly pause?: string
     readonly seek?: string
@@ -41,34 +59,43 @@ export type VideoPlayerLabels = VideoLabels & {
     readonly chapters?: string
 }
 
-export type VideoPlayerProps = NoChildren & AssetSlotProps & {
-    /** Accessible name of the player. */
+export type VideoProps = NoChildren & AssetSlotProps & {
+    /** Accessible name of the video player. */
     readonly title: string
-    /** Media sources in order of preference (MP4, WebM, Ogg, HLS, DASH). */
+    /**
+     * The files of this video, in the order of preference: the first the browser can play is the one it loads. An MP4 or
+     * WebM plays natively, an HLS playlist (`application/vnd.apple.mpegurl`) natively where the platform reads it and
+     * through hls.js elsewhere, and an MPEG-DASH manifest (`application/dash+xml`) through dash.js.
+     */
     readonly sources: readonly VideoSource[]
     /** Poster image shown before playback starts. */
     readonly poster?: MediaSourceRef
     /** Aspect ratio of the stage. Default `"16:9"`. */
     readonly ratio?: VideoRatio
-    /** WebVTT captions or subtitles tracks; when non-empty, a captions toggle appears in the controls bar. */
+    /**
+     * Grammar-owned transport controls (play/pause, seek scrubber, mute, captions, playback speed and chapters).
+     * Default `true`; an ambient background loop sets `false` to render a bare video frame.
+     */
+    readonly controls?: boolean
+    /** WebVTT captions or subtitles; never a placeholder track. When non-empty and `controls !== false`, a captions toggle appears. */
     readonly tracks?: readonly VideoTrack[]
-    /** Named chapters along the timeline; pressing a chapter jumps to `startSeconds`. */
-    readonly chapters?: readonly VideoPlayerChapter[]
-    /** Playback speeds offered in the controls bar (e.g. `[1, 1.5, 2]`); shown when two or more speeds are listed. */
+    /** Named chapters along the timeline; when `controls !== false`, pressing a chapter jumps to `startSeconds`. */
+    readonly chapters?: readonly VideoChapter[]
+    /** Playback speeds offered in the controls bar (e.g. `[1, 1.5, 2]`); shown when two or more speeds are listed and `controls !== false`. */
     readonly rates?: readonly number[]
-    /** Starts playing muted and inline (skipped under reduced motion). */
+    /** Starts playing on its own, always muted and inline (a browser refuses sound without a press), and not at all under reduced motion. */
     readonly autoPlay?: boolean
     /** Loops playback when the video ends. */
     readonly loop?: boolean
-    /** `"lazy"` (default) defers loading until near the viewport; `"eager"` attaches immediately. */
+    /** `"lazy"` (default) loads no stream until the box is near the viewport; `"eager"` loads it at once, for the first screen. */
     readonly loading?: "lazy" | "eager"
-    /** Cross-origin policy for streams and WebVTT tracks. */
+    /** Cross-origin tracks and streams need a CORS response; omission preserves ordinary media fetching. */
     readonly crossOrigin?: "anonymous" | "use-credentials"
-    /** Optional caption or note rendered beneath the player. */
+    /** Optional caption or note rendered beneath the video. */
     readonly caption?: string
     /** Accessible labels and status copy; defaults to English. */
-    readonly labels?: VideoPlayerLabels
-    /** Unresolved video record: renders the ready box under a shimmer. */
+    readonly labels?: VideoLabels
+    /** Unresolved video (a first load of its record): the ready box under a shimmer. A region tells it. */
     readonly isLoading?: boolean
 }
 
@@ -90,6 +117,7 @@ const DEFAULT_LABELS = {
     chapters: "Chapters",
 } as const
 
+/** Distance before the viewport at which a lazy video attaches its stream. */
 const ATTACH_MARGIN_PX = 200
 const ATTACH_MARGIN = `${ATTACH_MARGIN_PX}px`
 
@@ -109,7 +137,7 @@ export const formatVideoTime = (seconds: number): string => {
 }
 
 const chapterProgressOf = (
-    chapters: readonly VideoPlayerChapter[],
+    chapters: readonly VideoChapter[],
     index: number,
     currentTime: number,
     duration: number,
@@ -124,15 +152,20 @@ const chapterProgressOf = (
 }
 
 /**
- * Interactive video player with Grammar-owned play/pause, seek scrubber, mute, WebVTT captions,
- * playback speed, chapter navigation and poster controls. Reuses the Video leaf's native/HLS/DASH
- * playback resolution without duplicating media attachment logic.
+ * One element for every video the Grammar plays: MP4 and WebM natively, HLS natively where the platform reads it and by
+ * hls.js elsewhere, MPEG-DASH by dash.js. The libraries are the Grammar's own dependencies, loaded by dynamic `import()`
+ * only when a source needs them, never from a CDN.
+ *
+ * When `controls !== false` (the default), Video renders Grammar-owned transport controls (play/pause, seek scrubber,
+ * mute, WebVTT captions, playback speeds and chapter navigation) plus a poster play cue. When `controls={false}`, it
+ * renders a bare video frame for ambient loops.
  */
-const VideoPlayerInner = ({
+const VideoInner = ({
     title,
     sources,
     poster,
     ratio = "16:9",
+    controls = true,
     tracks,
     chapters,
     rates,
@@ -143,7 +176,7 @@ const VideoPlayerInner = ({
     caption,
     labels,
     ...assetSlot
-}: VideoPlayerProps) => {
+}: VideoProps) => {
     const urlOf = useMediaUrl()
     const rootRef = useRef<HTMLDivElement>(null)
     const videoRef = useRef<HTMLVideoElement>(null)
@@ -193,7 +226,7 @@ const VideoPlayerInner = ({
         const video = videoRef.current
         if (video === null) return
         for (const source of sources) {
-            if (source.staticsKey !== undefined && urlOf(source) === null) reportUnresolvedStatics("VideoPlayer", source)
+            if (source.staticsKey !== undefined && urlOf(source) === null) reportUnresolvedStatics("Video", source)
         }
         const picked = pickVideoSource(resolved, readVideoSupport())
         if (picked === null) {
@@ -251,10 +284,11 @@ const VideoPlayerInner = ({
     }, [captionsEnabled, syncTracks])
 
     const failed = status === "error" || status === "unsupported"
+    const showControls = controls !== false
 
     const togglePlay = useCallback(() => {
         const video = videoRef.current
-        if (video === null || failed) return
+        if (video === null || failed || !showControls) return
         if (video.paused || video.ended) {
             setPlaying(true)
             void video.play().catch(() => setPlaying(false))
@@ -262,7 +296,7 @@ const VideoPlayerInner = ({
             video.pause()
             setPlaying(false)
         }
-    }, [failed])
+    }, [failed, showControls])
 
     const toggleMute = useCallback(() => {
         const video = videoRef.current
@@ -305,32 +339,34 @@ const VideoPlayerInner = ({
         [],
     )
 
-    const showRates = rates !== undefined && rates.length > 1
-    const showChapters = chapters !== undefined && chapters.length > 0
+    const showRates = showControls && rates !== undefined && rates.length > 1
+    const showChapters = showControls && chapters !== undefined && chapters.length > 0
 
     return (
         <div
             ref={rootRef}
-            className="starci-core-video-player"
-            data-component="VideoPlayer"
+            className="starci-core-video-root"
+            data-component="Video"
             data-tier="branch"
             data-contract="A11Y-1 A11Y-2 STATE-1 STATE-2 MOTION-1 MOTION-2"
-            data-grammar-video-player-status={status}
-            data-grammar-video-player-playing={isPlaying ? "true" : "false"}
-            data-grammar-video-player-muted={isMuted ? "true" : "false"}
-            data-grammar-video-player-captions={captionsEnabled ? "true" : "false"}
+            data-grammar-video-ratio={ratio}
+            data-grammar-video-status={status}
+            data-grammar-video-controls={showControls ? "true" : "false"}
+            data-grammar-video-playing={isPlaying ? "true" : "false"}
+            data-grammar-video-muted={isMuted ? "true" : "false"}
+            data-grammar-video-captions={captionsEnabled ? "true" : "false"}
             data-grammar-video-attached={isNear ? "true" : "false"}
             {...(playback === null ? {} : { "data-grammar-video-playback": playback })}
             {...assetSlotAttributes(assetSlot)}
         >
             <div
-                className="starci-core-video-player-stage"
+                className="starci-core-video-frame"
                 data-grammar-video-ratio={ratio}
-                onClick={togglePlay}
+                onClick={showControls ? togglePlay : undefined}
             >
                 <video
                     ref={videoRef}
-                    className="starci-core-video-player-media"
+                    className="starci-core-video"
                     aria-label={title}
                     title={title}
                     loop={loop}
@@ -367,99 +403,101 @@ const VideoPlayerInner = ({
                         )
                     })}
                 </video>
-                {!isPlaying && !failed && status !== "loading" ? (
-                    <span className="starci-core-video-player-poster-cue" aria-hidden="true">
-                        <HeroPlay className="starci-core-video-player-poster-glyph" aria-hidden="true" />
+                {showControls && !isPlaying && !failed && status !== "loading" ? (
+                    <span className="starci-core-video-poster-cue" aria-hidden="true">
+                        <HeroPlay className="starci-core-video-poster-glyph" aria-hidden="true" />
                     </span>
                 ) : null}
                 {status === "loading" ? (
                     <HeroSkeleton
                         animationType="shimmer"
                         aria-hidden="true"
-                        className="starci-core-skeleton starci-core-video-player-skeleton"
+                        className="starci-core-skeleton starci-core-video-skeleton"
                         data-contract="STATE-2 MOTION-2"
                     />
                 ) : null}
                 {failed ? (
-                    <div className="starci-core-video-player-notice" role="status" data-grammar-video-notice={status}>
+                    <div className="starci-core-video-notice" role="status" data-grammar-video-notice={status}>
                         {status === "error" ? (
-                            <HeroExclamationTriangle className="starci-core-video-player-notice-glyph" aria-hidden="true" />
+                            <HeroExclamationTriangle className="starci-core-video-glyph" aria-hidden="true" />
                         ) : (
-                            <HeroNoSymbol className="starci-core-video-player-notice-glyph" aria-hidden="true" />
+                            <HeroNoSymbol className="starci-core-video-glyph" aria-hidden="true" />
                         )}
-                        <span className="starci-core-video-player-notice-text">
+                        <span className="starci-core-video-notice-text">
                             {status === "error" ? words.error : words.unsupported}
                         </span>
                     </div>
                 ) : null}
             </div>
 
-            <div className="starci-core-video-player-controls" role="group" aria-label={title}>
-                <IconButton
-                    source={isPlaying ? HeroPause : HeroPlay}
-                    label={isPlaying ? words.pause : words.play}
-                    variant="border"
-                    isDisabled={failed}
-                    onPress={togglePlay}
-                />
-                <span className="starci-core-video-player-time">
-                    {`${formatVideoTime(currentTime)} / ${formatVideoTime(duration)}`}
-                </span>
-                <div className="starci-core-video-player-seek">
-                    <Slider
-                        label={words.seek}
-                        isLabelHidden
-                        minValue={0}
-                        maxValue={duration > 0 ? duration : 100}
-                        step={0.1}
-                        value={duration > 0 ? currentTime : 0}
-                        isDisabled={failed || duration <= 0}
-                        onValueChange={handleSliderChange}
-                    />
-                </div>
-                <IconButton
-                    source={isMuted ? HeroSpeakerXMark : HeroSpeakerWave}
-                    label={isMuted ? words.unmute : words.mute}
-                    variant="link"
-                    isActive={isMuted}
-                    isDisabled={failed}
-                    onPress={toggleMute}
-                />
-                {hasTracks ? (
+            {showControls ? (
+                <div className="starci-core-video-controls" role="group" aria-label={title}>
                     <IconButton
-                        source={HeroCaptions}
-                        label={captionsEnabled ? words.captionsOff : words.captionsOn}
-                        variant="link"
-                        isActive={captionsEnabled}
+                        source={isPlaying ? HeroPause : HeroPlay}
+                        label={isPlaying ? words.pause : words.play}
+                        variant="border"
                         isDisabled={failed}
-                        onPress={toggleCaptions}
+                        onPress={togglePlay}
                     />
-                ) : null}
-                {showRates ? (
-                    <div className="starci-core-video-player-rates" role="radiogroup" aria-label={words.playbackRate}>
-                        {rates.map((rate) => {
-                            const active = rate === playbackRate
-                            return (
-                                <button
-                                    key={rate}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={active}
-                                    disabled={failed}
-                                    className="starci-core-video-player-rate"
-                                    data-active={active ? "true" : undefined}
-                                    onClick={() => handleRateChange(rate)}
-                                >
-                                    {`${String(rate)}×`}
-                                </button>
-                            )
-                        })}
+                    <span className="starci-core-video-time">
+                        {`${formatVideoTime(currentTime)} / ${formatVideoTime(duration)}`}
+                    </span>
+                    <div className="starci-core-video-seek">
+                        <Slider
+                            label={words.seek}
+                            isLabelHidden
+                            minValue={0}
+                            maxValue={duration > 0 ? duration : 100}
+                            step={0.1}
+                            value={duration > 0 ? currentTime : 0}
+                            isDisabled={failed || duration <= 0}
+                            onValueChange={handleSliderChange}
+                        />
                     </div>
-                ) : null}
-            </div>
+                    <IconButton
+                        source={isMuted ? HeroSpeakerXMark : HeroSpeakerWave}
+                        label={isMuted ? words.unmute : words.mute}
+                        variant="link"
+                        isActive={isMuted}
+                        isDisabled={failed}
+                        onPress={toggleMute}
+                    />
+                    {hasTracks ? (
+                        <IconButton
+                            source={HeroCaptions}
+                            label={captionsEnabled ? words.captionsOff : words.captionsOn}
+                            variant="link"
+                            isActive={captionsEnabled}
+                            isDisabled={failed}
+                            onPress={toggleCaptions}
+                        />
+                    ) : null}
+                    {showRates ? (
+                        <div className="starci-core-video-rates" role="radiogroup" aria-label={words.playbackRate}>
+                            {rates.map((rate) => {
+                                const active = rate === playbackRate
+                                return (
+                                    <button
+                                        key={rate}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={active}
+                                        disabled={failed}
+                                        className="starci-core-video-rate"
+                                        data-active={active ? "true" : undefined}
+                                        onClick={() => handleRateChange(rate)}
+                                    >
+                                        {`${String(rate)}×`}
+                                    </button>
+                                )
+                            })}
+                        </div>
+                    ) : null}
+                </div>
+            ) : null}
 
             {showChapters ? (
-                <div className="starci-core-video-player-chapters" role="group" aria-label={words.chapters}>
+                <div className="starci-core-video-chapters" role="group" aria-label={words.chapters}>
                     {chapters.map((chapter, index) => {
                         const { progress, isActive } = chapterProgressOf(chapters, index, currentTime, duration)
                         const fillStyle: ChapterFillStyle = { "--_chapter-progress": `${String(Math.round(progress * 100))}%` }
@@ -469,15 +507,15 @@ const VideoPlayerInner = ({
                                 type="button"
                                 disabled={failed}
                                 aria-current={isActive ? "step" : undefined}
-                                className="starci-core-video-player-chapter"
+                                className="starci-core-video-chapter"
                                 data-active={isActive ? "true" : undefined}
                                 onClick={() => seekTo(chapter.startSeconds)}
                             >
-                                <span className="starci-core-video-player-chapter-track" aria-hidden="true">
-                                    <span className="starci-core-video-player-chapter-fill" style={fillStyle} />
+                                <span className="starci-core-video-chapter-track" aria-hidden="true">
+                                    <span className="starci-core-video-chapter-fill" style={fillStyle} />
                                 </span>
-                                <span className="starci-core-video-player-chapter-label">
-                                    <span className="starci-core-video-player-chapter-index">{index + 1}</span>
+                                <span className="starci-core-video-chapter-label">
+                                    <span className="starci-core-video-chapter-index">{index + 1}</span>
                                     <span>{chapter.label}</span>
                                 </span>
                             </button>
@@ -487,10 +525,10 @@ const VideoPlayerInner = ({
             ) : null}
 
             {caption !== undefined && caption !== "" ? (
-                <p className="starci-core-video-player-caption">{caption}</p>
+                <p className="starci-core-video-caption">{caption}</p>
             ) : null}
         </div>
     )
 }
 
-export const VideoPlayer = withRegionGeometry(VideoPlayerInner)
+export const Video = withRegionGeometry(VideoInner)

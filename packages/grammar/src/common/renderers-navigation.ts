@@ -27,8 +27,7 @@ import { Image } from "../core/leaf/Image/index.js"
 import { Link } from "../core/leaf/Link/index.js"
 import { ColorSwatch } from "../core/leaf/ColorSwatch/index.js"
 import { Rating } from "../core/branch/Rating/index.js"
-import { Video } from "../core/leaf/Video/index.js"
-import { VideoPlayer } from "../core/branch/VideoPlayer/index.js"
+import { Video } from "../core/branch/Video/index.js"
 import { Illustration } from "../core/leaf/Illustration/index.js"
 
 export { Accordion, type AccordionItem, type AccordionProps } from "../core/branch/Accordion/index.js"
@@ -65,11 +64,10 @@ export { StaticsProvider, isStaticsKey, staticsUrl } from "../core/staticsScope.
 export { Link, type LinkKind, type LinkProps, type LinkVariant } from "../core/leaf/Link/index.js"
 export { ColorSwatch, type ColorSwatchLiteralProps, type ColorSwatchProps, type ColorSwatchToken, type ColorSwatchTokenProps } from "../core/leaf/ColorSwatch/index.js"
 export { Rating, type RatingProps } from "../core/branch/Rating/index.js"
-export { Video, pickVideoSource, playbackOf, type VideoLabels, type VideoPlayback, type VideoProps, type VideoRatio, type VideoSource, type VideoSourceType, type VideoStatus, type VideoSupport, type VideoTrack } from "../core/leaf/Video/index.js"
-export { VideoPlayer, formatVideoTime, type VideoPlayerChapter, type VideoPlayerLabels, type VideoPlayerProps } from "../core/branch/VideoPlayer/index.js"
+export { Video, formatVideoTime, pickVideoSource, playbackOf, type VideoChapter, type VideoLabels, type VideoPlayback, type VideoProps, type VideoRatio, type VideoSource, type VideoSourceType, type VideoStatus, type VideoSupport, type VideoTrack } from "../core/branch/Video/index.js"
 
 /** Every navigation-group renderer, spread into `COMMON_GRAMMAR_COMPONENTS`. */
 export const COMMON_NAVIGATION_COMPONENTS = Object.freeze({
     Accordion, Avatar, AvatarButton, AvatarGroup, Calendar, CodeBlock, ColorSwatch, DataTable, DescriptionList, GradedChoice, Sidenotes, SidenoteTerm, TableOfContents,
-    GeoMap, Disclosure, Expandable, DragItem, Footer, IdentityLockup, Illustration, Image, Link, ListBox, Pagination, Rating, Stepper, TagGroup, Timeline, TopBar, Video, VideoPlayer,
+    GeoMap, Disclosure, Expandable, DragItem, Footer, IdentityLockup, Illustration, Image, Link, ListBox, Pagination, Rating, Stepper, TagGroup, Timeline, TopBar, Video,
 } as const)
