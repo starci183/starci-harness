@@ -4,6 +4,7 @@ import { withRegionInert } from "../../regionScope.js"
 import { Accordion as HeroAccordion, type Key } from "@heroui/react"
 import { useState, type ReactNode } from "react"
 import { moveFocusBetweenPeers } from "../../navigationKeys.js"
+import { NestedBlockScope } from "../../nestedBlockContext.js"
 import type { NoChildren } from "../../tier.js"
 
 export type AccordionItem = {
@@ -87,7 +88,7 @@ const AccordionInner = ({
                             </HeroAccordion.Trigger>
                         </HeroAccordion.Heading>
                         <HeroAccordion.Panel className="starci-core-generic-accordion-panel">
-                            <HeroAccordion.Body className="starci-core-generic-accordion-body">{item.content}</HeroAccordion.Body>
+                            <HeroAccordion.Body className="starci-core-generic-accordion-body"><NestedBlockScope>{item.content}</NestedBlockScope></HeroAccordion.Body>
                         </HeroAccordion.Panel>
                     </HeroAccordion.Item>
                 ))}

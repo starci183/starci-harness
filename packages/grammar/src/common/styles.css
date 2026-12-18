@@ -4917,7 +4917,7 @@
         /* the title and the description are one line each, ended in an ellipsis */
         .starci-core-pane-header-copy { overflow-wrap: normal; }
 
-        .starci-core-pane-header-copy > [data-component="Text"] {
+        [data-component="Text"][data-grammar-in-pane-header] {
             min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -4956,8 +4956,8 @@
         white-space: nowrap;
     }
 
-    /* The Heading is a block inside the wrapper, so the wrapper's own text-overflow never drew: the cut belongs to the Heading, where the text is. */
-    .starci-core-pane-header-title > [data-component="Heading"] {
+    /* The Heading is a block inside the wrapper, so the wrapper's own text-overflow never drew: owned by Heading via PaneHostContext (Law 7). */
+    [data-component="Heading"][data-grammar-in-pane-header] {
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -8341,8 +8341,7 @@
      * quote mark. A block quote standing on the page (a lesson's opening mentor quote) keeps `lg`. Context only, no prop: :where() keeps the
      * rule at the base rule's weight and it wins by order.
      */
-    :where(.starci-core-generic-accordion-body, .starci-core-disclosure-body, .starci-core-section .starci-core-section, .starci-core-surface-card)
-        .starci-core-quote[data-grammar-quote-variant="block"] .starci-core-quote-words {
+    .starci-core-quote[data-grammar-quote-variant="block"][data-grammar-quote-nested="true"] .starci-core-quote-words {
         font-size: var(--grammar-type-body-size);
         line-height: var(--grammar-type-body-line);
         font-weight: var(--grammar-type-body-weight);

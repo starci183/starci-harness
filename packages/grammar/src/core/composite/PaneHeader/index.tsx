@@ -124,7 +124,11 @@ export const PaneHeader = ({ title, headingLevel = 2, description, mark, status,
                     </div>
                     {status === undefined ? null : <span className="starci-core-pane-header-status" aria-hidden={isLoading || undefined}>{isLoading ? <SkeletonPlaceholder>{status}</SkeletonPlaceholder> : status}</span>}
                 </div>
-                {description === undefined ? null : <Text role="caption" isLoading={isLoading}>{description}</Text>}
+                {description === undefined ? null : (
+                    <PaneHostContext.Provider value="pane-header">
+                        <Text role="caption" isLoading={isLoading}>{description}</Text>
+                    </PaneHostContext.Provider>
+                )}
             </div>
             {actions === undefined && secondaryControls === null && openerButton === null && close === undefined ? null : (
                 <span className="starci-core-pane-header-actions" data-contract="GAP-2" aria-hidden={isLoading || undefined}>

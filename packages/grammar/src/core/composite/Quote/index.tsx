@@ -1,6 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
+import { useNestedQuote } from "../../nestedBlockContext.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { TablerQuote } from "../../leaf/Icon/tabler.js"
@@ -37,6 +38,7 @@ export type QuoteProps = {
  * Contract: INSET-NESTED by `--grammar-inset-nested`, STATE-8 by `isLoading`.
  */
 const QuoteInner = ({ children, text, source, byline, variant = "block", isLoading = false }: QuoteProps) => {
+    const isNested = useNestedQuote()
     if (isLoading) {
         return (
             <blockquote
@@ -46,6 +48,7 @@ const QuoteInner = ({ children, text, source, byline, variant = "block", isLoadi
                 data-contract="INSET-NESTED STATE-8"
                 data-grammar-skeleton="true"
                 data-grammar-quote-variant={variant}
+            data-grammar-quote-nested={isNested ? "true" : undefined}
                 data-tier="composite"
             >
                 <Skeleton shape="text" lines={variant === "line" ? 1 : 2} />
@@ -58,6 +61,7 @@ const QuoteInner = ({ children, text, source, byline, variant = "block", isLoadi
             data-component="Quote"
             data-contract="INSET-NESTED STATE-8"
             data-grammar-quote-variant={variant}
+            data-grammar-quote-nested={isNested ? "true" : undefined}
             data-tier="composite"
             {...(variant === "line" && text !== undefined ? { title: source == null ? text : `${source} ${text}` } : {})}
         >

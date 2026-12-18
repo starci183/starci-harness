@@ -582,8 +582,8 @@
         flex: none;
     }
 
-    /* A product chip beside the logo (a `Badge`) never wraps and never shrinks: it stands whole or, on a phone, leaves (below). */
-    .starci-core-top-bar-brand [data-component="Badge"] {
+    /* A product chip beside the logo (a `Badge`) never wraps and never shrinks: owned by Badge via BadgeHostContext (Law 7). */
+    [data-component="Badge"][data-grammar-badge-host="top-bar-brand"] {
         flex: none;
         white-space: nowrap;
     }
