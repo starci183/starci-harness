@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.1.32 - 2026-12-18
+
+- Require `@starci/grammar@0.64.80`.
+
 ## 0.1.31 - 2026-12-18
 
 - Require `@starci/grammar@0.64.78`.

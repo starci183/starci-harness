@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.28.21 - 2026-12-18
+
+- Peers `@starci/hfs@~6.18.0`, now published at 6.18.10.
+
 ## 3.28.20 - 2026-12-17
 
 - `no-non-ascii-source` (R89): a string or template literal that decodes, through a `\uXXXX`, `\u{...}` or `\xXX` escape, to a Vietnamese letter, an emoji, an ornament or any non-ASCII letter or combining mark is refused like the letter itself (message `escapedText`). Escapes that decode to a control, whitespace, zero-width or punctuation character, regex literals, JSX attribute text and `String.raw` text are not letters and pass; the catalog and i18n fixture slots stay exempt.
