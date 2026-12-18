@@ -2708,7 +2708,8 @@
     }
 
     /* The trailing summary: muted, one line, whatever room the title leaves. */
-    .starci-core-disclosure-summary {
+    .starci-core-disclosure-summary,
+    .starci-core-generic-accordion-summary {
         min-width: 0;
         flex: 1 1 0;
         overflow: hidden;
@@ -2743,7 +2744,10 @@
      * The accordion is HeroUI's (owner 2026-11-28: "đọc kĩ accordion của heroui"): the title fills the head, the caret stands at its END
      * pointing down, and turns up (-180) when the section opens; the sections are split by the hairline between them, no frame around them.
      */
+    .starci-core-generic-accordion-leading { flex: none; order: 0; display: inline-flex; align-items: center; }
     .starci-core-generic-accordion-title { flex: 1 1 auto; order: 1; }
+    .starci-core-generic-accordion-title:has(+ .starci-core-generic-accordion-summary) { flex: 0 1 auto; }
+    .starci-core-generic-accordion-summary { order: 2; }
     /*
      * THE ACCORDION HEAD IS 40 (0.64.65, h-grammar-mobile-2; DNA-COMMON-ONE-CONTROL-SIZE). The vendor trigger is `py-4` (16 above, 16 below) round
      * a 20 line, so a one-line head stood 52 while every other control is 40. The padding is the half of what the control size leaves round one
@@ -2756,7 +2760,7 @@
         padding-block: 0.5rem;
     }
 
-    .starci-core-generic-accordion-indicator { order: 2; margin-inline-start: auto !important; transform: none; }
+    .starci-core-generic-accordion-indicator { order: 3; margin-inline-start: auto !important; transform: none; }
     /* Open reads off HeroUI's own flag on the indicator (`data-expanded`), the item's state attribute as well, whichever the vendor writes. */
     :is(.starci-core-generic-accordion-indicator[data-expanded="true"], .starci-core-generic-accordion-item[data-grammar-disclosure-state="open"] .starci-core-generic-accordion-indicator, .starci-core-generic-accordion-item[data-expanded="true"] .starci-core-generic-accordion-indicator) { transform: rotate(-180deg); }
 

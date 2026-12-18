@@ -41,6 +41,9 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.98 - 2026-12-18
 
 - Converged `@starci/grammar/core/ext/graph` diagram chips, legend tones, and agent avatars onto core `IconTile`, `StatusDotMark`, and `Avatar` (`A14-01`).
+## 0.65.0 - 2026-12-18
+
+- Removed `DisclosureList` (Law 1: converged onto `Accordion`) and added optional `leading` (`StepLeading`) and `summary` fact fields on `AccordionItem` with region-loading parity (`M10`).
 
 ## 0.64.97 - 2026-12-18
 

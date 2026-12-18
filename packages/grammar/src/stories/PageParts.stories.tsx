@@ -91,11 +91,11 @@ export const PublicPageParts: Story = {
             </State>
             <State label="Step rows: a mark at the start, the meta at the end" direction="column">
                 <G.Section title="Set up">
-                    <G.DisclosureList label="Set up" items={[
-                        { id: "s1", title: "Connect a channel", summary: "Done", leading: { state: "done", position: 1 }, body: "Connected." },
-                        { id: "s2", title: "Add the webhook", summary: "In progress", leading: { state: "current", position: 2 }, defaultExpanded: true, body: "Paste the address." },
-                        { id: "s3", title: "Send a test", summary: "Needs attention", leading: { state: "problem", position: 3 }, body: "The test failed." },
-                        { id: "s4", title: "Go live", leading: { state: "todo", position: 4 }, body: "Later." },
+                    <G.Accordion label="Set up" allowsMultipleExpanded defaultExpandedIds={["s2"]} items={[
+                        { id: "s1", title: "Connect a channel", summary: "Done", leading: { state: "done", position: 1 }, content: "Connected." },
+                        { id: "s2", title: "Add the webhook", summary: "In progress", leading: { state: "current", position: 2 }, content: "Paste the address." },
+                        { id: "s3", title: "Send a test", summary: "Needs attention", leading: { state: "problem", position: 3 }, content: "The test failed." },
+                        { id: "s4", title: "Go live", leading: { state: "todo", position: 4 }, content: "Later." },
                     ]} />
                 </G.Section>
             </State>
@@ -112,10 +112,10 @@ const approvalRows: ReadonlyArray<G.ListRowData> = [
     { id: "q2", title: "Order for Sam Lee", description: "26,000.00", badges: [{ label: "Over limit", tone: "danger" }], meta: { text: "1 hour" }, onPress: noop },
 ]
 
-const setupItems: ReadonlyArray<G.DisclosureListItem> = [
-    { id: "d1", title: "Connect a channel", summary: "Done", leading: { state: "done", position: 1 }, body: "Connected." },
-    { id: "d2", title: "Add the webhook", summary: "In progress", leading: { state: "current", position: 2 }, defaultExpanded: true, body: "Paste the address." },
-    { id: "d3", title: "Send a test", summary: "Needs attention", leading: { state: "problem", position: 3 }, body: "The test failed." },
+const setupItems: ReadonlyArray<G.AccordionItem> = [
+    { id: "d1", title: "Connect a channel", summary: "Done", leading: { state: "done", position: 1 }, content: "Connected." },
+    { id: "d2", title: "Add the webhook", summary: "In progress", leading: { state: "current", position: 2 }, content: "Paste the address." },
+    { id: "d3", title: "Send a test", summary: "Needs attention", leading: { state: "problem", position: 3 }, content: "The test failed." },
 ]
 
 const twin = (name: string, ready: React.ReactNode, loading: React.ReactNode) => (
@@ -125,7 +125,7 @@ const twin = (name: string, ready: React.ReactNode, loading: React.ReactNode) =>
     </div>
 )
 
-export const InsetAndDisclosureList: Story = {
+export const InsetAndAccordion: Story = {
     render: () => (
         <Matrix>
             <State label="Inset around rows (ready, and loading: the region is the inset; same box)" direction="column">
@@ -133,10 +133,10 @@ export const InsetAndDisclosureList: Story = {
                     <G.Inset label="Waiting for you"><G.Section kind="list" ariaLabel="Approvals" items={approvalRows} empty={empty} /></G.Inset>,
                     <G.Inset label="Waiting for you" isLoading><G.Section kind="list" ariaLabel="Approvals" items={approvalRows} empty={empty} /></G.Inset>)}
             </State>
-            <State label="DisclosureList: step marks and end meta; loading keeps the titles and draws the data as geometry" direction="column">
-                {twin("DisclosureList",
-                    <G.SurfaceCard label="Set up"><G.DisclosureList label="Setup steps" items={setupItems} /></G.SurfaceCard>,
-                    <G.SurfaceCard label="Set up" isLoading><G.DisclosureList label="Setup steps" items={setupItems} /></G.SurfaceCard>)}
+            <State label="Accordion: step marks and end meta; loading keeps the titles and draws the data as geometry" direction="column">
+                {twin("Accordion",
+                    <G.SurfaceCard label="Set up"><G.Accordion label="Setup steps" allowsMultipleExpanded defaultExpandedIds={["d2"]} items={setupItems} /></G.SurfaceCard>,
+                    <G.SurfaceCard label="Set up" isLoading><G.Accordion label="Setup steps" allowsMultipleExpanded defaultExpandedIds={["d2"]} items={setupItems} /></G.SurfaceCard>)}
             </State>
         </Matrix>
     ),

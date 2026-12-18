@@ -245,7 +245,7 @@ peers is rows, a `Section kind="list"` or a table; recognising and opening a pee
 stand in a `Grid kind="cards"`. Equal labelled cards that each repeat a heading are neither. A surface never stands inside
 another surface. Measure: lint `card-is-object` in `@starci/eslint-grammar-common` refuses a `body` card whose only content,
 through layout wrappers, is a collection, a form or a placeholder (a `DataTable`, a `Section kind="list"`, a `DescriptionList`,
-a `DisclosureList`, a `Form`, a `Fieldset` or fields, an `EmptyNotice`, a chart), and passes `measure="formCompact"` and, on the
+an `Accordion`, a `Form`, a `Fieldset` or fields, an `EmptyNotice`, a chart), and passes `measure="formCompact"` and, on the
 public site only, the request form that sends (a contact, sign-up or quote request: a `Form` holding a `Button type="submit"`), which
 is the object the visitor sends (CARD-OBJECT case-2). See
 [components/card.md](components/card.md).
@@ -260,11 +260,11 @@ A collection is never in a card: it stands flat in a `Section`, which carries it
 | records compared across columns | `Section`, its `filter` row, a flat `DataTable` and the `DataTable footer` pager ([components/list-table.md](components/list-table.md) `list-table.choose.role:table`) |
 | facts of a page or a region | `Section` + `DescriptionList isDivided`; the facts of ONE object stay a `DescriptionList` in that object's card body |
 | key figures | `Section kind="figures"`, the flat figures ([../grammars/contract.md](../grammars/contract.md#section)) |
-| disclosures | `Section` + `DisclosureList` |
+| disclosures | `Section` + `Accordion` |
 | a choice of one or several options | `RadioGroup` or `CheckboxGroup` (options with a `description`) in a `Section` or `Form`; a row with an end control is a `Section kind="list"` row's `control` |
 
 A standalone chart is the surface the same way: its title a `Section title` above it and one `Section caption` below. Measure:
-lint `card-is-object` (COLLECTION-2); lint `rows-in-card` refuses a `DescriptionList` or `DisclosureList` that stands neither in
+lint `card-is-object` (COLLECTION-2); lint `rows-in-card` refuses a `DescriptionList` or `Accordion` that stands neither in
 a `Section` nor in the body of an object card.
 
 ### COLLECTION-3 A group identity shows its members
@@ -307,7 +307,7 @@ One task with no support is one region. Support the reader consults alongside th
 role. Every further region names its task role. A list, detail and info screen is one `PaneGrid` of `Pane`s, mounted as
 `Page chrome="panes"` on a tabbed app page; panes touch, one divider stands between neighbours, and a pane that
 disappears takes its divider with it. Each pane's content is `PaneSection` bands at the pane's content inset. Options that apply to a whole batch
-and rarely change sit closed in one disclosure (a `Section` with a `DisclosureList`) below the main task, its summary saying in words who the result
+and rarely change sit closed in one disclosure (a `Section` with an `Accordion`) below the main task, its summary saying in words who the result
 is for. In a panel offering several sources, each source sits with its own kind (a cloud picker a secondary button under
 the drop zone, links a list of inputs with an "add" command), with no separate staging step.
 

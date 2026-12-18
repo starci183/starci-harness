@@ -21,7 +21,7 @@ lệch hàng; button cũng thế, k có button nhỏ hơn"). **Every control has
 card, a drawer, a pane head, a list or table row, a phone; on the same row as other controls or alone. It covers Input, SearchField,
 Select in every appearance (`field`, `pill`, `compact`: a look, never a smaller height), ComboBox, NumberField, DateField and TimeField
 and their pickers, CopyField, Button (primary, border, danger), IconButton, TagGroup's add control (`onAdd` + `addLabel`), the row "..." (`RowMore`), the RowExpander and
-interactive Avatar press targets, the Accordion, Disclosure (quiet included) and DisclosureList trigger rows, the toolbar's level-2 tab row,
+interactive Avatar press targets, the Accordion and Disclosure (quiet included) trigger rows, the toolbar's level-2 tab row,
 list options and every other pressable control.
 
 - **There is no smaller step.** `size="sm"` on a Button, IconButton or field is deprecated and renders as `md`; `RowMore size` is gone. Law `DNA-COMMON-ONE-CONTROL-SIZE` (rendered, at least 40px), lint `starci-grammar/one-control-size` (a

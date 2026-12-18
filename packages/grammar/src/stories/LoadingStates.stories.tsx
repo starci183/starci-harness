@@ -92,17 +92,17 @@ export const SectionFiguresStates: Story = {
     ),
 }
 
-const disclosures: ReadonlyArray<G.DisclosureListItem> = [
-    { id: "a", title: "How billing works", summary: "2 min", body: "You are billed monthly." },
-    { id: "b", title: "Cancelling", summary: "1 min", body: "Cancel any time." },
+const disclosures: ReadonlyArray<G.AccordionItem> = [
+    { id: "a", title: "How billing works", summary: "2 min", content: "You are billed monthly." },
+    { id: "b", title: "Cancelling", summary: "1 min", content: "Cancel any time." },
 ]
 
 export const SectionDisclosureStates: Story = {
     render: () => (
         <Matrix maxWidth={560}>
-            <State label="Loading" direction="column"><G.Section title="Help" isLoading><G.DisclosureList label="Help" items={disclosures} /></G.Section></State>
-            <State label="Content" direction="column"><G.Section title="Help"><G.DisclosureList label="Help" items={disclosures} /></G.Section></State>
-            <State label="Error" direction="column"><G.Section title="Help" error={failure}><G.DisclosureList label="Help" items={disclosures} /></G.Section></State>
+            <State label="Loading" direction="column"><G.Section title="Help" isLoading><G.Accordion label="Help" allowsMultipleExpanded items={disclosures} /></G.Section></State>
+            <State label="Content" direction="column"><G.Section title="Help"><G.Accordion label="Help" allowsMultipleExpanded items={disclosures} /></G.Section></State>
+            <State label="Error" direction="column"><G.Section title="Help" error={failure}><G.Accordion label="Help" allowsMultipleExpanded items={disclosures} /></G.Section></State>
         </Matrix>
     ),
 }

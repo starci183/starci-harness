@@ -345,22 +345,17 @@ const DisclosureDemo = () => {
   ];
   return (
     <G.Section title="Outline">
-      <G.DisclosureList
+      <G.Accordion
         label="Outline"
+        allowsMultipleExpanded
+        expandedIds={[...open]}
+        onExpandedChange={(ids) => setOpen(new Set(ids))}
         items={weeks.map((week) => ({
           id: week.id,
           title: week.title,
           summary: week.summary,
-          body: <G.Text>{week.body}</G.Text>,
-          isExpanded: open.has(week.id),
+          content: <G.Text>{week.body}</G.Text>,
           isDisabled: week.isDisabled === true,
-          onExpandedChange: (isExpanded: boolean) =>
-            setOpen((current) => {
-              const next = new Set(current);
-              if (isExpanded) next.add(week.id);
-              else next.delete(week.id);
-              return next;
-            }),
         }))}
       />
     </G.Section>
@@ -368,23 +363,29 @@ const DisclosureDemo = () => {
 };
 
 const SingleDisclosureDemo = () => {
-  const [isOpen, setOpen] = useState(false);
+  const [expandedIds, setExpandedIds] = useState<readonly string[]>([]);
   return (
     <G.Section ariaLabel="Refund policy">
-      <G.DisclosureList label="Refund policy" items={[{ id: 'refund', title: 'Refund policy', body: <G.Text>Refunds are available within 14 days.</G.Text>, isExpanded: isOpen, onExpandedChange: setOpen }]} />
+      <G.Accordion
+        label="Refund policy"
+        allowsMultipleExpanded
+        expandedIds={expandedIds}
+        onExpandedChange={setExpandedIds}
+        items={[{ id: 'refund', title: 'Refund policy', content: <G.Text>Refunds are available within 14 days.</G.Text> }]}
+      />
     </G.Section>
   );
 };
 
-export const SectionDisclosureList: Story = {
-  name: 'Section with a DisclosureList',
+export const SectionAccordion: Story = {
+  name: 'Section with an Accordion',
   render: () => (
     <Matrix maxWidth={640}>
       <State label="Rows: one open, one disabled" direction="column"><DisclosureDemo /></State>
       <State label="Single item, collapsed" direction="column"><SingleDisclosureDemo /></State>
       <State label="Loading" direction="column">
         <G.Section title="Outline" isLoading>
-          <G.DisclosureList label="Outline" items={[{ id: 'w1', title: 'Week 1', summary: '3 items', body: 'x' }, { id: 'w2', title: 'Week 2', summary: '4 items', body: 'x' }]} />
+          <G.Accordion label="Outline" allowsMultipleExpanded items={[{ id: 'w1', title: 'Week 1', summary: '3 items', content: 'x' }, { id: 'w2', title: 'Week 2', summary: '4 items', content: 'x' }]} />
         </G.Section>
       </State>
     </Matrix>

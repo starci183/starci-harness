@@ -2564,7 +2564,7 @@ rules:
 
   - id: R355
     code: FE_SURFACE_CARD_KIND
-    law: "A SurfaceCard is one component whose kind the compiler checks, and what a kind draws is not drawn by hand around it: a card of the body kind (the default) holds no raw ul, ol, li or dl, no Divider, and no Heading standing as a second title, and a Section whose only child is one SurfaceCard frames one subject twice. Rows are a Section kind=list (a list is never a card), key figures a Section kind=figures, a table a Section holding a DataTable, a disclosure list a Section holding a DisclosureList; the card's title is its label and its commands are its one `actions` band."
+    law: "A SurfaceCard is one component whose kind the compiler checks, and what a kind draws is not drawn by hand around it: a card of the body kind (the default) holds no raw ul, ol, li or dl, no Divider, and no Heading standing as a second title, and a Section whose only child is one SurfaceCard frames one subject twice. Rows are a Section kind=list (a list is never a card), key figures a Section kind=figures, a table a Section holding a DataTable, a disclosure list a Section holding an Accordion; the card's title is its label and its commands are its one `actions` band."
     failureCodes:
       - FE_SURFACE_CARD_KIND
     enforcers:
