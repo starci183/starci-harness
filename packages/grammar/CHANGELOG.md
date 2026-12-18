@@ -6,6 +6,7 @@ Versioned history starts at beta; earlier history is in git.
 
 - Added `Dialog` `progress?: number` prop (`presentation="inline"`) for scrubbed frame entrances controlled by a scroll or demo stage.
 - Added `overlayRootOf`, `VisuallyHidden` leaf, and `Fragment box="fill"` (`A19-01`).
+- Added `SpecimenCard`, `PlaceholderSlot`, and token-driven copyable `ColorSwatch` (`A19-25`).
 
 ## 0.64.87 - 2026-12-18
 

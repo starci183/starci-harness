@@ -188,6 +188,7 @@ from all three is asked, not invented.
 | Timed showcase strip | `Tabs` (secondary underline) with `advance={{ every }}` (or per-item `progress` when an external player owns the clock); the active tab's progress line follows automatically and pauses on hover, focus, hidden document, `isPaused`, and reduced motion |
 | Data status of a region | Loading, forbidden, failed and empty (a signed-out viewer never reaches a region: the session gate redirects) render through the product's one status view in that region's place, inside the unchanged surface; the recipe belongs to [code/fe](../code/fe/README.md) |
 | Documentation or long-form reading page | `DocsFrame` with `children` as the article and optional `navigation` (contents rail) and `aside` (on-this-page outline); narrative copy beside a wider media or summary showcase uses `Grid kind="pair" relation="narrative-media"` |
+| Brand kit & example slots | Approved lockup and typography specimens use `SpecimenCard` (`kind="artwork"` with `artworkInk="dark" \| "light" \| "accent"` so the card chooses a high-contrast surface, or `kind="type"` with `glyph`, `sample`, `marks`); palette swatches painted from design tokens use `ColorSwatch` with `token="--*"` and optional `copiedLabel`; unfilled customer marks or story-card formats use `PlaceholderSlot` (`kind="mark"` or `kind="card"` with an explicit example `Badge`). |
 
 A grammar file lists only the shapes it composes differently.
 

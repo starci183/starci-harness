@@ -1,0 +1,224 @@
+@layer starci-grammar-common {
+    /*
+     * ColorSwatch (token mode): a brand or design-system swatch painted directly from a registered CSS custom
+     * property (--_swatch-fill: var(--token)), optionally pressable to copy its computed value.
+     */
+    .starci-core-color-swatch {
+        display: flex;
+        box-sizing: border-box;
+        min-inline-size: 0;
+        flex-direction: column;
+        padding: 0;
+        border: var(--grammar-border-edge);
+        border-radius: var(--grammar-radius-surface);
+        background: var(--surface);
+        color: var(--foreground);
+        overflow: hidden;
+        text-align: start;
+    }
+
+    button.starci-core-color-swatch {
+        cursor: pointer;
+        font: inherit;
+        appearance: none;
+    }
+
+    button.starci-core-color-swatch:focus-visible {
+        outline: var(--grammar-focus-width) solid var(--focus);
+        outline-offset: var(--grammar-focus-offset);
+    }
+
+    .starci-core-color-swatch-field {
+        display: flex;
+        box-sizing: border-box;
+        min-block-size: var(--grammar-tile-head-size);
+        align-items: flex-end;
+        padding: var(--grammar-inline-gap);
+        background: var(--_swatch-fill);
+        border-block-end: var(--grammar-seam-width) solid var(--separator);
+    }
+
+    .starci-core-color-swatch-copied {
+        padding-block: var(--grammar-identity-gap);
+        padding-inline: var(--grammar-inline-gap);
+        border-radius: var(--grammar-radius-pill);
+        background: var(--surface);
+        color: var(--foreground);
+        font-size: var(--grammar-type-caption-size);
+        line-height: var(--grammar-type-caption-line);
+        font-weight: var(--grammar-type-label-group-weight);
+    }
+
+    .starci-core-color-swatch-words {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-identity-gap);
+        padding: var(--grammar-row-gap);
+    }
+
+    .starci-core-color-swatch-name {
+        font-size: var(--grammar-type-label-item-size);
+        line-height: var(--grammar-type-label-item-line);
+        font-weight: var(--grammar-type-label-item-weight);
+        color: var(--foreground);
+    }
+
+    .starci-core-color-swatch-description {
+        font-size: var(--grammar-type-caption-size);
+        line-height: var(--grammar-type-caption-line);
+        font-weight: var(--grammar-type-caption-weight);
+        color: var(--muted);
+    }
+
+    /*
+     * SpecimenCard: displays a brand artwork lockup on a high-contrast surface chosen from the artwork's ink
+     * (dark, light, accent) or a typography specimen with display glyph, sample sentence and diacritic marks.
+     */
+    .starci-core-specimen-card {
+        display: flex;
+        box-sizing: border-box;
+        min-inline-size: 0;
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+        margin: 0;
+        padding: var(--grammar-inset-open);
+        border: var(--grammar-border-edge);
+        border-radius: var(--grammar-radius-surface);
+        background: var(--surface);
+        color: var(--foreground);
+    }
+
+    .starci-core-specimen-card[data-grammar-specimen-ink="dark"] {
+        background: var(--background);
+        color: var(--foreground);
+    }
+
+    .starci-core-specimen-card[data-grammar-specimen-ink="light"] {
+        background: var(--foreground);
+        color: var(--background);
+    }
+
+    .starci-core-specimen-card[data-grammar-specimen-ink="accent"] {
+        background: var(--accent-soft);
+        color: var(--accent-soft-foreground);
+    }
+
+    .starci-core-specimen-card-stage {
+        display: flex;
+        min-block-size: var(--grammar-tile-head-size);
+        align-items: center;
+        justify-content: center;
+    }
+
+    .starci-core-specimen-card-caption {
+        font-size: var(--grammar-type-caption-size);
+        line-height: var(--grammar-type-caption-line);
+        font-weight: var(--grammar-type-caption-weight);
+        color: var(--muted);
+        text-align: center;
+    }
+
+    .starci-core-specimen-card-glyph {
+        margin: 0;
+        font-size: var(--grammar-type-display-hero-size);
+        line-height: var(--grammar-type-display-hero-line);
+        font-weight: var(--grammar-type-display-hero-weight);
+        letter-spacing: var(--grammar-type-display-hero-tracking);
+        color: var(--foreground);
+    }
+
+    .starci-core-specimen-card-sample {
+        margin: 0;
+        font-size: var(--grammar-type-title-card-size);
+        line-height: var(--grammar-type-title-card-line);
+        font-weight: var(--grammar-type-title-card-weight);
+        color: var(--foreground);
+    }
+
+    .starci-core-specimen-card-marks {
+        margin: 0;
+        font-size: var(--grammar-type-body-size);
+        line-height: var(--grammar-type-body-line);
+        font-weight: var(--grammar-type-body-weight);
+        color: var(--muted);
+    }
+
+    /*
+     * PlaceholderSlot: marks an unfilled example slot (dashed mark frame or dashed story-card format)
+     * with an explicit example Badge so readers never mistake it for live customer data.
+     */
+    .starci-core-placeholder-slot {
+        display: flex;
+        box-sizing: border-box;
+        min-inline-size: 0;
+        flex-direction: column;
+        gap: var(--grammar-inline-gap);
+        padding: var(--grammar-inset-card);
+        border-width: var(--grammar-seam-width);
+        border-style: dashed;
+        border-color: var(--separator);
+        border-radius: var(--grammar-radius-surface);
+        background: var(--surface);
+        color: var(--foreground);
+    }
+
+    .starci-core-placeholder-slot[data-grammar-placeholder-kind="mark"] {
+        min-block-size: var(--grammar-tile-head-size);
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .starci-core-placeholder-slot-label {
+        font-size: var(--grammar-type-label-item-size);
+        line-height: var(--grammar-type-label-item-line);
+        font-weight: var(--grammar-type-label-item-weight);
+        color: var(--muted);
+    }
+
+    .starci-core-placeholder-slot-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-core-placeholder-slot-eyebrow {
+        font-size: var(--grammar-type-label-group-size);
+        line-height: var(--grammar-type-label-group-line);
+        font-weight: var(--grammar-type-label-group-weight);
+        color: var(--muted);
+    }
+
+    .starci-core-placeholder-slot-meta {
+        margin: 0;
+        font-size: var(--grammar-type-caption-size);
+        line-height: var(--grammar-type-caption-line);
+        font-weight: var(--grammar-type-caption-weight);
+        color: var(--muted);
+    }
+
+    .starci-core-placeholder-slot-headline {
+        margin: 0;
+        font-size: var(--grammar-type-title-section-size);
+        line-height: var(--grammar-type-title-section-line);
+        font-weight: var(--grammar-type-title-section-weight);
+        color: var(--foreground);
+    }
+
+    .starci-core-placeholder-slot-summary {
+        margin: 0;
+        font-size: var(--grammar-type-body-size);
+        line-height: var(--grammar-type-body-line);
+        font-weight: var(--grammar-type-body-weight);
+        color: var(--muted);
+    }
+
+    .starci-core-placeholder-slot-footnote {
+        margin: 0;
+        font-size: var(--grammar-type-caption-size);
+        line-height: var(--grammar-type-caption-line);
+        font-weight: var(--grammar-type-caption-weight);
+        color: var(--muted);
+    }
+}
