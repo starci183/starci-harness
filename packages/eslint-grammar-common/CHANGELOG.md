@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.64.6 - 2026-12-18
+## 0.65.0 - 2026-12-18
 
 - Synced bundled `runtime/knowledge/ui/presentation/grammar-laws.yaml` to align `ONE-CONTROL-SIZE` with `size="sm"` removal and eliminate contract drift.
 
