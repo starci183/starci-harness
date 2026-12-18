@@ -1,3 +1,6 @@
+"use client"
+
+import { FramedGroundScope } from "../../framedGroundContext.js"
 import { Image } from "../Image/index.js"
 import { assetSlotAttributes, type AssetSlotProps } from "../Image/assetSlot.js"
 import type { NoChildren } from "../../tier.js"
@@ -59,6 +62,8 @@ export const Mascot = ({
         {...(alt === "" ? { "aria-hidden": true } : {})}
         {...assetSlotAttributes(assetSlot)}
     >
-        <Image src={src} alt={alt} ratio="auto" fit="contain" plate="none" loading={loading} />
+        <FramedGroundScope host="mascot">
+            <Image src={src} alt={alt} ratio="auto" fit="contain" loading={loading} />
+        </FramedGroundScope>
     </span>
 )

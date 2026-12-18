@@ -1,6 +1,7 @@
 "use client"
 
 import { withRegionGeometry } from "../../regionScope.js"
+import { useFramedGround } from "../../framedGroundContext.js"
 import { useEffect, useRef, useState } from "react"
 import { Skeleton as HeroSkeleton } from "@heroui/react"
 import { assetSlotAttributes, type AssetSlotProps } from "./assetSlot.js"
@@ -111,6 +112,8 @@ const ImageInner = ({
     ...assetSlot
 }: ImageProps) => {
     const urlOf = useMediaUrl()
+    const framedGround = useFramedGround()
+    const effectivePlate = framedGround === "mascot" ? "none" : plate
     const source = (staticsKey === undefined ? { src: src ?? "" } : { staticsKey }) as MediaSourceRef
     const url = urlOf(source)
     const isDataUri = url !== null && url.startsWith("data:")
@@ -148,7 +151,8 @@ const ImageInner = ({
             data-grammar-image-ratio={ratio}
             data-grammar-image-fit={fit}
             data-grammar-image-state={state}
-            data-grammar-image-plate={plate}
+            data-grammar-image-plate={effectivePlate}
+            {...(framedGround === null ? {} : { "data-grammar-in-framed-ground": framedGround })}
             data-grammar-image-load={effectiveLoading}
             data-grammar-image-source={isDataUri ? "data" : "url"}
             {...(caption === undefined ? assetSlotAttributes(assetSlot) : {})}

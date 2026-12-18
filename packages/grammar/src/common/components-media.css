@@ -32,6 +32,17 @@
 
     .starci-core-image[data-grammar-image-plate="none"] .starci-core-image-skeleton { display: none; }
 
+    /* Framed-ground hosts (FramedGroundContext): Image owns its plate-less look in Mascot and media Link instead of parent overrides. */
+    .starci-core-image[data-grammar-in-framed-ground="mascot"] {
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .starci-core-image[data-grammar-in-framed-ground="link"][data-grammar-image-plate="none"] {
+        border-radius: 0;
+        overflow: visible;
+    }
+
     .starci-core-image-fallback {
         flex-direction: column;
         background: var(--surface-secondary, transparent);

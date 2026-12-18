@@ -12,6 +12,7 @@ import {
     type ToolCallMessagePartProps,
 } from "@assistant-ui/react"
 import { createContext, useContext, useId, useMemo, useState, type ReactNode } from "react"
+import { ComposerScope } from "../../composerContext.js"
 import { Textarea } from "../../branch/Textarea/index.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { Text } from "../../leaf/Text/index.js"
@@ -168,16 +169,18 @@ export const AiChatThread = ({ messages, isRunning, onSend, onStop, onRetry, pre
                     <div className="starci-ai-chat-composer">
                         <div className="starci-ai-chat-column">
                             <div className="starci-ai-chat-box" data-grammar-ai-chat-box="true">
-                                <Textarea
-                                    id={composerId}
-                                    label={labels.placeholder}
-                                    isLabelHidden
-                                    placeholder={labels.placeholder}
-                                    value={draft}
-                                    onValueChange={setDraft}
-                                    onSubmitShortcut={send}
-                                    isReadOnly={disabled}
-                                />
+                                <ComposerScope>
+                                    <Textarea
+                                        id={composerId}
+                                        label={labels.placeholder}
+                                        isLabelHidden
+                                        placeholder={labels.placeholder}
+                                        value={draft}
+                                        onValueChange={setDraft}
+                                        onSubmitShortcut={send}
+                                        isReadOnly={disabled}
+                                    />
+                                </ComposerScope>
                                 <div className="starci-ai-chat-box-foot">
                                     {composerHint === undefined ? null : <Text role="caption" as="span">{composerHint}</Text>}
                                     {canStop
