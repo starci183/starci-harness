@@ -6,6 +6,7 @@ Versioned history starts at beta; earlier history is in git.
 
 - Added `Wizard` multi-step composite component with step validation, loading parity and stories (A19-09).
 - Added `MediaRow`, layout-only `BentoGrid`/`BentoCell` (with `BentoContext` for featured `SurfaceCard`), and `TierScale` with fact-only props and region loading parity (`A19-23`, `M05`).
+- Updated `Page fill="container"` to use compact container inset and gave `Footer` default group labels emphasis.
 
 ## 0.64.89 - 2026-12-18
 

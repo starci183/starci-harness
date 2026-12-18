@@ -37,7 +37,7 @@ five gap roles, each named for the relation it separates, not for its size: `--g
 `--grammar-inline-gap`, `--grammar-row-gap`, `--grammar-section-gap` and `--grammar-region-gap` are GAP-1 to GAP-5
 (`COMMON_GAP_ROLES`). Insets are levels: `--grammar-inset` for every container, `--grammar-inset-nested` for a box
 inside one, `--grammar-inset-open` for a low-density region, and `--grammar-page-inset` for the page edge, stepped by
-breakpoint and owned by `Page`; the card, pane and overlay tokens read `--grammar-inset`. An app names a
+breakpoint and owned by `Page` (which steps down to `--grammar-inset-open` automatically when `fill="container"` so bounded frames never override `--grammar-page-inset`); the card, pane and overlay tokens read `--grammar-inset`. Likewise, `Footer` owns its default group label emphasis (foreground ink, section-title size, semibold weight) without a look prop. An app names a
 role on `Stack`, `Cluster` or `Grid` and never a value. Which relation a gap expresses is the choice
 `space.choose.gap` in [ui/presentation](../ui/presentation.md#space), with the laws for insets; that the gap tokens
 stay strictly ordered is `DNA-COMMON-RHYTHM-MONOTONIC`. Because the rhythm is a relationship, a denser rhythm changes

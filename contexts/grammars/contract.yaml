@@ -720,7 +720,7 @@ roles:
 
   - id: shell
     ui: ui/composition.md
-    renderers: [WorkspaceShell, TopBar, Sidebar, BottomNav, Page, Grid, SiteHeader, DocsFrame]
+    renderers: [WorkspaceShell, TopBar, Sidebar, BottomNav, Page, Grid, SiteHeader, DocsFrame, Footer]
     vendorParity: [drawer, list-box]
     slots: ["header: identity, navigation, actions", navigation, compactHeader, "compactNavigation: a BottomNav of two to five places, its \"more\" place a bottom Drawer of a Sidebar, flat `more.items` or grouped `more.groups` (ui/components/bottom-nav.md)", primary, floatingLayer, "Sidebar item: label, source, description, trailing, href, badge with badgeLabel, badgeMax and badgeTone (neutral default, accent, success, warning, danger)", "SiteHeader (a public site's header, 0.64.65): label, navigationLabel, brand, entries (links, or menus of columns of items with an optional feature and overview), tools (ghost icon buttons), secondary, primary with shortLabel, phoneMenu words, wideFrom md|lg|xl, position, shrinksOnScroll", "DocsFrame (A19-21): children (primary reading article), optional navigation (leading contents rail), optional aside (trailing on-this-page rail), navigationLabel, asideLabel, label; track layout follows from present rails (`both`, `navigation`, `aside`, `none`)"]
     variants:
@@ -730,7 +730,7 @@ roles:
     sizes: every bar control is size control; a BottomNav place is the control height with its hit area at the bar height
     states: [sidebar expanded, sidebar collapsed, drawer open, bottom nav current place, bottom nav more sheet open]
     grammarMayChange: [bar and sidebar paint]
-    dna: [DNA-COMMON-BAR-ONE-HEIGHT, DNA-COMMON-NO-BOTTOM-TABS, DNA-COMMON-NAV-BADGE-TONE, DNA-COMMON-ONE-SHELL, DNA-COMMON-ONE-SCROLL-OWNER, DNA-COMMON-TOPBAR-SEARCH-BY-WIDTH, DNA-COMMON-TOPBAR-START-SIDEBAR]
+    dna: [DNA-COMMON-BAR-ONE-HEIGHT, DNA-COMMON-NO-BOTTOM-TABS, DNA-COMMON-NAV-BADGE-TONE, DNA-COMMON-ONE-SHELL, DNA-COMMON-ONE-SCROLL-OWNER, DNA-COMMON-TOPBAR-SEARCH-BY-WIDTH, DNA-COMMON-TOPBAR-START-SIDEBAR, DNA-COMMON-FOOTER-GROUP-LABEL-EMPHASIS]
 
   - id: page
     ui: ui/components/page-header.md
@@ -738,7 +738,7 @@ roles:
     vendorParity: [breadcrumbs, tabs, separator]
     slots: ["header: the page header as data (breadcrumbs, title, description, meta, status, mark, actions, tabs: a tuple [views] or [views, filter] (row 2: compact filter tabs with lead, end, chips, clear, collapse; the one-row object still accepted; subTabs a deprecated alias of tabs[1]), toolbar: a ReactNode on the same tier when there is no row 2); in bleed and panes the breadcrumbs alone", "children: the body; in panes exactly one PaneGrid"]
     variants:
-      fill: { values: [viewport, container], default: viewport, chosenBy: "app: viewport for a route page; container for a page standing in a bounded frame (a demo window, a framed preview), which fills its parent and never reads the window", applies: "Page chrome bleed and panes" }
+      fill: { values: [viewport, container], default: viewport, chosenBy: "app: viewport for a route page; container for a page standing in a bounded frame (a demo window, a framed preview), which fills its parent, sets the compact page inset (--grammar-inset-open, 1.5rem), and never reads the window", applies: "Page chrome bleed and panes" }
       chrome: { values: [standard, bleed, panes, document], chosenBy: app from page-header.choose.head (bleed for an app surface; panes for a tabbed page of panes; document for a long scrolling site page) }
       header: { values: [none, the page header band, the trail alone (bleed, panes and document only)], chosenBy: app }
       tabs: { values: [none, page tabs on the separator], chosenBy: app from tabs.choose.level:page }
@@ -747,7 +747,7 @@ roles:
     sizes: none; controls in the header actions keep the ramp, a tab bar lands on md
     states: [ready, skeleton (passed to the header band)]
     grammarMayChange: [the header band's paint, separator paint and weight, title weight]
-    dna: [DNA-COMMON-PAGE-HEADER-FIRST, DNA-COMMON-PAGE-BODY-EDGES, DNA-COMMON-PAGE-BODY-GAP, DNA-COMMON-PAGE-BODY-CLIP, DNA-COMMON-PAGE-BLEED-BODY, DNA-COMMON-PAGE-DOCUMENT-BODY, DNA-COMMON-PAGE-PANES-FLUSH, DNA-COMMON-PAGE-HEADER-BAND, DNA-COMMON-PAGE-HEADER-INSET, DNA-COMMON-PAGE-HEADER-ONE-H1, DNA-COMMON-PAGE-HEADER-SEPARATOR, DNA-COMMON-PAGE-HEADER-TABS-ON-SEPARATOR, DNA-CORE-PAGE-HEADER-HAIRLINE, DNA-OFFSET-POP-PAGE-HEADER-INK-RULE, DNA-COMMON-PAGE-FILL-GROWS]
+    dna: [DNA-COMMON-PAGE-HEADER-FIRST, DNA-COMMON-PAGE-BODY-EDGES, DNA-COMMON-PAGE-BODY-GAP, DNA-COMMON-PAGE-BODY-CLIP, DNA-COMMON-PAGE-BLEED-BODY, DNA-COMMON-PAGE-DOCUMENT-BODY, DNA-COMMON-PAGE-PANES-FLUSH, DNA-COMMON-PAGE-HEADER-BAND, DNA-COMMON-PAGE-HEADER-INSET, DNA-COMMON-PAGE-HEADER-ONE-H1, DNA-COMMON-PAGE-HEADER-SEPARATOR, DNA-COMMON-PAGE-HEADER-TABS-ON-SEPARATOR, DNA-CORE-PAGE-HEADER-HAIRLINE, DNA-OFFSET-POP-PAGE-HEADER-INK-RULE, DNA-COMMON-PAGE-FILL-GROWS, DNA-COMMON-PAGE-CONTAINER-INSET]
     lint: [starci-grammar/pane-grid-page]
 
   - id: section
@@ -1568,6 +1568,22 @@ mustKeep:
       law: "A bleed Page that holds a flow workspace shell grows with it: the fill is a floor (a viewport at least), never a fixed height, so the canvas painted by the Grammar root reaches the end of a long page (U2-G8)."
       measure: { kind: relation, select: '[data-grammar-workspace-viewport="flow"]', metric: bottom, op: "<=", ref: { within: '[data-grammar-page-body]', select: self, metric: bottom } }
       owner: contract roles.page
+    - id: DNA-COMMON-PAGE-CONTAINER-INSET
+      role: page
+      law: "A Page with fill=\"container\" owns its compact container inset (--grammar-inset-open, 1.5rem) on itself so its header band and outer panes share the narrower edge without an app ever setting --grammar-page-inset inline."
+      measure:
+        kind: style
+        select: '[data-component="Page"][data-grammar-page-fill="container"] > [data-component="PageHeader"] > .starci-core-page-header-body'
+        checks: [{ metric: padding-inline-start, op: "=", value: { token: --grammar-inset-open } }, { metric: padding-inline-end, op: "=", value: { token: --grammar-inset-open } }]
+      owner: contract roles.page
+    - id: DNA-COMMON-FOOTER-GROUP-LABEL-EMPHASIS
+      role: shell
+      law: "Footer owns its default group label emphasis (foreground ink, section-title size and semibold weight) with no look prop."
+      measure:
+        kind: style
+        select: '[data-component="Footer"] .starci-core-footer-group-label'
+        checks: [{ metric: color, op: "=", value: { token: --foreground } }, { metric: font-size, op: "=", value: { token: --grammar-type-title-section-size } }]
+      owner: contract roles.shell
     - id: DNA-COMMON-CHOICE-RING
       role: input
       law: "An unselected radio draws a ring of its own (the muted foreground), so it stays visible when the app sets the field border and shadow to transparent (U2-G6)."
