@@ -13,6 +13,8 @@ export type MediaFrameProps = NoChildren & AssetSlotProps & {
     readonly aspect?: "landscape" | "portrait" | "square" | "auto"
     readonly fit?: "cover" | "contain"
     readonly treatment?: "framed" | "plain"
+    /** What horizontal measure the frame occupies in its band: full width (default), compact spot picture, or reading column. */
+    readonly measure?: "full" | "compact" | "reading"
     /** One logical corner of the viewport at the Common accent radius (`--grammar-accent-corner`), as on SurfaceCard. */
     readonly accentCorner?: AccentCorner
 }
@@ -27,6 +29,7 @@ const MediaFrameInner = ({
     aspect = "landscape",
     fit = "cover",
     treatment = "framed",
+    measure = "full",
     accentCorner,
     ...assetSlot
 }: MediaFrameProps) => (
@@ -39,6 +42,7 @@ const MediaFrameInner = ({
         data-grammar-media-aspect={aspect}
         data-grammar-media-fit={fit}
         data-grammar-media-treatment={treatment}
+        data-grammar-media-measure={measure}
     >
         <div
             className="starci-core-media-viewport"

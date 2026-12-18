@@ -105,8 +105,9 @@ const ImageInner = ({
     const urlOf = useMediaUrl()
     const source = (staticsKey === undefined ? { src: src ?? "" } : { staticsKey }) as MediaSourceRef
     const url = urlOf(source)
+    const isDataUri = url !== null && url.startsWith("data:")
     const srcSet = renditions === undefined ? undefined : renditionSrcSet(renditions, urlOf)
-    const [state, setState] = useState<ImageLoadState>(url === null ? "error" : "loading")
+    const [state, setState] = useState<ImageLoadState>(url === null ? "error" : isDataUri ? "loaded" : "loading")
     const [isZoomOpen, setZoomOpen] = useState(false)
     const imageRef = useRef<HTMLImageElement>(null)
     const report = (next: ImageLoadState) => {
@@ -119,13 +120,18 @@ const ImageInner = ({
             report("error")
             return
         }
+        if (isDataUri) {
+            report("loaded")
+            return
+        }
         setState("loading")
         // A cached image can finish before hydration attaches onLoad.
         const image = imageRef.current
         if (image !== null && image.complete && image.naturalWidth > 0) report("loaded")
-    }, [url])
+    }, [url, isDataUri])
 
     const failed = state === "error"
+    const effectiveLoading = isDataUri ? "eager" : loading
     const box = (
         <span
             className="starci-core-image"
@@ -134,7 +140,8 @@ const ImageInner = ({
             data-grammar-image-fit={fit}
             data-grammar-image-state={state}
             data-grammar-image-plate={plate}
-            data-grammar-image-load={loading}
+            data-grammar-image-load={effectiveLoading}
+            data-grammar-image-source={isDataUri ? "data" : "url"}
             {...(caption === undefined ? assetSlotAttributes(assetSlot) : {})}
         >
             {failed ? (
@@ -150,8 +157,8 @@ const ImageInner = ({
                         alt={alt}
                         className="starci-core-image-element"
                         data-contract="MOTION-2"
-                        decoding="async"
-                        loading={loading}
+                        decoding={isDataUri ? "sync" : "async"}
+                        loading={effectiveLoading}
                         {...(fetchPriority === undefined ? {} : { fetchPriority })}
                         src={url ?? undefined}
                         {...(srcSet === undefined ? {} : { srcSet })}
@@ -161,7 +168,7 @@ const ImageInner = ({
                         onError={() => report("error")}
                         onLoad={() => report("loaded")}
                     />
-                    {state === "loading" && loading === "lazy" ? <HeroSkeleton animationType="shimmer" aria-hidden="true" className="starci-core-skeleton starci-core-image-skeleton" data-contract="STATE-2 MOTION-2" /> : null}
+                    {!isDataUri && state === "loading" && loading === "lazy" ? <HeroSkeleton animationType="shimmer" aria-hidden="true" className="starci-core-skeleton starci-core-image-skeleton" data-contract="STATE-2 MOTION-2" /> : null}
                 </>
             )}
             {zoom === undefined || failed ? null : (

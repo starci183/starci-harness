@@ -1212,6 +1212,14 @@
         gap: 0.5rem;
     }
 
+    .starci-core-media-frame[data-grammar-media-measure="compact"] {
+        inline-size: min(100%, var(--starci-core-form-compact-measure));
+    }
+
+    .starci-core-media-frame[data-grammar-media-measure="reading"] {
+        inline-size: min(100%, var(--starci-core-reading-measure));
+    }
+
     .starci-core-media-viewport {
         position: relative;
         min-width: 0;
@@ -3934,6 +3942,16 @@
         max-block-size: calc(100dvh - 2 * var(--starci-core-workspace-floating-inset));
         overflow: auto;
         overscroll-behavior: contain;
+    }
+
+    .starci-core-workspace-shell-fullscreen-layer {
+        position: fixed;
+        inset: 0;
+        z-index: var(--z-index-overlay);
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: var(--grammar-inset-card);
+        background: var(--background);
     }
 
     /*

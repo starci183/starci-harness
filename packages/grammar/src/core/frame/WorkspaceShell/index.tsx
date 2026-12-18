@@ -12,6 +12,7 @@ import {
     workspaceShellCompactHeaderClassName,
     workspaceShellCompactNavigationClassName,
     workspaceShellFloatingLayerClassName,
+    workspaceShellFullscreenLayerClassName,
     workspaceShellHeaderClassName,
     workspaceShellLayoutClassName,
     workspaceShellLeadingRuleClassName,
@@ -97,6 +98,8 @@ export type WorkspaceShellProps = (ShellOwnedMain | CallerOwnedMain) & (WithNavi
     readonly primary: ReactNode
     readonly primaryId?: string
     readonly floatingLayer?: ReactNode
+    /** Full-viewport layer covering the workspace shell (e.g. a fullscreen dock or expanded canvas). */
+    readonly fullscreenLayer?: ReactNode
     readonly align?: "start" | "stretch"
 }
 
@@ -111,12 +114,13 @@ export const WorkspaceShell = (props: WorkspaceShellProps) => {
     const hasCompactNavigation = props.compactNavigation !== undefined
     const railPosition = hasRail ? props.railPosition ?? "trailing" : undefined
     const hasFloatingLayer = props.floatingLayer != null && typeof props.floatingLayer !== "boolean"
+    const hasFullscreenLayer = props.fullscreenLayer != null && typeof props.fullscreenLayer !== "boolean"
     const mainLandmark = props.mainLandmark ?? "shell"
     const primary = mainLandmark === "caller" ? <div className={workspaceShellPrimaryClassName} data-contract="GAP-5" data-grammar-workspace-primary="true" data-grammar-main-landmark="caller" id={props.primaryId} tabIndex={-1}>{props.primary}</div> : <main aria-label={props.primaryLabel} aria-labelledby={props.primaryLabelledBy} className={workspaceShellPrimaryClassName} data-contract="GAP-5" data-grammar-workspace-primary="true" data-grammar-main-landmark="shell" id={props.primaryId} tabIndex={-1}>{props.primary}</main>
     const rail = hasRail ? <div className={workspaceShellRailClassName} data-grammar-workspace-rail-region="true"><Rail inset={props.railInset ?? "none"} isLabelHidden={props.isRailLabelHidden ?? true} label={props.railLabel} mode={props.railMode ?? "flow"} width={props.railWidth ?? "standard"}>{props.rail}</Rail></div> : null
     const leadingRule = railPosition === "leading" ? <div aria-hidden="true" className={workspaceShellLeadingRuleClassName} data-contract="BOUNDARY-4" data-grammar-workspace-leading-rule="true" /> : null
 
-    return <div className={workspaceShellClassName} data-contract="FE-APP-SHELL-1" data-grammar-workspace-viewport={props.viewport ?? "flow"} data-grammar-workspace-floating={hasFloatingLayer ? "present" : "absent"} data-grammar-workspace-shell="true" data-component="WorkspaceShell" data-tier="frame">
+    return <div className={workspaceShellClassName} data-contract="FE-APP-SHELL-1" data-grammar-workspace-viewport={props.viewport ?? "flow"} data-grammar-workspace-floating={hasFloatingLayer ? "present" : "absent"} data-grammar-workspace-fullscreen={hasFullscreenLayer ? "present" : "absent"} data-grammar-workspace-shell="true" data-component="WorkspaceShell" data-tier="frame">
         {hasHeader ? (resolveWorkspaceHeaderLandmark(props.header, props.headerLandmark) === "slot"
             ? <div className={workspaceShellHeaderClassName} data-contract="MARGIN-5" data-grammar-workspace-header="true" data-grammar-workspace-header-landmark="slot"><SurfaceNesting>{props.header}</SurfaceNesting></div>
             : <header className={workspaceShellHeaderClassName} data-contract="MARGIN-5" data-grammar-workspace-header="true" data-grammar-workspace-header-landmark="shell"><SurfaceNesting>{props.header}</SurfaceNesting></header>) : null}
@@ -127,5 +131,6 @@ export const WorkspaceShell = (props: WorkspaceShellProps) => {
         </div>
         {hasCompactNavigation ? <nav aria-label={props.compactNavigationLabel} className={workspaceShellCompactNavigationClassName} data-contract="BOUNDARY-1" data-grammar-workspace-compact-navigation="true" data-grammar-bottom-chrome="true">{props.compactNavigation}</nav> : null}
         {hasFloatingLayer ? <div className={workspaceShellFloatingLayerClassName} data-contract="OVERFLOW-4" data-grammar-workspace-floating-layer="true">{props.floatingLayer}</div> : null}
+        {hasFullscreenLayer ? <div className={workspaceShellFullscreenLayerClassName} data-contract="OVERFLOW-4" data-grammar-workspace-fullscreen-layer="true">{props.fullscreenLayer}</div> : null}
     </div>
 }
