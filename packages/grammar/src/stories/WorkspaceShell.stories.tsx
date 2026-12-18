@@ -5,7 +5,7 @@ import { noop } from './fixtures.js';
 
 /**
  * WorkspaceShell: application layout frame with TopBar header, Sidebar navigation, primary main region,
- * optional trailing Rail, and compact navigation drawer.
+ * optional trailing rail slot, and compact navigation drawer.
  */
 const meta: Meta = {
   title: 'Shell/WorkspaceShell',
