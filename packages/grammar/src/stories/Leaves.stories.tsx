@@ -318,11 +318,11 @@ export const IconTile: Story = {
         <G.IconTile source={BellGlyph} tone="warning" />
         <G.IconTile source={SettingsGlyph} tone="danger" ariaLabel="Needs attention" />
       </State>
-      <State label="Tone slot (0.55.1): the app's own soft pair, { soft, ink }, on a tile and an initials avatar alike">
-        {[{ soft: "oklch(95% 0.03 255)", ink: "oklch(45% 0.15 255)" }, { soft: "oklch(95.5% 0.04 150)", ink: "oklch(44% 0.11 150)" }].map((slot) => (
+      <State label="Tone slot (0.55.1, token-only A12): the app's own soft pair, { soft: var(--...), ink: var(--...) }, on a tile and an initials avatar alike">
+        {([{ soft: "var(--info-soft)", ink: "var(--info-soft-foreground)" }, { soft: "var(--success-soft)", ink: "var(--success-soft-foreground)" }] as const).map((slot) => (
           <G.IconTile key={slot.ink} source={StarGlyph} tone={slot} />
         ))}
-        <G.Avatar name="Lan Anh" tone={{ soft: "oklch(95% 0.03 300)", ink: "oklch(45% 0.15 300)" }} />
+        <G.Avatar name="Lan Anh" tone={{ soft: "var(--accent-soft)", ink: "var(--accent-soft-foreground)" }} />
       </State>
       <State label="Sizes">
         <G.IconTile source={StarGlyph} tone="accent" />

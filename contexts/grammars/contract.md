@@ -711,3 +711,7 @@ content slots (`supporting` and `media`). It takes no `align`, `className`, or `
 omitted, `Hero` centres its copy column, actions, and supporting slot automatically (`data-has-media="false"`); when
 `media` is present, it lays out copy beside media in a two-column split from `64rem` and stacks on narrow viewports.
 `isLoading` preserves layout parity via skeleton leaves and inherits any surrounding loading region.
+
+### Brand theme and tones
+
+`BrandTheme` is the sanctioned brand surface: an optional `#RGB`/`#RRGGBB` `accent` derives every light and dark accent token (`deriveBrandAccent`), and closed typed options (`sectionDividers`, `scheduleToday`, `fieldRingTone`, `fieldRingWeight`, `controlPlate`, `quoteSurface`, `quoteEdge`) configure Grammar surface and focus-ring hooks without raw `--starci-core-*` CSS declarations. `ToneSlot` accepts only strict `var(--token-name)` references (`TokenVarRef`), rejecting raw colour literals with `GRAMMAR_TONE_SLOT_INVALID`. Custom tones registered in `GrammarToneRegistry` are verified in development by `assertToneDeclared` and `checkToneContrast` against WCAG AA (minimum 4.5:1, throwing `GRAMMAR_TONE_CONTRAST_LOW`). Per Principle 6 and Decision 9, `--accent` is reserved for brand roles (primary actions, accent Alert bands, and `Meter` measure fills), while meaning tones (`info`, `success`, `warning`, `danger`) stay fixed across every brand and never fall back to `--accent`.
