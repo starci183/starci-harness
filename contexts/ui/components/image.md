@@ -15,6 +15,7 @@ Choice `image.choose.element`: which component draws a picture. The first row th
 | decorative | the art adds no fact the words beside it do not state: hero art, a backdrop, an empty state's picture | [illustration](illustration.md) | R442 `no-raw-media` |
 | content | the picture itself is the information: a product photo, a screenshot, a chart exported as a picture, a person's upload | `Image` with a non-empty `alt` | `alt` required by type |
 | moving | the media plays | [video](video.md) | R442 `no-raw-media` |
+| media-row | media (video, illustration, or product frame) stands side by side with explanatory copy in one row | `MediaRow` (`media`, `children`, `mediaPosition: "start" \| "end"`): pairs media beside copy on wide viewports and stacks on narrow viewports | type: `media` and `children` required |
 
 Choice `image.choose.ratio`: which ratio the box claims. The first row that applies wins.
 

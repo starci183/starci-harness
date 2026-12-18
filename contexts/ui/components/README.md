@@ -99,3 +99,5 @@ This table only routes a need to the page whose own Choose tables decide; it is 
 | ONLY for a long authored document written as markdown: the core's markdown ext | [markdown](markdown.md) |
 | show a live Grammar screen scaled uniformly to fit a slot, or choreograph timed demo overlays over one | [product-frame](product-frame.md) |
 | guide the reader through a multi-step questionnaire or assessment one prompt at a time to a settled result | [wizard](wizard.md) |
+| present numbered legal clauses, captioned non-cropping figures, or dated changelog entries | [editorial](editorial.md) |
+| contrast two options side by side, show a before-and-after shift, or present a pricing plan tier | [comparison-cards](comparison-cards.md) |
