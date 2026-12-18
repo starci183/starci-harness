@@ -74,6 +74,9 @@ Versioned history starts at beta; earlier history is in git.
 - Wrapped all 9 `@starci/grammar/core/ext/graph` stylesheets in `@layer starci-grammar-ext`, scoped `[data-tile-tone]` under `.starci-graph`, moved `components-spacing.css` and the stray `@layer base` block into Grammar layers, and unified the `@layer` order declaration across `common/styles.css`, `core/theme.css`, and `offset-pop/theme.css`.
 
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
+## 0.65.0 - 2026-12-18
+
+- `Button` and `IconButton` own their toast, alert, band, tinted-ground, and `CardKeyboard` looks via `GroundContext`, removing parent CSS overrides (A10-02).
 
 ## 0.64.81 - 2026-12-18
 
