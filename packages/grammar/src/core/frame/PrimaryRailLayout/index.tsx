@@ -22,6 +22,11 @@ export type PrimaryRailLayoutProps = {
      * between them once the container stacks them (above the rail with `primary-first`, below it with `rail-first`). Only with a rail.
      */
     readonly isDivided?: boolean
+    /**
+     * Whether the rail stays pinned in view while the primary column scrolls (when laid out side by side;
+     * flows normally when stacked in one column). Uses the Grammar rail sticky offset token.
+     */
+    readonly isRailSticky?: boolean
 }
 
 /**
@@ -36,6 +41,7 @@ export const PrimaryRailLayout = ({
     collapsedOrder = "primary-first",
     railPosition = "trailing",
     isDivided = false,
+    isRailSticky = false,
 }: PrimaryRailLayoutProps) => (
     <div className="starci-core-primary-rail-container" data-component="PrimaryRailLayout" data-tier="frame">
         <div
@@ -47,6 +53,7 @@ export const PrimaryRailLayout = ({
             data-grammar-layout-rail-width={railWidth}
             data-grammar-layout-rail-position={railPosition}
             {...(isDivided && rail !== undefined ? { "data-grammar-layout-divided": "true" } : {})}
+            {...(isRailSticky && rail !== undefined ? { "data-grammar-layout-rail-sticky": "true" } : {})}
         >
             <div className="starci-core-primary-region" data-grammar-primary-region="true">{primary}</div>
             {rail === undefined ? null : <div className="starci-core-rail-region" data-grammar-rail-region="true">{rail}</div>}

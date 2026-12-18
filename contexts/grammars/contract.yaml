@@ -743,6 +743,31 @@ roles:
     states: [ready, in-surface (reads SurfaceHostContext and tightens gap automatically inside a SurfaceCard), loading (skeleton parity on known items, or 3 shimmer rows when empty), empty (renders nothing)]
     grammarMayChange: [disc soft ground and ink through HeroUI tone tokens]
     dna: [DNA-COMMON-CHECKLIST-MARK-DISC]
+
+  - id: resizable-split-pane
+    ui: ui/components/layout.md
+    renderers: [ResizableSplitPane]
+    vendorParity: []
+    slots: ["children: primary flexible pane", "leading: optional start resizable pane config", "trailing: optional end resizable pane config", "onDraggingChange, label"]
+    variants: {}
+    sizes: "leading and trailing tracks clamped between minWidth and maxWidth; primary takes minmax(0, 1fr)"
+    states: [rest, dragging, keyboard-focused separator]
+    grammarMayChange: [separator hairline, hover/drag accent and focus ring through tokens]
+    dna: [DNA-COMMON-SPLIT-PANE-SEPARATOR]
+    lint: [starci-grammar/tier-props]
+
+  - id: sticky-aside-and-anchor-nav
+    ui: ui/components/layout.md
+    renderers: [PrimaryRailLayout, TableOfContents]
+    vendorParity: []
+    slots: ["PrimaryRailLayout: primary, rail, isRailSticky", "TableOfContents: title, items | groups, count per item, note, footer"]
+    variants:
+      isRailSticky: { values: [false, true], chosenBy: whether the rail stays pinned in view while the primary column scrolls }
+      kind: { values: [rail, bar], chosenBy: desktop rail outline or compact mobile selector bar, default: rail }
+    sizes: "PrimaryRailLayout rail tracks from compact to wide; TableOfContents follows body and caption type roles"
+    states: [flow, sticky beside primary, stacked narrow, active anchor with aria-current="location"]
+    grammarMayChange: [separator, active indicator and muted ink through tokens]
+    dna: [DNA-COMMON-PRIMARY-RAIL-STICKY, DNA-COMMON-TOC-ACTIVE-LOCATION]
     lint: [starci-grammar/tier-props]
 
 # The DNA: every constraint a grammar keeps, each one law with the measurement a DNA gate performs on a render.
@@ -2281,6 +2306,31 @@ mustKeep:
       law: "Every CheckList item leads with a round 20px mark disc (--grammar-tile-item-size, --grammar-radius-round) holding a Heroicons outline glyph through Icon (HeroCheck when included, HeroMinus when excluded), painted via --<tone>-soft and --<tone>-soft-foreground (or --default / --muted for neutral)."
       measure: { kind: style, select: '[data-component="CheckList"] .starci-core-checklist-mark', checks: [{ metric: width, op: "=", value: { token: --grammar-tile-item-size } }, { metric: height, op: "=", value: { token: --grammar-tile-item-size } }, { metric: border-radius, op: "=", value: "50%" }] }
       owner: grammars/contract.md
+
+    - id: DNA-COMMON-SPLIT-PANE-SEPARATOR
+      role: resizable-split-pane
+      law: "Each resize handle in ResizableSplitPane is a focusable vertical ARIA separator carrying aria-label, aria-valuenow, aria-valuemin and aria-valuemax."
+      measure:
+        kind: style
+        select: '[data-component="ResizableSplitPane"] [role="separator"]'
+        checks: [{ metric: cursor, op: "=", value: col-resize }]
+      owner: ui/components/layout.md
+    - id: DNA-COMMON-PRIMARY-RAIL-STICKY
+      role: sticky-aside-and-anchor-nav
+      law: "PrimaryRailLayout with isRailSticky pins the rail region in view while side by side and flows normally when stacked in one column."
+      measure:
+        kind: style
+        select: '[data-component="PrimaryRailLayout"] [data-grammar-layout-rail-sticky="true"] > .starci-core-rail-region'
+        checks: [{ metric: position, op: "=", value: sticky }]
+      owner: ui/components/layout.md
+    - id: DNA-COMMON-TOC-ACTIVE-LOCATION
+      role: sticky-aside-and-anchor-nav
+      law: "TableOfContents marks the active section link with aria-current=\"location\" across both flat items and grouped anchor lists."
+      measure:
+        kind: style
+        select: '[data-component="TableOfContents"] [data-grammar-toc-active="true"]'
+        checks: [{ metric: text-decoration-line, op: "=", value: none }]
+      owner: ui/components/layout.md
   core:
     - id: DNA-CORE-PAGE-HEADER-HAIRLINE
       role: page
