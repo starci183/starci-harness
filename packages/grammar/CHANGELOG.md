@@ -9,6 +9,7 @@ Versioned history starts at beta; earlier history is in git.
 - Updated `Page fill="container"` to use compact container inset and gave `Footer` default group labels emphasis.
 - Added `Section` `sectionRole` (`"content" | "callout" | "brand"`, with adjacent `"content"` bands alternating automatically in CSS under `Page chrome="document"`), `eyebrow?: string`, and sticky-header scroll clearance on `Section` `id` (`A19-17`, `Q10=B`, `Q04=B`), stories in Core & Offset Pop, and contract records.
 - Added `PlacedGraph` with height facts, camera bridge, and typed node/jump-node slots in `@starci/grammar/core/ext/graph` (`A19-19`), with stories and contract records.
+- Added `Hero` composite with automatic centred layout when no media slot is provided.
 
 ## 0.64.89 - 2026-12-18
 

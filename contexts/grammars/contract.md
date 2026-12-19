@@ -701,3 +701,12 @@ and render paragraphs with `Text role="reading.body"` so no app overrides Markdo
 - **`BentoGrid` + `BentoCell`** (frame, layout only): a 6-column container-responsive asymmetric grid where each `BentoCell` declares its relative prominence (`span: 2 | 3 | 4 | 6`) and optional `isFeatured` (communicated via `BentoContext` so a nested `SurfaceCard` owns its featured edge in its own CSS section; `BentoCell` draws no card chrome).
 - **`TierScale`** (composite): an ordered `<ol>` scale of ranked levels (`kind="levels"`) or cumulative stepped rungs (`kind="ladder"`), where each rung carries a marker, title, description, and semantic state (`default`, `current` with `aria-current="step"`, or `tentative` dashed edge).
 - **`MediaRow`** (frame): pairs a `media` slot beside its copy (`children`) inside cards, panes or message frames, collapsing to a vertical stack below `24rem` container width.
+
+### Hero
+
+`Hero` (`composite`, `NoChildren`) is the opening or closing hero of a page: optional `breadcrumbs` and `eyebrow`, a
+display `title`, optional `description`, `primaryAction` and `secondaryAction`, optional `note`, and up to two named
+content slots (`supporting` and `media`). It takes no `align`, `className`, or `style` look prop: when `media` is
+omitted, `Hero` centres its copy column, actions, and supporting slot automatically (`data-has-media="false"`); when
+`media` is present, it lays out copy beside media in a two-column split from `64rem` and stacks on narrow viewports.
+`isLoading` preserves layout parity via skeleton leaves and inherits any surrounding loading region.

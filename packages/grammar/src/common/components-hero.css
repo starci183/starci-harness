@@ -1,0 +1,78 @@
+/* Hero: opening or closing page hero. Splits copy beside media on wide viewports; centres automatically when media is omitted. */
+@layer starci-grammar-common {
+    .starci-core-hero {
+        display: grid;
+        min-inline-size: 0;
+        inline-size: 100%;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: center;
+        gap: var(--grammar-region-gap);
+        padding-block: var(--grammar-region-gap);
+    }
+
+    .starci-core-hero-copy {
+        display: flex;
+        min-inline-size: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--grammar-section-gap);
+        max-inline-size: var(--starci-core-reading-measure);
+    }
+
+    .starci-core-hero-head {
+        display: flex;
+        min-inline-size: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--grammar-row-gap);
+    }
+
+    .starci-core-hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-start;
+        gap: var(--grammar-row-gap);
+    }
+
+    .starci-core-hero-supporting {
+        min-inline-size: 0;
+        inline-size: 100%;
+    }
+
+    .starci-core-hero-media {
+        min-inline-size: 0;
+        inline-size: 100%;
+    }
+
+    /* When media is omitted, Hero centres its copy column automatically (no align prop). */
+    .starci-core-hero[data-has-media="false"] {
+        justify-items: center;
+    }
+
+    .starci-core-hero[data-has-media="false"] .starci-core-hero-copy {
+        align-items: center;
+        text-align: center;
+    }
+
+    .starci-core-hero[data-has-media="false"] .starci-core-hero-head {
+        align-items: center;
+    }
+
+    .starci-core-hero[data-has-media="false"] .starci-core-hero-actions {
+        justify-content: center;
+    }
+
+    .starci-core-hero[data-has-media="false"] .starci-core-hero-supporting {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* With media: side-by-side split from 64rem. */
+    @media (min-width: 64rem) {
+        .starci-core-hero[data-has-media="true"] {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+    }
+}

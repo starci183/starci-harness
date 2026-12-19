@@ -76,6 +76,7 @@ export { FunnelChart, type FunnelChartLayout, type FunnelChartLost, type FunnelC
 export { boardCardGhostHtml, boardCardOf } from "../core/frame/Board/cards.js"
 export { Board, BoardCardGhost, boardAllow, boardNeedsData, boardRefuse, type BoardCardGhostProps, type BoardColumn, type BoardDropAnswer, type BoardDropHint, type BoardEndBand, type BoardMove, type BoardMoveLabels, type BoardProps } from "../core/frame/Board/index.js"
 export { PageIntro, type PageIntroLine, type PageIntroProps } from "../core/composite/PageIntro/index.js"
+export { Hero, type HeroAction, type HeroBreadcrumbs, type HeroProps } from "../core/composite/Hero/index.js"
 export { PaneHeader, type PaneHeaderProps, type PaneHeaderSecondary } from "../core/composite/PaneHeader/index.js"
 export { PaneDrawerOpener, type PaneDrawerOpenerProps } from "../core/composite/PaneDrawerOpener/index.js"
 export { EmptyNotice, type EmptyNoticeIllustration, type EmptyNoticeProps, type EmptyNoticeSecondary, type EmptyNoticeStep } from "../core/composite/EmptyNotice/index.js"
