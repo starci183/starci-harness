@@ -199,7 +199,7 @@
         opacity: var(--grammar-opacity-faded);
     }
 
-    /* The box an edge's words stand in (placed by the layout); the words are the core's Badge, on the surface. */
+    /* Placement box for an edge's Badge; when sitting on a line, EdgeSlotContext lets Badge own its surface mask and border. */
     .starci-graph-edge-pill {
         position: absolute;
         inset: 0 auto auto 0;
@@ -207,20 +207,8 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        overflow: hidden;
-        background: var(--surface);
-        border-radius: var(--grammar-radius-pill);
         white-space: nowrap;
         pointer-events: none;
-    }
-
-    /*
-     * A step graph's edge words sit ON the line (owner 2026-12-02, decision 3): a small pill centred on the route, sized by its words, the surface fill and a
-     * 1px border, so the line passes behind it and the pill hides it.
-     */
-    .starci-graph-edge-pill[data-on-line="true"] {
-        overflow: visible;
-        border: var(--grammar-hairline) solid var(--border);
     }
 
     /* The words of an edge stand above every line (a frame's children raise their edges), on an opaque ground. */

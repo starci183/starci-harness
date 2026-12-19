@@ -173,11 +173,6 @@
         margin-block-start: 0.25rem;
     }
 
-    .starci-step-shape-description .starci-core-text {
-        color: var(--muted);
-        line-height: var(--grammar-leading-snug);
-    }
-
     /* A shape under a status pill keeps its words clear of it. */
     .starci-step-shape[data-status="true"] .starci-step-shape-body {
         padding-block-start: calc(var(--grammar-hairline) * 6);
@@ -202,38 +197,18 @@
      * down so the tile keeps 4px clear of it.
      */
     .starci-step-state {
-        --starci-step-line: var(--border);
-        --starci-step-state-ink: var(--foreground);
-
         position: absolute;
         inset-block-start: 0;
         inset-inline-start: 50%;
         z-index: 1;
         display: inline-flex;
         align-items: center;
-        box-sizing: border-box;
-        block-size: 1.125rem;
-        padding-inline: 0.5rem;
-        background: var(--surface);
-        border: var(--grammar-hairline) solid var(--starci-step-line);
-        border-radius: var(--grammar-radius-pill);
         white-space: nowrap;
         transform: translate(-50%, -50%);
     }
 
     .starci-loop-node[data-status="true"] .starci-loop-node-head {
         padding-block-start: calc(var(--grammar-hairline) * 6);
-    }
-
-    .starci-step-state[data-state="notRun"] {
-        --starci-step-line: var(--border);
-        --starci-step-state-ink: var(--muted);
-
-        border-style: dashed;
-    }
-
-    .starci-step-state .starci-core-inline-status-label {
-        color: var(--starci-step-state-ink);
     }
 
     .starci-step-waiting {

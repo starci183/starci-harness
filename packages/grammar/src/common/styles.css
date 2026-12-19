@@ -6880,6 +6880,26 @@
     .starci-core-inline-status-meta { color: var(--muted); font-weight: var(--grammar-weight-regular); }
     .starci-core-inline-status[data-loading="true"] { inline-size: 6rem; }
 
+    /* Straddling a border or wire (EdgeSlotContext, A14-02): InlineStatus owns its surface mask and 1px tone border. */
+    .starci-core-inline-status[data-grammar-on-edge="true"] {
+        box-sizing: border-box;
+        block-size: 1.125rem;
+        padding-inline: var(--grammar-inline-gap);
+        background: var(--surface);
+        border: var(--grammar-hairline) solid var(--border);
+        border-radius: var(--grammar-radius-pill);
+    }
+    .starci-core-inline-status[data-grammar-on-edge="true"][data-tone="info"] { border-color: var(--info-border); }
+    .starci-core-inline-status[data-grammar-on-edge="true"][data-tone="success"] { border-color: var(--success-border); }
+    .starci-core-inline-status[data-grammar-on-edge="true"][data-tone="warning"] { border-color: var(--warning-border); }
+    .starci-core-inline-status[data-grammar-on-edge="true"][data-tone="danger"] { border-color: var(--danger-border); }
+    .starci-core-inline-status[data-grammar-on-edge="true"][data-tone="accent"] { border-color: var(--accent-border); }
+    .starci-core-inline-status[data-grammar-on-edge="true"][data-tone="pink"] { border-color: var(--grammar-pink); }
+    .starci-core-inline-status[data-grammar-on-edge="true"][data-grammar-mark-state="notRun"] {
+        border-style: dashed;
+        color: var(--muted);
+    }
+
     /*
      * --- EntitySummaryCard (0.55.0, contexts/ui/situations.md "an entity summary card"): the head (name, the AgentName Chip, the status at the
      * top end), the role sentence, the period heading over exactly three figures, at most one "needs you" line, the channel and people groups.
@@ -7791,6 +7811,19 @@
         background: var(--accent-foreground) !important;
         color: var(--accent) !important;
     }
+
+    /* Straddling a border or wire (EdgeSlotContext, A14-02): Badge owns its opaque surface mask and 1px hairline border. */
+    [data-component="Badge"][data-grammar-on-edge="true"]:not([data-loading="true"]) {
+        background: var(--surface);
+        border: var(--grammar-hairline) solid var(--border);
+        border-radius: var(--grammar-radius-pill);
+    }
+    [data-component="Badge"][data-grammar-on-edge="true"][data-tone="info"]:not([data-loading="true"]) { border-color: var(--info-border); }
+    [data-component="Badge"][data-grammar-on-edge="true"][data-tone="success"]:not([data-loading="true"]) { border-color: var(--success-border); }
+    [data-component="Badge"][data-grammar-on-edge="true"][data-tone="warning"]:not([data-loading="true"]) { border-color: var(--warning-border); }
+    [data-component="Badge"][data-grammar-on-edge="true"][data-tone="danger"]:not([data-loading="true"]) { border-color: var(--danger-border); }
+    [data-component="Badge"][data-grammar-on-edge="true"][data-tone="accent"]:not([data-loading="true"]) { border-color: var(--accent-border); }
+    [data-component="Badge"][data-grammar-on-edge="true"][data-tone="pink"]:not([data-loading="true"]) { border-color: var(--grammar-pink); }
 
     .starci-core-badge-muted {
         display: inline-flex;

@@ -5,6 +5,7 @@ import type { MarkState } from "../../statusMark.js"
 import { Skeleton } from "../Skeleton/index.js"
 import { useIsLoading } from "../../regionScope.js"
 import { useChipHost } from "../../hostContexts.js"
+import { useOnEdge } from "../../edgeSlotContext.js"
 import type { NoChildren } from "../../tier.js"
 import { MARK_STATE_ACTIVITY, TILE_ACTIVITY_LOOK, type TileActivity, type TileActivityTone } from "../IconTile/index.js"
 import {
@@ -66,6 +67,7 @@ export type InlineStatusProps = NoChildren & {
 export const InlineStatus = ({ state, label, meta, isLoading: ownLoading }: InlineStatusProps) => {
     const isLoading = useIsLoading(ownLoading)
     const chipHost = useChipHost()
+    const onEdge = useOnEdge()
     if (isLoading) {
         return <span className="starci-core-inline-status" data-component="InlineStatus" data-tier="leaf" data-loading="true" data-grammar-in-chip={chipHost ?? undefined} aria-hidden="true"><Skeleton shape="text" /></span>
     }
@@ -73,7 +75,7 @@ export const InlineStatus = ({ state, label, meta, isLoading: ownLoading }: Inli
     const tone: TileActivityTone = TILE_ACTIVITY_LOOK[activity].tone
     const Glyph = RUN_STATE_GLYPH[activity]
     return (
-        <span className="starci-core-inline-status" data-component="InlineStatus" data-tier="leaf" data-tone={tone} data-grammar-mark-state={state} data-grammar-activity={activity} data-grammar-in-chip={chipHost ?? undefined} data-contract="TRUTH-1 A11Y-2">
+        <span className="starci-core-inline-status" data-component="InlineStatus" data-tier="leaf" data-tone={tone} data-grammar-mark-state={state} data-grammar-activity={activity} data-grammar-in-chip={chipHost ?? undefined} data-grammar-on-edge={onEdge ? "true" : undefined} data-contract="TRUTH-1 A11Y-2">
             <Glyph aria-hidden="true" className={activity === "running" ? "starci-core-inline-status-glyph starci-core-status-spin" : "starci-core-inline-status-glyph"} data-grammar-status-glyph={activity} />
             <span className="starci-core-inline-status-label">{label}</span>
             {meta === undefined ? null : <span className="starci-core-inline-status-meta">{meta}</span>}

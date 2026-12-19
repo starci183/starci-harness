@@ -6,6 +6,7 @@ Versioned history starts at beta; earlier history is in git.
 
 - Moved `PaneSection`, `Tabs`, `PaneGrid`, and rail host styling to `PaneHostContext` self-stamps, removing parent cross-component overrides (A11-02).
 - Moved `Textarea` composer and `Image` framed-ground looks onto host contexts (`A10-03`, `A10-05`) and eliminated `SurfaceCard` -> `Image`/`Skeleton` and `SchemaForm` -> `Input` contextual overrides (`A11-FIX-01`).
+- Converged Graph ext pills and text tones onto `Badge`/`InlineStatus` with `EdgeSlotContext` and `Text` tones (A14-02).
 
 ## 0.64.93 - 2026-12-18
 

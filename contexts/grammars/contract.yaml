@@ -341,7 +341,7 @@ roles:
     ui: ui/components/graph.md
     renderers: [StepCard, StepShape, LoopNode, FlowGraph, PlacedGraph]
     vendorParity: []
-    slots: ["the ONE top slot (rule 7): status (run view) or tags with tagLabels (editor, one by priority problem, changed, new); status wins", "triggers with triggerLabel: the chip centred on the bottom border, the out port at its bottom", "mode with modeLabels: the body's footer row", "GraphCanvasProps.floorZoom with focusId: a still picture's zoom floor that follows the active step", "PlacedGraph: caller-placed node/edge/edge-label slots, camera bridge (onCamera, followId), client router callback (onNavigate), and height facts (frame, content, inline, panel, stage, pane) with no className or style"]
+    slots: ["the ONE top slot (rule 7): status (run view, InlineStatus via EdgeSlotContext) or tags with tagLabels (editor, Badge via EdgeSlotContext, one by priority problem, changed, new); status wins", "triggers with triggerLabel: the chip centred on the bottom border, the out port at its bottom", "mode with modeLabels: core Badge in the body's footer row", "GraphCanvasProps.floorZoom with focusId: a still picture's zoom floor that follows the active step", "PlacedGraph: caller-placed node/edge/edge-label slots, camera bridge (onCamera, followId), client router callback (onNavigate), and height facts (frame, content, inline, panel, stage, pane) with no className or style"]
     variants: {}
     sizes: "chips 18 tall (STEP_PILL), straddling their border by 9 (STEP_CHIP_RISE, STEP_PILL.below)"
     states: [setup, editor (edit tag), run (status), not reached (dashed, neutral)]
