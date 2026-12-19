@@ -1,6 +1,6 @@
 /*
  * Common overlay and feedback anatomy: Dialog, AlertDialog, Drawer, Popover, DropdownMenu, Toast,
- * Toaster, Alert, Spinner, Skeleton, ProgressCircle, Meter, Kbd.
+ * Toaster, Alert, Spinner, Skeleton, Meter, Kbd.
  *
  * Structure only, from Common semantic variables (with `--starci-core-*` geometry hooks a family may
  * set). Every overlay surface is portalled INTO the nearest `.grammar-common-root` (see
@@ -660,7 +660,7 @@
 
     /* ---------------------------------------------------------------- toaster + toast */
     /*
-     * One toast look for Toaster, ToastStack and stackToast. Four kinds: an error, a success and a warning stand on their tone's soft pair (ground
+     * One toast look for Toaster and toastQueue. Four kinds: an error, a success and a warning stand on their tone's soft pair (ground
      * `--<tone>-soft`, words and mark `--<tone>-soft-foreground`, the border a 24% film of that ink); an info toast (informative, neutral,
      * unavailable, pending) is the white surface with the hairline border and the muted mark. The mark is the bare 24px Heroicon, never a dot.
      * Title 14/20 at 500, one description line 14/20 at 400 cut with an ellipsis, at most one bordered action on white, the close button.
@@ -1235,43 +1235,6 @@
         height: var(--grammar-avatar-sm-size);
     }
 
-    /* ---------------------------------------------------------------- progress circle */
-    .starci-core-progress-circle {
-        display: inline-flex;
-        flex: none;
-        width: 2rem;
-        height: 2rem;
-        color: var(--accent);
-    }
-
-    .starci-core-progress-circle[data-size="sm"] {
-        width: 1.25rem;
-        height: 1.25rem;
-    }
-
-    .starci-core-progress-circle[data-size="lg"] {
-        width: 3rem;
-        height: 3rem;
-    }
-
-    .starci-core-progress-circle svg {
-        width: 100%;
-        height: 100%;
-    }
-
-    .starci-core-progress-circle [data-slot="progress-circle-track-circle"] {
-        stroke: var(--starci-core-track, color-mix(in oklab, var(--foreground) 10%, var(--surface)));
-    }
-
-    .starci-core-progress-circle [data-slot="progress-circle-fill-circle"] {
-        stroke: currentColor;
-        transition: stroke-dashoffset var(--starci-core-motion-duration) var(--starci-core-motion-easing);
-    }
-
-    .starci-core-progress-circle[data-indeterminate="true"] svg {
-        animation: starci-core-spin var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
-    }
-
     /* ---------------------------------------------------------------- meter */
     .starci-core-meter {
         display: flex;
@@ -1309,7 +1272,7 @@
     }
 
     /*
-     * THE EMPTY TRACK (0.41.0): every measure's empty track (Meter, its segments, Progress, its steps, ProgressCircle, ProportionBar) is one visible neutral,
+     * THE EMPTY TRACK (0.41.0): every measure's empty track (Meter, its segments, Progress, its steps, ProportionBar) is one visible neutral,
      * the theme hook `--starci-core-track`, by default the foreground at 10% over the surface (about neutral-200 on white), one step lighter than the Switch's
      * off track (a control, 16%, its own hook). It is no longer the vendor's `--default`, which a white theme sets to the surface, so an empty bar vanished on a
      * white page. `!important`: the vendor track (`bg-default`, a `components`-layer rule) may be imported on either side of this sheet.
@@ -1380,10 +1343,6 @@
             animation: none;
         }
 
-        .starci-core-progress-circle [data-slot="progress-circle-fill-circle"] {
-            transition: none;
-        }
-
         .starci-core-dialog-inline-stage > .starci-core-dialog-container[data-grammar-dialog-presentation="inline"] > .starci-core-dialog {
             transform: none;
         }
@@ -1394,8 +1353,7 @@
         }
 
         /* Busy stays perceivable without rotation: a slow opacity pulse replaces the spin. */
-        .starci-core-spinner > svg,
-        .starci-core-progress-circle[data-indeterminate="true"] svg {
+        .starci-core-spinner > svg {
             animation: starci-core-pulse var(--grammar-loop-pulse) var(--grammar-loop-pulse-easing) infinite;
         }
     }

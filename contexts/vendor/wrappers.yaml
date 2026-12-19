@@ -52,7 +52,6 @@ wrappers:
       overrides: [
         { kind: style, target: "Tabs.Tab:padding", reason: "an underline tab takes the row step per side and the first label stands on the content edge" } ] }
   - { file: core/branch/Tooltip/index.tsx, wraps: [Tooltip], delegates: { Tooltip: [Trigger] } }
-  - { file: core/composite/ToastStack/index.tsx, wraps: [ToastProvider] }
   - { file: core/composite/Toast/index.tsx, wraps: [Alert, Spinner],
       overrides: [
         { kind: style, target: "Alert.Root:padding", reason: "a toast holds its content at the container inset, its close side one step less" },
@@ -123,7 +122,6 @@ wrappers:
   - { file: core/leaf/NumberField/index.tsx, wraps: [NumberField] }
   - { file: core/PlainPressable.tsx, wraps: [Button] }
   - { file: core/leaf/Progress/index.tsx, wraps: [ProgressBar] }
-  - { file: core/leaf/ProgressCircle/index.tsx, wraps: [ProgressCircle] }
   - { file: core/branch/Rating/index.tsx, wraps: [],
       overrides: [
         { kind: role, target: "core/branch/Rating/index.tsx:radiogroup", status: proposed, reason: "HeroUI ships no rating; the stars are one radio group, the platform pattern for one value from a closed set" } ] }

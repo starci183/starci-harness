@@ -19,6 +19,8 @@ export type ToastOptions = {
     readonly title: string
     /** At most one line under the title: the reason or the next step. Drawn on one line, cut with an ellipsis. */
     readonly description?: string
+    /** A quiet fact joined to the description after a middle dot (a duration, a time). */
+    readonly meta?: string
     /**
      * Render-neutral meaning, which picks the kind: `negative` an error, `affirmative` a success, `cautionary` a warning, and `informative`,
      * `neutral` and `unavailable` an info toast; `pending` draws a spinner. `negative` is announced assertively; everything else politely.
@@ -124,7 +126,7 @@ export const createToastQueue = (): ToastQueue => {
     }
 }
 
-/** The shared app-wide queue a `Toaster` (and `ToastStack`, through `stackToast`) reads when no `queue` prop is given. */
+/** The shared app-wide queue a `Toaster` reads when no `queue` prop is given. */
 export const toastQueue: ToastQueue = createToastQueue()
 
 /** The two grounds a toast stands on: a result (error, success, warning) on its tone's soft pair, an info toast on the white surface. */
@@ -173,6 +175,9 @@ export type ToastProps = NoChildren & {
  * updated. Tone is echoed on `data-grammar-tone`, the ground on `data-grammar-toast-ground`.
  * Contract: A11Y-4 (decisions never time out) FOCUS-5 (Escape = close button) BOUNDARY-6 MOTION-2.
  */
+const detailOf = (toast: Pick<ToastOptions, "description" | "meta">): string =>
+    [toast.description, toast.meta].filter((part): part is string => part !== undefined && part !== "").join(" · ")
+
 export const Toast = ({ toast, dismissLabel, onDismiss, isPaused = false }: ToastProps) => {
     const tone = toast.tone ?? "neutral"
     const timeout = toastTimeoutFor(toast)
@@ -201,6 +206,8 @@ export const Toast = ({ toast, dismissLabel, onDismiss, isPaused = false }: Toas
         onDismiss()
     }
 
+    const detail = detailOf(toast)
+
     return (
         <div
             data-tier="composite"
@@ -220,7 +227,7 @@ export const Toast = ({ toast, dismissLabel, onDismiss, isPaused = false }: Toas
             ) : <ToastGlyph tone={tone} />}
             <div className="starci-core-toast-copy">
                 <p className="starci-core-toast-title">{toast.title}</p>
-                {toast.description === undefined || toast.description === "" ? null : <p className="starci-core-toast-description">{toast.description}</p>}
+                {detail === "" ? null : <p className="starci-core-toast-description">{detail}</p>}
             </div>
             {toast.action === undefined ? null : (
                 <span className="starci-core-toast-action" data-grammar-toast-action="true">
@@ -258,12 +265,13 @@ export type ToasterProps = {
     readonly maxVisible?: number
 }
 
-/** The region's rank: a `Toaster` outranks a `ToastStack`, so the region that carries the app's words draws. */
+/** The region's rank: the first attached `Toaster` of the highest rank draws the queue. */
 type RegionRank = { readonly rank: number }
 
-const announcementFor = (toast: ToastRecord) => (
-    toast.description === undefined || toast.description === "" ? toast.title : `${toast.title}. ${toast.description}`
-)
+const announcementFor = (toast: ToastRecord) => {
+    const detail = detailOf(toast)
+    return detail === "" ? toast.title : `${toast.title}. ${detail}`
+}
 
 const usePageHidden = () => {
     const [hidden, setHidden] = useState(false)
@@ -278,7 +286,7 @@ const usePageHidden = () => {
 
 const defaultMoreLabel = (count: number) => `+${count}`
 
-/** The drawing region shared by `Toaster` and `ToastStack`: attaches to the queue and draws only while it is the queue's region. */
+/** The drawing region of `Toaster`: attaches to the queue and draws only while it is the queue's region. */
 export const ToastRegionView = ({
     label,
     dismissLabel,
@@ -353,7 +361,7 @@ export const ToastRegionView = ({
  * COMPOSITE - `Toaster`: the fixed notification region that renders a toast queue.
  *
  * Mount it inside the app's `GrammarRoot`: it is rendered in place (no portal), so it is always inside the family scope that mounted it. A
- * queue is drawn by ONE region: when several `Toaster`s (or a `ToastStack`) attach to the same queue, the first `Toaster` draws and the rest
+ * queue is drawn by ONE region: when several `Toaster`s attach to the same queue, the first `Toaster` draws and the rest
  * render nothing, so a toast never appears twice. At most `maxVisible` toasts are drawn, newest nearest the screen edge (at the bottom for a
  * bottom placement); the rest collapse into one `moreLabel` row. Bottom end on a desktop, the full-width bottom band on a phone.
  * Announcements go through two persistent, visually hidden live regions (polite `role="status"`, assertive `role="alert"`); the visible toasts

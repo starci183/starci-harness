@@ -24,7 +24,7 @@ An `Alert` has one look in every grammar: its tone's soft pair on the row (`x-so
 `x-soft-foreground`, in every tone), flat, with no shadow or border, like a big chip (`DNA-COMMON-ALERT-TONE-PAIR-*`). Corner `--grammar-radius-surface` (12 at `--radius: 8px`), a 12 by 16
 inset, a 12 gap; the mark is the original Heroicons 24 outline glyph at its native size and stroke, in `--<tone>-soft-foreground` on the `--<tone>-soft` box, with no tile and no plate; pending's spinner is 24 too, pulled up 2px onto the 20px title line; the title is 14/20 at 500 and the description 14/20 at 400 (the label.item role). Its meaning picks the tone: informative
 the built-in info tone (blue; never the accent pair: pink/red reads as an error; an app may write its own `--informative-soft` pair), affirmative success, cautionary warning, negative danger, and
-neutral, pending and unavailable the default pair. A `Toast` and the `AlertDialog` follow the same meaning (the dialog's informative icon tile uses the info soft pair `--info-soft` / `--info-soft-foreground`, blue, never `--accent` or `--default-soft`, `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE`); an app that writes `--informative` tokens keeps its own. A toast's look is its own: see "Toast" below. A `Meter` is a measure, not a notice: a neutral or pending reading keeps the accent (ACCENT-4), and `tone="foreground"` fills it with `--foreground` on the empty track, the measure that spends no accent (ACCENT-6; `Progress` takes the same tone). The empty track of every measure (`Progress` and its steps, `Meter` and its segments, `ProgressCircle`, `ProportionBar`) is one visible neutral, the theme hook `--starci-core-track` (by default the foreground at 10% over the surface, a step lighter than the Switch off track), never `--default`, which a white theme sets to the surface. Its buttons take the banner's tone (`DNA-COMMON-ALERT-ACTION-IN-TONE`): see "Buttons in a banner" below.
+neutral, pending and unavailable the default pair. A `Toast` and the `AlertDialog` follow the same meaning (the dialog's informative icon tile uses the info soft pair `--info-soft` / `--info-soft-foreground`, blue, never `--accent` or `--default-soft`, `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE`); an app that writes `--informative` tokens keeps its own. A toast's look is its own: see "Toast" below. A `Meter` is a measure, not a notice: a neutral or pending reading keeps the accent (ACCENT-4), and `tone="foreground"` fills it with `--foreground` on the empty track, the measure that spends no accent (ACCENT-6; `Progress` takes the same tone). The empty track of every measure (`Progress` and its steps, `Meter` and its segments, `ProportionBar`) is one visible neutral, the theme hook `--starci-core-track` (by default the foreground at 10% over the surface, a step lighter than the Switch off track), never `--default`, which a white theme sets to the surface. Its buttons take the banner's tone (`DNA-COMMON-ALERT-ACTION-IN-TONE`): see "Buttons in a banner" below.
 
 ## Alert form slot
 An `Alert` that asks for a decision holds the fields of the draft in `form` (a `Section kind="list" layout="keyValue"` or a few fields), a named slot, since a composite takes no `children`. The form stands under the description on the text's edge, and the actions move to a row of their own under it, at the end: `secondaryAction` (`alternative`, "Reject") then `action` (the tone's intent, "Approve"). Not with an `action` of `kind: "row"` (a development error). Loading keeps the box with the form as geometry. Story `Overlays/Alert form slot (0.46.2)`.
@@ -69,8 +69,8 @@ negative banner's retry ("Thử lại") is the same tinted button, the one look 
 `AlertDialog`, never to a banner's action. Story `Overlays/Alert actions in tone (0.55.1)`.
 
 ## Toast
-One toast look, whoever draws it: `Toaster` with `toastQueue`, and `ToastStack` with `stackToast`. Both draw Grammar's `Toast` on one shared
-queue (`toastQueue`), and a queue is drawn by one region: when an app mounts several `Toaster`s or a `Toaster` beside the `ToastStack`, the first
+One toast look: `Toaster` with `toastQueue`. Every toast renders Grammar's `Toast` on one shared
+queue (`toastQueue`), and a queue is drawn by one region: when an app mounts several `Toaster`s, the first
 `Toaster` draws and the others render nothing, so a toast never appears twice.
 
 | Kind | Tone | Mark (Heroicons 24 outline) | Ground | Stays |
@@ -85,7 +85,7 @@ queue (`toastQueue`), and a queue is drawn by one region: when an app mounts sev
 - **Border:** a result toast's border is a 24% film of its soft foreground over the soft ground (the tone border; HeroUI ships no
   `--<tone>-border`); an info toast's is the hairline `--border`.
 - **Words:** a one-line title that says the result, 14 at 500; at most one description line under it, the reason or the next step, 14 at 400,
-  cut with an ellipsis (`DNA-COMMON-TOASTSTACK-TYPE`). On a result ground both are the soft foreground; on info the title is the foreground
+  cut with an ellipsis (`DNA-COMMON-TOAST-TYPE`). On a result ground both are the soft foreground; on info the title is the foreground
   and the description muted.
 - **Action:** at most one, the bordered button on white, whatever the ground; pressing it runs the action and closes the toast.
 - **Close:** the bordered `IconButton`, named by the app (`dismissLabel`); Escape on a focused toast closes it too.
@@ -96,11 +96,4 @@ queue (`toastQueue`), and a queue is drawn by one region: when an app mounts sev
 - **Placement:** bottom end on a desktop (`bottom-end` / `bottom end`), the full-width bottom band inside the page inset on a phone (390).
 - **Announcement:** an error is announced assertively, every other toast politely, once per update.
 
-`Toaster` props: `label`, `dismissLabel`, `moreLabel?`, `queue?`, `placement?`, `maxVisible?`. `ToastStack` props: `label`, `dismissLabel`,
-`moreLabel?`, `placement?`, `maxVisible?`. `toastQueue.add({ title, description?, tone?, action?, timeout? })` answers an id; `update(id, partial)`
-merges, `replace(id, options)` turns the toast into another, `dismiss(id)`, `clear()`. `stackToast.show({ title, description?, meta?, tone?,
-action?, timeout? })` answers an id, `update(id, options)` replaces that toast (one act is one toast: a check that starts pending is updated in
-place to its result), `dismiss(id)`, `clear()`; `meta` joins the description after a middle dot. A pending toast is the one act's own progress
-where the act's outcome is itself a toast; running work that has a place on the page keeps the initiator's pending (UX-4). Laws
-`DNA-COMMON-ONE-TOASTER`, `DNA-COMMON-TOASTER-LIVE`, `DNA-COMMON-ONE-TOASTSTACK`, `DNA-COMMON-TOASTSTACK-IN-ROOT`. Stories `Overlays/Toast Error`,
-`Toast Success`, `Toast Warning`, `Toast Info`, `Toast stack (5 toasts, +N row)`, `Toast stack at 390 (full-width bottom)`, `ToastStack`.
+`Toaster` props: `label`, `dismissLabel`, `moreLabel?`, `queue?`, `placement?`, `maxVisible?`. `toastQueue.add({ title, description?, meta?, tone?, action?, timeout? })` answers an id (`meta` joins the description after a middle dot); `update(id, partial)` merges, `replace(id, options)` turns the toast into another (one act is one toast: a check that starts pending is updated in place to its result), `dismiss(id)`, `clear()`. A pending toast is the one act's own progress where the act's outcome is itself a toast; running work that has a place on the page keeps the initiator's pending (UX-4). Laws `DNA-COMMON-ONE-TOASTER`, `DNA-COMMON-TOASTER-LIVE`, `DNA-COMMON-TOAST-TYPE`. Stories `Overlays/Toast Error`, `Toast Success`, `Toast Warning`, `Toast Info`, `Toast stack (5 toasts, +N row)`, `Toast stack at 390 (full-width bottom)`, `ToasterWithMeta`.

@@ -318,9 +318,9 @@ Each group below matches a Storybook group. Run `npm run storybook`: every story
 the family and theme chosen in the toolbar. It shows the default, disabled, invalid, pending and
 selected/current states where they apply. Overlay stories open by default.
 
-**Leaves (26).** Avatar, Badge, Button, CalendarDay, ColorSwatch, Divider, GrammarRoot, Heading, Icon,
+**Leaves (25).** Avatar, Badge, Button, CalendarDay, ColorSwatch, Divider, GrammarRoot, Heading, Icon,
 IconButton, IconTile, Illustration, Image, Kbd, Link, Mascot, Meter,
-Progress, ProgressCircle, RelativeTime, Skeleton, Spinner, StateMark, StatusDot, Text, TextAction.
+Progress, RelativeTime, Skeleton, Spinner, StateMark, StatusDot, Text, TextAction.
 
 `Mascot` renders generated character art at one size scale: `size` `sm` (96px), `md` (160px, the default) or `lg`
 (240px) square, the Common tokens `--grammar-mascot-sm|md|lg`, or `hero`, which fills its host's height up to
@@ -1093,10 +1093,10 @@ A minor release. Common grows from 42 to 95 renderers, and Offset Pop reaches pa
     Checkbox, CheckboxGroup, RadioGroup, Switch, Slider, DateField, DatePicker,
     DateRangePicker, TimeField, FileDropzone. They share one Field contract and one
     44px touch floor.
-  - Overlays and feedback (14): Dialog, AlertDialog, Drawer (side, and bottom sheet with a handle),
+  - Overlays and feedback (13): Dialog, AlertDialog, Drawer (side, and bottom sheet with a handle),
     Popover, DropdownMenu (sections, submenus, checkable items, shortcuts), Toast and Toaster
     (queue, tones, action, pause on hover and focus, persistent live regions), Alert, Spinner,
-    Skeleton, ProgressCircle, Meter, Kbd.
+    Skeleton, Meter, Kbd.
   - Navigation, chrome and data (19): Link, Pagination, Stepper, TopBar,
     Footer, Avatar, AvatarGroup, TagGroup, DataTable, DescriptionList, ListBox, Disclosure,
     Accordion, Image, Rating, Timeline, Calendar.

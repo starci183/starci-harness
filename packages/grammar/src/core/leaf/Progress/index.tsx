@@ -23,6 +23,8 @@ export type ProgressProps = NoChildren & {
     readonly label: string
     /** Completion from 0 to 100. Validation remains with the resolving application. */
     readonly value?: number
+    /** True when completion percentage is not yet measurable (indeterminate progress bar). */
+    readonly isIndeterminate?: boolean
     /** Initial unresolved-content geometry, not a zero-valued measurement. */
     readonly isLoading?: boolean
     /**
@@ -48,7 +50,7 @@ const SKELETON_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).base(
 })
 
 /** Accessible, full-width completion bar with an inert initial-loading shape. */
-const ProgressInner = ({ label, value = 0, isLoading = false, steps, valueText, tone = "accent" }: ProgressProps) => {
+const ProgressInner = ({ label, value = 0, isIndeterminate = false, isLoading = false, steps, valueText, tone = "accent" }: ProgressProps) => {
     const custom = useCustomTone(tone, BUILT_IN_TONES)
     if (steps !== undefined && !isLoading) {
         const total = Math.max(1, Math.round(steps.total))
@@ -106,9 +108,7 @@ const ProgressInner = ({ label, value = 0, isLoading = false, steps, valueText, 
             data-component="Progress"
             data-loading="false"
             aria-label={label}
-            value={value}
-            minValue={0}
-            maxValue={100}
+            {...(isIndeterminate ? { isIndeterminate: true as const, "data-indeterminate": "true" } : { value, minValue: 0, maxValue: 100 })}
             {...(valueText === undefined ? {} : { valueLabel: valueText })}
             data-grammar-progress-tone={tone}
             {...vendorColorOf(tone)}
