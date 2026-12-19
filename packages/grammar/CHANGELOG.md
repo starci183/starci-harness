@@ -2,14 +2,15 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- `Button` and `IconButton` own their toast, alert, band, tinted-ground, and `CardKeyboard` looks via `GroundContext`, removing parent CSS overrides (A10-02).
+
 ## 0.64.91 - 2026-12-18
 
 - `ListRow` owns its Board card and ghost presentation via `BoardCardContext`, removing parent `.starci-core-board-cards > .starci-core-list-row` CSS overrides (A11-01).
 - Eliminated parent typography and recolouring overrides (`EmptyNotice`, `SurfaceCard`, `ListRow`, `PaneHeader`, `Footer`, `Section`, `TopBar`) via composition and host contexts (A11-04).
 - `Avatar` owns its stacked/ring presentation via `AvatarGroupContext` and `AvatarButton` floating shadow ownership, removing parent cross-component CSS overrides (A10-04).
-## 0.65.0 - 2026-12-18
-
-- `Button` and `IconButton` own their toast, alert, band, tinted-ground, and `CardKeyboard` looks via `GroundContext`, removing parent CSS overrides (A10-02).
 
 ## 0.64.90 - 2026-12-18
 
