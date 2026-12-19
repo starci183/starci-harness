@@ -11,9 +11,7 @@
         overflow: hidden;
         margin: -1px;
         padding: 0;
-        border: 0;
         clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
     }
 
     /* ---------- Link ---------- */
@@ -22,7 +20,6 @@
      * text), so a link never changes its line. `!important`: the vendor link sets its own size, unlayered.
      */
     /* @grammar-owner: Link */
-    .starci-core-link { font-size: inherit !important; line-height: inherit !important; }
 
     /*
      * A Link is HeroUI v3's own link, exactly (owner 2026-11-23): `--link` (the theme sets it to the foreground, never the accent), weight 500, no
@@ -30,31 +27,14 @@
      * Grammar draws none of it: it only lets the text wrap and paints `--link` where the vendor's utility class may be missing. A Link only ever goes
      * to another page; a command is a Button. A current link keeps its own look (below).
      */
-    .starci-core-link {
-        overflow-wrap: anywhere;
-    }
-
-    .starci-core-link[data-grammar-link-content="text"] { color: var(--link); }
 
     /* The plain variant (0.37.14): a destination with no accent, no underline and no icon; the component around it (a navigation row with its chevron, a shell brand) is the affordance. */
-    .starci-core-link[data-grammar-link-content="text"][data-grammar-link-variant="plain"] { color: inherit; text-decoration-line: none; }
     .starci-core-link:is([data-grammar-link-host="footer"], [data-grammar-link-host="footer-muted"]) {
         display: inline-flex;
         align-items: center;
-        text-decoration-line: none;
     }
-    .starci-core-link:is([data-grammar-link-host="footer"], [data-grammar-link-host="footer-muted"]):hover {
-        text-decoration-line: underline;
-    }
-    .starci-core-link[data-grammar-link-host="footer-muted"] { color: var(--muted); }
-    .starci-core-link[data-grammar-link-host="footer-muted"]:hover { color: var(--foreground); }
 
     /* A Link inside a ListRow (via LinkHostContext) inherits row title typography and stretches its hit area over a pressable row. */
-    .starci-core-link[data-grammar-link-host="row"] {
-        font-size: inherit;
-        font-weight: inherit;
-        line-height: inherit;
-    }
 
     .starci-core-link[data-grammar-link-host="row"][data-grammar-link-stretch="true"] {
         position: static;
@@ -64,14 +44,11 @@
         content: "";
         position: absolute;
         inset: 0;
-        border-radius: inherit;
     }
 
-    .starci-core-notice-link { font-size: var(--grammar-text-md); line-height: var(--grammar-leading-md); }
-
     /* The head variant (0.36.0): the label then an arrow that slides 3px toward the end on hover and focus; the underline on hover is the vendor's. */
-    .starci-core-link[data-grammar-link-variant="head"] { display: inline-flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
-    .starci-core-link-arrow { display: inline-flex; flex: none; text-decoration: none; transition: transform var(--starci-core-motion-duration) var(--starci-core-motion-easing); }
+    .starci-core-link[data-grammar-link-variant="head"] { display: inline-flex; align-items: center; gap: 0.25rem; }
+    .starci-core-link-arrow { display: inline-flex; flex: none; transition: transform var(--starci-core-motion-duration) var(--starci-core-motion-easing); }
     .starci-core-link[data-grammar-link-variant="head"]:is(:hover, [data-hovered="true"], :focus-visible) .starci-core-link-arrow { transform: translateX(var(--grammar-link-arrow-travel)); }
     [dir="rtl"] .starci-core-link-arrow { scale: -1 1; }
     [dir="rtl"] .starci-core-link[data-grammar-link-variant="head"]:is(:hover, [data-hovered="true"], :focus-visible) .starci-core-link-arrow { transform: translateX(calc(-1 * var(--grammar-link-arrow-travel))); }
@@ -81,7 +58,6 @@
         display: inline-flex;
         min-inline-size: 0;
         max-inline-size: 100%;
-        text-decoration-line: none;
     }
 
     /* A media link keeps the width and height it is given (a logo): the image fills that box, never its container. */
@@ -92,20 +68,6 @@
     .starci-core-link[data-grammar-link-media-size="height"], .starci-core-link[data-grammar-link-media-size="both"] { block-size: var(--starci-core-link-media-height); }
     .starci-core-link[data-grammar-link-media-size="width"] > .starci-core-image > .starci-core-image-element { block-size: auto; }
     .starci-core-link[data-grammar-link-media-size="height"] > .starci-core-image > .starci-core-image-element { inline-size: auto; }
-
-    .starci-core-link[data-grammar-current="true"] {
-        text-decoration-line: none;
-    }
-
-    .starci-core-link:focus-visible,
-    .starci-core-link[data-focus-visible="true"] {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
-    }
-
-    .starci-core-link[aria-disabled="true"] {
-        text-decoration-line: none;
-    }
 
     /* Touch target floor on coarse pointers (A19-21): keeps text links >= 44px tall on touch devices without altering desktop inline prose. */
     @media (pointer: coarse) {
@@ -132,13 +94,11 @@
         margin: 0;
         padding: 0;
         list-style: none;
-        white-space: nowrap;
     }
 
     /* The trail reads small and muted, the separator a slash, and the current page is the one strong crumb. */
-    .starci-core-breadcrumbs-list { color: var(--muted); font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
     /* The separator is text-sized (the text-sized glyph rule, styles.css): a 1em box of the crumbs' 12px, centred on their line. */
-    .starci-core-breadcrumbs-list [data-slot="breadcrumbs-separator"] { display: inline-flex; align-items: center; justify-content: center; color: var(--muted); font-size: var(--grammar-text-xs); }
+    .starci-core-breadcrumbs-list [data-slot="breadcrumbs-separator"] { display: inline-flex; align-items: center; justify-content: center; }
 
     .starci-core-breadcrumb {
         display: inline-flex;
@@ -148,10 +108,6 @@
     }
 
     /* Breadcrumbs are meta: 12 secondary (0.48.0), whatever the vendor link sets. */
-    .starci-core-breadcrumbs-list :is(.starci-core-breadcrumb, .starci-core-breadcrumb-label, a, span) {
-        font-size: var(--grammar-text-xs);
-        line-height: var(--grammar-leading-xs);
-    }
 
     .starci-core-breadcrumb-label {
         display: inline-flex;
@@ -160,7 +116,6 @@
         align-items: center;
         gap: 0.25rem;
         overflow: hidden;
-        text-overflow: ellipsis;
     }
 
     /* A leading glyph slot (breadcrumb or tag): never squeezed, centred on the label's line, and an
@@ -180,8 +135,6 @@
 
     .starci-core-breadcrumb-label[data-grammar-current="true"] {
         max-width: none;
-        color: var(--foreground);
-        font-weight: var(--grammar-weight-semibold);
     }
 
     /* A crumb whose label is not known yet (knowledge STATE-8): a short Skeleton text line of the label's size. */
@@ -205,12 +158,6 @@
         gap: var(--grammar-row-gap);
     }
     /* @grammar-owner: Pagination */
-
-    .starci-core-pagination[data-grammar-in-table-footer="true"] .starci-core-pagination-summary {
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        line-height: var(--grammar-leading-xs);
-    }
 
     .starci-core-pagination-list {
         display: flex;
@@ -251,7 +198,6 @@
             height: 1px;
             overflow: hidden;
             clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
         }
 
         .starci-core-pagination-step {
@@ -293,7 +239,6 @@
         inline-size: 100%;
         flex-direction: column;
         align-items: center;
-        text-align: center;
     }
 
     .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step-copy {
@@ -308,13 +253,7 @@
         inset-inline-start: calc(50% + var(--grammar-tile-item-size) / 2 + var(--grammar-inline-gap));
         inset-inline-end: calc(-50% + var(--grammar-tile-item-size) / 2 + var(--grammar-inline-gap));
         block-size: 2px;
-        border-radius: var(--grammar-radius-pill);
-        background: var(--border);
         content: "";
-    }
-
-    .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step[data-grammar-step-state="complete"]:not(:last-child)::after {
-        background: var(--accent);
     }
 
     .starci-core-stepper[data-grammar-stepper-orientation="vertical"] .starci-core-stepper-list {
@@ -335,12 +274,6 @@
         align-items: flex-start;
         gap: var(--grammar-inline-gap);
         padding: 0.25rem;
-        border: 0;
-        border-radius: var(--grammar-radius-item);
-        background: transparent;
-        color: inherit;
-        font: inherit;
-        text-align: start;
     }
 
     .starci-core-step-control {
@@ -350,12 +283,6 @@
 
     .starci-core-step-control:disabled {
         cursor: default;
-        opacity: var(--disabled-opacity);
-    }
-
-    .starci-core-step-control:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
     }
 
     /*
@@ -370,10 +297,6 @@
         flex: 0 0 auto;
         align-items: center;
         justify-content: center;
-        border-radius: var(--grammar-radius-round);
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-semibold);
-        font-variant-numeric: tabular-nums;
     }
 
     /* The 20 marker meets the centre of the copy's first line (the 24 label line). */
@@ -395,32 +318,18 @@
         inline-size: 100%;
         block-size: 0.25rem;
         overflow: hidden;
-        border-radius: var(--grammar-radius-pill);
-        background: var(--default);
     }
     /* @grammar-owner: Skeleton */
 
-    .starci-core-step-bar > .starci-core-skeleton { block-size: 100%; aspect-ratio: auto; border-radius: inherit; }
-    .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-bar,
-    .starci-core-step[data-grammar-step-state="current"] .starci-core-step-bar { background: var(--accent); }
-    .starci-core-step[data-grammar-step-state="error"] .starci-core-step-bar { background: var(--danger); }
-    .starci-core-step[data-grammar-step-state="paused"] .starci-core-step-bar { background: var(--warning); }
+    .starci-core-step-bar > .starci-core-skeleton { block-size: 100%; aspect-ratio: auto; }
     .starci-core-stepper-caption { display: flex; min-width: 0; min-block-size: var(--grammar-leading-md); flex-direction: column; gap: 0; }
-    .starci-core-stepper-caption .starci-core-step-label { color: var(--foreground); font-size: var(--grammar-text-md); font-weight: var(--grammar-weight-medium); line-height: var(--grammar-leading-md); }
     .starci-core-stepper-caption .starci-core-step-skeleton-label { display: block; inline-size: 8rem; }
 
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-body { padding: 0; gap: var(--grammar-identity-gap); }
     /* Dense is inline (A): the bare 20px status glyph (the icon size before 12px text) in the step's ink; the current step's number in a 20px accent ring. */
-    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-marker { width: 1.25rem; height: 1.25rem; font-size: var(--grammar-text-xs); }
+    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-marker { width: 1.25rem; height: 1.25rem; }
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-marker > .starci-core-inline-status-glyph { width: var(--grammar-icon-control); height: var(--grammar-icon-control); }
-    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-marker { color: var(--success-soft-foreground); }
-    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step[data-grammar-step-state="error"] .starci-core-step-marker { color: var(--starci-core-mark-danger, var(--danger)); }
-    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step[data-grammar-step-state="paused"] .starci-core-step-marker { color: var(--starci-core-mark-warning, var(--warning)); }
-    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step[data-grammar-step-state="upcoming"] .starci-core-step-marker { color: var(--muted); }
-    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step[data-grammar-step-state="current"] .starci-core-step-marker { border: var(--grammar-ring-width) solid var(--accent); color: var(--accent); }
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-copy { padding-block-start: 0; gap: 0; }
-    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-label { font-size: var(--grammar-text-xs); }
-    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-description { font-size: var(--grammar-text-xs); }
     .starci-core-stepper[data-grammar-stepper-size="dense"][data-grammar-stepper-orientation="horizontal"] .starci-core-step:not(:last-child)::after {
         inset-block-start: calc(0.625rem - 1px);
         inset-inline-start: calc(50% + 1rem);
@@ -429,7 +338,6 @@
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-control { min-block-size: 0; }
 
     /* Loading stepper (knowledge STATE-8): a static Skeleton circle for the mark, labels stay real. */
-    .starci-core-step-skeleton-marker { border: 0; background: transparent; }
     .starci-core-step-skeleton-label { display: block; inline-size: 5rem; }
     .starci-core-step-skeleton-label > .starci-core-skeleton-group { gap: 0; }
     .starci-core-step-skeleton-label .starci-core-skeleton { --starci-core-skeleton-line: 0.875rem; }
@@ -446,24 +354,6 @@
     .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step-label {
         overflow: hidden;
         max-inline-size: 100%;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .starci-core-step-label {
-        overflow-wrap: anywhere;
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-semibold);
-    }
-
-    .starci-core-step[data-grammar-step-state="upcoming"] .starci-core-step-label {
-        color: var(--muted);
-        font-weight: var(--grammar-weight-medium);
-    }
-
-    .starci-core-step-description {
-        color: var(--muted);
-        font-size: var(--grammar-text-sm);
     }
 
     @media (max-width: 30rem) {
@@ -473,7 +363,6 @@
             height: 1px;
             overflow: hidden;
             clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
         }
     }
 
@@ -482,9 +371,6 @@
     .starci-core-top-bar {
         box-sizing: border-box;
         min-width: 0;
-        border-block-end: 1px solid var(--separator);
-        background: var(--surface);
-        color: var(--foreground);
     }
 
     .starci-core-top-bar[data-grammar-top-bar-density="compact"] .starci-core-top-bar-main {
@@ -521,10 +407,6 @@
         padding-inline: var(--grammar-page-inset);
     }
 
-    .starci-core-top-bar-subnavigation .tabs__list-container {
-        border-bottom-width: 0 !important;
-    }
-
     .starci-core-top-bar-subnavigation .starci-core-tabs .tabs__indicator {
         bottom: 0 !important;
         inset-block-end: 0 !important;
@@ -552,7 +434,6 @@
         flex: 0 1 auto;
         align-items: center;
         overflow: hidden;
-        white-space: nowrap;
     }
 
     /*
@@ -589,8 +470,6 @@
     .starci-core-top-bar-brand .starci-core-button > [data-grammar-button-label] {
         min-inline-size: 0;
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     .starci-core-top-bar-brand .starci-core-button > :not([data-grammar-button-label]) {
@@ -601,7 +480,6 @@
     /* @grammar-owner: Badge */
     [data-component="Badge"][data-grammar-badge-host="top-bar-brand"] {
         flex: none;
-        white-space: nowrap;
     }
 
     /*
@@ -655,7 +533,6 @@
         display: inline-flex;
         flex: 0 0 auto;
         align-items: center;
-        white-space: nowrap;
     }
 
     /* A link in the row is a 40px tap target like the buttons beside it, not the height of its text. */
@@ -663,7 +540,6 @@
         display: inline-flex;
         min-block-size: var(--starci-core-control-min-size);
         align-items: center;
-        white-space: nowrap;
     }
 
     /* Header-bar icon action ghost look is owned by IconButton (`[data-grammar-host-ground="band"]`) via GroundContext (A10-02). */
@@ -728,9 +604,6 @@
         inset-inline-end: var(--grammar-identity-gap);
         inline-size: var(--grammar-inline-gap);
         block-size: var(--grammar-inline-gap);
-        border-radius: var(--grammar-radius-round);
-        background: var(--accent);
-        box-shadow: 0 0 0 var(--grammar-ring-width) var(--surface);
         pointer-events: none;
     }
 
@@ -773,8 +646,6 @@
         gap: var(--grammar-region-gap);
         padding-block: var(--grammar-section-gap) calc(var(--grammar-inset) + env(safe-area-inset-bottom, 0px));
         padding-inline: var(--grammar-page-inset);
-        border-block-start: 1px solid var(--separator);
-        color: var(--foreground);
     }
 
     .starci-core-footer-main {
@@ -815,10 +686,6 @@
     /* Footer owns its default group label emphasis (foreground, section-title size, semibold weight): no groupLabel look prop. */
     .starci-core-footer-group-label {
         margin: 0;
-        color: var(--foreground);
-        font-size: var(--grammar-type-title-section-size);
-        line-height: var(--grammar-type-title-section-line);
-        font-weight: var(--grammar-weight-semibold);
     }
 
     .starci-core-footer-links {
@@ -854,12 +721,6 @@
     .starci-core-footer[data-grammar-footer-brand-placement="last"] .starci-core-footer-brand {
         order: 1;
         padding-block-start: var(--grammar-section-gap);
-        border-block-start: 1px solid var(--separator);
-    }
-
-    .starci-core-footer-legal {
-        color: var(--muted);
-        font-size: var(--grammar-text-sm);
     }
 
     /* ---------- Avatar / AvatarGroup ---------- */
@@ -886,10 +747,6 @@
     /* @grammar-owner: Avatar */
 
     .starci-core-avatar-letters {
-        font-size: var(--_avatar-letters-size);
-        font-weight: var(--grammar-weight-semibold);
-        line-height: var(--grammar-leading-none);
-        white-space: nowrap;
         user-select: none;
     }
 
@@ -907,8 +764,6 @@
         --_avatar-mark-ink: var(--accent-foreground);
         display: grid;
         place-items: center;
-        background: var(--_avatar-mark-plate);
-        color: var(--_avatar-mark-ink);
     }
 
     .starci-core-avatar [data-grammar-avatar-mark="accent"] {
@@ -925,9 +780,6 @@
      * A mark that carries the app's own brand LOGO (`mark.logo`, owner 2026-12-02) is the plain logo: no plate behind it and no ring, the logo filling the
      * avatar's box. Only the generic channel glyph (no logo passed) keeps the plate. A broken account's danger ring is a status, not a plate, and stays.
      */
-    .starci-core-avatar [data-grammar-avatar-mark]:has(> [data-grammar-avatar-logo="app"]) {
-        background: transparent;
-    }
 
     .starci-core-avatar [data-grammar-avatar-mark] > [data-grammar-avatar-logo="app"] {
         inline-size: 100%;
@@ -954,8 +806,6 @@
     .starci-core-avatar[data-grammar-avatar-tone="danger"] {
         position: relative;
         z-index: 1;
-        outline: var(--grammar-ring-width) solid var(--danger);
-        outline-offset: 0;
     }
 
     /*
@@ -983,14 +833,12 @@
         min-inline-size: var(--avatar-size);
         min-block-size: var(--avatar-size);
         flex: none;
-        border-radius: var(--grammar-radius-round);
         overflow: hidden;
     }
 
     .starci-core-avatar:is([data-grammar-avatar-shape="circle"], :not([data-grammar-avatar-shape])) > :is(img, [data-grammar-avatar-fallback], .starci-core-avatar-initials) {
         inline-size: 100%;
         block-size: 100%;
-        border-radius: inherit;
     }
 
     /*
@@ -1025,10 +873,6 @@
         inline-size: var(--_avatar-badge-size);
         block-size: var(--_avatar-badge-size);
         aspect-ratio: 1 / 1;
-        border-radius: var(--grammar-radius-round);
-        background: var(--grammar-logo-surface);
-        color: var(--_avatar-channel-ink);
-        box-shadow: 0 0 0 var(--grammar-ring-width) var(--surface);
         pointer-events: none;
     }
 
@@ -1079,22 +923,11 @@
         inline-size: auto !important;
         padding: 0 !important;
         gap: 0 !important;
-        border: 0 !important;
-        border-radius: var(--grammar-radius-item) !important;
-        box-shadow: none !important;
-        background: transparent !important;
         --button-bg: transparent;
         --button-bg-hover: transparent;
         --button-bg-pressed: transparent;
-        color: inherit !important;
-        font: inherit;
-        text-align: start;
         transform: none;
         transition: transform var(--starci-core-motion-duration) var(--starci-core-motion-easing) !important;
-    }
-
-    [data-component="PlainPressable"][data-grammar-pressable-shape="circle"] {
-        border-radius: var(--grammar-radius-round) !important;
     }
 
     /*
@@ -1110,22 +943,14 @@
     }
 
     [data-component="PlainPressable"]:is(:hover, [data-hovered="true"]) {
-        background: transparent !important;
         transform: none;
     }
 
     [data-component="PlainPressable"]:is(:active, [data-pressed="true"]):not(:disabled, [data-disabled="true"]) {
-        background: transparent !important;
         transform: scale(0.96) !important;
     }
 
-    [data-component="PlainPressable"]:is(:focus-visible, [data-focus-visible="true"]) {
-        outline: 2px solid var(--focus) !important;
-        outline-offset: 2px;
-    }
-
     [data-component="PlainPressable"]:is(:disabled, [data-disabled="true"]) {
-        opacity: var(--disabled-opacity);
         cursor: default;
     }
 
@@ -1136,7 +961,6 @@
      */
     .starci-core-row-expander {
         display: inline-flex;
-        color: var(--muted);
         transition: transform var(--starci-core-motion-duration) var(--starci-core-motion-easing);
     }
 
@@ -1169,24 +993,13 @@
         display: inline-block;
         max-inline-size: 100%;
         vertical-align: top;
-        border-radius: var(--grammar-radius-surface);
     }
 
     [data-component="Spotlight"][data-grammar-spotlight-block="true"] {
         display: block;
     }
 
-    [data-component="Spotlight"][data-grammar-spotlight-shape="pill"] {
-        border-radius: var(--grammar-radius-pill);
-    }
-
-    [data-component="Spotlight"][data-grammar-spotlight-shape="circle"] {
-        border-radius: var(--grammar-radius-round);
-    }
-
     [data-component="Spotlight"][data-grammar-spotlight="true"] {
-        outline: var(--grammar-ring-width) solid var(--accent);
-        outline-offset: var(--grammar-ring-width);
         animation: starci-core-spotlight-pulse var(--grammar-spotlight-duration) var(--grammar-loop-pulse-easing) 1;
     }
 
@@ -1227,8 +1040,6 @@
         align-items: center;
         justify-content: center;
         padding: var(--grammar-ring-width);
-        border-radius: var(--grammar-radius-round);
-        background: var(--surface);
         pointer-events: none;
     }
 
@@ -1238,7 +1049,6 @@
         min-width: 0;
         align-items: center;
         gap: var(--grammar-row-gap);
-        text-align: start;
     }
 
     .starci-core-identity-lockup-copy {
@@ -1249,21 +1059,10 @@
 
     .starci-core-identity-lockup-title {
         overflow: hidden;
-        color: var(--foreground);
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-semibold);
-        line-height: var(--grammar-leading-md);
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     .starci-core-identity-lockup-subtitle {
         overflow: hidden;
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        line-height: var(--grammar-leading-xs);
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     .starci-core-avatar-group {
@@ -1309,10 +1108,6 @@
         --button-bg-hover: var(--surface-secondary);
         --button-bg-pressed: var(--surface-secondary);
         --button-fg: var(--muted);
-        border-style: dashed;
-        border-color: var(--border);
-        border-radius: var(--grammar-radius-pill);
-        font-weight: var(--grammar-weight-regular);
         block-size: var(--starci-core-control-min-size);
         min-block-size: var(--starci-core-control-min-size);
     }
@@ -1337,8 +1132,6 @@
         align-items: center;
         gap: 0.25rem;
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     /* The reorder layer's event wrapper takes no box: the TagGroup lays out as if it were not there. */
@@ -1352,34 +1145,13 @@
     }
 
     .starci-core-tag-group[data-grammar-tag-reorderable="true"] .starci-core-tag[data-grammar-tag-dragging="true"] {
-        opacity: var(--disabled-opacity);
         cursor: grabbing;
     }
 
-    .starci-core-tag-group[data-grammar-tag-reorderable="true"] .starci-core-tag[data-grammar-tag-drop-target="true"] {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
-    }
-
     /* An off chip (`TagGroupItem.isOff`) is HeroUI's `surface` chip variant; only forced-colors needs a mark beyond it. */
-    @media (forced-colors: active) {
-        .starci-core-tag[data-grammar-tag-state="off"] {
-            outline: 1px dashed GrayText;
-            outline-offset: -1px;
-        }
-    }
-
-    .starci-core-tag[data-focus-visible="true"] {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
-    }
 
     .starci-core-tag-remove {
         min-inline-size: 1.5rem;
-    }
-
-    .starci-core-tag-empty {
-        color: var(--muted);
     }
 
     /* ---------- DataTable ---------- */
@@ -1398,30 +1170,15 @@
         max-width: none;
         margin-inline: calc(-1 * var(--_table-bleed));
         padding: 0;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
-    }
-
-    .starci-core-data-table :is(.table__header, .table__column, .table__body) {
-        background: transparent;
-        border-radius: 0;
     }
 
     .starci-core-data-table .table__column::after { display: none; }
-    .starci-core-data-table .table__header { border-block-end: var(--grammar-seam-width) solid var(--border); }
-    .starci-core-data-table .table__column { border-block-end: var(--grammar-seam-width) solid var(--border); }
-    .starci-core-data-table .table__row .table__cell { border-block-end: var(--grammar-seam-width) solid var(--separator); border-radius: 0; background: transparent; }
 
     /* The footer (the pager) stands a row step under the last row's hairline, with no line of its own, on the content edge. */
     .starci-core-data-table-footer {
         min-width: 0;
         padding-inline: var(--_table-bleed);
         padding-block: var(--grammar-row-gap) 0;
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        line-height: var(--grammar-leading-xs);
     }
 
     .starci-core-data-table-footer > * {
@@ -1439,18 +1196,6 @@
      * edge, and its fading edges (the scroll fade) show that columns wait beyond them. At a phone width the end edge also carries a hairline shadow while more
      * columns wait, so the cue holds where the fade is subtle or unsupported.
      */
-    .starci-core-data-table-scroll[data-grammar-table-overflows="true"]:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: -2px;
-    }
-
-    @media (max-width: 47.999rem) {
-        .starci-core-data-table-scroll[data-grammar-table-overflows="true"] {
-            background:
-                linear-gradient(to left, var(--surface), var(--surface)) right center / 1rem 100% no-repeat local,
-                radial-gradient(farthest-side at 100% 50%, color-mix(in oklab, var(--foreground) 16%, transparent), transparent) right center / 0.75rem 100% no-repeat scroll;
-        }
-    }
 
     .starci-core-data-table[data-grammar-table-bounded="true"] .starci-core-data-table-scroll {
         max-block-size: var(--starci-core-data-table-max-block-size);
@@ -1491,22 +1236,11 @@
     }
 
     /* A fitting table never wraps a short column (0.37.9, owner law): status, chips, money and dates are nowrap at fit width; the fill column truncates. */
-    .starci-core-data-table[data-grammar-table-fit="true"] :is(.starci-core-data-table-column, .starci-core-data-table-cell) {
-        white-space: nowrap;
-        /* break-word, never anywhere: `anywhere` makes the min-content of a cell ONE character, so a short or numeric column collapsed to a letter per line (0.37.5). */
-        overflow-wrap: break-word;
-    }
 
     .starci-core-data-table[data-grammar-table-sticky="true"] .starci-core-data-table-header {
         position: sticky;
         z-index: 1;
         top: 0;
-    }
-
-    .starci-core-data-table-column,
-    .starci-core-data-table-cell {
-        text-align: start;
-        white-space: nowrap;
     }
 
     /*
@@ -1518,13 +1252,7 @@
         position: sticky;
         inset-block-end: 0;
         z-index: 1;
-        border-block-start: 1px solid var(--border);
-        border-block-end: 0;
         /* Opaque: the rows scroll under it, so the secondary tint stands on the page ground. */
-        background-color: var(--background);
-        background-image: linear-gradient(var(--surface-secondary), var(--surface-secondary));
-        font-weight: var(--grammar-weight-semibold);
-        font-variant-numeric: tabular-nums;
     }
 
     /*
@@ -1532,42 +1260,10 @@
      * takes the same steps (`Text isStrong` 14 / 500, `Text size="sm" tone="muted"` 13).
      */
     /* The header is the label.field role (0.54.0): 13 / 18 / 500, muted. */
-    .starci-core-data-table .starci-core-data-table-column {
-        color: var(--muted);
-        font-size: var(--grammar-type-label-field-size);
-        font-weight: var(--grammar-type-label-field-weight);
-        line-height: var(--grammar-type-label-field-line);
-    }
-
-    .starci-core-data-table .starci-core-data-table-cell {
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-md);
-    }
-
-    .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-row-header="true"] {
-        font-weight: var(--grammar-weight-medium);
-    }
 
     /* Amounts and counts: one line, tabular numerals. */
-    .starci-core-data-table :is(.starci-core-data-table-column, .starci-core-data-table-cell)[data-grammar-table-numeric="true"] {
-        white-space: nowrap;
-        font-variant-numeric: tabular-nums;
-    }
 
     /* A group heading row: one cell across the table, 12 / 600 muted over a `--border` line, no fill; its label at the start and its fact at the end. */
-    .starci-core-data-table .table__row.starci-core-data-table-group-row .table__cell.starci-core-data-table-group-cell {
-        border-block-start: 1px solid var(--border);
-        background: transparent;
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        font-weight: var(--grammar-weight-semibold);
-        line-height: var(--grammar-leading-xs);
-    }
-
-    .starci-core-data-table-group-cell {
-        white-space: normal;
-    }
 
     .starci-core-data-table-group-line {
         display: flex;
@@ -1579,15 +1275,6 @@
 
     .starci-core-data-table-group-fact {
         flex: none;
-        color: var(--muted);
-        font-weight: var(--grammar-weight-regular);
-        white-space: nowrap;
-        font-variant-numeric: tabular-nums;
-    }
-
-    .starci-core-data-table-column[data-grammar-table-align="end"],
-    .starci-core-data-table-cell[data-grammar-table-align="end"] {
-        text-align: end;
     }
 
     .starci-core-data-table-column[data-grammar-table-selection="true"],
@@ -1596,13 +1283,6 @@
     }
 
     /* A row `edgeTone` (0.45.1) draws the same 2px bar on its start edge in its tone; a selected row, below, takes the accent soft fill and keeps this bar. */
-    .starci-core-data-table-row[data-edge-tone] > :first-child {
-        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color);
-    }
-
-    .starci-core-data-table-list-row[data-edge-tone] {
-        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color);
-    }
 
     /*
      * THE ROW GROUND TONE (0.46.2). A row `groundTone` paints the whole row with its tone's soft pair, the words in the pair's foreground, for a row whose status the whole row answers.
@@ -1616,38 +1296,12 @@
     .starci-core-data-table-row[data-ground-tone="warning"], .starci-core-data-table-list-row[data-ground-tone="warning"] { --_row-ground: var(--warning-soft); --_row-ground-ink: var(--warning-soft-foreground); }
     .starci-core-data-table-row[data-ground-tone="danger"], .starci-core-data-table-list-row[data-ground-tone="danger"] { --_row-ground: var(--danger-soft); --_row-ground-ink: var(--danger-soft-foreground); }
 
-    .starci-core-data-table-row[data-ground-tone], .starci-core-data-table-list-row[data-ground-tone] {
-        background: var(--_row-ground);
-        color: var(--_row-ground-ink);
-    }
-
-    .starci-core-data-table .starci-core-data-table-row[data-ground-tone] .starci-core-data-table-cell { color: var(--_row-ground-ink); }
-
-    @media (hover: hover) {
-        .starci-core-data-table .starci-core-data-table-row[data-ground-tone][data-grammar-table-row-pressable="true"]:hover .table__cell {
-            background: color-mix(in oklab, var(--_row-ground) 88%, var(--foreground));
-        }
-    }
-
     /*
      * A selected row is the accent soft pair: the `--accent-soft` fill and `--accent-soft-foreground` words in every cell, no bar on any edge. A pressable row under the pointer
      * keeps the selected fill; an unselected one takes the neutral hover fill (`--surface-secondary`), the words unchanged.
      */
-    .starci-core-data-table-row[data-grammar-selected="true"] {
-        background: var(--accent-soft);
-        color: var(--accent-soft-foreground);
-    }
-
-    .starci-core-data-table-row[data-grammar-selected="true"] .starci-core-data-table-cell {
-        background: var(--accent-soft);
-        color: var(--accent-soft-foreground);
-    }
 
     /* The phone list marks a selected row the same way, rounded like the row. */
-    .starci-core-data-table-list-row[data-grammar-selected="true"] {
-        background: var(--accent-soft);
-        color: var(--accent-soft-foreground);
-    }
 
     .starci-core-data-table-placeholder {
         display: flex;
@@ -1655,9 +1309,6 @@
         align-items: center;
         justify-content: center;
         padding: var(--grammar-inset);
-        color: var(--muted);
-        white-space: normal;
-        text-align: center;
     }
 
     .starci-core-data-table-cell-content {
@@ -1672,11 +1323,6 @@
     /* 0.39.4: a row with an `href` carries a real anchor (the row-header cell's content) stretched over the row, so middle-click, "open in new tab" and copy-link work; the row stays the one keyboard stop. */
     .starci-core-data-table-row[data-grammar-table-row-link="true"] { position: relative; }
 
-    .starci-core-data-table-row-link {
-        color: inherit;
-        text-decoration: none;
-    }
-
     .starci-core-data-table-row-link::after {
         content: "";
         position: absolute;
@@ -1689,11 +1335,6 @@
     }
 
     /* A pressable row takes the hover fill a pressable list row has (the secondary surface), over the cells' own paint; */
-    @media (hover: hover) {
-        .starci-core-data-table .starci-core-data-table-row[data-grammar-table-row-pressable="true"]:not([data-grammar-selected="true"]):hover .table__cell {
-            background: var(--surface-secondary);
-        }
-    }
 
     /* An editor cell hosts a field; the field keeps its own control height and fills the column, never wider. */
     .starci-core-data-table-editor {
@@ -1701,7 +1342,6 @@
         min-width: 0;
         max-inline-size: 100%;
         align-items: center;
-        white-space: normal;
     }
 
     .starci-core-data-table-editor > * {
@@ -1738,8 +1378,6 @@
     .starci-core-data-table :is(.starci-core-data-table-column, .starci-core-data-table-cell)[data-grammar-table-numeric="true"] {
         inline-size: 1%;
         min-inline-size: min-content;
-        white-space: nowrap;
-        overflow-wrap: normal;
     }
 
     /*
@@ -1748,7 +1386,6 @@
      * a delete button stood under a disable button. The row grows nowhere; a table wider than its container scrolls as any wide table does.
      */
     .starci-core-data-table .starci-core-data-table-cell:has(:is([data-component="Button"], [data-component="IconButton"])) {
-        white-space: nowrap;
         min-inline-size: max-content;
     }
 
@@ -1758,7 +1395,6 @@
 
     /* A cell that holds a chip, a badge or a status mark never wraps below its content either. */
     .starci-core-data-table .starci-core-data-table-cell:has(> :is([data-component="Badge"], [data-component="Chip"], .starci-core-chip, [data-component="StatusDot"])) {
-        white-space: nowrap;
         min-inline-size: min-content;
     }
 
@@ -1772,8 +1408,6 @@
 
     /* Multiline prose columns wrap naturally inside their column and align to the top. */
     .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-multiline="true"] {
-        white-space: normal;
-        overflow-wrap: anywhere;
         vertical-align: top;
     }
 
@@ -1781,8 +1415,6 @@
         display: block;
         min-inline-size: 0;
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     /* The drag handle of a resizable column: a thin line at the end edge of the heading. */
@@ -1801,18 +1433,13 @@
         inset-block: 25%;
         inset-inline-end: 0;
         inline-size: 2px;
-        background: var(--separator);
     }
-
-    .starci-core-data-table-resizer:is(:hover, [data-resizing]) ::after,
-    .starci-core-data-table-resizer:is(:hover, [data-resizing])::after { background: var(--accent); }
 
     /* Under 768 a table of three or more columns is a list of rows: the first column the title, the others one muted line of values; no horizontal scroll. */
     .starci-core-data-table-list {
         display: flex;
         flex-direction: column;
         min-inline-size: 0;
-        background: transparent;
     }
 
     .starci-core-data-table-list-row {
@@ -1822,7 +1449,6 @@
         gap: 0.25rem;
         /* The row step to its hairlines, the bleed on its sides, so its words stand on the content edge. */
         padding: var(--grammar-row-gap) var(--_table-bleed);
-        border-block-end: var(--grammar-seam-width) solid var(--separator);
     }
 
     .starci-core-data-table-list-row[data-grammar-table-row-pressable="true"] { cursor: pointer; }
@@ -1830,24 +1456,10 @@
     /* 0.39.4: a list row with an `href` is a real anchor: the title Link stretches over the row (as a `ListRow`'s does); the focus ring is drawn on the row, not on the title text. */
     .starci-core-data-table-list-row[data-grammar-table-row-link="true"] { position: relative; }
 
-    .starci-core-data-table-list-link,
-    .starci-core-data-table-list-link:is(:hover, [data-hovered="true"]) {
-        color: inherit;
-        text-decoration-line: none;
-    }
-
     .starci-core-data-table-list-link::after {
         content: "";
         position: absolute;
         inset: 0;
-    }
-
-    .starci-core-data-table-list-link:focus-visible,
-    .starci-core-data-table-list-link[data-focus-visible="true"] { outline: none; }
-
-    .starci-core-data-table-list-row:has(.starci-core-data-table-list-link:is(:focus-visible, [data-focus-visible="true"])) {
-        outline: 2px solid var(--focus);
-        outline-offset: -2px;
     }
 
     .starci-core-data-table-list-row[data-grammar-table-row-link="true"] :is(button, input, select, textarea, [role="button"], a:not(.starci-core-data-table-list-link)) {
@@ -1857,10 +1469,6 @@
 
     .starci-core-data-table-list-title {
         min-inline-size: 0;
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-medium);
-        line-height: var(--grammar-leading-md);
-        overflow-wrap: anywhere;
     }
 
     .starci-core-data-table-list-meta {
@@ -1869,17 +1477,11 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 0.25rem 0.75rem;
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        line-height: var(--grammar-leading-xs);
     }
 
     .starci-core-data-table-list-meta:empty { display: none; }
 
     /* The totals item of the phone list: the last row, on the secondary surface, its figures labelled by their column. */
-    .starci-core-data-table-list-row.starci-core-data-table-list-totals { background: var(--surface-secondary); border-block-start: var(--grammar-seam-width) solid var(--border); border-block-end: 0; }
-    .starci-core-data-table-list-totals .starci-core-data-table-list-title { font-weight: var(--grammar-weight-semibold); }
-    .starci-core-data-table-list-totals .starci-core-data-table-list-value { color: var(--default-foreground); font-variant-numeric: tabular-nums; }
 
     /*
      * SELECTION ON THE PHONE LIST (0.46.2). A long press on a row selects it, then a press toggles; the platform's own text selection and callout stay out of the way. Every
@@ -1902,7 +1504,6 @@
         block-size: 1px;
         overflow: hidden;
         clip-path: inset(50%);
-        white-space: nowrap;
     }
 
     .starci-core-data-table-list[data-grammar-selecting="true"] .starci-core-data-table-list-select,
@@ -1922,7 +1523,6 @@
         inline-size: 100%;
         block-size: 100%;
         margin: 0;
-        opacity: 0;
         cursor: pointer;
     }
 
@@ -1934,24 +1534,15 @@
         box-sizing: border-box;
         align-items: center;
         justify-content: center;
-        border: 1.5px solid var(--border);
-        border-radius: var(--grammar-radius-round);
-        color: transparent;
         pointer-events: none;
     }
 
     .starci-core-data-table-list-mark > svg { inline-size: 1rem; block-size: 1rem; }
-    .starci-core-data-table-list-row[data-grammar-selected="true"] .starci-core-data-table-list-mark { border-color: var(--accent); background: var(--accent); color: var(--accent-foreground); }
-    .starci-core-data-table-list-select:has(input:focus-visible) .starci-core-data-table-list-mark { outline: 2px solid var(--focus); outline-offset: 2px; }
 
     .starci-core-data-table-list-group {
         display: flex;
         justify-content: space-between;
         padding: 0.5rem var(--grammar-card-padding-inline);
-        background: var(--surface-secondary);
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        font-weight: var(--grammar-weight-medium);
     }
 
     /*
@@ -1971,9 +1562,6 @@
         gap: var(--grammar-row-gap);
         min-inline-size: 0;
         padding: var(--grammar-card-padding-block) var(--grammar-card-padding-inline);
-        border: var(--grammar-seam-width) solid var(--border);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface);
     }
 
     .starci-core-data-table-card[data-grammar-table-row-pressable="true"] { cursor: pointer; }
@@ -1987,31 +1575,11 @@
         touch-action: manipulation;
     }
 
-    .starci-core-data-table-card[data-edge-tone] {
-        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--starci-core-row-edge-color);
-    }
-
     .starci-core-data-table-card[data-ground-tone="accent"] { --starci-core-row-ground: var(--accent-soft); --starci-core-row-ground-ink: var(--accent-soft-foreground); }
     .starci-core-data-table-card[data-ground-tone="success"] { --starci-core-row-ground: var(--success-soft); --starci-core-row-ground-ink: var(--success-soft-foreground); }
     .starci-core-data-table-card[data-ground-tone="info"] { --starci-core-row-ground: var(--info-soft); --starci-core-row-ground-ink: var(--info-soft-foreground); }
     .starci-core-data-table-card[data-ground-tone="warning"] { --starci-core-row-ground: var(--warning-soft); --starci-core-row-ground-ink: var(--warning-soft-foreground); }
     .starci-core-data-table-card[data-ground-tone="danger"] { --starci-core-row-ground: var(--danger-soft); --starci-core-row-ground-ink: var(--danger-soft-foreground); }
-
-    .starci-core-data-table-card[data-ground-tone] {
-        background: var(--starci-core-row-ground);
-        color: var(--starci-core-row-ground-ink);
-    }
-
-    .starci-core-data-table-card[data-grammar-selected="true"] {
-        background: var(--accent-soft);
-        color: var(--accent-soft-foreground);
-    }
-
-    .starci-core-data-table-card[data-grammar-selected="true"] .starci-core-data-table-list-mark {
-        border-color: var(--accent);
-        background: var(--accent);
-        color: var(--accent-foreground);
-    }
 
     .starci-core-data-table-cards[data-grammar-selecting="true"] .starci-core-data-table-list-select {
         position: relative;
@@ -2023,11 +1591,6 @@
         clip-path: none;
     }
 
-    .starci-core-data-table-card:has(.starci-core-data-table-list-link:is(:focus-visible, [data-focus-visible="true"])) {
-        outline: 2px solid var(--focus);
-        outline-offset: -2px;
-    }
-
     .starci-core-data-table-card[data-grammar-table-row-link="true"] :is(button, input, select, textarea, [role="button"], a:not(.starci-core-data-table-list-link)) {
         position: relative;
         z-index: 1;
@@ -2035,10 +1598,6 @@
 
     .starci-core-data-table-card-title {
         min-inline-size: 0;
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-medium);
-        line-height: var(--grammar-leading-md);
-        overflow-wrap: anywhere;
     }
 
     .starci-core-data-table-card-title[data-grammar-list-select-host="true"] {
@@ -2060,47 +1619,20 @@
         gap: 0.25rem;
         min-inline-size: 0;
         padding-block: var(--grammar-inline-gap);
-        border-block-start: var(--grammar-seam-width) solid var(--separator);
     }
 
     .starci-core-data-table-card-field:last-child {
         padding-block-end: 0;
     }
 
-    .starci-core-data-table-card-label {
-        color: var(--muted);
-        font-size: var(--grammar-type-label-field-size);
-        font-weight: var(--grammar-type-label-field-weight);
-        line-height: var(--grammar-type-label-field-line);
-    }
-
     .starci-core-data-table-card-value {
         min-inline-size: 0;
         margin: 0;
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-md);
-        overflow-wrap: anywhere;
-    }
-
-    .starci-core-data-table-card-value[data-grammar-table-numeric="true"] {
-        font-variant-numeric: tabular-nums;
-    }
-
-    .starci-core-data-table-card.starci-core-data-table-card-totals {
-        background: var(--surface-secondary);
-    }
-
-    .starci-core-data-table-card-totals .starci-core-data-table-card-title {
-        font-weight: var(--grammar-weight-semibold);
     }
 
     .starci-core-data-table-scroll-hint {
         margin: 0;
         padding-block-start: var(--grammar-inline-gap);
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        line-height: var(--grammar-leading-xs);
     }
 
     /* Narrow mode: low-priority columns stack under the first column's content as secondary text. */
@@ -2109,10 +1641,6 @@
         flex-direction: column;
         gap: var(--grammar-identity-gap);
         margin-block-start: 0.25rem;
-        color: var(--muted);
-        font-size: var(--grammar-text-sm);
-        font-weight: var(--grammar-weight-regular);
-        white-space: normal;
     }
 
     /* A long value (an email, an id) may break anywhere, so the folded text never sets the first column's minimum. */
@@ -2121,7 +1649,6 @@
         min-width: 0;
         flex-wrap: wrap;
         gap: 0.25rem;
-        overflow-wrap: anywhere;
     }
 
     .starci-core-data-table-secondary-value {
@@ -2139,10 +1666,6 @@
         width: 100%;
         flex-direction: column;
         gap: 0.25rem;
-        border: 1px solid var(--separator);
-        border-inline-start: 4px solid var(--_drag-item-leading);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface);
         padding: 0.25rem 0.5rem;
     }
 
@@ -2155,16 +1678,6 @@
 
     .starci-core-drag-item[data-grammar-invalid="true"]:not([data-grammar-drag-tone]) {
         --_drag-item-leading: var(--danger);
-    }
-
-    .starci-core-drag-item[data-grammar-invalid="true"] {
-        border-color: var(--danger);
-        border-inline-start-color: var(--_drag-item-leading);
-        background: var(--danger-soft);
-    }
-
-    .starci-core-drag-item[data-grammar-dashed="true"] {
-        border-style: dashed;
     }
 
     /* ---------- DescriptionList ---------- */
@@ -2186,26 +1699,11 @@
     }
     /* @grammar-owner: DescriptionList */
 
-    .starci-core-description-list[data-grammar-description-divided="true"] .starci-core-description-pair + .starci-core-description-pair {
-        border-block-start: var(--grammar-seam-width) solid var(--separator);
-    }
-
     /* Owner 2026-12-01: label and value are both 14 / 400; the tiers are told apart by colour only: the term (the label) secondary, the value primary. */
-    .starci-core-description-term {
-        color: var(--muted);
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-md);
-    }
 
     .starci-core-description-value {
         min-width: 0;
         margin: 0;
-        color: var(--foreground);
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-md);
-        overflow-wrap: anywhere;
     }
 
     /* grid (0.48.0): a block of facts, each a label over its value, wrapping into as many columns as the width fits, no dividers. */
@@ -2235,10 +1733,6 @@
     }
 
     /* Compact (a pane's facts) keeps the same two tiers: both 14, the term secondary, the value primary. */
-    .starci-core-description-list[data-grammar-description-density="compact"] :is(.starci-core-description-term, .starci-core-description-value) {
-        font-size: var(--grammar-text-sm);
-        line-height: var(--grammar-leading-md);
-    }
 
     @container starci-core-description-list (min-width: 16rem) {
         .starci-core-description-list[data-grammar-description-layout="columns"][data-grammar-description-density="compact"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-pair {
@@ -2251,7 +1745,6 @@
         display: inline-flex;
         flex: none;
         align-items: center;
-        color: var(--muted);
     }
 
     .starci-core-description-lead > .starci-core-icon {
@@ -2277,11 +1770,6 @@
     }
     /* @grammar-owner: DescriptionList */
 
-    .starci-core-description-list[data-grammar-in-header-meta="true"] :is(.starci-core-description-term, .starci-core-description-value) {
-        font-size: inherit;
-        line-height: inherit;
-    }
-
     /*
      * THE FLAT FIGURES (owner 2026-12-11, "A đi"; 0.64.71, replacing the figure tiles of 0.64.68-0.64.70): the one look of a strip of key figures
      * (`Section kind="figures"`, `data-grammar-description-layout="stat-strip"`), wherever it stands (the page, a pane, a drawer). Each figure is a
@@ -2302,8 +1790,6 @@
         gap: 0;
         /* The padding of the first and last rows is not room between rows: the strip takes it back, so the figures start and end where the section's content does. */
         margin-block: calc(-1 * var(--_figure-pad-block));
-        border: 0;
-        background: transparent;
     }
 
     /* The strip's own container: a container query styles what stands inside the container, never the container itself, so the grid (the `dl`) sits in this box and answers its width. */
@@ -2335,9 +1821,6 @@
         align-items: start;
         justify-items: start;
         padding: var(--_figure-pad-block) var(--_figure-pad-inline);
-        border: 0;
-        background: transparent;
-        box-shadow: var(--_figure-line-start), var(--_figure-line-top);
     }
 
     /* The room between a figure's lines (the label, the value, the meta, the trend) is 0.25rem, on the line that has a line above it. */
@@ -2349,7 +1832,6 @@
         display: block;
         max-inline-size: 100%;
         overflow: hidden;
-        text-overflow: ellipsis;
     }
 
     /* One column (a width under 18rem): a line between the rows only. */
@@ -2412,7 +1894,6 @@
         inset-inline-start: 100%;
         inline-size: 0;
         block-size: 1px;
-        background: var(--border);
     }
 
     @container starci-core-description-strip (min-width: 18rem) and (max-width: 39.999rem) {
@@ -2433,12 +1914,7 @@
         align-items: center;
         gap: 0.5rem;
         /* The stat label is the label.group role (0.54.0): 12 / 16 / 500, muted. */
-        color: var(--muted);
-        font-size: var(--grammar-type-label-group-size);
-        font-weight: var(--grammar-type-label-group-weight);
-        line-height: var(--grammar-type-label-group-line);
         /* The label breaks between words and keeps one or two lines; a word breaks only when it alone is wider than the cell. */
-        overflow-wrap: break-word;
     }
 
     .starci-core-description-stat-term > span {
@@ -2457,12 +1933,7 @@
         align-items: baseline;
         gap: 0.5rem;
         margin: 0;
-        color: var(--foreground);
         /* The stat value is the figure role (0.54.0): 24 / 32 / 500, tabular. */
-        font-size: var(--grammar-type-figure-size);
-        font-weight: var(--grammar-type-figure-weight);
-        line-height: var(--grammar-type-figure-line);
-        font-variant-numeric: tabular-nums;
     }
 
     /* A figure's value is one word: it never breaks inside the number (its unit may wrap under it). */
@@ -2470,7 +1941,6 @@
         display: inline-flex;
         min-width: 0;
         align-items: center;
-        white-space: nowrap;
     }
 
     /*
@@ -2506,7 +1976,6 @@
         display: inline-flex;
         flex: none;
         align-self: center;
-        font-variant-numeric: tabular-nums;
     }
 
     .starci-core-description-pair[data-grammar-figure-destination="true"] { position: relative; }
@@ -2515,13 +1984,6 @@
         position: absolute;
         inset: 0;
         display: block;
-        border-radius: inherit;
-        text-decoration: none;
-    }
-
-    .starci-core-figure-link:is(:focus-visible, [data-focus-visible="true"]) {
-        outline: 2px solid var(--focus);
-        outline-offset: -2px;
     }
 
     /*
@@ -2530,37 +1992,19 @@
      */
     .starci-core-description-pair[data-grammar-figure-destination="true"]:has(> dd > .starci-core-figure-link) { cursor: pointer; }
 
-    @media (hover: hover) {
-        .starci-core-description-pair[data-grammar-figure-destination="true"]:has(> dd > .starci-core-figure-link):hover { background: var(--surface-secondary); }
-    }
-
-    .starci-core-description-unit {
-        color: var(--muted);
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-md);
-    }
-
     /* A loading stat keeps its unit's place, unseen (skeleton parity). */
     .starci-core-description-list[data-loading="true"] .starci-core-description-unit { visibility: hidden; }
 
     .starci-core-description-meta {
         min-width: 0;
         margin: 0;
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        line-height: var(--grammar-leading-xs);
-        overflow-wrap: anywhere;
     }
 
     /* The change's direction: the mark and the meta words stand in the tone's ink (success, danger, info; neutral stays muted), so the words carry the status and the line under them never does. */
     /* The mark stands on the meta's own line, centred on its words ("↓ trước đây 60 giờ"), never on a line of its own above them. */
-    .starci-core-description-trend { display: inline-flex; align-items: center; vertical-align: middle; margin-inline-end: var(--grammar-identity-gap); font-size: var(--grammar-text-2xs); }
-    .starci-core-description-meta[data-grammar-trend-tone="success"] { color: var(--success-soft-foreground); }
-    .starci-core-description-meta[data-grammar-trend-tone="info"] { color: var(--info-soft-foreground); }
-    .starci-core-description-meta[data-grammar-trend-tone="danger"] { color: var(--danger-soft-foreground); }
+    .starci-core-description-trend { display: inline-flex; align-items: center; vertical-align: middle; margin-inline-end: var(--grammar-identity-gap); }
     /* The trend line stands under the value and meta and takes the cell's full width (the cell aligns its rows to the start, so this row stretches itself; a chart measures its parent). A figure with no trend to draw (no data, all zeros: the Sparkline renders nothing) is words only: its line row takes no space. */
-    .starci-core-description-trend-line { align-self: stretch; justify-self: stretch; min-width: 0; margin: 0; line-height: 0; }
+    .starci-core-description-trend-line { align-self: stretch; justify-self: stretch; min-width: 0; margin: 0; }
     .starci-core-description-trend-line:empty { display: none; }
 
     /* ---------- ListBox ---------- */
@@ -2585,24 +2029,10 @@
      * the pointer keeps its accent soft fill.
      */
     /* @grammar-owner: ListBox */
-    .starci-core-list-box-item:is([aria-selected="true"], [data-selected="true"]),
-    .starci-core-list-box-item:is([aria-selected="true"], [data-selected="true"]):is(:hover, [data-hovered="true"]) {
-        background: var(--accent-soft);
-        color: var(--accent-soft-foreground);
-    }
 
     /* Selection is the fill alone: a press with the mouse leaves no ring (the vendor focus ring shows on keyboard focus only). */
-    .starci-core-list-box-item:not(:focus-visible):not([data-focus-visible="true"]) {
-        outline: none !important;
-        box-shadow: none !important;
-    }
 
     /* Inside CommandPalette (virtual focus: caret stays in SearchField), the active row takes the --default fill with no focus ring. */
-    .starci-core-list-box-item[data-grammar-in-palette="true"]:is([data-focused="true"], [data-focus-visible="true"], [data-hovered="true"]) {
-        background: var(--default) !important;
-        outline: none !important;
-        box-shadow: none !important;
-    }
 
     [data-grammar-list-leading],
     [data-grammar-list-trailing] {
@@ -2614,10 +2044,6 @@
     .starci-core-list-box-item {
         --_list-leading-size: 2.5rem;
         min-block-size: var(--starci-core-control-min-size);
-    }
-
-    .starci-core-list-box-item[data-grammar-list-emphasis="unread"] :is([data-grammar-item-label], [data-grammar-item-description]) {
-        font-weight: var(--grammar-weight-semibold) !important;
     }
 
     .starci-core-list-box-item[data-grammar-list-size="sm"] {
@@ -2671,13 +2097,10 @@
     .starci-core-list-box-skeleton-option .starci-core-list-box-label > .starci-core-skeleton-group { inline-size: 55%; }
     .starci-core-list-box-skeleton-option .starci-core-list-box-description > .starci-core-skeleton-group { inline-size: 80%; }
     /* Skeleton parity: each line takes the line box of the vendor label (0.875rem / 1.25rem) and description (0.75rem / 1rem). */
-    .starci-core-list-box-skeleton-option .starci-core-list-box-label { font-size: var(--grammar-text-md); line-height: var(--grammar-leading-md); }
-    .starci-core-list-box-skeleton-option .starci-core-list-box-description { font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
     .starci-core-list-box-skeleton-option .starci-core-skeleton-group { gap: 0; }
 
     .starci-core-list-box-empty {
         padding: var(--grammar-inset);
-        color: var(--muted);
     }
 
     /* ---------- Disclosure / Accordion (generic) ---------- */
@@ -2689,7 +2112,6 @@
     .starci-core-disclosure-heading,
     .starci-core-generic-accordion-heading {
         margin: 0;
-        font: inherit;
     }
 
     .starci-core-disclosure-trigger,
@@ -2700,24 +2122,13 @@
         align-items: center;
         justify-content: flex-start;
         gap: var(--grammar-inline-gap);
-        text-align: start;
     }
 
     /* The label of a disclosure is regular (text that carries an icon is regular, owner 2026-11-23). */
-    .starci-core-disclosure-trigger {
-        font-weight: var(--grammar-weight-regular);
-    }
-
-    .starci-core-disclosure-trigger[data-focus-visible="true"],
-    .starci-core-generic-accordion-trigger[data-focus-visible="true"] {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
-    }
 
     .starci-core-disclosure-title,
     .starci-core-generic-accordion-title {
         min-width: 0;
-        overflow-wrap: anywhere;
     }
 
     /* The trailing summary: muted, one line, whatever room the title leaves. */
@@ -2726,12 +2137,6 @@
         min-width: 0;
         flex: 1 1 0;
         overflow: hidden;
-        color: var(--muted);
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-regular);
-        text-align: end;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     .starci-core-disclosure-title { flex: 0 1 auto; }
@@ -2797,10 +2202,6 @@
         min-block-size: var(--starci-core-control-min-size);
         justify-content: flex-start;
         gap: var(--grammar-inline-gap);
-        color: var(--muted);
-        font-size: var(--grammar-text-sm);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-sm);
     }
 
     @media (pointer: coarse) {
@@ -2816,12 +2217,9 @@
         min-width: 0;
         max-width: 100%;
         overflow: hidden;
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface-secondary, transparent);
     }
 
     /* Cut-out art (alpha channel) sits directly on its surface: no loading plate behind it. */
-    .starci-core-image[data-grammar-image-plate="none"] { background: transparent; }
 
     .starci-core-image[data-grammar-image-ratio="1:1"] { aspect-ratio: 1 / 1; }
     .starci-core-image[data-grammar-image-ratio="4:3"] { aspect-ratio: 4 / 3; }
@@ -2844,17 +2242,9 @@
     .starci-core-image[data-grammar-image-fit="cover"] .starci-core-image-element { object-fit: cover; }
     .starci-core-image[data-grammar-image-fit="contain"] .starci-core-image-element { object-fit: contain; }
 
-    .starci-core-image[data-grammar-image-state="loading"] .starci-core-image-element {
-        opacity: 0;
-    }
-
     /* An eager picture (0.48.0) is never held back for script: it paints with its bytes, before hydration, over the plate; no shimmer is drawn over it. */
-    .starci-core-image[data-grammar-image-load="eager"][data-grammar-image-state="loading"] .starci-core-image-element {
-        opacity: 1;
-    }
 
     .starci-core-image[data-grammar-image-state="loaded"] .starci-core-image-element {
-        opacity: 1;
         transition: opacity var(--starci-core-motion-duration) var(--starci-core-motion-easing);
     }
 
@@ -2865,7 +2255,6 @@
         min-block-size: 3rem;
         align-items: center;
         justify-content: center;
-        color: var(--muted);
     }
 
     /* ---------- Rating ---------- */
@@ -2880,7 +2269,6 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        color: var(--border);
     }
 
     .starci-core-rating[data-grammar-rating-mode="interactive"] .starci-core-rating-item {
@@ -2891,7 +2279,6 @@
 
     .starci-core-rating[data-grammar-disabled="true"] .starci-core-rating-item {
         cursor: default;
-        opacity: var(--disabled-opacity);
     }
 
     .starci-core-rating-input {
@@ -2900,36 +2287,16 @@
         width: 100%;
         height: 100%;
         margin: 0;
-        opacity: 0;
         cursor: inherit;
-    }
-
-    .starci-core-rating-item:has(.starci-core-rating-input:focus-visible) {
-        outline: 2px solid var(--focus);
-        outline-offset: -2px;
-        border-radius: var(--grammar-radius-chip);
     }
 
     .starci-core-rating-glyph,
     .starci-core-rating-item > svg {
         width: 1.25rem;
         height: 1.25rem;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 1.5;
-    }
-
-    .starci-core-rating-item[data-grammar-rating-fill="full"],
-    .starci-core-rating-item[data-grammar-rating-fill="half"] {
-        color: var(--warning);
-    }
-
-    .starci-core-rating-item[data-grammar-rating-fill="full"] .starci-core-rating-glyph {
-        fill: currentColor;
     }
 
     .starci-core-rating-item[data-grammar-rating-fill="half"] .starci-core-rating-glyph {
-        fill: currentColor;
         clip-path: inset(0 50% 0 0);
     }
 
@@ -2969,12 +2336,8 @@
         bottom: var(--grammar-identity-gap);
         inset-inline-start: calc(var(--_timeline-tile) / 2 - 1px);
         width: 2px;
-        border-radius: var(--grammar-radius-pill);
-        background: var(--separator);
         content: "";
     }
-
-    .starci-core-timeline-item[data-grammar-mark-state="done"]:not(:last-child)::before { background: var(--success); }
 
     /* The tile sits on the title's centre line: the 20 line of the label.item role. */
     .starci-core-timeline-marker {
@@ -2986,9 +2349,6 @@
     }
 
     /* Timeline marker tile look (glyph weight, dot, running ring) is owned by IconTile via MarkerContext in common/styles.css. */
-    @media (forced-colors: active) {
-        .starci-core-timeline-item:not(:last-child)::before { background: CanvasText; }
-    }
 
     /*
      * Attention entry: the whole row takes a tone background (the marker alone is too small to catch the eye). The row grows 0.5rem each side
@@ -3001,8 +2361,6 @@
         margin-inline: -0.5rem;
         margin-block-end: var(--grammar-inline-gap);
         padding: 0.5rem;
-        border-radius: var(--grammar-radius-item);
-        background: color-mix(in oklab, var(--_timeline-attention-tone) 14%, transparent);
     }
 
     .starci-core-timeline-item[data-grammar-attention="true"][data-grammar-timeline-state="negative"] { --_timeline-attention-tone: var(--danger); }
@@ -3017,7 +2375,6 @@
 
     /* Loading timeline (knowledge STATE-8): a static 20 circle and a connector tint, the title and meta lines as Skeleton text. */
     .starci-core-timeline-skeleton-marker > .starci-core-skeleton { inline-size: var(--_timeline-tile); block-size: var(--_timeline-tile); }
-    .starci-core-timeline[data-loading="true"] .starci-core-timeline-item:not(:last-child)::before { background: color-mix(in srgb, var(--foreground) 9%, transparent); }
     .starci-core-timeline-item[data-grammar-skeleton="true"] .starci-core-timeline-title > .starci-core-skeleton-group { inline-size: 50%; }
     .starci-core-timeline-item[data-grammar-skeleton="true"] .starci-core-timeline-time > .starci-core-skeleton-group { inline-size: 25%; }
     .starci-core-timeline-item[data-grammar-skeleton="true"] .starci-core-timeline-description > .starci-core-skeleton-group { inline-size: 80%; }
@@ -3033,27 +2390,15 @@
 
     .starci-core-timeline-title {
         margin: 0;
-        overflow-wrap: anywhere;
-        font-size: var(--grammar-type-label-item-size);
-        font-weight: var(--grammar-type-label-item-weight);
-        line-height: var(--grammar-type-label-item-line);
     }
 
     /* A step not reached yet: the title in the muted ink at the regular weight. */
-    .starci-core-timeline-item:is([data-grammar-mark-state="waiting"], [data-grammar-mark-state="skipped"], [data-grammar-mark-state="notRun"]) .starci-core-timeline-title {
-        color: var(--muted);
-        font-weight: var(--grammar-weight-regular);
-    }
 
     /* The one meta line: time, then the detail, apart by the inline gap and a middle dot drawn by the sheet; it wraps on a phone. */
     .starci-core-timeline-meta {
         display: flex;
         min-width: 0;
         flex-wrap: wrap;
-        color: var(--muted);
-        font-size: var(--grammar-type-caption-size);
-        line-height: var(--grammar-type-caption-line);
-        overflow-wrap: anywhere;
     }
 
     .starci-core-timeline-meta > .starci-core-timeline-time + .starci-core-timeline-description::before {
@@ -3064,8 +2409,6 @@
     .starci-core-timeline-time,
     .starci-core-timeline-description {
         min-width: 0;
-        color: var(--muted);
-        font-size: var(--grammar-type-caption-size);
     }
 
     /* ---------- Calendar ---------- */
@@ -3119,10 +2462,6 @@
     }
     /* @grammar-owner: Calendar */
 
-    .starci-core-calendar-day[data-unavailable="true"] {
-        text-decoration-line: line-through;
-    }
-
     /* The reason a date is unavailable is read by a screen reader and shown as the cell's title; the sighted number keeps its strike. */
     .starci-core-calendar-reason {
         position: absolute;
@@ -3130,17 +2469,11 @@
         height: 1px;
         overflow: hidden;
         clip-path: inset(50%);
-        white-space: nowrap;
     }
 
     /* A calendar that is loading keeps its header and cells; the numbers are geometry and nothing takes focus. */
     .starci-core-calendar-day[data-loading="true"] {
-        color: transparent;
-        background: var(--surface-secondary);
         /* A transparent border inside the box keeps neighbouring geometry cells apart without changing the cell's box. */
-        border: 0.125rem solid transparent;
-        background-clip: padding-box;
-        border-radius: var(--grammar-radius-item);
         animation: none;
         pointer-events: none;
     }
@@ -3162,8 +2495,6 @@
         .starci-core-data-table-row[data-grammar-selected="true"],
         .starci-core-list-box-item[data-selected="true"],
         .starci-core-tag:has(> [data-grammar-selected="true"]) {
-            outline: 2px solid Highlight;
-            outline-offset: -2px;
             forced-color-adjust: none;
         }
     }
@@ -3183,15 +2514,6 @@
 
     .starci-core-expandable-trigger {
         padding: 0;
-        border: 0;
-        background: none;
-        font: inherit;
-        text-align: start;
-    }
-
-    .starci-core-expandable-trigger:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
     }
 
     .starci-core-expandable-clamp {
@@ -3205,5 +2527,912 @@
         -webkit-box-orient: vertical;
         -webkit-line-clamp: var(--starci-core-expandable-lines);
         line-clamp: var(--starci-core-expandable-lines);
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-nav-visually-hidden {
+        border: 0 !important;
+        white-space: nowrap !important;
+    }
+    .starci-core-link { font-size: inherit !important; line-height: inherit !important;
+    }
+    .starci-core-link {
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-link[data-grammar-link-content="text"] { color: var(--link) !important;
+    }
+    .starci-core-link[data-grammar-link-content="text"][data-grammar-link-variant="plain"] { color: inherit !important; text-decoration-line: none !important;
+    }
+    .starci-core-link:is([data-grammar-link-host="footer"], [data-grammar-link-host="footer-muted"]) {
+        text-decoration-line: none !important;
+    }
+    .starci-core-link:is([data-grammar-link-host="footer"], [data-grammar-link-host="footer-muted"]):hover {
+        text-decoration-line: underline !important;
+    }
+    .starci-core-link[data-grammar-link-host="footer-muted"] { color: var(--muted) !important;
+    }
+    .starci-core-link[data-grammar-link-host="footer-muted"]:hover { color: var(--foreground) !important;
+    }
+    .starci-core-link[data-grammar-link-host="row"] {
+        font-size: inherit !important;
+        font-weight: inherit !important;
+        line-height: inherit !important;
+    }
+    .starci-core-link[data-grammar-link-host="row"][data-grammar-link-stretch="true"]::after {
+        border-radius: inherit !important;
+    }
+    .starci-core-notice-link { font-size: var(--grammar-text-md) !important; line-height: var(--grammar-leading-md) !important;
+    }
+    .starci-core-link[data-grammar-link-variant="head"] { white-space: nowrap !important;
+    }
+    .starci-core-link-arrow { text-decoration: none !important;
+    }
+    .starci-core-link[data-grammar-link-content="media"] {
+        text-decoration-line: none !important;
+    }
+    .starci-core-link[data-grammar-current="true"] {
+        text-decoration-line: none !important;
+    }
+    .starci-core-link:focus-visible,
+    .starci-core-link[data-focus-visible="true"] {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    .starci-core-link[aria-disabled="true"] {
+        text-decoration-line: none !important;
+    }
+    .starci-core-breadcrumbs-list {
+        white-space: nowrap !important;
+    }
+    .starci-core-breadcrumbs-list { color: var(--muted) !important; font-size: var(--grammar-text-xs) !important; line-height: var(--grammar-leading-xs) !important;
+    }
+    .starci-core-breadcrumbs-list [data-slot="breadcrumbs-separator"] { color: var(--muted) !important; font-size: var(--grammar-text-xs) !important;
+    }
+    .starci-core-breadcrumbs-list :is(.starci-core-breadcrumb, .starci-core-breadcrumb-label, a, span) {
+        font-size: var(--grammar-text-xs) !important;
+        line-height: var(--grammar-leading-xs) !important;
+    }
+    .starci-core-breadcrumb-label {
+        text-overflow: ellipsis !important;
+    }
+    .starci-core-breadcrumb-label[data-grammar-current="true"] {
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-weight-semibold) !important;
+    }
+    .starci-core-pagination[data-grammar-in-table-footer="true"] .starci-core-pagination-summary {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        line-height: var(--grammar-leading-xs) !important;
+    }
+    @media (max-width: 30rem) {
+        .starci-core-pagination-step-label {
+            white-space: nowrap !important;
+        }
+    }
+    .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step-body {
+        text-align: center !important;
+    }
+    .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step:not(:last-child)::after {
+        border-radius: var(--grammar-radius-pill) !important;
+        background: var(--border) !important;
+    }
+    .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step[data-grammar-step-state="complete"]:not(:last-child)::after {
+        background: var(--accent) !important;
+    }
+    .starci-core-step-body {
+        border: 0 !important;
+        border-radius: var(--grammar-radius-item) !important;
+        background: transparent !important;
+        color: inherit !important;
+        font: inherit !important;
+        text-align: start !important;
+    }
+    .starci-core-step-control:disabled {
+        opacity: var(--disabled-opacity) !important;
+    }
+    .starci-core-step-control:focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    .starci-core-step-marker {
+        border-radius: var(--grammar-radius-round) !important;
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-semibold) !important;
+        font-variant-numeric: tabular-nums !important;
+    }
+    .starci-core-step-bar {
+        border-radius: var(--grammar-radius-pill) !important;
+        background: var(--default) !important;
+    }
+    .starci-core-step-bar > .starci-core-skeleton { border-radius: inherit !important;
+    }
+    .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-bar,
+    .starci-core-step[data-grammar-step-state="current"] .starci-core-step-bar { background: var(--accent) !important;
+    }
+    .starci-core-step[data-grammar-step-state="error"] .starci-core-step-bar { background: var(--danger) !important;
+    }
+    .starci-core-step[data-grammar-step-state="paused"] .starci-core-step-bar { background: var(--warning) !important;
+    }
+    .starci-core-stepper-caption .starci-core-step-label { color: var(--foreground) !important; font-size: var(--grammar-text-md) !important; font-weight: var(--grammar-weight-medium) !important; line-height: var(--grammar-leading-md) !important;
+    }
+    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-marker { font-size: var(--grammar-text-xs) !important;
+    }
+    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-marker { color: var(--success-soft-foreground) !important;
+    }
+    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step[data-grammar-step-state="error"] .starci-core-step-marker { color: var(--starci-core-mark-danger, var(--danger)) !important;
+    }
+    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step[data-grammar-step-state="paused"] .starci-core-step-marker { color: var(--starci-core-mark-warning, var(--warning)) !important;
+    }
+    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step[data-grammar-step-state="upcoming"] .starci-core-step-marker { color: var(--muted) !important;
+    }
+    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step[data-grammar-step-state="current"] .starci-core-step-marker { border: var(--grammar-ring-width) solid var(--accent) !important; color: var(--accent) !important;
+    }
+    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-label { font-size: var(--grammar-text-xs) !important;
+    }
+    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-description { font-size: var(--grammar-text-xs) !important;
+    }
+    .starci-core-step-skeleton-marker { border: 0 !important; background: transparent !important;
+    }
+    .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step-label {
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    .starci-core-step-label {
+        overflow-wrap: anywhere !important;
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-semibold) !important;
+    }
+    .starci-core-step[data-grammar-step-state="upcoming"] .starci-core-step-label {
+        color: var(--muted) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+    .starci-core-step-description {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-sm) !important;
+    }
+    @media (max-width: 30rem) {
+        .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step:not([data-grammar-current="true"]) .starci-core-step-copy {
+            white-space: nowrap !important;
+        }
+    }
+    .starci-core-top-bar {
+        border-block-end: 1px solid var(--separator) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+    }
+    .starci-core-top-bar-subnavigation .tabs__list-container {
+        border-bottom-width: 0 !important;
+    }
+    .starci-core-top-bar-brand {
+        white-space: nowrap !important;
+    }
+    .starci-core-top-bar-brand .starci-core-button > [data-grammar-button-label] {
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    [data-component="Badge"][data-grammar-badge-host="top-bar-brand"] {
+        white-space: nowrap !important;
+    }
+    .starci-core-top-bar-fit-item {
+        white-space: nowrap !important;
+    }
+    .starci-core-top-bar-fit-item > a {
+        white-space: nowrap !important;
+    }
+    .starci-core-top-bar-custom-dot {
+        border-radius: var(--grammar-radius-round) !important;
+        background: var(--accent) !important;
+        box-shadow: 0 0 0 var(--grammar-ring-width) var(--surface) !important;
+    }
+    .starci-core-footer {
+        border-block-start: 1px solid var(--separator) !important;
+        color: var(--foreground) !important;
+    }
+    .starci-core-footer-group-label {
+        color: var(--foreground) !important;
+        font-size: var(--grammar-type-title-section-size) !important;
+        line-height: var(--grammar-type-title-section-line) !important;
+        font-weight: var(--grammar-weight-semibold) !important;
+    }
+    .starci-core-footer[data-grammar-footer-brand-placement="last"] .starci-core-footer-brand {
+        border-block-start: 1px solid var(--separator) !important;
+    }
+    .starci-core-footer-legal {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-sm) !important;
+    }
+    .starci-core-avatar-letters {
+        font-size: var(--_avatar-letters-size) !important;
+        font-weight: var(--grammar-weight-semibold) !important;
+        line-height: var(--grammar-leading-none) !important;
+        white-space: nowrap !important;
+    }
+    .starci-core-avatar [data-grammar-avatar-mark] {
+        background: var(--_avatar-mark-plate) !important;
+        color: var(--_avatar-mark-ink) !important;
+    }
+    .starci-core-avatar [data-grammar-avatar-mark]:has(> [data-grammar-avatar-logo="app"]) {
+        background: transparent !important;
+    }
+    .starci-core-avatar[data-grammar-avatar-tone="danger"] {
+        outline: var(--grammar-ring-width) solid var(--danger) !important;
+        outline-offset: 0 !important;
+    }
+    .starci-core-avatar:is([data-grammar-avatar-shape="circle"], :not([data-grammar-avatar-shape])) {
+        border-radius: var(--grammar-radius-round) !important;
+    }
+    .starci-core-avatar:is([data-grammar-avatar-shape="circle"], :not([data-grammar-avatar-shape])) > :is(img, [data-grammar-avatar-fallback], .starci-core-avatar-initials) {
+        border-radius: inherit !important;
+    }
+    .starci-core-avatar-channel {
+        border-radius: var(--grammar-radius-round) !important;
+        background: var(--grammar-logo-surface) !important;
+        color: var(--_avatar-channel-ink) !important;
+        box-shadow: 0 0 0 var(--grammar-ring-width) var(--surface) !important;
+    }
+    [data-component="PlainPressable"] {
+        border: 0 !important;
+        border-radius: var(--grammar-radius-item) !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        color: inherit !important;
+        font: inherit !important;
+        text-align: start !important;
+    }
+    [data-component="PlainPressable"][data-grammar-pressable-shape="circle"] {
+        border-radius: var(--grammar-radius-round) !important;
+    }
+    [data-component="PlainPressable"]:is(:hover, [data-hovered="true"]) {
+        background: transparent !important;
+    }
+    [data-component="PlainPressable"]:is(:active, [data-pressed="true"]):not(:disabled, [data-disabled="true"]) {
+        background: transparent !important;
+    }
+    [data-component="PlainPressable"]:is(:focus-visible, [data-focus-visible="true"]) {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    [data-component="PlainPressable"]:is(:disabled, [data-disabled="true"]) {
+        opacity: var(--disabled-opacity) !important;
+    }
+    .starci-core-row-expander {
+        color: var(--muted) !important;
+    }
+    [data-component="Spotlight"] {
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+    [data-component="Spotlight"][data-grammar-spotlight-shape="pill"] {
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    [data-component="Spotlight"][data-grammar-spotlight-shape="circle"] {
+        border-radius: var(--grammar-radius-round) !important;
+    }
+    [data-component="Spotlight"][data-grammar-spotlight="true"] {
+        outline: var(--grammar-ring-width) solid var(--accent) !important;
+        outline-offset: var(--grammar-ring-width) !important;
+    }
+    .starci-core-avatar-status {
+        border-radius: var(--grammar-radius-round) !important;
+        background: var(--surface) !important;
+    }
+    .starci-core-identity-lockup {
+        text-align: start !important;
+    }
+    .starci-core-identity-lockup-title {
+        color: var(--foreground) !important;
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-semibold) !important;
+        line-height: var(--grammar-leading-md) !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    .starci-core-identity-lockup-subtitle {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        line-height: var(--grammar-leading-xs) !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    .starci-core-tag-add {
+        border-style: dashed !important;
+        border-color: var(--border) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+    }
+    .starci-core-tag-label {
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    .starci-core-tag-group[data-grammar-tag-reorderable="true"] .starci-core-tag[data-grammar-tag-dragging="true"] {
+        opacity: var(--disabled-opacity) !important;
+    }
+    .starci-core-tag-group[data-grammar-tag-reorderable="true"] .starci-core-tag[data-grammar-tag-drop-target="true"] {
+        outline: 2px solid var(--accent) !important;
+        outline-offset: 2px !important;
+    }
+    @media (forced-colors: active) {
+        .starci-core-tag[data-grammar-tag-state="off"] {
+            outline: 1px dashed GrayText !important;
+            outline-offset: -1px !important;
+        }
+    }
+    .starci-core-tag[data-focus-visible="true"] {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    .starci-core-tag-empty {
+        color: var(--muted) !important;
+    }
+    .starci-core-data-table {
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    .starci-core-data-table :is(.table__header, .table__column, .table__body) {
+        background: transparent !important;
+        border-radius: 0 !important;
+    }
+    .starci-core-data-table .table__header { border-block-end: var(--grammar-seam-width) solid var(--border) !important;
+    }
+    .starci-core-data-table .table__column { border-block-end: var(--grammar-seam-width) solid var(--border) !important;
+    }
+    .starci-core-data-table .table__row .table__cell { border-block-end: var(--grammar-seam-width) solid var(--separator) !important; border-radius: 0 !important; background: transparent !important;
+    }
+    .starci-core-data-table-footer {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        line-height: var(--grammar-leading-xs) !important;
+    }
+    .starci-core-data-table-scroll[data-grammar-table-overflows="true"]:focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: -2px !important;
+    }
+    @media (max-width: 47.999rem) {
+        .starci-core-data-table-scroll[data-grammar-table-overflows="true"] {
+            background:
+                linear-gradient(to left, var(--surface), var(--surface)) right center / 1rem 100% no-repeat local,
+                radial-gradient(farthest-side at 100% 50%, color-mix(in oklab, var(--foreground) 16%, transparent), transparent) right center / 0.75rem 100% no-repeat scroll !important;
+        }
+    }
+    .starci-core-data-table[data-grammar-table-fit="true"] :is(.starci-core-data-table-column, .starci-core-data-table-cell) {
+        white-space: nowrap !important;
+        overflow-wrap: break-word !important;
+    }
+    .starci-core-data-table-column,
+    .starci-core-data-table-cell {
+        text-align: start !important;
+        white-space: nowrap !important;
+    }
+    .starci-core-data-table .table__row.starci-core-data-table-totals-row .table__cell {
+        border-block-start: 1px solid var(--border) !important;
+        border-block-end: 0 !important;
+        background-color: var(--background) !important;
+        background-image: linear-gradient(var(--surface-secondary), var(--surface-secondary)) !important;
+        font-weight: var(--grammar-weight-semibold) !important;
+        font-variant-numeric: tabular-nums !important;
+    }
+    .starci-core-data-table .starci-core-data-table-column {
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-label-field-size) !important;
+        font-weight: var(--grammar-type-label-field-weight) !important;
+        line-height: var(--grammar-type-label-field-line) !important;
+    }
+    .starci-core-data-table .starci-core-data-table-cell {
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-md) !important;
+    }
+    .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-row-header="true"] {
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+    .starci-core-data-table :is(.starci-core-data-table-column, .starci-core-data-table-cell)[data-grammar-table-numeric="true"] {
+        white-space: nowrap !important;
+        font-variant-numeric: tabular-nums !important;
+    }
+    .starci-core-data-table .table__row.starci-core-data-table-group-row .table__cell.starci-core-data-table-group-cell {
+        border-block-start: 1px solid var(--border) !important;
+        background: transparent !important;
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        font-weight: var(--grammar-weight-semibold) !important;
+        line-height: var(--grammar-leading-xs) !important;
+    }
+    .starci-core-data-table-group-cell {
+        white-space: normal !important;
+    }
+    .starci-core-data-table-group-fact {
+        color: var(--muted) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        white-space: nowrap !important;
+        font-variant-numeric: tabular-nums !important;
+    }
+    .starci-core-data-table-column[data-grammar-table-align="end"],
+    .starci-core-data-table-cell[data-grammar-table-align="end"] {
+        text-align: end !important;
+    }
+    .starci-core-data-table-row[data-edge-tone] > :first-child {
+        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color) !important;
+    }
+    .starci-core-data-table-list-row[data-edge-tone] {
+        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--_row-edge-color) !important;
+    }
+    .starci-core-data-table-row[data-ground-tone], .starci-core-data-table-list-row[data-ground-tone] {
+        background: var(--_row-ground) !important;
+        color: var(--_row-ground-ink) !important;
+    }
+    .starci-core-data-table .starci-core-data-table-row[data-ground-tone] .starci-core-data-table-cell { color: var(--_row-ground-ink) !important;
+    }
+    @media (hover: hover) {
+        .starci-core-data-table .starci-core-data-table-row[data-ground-tone][data-grammar-table-row-pressable="true"]:hover .table__cell {
+            background: color-mix(in oklab, var(--_row-ground) 88%, var(--foreground)) !important;
+        }
+    }
+    .starci-core-data-table-row[data-grammar-selected="true"] {
+        background: var(--accent-soft) !important;
+        color: var(--accent-soft-foreground) !important;
+    }
+    .starci-core-data-table-row[data-grammar-selected="true"] .starci-core-data-table-cell {
+        background: var(--accent-soft) !important;
+        color: var(--accent-soft-foreground) !important;
+    }
+    .starci-core-data-table-list-row[data-grammar-selected="true"] {
+        background: var(--accent-soft) !important;
+        color: var(--accent-soft-foreground) !important;
+    }
+    .starci-core-data-table-placeholder {
+        color: var(--muted) !important;
+        white-space: normal !important;
+        text-align: center !important;
+    }
+    .starci-core-data-table-row-link {
+        color: inherit !important;
+        text-decoration: none !important;
+    }
+    @media (hover: hover) {
+        .starci-core-data-table .starci-core-data-table-row[data-grammar-table-row-pressable="true"]:not([data-grammar-selected="true"]):hover .table__cell {
+            background: var(--surface-secondary) !important;
+        }
+    }
+    .starci-core-data-table-editor {
+        white-space: normal !important;
+    }
+    .starci-core-data-table :is(.starci-core-data-table-column, .starci-core-data-table-cell)[data-grammar-table-width="fit"],
+    .starci-core-data-table :is(.starci-core-data-table-column, .starci-core-data-table-cell)[data-grammar-table-numeric="true"] {
+        white-space: nowrap !important;
+        overflow-wrap: normal !important;
+    }
+    .starci-core-data-table .starci-core-data-table-cell:has(:is([data-component="Button"], [data-component="IconButton"])) {
+        white-space: nowrap !important;
+    }
+    .starci-core-data-table .starci-core-data-table-cell:has(> :is([data-component="Badge"], [data-component="Chip"], .starci-core-chip, [data-component="StatusDot"])) {
+        white-space: nowrap !important;
+    }
+    .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-multiline="true"] {
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-data-table-truncate {
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    .starci-core-data-table-resizer::after {
+        background: var(--separator) !important;
+    }
+    .starci-core-data-table-resizer:is(:hover, [data-resizing]) ::after,
+    .starci-core-data-table-resizer:is(:hover, [data-resizing])::after { background: var(--accent) !important;
+    }
+    .starci-core-data-table-list {
+        background: transparent !important;
+    }
+    .starci-core-data-table-list-row {
+        border-block-end: var(--grammar-seam-width) solid var(--separator) !important;
+    }
+    .starci-core-data-table-list-link,
+    .starci-core-data-table-list-link:is(:hover, [data-hovered="true"]) {
+        color: inherit !important;
+        text-decoration-line: none !important;
+    }
+    .starci-core-data-table-list-link:focus-visible,
+    .starci-core-data-table-list-link[data-focus-visible="true"] { outline: none !important;
+    }
+    .starci-core-data-table-list-row:has(.starci-core-data-table-list-link:is(:focus-visible, [data-focus-visible="true"])) {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: -2px !important;
+    }
+    .starci-core-data-table-list-title {
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+        line-height: var(--grammar-leading-md) !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-data-table-list-meta {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        line-height: var(--grammar-leading-xs) !important;
+    }
+    .starci-core-data-table-list-row.starci-core-data-table-list-totals { background: var(--surface-secondary) !important; border-block-start: var(--grammar-seam-width) solid var(--border) !important; border-block-end: 0 !important;
+    }
+    .starci-core-data-table-list-totals .starci-core-data-table-list-title { font-weight: var(--grammar-weight-semibold) !important;
+    }
+    .starci-core-data-table-list-totals .starci-core-data-table-list-value { color: var(--default-foreground) !important; font-variant-numeric: tabular-nums !important;
+    }
+    .starci-core-data-table-list-select {
+        white-space: nowrap !important;
+    }
+    .starci-core-data-table-list-select > input {
+        opacity: 0 !important;
+    }
+    .starci-core-data-table-list-mark {
+        border: 1.5px solid var(--border) !important;
+        border-radius: var(--grammar-radius-round) !important;
+        color: transparent !important;
+    }
+    .starci-core-data-table-list-row[data-grammar-selected="true"] .starci-core-data-table-list-mark { border-color: var(--accent) !important; background: var(--accent) !important; color: var(--accent-foreground) !important;
+    }
+    .starci-core-data-table-list-select:has(input:focus-visible) .starci-core-data-table-list-mark { outline: 2px solid var(--focus) !important; outline-offset: 2px !important;
+    }
+    .starci-core-data-table-list-group {
+        background: var(--surface-secondary) !important;
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+    .starci-core-data-table-card {
+        border: var(--grammar-seam-width) solid var(--border) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface) !important;
+    }
+    .starci-core-data-table-card[data-edge-tone] {
+        box-shadow: inset var(--grammar-ring-width) 0 0 0 var(--starci-core-row-edge-color) !important;
+    }
+    .starci-core-data-table-card[data-ground-tone] {
+        background: var(--starci-core-row-ground) !important;
+        color: var(--starci-core-row-ground-ink) !important;
+    }
+    .starci-core-data-table-card[data-grammar-selected="true"] {
+        background: var(--accent-soft) !important;
+        color: var(--accent-soft-foreground) !important;
+    }
+    .starci-core-data-table-card[data-grammar-selected="true"] .starci-core-data-table-list-mark {
+        border-color: var(--accent) !important;
+        background: var(--accent) !important;
+        color: var(--accent-foreground) !important;
+    }
+    .starci-core-data-table-card:has(.starci-core-data-table-list-link:is(:focus-visible, [data-focus-visible="true"])) {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: -2px !important;
+    }
+    .starci-core-data-table-card-title {
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+        line-height: var(--grammar-leading-md) !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-data-table-card-field {
+        border-block-start: var(--grammar-seam-width) solid var(--separator) !important;
+    }
+    .starci-core-data-table-card-label {
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-label-field-size) !important;
+        font-weight: var(--grammar-type-label-field-weight) !important;
+        line-height: var(--grammar-type-label-field-line) !important;
+    }
+    .starci-core-data-table-card-value {
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-md) !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-data-table-card-value[data-grammar-table-numeric="true"] {
+        font-variant-numeric: tabular-nums !important;
+    }
+    .starci-core-data-table-card.starci-core-data-table-card-totals {
+        background: var(--surface-secondary) !important;
+    }
+    .starci-core-data-table-card-totals .starci-core-data-table-card-title {
+        font-weight: var(--grammar-weight-semibold) !important;
+    }
+    .starci-core-data-table-scroll-hint {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        line-height: var(--grammar-leading-xs) !important;
+    }
+    .starci-core-data-table-secondary {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-sm) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        white-space: normal !important;
+    }
+    .starci-core-data-table-secondary-item {
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-drag-item {
+        border: 1px solid var(--separator) !important;
+        border-inline-start: 4px solid var(--_drag-item-leading) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface) !important;
+    }
+    .starci-core-drag-item[data-grammar-invalid="true"] {
+        border-color: var(--danger) !important;
+        border-inline-start-color: var(--_drag-item-leading) !important;
+        background: var(--danger-soft) !important;
+    }
+    .starci-core-drag-item[data-grammar-dashed="true"] {
+        border-style: dashed !important;
+    }
+    .starci-core-description-list[data-grammar-description-divided="true"] .starci-core-description-pair + .starci-core-description-pair {
+        border-block-start: var(--grammar-seam-width) solid var(--separator) !important;
+    }
+    .starci-core-description-term {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-md) !important;
+    }
+    .starci-core-description-value {
+        color: var(--foreground) !important;
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-md) !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-description-list[data-grammar-description-density="compact"] :is(.starci-core-description-term, .starci-core-description-value) {
+        font-size: var(--grammar-text-sm) !important;
+        line-height: var(--grammar-leading-md) !important;
+    }
+    .starci-core-description-lead {
+        color: var(--muted) !important;
+    }
+    .starci-core-description-list[data-grammar-in-header-meta="true"] :is(.starci-core-description-term, .starci-core-description-value) {
+        font-size: inherit !important;
+        line-height: inherit !important;
+    }
+    .starci-core-description-list[data-grammar-description-layout="stat-strip"] {
+        border: 0 !important;
+        background: transparent !important;
+    }
+    .starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair {
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: var(--_figure-line-start), var(--_figure-line-top) !important;
+    }
+    .starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-figure-value {
+        text-overflow: ellipsis !important;
+    }
+    .starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair:last-child:not(:nth-child(1))::after {
+        background: var(--border) !important;
+    }
+    .starci-core-description-stat-term {
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-label-group-size) !important;
+        font-weight: var(--grammar-type-label-group-weight) !important;
+        line-height: var(--grammar-type-label-group-line) !important;
+        overflow-wrap: break-word !important;
+    }
+    .starci-core-description-figure {
+        color: var(--foreground) !important;
+        font-size: var(--grammar-type-figure-size) !important;
+        font-weight: var(--grammar-type-figure-weight) !important;
+        line-height: var(--grammar-type-figure-line) !important;
+        font-variant-numeric: tabular-nums !important;
+    }
+    .starci-core-description-figure-value {
+        white-space: nowrap !important;
+    }
+    .starci-core-description-figure-delta {
+        font-variant-numeric: tabular-nums !important;
+    }
+    .starci-core-figure-link {
+        border-radius: inherit !important;
+        text-decoration: none !important;
+    }
+    .starci-core-figure-link:is(:focus-visible, [data-focus-visible="true"]) {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: -2px !important;
+    }
+    @media (hover: hover) {
+        .starci-core-description-pair[data-grammar-figure-destination="true"]:has(> dd > .starci-core-figure-link):hover { background: var(--surface-secondary) !important;
+        }
+    }
+    .starci-core-description-unit {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-md) !important;
+    }
+    .starci-core-description-meta {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        line-height: var(--grammar-leading-xs) !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-description-trend { font-size: var(--grammar-text-2xs) !important;
+    }
+    .starci-core-description-meta[data-grammar-trend-tone="success"] { color: var(--success-soft-foreground) !important;
+    }
+    .starci-core-description-meta[data-grammar-trend-tone="info"] { color: var(--info-soft-foreground) !important;
+    }
+    .starci-core-description-meta[data-grammar-trend-tone="danger"] { color: var(--danger-soft-foreground) !important;
+    }
+    .starci-core-description-trend-line { line-height: 0 !important;
+    }
+    .starci-core-list-box-item:is([aria-selected="true"], [data-selected="true"]),
+    .starci-core-list-box-item:is([aria-selected="true"], [data-selected="true"]):is(:hover, [data-hovered="true"]) {
+        background: var(--accent-soft) !important;
+        color: var(--accent-soft-foreground) !important;
+    }
+    .starci-core-list-box-item:not(:focus-visible):not([data-focus-visible="true"]) {
+        outline: none !important;
+        box-shadow: none !important;
+    }
+    .starci-core-list-box-item[data-grammar-in-palette="true"]:is([data-focused="true"], [data-focus-visible="true"], [data-hovered="true"]) {
+        background: var(--default) !important;
+        outline: none !important;
+        box-shadow: none !important;
+    }
+    .starci-core-list-box-item[data-grammar-list-emphasis="unread"] :is([data-grammar-item-label], [data-grammar-item-description]) {
+        font-weight: var(--grammar-weight-semibold) !important;
+    }
+    .starci-core-list-box-skeleton-option .starci-core-list-box-label { font-size: var(--grammar-text-md) !important; line-height: var(--grammar-leading-md) !important;
+    }
+    .starci-core-list-box-skeleton-option .starci-core-list-box-description { font-size: var(--grammar-text-xs) !important; line-height: var(--grammar-leading-xs) !important;
+    }
+    .starci-core-list-box-empty {
+        color: var(--muted) !important;
+    }
+    .starci-core-disclosure-heading,
+    .starci-core-generic-accordion-heading {
+        font: inherit !important;
+    }
+    .starci-core-disclosure-trigger,
+    .starci-core-generic-accordion-trigger {
+        text-align: start !important;
+    }
+    .starci-core-disclosure-trigger {
+        font-weight: var(--grammar-weight-regular) !important;
+    }
+    .starci-core-disclosure-trigger[data-focus-visible="true"],
+    .starci-core-generic-accordion-trigger[data-focus-visible="true"] {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    .starci-core-disclosure-title,
+    .starci-core-generic-accordion-title {
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-disclosure-summary,
+    .starci-core-generic-accordion-summary {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        text-align: end !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    .starci-core-disclosure[data-grammar-disclosure-kind="quiet"] .starci-core-disclosure-trigger {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-sm) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-sm) !important;
+    }
+    .starci-core-image {
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface-secondary, transparent) !important;
+    }
+    .starci-core-image[data-grammar-image-plate="none"] { background: transparent !important;
+    }
+    .starci-core-image[data-grammar-image-state="loading"] .starci-core-image-element {
+        opacity: 0 !important;
+    }
+    .starci-core-image[data-grammar-image-load="eager"][data-grammar-image-state="loading"] .starci-core-image-element {
+        opacity: 1 !important;
+    }
+    .starci-core-image[data-grammar-image-state="loaded"] .starci-core-image-element {
+        opacity: 1 !important;
+    }
+    .starci-core-image-fallback {
+        color: var(--muted) !important;
+    }
+    .starci-core-rating-item {
+        color: var(--border) !important;
+    }
+    .starci-core-rating[data-grammar-disabled="true"] .starci-core-rating-item {
+        opacity: var(--disabled-opacity) !important;
+    }
+    .starci-core-rating-input {
+        opacity: 0 !important;
+    }
+    .starci-core-rating-item:has(.starci-core-rating-input:focus-visible) {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: -2px !important;
+        border-radius: var(--grammar-radius-chip) !important;
+    }
+    .starci-core-rating-glyph,
+    .starci-core-rating-item > svg {
+        fill: none !important;
+        stroke: currentColor !important;
+        stroke-width: 1.5 !important;
+    }
+    .starci-core-rating-item[data-grammar-rating-fill="full"],
+    .starci-core-rating-item[data-grammar-rating-fill="half"] {
+        color: var(--warning) !important;
+    }
+    .starci-core-rating-item[data-grammar-rating-fill="full"] .starci-core-rating-glyph {
+        fill: currentColor !important;
+    }
+    .starci-core-rating-item[data-grammar-rating-fill="half"] .starci-core-rating-glyph {
+        fill: currentColor !important;
+    }
+    .starci-core-timeline-item:not(:last-child)::before {
+        border-radius: var(--grammar-radius-pill) !important;
+        background: var(--separator) !important;
+    }
+    .starci-core-timeline-item[data-grammar-mark-state="done"]:not(:last-child)::before { background: var(--success) !important;
+    }
+    @media (forced-colors: active) {
+        .starci-core-timeline-item:not(:last-child)::before { background: CanvasText !important;
+        }
+    }
+    .starci-core-timeline-item[data-grammar-attention="true"] {
+        border-radius: var(--grammar-radius-item) !important;
+        background: color-mix(in oklab, var(--_timeline-attention-tone) 14%, transparent) !important;
+    }
+    .starci-core-timeline[data-loading="true"] .starci-core-timeline-item:not(:last-child)::before { background: color-mix(in srgb, var(--foreground) 9%, transparent) !important;
+    }
+    .starci-core-timeline-title {
+        overflow-wrap: anywhere !important;
+        font-size: var(--grammar-type-label-item-size) !important;
+        font-weight: var(--grammar-type-label-item-weight) !important;
+        line-height: var(--grammar-type-label-item-line) !important;
+    }
+    .starci-core-timeline-item:is([data-grammar-mark-state="waiting"], [data-grammar-mark-state="skipped"], [data-grammar-mark-state="notRun"]) .starci-core-timeline-title {
+        color: var(--muted) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+    }
+    .starci-core-timeline-meta {
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-timeline-time,
+    .starci-core-timeline-description {
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-caption-size) !important;
+    }
+    .starci-core-calendar-day[data-unavailable="true"] {
+        text-decoration-line: line-through !important;
+    }
+    .starci-core-calendar-reason {
+        white-space: nowrap !important;
+    }
+    .starci-core-calendar-day[data-loading="true"] {
+        color: transparent !important;
+        background: var(--surface-secondary) !important;
+        border: 0.125rem solid transparent !important;
+        background-clip: padding-box !important;
+        border-radius: var(--grammar-radius-item) !important;
+    }
+    @media (forced-colors: active) {
+        .starci-core-link[data-grammar-current="true"],
+        .starci-core-pagination-page[data-grammar-current="true"],
+        .starci-core-step[data-grammar-current="true"] .starci-core-step-marker,
+        .starci-core-data-table-row[data-grammar-selected="true"],
+        .starci-core-list-box-item[data-selected="true"],
+        .starci-core-tag:has(> [data-grammar-selected="true"]) {
+            outline: 2px solid Highlight !important;
+            outline-offset: -2px !important;
+        }
+    }
+    .starci-core-expandable-trigger {
+        border: 0 !important;
+        background: none !important;
+        font: inherit !important;
+        text-align: start !important;
+    }
+    .starci-core-expandable-trigger:focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
     }
 }

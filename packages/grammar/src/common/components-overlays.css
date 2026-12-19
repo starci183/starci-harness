@@ -92,7 +92,6 @@
         align-items: center;
         justify-content: center;
         padding: var(--grammar-page-inset);
-        background: color-mix(in srgb, var(--foreground) 40%, transparent);
         overscroll-behavior: contain;
     }
 
@@ -126,7 +125,6 @@
         width: min(100%, 32rem);
         max-height: 100%;
         min-width: 0;
-        outline: none;
     }
 
     .starci-core-dialog-container > .starci-core-dialog {
@@ -155,12 +153,6 @@
         margin-inline: auto;
     }
 
-    .starci-core-dialog-container[data-grammar-dialog-presentation="inline"] > .starci-core-dialog {
-        background: var(--overlay);
-        color: var(--overlay-foreground);
-        box-shadow: var(--overlay-shadow);
-    }
-
     /*
      * Dialog presentation="inline" with `progress={0..1}`: Grammar owns the scrubbed stage inside a demo frame —
      * backdrop dimming, panel opacity, and the modal rise/scale entrance driven by `--_dialog-progress`.
@@ -178,8 +170,6 @@
     .starci-core-dialog-inline-backdrop {
         position: absolute;
         inset: 0;
-        background: color-mix(in srgb, var(--foreground) 40%, transparent);
-        opacity: var(--_dialog-progress);
         pointer-events: none;
     }
 
@@ -188,7 +178,6 @@
     }
 
     .starci-core-dialog-inline-stage > .starci-core-dialog-container[data-grammar-dialog-presentation="inline"] > .starci-core-dialog {
-        opacity: var(--_dialog-progress);
         transform: translateY(calc((1 - var(--_dialog-progress)) * var(--grammar-motion-travel))) scale(calc(0.98 + var(--_dialog-progress) * 0.02));
     }
 
@@ -251,13 +240,11 @@
         flex-direction: column;
         gap: var(--grammar-row-gap);
         overflow: hidden;
-        color: var(--surface-foreground);
     }
 
     /* When hosting a ChatFrame (`DrawerChatContext`): one header zone (no gap) on the thread's background. */
     .starci-core-drawer[data-grammar-drawer-chat] {
         gap: 0;
-        background: var(--background);
     }
 
     /* The vendor header is `flex flex-col`; the title group and the close action share one row, the action at the end. */
@@ -295,14 +282,10 @@
 
     .starci-core-overlay-title {
         margin: 0;
-        overflow-wrap: anywhere;
     }
 
     .starci-core-overlay-description {
         margin: 0;
-        color: var(--muted);
-        font-size: var(--grammar-text-md);
-        line-height: var(--grammar-leading-normal);
     }
 
     .starci-core-overlay-body {
@@ -325,10 +308,6 @@
 
     /* A destructive confirm paints the Common danger pair, never the decision accent. */
     /* @grammar-owner: Button */
-    [data-grammar-overlay-action="confirm"][data-grammar-tone="negative"] > [data-component="Button"] {
-        background: var(--danger);
-        color: var(--danger-foreground);
-    }
     /* @grammar-owner: AlertDialog */
 
     .starci-core-alert-dialog-icon {
@@ -337,8 +316,6 @@
         align-items: center;
         justify-content: center;
         width: 2.5rem;
-        background: var(--_overlay-soft);
-        color: var(--_overlay-soft-foreground);
     }
 
     .starci-core-alert-dialog-icon > svg {
@@ -371,7 +348,6 @@
         display: flex;
         min-width: 0;
         max-height: 100dvh;
-        outline: none;
     }
 
     .starci-core-drawer-content[data-placement="right"],
@@ -434,8 +410,6 @@
     .starci-core-drawer-handle > [data-slot="drawer-handle-bar"] {
         width: 2.5rem;
         height: 0.3125rem;
-        border-radius: var(--grammar-radius-pill);
-        background: color-mix(in srgb, var(--muted) 55%, transparent);
     }
 
     .starci-core-drawer-content[data-entering][data-placement="right"] {
@@ -489,8 +463,6 @@
         width: min(26rem, calc(100vw - 2rem));
         max-width: min(26rem, calc(100vw - 2rem));
         overflow: auto;
-        color: var(--surface-foreground);
-        outline: none;
     }
 
     /* `size` (0.46.2): the panel's own widths, each capped at the viewport less 2rem like the default. */
@@ -512,10 +484,6 @@
      * The panel's edge (0.48.0): a 1px `--border` and a soft shadow, so a panel over a white surface reads as a layer and never as a hole in the page. One look in
      * every family; the vendor's heavier overlay shadow is replaced.
      */
-    .starci-core-popover {
-        border: 1px solid var(--border);
-        box-shadow: var(--grammar-shadow-popover) !important;
-    }
 
     /*
      * THE CORNERS OF THE FLOATING PARTS (ramps.css "CORNERS"). The vendor rounds every panel at its card radius and every option at its 2xl;
@@ -523,34 +491,8 @@
      * and bottom Drawer and the command palette are overlays; an option or a menu row inside one of them is an item; a Kbd and a Checkbox are
      * chips. A side drawer keeps its square edge against the viewport, a bottom sheet rounds only its top corners.
      */
-    :is(.popover, .dropdown__popover, .select__popover, .combo-box__popover, .date-picker__popover, .date-range-picker__popover, .tooltip, .starci-core-popover) {
-        border-radius: var(--grammar-radius-surface);
-    }
     /* @grammar-owner: Dialog */
-
-    :is(.modal__dialog, .starci-core-dialog):not(.modal__dialog--full) {
-        border-radius: var(--grammar-radius-overlay);
-    }
-
-    .drawer__dialog[data-placement="bottom"] {
-        border-start-start-radius: var(--grammar-radius-overlay);
-        border-start-end-radius: var(--grammar-radius-overlay);
-    }
-
-    .drawer__dialog[data-placement="top"] {
-        border-end-start-radius: var(--grammar-radius-overlay);
-        border-end-end-radius: var(--grammar-radius-overlay);
-    }
     /* @grammar-owner: ListBox */
-
-    :is(.list-box-item, .menu-item, .starci-core-list-box-item, [data-grammar-menu-item]) {
-        border-radius: var(--grammar-radius-item);
-    }
-
-    :is(.kbd, .starci-core-kbd, .checkbox__control),
-    .checkbox__control::before {
-        border-radius: var(--grammar-radius-chip);
-    }
 
     /*
      * A phone (at most 30rem, 480px): the popover is a sheet (0.48.0). It leaves its trigger and stands on the bottom edge at the full width, its top corners rounded,
@@ -566,10 +508,7 @@
             width: 100% !important;
             max-width: 100% !important;
             max-height: 85dvh !important;
-            border-width: 1px 0 0;
-            border-radius: var(--grammar-radius-overlay) var(--grammar-radius-overlay) 0 0 !important;
             padding-block-end: env(safe-area-inset-bottom);
-            box-shadow: var(--grammar-shadow-scrim) !important;
             transform: none !important;
             /* The scroll fade is a mask, which would clip the scrim to the sheet's box: the sheet scrolls without it. */
             mask-image: none !important;
@@ -585,19 +524,15 @@
         display: flex;
         flex-direction: column;
         gap: var(--grammar-inline-gap);
-        font-size: var(--grammar-text-md);
-        line-height: var(--grammar-leading-normal);
     }
 
     /* The body is one flex item of the dialog stack; long content wraps inside the 20rem surface. */
     .starci-core-popover-body {
         min-width: 0;
-        overflow-wrap: anywhere;
     }
 
     .starci-core-popover-arrow svg {
         display: block;
-        fill: var(--surface);
     }
 
     .starci-core-popover-arrow[data-placement="bottom"] svg {
@@ -618,11 +553,6 @@
     /* @grammar-owner: Icon */
     [data-grammar-menu-item] .starci-core-icon {
         flex: none;
-        color: var(--muted);
-    }
-
-    [data-grammar-menu-item][data-grammar-tone="danger"] .starci-core-icon {
-        color: var(--danger);
     }
 
     /* Marks reuse Icon's control box (16, an icon beside text); artwork fits that box without a second size rule. */
@@ -729,13 +659,6 @@
     .starci-core-toaster-more {
         align-self: center;
         padding: var(--grammar-identity-gap) var(--grammar-inset);
-        border: 1px solid var(--border);
-        border-radius: var(--grammar-radius-pill);
-        background: var(--surface);
-        color: var(--muted);
-        font-size: var(--grammar-text-sm);
-        line-height: var(--grammar-leading-snug);
-        box-shadow: var(--surface-shadow);
     }
     /* @grammar-owner: Toast */
 
@@ -743,11 +666,6 @@
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto auto;
         align-items: center;
-        border: 1px solid var(--border);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface);
-        color: var(--surface-foreground);
-        box-shadow: var(--surface-shadow);
         animation: starci-core-overlay-rise var(--starci-core-motion-duration) var(--starci-core-motion-easing);
     }
 
@@ -756,20 +674,9 @@
     .starci-core-toast[data-grammar-toast-ground="soft"][data-grammar-tone="affirmative"] { --_toast-edge: var(--success-border); }
     .starci-core-toast[data-grammar-toast-ground="soft"][data-grammar-tone="cautionary"] { --_toast-edge: var(--warning-border); }
 
-    .starci-core-toast[data-grammar-toast-ground="soft"] {
-        border-color: var(--_toast-edge, var(--border));
-        background: var(--_overlay-soft);
-        color: var(--_overlay-soft-foreground);
-    }
-
     /* The mark: the bare 24px glyph (or pending's 24px spinner); a result's in its soft foreground, an info toast's muted. */
     .starci-core-toast-indicator {
         display: inline-flex;
-        color: var(--muted);
-    }
-
-    .starci-core-toast[data-grammar-toast-ground="soft"] .starci-core-toast-indicator {
-        color: var(--_overlay-soft-foreground);
     }
 
     .starci-core-toast-glyph {
@@ -786,26 +693,12 @@
 
     .starci-core-toast-title {
         margin: 0;
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-medium);
-        line-height: var(--grammar-leading-snug);
-        overflow-wrap: anywhere;
     }
 
     /* One line: the reason or the next step, cut with an ellipsis. */
     .starci-core-toast-description {
         overflow: hidden;
         margin: 0;
-        color: var(--muted);
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-snug);
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .starci-core-toast[data-grammar-toast-ground="soft"] .starci-core-toast-description {
-        color: var(--_overlay-soft-foreground);
     }
 
     /* Toast action button look is owned by Button (`[data-grammar-host-ground="toast"]`) via GroundContext (A10-02). */
@@ -834,11 +727,6 @@
         --_alert-ink: var(--default-soft-foreground);
         min-width: 0;
         flex-wrap: wrap;
-        border: 0;
-        border-radius: var(--grammar-radius-surface);
-        background: var(--_alert-soft);
-        box-shadow: none;
-        color: var(--_alert-ink);
     }
 
     /* An informative notice is the built-in info tone (0.55.0, blue; Principle 6). Accent stays the brand for "new" and "selected". */
@@ -851,29 +739,12 @@
     .starci-core-alert[data-grammar-tone="cautionary"] { --_alert-soft: var(--warning-soft); --_alert-ink: var(--warning-soft-foreground); }
     .starci-core-alert[data-grammar-tone="negative"] { --_alert-soft: var(--danger-soft); --_alert-ink: var(--danger-soft-foreground); }
 
-    .starci-core-alert .starci-core-alert-indicator,
-    .starci-core-alert .starci-core-alert-title,
-    .starci-core-alert .starci-core-alert-description {
-        color: var(--_alert-ink);
-    }
-
     /* A row banner: the one press target is the whole banner (an invisible button stretched over it), a chevron at its end. */
     .starci-core-alert { position: relative; }
     .starci-core-alert-leading { display: inline-flex; flex: none; align-items: center; }
-    .starci-core-alert-row-press { position: static; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-    .starci-core-alert-row-press::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-    .starci-core-alert-row-press:focus-visible { outline: none; }
-    .starci-core-alert-row-press:focus-visible::after { outline: 2px solid var(--focus); outline-offset: -2px; }
-    .starci-core-alert-row-press-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .starci-core-alert-chevron { color: var(--_alert-ink); }
-
-    .starci-core-alert :is(.starci-core-alert-title, .starci-core-alert-description) {
-        font-size: var(--grammar-type-label-item-size);
-        line-height: var(--grammar-type-label-item-line);
-    }
-
-    .starci-core-alert .starci-core-alert-title { font-weight: var(--grammar-type-label-item-weight); }
-    .starci-core-alert .starci-core-alert-description { font-weight: var(--grammar-weight-regular); }
+    .starci-core-alert-row-press { position: static; padding: 0; cursor: pointer; }
+    .starci-core-alert-row-press::after { content: ""; position: absolute; inset: 0; }
+    .starci-core-alert-row-press-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 
     /* The glyph at its own 24px, no tile: HeroUI's p-1 goes, the 24px box rides 2px above the 20px title line so their centres meet. */
     .starci-core-alert .starci-core-alert-indicator {
@@ -900,19 +771,11 @@
     }
 
     /* A loading Alert (skeleton parity): the glyph keeps its place as a round Skeleton tint. */
-    .starci-core-alert[data-loading="true"] .starci-core-alert-indicator {
-        border-radius: var(--grammar-radius-round);
-        background: color-mix(in oklab, var(--surface-tertiary) 70%, transparent);
-    }
 
     .starci-core-alert[data-loading="true"] .starci-core-alert-indicator > * { visibility: hidden; }
 
     .starci-core-alert-title {
         margin: 0;
-    }
-
-    .starci-core-alert-description {
-        overflow-wrap: anywhere;
     }
 
     /*
@@ -962,7 +825,6 @@
         inline-size: 100%;
         flex-direction: column;
         margin-block-start: var(--grammar-row-gap);
-        color: var(--_alert-ink);
     }
 
     .starci-core-alert[data-grammar-alert-form="true"] > .starci-core-alert-actions {
@@ -978,12 +840,6 @@
         align-items: center;
         justify-content: center;
         gap: var(--grammar-identity-gap);
-        border: 1px solid var(--border);
-        white-space: nowrap;
-    }
-
-    .starci-core-kbd abbr {
-        text-decoration: none;
     }
 
     /* ---------------------------------------------------------------- spinner */
@@ -992,11 +848,6 @@
         flex: none;
         width: 1.5rem;
         height: 1.5rem;
-        color: var(--accent);
-    }
-
-    .starci-core-spinner[data-tone="current"] {
-        color: inherit;
     }
 
     .starci-core-spinner[data-size="sm"] {
@@ -1021,14 +872,11 @@
         align-items: center;
         gap: var(--grammar-identity-gap);
         min-block-size: var(--grammar-leading-md);
-        color: var(--muted);
     }
 
     .starci-core-typing-dot {
         inline-size: var(--grammar-typing-dot);
         block-size: var(--grammar-typing-dot);
-        border-radius: var(--grammar-radius-round);
-        background: currentcolor;
         animation: starci-core-typing var(--grammar-loop-typing) var(--grammar-loop-pulse-easing) infinite;
     }
 
@@ -1099,14 +947,12 @@
         display: inline-block;
         max-inline-size: 100%;
         vertical-align: top;
-        color: transparent;
         user-select: none;
     }
 
     .starci-core-skeleton-placeholder > * { visibility: hidden; }
     .starci-core-skeleton-placeholder[data-shape="block"] { display: inline-flex; }
-    .starci-core-skeleton-placeholder[data-shape="circle"] { display: inline-flex; border-radius: var(--grammar-radius-round); }
-    .starci-core-skeleton[data-shape="circle"] { border-radius: var(--grammar-radius-round); }
+    .starci-core-skeleton-placeholder[data-shape="circle"] { display: inline-flex; }
     /*
      * The box shapes (0.52.2): HeroUI's Skeleton with the same fill and shimmer as every skeleton, no border or ring, sized to the box it stands for.
      * `box` and `field` take the caller's width (`--starci-core-skeleton-width`, default the full width); `box` its height and `data-radius`.
@@ -1114,8 +960,6 @@
     .starci-core-skeleton:is([data-shape="box"], [data-shape="field"], [data-shape="button"], [data-shape="switch"]) {
         flex: none;
         max-inline-size: 100%;
-        border: 0;
-        box-shadow: none;
     }
 
     .starci-core-skeleton[data-shape="box"] {
@@ -1126,13 +970,11 @@
     .starci-core-skeleton[data-shape="field"] {
         inline-size: var(--starci-core-skeleton-width);
         block-size: var(--starci-core-field-min-height);
-        border-radius: var(--grammar-radius-surface);
     }
 
     .starci-core-skeleton[data-shape="button"] {
         inline-size: var(--starci-core-skeleton-button-width);
         block-size: var(--starci-core-control-min-size);
-        border-radius: var(--grammar-radius-pill);
     }
 
     .starci-core-skeleton[data-shape="button"][data-size="sm"] { block-size: var(--grammar-skeleton-button-sm-height); }
@@ -1140,17 +982,12 @@
     .starci-core-skeleton[data-shape="switch"] {
         inline-size: var(--grammar-switch-compact-width);
         block-size: var(--grammar-switch-compact-height);
-        border-radius: var(--grammar-radius-pill);
     }
 
     .starci-core-skeleton[data-shape="switch"][data-kind="toggle"] {
         inline-size: var(--grammar-switch-toggle-width);
         block-size: var(--starci-core-control-min-size);
     }
-
-    .starci-core-skeleton[data-radius="none"] { border-radius: 0; }
-    .starci-core-skeleton[data-radius="md"] { border-radius: var(--grammar-radius-item); }
-    .starci-core-skeleton[data-radius="full"] { border-radius: var(--grammar-radius-pill); }
 
     /*
      * HeroUI's `--skeleton-animation` (shimmer, pulse or none) is the app's choice. Its own Skeleton reads the token in script;
@@ -1185,17 +1022,7 @@
      * tone, keeping only the plain neutral surface and border; a skeleton has no border or ring of its own.
      */
     /* @grammar-owner: Alert */
-    :is([data-grammar-loading-region="true"], .starci-core-alert[data-loading="true"]) {
-        border-color: var(--border) !important;
-        background-color: var(--surface) !important;
-        box-shadow: none !important;
-    }
     /* @grammar-owner: Button */
-
-    .starci-core-button[data-loading="true"] {
-        border-color: transparent !important;
-        box-shadow: none !important;
-    }
 
     /*
      * The page content zone loading (`Page isContentLoading`): its copy that a loading region would keep real (a Text, a Heading, a section title, a
@@ -1207,9 +1034,6 @@
     [data-grammar-content-loading="true"] :is(.starci-core-text, [data-component="Heading"], .starci-core-section-title-text, .starci-core-label, .starci-core-field-label, .starci-core-section-count) {
         inline-size: fit-content;
         max-inline-size: 100%;
-        border-radius: var(--grammar-radius-item);
-        background-color: color-mix(in oklab, var(--surface-tertiary) 70%, transparent);
-        color: transparent !important;
         user-select: none;
     }
 
@@ -1220,9 +1044,6 @@
 
     /* A button skeleton takes the corner of the button it stands for: the vendor's own, which the shimmer class would otherwise replace with its small corner. */
     /* @grammar-owner: Button */
-    .starci-core-button[data-loading="true"] {
-        border-radius: var(--grammar-radius-pill);
-    }
 
     .starci-core-skeleton[data-grammar-skeleton-line="last"] {
         width: 60%;
@@ -1271,24 +1092,7 @@
     }
     /* @grammar-owner: Meter */
 
-    .starci-core-meter-label {
-        color: var(--foreground);
-        font-size: var(--grammar-text-md);
-        line-height: var(--grammar-leading-md);
-        font-weight: var(--grammar-weight-medium);
-    }
-
-    .starci-core-meter-output {
-        color: var(--muted);
-    }
-
     /* labelTone="muted" (0.46.0): the quiet reading, label and value muted, 12 regular. */
-    .starci-core-meter[data-grammar-label-tone="muted"] :is(.starci-core-meter-label, .starci-core-meter-output) {
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        line-height: var(--grammar-leading-xs);
-        font-weight: var(--grammar-weight-regular);
-    }
 
     /*
      * THE EMPTY TRACK (0.41.0): every measure's empty track (Meter, its segments, Progress, its steps, ProportionBar) is one visible neutral,
@@ -1300,10 +1104,6 @@
         overflow: hidden;
     }
 
-    .starci-core-meter-track:not(.starci-core-meter-segments) {
-        background: var(--grammar-bar-track) !important;
-    }
-
     /* The loading meter root keeps the meter's column (label above the bar) and is inert. */
     .starci-core-meter-skeleton {
         display: flex;
@@ -1313,10 +1113,10 @@
     }
 
     /* Loading meter (knowledge STATE-8, `isLoading`): the label stays real, the bar is a static Skeleton bar of the track height. */
-    .starci-core-meter-skeleton-bar { display: block; block-size: var(--grammar-bar-md); overflow: hidden; border-radius: var(--grammar-bar-radius-md); }
+    .starci-core-meter-skeleton-bar { display: block; block-size: var(--grammar-bar-md); overflow: hidden; }
 
     /* `size="sm"`: the thin track is HeroUI's own `.meter--sm` (h-1); only the loading bar, which is ours, follows it. */
-    .starci-core-meter-skeleton[data-size="sm"] .starci-core-meter-skeleton-bar { block-size: var(--grammar-bar-sm); border-radius: var(--grammar-bar-radius-sm); }
+    .starci-core-meter-skeleton[data-size="sm"] .starci-core-meter-skeleton-bar { block-size: var(--grammar-bar-sm); }
 
     .starci-core-meter-skeleton-bar > .starci-core-skeleton {
         block-size: 100%;
@@ -1338,14 +1138,11 @@
         overflow: visible !important;
         height: var(--grammar-bar-sm) !important;
         gap: 0.25rem;
-        border-radius: var(--grammar-bar-radius-sm);
-        background: transparent !important;
     }
 
     .starci-core-meter-segment {
         height: 100%;
         flex: 1 1 0;
-        border-radius: inherit;
         --_bar-fill: var(--_overlay-tone);
     }
 
@@ -1380,22 +1177,309 @@
     /* ---------------------------------------------------------------- forced colors */
     @media (forced-colors: active) {
         /* @grammar-owner: Alert */
-        [data-grammar-overlay-surface],
-        .starci-core-alert,
-        .starci-core-kbd {
-            border: 1px solid CanvasText;
-        }
 
         [data-grammar-menu-item]:is([data-focused], [data-hovered]) {
             forced-color-adjust: none;
-            background: Highlight;
-            color: HighlightText;
         }
         /* @grammar-owner: Meter */
 
         .starci-core-meter-fill {
             forced-color-adjust: none;
-            background: CanvasText;
+        }
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-overlay-backdrop {
+        background: color-mix(in srgb, var(--foreground) 40%, transparent) !important;
+    }
+    .starci-core-dialog-container {
+        outline: none !important;
+    }
+    .starci-core-dialog-container[data-grammar-dialog-presentation="inline"] > .starci-core-dialog {
+        background: var(--overlay) !important;
+        color: var(--overlay-foreground) !important;
+        box-shadow: var(--overlay-shadow) !important;
+    }
+    .starci-core-dialog-inline-backdrop {
+        background: color-mix(in srgb, var(--foreground) 40%, transparent) !important;
+        opacity: var(--_dialog-progress) !important;
+    }
+    .starci-core-dialog-inline-stage > .starci-core-dialog-container[data-grammar-dialog-presentation="inline"] > .starci-core-dialog {
+        opacity: var(--_dialog-progress) !important;
+    }
+    .starci-core-dialog,
+    .starci-core-drawer {
+        color: var(--surface-foreground) !important;
+    }
+    .starci-core-drawer[data-grammar-drawer-chat] {
+        background: var(--background) !important;
+    }
+    .starci-core-overlay-title {
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-overlay-description {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-normal) !important;
+    }
+    [data-grammar-overlay-action="confirm"][data-grammar-tone="negative"] > [data-component="Button"] {
+        background: var(--danger) !important;
+        color: var(--danger-foreground) !important;
+    }
+    .starci-core-alert-dialog-icon {
+        background: var(--_overlay-soft) !important;
+        color: var(--_overlay-soft-foreground) !important;
+    }
+    .starci-core-drawer-content {
+        outline: none !important;
+    }
+    .starci-core-drawer-handle > [data-slot="drawer-handle-bar"] {
+        border-radius: var(--grammar-radius-pill) !important;
+        background: color-mix(in srgb, var(--muted) 55%, transparent) !important;
+    }
+    .starci-core-popover {
+        color: var(--surface-foreground) !important;
+        outline: none !important;
+    }
+    .starci-core-popover {
+        border: 1px solid var(--border) !important;
+        box-shadow: var(--grammar-shadow-popover) !important;
+    }
+    :is(.popover, .dropdown__popover, .select__popover, .combo-box__popover, .date-picker__popover, .date-range-picker__popover, .tooltip, .starci-core-popover) {
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+    :is(.modal__dialog, .starci-core-dialog):not(.modal__dialog--full) {
+        border-radius: var(--grammar-radius-overlay) !important;
+    }
+    .drawer__dialog[data-placement="bottom"] {
+        border-start-start-radius: var(--grammar-radius-overlay) !important;
+        border-start-end-radius: var(--grammar-radius-overlay) !important;
+    }
+    .drawer__dialog[data-placement="top"] {
+        border-end-start-radius: var(--grammar-radius-overlay) !important;
+        border-end-end-radius: var(--grammar-radius-overlay) !important;
+    }
+    :is(.list-box-item, .menu-item, .starci-core-list-box-item, [data-grammar-menu-item]) {
+        border-radius: var(--grammar-radius-item) !important;
+    }
+    :is(.kbd, .starci-core-kbd, .checkbox__control),
+    .checkbox__control::before {
+        border-radius: var(--grammar-radius-chip) !important;
+    }
+    @media (max-width: 30rem) {
+        .starci-core-popover,
+        .starci-core-popover:is([data-size="sm"], [data-size="lg"]) {
+            border-width: 1px 0 0 !important;
+            border-radius: var(--grammar-radius-overlay) var(--grammar-radius-overlay) 0 0 !important;
+            box-shadow: var(--grammar-shadow-scrim) !important;
+        }
+    }
+    .starci-core-popover-dialog {
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-normal) !important;
+    }
+    .starci-core-popover-body {
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-popover-arrow svg {
+        fill: var(--surface) !important;
+    }
+    [data-grammar-menu-item] .starci-core-icon {
+        color: var(--muted) !important;
+    }
+    [data-grammar-menu-item][data-grammar-tone="danger"] .starci-core-icon {
+        color: var(--danger) !important;
+    }
+    .starci-core-toaster-more {
+        border: 1px solid var(--border) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+        background: var(--surface) !important;
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-sm) !important;
+        line-height: var(--grammar-leading-snug) !important;
+        box-shadow: var(--surface-shadow) !important;
+    }
+    .starci-core-toast {
+        border: 1px solid var(--border) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface) !important;
+        color: var(--surface-foreground) !important;
+        box-shadow: var(--surface-shadow) !important;
+    }
+    .starci-core-toast[data-grammar-toast-ground="soft"] {
+        border-color: var(--_toast-edge, var(--border)) !important;
+        background: var(--_overlay-soft) !important;
+        color: var(--_overlay-soft-foreground) !important;
+    }
+    .starci-core-toast-indicator {
+        color: var(--muted) !important;
+    }
+    .starci-core-toast[data-grammar-toast-ground="soft"] .starci-core-toast-indicator {
+        color: var(--_overlay-soft-foreground) !important;
+    }
+    .starci-core-toast-title {
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+        line-height: var(--grammar-leading-snug) !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-toast-description {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-snug) !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    .starci-core-toast[data-grammar-toast-ground="soft"] .starci-core-toast-description {
+        color: var(--_overlay-soft-foreground) !important;
+    }
+    .starci-core-alert {
+        border: 0 !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--_alert-soft) !important;
+        box-shadow: none !important;
+        color: var(--_alert-ink) !important;
+    }
+    .starci-core-alert .starci-core-alert-indicator,
+    .starci-core-alert .starci-core-alert-title,
+    .starci-core-alert .starci-core-alert-description {
+        color: var(--_alert-ink) !important;
+    }
+    .starci-core-alert-row-press { border: 0 !important; background: none !important; color: inherit !important;
+    }
+    .starci-core-alert-row-press::after { border-radius: inherit !important;
+    }
+    .starci-core-alert-row-press:focus-visible { outline: none !important;
+    }
+    .starci-core-alert-row-press:focus-visible::after { outline: 2px solid var(--focus) !important; outline-offset: -2px !important;
+    }
+    .starci-core-alert-row-press-label { white-space: nowrap !important;
+    }
+    .starci-core-alert-chevron { color: var(--_alert-ink) !important;
+    }
+    .starci-core-alert :is(.starci-core-alert-title, .starci-core-alert-description) {
+        font-size: var(--grammar-type-label-item-size) !important;
+        line-height: var(--grammar-type-label-item-line) !important;
+    }
+    .starci-core-alert .starci-core-alert-title { font-weight: var(--grammar-type-label-item-weight) !important;
+    }
+    .starci-core-alert .starci-core-alert-description { font-weight: var(--grammar-weight-regular) !important;
+    }
+    .starci-core-alert[data-loading="true"] .starci-core-alert-indicator {
+        border-radius: var(--grammar-radius-round) !important;
+        background: color-mix(in oklab, var(--surface-tertiary) 70%, transparent) !important;
+    }
+    .starci-core-alert-description {
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-alert-form {
+        color: var(--_alert-ink) !important;
+    }
+    .starci-core-kbd {
+        border: 1px solid var(--border) !important;
+        white-space: nowrap !important;
+    }
+    .starci-core-kbd abbr {
+        text-decoration: none !important;
+    }
+    .starci-core-spinner {
+        color: var(--accent) !important;
+    }
+    .starci-core-spinner[data-tone="current"] {
+        color: inherit !important;
+    }
+    .starci-core-typing-dots {
+        color: var(--muted) !important;
+    }
+    .starci-core-typing-dot {
+        border-radius: var(--grammar-radius-round) !important;
+        background: currentcolor !important;
+    }
+    .starci-core-skeleton-placeholder {
+        color: transparent !important;
+    }
+    .starci-core-skeleton-placeholder[data-shape="circle"] { border-radius: var(--grammar-radius-round) !important;
+    }
+    .starci-core-skeleton[data-shape="circle"] { border-radius: var(--grammar-radius-round) !important;
+    }
+    .starci-core-skeleton:is([data-shape="box"], [data-shape="field"], [data-shape="button"], [data-shape="switch"]) {
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+    .starci-core-skeleton[data-shape="field"] {
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+    .starci-core-skeleton[data-shape="button"] {
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .starci-core-skeleton[data-shape="switch"] {
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .starci-core-skeleton[data-radius="none"] { border-radius: 0 !important;
+    }
+    .starci-core-skeleton[data-radius="md"] { border-radius: var(--grammar-radius-item) !important;
+    }
+    .starci-core-skeleton[data-radius="full"] { border-radius: var(--grammar-radius-pill) !important;
+    }
+    :is([data-grammar-loading-region="true"], .starci-core-alert[data-loading="true"]) {
+        border-color: var(--border) !important;
+        background-color: var(--surface) !important;
+        box-shadow: none !important;
+    }
+    .starci-core-button[data-loading="true"] {
+        border-color: transparent !important;
+        box-shadow: none !important;
+    }
+    [data-grammar-content-loading="true"] :is(.starci-core-text, [data-component="Heading"], .starci-core-section-title-text, .starci-core-label, .starci-core-field-label, .starci-core-section-count) {
+        border-radius: var(--grammar-radius-item) !important;
+        background-color: color-mix(in oklab, var(--surface-tertiary) 70%, transparent) !important;
+        color: transparent !important;
+    }
+    .starci-core-button[data-loading="true"] {
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .starci-core-meter-label {
+        color: var(--foreground) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+    .starci-core-meter-output {
+        color: var(--muted) !important;
+    }
+    .starci-core-meter[data-grammar-label-tone="muted"] :is(.starci-core-meter-label, .starci-core-meter-output) {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        line-height: var(--grammar-leading-xs) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+    }
+    .starci-core-meter-track:not(.starci-core-meter-segments) {
+        background: var(--grammar-bar-track) !important;
+    }
+    .starci-core-meter-skeleton-bar { border-radius: var(--grammar-bar-radius-md) !important;
+    }
+    .starci-core-meter-skeleton[data-size="sm"] .starci-core-meter-skeleton-bar { border-radius: var(--grammar-bar-radius-sm) !important;
+    }
+    .starci-core-meter-segments {
+        border-radius: var(--grammar-bar-radius-sm) !important;
+        background: transparent !important;
+    }
+    .starci-core-meter-segment {
+        border-radius: inherit !important;
+    }
+    @media (forced-colors: active) {
+        [data-grammar-overlay-surface],
+        .starci-core-alert,
+        .starci-core-kbd {
+            border: 1px solid CanvasText !important;
+        }
+        [data-grammar-menu-item]:is([data-focused], [data-hovered]) {
+            background: Highlight !important;
+            color: HighlightText !important;
+        }
+        .starci-core-meter-fill {
+            background: CanvasText !important;
         }
     }
 }
