@@ -65,14 +65,14 @@ export const DisclosureAccordionExpandable: Story = {
       <State label="Disclosure & Expandable — ready" direction="column">
         <G.Stack gap="row">
           <G.Disclosure title="Chi tiết kết nối kênh Zalo OA" summary="Đã đồng bộ 5 phút trước" body={<G.Text>Trạng thái webhook đang hoạt động ổn định.</G.Text>} />
-          <G.Expandable kind="clamp" content="Bản tóm tắt ca trực tối thứ Sáu: 42 hội thoại đã được phân loại tự động, 4 yêu cầu hoàn tiền chuyển trưởng ca duyệt và 100% khách hàng nhận phản hồi dưới 2 phút." expandLabel="Xem thêm" collapseLabel="Thu gọn" />
+          <G.Expandable content="Bản tóm tắt ca trực tối thứ Sáu: 42 hội thoại đã được phân loại tự động, 4 yêu cầu hoàn tiền chuyển trưởng ca duyệt và 100% khách hàng nhận phản hồi dưới 2 phút." moreLabel="Xem thêm" lessLabel="Thu gọn" />
         </G.Stack>
       </State>
       <State label="Disclosure & Expandable — region loading" direction="column">
         <G.SurfaceCard isLoading>
           <G.Stack gap="row">
             <G.Disclosure title="Chi tiết kết nối kênh Zalo OA" summary="Đã đồng bộ 5 phút trước" body={<G.Text>Trạng thái webhook đang hoạt động ổn định.</G.Text>} />
-            <G.Expandable kind="clamp" content="Bản tóm tắt ca trực tối thứ Sáu: 42 hội thoại đã được phân loại tự động, 4 yêu cầu hoàn tiền chuyển trưởng ca duyệt và 100% khách hàng nhận phản hồi dưới 2 phút." expandLabel="Xem thêm" collapseLabel="Thu gọn" />
+            <G.Expandable content="Bản tóm tắt ca trực tối thứ Sáu: 42 hội thoại đã được phân loại tự động, 4 yêu cầu hoàn tiền chuyển trưởng ca duyệt và 100% khách hàng nhận phản hồi dưới 2 phút." moreLabel="Xem thêm" lessLabel="Thu gọn" />
           </G.Stack>
         </G.SurfaceCard>
       </State>
