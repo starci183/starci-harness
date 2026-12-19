@@ -11,6 +11,7 @@
         flex-direction: column;
         gap: var(--grammar-row-gap);
     }
+    /* @grammar-owner: FileDropzone */
 
     .starci-core-dropzone-zone {
         display: flex;

@@ -83,6 +83,7 @@
      * HeroUI's one level `--z-index-overlay`, so the overlay opened last paints on top: an alert dialog opened inside a drawer covers
      * it, a select opened inside a dialog stays above the dialog. The toaster is `--z-index-toast`, above them all.
      */
+    /* @grammar-owner: Dialog */
     .starci-core-overlay-backdrop {
         position: fixed;
         inset: 0;
@@ -240,6 +241,7 @@
     .starci-core-dialog-container[data-entering] {
         animation: starci-core-overlay-rise var(--starci-core-motion-duration) var(--starci-core-motion-easing);
     }
+    /* @grammar-owner: Dialog, Drawer */
 
     .starci-core-dialog,
     .starci-core-drawer {
@@ -322,10 +324,12 @@
     }
 
     /* A destructive confirm paints the Common danger pair, never the decision accent. */
+    /* @grammar-owner: Button */
     [data-grammar-overlay-action="confirm"][data-grammar-tone="negative"] > [data-component="Button"] {
         background: var(--danger);
         color: var(--danger-foreground);
     }
+    /* @grammar-owner: AlertDialog */
 
     .starci-core-alert-dialog-icon {
         display: inline-flex;
@@ -360,6 +364,7 @@
         justify-content: stretch;
         padding: 0;
     }
+    /* @grammar-owner: Drawer */
 
     .starci-core-drawer-content {
         position: fixed;
@@ -479,6 +484,7 @@
      * collapsed to one word per line). The width is definite on purpose: a row list is a size container (the rows lay out by the list's width), which has no
      * intrinsic width, so a content-sized panel would shrink to its floor. An app sets no width.
      */
+    /* @grammar-owner: Popover */
     .starci-core-popover {
         width: min(26rem, calc(100vw - 2rem));
         max-width: min(26rem, calc(100vw - 2rem));
@@ -520,6 +526,7 @@
     :is(.popover, .dropdown__popover, .select__popover, .combo-box__popover, .date-picker__popover, .date-range-picker__popover, .tooltip, .starci-core-popover) {
         border-radius: var(--grammar-radius-surface);
     }
+    /* @grammar-owner: Dialog */
 
     :is(.modal__dialog, .starci-core-dialog):not(.modal__dialog--full) {
         border-radius: var(--grammar-radius-overlay);
@@ -534,6 +541,7 @@
         border-end-start-radius: var(--grammar-radius-overlay);
         border-end-end-radius: var(--grammar-radius-overlay);
     }
+    /* @grammar-owner: ListBox */
 
     :is(.list-box-item, .menu-item, .starci-core-list-box-item, [data-grammar-menu-item]) {
         border-radius: var(--grammar-radius-item);
@@ -550,6 +558,7 @@
      * is outside the panel, so it closes, as before. The arrow has no trigger to point at and is not drawn.
      */
     @media (max-width: 30rem) {
+        /* @grammar-owner: Popover */
         .starci-core-popover,
         .starci-core-popover:is([data-size="sm"], [data-size="lg"]) {
             position: fixed !important;
@@ -570,6 +579,7 @@
             display: none;
         }
     }
+    /* @grammar-owner: Popover */
 
     .starci-core-popover-dialog {
         display: flex;
@@ -605,6 +615,7 @@
      *    vendor example also builds from utilities.
      *  - the keyboard slot's inline-end push (the example's `ms-auto`).
      */
+    /* @grammar-owner: Icon */
     [data-grammar-menu-item] .starci-core-icon {
         flex: none;
         color: var(--muted);
@@ -726,6 +737,7 @@
         line-height: var(--grammar-leading-snug);
         box-shadow: var(--surface-shadow);
     }
+    /* @grammar-owner: Toast */
 
     .starci-core-toast {
         display: grid;
@@ -816,6 +828,7 @@
      * default, affirmative -> success, cautionary -> warning, negative -> danger, accent -> accent. Its buttons take the banner's tone (0.55.1,
      * below). The row wraps at a narrow width so the action stays inside it.
      */
+    /* @grammar-owner: Alert */
     .starci-core-alert {
         --_alert-soft: var(--default-soft);
         --_alert-ink: var(--default-soft-foreground);
@@ -1081,6 +1094,7 @@
      * paints its box. A text run is an inline block one line box per line (`vertical-align: top` keeps it from growing
      * the line box); a block or circle sizes to its control or mark.
      */
+    /* @grammar-owner: Skeleton */
     .starci-core-skeleton-placeholder {
         display: inline-block;
         max-inline-size: 100%;
@@ -1170,11 +1184,13 @@
      * No tone while loading (owner, 2026-11-21: "cái khung đỏ cũng bỏ nhe!!! cùng về plain nè"): a card, a region, an alert or a button that is loading drops its
      * tone, keeping only the plain neutral surface and border; a skeleton has no border or ring of its own.
      */
+    /* @grammar-owner: Alert */
     :is([data-grammar-loading-region="true"], .starci-core-alert[data-loading="true"]) {
         border-color: var(--border) !important;
         background-color: var(--surface) !important;
         box-shadow: none !important;
     }
+    /* @grammar-owner: Button */
 
     .starci-core-button[data-loading="true"] {
         border-color: transparent !important;
@@ -1187,6 +1203,7 @@
      * shapes around it; the words are laid out unseen, so each bar is the length of its copy. Those components are server components, so the zone reaches
      * them through the stylesheet; every client component reads the zone's region and draws its own Skeleton.
      */
+    /* @grammar-owner: Heading, Section, Text */
     [data-grammar-content-loading="true"] :is(.starci-core-text, [data-component="Heading"], .starci-core-section-title-text, .starci-core-label, .starci-core-field-label, .starci-core-section-count) {
         inline-size: fit-content;
         max-inline-size: 100%;
@@ -1202,6 +1219,7 @@
     :is(.starci-core-button, [data-component="Badge"], [data-component="StatusDot"])[data-loading="true"] > * { visibility: hidden; }
 
     /* A button skeleton takes the corner of the button it stands for: the vendor's own, which the shimmer class would otherwise replace with its small corner. */
+    /* @grammar-owner: Button */
     .starci-core-button[data-loading="true"] {
         border-radius: var(--grammar-radius-pill);
     }
@@ -1251,6 +1269,7 @@
         justify-content: space-between;
         gap: var(--grammar-inline-gap);
     }
+    /* @grammar-owner: Meter */
 
     .starci-core-meter-label {
         color: var(--foreground);
@@ -1360,6 +1379,7 @@
 
     /* ---------------------------------------------------------------- forced colors */
     @media (forced-colors: active) {
+        /* @grammar-owner: Alert */
         [data-grammar-overlay-surface],
         .starci-core-alert,
         .starci-core-kbd {
@@ -1371,6 +1391,7 @@
             background: Highlight;
             color: HighlightText;
         }
+        /* @grammar-owner: Meter */
 
         .starci-core-meter-fill {
             forced-color-adjust: none;

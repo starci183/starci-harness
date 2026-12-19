@@ -12,6 +12,7 @@
         min-inline-size: 0;
         flex-direction: column;
     }
+    /* @grammar-owner: CardKeyboard */
 
     .starci-core-card-keyboard[data-grammar-keyboard-placement="inside"] {
         margin-block: var(--_card-face-inset) calc(-1 * var(--_card-face-inset));

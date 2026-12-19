@@ -5,6 +5,7 @@
  * foot of the thread, and the line breaks of a long value. Every value is a Grammar token. Import it after the Grammar's styles.
  */
 @layer starci-ai-chat {
+    /* @grammar-owner: AiChat */
     .starci-ai-chat {
         display: flex;
         block-size: 100%;

@@ -56,6 +56,7 @@
     .starci-step-shape[data-state="notRun"] .starci-step-shape-line {
         stroke-dasharray: 4 3;
     }
+    /* @grammar-owner: StepCard */
 
     .starci-loop-node[data-state="notRun"],
     .starci-step-frame[data-state="notRun"] {

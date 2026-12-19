@@ -20,6 +20,7 @@
     }
 
     /* The canvas takes the height the component gives it (the reserved box, grown to the drawing). */
+    /* @grammar-owner: Graph */
     .starci-graph-diagram > .starci-graph {
         min-block-size: 0;
         outline: none;

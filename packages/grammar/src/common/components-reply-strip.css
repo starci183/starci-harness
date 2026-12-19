@@ -5,6 +5,7 @@
      * person's muted ink), the glyph at 1em, the author in the medium weight, then the words muted and ellipsized. Caption size on every face, so it reads as
      * the answer's context, never as a second message.
      */
+    /* @grammar-owner: ReplyStrip */
     .starci-core-reply-strip {
         --_reply-strip-edge: var(--muted);
 

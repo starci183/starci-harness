@@ -3,6 +3,7 @@
  * The ext's styles.css imports it after xyflow's base sheet.
  */
 @layer starci-grammar-ext {
+    /* @grammar-owner: Graph */
     .starci-graph {
         /* The info tone of a graph (an `info` node, container or tile). A running node and edge are this info tone too (owner 2026-11-30, "info soft và info soft bg"); never the brand accent. */
         --_graph-info: var(--info);

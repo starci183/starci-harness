@@ -123,6 +123,7 @@
     }
 
     .starci-core-code-block-code .starci-core-code-line { padding-inline: var(--grammar-inset-card); }
+    /* @grammar-owner: FencedCodeBlock */
     .starci-core-code-block-code [data-grammar-line-numbers="true"] .starci-core-code-line::before { min-inline-size: 4ch; margin-inline-end: var(--grammar-inset-card); font-variant-numeric: tabular-nums; }
     .starci-core-code-block-code .starci-core-code-line[data-grammar-line-highlighted="true"]::before { color: var(--grammar-code-fg); font-weight: var(--grammar-weight-medium); }
 
@@ -160,6 +161,7 @@
      * with its edge, locked; the right one the success soft plate, its key filled with the check; the answers left open after it dim.
      */
     .starci-core-graded-choice-options { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-row-gap); }
+    /* @grammar-owner: GradedChoice */
 
     .starci-core-graded-option {
         display: grid;

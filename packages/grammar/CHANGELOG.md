@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Added `/* @grammar-owner: <Component> */` ownership section markers across all 69 Grammar stylesheets and replaced the remaining 2 cross-component look overrides (`DescriptionList`->`Icon` redundant color, `Page`->`Section` via `usePageChrome()` `data-grammar-in-document` self-stamp) so `starci/component-owns-look` passes with 0 warnings (`A15-01`).
+
 ## 0.64.103 - 2026-12-18
 
 - Removed `DisclosureList` (Law 1: converged onto `Accordion`) and added optional `leading` (`StepLeading`) and `summary` fact fields on `AccordionItem` with region-loading parity (`M10`).

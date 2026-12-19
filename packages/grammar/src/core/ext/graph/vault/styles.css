@@ -4,6 +4,7 @@
  * pointed at, every other node and link dimmed.
  */
 @layer starci-grammar-ext {
+    /* @grammar-owner: Graph */
     .starci-graph-view {
         position: relative;
         display: flex;

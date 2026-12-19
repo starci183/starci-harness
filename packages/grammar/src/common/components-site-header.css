@@ -6,6 +6,7 @@
  * wide parts. Every control is the one control size, 40 (DNA-COMMON-ONE-CONTROL-SIZE).
  */
 @layer starci-grammar-common {
+    /* @grammar-owner: SiteHeader */
     .starci-core-site-header {
         position: relative;
         z-index: var(--starci-core-top-bar-z);

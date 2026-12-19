@@ -23,6 +23,7 @@
     }
 
     /* THE BOX RULE (boxes.ts KNOWLEDGE_GRAPH_BOX): the node fills the server's box exactly; its content is cut inside it. */
+    /* @grammar-owner: KnowledgeGraph */
     .starci-knowledge-graph-node {
         --_knowledge-graph-ground: var(--surface);
         --_knowledge-graph-ink: var(--foreground);

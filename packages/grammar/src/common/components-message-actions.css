@@ -16,6 +16,7 @@
         width: var(--grammar-icon-control);
         height: var(--grammar-icon-control);
     }
+    /* @grammar-owner: MessageActions */
 
     .starci-core-message-actions {
         position: absolute;

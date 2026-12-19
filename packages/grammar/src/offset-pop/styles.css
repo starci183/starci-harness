@@ -60,6 +60,7 @@
         color: var(--foreground);
         background: var(--background);
     }
+    /* @grammar-owner: Heading */
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Heading"][data-scale="display"] {
         color: var(--foreground);
@@ -68,16 +69,19 @@
         line-height: var(--grammar-leading-display);
         text-wrap: balance;
     }
+    /* @grammar-owner: Text */
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Text"][data-tone="muted"] {
         color: var(--muted);
     }
 
     /* The current tab keeps its pink underline (non-text, a decision mark); only the label reads the text-safe accent. */
+    /* @grammar-owner: TextAction */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TextAction"][data-appearance="tab"][data-current="true"] {
         border-block-end-color: var(--accent);
         color: var(--accent-soft-foreground);
     }
+    /* @grammar-owner: Button */
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"] {
         border: var(--offset-pop-outline-width) solid var(--border);
@@ -90,9 +94,11 @@
     }
 
     /* A disabled Button's tooltip wrapper carries its focus ring in the family's button radius. */
+    /* @grammar-owner: Tooltip */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-tooltip-disabled-trigger:has(> [data-component="Button"]) {
         border-radius: var(--offset-pop-control-radius);
     }
+    /* @grammar-owner: Badge */
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"] {
         border: var(--offset-pop-outline-width) solid var(--border);
@@ -102,11 +108,13 @@
     }
 
     /* The filled status dot takes a hairline ink outline so it reads on the cream canvas. */
+    /* @grammar-owner: StatusDot */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-status-dot-mark {
         box-shadow: 0 0 0 var(--grammar-hairline) var(--foreground);
     }
 
     /* IconTile inside a Stepper marker reads MarkerContext and leaves the plate to the family's filled disc (Law 7). */
+    /* @grammar-owner: IconTile */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-in-marker][data-grammar-marker-host="stepper"] {
         background: transparent;
         color: inherit;
@@ -119,6 +127,7 @@
         border: var(--offset-pop-outline-width) solid var(--border);
         border-radius: var(--offset-pop-pill-radius);
     }
+    /* @grammar-owner: Badge */
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tone="muted"] {
         border-style: dashed;
@@ -128,6 +137,7 @@
         border: 0;
         border-radius: inherit;
     }
+    /* @grammar-owner: Code */
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Code"] {
         border: 1px solid var(--foreground);
@@ -140,6 +150,7 @@
      * Terminal: ink panel with the family's offset shadow. An ink shadow would vanish into an ink panel (it only
      * notched the corners), so the shadow takes the family's pink.
      */
+    /* @grammar-owner: Terminal */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Terminal"] {
         border: var(--offset-pop-outline-width) solid var(--foreground);
         border-radius: var(--offset-pop-control-radius);
@@ -164,6 +175,7 @@
     }
 
     /* 0.47.2: a bleed poster sits inside the outline, flush to it, and the outline's own weight draws the line under the picture. */
+    /* @grammar-owner: SurfaceCard */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-tile-poster[data-grammar-tile-poster-bleed="true"] {
         border-block-end: var(--offset-pop-outline-width) solid var(--border);
     }
@@ -179,6 +191,7 @@
     }
 
     /* The reader's own message is the family's pink with its ink; inline content keeps the ink via OutgoingBubbleContext self-stamps (Law 7). */
+    /* @grammar-owner: Code, Link, Text, TextAction */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Link"], [data-component="Text"], [data-component="TextAction"], [data-component="Code"])[data-grammar-on-accent="true"],
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body a:not([data-component]) {
         color: inherit;
@@ -203,6 +216,7 @@
     }
 
     /* IconButton "danger" (a destructive action): the danger plate wears the family's ink outline and a small hard offset, pressed flat. */
+    /* @grammar-owner: IconButton */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-variant="danger"] {
         border: var(--offset-pop-outline-width) solid var(--border);
         box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-x) 0 var(--offset-pop-shadow-ink, var(--foreground));
@@ -212,6 +226,7 @@
         box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground));
         transform: translate(var(--offset-pop-shadow-sm-x), var(--offset-pop-shadow-sm-x));
     }
+    /* @grammar-owner: TopBar */
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TopBar"] {
         border-block-end-width: var(--offset-pop-outline-width);
@@ -227,6 +242,7 @@
             background-color var(--offset-pop-transition),
             opacity var(--offset-pop-transition);
     }
+    /* @grammar-owner: Button */
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"]:active:not([disabled]) {
         box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground));
@@ -306,6 +322,7 @@
 
     /* The reader's system colours replace the theme: the family's marks draw in them. */
     @media (forced-colors: active) {
+        /* @grammar-owner: Badge, Button, IconTile */
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"],

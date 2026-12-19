@@ -25,6 +25,7 @@
     .starci-core-avatar-cluster .starci-core-avatar-group-count {
         --_avatar-letters-size: calc(var(--_cluster-member) * 0.5);
     }
+    /* @grammar-owner: AvatarGroup */
 
     .starci-core-avatar-group-count[data-grammar-cluster-slot] {
         position: absolute;
@@ -57,6 +58,7 @@
      * A logo (Avatar kind="logo", owner 2026-12-02): the plain image, fitted whole in the avatar's box. No plate, no border, no ring and no inset around it:
      * a brand's logo keeps the shape and ground its owner drew (identity-mark.md "A brand logo is the plain image").
      */
+    /* @grammar-owner: Avatar */
     .starci-core-avatar[data-grammar-avatar-kind="logo"] {
         background: transparent;
         box-shadow: none;
@@ -121,6 +123,7 @@
      * The group is the trigger of its member list (owner 2026-11-22): the group alone (no names beside it), focusable, its focus ring round the group's own box.
      * It adds no hit area: the box is the group's.
      */
+    /* @grammar-owner: AvatarGroup */
     .starci-core-avatar-group-trigger {
         display: inline-flex;
         min-width: 0;

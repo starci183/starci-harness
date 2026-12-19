@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.10.2 - 2026-12-18
+
+- Added `starci/component-owns-look` at error level (Law 7, Decision 7): enforces `/* @grammar-owner: <Component> */` ownership sections and refuses cross-component look overrides across Grammar stylesheets (verified at 0 warnings across all 69 Grammar CSS files).
+
 ## 2.10.1 - 2026-12-18
 
 - Tightened `starci/fragment-scope` at error level to refuse `@layer starci-grammar-*` writes, Grammar-owned classes (`.starci-*`, `.grammar-*`, `.offset-pop-*`), and Grammar stamps (`[data-component]`, `[data-grammar-*]`, `[data-slot]`) inside `*.fragment.css` sheets.
