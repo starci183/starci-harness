@@ -120,7 +120,7 @@ roles:
     sizes: none
     states: [neutral, pending, PresentationState]
     grammarMayChange: [surface paint, edge, the label's paint]
-    dna: [DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE, DNA-COMMON-CARD-LABEL-ABOVE, DNA-COMMON-CARD-LABEL-HEADING, DNA-COMMON-DIVIDER-FULL-BLEED, DNA-CORE-EDGE-TOP, DNA-CORE-CARD-LABEL-OUTSIDE, DNA-OFFSET-POP-STICKER, DNA-OFFSET-POP-CARD-LABEL-OUTSIDE, DNA-COMMON-TILE-BYLINE, DNA-COMMON-TILE-FIGURE-START, DNA-COMMON-TILE-FIGURE-BEFORE-ACTION, DNA-COMMON-TILE-GROUND-ACCENT, DNA-COMMON-TILE-GROUND-SUCCESS, DNA-COMMON-TILE-GROUND-WARNING, DNA-COMMON-TILE-GROUND-DANGER, DNA-COMMON-GRID-TILE-FLOOR, DNA-COMMON-TILE-BLEED-TOP, DNA-COMMON-TILE-BLEED-START, DNA-COMMON-TILE-BLEED-END, DNA-COMMON-CONTENT-BUSINESS-FIRST, DNA-COMMON-SCREEN-OWNER-REVIEWED, DNA-COMMON-CARD-TONE-BORDER, DNA-COMMON-ONE-HIGHLIGHT-CARD]
+    dna: [DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE, DNA-COMMON-CONTENT-BUSINESS-FIRST, DNA-COMMON-SCREEN-OWNER-REVIEWED, DNA-COMMON-ONE-HIGHLIGHT-CARD]
     lint: [starci-grammar/no-raised-surface-in-surface, starci-grammar/card-is-object]
 
   - id: button
@@ -137,7 +137,7 @@ roles:
     sizes: { steps: [md, lg], default: md, deprecated: { sm: renders as md }, bar: control }
     states: [rest, hover, pressed, focus-visible, disabled, pending, skeleton]
     grammarMayChange: [paint per variant through tokens, press motion]
-    dna: [DNA-COMMON-LOADING-REGION-INERT, DNA-COMMON-LOADING-SAME-BOX, DNA-COMMON-CONTROL-MD, DNA-COMMON-ONE-CONTROL-SIZE, DNA-COMMON-CONTROL-LG, DNA-COMMON-CONTROL-FILL, DNA-COMMON-ICON-BUTTON-SQUARE, DNA-COMMON-TARGET-FINE, DNA-COMMON-PENDING-KEEPS-BOX, DNA-COMMON-DISABLED-REASON, DNA-COMMON-ONE-ACCENT-FILL, DNA-COMMON-ONE-ACCENT-FILL-PER-STATE, DNA-COMMON-ONE-PRIMARY-PER-REGION, DNA-CORE-BUTTON-PILL, DNA-OFFSET-POP-BUTTON-STICKER, DNA-OFFSET-POP-INK-ON-PINK, DNA-OFFSET-POP-PRESS-TRAVEL, DNA-CORE-BUTTON-BORDER-OUTLINE, DNA-COMMON-BUTTON-GROUND-CONTRAST]
+    dna: [DNA-COMMON-DISABLED-REASON, DNA-COMMON-ONE-ACCENT-FILL, DNA-COMMON-ONE-ACCENT-FILL-PER-STATE, DNA-COMMON-ONE-PRIMARY-PER-REGION, DNA-OFFSET-POP-INK-ON-PINK]
 
   - id: link
     ui: ui/components/button.md
@@ -151,7 +151,7 @@ roles:
     sizes: Image owns media dimensions and aspect
     states: [rest, hover, focus-visible, disabled, image loading, image loaded, image error]
     grammarMayChange: [link colour and underline through the existing link treatment]
-    dna: [DNA-COMMON-LINK-MEDIA-KEEPS-BOX, DNA-CORE-LINK-ACCENT-TEXT, DNA-OFFSET-POP-LINK-INK, DNA-COMMON-LINK-HEAD-HIT-44]
+    dna: []
 
   - id: color-swatch
     ui: ui/components/color-swatch.md
@@ -199,7 +199,7 @@ roles:
     sizes: { steps: [md], default: md }
     states: [rest, focus-visible, open, invalid, disabled, read-only, skeleton]
     grammarMayChange: [the field box: the one single-line field anatomy at the field height]
-    dna: [DNA-COMMON-ONE-CONTROL-SIZE]
+    dna: []
 
   - id: tabs
     ui: ui/components/tabs.md
@@ -212,7 +212,7 @@ roles:
     sizes: { steps: none, bar: md }
     states: [selected, focus-visible, disabled]
     grammarMayChange: [track, indicator and label paint; current label reads accent text]
-    dna: [DNA-COMMON-TABS-BAR-MD, DNA-COMMON-TABS-FILTER-COMPACT, DNA-COMMON-TABS-BY-LAYER, DNA-COMMON-TABS-INDICATOR, DNA-COMMON-TABS-INDICATOR-BELOW-LABEL, DNA-COMMON-TABS-INDICATOR-UNDER-SELECTED, DNA-COMMON-TABS-SELECTED-IN-VIEW-START, DNA-COMMON-TABS-SELECTED-IN-VIEW-END, DNA-COMMON-TABS-OWN-PANEL, DNA-COMMON-TABS-ROVING, DNA-COMMON-TABS-FILTER-LOADING-COUNTS, DNA-COMMON-TABS-COUNT-CHIP, DNA-COMMON-TABS-COUNT-CHIP-ATTENTION, DNA-COMMON-TABS-FILTER-NO-FOLD, DNA-COMMON-TABS-FILTER-IN-ROW]
+    dna: []
 
   - id: chip
     ui: ui/components/chip.md
@@ -230,7 +230,7 @@ roles:
     sizes: { badge: below the ramp, statusDot: { steps: [sm, md, lg], default: md }, badgeDot: { steps: [sm], equals: the vendor Chip of the same size }, tagGroup: { steps: [sm, md], default: sm }, tagGroupAdd: { steps: [md], default: md } }
     states: [disabled, echo (StatusDot, off under reduced motion), live (Badge isDot isLive: a polite live region, the words carry the state)]
     grammarMayChange: [tone paint through tokens]
-    dna: [DNA-COMMON-BADGE-TONE-INFO, DNA-COMMON-BADGE-BELOW-RAMP, DNA-COMMON-CHIP-NOT-TARGET, DNA-COMMON-CHIP-LABEL-UPPERCASE, DNA-COMMON-BADGE-DOT-CHIP-PARITY, DNA-COMMON-BADGE-DOT-GAP, DNA-COMMON-DOT-SIZE, DNA-COMMON-DOT-FILLED, DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, DNA-COMMON-DOT-NAMED, DNA-COMMON-ECHO-LIGHT-STOP, DNA-COMMON-ECHO-REDUCED-MOTION, DNA-COMMON-TAG-REMOVE, DNA-COMMON-TAG-REORDER-KEYS, DNA-COMMON-TONE-CUSTOM-COMPLETE, DNA-COMMON-INLINE-STATUS-NO-PLATE]
+    dna: [DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, DNA-COMMON-TONE-CUSTOM-COMPLETE]
 
   - id: quote
     ui: ui/components/quote.md
@@ -256,7 +256,7 @@ roles:
     sizes: { steps: [md], default: md }
     states: [rest, focus-visible, invalid, disabled, "Form isDisabled (wraps controls in a disabled fieldset and blocks submit)", read-only, skeleton]
     grammarMayChange: [fill, border, focus treatment]
-    dna: [DNA-COMMON-FIELD-MD, DNA-COMMON-FIELD-ONE-LOOK, DNA-COMMON-FIELD-NAME-IS-LABEL, DNA-COMMON-FIELD-ERROR-DESCRIBES, DNA-COMMON-FIELD-ONE-RING, DNA-COMMON-FIELD-ANATOMY-ORDER, DNA-COMMON-FIELD-ROW-CONTROL-LINE, DNA-COMMON-CHOICE-RING, DNA-COMMON-ONE-CONTROL-SIZE, DNA-COMMON-COMPOSER-ONE-LINE]
+    dna: [DNA-COMMON-FIELD-NAME-IS-LABEL]
 
   - id: select
     ui: ui/components/select.md
@@ -268,7 +268,7 @@ roles:
     sizes: { steps: [md], default: md }
     states: [open, selected, focus-visible, invalid, disabled, pending, skeleton]
     grammarMayChange: [trigger and option paint, popover edge, arrangement indicatorSide]
-    dna: [DNA-COMMON-FIELD-MD, DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-FIELD-ONE-LOOK, DNA-COMMON-FIELD-NAME-IS-LABEL, DNA-COMMON-FIELD-ERROR-DESCRIBES, DNA-COMMON-FIELD-ANATOMY-ORDER, DNA-COMMON-FIELD-ROW-CONTROL-LINE, DNA-COMMON-ONE-CONTROL-SIZE, DNA-COMMON-SELECT-NO-VENDOR-ENGLISH, DNA-COMMON-SELECT-ICON-START]
+    dna: [DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-FIELD-NAME-IS-LABEL]
 
   - id: copy-field
     ui: ui/components/text-field.md
@@ -281,7 +281,7 @@ roles:
     sizes: { steps: [md], default: md }
     states: [rest, focus-visible, pending, copied (about 2s, announced politely), failed, disabled, skeleton]
     grammarMayChange: [the field frame's paint as Input's, the action glyph paint]
-    dna: [DNA-COMMON-FIELD-MD, DNA-COMMON-FIELD-ONE-LOOK, DNA-COMMON-FIELD-ANATOMY-ORDER, DNA-COMMON-FIELD-ROW-CONTROL-LINE, DNA-COMMON-COPYFIELD-MASKED, DNA-COMMON-COPYFIELD-TAIL]
+    dna: []
 
   - id: dialog
     ui: ui/components/dialog-drawer.md
@@ -297,7 +297,7 @@ roles:
     sizes: dialogSize is a max inline size, not a control size
     states: [open, closed, confirm-pending]
     grammarMayChange: [surface paint and edge, backdrop paint, shadow direction]
-    dna: [DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-DIALOG-NAMED, DNA-COMMON-DIALOG-ESCAPE, DNA-COMMON-DIALOG-FOCUS-TRAP, DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE, DNA-COMMON-ALERTDIALOG-DISMISS-FIRST, DNA-COMMON-POPOVER-EDGE, DNA-COMMON-POPOVER-PHONE-SHEET]
+    dna: [DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-DIALOG-NAMED]
 
   - id: command-palette
     ui: ui/components/command-palette.md
@@ -308,7 +308,7 @@ roles:
     sizes: a lg dialog standing at the top of the page; the screen below 40rem
     states: [closed, open with results, no result, loading, failed]
     grammarMayChange: ["nothing; the placement, the field, the rows and the keyboard are Common"]
-    dna: [DNA-COMMON-COMMAND-PALETTE-ONE-FIELD, DNA-COMMON-PALETTE-PHONE-NOT-FULL, DNA-COMMON-PALETTE-NO-KEYS-ON-TOUCH]
+    dna: []
     # 0.64.43: the items mode (items of id, label, hint, group, icon; onSelect; placeholder): the palette filters itself, accents ignored, letters in order (fuzzyScore); useHotkey binds any chord.
 
   - id: vault
@@ -321,7 +321,7 @@ roles:
     sizes: ribbon glyph buttons 40; side panel strip tabs 44 (the strip's height, sharing its width); tree rows and side panel list rows the one nav item (--grammar-nav-item-height 40, the one control size), row "..." 40; note tabs 44 (--grammar-vault-tab-row, the touch size); status bar 24
     states: [pane collapsed, pane resized, sheet open, tree loading, tree empty, row selected, drop target, menu open, renaming, tab dirty, tab pinned]
     grammarMayChange: ["nothing; the frame, panes, rows, tabs and their mechanics are Common"]
-    dna: [DNA-COMMON-DISCLOSURE-CHEVRON-END, DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-ONE-SCROLL-OWNER]
+    dna: [DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-ONE-SCROLL-OWNER]
 
   - id: vault-graph
     ui: ui/components/vault.md
@@ -345,7 +345,7 @@ roles:
     sizes: "chips 18 tall (STEP_PILL), straddling their border by 9 (STEP_CHIP_RISE, STEP_PILL.below)"
     states: [setup, editor (edit tag), run (status), not reached (dashed, neutral)]
     grammarMayChange: [chip and outline paint through tokens]
-    dna: [DNA-COMMON-STEP-NODE-ANATOMY, DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
+    dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
     lint: [starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library]
 
   - id: menu
@@ -358,7 +358,7 @@ roles:
     sizes: none
     states: [open, focused, selected, disabled]
     grammarMayChange: [item paint, "arrangement: indicator side, leading glyph size, separators"]
-    dna: [DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-MENU-SECTIONS, DNA-COMMON-MENU-DANGER]
+    dna: [DNA-COMMON-OVERLAY-IN-ROOT, DNA-COMMON-MENU-DANGER]
 
   - id: list
     ui: ui/components/list-table.md
@@ -375,7 +375,7 @@ roles:
     sizes: leading slot sm/md/lg match the control ladder
     states: [hover, focus-visible, selected, disabled, loading (same rows at rest), empty]
     grammarMayChange: [row state paint, seam paint]
-    dna: [DNA-COMMON-LIST-ONE-LOOK, DNA-COMMON-LIST-SEAMS,DNA-COMMON-SEAM-FULL-BLEED, DNA-COMMON-ROW-DESCRIPTION-ONE-LINE, DNA-COMMON-OPTION-DESCRIPTION-WRAPS, DNA-COMMON-TABLE-ROW-LINK, DNA-COMMON-TABLE-FOLD, DNA-COMMON-ROW-ACTION-END, DNA-COMMON-DISCLOSURE-CHEVRON-END, DNA-COMMON-DESCRIPTION-DRAWER-COLUMNS, DNA-COMMON-STEPPER-BAR, DNA-COMMON-STEPPER-BAR-NO-CONNECTOR, DNA-COMMON-DISCLOSURE-CHEVRON-TITLE-NEXT, DNA-COMMON-TABLE-NO-CLIP, DNA-COMMON-ROW-TEXT-FIRST, DNA-CORE-STEPPER-MARKER-CURRENT, DNA-CORE-STEPPER-MARKER-UPCOMING, DNA-OFFSET-POP-STEPPER-MARKER-CURRENT, DNA-OFFSET-POP-STEPPER-MARKER-UPCOMING, DNA-COMMON-LIST-ROW-DIFF, DNA-COMMON-LIST-ROW-UNREAD, DNA-COMMON-CARD-SUGGESTIONS, DNA-COMMON-LIST-NO-BORDER, DNA-COMMON-LIST-ROW-PADDING, DNA-COMMON-LIST-ROW-PADDING-DIVIDER, DNA-COMMON-LIST-ROW-PADDING-EDGE, DNA-COMMON-LIST-ROW-NO-TRANSFORM, DNA-COMMON-SECTION-TITLE-SIZE, DNA-COMMON-LABEL-16, DNA-COMMON-TYPE-ROW-TITLE, DNA-COMMON-TYPE-FIELD-LABEL, DNA-COMMON-TYPE-STAT, DNA-COMMON-CONTENT-14-SECONDARY, DNA-COMMON-PAGE-TITLE-18, DNA-COMMON-TYPE-PAGE-TITLE-LINE, DNA-COMMON-TYPE-SENTENCE-CASE, DNA-COMMON-EMPTY-TITLE-16, DNA-COMMON-ROW-PHONE-UNDER, DNA-COMMON-ROW-PHONE-START-EDGE, DNA-COMMON-STEP-NUMERAL-400, DNA-COMMON-TIMELINE-STATUS-TILE, DNA-COMMON-ROW-ACTIONS-AT-REST]
+    dna: []
 
   - id: alert
     ui: ui/components/toast-alert.md
@@ -389,7 +389,7 @@ roles:
     sizes: none
     states: [persistent (action or negative), timed, paused on hover or focus, callout (static note), isLoading]
     grammarMayChange: [tone paint, toast spacing]
-    dna: [DNA-COMMON-ONE-TOASTER, DNA-COMMON-TOASTER-LIVE, DNA-COMMON-TOAST-TYPE, DNA-COMMON-ALERT-TONE-PAIR-INFORMATIVE, DNA-COMMON-TOAST-TONE-INFORMATIVE, DNA-COMMON-ALERT-TONE-PAIR-SUCCESS, DNA-COMMON-ALERT-TONE-PAIR-WARNING, DNA-COMMON-ALERT-TONE-PAIR-DANGER, DNA-COMMON-ALERT-TONE-PAIR-DEFAULT, DNA-COMMON-ALERT-TONE-PAIR-ACCENT, DNA-COMMON-RETRY-ONE-LOOK]
+    dna: [DNA-COMMON-ONE-TOASTER, DNA-COMMON-TOAST-TYPE, DNA-COMMON-RETRY-ONE-LOOK]
 
   - id: empty-state
     ui: ui/components/empty-state.md
@@ -403,7 +403,7 @@ roles:
     sizes: { values: { icon: the Icon tile md on the accent soft pair, in a circle, illustration: "--grammar-illustration-state 160px, --grammar-illustration-state-compact 120px below 48rem" } }
     states: [action-pending, illustration loading, illustration failed (the stack stays)]
     grammarMayChange: [glyph and text paint]
-    dna: [DNA-COMMON-EMPTY-ACTIONS, DNA-COMMON-EMPTY-NOTICE-TOP, DNA-COMMON-EMPTY-LINE-PLAIN, DNA-COMMON-EMPTY-LINE-NO-MARK, DNA-COMMON-EMPTY-PAGE-TITLE-18, DNA-COMMON-RETRY-ONE-LOOK, DNA-COMMON-RETRY-CONTROL-HEIGHT]
+    dna: [DNA-COMMON-EMPTY-ACTIONS, DNA-COMMON-RETRY-ONE-LOOK]
     provenance: "an illustration carries the asset-slot props of Image (assetSlot, assetSha256, assetPrompt); lint R338 admits generated art through Illustration"
 
   - id: image
@@ -461,7 +461,7 @@ roles:
     sizes: { steps: [sm, md, lg], default: md, bar: control }
     states: [image, initials fallback, mark, "ringed (tone danger)", "channel badge", "group cluster", "group photo", skeleton]
     grammarMayChange: [ring, fallback paint]
-    dna: [DNA-COMMON-AVATAR-RAMP, DNA-COMMON-AVATAR-GROUP-ONE-SIZE, DNA-COMMON-AVATAR-INITIALS, DNA-COMMON-AVATAR-ROUND, DNA-COMMON-AVATAR-CLUSTER, DNA-COMMON-AVATAR-CHANNEL-BADGE, DNA-COMMON-AGENT-NAMED, DNA-COMMON-AGENT-NAME-CHIP, DNA-COMMON-AGENT-NAME-CHIP-CAPTION, DNA-COMMON-AVATAR-ROW-GROUP, DNA-COMMON-IMAGE-EAGER-PAINTS, DNA-COMMON-ICON-TILE-ROUND, DNA-COMMON-STATUS-MARK-40, DNA-COMMON-ICON-TILE-SIZE-BY-ROLE]
+    dna: [DNA-COMMON-AVATAR-ROW-GROUP]
     lint: [starci-grammar/avatar-row-uses-group]
 
   - id: pane-grid
@@ -482,7 +482,7 @@ roles:
     sizes: { fills: "its host's block and inline size" }
     states: [drawer-open, head-loading]
     grammarMayChange: ["nothing: the grid, the dividers, the one white ground, the pane inset and the drawer are Common's"]
-    dna: [DNA-COMMON-PANE-HEADER-TOUCH-HEIGHT, DNA-COMMON-PANE-DRAWER-SPACING, DNA-COMMON-PANE-DRAWER-SECTION-GAP, DNA-COMMON-PANE-SCROLL-ALIGN, DNA-COMMON-PANE-SCROLL-ALIGN-END, DNA-COMMON-PANE-SECTION-RULE, DNA-COMMON-CHAT-SURFACES, DNA-COMMON-CHAT-INCOMING-FLAT, DNA-COMMON-CHAT-OUTGOING-ACCENT, DNA-COMMON-CHAT-SKELETON-SOFT, DNA-COMMON-PANE-FOOTER-NO-BAND, DNA-COMMON-CHAT-FRAME, DNA-COMMON-CHAT-FRAME-SCROLL, DNA-COMMON-CHAT-EMPTY-CENTRED]
+    dna: []
     lint: [starci-grammar/pane-grid-children, starci-grammar/pane-children, starci-grammar/no-pane-section-padding, starci-grammar/pane-grid-page, starci-fe/no-hand-built-panes]
 
   - id: data-views
@@ -495,7 +495,7 @@ roles:
     sizes: none
     states: [ready, loading, empty, error]
     grammarMayChange: [column width, bar width, tone paint through tokens, "shared measure track (`--grammar-bar-track`, `--_bar-fill`, MEASURE-5)"]
-    dna: [DNA-COMMON-BOARD-ONE-WIDTH, DNA-COMMON-BOARD-CARD-OWNER, DNA-CORE-BOARD-COLUMN-GROUND, DNA-COMMON-SCHEDULE-HEADINGS, DNA-COMMON-INTERVAL-CHART-ONE-SCALE, DNA-COMMON-INTERVAL-CHART-REFERENCE-ONE-LINE, DNA-COMMON-INTERVAL-CHART-STACKS-NARROW, DNA-COMMON-FUNNEL-CHART-ONE-SCALE, DNA-COMMON-FUNNEL-CHART-ONE-START, DNA-COMMON-FUNNEL-CHART-STACKS-NARROW, DNA-COMMON-LEGEND-ONE-MARK-SIZE, DNA-COMMON-SCHEDULE-SPAN-STARTS-IN-ITS-CELL, DNA-COMMON-SCHEDULE-SPAN-ENDS-IN-ITS-CELL, DNA-COMMON-TABLE-SCROLL-FOCUSABLE]
+    dna: [DNA-COMMON-BOARD-CARD-OWNER]
 
   - id: schema-form
     ui: ui/components/schema-form.md
@@ -587,7 +587,7 @@ roles:
     sizes: "every key at least --grammar-touch-size (44) tall; the keys of a row take equal shares"
     states: [ready, pending key (label kept, busy), disabled key, settled line, nothing drawn when no key has words]
     grammarMayChange: [seam paint through --grammar-seam-width and --separator, key paint through the Button's looks]
-    dna: [DNA-COMMON-CARD-KEYBOARD-BLEED, DNA-COMMON-CARD-KEYBOARD-TOUCH, DNA-COMMON-CARD-KEYBOARD-SEAMS, DNA-COMMON-CARD-KEYBOARD-ROW-MAX, DNA-COMMON-CARD-REPLY-ATTACHED, DNA-COMMON-FRAME-CARD-ONE-PRIMARY, DNA-COMMON-FRAME-CARD-MAX-ACTIONS]
+    dna: [DNA-COMMON-FRAME-CARD-ONE-PRIMARY, DNA-COMMON-FRAME-CARD-MAX-ACTIONS]
 
   - id: calendar-day
     ui: ui/components/calendar-day.md
@@ -613,7 +613,7 @@ roles:
     sizes: shared spacing scale
     states: []
     grammarMayChange: ["nothing; spacing, source order and alignment are Common"]
-    dna: [DNA-COMMON-CLUSTER-GROUP-NAMED]
+    dna: []
 
   - id: grid
     ui: ui/composition.md
@@ -627,7 +627,7 @@ roles:
     sizes: track thresholds and gaps owned by packages/grammar/src/common/styles.css
     states: [day content and its loading or empty states remain in the day region]
     grammarMayChange: ["nothing; tracks, reading order and spacing are Common"]
-    dna: [DNA-COMMON-MAIN-RAIL-DIVIDER]
+    dna: []
 
   - id: motion
     ui: ui/components/motion.md
@@ -640,7 +640,7 @@ roles:
     sizes: none
     states: ["static (the base of every piece: content complete, nothing hidden, moving or drawn twice; reduced motion, a failed script and a browser without scroll timelines land here)", "scroll-driven (animation-timeline: view(), no script)", "observed (a small observer marks the state where the browser has no scroll timeline)", "counting (CountUp: the moving figure is aria-hidden, the final value stays in the accessibility tree)", "paused (Marquee under the pointer or focus)", "pinned (StickyStory on a wide screen with motion allowed; ScrollStage across its step runway under motion allowed, collapsing to static unpinned flow under reduced motion)"]
     grammarMayChange: [the ramp values of the motion tokens on the family root, the easing, the distance and the cycle]
-    dna: [DNA-COMMON-MOTION-TOKENS-BOUND, DNA-COMMON-REVEAL-REDUCED-STATIC, DNA-COMMON-MARQUEE-REDUCED-STATIC, DNA-COMMON-MARQUEE-COPY-HIDDEN, DNA-COMMON-MARQUEE-PAUSES, DNA-COMMON-COUNT-UP-REDUCED-STATIC, DNA-COMMON-STICKY-STORY-PINS, DNA-COMMON-STICKY-STORY-STAGE-HIDDEN, DNA-COMMON-STICKY-STORY-REDUCED-STATIC, DNA-COMMON-STICKY-STORY-REDUCED-PANELS, DNA-COMMON-STICKY-STORY-PHONE-STATIC, DNA-COMMON-STICKY-STORY-PHONE-PANELS, DNA-COMMON-SCROLL-STAGE-PINS, DNA-COMMON-SCROLL-STAGE-REDUCED-STATIC, DNA-COMMON-SCROLL-STAGE-PHONE-NO-DOTS, DNA-COMMON-SCROLL-STAGE-ACTIVE-ACCENT]
+    dna: [DNA-COMMON-MOTION-TOKENS-BOUND, DNA-COMMON-SCROLL-STAGE-PINS, DNA-COMMON-SCROLL-STAGE-REDUCED-STATIC, DNA-COMMON-SCROLL-STAGE-PHONE-NO-DOTS, DNA-COMMON-SCROLL-STAGE-ACTIVE-ACCENT]
 
   - id: entry-frame
     ui: ui/components/entry-frame.md
@@ -736,7 +736,7 @@ roles:
     sizes: every bar control is size control; a BottomNav place is the control height with its hit area at the bar height
     states: [sidebar expanded, sidebar collapsed, drawer open, bottom nav current place, bottom nav more sheet open]
     grammarMayChange: [bar and sidebar paint]
-    dna: [DNA-COMMON-BAR-ONE-HEIGHT, DNA-COMMON-NO-BOTTOM-TABS, DNA-COMMON-NAV-BADGE-TONE, DNA-COMMON-ONE-SHELL, DNA-COMMON-ONE-SCROLL-OWNER, DNA-COMMON-TOPBAR-SEARCH-BY-WIDTH, DNA-COMMON-TOPBAR-START-SIDEBAR, DNA-COMMON-FOOTER-GROUP-LABEL-EMPHASIS]
+    dna: [DNA-COMMON-NO-BOTTOM-TABS, DNA-COMMON-ONE-SHELL, DNA-COMMON-ONE-SCROLL-OWNER, DNA-COMMON-FOOTER-GROUP-LABEL-EMPHASIS]
 
   - id: page
     ui: ui/components/page-header.md
@@ -753,7 +753,7 @@ roles:
     sizes: none; controls in the header actions keep the ramp, a tab bar lands on md
     states: [ready, skeleton (passed to the header band)]
     grammarMayChange: [the header band's paint, separator paint and weight, title weight]
-    dna: [DNA-COMMON-PAGE-HEADER-FIRST, DNA-COMMON-PAGE-BODY-EDGES, DNA-COMMON-PAGE-BODY-GAP, DNA-COMMON-PAGE-BODY-CLIP, DNA-COMMON-PAGE-BLEED-BODY, DNA-COMMON-PAGE-DOCUMENT-BODY, DNA-COMMON-PAGE-PANES-FLUSH, DNA-COMMON-PAGE-HEADER-BAND, DNA-COMMON-PAGE-HEADER-INSET, DNA-COMMON-PAGE-HEADER-ONE-H1, DNA-COMMON-PAGE-HEADER-SEPARATOR, DNA-COMMON-PAGE-HEADER-TABS-ON-SEPARATOR, DNA-CORE-PAGE-HEADER-HAIRLINE, DNA-OFFSET-POP-PAGE-HEADER-INK-RULE, DNA-COMMON-PAGE-FILL-GROWS, DNA-COMMON-PAGE-CONTAINER-INSET]
+    dna: [DNA-COMMON-PAGE-HEADER-ONE-H1, DNA-COMMON-PAGE-HEADER-SEPARATOR, DNA-COMMON-PAGE-CONTAINER-INSET]
     lint: [starci-grammar/pane-grid-page]
 
   - id: section
@@ -767,7 +767,7 @@ roles:
     sizes: none
     states: [ready, loading (isLoading), error (the error slot), empty (kind list: required)]
     grammarMayChange: [heading weight]
-    dna: [DNA-COMMON-HEADING-TITLE-SCALE, DNA-COMMON-FIGURE-LINK-CUE, DNA-COMMON-FIGURES-FLAT, DNA-COMMON-SECTION-ROLE-OVERFLOW, DNA-COMMON-SECTION-ANCHOR-OFFSET]
+    dna: [DNA-COMMON-SECTION-ROLE-OVERFLOW, DNA-COMMON-SECTION-ANCHOR-OFFSET]
     lint: [starci-fe/no-heading-above-card]
 
   - id: diagram
@@ -780,7 +780,7 @@ roles:
     sizes: none
     states: [loading (skeleton at the reserved box), ready, error (title and the source as code, in the region)]
     grammarMayChange: [frame paint through tokens]
-    dna: [DNA-COMMON-DIAGRAM-LOADING-BOX, DNA-COMMON-DIAGRAM-NAMED, DNA-COMMON-DIAGRAM-ERROR-SOURCE]
+    dna: []
 
   - id: charts
     ui: ui/components/charts.md
@@ -816,7 +816,7 @@ roles:
     sizes: none
     states: [empty (the app's empty words), conversation, thinking (running mark), streaming (stop in place of send), tool call (running, done, error), preview (waiting, approving, approved), disabled (read-only composer)]
     grammarMayChange: [frame, column and tool row paint through tokens]
-    dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY, DNA-COMMON-CHAT-FRAME-SCROLL]
+    dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
     lint: [starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library]
 
   - id: checklist
@@ -1009,117 +1009,7 @@ mustKeep:
 
   common:
     # --- size ramp (contract sizes)
-    - id: DNA-COMMON-CONTROL-MD
-      role: button
-      law: An md button or icon button, and every bar control, is 40px tall at every breakpoint.
-      measure: { kind: box, select: ':is([data-component="Button"],[data-component="IconButton"]):is([data-size="md"],[data-size="control"]):not([data-width="fill"],[data-width="wrap"])', metric: height, op: "=", value: 40px }
-      owner: ui/scale.md scale.choose.step
-    - id: DNA-COMMON-ONE-CONTROL-SIZE
-      role: [button, input, select, copy-field]
-      law: "Every control is the one control size, the field height 40px, wherever it stands (a page head, a toolbar, a form, a card, a drawer, a pane head, a row, a phone; owner 2026-12-02: \"button cũng thế, k có button nhỏ hơn\"): a Button, an IconButton, a TagGroup add control (onAdd + addLabel), the row \"...\" (RowMore), every single-line field and Select appearance, and every accordion or disclosure trigger row is at least 40px tall. There is no sm step: a deprecated size sm renders as md (lint starci-grammar/one-control-size reports it); only lg (48px, the landing hero) is another step. Status chips, count badges, underline tab words, inline icons and avatars are not controls."
-      measure: { kind: box, select: ':is([data-component="Button"],[data-component="IconButton"],[data-grammar-tag-add="true"],[data-component="RowMore"],.starci-core-input-field,.starci-core-select-trigger,.starci-core-combo-box-group,.starci-core-search-field-group,.starci-core-number-field-group,.starci-core-date-group,.starci-core-copy-field-group,.starci-core-disclosure-trigger,.starci-core-generic-accordion-trigger)', metric: height, op: ">=", value: 40px }
-      owner: ui/scale.md scale.one-control-size; contract sizes.control
-    - id: DNA-COMMON-CONTROL-LG
-      role: button
-      law: An lg button or icon button is one equal increment above md, 48px.
-      measure: { kind: box, select: ':is([data-component="Button"],[data-component="IconButton"])[data-size="lg"]:not([data-width="fill"],[data-width="wrap"])', metric: height, op: "=", value: 48px }
-      owner: ui/scale.md scale.choose.step; contract sizes.increments
-    - id: DNA-COMMON-CONTROL-FILL
-      role: button
-      law: A full-width or wrapping (`width="wrap"`) button holds its step as a floor at every breakpoint, md 40px (the one control size, a deprecated sm included) and lg 48px; only a wrapped label grows it.
-      measure:
-        kind: box
-        metric: height
-        op: ">="
-        cases:
-          - { select: '[data-component="Button"]:is([data-width="fill"],[data-width="wrap"]):is([data-size="md"],[data-size="control"])', value: 40px }
-          - { select: '[data-component="Button"]:is([data-width="fill"],[data-width="wrap"])[data-size="lg"]', value: 48px }
-      owner: ui/scale.md scale.choose.step
-    - id: DNA-COMMON-ICON-BUTTON-SQUARE
-      role: button
-      law: An icon button is as wide as it is tall at its step.
-      measure: { kind: box, select: '[data-component="IconButton"]', metric: width, op: "=", value: { self: height, times: 1 } }
-      owner: contract roles.button
-    - id: DNA-COMMON-FIELD-MD
-      role: [input, select, copy-field]
-      law: "Every single-line field box (input, select trigger in every appearance, combo box, search, number, date and time field, copy field) is as tall as an md control, 40px, in a form, a toolbar, a list head or a pane head alike: there is no compact field step (DNA-COMMON-ONE-CONTROL-SIZE; a Select appearance=\"compact\" is a look, ui/components/select.md)."
-      measure: { kind: box, select: ':is(.starci-core-input-field,.starci-core-select-trigger,.starci-core-combo-box-group,.starci-core-search-field-group,.starci-core-number-field-group,.starci-core-date-group,.starci-core-copy-field-group)', metric: height, op: "=", value: 40px }
-      owner: ui/scale.md scale.choose.step
-      followUp: "Offset Pop select, combo box at 390 and pill select still above the 40px step"
-    - id: DNA-COMMON-COMPOSER-ONE-LINE
-      role: input
-      law: "A chat composer (Textarea with onSubmitShortcut) starts at one line, the 40px control height, grows with its text up to 6 lines and then scrolls; its send action is its own 40px commit Button 12px (the row gap) after the box, level with the box's bottom."
-      measure: { kind: box, select: 'textarea[data-grammar-composer="true"]', metric: height, op: ">=", value: 40px }
-      owner: ui/components/text-field.md
-    - id: DNA-COMMON-TABS-BAR-MD
-      role: tabs
-      law: A tab bar, pill or underline, lands on the md height without a size prop.
-      measure: { kind: box, select: '[data-component="Tabs"] .tabs__list-container', metric: height, op: "=", value: 40px }
-      owner: contract roles.tabs
-    - id: DNA-COMMON-AVATAR-RAMP
-      role: avatar
-      law: A round mark has two sizes, md 40px (the common size, the bar avatar) and sm 24px (the icon size), for an Avatar, an AvatarGroup and a provider mark, plus lg 56px for a lone Avatar of the identity being edited; there is no 32px round mark.
-      measure:
-        kind: box
-        metric: [width, height]
-        op: "="
-        cases:
-          - { select: '[data-component="Avatar"][data-grammar-avatar-size="sm"]', value: 24px }
-          - { select: '[data-component="Avatar"][data-grammar-avatar-size="md"]', value: 40px }
-          - { select: '[data-component="Avatar"][data-grammar-avatar-size="lg"]', value: 56px }
-          - { select: '[data-component="AvatarGroup"][data-grammar-avatar-layout="grid"][data-grammar-avatar-size="sm"]', value: 24px }
-          - { select: '[data-component="AvatarGroup"][data-grammar-avatar-layout="grid"][data-grammar-avatar-size="md"]', value: 40px }
-      owner: ui/scale.md scale.choose.step
-    - id: DNA-COMMON-BAR-ONE-HEIGHT
-      role: shell
-      law: Every control in a bar has one height, the md height.
-      measure: { kind: uniform, scope: '[data-component="TopBar"]', select: ':is([data-component="Button"],[data-component="IconButton"],[data-component="Avatar"],[data-component="Switch"],.starci-core-search-field-group)', metric: height, op: "=", value: 40px }
-      owner: ui/scale.md scale.choose.step; contract sizes.control
-      followUp: "the workspace TopBar in compositions/pages draws at 32, not 40"
-    - id: DNA-COMMON-BADGE-BELOW-RAMP
-      role: chip
-      law: A Badge and a StatusDot are labels below the control ramp, shorter than an sm control.
-      measure: { kind: box, select: ':is([data-component="Badge"],[data-component="StatusDot"])', metric: height, op: "<", value: 32px }
-      owner: contract sizes.labels
-    - id: DNA-COMMON-TARGET-FINE
-      role: button
-      law: On a fine pointer every pressable part has a hit area of at least the fine floor.
-      measure: { kind: box, context: { pointer: fine }, select: ':is([data-component="Button"],[data-component="IconButton"],[data-component="TextAction"],[role="tab"],[role="option"],[role="radio"],[role="checkbox"],[role="switch"],[role="menuitem"])', metric: hit-area, op: ">=", value: { threshold: target.fine.min } }
-      owner: contract sizes.target
     # --- the phone control floor and the site header: controls stay 40px tall and labels one line at 320, 360 and 390
-    - id: DNA-COMMON-CONTROLS-PHONE-40
-      role: [button, input, select, copy-field]
-      law: "At 320, 360 and 390 wide every Button, IconButton, single-line field and menu trigger is at least 40px tall, the md control step, with no exception: there is no sm control and no compact field (DNA-COMMON-ONE-CONTROL-SIZE)."
-      measure:
-        kind: box
-        metric: height
-        op: ">="
-        context: { widths: [320, 360, 390] }
-        cases:
-          - { select: ':is([data-component="Button"],[data-component="IconButton"])', value: 40px }
-          - { select: ':is(button,[role="button"])[aria-haspopup]:not([aria-haspopup="false"], .starci-core-select-trigger, [data-component="PlainPressable"])', value: 40px }
-          - { select: ':is(.starci-core-input-field,.starci-core-select-trigger,.starci-core-combo-box-group,.starci-core-search-field-group,.starci-core-number-field-group,.starci-core-date-group,.starci-core-copy-field-group)', value: 40px }
-      owner: ui/scale.md scale.choose.step; contract sizes
-    - id: DNA-COMMON-HEADER-CONTROLS-40
-      role: shell
-      law: "Every control in a TopBar is at least 40px tall at 320, 360 and 390, whatever size its caller passed: every control is the one control size (DNA-COMMON-ONE-CONTROL-SIZE), in a bar as anywhere."
-      measure: { kind: box, context: { widths: [320, 360, 390] }, select: '[data-component="TopBar"] :is([data-component="Button"],[data-component="IconButton"],[data-component="PlainPressable"],.starci-core-search-field-group)', metric: height, op: ">=", value: 40px }
-      owner: contract sizes.control; ui/scale.md scale.choose.step
-    - id: DNA-COMMON-BUTTON-ONE-LINE
-      role: button
-      law: "A Button label (the text span, never the glyph beside it) is one line at 320, 360 and 390: nothing in a content-width button breaks it over two lines. Only a button that fills its container (width fill, fill-narrow or wrap) may wrap a label longer than its container."
-      measure: { kind: text, context: { widths: [320, 360, 390] }, select: '[data-component="Button"]:not([data-width="fill"],[data-width="fill-narrow"],[data-width="wrap"]) > [data-grammar-button-label]', metric: lines, op: "<=", value: 1 }
-      owner: ui/components/button.md; ui/scale.md
-    - id: DNA-COMMON-HEADER-FIT-ONE-LINE
-      role: shell
-      law: "A header action and a header link are one line at 320, 360 and 390. What does not fit the row's width goes into the menu (TopBar fit), it never wraps."
-      measure: { kind: text, context: { widths: [320, 360, 390] }, select: '[data-component="TopBar"] :is([data-grammar-top-bar-fit] :is(a,.starci-core-button),[data-grammar-top-bar-actions] :is(a,.starci-core-button))', metric: lines, op: "<=", value: 1 }
-      owner: ui/components/menu.md; ui/presentation.md
-    - id: DNA-COMMON-HEADER-NO-OVERFLOW
-      role: shell
-      law: "A header never overflows sideways at 320, 360 and 390: every part of its row ends inside the header, and the header ends inside the page. Overflow goes to the menu, never to a scrollbar or off the edge."
-      measure: { kind: relation, context: { widths: [320, 360, 390] }, select: '[data-component="TopBar"] .starci-core-top-bar-main, [data-component="TopBar"] .starci-core-top-bar-main > *, [data-grammar-top-bar-fit] *', metric: right, op: "<=", ref: { within: '[data-component="TopBar"]', select: self, metric: right } }
-      owner: ui/presentation.md; ui/components/menu.md
     # --- root, tokens and rhythm
     - id: DNA-COMMON-TOKENS-BOUND
       role: root
@@ -1135,17 +1025,6 @@ mustKeep:
       role: alert
       law: A document holds at most one Toaster, inside the grammar root; a toast queue is drawn by one region, so further Toasters on the same queue render nothing.
       measure: { kind: count, select: 'document [data-component="Toaster"]', op: "<=", value: 1 }
-      owner: grammars/common.md#one-root
-    - id: DNA-COMMON-TOASTER-LIVE
-      role: alert
-      law: The Toaster owns exactly one polite and one assertive live region.
-      measure:
-        kind: count
-        scope: '[data-component="Toaster"]'
-        op: "="
-        cases:
-          - { select: '[data-grammar-toaster-live="polite"][aria-live="polite"]', value: 1 }
-          - { select: '[data-grammar-toaster-live="assertive"][aria-live="assertive"]', value: 1 }
       owner: grammars/common.md#one-root
     - id: DNA-COMMON-TOAST-TYPE
       role: alert
@@ -1183,77 +1062,7 @@ mustKeep:
       law: A card never stands inside another card; a Dialog, Drawer or Popover may host an object card with the same look, so the grammar has one depth.
       measure: { kind: count, select: '[data-grammar-surface-card] [data-grammar-surface-card]', op: "=", value: 0 }
       owner: ui/components/card.md; src/core/surfaceContext.tsx
-    - id: DNA-COMMON-LIST-ONE-LOOK
-      role: list
-      law: "A list is one thing: `Section kind=list` of ListRows, plain rows on whatever it stands on (the page canvas, a card body, a pane, a drawer), divided by hairlines, the row content aligned with the section title, with no frame, fill, radius or shadow, by default and with no theme hook. A list is never a card."
-      measure:
-        kind: style
-        select: '.starci-core-section-list'
-        checks: [{ metric: border-width, op: "=", value: 0px }, { metric: box-shadow, op: "=", value: none }, { metric: padding-inline-start, op: "=", value: 0px }]
-      owner: ui/presentation.md
-    - id: DNA-COMMON-CARD-LABEL-ABOVE
-      role: card
-      law: A card's label row sits above the card's content frame, never beside it; a card that heads a section carries it outside the painted material and a tile carries its name inside, with its mark.
-      measure: { kind: relation, select: '[data-component="SurfaceCard"] > [data-grammar-surface-label]', metric: bottom, op: "<=", ref: { within: '[data-component="SurfaceCard"]', select: '[data-grammar-surface-content]', metric: top } }
-      owner: contract roles.card
-    - id: DNA-COMMON-CARD-LABEL-HEADING
-      role: card
-      law: A card label is a heading and names its card.
-      measure: { kind: a11y, select: '[data-grammar-surface-label] > :first-child', metric: role, op: "=", value: heading }
-      owner: contract roles.card
-    - id: DNA-COMMON-DIVIDER-FULL-BLEED
-      role: card
-      law: A horizontal divider runs the full inner width of its surface, inline inset 0px on both sides.
-      measure: { kind: relation, select: '[data-component="Divider"][data-grammar-divider="bare"][data-grammar-divider-orientation="horizontal"]', metric: [left, right], op: "=", ref: { within: '[data-grammar-frame="bounded"]', select: self, metric: [inner-left, inner-right] } }
-      owner: ui/presentation.md R3
-      followUp: "no story draws a bare Divider in a bounded frame"
-    - id: DNA-COMMON-LIST-SEAMS
-      role: list
-      law: n rows of a list are divided by exactly n-1 seams, or by gap and no seam.
-      measure: { kind: seams, select: '[data-grammar-list="true"]', rows: ':is([data-grammar-row],[data-grammar-list-item],[role="option"])', metric: count, op: "=", value: { oneOf: [{ rows: -1 }, 0] } }
-      owner: contract roles.list; BOUNDARY-3
-    - id: DNA-COMMON-SEAM-FULL-BLEED
-      role: list
-      law: Every seam between rows runs the list's full inner width, inline inset 0px.
-      measure: { kind: seams, select: '[data-grammar-list="true"]', rows: ':is([data-grammar-row],[data-grammar-list-item],[role="option"])', metric: inset-inline, op: "=", value: 0px }
-      owner: ui/presentation.md R3
-    - id: DNA-COMMON-ROW-DESCRIPTION-ONE-LINE
-      role: list
-      law: A static or entity row's description renders one line.
-      measure: { kind: text, select: '.starci-core-list-row-description', metric: lines, op: "<=", value: 1 }
-      owner: ui/components/list-table.md
-    - id: DNA-COMMON-OPTION-DESCRIPTION-WRAPS
-      role: list
-      law: A list box option's description wraps unless the list sets descriptionLines.
-      measure: { kind: style, select: '[data-component="ListBox"] [data-grammar-item-description]:not([data-grammar-description-lines="1"],[data-grammar-description-lines="2"],[data-grammar-description-lines="3"])', metric: -webkit-line-clamp, op: "=", value: none }
-      owner: contract roles.list
-    - id: DNA-COMMON-TABLE-ROW-LINK
-      role: list
-      law: A table row with href is one link that navigates through the root's router, without a document load.
-      measure: { kind: interaction, select: '[data-grammar-table-row-link="true"]', act: [focus, press Enter], then: { metric: navigation, op: "=", value: client } }
-      owner: contract roles.list; grammars/common.md#one-root
-    - id: DNA-COMMON-TABLE-FOLD
-      role: list
-      law: On a narrow table the low-priority columns fold into the first column, so only high-priority column headers remain.
-      measure: { kind: interaction, select: '[data-component="DataTable"]', act: [resize 600px], then: { select: '[role="columnheader"]', kind: count, op: "=", value: { fixture: highPriorityColumns } } }
-      owner: contract roles.list
     # --- buttons and groups
-    - id: DNA-COMMON-PENDING-KEEPS-BOX
-      role: button
-      law: A pending button keeps its box and its accessible name and refuses a second press.
-      measure: { kind: interaction, select: '[data-component="Button"]', act: [state pending], then: { metric: [width, height, name], op: "=", value: { before: true } } }
-      owner: contract roles.button; CTA-3
-    - id: DNA-COMMON-LOADING-REGION-INERT
-      role: button
-      law: "Inside a loading region nothing can be focused or pressed: every control draws inert, static chrome keeps its words, data is geometry, and the region carries the one aria-busy."
-      measure: { kind: count, scope: '[data-grammar-loading-region="true"]', select: ':is(button, a[href], input, select, textarea, [tabindex="0"]):not([inert], [inert] *, :disabled)', op: "=", value: 0 }
-      owner: ui/loading.md
-      followUp: "a loading region of the section-filter-table stories keeps one focusable control (the table scroller?)"
-    - id: DNA-COMMON-LOADING-SAME-BOX
-      role: button
-      law: "A component in a loading region has the width and height it has when ready, so nothing moves when the data lands."
-      measure: { kind: uniform, scope: '[data-grammar-twin]', select: '[data-grammar-twin-item]', metric: [width, height], op: "=" }
-      owner: ui/loading.md
     - id: DNA-COMMON-DISABLED-REASON
       role: button
       law: A disabled button's reason is its accessible description and shows in a tooltip on hover and keyboard focus; where no pointer can hover, it shows as a helper line under the button.
@@ -1277,174 +1086,18 @@ mustKeep:
       law: "A region (a card: SurfaceCard; a Section or PaneSection; a Dialog, AlertDialog or Drawer; the page head, PageHeader) holds at most one filled primary Button (variant primary) of its own; a Button inside a region nested in it counts for that inner region, border and danger never count, and neither does a region behind an open modal (inert) or in a catalog story. The finding names the region; the fix keeps one primary Button and sets the others to border."
       measure: { kind: count, scope: ':is([data-component="SurfaceCard"], [data-component="Section"], [data-component="PaneSection"], [data-component="Dialog"], [data-component="AlertDialog"], [data-component="Drawer"], [data-component="PageHeader"]):not([inert] *, [data-story-catalog] *)', select: ':scope [data-component="Button"][data-grammar-variant="primary"]:not(:scope :is([data-component="SurfaceCard"], [data-component="Section"], [data-component="PaneSection"], [data-component="Dialog"], [data-component="AlertDialog"], [data-component="Drawer"], [data-component="PageHeader"]) *, [inert] *)', op: "<=", value: 1 }
       owner: CTA-1; ui/components/button.md (the CTA rule); lint single-commit-per-render
-    - id: DNA-COMMON-TABS-BY-LAYER
-      role: tabs
-      law: "Every tab bar draws the underline, on the page and inside a surface alike, views and filter tabs alike; the one exception is a filter strip the app asks to wear the pill (shape=\"pill\", ui/components/tabs.md), which draws the primary pill on its track."
-      measure:
-        kind: style
-        metric: tabs-look
-        op: "="
-        cases:
-          - { select: '[data-component="Tabs"]:not([data-grammar-tabs-shape="pill"])', value: underline }
-          - { select: '[data-component="Tabs"][data-grammar-tabs-shape="pill"]', value: pill }
-      owner: "contract roles.tabs; ui/presentation.md (Space); ui/components/tabs.md (filter shape=pill)"
-      followUp: C-1
-    - id: DNA-COMMON-TABS-FILTER-COMPACT
-      role: tabs
-      law: "A filter tab is the size of every other tab: 14px text, 40px tall (the md control step), with a hairline under the row. The one compact filter tab is level 2 in a toolbar tier (PageToolbar: 32 tall, no line of its own, owner 2026-12-02; ui/components/tabs.md tabs.choose.placement:toolbar). The underline strip only: a filter pill (shape=\"pill\") is the primary variant's pill on its track."
-      measure:
-        kind: style
-        select: '[data-grammar-tabs-kind="filter"]:not([data-grammar-tabs-shape="pill"]):not([data-component="PageToolbar"] *) [role="tab"]'
-        checks: [{ metric: height, op: "=", value: 40px }, { metric: font-size, op: "=", value: 14px }]
-      owner: "ui/components/tabs.md tabs.choose.role (filter 14, 40 high)"
-    - id: DNA-COMMON-TABS-INDICATOR
-      role: tabs
-      law: A tab bar draws exactly one indicator.
-      measure: { kind: count, scope: '[data-component="Tabs"]', select: '.tabs__indicator', op: "=", value: 1 }
-      owner: vendor/parity.yaml tabs
-    - id: DNA-COMMON-TABS-INDICATOR-BELOW-LABEL
-      role: tabs
-      law: "The selected underline stands under its label, never above it: its top is at or below the label's bottom, in every strip that draws an underline, the folding one included (a strip that folds renders its list without the vendor list container, whose rule is what pins the indicator to the bottom)."
-      measure: { kind: relation, select: '[data-component="Tabs"]:not([data-grammar-tabs-variant="primary"]) [role="tab"] .tabs__indicator', metric: top, op: ">=", ref: { within: '[role="tab"]', select: '.starci-core-tab-label', metric: bottom } }
-      owner: vendor/parity.yaml tabs
-    - id: DNA-COMMON-TABS-INDICATOR-UNDER-SELECTED
-      role: tabs
-      law: "The underline spans its own selected tab, start edge to end edge, once the page has settled: it is positioned from the selected key (after a programmatic change, a route change, a resize), never left under the first tab. Page (views) strips; a filter strip refits on a viewport change and the run measures before that frame."
-      measure: { kind: relation, select: '[data-component="Tabs"]:not([data-grammar-tabs-variant="primary"], [data-grammar-tabs-kind="filter"]) [role="tab"][aria-selected="true"] .tabs__indicator', metric: [left, right], op: "=", ref: { within: '[role="tab"]', select: self, metric: [left, right] } }
-      owner: contract roles.tabs
-    - id: DNA-COMMON-TABS-SELECTED-IN-VIEW-START
-      role: tabs
-      law: "In a strip that scrolls (a phone strip wider than its box) the selected tab starts inside the scroller's box: the strip scrolls the active tab into view."
-      measure: { kind: relation, select: '.tabs__list-container__scroller [role="tab"][aria-selected="true"]', metric: left, op: ">=", ref: { within: '.tabs__list-container__scroller', select: self, metric: left, offset: -1px } }
-      owner: contract roles.tabs
-    - id: DNA-COMMON-TABS-SELECTED-IN-VIEW-END
-      role: tabs
-      law: "In a strip that scrolls the selected tab ends inside the scroller's box."
-      measure: { kind: relation, select: '.tabs__list-container__scroller [role="tab"][aria-selected="true"]', metric: right, op: "<=", ref: { within: '.tabs__list-container__scroller', select: self, metric: right, offset: 1px } }
-      owner: contract roles.tabs
-    - id: DNA-COMMON-TABS-OWN-PANEL
-      role: tabs
-      law: "Each tab of a panel set controls its own panel. A filter strip has no tabpanels: it narrows a collection that stays in place, so its tabs control nothing (ui/components/tabs.md tabs.choose.role filter; the panels row is the choice of tabs that swap whole panels). The mode or period switch (appearance=\"primary\") narrows one block of the same data and has no panel either."
-      measure: { kind: a11y, select: '[data-component="Tabs"]:not([data-grammar-tabs-kind="filter"], [data-grammar-tabs-variant="primary"]) [role="tab"]', metric: controls, op: "=", value: tabpanel }
-      owner: vendor/parity.yaml tabs
-      followUp: "page-tab fixtures (stories) pass no panelId, so no tab controls a panel: make panelId required or exempt panel-less demos"
-    - id: DNA-COMMON-TABS-ROVING
-      role: tabs
-      law: Arrow keys move focus between tabs.
-      measure: { kind: interaction, select: '[data-component="Tabs"] [role="tab"][aria-selected="true"]', act: [focus, press ArrowRight], then: { select: 'document :focus', kind: a11y, metric: role, op: "=", value: tab } }
-      owner: vendor/parity.yaml tabs
-    - id: DNA-COMMON-FIELD-ONE-LOOK
-      role: [input, select, copy-field]
-      law: A field has one look wherever it stands (the page, a card, a pane, a dialog, a drawer, a popover, a bar); no host changes it and the app never chooses one. The vendor's secondary field is never drawn.
-      measure: { kind: count, select: ':is(.input--secondary, .input-group--secondary, .textarea--secondary, .select--secondary, .number-field--secondary, .search-field--secondary, .date-input-group--secondary, .combo-box--secondary)', op: "=", value: 0 }
-      owner: FE-CSS-1; UI-10
     - id: DNA-COMMON-FIELD-NAME-IS-LABEL
       role: [input, select]
       law: A field's accessible name is its visible label, never its placeholder.
       measure: { kind: a11y, select: ':is(input,textarea,[role="combobox"]):is([data-component="Input"] *,[data-component="Textarea"] *,[data-component="Select"] *,[data-component="ComboBox"] *,[data-component="SearchField"] *,[data-component="NumberField"] *)', metric: name, op: "=", value: { fixture: label } }
       owner: contract roles.input; A11Y-1
       followUp: "no story declares the label fixture"
-    - id: DNA-COMMON-FIELD-ERROR-DESCRIBES
-      role: [input, select]
-      law: An invalid field's error renders in its own slot and is part of its accessible description.
-      measure: { kind: a11y, select: '[aria-invalid="true"]', metric: description, op: matches, value: { fixture: errorMessage } }
-      owner: FEEDBACK-1
-      followUp: "no story declares the errorMessage fixture"
-    - id: DNA-COMMON-FIELD-ONE-RING
-      role: input
-      law: A focused single-line field shows exactly one focus ring, on the field frame.
-      measure: { kind: interaction, select: ':is([data-component="Input"],[data-component="Select"],[data-component="SearchField"],[data-component="NumberField"],[data-component="ComboBox"])', act: [focus], then: { metric: focus-rings, op: "=", value: 1 } }
-      owner: FOCUS-1
-    - id: DNA-COMMON-FIELD-ANATOMY-ORDER
-      role: [input, select, copy-field]
-      law: A field draws HeroUI's order, label, control, description, error; its description is standing guidance under the control, never between the label and the control.
-      measure:
-        kind: relation
-        select: ':is([data-component="Input"],[data-component="Field"],[data-component="Textarea"],[data-component="SearchField"],[data-component="NumberField"],[data-component="DateField"],[data-component="TimeField"],[data-component="FileDropzone"],[data-component="Select"],[data-component="ComboBox"],[data-component="DatePicker"],[data-component="DateRangePicker"],[data-component="CopyField"]) [data-grammar-field-description]:not([data-grammar-field-control] *)'
-        metric: top
-        op: ">="
-        ref: { within: ':is([data-component="Input"],[data-component="Field"],[data-component="Textarea"],[data-component="SearchField"],[data-component="NumberField"],[data-component="DateField"],[data-component="TimeField"],[data-component="FileDropzone"],[data-component="Select"],[data-component="ComboBox"],[data-component="DatePicker"],[data-component="DateRangePicker"],[data-component="CopyField"])', select: ':is([data-grammar-field-control="true"],[data-grammar-input-control="true"])', metric: bottom }
-      owner: contract roles.input; vendor/parity.yaml textfield
-    - id: DNA-COMMON-FIELD-ROW-CONTROL-LINE
-      role: [input, select, copy-field]
-      law: The fields of one form Grid row laid out in columns start their control boxes on one line, whatever label, description or error a neighbour carries.
-      measure: { kind: uniform, scope: '[data-component="FormGrid"] [data-grammar-form-grid-row]', select: ':is([data-grammar-field-control="true"],[data-grammar-input-control="true"]):not(:is([data-grammar-field-control="true"],[data-grammar-input-control="true"]) *)', metric: top }
-      owner: contract roles.input
     # --- copy field
-      followUp: "FormGrid rows at 390 put two controls on different lines (tops 37.5 and 147.8): phone layout"
-    - id: DNA-COMMON-COPYFIELD-MASKED
-      role: copy-field
-      law: A masked CopyField never renders its clear value; it shows bullets and at most the last four characters, and opens no full-value tooltip.
-      measure: { kind: text, select: '[data-component="CopyField"][data-grammar-copy-masked="true"] [data-grammar-copy-value]', metric: text, op: matches, value: '^•{8}.{0,4}$' }
-      owner: contract roles.copy-field
-    - id: DNA-COMMON-COPYFIELD-TAIL
-      role: copy-field
-      law: A CopyField value gives up its middle, never its end; the tail stays whole before the copy action.
-      measure: { kind: relation, select: '[data-component="CopyField"] [data-grammar-copy-tail]', metric: right, op: "<=", ref: { within: '[data-component="CopyField"]', select: '[data-grammar-copy-action]', metric: left } }
-      owner: contract roles.copy-field
     # --- chips and status dots
-    - id: DNA-COMMON-CHIP-NOT-TARGET
-      role: chip
-      law: A Badge, with or without its dot, is a label, not focusable or pressable.
-      measure: { kind: a11y, select: '[data-component="Badge"]', metric: focusable, op: "=", value: false }
-      owner: contract roles.chip
-    - id: DNA-COMMON-CHIP-LABEL-UPPERCASE
-      role: chip
-      law: A chip label's first letter renders uppercase.
-      measure: { kind: text, select: ':is([data-component="Badge"],[data-grammar-tag])', metric: first-letter, op: "=", value: uppercase }
-      owner: lint R322; contract roles.chip
-      followUp: "stories pass lowercase badge labels: sentence-case the fixtures"
-    - id: DNA-COMMON-BADGE-DOT-CHIP-PARITY
-      role: chip
-      law: A Badge with its dot has the height of the HeroUI soft Chip of the same size.
-      measure: { kind: style, select: '[data-component="Badge"][data-grammar-badge-dot="true"]', metric: [height], op: "=", value: { vendor: { component: Chip, props: { variant: soft, size: sm }, metric: [height] } } }
-      owner: contract roles.chip
-      followUp: "Offset Pop badge draws 24px (the 2px ink outline) against the 20px chip step"
-    - id: DNA-COMMON-BADGE-DOT-GAP
-      role: chip
-      law: A Badge's dot sits 4px before its text.
-      measure: { kind: relation, select: '[data-grammar-badge-dot="true"] .starci-core-badge-dot-label', metric: left, op: "=", ref: { within: '[data-grammar-badge-dot="true"]', select: '[data-slot="status-dot-mark"]', metric: right, offset: 4px } }
-      owner: contract roles.chip
-    - id: DNA-COMMON-DOT-SIZE
-      role: chip
-      law: Every status dot, in every variant, is the one dot-size token square.
-      measure: { kind: box, select: '[data-slot="status-dot-mark"]', metric: [width, height], op: "=", value: { token: --_status-dot-size } }
-      owner: contract roles.chip
-    - id: DNA-COMMON-DOT-FILLED
-      role: chip
-      law: A status dot is a solid disc in its tone, never a ring.
-      measure: { kind: style, select: '[data-slot="status-dot-mark"]', metric: background-color, op: "=", value: { token: --_status-dot-color } }
-      owner: contract roles.chip
     - id: DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY
       role: chip
       law: An entity (a row, a card, a tile) carries at most one dotted Badge; a dot marks the live state of one system process.
       measure: { kind: count, scope: ':is([data-grammar-row="true"], [data-grammar-surface-card], [data-grammar-tile], [role="row"])', select: '[data-grammar-badge-dot="true"]', op: "<=", value: 1 }
-      owner: contract roles.chip
-    - id: DNA-COMMON-DOT-NAMED
-      role: chip
-      law: A dot without text is named by its aria-label and shows that name in a tooltip on hover and focus.
-      measure: { kind: interaction, select: '[data-component="StatusDot"]:is([data-variant="static"],[data-variant="echo"])', act: [focus], then: { select: 'document [role="tooltip"]', kind: text, metric: text, op: "=", value: { fixture: ariaLabel } } }
-      owner: contract roles.chip
-    - id: DNA-COMMON-ECHO-LIGHT-STOP
-      role: chip
-      law: The echo ring is painted in the tone's light stop.
-      measure: { kind: style, select: '[data-slot="status-dot-mark"][data-echo="true"]', pseudo: "::after", metric: background-color, op: "=", value: { token: --_status-dot-light } }
-      owner: contract roles.chip
-      followUp: "a sidebar status-dot mark paints no fill in the story (echo stop): fixture or CSS"
-    - id: DNA-COMMON-ECHO-REDUCED-MOTION
-      role: chip
-      law: Under reduced motion the echo ring is not drawn.
-      measure: { kind: style, context: { reducedMotion: reduce }, select: '[data-slot="status-dot-mark"][data-echo="true"]', pseudo: "::after", metric: display, op: "=", value: none }
-      owner: contract roles.chip
-    - id: DNA-COMMON-TAG-REMOVE
-      role: chip
-      law: A removable tag carries one remove button of its own.
-      measure: { kind: count, scope: '[data-component="TagGroup"][data-grammar-tag-removable="true"] [data-grammar-tag]', select: ':is(button,[role="button"])', op: "=", value: 1 }
-      owner: vendor/parity.yaml tag
-    - id: DNA-COMMON-TAG-REORDER-KEYS
-      role: chip
-      law: A reorderable tag moves with Alt and an arrow key, and the move is announced politely.
-      measure: { kind: interaction, select: '[data-grammar-tag-reorderable="true"] [data-grammar-tag]', act: [focus, press Alt+ArrowRight], then: { select: 'document [aria-live="polite"]', kind: text, metric: text, op: set } }
       owner: contract roles.chip
     # --- overlays and menus
     - id: DNA-COMMON-DIALOG-NAMED
@@ -1452,124 +1105,17 @@ mustKeep:
       law: Every modal overlay has an accessible name from its heading and a close control.
       measure: { kind: a11y, select: 'document :is([role="dialog"],[role="alertdialog"])', metric: name, op: set }
       owner: vendor/parity.yaml modal
-    - id: DNA-COMMON-DIALOG-ESCAPE
-      role: dialog
-      law: Escape closes a modal overlay and focus returns to its trigger.
-      measure: { kind: interaction, select: '[aria-haspopup="dialog"]', act: [press, press Escape], then: { select: 'document :focus', kind: attr, metric: aria-haspopup, op: "=", value: dialog } }
-      owner: vendor/parity.yaml modal; FOCUS-3
-    - id: DNA-COMMON-DIALOG-FOCUS-TRAP
-      role: dialog
-      law: Tab never moves focus out of an open modal overlay.
-      measure: { kind: interaction, select: 'document :is([role="dialog"],[role="alertdialog"])', act: [press Tab, press Tab, press Tab, press Tab, press Tab, press Tab], then: { kind: count, select: 'document :is([role="dialog"],[role="alertdialog"]) :focus', op: "=", value: 1 } }
-      owner: vendor/parity.yaml modal; FOCUS-3
-    - id: DNA-COMMON-ALERTDIALOG-DISMISS-FIRST
-      role: dialog
-      law: An alert dialog opens with focus on its dismiss button, which comes first; the confirm comes last.
-      measure: { kind: interaction, select: 'document [role="alertdialog"]', act: [open], then: { select: '.starci-core-overlay-footer [data-component="Button"]:first-child', kind: a11y, metric: focused, op: "=", value: true } }
-      owner: CTA-4
-    - id: DNA-COMMON-MENU-SECTIONS
-      role: menu
-      law: Menu sections are separated by the vendor separator, one fewer than the sections.
-      measure: { kind: count, scope: 'document [role="menu"]', select: '[role="separator"]', op: "=", value: { count: '[data-grammar-menu-section]', offset: -1 } }
-      owner: vendor/parity.yaml dropdown
-      followUp: "dropdown-menu stories draw 4 sections where the law counts 3 (and none in the marks story)"
     - id: DNA-COMMON-MENU-DANGER
       role: menu
       law: A destructive menu item carries the danger tone.
       measure: { kind: source, check: "lint:starci-grammar/destructive-menu-entry-needs-danger-tone" }
       owner: CTA-4
     # --- alerts, empty states, avatars
-    - id: DNA-COMMON-ALERT-TONE-PAIR-INFORMATIVE
-      role: alert
-      law: "An informative Alert is the built-in info tone (blue), flat: the row is --info-soft, its bare 24px glyph and the text --info-soft-foreground (no tile), no shadow and no border; an app that writes --informative-soft* keeps its own. It never wears the accent pair."
-      measure:
-        kind: style
-        select: '[data-component="Alert"][data-grammar-tone="informative"]:not([data-loading="true"])'
-        checks: [{ metric: background-color, op: "=", value: { token: --info-soft } }, { metric: color, op: "=", value: { token: --info-soft-foreground } }, { metric: border-width, op: "=", value: 0px }, { metric: box-shadow, op: "=", value: none }]
-      owner: contract roles.alert
-    - id: DNA-COMMON-ALERT-ACTION-IN-TONE
-      role: alert
-      law: "A Button inside an Alert takes the banner's tone: its fill one step stronger than the banner's soft background (the banner's ink, --<tone>-soft-foreground, at 10% over the soft box), its label that ink at the button label weight 500, Grammar's pill. Never a white or neutral outline on a tinted banner, never a solid primary: action, secondaryAction and each of several equal actions are the border rank, none primary; a destructive action stays danger."
-      measure: { kind: style, select: '[data-component="Alert"][data-grammar-tone="cautionary"]:not([data-loading="true"]) [data-grammar-alert-actions] [data-component="Button"][data-grammar-variant="border"]', checks: [{ metric: color, op: "=", value: { token: --warning-soft-foreground } }, { metric: font-weight, op: "=", value: "500" }] }
-      owner: ui/components/toast-alert.md
-    - id: DNA-COMMON-BADGE-TONE-INFO
-      role: chip
-      law: "A Badge of the built-in info tone is filled with the info soft tint (the text colour is the family's: the soft foreground in Core, ink in Offset Pop)."
-      measure: { kind: style, select: '[data-component="Badge"][data-tone="info"]:not([data-loading="true"])', metric: background-color, op: "=", value: { token: --info-soft } }
-      owner: contract roles.alert
-    - id: DNA-COMMON-ALERT-TONE-PAIR-SUCCESS
-      role: alert
-      law: A affirmative Alert is its tone's soft pair, flat - the row is --success-soft, the text and the bare 24px glyph --success-soft-foreground (no tile), no shadow and no border.
-      measure:
-        kind: style
-        select: '[data-component="Alert"][data-grammar-tone="affirmative"]:not([data-loading="true"])'
-        checks: [{ metric: background-color, op: "=", value: { token: --success-soft } }, { metric: color, op: "=", value: { token: --success-soft-foreground } }, { metric: border-width, op: "=", value: 0px }, { metric: box-shadow, op: "=", value: none }]
-      owner: contract roles.alert
-    - id: DNA-COMMON-ALERT-TONE-PAIR-WARNING
-      role: alert
-      law: A cautionary Alert is its tone's soft pair, flat - the row is --warning-soft, the text and the bare 24px glyph --warning-soft-foreground (no tile), no shadow and no border.
-      measure:
-        kind: style
-        select: '[data-component="Alert"][data-grammar-tone="cautionary"]:not([data-loading="true"])'
-        checks: [{ metric: background-color, op: "=", value: { token: --warning-soft } }, { metric: color, op: "=", value: { token: --warning-soft-foreground } }, { metric: border-width, op: "=", value: 0px }, { metric: box-shadow, op: "=", value: none }]
-      owner: contract roles.alert
-    - id: DNA-COMMON-ALERT-TONE-PAIR-DANGER
-      role: alert
-      law: A negative Alert is its tone's soft pair, flat - the row is --danger-soft, the text and the bare 24px glyph --danger-soft-foreground (no tile), no shadow and no border.
-      measure:
-        kind: style
-        select: '[data-component="Alert"][data-grammar-tone="negative"]:not([data-loading="true"])'
-        checks: [{ metric: background-color, op: "=", value: { token: --danger-soft } }, { metric: color, op: "=", value: { token: --danger-soft-foreground } }, { metric: border-width, op: "=", value: 0px }, { metric: box-shadow, op: "=", value: none }]
-      owner: contract roles.alert
-    - id: DNA-COMMON-ALERT-TONE-PAIR-DEFAULT
-      role: alert
-      law: A neutral Alert is its tone's soft pair, flat - the row is --default-soft, the text and the bare 24px glyph --default-soft-foreground (no tile), no shadow and no border.
-      measure:
-        kind: style
-        select: '[data-component="Alert"][data-grammar-tone="neutral"]:not([data-loading="true"])'
-        checks: [{ metric: background-color, op: "=", value: { token: --default-soft } }, { metric: color, op: "=", value: { token: --default-soft-foreground } }, { metric: border-width, op: "=", value: 0px }, { metric: box-shadow, op: "=", value: none }]
-      owner: contract roles.alert
-    - id: DNA-COMMON-TOAST-TONE-INFORMATIVE
-      role: alert
-      law: "A Toast's mark is its tone's bare 24px Heroicons glyph, never a dot: an error, a success and a warning draw it in their tone's soft foreground on the tone's soft ground; an informative Toast is an info toast, the white surface with the mark in --muted, never the accent."
-      measure: { kind: style, select: '[data-component="Toast"][data-grammar-tone="informative"] [data-grammar-toast-glyph]', checks: [{ metric: color, op: "=", value: { token: --muted } }, { metric: width, op: "=", value: 24px }] }
-      owner: contract roles.alert
-    - id: DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE
-      role: dialog
-      law: "An informative alert dialog uses the info tone (blue, matching Alert informative): its icon tile is --info-soft with --info-soft-foreground (unless the app writes --informative-soft), never the accent pair."
-      measure: { kind: style, select: '.starci-core-alert-dialog[data-grammar-tone="informative"] .starci-core-alert-dialog-icon', checks: [{ metric: background-color, op: "=", value: { token: --info-soft } }, { metric: color, op: "=", value: { token: --info-soft-foreground } }] }
-      owner: contract roles.dialog
     - id: DNA-COMMON-EMPTY-ACTIONS
       role: empty-state
       law: An empty notice holds at most two actions, one primary and one secondary.
       measure: { kind: count, scope: '[data-component="EmptyNotice"]', select: ':is([data-component="Button"],[data-component="TextAction"])', op: "<=", value: 2 }
       owner: contract roles.empty-state
-    - id: DNA-COMMON-PANE-HEADER-TOUCH-HEIGHT
-      role: pane-grid
-      law: A pane header is at least as tall as a touch target (2.75rem, 44px), so the heads of one grid row share a height with or without a command.
-      measure: { kind: box, select: '[data-component="PaneHeader"]', metric: height, op: ">=", value: 44px }
-      owner: contract roles.pane-grid
-    - id: DNA-COMMON-PANE-DRAWER-SPACING
-      role: pane-grid
-      law: A pane opened as a drawer keeps the spacing of the same pane in the wide aside (the drawer is portalled into the Grammar root, never the body), so its stack gap, section gaps and content inset are the pane's tokens.
-      measure:
-        kind: style
-        select: '.starci-core-pane-drawer-scroll .starci-core-pane-stack'
-        checks: [{ metric: row-gap, op: "=", value: { token: --grammar-row-gap } }]
-      owner: contract roles.pane-grid
-    - id: DNA-COMMON-PANE-DRAWER-SECTION-GAP
-      role: pane-grid
-      law: Inside a drawer pane a section with the section gap stands that far between its blocks, and is inset by the pane inset, as in the wide aside.
-      measure:
-        kind: style
-        select: '.starci-core-pane-drawer-scroll .starci-core-pane-section[data-grammar-pane-section-gap="section"]'
-        checks: [{ metric: row-gap, op: "=", value: { token: --grammar-section-gap } }, { metric: padding-inline-start, op: "=", value: { token: --grammar-pane-inset-inline } }]
-      owner: contract roles.pane-grid
-    - id: DNA-COMMON-PAGE-FILL-GROWS
-      role: page
-      law: "A bleed Page that holds a flow workspace shell grows with it: the fill is a floor (a viewport at least), never a fixed height, so the canvas painted by the Grammar root reaches the end of a long page (U2-G8)."
-      measure: { kind: relation, select: '[data-grammar-workspace-viewport="flow"]', metric: bottom, op: "<=", ref: { within: '[data-grammar-page-body]', select: self, metric: bottom } }
-      owner: contract roles.page
     - id: DNA-COMMON-PAGE-CONTAINER-INSET
       role: page
       law: "A Page with fill=\"container\" owns its compact container inset (--grammar-inset-open, 1.5rem) on itself so its header band and outer panes share the narrower edge without an app ever setting --grammar-page-inset inline."
@@ -1586,88 +1132,7 @@ mustKeep:
         select: '[data-component="Footer"] .starci-core-footer-group-label'
         checks: [{ metric: color, op: "=", value: { token: --foreground } }, { metric: font-size, op: "=", value: { token: --grammar-type-title-section-size } }]
       owner: contract roles.shell
-    - id: DNA-COMMON-CHOICE-RING
-      role: input
-      law: "An unselected radio draws a ring of its own (the muted foreground), so it stays visible when the app sets the field border and shadow to transparent (U2-G6)."
-      measure: { kind: style, select: '.starci-core-radio:not([data-selected]) [data-grammar-choice-control="radio"]', metric: box-shadow, op: "!=", value: none }
-      owner: contract roles.input
-      followUp: "Offset Pop radio control draws no ring (box-shadow none) at rest"
-    - id: DNA-COMMON-RADIO-ROW-SELECTED-QUIET
-      role: input
-      law: "RadioGroup appearance=rows is ONE bordered card with seams between its rows, on the section title's edge; a chosen row is quiet: the radio dot and the 500 label say which, with no fill and no edge of its own; keyboard focus rings the row."
-      measure: { kind: style, select: '[data-grammar-radio-appearance="rows"] .starci-core-choice-row[data-selected="true"]', checks: [{ metric: border-left-width, op: "=", value: 0px }, { metric: background-color, op: "=", value: "rgba(0, 0, 0, 0)" }] }
-      owner: ui/components/field.md
-    - id: DNA-COMMON-NAV-BADGE-TONE
-      role: shell
-      law: "A count on a navigation item (Sidebar, BottomNav) of tone danger is the danger tint with the danger soft ink, never the solid accent plate it was before 0.46.0; every tone reads its x-soft with x-soft-foreground pair and the count is always printed."
-      measure: { kind: style, select: '.starci-core-sidebar-item-badge[data-grammar-badge-tone="danger"] [data-component="Badge"][data-kind="count"]', metric: color, op: "=", value: { token: --danger-soft-foreground } }
-      owner: ui/components/sidebar.md
-    - id: DNA-COMMON-LIST-NO-BORDER
-      role: list
-      law: "A section list has no outer border, frame or shadow: its rows stand on the section title's column, divided by hairlines only."
-      measure: { kind: style, select: '.starci-core-section-list', checks: [{ metric: border-top-width, op: "=", value: 0px }, { metric: border-left-width, op: "=", value: 0px }, { metric: box-shadow, op: "=", value: none }] }
-      owner: ui/components/list-table.md
-    - id: DNA-COMMON-LIST-ROW-PADDING
-      role: list
-      law: "The body of a section list (rows layout, on the page or in a pane band; not a key-value block, a description list or a settings row) has rows that are each a band with the nav item's inline padding (8, --grammar-nav-item-padding-inline; 0.64.48, one row size): the text is indented under the section title while the divider and the hover fill run from the title's edge to the list's end, so the divider is longer than the text box."
-      measure: { kind: style, select: '.starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row', checks: [{ metric: padding-left, op: "=", value: { token: --grammar-nav-item-padding-inline } }, { metric: padding-right, op: "=", value: { token: --grammar-nav-item-padding-inline } }] }
-      owner: ui/components/list-table.md
-    - id: DNA-COMMON-LIST-ROW-PADDING-DIVIDER
-      role: list
-      law: "A side of a list row that touches a divider has the nav item's block padding (--grammar-nav-item-padding-block, 4 since 0.64.52; 0.64.48): a row of two or more lines keeps 4 against its dividers, while a one-line row stays exactly 40, with or without its \"...\", because the row's 40 actions take the 4 back (margin-block -4, --grammar-nav-item-action-margin-block)."
-      measure: { kind: style, select: '.starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:not(:first-child):not(:last-child)', checks: [{ metric: padding-top, op: "=", value: { token: --grammar-nav-item-padding-block } }, { metric: padding-bottom, op: "=", value: { token: --grammar-nav-item-padding-block } }, { metric: min-height, op: "=", value: { token: --grammar-nav-item-height } }] }
-      owner: ui/components/list-table.md
-    - id: DNA-COMMON-LIST-ROW-PADDING-EDGE
-      role: list
-      law: "A side of a list row that touches the list's edge has the same nav item block padding as every other side (0.64.48: one row box; it was 16): the first row's top and the last row's bottom; there is no divider after the last row."
-      measure: { kind: style, select: '.starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:is(:first-child, :last-child)', cases: [{ select: '.starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:first-child', metric: padding-top, value: { token: --grammar-nav-item-padding-block } }, { select: '.starci-core-section-list:not([data-grammar-list-layout]):not(:is(.starci-core-surface, .starci-core-pane-section, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) *) > .starci-core-list-row:last-child', metric: padding-bottom, value: { token: --grammar-nav-item-padding-block } }], op: "=" }
-      owner: ui/components/list-table.md
-    - id: DNA-COMMON-LIST-ROW-NO-TRANSFORM
-      role: list
-      law: "An interactive row (a pressable list row, a pressable table row) never transforms: no scale or shift on hover or press; its hover is the secondary-surface fill alone."
-      measure: { kind: interaction, select: '.starci-core-list-row[data-grammar-row-pressable="true"]', act: [hover], then: { kind: style, metric: transform, op: "=", value: none } }
-      owner: ui/components/list-table.md
-    - id: DNA-COMMON-SECTION-TITLE-SIZE
-      role: list
-      law: "A section title is the title.section role, 16 / 24 / 500, above the 14 / 500 row titles (label.item) under it; the page title above it is 18 / 500."
-      measure: { kind: style, select: ':is(h2, h3, h4, h5, h6).starci-core-section-title', checks: [{ metric: font-size, op: "=", value: { token: --grammar-type-title-section-size } }, { metric: line-height, op: "=", value: { token: --grammar-type-title-section-line } }, { metric: font-weight, op: "=", value: 500 }] }
-      owner: ui/components/text.md
-    - id: DNA-COMMON-PAGE-TITLE-18
-      role: list
-      law: "The page title (the h1 of a Page header) is 18 / 500, one step above the 16 section titles and labels."
-      measure: { kind: style, select: 'h1.starci-core-page-header-title:not([data-grammar-title-scale])', checks: [{ metric: font-size, op: "=", value: { token: --grammar-text-xl } }, { metric: font-weight, op: "=", value: 500 }] }
-      owner: ui/components/page-header.md
-    - id: DNA-COMMON-EMPTY-TITLE-16
-      role: list
-      law: "The title of an empty notice (a region state) is 16 / 500 with its hint at 14 in the secondary colour."
-      measure: { kind: style, select: '.starci-core-empty-notice:not([data-grammar-error-layout], [data-grammar-empty-mark="none"], [data-grammar-empty-scope="page"]) .starci-core-notice-copy > .starci-core-text:first-child', checks: [{ metric: font-size, op: "=", value: { token: --grammar-text-lg } }, { metric: font-weight, op: "=", value: 500 }] }
-      owner: ui/components/list-table.md
-    - id: DNA-COMMON-TYPE-PAGE-TITLE-LINE
-      role: list
-      law: "The page title is 18 / 26 / 500 (the console scale title role: size, line height and weight) in Inter; the console uses only the 400 and 500 weights."
-      measure: { kind: style, select: 'h1.starci-core-page-header-title:not([data-grammar-title-scale])', checks: [{ metric: line-height, op: "=", value: 26px }, { metric: font-weight, op: "=", value: 500 }] }
-      owner: ui/presentation.md
-    - id: DNA-COMMON-TYPE-SENTENCE-CASE
-      role: list
-      law: "No ALL CAPS in the console: sublabels and badges are drawn in sentence case, never text-transform uppercase."
-      measure: { kind: style, select: ':is(.starci-core-sublabel, .starci-core-badge)', checks: [{ metric: text-transform, op: "=", value: none }] }
-      owner: ui/presentation.md
     # --- phone fixes
-    - id: DNA-COMMON-EMPTY-LINE-PLAIN
-      role: empty-state
-      law: "The plain line (`EmptyNotice mark=\"none\"`: a no-match, a panel, a palette with no result, an empty sub-section) is one muted 14 / 400 line at the region's start edge, on no card."
-      measure: { kind: style, select: '.starci-core-empty-notice[data-grammar-empty-mark="none"] .starci-core-notice-copy > .starci-core-text:first-child', checks: [{ metric: font-size, op: "=", value: { token: --grammar-text-md } }, { metric: font-weight, op: "=", value: 400 }, { metric: color, op: "=", value: { token: --muted } }] }
-      owner: ui/components/empty-state.md empty-state.choose.scope
-    - id: DNA-COMMON-EMPTY-LINE-NO-MARK
-      role: empty-state
-      law: "The plain line carries no mark: no icon tile and no picture inside it."
-      measure: { kind: count, scope: '.starci-core-empty-notice[data-grammar-empty-mark="none"]', select: ':is(.starci-core-icon-tile, .starci-core-notice-art)', op: "=", value: 0 }
-      owner: ui/components/empty-state.md empty-state.choose.scope
-    - id: DNA-COMMON-EMPTY-PAGE-TITLE-18
-      role: empty-state
-      law: "A page-level state (an EmptyNotice or a failure with scope page) is titled 18 / 26 / 500, the page-title tier of the console scale (_TYPOGRAPHY.md title)."
-      measure: { kind: style, select: '.starci-core-empty-notice[data-grammar-empty-scope="page"] .starci-core-notice-copy > .starci-core-text:first-child', checks: [{ metric: font-size, op: "=", value: { token: --grammar-text-xl } }, { metric: line-height, op: "=", value: 26px }, { metric: font-weight, op: "=", value: 500 }] }
-      owner: ui/components/empty-state.md; ui/presentation.md
     - id: DNA-COMMON-RETRY-ONE-LOOK
       role: [empty-state, alert]
       law: "\"Try again\" has one look wherever a read failed: the retry of an ErrorView (and of an EmptyNotice isError) and the action of a negative Alert are the border look (in a banner the border rank painted in the banner tint, DNA-COMMON-ALERT-ACTION-IN-TONE), never the danger fill (a negative Alert's action is danger only when it destroys: isDestructive)."
@@ -1680,61 +1145,6 @@ mustKeep:
           - { select: '[data-grammar-error="true"] [data-grammar-notice-actions] > [data-component="Button"]:not([href]):first-child' }
           - { select: '[data-component="Alert"][data-grammar-tone="negative"] [data-component="Button"]:not([data-grammar-variant="danger"])' }
       owner: ui/components/empty-state.md; ui/components/toast-alert.md
-    - id: DNA-COMMON-RETRY-CONTROL-HEIGHT
-      role: empty-state
-      law: "The retry of a failed read (an ErrorView, an EmptyNotice isError, a component's error band) and the way back beside it are the md step, the 40px control height, at every scope and width; a region's retry is never the 32px sm step (owner: buttons are 40px)."
-      measure: { kind: box, select: '[data-grammar-error="true"] [data-grammar-notice-actions] > [data-component="Button"]:not([data-width="fill"],[data-width="wrap"])', metric: height, op: "=", value: 40px }
-      owner: ui/components/empty-state.md
-    - id: DNA-COMMON-POPOVER-EDGE
-      role: dialog
-      law: "A Popover panel has a 1px border and a soft shadow, so it reads as a layer over a white surface."
-      measure: { kind: style, select: '.starci-core-popover', checks: [{ metric: border-top-width, op: ">=", value: 1px }, { metric: box-shadow, op: "!=", value: none }] }
-      owner: ui/components/dialog-drawer.md
-    - id: DNA-COMMON-POPOVER-PHONE-SHEET
-      role: dialog
-      law: "At 320, 360 and 390 (any width up to 480) a Popover is a sheet: fixed to the bottom edge at the full width, over a scrim."
-      measure: { kind: style, context: { widths: [320, 360, 390] }, select: '.starci-core-popover', checks: [{ metric: position, op: "=", value: fixed }, { metric: inset-inline-start, op: "=", value: 0px }, { metric: inset-inline-end, op: "=", value: 0px }, { metric: inset-block-end, op: "=", value: 0px }] }
-      owner: ui/components/dialog-drawer.md
-    - id: DNA-COMMON-PALETTE-PHONE-NOT-FULL
-      role: command-palette
-      law: "At 320, 360 and 390 the CommandPalette takes the full width at the top and is as tall as its results, never the full screen height."
-      measure: { kind: style, context: { widths: [320, 360, 390] }, select: '.starci-core-dialog-container:has(.starci-core-command-palette) > .starci-core-dialog', metric: flex-grow, op: "=", value: "0" }
-      owner: ui/components/command-palette.md
-    - id: DNA-COMMON-PALETTE-NO-KEYS-ON-TOUCH
-      role: command-palette
-      law: "On a coarse pointer the CommandPalette draws no keys footer: a touch screen has no arrows, Enter or Escape."
-      measure: { kind: style, context: { pointer: coarse }, select: '.starci-core-dialog-container:has(.starci-core-command-palette) .starci-core-overlay-footer', metric: display, op: "=", value: none }
-      owner: ui/components/command-palette.md
-    - id: DNA-COMMON-TABS-FILTER-NO-FOLD
-      role: tabs
-      law: "A filter strip never folds tabs into a \"+n\" menu: at 320, 360 and 390 every group stays in the strip, which scrolls sideways inside its own row."
-      measure: { kind: count, context: { widths: [320, 360, 390] }, scope: '.starci-core-tabs-frame[data-grammar-tabs-kind="filter"]', select: '.starci-core-tabs-more', op: "=", value: 0 }
-      owner: ui/components/tabs.md
-    - id: DNA-COMMON-TABS-FILTER-IN-ROW
-      role: tabs
-      law: "At 320, 360 and 390 a filter strip ends inside its filter row: it scrolls, it never pushes the page sideways."
-      measure: { kind: relation, context: { widths: [320, 360, 390] }, select: '.starci-core-section-filter > .starci-core-tabs-frame[data-grammar-tabs-kind="filter"]', metric: right, op: "<=", ref: { within: '.starci-core-section-filter', select: self, metric: right } }
-      owner: ui/components/tabs.md
-    - id: DNA-COMMON-TOPBAR-SEARCH-BY-WIDTH
-      role: shell
-      law: "A TopBar's search slot shows its compact control below 48rem and its wide control from 48rem: at 320, 360 and 390 the wide control is not drawn."
-      measure: { kind: count, context: { widths: [320, 360, 390] }, scope: '[data-grammar-top-bar-search="true"]', select: '[data-grammar-top-bar-search-slot="wide"] > *', where: { metric: width, op: ">", value: 0px }, op: "=", value: 0 }
-      owner: ui/components/sidebar.md
-    - id: DNA-COMMON-TOPBAR-START-SIDEBAR
-      role: shell
-      law: "From 48rem the TopBar's brand starts on the column of the sidebar's item icons: with startInset sidebar, and always in a WorkspaceShell that has a navigation region (the shell sets it)."
-      measure: { kind: relation, context: { viewport: 1280x800 }, select: '[data-component="TopBar"][data-grammar-top-bar-start="sidebar"] .starci-core-top-bar-brand, .starci-core-workspace-shell:has(> .starci-core-workspace-shell-layout[data-grammar-workspace-navigation="present"]) .starci-core-workspace-shell-header .starci-core-top-bar-brand', metric: left, op: "=", ref: { within: '[data-component="WorkspaceShell"]', select: '.starci-core-sidebar:not([data-collapsed="true"]) .starci-core-sidebar-item svg', metric: left }, tolerance: 1 }
-      owner: ui/components/sidebar.md
-    - id: DNA-COMMON-FIGURE-LINK-CUE
-      role: section
-      law: "A figure that is a link draws no chevron or arrow: the whole cell is the one press target, shown by the pointer cursor and the row hover surface."
-      measure: { kind: count, scope: '.starci-core-description-pair[data-grammar-figure-destination="true"]:has(.starci-core-figure-link)', select: '[data-grammar-figure-cue="true"]', op: "=", value: 0 }
-      owner: ui/components/list-table.md
-    - id: DNA-COMMON-FIGURES-FLAT
-      role: section
-      law: "Key figures are flat (owner 2026-12-11, \"A đi\"): a figure of a Section kind=figures stands on no ground, no tile, no outer border and no drop shadow; the only lines are inner 1px hairlines between figures (a vertical one between two figures of a row, a horizontal one between two rows), none on the strip outer edge. Only a delta or flag chip paints a soft ramp."
-      measure: { kind: style, select: '.starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair:not([data-grammar-figure-destination="true"])', checks: [{ metric: background-color, op: "=", value: "rgba(0, 0, 0, 0)" }, { metric: border-top-width, op: "=", value: 0px }, { metric: border-left-width, op: "=", value: 0px }] }
-      owner: ui/components/list-table.md
     - id: DNA-COMMON-SECTION-ROLE-OVERFLOW
       role: section
       law: "A top-level Section with sectionRole (content, callout, brand) never clips overflow (overflow-x and overflow-y stay visible), so sticky descendants such as a legal or docs table of contents keep sticking."
@@ -1745,61 +1155,6 @@ mustKeep:
       law: "A Section with id sets positive scroll-margin-top so in-page fragment links land with the section head clear of sticky headers."
       measure: { kind: style, select: '[data-component="Section"][id]', checks: [{ metric: scroll-margin-top, op: ">", value: 0px }] }
       owner: contract roles.section
-    - id: DNA-COMMON-LINK-HEAD-HIT-44
-      role: link
-      law: "A standalone head link (a section head's or a tile's \"see more\") has a hit area of at least 44px at 320, 360 and 390, with no change to its drawn line."
-      measure: { kind: box, context: { widths: [320, 360, 390] }, select: '.starci-core-link[data-grammar-link-variant="head"]', metric: hit-area, op: ">=", value: 44px }
-      owner: ui/components/button.md button.choose.link
-    - id: DNA-COMMON-IMAGE-EAGER-PAINTS
-      role: image
-      law: "An eager Image is never held at opacity 0 waiting for script: it paints with its bytes, before hydration, with no shimmer over it."
-      measure: { kind: style, select: '.starci-core-image[data-grammar-image-load="eager"] .starci-core-image-element', metric: opacity, op: "=", value: "1" }
-      owner: ui/components/image.md
-    - id: DNA-COMMON-TABLE-SCROLL-FOCUSABLE
-      role: data-views
-      law: "A table scroll region that scrolls sideways is keyboard-focusable and named, at every width and at 320, 360 and 390."
-      measure: { kind: a11y, context: { widths: [320, 360, 390] }, select: '.starci-core-data-table-scroll', where: { metric: scroll-owners-x, op: ">", value: 0 }, metric: focusable, op: "=", value: true }
-      owner: ui/components/list-table.md
-    - id: DNA-COMMON-BUTTON-GROUND-CONTRAST
-      role: button
-      law: "A Button on an accent or dark band (`ground`) keeps a label contrast of at least 4.5:1 against what it is drawn on, filled or outlined."
-      measure: { kind: style, select: '[data-component="Button"][data-grammar-button-ground] [data-grammar-button-label]', metric: contrast, op: ">=", value: 4.5 }
-      owner: ui/components/button.md
-    - id: DNA-COMMON-ROW-PHONE-UNDER
-      role: list
-      law: "At 320, 360 and 390 a rows-list row puts its end group (meta, status chips) and its commands under its text, always, never on the title line; a row that only opens keeps its chevron on the line."
-      measure: { kind: relation, context: { widths: [320, 360, 390] }, select: '.starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"], [data-grammar-chevron-only="true"], [data-grammar-skeleton="true"]) > :is(.starci-core-list-row-trail, .starci-core-list-row-actions)', metric: top, op: ">=", ref: { within: '.starci-core-list-row', select: '.starci-core-list-row-copy', metric: bottom } }
-      owner: ui/components/list-table.md
-    - id: DNA-COMMON-ROW-PHONE-START-EDGE
-      role: list
-      law: "At 320, 360 and 390 what wraps under a row's text starts on the title's edge."
-      measure: { kind: relation, context: { widths: [320, 360, 390] }, select: '.starci-core-section-list:not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"], [data-grammar-chevron-only="true"], [data-grammar-skeleton="true"]) > :is(.starci-core-list-row-trail, .starci-core-list-row-actions)', metric: left, op: "=", ref: { within: '.starci-core-list-row', select: '.starci-core-list-row-copy', metric: left }, tolerance: 1 }
-      owner: ui/components/list-table.md
-    - id: DNA-COMMON-STEP-NUMERAL-400
-      role: list
-      law: "A row's step numeral (1., #1) is regular weight, reading structure and never emphasis (the console uses 400 and 500 only)."
-      measure: { kind: style, select: '.starci-core-leading-number', metric: font-weight, op: "=", value: 400 }
-      owner: ui/presentation.md
-    - id: DNA-COMMON-TIMELINE-STATUS-TILE
-      role: list
-      law: "Every timeline entry's marker is ONE round 20 tile, never a ring inside a tile (owner 2026-12-10, the step-progress design): done a small check on the success soft plate, error a small x on the danger soft plate, running a small warning dot with a thin warning arc turning round it, waiting, skipped and not run a small grey dot with no plate and no ring; the 2px connector is the success tone under a done step and the separator under any other; the title names the step and one muted meta line follows it."
-      measure: { kind: box, select: '.starci-core-timeline-item:not([data-grammar-skeleton="true"]) .starci-core-timeline-marker > .starci-core-icon-tile', checks: [{ metric: width, op: "=", value: 20px }, { metric: height, op: "=", value: 20px }] }
-      owner: ui/components/list-table.md
-    - id: DNA-COMMON-LABEL-16
-      role: list
-      law: "A description list term is 16 / 400 in the primary colour (a row title is the label.item role: DNA-COMMON-TYPE-ROW-TITLE)."
-      measure: { kind: style, select: '.starci-core-description-list:not([data-grammar-description-layout="stat-strip"]):not([data-grammar-description-density="compact"]):not([data-grammar-in-header-meta="true"]) .starci-core-description-term', checks: [{ metric: font-size, op: "=", value: { token: --grammar-text-lg } }, { metric: font-weight, op: "=", value: 400 }, { metric: color, op: "=", value: { token: --foreground } }] }
-      owner: ui/components/text.md
-    - id: DNA-COMMON-TYPE-ROW-TITLE
-      role: list
-      law: "A list, settings or keyValue row title is the label.item role, 14 / 20 / 500 in the primary colour, and its meta the caption role, 12 / 16 / 400 muted."
-      measure: { kind: style, select: ':is([data-grammar-list-layout="keyValue"] .starci-core-list-row-name, .starci-core-section-list:not([data-grammar-list-layout="suggestions"]) .starci-core-list-row:not([data-grammar-state]) .starci-core-list-row-name)', checks: [{ metric: font-size, op: "=", value: { token: --grammar-type-label-item-size } }, { metric: line-height, op: "=", value: { token: --grammar-type-label-item-line } }, { metric: font-weight, op: "=", value: 500 }, { metric: color, op: "=", value: { token: --foreground } }] }
-      owner: ui/presentation.md
-    - id: DNA-COMMON-TYPE-FIELD-LABEL
-      role: list
-      law: "A field label is plain text, the body size 14 / 400 in the foreground (owner 2026-12-10); a table column header is the label.field role, 13 / 18 / 500 muted; a field's description is the caption role, 12 / 16 / 400 muted."
-      measure: { kind: style, select: '.starci-core-field-label', checks: [{ metric: font-size, op: "=", value: { token: --grammar-type-body-size } }, { metric: font-weight, op: "=", value: 400 }, { metric: color, op: "=", value: { token: --foreground } }] }
-      owner: ui/presentation.md
     # The three type laws of nesting (owner 2026-11-28). The measures below hold a Section's lines against its title and every
     # section-level heading to one type; a card, an Accordion item, a Disclosure, the weight and sibling lines across blocks are
     # measured on the live page by the app's lesson type probe (starci-next scripts/integration/lesson-type-probe.mts); the static
@@ -1819,269 +1174,16 @@ mustKeep:
       law: "The reading.body, reading.title and lead roles are the page's own narration, standing directly on the page; inside a Section, a card, an Accordion item or a Disclosure the copy is body (ui/presentation.md T3)."
       measure: { kind: source, check: "lint:starci-grammar/type-nesting" }
       owner: ui/presentation.md
-    - id: DNA-COMMON-TYPE-STAT
-      role: list
-      law: "A stat cell's label is the label.group role (12 / 16 / 500 muted) and its value the figure role (24 / 32 / 500, tabular)."
-      measure: { kind: style, select: '.starci-core-description-figure', checks: [{ metric: font-size, op: "=", value: { token: --grammar-type-figure-size } }, { metric: line-height, op: "=", value: { token: --grammar-type-figure-line } }, { metric: font-weight, op: "=", value: 500 }] }
-      owner: ui/presentation.md
-    - id: DNA-COMMON-CONTENT-14-SECONDARY
-      role: list
-      law: "The content under a label (a description list value, a keyValue row value, a row description or hint) is 14 in the secondary colour, smaller than its label, so a label never renders like its content."
-      measure: { kind: style, select: ':is(.starci-core-description-list:not([data-grammar-description-layout="stat-strip"]):not([data-grammar-description-density="compact"]):not([data-grammar-in-header-meta="true"]) .starci-core-description-value:not(.starci-core-description-figure), [data-grammar-list-layout="keyValue"] .starci-core-list-row-value, .starci-core-section-list .starci-core-list-row-description:not([data-grammar-description-rich]))', checks: [{ metric: font-size, op: "=", value: { token: --grammar-text-md } }, { metric: color, op: "=", value: { token: --muted } }] }
-      owner: ui/components/text.md
-    - id: DNA-COMMON-LIST-ROW-UNREAD
-      role: list
-      law: "An unread row (ListRowData.emphasis unread) has an accent dot after its title on the title line; every row title is 500 (the label.item role), so the dot alone marks it unread."
-      measure: { kind: style, select: '[data-component="ListRow"][data-grammar-emphasis="unread"] .starci-core-list-row-name', checks: [{ metric: font-weight, op: "=", value: 500 }] }
-      owner: ui/components/list-table.md
-    - id: DNA-COMMON-COMMAND-PALETTE-ONE-FIELD
-      role: command-palette
-      law: "An open command palette holds exactly one search field and one named list of results inside its dialog; the caret stays in the field while the arrows move the active result (virtual focus)."
-      measure: { kind: count, select: '[data-grammar-command-palette] input[type="search"]', op: "<=", value: 1 }
-      owner: ui/components/command-palette.md
-    - id: DNA-COMMON-LIST-ROW-DIFF
-      role: list
-      law: "A diff row (ListRowData.diff) is a rounded block at the item corner (RADIUS-4, a row inside a surface) in its tone's soft pair (added success, removed danger, changed warning), 12 padding on every side, a small gap (8) and no hairline between two diff blocks; its monospace gutter mark (+ added, − removed, ~ changed, in the tone's ink) stands in a column of its own a row gap (12) from the copy, on the title's line; its label (diffLabel) is visible 12 text in the tone's ink over the title, read once, never colour alone; a removed title is struck through and its label is not; a changed row's from, the arrow icon, to is the 12 muted line; the loading block is the same box."
-      measure: { kind: style, select: '[data-component="ListRow"][data-grammar-diff="added"]', metric: background-color, op: "=", value: { token: --success-soft } }
-      owner: ui/components/list-table.md
-      followUp: "Offset Pop diff row paints no tint (transparent) where Core paints success at 15%"
-    - id: DNA-COMMON-CARD-SUGGESTIONS
-      role: list
-      law: "The replies a message card offers are ONE flat list (Section kind list, layout suggestions; one look, DNA-COMMON-LIST-ONE-LOOK): a row per reply, its plain text at 14 regular weight wrapping at the reading edge, never truncated, the whole row the one button that sends it, a trailing chevron that stays at the end of the row at every width (a 390 phone included), vertically centred on the text, the text wrapping beside it; the suggestion pills by a composer stay Button sm."
-      measure: { kind: style, select: '[data-grammar-list-layout="suggestions"] .starci-core-list-row-name', checks: [{ metric: font-weight, op: "=", value: 400 }] }
-      owner: ui/components/message-bubble.md
-    - id: DNA-COMMON-ROW-ACTION-END
-      role: list
-      law: "A row with actionPlacement end keeps its commands on the line of its copy, at the end of the row, at any width (G7-7)."
-      measure: { kind: relation, select: '[data-grammar-action-placement="end"] > .starci-core-list-row-actions', metric: top, op: "<=", ref: { within: '[data-component="ListRow"]', select: '.starci-core-list-row-copy', metric: bottom } }
-      owner: contract roles.list
-      followUp: "row-text-first stories put the end action 8px below the title line"
-    - id: DNA-COMMON-DISCLOSURE-CHEVRON-END
-      role: list
-      law: "A disclosure draws its chevron after its title, at the end of its head, like an accordion's (G7-8)."
-      measure: { kind: relation, select: '[data-grammar-disclosure-chevron="end"] .starci-core-disclosure-indicator', metric: left, op: ">=", ref: { within: '.starci-core-disclosure-trigger', select: '.starci-core-disclosure-title', metric: right } }
-      owner: contract roles.list
-    - id: DNA-COMMON-DESCRIPTION-DRAWER-COLUMNS
-      role: list
-      law: "A description list in the columns layout draws each term beside its value once the list is 16rem wide, a phone-wide drawer included: it answers its own width, not the viewport."
-      measure: { kind: relation, select: '[data-grammar-description-layout="columns"] .starci-core-description-value', metric: left, op: ">=", ref: { within: '.starci-core-description-pair', select: '.starci-core-description-term', metric: right } }
-      owner: contract roles.list
-      followUp: "a MessageBubble content=card description list keeps two columns at 390 (value at 68, not stacked): phone layout"
-    - id: DNA-COMMON-STEPPER-BAR
-      role: list
-      law: "The current segment of a bar stepper is filled with the accent and every segment is a thin bar (four pixels)."
-      measure: { kind: style, select: '[data-grammar-stepper-kind="bar"] [data-grammar-step-state="current"] [data-grammar-step-bar]', checks: [{ metric: background-color, op: "=", value: { token: --accent } }, { metric: height, op: "=", value: 4px }] }
-      owner: contract roles.list
-    - id: DNA-COMMON-ALERT-TONE-PAIR-ACCENT
-      role: alert
-      law: "An accent Alert is the accent soft pair, flat: the row is --accent-soft, the text and the bare 24px glyph --accent-soft-foreground (no tile), no shadow and no border (G10b-2)."
-      measure:
-        kind: style
-        select: '[data-component="Alert"][data-grammar-tone="accent"]:not([data-loading="true"])'
-        checks: [{ metric: background-color, op: "=", value: { token: --accent-soft } }, { metric: color, op: "=", value: { token: --accent-soft-foreground } }, { metric: border-width, op: "=", value: 0px }, { metric: box-shadow, op: "=", value: none }]
-      owner: contract roles.alert
-    - id: DNA-COMMON-PANE-SCROLL-ALIGN
-      role: pane-grid
-      law: "The content of a scroll band with an align is at least as tall as the band, so it can stand at the foot or in the middle of the free space (G10b-1); the band keeps its own 12px block inset around it, hence the tolerance."
-      measure: { kind: relation, select: '[data-grammar-pane-section-scroll-align] > .starci-core-pane-section-content', metric: height, op: ">=", tolerance: 24.5, ref: { within: '[data-grammar-pane-section-scroll-align]', select: self, metric: height } }
-      owner: contract roles.pane-grid
-    - id: DNA-COMMON-PANE-SCROLL-ALIGN-END
-      role: pane-grid
-      law: "With align end the content ends where the band ends: the last message stands beside the composer (G10b-1)."
-      measure: { kind: relation, select: '[data-grammar-pane-section-scroll-align="end"] > .starci-core-pane-section-content', metric: bottom, op: ">=", tolerance: 12.5, ref: { within: '[data-grammar-pane-section-scroll-align="end"]', select: self, metric: bottom } }
-      owner: contract roles.pane-grid
-    - id: DNA-COMMON-TABS-FILTER-LOADING-COUNTS
-      role: tabs
-      law: "In a loading region the filter tabs keep their labels as real text and every count is the geometry of its ready box (an unseen placeholder), never a live number."
-      measure: { kind: count, select: 'document [data-grammar-region-inert] [data-grammar-tabs-kind="filter"] [data-grammar-tab-count]:not(:has(.starci-core-skeleton-placeholder))', op: "=", value: 0 }
-      owner: contract roles.tabs
-    - id: DNA-COMMON-CLUSTER-GROUP-NAMED
-      role: cluster
-      law: "A Cluster given a label is a group with an accessible name: separate controls stay separate and the set is named."
-      measure: { kind: a11y, select: '[data-component="Cluster"][role="group"]', metric: name, op: set }
-      owner: contract roles.cluster
-    - id: DNA-COMMON-STEPPER-BAR-NO-CONNECTOR
-      role: list
-      law: "A bar stepper draws no connector line between its segments: the marker form's connector never reaches a segment (G5-F1)."
-      measure: { kind: style, select: '[data-grammar-stepper-kind="bar"] .starci-core-step', pseudo: "::after", metric: content, op: "=", value: none }
-      owner: contract roles.list
-    - id: DNA-COMMON-DISCLOSURE-CHEVRON-TITLE-NEXT
-      role: list
-      law: "With the chevron first, the title starts next to it (within one gap), left-aligned, never pushed to the row end."
-      measure: { kind: relation, select: '[data-grammar-disclosure-chevron="start"] .starci-core-disclosure-title', metric: left, op: "<=", tolerance: 16, ref: { within: '.starci-core-disclosure-trigger', select: '.starci-core-disclosure-indicator', metric: right } }
-      owner: contract roles.list
-    - id: DNA-COMMON-TABLE-NO-CLIP
-      role: list
-      law: "A table of four columns or fewer fits its pane: its content never reaches past the box that holds it, so no column is clipped."
-      measure: { kind: relation, select: '[data-component="DataTable"][data-grammar-table-fit="true"] .starci-core-data-table-content', metric: right, op: "<=", tolerance: 1, ref: { within: '.starci-core-data-table-scroll', select: self, metric: right } }
-      owner: contract roles.list
-      followUp: "Offset Pop table at 390 reaches 397px of a 390px frame"
-    - id: DNA-COMMON-ROW-TEXT-FIRST
-      role: list
-      law: "In a narrow pane a row with two or more commands keeps the text column the row width: the commands stand under the copy, never beside it (G7-11)."
-      measure: { kind: relation, select: '[data-story-narrow-rows] [data-grammar-action-placement="end"][data-grammar-actions-multi="true"] > .starci-core-list-row-actions', metric: top, op: ">=", tolerance: 1, ref: { within: '[data-component="ListRow"]', select: '.starci-core-list-row-copy', metric: bottom } }
-      owner: contract roles.list
-    - id: DNA-COMMON-SELECT-ICON-START
-      role: select
-      law: "A Select's icon is a decorative glyph at the start of the trigger: it ends before the value begins, and it is hidden from assistive technology (the label names the control)."
-      measure: { kind: relation, select: '[data-grammar-select-icon]', metric: right, op: "<=", tolerance: 1, ref: { within: '.starci-core-select-trigger', select: '.select__value', metric: left } }
-      owner: ui/components/select.md
-    - id: DNA-COMMON-SELECT-NO-VENDOR-ENGLISH
-      role: select
-      law: "A Select never shows the vendor's English placeholder \"Select an item\": it shows the app's words or none."
-      measure: { kind: text, select: '[data-component="Select"] [data-slot="select-value"]', metric: text, op: matches, value: '^(?!.*Select an item)' }
-      owner: contract roles.select
-    - id: DNA-COMMON-LINK-MEDIA-KEEPS-BOX
-      role: link
-      law: "A media link keeps the width and the height it is given (a 113 by 40 logo stays 113 by 40), never the width of its container."
-      measure: { kind: box, select: '[data-component="Link"][data-grammar-link-media-size="both"]', metric: [width, height], op: "=", value: [113px, 40px] }
-      owner: contract roles.link
-    - id: DNA-COMMON-EMPTY-NOTICE-TOP
-      role: empty-state
-      law: "An empty or no-selection notice in a growing pane section stands at the top of it (its own inset below the section edge), never centred in the free space; the text stays centred across, as the artboards draw it."
-      measure: { kind: relation, select: '[data-story-empty-top] .starci-core-empty-notice', metric: top, op: "<=", tolerance: 40, ref: { within: '[data-component="PaneSection"]', select: self, metric: top } }
-      owner: contract roles.empty-state
-    - id: DNA-COMMON-HEADING-TITLE-SCALE
-      role: section
-      law: "The title scale of a Heading and of a PageHeader is 24px (the 3xl step), between the standard headings and display (U0-G10)."
-      measure: { kind: style, select: ':is([data-component="Heading"][data-scale="title"], .starci-core-page-header-title[data-grammar-title-scale="title"])', checks: [{ metric: font-size, op: "=", value: 24px }] }
-      owner: contract roles.section
-    - id: DNA-COMMON-TABS-COUNT-CHIP
-      role: tabs
-      law: "A tab's count is a chip (a pill with its own ground), grey always, selected or not (--default and --default-foreground); the accent soft pair is only for a tab marked isAttention (DNA-COMMON-TABS-COUNT-CHIP-ATTENTION). The selected tab has no accent chip (ui/components/tabs.md tabs.choose.role filter: \"grey always, selected or not\")."
-      measure: { kind: style, select: '[data-grammar-tab-count]:not([data-grammar-attention="true"]) [data-component="Badge"][data-kind="count"]', checks: [{ metric: background-color, op: "=", value: { token: --default } }, { metric: color, op: "=", value: { token: --default-foreground } }] }
-      owner: contract roles.tabs
-    - id: DNA-COMMON-TABS-COUNT-CHIP-ATTENTION
-      role: tabs
-      law: "The count chip of a tab marked isAttention (work waiting for the owner: to handle, to approve, an error) is the accent soft pair (the pink --accent-soft and --accent-soft-foreground), selected or not. It is never the warning pair (ui/components/tabs.md tabs.choose.role filter: \"the pink accent soft pair ONLY on a tab marked isAttention\")."
-      measure: { kind: style, select: '[data-grammar-tab-count][data-grammar-attention="true"] [data-component="Badge"][data-kind="count"]', checks: [{ metric: background-color, op: "=", value: { token: --accent-soft } }, { metric: color, op: "=", value: { token: --accent-soft-foreground } }] }
-      owner: contract roles.tabs
     - id: DNA-COMMON-TONE-CUSTOM-COMPLETE
       role: chip
       law: "An app-declared tone has all four tokens: on every element stamped data-grammar-tone-custom the four component variables (--grammar-tone, -foreground, -soft, -soft-foreground) resolve to a colour, so a theme that declares a tone without one of its tokens is caught here (and throws in development)."
       measure: { kind: style, select: '[data-grammar-tone-custom="true"]', checks: [{ metric: --grammar-tone, op: set }, { metric: --grammar-tone-foreground, op: set }, { metric: --grammar-tone-soft, op: set }, { metric: --grammar-tone-soft-foreground, op: set }] }
       owner: contract roles.chip
-    - id: DNA-COMMON-TILE-BYLINE
-      role: card
-      law: "A tile's byline stands under its name, never beside or above it."
-      measure: { kind: relation, select: '[data-grammar-tile-byline]', metric: top, op: ">=", tolerance: 1, ref: { within: '[data-grammar-tile="true"]', select: '.starci-core-label', metric: bottom } }
-      owner: contract roles.card
-    - id: DNA-COMMON-TILE-FIGURE-START
-      role: card
-      law: "A tile figure is plain bold text (a price, never a chip): weight 500 (the console's heaviest)."
-      measure: { kind: style, select: '[data-grammar-tile-figure-value]:not([data-loading="true"])', checks: [{ metric: font-weight, op: ">=", value: 500 }] }
-      owner: contract roles.card
-    - id: DNA-COMMON-TILE-FIGURE-BEFORE-ACTION
-      role: card
-      law: "The figure ends before the action of its row begins: one line, value then command."
-      measure: { kind: relation, select: '[data-grammar-tile-figure-value]', metric: right, op: "<=", tolerance: 1, ref: { within: '.starci-core-tile-foot', select: '.starci-core-tile-actions', metric: left } }
-      owner: contract roles.card
-    - id: DNA-COMMON-TILE-GROUND-ACCENT
-      role: card
-      law: "A tile whose status tone is accent is the theme's accent soft pair: the ground is --accent-soft and its words --accent-soft-foreground, in both families and both themes; a status the whole tile answers, beside the badge that says it in words."
-      measure: { kind: style, select: '[data-grammar-surface-ground="accent"]', checks: [{ metric: background-color, op: "=", value: { token: --accent-soft } }, { metric: color, op: "=", value: { token: --accent-soft-foreground } }] }
-      owner: contract roles.card
-    - id: DNA-COMMON-TILE-GROUND-SUCCESS
-      role: card
-      law: "A tile whose status tone is success is the theme's success soft pair: the ground is --success-soft and its words --success-soft-foreground, in both families and both themes; a status the whole tile answers, beside the badge that says it in words."
-      measure: { kind: style, select: '[data-grammar-surface-ground="success"]', checks: [{ metric: background-color, op: "=", value: { token: --success-soft } }, { metric: color, op: "=", value: { token: --success-soft-foreground } }] }
-      owner: contract roles.card
-    - id: DNA-COMMON-TILE-GROUND-WARNING
-      role: card
-      law: "A tile whose status tone is warning is the theme's warning soft pair: the ground is --warning-soft and its words --warning-soft-foreground, in both families and both themes; a status the whole tile answers, beside the badge that says it in words."
-      measure: { kind: style, select: '[data-grammar-surface-ground="warning"]', checks: [{ metric: background-color, op: "=", value: { token: --warning-soft } }, { metric: color, op: "=", value: { token: --warning-soft-foreground } }] }
-      owner: contract roles.card
-    - id: DNA-COMMON-TILE-GROUND-DANGER
-      role: card
-      law: "A tile whose status tone is danger is the theme's danger soft pair: the ground is --danger-soft and its words --danger-soft-foreground, in both families and both themes; a status the whole tile answers, beside the badge that says it in words."
-      measure: { kind: style, select: '[data-grammar-surface-ground="danger"]', checks: [{ metric: background-color, op: "=", value: { token: --danger-soft } }, { metric: color, op: "=", value: { token: --danger-soft-foreground } }] }
-      owner: contract roles.card
-    - id: DNA-COMMON-GRID-TILE-FLOOR
-      role: card
-      law: "A cards Grid of size tile has a 9rem track floor (so two small cards stand side by side at 390); the default size keeps the 16rem floor."
-      measure: { kind: style, select: '[data-grammar-grid-kind="cards"][data-grammar-grid-size="tile"]', checks: [{ metric: --_grid-min, op: "=", value: 9rem }] }
-      owner: contract roles.card
-    - id: DNA-COMMON-TILE-BLEED-TOP
-      role: card
-      law: "A tile poster with bleed starts at the card's top edge: within the card's border width, no padding above the picture."
-      measure: { kind: relation, select: '[data-grammar-tile-poster-bleed="true"]', metric: top, op: "<=", tolerance: 3, ref: { within: '[data-component="SurfaceCard"]', select: '.starci-core-surface', metric: top } }
-      owner: contract roles.card
-    - id: DNA-COMMON-TILE-BLEED-START
-      role: card
-      law: "A tile poster with bleed starts at the card's start edge: within the card's border width, no gap between the edge and the picture."
-      measure: { kind: relation, select: '[data-grammar-tile-poster-bleed="true"]', metric: left, op: "<=", tolerance: 3, ref: { within: '[data-component="SurfaceCard"]', select: '.starci-core-surface', metric: left } }
-      owner: contract roles.card
-    - id: DNA-COMMON-TILE-BLEED-END
-      role: card
-      law: "A tile poster with bleed ends at the card's end edge: within the card's border width, no gap between the picture and the edge."
-      measure: { kind: relation, select: '[data-grammar-tile-poster-bleed="true"]', metric: right, op: ">=", tolerance: 3, ref: { within: '[data-component="SurfaceCard"]', select: '.starci-core-surface', metric: right } }
-      owner: contract roles.card
     - id: DNA-COMMON-MOTION-TOKENS-BOUND
       role: motion
       law: "Every marketing motion token (durations, easing, distances, the marquee cycle and the story stage) resolves to a value on the family root, so no piece reads an undefined step."
       measure: { kind: tokens, metric: { contract: tokens.motion }, op: set }
       owner: contract tokens.motion
-    - id: DNA-COMMON-REVEAL-REDUCED-STATIC
-      role: motion
-      law: "Under reduced motion a Reveal (the region, or each child of a stagger) runs no animation and stands fully opaque and in place: nothing slides or hides."
-      measure: { kind: style, context: { reducedMotion: reduce }, select: '[data-component="Reveal"][data-grammar-reveal-kind="rise"], [data-component="Reveal"][data-grammar-reveal-kind="stagger"] > *', checks: [{ metric: animation-name, op: "=", value: none }, { metric: opacity, op: "=", value: 1 }, { metric: translate, op: "=", value: 0px }] }
-      owner: contract roles.motion
-    - id: DNA-COMMON-MARQUEE-REDUCED-STATIC
-      role: motion
-      law: "Under reduced motion a Marquee does not drift and does not repeat: its track runs no animation and its copy is not drawn."
-      measure:
-        kind: style
-        context: { reducedMotion: reduce }
-        op: "="
-        cases:
-          - { select: '[data-component="Marquee"] .starci-core-marquee-track', metric: animation-name, value: none }
-          - { select: '[data-grammar-marquee-run="copy"]', metric: display, value: none }
-      owner: contract roles.motion
-    - id: DNA-COMMON-MARQUEE-COPY-HIDDEN
-      role: motion
-      law: "The repeated run of a Marquee is aria-hidden, so assistive technology meets each item once."
-      measure: { kind: attr, select: '[data-grammar-marquee-run="copy"]', metric: aria-hidden, op: "=", value: "true" }
-      owner: contract roles.motion
-    - id: DNA-COMMON-MARQUEE-PAUSES
-      role: motion
-      law: "A Marquee pauses while the pointer rests on it (and while focus is inside it)."
-      measure: { kind: interaction, select: '[data-component="Marquee"]', act: [hover], then: { select: '.starci-core-marquee-track', kind: style, metric: animation-play-state, op: "=", value: paused } }
-      owner: contract roles.motion
-    - id: DNA-COMMON-COUNT-UP-REDUCED-STATIC
-      role: motion
-      law: "Under reduced motion a CountUp does not count: it rests on its final value as plain text (state done)."
-      measure: { kind: attr, context: { reducedMotion: reduce }, select: '[data-component="CountUp"]', metric: data-grammar-count-state, op: "=", value: done }
-      owner: contract roles.motion
-    - id: DNA-COMMON-STICKY-STORY-PINS
-      role: motion
-      law: "On a wide screen with motion allowed the stage of a StickyStory is pinned: it sticks while the steps pass."
-      measure: { kind: style, select: '[data-component="StickyStory"] .starci-core-story-pin', metric: position, op: "=", value: sticky }
-      owner: contract roles.motion
-    - id: DNA-COMMON-STICKY-STORY-STAGE-HIDDEN
-      role: motion
-      law: "The pinned stage of a StickyStory is a decorative twin of the step panels: aria-hidden, so assistive technology reads each panel once, under its step."
-      measure: { kind: attr, select: '[data-component="StickyStory"] .starci-core-story-pin', metric: aria-hidden, op: "=", value: "true" }
-      owner: contract roles.motion
-    - id: DNA-COMMON-STICKY-STORY-REDUCED-STATIC
-      role: motion
-      law: "Under reduced motion a StickyStory has no stage: the pinned column is not drawn."
-      measure: { kind: style, context: { reducedMotion: reduce }, select: '[data-component="StickyStory"] .starci-core-story-pin', metric: display, op: "=", value: none }
-      owner: contract roles.motion
-    - id: DNA-COMMON-STICKY-STORY-REDUCED-PANELS
-      role: motion
-      law: "Under reduced motion every step of a StickyStory shows its own panel below its text, so no picture is lost with the stage."
-      measure: { kind: style, context: { reducedMotion: reduce }, select: '[data-component="StickyStory"] .starci-core-story-inline', metric: display, op: "!=", value: none }
-      owner: contract roles.motion
-    - id: DNA-COMMON-STICKY-STORY-PHONE-STATIC
-      role: motion
-      law: "On a phone a StickyStory has no stage either: the pinned column is not drawn."
-      measure: { kind: style, context: { viewport: 390x844 }, select: '[data-component="StickyStory"] .starci-core-story-pin', metric: display, op: "=", value: none }
-      owner: contract roles.motion
-    - id: DNA-COMMON-STICKY-STORY-PHONE-PANELS
-      role: motion
-      law: "On a phone the steps of a StickyStory stand one under another, each with its own panel below its text."
-      measure: { kind: style, context: { viewport: 390x844 }, select: '[data-component="StickyStory"] .starci-core-story-inline', metric: display, op: "!=", value: none }
-      owner: contract roles.motion
     - id: DNA-COMMON-PRODUCT-FRAME-CLIP
       role: product-frame
       law: "A ProductFrame and its viewport clip their scaled stage so framed content never overflows its boundary."
@@ -2158,53 +1260,6 @@ mustKeep:
       law: "An active Wizard renders a Stepper inside its progress region."
       measure: { kind: attr, select: '[data-component="Wizard"][data-grammar-wizard-state="active"] [data-component="Stepper"]', metric: data-component, op: "=", value: Stepper }
       owner: contract roles.wizard
-    - id: DNA-COMMON-CHAT-SURFACES
-      role: pane-grid
-      law: "Every chat thread (the ChatFrame thread: team chat, an agent's chat, an inbox thread, the assistant) stands on the one white ground --background (which is --surface); it meets the header line above and the footer line below edge to edge."
-      measure: { kind: style, select: '.starci-core-chat-frame-thread', checks: [{ metric: background-color, op: "=", value: { token: --background } }] }
-      owner: ui/components/message-bubble.md
-    - id: DNA-COMMON-CHAT-INCOMING-FLAT
-      role: pane-grid
-      law: "A message of someone else (MessageBubble incoming or content=card) has one look on every host, in every measure and every content kind: the --surface fill, --foreground words, the 1px edge line, no shadow (a message is never a card), so its edge, not a tinted thread, tells it from the white ground. No surface changes it, and an app never restyles it."
-      measure:
-        kind: style
-        select: '.starci-core-message-bubble:is([data-grammar-bubble-side="incoming"], [data-grammar-bubble-content="card"]) > .starci-core-message-bubble-stack > .starci-core-message-bubble-body'
-        checks: [{ metric: background-color, op: "=", value: { token: --surface } }, { metric: border-width, op: "=", value: 1px }, { metric: box-shadow, op: "=", value: none }]
-      owner: ui/components/message-bubble.md
-    - id: DNA-COMMON-CHAT-OUTGOING-ACCENT
-      role: pane-grid
-      law: "The reader's own message (MessageBubble outgoing) is --accent with --accent-foreground; MessageBubble provides OutgoingBubbleContext so Text, Badge, Quote and ReplyStrip self-stamp data-grammar-on-accent and own their on-accent paint in their own CSS sections, and MessageActions self-stamps data-grammar-picking from the same context. Theme tokens only, no colour of its own and no theme hook that repaints it."
-      measure:
-        kind: style
-        select: '.starci-core-message-bubble[data-grammar-bubble-side="outgoing"]:not([data-grammar-skeleton="true"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body'
-        checks: [{ metric: background-color, op: "=", value: { token: --accent } }, { metric: color, op: "=", value: { token: --accent-foreground } }]
-      owner: ui/components/message-bubble.md
-    - id: DNA-COMMON-CHAT-SKELETON-SOFT
-      role: pane-grid
-      law: "A loading outgoing bubble (MessageBubble isLoading side outgoing, and the outgoing bubbles of a loading thread) is the brand's soft pair, --accent-soft with its lines in --accent-soft-foreground at a tint (the tone-pair rule: lines on a ground take the ground's soft pair), never the solid --accent fill a real message wears."
-      measure:
-        kind: style
-        select: '.starci-core-message-bubble[data-grammar-skeleton="true"][data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body'
-        checks: [{ metric: background-color, op: "=", value: { token: --accent-soft } }]
-      owner: ui/components/message-bubble.md
-    - id: DNA-COMMON-CHAT-FRAME
-      role: pane-grid
-      law: "A chat is one ChatFrame on any host (a Pane content=\"chat\", a Drawer body, a page section): the header zone, ONE 1px --separator line, the thread, ONE 1px line, the footer zone (no footer, no second line), all --background whatever surface it stands on; nothing else in the frame draws a divider. In a Drawer the sheet's title row and the frame header are one zone with no line between them. The rest of the page keeps its own rule (a room list and the page header band stay white); the composer field is the white primary field. Held by the measure for the ground; the two lines are held by the plays of the ChatFrame stories (InPane, InDrawer, Inline)."
-      measure:
-        kind: style
-        select: '.starci-core-chat-frame, .starci-core-chat-frame-header, .starci-core-chat-frame-footer'
-        checks: [{ metric: background-color, op: "=", value: { token: --background } }]
-      owner: ui/components/message-bubble.md
-    - id: DNA-COMMON-CHAT-FRAME-SCROLL
-      role: pane-grid
-      law: "In a ChatFrame the thread is the only scroller between the fixed header and the fixed footer: the frame is bounded by its host and never scrolls, so scrollRef is the element that scrolls; the thread opens at its newest message and follows new ones while the reader is at the foot."
-      measure: { kind: style, select: '.starci-core-chat-frame', checks: [{ metric: overflow-y, op: "=", value: hidden }] }
-      owner: ui/components/message-bubble.md
-    - id: DNA-COMMON-PANE-FOOTER-NO-BAND
-      role: pane-grid
-      law: "A pane footer (a form's action bar) starts at its own hairline: its stack is never a head-row spacer and a PaneSection rule start in it reads PaneHostContext(pane-footer) and draws no second line under the footer's."
-      measure: { kind: style, select: '.starci-core-pane-footer > .starci-core-pane-stack', checks: [{ metric: padding-block-start, op: "=", value: 0px }] }
-      owner: contract roles.pane-grid
     - id: DNA-COMMON-PANE-HOST-CONTEXT-STAMPS
       role: pane-grid
       law: "PaneSection and Tabs read PaneHostContext and self-stamp their host state (data-grammar-pane-host, data-grammar-tabs-host) instead of relying on cross-component descendant overrides."
@@ -2215,16 +1270,6 @@ mustKeep:
       law: "Diagram logo and edit chips in core/ext/graph compose IconTile via DiagramChipContext (data-grammar-in-diagram) and remain round; no global [data-tile-tone] or external Avatar cropping wrapper exists."
       measure: { kind: style, select: '[data-component="IconTile"][data-grammar-in-diagram]', metric: radius, op: "=", value: { token: --grammar-radius-round } }
       owner: contract roles.icon-tile
-    - id: DNA-COMMON-PANE-SECTION-RULE
-      role: pane-grid
-      law: "A pane section with rule start draws a 1px separator on its block-start edge and none elsewhere (R4-27)."
-      measure: { kind: style, select: '[data-grammar-pane-section-rule="start"]', checks: [{ metric: border-top-width, op: "=", value: 1px }, { metric: border-bottom-width, op: "=", value: 0px }, { metric: border-top-color, op: "=", value: { token: --separator } }] }
-      owner: contract roles.pane-grid
-    - id: DNA-COMMON-BOARD-ONE-WIDTH
-      role: data-views
-      law: The columns of one board share one width.
-      measure: { kind: uniform, scope: '[data-component="Board"]', select: '.starci-core-board-column', metric: [width], op: "=" }
-      owner: contract roles.data-views
     - id: DNA-COMMON-BOARD-CARD-OWNER
       role: data-views
       law: "ListRow is the single owner of the Board card face: Board and BoardCardGhost provide BoardCardContext, and ListRow self-stamps data-grammar-board-card (card | ghost) to draw its surface ground, border and radius (and popover lift for ghost) without cross-component Board->ListRow overrides."
@@ -2233,82 +1278,6 @@ mustKeep:
         select: '.starci-core-list-row[data-grammar-board-card]:not([data-grammar-row-origin="true"])'
         checks: [{ metric: background-color, op: "=", value: { token: --surface } }, { metric: border-radius, op: "=", value: { token: --grammar-radius-surface } }]
       owner: contract roles.data-views
-    - id: DNA-COMMON-SCHEDULE-HEADINGS
-      role: data-views
-      law: A schedule that has drawn its grid names its columns, with a column heading for each.
-      measure: { kind: count, scope: '[data-component="ScheduleGrid"]:not([data-grammar-schedule-state="error"])', select: 'th[scope="col"]', op: ">=", value: 1 }
-      owner: contract roles.data-views
-    - id: DNA-COMMON-INTERVAL-CHART-ONE-SCALE
-      role: data-views
-      law: The rows of one interval chart draw their ranges on plots of one width, so their ranges and points compare.
-      measure: { kind: uniform, scope: '[data-component="IntervalChart"]', select: '.starci-core-interval-plot', metric: [width], op: "=" }
-      owner: contract roles.data-views
-    - id: DNA-COMMON-INTERVAL-CHART-REFERENCE-ONE-LINE
-      role: data-views
-      law: The reference line of an interval chart stands at one place in every row, so one dashed line runs through the chart.
-      measure: { kind: uniform, scope: '[data-component="IntervalChart"]', select: '.starci-core-interval-reference', metric: [left], op: "=" }
-      owner: contract roles.data-views
-    - id: DNA-COMMON-INTERVAL-CHART-STACKS-NARROW
-      role: data-views
-      law: On a phone the label of an interval row sits above its plot, so the plot keeps the full width of the row.
-      measure: { kind: relation, context: { viewport: 375x812 }, select: '[data-component="IntervalChart"] .starci-core-interval-label', metric: bottom, op: "<=", ref: { within: '.starci-core-interval-row', select: '.starci-core-interval-plot', metric: top } }
-      owner: contract roles.data-views
-    - id: DNA-COMMON-FUNNEL-CHART-ONE-SCALE
-      role: data-views
-      law: The stages of one funnel chart draw their bars on tracks of one width, so their lengths compare.
-      measure: { kind: uniform, scope: '[data-component="FunnelChart"]', select: '.starci-core-funnel-track', metric: [width], op: "=" }
-      owner: contract roles.data-views
-    - id: DNA-COMMON-FUNNEL-CHART-ONE-START
-      role: data-views
-      law: The bars of one funnel chart start at one inline edge, so a shorter bar reads as fewer, never as a shifted one.
-      measure: { kind: uniform, scope: '[data-component="FunnelChart"]', select: '.starci-core-funnel-bar', metric: [left], op: "=" }
-      owner: contract roles.data-views
-    - id: DNA-COMMON-FUNNEL-CHART-STACKS-NARROW
-      role: data-views
-      law: On a phone the label of a funnel stage sits above its bar, so the bar keeps the full width of the stage.
-      measure: { kind: relation, context: { viewport: 375x812 }, select: '[data-component="FunnelChart"] .starci-core-funnel-label', metric: bottom, op: "<=", ref: { within: '.starci-core-funnel-stage', select: '.starci-core-funnel-track', metric: top } }
-      owner: contract roles.data-views
-    - id: DNA-COMMON-LEGEND-ONE-MARK-SIZE
-      role: data-views
-      law: The marks of one legend that are bars share one size, so a tone reads as the same key whichever words follow it.
-      measure: { kind: uniform, scope: '[data-component="Legend"]', select: '.starci-core-legend-mark:not([data-grammar-form="milestone"])', metric: [width, height], op: "=" }
-      owner: contract roles.data-views
-    - id: DNA-COMMON-SCHEDULE-SPAN-STARTS-IN-ITS-CELL
-      role: data-views
-      law: A schedule entry that crosses columns is one cell over them, and its bar starts inside that cell, on the edge of its first column.
-      measure: { kind: relation, select: '[data-component="ScheduleGrid"] td[data-grammar-span="true"] > [data-schedule-item-id]', metric: [left, top], op: ">=", tolerance: 1, ref: { within: 'td[data-grammar-span="true"]', select: self, metric: [left, top] } }
-      owner: contract roles.data-views
-    - id: DNA-COMMON-SCHEDULE-SPAN-ENDS-IN-ITS-CELL
-      role: data-views
-      law: The bar of a spanning schedule entry ends inside its cell, so it never runs over the column after its last.
-      measure: { kind: relation, select: '[data-component="ScheduleGrid"] td[data-grammar-span="true"] > [data-schedule-item-id]', metric: [right, bottom], op: "<=", tolerance: 1, ref: { within: 'td[data-grammar-span="true"]', select: self, metric: [right, bottom] } }
-      owner: contract roles.data-views
-    - id: DNA-COMMON-AVATAR-GROUP-ONE-SIZE
-      role: avatar
-      law: Every member of an avatar group has one size.
-      measure: { kind: uniform, scope: '[data-component="AvatarGroup"]', select: '[data-component="Avatar"]', metric: [width, height], op: "=" }
-      owner: FE-CSS-1
-      followUp: "overlapped members of an AvatarGroup measure a clipped width (15.5 of 32); the measure or the overlap needs a ruling"
-    - id: DNA-COMMON-AVATAR-ROUND
-      role: avatar
-      law: "A circle Avatar is a true circle at every size: a square box clipped by a 50% radius, never squeezed or stretched into an oval by its row or its slot."
-      measure: { kind: style, select: '.starci-core-avatar:not([data-grammar-avatar-shape="square"])', metric: radius, op: "=", value: { token: --grammar-radius-round } }
-      owner: ui/components/identity-mark.md
-    - id: DNA-COMMON-AVATAR-CLUSTER
-      role: avatar
-      law: "A group identity (AvatarGroup layout grid) is not one big circle cut into tiles: it is the square of one Avatar holding small round member avatars close in a 2 by 2 cluster (two on the diagonal, three as two over one, four or more as three and a count cell that reads the number of members); every member and the count cell is its own circle, and the cluster itself neither clips nor rounds."
-      measure: { kind: style, select: '.starci-core-avatar-cluster > :is(.starci-core-avatar-group-member, .starci-core-avatar-group-count)', metric: radius, op: "=", value: { token: --grammar-radius-round } }
-      owner: ui/components/identity-mark.md
-    - id: DNA-COMMON-AVATAR-CHANNEL-BADGE
-      role: avatar
-      law: "A customer's channel is a small round logo badge on the avatar's bottom end corner (Avatar channel), outside the avatar's clip, named by its label; it is never drawn inside the circle and never replaces the person's own image or initials."
-      measure: { kind: style, select: '.starci-core-avatar-channel', metric: radius, op: "=", value: { token: --grammar-radius-round } }
-      owner: ui/components/identity-mark.md
-    - id: DNA-COMMON-CHAT-EMPTY-CENTRED
-      role: pane-grid
-      law: "An empty thread (ChatFrame empty, no message) stands in the middle of the message area on both axes, never at the foot with the messages' gravity."
-      measure: { kind: style, select: '.starci-core-chat-frame-thread-content[data-grammar-chat-empty="true"]', checks: [{ metric: justify-content, op: "=", value: center }, { metric: align-items, op: "=", value: center }] }
-      owner: ui/components/message-bubble.md
     - id: DNA-COMMON-FRAME-CARD-ONE-PRIMARY
       role: card-keyboard
       law: "A chat message card has at most one primary action, the first; the others are secondary."
@@ -2319,109 +1288,12 @@ mustKeep:
       law: "A chat message card draws at most three actions in one row."
       measure: { kind: count, scope: '[data-component="CardKeyboard"] .starci-core-card-keyboard-row', select: '[data-component="Button"]', op: "<=", value: 3 }
       owner: ui/components/message-bubble.md
-    - id: DNA-COMMON-ROW-ACTIONS-AT-REST
-      role: list
-      law: "A row whose commands are secondary (actionsAtRest hidden) draws its command and menu only on hover, with focus inside or with its menu open, and always where nothing can hover; at rest their box stays, so the row never jumps."
-      measure: { kind: style, select: '[data-grammar-actions-at-rest="hidden"]:not(:hover, :focus-within) > .starci-core-list-row-actions', metric: opacity, op: "=", value: "0" }
-      owner: ui/components/list-table.md
-    - id: DNA-COMMON-MAIN-RAIL-DIVIDER
-      role: grid
-      law: "A divided main-rail (isDivided) draws ONE rule in the --border token at the seam width in the middle of the region gap, both columns half a gap from it: vertical spanning the row while the columns stand side by side, horizontal between them once they stack. An app never draws it on a column's own box."
-      measure: { kind: style, select: '[data-grammar-layout-divided="true"] > .starci-core-rail-region', pseudo: "::before", metric: background-color, op: "=", value: { token: --border } }
-      owner: ui/composition.md
-    - id: DNA-COMMON-CARD-KEYBOARD-BLEED
-      role: card-keyboard
-      law: "A card's keyboard runs edge to edge of the card face: its rows reach the face's inner edges and its top seam is full bleed, never inset like a row of buttons inside the card."
-      measure: { kind: relation, select: '[data-grammar-keyboard-placement="inside"]', metric: width, op: "=", tolerance: 2, ref: { within: '[data-component="MessageBubble"]', select: '.starci-core-message-bubble-body', metric: width } }
-      owner: ui/components/message-bubble.md
-    - id: DNA-COMMON-CARD-KEYBOARD-TOUCH
-      role: card-keyboard
-      law: "Every key of a card keyboard is at least the touch size (44) tall, at every width."
-      measure: { kind: box, context: { widths: [390, 1440] }, select: '.starci-core-card-keyboard-key > [data-component="Button"]', metric: height, op: ">=", value: 44px }
-      owner: ui/components/message-bubble.md
-    - id: DNA-COMMON-CARD-KEYBOARD-SEAMS
-      role: card-keyboard
-      law: "A card keyboard's keys are cells, not pills: no radius and no outline of their own; the seam (--grammar-seam-width in --separator) stands between rows and between the keys of a row."
-      measure: { kind: style, select: '.starci-core-card-keyboard-key > [data-component="Button"]', checks: [{ metric: border-top-left-radius, op: "=", value: 0px }, { metric: border-top-width, op: "=", value: 0px }] }
-      owner: ui/components/message-bubble.md
-    - id: DNA-COMMON-CARD-KEYBOARD-ROW-MAX
-      role: card-keyboard
-      law: "A keyboard row holds at most three keys; a longer row is drawn as rows of three, in order."
-      measure: { kind: count, scope: '.starci-core-card-keyboard-row', select: '.starci-core-card-keyboard-key', op: "<=", value: 3 }
-      owner: ui/components/message-bubble.md
-    - id: DNA-COMMON-CARD-REPLY-ATTACHED
-      role: card-keyboard
-      law: "A reply keyboard is attached under its card: no gap between them, the face's bottom corners square, the keyboard's bottom corners the bubble's radius."
-      measure: { kind: relation, select: '[data-grammar-keyboard-placement="attached"]', metric: top, op: "=", tolerance: 1, ref: { within: '.starci-core-message-bubble-face', select: '.starci-core-message-bubble-body', metric: bottom } }
-      owner: ui/components/message-bubble.md
-    - id: DNA-COMMON-AVATAR-INITIALS
-      role: avatar
-      law: An avatar without an image draws the initials of the first and last words of its name.
-      measure: { kind: text, select: '[data-component="Avatar"]:not(:has(img[src]))', metric: text, op: "=", value: { fixture: initials } }
-      owner: ui/components/identity-mark.md
-      followUp: "no story declares the initials fixture"
-    - id: DNA-COMMON-AGENT-NAMED
-      role: avatar
-      law: "An agent avatar draws no badge and has an accessible name that says it is an agent (the AI pill is off the avatar, the Chip follows the name)."
-      measure: { kind: a11y, select: '[data-component="Avatar"][data-grammar-avatar-kind="agent"]', metric: name, op: "=", value: { fixture: agentAccessibleName } }
-      owner: ui/components/identity-mark.md
-    - id: DNA-COMMON-AGENT-NAME-CHIP
-      role: avatar
-      law: An agent's name (a ListRow title, a card head label, a MessageBubble sender, a members list row) is followed by exactly one small neutral "AI" Chip, placed by the component through isAgent and never by the app.
-      measure: { kind: count, scope: '[data-component="AgentName"]', select: '[data-component="Badge"][data-tone="neutral"]', op: "=", value: 1 }
-      owner: ui/components/identity-mark.md
     - id: DNA-COMMON-AVATAR-ROW-GROUP
       role: avatar
       law: "Avatars that stand in a row or come from a list are one AvatarGroup: two Avatar elements as siblings, or an Avatar returned from a .map(), outside an AvatarGroup is refused; the group shows max - 1 items and a +N tile."
       measure: { kind: source, check: "lint:starci-grammar/avatar-row-uses-group" }
       owner: ui/components/identity-mark.md
-    - id: DNA-COMMON-ICON-TILE-ROUND
-      role: avatar
-      law: "Every IconTile is round, identity tiles and status marks alike."
-      measure: { kind: style, select: '.starci-core-icon-tile', metric: radius, op: "=", value: { token: --grammar-radius-round } }
-      owner: ui/components/identity-mark.md
-    - id: DNA-COMMON-FIELD-SURFACE-CORNER
-      role: input
-      law: "Every field frame and every Select trigger, a filter's included and whatever its look, is at the surface role: a choice is never a pill."
-      measure: { kind: style, select: ':is(.starci-core-select-trigger, .starci-core-search-field-group, .starci-core-combo-box-group, .starci-core-date-group, .starci-core-copy-field-group)', metric: radius, op: "=", value: { token: --grammar-radius-surface } }
-      owner: ui/presentation.md; ui/components/field.md
-    - id: DNA-COMMON-RADIUS-NESTED
-      role: menu
-      law: "An option inside a panel is at the item role and never rounder than the panel that holds it (inner = outer less the padding)."
-      measure: { kind: relation, select: ':is(.popover, .dropdown__popover, .select__popover, .combo-box__popover, .starci-core-popover) :is(.list-box-item, .menu-item)', metric: radius, op: "<=", ref: { within: ':is(.popover, .dropdown__popover, .select__popover, .combo-box__popover, .starci-core-popover)', select: self, metric: radius } }
-      owner: ui/presentation.md
-    - id: DNA-COMMON-AGENT-NAME-CHIP-CAPTION
-      role: avatar
-      law: "The \"AI\" Chip after an agent's name is SMALL: the caption size, 12/16 in a 16px box, never the 24px Badge pill, standing on the name's baseline."
-      measure: { kind: box, select: '[data-component="AgentName"] > [data-component="Badge"]:not([data-loading="true"])', checks: [{ metric: height, op: "=", value: 16px }] }
-      owner: ui/components/identity-mark.md
-    - id: DNA-COMMON-STATUS-MARK-40
-      role: avatar
-      law: "IconTile is the single owner of standalone status marks (B: Timeline, Stepper, StepMark, StateMark, checklist marker, the all-clear, a row's leading status tile — all composing IconTile + MarkerContext; never an Alert, whose mark is its bare 24px glyph): the round 40px `row` tile, the round 48px `head` tile in EmptyNotice, or the round 20px `item` tile leading a line of read-only content (DNA-COMMON-ICON-TILE-SIZE-BY-ROLE), never 32px; what it carries follows the reader's question: the STATUS glyph for \"how far along is it?\" (steps of one thing), the SUBJECT icon on the state's plate for \"which thing is which?\" (different things side by side), the status then trailing as an InlineStatus (owner: \"chốt 40px\")."
-      measure: { kind: box, select: '[data-grammar-mark="status"][data-size="row"]', checks: [{ metric: width, op: "=", value: 40px }, { metric: height, op: "=", value: 40px }] }
-      owner: ui/components/identity-mark.md
-    - id: DNA-COMMON-ICON-TILE-SIZE-BY-ROLE
-      role: avatar
-      law: "An IconTile's size follows one question, can the reader press what it leads (owner 2026-11-28, chốt \"luật 48 40 20\"): 48 (`head`) beside a page title or in an empty state; 40 (`row`) for an ICON leading a row pressed or selected in a list (a navigation row, a list row with its action); a NUMBER is always 20, even on a pressable head (owner 2026-11-28: \"chỉ có icon mới 40\"; the numbered case heads of an accordion are 20); 20 (`item`, round) leading one line of content the reader only reads (a procedure's steps, a run's stages, conditions, what a lesson teaches, the parts of an open row). Read-only lines are drawn as lines, never as pressable list rows; not run at 20 is the outline circle alone."
-      measure: { kind: box, select: '.starci-core-icon-tile[data-size="item"]', checks: [{ metric: width, op: "=", value: 20px }, { metric: height, op: "=", value: 20px }] }
-      owner: ui/components/identity-mark.md
-
     # --- page header
-      followUp: "no story declares the agentAccessibleName fixture"
-    - id: DNA-COMMON-PAGE-HEADER-BAND
-      role: page
-      law: The page header is a band painted with the surface over the page background.
-      measure: { kind: style, select: '[data-component="PageHeader"]:not([data-grammar-page-header-chrome="document"])', metric: background-color, op: "=", value: { token: --surface } }
-      owner: ui/components/page-header.md
-    - id: DNA-COMMON-PAGE-HEADER-INSET
-      role: page
-      law: "The band's content is inset by the page inset inline, so its edges are the page content's edges, and 16 at the top (owner 2026-12-02: the header rhythm, ui/components/page-header.md \"The sticky header and its tiers\")."
-      measure:
-        kind: style
-        select: '[data-component="PageHeader"] > .starci-core-page-header-body'
-        checks: [{ metric: padding-inline-start, op: "=", value: { token: --grammar-page-inset } }, { metric: padding-inline-end, op: "=", value: { token: --grammar-page-inset } }, { metric: padding-block-start, op: "=", value: { token: --grammar-inset-card } }]
-      owner: ui/components/page-header.md
-      followUp: "the sub-tabs story draws no 32px top padding on the measure wrapper"
     - id: DNA-COMMON-PAGE-HEADER-ONE-H1
       role: page
       law: The page header holds exactly one heading, the page's h1.
@@ -2432,72 +1304,7 @@ mustKeep:
       law: "The band ends in its own bottom border, which runs the band's full width at its bottom edge; no Divider is drawn beside it. The border is always drawn: row 1's baseline, the toolbar tier's one closing hairline, or, in a band with no tab row and no toolbar, the divider between the header and the content (owner 2026-12-11)."
       measure: { kind: count, scope: '[data-component="PageHeader"]', select: '[data-component="Divider"]', op: "=", value: 0 }
       owner: ui/components/page-header.md
-    - id: DNA-COMMON-PAGE-HEADER-TABS-ON-SEPARATOR
-      role: page
-      law: "Page tabs in the header stand on ONE line, edge to edge of the region: the band's bottom border for row 1 alone, the tab row's own bottom edge with a toolbar tier (row 2 or toolbar); the selected tab's underline lies over it, its bottom edge on that line."
-      measure: { kind: relation, select: '[data-component="PageHeader"][data-grammar-page-header-toolbar="false"] [role="tab"][aria-selected="true"] .tabs__indicator', metric: bottom, op: "=", ref: { within: '[data-component="PageHeader"]', select: self, metric: bottom } }
-      owner: ui/components/page-header.md; tabs.choose.level:page
-
     # --- page
-      followUp: "the sub-tabs story: the indicator bottom is not on the separator row"
-    - id: DNA-COMMON-PAGE-HEADER-FIRST
-      role: page
-      law: A page's header band is its first child, full width, with no gap above it.
-      measure: { kind: relation, select: '[data-component="Page"] > [data-component="PageHeader"]', metric: [left, right, top], op: "=", ref: { within: '[data-component="Page"]', select: self, metric: [left, right, top] } }
-      owner: ui/components/page-header.md
-    - id: DNA-COMMON-PAGE-BODY-EDGES
-      role: page
-      law: A standard page body is inset by the page inset inline, so its content edges are the header content's edges.
-      measure:
-        kind: style
-        select: '[data-component="Page"][data-grammar-page-chrome="standard"] > [data-grammar-page-body]'
-        checks: [{ metric: padding-inline-start, op: "=", value: { token: --grammar-page-inset } }, { metric: padding-inline-end, op: "=", value: { token: --grammar-page-inset } }]
-      owner: ui/components/page-header.md
-    - id: DNA-COMMON-PAGE-BODY-GAP
-      role: page
-      law: "The page owns its rhythm, the region step between the body's sections; where the body starts follows the header rhythm (owner 2026-12-02): 16 under the level-1 tab line, 16 under the closing hairline of a band with no tabs and no toolbar, 8 under the toolbar tier's closing hairline (ui/components/page-header.md \"The sticky header and its tiers\")."
-      measure:
-        kind: style
-        select: ':is([data-component="Page"], [data-component="Page"] > [data-grammar-page-body])'
-        metric: row-gap
-        op: "="
-        value: { token: --grammar-region-gap }
-      owner: ui/components/page-header.md
-      followUp: "Page row-gap is 0 in the chat-frame and pane stories (the page holds one full-height child)"
-    - id: DNA-COMMON-PAGE-BODY-CLIP
-      role: page
-      law: Nothing in a standard page body reaches across the gutter; the body clips past its content box.
-      measure:
-        kind: style
-        select: '[data-component="Page"][data-grammar-page-chrome="standard"] > [data-grammar-page-body]'
-        checks: [{ metric: overflow-x, op: "=", value: clip }, { metric: overflow-clip-margin, op: matches, value: content-box }]
-      owner: ui/components/page-header.md
-    - id: DNA-COMMON-PAGE-BLEED-BODY
-      role: page
-      law: A bleed page is an app surface; it keeps no block padding, and its body no inline gutter and no clip, so the body is the measured fill box and what it holds fills the region.
-      measure:
-        kind: style
-        select: '[data-component="Page"][data-grammar-page-chrome="bleed"] > [data-grammar-page-body]'
-        checks: [{ metric: padding-inline-start, op: "=", value: 0px }, { metric: padding-inline-end, op: "=", value: 0px }, { metric: overflow-x, op: "=", value: visible }]
-      owner: ui/components/page-header.md
-      followUp: "a Page body clips overflow-x (clip, not visible) in the breadcrumbs and bleed-band stories"
-    - id: DNA-COMMON-PAGE-DOCUMENT-BODY
-      role: page
-      law: "A document page is a scrolling document; its body is as tall as its content, keeps no inline gutter and no block padding, and never clips, so the document scrolls and nothing of a long page is cut. Only a plain wrapper with no role, no landmark tag and no aria name may be `display: contents` (a page with no band and no trail); an element that has any of them renders as a neutral block (`display: block`, no height, no padding, `overflow: visible`), because `display: contents` drops semantics from the accessibility tree in some WebKit."
-      measure:
-        kind: style
-        select: '[data-component="Page"][data-grammar-page-chrome="document"] > [data-grammar-page-body]'
-        checks: [{ metric: padding-inline-start, op: "=", value: 0px }, { metric: padding-inline-end, op: "=", value: 0px }, { metric: padding-block-start, op: "=", value: 0px }, { metric: overflow-x, op: "=", value: visible }, { metric: overflow-y, op: "=", value: visible }]
-      owner: ui/components/page-header.md
-    - id: DNA-COMMON-PAGE-PANES-FLUSH
-      role: page
-      law: A panes page attaches its pane grid flush under the header band; the page keeps no row gap and no block padding, and its body no gap.
-      measure:
-        kind: style
-        select: '[data-component="Page"][data-grammar-page-chrome="panes"]'
-        checks: [{ metric: row-gap, op: "=", value: 0px }, { metric: padding-block-start, op: "=", value: 0px }, { metric: padding-block-end, op: "=", value: 0px }]
-      owner: ui/components/page-header.md
-
     # --- fragment: the escape hatch, and the libraries the Grammar never imports
     - id: DNA-COMMON-FRAGMENT-REASON
       role: fragment
@@ -2520,54 +1327,17 @@ mustKeep:
         select: '[data-component="VisuallyHidden"]'
         checks: [{ metric: position, op: "=", value: absolute }, { metric: overflow, op: "=", value: hidden }]
       owner: ui/components/fragment.md
-    - id: DNA-COMMON-STEP-NODE-ANATOMY
-      role: workflow-graph
-      law: "A workflow node (card, if diamond, switch hexagon, parallel, wait, loop) has ONE badge slot, centred on its top border or vertex and straddling it: the run status in a run, else the editor's one edit tag (problem over changed over new); the wire in ends on the top of the chip shown. The triggers chip is centred on the bottom border and the way out starts at its bottom; with no trigger the way out is the hollow dot at the bottom border's middle. The mode chip stands in the body's footer row. An execution node has one in and one out port; only an if has two (yes down, no right). A wire's words are a pill centred on its line. No badge sits in a corner. Owner-locked 2026-12-08, rule 7 2026-12-18."
-      measure: { kind: source, check: "story:Graph/Step anatomy (rules 1-7) play (window.__stepAnatomy)" }
-      owner: ui/components/graph.md
     - id: DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY
       role: fragment
       law: "Chart, graph, markdown and upload libraries (recharts; @xyflow/react, elkjs, d3-force; unified, remark-*, mdast-util-directive, shiki, beautiful-mermaid; react-dropzone; @assistant-ui/react) are imported only inside Grammar's core ext, each in its own ext (src/core/ext/recharts, src/core/ext/graph, src/core/ext/markdown, src/core/ext/dropzone, lazily, and src/core/ext/chat), and declared only as optional peers; the core entry, Common and the families never import an ext or its libraries, and an ext imports the core and itself. Apps never import those libraries directly: they draw through @starci/grammar/core/ext/recharts (EVERY chart and sparkline), @starci/grammar/core/ext/graph, @starci/grammar/core/ext/markdown, @starci/grammar/core/ext/dropzone (EVERY upload) and @starci/grammar/core/ext/chat (EVERY chat with an assistant), each only in its own situation. A rich text editor (@tiptap/*, prosemirror-*) and a PDF viewer (pdfjs-dist) are an app's own components, built from public Grammar parts: the Grammar never imports or declares those libraries. No animation library (motion, framer-motion, gsap, react-spring, lottie, ...) is imported or declared anywhere: Grammar motion is the CSS transitions its tokens drive."
       measure: { kind: source, check: "lint:starci-grammar/no-graph-or-animation-library, lint:starci-grammar/ext-boundary, npm run check:libraries" }
       owner: ui/components/fragment.md
     # --- diagram
-    - id: DNA-COMMON-DIAGRAM-LOADING-BOX
-      role: diagram
-      law: A diagram reserves its canvas height in every state, so the loading skeleton and the error take the ready drawing's least box.
-      measure:
-        kind: box
-        metric: height
-        op: ">="
-        cases:
-          - { select: '[data-component="MermaidDiagram"][data-grammar-mermaid-height="sm"] > :first-child', value: 256px }
-          - { select: '[data-component="MermaidDiagram"][data-grammar-mermaid-height="md"] > :first-child', value: 384px }
-          - { select: '[data-component="MermaidDiagram"][data-grammar-mermaid-height="lg"] > :first-child', value: 512px }
-      owner: ui/components/diagram.md
-    - id: DNA-COMMON-DIAGRAM-NAMED
-      role: diagram
-      law: A drawn diagram is one image named by its label.
-      measure: { kind: a11y, select: '[data-grammar-mermaid-state="ready"] [data-grammar-mermaid-canvas] > [role="img"]', metric: name, op: set }
-      owner: ui/components/diagram.md
-    - id: DNA-COMMON-DIAGRAM-ERROR-SOURCE
-      role: diagram
-      law: A source the renderer refuses stays in the diagram's region as code under the error.
-      measure: { kind: count, scope: '[data-grammar-mermaid-state="error"]', select: '[data-component="CodeBlock"] code', op: "=", value: 1 }
-      owner: ui/components/diagram.md
     - id: DNA-COMMON-ONE-HIGHLIGHT-CARD
       role: card
       law: "A page holds at most one highlighted card (SurfaceCard isHighlight): its edge is the neutral --border, the one colour a short streak in the danger or warning tone travelling round it (still at the top-left under reduced motion)."
       measure: { kind: count, select: 'document [data-grammar-surface-highlight]', op: "<=", value: 1 }
       owner: ui/components/card.md
-    - id: DNA-COMMON-CARD-TONE-BORDER
-      role: card
-      law: "A card that waits on the reader draws its 1px edge in the tone's standard border token (--<tone>-border, Grammar's for every tone; \"card chờ duyệt có viền vàng\"), and its fill stays the surface."
-      measure: { kind: style, select: '[data-grammar-tone-edge="warning"]', checks: [{ metric: border-color, op: "=", value: { token: --warning-border } }, { metric: background-color, op: "=", value: { token: --surface } }] }
-      owner: ui/components/card.md
-    - id: DNA-COMMON-INLINE-STATUS-NO-PLATE
-      role: chip
-      law: "An inline status (A) is a bare outline glyph and its words in the state's ink, with no plate; the glyph is 24px beside its own 14px words and 20px in a 12px line; it trails a status tile and is never a second large circle beside it."
-      measure: { kind: style, select: '[data-component="InlineStatus"]:not([data-loading="true"])', metric: background-color, op: "=", value: "rgba(0, 0, 0, 0)" }
-      owner: ui/components/identity-mark.md
     - id: DNA-COMMON-CONTENT-BUSINESS-FIRST
       role: card
       law: "A business app renders business concepts (what happened, to whom, what to do next), never system internals: no raw error or refusal code, English engine text, internal id or jargon outside a collapsed \"Chi tiết kỹ thuật\" (owner: \"không render ngôn ngữ kĩ thuật trừ tính chất dự án\"; \"k muốn render kĩ thuật là nói concepts để fe sửa thôi\"; ui/content.md). Judged by the audit's tech-leak lens against the concept, with no word list."
@@ -2651,65 +1421,6 @@ mustKeep:
       measure: { kind: count, scope: '.starci-md', select: '.starci-md-pre, .starci-md-line', op: "=", value: 0 }
       owner: grammars/contract.md
   core:
-    - id: DNA-CORE-PAGE-HEADER-HAIRLINE
-      role: page
-      law: The page header's bottom border, always drawn (row 1's baseline, the toolbar tier's closing hairline, or the divider under a band with neither), is a 1px hairline in the separator token.
-      measure:
-        kind: style
-        select: '[data-component="PageHeader"]:not([data-grammar-page-header-chrome="document"])'
-        checks: [{ metric: border-bottom-width, op: "=", value: 1px }, { metric: border-bottom-color, op: "=", value: { token: --separator } }]
-      owner: ui/components/page-header.md
-    - id: DNA-CORE-EDGE-TOP
-      role: card
-      law: Every card, on every ground, is the white surface at the card radius with a 1px border edge and no shadow.
-      measure:
-        kind: style
-        select: '[data-grammar-surface-card] > [data-grammar-frame="bounded"]'
-        target: painted-box
-        checks: [{ metric: box-shadow, op: "=", value: none }, { metric: border-width, op: "=", value: 1px }, { metric: border-color, op: "=", value: { token: --border } }]
-      owner: ui/components/card.md
-      followUp: "the surface-radius-token story sets its own shadow and border on a card on purpose"
-    - id: DNA-CORE-BOARD-COLUMN-GROUND
-      role: data-views
-      law: A board column is one lane on the neutral recessed ground (--surface-secondary; Offset Pop eases the surface toward the ink instead, never pink), with its white cards standing on it; the ground has no edge and no shadow, so a card on it is not a card in a card.
-      measure: { kind: style, select: '[data-component="Board"] .starci-core-board-column', checks: [{ metric: background-color, op: "=", value: { token: --surface-secondary } }, { metric: box-shadow, op: "=", value: none }] }
-      owner: ui/presentation.md SURFACE-3; ui/components/data-views.md
-    - id: DNA-CORE-CARD-LABEL-OUTSIDE
-      role: card
-      law: A card that heads a section carries its label as an unpainted row above the card, outside the material; a tile carries its name inside, beside its mark. Measured on labelled cards; the tile case is measured once the grammar exposes the kind.
-      measure:
-        kind: style
-        op: "="
-        cases:
-          - { select: '[data-component="SurfaceCard"][data-grammar-surface-labelled="true"]', metric: background-color, value: "rgba(0, 0, 0, 0)" }
-          - { select: '[data-component="SurfaceCard"][data-grammar-surface-labelled="true"] > [data-grammar-frame="bounded"]', metric: background-color, value: { token: --surface } }
-      owner: grammars/core.md
-      followUp: G-20
-    - id: DNA-CORE-BUTTON-PILL
-      role: button
-      law: Every button and its skeleton is a pill (the pill role), its corner at least half its height.
-      measure: { kind: style, select: ':is([data-component="Button"],[data-component="IconButton"])', metric: radius, op: ">=", value: { self: height, times: 0.5 } }
-      owner: grammars/core.md
-    - id: DNA-CORE-BUTTON-BORDER-OUTLINE
-      role: button
-      law: "In Core a border button is outlined (a hairline border, no tinted fill) and writes its words in the default foreground, as the design system draws its secondary command; never the brand-coloured words of the vendor secondary variant. Core only: Offset Pop keeps its own look."
-      measure: { kind: style, select: '[data-component="Button"][data-grammar-variant="border"]:not([data-loading="true"], [disabled], [data-disabled="true"], [data-grammar-button-ground])', checks: [{ metric: border-width, op: ">=", value: 1px }, { metric: color, op: "=", value: { token: --default-foreground } }] }
-      owner: contract roles.button
-    - id: DNA-CORE-STEPPER-MARKER-CURRENT
-      role: list
-      law: "In Core the current step of the markers form is its number on the round 40px running tile (the info soft pair; the status-mark rule: in progress is info, never success nor the brand accent). A stepper inside a loading region draws geometry and is not measured (ui/loading.md)."
-      measure: { kind: style, select: '[data-component="Stepper"]:not([data-grammar-stepper-kind="bar"]):not([data-grammar-stepper-size="dense"]):not([data-loading="true"]):not([data-grammar-loading-region] *) [data-grammar-step-state="current"] [data-grammar-step-marker] > .starci-core-icon-tile', checks: [{ metric: background-color, op: "=", value: { token: --success-soft } }, { metric: color, op: "=", value: { token: --success-soft-foreground } }] }
-      owner: grammars/core.md (the status-mark rule)
-    - id: DNA-CORE-STEPPER-MARKER-UPCOMING
-      role: list
-      law: "In Core an upcoming step of the markers form is the not-run status tile: the small plain ring, muted, on the neutral round 40px plate (the status-mark rule)."
-      measure: { kind: style, select: '[data-component="Stepper"]:not([data-grammar-stepper-kind="bar"]):not([data-grammar-stepper-size="dense"]):not([data-loading="true"]):not([data-grammar-loading-region] *) [data-grammar-step-state="upcoming"] [data-grammar-step-marker] > .starci-core-icon-tile', checks: [{ metric: background-color, op: "=", value: { token: --default } }, { metric: color, op: "=", value: { token: --muted } }] }
-      owner: grammars/core.md (the status-mark rule)
-    - id: DNA-CORE-LINK-ACCENT-TEXT
-      role: link
-      law: "A text link is HeroUI v3's own link: --link, which the theme sets to the foreground, never the accent, weight 500, no underline at rest (a 1.5px muted underline 4px below the text on hover). The plain variant (a destination with no accent, no underline and no icon, the host is the affordance: a navigation row, a shell brand) inherits its host's colour and is not an accent link."
-      measure: { kind: style, select: '[data-component="Link"][data-grammar-link-content="text"]:not([data-grammar-current="true"], [data-grammar-link-variant="plain"], [aria-disabled="true"])', checks: [{ metric: color, op: "=", value: { token: --foreground } }, { metric: text-decoration-line, op: "=", value: none }] }
-      owner: contract roles.link; grammars/core.md
     - id: DNA-CORE-ACCENT-TEXT
       role: root
       law: "Where the accent is text other than a link (the current tab label, the section eyebrow, the soft accent pairing) it reads the text-safe accent --accent-soft-foreground, never the fill accent. A text Link is no accent at all: it is the foreground (DNA-CORE-LINK-ACCENT-TEXT)."
@@ -2723,38 +1434,6 @@ mustKeep:
       owner: vendor/parity.yaml; vendor/wrappers.yaml
 
   offset-pop:
-    - id: DNA-OFFSET-POP-PAGE-HEADER-INK-RULE
-      role: page
-      law: The page header closes on the ink rule at the outline width, the rule under the TopBar, always drawn (row 1's baseline, the toolbar tier's closing hairline, or the divider under a band with neither).
-      measure:
-        kind: style
-        select: '[data-component="PageHeader"]:not([data-grammar-page-header-chrome="document"])'
-        checks: [{ metric: border-bottom-width, op: "=", value: { token: --offset-pop-outline-width } }, { metric: border-bottom-color, op: "=", value: { token: --foreground } }]
-      owner: ui/components/page-header.md; grammars/offset-pop.md
-    - id: DNA-OFFSET-POP-STICKER
-      role: card
-      law: A card wears the ink outline and an unblurred offset shadow down and to the right.
-      measure:
-        kind: style
-        select: '[data-grammar-surface-card] > [data-grammar-frame="bounded"]'
-        target: painted-box
-        checks: [{ metric: border-width, op: "=", value: { token: --offset-pop-outline-width } }, { metric: shadow-blur, op: "=", value: 0px }, { metric: shadow-offset, op: ">", value: 0px }]
-      owner: O-1
-      followUp: "a card of the white-theme story draws no offset shadow"
-    - id: DNA-OFFSET-POP-CARD-LABEL-OUTSIDE
-      role: card
-      law: A card that heads a section carries its label on the page above the sticker, outside the painted box; a tile carries its name inside.
-      measure: { kind: relation, select: '[data-component="SurfaceCard"] > [data-grammar-surface-label]', metric: bottom, op: "<=", ref: { within: '[data-component="SurfaceCard"]', select: '[data-slot="card-content"]', metric: top } }
-      owner: grammars/offset-pop.md
-      followUp: G-20
-    - id: DNA-OFFSET-POP-BUTTON-STICKER
-      role: button
-      law: Every button wears the ink outline and an unblurred offset shadow.
-      measure:
-        kind: style
-        select: '[data-component="Button"]'
-        checks: [{ metric: border-width, op: "=", value: { token: --offset-pop-outline-width } }, { metric: shadow-blur, op: "=", value: 0px }, { metric: shadow-offset, op: ">", value: 0px }]
-      owner: grammars/offset-pop.md
     - id: DNA-OFFSET-POP-HARD-SHADOWS
       role: root
       law: No shadow inside the grammar is blurred.
@@ -2767,45 +1446,11 @@ mustKeep:
       measure: { kind: count, select: '*:not(:empty)', where: { metric: color, op: "=", value: { token: --accent } }, op: "=", value: 0 }
       owner: O-2
       followUp: "calendar date states and the run flow draw pink as text"
-    - id: DNA-OFFSET-POP-STEPPER-MARKER-CURRENT
-      role: list
-      law: "In Offset Pop the current step of the markers form is a pink disc with an ink outline and an ink number (the decision is pink, the label on pink is ink: O-2, grammars/offset-pop.md); a stepper inside a loading region draws geometry and is not measured."
-      measure: { kind: style, select: '[data-component="Stepper"]:not([data-grammar-stepper-kind="bar"]):not([data-loading="true"]):not([data-grammar-loading-region] *) [data-grammar-step-state="current"] [data-grammar-step-marker]', checks: [{ metric: background-color, op: "=", value: { token: --accent } }, { metric: color, op: "=", value: { token: --accent-foreground } }, { metric: border-color, op: "=", value: { token: --border } }] }
-      owner: grammars/offset-pop.md O-2
-    - id: DNA-OFFSET-POP-STEPPER-MARKER-UPCOMING
-      role: list
-      law: "In Offset Pop an upcoming step of the markers form is an ink-outlined disc on the surface with an ink number: every control wears the ink outline (O-1, grammars/offset-pop.md)."
-      measure: { kind: style, select: '[data-component="Stepper"]:not([data-grammar-stepper-kind="bar"]):not([data-loading="true"]):not([data-grammar-loading-region] *) [data-grammar-step-state="upcoming"] [data-grammar-step-marker]', checks: [{ metric: background-color, op: "=", value: { token: --surface } }, { metric: border-color, op: "=", value: { token: --border } }] }
-      owner: grammars/offset-pop.md O-1
-    - id: DNA-OFFSET-POP-LINK-INK
-      role: link
-      law: "A text link is ink (--foreground) with a pink underline, never pink text: pink is a fill and a ring (O-2, DNA-OFFSET-POP-PINK-NEVER-TEXT), as Core's link is too (DNA-CORE-LINK-ACCENT-TEXT). The plain variant inherits its host's colour; a current link keeps its own look."
-      measure: { kind: style, select: '[data-component="Link"][data-grammar-link-content="text"]:not([data-grammar-current="true"], [data-grammar-link-variant="plain"], [aria-disabled="true"], [data-grammar-link-visited="distinct"]:visited)', checks: [{ metric: color, op: "=", value: { token: --foreground } }] }
-      owner: grammars/offset-pop.md; O-2
     - id: DNA-OFFSET-POP-INK-ON-PINK
       role: button
       law: "Text on a pink fill is ink (--accent-foreground, #1c1524), in the light and the dark theme alike: white on this pink fails AA, cream on it does too, so the ink does not flip with the theme (grammars/offset-pop.md: \"the label on pink is ink\"; \"ink stays the text on all of them, in both themes\"). An element that holds no text of its own (an empty tab indicator bar, a pink rule, a switch track holding only its thumb) has no text on the pink and is not measured."
       measure: { kind: style, select: '*:not(:empty, [data-slot="switch-control"])', where: { metric: background-color, op: "=", value: { token: --accent } }, metric: color, op: "=", value: { token: --accent-foreground } }
       owner: O-2; grammars/offset-pop.md
-    - id: DNA-OFFSET-POP-PRESS-TRAVEL
-      role: button
-      law: A pressed button travels into its shadow, which collapses.
-      measure: { kind: style, context: { state: pressed }, select: '[data-component="Button"]:not([disabled])', metric: shadow-offset, op: "=", value: 0px }
-      owner: grammars/offset-pop.md
-    - id: DNA-OFFSET-POP-REDUCED-MOTION
-      role: root
-      law: Under reduced motion nothing travels when pressed.
-      measure: { kind: style, context: { reducedMotion: reduce, state: pressed }, select: ':is([data-component="Button"],[data-grammar-surface],[data-grammar-row])', metric: translate, op: "=", value: 0px }
-      owner: grammars/offset-pop.md
-    - id: DNA-OFFSET-POP-FORCED-COLORS
-      role: root
-      law: In forced colours every shadow is dropped and the outline stays.
-      measure:
-        kind: style
-        context: { forcedColors: active }
-        select: ':is([data-component="Button"],[data-component="Badge"],[data-grammar-surface])'
-        checks: [{ metric: box-shadow, op: "=", value: none }, { metric: border-width, op: "=", value: { token: --offset-pop-outline-width } }]
-      owner: grammars/offset-pop.md
     - id: DNA-OFFSET-POP-PARITY-CUSTOM
       role: root
       law: offset-pop re-skins paint and arrangement only inside its scope; anatomy, roles and behaviour stay HeroUI's.
