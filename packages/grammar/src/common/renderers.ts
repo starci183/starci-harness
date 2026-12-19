@@ -96,7 +96,7 @@ export type {
     AvatarData, BadgeData, CardHead, Figure, FigureAction, FigureDelta, FigureFlag, ImageData, ItemAction, ItemLeading, ItemMenu, ListRowData, RowDrag, RowEdgeTone, RowGroundTone, TileData, TileMark, TilePoster, WholeCardAction,
 } from "../core/surfaceCardData.js"
 export type { AccentCorner } from "../core/accentCorner.js"
-export { FencedCodeBlock, MarkdownTableFrame, type CodeLineRange, type FencedCodeBlockProps, type MarkdownTableFrameProps } from "../core/frame/MarkdownArticle/index.js"
+export { MarkdownTableFrame, type CodeLineRange, type MarkdownTableFrameProps } from "../core/frame/MarkdownArticle/index.js"
 export { Markdown, type MarkdownCode, type MarkdownDiagram, type MarkdownKind, type MarkdownLabels, type MarkdownProps, type MarkdownTerm } from "../core/frame/Markdown/index.js"
 export { Tabs, type PrimaryTabItem, type PrimaryTabItems, type PrimaryTabsProps, type SecondaryTabsProps, type TabItem, type TabsAdvance, type TabsProps } from "../core/branch/Tabs/index.js"
 export { Tooltip, type TooltipPlacement, type TooltipProps } from "../core/branch/Tooltip/index.js"

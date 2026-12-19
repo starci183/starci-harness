@@ -22,7 +22,7 @@ Three ideas hold the whole layer together:
 | --- | --- |
 | names a page or section | `Heading`, at the level the outline needs |
 | explains, or states a neutral fact | `Text role="body"` (the default line), no state |
-| names a literal (identifier, path, hash, command) | `Text role="code"` on its own line, `Code` inside a sentence, `FencedCodeBlock` for a block |
+| names a literal (identifier, path, hash, command) | `Text role="code"` on its own line, `Code` inside a sentence, `CodeBlock` for a block |
 | tails a live log | `Terminal` |
 | reports an outcome authority settled | `Badge`, `StatusDot` or another state owner |
 | reports a verified measurement 0-100 | `Progress` / `Meter` with its label and value; a `Meter` inside a dense row takes `size="sm"` |

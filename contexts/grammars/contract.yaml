@@ -2568,7 +2568,7 @@ mustKeep:
     - id: DNA-COMMON-DIAGRAM-ERROR-SOURCE
       role: diagram
       law: A source the renderer refuses stays in the diagram's region as code under the error.
-      measure: { kind: count, scope: '[data-grammar-mermaid-state="error"]', select: '[data-component="FencedCodeBlock"] code', op: "=", value: 1 }
+      measure: { kind: count, scope: '[data-grammar-mermaid-state="error"]', select: '[data-component="CodeBlock"] code', op: "=", value: 1 }
       owner: ui/components/diagram.md
     - id: DNA-COMMON-ONE-HIGHLIGHT-CARD
       role: card

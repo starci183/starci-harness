@@ -171,6 +171,8 @@ export const CodeBlock = ({
         : words.changes(rows.filter((row) => row.kind === "add").length, rows.filter((row) => row.kind === "del").length)
     const name = label ?? path ?? language ?? words.lines(start, last)
 
+    const isSingleLineCommand = rows === undefined && !text.trim().includes("\n") && path === undefined
+    const showLanguageBadge = language !== undefined && !isSingleLineCommand
     const title = (
         <>
             {path === undefined ? null : <span className="starci-core-code-block-path" data-grammar-code-path="true">{path}</span>}
@@ -208,7 +210,7 @@ export const CodeBlock = ({
                         <span className="starci-core-code-block-caret" aria-hidden="true"><Icon source={glyphSource("chevron-down")} usage="text" /></span>
                     </button>
                 ) : <span className="starci-core-code-block-title">{title}</span>}
-                {language === undefined ? null : <Badge>{language}</Badge>}
+                {showLanguageBadge ? <Badge>{language}</Badge> : null}
                 {collapsed || copy === null ? null : isLoading ? <SkeletonPlaceholder shape="block">{copy}</SkeletonPlaceholder> : copy}
             </div>
             {collapsed ? null : (

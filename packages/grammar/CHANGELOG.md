@@ -5,6 +5,8 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.65.0 - 2026-12-18
 
 - Absorbed `AddChip` into `TagGroup` (`onAdd`, `addLabel`, `isAddDisabled`, `isAddPending`) and deleted the standalone `AddChip` leaf, its exports, and `.starci-core-add-chip` CSS (Q02=B).
+- Merged `FencedCodeBlock` into `CodeBlock` (`M14`): `CodeBlock` now auto-hides the language badge for single-line commands without `path`, routes all `Markdown`, `ext/markdown/react`, `ext/chat`, and `ext/graph` (`MermaidDiagram`) fenced code blocks through `CodeBlock`, and removes the duplicate `FencedCodeBlock` export with zero interim aliases.
+- Consolidated plain GFM `source` rendering onto core `<Markdown source={...} />` (`Q13=B`): removed the duplicate `source` prop from `@starci/grammar/core/ext/markdown/react` so the markdown ext renders pre-parsed/directive `tree: MarkdownTree` documents exclusively.
 
 ## 0.64.100 - 2026-12-18
 

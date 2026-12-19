@@ -6,7 +6,6 @@ import {
     CodeBlock as GrammarCodeBlock,
     Disclosure,
     Divider,
-    FencedCodeBlock,
     Fragment as GrammarFragment,
     Heading,
     Image,
@@ -22,7 +21,7 @@ import { MarkdownArticle } from "../../../frame/MarkdownArticle/index.js"
 import { isSafeImage, isSafeLink } from "../../../safeUrls.js"
 import { createElement as h, Fragment, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react"
 import { compareSegments } from "../compare.js"
-import { parse, plainText } from "../parse.js"
+import { plainText } from "../parse.js"
 import { profileOf, type Profile } from "../profiles.js"
 import type { Block, CalloutBlock, CodeBlock, CompareBlock, Diagrams, DiffBlock, Inline, MarkdownTree, MermaidBlock, ProfileName, SourcePoint, TabsBlock, TerminalBlock } from "../types.js"
 
@@ -93,10 +92,8 @@ export interface MarkdownHandle {
 export interface MarkdownProps {
     /** The allow-list the text is drawn under; a block or inline it does not allow is not drawn. Default `prose`. */
     readonly profile?: ProfileName
-    /** The text. Parsed in place, unhighlighted; a server passes `tree` from `prepare()` instead. */
-    readonly source?: string
-    /** A tree from `parse()` or `prepare()` (Shiki tokens included). Wins over `source`. */
-    readonly tree?: MarkdownTree
+    /** A pre-parsed tree from `parse()` or `prepare()` (Shiki tokens and directives included). Plain GFM strings use core `<Markdown source={...} />`. */
+    readonly tree: MarkdownTree
     /** The prerendered SVG of each mermaid figure, by key (`prerender()`); a figure missing here is drawn in the browser by Mermaid. */
     readonly diagrams?: Diagrams
     readonly labels?: Partial<MarkdownLabels>
@@ -268,15 +265,15 @@ const CompareView = (props: { readonly node: CompareBlock; readonly labels: Mark
                 gap: "identity",
                 children: [
                     h(Text, { key: "label", as: "p", role: "label.field" }, label),
-                    h(FencedCodeBlock, {
-                        key: "code",
-                        label,
-                        children: h(
+                    h(
+                        "div",
+                        { key: "code", className: "starci-core-code-block", "data-contract": "OVERFLOW-4" },
+                        h(
                             "pre",
                             { tabIndex: 0, role: "region", "aria-label": label },
                             h("code", { className: "starci-type-code" }, segments.map((segment, index) => (segment.changed ? h("mark", { key: index, className: "starci-md-compare-change" }, segment.text) : h(Fragment, { key: index }, segment.text)))),
                         ),
-                    }),
+                    ),
                 ],
             }),
         )
@@ -442,16 +439,16 @@ const blockNode = (node: Block, context: Context): ReactNode => {
 }
 
 /**
- * Draws one text from Grammar core and nothing of its own: Heading and Text roles for headings, paragraphs and lists, Code for inline
- * code, Link, Image, Divider, CodeBlock (for fenced code and diff blocks: Grammar's header, line numbers, highlighted lines, diff signs,
- * language Badge, Copy command, and Shiki colours mapped onto Grammar's code palette), Terminal, Alert for callouts, Disclosure for an
- * accordion, Tabs, MarkdownTableFrame for a table, and one Grammar `Fragment`: the prerendered mermaid figure. `highlights` marks passages
- * by source offsets in Grammar soft pairs, with an optional note line under the block where each ends; a ref offers `scrollToHighlight(id)`.
- * Import `@starci/grammar/core/ext/markdown.css` once, after the Grammar's styles.
+ * Draws a pre-parsed `MarkdownTree` from `@starci/grammar/core/ext/markdown` (`parse()` / `prepare()` with directives and Shiki tokens)
+ * using Grammar core parts: Heading and Text roles for headings, paragraphs and lists, Code for inline code, Link, Image, Divider,
+ * CodeBlock (for fenced code and diff blocks: Grammar's header, line numbers, highlighted lines, diff signs, language Badge, Copy
+ * command, and Shiki colours mapped onto Grammar's code palette), Terminal, Alert for callouts, Disclosure for an accordion, Tabs,
+ * MarkdownTableFrame for a table, and one Grammar `Fragment`: the prerendered mermaid figure. `highlights` marks passages by source
+ * offsets in Grammar soft pairs, with an optional note line under the block where each ends; a ref offers `scrollToHighlight(id)`.
+ * Plain GFM `source` strings use core `<Markdown source={...} />` (`@starci/grammar/common`). Import `@starci/grammar/core/ext/markdown.css` once, after the Grammar's styles.
  */
 export const Markdown = (props: MarkdownProps): ReactNode => {
-    const { profile = "prose", source, tree, diagrams, labels, highlights, onHighlightPress, isLoading = false, measure, ariaLabel, renderPreview, ref } = props
-    const read = useMemo(() => tree ?? parse(source ?? ""), [tree, source])
+    const { profile = "prose", tree, diagrams, labels, highlights, onHighlightPress, isLoading = false, measure, ariaLabel, renderPreview, ref } = props
     const root = useRef<HTMLDivElement>(null)
     useImperativeHandle(
         ref,
@@ -480,5 +477,5 @@ export const Markdown = (props: MarkdownProps): ReactNode => {
     )
     const frame = { ...(measure === undefined ? {} : { measure }), ...(ariaLabel === undefined ? {} : { ariaLabel }) }
     if (isLoading) return h(MarkdownArticle, { ...frame, children: h("div", { ref: root, className: "starci-md", "data-profile": profile, "aria-busy": true }, h(Skeleton, { shape: "text", lines: 4 })) })
-    return h(MarkdownArticle, { ...frame, children: h("div", { ref: root, className: "starci-md", "data-profile": profile }, blockList(read.children, context)) })
+    return h(MarkdownArticle, { ...frame, children: h("div", { ref: root, className: "starci-md", "data-profile": profile }, blockList(tree.children, context)) })
 }

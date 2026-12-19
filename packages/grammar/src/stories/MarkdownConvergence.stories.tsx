@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
+import { parse } from '../core/ext/markdown/parse.js';
 import { Markdown as ExtMarkdown } from '../core/ext/markdown/react/index.js';
 import '../core/ext/markdown/styles.css';
 import { Matrix, State } from './fixtures.js';
@@ -38,6 +39,8 @@ Dùng so sánh hằng thời gian để tránh rò rỉ thông tin theo thời g
 Liên kết hợp lệ: [Tài liệu bảo mật](/docs/security). Liên kết không an toàn bị vô hiệu hoá: [thử nghiệm](javascript:alert(1)).
 `;
 
+const EXT_TREE = parse(EXT_SAMPLE);
+
 const CORE_SAMPLE = `## Tóm tắt phiên bản phát hành
 
 Đã hợp nhất bộ phân tích cú pháp \`parseMdast\` và kiểm tra liên kết an toàn giữa **Markdown** lõi và phần mở rộng.
@@ -54,7 +57,7 @@ export const ExtUsesCoreCodeBlock: Story = {
         <div style={{ maxWidth: '42rem' }}>
           <ExtMarkdown
             profile="prose"
-            source={EXT_SAMPLE}
+            tree={EXT_TREE}
             ariaLabel="Tài liệu kỹ thuật mẫu"
             highlights={[{ id: 'h1', start: 47, end: 118, tone: 'warning', note: 'Bước bắt buộc ở tầng cổng vào.' }]}
           />

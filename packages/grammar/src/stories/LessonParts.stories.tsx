@@ -19,7 +19,7 @@ const CODE = `export const refund = async (order: Order) => {
 export const CodeLines: Story = {
   render: () => (
     <div style={{ maxInlineSize: 780 }}>
-      <G.FencedCodeBlock language="ts" path="src/orders/refund.ts" code={CODE} lineNumbers highlightLines={[[2, 3]]} note="The key makes a second refund a no-op." />
+      <G.CodeBlock language="ts" path="src/orders/refund.ts" code={CODE} lineNumbers highlightLines={[[2, 3]]} note="The key makes a second refund a no-op." />
     </div>
   ),
 };
