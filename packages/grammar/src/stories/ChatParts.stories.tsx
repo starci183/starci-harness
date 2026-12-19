@@ -170,9 +170,9 @@ export const ReplyStrips: Story = {
                 isAgent
                 agentLabel="Agent"
                 avatar={<G.Avatar name="Chăm sóc khách" kind="agent" size="md" />}
-                body={replyBody(<G.ReplyStrip author="Mạng xã hội" text="Em vừa đăng bài khuyến mãi tuần này." tone={{ soft: "oklch(95% 0.03 300)", ink: "oklch(45% 0.15 300)" }} label="Trả lời tin của Mạng xã hội" onPress={noop} />, "Em sẽ nhắn khách cũ về bài này.")}
+                body={replyBody(<G.ReplyStrip author="Mạng xã hội" text="Em vừa đăng bài khuyến mãi tuần này." tone={{ soft: "var(--accent-soft)", ink: "var(--accent-soft-foreground)" }} label="Trả lời tin của Mạng xã hội" onPress={noop} />, "Em sẽ nhắn khách cũ về bài này.")}
             />
-            <G.MessageBubble side="outgoing" body={replyBody(<G.ReplyStrip author="Chăm sóc khách" text="Em sẽ nhắn khách cũ về bài này." tone={{ soft: "oklch(95% 0.03 255)", ink: "oklch(45% 0.15 255)" }} label="Trả lời tin của Chăm sóc khách" onPress={noop} />, "Ok em, gửi trước 6 giờ nhé.")} />
+            <G.MessageBubble side="outgoing" body={replyBody(<G.ReplyStrip author="Chăm sóc khách" text="Em sẽ nhắn khách cũ về bài này." tone={{ soft: "var(--info-soft)", ink: "var(--info-soft-foreground)" }} label="Trả lời tin của Chăm sóc khách" onPress={noop} />, "Ok em, gửi trước 6 giờ nhé.")} />
         </div>
     ),
 }

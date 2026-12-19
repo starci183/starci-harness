@@ -219,6 +219,7 @@ from all three is asked, not invented.
 | Numbered step sequence or repeating cycle | `StepSequence` (`relation="ordered"`, `"chained"` with connectors and per-stage `facts`, or `"cycle"` with `cycleNote` and optional `focalStepId`), composing `IconTile` (`step` arm) via `StepHostContext` on the existing place ramp (`item` 20, `row` 40, `head` 48); a standalone numbered anchor uses `IconTile step` directly |
 | Opening or closing hero | `Hero` (`composite`, `NoChildren`) with typed `title`, optional `breadcrumbs`, `eyebrow`, `description`, `primaryAction`/`secondaryAction`, `note`, `supporting`, and `media`; when `media` is omitted, `Hero` centres automatically with no `align` prop; when `media` is present, it splits copy beside media on wide viewports |
 | Grouped identities | `AvatarGroup` (`layout="row"` or `"grid"`, sizes `sm` 24 or `md` 40) provides `AvatarGroupContext` so each `Avatar` owns its own cluster ring, clip and danger outline without look props; `AvatarButton size="floating"` owns its launcher shadow on itself |
+| Brand theme and custom tones | `BrandTheme` (`accent`, `scope`, `mode`, plus closed typed surface props `sectionDividers`, `scheduleToday`, `fieldRingTone`, `fieldRingWeight`, `controlPlate`, `quoteSurface`, `quoteEdge`); `ToneSlot` takes strict `var(--token)` refs only; custom tones pass WCAG AA 4.5:1 (`checkToneContrast`); `Meter` uses brand `--accent` for measure fills while notices use meaning tones (`info`, `success`, `warning`, `danger`) |
 
 A grammar file lists only the shapes it composes differently.
 

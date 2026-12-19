@@ -109,3 +109,94 @@ export const ColorPickerField: Story = {
     );
   },
 };
+
+/**
+ * A12 typed brand surface options: apps configure the 7 surface/ring hooks through closed typed props on `BrandTheme`
+ * without writing raw `--starci-core-*` CSS variables, with or without an accent override.
+ */
+export const TypedBrandSurfaceOptions: Story = {
+  render: () => (
+    <Matrix>
+      <State label="Typed surface options with brand accent (#D13B3B), light and dark">
+        <G.BrandTheme
+          accent="#D13B3B"
+          scope="subtree"
+          mode="light"
+          sectionDividers="hairline"
+          scheduleToday="surface"
+          fieldRingTone="accent-halo"
+          fieldRingWeight="wide"
+          controlPlate="surface"
+          quoteSurface="transparent"
+          quoteEdge="rule"
+        >
+          <G.Stack gap="row">
+            <G.Quote source="Operations Handbook">Every approval leaves a signed audit trail before dispatch.</G.Quote>
+            <G.Input id="brand-workspace-light" name="workspace" label="Workspace name" defaultValue="Nivo Retail" />
+            <G.Meter label="Monthly credit usage" value={68} valueLabel="68 of 100 credits" />
+            <G.Alert tone="informative" title="Sync schedule" description="Meaning notices stay info blue regardless of brand accent." />
+          </G.Stack>
+        </G.BrandTheme>
+        <G.BrandTheme
+          accent="#D13B3B"
+          scope="subtree"
+          mode="dark"
+          sectionDividers="hairline"
+          scheduleToday="surface"
+          fieldRingTone="accent-halo"
+          fieldRingWeight="wide"
+          controlPlate="surface"
+          quoteSurface="transparent"
+          quoteEdge="rule"
+        >
+          <G.Stack gap="row">
+            <G.Quote source="Operations Handbook">Every approval leaves a signed audit trail before dispatch.</G.Quote>
+            <G.Input id="brand-workspace-dark" name="workspace" label="Workspace name" defaultValue="Nivo Retail" />
+            <G.Meter label="Monthly credit usage" value={68} valueLabel="68 of 100 credits" />
+            <G.Alert tone="informative" title="Sync schedule" description="Meaning notices stay info blue regardless of brand accent." />
+          </G.Stack>
+        </G.BrandTheme>
+      </State>
+      <State label="Typed surface options without overriding accent (accent omitted)">
+        <G.BrandTheme
+          scope="subtree"
+          sectionDividers="hairline"
+          quoteSurface="transparent"
+          quoteEdge="rule"
+        >
+          <G.Quote source="Policy">Default brand accent stays untouched when accent is omitted.</G.Quote>
+        </G.BrandTheme>
+      </State>
+    </Matrix>
+  ),
+};
+
+/**
+ * A12 ToneSlot token-only contract and custom-tone WCAG AA (4.5:1) contrast verification:
+ * `checkToneContrast` passes accessible pairs and flags low-contrast pairs; `isTokenVarRef` accepts only `var(--token)`.
+ */
+export const ToneContrastAndTokenOnlySlot: Story = {
+  render: () => {
+    const passing = G.checkToneContrast('#EFF6FF', '#1E40AF');
+    const failing = G.checkToneContrast('#EFF6FF', '#93C5FD');
+    const validSlot: G.ToneSlot = { soft: 'var(--info-soft)', ink: 'var(--info-soft-foreground)' };
+    return (
+      <Matrix>
+        <State label="Custom tone WCAG AA contrast check (minimum 4.5:1)" direction="column">
+          <G.Text>{`Accessible pair (#1E40AF on #EFF6FF): ${passing ? `${passing.ratio.toFixed(1)}:1 (${passing.passes ? 'PASS' : 'FAIL'})` : 'unresolved'}`}</G.Text>
+          <G.Text>{`Low-contrast pair (#93C5FD on #EFF6FF): ${failing ? `${failing.ratio.toFixed(1)}:1 (${failing.passes ? 'PASS' : 'FAIL'})` : 'unresolved'}`}</G.Text>
+          <G.Text>{`TokenVarRef check (var(--info-soft)): ${String(G.isTokenVarRef(validSlot.soft))}; raw hex (#EFF6FF): ${String(G.isTokenVarRef('#EFF6FF'))}`}</G.Text>
+        </State>
+        <State label="Principle 6 & Decision 9: Meter uses brand accent; notices use meaning tones" direction="column">
+          <G.BrandTheme accent="#0F766E" scope="subtree">
+            <G.Stack gap="row">
+              <G.Meter label="Storage quota (brand measure fill)" value={74} valueLabel="7.4 of 10 GB" />
+              <G.Alert tone="informative" title="Information notice" description="Uses info meaning tone, never brand teal." />
+              <G.Alert tone="affirmative" title="Connected" description="Uses success meaning tone across every brand." />
+            </G.Stack>
+          </G.BrandTheme>
+        </State>
+      </Matrix>
+    );
+  },
+};
