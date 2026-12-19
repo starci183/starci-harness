@@ -10,4 +10,5 @@ export const workspaceShellRailClassName = cn("starci-core-workspace-shell-rail"
 export const workspaceShellLeadingRuleClassName = cn("starci-core-workspace-shell-leading-rule")
 export const workspaceShellCompactNavigationClassName = cn("starci-core-workspace-shell-compact-navigation")
 export const workspaceShellFloatingLayerClassName = cn("starci-core-workspace-shell-floating-layer")
+export const workspaceShellFullscreenLayerClassName = cn("starci-core-workspace-shell-fullscreen-layer")
 export const workspaceShellOpenerClassName = cn("starci-core-workspace-shell-opener")

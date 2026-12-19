@@ -8,7 +8,6 @@ import { useMemo, type ReactNode } from "react"
 import { Code } from "../../leaf/Code/index.js"
 import { Image } from "../../leaf/Image/index.js"
 import { Link } from "../../leaf/Link/index.js"
-import { MediaFrame } from "../../leaf/MediaFrame/index.js"
 import { Text } from "../../leaf/Text/index.js"
 import { FencedCodeBlock, MarkdownArticle, MarkdownTableFrame, type MarkdownArticleKind } from "../MarkdownArticle/index.js"
 import { SidenoteTerm } from "../Sidenotes/index.js"
@@ -277,7 +276,7 @@ const Figure = (props: { readonly node: PhrasingContent; readonly context: Conte
     const src = node.type === "image" ? node.url : (context.definitions.get(node.identifier)?.url ?? "")
     const alt = node.alt ?? ""
     if (src === "" || !isSafeImage(src)) return alt === "" ? null : <Text as="p">{alt}</Text>
-    return <MediaFrame aspect="auto" fit="contain" media={<Image src={src} alt={alt} ratio="auto" fit="contain" />} {...(alt === "" ? {} : { caption: alt })} />
+    return <Image src={src} alt={alt} ratio="auto" fit="contain" {...(alt === "" ? {} : { caption: alt })} />
 }
 
 const Blocks = (props: { readonly nodes: ReadonlyArray<RootContent>; readonly context: Context; readonly isTight?: boolean }) =>
@@ -365,7 +364,7 @@ const Block = (props: { readonly node: RootContent; readonly context: Context; r
  * A document body: a markdown string drawn with the grammar's own parts inside the reading frame (`MarkdownArticle`).
  * Headings are `h2` to `h4` (an `h1` is demoted to `h2`), a paragraph is `Text`, inline code is `Code`, a link is `Link` (an external
  * one opens in its own context and ends in the arrow), a table sits in `MarkdownTableFrame`, a fence is a `FencedCodeBlock` with a Copy
- * action, a `mermaid` fence is what `renderDiagram` draws (the graph ext's `MermaidDiagram`; without it, the fence), an image is a `MediaFrame` captioned with its alt.
+ * action, a `mermaid` fence is what `renderDiagram` draws (the graph ext's `MermaidDiagram`; without it, the fence), an image is an `Image` captioned with its alt.
  *
  * The text is parsed to a syntax tree (mdast) and mapped node by node to elements: no HTML string is built or injected. Raw HTML is
  * shown as text (a comment is dropped); a link or image whose scheme is not http(s), mailto, tel or relative is shown as its words.

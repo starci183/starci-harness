@@ -13,6 +13,14 @@
         margin: 0;
     }
 
+    :is(.starci-core-image, .starci-core-image-figure)[data-grammar-image-measure="compact"] {
+        inline-size: min(100%, var(--starci-core-form-compact-measure));
+    }
+
+    :is(.starci-core-image, .starci-core-image-figure)[data-grammar-image-measure="reading"] {
+        inline-size: min(100%, var(--starci-core-reading-measure));
+    }
+
     .starci-core-image-skeleton,
     .starci-core-illustration-skeleton,
     .starci-core-video-skeleton {

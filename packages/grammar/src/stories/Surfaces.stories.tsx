@@ -113,8 +113,10 @@ export const AccentCorner: Story = {
       <div data-story-accent-corner="true">
       <G.GrammarRoot {...familyScope(globals)}>
         <div style={{ padding: '1.5rem' }}>
-        <State label="media frame, accentCorner start-end" direction="column">
-          <G.MediaFrame accentCorner="start-end" assetSlot="story.accent-corner" aspect="square" media={<img alt="" src={turtleUrl} />} />
+        <State label="surface card framing image" direction="column">
+          <G.SurfaceCard>
+            <G.Image assetSlot="story.accent-corner" ratio="1:1" alt="" src={turtleUrl} />
+          </G.SurfaceCard>
         </State>
         </div>
       </G.GrammarRoot>
@@ -520,22 +522,22 @@ export const Section: Story = {
   ),
 };
 
-export const MediaFrame: Story = {
+export const ImageFramed: Story = {
   render: () => (
     <Matrix maxWidth={640}>
       <State label="Framed with caption">
         <div style={{ width: 320 }}>
-          <G.MediaFrame caption="Figure 1. Placeholder artwork." media={<img src={placeholderImage('Framed')} alt="Placeholder artwork" />} />
+          <G.Image caption="Figure 1. Placeholder artwork." src={placeholderImage('Framed')} alt="Placeholder artwork" />
         </div>
       </State>
       <State label="Plain, square, contain">
         <div style={{ width: 200 }}>
-          <G.MediaFrame treatment="plain" aspect="square" fit="contain" media={<img src={placeholderImage('Plain', 160)} alt="Plain placeholder artwork" />} />
+          <G.Image plate="none" ratio="1:1" fit="contain" src={placeholderImage('Plain', 160)} alt="Plain placeholder artwork" />
         </div>
       </State>
       <State label="Asset slot (data-asset-slot / -sha256 / -prompt)">
         <div style={{ width: 200 }}>
-          <G.MediaFrame treatment="plain" assetSlot="story.hero" assetSha256="0000" assetPrompt="Placeholder until interface.asset delivers the art" media={<img src={placeholderImage('Slot', 200)} alt="" />} />
+          <G.Image plate="none" assetSlot="story.hero" assetSha256="0000" assetPrompt="Placeholder until interface.asset delivers the art" src={placeholderImage('Slot', 200)} alt="" />
         </div>
       </State>
     </Matrix>

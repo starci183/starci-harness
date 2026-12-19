@@ -27,7 +27,7 @@ export const VideoPoster: Story = {
     render: () => (
         <Matrix maxWidth={480}>
             <State label="Poster, no captions" direction="column">
-                <G.MediaFrame aspect="landscape" media={<G.Video title="Document preview" sources={[]} poster={{ src: placeholderImage("Preview") }} />} />
+                <G.Video title="Document preview" sources={[]} poster={{ src: placeholderImage("Preview") }} />
             </State>
         </Matrix>
     ),

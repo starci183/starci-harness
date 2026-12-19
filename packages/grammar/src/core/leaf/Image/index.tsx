@@ -14,6 +14,8 @@ export type { MediaSourceRef } from "./mediaSource.js"
 
 /** The ratios of the box an image claims before its bytes arrive. `auto` keeps the picture's own ratio. */
 export type ImageRatio = "1:1" | "4:3" | "3:4" | "16:9" | "9:16" | "21:9" | "auto"
+/** How wide the picture sits in its container: full width (default), compact spot picture, or reading column. */
+export type ImageMeasure = "full" | "compact" | "reading"
 export type ImageLoadState = "loading" | "loaded" | "error"
 
 /** One file of the same picture: its width (a `w` descriptor) or its pixel density (an `x` descriptor), never both. */
@@ -63,6 +65,11 @@ export type ImageProps = NoChildren & AssetSlotProps & ImageFacts & MediaSourceR
      * (a mascot or logo with an alpha channel) that must sit directly on its surface.
      */
     readonly plate?: "default" | "none"
+    /**
+     * How wide the picture sits in its container: `"full"` (default, fills its host), `"compact"` (spot picture / QR code,
+     * capped to the compact measure), or `"reading"` (editorial figure capped to the reading column measure).
+     */
+    readonly measure?: ImageMeasure
 }
 
 /** The `srcset` value of a list of renditions, with the URL each resolves to; renditions that resolve to nothing are left out. */
@@ -100,13 +107,15 @@ const ImageInner = ({
     zoom,
     onLoadStateChange,
     plate = "default",
+    measure = "full",
     ...assetSlot
 }: ImageProps) => {
     const urlOf = useMediaUrl()
     const source = (staticsKey === undefined ? { src: src ?? "" } : { staticsKey }) as MediaSourceRef
     const url = urlOf(source)
+    const isDataUri = url !== null && url.startsWith("data:")
     const srcSet = renditions === undefined ? undefined : renditionSrcSet(renditions, urlOf)
-    const [state, setState] = useState<ImageLoadState>(url === null ? "error" : "loading")
+    const [state, setState] = useState<ImageLoadState>(url === null ? "error" : isDataUri ? "loaded" : "loading")
     const [isZoomOpen, setZoomOpen] = useState(false)
     const imageRef = useRef<HTMLImageElement>(null)
     const report = (next: ImageLoadState) => {
@@ -119,22 +128,29 @@ const ImageInner = ({
             report("error")
             return
         }
+        if (isDataUri) {
+            report("loaded")
+            return
+        }
         setState("loading")
         // A cached image can finish before hydration attaches onLoad.
         const image = imageRef.current
         if (image !== null && image.complete && image.naturalWidth > 0) report("loaded")
-    }, [url])
+    }, [url, isDataUri])
 
     const failed = state === "error"
+    const effectiveLoading = isDataUri ? "eager" : loading
+    const measureAttr = measure === "full" ? {} : { "data-grammar-image-measure": measure }
     const box = (
         <span
             className="starci-core-image"
-            {...(caption === undefined ? { "data-component": "Image", "data-tier": "leaf" } : {})}
+            {...(caption === undefined ? { "data-component": "Image", "data-tier": "leaf", ...measureAttr } : {})}
             data-grammar-image-ratio={ratio}
             data-grammar-image-fit={fit}
             data-grammar-image-state={state}
             data-grammar-image-plate={plate}
-            data-grammar-image-load={loading}
+            data-grammar-image-load={effectiveLoading}
+            data-grammar-image-source={isDataUri ? "data" : "url"}
             {...(caption === undefined ? assetSlotAttributes(assetSlot) : {})}
         >
             {failed ? (
@@ -150,8 +166,8 @@ const ImageInner = ({
                         alt={alt}
                         className="starci-core-image-element"
                         data-contract="MOTION-2"
-                        decoding="async"
-                        loading={loading}
+                        decoding={isDataUri ? "sync" : "async"}
+                        loading={effectiveLoading}
                         {...(fetchPriority === undefined ? {} : { fetchPriority })}
                         src={url ?? undefined}
                         {...(srcSet === undefined ? {} : { srcSet })}
@@ -161,7 +177,7 @@ const ImageInner = ({
                         onError={() => report("error")}
                         onLoad={() => report("loaded")}
                     />
-                    {state === "loading" && loading === "lazy" ? <HeroSkeleton animationType="shimmer" aria-hidden="true" className="starci-core-skeleton starci-core-image-skeleton" data-contract="STATE-2 MOTION-2" /> : null}
+                    {!isDataUri && state === "loading" && loading === "lazy" ? <HeroSkeleton animationType="shimmer" aria-hidden="true" className="starci-core-skeleton starci-core-image-skeleton" data-contract="STATE-2 MOTION-2" /> : null}
                 </>
             )}
             {zoom === undefined || failed ? null : (
@@ -174,7 +190,7 @@ const ImageInner = ({
     )
     if (caption === undefined) return box
     return (
-        <figure className="starci-core-image-figure" data-component="Image" data-tier="leaf" {...assetSlotAttributes(assetSlot)}>
+        <figure className="starci-core-image-figure" data-component="Image" data-tier="leaf" {...measureAttr} {...assetSlotAttributes(assetSlot)}>
             {box}
             <figcaption className="starci-core-media-caption" data-contract="FLOW-3">{caption}</figcaption>
         </figure>

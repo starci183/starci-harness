@@ -39,7 +39,7 @@ export type MascotProps = NoChildren & AssetSlotProps & {
  * sign-in page. Below 48rem each square step drops one step (lg to md, md to sm); a hero is absent below the lg
  * breakpoint (64rem) unless `visibility="always"` keeps it, as the lg box (md below 48rem). Decorative unless `alt`
  * names it (A11Y-2). The asset-slot props tie the render to the asset workflow's request, as on `Image` and
- * `MediaFrame`; the grammar lint requires `assetSlot` on every Mascot.
+ * `Image`; the grammar lint requires `assetSlot` on every Mascot.
  */
 export const Mascot = ({
     src,
