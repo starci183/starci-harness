@@ -2,15 +2,16 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Prefixed component-private CSS custom properties with `--_*`, removed unpublished theme hooks, added `--starci-core-disabled-opacity` fallback, and fixed Principle 6 accent-vs-meaning tone fallbacks (`A12-01`).
+
 ## 0.64.95 - 2026-12-18
 
 - Unified `StateMark`, `StepMark`, `Stepper`, and `Timeline` status marks onto `IconTile` + `MarkerContext` with `.starci-core-icon-tile-dot` (`A13-02`).
 ## 0.64.96 - 2026-12-18
 
 - Eliminated the remaining 8 unassigned `component-owns-look` overrides (`Sidebar`->`ListRow`, `ListRow`->`Skeleton`, `Section`->`Select`) via React contexts (A11-06).
-## 0.65.0 - 2026-12-18
-
-- Prefixed component-private CSS custom properties with `--_*`, removed unpublished theme hooks, added `--starci-core-disabled-opacity` fallback, and fixed Principle 6 accent-vs-meaning tone fallbacks (`A12-01`).
 
 ## 0.64.94 - 2026-12-18
 
