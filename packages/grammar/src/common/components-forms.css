@@ -388,7 +388,7 @@
         overflow-wrap: anywhere;
     }
 
-    .starci-core-copy-field[data-grammar-copy-state="failed"] .starci-core-input-copy {
+    .starci-core-input-copy[data-grammar-copy-failed="true"] {
         color: var(--danger) !important;
     }
 

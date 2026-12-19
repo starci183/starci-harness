@@ -2463,12 +2463,6 @@
         --starci-core-row-inset: var(--grammar-nav-item-padding-block) var(--grammar-nav-item-padding-inline) var(--grammar-nav-item-padding-block) 0;
     }
 
-    /* The empty state of a section list: a small icon, a 16 title and a 12 hint on the page ground (no illustration, no card: a secondary region). */
-    .starci-core-section > .starci-core-empty-notice:not([data-grammar-error-layout]) {
-        background: transparent;
-        padding-block: var(--grammar-section-gap);
-    }
-
     /*
      * THE PLAIN LINE (0.48.0, `mark="none"`): a no-match, an empty panel, a palette with no result, an empty sub-section.
      * No tile, no picture, no card: one muted 14 / 400 line and its hint at the region's start edge, the small action after it, the row step above and below (the illustration rule).
@@ -5849,13 +5843,17 @@
     }
 
     /* Inside a thread (a chat scroll band, a stack of messages) the notice is words on the thread's own ground: no card surface. */
-    .starci-core-chat-frame-thread .starci-core-empty-notice:not([data-grammar-error-layout]),
-    .starci-core-pane-section-content:has(.starci-core-message-bubble) .starci-core-empty-notice:not([data-grammar-error-layout]),
-    .starci-core-message-bubble-thread .starci-core-empty-notice:not([data-grammar-error-layout]) {
+    .starci-core-empty-notice[data-grammar-in-thread="true"]:not([data-grammar-error-layout]) {
         border: 0;
         border-radius: 0;
         background: transparent;
         box-shadow: none;
+    }
+
+    /* Inside a Section, the empty notice sits directly on the page ground with section block padding. */
+    .starci-core-empty-notice[data-grammar-in-section="true"]:not([data-grammar-error-layout]) {
+        background: transparent;
+        padding-block: var(--grammar-section-gap);
     }
 
     /* The notice's words: the title (what happened or what is missing) over its one muted supporting line. */
@@ -6894,8 +6892,9 @@
         width: var(--grammar-icon-row);
         height: var(--grammar-icon-row);
     }
-    /* In a 12px line (a caption, a group label, a badge, code) the mark takes that line's size. */
-    :is(.starci-type-caption, .starci-type-label-group, .starci-type-badge, .starci-type-code, [data-component="Badge"]) .starci-core-inline-status {
+    /* In a 12px line (a caption, a group label, a badge, code) or inside a Badge chip, the mark takes that line's size. */
+    :is(.starci-type-caption, .starci-type-label-group, .starci-type-badge, .starci-type-code) .starci-core-inline-status,
+    .starci-core-inline-status[data-grammar-in-chip] {
         font-size: inherit;
         line-height: inherit;
     }
@@ -7055,12 +7054,12 @@
         background: transparent !important;
     }
 
-    .starci-core-input-actions .starci-core-field-action {
+    .starci-core-field-action {
         color: var(--muted) !important;
     }
 
     /* CopyField's action is a native button (it carries the copy failure's description): the same 40 box, painting nothing. */
-    .starci-core-input-actions button.starci-core-field-action:not(.starci-core-icon-button) {
+    button.starci-core-field-action:not(.starci-core-icon-button) {
         display: inline-flex;
         inline-size: var(--starci-core-control-min-size);
         block-size: var(--starci-core-control-min-size);
@@ -7074,24 +7073,24 @@
         cursor: pointer;
     }
 
-    .starci-core-input-actions button.starci-core-field-action:disabled {
+    button.starci-core-field-action:disabled {
         cursor: default;
         opacity: var(--grammar-link-disabled);
     }
 
-    .starci-core-input-actions button.starci-core-field-action:focus-visible {
+    button.starci-core-field-action:focus-visible {
         outline: 2px solid var(--focus);
     }
 
-    .starci-core-input-actions .starci-core-field-action:is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not(:disabled, [data-disabled="true"]) {
+    .starci-core-field-action:is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not(:disabled, [data-disabled="true"]) {
         color: var(--foreground) !important;
     }
 
-    .starci-core-input-actions .starci-core-field-action:is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not(:disabled, [data-disabled="true"]) > * {
+    .starci-core-field-action:is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not(:disabled, [data-disabled="true"]) > * {
         opacity: 1;
     }
 
-    .starci-core-input-actions .starci-core-field-action:is(:focus-visible, [data-focus-visible="true"]) {
+    .starci-core-field-action:is(:focus-visible, [data-focus-visible="true"]) {
         outline-offset: -0.375rem;
     }
 

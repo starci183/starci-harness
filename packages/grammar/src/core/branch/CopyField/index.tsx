@@ -207,6 +207,7 @@ const CopyFieldControl = (props: CopyFieldProps) => {
                         data-contract="TONE-2"
                         data-copied={state === "copied" ? "true" : "false"}
                         data-grammar-copy-action="true"
+                        {...(failed ? { "data-grammar-copy-failed": "true" } : {})}
                         className="starci-core-field-action starci-core-input-copy"
                         onClick={() => void copy()}
                     >

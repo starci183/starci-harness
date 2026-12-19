@@ -101,9 +101,9 @@ const CalendarInner = ({
                 {(date) => {
                     const reason = isLoading || unavailableReason === undefined || isDateUnavailable?.(date) !== true ? undefined : unavailableReason(date)
                     return reason === undefined
-                        ? <HeroCalendar.Cell className="starci-core-calendar-day" data-contract="TRUTH-2" data-grammar-calendar-day="true" date={date} />
+                        ? <HeroCalendar.Cell className="starci-core-calendar-day" data-contract="TRUTH-2" data-grammar-calendar-day="true" {...(isLoading ? { "data-loading": "true" } : {})} date={date} />
                         : (
-                            <HeroCalendar.Cell className="starci-core-calendar-day" data-contract="TRUTH-2" data-grammar-calendar-day="true" data-grammar-calendar-reason="true" date={date}>
+                            <HeroCalendar.Cell className="starci-core-calendar-day" data-contract="TRUTH-2" data-grammar-calendar-day="true" data-grammar-calendar-reason="true" {...(isLoading ? { "data-loading": "true" } : {})} date={date}>
                                 {({ formattedDate }) => (
                                     <span title={reason}>
                                         {formattedDate}

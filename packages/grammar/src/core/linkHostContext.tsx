@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from "react"
 
-/** Where a Link sits so it can own its own typography and hit-area stretching without parent-to-child CSS overrides. */
+/** Where a Link sits so it can own its own typography, ink, underline and hit-area stretching without parent-to-child CSS overrides. */
 export type LinkHost =
     | { readonly kind: "row"; readonly isPressable?: boolean }
     | { readonly kind: "footer"; readonly tone: "default" | "muted" }

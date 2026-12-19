@@ -26,7 +26,12 @@ to the caller:
   throws in development (`owner: src/core/surfaceContext.tsx`). Likewise, `Board` and `BoardCardGhost` provide
   `BoardCardContext` (`owner: src/core/boardCardContext.tsx`) so `ListRow` self-stamps `data-grammar-board-card="card" | "ghost"`
   and owns the board card face in its own CSS section (Common and Offset Pop) with no look props. The app
-  omits these props; lint refuses a static one.
+  omits these props; lint refuses a static one. Host contexts follow the same Law 7 pattern: `Footer` provides
+  `LinkHostContext` (`src/core/linkHostContext.tsx`) so `Link` owns its directory and muted-footer ink/underline;
+  `Badge` provides `ChipHostContext` (`src/core/hostContexts.tsx`) so `InlineStatus` inherits chip sizing;
+  `ChatFrame` provides `ChatThreadContext` (`src/core/hostContexts.tsx`) so `EmptyNotice` drops its card box in a
+  thread; and `Section`, `DataTable` footer and `CommandPalette` provide `PaneHostContext` (`src/core/paneContext.tsx`)
+  so `EmptyNotice`, `Pagination` and `ListBox` self-stamp and own their host rules in their own CSS sections.
 - **Typed meaning instead of looks.** A command picks one of four looks (`variant`: primary, border, danger, link), a destination is an `href`, a status is a
   `PresentationState` (`neutral`, `informative`, `affirmative`, `cautionary`, `negative`, `pending`,
   `unavailable`; `owner: src/common/state.ts`). A state paints a fact authority already settled; it never

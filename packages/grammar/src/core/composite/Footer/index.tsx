@@ -2,6 +2,7 @@
 
 import { useId, type ReactNode } from "react"
 import { Link, type LinkKind } from "../../leaf/Link/index.js"
+import { LinkHostContext } from "../../linkHostContext.js"
 import type { NoChildren } from "../../tier.js"
 
 export type FooterLink = {
@@ -66,36 +67,42 @@ export const Footer = ({ label, brand, groups = [], legal, externalHint, columns
                 <div className="starci-core-footer-main">
                     {brand === undefined ? null : <div className="starci-core-footer-brand" data-grammar-footer-brand="true">{brand}</div>}
                     {groups.length === 0 ? null : (
-                        <nav aria-label={label} className="starci-core-footer-directory" data-contract="HIERARCHY-3" data-grammar-footer-directory="true">
-                            {groups.map((group) => {
-                                const headingId = `${idPrefix}-${group.id}`
-                                return (
-                                    <div key={group.id} className="starci-core-footer-group" data-grammar-footer-group="true">
-                                        <p className="starci-core-footer-group-label" id={headingId}>{group.label}</p>
-                                        <ul aria-labelledby={headingId} className="starci-core-footer-links" data-contract="A11Y-4 CTA-2">
-                                            {group.links.map((link) => (
-                                                <li key={link.id}>
-                                                    <Link
-                                                        href={link.href}
-                                                        variant="plain"
-                                                        isCurrent={link.isCurrent === true}
-                                                        kind={link.kind ?? "internal"}
-                                                        visited="uniform"
-                                                        {...(externalHint === undefined ? {} : { externalHint })}
-                                                    >
-                                                        {link.label}
-                                                    </Link>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-                                )
-                            })}
-                        </nav>
+                        <LinkHostContext.Provider value={{ kind: "footer", tone: linkTone }}>
+                            <nav aria-label={label} className="starci-core-footer-directory" data-contract="HIERARCHY-3" data-grammar-footer-directory="true">
+                                {groups.map((group) => {
+                                    const headingId = `${idPrefix}-${group.id}`
+                                    return (
+                                        <div key={group.id} className="starci-core-footer-group" data-grammar-footer-group="true">
+                                            <p className="starci-core-footer-group-label" id={headingId}>{group.label}</p>
+                                            <ul aria-labelledby={headingId} className="starci-core-footer-links" data-contract="A11Y-4 CTA-2">
+                                                {group.links.map((link) => (
+                                                    <li key={link.id}>
+                                                        <Link
+                                                            href={link.href}
+                                                            variant="plain"
+                                                            isCurrent={link.isCurrent === true}
+                                                            kind={link.kind ?? "internal"}
+                                                            visited="uniform"
+                                                            {...(externalHint === undefined ? {} : { externalHint })}
+                                                        >
+                                                            {link.label}
+                                                        </Link>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )
+                                })}
+                            </nav>
+                        </LinkHostContext.Provider>
                     )}
                 </div>
             )}
-            {legal === undefined ? null : <div className="starci-core-footer-legal" data-grammar-footer-legal="true">{legal}</div>}
+            {legal === undefined ? null : (
+                <LinkHostContext.Provider value={{ kind: "footer-legal" }}>
+                    <div className="starci-core-footer-legal" data-grammar-footer-legal="true">{legal}</div>
+                </LinkHostContext.Provider>
+            )}
         </footer>
     )
 }

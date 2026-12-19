@@ -8,6 +8,7 @@ Versioned history starts at beta; earlier history is in git.
 - Unified measure bar tracks across `Progress`, `Meter`, `ProportionBar`, `SegmentBar`, `FunnelChart`, and `IntervalChart` onto shared `BarTrack`/`BarFill`/`BarSegment` parts (A13-03).
 - `Button` and `IconButton` own their toast, alert, band, tinted-ground, and `CardKeyboard` looks via `GroundContext`, removing parent CSS overrides (A10-02).
 - Moved outgoing chat bubble (`onAccent`) and chat-drawer styling for `Text`, `Badge`, `Quote`, `ReplyStrip`, `MessageActions`, `Skeleton`, and `Link` to `OutgoingBubbleContext` and `DrawerChatContext` self-stamps (A11-03).
+- Replaced cross-component host overrides (`Link`, `InlineStatus`, `Pagination`, `EmptyNotice`, `ChipHost`) with React host contexts so each component owns its own look (A11-05).
 
 ## 0.64.91 - 2026-12-18
 

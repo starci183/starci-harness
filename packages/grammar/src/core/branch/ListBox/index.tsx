@@ -9,6 +9,7 @@ import { useSurfaceNesting } from "../../surfaceContext.js"
 import type { ItemDescriptionLines } from "../../collectionItem.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { useIsLoading } from "../../regionScope.js"
+import { usePaneHost } from "../../paneContext.js"
 import type { NoChildren } from "../../tier.js"
 
 /** The leading identity slot is 32, 40 or 48px; HeroUI retains the row's own padding and radius. */
@@ -158,6 +159,7 @@ export const ListBox = ({
             <AgentName isAgent={item.isAgent === true} {...(item.agentLabel === undefined ? {} : { agentLabel: item.agentLabel })} name={item.label} />
         </HeroLabel>
     )
+    const inPalette = usePaneHost() === "command-palette"
     const renderItem = (item: ListBoxItem) => (
         <HeroListBox.Item
             key={item.id}
@@ -167,6 +169,7 @@ export const ListBox = ({
             data-grammar-list-item="true"
             data-grammar-list-size={item.size ?? size}
             data-grammar-list-emphasis={item.emphasis}
+            {...(inPalette ? { "data-grammar-in-palette": "true" } : {})}
             textValue={item.label}
             {...(item.href === undefined || selectionMode !== "none" ? {} : { href: item.href, "data-grammar-list-link": "true" })}
             {...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled })}
