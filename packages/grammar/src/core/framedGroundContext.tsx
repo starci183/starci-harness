@@ -4,7 +4,7 @@ import { createContext, useContext, type ReactNode } from "react"
 
 /**
  * The framed host surrounding an `Image`:
- * - `mascot`: a `Mascot` box whose cut-out character art sits directly on the page ground (no plate or corner crop).
+ * - `mascot`: legacy transparent cut-out ground slot (character art now uses `Illustration` with `fit="contain"`).
  * - `link`: a media `Link` whose plate-less image keeps its own box without clipping or rounding.
  * - `bleed`: a bleed tile poster in `SurfaceCard` where the card's own corners clip the image so the image drops its own radius.
  *

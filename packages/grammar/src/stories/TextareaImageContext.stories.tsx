@@ -6,7 +6,7 @@ import { Matrix, State, placeholderImage } from './fixtures.js';
 /**
  * Context-driven look ownership (Wave 2 A10-03 & A10-05):
  * - `Textarea` reads `ComposerContext` and stamps `data-grammar-in-composer=""` to drop outer field chrome inside a framed composer box (no `appearance` look prop).
- * - `Image` reads `FramedGroundContext` (provided by `Mascot` and media `Link`) and stamps `data-grammar-in-framed-ground` to drop its plate/corners in its own CSS section (no parent override, no new look prop).
+ * - `Image` reads `FramedGroundContext` (provided by media `Link` and bleed `SurfaceCard`) and stamps `data-grammar-in-framed-ground` to drop its plate/corners in its own CSS section (no parent override, no new look prop); character/mascot art uses `Illustration` (`fit="contain"`, transparent ground).
  */
 const meta: Meta = {
   title: 'Forms & Media/Context ownership (Textarea and Image)',
@@ -44,7 +44,7 @@ export const TextareaInComposerContext: Story = {
   ),
 };
 
-/** Image standalone vs inside Mascot and media Link (FramedGroundContext). */
+/** Image standalone vs inside media Link (FramedGroundContext) and Illustration for character art. */
 export const ImageInFramedGroundContext: Story = {
   render: () => (
     <Matrix maxWidth={560}>
@@ -58,12 +58,15 @@ export const ImageInFramedGroundContext: Story = {
           fit="cover"
         />
       </State>
-      <State label="Mascot provides FramedGroundContext (mascot): Image drops plate and corner radius without a prop" direction="column">
-        <G.Mascot
-          src={placeholderImage('Mascot art')}
-          alt="Workspace mascot illustration"
-          size="md"
-        />
+      <State label="Illustration (fit=contain) draws character art directly on the ground with no plate" direction="column">
+        <div style={{ inlineSize: 160 }}>
+          <G.Illustration
+            src={placeholderImage('Character art')}
+            alt="Workspace character illustration"
+            ratio="1:1"
+            fit="contain"
+          />
+        </div>
       </State>
       <State label="Media Link provides FramedGroundContext (link): plate-less Image keeps unclipped corners" direction="column">
         <G.Link
