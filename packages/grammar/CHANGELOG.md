@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- **BREAKING:** Removed the 7 `BrandTheme` surface props (`sectionDividers`, `scheduleToday`, `fieldRingTone`, `fieldRingWeight`, `controlPlate`, `quoteSurface`, `quoteEdge`), `BrandSurfaceOptions`, their 7 option types, and `brandSurfaceVariables`; `BrandTheme` now accepts only `accent`, `scope`, `mode`, and `children` (`M20` / `#25`).
+- Exported Grammar's public theme token contract (`GRAMMAR_THEME_CONTRACT`, `GRAMMAR_THEME_CONTRACT_NAMES`, `isGrammarThemeContractToken`, `GrammarThemeToken`, `GrammarThemeTokenKind`) from `@starci/grammar/common`, documented the two-place override rule in `contexts/grammars/theme-contract.md`, and added `check:brand-contract` (`M20` / `#26`).
+
 ## 0.64.98 - 2026-12-18
 
 - Converged `@starci/grammar/core/ext/graph` diagram chips, legend tones, and agent avatars onto core `IconTile`, `StatusDotMark`, and `Avatar` (`A14-01`).

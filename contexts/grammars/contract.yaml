@@ -742,12 +742,12 @@ roles:
     ui: ui/presentation.md
     renderers: [BrandTheme]
     vendorParity: []
-    slots: ["accent: optional #RGB or #RRGGBB tenant pick (derived in light and dark via deriveBrandAccent)", "scope: document (default) or subtree", "mode: optional light or dark for subtree previews", "typed surface options: sectionDividers (none|hairline), scheduleToday (accent|surface), fieldRingTone (focus|accent-halo), fieldRingWeight (default|wide), controlPlate (tinted|surface), quoteSurface (tinted|transparent), quoteEdge (none|rule)", "ToneSlot: token-only { soft: var(--...), ink: var(--...) } validated by toneSlotStyle (GRAMMAR_TONE_SLOT_INVALID)", "Custom tones: assertToneDeclared verifies presence and WCAG AA 4.5:1 contrast via checkToneContrast (GRAMMAR_TONE_CONTRAST_LOW)"]
+    slots: ["accent: optional #RGB or #RRGGBB tenant pick (derived in light and dark via deriveBrandAccent)", "scope: document (default) or subtree", "mode: optional light or dark for subtree previews", "GRAMMAR_THEME_CONTRACT: closed public CSS token contract for build-time app theme.css overrides (zero --starci-core-*/--grammar-*/--offset-pop-* private tokens)", "ToneSlot: token-only { soft: var(--...), ink: var(--...) } validated by toneSlotStyle (GRAMMAR_TONE_SLOT_INVALID)", "Custom tones: assertToneDeclared verifies presence and WCAG AA 4.5:1 contrast via checkToneContrast (GRAMMAR_TONE_CONTRAST_LOW)"]
     variants:
       scope: { values: [document, subtree], default: document, chosenBy: "app: document for the branded console root, subtree for a live preview beside a picker" }
     sizes: none
-    states: [default app theme when no accent or surface option is set, branded accent scope, typed surface hook scope, Meter uses brand accent for neutral/informative/pending measure fills (Decision 9) while notices use fixed meaning tones (Principle 6)]
-    grammarMayChange: [none; brand derivation, token-only ToneSlot validation, and WCAG AA tone contrast are Common]
+    states: [default app theme when no accent is set, branded accent scope, Meter uses brand accent for neutral/informative/pending measure fills (Decision 9) while notices use fixed meaning tones (Principle 6)]
+    grammarMayChange: [none; brand derivation, public theme contract, token-only ToneSlot validation, and WCAG AA tone contrast are Common]
     dna: []
 
   - id: shell

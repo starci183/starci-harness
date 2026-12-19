@@ -111,67 +111,6 @@ export const ColorPickerField: Story = {
 };
 
 /**
- * A12 typed brand surface options: apps configure the 7 surface/ring hooks through closed typed props on `BrandTheme`
- * without writing raw `--starci-core-*` CSS variables, with or without an accent override.
- */
-export const TypedBrandSurfaceOptions: Story = {
-  render: () => (
-    <Matrix>
-      <State label="Typed surface options with brand accent (#D13B3B), light and dark">
-        <G.BrandTheme
-          accent="#D13B3B"
-          scope="subtree"
-          mode="light"
-          sectionDividers="hairline"
-          scheduleToday="surface"
-          fieldRingTone="accent-halo"
-          fieldRingWeight="wide"
-          controlPlate="surface"
-          quoteSurface="transparent"
-          quoteEdge="rule"
-        >
-          <G.Stack gap="row">
-            <G.Quote source="Operations Handbook">Every approval leaves a signed audit trail before dispatch.</G.Quote>
-            <G.Input id="brand-workspace-light" name="workspace" label="Workspace name" defaultValue="Nivo Retail" />
-            <G.Meter label="Monthly credit usage" value={68} valueLabel="68 of 100 credits" />
-            <G.Alert tone="informative" title="Sync schedule" description="Meaning notices stay info blue regardless of brand accent." />
-          </G.Stack>
-        </G.BrandTheme>
-        <G.BrandTheme
-          accent="#D13B3B"
-          scope="subtree"
-          mode="dark"
-          sectionDividers="hairline"
-          scheduleToday="surface"
-          fieldRingTone="accent-halo"
-          fieldRingWeight="wide"
-          controlPlate="surface"
-          quoteSurface="transparent"
-          quoteEdge="rule"
-        >
-          <G.Stack gap="row">
-            <G.Quote source="Operations Handbook">Every approval leaves a signed audit trail before dispatch.</G.Quote>
-            <G.Input id="brand-workspace-dark" name="workspace" label="Workspace name" defaultValue="Nivo Retail" />
-            <G.Meter label="Monthly credit usage" value={68} valueLabel="68 of 100 credits" />
-            <G.Alert tone="informative" title="Sync schedule" description="Meaning notices stay info blue regardless of brand accent." />
-          </G.Stack>
-        </G.BrandTheme>
-      </State>
-      <State label="Typed surface options without overriding accent (accent omitted)">
-        <G.BrandTheme
-          scope="subtree"
-          sectionDividers="hairline"
-          quoteSurface="transparent"
-          quoteEdge="rule"
-        >
-          <G.Quote source="Policy">Default brand accent stays untouched when accent is omitted.</G.Quote>
-        </G.BrandTheme>
-      </State>
-    </Matrix>
-  ),
-};
-
-/**
  * A12 ToneSlot token-only contract and custom-tone WCAG AA (4.5:1) contrast verification:
  * `checkToneContrast` passes accessible pairs and flags low-contrast pairs; `isTokenVarRef` accepts only `var(--token)`.
  */
