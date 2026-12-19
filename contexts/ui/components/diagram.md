@@ -15,6 +15,7 @@ Choice `diagram.choose.renderer`: which component draws the structure. The first
 | --- | --- | --- | --- |
 | authored | the structure is Mermaid text the content carries (an article's `mermaid` code fence, a lesson body) | `MermaidDiagram` of `@starci/grammar/core/ext/graph` with the fence's text as `source` and a `label` naming what it shows; inside `Markdown`, its `renderDiagram` slot hands each fence to it | `DNA-COMMON-DIAGRAM-NAMED` |
 | data | the reader must SEE a structure of steps, relations or clusters held as data: a run's flow, a data ERD, a knowledge map | the core's graph ext, `@starci/grammar/core/ext/graph` (`FlowGraph`, `SchemaMap`, `ErdMap`, `KnowledgeMap`; see [graph](graph.md)); no `Fragment`, it is Grammar | judgement |
+| placed | the app supplies pre-positioned nodes with typed node/edge render slots and camera actions (`center`, `fit`) | `PlacedGraph` of `@starci/grammar/core/ext/graph` (`nodes` with `id`, `position`, `width`, `height`, `kind: "step" \| "shape" \| "jump" \| "custom"`, `render`; `edges`; declared height/fill prop) | `starci-grammar/ext-boundary`, `starci-grammar/fragment-only-library` |
 | list | the structure is a sequence of steps with no branches | not a diagram: `Stepper` or `Timeline` | judgement |
 
 ## The canvas

@@ -90,10 +90,14 @@ This table only routes a need to the page whose own Choose tables decide; it is 
 | show a picture that carries content: a photo, a screenshot, an upload | [image](image.md) |
 | play a recording: MP4, WebM, an HLS or DASH stream | [video](video.md) |
 | draw decorative art: a hero, a marketing band, the picture of a page-level state | [illustration](illustration.md) |
-| divide a full-bleed area into flush panes with dividers, side by side and stacked (a list, a main column, an info rail), and place a pane's content at its one inset; mount a tabbed page of panes | [pane-grid](pane-grid.md) |
+| divide a full-bleed area into flush panes with dividers, side by side and stacked (a list, a main column, an info rail), place a pane's content at its one inset, resize adjacent panes, or frame a docs page with navigation and sticky aside (`DocsFrame`) | [pane-grid](pane-grid.md) |
 | write one region by hand (the app's own plain div and CSS, or a library) because no grammar component or composition fits (a last resort, with its reason) | [fragment](fragment.md) |
 | move a public marketing page: a section rising into view, a loop of names, a figure counting up, a picture that follows the text | [motion](motion.md) |
 | draw a diagram: an article's Mermaid source, or nodes and edges the app holds | [diagram](diagram.md) |
 | a lesson page: a code excerpt, a question answered until right, terms in the margin, the outline of a long part | [lesson](lesson.md) |
 | ONLY when the reader must see a structure of steps, relations or clusters (a run's flow, a data ERD, a knowledge map): the core's graph ext | [graph](graph.md) |
 | ONLY for a long authored document written as markdown: the core's markdown ext | [markdown](markdown.md) |
+| show a live Grammar screen scaled uniformly to fit a slot (`ProductFrame`), or choreograph timed demo overlays over one (`@starci/grammar/ext/demo` `DemoStage`) | [product-frame](product-frame.md) |
+| guide the reader through a multi-step questionnaire or assessment one prompt at a time to a settled result | [wizard](wizard.md) |
+| present numbered legal clauses, captioned non-cropping figures, or dated changelog entries | [editorial](editorial.md) |
+| arrange heterogeneous feature tiles (`BentoGrid`/`BentoCell` wrapping `SurfaceCard`), pair media with copy (`MediaRow`), or show a stepped capability ladder (`TierScale`); contrast options or pricing tiers by composing `SurfaceCard` + `CheckList`/`DescriptionList` | [data-views](data-views.md) |
