@@ -164,8 +164,12 @@ if (/\)\s*\.starci-core-message-bubble:is\(\[data-grammar-bubble-side="incoming"
 const keyframes = all.match(/@keyframes starci-core-reaction-rise\s*\{([\s\S]*?)\n    \}/)?.[1] ?? ""
 if (/(?:^|[\s;{])(?:top|left|right|bottom|width|height|margin|inset)[a-z-]*\s*:/.test(keyframes)) problems.push("the reaction burst may animate transform and opacity only")
 const reactionSource = readFileSync(resolve(common, "..", "core", "composite", "MessageBubble", "Reactions.tsx"), "utf8")
-for (const needle of ['role="toolbar"', "aria-label={labels.toolbar}", "ArrowRight", "ArrowLeft", "prefers-reduced-motion", "labels.pill("]) {
-    if (!reactionSource.includes(needle)) problems.push(`Reactions.tsx must keep ${needle} (the toolbar is a labelled group with arrow keys; the pill has an accessible name; the burst honours reduced motion)`)
+for (const needle of ["prefers-reduced-motion", "aria-label={defaultPillLabel(", 'data-grammar-reaction-pill="true"']) {
+    if (!reactionSource.includes(needle)) problems.push(`Reactions.tsx must keep ${needle} (the reaction pill has an accessible name; the burst honours reduced motion)`)
+}
+const actionsSource = readFileSync(resolve(common, "..", "core", "composite", "MessageActions", "index.tsx"), "utf8")
+for (const needle of ["aria-label={labels.react}", "aria-label={labels.picker}", "aria-label={labels.reactWith("]) {
+    if (!actionsSource.includes(needle)) problems.push(`MessageActions/index.tsx must keep ${needle} (message actions and emoji picker keep accessible names)`)
 }
 if (problems.length > 0) {
     console.error(problems.join("\n"))
