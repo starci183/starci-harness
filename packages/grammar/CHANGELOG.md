@@ -8,6 +8,7 @@ Versioned history starts at beta; earlier history is in git.
 - Split `offset-pop` (`@layer starci-grammar-lock-offset-pop`) and `core/ext` (`@layer starci-grammar-lock-ext`) look declarations into cascade lock layers so Tailwind `!` utilities cannot override component look properties while host geometry remains unlocked (`A17-03`).
 - Migrated `common/components-navigation.css`, `common/components-overlays.css`, and `common/components-forms.css` look declarations into `@layer starci-grammar-lock` with `!important` while leaving host geometry and custom properties unlocked (`A17-01`).
 - Moved Decision 7 look declarations (paint, edge, corner, type, shadow) across the remaining 33 `packages/grammar/src/common/components-*.css` stylesheets (excluding `components-navigation.css`, `components-overlays.css`, and `components-forms.css`) into `@layer starci-grammar-lock` with `!important` (`A17-02`).
+- Regenerated `@layer starci-grammar-lock` and baseline HeroUI root locks on `packages/grammar/src/common/styles.css` post-Wave-2.5/A15 (with `!important`-aware `check-type-roles.mts`), eliminating Tailwind `!` utility overrides while keeping host geometry unlocked (`A16-01`).
 
 ## 0.64.104 - 2026-12-18
 
