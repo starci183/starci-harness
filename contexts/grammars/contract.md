@@ -12,7 +12,7 @@ WHEN to use it; a grammar file ([core](core.md), [offset-pop](offset-pop.md)) sa
   only way two grammars can share every renderer: paint changes, the DOM never does. Overlay and toast mechanics
   are Common's ([common](common.md#one-root)); a grammar inherits them and never re-portals.
 - **Names that describe the UI role.** A component, prop or token name says what it does as a layout or UI role
-  (`PaneGrid`, `SurfaceCard`, `Rail`), never a product feature (chat, customer, order, invoice), so any product
+  (`PaneGrid`, `SurfaceCard`, `PrimaryRailLayout`), never a product feature (chat, customer, order, invoice), so any product
   can reach for it. The grammar is a generic UI/UX layer.
 - **The token roles, read from HeroUI and set by the app.** The HeroUI semantic variables are the interface between
   Common's anatomy and the paint. The structure is the same in every app, the paint is the app's: an app sets HeroUI's tokens in its own CSS and every part follows, and a grammar declares no token

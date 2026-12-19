@@ -3,7 +3,6 @@ import { isValidElement, type ReactNode } from "react"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import type { OverlayOpenState } from "../../overlayScope.js"
 import { Drawer } from "../Drawer/index.js"
-import { Rail } from "../Rail/index.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import type { IconSource } from "../../leaf/Icon/index.js"
 import { TopBar } from "../../composite/TopBar/index.js"
@@ -117,7 +116,29 @@ export const WorkspaceShell = (props: WorkspaceShellProps) => {
     const hasFullscreenLayer = props.fullscreenLayer != null && typeof props.fullscreenLayer !== "boolean"
     const mainLandmark = props.mainLandmark ?? "shell"
     const primary = mainLandmark === "caller" ? <div className={workspaceShellPrimaryClassName} data-contract="GAP-5" data-grammar-workspace-primary="true" data-grammar-main-landmark="caller" id={props.primaryId} tabIndex={-1}>{props.primary}</div> : <main aria-label={props.primaryLabel} aria-labelledby={props.primaryLabelledBy} className={workspaceShellPrimaryClassName} data-contract="GAP-5" data-grammar-workspace-primary="true" data-grammar-main-landmark="shell" id={props.primaryId} tabIndex={-1}>{props.primary}</main>
-    const rail = hasRail ? <div className={workspaceShellRailClassName} data-grammar-workspace-rail-region="true"><Rail inset={props.railInset ?? "none"} isLabelHidden={props.isRailLabelHidden ?? true} label={props.railLabel} mode={props.railMode ?? "flow"} width={props.railWidth ?? "standard"}>{props.rail}</Rail></div> : null
+    const rail = hasRail ? (
+        <aside
+            aria-label={props.railLabel}
+            className={workspaceShellRailClassName}
+            data-grammar-workspace-rail-region="true"
+            data-grammar-rail-mode={props.railMode ?? "flow"}
+            data-grammar-rail-width={props.railWidth ?? "standard"}
+        >
+            <div className="starci-core-workspace-shell-rail-frame" data-contract="GAP-4">
+                {props.isRailLabelHidden === false ? <h2 data-grammar-workspace-rail-heading="true">{props.railLabel}</h2> : null}
+                <div
+                    aria-label={props.railLabel}
+                    className="starci-core-workspace-shell-rail-body"
+                    data-contract={(props.railInset ?? "none") === "content" ? "OVERFLOW-3 PADDING-3" : "OVERFLOW-3"}
+                    data-grammar-rail-inset={props.railInset ?? "none"}
+                    role="region"
+                    tabIndex={0}
+                >
+                    {props.rail}
+                </div>
+            </div>
+        </aside>
+    ) : null
     const leadingRule = railPosition === "leading" ? <div aria-hidden="true" className={workspaceShellLeadingRuleClassName} data-contract="BOUNDARY-4" data-grammar-workspace-leading-rule="true" /> : null
 
     return <div className={workspaceShellClassName} data-contract="FE-APP-SHELL-1" data-grammar-workspace-viewport={props.viewport ?? "flow"} data-grammar-workspace-floating={hasFloatingLayer ? "present" : "absent"} data-grammar-workspace-fullscreen={hasFullscreenLayer ? "present" : "absent"} data-grammar-workspace-shell="true" data-component="WorkspaceShell" data-tier="frame">

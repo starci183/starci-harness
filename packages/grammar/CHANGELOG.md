@@ -6,6 +6,7 @@ Versioned history starts at beta; earlier history is in git.
 
 - Retired `ToastStack` / `stackToast` / `TOAST_STACK_TIMEOUT` into `Toaster` / `toastQueue` with optional `meta?: string` on `ToastOptions` (`M02`).
 - Retired `ProgressCircle` into `Progress` with optional `isIndeterminate?: boolean` (`M03`).
+- Removed unused `Rail` frame (`M07`), inlined `<aside>` directly into `WorkspaceShell`, added optional `railLabel` landmark prop on `PrimaryRailLayout`, and cleaned up `.starci-core-rail*` CSS, Offset Pop conformance, stories, and docs.
 
 ## 0.64.98 - 2026-12-18
 

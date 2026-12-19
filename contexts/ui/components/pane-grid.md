@@ -56,7 +56,7 @@ a padded wrapper is never the outermost element of a band.
 - **Areas:** `areas` rows of names (`["a b c", "d d d"]`, `.` is empty); an object keyed by `base`, `medium` (from 48rem)
   and `wide` (from 70rem) rearranges at each breakpoint, mobile first. A pane missing at a breakpoint is hidden there, or
   becomes a drawer when it has `collapse="drawer"`. A single `areas` collapses its drawer panes below 48rem.
-- **Tracks:** `auto`, `fill` (1fr), `fill-2` (2fr), `fill-3` (3fr), and the Rail widths `compact`, `standard`, `wide`. `standard` (the aside) is clamp(320px, 26%, 420px) of the grid, flush to the end edge; `list` (a list pane beside a thread) is clamp(280px, 24%, 360px); the main pane is `fill`.
+- **Tracks:** `auto`, `fill` (1fr), `fill-2` (2fr), `fill-3` (3fr), and the rail widths `compact`, `standard`, `wide`. `standard` (the aside) is clamp(320px, 26%, 420px) of the grid, flush to the end edge; `list` (a list pane beside a thread) is clamp(280px, 24%, 360px); the main pane is `fill`.
   No arbitrary lengths.
 - **Pane:** `content` (`cards`, `full`, `chat`), `scroll` (its own vertical scroll owner; needs a `label`), `collapse="drawer"`, and `inset`:
   `content` (the default: the pane publishes its inset to its sections) or `flush` (no inset, for a pane that holds a
