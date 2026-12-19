@@ -19,7 +19,7 @@ import type { ReaderContext } from "./lib/types.ts"
  * WHAT IT LEAVES ALONE. A colour utility (`text-muted`, `text-[var(--accent)]`), the role classes, the theme layer of the app
  * (`modules/brand/`, where the tokens live), Fragment regions and non-product source.
  *
- * It is a counting rule (`COUNTING` in index.ts): reported and counted at warn until both apps have migrated, then blocking.
+ * Runs at error alongside every other Grammar family rule.
  * The CSS half is the stylesheet canon: `starci/token-only` refuses a `font-size` that is not a token in an app stylesheet, and
  * `starci/no-grammar-private-token` the Grammar's private type tokens.
  */
@@ -105,5 +105,5 @@ export const rules: Record<string, Rule.RuleModule> = {
 
 defineFamilyRules(rules, "knowledge/ui/presentation/grammar-laws.yaml#TYPE-ROLES")
 
-/** The rule runs in the counting cohort (index.ts `COUNTING`): a warning until both apps migrate. */
-export const recommended: Record<string, "warn"> = { "starci-grammar/no-raw-type-size": "warn" }
+/** Every raw type size in app source is an error. */
+export const recommended: Record<string, "error"> = { "starci-grammar/no-raw-type-size": "error" }

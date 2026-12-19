@@ -14,9 +14,9 @@ const SCRIPT = at("scripts/render.tsx")
 const GRAMMAR = at("node_modules/@starci/grammar/src/core/leaf/Text/index.tsx")
 const code = (body: string): string => `export const A = () => ${body}`
 
-test("the law publishes one rule and it is a counting warning", () => {
+test("the law publishes one rule at error", () => {
   assert.deepEqual(Object.keys(rules), ["no-raw-type-size"])
-  assert.deepEqual(recommended, { "starci-grammar/no-raw-type-size": "warn" })
+  assert.deepEqual(recommended, { "starci-grammar/no-raw-type-size": "error" })
 })
 
 test("TYPE-ROLES: a text-size utility, a fontSize or a CSS font-size in app source is reported", () => {

@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Follows `@starci/eslint-grammar-common` 0.65.0: every Grammar family rule now runs at `error` (blocking) with `COUNTING` empty.
+
 ## 0.64.15 - 2026-12-18
 
 - README: `@starci/eslint-grammar-common` peers `@starci/hfs`, not `@starci/eslint-canon-fe`. No rule, level or id changed.

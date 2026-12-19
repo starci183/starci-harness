@@ -13,9 +13,9 @@ const SCRIPT = at("scripts/render.tsx")
 const IMPORTS = "import { Button, Dialog, Drawer, IconButton, Page, PageHeader, Section } from \"@starci/grammar/core\"\n"
 const code = (body: string): string => `${IMPORTS}export const A = () => ${body}`
 
-test("the law publishes one rule and it is a hint at warn", () => {
+test("the law publishes one rule at error", () => {
   assert.deepEqual(Object.keys(rules), ["link-placement"])
-  assert.deepEqual(recommended, { "starci-grammar/link-placement": "warn" })
+  assert.deepEqual(recommended, { "starci-grammar/link-placement": "error" })
 })
 
 test("LINK-PLACEMENT: link in a tight spot passes; in a page header or a dialog footer it is reported", () => {

@@ -13,9 +13,9 @@ const SCRIPT = at("scripts/render.tsx")
 const IMPORTS = "import { Avatar, Button, IconButton, Input, NumberField, Select, Spinner } from \"@starci/grammar/core\"\n"
 const code = (body: string): string => `${IMPORTS}export const A = () => ${body}`
 
-test("the law publishes one rule and it counts at warn", () => {
+test("the law publishes one rule at error", () => {
   assert.deepEqual(Object.keys(rules), ["one-control-size"])
-  assert.deepEqual(recommended, { "starci-grammar/one-control-size": "warn" })
+  assert.deepEqual(recommended, { "starci-grammar/one-control-size": "error" })
 })
 
 test("ONE-CONTROL-SIZE: a control below the one size is reported and the fix drops the attribute", () => {

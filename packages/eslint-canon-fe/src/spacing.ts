@@ -5,10 +5,10 @@
  * a distance the Grammar already owns.
  */
 import { classTextVisitors } from "./lib/class-text.ts"
-import { defineRule, type CountingRecommended, type Rules } from "./lib/rule.ts"
+import { defineRule, type Recommended, type Rules } from "./lib/rule.ts"
 
-/** The spacing utility families: padding, margin, gap and the space-between utilities, each side and axis. */
-const SPACING_UTILITY = /^-?(?:p|px|py|pt|pb|ps|pe|pl|pr|m|mx|my|mt|mb|ms|me|ml|mr|gap|gap-x|gap-y|space-x|space-y)-(.+)$/
+/** The spacing utility families: padding, margin, gap and the space-between utilities, each side and axis (valid Tailwind spacing values only, never prose slugs like `my-project`). */
+const SPACING_UTILITY = /^-?(?:p|px|py|pt|pb|ps|pe|pl|pr|m|mx|my|mt|mb|ms|me|ml|mr|gap|gap-x|gap-y|space-x|space-y)-(\d+(?:\.\d+)?|px|auto|reverse|\[.+\]|\(--[^)]+\))$/
 
 /** The role a Tailwind gap step names; a step with no role is a judgement. */
 export const GAP_STEP_ROLE: Readonly<Record<string, string>> = Object.freeze({
@@ -77,8 +77,5 @@ export const noSpacingUtility = defineRule({
 /** The rules of the spacing law. */
 export const rules = { "no-spacing-utility": noSpacingUtility } satisfies Rules
 
-/**
- * The rule runs in its counting cohort (lib/config.ts `COUNTING`): every finding is reported and counted by `starci app
- * check --gate lint`, none fails the gate while apps adopt role props.
- */
-export const recommended: CountingRecommended = { "starci-fe/no-spacing-utility": "warn" }
+/** Every spacing utility in app source is an error (R350). */
+export const recommended: Recommended = { "starci-fe/no-spacing-utility": "error" }

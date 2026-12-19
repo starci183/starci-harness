@@ -10,7 +10,7 @@ In product source it reports a literal `size="sm"` or `size="xs"` on a Grammar `
 
 It leaves alone `size="md"`, `size="lg"` (48, the landing hero step, never smaller), a `size` that is not a literal, a `Select appearance="compact"` (a look at the one height), and the sizes of marks and labels that are not controls (`Avatar`, `Badge`, `Spinner`, `Text`, `TagGroup`, `Dialog`).
 
-It is a counting rule (`COUNTING` in `src/index.ts`): reported and counted at warn while both apps drop their `size="sm"` (`eslint --fix` does it), then blocking once its entry is deleted.
+Runs at error (`eslint --fix` drops deprecated `size="sm"` and `size="xs"` attributes automatically).
 
 **Invalid**
 

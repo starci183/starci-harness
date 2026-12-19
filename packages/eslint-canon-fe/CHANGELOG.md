@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.23.0 - 2026-12-18
+
+- Promoted the `COUNTING` cohort rule (`starci-fe/spacing-scale`) from `warn` to `error` (blocking) and emptied `COUNTING`.
+
 ## 9.22.19 - 2026-12-18
 
 - `imports-first` (R462, `HFS_IMPORTS_FIRST`) at error, slot-free: every import of a module comes before its other statements, after the directive prologue only. The fix moves the imports up and never moves another statement. The plugin entry imports its appended `function-budget` law at the top, and three specs that declared a helper above their last imports now import first.

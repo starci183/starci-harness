@@ -7,17 +7,16 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { at, slotTester } from "../../eslint-canon-fe/fixtures/typed/tester.ts"
-import { COUNTING, rules as publishedRules } from "./index.ts"
+import { rules as publishedRules } from "./index.ts"
 import { noHandBuiltLookalike, recommended, rules } from "./no-hand-built-lookalike.ts"
 
 const BLOCK = at("apps/web/src/components/blocks/Sample/component.tsx")
 const CLASS_NAMES = at("apps/web/src/components/blocks/Sample/classNames.ts")
 const SCRIPT = at("scripts/build.tsx")
 
-test("the law publishes one error-level rule, not in COUNTING, and active inside Fragment", () => {
+test("the law publishes one error-level rule active inside Fragment", () => {
   assert.deepEqual(Object.keys(rules), ["no-hand-built-lookalike"])
   assert.deepEqual(recommended, { "starci-grammar/no-hand-built-lookalike": "error" })
-  assert.equal(COUNTING["starci-grammar/no-hand-built-lookalike"], undefined)
   assert.ok(publishedRules["no-hand-built-lookalike"])
 })
 

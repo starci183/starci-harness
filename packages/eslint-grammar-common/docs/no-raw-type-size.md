@@ -30,6 +30,6 @@ It leaves alone colour utilities (`text-muted`), the role classes, the app's the
 
 ## Warning now, blocking later
 
-The rule is the family's counting cohort (`COUNTING` in `src/index.ts`): `commonGrammarConfig` runs it at `warn`, and `starci app check --gate lint` reports and counts its findings without failing. **The switch:** when both apps have migrated, delete its entry from `COUNTING` (a Grammar family minor). The rule then runs at error like every other family rule. An app has no override, because its `eslint.config.mjs` is the managed one-liner (R17).
+`commonGrammarConfig` runs the rule at error like every other family rule. An app has no override, because its `eslint.config.mjs` is the managed one-liner (R17).
 
 Rule ownership: [FE-RULE-OWNERSHIP](../../../contexts/code/fe/README.md#the-placement-test-fe-rule-ownership).

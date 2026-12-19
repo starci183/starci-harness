@@ -7,7 +7,6 @@ import { commonGrammarConfig, commonGrammarPackagesConfig } from "@starci/eslint
 
 export {
   default,
-  COUNTING,
   crossFileInputs,
   formatFragmentInventory,
   fragmentInventory,
@@ -25,7 +24,7 @@ export type { CrossFileInput, FragmentUse, GrammarFamilyId, GrammarHfsView } fro
 /**
  * Add the Common contract to the universal front-end flat config, with the `core` family selected.
  * @param input - The selected FE slot view; its `grammar` must be `core`.
- * @returns A typed source block with every rule at error (the counting cohort at warn).
+ * @returns A typed source block with every rule at error.
  */
 export const coreGrammarConfig: typeof commonGrammarConfig = ({ hfs, family = "core" }) => commonGrammarConfig({ hfs, family })
 
