@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-19
+
+- Added 9 dedicated self-stories for Batch 1 DNA-bearing components (A18-STORY-02).
+
 ## 0.64.104 - 2026-12-18
 
 - Added `/* @grammar-owner: <Component> */` ownership section markers across all 69 Grammar stylesheets and replaced the remaining 2 cross-component look overrides (`DescriptionList`->`Icon` redundant color, `Page`->`Section` via `usePageChrome()` `data-grammar-in-document` self-stamp) so `starci/component-owns-look` passes with 0 warnings (`A15-01`).
@@ -152,9 +156,6 @@ Versioned history starts at beta; earlier history is in git.
 - Wrapped all 9 `@starci/grammar/core/ext/graph` stylesheets in `@layer starci-grammar-ext`, scoped `[data-tile-tone]` under `.starci-graph`, moved `components-spacing.css` and the stray `@layer base` block into Grammar layers, and unified the `@layer` order declaration across `common/styles.css`, `core/theme.css`, and `offset-pop/theme.css`.
 
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
-## 0.65.0 - 2026-12-18
-
-- Added 9 dedicated self-stories for Batch 1 DNA-bearing components (A18-STORY-02).
 
 ## 0.64.81 - 2026-12-18
 
