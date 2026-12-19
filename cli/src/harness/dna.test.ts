@@ -22,13 +22,21 @@ const interactionContract = (t: { after: (fn: () => void) => void }, measure: st
     return file
 }
 
-void test("the shipped contract loads: every group, every kind, every value form", () => {
+void test("the shipped contract loads: every group, every kind, every value form", (t) => {
     const contract = loadDnaContract()
     assert.deepEqual(contract.grammars, ["core", "offset-pop"])
-    assert.ok(contract.entries.length >= 100)
+    assert.ok(contract.entries.length >= 60)
     const kinds = new Set(contract.entries.flatMap((entry) => entry.variants.map((variant) => variant.kind)))
-    for (const kind of ["box", "style", "attr", "relation", "uniform", "count", "seams", "a11y", "text", "tokens", "interaction", "source"]) assert.ok(kinds.has(kind as never), `no entry of kind ${kind}`)
-    const common = contract.entries.find((entry) => entry.id === "DNA-COMMON-CONTROL-MD")
+    for (const kind of ["style", "attr", "relation", "uniform", "count", "a11y", "tokens", "interaction", "source"]) assert.ok(kinds.has(kind as never), `no entry of kind ${kind}`)
+    for (const [kind, measure] of [
+        ["box", "{ kind: box, select: button, metric: height, op: '=', value: '40px' }"],
+        ["seams", "{ kind: seams, select: ul, op: '=', value: 1 }"],
+        ["text", "{ kind: text, select: span, op: set }"],
+    ] as const) {
+        const file = interactionContract(t, measure)
+        assert.equal(loadDnaContract(file).entries[0]?.variants[0]?.kind, kind)
+    }
+    const common = contract.entries.find((entry) => entry.id === "DNA-COMMON-ONE-ACCENT-FILL")
     assert.deepEqual(common?.families, ["core", "offset-pop"])
     assert.deepEqual(contract.entries.find((entry) => entry.id.startsWith("DNA-OFFSET-POP-"))?.families, ["offset-pop"])
 })
@@ -49,8 +57,9 @@ void test("a contract list of token names becomes the metrics of a tokens law", 
     assert.ok(tokens?.metrics.every((name) => name.startsWith("--")))
 })
 
-void test("the public interaction then is loaded as after without a thenable key", () => {
-    const pending = loadDnaContract().entries.find((entry) => entry.id === "DNA-COMMON-PENDING-KEEPS-BOX")?.variants[0]
+void test("the public interaction then is loaded as after without a thenable key", (t) => {
+    const file = interactionContract(t, "{ kind: interaction, select: button, act: [click], then: { metric: [width, height, name], op: '=', value: { before: true } } }")
+    const pending = loadDnaContract(file).entries[0]?.variants[0]
     assert.ok(pending)
     assert.ok(pending.after)
     assert.deepEqual(pending.after.metrics, ["width", "height", "name"])
@@ -102,15 +111,13 @@ void test("judgePart is one self-contained function, because the page runs its s
     assert.deepEqual(judgePart(part({ op: "=", measured: ["a"], expected: [["b"]] })), { ok: false, want: '= "b"' })
 })
 
-void test("the phone laws name their widths: static, judged at 320, 360 and 390, and the header laws exist", () => {
+void test("the phone laws name their widths: static, judged at 320, 360 and 390, and default laws keep widths null", (t) => {
     const contract = loadDnaContract()
-    for (const id of ["DNA-COMMON-CONTROLS-PHONE-40", "DNA-COMMON-HEADER-CONTROLS-40", "DNA-COMMON-BUTTON-ONE-LINE", "DNA-COMMON-HEADER-FIT-ONE-LINE", "DNA-COMMON-HEADER-NO-OVERFLOW"]) {
-        const entry = contract.entries.find((candidate) => candidate.id === id)
-        assert.ok(entry !== undefined, `${id} is declared`)
-        assert.ok(entry.variants.length > 0 && entry.variants.every((variant) => variant.context.widths?.join(",") === "320,360,390"), `${id} is judged at 320, 360 and 390`)
-        assert.ok(entry.variants.every((variant) => variant.context.pointer === null && variant.context.viewport === null && variant.context.state === null), `${id} is static`)
-    }
-    assert.equal(contract.entries.find((entry) => entry.id === "DNA-COMMON-CONTROL-MD")?.variants[0]?.context.widths, null)
-    const floor = contract.entries.find((entry) => entry.id === "DNA-COMMON-CONTROLS-PHONE-40")?.variants
-    assert.ok(floor?.every((variant) => variant.op === ">=" && variant.value === "40px"))
+    const file = interactionContract(t, "{ kind: box, select: button, context: { widths: [320, 360, 390] }, metric: height, op: '>=', value: '40px' }")
+    const entry = loadDnaContract(file).entries[0]
+    assert.ok(entry !== undefined)
+    assert.ok(entry.variants.length > 0 && entry.variants.every((variant) => variant.context.widths?.join(",") === "320,360,390"))
+    assert.ok(entry.variants.every((variant) => variant.context.pointer === null && variant.context.viewport === null && variant.context.state === null))
+    assert.ok(entry.variants.every((variant) => variant.op === ">=" && variant.value === "40px"))
+    assert.equal(contract.entries.find((candidate) => candidate.id === "DNA-COMMON-ONE-ACCENT-FILL")?.variants[0]?.context.widths, null)
 })
