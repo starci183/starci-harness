@@ -12,14 +12,11 @@
         min-block-size: 0;
         min-inline-size: 0;
         flex-direction: column;
-        background: var(--background);
-        color: var(--foreground);
     }
 
     .starci-ai-chat-head {
         flex: none;
         padding: var(--grammar-inset) var(--grammar-page-inset);
-        border-block-end: var(--grammar-hairline) solid var(--border);
     }
 
     /* The thread is the only scroller between the head and the composer (DNA-COMMON-CHAT-FRAME-SCROLL). */
@@ -66,7 +63,6 @@
 
     .starci-ai-chat-source[data-grammar-ai-chat-source="end"] {
         align-self: flex-end;
-        text-align: end;
     }
 
     /* An assistant turn with the assistant's mark: the 24px mark at the start, the answer and its actions beside it, the row gap between. */
@@ -101,11 +97,6 @@
     }
 
     /* The reader's words keep their line breaks and break a long word rather than widen the row. */
-    .starci-ai-chat-user-text,
-    .starci-ai-chat-multiline {
-        overflow-wrap: anywhere;
-        white-space: pre-wrap;
-    }
 
     .starci-ai-chat-message-actions {
         display: flex;
@@ -117,8 +108,6 @@
     .starci-ai-chat-tool {
         min-inline-size: 0;
         padding-inline: var(--grammar-inset);
-        border: var(--grammar-hairline) solid var(--border);
-        border-radius: var(--grammar-radius-surface);
     }
 
     .starci-ai-chat-tool-body {
@@ -170,14 +159,6 @@
         flex-direction: column;
         gap: var(--grammar-identity-gap);
         padding: var(--grammar-identity-gap);
-        border: var(--grammar-hairline) solid var(--border);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--field-background);
-    }
-
-    .starci-ai-chat-box:focus-within {
-        outline: var(--grammar-ring-width) solid var(--focus);
-        outline-offset: 2px;
     }
 
     .starci-ai-chat-box-foot {
@@ -191,7 +172,6 @@
 
     .starci-ai-chat-box-foot > :first-child:not(button) {
         min-inline-size: 0;
-        overflow-wrap: anywhere;
     }
 
     .starci-ai-chat-box-foot > button:only-child {
@@ -201,6 +181,41 @@
     .starci-ai-chat-composer {
         flex: none;
         padding-block: var(--grammar-inset);
-        border-block-start: var(--grammar-hairline) solid var(--border);
+    }
+}
+@layer starci-grammar-lock-ext {
+    .starci-ai-chat {
+        background: var(--background) !important;
+        color: var(--foreground) !important;
+    }
+    .starci-ai-chat-head {
+        border-block-end: var(--grammar-hairline) solid var(--border) !important;
+    }
+    .starci-ai-chat-source[data-grammar-ai-chat-source="end"] {
+        text-align: end !important;
+    }
+    .starci-ai-chat-user-text,
+    .starci-ai-chat-multiline {
+        overflow-wrap: anywhere !important;
+        white-space: pre-wrap !important;
+    }
+    .starci-ai-chat-tool {
+        border: var(--grammar-hairline) solid var(--border) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+    .starci-ai-chat-box {
+        border: var(--grammar-hairline) solid var(--border) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--field-background) !important;
+    }
+    .starci-ai-chat-box:focus-within {
+        outline: var(--grammar-ring-width) solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    .starci-ai-chat-box-foot > :first-child:not(button) {
+        overflow-wrap: anywhere !important;
+    }
+    .starci-ai-chat-composer {
+        border-block-start: var(--grammar-hairline) solid var(--border) !important;
     }
 }

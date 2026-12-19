@@ -15,11 +15,6 @@
         position: relative;
         inline-size: 264px;
         min-block-size: 0;
-        border: 0;
-        box-shadow: none;
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface);
-        color: var(--foreground);
         cursor: pointer;
     }
 
@@ -29,57 +24,17 @@
         position: absolute;
         inset: 0;
         box-sizing: border-box;
-        border: 1.5px solid var(--border);
-        border-radius: inherit;
         pointer-events: none;
     }
 
-    .starci-graph-entity.starci-erd[data-lit="true"]::after {
-        border-color: var(--_erd-info);
-        border-width: 2px;
-    }
-
     /* The selected entity: the selection tone on its border (the one accent of the map), a selected file row the soft tone. */
-    .starci-graph-entity.starci-erd[data-selected="true"]::after {
-        border-color: var(--accent);
-        border-width: 2px;
-    }
-
-    .starci-erd-row[data-selected="true"] {
-        background: var(--accent-soft);
-        color: var(--accent-soft-foreground);
-    }
 
     /* A file field's name opens its files: a bare button the size of the name, underlined on hover like a link. */
     .starci-erd-file-open {
         display: block;
         margin: 0;
         padding: 0;
-        border: 0;
-        background: transparent;
-        color: inherit;
-        font: inherit;
-        text-align: start;
         cursor: pointer;
-    }
-
-    .starci-erd-file-open:hover {
-        text-decoration: underline;
-    }
-
-    .starci-erd-file-open:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
-        border-radius: var(--grammar-radius-item);
-    }
-
-    .starci-erd-file {
-        color: var(--foreground);
-    }
-
-    .starci-erd:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
     }
 
     .starci-erd-head {
@@ -102,7 +57,6 @@
         margin: 0;
         padding: 4px 0.75rem;
         list-style: none;
-        border-block-start: 1px solid var(--border);
     }
 
     .starci-erd-row {
@@ -114,71 +68,26 @@
         block-size: 32px;
         margin-inline: -0.5rem;
         padding-inline: 0.5rem;
-        border-radius: var(--grammar-radius-item);
-        font-size: var(--grammar-type-caption-size);
-        line-height: var(--grammar-type-caption-line);
-    }
-
-    .starci-erd-row[data-lit="true"] {
-        background: var(--_erd-info-soft);
-        color: var(--_erd-info-ink);
     }
 
     .starci-erd-field {
         min-inline-size: 0;
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     .starci-erd-type {
         flex: none;
-        color: var(--muted);
-        white-space: nowrap;
-    }
-
-    .starci-erd-row[data-link="true"] .starci-erd-type {
-        color: var(--_erd-info-ink);
     }
 
     .starci-erd-row.starci-erd-more {
         block-size: 28px;
-        color: var(--muted);
     }
 
     /* A relation: a quiet line, the ends marked; lit, it is the info blue. */
-    .starci-erd-edge {
-        color: var(--_graph-line);
-    }
-
-    .starci-erd-edge[data-lit="true"] {
-        color: var(--_erd-info);
-    }
-
-    .starci-graph .starci-erd-edge .react-flow__edge-path {
-        stroke: currentcolor;
-        stroke-width: 1.5;
-    }
-
-    .starci-graph .starci-erd-edge[data-lit="true"] .react-flow__edge-path {
-        stroke-width: 2;
-    }
 
     .starci-erd-mark line,
     .starci-erd-mark circle {
-        stroke: currentcolor;
-        stroke-width: 1.5;
         stroke-linecap: round;
-        fill: none;
-    }
-
-    .starci-erd-mark .starci-erd-ring {
-        fill: var(--surface);
-    }
-
-    .starci-erd-pill[data-lit="true"] {
-        color: var(--_erd-info-ink);
-        border-color: var(--_erd-info);
     }
 
 
@@ -200,5 +109,104 @@
         .starci-graph[data-mode="erd"] {
             block-size: 70vh;
         }
+    }
+}
+@layer starci-grammar-lock-ext {
+    .starci-graph-entity.starci-erd {
+        border: 0 !important;
+        box-shadow: none !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+    }
+    .starci-graph-entity.starci-erd::after {
+        border: 1.5px solid var(--border) !important;
+        border-radius: inherit !important;
+    }
+    .starci-graph-entity.starci-erd[data-lit="true"]::after {
+        border-color: var(--_erd-info) !important;
+        border-width: 2px !important;
+    }
+    .starci-graph-entity.starci-erd[data-selected="true"]::after {
+        border-color: var(--accent) !important;
+        border-width: 2px !important;
+    }
+    .starci-erd-row[data-selected="true"] {
+        background: var(--accent-soft) !important;
+        color: var(--accent-soft-foreground) !important;
+    }
+    .starci-erd-file-open {
+        border: 0 !important;
+        background: transparent !important;
+        color: inherit !important;
+        font: inherit !important;
+        text-align: start !important;
+    }
+    .starci-erd-file-open:hover {
+        text-decoration: underline !important;
+    }
+    .starci-erd-file-open:focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+        border-radius: var(--grammar-radius-item) !important;
+    }
+    .starci-erd-file {
+        color: var(--foreground) !important;
+    }
+    .starci-erd:focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    .starci-erd-rows {
+        border-block-start: 1px solid var(--border) !important;
+    }
+    .starci-erd-row {
+        border-radius: var(--grammar-radius-item) !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+    }
+    .starci-erd-row[data-lit="true"] {
+        background: var(--_erd-info-soft) !important;
+        color: var(--_erd-info-ink) !important;
+    }
+    .starci-erd-field {
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    .starci-erd-type {
+        color: var(--muted) !important;
+        white-space: nowrap !important;
+    }
+    .starci-erd-row[data-link="true"] .starci-erd-type {
+        color: var(--_erd-info-ink) !important;
+    }
+    .starci-erd-row.starci-erd-more {
+        color: var(--muted) !important;
+    }
+    .starci-erd-edge {
+        color: var(--_graph-line) !important;
+    }
+    .starci-erd-edge[data-lit="true"] {
+        color: var(--_erd-info) !important;
+    }
+    .starci-graph .starci-erd-edge .react-flow__edge-path {
+        stroke: currentcolor !important;
+        stroke-width: 1.5 !important;
+    }
+    .starci-graph .starci-erd-edge[data-lit="true"] .react-flow__edge-path {
+        stroke-width: 2 !important;
+    }
+    .starci-erd-mark line,
+    .starci-erd-mark circle {
+        stroke: currentcolor !important;
+        stroke-width: 1.5 !important;
+        fill: none !important;
+    }
+    .starci-erd-mark .starci-erd-ring {
+        fill: var(--surface) !important;
+    }
+    .starci-erd-pill[data-lit="true"] {
+        color: var(--_erd-info-ink) !important;
+        border-color: var(--_erd-info) !important;
     }
 }

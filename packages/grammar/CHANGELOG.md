@@ -5,6 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.65.0 - 2026-12-18
 
 - Shipped the `@starci/grammar/layers.css` cascade lock layer (`@layer starci-grammar-lock*`) and migrated `common`, `core`, `offset-pop`, and `ext` component stylesheets into the lock layer so Tailwind `!` utilities cannot override component look properties while host geometry remains unlocked (`A16-01`, `A17-01`..`A17-03`).
+- Split `offset-pop` (`@layer starci-grammar-lock-offset-pop`) and `core/ext` (`@layer starci-grammar-lock-ext`) look declarations into cascade lock layers so Tailwind `!` utilities cannot override component look properties while host geometry remains unlocked (`A17-03`).
 
 ## 0.64.104 - 2026-12-18
 

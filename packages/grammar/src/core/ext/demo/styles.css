@@ -61,8 +61,6 @@
         block-size: var(--grammar-demo-stage-height);
         max-inline-size: 100%;
         min-inline-size: 0;
-        border-radius: var(--grammar-radius-surface);
-        background-color: var(--background);
     }
 
     .starci-core-demo-stage-canvas {
@@ -73,7 +71,6 @@
         block-size: var(--grammar-demo-stage-height);
         transform-origin: 0 0;
         transform: translate(var(--grammar-demo-stage-tx), var(--grammar-demo-stage-ty)) scale(var(--grammar-demo-stage-zoom));
-        opacity: var(--grammar-demo-stage-presence);
     }
 
     .starci-core-demo-stage-scene {
@@ -81,7 +78,6 @@
         inset: 0;
         display: flex;
         flex-direction: column;
-        opacity: var(--grammar-demo-stage-presence);
     }
 
     .starci-core-demo-stage-scene[data-active="false"] {
@@ -106,16 +102,8 @@
         inset-block-start: calc(var(--grammar-demo-stage-y) - var(--grammar-demo-stage-spotlight-pad));
         inline-size: calc(var(--grammar-demo-stage-target-width) + var(--grammar-demo-stage-spotlight-pad) * 2);
         block-size: calc(var(--grammar-demo-stage-target-height) + var(--grammar-demo-stage-spotlight-pad) * 2);
-        border: var(--grammar-demo-stage-ring-stroke) solid var(--accent);
-        border-radius: var(--grammar-radius-surface);
-        box-shadow: 0 0 0 var(--grammar-demo-stage-scrim-spread) color-mix(in oklab, var(--foreground) var(--grammar-demo-stage-scrim-mix), transparent);
-        opacity: var(--grammar-demo-stage-progress);
         z-index: var(--grammar-demo-stage-z-spotlight);
         pointer-events: none;
-    }
-
-    .starci-core-demo-stage-spotlight[data-grammar-demo-stage-celebrating="true"] {
-        border-color: var(--success);
     }
 
     /* ---------- DemoStagePointer ---------- */
@@ -124,7 +112,6 @@
         inset-inline-start: 0;
         inset-block-start: 0;
         transform: translate(var(--grammar-demo-stage-x), var(--grammar-demo-stage-y)) scale(var(--grammar-demo-stage-pointer-scale));
-        opacity: var(--grammar-demo-stage-progress);
         z-index: var(--grammar-demo-stage-z-pointer);
         pointer-events: none;
     }
@@ -146,14 +133,7 @@
         inset-block-start: calc(-0.5 * var(--grammar-demo-stage-ring-size));
         inline-size: var(--grammar-demo-stage-ring-size);
         block-size: var(--grammar-demo-stage-ring-size);
-        border-radius: var(--grammar-radius-round);
-        background-color: var(--accent);
-        opacity: calc((1 - var(--grammar-demo-stage-ring)) * var(--grammar-demo-stage-ring-opacity));
         transform: scale(calc(var(--grammar-demo-stage-ring-scale-start) + var(--grammar-demo-stage-ring) * var(--grammar-demo-stage-ring-scale-span)));
-    }
-
-    .starci-core-demo-stage-pointer[data-grammar-demo-stage-confirmed="true"] > .starci-core-demo-stage-pointer-ring {
-        background-color: var(--success);
     }
 
     /* ---------- DemoStageBeam ---------- */
@@ -163,34 +143,12 @@
         inline-size: 100%;
         block-size: 100%;
         overflow: visible;
-        opacity: var(--grammar-demo-stage-progress);
         z-index: var(--grammar-demo-stage-z-beam);
         pointer-events: none;
     }
 
-    .starci-core-demo-stage-beam-glow {
-        fill: none;
-        stroke: var(--accent);
-        stroke-width: var(--grammar-demo-stage-beam-glow-width);
-        opacity: var(--grammar-demo-stage-beam-glow-opacity);
-    }
-
     .starci-core-demo-stage-beam-line {
-        fill: none;
-        stroke: var(--accent);
-        stroke-width: var(--grammar-demo-stage-beam-width);
         stroke-dasharray: var(--grammar-demo-stage-beam-dash);
-    }
-
-    .starci-core-demo-stage-beam-anchor,
-    .starci-core-demo-stage-beam-pulse {
-        fill: var(--accent);
-    }
-
-    .starci-core-demo-stage-beam-arrival {
-        fill: none;
-        stroke: var(--accent);
-        stroke-width: var(--grammar-demo-stage-beam-width);
     }
 
     /* ---------- DemoStageToast ---------- */
@@ -203,32 +161,87 @@
         gap: var(--grammar-inline-gap);
         padding-block: var(--grammar-inset-nested);
         padding-inline: var(--grammar-inset);
-        border-radius: var(--grammar-radius-pill);
-        background-color: var(--foreground);
-        color: var(--background);
-        font-size: var(--grammar-type-label-item-size);
-        line-height: var(--grammar-type-label-item-line);
-        font-weight: var(--grammar-type-label-item-weight);
-        white-space: nowrap;
-        opacity: var(--grammar-demo-stage-progress);
         transform: translate(-50%, calc((1 - var(--grammar-demo-stage-progress)) * var(--grammar-motion-distance-step)));
         z-index: var(--grammar-demo-stage-z-toast);
         pointer-events: none;
-    }
-
-    .starci-core-demo-stage-toast[data-grammar-demo-stage-tone="success"] {
-        background-color: var(--success-soft);
-        color: var(--success-soft-foreground);
-    }
-
-    .starci-core-demo-stage-toast[data-grammar-demo-stage-tone="info"] {
-        background-color: var(--info-soft);
-        color: var(--info-soft-foreground);
     }
 
     .starci-core-demo-stage-toast-icon {
         inline-size: var(--grammar-icon-control);
         block-size: var(--grammar-icon-control);
         flex-shrink: 0;
+    }
+}
+@layer starci-grammar-lock-ext {
+    .starci-core-demo-stage {
+        border-radius: var(--grammar-radius-surface) !important;
+        background-color: var(--background) !important;
+    }
+    .starci-core-demo-stage-canvas {
+        opacity: var(--grammar-demo-stage-presence) !important;
+    }
+    .starci-core-demo-stage-scene {
+        opacity: var(--grammar-demo-stage-presence) !important;
+    }
+    .starci-core-demo-stage-spotlight {
+        border: var(--grammar-demo-stage-ring-stroke) solid var(--accent) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        box-shadow: 0 0 0 var(--grammar-demo-stage-scrim-spread) color-mix(in oklab, var(--foreground) var(--grammar-demo-stage-scrim-mix), transparent) !important;
+        opacity: var(--grammar-demo-stage-progress) !important;
+    }
+    .starci-core-demo-stage-spotlight[data-grammar-demo-stage-celebrating="true"] {
+        border-color: var(--success) !important;
+    }
+    .starci-core-demo-stage-pointer {
+        opacity: var(--grammar-demo-stage-progress) !important;
+    }
+    .starci-core-demo-stage-pointer-ring {
+        border-radius: var(--grammar-radius-round) !important;
+        background-color: var(--accent) !important;
+        opacity: calc((1 - var(--grammar-demo-stage-ring)) * var(--grammar-demo-stage-ring-opacity)) !important;
+    }
+    .starci-core-demo-stage-pointer[data-grammar-demo-stage-confirmed="true"] > .starci-core-demo-stage-pointer-ring {
+        background-color: var(--success) !important;
+    }
+    .starci-core-demo-stage-beam {
+        opacity: var(--grammar-demo-stage-progress) !important;
+    }
+    .starci-core-demo-stage-beam-glow {
+        fill: none !important;
+        stroke: var(--accent) !important;
+        stroke-width: var(--grammar-demo-stage-beam-glow-width) !important;
+        opacity: var(--grammar-demo-stage-beam-glow-opacity) !important;
+    }
+    .starci-core-demo-stage-beam-line {
+        fill: none !important;
+        stroke: var(--accent) !important;
+        stroke-width: var(--grammar-demo-stage-beam-width) !important;
+    }
+    .starci-core-demo-stage-beam-anchor,
+    .starci-core-demo-stage-beam-pulse {
+        fill: var(--accent) !important;
+    }
+    .starci-core-demo-stage-beam-arrival {
+        fill: none !important;
+        stroke: var(--accent) !important;
+        stroke-width: var(--grammar-demo-stage-beam-width) !important;
+    }
+    .starci-core-demo-stage-toast {
+        border-radius: var(--grammar-radius-pill) !important;
+        background-color: var(--foreground) !important;
+        color: var(--background) !important;
+        font-size: var(--grammar-type-label-item-size) !important;
+        line-height: var(--grammar-type-label-item-line) !important;
+        font-weight: var(--grammar-type-label-item-weight) !important;
+        white-space: nowrap !important;
+        opacity: var(--grammar-demo-stage-progress) !important;
+    }
+    .starci-core-demo-stage-toast[data-grammar-demo-stage-tone="success"] {
+        background-color: var(--success-soft) !important;
+        color: var(--success-soft-foreground) !important;
+    }
+    .starci-core-demo-stage-toast[data-grammar-demo-stage-tone="info"] {
+        background-color: var(--info-soft) !important;
+        color: var(--info-soft-foreground) !important;
     }
 }

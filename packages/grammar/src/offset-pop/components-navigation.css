@@ -7,177 +7,171 @@
 @layer starci-grammar-offset-pop {
     /* Link: ink text with a pink underline; current is a pink-underlined ink label. */
     /* @grammar-owner: Link */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Link"] {
-        color: var(--foreground);
-        font-weight: var(--grammar-weight-bold);
-        text-decoration-color: var(--accent);
-        text-decoration-thickness: var(--offset-pop-outline-width);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Link"][data-grammar-link-visited="distinct"]:visited {
-        color: var(--muted);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Link"][data-grammar-current="true"] {
-        color: var(--foreground);
-        text-decoration-line: underline;
-        text-decoration-color: var(--accent);
-        text-decoration-thickness: 0.2em;
-    }
 
     /* Breadcrumbs: ink ancestors, pink-marked current page. */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Breadcrumbs"] [data-grammar-breadcrumb] {
-        font-weight: var(--grammar-weight-bold);
-    }
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Breadcrumbs"] [data-grammar-breadcrumb][data-grammar-current="true"] {
         padding-inline: 0.5rem;
-        border: var(--offset-pop-outline-width) solid var(--foreground);
-        border-radius: var(--offset-pop-pill-radius);
-        background: var(--accent-soft);
-        color: var(--foreground);
     }
 
     /* Pagination: outlined pills; the current page is pink and raised. */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Pagination"] [data-grammar-current],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Pagination"] [data-grammar-pagination-step] > * {
-        border: var(--offset-pop-outline-width) solid var(--foreground);
-        border-radius: var(--offset-pop-control-radius);
-        background: var(--surface);
-        color: var(--foreground);
-        font-weight: var(--grammar-weight-extrabold);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Pagination"] [data-grammar-current="true"] {
-        background: var(--accent);
-        color: var(--accent-foreground);
-        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-shadow-ink, var(--foreground));
-    }
 
     /*
      * Stepper: markers ringed in the border ink (the family ink, or the separator a painted SurfaceCard rebinds it to),
      * pink current, mint complete, critical error. Every filled marker reads its fill's own foreground, which is ink in
      * both themes, so the number holds on the fill wherever the stepper stands; an outlined one is the surface pair.
      */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] [data-grammar-step-marker] {
-        border: var(--offset-pop-outline-width) solid var(--border);
-        background: var(--surface);
-        color: var(--foreground);
-        font-weight: var(--grammar-weight-black);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] [data-grammar-step-state="complete"] [data-grammar-step-marker] {
-        background: var(--success);
-        color: var(--success-foreground);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] [data-grammar-step-state="current"] [data-grammar-step-marker] {
-        background: var(--accent);
-        color: var(--accent-foreground);
-        box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground));
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] [data-grammar-step-state="error"] [data-grammar-step-marker] {
-        background: var(--danger);
-        color: var(--danger-foreground);
-    }
 
     /* IconTile inside Stepper reads MarkerContext and drops its own plate in offset-pop/styles.css. */
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] [data-grammar-step-label] {
-        font-weight: var(--grammar-weight-extrabold);
-    }
-
     /* TopBar: ink rule under a canvas bar. */
     /* @grammar-owner: TopBar */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TopBar"] {
-        border-block-end: var(--offset-pop-outline-width) solid var(--foreground);
-        background: var(--background);
-    }
 
     /* PageHeader: a surface band closed by the same ink rule, which is the line under its page tabs; the selected underline is ink and overlaps it. */
     /* @grammar-owner: PageHeader */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PageHeader"]:not([data-grammar-page-header-chrome="document"]) {
         --starci-core-tabs-line-width: var(--offset-pop-outline-width);
-        border-block-end-color: var(--foreground);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PageHeader"] .starci-core-page-header-title {
-        font-weight: var(--grammar-weight-extrabold);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TopBar"] [data-grammar-top-bar-trigger] {
-        border: var(--offset-pop-outline-width) solid var(--foreground);
-        border-radius: var(--offset-pop-control-radius);
-        box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground));
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TopBar"] [data-grammar-top-bar-trigger][aria-expanded="true"] {
-        background: var(--accent);
-        color: var(--accent-foreground);
     }
 
     /* Footer: ink top rule and bold group labels. */
     /* @grammar-owner: Footer */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Footer"] {
-        border-block-start: var(--offset-pop-outline-width) solid var(--foreground);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Footer"] [data-grammar-footer-group] > p {
-        font-weight: var(--grammar-weight-black);
-        letter-spacing: var(--grammar-tracking-snug);
-    }
 
     /* Avatar / AvatarGroup: ink-ringed faces; the current identity gets a pink ring. A loading avatar has no ring: its
        Skeleton circle already takes the avatar's whole box (skeleton parity). */
     /* @grammar-owner: Avatar */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Avatar"]:not([data-grammar-skeleton="true"]) {
-        border: var(--offset-pop-outline-width) solid var(--foreground);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Avatar"][data-grammar-current="true"] {
-        box-shadow: 0 0 0 var(--offset-pop-outline-width) var(--accent), var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-outline-width) var(--offset-pop-shadow-ink, var(--foreground));
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="AvatarGroup"] [data-grammar-avatar-count] {
-        border: var(--offset-pop-outline-width) solid var(--foreground);
-        background: var(--warning);
-        color: var(--foreground);
-        font-weight: var(--grammar-weight-black);
-    }
 
     /* TagGroup: outlined chips. */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TagGroup"] [data-grammar-tag][data-grammar-tag-drop-target="true"] {
-        outline-offset: 3px;
-        outline-style: dashed;
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TagGroup"] [data-grammar-tag] {
-        border: var(--offset-pop-outline-width) solid var(--foreground);
-        border-radius: var(--offset-pop-pill-radius);
-        background: var(--surface);
-        color: var(--foreground);
-        font-weight: var(--grammar-weight-extrabold);
-    }
 
     /* Forced colours: the current/selected decision stays visible without the pink fill. */
     @media (forced-colors: active) {
-        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="BottomNav"] [data-grammar-current="true"] > [aria-hidden="true"],
-        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Pagination"] [data-grammar-current="true"] {
-            border-color: Highlight;
-            box-shadow: none;
-        }
 
         /* A selected option keeps a Highlight edge; the pink soft fill has collapsed to Canvas. */
-        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="ListBox"] [data-grammar-list-item][data-selected="true"],
-        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="ListBox"] [data-grammar-list-item]:has(> [data-grammar-selected="true"]) {
-            border-color: Highlight;
-            box-shadow: none;
-        }
     }
 
     /* The current step is a pink fill, so its number is ink. */
+}
+@layer starci-grammar-lock-offset-pop {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Link"] {
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-weight-bold) !important;
+        text-decoration-color: var(--accent) !important;
+        text-decoration-thickness: var(--offset-pop-outline-width) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Link"][data-grammar-link-visited="distinct"]:visited {
+        color: var(--muted) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Link"][data-grammar-current="true"] {
+        color: var(--foreground) !important;
+        text-decoration-line: underline !important;
+        text-decoration-color: var(--accent) !important;
+        text-decoration-thickness: 0.2em !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Breadcrumbs"] [data-grammar-breadcrumb] {
+        font-weight: var(--grammar-weight-bold) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Breadcrumbs"] [data-grammar-breadcrumb][data-grammar-current="true"] {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        border-radius: var(--offset-pop-pill-radius) !important;
+        background: var(--accent-soft) !important;
+        color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Pagination"] [data-grammar-current],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Pagination"] [data-grammar-pagination-step] > * {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        border-radius: var(--offset-pop-control-radius) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-weight-extrabold) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Pagination"] [data-grammar-current="true"] {
+        background: var(--accent) !important;
+        color: var(--accent-foreground) !important;
+        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] [data-grammar-step-marker] {
+        border: var(--offset-pop-outline-width) solid var(--border) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-weight-black) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] [data-grammar-step-state="complete"] [data-grammar-step-marker] {
+        background: var(--success) !important;
+        color: var(--success-foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] [data-grammar-step-state="current"] [data-grammar-step-marker] {
+        background: var(--accent) !important;
+        color: var(--accent-foreground) !important;
+        box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] [data-grammar-step-state="error"] [data-grammar-step-marker] {
+        background: var(--danger) !important;
+        color: var(--danger-foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] [data-grammar-step-label] {
+        font-weight: var(--grammar-weight-extrabold) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TopBar"] {
+        border-block-end: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        background: var(--background) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PageHeader"]:not([data-grammar-page-header-chrome="document"]) {
+        border-block-end-color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PageHeader"] .starci-core-page-header-title {
+        font-weight: var(--grammar-weight-extrabold) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TopBar"] [data-grammar-top-bar-trigger] {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        border-radius: var(--offset-pop-control-radius) !important;
+        box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TopBar"] [data-grammar-top-bar-trigger][aria-expanded="true"] {
+        background: var(--accent) !important;
+        color: var(--accent-foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Footer"] {
+        border-block-start: var(--offset-pop-outline-width) solid var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Footer"] [data-grammar-footer-group] > p {
+        font-weight: var(--grammar-weight-black) !important;
+        letter-spacing: var(--grammar-tracking-snug) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Avatar"]:not([data-grammar-skeleton="true"]) {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Avatar"][data-grammar-current="true"] {
+        box-shadow: 0 0 0 var(--offset-pop-outline-width) var(--accent), var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-outline-width) var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="AvatarGroup"] [data-grammar-avatar-count] {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        background: var(--warning) !important;
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-weight-black) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TagGroup"] [data-grammar-tag][data-grammar-tag-drop-target="true"] {
+        outline-offset: 3px !important;
+        outline-style: dashed !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TagGroup"] [data-grammar-tag] {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        border-radius: var(--offset-pop-pill-radius) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-weight-extrabold) !important;
+    }
+    @media (forced-colors: active) {
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="BottomNav"] [data-grammar-current="true"] > [aria-hidden="true"],
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Pagination"] [data-grammar-current="true"] {
+            border-color: Highlight !important;
+            box-shadow: none !important;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="ListBox"] [data-grammar-list-item][data-selected="true"],
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="ListBox"] [data-grammar-list-item]:has(> [data-grammar-selected="true"]) {
+            border-color: Highlight !important;
+            box-shadow: none !important;
+        }
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-accordion-step[data-grammar-step-state="current"] {
-        color: var(--foreground);
+        color: var(--foreground) !important;
     }
 }

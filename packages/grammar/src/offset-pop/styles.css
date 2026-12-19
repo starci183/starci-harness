@@ -56,182 +56,51 @@
         --grammar-radius-surface: var(--offset-pop-surface-radius);
         /* Every row seam (a list, a table, a stack of records) is one 2px ink line, from Common's `--grammar-seam-width`; Core leaves it a hairline (BOUNDARY-3, BOUNDARY-5). */
         --grammar-seam-width: var(--offset-pop-outline-width);
-
-        color: var(--foreground);
-        background: var(--background);
     }
     /* @grammar-owner: Heading */
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Heading"][data-scale="display"] {
-        color: var(--foreground);
-        font-weight: var(--grammar-weight-black);
-        letter-spacing: var(--grammar-tracking-display);
-        line-height: var(--grammar-leading-display);
-        text-wrap: balance;
-    }
     /* @grammar-owner: Text */
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Text"][data-tone="muted"] {
-        color: var(--muted);
-    }
 
     /* The current tab keeps its pink underline (non-text, a decision mark); only the label reads the text-safe accent. */
     /* @grammar-owner: TextAction */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TextAction"][data-appearance="tab"][data-current="true"] {
-        border-block-end-color: var(--accent);
-        color: var(--accent-soft-foreground);
-    }
     /* @grammar-owner: Button */
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"] {
-        border: var(--offset-pop-outline-width) solid var(--border);
-        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-shadow-ink, var(--foreground));
-        font-weight: var(--grammar-weight-extrabold);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"] {
-        border-radius: var(--offset-pop-control-radius);
-    }
 
     /* A disabled Button's tooltip wrapper carries its focus ring in the family's button radius. */
     /* @grammar-owner: Tooltip */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-tooltip-disabled-trigger:has(> [data-component="Button"]) {
-        border-radius: var(--offset-pop-control-radius);
-    }
     /* @grammar-owner: Badge */
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"] {
-        border: var(--offset-pop-outline-width) solid var(--border);
-        border-radius: var(--offset-pop-pill-radius);
-        color: var(--foreground);
-        font-weight: var(--grammar-weight-extrabold);
-    }
 
     /* The filled status dot takes a hairline ink outline so it reads on the cream canvas. */
     /* @grammar-owner: StatusDot */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-status-dot-mark {
-        box-shadow: 0 0 0 var(--grammar-hairline) var(--foreground);
-    }
 
     /* IconTile inside a Stepper marker reads MarkerContext and leaves the plate to the family's filled disc (Law 7). */
     /* @grammar-owner: IconTile */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-in-marker][data-grammar-marker-host="stepper"] {
-        background: transparent;
-        color: inherit;
-    }
 
     /* IconTile inside StateMark reads MarkerContext and wears the family's filled success sticker (A13-02, BOUNDARY-5). */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-in-marker][data-grammar-marker-host="state"] {
-        color: var(--success-foreground);
-        background: var(--success);
-        border: var(--offset-pop-outline-width) solid var(--border);
-        border-radius: var(--offset-pop-pill-radius);
-    }
     /* @grammar-owner: Badge */
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tone="muted"] {
-        border-style: dashed;
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-kind="count"][data-grammar-count-host="avatar-overflow"] {
-        border: 0;
-        border-radius: inherit;
-    }
     /* @grammar-owner: Code */
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Code"] {
-        border: 1px solid var(--foreground);
-        border-radius: var(--offset-pop-radius-md);
-        background: var(--accent-soft);
-        color: var(--foreground);
-    }
 
     /*
      * Terminal: ink panel with the family's offset shadow. An ink shadow would vanish into an ink panel (it only
      * notched the corners), so the shadow takes the family's pink.
      */
     /* @grammar-owner: Terminal */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Terminal"] {
-        border: var(--offset-pop-outline-width) solid var(--foreground);
-        border-radius: var(--offset-pop-control-radius);
-        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--accent);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] {
-        border: 0;
-        background: transparent;
-        box-shadow: none;
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"] {
-        border: var(--offset-pop-outline-width) solid var(--border);
-        border-radius: var(--offset-pop-surface-radius);
-        color: var(--surface-foreground);
-        background: var(--surface);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"] {
-        box-shadow: var(--surface-shadow);
-    }
 
     /* 0.47.2: a bleed poster sits inside the outline, flush to it, and the outline's own weight draws the line under the picture. */
     /* @grammar-owner: SurfaceCard */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-tile-poster[data-grammar-tile-poster-bleed="true"] {
-        border-block-end: var(--offset-pop-outline-width) solid var(--border);
-    }
 
     /* A tile's status `tone` is the tone's soft pair over the family's surface paint; `kind="spotlight"` owns its soft ground. */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"][data-grammar-surface-ground] {
-        color: var(--_ground-ink);
-        background: var(--_ground);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"][data-grammar-surface-kind="spotlight"] {
-        background: var(--surface-secondary);
-    }
 
     /* The reader's own message is the family's pink with its ink; inline content keeps the ink via OutgoingBubbleContext self-stamps (Law 7). */
     /* @grammar-owner: Code, Link, Text, TextAction */
-    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Link"], [data-component="Text"], [data-component="TextAction"], [data-component="Code"])[data-grammar-on-accent="true"],
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body a:not([data-component]) {
-        color: inherit;
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-label] {
-        color: var(--foreground);
-        font-weight: var(--grammar-weight-extrabold);
-        letter-spacing: var(--grammar-tracking-snug);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-row] {
-        background: transparent;
-    }
 
     /* StateMark look is owned by IconTile[data-grammar-in-marker][data-grammar-marker-host="state"] above (A13-02). */
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-workspace-rail-region] {
-        color: var(--foreground);
-        background: var(--background);
-        border-inline-end: var(--offset-pop-outline-width) solid var(--border);
-    }
-
     /* IconButton "danger" (a destructive action): the danger plate wears the family's ink outline and a small hard offset, pressed flat. */
     /* @grammar-owner: IconButton */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-variant="danger"] {
-        border: var(--offset-pop-outline-width) solid var(--border);
-        box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-x) 0 var(--offset-pop-shadow-ink, var(--foreground));
-    }
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-variant="danger"]:active:not([disabled]) {
-        box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground));
         transform: translate(var(--offset-pop-shadow-sm-x), var(--offset-pop-shadow-sm-x));
     }
     /* @grammar-owner: TopBar */
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TopBar"] {
-        border-block-end-width: var(--offset-pop-outline-width);
-        border-block-end-color: var(--border);
-    }
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"],
@@ -245,7 +114,6 @@
     /* @grammar-owner: Button */
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"]:active:not([disabled]) {
-        box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground));
         transform: translate(var(--offset-pop-shadow-x), var(--offset-pop-shadow-x));
     }
 
@@ -255,13 +123,8 @@
      * (ListBox options, Select/ComboBox options, selectable DataTable rows) are the pointer and focus
      * target themselves and take theirs from the vendor state attributes in the component sheets.
      */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"]:has([data-grammar-whole-action]:focus-visible) {
-        outline: 2px solid var(--focus);
-        outline-offset: 0.25rem;
-    }
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"]:has([data-grammar-whole-action]:active) {
-        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-shadow-ink, var(--foreground));
         transform: translate(var(--offset-pop-shadow-x), var(--offset-pop-shadow-x));
     }
 
@@ -281,17 +144,11 @@
         --offset-pop-state-color: var(--danger);
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-row][data-grammar-state]:not([data-grammar-state="neutral"]) {
-        box-shadow: inset var(--offset-pop-shadow-x) 0 0 var(--offset-pop-state-color, transparent);
-    }
-
     /*
      * Unavailable is not disabled: its copy is still content, so it reads in the muted ink (AA)
      * instead of fading the whole row to ~2.3:1. The lift and the state colour edge go away.
      */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-state="unavailable"] {
-        box-shadow: none;
-        color: var(--muted);
         transform: none;
         cursor: not-allowed;
     }
@@ -323,15 +180,191 @@
     /* The reader's system colours replace the theme: the family's marks draw in them. */
     @media (forced-colors: active) {
         /* @grammar-owner: Badge, Button, IconTile */
+    }
+}
+
+@layer starci-grammar-lock-offset-pop{
+
+    .grammar-common-root[data-grammar-family="offset-pop"]{
+
+        color: var(--foreground) !important;
+        background: var(--background) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Heading"][data-scale="display"]{
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-weight-black) !important;
+        letter-spacing: var(--grammar-tracking-display) !important;
+        line-height: var(--grammar-leading-display) !important;
+        text-wrap: balance !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Text"][data-tone="muted"]{
+        color: var(--muted) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TextAction"][data-appearance="tab"][data-current="true"]{
+        border-block-end-color: var(--accent) !important;
+        color: var(--accent-soft-foreground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"]{
+        border: var(--offset-pop-outline-width) solid var(--border) !important;
+        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+        font-weight: var(--grammar-weight-extrabold) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"]{
+        border-radius: var(--offset-pop-control-radius) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-tooltip-disabled-trigger:has(> [data-component="Button"]){
+        border-radius: var(--offset-pop-control-radius) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"]{
+        border: var(--offset-pop-outline-width) solid var(--border) !important;
+        border-radius: var(--offset-pop-pill-radius) !important;
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-weight-extrabold) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-status-dot-mark{
+        box-shadow: 0 0 0 var(--grammar-hairline) var(--foreground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-in-marker][data-grammar-marker-host="stepper"]{
+        background: transparent !important;
+        color: inherit !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-in-marker][data-grammar-marker-host="state"]{
+        color: var(--success-foreground) !important;
+        background: var(--success) !important;
+        border: var(--offset-pop-outline-width) solid var(--border) !important;
+        border-radius: var(--offset-pop-pill-radius) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tone="muted"]{
+        border-style: dashed !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-kind="count"][data-grammar-count-host="avatar-overflow"]{
+        border: 0 !important;
+        border-radius: inherit !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Code"]{
+        border: 1px solid var(--foreground) !important;
+        border-radius: var(--offset-pop-radius-md) !important;
+        background: var(--accent-soft) !important;
+        color: var(--foreground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Terminal"]{
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        border-radius: var(--offset-pop-control-radius) !important;
+        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--accent) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"]{
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"]{
+        border: var(--offset-pop-outline-width) solid var(--border) !important;
+        border-radius: var(--offset-pop-surface-radius) !important;
+        color: var(--surface-foreground) !important;
+        background: var(--surface) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"]{
+        box-shadow: var(--surface-shadow) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-tile-poster[data-grammar-tile-poster-bleed="true"]{
+        border-block-end: var(--offset-pop-outline-width) solid var(--border) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"][data-grammar-surface-ground]{
+        color: var(--_ground-ink) !important;
+        background: var(--_ground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"][data-grammar-surface-kind="spotlight"]{
+        background: var(--surface-secondary) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Link"], [data-component="Text"], [data-component="TextAction"], [data-component="Code"])[data-grammar-on-accent="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body a:not([data-component]){
+        color: inherit !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-label]{
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-weight-extrabold) !important;
+        letter-spacing: var(--grammar-tracking-snug) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-row]{
+        background: transparent !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-workspace-rail-region]{
+        color: var(--foreground) !important;
+        background: var(--background) !important;
+        border-inline-end: var(--offset-pop-outline-width) solid var(--border) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-variant="danger"]{
+        border: var(--offset-pop-outline-width) solid var(--border) !important;
+        box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-x) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-variant="danger"]:active:not([disabled]){
+        box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TopBar"]{
+        border-block-end-width: var(--offset-pop-outline-width) !important;
+        border-block-end-color: var(--border) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"]:active:not([disabled]){
+        box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"]:has([data-grammar-whole-action]:focus-visible){
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 0.25rem !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"]:has([data-grammar-whole-action]:active){
+        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-row][data-grammar-state]:not([data-grammar-state="neutral"]){
+        box-shadow: inset var(--offset-pop-shadow-x) 0 0 var(--offset-pop-state-color, transparent) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-state="unavailable"]{
+        box-shadow: none !important;
+        color: var(--muted) !important;
+    }
+
+    @media (forced-colors: active){
+
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"],
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-in-marker][data-grammar-marker-host="state"],
-        .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-workspace-rail-region] {
-            border-color: CanvasText;
-            color: CanvasText;
-            background: Canvas;
-            box-shadow: none;
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-workspace-rail-region]{
+            border-color: CanvasText !important;
+            color: CanvasText !important;
+            background: Canvas !important;
+            box-shadow: none !important;
         }
     }
 }

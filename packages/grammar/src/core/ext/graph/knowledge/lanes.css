@@ -27,9 +27,6 @@
     /* The grid's panel: the surface and one hairline, scrolling sideways when the columns would fall under their least width. */
     .starci-knowledge-lanes-frame {
         overflow-x: auto;
-        background: var(--surface);
-        border: var(--_knowledge-lanes-line);
-        border-radius: var(--grammar-radius-surface);
     }
 
     /*
@@ -46,26 +43,19 @@
 
     .starci-knowledge-lanes-head {
         padding: var(--grammar-inline-gap);
-        background: var(--_knowledge-lanes-quiet);
     }
 
     .starci-knowledge-lanes-head[data-first="true"],
     .starci-knowledge-lanes-label {
         padding-inline-start: var(--grammar-inset);
-        border-inline-end: var(--_knowledge-lanes-line);
     }
 
     .starci-knowledge-lanes-label {
         padding-block: var(--grammar-row-gap);
         padding-inline-end: var(--grammar-inset);
-        background: var(--_knowledge-lanes-quiet);
     }
 
     /* Every row stands under one hairline: the first under the heads, each next one under the row above. */
-    .starci-knowledge-lanes-label,
-    .starci-knowledge-lanes-cell {
-        border-block-start: var(--_knowledge-lanes-line);
-    }
 
     /* A cell stacks its chips; it never widens its column for a long name, the name wraps. */
     .starci-knowledge-lanes-cell {
@@ -111,57 +101,11 @@
         inline-size: 100%;
         margin: 0;
         padding: var(--grammar-identity-gap);
-        color: var(--muted);
-        text-align: start;
-        background: var(--surface);
-        border: var(--grammar-hairline) solid transparent;
-        border-radius: var(--grammar-radius-chip);
         cursor: pointer;
-        font: inherit;
-        font-size: var(--grammar-type-label-field-size);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-type-label-field-line);
         transition: opacity var(--starci-core-motion-duration) var(--starci-core-motion-easing);
     }
 
-    .starci-knowledge-lanes-chip:hover {
-        border-color: var(--border);
-    }
-
-    .starci-knowledge-lanes-chip:focus-visible {
-        outline: 2px solid var(--focus, var(--accent));
-        outline-offset: 1px;
-    }
-
-    .starci-knowledge-lanes-chip[data-ready="true"] {
-        color: var(--success-soft-foreground);
-        background: var(--success-soft);
-    }
-
-    .starci-knowledge-lanes-chip[data-ready="true"]:hover {
-        border-color: var(--success);
-    }
-
     /* While an item is active the chips off its paths step back; its own chip is ringed, its prerequisites and unlocks edged in their tones. */
-    .starci-knowledge-lanes-chip[data-dim="true"] {
-        opacity: var(--grammar-opacity-faded);
-    }
-
-    .starci-knowledge-lanes-chip[data-relation="me"] {
-        border-color: var(--foreground);
-    }
-
-    .starci-knowledge-lanes-chip[data-relation="pre"] {
-        border-color: var(--_knowledge-lanes-pre);
-    }
-
-    .starci-knowledge-lanes-chip[data-relation="next"] {
-        border-color: var(--_knowledge-lanes-next);
-    }
-
-    .starci-knowledge-lanes-chip[aria-pressed="true"] {
-        box-shadow: 0 0 0 var(--grammar-hairline) var(--foreground);
-    }
 
     .starci-knowledge-lanes-chip-text {
         display: flex;
@@ -170,16 +114,6 @@
     }
 
     /* Names wrap between words, never inside one and never with an ellipsis; only a word longer than the whole column breaks. */
-    .starci-knowledge-lanes-chip-name {
-        overflow-wrap: break-word;
-        word-break: normal;
-    }
-
-    .starci-knowledge-lanes-chip-step {
-        color: var(--muted);
-        font-size: var(--grammar-type-caption-size);
-        line-height: var(--grammar-type-caption-line);
-    }
 
     /*
      * The kind glyph of an item with no number, an 8 mark in a box as tall as the number's tile and only as wide as the mark (the room is the name's): a
@@ -197,13 +131,6 @@
         inset: 0.375rem 0;
         box-sizing: border-box;
         content: "";
-        background: currentcolor;
-        border: var(--grammar-stroke-fine) solid currentcolor;
-        border-radius: var(--grammar-radius-round);
-    }
-
-    .starci-knowledge-lanes-kind:is([data-kind="pattern"], [data-kind="fact"])::before {
-        background: transparent;
     }
 
     /* The wires: an overlay over the grid that takes no pointer; a prerequisite's wire in the info tone, an unlock's in the warning tone, each ending in the open V. */
@@ -217,18 +144,8 @@
         pointer-events: none;
     }
 
-    .starci-knowledge-lanes-wires [data-relation="pre"] {
-        stroke: var(--_knowledge-lanes-pre);
-    }
-
-    .starci-knowledge-lanes-wires [data-relation="next"] {
-        stroke: var(--_knowledge-lanes-next);
-    }
-
     .starci-knowledge-lanes-wire,
     .starci-knowledge-lanes-wire-head {
-        fill: none;
-        stroke-width: var(--_knowledge-lanes-wire-width);
         stroke-linecap: round;
         stroke-linejoin: round;
     }
@@ -250,9 +167,6 @@
         flex-direction: column;
         gap: var(--grammar-inline-gap);
         padding: var(--grammar-inset);
-        background: var(--surface);
-        border: var(--_knowledge-lanes-line);
-        border-radius: var(--grammar-radius-surface);
     }
 
     .starci-knowledge-lanes-list {
@@ -274,10 +188,6 @@
         align-items: center;
         gap: var(--grammar-inline-gap) var(--grammar-row-gap);
         padding: var(--grammar-row-gap) var(--grammar-inset);
-        background: var(--surface);
-        border: var(--_knowledge-lanes-line);
-        border-radius: var(--grammar-radius-surface);
-        box-shadow: var(--grammar-shadow-popover);
     }
 
     .starci-knowledge-lanes-detail-body {
@@ -309,34 +219,12 @@
     .starci-knowledge-lanes-related {
         margin: 0;
         padding: 0 var(--grammar-inline-gap);
-        color: var(--info-soft-foreground);
-        background: var(--info-soft);
-        border: 0;
-        border-radius: var(--grammar-radius-chip);
         cursor: pointer;
-        font: inherit;
-        font-size: var(--grammar-type-caption-size);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-type-caption-line);
-    }
-
-    .starci-knowledge-lanes-related[data-relation="next"] {
-        color: var(--warning-soft-foreground);
-        background: var(--warning-soft);
-    }
-
-    .starci-knowledge-lanes-related:focus-visible {
-        outline: 2px solid var(--focus, var(--accent));
-        outline-offset: 1px;
     }
 
     .starci-knowledge-lanes-empty {
         margin: 0;
         padding: 2rem 0.75rem;
-        color: var(--muted);
-        text-align: center;
-        font-size: var(--grammar-type-label-item-size);
-        line-height: var(--grammar-type-label-item-line);
     }
 
     /* Loading: rows of bones (the core's Skeleton) in the grid's shape. */
@@ -345,8 +233,6 @@
         flex-direction: column;
         gap: var(--grammar-row-gap);
         padding: var(--grammar-inset);
-        border: var(--_knowledge-lanes-line);
-        border-radius: var(--grammar-radius-surface);
     }
 
     .starci-knowledge-lanes-skeleton-row {
@@ -354,5 +240,133 @@
         grid-template-columns: 9rem repeat(4, minmax(0, 1fr));
         gap: var(--grammar-inline-gap);
         align-items: center;
+    }
+}
+@layer starci-grammar-lock-ext {
+    .starci-knowledge-lanes-frame {
+        background: var(--surface) !important;
+        border: var(--_knowledge-lanes-line) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+    .starci-knowledge-lanes-head {
+        background: var(--_knowledge-lanes-quiet) !important;
+    }
+    .starci-knowledge-lanes-head[data-first="true"],
+    .starci-knowledge-lanes-label {
+        border-inline-end: var(--_knowledge-lanes-line) !important;
+    }
+    .starci-knowledge-lanes-label {
+        background: var(--_knowledge-lanes-quiet) !important;
+    }
+    .starci-knowledge-lanes-label,
+    .starci-knowledge-lanes-cell {
+        border-block-start: var(--_knowledge-lanes-line) !important;
+    }
+    .starci-knowledge-lanes-chip {
+        color: var(--muted) !important;
+        text-align: start !important;
+        background: var(--surface) !important;
+        border: var(--grammar-hairline) solid transparent !important;
+        border-radius: var(--grammar-radius-chip) !important;
+        font: inherit !important;
+        font-size: var(--grammar-type-label-field-size) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-type-label-field-line) !important;
+    }
+    .starci-knowledge-lanes-chip:hover {
+        border-color: var(--border) !important;
+    }
+    .starci-knowledge-lanes-chip:focus-visible {
+        outline: 2px solid var(--focus, var(--accent)) !important;
+        outline-offset: 1px !important;
+    }
+    .starci-knowledge-lanes-chip[data-ready="true"] {
+        color: var(--success-soft-foreground) !important;
+        background: var(--success-soft) !important;
+    }
+    .starci-knowledge-lanes-chip[data-ready="true"]:hover {
+        border-color: var(--success) !important;
+    }
+    .starci-knowledge-lanes-chip[data-dim="true"] {
+        opacity: var(--grammar-opacity-faded) !important;
+    }
+    .starci-knowledge-lanes-chip[data-relation="me"] {
+        border-color: var(--foreground) !important;
+    }
+    .starci-knowledge-lanes-chip[data-relation="pre"] {
+        border-color: var(--_knowledge-lanes-pre) !important;
+    }
+    .starci-knowledge-lanes-chip[data-relation="next"] {
+        border-color: var(--_knowledge-lanes-next) !important;
+    }
+    .starci-knowledge-lanes-chip[aria-pressed="true"] {
+        box-shadow: 0 0 0 var(--grammar-hairline) var(--foreground) !important;
+    }
+    .starci-knowledge-lanes-chip-name {
+        overflow-wrap: break-word !important;
+        word-break: normal !important;
+    }
+    .starci-knowledge-lanes-chip-step {
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+    }
+    .starci-knowledge-lanes-kind::before {
+        background: currentcolor !important;
+        border: var(--grammar-stroke-fine) solid currentcolor !important;
+        border-radius: var(--grammar-radius-round) !important;
+    }
+    .starci-knowledge-lanes-kind:is([data-kind="pattern"], [data-kind="fact"])::before {
+        background: transparent !important;
+    }
+    .starci-knowledge-lanes-wires [data-relation="pre"] {
+        stroke: var(--_knowledge-lanes-pre) !important;
+    }
+    .starci-knowledge-lanes-wires [data-relation="next"] {
+        stroke: var(--_knowledge-lanes-next) !important;
+    }
+    .starci-knowledge-lanes-wire,
+    .starci-knowledge-lanes-wire-head {
+        fill: none !important;
+        stroke-width: var(--_knowledge-lanes-wire-width) !important;
+    }
+    .starci-knowledge-lanes-section {
+        background: var(--surface) !important;
+        border: var(--_knowledge-lanes-line) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+    .starci-knowledge-lanes-detail {
+        background: var(--surface) !important;
+        border: var(--_knowledge-lanes-line) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        box-shadow: var(--grammar-shadow-popover) !important;
+    }
+    .starci-knowledge-lanes-related {
+        color: var(--info-soft-foreground) !important;
+        background: var(--info-soft) !important;
+        border: 0 !important;
+        border-radius: var(--grammar-radius-chip) !important;
+        font: inherit !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+    }
+    .starci-knowledge-lanes-related[data-relation="next"] {
+        color: var(--warning-soft-foreground) !important;
+        background: var(--warning-soft) !important;
+    }
+    .starci-knowledge-lanes-related:focus-visible {
+        outline: 2px solid var(--focus, var(--accent)) !important;
+        outline-offset: 1px !important;
+    }
+    .starci-knowledge-lanes-empty {
+        color: var(--muted) !important;
+        text-align: center !important;
+        font-size: var(--grammar-type-label-item-size) !important;
+        line-height: var(--grammar-type-label-item-line) !important;
+    }
+    .starci-knowledge-lanes-skeleton {
+        border: var(--_knowledge-lanes-line) !important;
+        border-radius: var(--grammar-radius-surface) !important;
     }
 }

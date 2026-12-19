@@ -58,27 +58,15 @@
     }
     /* @grammar-owner: StepCard */
 
-    .starci-loop-node[data-state="notRun"],
-    .starci-step-frame[data-state="notRun"] {
-        border-style: dashed;
-    }
-
     /* The frame a canvas draws round a step card (`stepCardFrame`): the 1px border in the state's colour, the neutral border in the setup view. */
     .starci-step-frame {
         --_step-line: var(--border);
-
-        border: var(--grammar-hairline) solid var(--_step-line);
     }
 
     .starci-step-shape[data-selected="true"],
     .starci-loop-node[data-selected="true"] {
         --_step-line: var(--accent);
         --_step-line-width: 2px;
-    }
-
-    .starci-step-shape[data-dimmed="true"],
-    .starci-loop-node[data-dimmed="true"] {
-        opacity: var(--grammar-opacity-faded);
     }
 
     .starci-step-shape-outline {
@@ -91,14 +79,7 @@
     }
 
     .starci-step-shape-line {
-        fill: var(--surface);
-        stroke: var(--_step-line);
-        stroke-width: var(--_step-line-width);
         stroke-linejoin: round;
-    }
-
-    .starci-step-shape[data-selected="true"] .starci-step-shape-line {
-        fill: color-mix(in oklab, var(--accent) 8%, var(--surface));
     }
 
     /*
@@ -110,26 +91,11 @@
         justify-content: flex-end;
     }
 
-    .starci-step-end-ring {
-        fill: var(--surface);
-        stroke: var(--foreground);
-        stroke-width: 2px;
-    }
-
-    .starci-step-end-dot {
-        fill: var(--foreground);
-    }
-
-    .starci-step-shape[data-shape="end"][data-selected="true"] .starci-step-end-ring {
-        stroke: var(--accent);
-    }
-
     .starci-step-end-reason {
         display: flex;
         justify-content: center;
         max-inline-size: 100%;
         min-inline-size: 0;
-        color: var(--muted);
     }
 
     .starci-step-shape-body {
@@ -158,12 +124,10 @@
         flex-direction: column;
         align-items: center;
         min-inline-size: 0;
-        text-align: center;
     }
 
     .starci-step-shape[data-shape="wait"] .starci-step-shape-text {
         align-items: flex-start;
-        text-align: start;
     }
 
     /* A shape's description: secondary text, 12/17, muted, wrapping to two lines then an ellipsis; the shape grows to hold it (`stepShapeSize`). */
@@ -182,7 +146,6 @@
     .starci-step-shape-glyph {
         display: inline-flex;
         flex: none;
-        color: var(--muted);
     }
 
     .starci-step-shape-count {
@@ -204,17 +167,11 @@
         z-index: 1;
         display: inline-flex;
         align-items: center;
-        white-space: nowrap;
         transform: translate(-50%, -50%);
     }
 
     .starci-loop-node[data-status="true"] .starci-loop-node-head {
         padding-block-start: calc(var(--grammar-hairline) * 6);
-    }
-
-    .starci-step-waiting {
-        color: var(--muted);
-        white-space: nowrap;
     }
 
     /* A port's point: the app's handle sits centred on it. */
@@ -229,17 +186,6 @@
         position: relative;
         display: block;
         box-sizing: border-box;
-        background: var(--foreground);
-        border-radius: var(--grammar-radius-pill);
-    }
-
-    .starci-step-bar[data-look="split"] {
-        background: var(--surface);
-        border: calc(var(--grammar-hairline) * 2) solid var(--border);
-    }
-
-    .starci-step-bar[data-dimmed="true"] {
-        opacity: var(--grammar-opacity-faded);
     }
 
     .starci-step-bar-label {
@@ -247,22 +193,13 @@
         inset-block-start: 100%;
         inset-inline-end: 0;
         padding-block-start: 0.25rem;
-        color: var(--muted);
-        white-space: nowrap;
     }
 
     /* The compact loop node: a card's box and radius, its outline the border of the run state. */
     .starci-loop-node {
         justify-content: flex-start;
         padding-inline: 0.5rem;
-        background: var(--surface);
-        border: var(--_step-line-width) solid var(--_step-line);
-        border-radius: var(--grammar-radius-surface);
         cursor: pointer;
-    }
-
-    .starci-loop-node[data-selected="true"] {
-        background: color-mix(in oklab, var(--accent) 8%, var(--surface));
     }
 
     .starci-loop-node-head {
@@ -288,16 +225,7 @@
         inline-size: 1.5rem;
         block-size: 1.5rem;
         padding: 0;
-        color: var(--muted);
-        background: transparent;
-        border: 0;
-        border-radius: var(--grammar-radius-pill);
         cursor: pointer;
-    }
-
-    .starci-loop-node-open:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
     }
 
     /* An exit: a pill straddling the node's edge where its way leaves (next at the bottom-mid, exhausted at the right-mid in the warning tone). */
@@ -308,17 +236,11 @@
         align-items: center;
         gap: 0.25rem;
         padding-inline: 0.5rem;
-        color: var(--muted);
-        white-space: nowrap;
-        background: var(--surface);
-        border: var(--grammar-hairline) solid var(--border);
-        border-radius: var(--grammar-radius-pill);
     }
 
     /* The check before the taken way's words: the Heroicons outline check, never a typed character. */
     .starci-loop-node-exit-check {
         display: inline-flex;
-        color: var(--success);
     }
 
     .starci-loop-node-exit[data-exit="next"] {
@@ -330,15 +252,7 @@
     .starci-loop-node-exit[data-exit="exhausted"] {
         inset-block-start: 50%;
         inset-inline-start: 100%;
-        color: var(--warning-soft-foreground);
-        border-color: var(--warning);
         transform: translate(-50%, -50%);
-    }
-
-    .starci-loop-node-exit[data-taken="true"] {
-        color: var(--foreground);
-        font-weight: var(--grammar-type-label-item-weight);
-        border-color: var(--success);
     }
 
     /* The mode badge of a shape: the footer row of its words' column, inside the outline (owner 2026-12-18, rule 3: never on the border or in a corner). */
@@ -380,9 +294,6 @@
     }
 
     /* An edit tag in the top slot (rule 7): the status chip's pill, neutral (the app's neutral tag badge), its words in the foreground. */
-    .starci-step-tag {
-        color: var(--foreground);
-    }
 
     /* The round strip: one row of round 20 status tiles numbered under, the counts and the jump under them, the selected round's word last. */
     .starci-round-strip {
@@ -416,37 +327,12 @@
         gap: 0;
         min-inline-size: 2rem;
         padding: 0.25rem;
-        color: var(--muted);
-        background: transparent;
-        border: var(--grammar-hairline) solid transparent;
-        border-radius: var(--grammar-radius-item);
         cursor: pointer;
-    }
-
-    .starci-round-strip-round[aria-pressed="true"] {
-        color: var(--foreground);
-        border-color: var(--accent);
-        border-width: 2px;
-    }
-
-    .starci-round-strip-round[data-current="true"] .starci-round-strip-number {
-        color: var(--foreground);
-        font-weight: var(--grammar-type-label-item-weight);
-    }
-
-    .starci-round-strip-round:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
     }
 
     .starci-round-strip-gap {
         align-self: center;
         padding-inline: 0.25rem;
-        color: var(--muted);
-    }
-
-    .starci-round-strip-tail {
-        color: var(--muted);
     }
 
     .starci-round-strip-foot {
@@ -468,15 +354,7 @@
 
     .starci-round-strip-jump {
         padding: 0;
-        color: var(--accent);
-        background: transparent;
-        border: 0;
         cursor: pointer;
-    }
-
-    .starci-round-strip-jump:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
     }
 
     .starci-round-strip-chosen {
@@ -500,9 +378,6 @@
         gap: 0.25rem;
         min-inline-size: 0;
         padding: 0.5rem;
-        background: var(--surface);
-        border: var(--_step-line-width) solid var(--_step-line);
-        border-radius: var(--grammar-radius-surface);
         cursor: pointer;
     }
 
@@ -510,15 +385,8 @@
         --_step-line: var(--success-border);
     }
 
-    .starci-step-jump[data-run="untaken"] {
-        border-style: dashed;
-        opacity: var(--grammar-opacity-faded);
-    }
-
     .starci-step-jump[data-highlighted="true"] {
         --_step-line: var(--accent);
-
-        background: color-mix(in oklab, var(--accent) 8%, var(--surface));
     }
 
     .starci-step-jump:hover {
@@ -534,7 +402,6 @@
 
     .starci-step-jump-title {
         min-inline-size: 0;
-        color: var(--muted);
     }
 
     .starci-step-jump-back {
@@ -545,23 +412,12 @@
         max-inline-size: 100%;
         margin: 0;
         padding: 0 0.5rem;
-        font: inherit;
-        color: var(--foreground);
-        background: var(--surface);
-        border: var(--grammar-hairline) solid var(--border);
-        border-radius: var(--grammar-radius-pill);
         cursor: pointer;
-    }
-
-    .starci-step-jump-back:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
     }
 
     .starci-step-jump-glyph {
         display: inline-flex;
         flex: none;
-        color: var(--muted);
     }
 
     /*
@@ -569,8 +425,6 @@
      * accent and fades; a reader who asked for reduced motion gets the accent outline for the same time, still.
      */
     :is(.starci-step-frame, .starci-step-shape, .starci-loop-node)[data-flash="true"] {
-        outline: 2px solid var(--accent);
-        outline-offset: 4px;
         /* STEP_FLASH_MS: the flash lasts as long as the app keeps the flag */
         --_step-flash-duration: 1200ms;
 
@@ -603,22 +457,13 @@
         min-inline-size: 0;
         block-size: 0.625rem;
         min-block-size: 0;
-        background: var(--surface);
-        border: calc(var(--grammar-hairline) * 2) solid var(--border);
-        border-radius: var(--grammar-radius-round);
-        opacity: 0;
         pointer-events: none;
     }
 
     .react-flow__handle.starci-step-port--editable {
         z-index: 2;
-        opacity: 1;
         pointer-events: all;
         cursor: crosshair;
-    }
-
-    .react-flow__handle.starci-step-port--editable:hover {
-        border-color: var(--accent);
     }
 
     /*
@@ -634,7 +479,6 @@
         z-index: 1;
         display: inline-flex;
         align-items: center;
-        white-space: nowrap;
         transform: translate(-50%, 50%);
     }
 
@@ -644,21 +488,7 @@
         block-size: 1.125rem;
         margin: 0;
         padding-inline: 0.5rem;
-        font: inherit;
-        color: var(--muted);
-        background: var(--surface);
-        border: var(--grammar-hairline) solid var(--border);
-        border-radius: var(--grammar-radius-pill);
         cursor: pointer;
-    }
-
-    button.starci-step-triggers:hover {
-        border-color: var(--accent);
-    }
-
-    button.starci-step-triggers:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
     }
 
     .starci-step-triggers-glyph {
@@ -677,5 +507,209 @@
     /* A loop's `next` exit is its way's label: under a triggers pill (which owns the bottom-mid) it stands just under the pill, on the wire, clear of it. */
     .starci-loop-node[data-triggers="true"] .starci-loop-node-exit[data-exit="next"] {
         inset-block-end: calc(-1 * (1.125rem + 0.25rem));
+    }
+}
+@layer starci-grammar-lock-ext {
+    .starci-loop-node[data-state="notRun"],
+    .starci-step-frame[data-state="notRun"] {
+        border-style: dashed !important;
+    }
+    .starci-step-frame {
+
+        border: var(--grammar-hairline) solid var(--_step-line) !important;
+    }
+    .starci-step-shape[data-dimmed="true"],
+    .starci-loop-node[data-dimmed="true"] {
+        opacity: var(--grammar-opacity-faded) !important;
+    }
+    .starci-step-shape-line {
+        fill: var(--surface) !important;
+        stroke: var(--_step-line) !important;
+        stroke-width: var(--_step-line-width) !important;
+    }
+    .starci-step-shape[data-selected="true"] .starci-step-shape-line {
+        fill: color-mix(in oklab, var(--accent) 8%, var(--surface)) !important;
+    }
+    .starci-step-end-ring {
+        fill: var(--surface) !important;
+        stroke: var(--foreground) !important;
+        stroke-width: 2px !important;
+    }
+    .starci-step-end-dot {
+        fill: var(--foreground) !important;
+    }
+    .starci-step-shape[data-shape="end"][data-selected="true"] .starci-step-end-ring {
+        stroke: var(--accent) !important;
+    }
+    .starci-step-end-reason {
+        color: var(--muted) !important;
+    }
+    .starci-step-shape-text {
+        text-align: center !important;
+    }
+    .starci-step-shape[data-shape="wait"] .starci-step-shape-text {
+        text-align: start !important;
+    }
+    .starci-step-shape-glyph {
+        color: var(--muted) !important;
+    }
+    .starci-step-state {
+        white-space: nowrap !important;
+    }
+    .starci-step-waiting {
+        color: var(--muted) !important;
+        white-space: nowrap !important;
+    }
+    .starci-step-bar {
+        background: var(--foreground) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .starci-step-bar[data-look="split"] {
+        background: var(--surface) !important;
+        border: calc(var(--grammar-hairline) * 2) solid var(--border) !important;
+    }
+    .starci-step-bar[data-dimmed="true"] {
+        opacity: var(--grammar-opacity-faded) !important;
+    }
+    .starci-step-bar-label {
+        color: var(--muted) !important;
+        white-space: nowrap !important;
+    }
+    .starci-loop-node {
+        background: var(--surface) !important;
+        border: var(--_step-line-width) solid var(--_step-line) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+    .starci-loop-node[data-selected="true"] {
+        background: color-mix(in oklab, var(--accent) 8%, var(--surface)) !important;
+    }
+    .starci-loop-node-open {
+        color: var(--muted) !important;
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .starci-loop-node-open:focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    .starci-loop-node-exit {
+        color: var(--muted) !important;
+        white-space: nowrap !important;
+        background: var(--surface) !important;
+        border: var(--grammar-hairline) solid var(--border) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .starci-loop-node-exit-check {
+        color: var(--success) !important;
+    }
+    .starci-loop-node-exit[data-exit="exhausted"] {
+        color: var(--warning-soft-foreground) !important;
+        border-color: var(--warning) !important;
+    }
+    .starci-loop-node-exit[data-taken="true"] {
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-type-label-item-weight) !important;
+        border-color: var(--success) !important;
+    }
+    .starci-step-tag {
+        color: var(--foreground) !important;
+    }
+    .starci-round-strip-round {
+        color: var(--muted) !important;
+        background: transparent !important;
+        border: var(--grammar-hairline) solid transparent !important;
+        border-radius: var(--grammar-radius-item) !important;
+    }
+    .starci-round-strip-round[aria-pressed="true"] {
+        color: var(--foreground) !important;
+        border-color: var(--accent) !important;
+        border-width: 2px !important;
+    }
+    .starci-round-strip-round[data-current="true"] .starci-round-strip-number {
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-type-label-item-weight) !important;
+    }
+    .starci-round-strip-round:focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    .starci-round-strip-gap {
+        color: var(--muted) !important;
+    }
+    .starci-round-strip-tail {
+        color: var(--muted) !important;
+    }
+    .starci-round-strip-jump {
+        color: var(--accent) !important;
+        background: transparent !important;
+        border: 0 !important;
+    }
+    .starci-round-strip-jump:focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    .starci-step-jump {
+        background: var(--surface) !important;
+        border: var(--_step-line-width) solid var(--_step-line) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+    .starci-step-jump[data-run="untaken"] {
+        border-style: dashed !important;
+        opacity: var(--grammar-opacity-faded) !important;
+    }
+    .starci-step-jump[data-highlighted="true"] {
+
+        background: color-mix(in oklab, var(--accent) 8%, var(--surface)) !important;
+    }
+    .starci-step-jump-title {
+        color: var(--muted) !important;
+    }
+    .starci-step-jump-back {
+        font: inherit !important;
+        color: var(--foreground) !important;
+        background: var(--surface) !important;
+        border: var(--grammar-hairline) solid var(--border) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .starci-step-jump-back:focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    .starci-step-jump-glyph {
+        color: var(--muted) !important;
+    }
+    :is(.starci-step-frame, .starci-step-shape, .starci-loop-node)[data-flash="true"] {
+        outline: 2px solid var(--accent) !important;
+        outline-offset: 4px !important;
+    }
+    .react-flow__handle.starci-step-port {
+        background: var(--surface) !important;
+        border: calc(var(--grammar-hairline) * 2) solid var(--border) !important;
+        border-radius: var(--grammar-radius-round) !important;
+        opacity: 0 !important;
+    }
+    .react-flow__handle.starci-step-port--editable {
+        opacity: 1 !important;
+    }
+    .react-flow__handle.starci-step-port--editable:hover {
+        border-color: var(--accent) !important;
+    }
+    .starci-step-triggers {
+        white-space: nowrap !important;
+    }
+    button.starci-step-triggers {
+        font: inherit !important;
+        color: var(--muted) !important;
+        background: var(--surface) !important;
+        border: var(--grammar-hairline) solid var(--border) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    button.starci-step-triggers:hover {
+        border-color: var(--accent) !important;
+    }
+    button.starci-step-triggers:focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
     }
 }
