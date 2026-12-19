@@ -5,8 +5,7 @@
  * themes through HeroUI's tokens in `brand.css` (`theme-layer-shape`) and composes through the grammar's props.
  */
 import { makeRule } from "./lib/make-rule.ts"
-import { fileKind, fileOf } from "./lib/scope.ts"
-import { FAMILY_PREFIXES, isThemeHook } from "./lib/vocabulary.ts"
+import { FAMILY_PREFIXES } from "./lib/vocabulary.ts"
 
 // The prefixes are plain custom-property names (letters and hyphens), so they need no escaping.
 const READ = new RegExp(String.raw`var\(\s*(${FAMILY_PREFIXES.join("|")})[\w-]*`, "g")
@@ -14,14 +13,12 @@ const READ = new RegExp(String.raw`var\(\s*(${FAMILY_PREFIXES.join("|")})[\w-]*`
 export const noGrammarPrivateToken = makeRule(
   "no-grammar-private-token",
   {
-    written: (name: string) => `\`${name}\` is a private token of the grammar and is written by an app stylesheet. Theme through HeroUI's tokens in \`brand.css\`; compose through the grammar's props.`,
+    written: (name: string) => `\`${name}\` is a private token of the grammar and is written by an app stylesheet. Theme through Grammar's public theme contract in \`theme.css\` / \`brand.css\`; compose through the grammar's props.`,
     read: (name: string) => `\`${name}\` is a private token of the grammar and is read by an app stylesheet. It is the grammar's plumbing and may change; read HeroUI's tokens.`,
   },
   ({ root, report }) => {
-    const isBrand = fileKind(fileOf(root)) === "brand"
     root.walkDecls((decl) => {
-      const hookInBrand = isBrand && isThemeHook(decl.prop)
-      if (!hookInBrand && FAMILY_PREFIXES.some((prefix) => decl.prop.startsWith(prefix))) report(decl, "written", [decl.prop], { word: decl.prop })
+      if (FAMILY_PREFIXES.some((prefix) => decl.prop.startsWith(prefix))) report(decl, "written", [decl.prop], { word: decl.prop })
       for (const match of decl.value.matchAll(READ)) {
         const name = /var\(\s*(--[\w-]+)/.exec(match[0])?.[1] ?? match[0]
         report(decl, "read", [name], { word: name })

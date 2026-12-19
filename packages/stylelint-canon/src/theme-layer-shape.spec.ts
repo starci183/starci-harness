@@ -95,9 +95,26 @@ test("no rule of the canon refuses a brand layer that sets HeroUI's tokens, what
   assert.deepEqual((await lint(code, FILES.brand)).map((warning) => `${warning.rule}: ${warning.text}`), [])
 })
 
-test("a published theme hook is a theme token of brand.css", async () => {
-  const { lintRule, FILES } = await import("./testing.ts")
-  assert.deepEqual(await lintRule("theme-layer-shape", ":root { --starci-core-tabs-indicator: var(--foreground); }", FILES.brand), [])
+test("refuses retired --starci-core-*, --grammar-* and --offset-pop-* private tokens in both brand.css and src/app/theme.css", async () => {
+  for (const file of [FILES.brand, FILES.theme, "fe/apps/web/src/app/theme.css"]) {
+    const warnings = await rule(
+      ":root { --starci-core-tabs-indicator: var(--foreground); --grammar-choice-ring: var(--muted); --offset-pop-shadow: none; }",
+      file,
+    )
+    assert.equal(warnings.length, 3, file)
+    assert.match(textAt(warnings, 0), /--starci-core-tabs-indicator.*not a token HeroUI or the grammar publishes/)
+  }
+})
+
+test("accepts public theme-contract tokens in src/app/theme.css (apps/<app>/src/app/theme.css and fe/apps/<app>/src/app/theme.css)", async () => {
+  const code = `
+:root { color-scheme: light; --accent: #7547ff; --surface: #ffffff; --radius: 0.75rem; }
+.dark { color-scheme: dark; --accent: #9b7bff; --surface: #18181b; }
+`
+  for (const file of [FILES.theme, "fe/apps/web/src/app/theme.css"]) {
+    assert.deepEqual(await rule(code, file), [], file)
+    assert.deepEqual((await lint(code, file)).map((w) => `${w.rule}: ${w.text}`), [], file)
+  }
 })
 
 // -- the app palette a brand package declares ----------------------------------------------------------------------------------------------

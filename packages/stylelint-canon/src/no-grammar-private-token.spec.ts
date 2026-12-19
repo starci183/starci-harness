@@ -21,9 +21,9 @@ test("allows HeroUI tokens and local custom properties", async () => {
   assert.deepEqual(await rule(".a { color: var(--accent); --row-index: 3; margin: var(--spacing); }"), [])
 })
 
-test("brand.css may write a published theme hook of the grammar, and only there", async () => {
-  assert.deepEqual(await rule(":root { --starci-core-field-ring: var(--accent); --starci-core-sidebar-weight: 2px; }", FILES.brand), [])
-  assert.equal((await rule(".a { --starci-core-field-ring: var(--accent); }")).length, 1)
-  assert.equal((await rule(":root { --starci-core-card-border: 1px solid var(--border); }", FILES.brand)).length, 1)
-  assert.equal((await rule(":root { --starci-core-not-a-hook: 1; }", FILES.brand)).length, 1)
+test("refuses --starci-core-*, --grammar-* and --offset-pop-* everywhere, including brand.css and src/app/theme.css (0 theme hook exemptions)", async () => {
+  for (const file of [FILES.brand, FILES.theme, "fe/apps/web/src/app/theme.css", FILES.css, "apps/web/src/components/Card/card.fragment.css"]) {
+    assert.equal((await rule(":root { --starci-core-field-ring: var(--accent); --starci-core-sidebar-weight: 500; }", file)).length, 2, file)
+    assert.equal((await rule(":root { --grammar-choice-ring: var(--muted); --offset-pop-shadow: none; }", file)).length, 2, file)
+  }
 })

@@ -242,4 +242,9 @@ export const why: Record<string, WhyEntry> = {
     en: "A Link is the title of a row in `<file>` that already opens (onPress, onAction, href, chevron, or a DataTable with onRowAction or row hrefs).",
     fix: "The row is the one pressable: write the title as plain text (`<Text isStrong>`) and keep the destination on the row.",
   },
+  "brand-theme-props": {
+    code: "FE_BRAND_THEME_PROPS",
+    en: "`<file>` passes an unsupported or spread prop to `BrandTheme`, or writes a Grammar-owned `--*` custom property from app TSX (`style` or `.style.setProperty`).",
+    fix: "Pass only `accent`, `scope`, and `mode` to `<BrandTheme>` (no spread attributes), and move any public theme-contract token overrides into the app's `theme.css` / `brand.css`.",
+  },
 }

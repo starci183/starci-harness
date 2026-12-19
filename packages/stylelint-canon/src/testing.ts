@@ -7,6 +7,7 @@ import type { StarciStylelintOptions } from "./index.ts"
 /** Where a file sits decides which kind of stylesheet it is. */
 export const FILES = {
   brand: "apps/web/src/modules/brand/brand.css",
+  theme: "apps/web/src/app/theme.css",
   globals: "apps/web/src/app/globals.css",
   module: "apps/web/src/components/Card/Card.module.css",
   css: "apps/web/src/components/Card/card.css",
