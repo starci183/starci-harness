@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.65.0 - 2026-12-19
+## 0.64.10 - 2026-12-19
 
 - Added `starci-grammar/brand-theme-props` at error level (including inside `<Fragment>` bodies): restricts `<BrandTheme>` to `accent`, `scope`, and `mode` (refusing retired surface props, unknown props, and JSX spreads) and refuses writing any Grammar-owned `--*` custom property in app TSX `style={{ ... }}` or `.style.setProperty(...)` (`A16-THEME-LOCK`).
 
