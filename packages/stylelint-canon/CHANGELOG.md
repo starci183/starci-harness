@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.10.3 - 2026-12-19
+
+- Retired all Grammar private theme hooks (`THEME_HOOKS = []`): removed the `hookInBrand` exemption from `starci/no-grammar-private-token` and `starci/theme-layer-shape` so `--starci-core-*`, `--grammar-*`, and `--offset-pop-*` are refused everywhere (including `brand.css` and `src/app/theme.css`).
+- Recognized `src/app/theme.css` alongside `modules/brand/brand.css` as the app theme file (`fileKind === "brand"`), while `starci/no-token-redefinition` continues to refuse all Grammar-owned `--*` declarations in `globals.css`, `*.module.css`, `*.fragment.css`, and every other stylesheet (`A16-THEME-LOCK`).
+
 ## 2.10.2 - 2026-12-18
 
 - Added `starci/component-owns-look` at error level (Law 7, Decision 7): enforces `/* @grammar-owner: <Component> */` ownership sections and refuses cross-component look overrides across Grammar stylesheets (verified at 0 warnings across all 69 Grammar CSS files).

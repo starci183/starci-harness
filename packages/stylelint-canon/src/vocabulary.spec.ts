@@ -25,6 +25,7 @@ test("the generated vocabulary equals what the grammar CSS declares and reads", 
   assert.deepEqual(BREAKPOINTS, fresh.breakpoints, "BREAKPOINTS is stale: run `npm run vocabulary` in packages/stylelint")
   assert.deepEqual(STATUS_TONES, fresh.statusTones, "STATUS_TONES is stale: run `npm run vocabulary` in packages/stylelint")
   assert.deepEqual(THEME_HOOKS, fresh.themeHooks, "THEME_HOOKS is stale: run `npm run vocabulary` in packages/stylelint")
+  assert.deepEqual(THEME_HOOKS, [], "A16-THEME-LOCK: THEME_HOOKS must be empty")
 })
 
 test("the four family namespaces and the semantic layer are grammar tokens", () => {

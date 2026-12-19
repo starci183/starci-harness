@@ -170,31 +170,5 @@ export const STATUS_TONES: readonly string[] = [
 
 /** The grammar's theme hooks (common/theme-hooks.json): family custom properties an app's brand.css may set. */
 export const THEME_HOOKS: readonly string[] = [
-  "--grammar-choice-ring",
-  "--starci-core-bubble-incoming",
-  "--starci-core-bubble-incoming-border",
-  "--starci-core-bubble-incoming-foreground",
-  "--starci-core-bubble-outgoing",
-  "--starci-core-bubble-outgoing-border",
-  "--starci-core-bubble-outgoing-foreground",
-  "--starci-core-field-ring",
-  "--starci-core-field-ring-width",
-  "--starci-core-grid-section-divider",
-  "--starci-core-message-card",
-  "--starci-core-message-card-border",
-  "--starci-core-plate",
-  "--starci-core-plate-border",
-  "--starci-core-plate-selected",
-  "--starci-core-plate-selected-foreground",
-  "--starci-core-quote",
-  "--starci-core-quote-edge",
-  "--starci-core-schedule-current",
-  "--starci-core-sidebar-selected",
-  "--starci-core-sidebar-selected-foreground",
-  "--starci-core-sidebar-selected-weight",
-  "--starci-core-sidebar-weight",
-  "--starci-core-switch-track-off",
-  "--starci-core-switch-track-off-border",
-  "--starci-core-tabs-indicator",
-  "--starci-core-track",
+
 ]

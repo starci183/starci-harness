@@ -10,9 +10,10 @@ test("refuses a CSS module that declares a semantic or family token", async () =
   assert.match(textAt(warnings, 0), /--accent.*CSS module/)
 })
 
-test("refuses the same redefinition in globals.css and any other stylesheet", async () => {
+test("refuses the same redefinition in globals.css, *.fragment.css and any other stylesheet outside theme.css/brand.css", async () => {
   assert.equal((await rule(":root { --muted: var(--foreground); }", FILES.globals)).length, 1)
   assert.equal((await rule(".a { --radius: 0.5rem; }", FILES.css)).length, 1)
+  assert.equal((await rule(".card-root { --accent: #7547ff; --surface: #fff; --grammar-row-gap: 1rem; --starci-core-track: #eee; }", "apps/web/src/components/Card/card.fragment.css")).length, 4)
 })
 
 test("refuses registering a grammar token with @property", async () => {
@@ -25,6 +26,8 @@ test("allows a local custom property that is not a grammar token", async () => {
   assert.deepEqual(await rule(".card { --row-index: 3; --card-offset: var(--grammar-row-gap); }"), [])
 })
 
-test("allows brand.css to set grammar tokens", async () => {
-  assert.deepEqual(await rule(":root { --accent: #7547ff; --grammar-page-inset: 1rem; }", FILES.brand), [])
+test("allows brand.css and src/app/theme.css to set public grammar tokens", async () => {
+  assert.deepEqual(await rule(":root { --accent: #7547ff; --surface: #ffffff; --radius: 0.75rem; }", FILES.brand), [])
+  assert.deepEqual(await rule(":root { --accent: #7547ff; --surface: #ffffff; --radius: 0.75rem; }", FILES.theme), [])
+  assert.deepEqual(await rule(":root { --accent: #7547ff; --surface: #ffffff; --radius: 0.75rem; }", "fe/apps/web/src/app/theme.css"), [])
 })

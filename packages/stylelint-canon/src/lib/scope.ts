@@ -5,8 +5,9 @@ import type { Root } from "postcss"
  * whole repository and no per-file override can exist to turn a rule off.
  */
 
-/** The single file that may hold raw brand values, relative to any app or package root. */
+/** The brand theme stylesheet paths that may hold raw brand values, relative to any app or package root. */
 export const BRAND_FILE = "modules/brand/brand.css"
+export const APP_THEME_FILE = "src/app/theme.css"
 
 const normalize = (file: string | undefined): string => String(file || "").replaceAll("\\", "/")
 
@@ -16,7 +17,7 @@ export const REGION_SUFFIX = ".fragment.css"
 /** `"brand" | "globals" | "module" | "fragment" | "css"` for a stylesheet path. */
 export function fileKind(file: string | undefined): "brand" | "globals" | "module" | "fragment" | "css" {
   const path = normalize(file)
-  if (path === BRAND_FILE || path.endsWith(`/${BRAND_FILE}`)) return "brand"
+  if (path === BRAND_FILE || path.endsWith(`/${BRAND_FILE}`) || path === APP_THEME_FILE || path.endsWith(`/${APP_THEME_FILE}`)) return "brand"
   const base = path.slice(path.lastIndexOf("/") + 1)
   if (base === "globals.css") return "globals"
   if (base.endsWith(".module.css")) return "module"

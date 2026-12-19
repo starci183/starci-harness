@@ -82,8 +82,11 @@ export function palettesAround(file: string): BrandPalette[] {
   return root === null ? [] : palettesUnder(root)
 }
 
-/** True when `file` is the brand file of the palette's own unit. */
-export const isOwnBrandFile = (file: string, palette: BrandPalette): boolean => normalize(file) === palette.file
+/** True when `file` is the brand/theme file of the palette's own unit (`src/modules/brand/brand.css` or `src/app/theme.css`). */
+export const isOwnBrandFile = (file: string, palette: BrandPalette): boolean => {
+  const resolved = normalize(file)
+  return resolved === palette.file || resolved === `${palette.unit}/src/app/theme.css`
+}
 
 /** The usable palettes of a list: the ones with a valid prefix. */
 export const usable = (palettes: readonly BrandPalette[]): BrandPalette[] => palettes.filter((palette) => palette.problem === undefined)

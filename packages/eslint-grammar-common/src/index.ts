@@ -8,6 +8,7 @@ import tsParser from "@typescript-eslint/parser"
 import { SOURCE_FILES, linterOptions as canonLinterOptions, scopeToPackages } from "./shared/config-scope.ts"
 import { rules as appShellRules } from "./app-shell.ts"
 import { rules as avatarRowUsesGroupRules } from "./avatar-row-uses-group.ts"
+import { rules as brandThemePropsRules } from "./brand-theme-props.ts"
 import { rules as buttonArrowRules } from "./button-arrow.ts"
 import { rules as cardContentRules } from "./card-content.ts"
 import { rules as cardIsObjectRules } from "./card-is-object.ts"
@@ -78,13 +79,14 @@ const exemptFragment = (rule: Rule.RuleModule): Rule.RuleModule => {
 }
 
 /** The rules that judge the `<Fragment>` element itself (its reason), the stylesheet a region loads, Grammar internals, component reach, or hand-built Grammar lookalikes inside Fragments, and so are not wrapped. */
-const JUDGES_FRAGMENT_ITSELF: ReadonlySet<string> = new Set(["fragment-has-reason", "fragment-reason-form", "fragment-css-import", "no-grammar-internals", "no-component-reach", "no-hand-built-lookalike"])
+const JUDGES_FRAGMENT_ITSELF: ReadonlySet<string> = new Set(["fragment-has-reason", "fragment-reason-form", "fragment-css-import", "no-grammar-internals", "no-component-reach", "no-hand-built-lookalike", "brand-theme-props"])
 
 const DECLARED: readonly { readonly law: string; readonly rules: Readonly<Record<string, Rule.RuleModule>> }[] = [
   { law: "fragment", rules: fragmentRules },
   { law: "fragment-reason-form", rules: fragmentReasonFormRules },
   { law: "app-shell", rules: appShellRules },
   { law: "avatar-row-uses-group", rules: avatarRowUsesGroupRules },
+  { law: "brand-theme-props", rules: brandThemePropsRules },
   { law: "button-arrow", rules: buttonArrowRules },
   { law: "card-content", rules: cardContentRules },
   { law: "card-is-object", rules: cardIsObjectRules },
