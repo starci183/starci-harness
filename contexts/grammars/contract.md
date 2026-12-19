@@ -28,7 +28,7 @@ WHEN to use it; a grammar file ([core](core.md), [offset-pop](offset-pop.md)) sa
   Common's, so they are not in a grammar's DNA.
 - **The core's ext, for its own situations only.** `src/core/ext/graph` and `src/core/ext/markdown` (the entries
   `@starci/grammar/core/ext/graph` and `@starci/grammar/core/ext/markdown`) are part of the core: they import the core's
-  components and tokens, and the core entry never imports them, so their libraries are optional peers an app installs
+  components and tokens (including `CodeBlock` for fenced code and diff blocks and shared `safeUrls` validation in `ext/markdown`), and the core entry never imports them, so their libraries are optional peers an app installs
   only when it uses an ext (`starci-grammar/ext-boundary`, `DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY`). An ext is used ONLY
   in its situation: a graph when the reader must see a structure of steps, relations or clusters (a run's flow, a data
   ERD, a knowledge map); markdown for long authored documents. Everything else is core: a list, `Timeline`, `Stepper`,

@@ -4,6 +4,7 @@ import remarkDirective from "remark-directive"
 import remarkGfm from "remark-gfm"
 import remarkParse from "remark-parse"
 import { unified } from "unified"
+import { isSafeImage, isSafeLink } from "../../safeUrls.js"
 import { diagramKey } from "./key.js"
 import { readLineList, readMeta, readStart, type FenceMeta } from "./meta.js"
 import type { AccordionBlock, Block, CalloutTone, CompareBlock, Inline, Issue, IssueCode, MarkdownTree, SourcePoint, TabsBlock } from "./types.js"
@@ -21,8 +22,6 @@ const META_KEYS = {
     terminal: ["title"],
     mermaid: ["caption"],
 } as const
-
-const UNSAFE_URL = /^\s*(?:javascript|vbscript|data|file):/i
 
 interface Context {
     readonly source: string
@@ -97,7 +96,7 @@ const inline = (context: Context, node: PhrasingContent | TextDirective): Inline
             const url = node.type === "link" ? node.url : (context.definitions.get(node.identifier.toLowerCase()) ?? "")
             const children = inlines(context, node.children)
             if (url === "") return children
-            if (UNSAFE_URL.test(url)) {
+            if (!isSafeLink(url)) {
                 report(context, "MD_LINK_UNSAFE", "error", `link to ${url.split(":")[0] ?? ""}: is not allowed; it is drawn as its words`, at)
                 return children
             }
@@ -107,7 +106,7 @@ const inline = (context: Context, node: PhrasingContent | TextDirective): Inline
         case "imageReference": {
             const url = node.type === "image" ? node.url : (context.definitions.get(node.identifier.toLowerCase()) ?? "")
             const alt = node.alt ?? ""
-            if (UNSAFE_URL.test(url)) {
+            if (!isSafeImage(url)) {
                 report(context, "MD_LINK_UNSAFE", "error", "image from a script or data url is not allowed; its alt text is drawn", at)
                 return alt === "" ? [] : [{ type: "text", value: alt }]
             }

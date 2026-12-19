@@ -1,8 +1,5 @@
 "use client"
 
-import { fromMarkdown } from "mdast-util-from-markdown"
-import { gfmFromMarkdown } from "mdast-util-gfm"
-import { gfm } from "micromark-extension-gfm"
 import type { Code as CodeNode, Definition, PhrasingContent, Root, RootContent, Text as TextNode } from "mdast"
 import { useMemo, type ReactNode } from "react"
 import { Code } from "../../leaf/Code/index.js"
@@ -13,6 +10,7 @@ import { FencedCodeBlock, MarkdownArticle, MarkdownTableFrame, type MarkdownArti
 import { SidenoteTerm } from "../Sidenotes/index.js"
 import type { NoChildren } from "../../tier.js"
 import { CopyAction } from "./CopyAction.js"
+import { parseMdast } from "./parseMdast.js"
 import { isExternalUrl, isSafeImage, isSafeLink } from "../../safeUrls.js"
 
 /** The words the rendered body speaks itself. Every one has an English default; pass them translated. */
@@ -188,8 +186,7 @@ const FenceOf = (props: { readonly node: CodeNode; readonly context: Context }) 
     )
 }
 
-const parse = (source: string): Root =>
-    fromMarkdown(source, { extensions: [gfm()], mdastExtensions: [gfmFromMarkdown()] })
+const parse = (source: string): Root => parseMdast(source)
 
 const collect = (node: Root | RootContent, definitions: Definition[], diagrams: CodeNode[]): void => {
     if (node.type === "definition") definitions.push(node)
