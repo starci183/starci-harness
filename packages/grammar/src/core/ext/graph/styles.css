@@ -52,6 +52,7 @@
     }
 
     /* A flow node: 248 wide, radius 16, a status border, the soft shadow of the flow map. */
+    /* @grammar-owner: Graph */
     .starci-graph-node,
     .starci-graph-entity {
         box-sizing: border-box;
@@ -580,6 +581,7 @@
     }
 
     /* The small kind line over the name ("Hành động", "AI", "Chờ sự kiện"), muted. */
+    /* @grammar-owner: StepCard */
     .starci-step-card-kind {
         overflow: hidden;
         color: var(--muted);

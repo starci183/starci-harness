@@ -20,6 +20,7 @@
     :is(.starci-core-image, .starci-core-image-figure)[data-grammar-image-measure="reading"] {
         inline-size: min(100%, var(--starci-core-reading-measure));
     }
+    /* @grammar-owner: Image */
 
     .starci-core-image-skeleton,
     .starci-core-illustration-skeleton,

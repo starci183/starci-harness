@@ -11,11 +11,13 @@
 @layer starci-grammar-offset-pop {
     /* ---------------------------------------------------------------- Board */
     /* A card on a board is an object, so it wears the ink outline and the small hard offset; the column is a recessed neutral gray lane: the surface eased toward the ink (no pink, no new colour), so the family's pink stays on decisions. */
+    /* @grammar-owner: Board */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-column {
         background: color-mix(in oklab, var(--surface) 94%, var(--foreground));
     }
 
     /* ListRow owns its own board-card treatment via `data-grammar-board-card` (BoardCardContext, Law 7). */
+    /* @grammar-owner: ListRow */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card] {
         border: var(--offset-pop-outline-width) solid var(--border);
         box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground));
@@ -51,6 +53,7 @@
     /* Board count pill now uses `Badge kind="count"`, which receives Offset Pop's 2px ink outline from `offset-pop/styles.css`. */
 
     /* The drop slot and the end band keep their dashed line at the family's outline width; their colours stay Common's (accent for a drop, danger for a refusal). */
+    /* @grammar-owner: Board */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-slot,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-band {
         border-width: var(--offset-pop-outline-width);
@@ -65,6 +68,7 @@
      * Every bar is drawn on the family's outlined track, as the Meter is: Common's empty-track tint inside a ring of ink at the
      * outline width. The ring is a spread shadow, so the track keeps Common's height and the fill keeps its whole thickness.
      */
+    /* @grammar-owner: FunnelChart, Progress, ProportionBar, SegmentBar */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress .progress-bar__track:not(.starci-core-progress-steps),
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress-step,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-proportion-track,
@@ -78,6 +82,7 @@
      * An answer is a pressable object: the outlined edge (the root binds Common's edge to the outline width), the control radius and
      * the small hard offset while it can still be picked; the press collapses it. Correct and wrong keep Common's tone edges and soft fills.
      */
+    /* @grammar-owner: GradedChoice */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option {
         border-radius: var(--offset-pop-control-radius);
         transition:
@@ -105,6 +110,7 @@
      * the two states are restated here after the family's box: a required field left empty keeps the warning edge, a field the agent
      * is writing keeps the secondary paint.
      */
+    /* @grammar-owner: Input */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-field[data-grammar-schema-state="missing"] [data-grammar-field-control="true"],
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-input-field[data-grammar-schema-state="missing"] {
         border-color: var(--warning);
@@ -116,12 +122,14 @@
     }
 
     /* A field mark is a small chip, as a Badge is: the ink outline at the pill radius, ink words. */
+    /* @grammar-owner: SchemaForm */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-mark {
         border: var(--offset-pop-outline-width) solid var(--border);
         color: var(--foreground);
     }
 
     /* The agent's proposal and each side of a conflict are nested panels inside a card: the outline, the control radius, no shadow (SURFACE-3). */
+    /* @grammar-owner: ConflictCard, SchemaForm */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-proposal,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-conflict-side {
         border: var(--offset-pop-outline-width) solid var(--border);
@@ -148,6 +156,7 @@
     }
 
     @media (forced-colors: active) {
+        /* @grammar-owner: ConflictCard, GradedChoice, ListRow, SchemaForm */
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card],
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option,
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-proposal,
@@ -162,6 +171,7 @@
         }
 
         /* The ring of a track is a shadow, which forced colours drop; Common's own forced-colour edge on each track stands. */
+        /* @grammar-owner: FunnelChart, ProportionBar, SegmentBar */
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress .progress-bar__track:not(.starci-core-progress-steps),
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-proportion-track,
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-segment-track,

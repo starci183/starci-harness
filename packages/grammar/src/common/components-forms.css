@@ -189,6 +189,7 @@
     }
 
     /* Inside a framed composer box (ComposerContext): Textarea drops its own field chrome because the host box owns the border and focus ring. */
+    /* @grammar-owner: Textarea */
     .starci-core-textarea[data-grammar-in-composer] .starci-core-textarea-control {
         border: 0;
         border-radius: 0;
@@ -338,6 +339,7 @@
      * The ComboBox group had no corner of its own (the vendor's `combo-box__input-group` draws none) and its input inherited it, so
      * the picker stood square beside rounded fields.
      */
+    /* @grammar-owner: ComboBox, CopyField, SearchField, Select */
     .starci-core-combo-box-group,
     .starci-core-search-field-group,
     .starci-core-number-field-group,
@@ -396,12 +398,14 @@
         max-inline-size: min(32rem, 90vw);
         overflow-wrap: anywhere;
     }
+    /* @grammar-owner: Input */
 
     .starci-core-input-copy[data-grammar-copy-failed="true"] {
         color: var(--danger) !important;
     }
 
     @media (forced-colors: active) {
+        /* @grammar-owner: CopyField */
         .starci-core-copy-field-group:has(.starci-core-copy-field-value:focus-visible) {
             outline: 2px solid Highlight;
         }
@@ -498,6 +502,7 @@
      * are never both outlined. The frame keeps the ring for every way focus arrives (`:focus-within`), so keyboard
      * focus stays visible; forced-colors draws it as a system outline on the same frame.
      */
+    /* @grammar-owner: ComboBox */
     .starci-core-combo-box-input:is(:focus, :focus-visible, [data-focused="true"], [data-focus-visible="true"]) {
         box-shadow: none;
     }
@@ -508,6 +513,7 @@
      * fill to `--field-focus`, so those fields wore a thicker, coloured box than a focused search. An invalid field keeps its danger
      * edge. `!important`: the vendor sets both in its own focus rules, and the sheets load in either order.
      */
+    /* @grammar-owner: ComboBox, Input, Textarea */
     :is(.starci-core-input-field, .starci-core-combo-box-input, .starci-core-textarea-control):is(:focus, [data-focused="true"]):not([data-invalid="true"], [aria-invalid="true"]) {
         border-color: var(--field-border) !important;
         background-color: var(--field-background) !important;
@@ -537,6 +543,7 @@
     }
 
     @media (forced-colors: active) {
+        /* @grammar-owner: ComboBox, SearchField */
         :is(.starci-core-search-field-group, .starci-core-number-field-group, .starci-core-combo-box-group, .starci-core-date-group):focus-within {
             outline: 2px solid Highlight;
         }
@@ -664,6 +671,7 @@
      * at 40%), with no hover or press change. A `border` button keeps its white ground (its outline keeps its neutral edge). A pending or loading button is not disabled here: it keeps its look under its spinner or skeleton. `disabledReason`
      * is untouched: its trigger wraps the control.
      */
+    /* @grammar-owner: Button, IconButton */
     :is(.starci-core-button, .starci-core-icon-button):is(:disabled, [aria-disabled="true"], [data-disabled="true"]):not([data-action-pending="true"], [data-loading="true"]) {
         --button-bg: color-mix(in oklab, var(--foreground) 6%, var(--surface));
         --button-bg-hover: var(--button-bg);
@@ -718,6 +726,7 @@
         background: transparent;
         overflow: clip;
     }
+    /* @grammar-owner: RadioGroup */
 
     [data-grammar-radio-appearance="rows"] .starci-core-choice-row {
         display: flex;
@@ -877,6 +886,7 @@
             transition: none !important;
         }
     }
+    /* @grammar-owner: Switch */
 
     [data-component="Switch"][data-disabled="true"] {
         opacity: var(--grammar-opacity-faded);

@@ -7,6 +7,7 @@
     .starci-core-segment-bar { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-row-gap); container: starci-core-segment / inline-size; }
 
     .starci-core-segment-rows { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); margin: 0; padding: 0; list-style: none; }
+    /* @grammar-owner: SegmentBar */
 
     .starci-core-segment-row {
         display: grid;

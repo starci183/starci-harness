@@ -8,6 +8,7 @@
         --_erd-info-soft: var(--info-soft);
         --_erd-info-ink: var(--info-soft-foreground);
     }
+    /* @grammar-owner: Graph */
 
     .starci-graph-entity.starci-erd {
         box-sizing: border-box;

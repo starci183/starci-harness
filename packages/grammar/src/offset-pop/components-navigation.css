@@ -6,6 +6,7 @@
  */
 @layer starci-grammar-offset-pop {
     /* Link: ink text with a pink underline; current is a pink-underlined ink label. */
+    /* @grammar-owner: Link */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Link"] {
         color: var(--foreground);
         font-weight: var(--grammar-weight-bold);
@@ -88,12 +89,14 @@
     }
 
     /* TopBar: ink rule under a canvas bar. */
+    /* @grammar-owner: TopBar */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TopBar"] {
         border-block-end: var(--offset-pop-outline-width) solid var(--foreground);
         background: var(--background);
     }
 
     /* PageHeader: a surface band closed by the same ink rule, which is the line under its page tabs; the selected underline is ink and overlaps it. */
+    /* @grammar-owner: PageHeader */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PageHeader"]:not([data-grammar-page-header-chrome="document"]) {
         --starci-core-tabs-line-width: var(--offset-pop-outline-width);
         border-block-end-color: var(--foreground);
@@ -115,6 +118,7 @@
     }
 
     /* Footer: ink top rule and bold group labels. */
+    /* @grammar-owner: Footer */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Footer"] {
         border-block-start: var(--offset-pop-outline-width) solid var(--foreground);
     }
@@ -126,6 +130,7 @@
 
     /* Avatar / AvatarGroup: ink-ringed faces; the current identity gets a pink ring. A loading avatar has no ring: its
        Skeleton circle already takes the avatar's whole box (skeleton parity). */
+    /* @grammar-owner: Avatar */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Avatar"]:not([data-grammar-skeleton="true"]) {
         border: var(--offset-pop-outline-width) solid var(--foreground);
     }

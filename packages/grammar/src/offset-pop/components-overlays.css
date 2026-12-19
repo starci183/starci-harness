@@ -102,6 +102,7 @@
 
     /* ---------------------------------------------------------------- pink decision accent */
     /* A banner's buttons are never pink: they take the banner's tint, as in Common (0.55.1, DNA-COMMON-ALERT-ACTION-IN-TONE). */
+    /* @grammar-owner: Button */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-action="confirm"] > [data-component="Button"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-toast-action] [data-component="Button"] {
         color: var(--accent-foreground);
@@ -144,6 +145,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Toaster"] > ol {
         gap: calc(var(--offset-pop-shadow-y) + 0.5rem);
     }
+    /* @grammar-owner: Toast */
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Toast"] {
         border-inline-start-width: calc(var(--offset-pop-outline-width) * 4);
@@ -152,11 +154,13 @@
 
     /* ---------------------------------------------------------------- alert banner */
     /* The Alert's one look is Common's soft pair, flat: no ink outline, no sticker shadow. Only the family radius is its own. */
+    /* @grammar-owner: Alert */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Alert"] {
         border-radius: var(--offset-pop-control-radius);
     }
 
     /* ---------------------------------------------------------------- kbd */
+    /* @grammar-owner: Kbd */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Kbd"] {
         border: var(--offset-pop-outline-width) solid var(--border);
         border-radius: var(--offset-pop-radius-md);
@@ -167,9 +171,11 @@
     }
 
     /* ---------------------------------------------------------------- loading and measurement */
+    /* @grammar-owner: Spinner */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Spinner"][data-tone="accent"] {
         color: var(--accent);
     }
+    /* @grammar-owner: Skeleton */
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Skeleton"][data-shape],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Skeleton"] > [data-grammar-skeleton-line] {
@@ -181,6 +187,7 @@
     }
 
     /* MEASURE-5: unified Offset Pop bar-track outline & segmented track parity across Meter and shared BarTrack parts. */
+    /* @grammar-owner: Meter */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Meter"] [data-slot="meter-track"], .starci-core-bar-track:not([data-grammar-bar-kind="range"])) {
         height: 0.75rem;
         border: var(--offset-pop-outline-width) solid var(--border);
@@ -229,6 +236,7 @@
 
     /* ---------------------------------------------------------------- motion, theme, contrast */
     @media (forced-colors: active) {
+        /* @grammar-owner: Alert, Kbd */
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Alert"],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Kbd"] {

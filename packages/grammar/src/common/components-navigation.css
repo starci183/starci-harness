@@ -21,6 +21,7 @@
      * A Link has no size of its own: it inherits the size and leading of the text around it (14 in a body, 12 in meta or caption
      * text), so a link never changes its line. `!important`: the vendor link sets its own size, unlayered.
      */
+    /* @grammar-owner: Link */
     .starci-core-link { font-size: inherit !important; line-height: inherit !important; }
 
     /*
@@ -203,6 +204,7 @@
         justify-content: space-between;
         gap: var(--grammar-row-gap);
     }
+    /* @grammar-owner: Pagination */
 
     .starci-core-pagination[data-grammar-in-table-footer="true"] .starci-core-pagination-summary {
         color: var(--muted);
@@ -396,6 +398,7 @@
         border-radius: var(--grammar-radius-pill);
         background: var(--default);
     }
+    /* @grammar-owner: Skeleton */
 
     .starci-core-step-bar > .starci-core-skeleton { block-size: 100%; aspect-ratio: auto; border-radius: inherit; }
     .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-bar,
@@ -475,6 +478,7 @@
     }
 
     /* ---------- TopBar ---------- */
+    /* @grammar-owner: TopBar */
     .starci-core-top-bar {
         box-sizing: border-box;
         min-width: 0;
@@ -594,6 +598,7 @@
     }
 
     /* A product chip beside the logo (a `Badge`) never wraps and never shrinks: owned by Badge via BadgeHostContext (Law 7). */
+    /* @grammar-owner: Badge */
     [data-component="Badge"][data-grammar-badge-host="top-bar-brand"] {
         flex: none;
         white-space: nowrap;
@@ -644,6 +649,7 @@
         overflow-clip-margin: var(--grammar-inline-gap);
         flex-wrap: nowrap;
     }
+    /* @grammar-owner: TopBar */
 
     .starci-core-top-bar-fit-item {
         display: inline-flex;
@@ -759,6 +765,7 @@
      * Proximity (0.27): footer > main > directory > group step down region 32, section 24, row 12, inline 8. Before, the footer
      * stood its main and legal rows 24 apart while the main spaced brand and directory 32 and the directory its groups 24.
      */
+    /* @grammar-owner: Footer */
     .starci-core-footer {
         display: flex;
         min-width: 0;
@@ -876,6 +883,7 @@
         block-size: 100%;
         object-fit: cover;
     }
+    /* @grammar-owner: Avatar */
 
     .starci-core-avatar-letters {
         font-size: var(--_avatar-letters-size);
@@ -1064,6 +1072,7 @@
      * the control. The vendor button's size, padding, corner and colour tokens are reset with `!important` because
      * consumers import this sheet on either side of `@heroui/styles`, so layer rank cannot decide against `.button`.
      */
+    /* @grammar-owner: PlainPressable */
     [data-component="PlainPressable"] {
         block-size: auto !important;
         min-block-size: 0 !important;
@@ -1155,6 +1164,7 @@
      * soft accent pulse as a box-shadow, so it takes no layout space. It runs for the spotlight duration and the component then
      * sets it off. Reduced motion keeps the ring for the same time through a no-op animation that only carries the end event.
      */
+    /* @grammar-owner: Spotlight */
     [data-component="Spotlight"] {
         display: inline-block;
         max-inline-size: 100%;
@@ -1207,6 +1217,7 @@
     }
 
     /* --- Avatar status badge at the top end corner --- */
+    /* @grammar-owner: Avatar */
     .starci-core-avatar-status {
         position: absolute;
         inset-block-start: 0.25rem;
@@ -2173,6 +2184,7 @@
         gap: 0.25rem;
         padding-block: var(--grammar-inline-gap);
     }
+    /* @grammar-owner: DescriptionList */
 
     .starci-core-description-list[data-grammar-description-divided="true"] .starci-core-description-pair + .starci-core-description-pair {
         border-block-start: var(--grammar-seam-width) solid var(--separator);
@@ -2244,7 +2256,6 @@
 
     .starci-core-description-lead > .starci-core-icon {
         display: block;
-        color: var(--muted);
     }
 
     /* Header meta strip (HeaderMetaContext from PageHeader/PaneHeader): one wrapping line of inline facts, each with an optional 16 glyph or 24 avatar lead, muted term with " ·", and foreground value at the host meta line's size. */
@@ -2264,6 +2275,7 @@
         gap: var(--grammar-identity-gap);
         padding-block: 0;
     }
+    /* @grammar-owner: DescriptionList */
 
     .starci-core-description-list[data-grammar-in-header-meta="true"] :is(.starci-core-description-term, .starci-core-description-value) {
         font-size: inherit;
@@ -2572,6 +2584,7 @@
      * glyphs), rounded as the item, with no bar on any edge; hover is the neutral `--default` fill with the words unchanged, and a selected row under
      * the pointer keeps its accent soft fill.
      */
+    /* @grammar-owner: ListBox */
     .starci-core-list-box-item:is([aria-selected="true"], [data-selected="true"]),
     .starci-core-list-box-item:is([aria-selected="true"], [data-selected="true"]):is(:hover, [data-hovered="true"]) {
         background: var(--accent-soft);
@@ -2796,6 +2809,7 @@
 
 
     /* ---------- Image ---------- */
+    /* @grammar-owner: Image */
     .starci-core-image {
         position: relative;
         display: block;
@@ -2947,6 +2961,7 @@
     }
 
     .starci-core-timeline-item:last-child { padding-block-end: 0; }
+    /* @grammar-owner: Timeline */
 
     .starci-core-timeline-item:not(:last-child)::before {
         position: absolute;
@@ -3102,6 +3117,7 @@
         block-size: var(--starci-core-control-min-size);
         flex: none;
     }
+    /* @grammar-owner: Calendar */
 
     .starci-core-calendar-day[data-unavailable="true"] {
         text-decoration-line: line-through;
@@ -3139,6 +3155,7 @@
     }
 
     @media (forced-colors: active) {
+        /* @grammar-owner: Link, ListBox, Pagination */
         .starci-core-link[data-grammar-current="true"],
         .starci-core-pagination-page[data-grammar-current="true"],
         .starci-core-step[data-grammar-current="true"] .starci-core-step-marker,

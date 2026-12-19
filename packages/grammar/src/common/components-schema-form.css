@@ -12,6 +12,7 @@
 
     /* The label with its markers: the title, then the marks at the end of the line, never wrapping the control. */
     .starci-core-schema-label { display: inline-flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 0 var(--grammar-inline-gap); }
+    /* @grammar-owner: SchemaForm */
     .starci-core-schema-mark {
         display: inline-flex;
         align-items: center;
@@ -110,6 +111,7 @@
     .starci-core-conflict-sides { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--grammar-card-padding-block); }
     .starci-core-conflict-card { container: starci-core-conflict / inline-size; }
     @container starci-core-conflict (min-width: 30rem) { .starci-core-conflict-sides { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    /* @grammar-owner: ConflictCard */
     .starci-core-conflict-side { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-identity-gap); padding: var(--grammar-inline-gap); border-radius: var(--grammar-radius-item); background: var(--surface-secondary); }
     .starci-core-conflict-side[data-grammar-conflict-side="proposed"] { background: var(--warning-soft); }
     .starci-core-conflict-side-label { color: var(--muted); font-size: var(--grammar-text-xs); font-weight: var(--grammar-weight-medium); line-height: var(--grammar-leading-xs); }

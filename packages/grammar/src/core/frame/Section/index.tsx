@@ -9,7 +9,7 @@ import { Sublabel } from "../../leaf/Sublabel/index.js"
 import { FigureCells, figureItems } from "./FigureCells.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
-import { PaneHostContext } from "../../paneContext.js"
+import { PaneHostContext, usePageChrome } from "../../paneContext.js"
 import type { Figure, ListRowData } from "../../surfaceCardData.js"
 import type { NoChildren } from "../../tier.js"
 import { SectionCaption, SectionHead, type SectionHeadProps } from "./head.js"
@@ -220,6 +220,7 @@ const ListBody = ({ list, isLoading, error }: { readonly list: ListSection; read
 export const Section = (props: SectionProps) => {
     const { eyebrow, title, description, count, isAttention, fact, meta, action, headingLevel = 2, id, error, sectionRole } = props
     const isLoading = useIsLoading(props.isLoading)
+    const pageChrome = usePageChrome()
     const failed = !isLoading && error !== undefined
     const headingId = useId()
     const body = (() => {
@@ -262,6 +263,7 @@ export const Section = (props: SectionProps) => {
             data-tier="frame"
             data-grammar-section-kind={props.kind ?? "region"}
             data-grammar-section-role={sectionRole}
+            data-grammar-in-document={pageChrome?.chrome === "document" ? "true" : undefined}
             data-grammar-skeleton={isLoading ? "true" : undefined}
             data-grammar-section-fill={props.fill === true ? "true" : undefined}
             data-grammar-section-sublabel={props.sublabel === undefined ? undefined : "true"}

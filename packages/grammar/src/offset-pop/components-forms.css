@@ -46,6 +46,7 @@
     }
 
     /* --- The field box: ink outline, surface paint, control radius --- */
+    /* @grammar-owner: Input */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Select"] [data-grammar-field-control="true"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="ComboBox"] [data-grammar-field-control="true"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="SearchField"] [data-grammar-field-control="true"],
@@ -90,6 +91,7 @@
      * Common's anatomy). The vendor input inside is only the text: no paint of its own (the secondary layer's tint
      * would otherwise fill the group and read as a second, differently cornered box), no outline, the group's corner.
      */
+    /* @grammar-owner: ComboBox */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="ComboBox"] .starci-core-combo-box-input {
         border: 0;
         border-radius: inherit;
@@ -98,6 +100,7 @@
     }
 
     /* Focus: the hard offset shadow, ink by default, critical while invalid. */
+    /* @grammar-owner: Input */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Select"], [data-component="ComboBox"], [data-component="SearchField"], [data-component="NumberField"], [data-component="DateField"], [data-component="TimeField"], [data-component="DatePicker"], [data-component="DateRangePicker"], [data-component="Textarea"]) [data-grammar-field-control="true"]:is(:focus-visible, :focus-within, [data-focus-visible="true"], [data-focus-within="true"]),
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Field"] [data-grammar-field-control="true"] > :where(input, select, textarea):focus-visible,
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-field:focus-visible,

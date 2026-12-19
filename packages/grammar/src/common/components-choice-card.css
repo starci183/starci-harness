@@ -16,6 +16,7 @@
         min-inline-size: 0;
         flex-direction: column;
     }
+    /* @grammar-owner: ChoiceCard */
 
     .starci-core-choice-card-question {
         padding: var(--grammar-inset-card);

@@ -22,6 +22,7 @@
         padding: 0;
         list-style: none;
     }
+    /* @grammar-owner: IntervalChart */
 
     .starci-core-interval-row {
         display: grid;

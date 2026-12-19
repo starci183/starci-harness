@@ -178,6 +178,7 @@
      * muted at rest, the foreground on hover, the current one in the accent ink with the accent underline on the strip's line. The strip is as tall
      * as the NoteTabs row (`--grammar-vault-tab-row`, 44) and its bottom hairline is the same line as that row's.
      */
+    /* @grammar-owner: SidePanel */
     .starci-core-side-panel-tab {
         position: relative;
         display: inline-flex;

@@ -18,6 +18,7 @@
     .starci-core-schedule-item-title,
     .starci-core-schedule-item-meta,
     .starci-core-schedule-item-why { position: relative; }
+    /* @grammar-owner: ScheduleGrid */
 
     .starci-core-schedule-progress {
         position: absolute;
