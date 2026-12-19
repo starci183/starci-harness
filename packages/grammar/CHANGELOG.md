@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.65.0 - 2026-12-18
+## 0.64.95 - 2026-12-18
 
 - Unified `StateMark`, `StepMark`, `Stepper`, and `Timeline` status marks onto `IconTile` + `MarkerContext` with `.starci-core-icon-tile-dot` (`A13-02`).
 
