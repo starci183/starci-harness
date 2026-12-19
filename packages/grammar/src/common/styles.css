@@ -7255,8 +7255,6 @@
         white-space: nowrap;
     }
 
-    .starci-core-expandable-text { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; gap: var(--grammar-identity-gap); }
-
     .starci-core-text[data-overflow="clamp-2"] {
         display: -webkit-box;
         overflow: hidden;

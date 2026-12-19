@@ -116,10 +116,11 @@ export const TrailingEdges: Story = {
 export const ClampedBody: Story = {
   render: () => (
     <div style={{ width: 320 }}>
-      <G.ExpandableText
+      <G.Expandable
+        lines={2}
         moreLabel="Xem thêm"
         lessLabel="Thu gọn"
-        text="Lượt chạy thử mặc định bị ẩn khỏi danh sách và số đếm. Bật công tắc này để đưa chúng vào, kể cả các lượt chạy do bạn bấm thử trong lúc cấu hình luồng, để bạn kiểm tra từng bước trước khi chạy thật cho khách."
+        content="Lượt chạy thử mặc định bị ẩn khỏi danh sách và số đếm. Bật công tắc này để đưa chúng vào, kể cả các lượt chạy do bạn bấm thử trong lúc cấu hình luồng, để bạn kiểm tra từng bước trước khi chạy thật cho khách."
       />
     </div>
   ),

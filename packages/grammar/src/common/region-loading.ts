@@ -24,7 +24,6 @@ export const REGION_LOADING_EXEMPT: Readonly<Record<string, string>> = {
     "leaf/TypingDots": "is a pending cue (someone is writing), never a skeleton",
     "leaf/Text": "static chrome: copy stays real text",
     "leaf/VisuallyHidden": "screen-reader-only text, draws no visual box",
-    "branch/ExpandableText": "static chrome: body copy stays real text, clamped; the command appears when it overflows",
     "branch/CountUp": "a figure whose value the page gives; the final value is real text from the first byte",
     "branch/StickyStory": "marketing scenery around content the page already holds; it waits for no read",
     "branch/DragItem": "a drag frame around content the app draws",

@@ -9,13 +9,17 @@ const LONG =
     "Bài đăng giới thiệu combo chăm da mặt tháng 12: liệu trình 6 buổi, tặng một buổi massage cổ vai gáy, áp dụng cho khách đặt lịch trước ngày 15. " +
     "Hình ảnh lấy từ bộ ảnh studio tháng 11, chú thích nhắc chi nhánh Quận 3 và số hotline. Lịch đăng: 19:00 tối thứ Sáu, kèm bình luận ghim với liên kết đặt lịch."
 
-/** `clamp` folds a long text to three lines behind "Xem thêm"; a text that fits draws no toggle. `details` hides a raw error under "Chi tiết kỹ thuật". */
+/** `Expandable` folds long prose behind "Xem thêm" / "Thu gọn" and hides its toggle when the text fits. Quiet optional details use `Disclosure kind="quiet"`. */
 export const Kinds: Story = {
     render: () => (
         <G.Stack gap="section">
-            <G.Expandable kind="clamp" content={LONG} expandLabel="Xem thêm" collapseLabel="Thu gọn" />
-            <G.Expandable kind="clamp" content="Một dòng ngắn, không cần nút." expandLabel="Xem thêm" collapseLabel="Thu gọn" />
-            <G.Expandable kind="details" content={'facebook.post failed: 400 {"error":{"code":190,"message":"Error validating access token"}}'} expandLabel="Chi tiết kỹ thuật" collapseLabel="Ẩn chi tiết kỹ thuật" />
+            <G.Expandable content={LONG} moreLabel="Xem thêm" lessLabel="Thu gọn" />
+            <G.Expandable lines={2} content="Một dòng ngắn, không cần nút." moreLabel="Xem thêm" lessLabel="Thu gọn" />
+            <G.Disclosure
+                kind="quiet"
+                title="Chi tiết kỹ thuật"
+                body={<G.Text mono tone="muted">{'facebook.post failed: 400 {"error":{"code":190,"message":"Error validating access token"}}'}</G.Text>}
+            />
         </G.Stack>
     ),
 }
