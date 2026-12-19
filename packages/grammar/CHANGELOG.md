@@ -27,10 +27,9 @@ Versioned history starts at beta; earlier history is in git.
 - Migrated `common/components-navigation.css`, `common/components-overlays.css`, and `common/components-forms.css` look declarations into `@layer starci-grammar-lock` with `!important` while leaving host geometry and custom properties unlocked (`A17-01`).
 - Moved Decision 7 look declarations (paint, edge, corner, type, shadow) across the remaining 33 `packages/grammar/src/common/components-*.css` stylesheets (excluding `components-navigation.css`, `components-overlays.css`, and `components-forms.css`) into `@layer starci-grammar-lock` with `!important` (`A17-02`).
 - Regenerated `@layer starci-grammar-lock` and baseline HeroUI root locks on `packages/grammar/src/common/styles.css` post-Wave-2.5/A15 (with `!important`-aware `check-type-roles.mts`), eliminating Tailwind `!` utility overrides while keeping host geometry unlocked (`A16-01`).
-## 0.65.0 - 2026-12-19
+## 0.64.107 - 2026-12-19
 
 - Added 6 dedicated self-stories for non-DNA catalog components batch 3 (`PressableField`, `Rating`, `RelativeTime`, `Slider`, `TableOfContents`, `VerticalScrollRegion`) (`A18-STORY-09`).
-## 0.65.0 - 2026-12-19
 
 - Added 9 dedicated catalog self-stories (`Accordion`, `ApprovalCard`, `CodeBlock`, `ConflictCard`, `Disclosure`, `GradedChoice`, `IdentityLockup`, `PageToolbar`, `Pagination`; dropped retired `MarkdownArticle`, `MediaFrame`, `NoteList`, `PageIntro`) to maintain 100% component self-story coverage (`A18-STORY-10`).
 

@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.37 - 2026-12-19
+
+- Pins raised in h-batch-31-1: @starci/grammar 0.64.107 (canon-pins.yaml).
+
 ## 6.18.36 - 2026-12-19
 
 - `grammar-vendor-parity`: aligned `WRAPPERS_SCHEMA` with `starci/vendor-wrappers`, fixed bare `data-grammar-*` attribute stamp matching against foreign `starci-*` component classes, and added value-verified `isVendorMirrorLock` inside `@layer starci-grammar-lock*` (resolving CSS custom-property aliases and neutral keyword resets with zero allowlists).
