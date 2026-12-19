@@ -13,8 +13,8 @@ export default defineConfig(
             "dist/**", "node_modules/**", "storybook-static/**", "scripts/**", "*.mts", "*.cts",
             // Showcase code, never published (package.json files).
             "src/stories/**", "src/**/*.stories.*",
-            // The scale, the DNA data and the conformance prose own their numbers: that is what they are for.
-            "src/common/spacing.ts", "src/*/dna.ts", "src/*/conformance.ts",
+            // The scale, the theme contract, the DNA data and the conformance prose own their numbers: that is what they are for.
+            "src/common/spacing.ts", "src/common/themeContract.ts", "src/*/dna.ts", "src/*/conformance.ts",
             // The markdown ext's import-time SVG codec: Mermaid draws in sentinel colours that it swaps for the tokens; it renders no component.
             "src/core/ext/markdown/prerender/**",
         ],
