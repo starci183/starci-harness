@@ -2,12 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.64.98 - 2026-12-18
-
-- Converged `@starci/grammar/core/ext/graph` diagram chips, legend tones, and agent avatars onto core `IconTile`, `StatusDotMark`, and `Avatar` (`A14-01`).
 ## 0.65.0 - 2026-12-18
 
 - Removed `Quote` `variant?: "block" | "line"` look prop and `data-grammar-quote-variant="line"` CSS (`M13`); `Quote` is strictly a pull quote and replied-to chat messages use `ReplyStrip`.
+
+## 0.64.98 - 2026-12-18
+
+- Converged `@starci/grammar/core/ext/graph` diagram chips, legend tones, and agent avatars onto core `IconTile`, `StatusDotMark`, and `Avatar` (`A14-01`).
 
 ## 0.64.97 - 2026-12-18
 
