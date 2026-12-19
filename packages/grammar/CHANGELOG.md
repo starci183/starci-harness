@@ -11,14 +11,14 @@ Versioned history starts at beta; earlier history is in git.
 - Moved `PaneSection`, `Tabs`, `PaneGrid`, and rail host styling to `PaneHostContext` self-stamps, removing parent cross-component overrides (A11-02).
 - Moved `Textarea` composer and `Image` framed-ground looks onto host contexts (`A10-03`, `A10-05`) and eliminated `SurfaceCard` -> `Image`/`Skeleton` and `SchemaForm` -> `Input` contextual overrides (`A11-FIX-01`).
 - Converged Graph ext pills and text tones onto `Badge`/`InlineStatus` with `EdgeSlotContext` and `Text` tones (A14-02).
+## 0.65.0 - 2026-12-18
+
+- Eliminated the remaining 8 unassigned `component-owns-look` overrides (`Sidebar`->`ListRow`, `ListRow`->`Skeleton`, `Section`->`Select`) via React contexts (A11-06).
 
 ## 0.64.93 - 2026-12-18
 
 - Taught `IconTile` to read `MarkerContext` (with `.starci-core-icon-tile-dot` and zero look props) and deleted the 3 parent contextual overrides in Stepper, Timeline, and EmptyNotice (`A10-01`).
 - Unified all 8 count-pill families onto `Badge kind="count"` and `OverlayCountContext`, deleting duplicate count-pill CSS (A13-01).
-## 0.65.0 - 2026-12-18
-
-- Eliminated the remaining 8 unassigned `component-owns-look` overrides (`Sidebar`->`ListRow`, `ListRow`->`Skeleton`, `Section`->`Select`) via React contexts (A11-06).
 
 ## 0.64.92 - 2026-12-18
 
