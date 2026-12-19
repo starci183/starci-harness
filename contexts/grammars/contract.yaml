@@ -251,6 +251,7 @@ roles:
     slots: [label, control, description, errorMessage, prefix, suffix, "Textarea composer: send (its own 40px commit Button after the box), startAction (one sm icon button inside the box at its start)"]
     variants:
       variant: { values: [primary, secondary], meaning: { primary: on the canvas, secondary: inside a surface }, chosenBy: context }
+      inComposer: { values: [false, true], meaning: { true: "inside a framed composer box (AiChat via ComposerContext); Textarea stamps data-grammar-in-composer and drops its outer field chrome in its own CSS section (no appearance look prop)" }, chosenBy: context, applies: Textarea }
       formColumns: { values: [1, 2], meaning: { 2: Grid kind=form rows of two once its own width holds them }, chosenBy: app }
       formLayout: { values: [stack, inline], meaning: { stack: "vertical column (default)", inline: "single wrapping row (e.g. email + submit)" }, chosenBy: "app on Form" }
     sizes: { steps: [md], default: md }
@@ -416,6 +417,7 @@ roles:
       fit: { values: [cover, contain], chosenBy: app by image.choose.fit, default: cover }
       loading: { values: [lazy, eager], chosenBy: "app: eager for the first screen only; inline data: URIs paint synchronously without shimmer", default: lazy }
       measure: { values: [full, compact, reading], chosenBy: "app on Image: full container width (default), compact spot picture/QR, or reading column figure", default: full }
+      inFramedGround: { values: [mascot, link], meaning: { mascot: "inside Mascot (FramedGroundContext): drops plate and corner radius in Image's own CSS section", link: "inside media Link (FramedGroundContext): keeps unclipped plate-less corners in Image's own CSS section" }, chosenBy: context }
     sizes: none
     states: [loading (shimmer in the ready box), loaded, "error (a neutral glyph on the plate, the alt kept)", isLoading (the ready box under a shimmer), "zoom open (a lightbox)"]
     grammarMayChange: [plate paint, glyph, radius from the theme token]

@@ -1,6 +1,7 @@
 "use client"
 
 import { Fragment, useId, type ReactNode } from "react"
+import { SchemaFieldStateScope, type SchemaFieldState } from "../../schemaFieldContext.js"
 import { Input } from "../../branch/Input/index.js"
 import { Select } from "../../branch/Select/index.js"
 import { Textarea } from "../../branch/Textarea/index.js"
@@ -260,14 +261,15 @@ const Control = ({ path, field, title, required, ctx }: { readonly path: SchemaF
         control = <Input {...common} id={fieldId} name={path} {...(type === undefined ? {} : { kind: type })} value={textOf(value)} onValueChange={(next) => ctx.set(path, next)} {...(field.placeholder === undefined ? {} : { placeholder: field.placeholder })} />
     }
     const proposed = proposals !== undefined && Object.prototype.hasOwnProperty.call(proposals, path) ? proposals[path] : undefined
+    const fieldState: SchemaFieldState = isWriting ? "writing" : proposed !== undefined ? "proposed" : isMissing ? "missing" : mark === "edited" ? "edited" : "ready"
     return (
         <div
             className="starci-core-schema-field"
             data-grammar-schema-field={path}
-            data-grammar-schema-state={isWriting ? "writing" : proposed !== undefined ? "proposed" : isMissing ? "missing" : mark === "edited" ? "edited" : "ready"}
+            data-grammar-schema-state={fieldState}
             {...(isWriting ? { "aria-busy": true } : {})}
         >
-            {control}
+            <SchemaFieldStateScope state={fieldState}>{control}</SchemaFieldStateScope>
             {proposed === undefined ? null : <Proposal path={path} field={field} current={value} proposed={proposed} ctx={ctx} />}
         </div>
     )

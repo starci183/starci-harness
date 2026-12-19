@@ -92,11 +92,6 @@
     .starci-core-link[data-grammar-link-media-size="width"] > .starci-core-image > .starci-core-image-element { block-size: auto; }
     .starci-core-link[data-grammar-link-media-size="height"] > .starci-core-image > .starci-core-image-element { inline-size: auto; }
 
-    .starci-core-link[data-grammar-link-content="media"] > .starci-core-image[data-grammar-image-plate="none"] {
-        border-radius: 0;
-        overflow: visible;
-    }
-
     .starci-core-link[data-grammar-current="true"] {
         text-decoration-line: none;
     }
@@ -2828,8 +2823,6 @@
     .starci-core-mascot > .starci-core-image {
         inline-size: 100%;
         block-size: 100%;
-        border-radius: 0;
-        background: transparent;
     }
 
     .starci-core-mascot .starci-core-image-element {

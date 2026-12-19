@@ -188,6 +188,15 @@
         resize: vertical;
     }
 
+    /* Inside a framed composer box (ComposerContext): Textarea drops its own field chrome because the host box owns the border and focus ring. */
+    .starci-core-textarea[data-grammar-in-composer] .starci-core-textarea-control {
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        outline: none;
+    }
+
     /*
      * Loading field (knowledge STATE-8; owner, 2026-11-21: "ý là đơn giản code ske là if else, if trả về Skeleton của heroui thôi chứ không đi sửa màu hay gì").
      * A loading control draws HeroUI's own Skeleton shapes in the field's anatomy (`FieldSkeletonScope`), never its real control painted over: one fill and shimmer,

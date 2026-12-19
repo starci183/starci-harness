@@ -5,6 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.65.0 - 2026-12-18
 
 - Moved `PaneSection`, `Tabs`, `PaneGrid`, and rail host styling to `PaneHostContext` self-stamps, removing parent cross-component overrides (A11-02).
+- Moved `Textarea` composer and `Image` framed-ground looks onto host contexts (`A10-03`, `A10-05`) and eliminated `SurfaceCard` -> `Image`/`Skeleton` and `SchemaForm` -> `Input` contextual overrides (`A11-FIX-01`).
 
 ## 0.64.93 - 2026-12-18
 

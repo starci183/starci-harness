@@ -5,6 +5,7 @@ import { Button } from "../../leaf/Button/index.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { IconTile } from "../../leaf/IconTile/index.js"
 import { Image } from "../../leaf/Image/index.js"
+import { FramedGroundScope } from "../../framedGroundContext.js"
 import { Label, type SurfaceHeadingLevel } from "../../leaf/Label/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import type { BadgeData, ItemAction, TileData, TileMark, TilePoster } from "../../surfaceCardData.js"
@@ -28,10 +29,14 @@ const TileMarkView = ({ mark, isLoading }: { readonly mark: TileMark; readonly i
 const TilePosterView = ({ poster, isLoading }: { readonly poster: TilePoster; readonly isLoading: boolean }) => (
     <div className="starci-core-tile-poster" data-grammar-tile-poster={poster.image === undefined ? "absent" : "image"} data-aspect={poster.aspect ?? "landscape"} data-grammar-tile-poster-bleed={poster.bleed === true ? "true" : undefined}>
         {isLoading ? (
-            <SkeletonPlaceholder shape="region"><span className="starci-core-tile-poster-fill" /></SkeletonPlaceholder>
+            poster.bleed === true
+                ? <FramedGroundScope host="bleed"><SkeletonPlaceholder shape="region"><span className="starci-core-tile-poster-fill" /></SkeletonPlaceholder></FramedGroundScope>
+                : <SkeletonPlaceholder shape="region"><span className="starci-core-tile-poster-fill" /></SkeletonPlaceholder>
         ) : poster.image === undefined ? (
             <span className="starci-core-tile-poster-absence">{poster.absence}</span>
-        ) : <Image {...poster.image} ratio={POSTER_RATIO[poster.aspect ?? "landscape"]} fit={poster.fit ?? "cover"} />}
+        ) : poster.bleed === true ? (
+          <FramedGroundScope host="bleed"><Image {...poster.image} ratio={POSTER_RATIO[poster.aspect ?? "landscape"]} fit={poster.fit ?? "cover"} /></FramedGroundScope>
+      ) : <Image {...poster.image} ratio={POSTER_RATIO[poster.aspect ?? "landscape"]} fit={poster.fit ?? "cover"} />}
     </div>
 )
 

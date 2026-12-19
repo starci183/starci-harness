@@ -106,12 +106,12 @@
      * is writing keeps the secondary paint.
      */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-field[data-grammar-schema-state="missing"] [data-grammar-field-control="true"],
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-field[data-grammar-schema-state="missing"] .starci-core-input-field {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-input-field[data-grammar-schema-state="missing"] {
         border-color: var(--warning);
     }
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-field[data-grammar-schema-state="writing"] [data-grammar-field-control="true"],
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-field[data-grammar-schema-state="writing"] .starci-core-input-field {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-input-field[data-grammar-schema-state="writing"] {
         background: var(--surface-secondary);
     }
 

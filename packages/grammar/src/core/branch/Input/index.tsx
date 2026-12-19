@@ -11,6 +11,7 @@ import {
     Label as HeroLabel,
     TextField as HeroTextField,
 } from "@heroui/react"
+import { useSchemaFieldState } from "../../schemaFieldContext.js"
 import type { NoChildren } from "../../tier.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import type { IconSource } from "../../leaf/Icon/index.js"
@@ -175,6 +176,8 @@ const InputControl = ({
         }
     }
 
+    const schemaState = useSchemaFieldState()
+    const schemaAttrs = schemaState === null ? {} : { "data-grammar-schema-state": schemaState }
     return (
         <HeroTextField
             data-tier="branch"
@@ -214,6 +217,7 @@ const InputControl = ({
                             inputMode={kind.inputMode}
                             {...(placeholder === undefined ? {} : { placeholder })}
                             className="starci-core-input-field"
+                            {...schemaAttrs}
                             {...(autoFocus ? { autoFocus: true } : {})}
                             {...(onBlur === undefined ? {} : { onBlur: () => onBlur() })}
                             {...(onPaste === undefined ? {} : { onPaste })}
@@ -253,6 +257,7 @@ const InputControl = ({
                         {...(placeholder === undefined ? {} : { placeholder })}
                         fullWidth
                         className="starci-core-input-field"
+                        {...schemaAttrs}
                         {...(autoFocus ? { autoFocus: true } : {})}
                         {...(onBlur === undefined ? {} : { onBlur: () => onBlur() })}
                         {...(onPaste === undefined ? {} : { onPaste })}

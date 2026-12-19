@@ -3,6 +3,7 @@
 import { Skeleton as HeroSkeleton, skeletonVariants } from "@heroui/react"
 import type { CSSProperties, ReactNode } from "react"
 import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
+import { useFramedGround } from "../../framedGroundContext.js"
 import type { NoChildren } from "../../tier.js"
 
 /**
@@ -120,9 +121,10 @@ const PLACEHOLDER_CLASS_NAME = skeletonVariants({ animationType: "shimmer" }).ba
  * `block` a control or mark, `circle` a round mark, `region` a block-level body (a code block). Empty text takes a default bar width.
  */
 export const SkeletonPlaceholder = ({ children, shape = "text" }: { readonly children?: ReactNode; readonly shape?: "text" | "block" | "circle" | "region" }) => {
+    const framedGround = useFramedGround()
     const Element = shape === "region" ? "div" : "span"
     return (
-        <Element aria-hidden="true" inert className={PLACEHOLDER_CLASS_NAME} data-shape={shape} data-contract="STATE-2 MOTION-2">
+        <Element aria-hidden="true" inert className={PLACEHOLDER_CLASS_NAME} data-shape={shape} {...(framedGround === null ? {} : { "data-grammar-in-framed-ground": framedGround })} data-contract="STATE-2 MOTION-2">
             {children}
         </Element>
     )

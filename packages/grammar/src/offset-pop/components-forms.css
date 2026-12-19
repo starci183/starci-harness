@@ -54,7 +54,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TimeField"] [data-grammar-field-control="true"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="DatePicker"] [data-grammar-field-control="true"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="DateRangePicker"] [data-grammar-field-control="true"],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Textarea"] [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Textarea"]:not([data-grammar-in-composer]) [data-grammar-field-control="true"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CopyField"] [data-grammar-field-control="true"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Field"] [data-grammar-field-control="true"] > :where(input, select, textarea),
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-field {

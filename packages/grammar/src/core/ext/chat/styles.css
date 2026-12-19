@@ -179,14 +179,6 @@
         outline-offset: 2px;
     }
 
-    .starci-ai-chat-box .starci-core-textarea .starci-core-textarea-control {
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
-        outline: none;
-    }
-
     .starci-ai-chat-box-foot {
         display: flex;
         min-inline-size: 0;

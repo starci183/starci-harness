@@ -492,7 +492,9 @@ An image is one picture that carries content, in a box that claims its ratio bef
 for decorative art); its `ratio` is one of 1:1, 4:3, 3:4, 16:9, 9:16, 21:9 or auto; its renditions become `srcset` and `sizes`; it is lazy and
 async-decoded by default (inline `data:` URIs such as browser-generated QR codes decode synchronously and paint immediately without shimmer);
 a shimmer stands in the box while a remote image loads and a neutral glyph on the plate when it fails; a caption makes it a
-figure, and `zoom` opens it in a lightbox on the Grammar's overlay mechanics. The corner is the theme's one radius. The file is a `src`
+figure, and `zoom` opens it in a lightbox on the Grammar's overlay mechanics. The corner is the theme's one radius; when rendered inside a
+framed-ground host (`Mascot` or media `Link` via `FramedGroundContext`), `Image` stamps `data-grammar-in-framed-ground` and owns its plate-less
+look in its own CSS section rather than being restyled by the parent. The file is a `src`
 or a `staticsKey` resolved by the nearest `StaticsProvider` (an app's statics, addressed by key, never by host); a raw `img` is refused
 (R442). `Image` frames pictures directly at `measure="full"` (default), `"compact"` or `"reading"` (replacing `MediaFrame`, which is removed per Law 1).
 

@@ -1,6 +1,7 @@
 "use client"
 
 import { withRegionLoading } from "../../regionScope.js"
+import { useInComposer } from "../../composerContext.js"
 import { TextArea as HeroTextArea, TextField as HeroTextField } from "@heroui/react"
 import { useEffect, useId, useMemo, useState, type ClipboardEvent, type KeyboardEvent } from "react"
 import { Button } from "../../leaf/Button/index.js"
@@ -259,6 +260,7 @@ const TextareaControl = ({
     }, [isComposer, controlId, value, length])
 
     const activeId = isOpen ? `${listId}-${suggestions[active]?.id ?? ""}` : undefined
+    const inComposer = useInComposer()
 
 
     return (
@@ -266,6 +268,7 @@ const TextareaControl = ({
             data-tier="branch"
             data-component="Textarea"
             data-contract="A11Y-1 FEEDBACK-1 STATE-1"
+            {...(inComposer ? { "data-grammar-in-composer": "" } : {})}
             className="starci-core-field starci-core-textarea"
             fullWidth
             {...vendorFieldProps(field)}

@@ -27,7 +27,11 @@ to the caller:
   `BoardCardContext` (`owner: src/core/boardCardContext.tsx`) so `ListRow` self-stamps `data-grammar-board-card="card" | "ghost"`
   and owns the board card face in its own CSS section (Common and Offset Pop) with no look props, and `Stepper` and `Timeline` provide
   `MarkerContext` (`owner: src/core/markerContext.ts`) so `IconTile` reads it, stamps `data-grammar-in-marker` on itself,
-  and owns its marker look in its own CSS section (no `plate` prop, no `shape` prop; every tile is round). The app
+  and owns its marker look in its own CSS section (no `plate` prop, no `shape` prop; every tile is round). A framed composer
+  (`AiChat` via `ComposerContext`, `owner: src/core/composerContext.tsx`) signals `Textarea` to stamp
+  `data-grammar-in-composer` and drop its outer field chrome in its own CSS section, and a framed-ground host
+  (`Mascot` or media `Link` via `FramedGroundContext`, `owner: src/core/framedGroundContext.tsx`) signals `Image` to
+  stamp `data-grammar-in-framed-ground` and own its plate-less look in its own CSS section. The app
   omits these props; lint refuses a static one. Host contexts follow the same Law 7 pattern: `Footer` provides
   `LinkHostContext` (`src/core/linkHostContext.tsx`) so `Link` owns its directory and muted-footer ink/underline;
   `Badge` provides `ChipHostContext` (`src/core/hostContexts.tsx`) so `InlineStatus` inherits chip sizing;
