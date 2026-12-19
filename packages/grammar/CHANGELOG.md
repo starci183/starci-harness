@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.65.0 - 2026-12-18
+## 0.64.103 - 2026-12-18
 
 - Removed `DisclosureList` (Law 1: converged onto `Accordion`) and added optional `leading` (`StepLeading`) and `summary` fact fields on `AccordionItem` with region-loading parity (`M10`).
 
