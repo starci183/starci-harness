@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 9.23.0 - 2026-12-18
+## 9.22.20 - 2026-12-18
 
 - Promoted the `COUNTING` cohort rule (`starci-fe/spacing-scale`) from `warn` to `error` (blocking) and emptied `COUNTING`.
 

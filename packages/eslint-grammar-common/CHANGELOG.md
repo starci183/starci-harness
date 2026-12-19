@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.65.0 - 2026-12-18
+## 0.64.11 - 2026-12-18
 
 - Promoted all four `COUNTING` cohort rules (`starci-grammar/no-raw-type-size`, `starci-grammar/no-raw-spacing-style`, `starci-grammar/link-placement`, `starci-grammar/one-control-size`) from `warn` to `error` (blocking) and emptied `COUNTING`.
 

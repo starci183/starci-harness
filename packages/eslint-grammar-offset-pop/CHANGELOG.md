@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.6 - 2026-12-19
+
+- Landed in h-batch-30: h-gx-a18-catalog-self-stories-1, h-gx-a18-self-stories-batch1, h-gx-a18-self-stories-batch3, h-gx-a18-self-stories-batch2, h-gx-a18-self-stories-batch4, h-gx-a18-missing-stories-1, h-gx-a18-loading-gap-stories, h-gx-w3-contract-post-m-fix, h-gx-a18-heroui-parity-ci, h-gx-a18-warn-flip-counting.
+
 ## 0.64.5 - 2026-12-18
 
 - README: `@starci/eslint-grammar-common` peers `@starci/hfs`, not `@starci/eslint-canon-fe`. No rule, level or id changed.

@@ -2,9 +2,23 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.65.0 - 2026-12-19
+## 0.64.106 - 2026-12-19
 
 - Added `npm run check:parity` (`scripts/check-parity.mts` + `scripts/vendor-heroui.mts`) to validate HeroUI wrapper anatomy, roles, slots, and strict paint parity against the installed `@heroui/styles` and `@heroui/react` vendor references.
+
+- Added 17 dedicated self-stories for non-DNA catalog components batch 1 (A18-STORY-07).
+
+- Added 9 dedicated self-stories for Batch 1 DNA-bearing components (A18-STORY-02).
+
+- Added 11 dedicated self-stories with loading coverage for Batch 3 DNA-bearing form and dialog components (`DateField`, `DatePicker`, `DateRangePicker`, `Field`, `Input`, `NumberField`, `OtpInput`, `SearchField`, `Textarea`, `TimeField`, `Dialog`; `A18-STORY-04`).
+
+- Added 10 dedicated self-stories for Batch 2 DNA-bearing components (`A18-STORY-03`).
+
+- Added 11 dedicated self-stories with loading coverage for Batch 4 DNA-bearing components (`Tooltip`, `WorkspaceShell`, `Link`, `DropdownMenu`, `FileTree`, `NoteTabs`, `Ribbon`, `SidePanel`, `StatusBar`, `VaultFrame`, `ColorPicker`) (`A18-STORY-05`).
+
+- Added dedicated self-stories for the 4 zero-story components (`MessageActions`, `PrimaryRailLayout`, `Sublabel`, `TypingDots`) and loading parity stories for 6 self-story components (`AvatarGroup`, `Board`, `Drawer`, `Expandable`, `MessageStatus`, `Tabs`) (`A18-STORY-01`).
+
+- Added loading parity stories for the remaining loading-capable components (`A18-STORY-06`).
 
 ## 0.64.105 - 2026-12-18
 
@@ -13,28 +27,6 @@ Versioned history starts at beta; earlier history is in git.
 - Migrated `common/components-navigation.css`, `common/components-overlays.css`, and `common/components-forms.css` look declarations into `@layer starci-grammar-lock` with `!important` while leaving host geometry and custom properties unlocked (`A17-01`).
 - Moved Decision 7 look declarations (paint, edge, corner, type, shadow) across the remaining 33 `packages/grammar/src/common/components-*.css` stylesheets (excluding `components-navigation.css`, `components-overlays.css`, and `components-forms.css`) into `@layer starci-grammar-lock` with `!important` (`A17-02`).
 - Regenerated `@layer starci-grammar-lock` and baseline HeroUI root locks on `packages/grammar/src/common/styles.css` post-Wave-2.5/A15 (with `!important`-aware `check-type-roles.mts`), eliminating Tailwind `!` utility overrides while keeping host geometry unlocked (`A16-01`).
-## 0.65.0 - 2026-12-19
-
-- Added 17 dedicated self-stories for non-DNA catalog components batch 1 (A18-STORY-07).
-## 0.65.0 - 2026-12-19
-
-- Added 9 dedicated self-stories for Batch 1 DNA-bearing components (A18-STORY-02).
-## 0.65.0 - 2026-12-19
-
-- Added 11 dedicated self-stories with loading coverage for Batch 3 DNA-bearing form and dialog components (`DateField`, `DatePicker`, `DateRangePicker`, `Field`, `Input`, `NumberField`, `OtpInput`, `SearchField`, `Textarea`, `TimeField`, `Dialog`; `A18-STORY-04`).
-## 0.65.0 - 2026-12-19
-
-- Added 10 dedicated self-stories for Batch 2 DNA-bearing components (`A18-STORY-03`).
-## 0.65.0 - 2026-12-19
-
-- Added 11 dedicated self-stories with loading coverage for Batch 4 DNA-bearing components (`Tooltip`, `WorkspaceShell`, `Link`, `DropdownMenu`, `FileTree`, `NoteTabs`, `Ribbon`, `SidePanel`, `StatusBar`, `VaultFrame`, `ColorPicker`) (`A18-STORY-05`).
-## 0.65.0 - 2026-12-19
-
-- Added dedicated self-stories for the 4 zero-story components (`MessageActions`, `PrimaryRailLayout`, `Sublabel`, `TypingDots`) and loading parity stories for 6 self-story components (`AvatarGroup`, `Board`, `Drawer`, `Expandable`, `MessageStatus`, `Tabs`) (`A18-STORY-01`).
-## 0.65.0 - 2026-12-19
-
-- Added loading parity stories for the remaining loading-capable components (`A18-STORY-06`).
-
 ## 0.64.104 - 2026-12-18
 
 - Added `/* @grammar-owner: <Component> */` ownership section markers across all 69 Grammar stylesheets and replaced the remaining 2 cross-component look overrides (`DescriptionList`->`Icon` redundant color, `Page`->`Section` via `usePageChrome()` `data-grammar-in-document` self-stamp) so `starci/component-owns-look` passes with 0 warnings (`A15-01`).
