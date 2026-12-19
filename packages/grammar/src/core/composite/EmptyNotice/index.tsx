@@ -219,7 +219,7 @@ export const EmptyNotice = ({
     >
         {isLine ? null : isAllClear ? <IconTile state="done" /> : media?.illustration === undefined ? <IconTile source={media?.icon ?? glyphSource("empty")} tone="accent" /> : <span className="starci-core-notice-art" data-grammar-notice-art="true"><Illustration {...media.illustration} ratio="1:1" fit="contain" /></span>}
         <div className="starci-core-notice-copy" data-contract="GAP-1">
-            <Text {...(isLine ? { role: "body" as const, tone: "muted" as const } : { role: "label.item" as const })}>{message}</Text>
+            <Text {...(isLine ? { role: "body" as const, tone: "muted" as const } : scope === "page" ? { role: "title.page" as const } : { role: "title.section" as const })}>{message}</Text>
             {description === undefined ? null : <Text role="body" tone="muted">{description}</Text>}
         </div>
         {steps === undefined ? null : (

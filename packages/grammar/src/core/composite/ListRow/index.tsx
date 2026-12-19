@@ -17,6 +17,7 @@ import { Icon } from "../../leaf/Icon/index.js"
 import { glyphSource } from "../../leaf/Icon/glyphs.js"
 import { IconTile } from "../../leaf/IconTile/index.js"
 import { Link } from "../../leaf/Link/index.js"
+import { LinkHostContext } from "../../linkHostContext.js"
 import { Skeleton, SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import type { NoChildren } from "../../tier.js"
 import type { BadgeData, ItemAction, ItemLeading, ListRowData } from "../../surfaceCardData.js"
@@ -272,7 +273,11 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                             name={(
                                 <span className="starci-core-list-row-name">
                                     {row.href !== undefined
-                                        ? <Link variant="plain" href={row.href} {...(row.onFollow === undefined ? {} : { onFollow: row.onFollow })}>{row.title}</Link>
+                                        ? (
+                                            <LinkHostContext.Provider value={{ kind: "row", isPressable: true }}>
+                                                <Link variant="plain" href={row.href} {...(row.onFollow === undefined ? {} : { onFollow: row.onFollow })}>{row.title}</Link>
+                                            </LinkHostContext.Provider>
+                                        )
                                         : row.onPress === undefined
                                             ? (row.titleContent ?? row.title)
                                             : <button type="button" className="starci-core-list-row-press" data-grammar-row-press="true" onClick={row.onPress} {...pressKeys}>{row.title}</button>}

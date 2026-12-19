@@ -1717,6 +1717,10 @@
         line-height: var(--grammar-leading-xs);
     }
 
+    .starci-core-label[data-grammar-on-ground] {
+        color: var(--starci-core-ground-ink);
+    }
+
     .starci-core-surface {
         position: relative;
         min-width: 0;
@@ -1846,7 +1850,7 @@
     .starci-core-surface[data-grammar-surface-ground="danger"] { --starci-core-ground: var(--danger-soft); --starci-core-ground-ink: var(--danger-soft-foreground); }
     .starci-core-surface[data-grammar-surface-ground="neutral"] { --starci-core-ground: var(--surface-secondary); --starci-core-ground-ink: var(--foreground); }
     .starci-core-surface[data-grammar-surface-ground] { background: var(--starci-core-ground); color: var(--starci-core-ground-ink); }
-    .starci-core-surface[data-grammar-surface-ground] :is(.starci-core-label, .starci-core-tile-byline, .starci-core-tile-description, .starci-core-tile-figure) { color: inherit; }
+    .starci-core-surface[data-grammar-surface-ground] :is(.starci-core-tile-byline, .starci-core-tile-description, .starci-core-tile-figure) { color: inherit; }
 
     /* Spotlight card: featured showcase object with open inset, overlay corner radius, and optional 2-column media split on wide viewports. */
     .starci-core-surface[data-grammar-surface-kind="spotlight"] {
@@ -2035,13 +2039,6 @@
         color: var(--muted);
         font-size: var(--grammar-text-xs);
         line-height: var(--grammar-leading-xs);
-    }
-
-    /* A Text the app puts in the note is the same line, not a second size: it takes the note's size, leading and ink. */
-    .starci-core-surface-note .starci-core-text[data-component="Text"] {
-        color: inherit;
-        font-size: inherit;
-        line-height: inherit;
     }
 
     .starci-core-tabs-frame {
@@ -2475,23 +2472,9 @@
         padding-block: var(--grammar-section-gap);
     }
 
-    /* The empty-state title of every EmptyNotice is 16 / 500 (the section-title tier), its hint 14 secondary. */
-    .starci-core-empty-notice:not([data-grammar-error-layout], [data-grammar-empty-mark="none"]) .starci-core-notice-copy > .starci-core-text:first-child {
-        font-size: var(--grammar-text-lg);
-        font-weight: var(--grammar-weight-medium);
-        line-height: var(--grammar-leading-lg);
-    }
-
-    /* A page-level state (a first visit, a 404, a failed page) is titled at the page-title tier, 18 / 26 / 500 (_TYPOGRAPHY.md title, 0.48.0). */
-    .starci-core-empty-notice[data-grammar-empty-scope="page"] .starci-core-notice-copy > .starci-core-text:first-child {
-        font-size: var(--grammar-text-xl);
-        font-weight: var(--grammar-weight-medium);
-        line-height: var(--grammar-leading-page-title);
-    }
-
     /*
-     * THE PLAIN LINE (0.48.0, `mark="none"`): a no-match, an empty panel, a palette with no result, an empty sub-section. No tile, no picture, no card:
-     * one muted 14 / 400 line and its hint at the region's start edge, the small action after it, the row step above and below (the illustration rule).
+     * THE PLAIN LINE (0.48.0, `mark="none"`): a no-match, an empty panel, a palette with no result, an empty sub-section.
+     * No tile, no picture, no card: one muted 14 / 400 line and its hint at the region's start edge, the small action after it, the row step above and below (the illustration rule).
      */
     .starci-core-empty-notice[data-grammar-empty-mark="none"] {
         align-items: flex-start;
@@ -2502,13 +2485,6 @@
         background: transparent !important;
         box-shadow: none !important;
         text-align: start;
-    }
-
-    .starci-core-empty-notice[data-grammar-empty-mark="none"] .starci-core-notice-copy > .starci-core-text:first-child {
-        color: var(--muted);
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-md);
     }
 
     .starci-core-empty-notice[data-grammar-empty-mark="none"] > .starci-core-notice-actions { justify-content: flex-start; }
@@ -2644,8 +2620,8 @@
     }
 
     /* The row primary: md 14 / 500; its description sm 13 muted; its meta xs 12 muted (the type roles, 0.27). */
-    /* The row's title link or press button wears the title's own size and weight (the vendor link is medium). */
-    .starci-core-list-row-name :is(.starci-core-link, .starci-core-list-row-press) {
+    /* The row's press button wears the title's own size and weight (Link owns its row look via LinkHostContext). */
+    .starci-core-list-row-name .starci-core-list-row-press {
         font-size: inherit;
         font-weight: inherit;
         line-height: inherit;
@@ -2704,18 +2680,6 @@
     }
 
     .starci-core-list-row-press::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-    }
-
-    /* 0.37.6 (LIST-ROW-NAVIGATION): a row with an `href` is as pressable as one with `onPress`: its title Link stretches over the whole row, the chevron ends it. */
-    .starci-core-list-row[data-grammar-row-pressable="true"] .starci-core-list-row-name > .starci-core-link {
-        position: static;
-    }
-
-    .starci-core-list-row[data-grammar-row-pressable="true"] .starci-core-list-row-name > .starci-core-link::after {
         content: "";
         position: absolute;
         inset: 0;
@@ -4957,7 +4921,7 @@
         /* the title and the description are one line each, ended in an ellipsis */
         .starci-core-pane-header-copy { overflow-wrap: normal; }
 
-        .starci-core-pane-header-copy > [data-component="Text"] {
+        [data-component="Text"][data-grammar-in-pane-header] {
             min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -4996,8 +4960,8 @@
         white-space: nowrap;
     }
 
-    /* The Heading is a block inside the wrapper, so the wrapper's own text-overflow never drew: the cut belongs to the Heading, where the text is. */
-    .starci-core-pane-header-title > [data-component="Heading"] {
+    /* The Heading is a block inside the wrapper, so the wrapper's own text-overflow never drew: owned by Heading via PaneHostContext (Law 7). */
+    [data-component="Heading"][data-grammar-in-pane-header] {
         min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -7202,8 +7166,8 @@
         line-height: var(--grammar-leading-xs) !important;
     }
 
-    /* A pane's (side panel's) title is the title.section role (0.54.0), at whatever level its outline gives it. */
-    .grammar-common-root .starci-core-pane-header-title > [data-component="Heading"][data-scale="standard"] {
+    /* A pane's (side panel's) title is the title.section role (0.54.0), at whatever level its outline gives it (via PaneHostContext). */
+    .grammar-common-root [data-component="Heading"][data-scale="standard"][data-grammar-in-pane-header] {
         color: var(--foreground);
         font-size: var(--grammar-type-title-section-size) !important;
         font-weight: var(--grammar-type-title-section-weight) !important;
@@ -7726,6 +7690,18 @@
         font-size: var(--grammar-type-badge-size);
         font-weight: var(--grammar-type-badge-weight);
         line-height: var(--grammar-type-badge-line);
+    }
+
+    /* Compact inline AI chip inside AgentName (via BadgeHostContext): 12/16 in a 16px box with 4px inline inset. */
+    [data-component="Badge"][data-grammar-badge-host="agent-name"] {
+        flex: none;
+        block-size: var(--grammar-type-caption-line);
+        min-block-size: var(--grammar-type-caption-line);
+        padding-block: 0;
+        padding-inline: var(--grammar-identity-gap);
+        font-size: var(--grammar-type-caption-size);
+        line-height: var(--grammar-type-caption-line);
+        font-weight: var(--grammar-type-badge-weight);
     }
 
     /*
@@ -8370,8 +8346,7 @@
      * quote mark. A block quote standing on the page (a lesson's opening mentor quote) keeps `lg`. Context only, no prop: :where() keeps the
      * rule at the base rule's weight and it wins by order.
      */
-    :where(.starci-core-generic-accordion-body, .starci-core-disclosure-body, .starci-core-section .starci-core-section, .starci-core-surface-card)
-        .starci-core-quote[data-grammar-quote-variant="block"] .starci-core-quote-words {
+    .starci-core-quote[data-grammar-quote-variant="block"][data-grammar-quote-nested="true"] .starci-core-quote-words {
         font-size: var(--grammar-type-body-size);
         line-height: var(--grammar-type-body-line);
         font-weight: var(--grammar-type-body-weight);

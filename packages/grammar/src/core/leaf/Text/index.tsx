@@ -1,5 +1,8 @@
+"use client"
+
 import { skeletonVariants } from "@heroui/react"
 import type { ReactNode } from "react"
+import { usePaneHost } from "../../paneContext.js"
 import { READING_TEXT_ROLES, SITE_TEXT_ROLES, TEXT_ROLES, typeRoleClassName, type TextRole } from "../../../common/typeRoles.js"
 
 export { READING_TEXT_ROLES, SITE_TEXT_ROLES, TEXT_ROLES, typeRoleClassName, type TextRole }
@@ -151,6 +154,7 @@ export const Text = ({
     isLoading = false,
     isSuperseded = false,
 }: TextProps) => {
+    const inPaneHeader = usePaneHost() === "pane-header"
     const resolvedTone: TextTone = tone !== undefined && STATUS_TONES.has(tone) ? tone : role !== undefined && MUTED_ROLES.has(role) ? "muted" : tone ?? "default"
     const showsStartContent = startContent != null
     const font = FONT_RULE_BY_ROLE[role ?? "body"]
@@ -160,6 +164,7 @@ export const Text = ({
             id={id}
             data-tier="leaf"
             data-component="Text"
+            data-grammar-in-pane-header={inPaneHeader ? "" : undefined}
             data-role={role}
             data-tone={resolvedTone}
             data-strong={isStrong ? "true" : undefined}

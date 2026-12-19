@@ -2,6 +2,7 @@
 
 import { Button as HeroButton } from "@heroui/react"
 import { createContext, useContext, useSyncExternalStore, type AriaAttributes, type AriaRole, type ReactNode } from "react"
+import { BadgeHostContext } from "../../badgeHostContext.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { IconButton, iconButtonBadgeText } from "../../leaf/IconButton/index.js"
 import { glyphSource, type GlyphName } from "../../leaf/Icon/glyphs.js"
@@ -193,7 +194,9 @@ export const TopBar = ({ brand, navigation, actions, customButtons, menu, search
                 {iconButtonBadgeText(menu.badge) === null ? null : <span aria-hidden="true" className="starci-core-icon-button-badge starci-core-top-bar-menu-badge" data-grammar-badge-tone={menu.badgeTone ?? "neutral"}>{iconButtonBadgeText(menu.badge)}</span>}
             </HeroButton>
         )}
-        <div className="starci-core-top-bar-brand" data-grammar-top-bar-brand="true">{brand}</div>
+        <div className="starci-core-top-bar-brand" data-grammar-top-bar-brand="true">
+            <BadgeHostContext.Provider value="top-bar-brand">{brand}</BadgeHostContext.Provider>
+        </div>
         {navigation === undefined ? null : <div className="starci-core-top-bar-navigation" data-grammar-top-bar-navigation="true">{navigation}</div>}
         {fit === undefined ? null : <TopBarFitRow navigationItems={fit.navigationItems ?? []} actionItems={fit.actionItems ?? []} overflowLabel={fit.overflowLabel} />}
         {search === undefined ? null : (

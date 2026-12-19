@@ -5,6 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.65.0 - 2026-12-18
 
 - `ListRow` owns its Board card and ghost presentation via `BoardCardContext`, removing parent `.starci-core-board-cards > .starci-core-list-row` CSS overrides (A11-01).
+- Eliminated parent typography and recolouring overrides (`EmptyNotice`, `SurfaceCard`, `ListRow`, `PaneHeader`, `Footer`, `Section`, `TopBar`) via composition and host contexts (A11-04).
 
 ## 0.64.90 - 2026-12-18
 

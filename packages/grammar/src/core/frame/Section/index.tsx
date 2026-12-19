@@ -3,6 +3,7 @@
 import { useId, type ReactNode } from "react"
 import { ListRow } from "../../composite/ListRow/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
+import { SectionDepthScope } from "../../nestedBlockContext.js"
 import { Sublabel } from "../../leaf/Sublabel/index.js"
 import { FigureCells, figureItems } from "./FigureCells.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
@@ -237,7 +238,7 @@ export const Section = (props: SectionProps) => {
                 action={action}
                 isLoading={isLoading}
             />}
-            {body}
+            <SectionDepthScope>{body}</SectionDepthScope>
             {failed ? null : <SectionCaption lines={[description, props.caption]} isLoading={isLoading} />}
         </>
     )

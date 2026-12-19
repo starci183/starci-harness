@@ -6,6 +6,7 @@ import { StepMark, type StepLeading } from "../../StepMark.js"
 import { Disclosure as HeroDisclosure } from "@heroui/react"
 import { useId, useState, type ReactNode } from "react"
 import { DisclosureGroupStateContext } from "react-aria-components"
+import { NestedBlockScope } from "../../nestedBlockContext.js"
 import type { NoChildren } from "../../tier.js"
 
 export type DisclosureProps = NoChildren & {
@@ -103,7 +104,7 @@ const DisclosureInner = ({
                     </HeroDisclosure.Trigger>
                 </HeroDisclosure.Heading>
                 <HeroDisclosure.Content className="starci-core-disclosure-panel" data-grammar-disclosure-panel="true">
-                    <HeroDisclosure.Body className="starci-core-disclosure-body">{body}</HeroDisclosure.Body>
+                    <HeroDisclosure.Body className="starci-core-disclosure-body"><NestedBlockScope>{body}</NestedBlockScope></HeroDisclosure.Body>
                 </HeroDisclosure.Content>
             </HeroDisclosure>
         </DisclosureGroupStateContext.Provider>

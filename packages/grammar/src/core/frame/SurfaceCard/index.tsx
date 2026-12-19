@@ -13,6 +13,8 @@ import type { CardHead, ItemMenu, TileData, TileGroundTone, WholeCardAction } fr
 import { VerticalScrollRegionPart } from "../VerticalScrollRegion/index.js"
 import { DEFAULT_SURFACE_HEADING_LEVEL, Label, type SurfaceHeadingLevel } from "../../leaf/Label/index.js"
 import { Sublabel } from "../../leaf/Sublabel/index.js"
+import { Text } from "../../leaf/Text/index.js"
+import { GroundContext } from "../../groundContext.js"
 import { ErrorView, type ErrorData } from "../../loadingState.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
 import { CardActionsScope } from "../../zoneContext.js"
@@ -193,9 +195,12 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
     ) : null
 
     const failure = isLoading ? undefined : props.error
-    const face = props.kind === "tile"
+    const rawFace = props.kind === "tile"
         ? <SurfaceCardTile data={props} headingId={headingId} headingLevel={headingLevel} isLoading={isLoading} isDisabled={disabled} />
         : <LoadingScope isLoading={isLoading}>{props.children}</LoadingScope>
+    const face = props.kind === "tile" && props.groundTone !== undefined
+        ? <GroundContext.Provider value={true}>{rawFace}</GroundContext.Provider>
+        : rawFace
 
     const inBentoFeatured = useBentoContext()?.isFeatured === true
     const surface = (
@@ -281,7 +286,11 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
                 </Card.Header>
             )}
             {surface}
-            {props.note === undefined ? null : <div className={surfaceNoteClassName} data-grammar-surface-note="true">{props.note}</div>}
+            {props.note === undefined ? null : (
+                <div className={surfaceNoteClassName} data-grammar-surface-note="true">
+                    {typeof props.note === "string" ? <Text role="caption" tone="muted">{props.note}</Text> : props.note}
+                </div>
+            )}
         </Card.Root>
     )
     return <SurfaceNesting host="card">{content}</SurfaceNesting>

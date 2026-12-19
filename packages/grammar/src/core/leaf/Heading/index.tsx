@@ -1,4 +1,7 @@
+"use client"
+
 import { Typography, cn, skeletonVariants } from "@heroui/react"
+import { usePaneHost } from "../../paneContext.js"
 
 export type HeadingLevel = 1 | 2 | 3 | 4
 export type HeadingScale = "standard" | "title" | "display"
@@ -38,12 +41,15 @@ export const Heading = ({
     scale = "standard",
     isLoading = false,
     isVisuallyHidden = false,
-}: HeadingProps) => (
+}: HeadingProps) => {
+    const inPaneHeader = usePaneHost() === "pane-header"
+    return (
     <Typography.Heading
         data-tier="leaf"
         data-component="Heading"
         data-level={level}
         data-scale={scale}
+        data-grammar-in-pane-header={inPaneHeader ? "" : undefined}
         data-loading={isLoading ? "true" : "false"}
         aria-hidden={isLoading || undefined}
         data-contract={
@@ -61,4 +67,5 @@ export const Heading = ({
     >
         {children}
     </Typography.Heading>
-)
+    )
+}

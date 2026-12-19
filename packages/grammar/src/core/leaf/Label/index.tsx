@@ -1,4 +1,7 @@
+"use client"
+
 import { createElement } from "react"
+import { useOnTintedGround } from "../../groundContext.js"
 import { SkeletonPlaceholder } from "../Skeleton/index.js"
 import { getLabelClassName, getLabelContract } from "./classNames.js"
 
@@ -24,6 +27,7 @@ export type LabelProps = {
 
 /** Names a bounded surface region without claiming document-outline heading rank. */
 export const Label = ({ id, children, depth = "top", as = "span", isLoading = false }: LabelProps) => {
+    const onGround = useOnTintedGround()
     const shared = {
         id,
         className: getLabelClassName(),
@@ -31,6 +35,7 @@ export const Label = ({ id, children, depth = "top", as = "span", isLoading = fa
         "data-component": "Label",
         "data-tier": "leaf",
         "data-grammar-label-depth": depth,
+        ...(onGround ? { "data-grammar-on-ground": "" } : {}),
         "data-contract": getLabelContract(depth),
     } as const
 

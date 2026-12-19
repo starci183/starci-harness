@@ -10,6 +10,7 @@ import { IconButton } from "../../leaf/IconButton/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { Text } from "../../leaf/Text/index.js"
 import { useIsLoading } from "../../regionScope.js"
+import { PaneHostContext } from "../../paneContext.js"
 import type { NoChildren } from "../../tier.js"
 import { TablerArrowLeft } from "../../leaf/Icon/tabler.js"
 
@@ -117,11 +118,17 @@ export const PaneHeader = ({ title, headingLevel = 2, description, mark, status,
             <div className="starci-core-pane-header-copy" data-contract="GAP-1">
                 <div className="starci-core-pane-header-title-line" data-contract="GAP-2">
                     <div className="starci-core-pane-header-title">
-                        <Heading level={headingLevel} isLoading={isLoading}>{title}</Heading>
+                        <PaneHostContext.Provider value="pane-header">
+                            <Heading level={headingLevel} isLoading={isLoading}>{title}</Heading>
+                        </PaneHostContext.Provider>
                     </div>
                     {status === undefined ? null : <span className="starci-core-pane-header-status" aria-hidden={isLoading || undefined}>{isLoading ? <SkeletonPlaceholder>{status}</SkeletonPlaceholder> : status}</span>}
                 </div>
-                {description === undefined ? null : <Text role="caption" isLoading={isLoading}>{description}</Text>}
+                {description === undefined ? null : (
+                    <PaneHostContext.Provider value="pane-header">
+                        <Text role="caption" isLoading={isLoading}>{description}</Text>
+                    </PaneHostContext.Provider>
+                )}
             </div>
             {actions === undefined && secondaryControls === null && openerButton === null && close === undefined ? null : (
                 <span className="starci-core-pane-header-actions" data-contract="GAP-2" aria-hidden={isLoading || undefined}>
