@@ -238,7 +238,8 @@ refused copy is the field's error.
 ### Select
 
 A select is a field whose control opens a list in a popover. It keeps the vendor's required trigger and popover;
-the popover portals into the root so it keeps the grammar; its options are list rows. One step, `md`.
+the popover portals into the root so it keeps the grammar; its options are list rows. Inside a `Section` filter row,
+`Select` reads `SectionFilterContext` and owns its single-line trigger wrapping in its own section. One step, `md`.
 
 ### Dialog
 
