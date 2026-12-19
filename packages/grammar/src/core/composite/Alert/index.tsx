@@ -122,7 +122,7 @@ const ALERT_BUILT_IN_TONES: readonly string[] = [...PRESENTATION_STATES, "accent
 
 /**
  * THE ALERT ACTION LOOK (0.55.1, owner 2026-11-23, "Chốt, làm luôn"): a button inside a banner takes the BANNER'S TONE. Its fill is one step stronger than
- * the banner's soft background (a film of the banner's ink over it, `--starci-core-alert-action`), its label is the banner's strong text colour (the tone's
+ * the banner's soft background (a film of the banner's ink over it, `--_alert-action`), its label is the banner's strong text colour (the tone's
  * soft foreground) at the button label weight (500), its shape Grammar's button pill. Never a white or neutral button on a tinted banner, never a solid
  * primary: `action`, `secondaryAction` and every one of `actions` are the `border` rank painted in that tint, so none is primary. An action with
  * `isDestructive` stays `danger`. The paint is the stylesheet's (`.starci-core-alert .starci-core-button`), so a Button an app places anywhere in a

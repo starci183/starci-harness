@@ -1437,12 +1437,12 @@ mustKeep:
     - id: DNA-COMMON-DOT-SIZE
       role: chip
       law: Every status dot, in every variant, is the one dot-size token square.
-      measure: { kind: box, select: '[data-slot="status-dot-mark"]', metric: [width, height], op: "=", value: { token: --starci-core-status-dot-size } }
+      measure: { kind: box, select: '[data-slot="status-dot-mark"]', metric: [width, height], op: "=", value: { token: --_status-dot-size } }
       owner: contract roles.chip
     - id: DNA-COMMON-DOT-FILLED
       role: chip
       law: A status dot is a solid disc in its tone, never a ring.
-      measure: { kind: style, select: '[data-slot="status-dot-mark"]', metric: background-color, op: "=", value: { token: --starci-core-status-dot-color } }
+      measure: { kind: style, select: '[data-slot="status-dot-mark"]', metric: background-color, op: "=", value: { token: --_status-dot-color } }
       owner: contract roles.chip
     - id: DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY
       role: chip
@@ -1457,7 +1457,7 @@ mustKeep:
     - id: DNA-COMMON-ECHO-LIGHT-STOP
       role: chip
       law: The echo ring is painted in the tone's light stop.
-      measure: { kind: style, select: '[data-slot="status-dot-mark"][data-echo="true"]', pseudo: "::after", metric: background-color, op: "=", value: { token: --starci-core-status-dot-light } }
+      measure: { kind: style, select: '[data-slot="status-dot-mark"][data-echo="true"]', pseudo: "::after", metric: background-color, op: "=", value: { token: --_status-dot-light } }
       owner: contract roles.chip
       followUp: "a sidebar status-dot mark paints no fill in the story (echo stop): fixture or CSS"
     - id: DNA-COMMON-ECHO-REDUCED-MOTION
@@ -2028,7 +2028,7 @@ mustKeep:
     - id: DNA-COMMON-GRID-TILE-FLOOR
       role: card
       law: "A cards Grid of size tile has a 9rem track floor (so two small cards stand side by side at 390); the default size keeps the 16rem floor."
-      measure: { kind: style, select: '[data-grammar-grid-kind="cards"][data-grammar-grid-size="tile"]', checks: [{ metric: --starci-core-grid-min, op: "=", value: 9rem }] }
+      measure: { kind: style, select: '[data-grammar-grid-kind="cards"][data-grammar-grid-size="tile"]', checks: [{ metric: --_grid-min, op: "=", value: 9rem }] }
       owner: contract roles.card
     - id: DNA-COMMON-TILE-BLEED-TOP
       role: card

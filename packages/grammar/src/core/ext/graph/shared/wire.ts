@@ -134,7 +134,7 @@ export const StepWire = ({ points, tone, run, toward, road, label, labelAt, arro
     const inset = arrow ? WIRE.width / 2 : 0
     const tip = { x: end.x - dir.x * inset, y: end.y - dir.y * inset }
     const line = [...points.slice(0, -1), tip].map((point) => [point.x, point.y] as const)
-    // Every wire is solid; only a road the run did not take is dashed. The stroke stays the stylesheet's (`--starci-graph-wire-stroke`): the line colour or the run's.
+    // Every wire is solid; only a road the run did not take is dashed. The stroke stays the stylesheet's (`--_graph-wire-stroke`): the line colour or the run's.
     const style = run === "untaken" ? { strokeDasharray: STEP_CARD_DASH } : undefined
     const words = label === undefined || label === "" ? null : label
     // A taken case's words follow the Heroicons check (a 12px path, never a typed character) inside the pill.

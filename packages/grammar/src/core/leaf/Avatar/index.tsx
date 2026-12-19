@@ -110,8 +110,8 @@ export const AvatarMarkPlate = ({ mark }: { readonly mark: AvatarMark }) => (
         data-grammar-avatar-fallback="true"
         data-grammar-avatar-mark={mark.color === undefined ? mark.tone ?? "solid" : "brand"}
         style={{
-            ...(mark.color === undefined ? {} : { "--starci-avatar-mark-plate": mark.color }),
-            ...(mark.ink === undefined ? {} : { "--starci-avatar-mark-ink": mark.ink }),
+            ...(mark.color === undefined ? {} : { "--_avatar-mark-plate": mark.color }),
+            ...(mark.ink === undefined ? {} : { "--_avatar-mark-ink": mark.ink }),
         } as CSSProperties}
     >
         <span className="starci-core-avatar-mark-icon" data-grammar-avatar-logo={mark.logo === undefined ? "generic" : "app"}>{markLogo(mark.logo)}</span>

@@ -257,6 +257,8 @@ A grammar file lists only the shapes it composes differently.
 
 ## Lint
 
+Component-private CSS custom properties use the `--_` prefix and are declared on each owning component's base root selector so ancestor inheritance cannot feed them; only the 16 hooks published in `src/common/theme-hooks.json` are optional app theme hooks (`npm run check:hooks`).
+
 `@starci/eslint-grammar-common` (`commonGrammarConfig`) holds every Grammar API check: renderer use, anatomy, composition, spacing, size, states, Fragment, and the vendor and
 grammar boundaries. They judge what Common owns, so they hold in every grammar and no grammar can turn one off or weaken it: a grammar changes paint inside its scope and nothing else.
 `@starci/eslint-grammar-core` and `@starci/eslint-grammar-offset-pop` extend it by selecting their family, and add a rule only for a decision that is that grammar's own paint

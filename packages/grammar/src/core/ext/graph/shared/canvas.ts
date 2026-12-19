@@ -409,7 +409,7 @@ const Canvas = (props: CanvasInput): ReactElement => {
                     colorMode: scheme,
                     ...(props.ariaLabelConfig === undefined ? {} : { ariaLabelConfig: props.ariaLabelConfig }),
                 },
-                h(Background, { gap: 22, size: 1.4, color: "var(--starci-graph-grid)" }),
+                h(Background, { gap: 22, size: 1.4, color: "var(--_graph-grid)" }),
                 interactive ? h(FocusStep, { id: props.focusId, fit: openFit }) : props.floorZoom === undefined ? null : h(StillFloor, { id: props.focusId, floor: props.floorZoom }),
                 props.portOf === undefined || !arranged ? null : h(PortProbe, { sizes, portOf: props.portOf, onMeasured: (ports: MeasuredPorts) => { setMeasuredPorts((current) => (current?.base === base && current.ports === ports ? current : { base, ports })) } }),
                 controls,

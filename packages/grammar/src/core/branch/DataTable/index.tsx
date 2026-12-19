@@ -279,7 +279,7 @@ const widthAttrs = (width: DataTableColumnWidth | undefined, column: { readonly 
     ...(truncates(width, column) ? { "data-grammar-table-truncate": "true" } : {}),
     ...(column.isMultiline === true ? { "data-grammar-table-multiline": "true" } : {}),
     ...(typeof width === "number" || column.minWidth !== undefined
-        ? { style: { ...(typeof width === "number" ? { "--starci-core-col-width": `${width}px` } : {}), ...(column.minWidth === undefined ? {} : { "--starci-core-col-min": `${column.minWidth}px` }) } as CSSProperties }
+        ? { style: { ...(typeof width === "number" ? { "--starci-core-col-width": `${width}px` } : {}), ...(column.minWidth === undefined ? {} : { "--_col-min": `${column.minWidth}px` }) } as CSSProperties }
         : {}),
 })
 

@@ -6,31 +6,31 @@
      * they touch. A lone member (or a group photo) is the whole square.
      */
     .starci-core-avatar-cluster {
-        --starci-cluster-size: var(--grammar-avatar-md-size);
-        --starci-cluster-member: calc(var(--starci-cluster-size) * 0.52);
-        --starci-avatar-letters-size: calc(var(--starci-cluster-member) * var(--grammar-avatar-initials-ratio));
-        --starci-avatar-mark-size: calc(var(--starci-cluster-member) * var(--grammar-avatar-mark-ratio));
+        --_cluster-size: var(--grammar-avatar-md-size);
+        --_cluster-member: calc(var(--_cluster-size) * 0.52);
+        --_avatar-letters-size: calc(var(--_cluster-member) * var(--grammar-avatar-initials-ratio));
+        --_avatar-mark-size: calc(var(--_cluster-member) * var(--grammar-avatar-mark-ratio));
         position: relative;
         display: inline-block;
         flex: none;
-        inline-size: var(--starci-cluster-size);
-        block-size: var(--starci-cluster-size);
+        inline-size: var(--_cluster-size);
+        block-size: var(--_cluster-size);
     }
 
     .starci-core-avatar-cluster[data-grammar-avatar-size="sm"] {
-        --starci-cluster-size: var(--grammar-avatar-sm-size);
+        --_cluster-size: var(--grammar-avatar-sm-size);
     }
 
     /* The cell holds the whole group's headcount, larger than letters would be: half of the member circle. */
     .starci-core-avatar-cluster .starci-core-avatar-group-count {
-        --starci-avatar-letters-size: calc(var(--starci-cluster-member) * 0.5);
+        --_avatar-letters-size: calc(var(--_cluster-member) * 0.5);
     }
 
     .starci-core-avatar-group-count[data-grammar-cluster-slot] {
         position: absolute;
         box-sizing: border-box;
-        inline-size: var(--starci-cluster-member) !important;
-        block-size: var(--starci-cluster-member) !important;
+        inline-size: var(--_cluster-member) !important;
+        block-size: var(--_cluster-member) !important;
         min-inline-size: 0;
         min-block-size: 0;
         aspect-ratio: 1 / 1;
@@ -50,7 +50,7 @@
     .starci-core-avatar-cluster > [data-grammar-cluster-slot="bottom-end"] { inset-block-end: 0; inset-inline-end: 0; }
     .starci-core-avatar-cluster > [data-grammar-cluster-slot="bottom-centre"] {
         inset-block-end: 0;
-        inset-inline-start: calc((var(--starci-cluster-size) - var(--starci-cluster-member)) / 2);
+        inset-inline-start: calc((var(--_cluster-size) - var(--_cluster-member)) / 2);
     }
 
     /*

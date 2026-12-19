@@ -6,7 +6,7 @@
      * the answer's context, never as a second message.
      */
     .starci-core-reply-strip {
-        --starci-core-reply-strip-edge: var(--muted);
+        --_reply-strip-edge: var(--muted);
 
         display: flex;
         box-sizing: border-box;
@@ -18,7 +18,7 @@
         padding-block: var(--grammar-identity-gap);
         padding-inline: var(--grammar-inline-gap);
         border: 0;
-        border-inline-start: var(--grammar-reply-edge) solid var(--starci-core-reply-strip-edge);
+        border-inline-start: var(--grammar-reply-edge) solid var(--_reply-strip-edge);
         border-radius: var(--grammar-radius-item);
         background: var(--surface-secondary);
         color: var(--foreground);
@@ -29,7 +29,7 @@
         text-align: start;
     }
 
-    .starci-core-reply-strip[data-tone="slot"] { --starci-core-reply-strip-edge: var(--grammar-tone-slot-ink); }
+    .starci-core-reply-strip[data-tone="slot"] { --_reply-strip-edge: var(--grammar-tone-slot-ink); }
 
     button.starci-core-reply-strip { cursor: pointer; }
     button.starci-core-reply-strip:hover { background: color-mix(in oklab, var(--surface-secondary), var(--foreground) 6%); }
@@ -43,7 +43,7 @@
         flex: none;
         inline-size: 1em;
         block-size: 1em;
-        color: var(--starci-core-reply-strip-edge);
+        color: var(--_reply-strip-edge);
     }
 
     .starci-core-reply-strip-author {
@@ -66,7 +66,7 @@
 
     /* On the brand face of an outgoing bubble (`OutgoingBubbleContext`) the strip owns its on-accent look. */
     .starci-core-reply-strip[data-grammar-on-accent] {
-        --starci-core-reply-strip-edge: currentcolor;
+        --_reply-strip-edge: currentcolor;
 
         background: color-mix(in oklab, var(--accent-foreground) 16%, transparent);
         color: inherit;

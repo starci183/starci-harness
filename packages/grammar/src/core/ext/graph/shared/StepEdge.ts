@@ -15,7 +15,7 @@ const DOT = 4
 const ARROW = 10
 /**
  * The arrowhead is an open V (owner 2026-11-27: "M1 1 L11 6 L1 11", no fill, the line's colour and width, round corners), its point at the route's end on the
- * target's border; the stylesheet moves it back by half its stroke (`--starci-graph-edge-width`) so the drawn point touches the border. The line runs on
+ * target's border; the stylesheet moves it back by half its stroke (`--_graph-edge-width`) so the drawn point touches the border. The line runs on
  * into the V and stops that far short of the border too.
  */
 const ARROW_INSET = 0.75

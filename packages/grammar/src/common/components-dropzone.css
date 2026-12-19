@@ -5,7 +5,7 @@
      * soft surface. Its box keeps one minimum height in every state (and as its Skeleton), so the list under it never moves.
      */
     .starci-core-dropzone {
-        --starci-core-dropzone-height: 11rem;
+        --_dropzone-height: 11rem;
         display: flex;
         min-width: 0;
         flex-direction: column;
@@ -15,7 +15,7 @@
     .starci-core-dropzone-zone {
         display: flex;
         min-width: 0;
-        min-height: var(--starci-core-dropzone-height);
+        min-height: var(--_dropzone-height);
         flex-direction: column;
         align-items: center;
         justify-content: center;

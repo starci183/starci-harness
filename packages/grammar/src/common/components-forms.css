@@ -701,8 +701,10 @@
      * QUIET: the radio's dot and the label's weight say which; no fill, no coloured or thicker edge (DNA-COMMON-RADIO-ROW-SELECTED-QUIET). Keyboard
      * focus draws the field ring inside the row. A selected option's reveal stands under its description, on the label's edge, filling the row.
      */
+    [data-component="RadioGroup"] { --_choice-indent: calc(1rem + var(--grammar-inline-gap)); }
+
     [data-grammar-radio-appearance="rows"] {
-        --starci-core-choice-indent: calc(1rem + var(--grammar-inline-gap));
+        --_choice-indent: calc(1rem + var(--grammar-inline-gap));
         inline-size: 100%;
     }
 
@@ -775,7 +777,7 @@
     }
 
     [data-grammar-radio-appearance="rows"] .starci-core-radio > [data-slot="description"] {
-        padding-inline-start: var(--starci-core-choice-indent);
+        padding-inline-start: var(--_choice-indent);
         color: var(--muted);
         font-size: var(--grammar-text-xs);
         line-height: var(--grammar-leading-xs);
@@ -788,7 +790,7 @@
         min-inline-size: 0;
         flex-direction: column;
         gap: var(--grammar-row-gap);
-        padding-inline-start: var(--starci-core-choice-indent, 0);
+        padding-inline-start: var(--_choice-indent, 0);
         cursor: auto;
     }
 
@@ -814,10 +816,17 @@
      * against the vendor `.switch--*` size rules. The on position is a margin (as HeroUI's own thumb), the percentage resolving against
      * the track: 100% - thumb - inset.
      */
+    [data-component="Switch"] {
+        --_switch-height: var(--grammar-switch-compact-height);
+        --_switch-width: var(--grammar-switch-compact-width);
+        --_switch-thumb: var(--grammar-switch-compact-thumb);
+        --_switch-inset: var(--grammar-switch-compact-inset);
+    }
+
     [data-component="Switch"][data-grammar-switch-size="control"] {
-        --grammar-switch-height: var(--starci-core-control-min-size);
-        --grammar-switch-width: 4.5rem;
-        --grammar-switch-thumb: calc(var(--grammar-switch-height) - 0.5rem);
+        --_switch-height: var(--starci-core-control-min-size);
+        --_switch-width: 4.5rem;
+        --_switch-thumb: calc(var(--_switch-height) - 0.5rem);
     }
 
     /*
@@ -826,29 +835,29 @@
      * (0.875rem) inset 2px (0.125rem) on every side. No thumb glyph is drawn at this size. The on position is the same margin rule as the toggle's.
      */
     [data-component="Switch"][data-grammar-switch-kind="compact"] {
-        --grammar-switch-height: var(--grammar-switch-compact-height);
-        --grammar-switch-width: var(--grammar-switch-compact-width);
-        --grammar-switch-thumb: var(--grammar-switch-compact-thumb);
-        --grammar-switch-inset: var(--grammar-switch-compact-inset);
+        --_switch-height: var(--grammar-switch-compact-height);
+        --_switch-width: var(--grammar-switch-compact-width);
+        --_switch-thumb: var(--grammar-switch-compact-thumb);
+        --_switch-inset: var(--grammar-switch-compact-inset);
         /* The compact track is a mark; the switch it stands in is still pressed on the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE, 0.64.49). */
         min-block-size: var(--starci-core-control-min-size);
         align-items: center;
     }
 
     [data-component="Switch"][data-grammar-switch-kind="compact"] [data-grammar-switch-track] {
-        inline-size: var(--grammar-switch-width) !important;
-        block-size: var(--grammar-switch-height) !important;
+        inline-size: var(--_switch-width) !important;
+        block-size: var(--_switch-height) !important;
     }
 
     [data-component="Switch"][data-grammar-switch-kind="compact"] [data-grammar-switch-thumb] {
-        inline-size: var(--grammar-switch-thumb) !important;
-        block-size: var(--grammar-switch-thumb) !important;
+        inline-size: var(--_switch-thumb) !important;
+        block-size: var(--_switch-thumb) !important;
         flex-shrink: 0;
-        margin-inline-start: var(--grammar-switch-inset) !important;
+        margin-inline-start: var(--_switch-inset) !important;
     }
 
     [data-component="Switch"][data-grammar-switch-kind="compact"][data-selected="true"] [data-grammar-switch-thumb] {
-        margin-inline-start: calc(var(--grammar-switch-width) - var(--grammar-switch-thumb) - var(--grammar-switch-inset)) !important;
+        margin-inline-start: calc(var(--_switch-width) - var(--_switch-thumb) - var(--_switch-inset)) !important;
     }
 
     /*
@@ -880,13 +889,13 @@
     }
 
     [data-component="Switch"][data-grammar-switch-size="control"] [data-grammar-switch-track] {
-        inline-size: var(--grammar-switch-width) !important;
-        block-size: var(--grammar-switch-height) !important;
+        inline-size: var(--_switch-width) !important;
+        block-size: var(--_switch-height) !important;
     }
 
     [data-component="Switch"][data-grammar-switch-size="control"] [data-grammar-switch-thumb] {
-        inline-size: var(--grammar-switch-thumb) !important;
-        block-size: var(--grammar-switch-thumb) !important;
+        inline-size: var(--_switch-thumb) !important;
+        block-size: var(--_switch-thumb) !important;
         flex-shrink: 0;
         /* Off: one identity step in from the start edge; on: the same step in from the end edge. The vendor margin is computed for its own size. */
         margin-inline-start: var(--grammar-identity-gap) !important;
@@ -921,7 +930,7 @@
     }
 
     [data-component="Switch"][data-grammar-switch-size="control"][data-selected="true"] [data-grammar-switch-thumb] {
-        margin-inline-start: calc(var(--grammar-switch-width) - var(--grammar-switch-thumb) - var(--grammar-identity-gap)) !important;
+        margin-inline-start: calc(var(--_switch-width) - var(--_switch-thumb) - var(--grammar-identity-gap)) !important;
     }
 
     [data-component="Switch"][data-selected="true"] [data-grammar-switch-thumb] {

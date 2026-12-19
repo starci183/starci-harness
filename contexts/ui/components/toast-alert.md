@@ -50,7 +50,7 @@ FEEDBACK-1..3, ACCENT-5, STATE-8. Proof: TRUTH-3, UX-4, UX-6, TASTE-5.
 
 ## Buttons in a banner
 A button inside a tinted `Alert` (info, warning, danger, success, and the accent, neutral or an app's own pair alike)
-takes the banner's tone. Its fill is one step stronger than the banner's soft background (`--starci-core-alert-action`: a film of the banner's ink,
+takes the banner's tone. Its fill is one step stronger than the banner's soft background (`--_alert-action`: a film of the banner's ink,
 `--<tone>-soft-foreground`, at 10% over the soft box; 16% on hover and press), its label is that ink, the tone's strong text colour, at the button label
 weight 500 (the label.item role), and its shape is Grammar's button pill (`--grammar-radius-pill`). Tokens only, so the light and dark pairs both hold. Never a white or
 neutral outline on the tint, never a solid primary.
