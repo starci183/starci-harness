@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.65.0 - 2026-12-18
+## 0.64.95 - 2026-12-18
 
 - Eliminated the remaining 8 unassigned `component-owns-look` overrides (`Sidebar`->`ListRow`, `ListRow`->`Skeleton`, `Section`->`Select`) via React contexts (A11-06).
 
