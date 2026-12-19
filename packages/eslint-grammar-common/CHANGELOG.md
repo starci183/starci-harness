@@ -9,6 +9,9 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.9 - 2026-12-19
 
 - Retargeted `R339` from retired `Mascot` (`starci-grammar/mascot-asset-slot-required`) to `Illustration` (`starci-grammar/illustration-asset-slot-required`, `FE_ILLUSTRATION_ASSET_SLOT_MISSING`), and removed retired `AvatarButton`, `DisclosureList`, and `MarkdownArticle` references from `app-shell`, `avatar-row-uses-group`, `rows-in-card`, `card-content`, `card-is-object`, and `text-rules` (Q07 / `#29`).
+## 0.65.0 - 2026-12-18
+
+- Promoted all four `COUNTING` cohort rules (`starci-grammar/no-raw-type-size`, `starci-grammar/no-raw-spacing-style`, `starci-grammar/link-placement`, `starci-grammar/one-control-size`) from `warn` to `error` (blocking) and emptied `COUNTING`.
 
 ## 0.64.8 - 2026-12-18
 
@@ -30,9 +33,6 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.4 - 2026-12-18
 
 - Added `starci-grammar/no-component-reach` at error level (including inside `Fragment` bodies): flags Tailwind arbitrary descendant selectors (`[&_svg]`, `[&_*]`, `[&>*]`, `[&_[data-...]]`) and size/scale/position/stacking utilities (`size-*`, `w-*`, `h-*`, `aspect-*`, `scale-*`, `z-*`, `absolute`, `fixed`) reaching into or resizing Grammar components.
-## 0.65.0 - 2026-12-18
-
-- Promoted all four `COUNTING` cohort rules (`starci-grammar/no-raw-type-size`, `starci-grammar/no-raw-spacing-style`, `starci-grammar/link-placement`, `starci-grammar/one-control-size`) from `warn` to `error` (blocking) and emptied `COUNTING`.
 
 ## 0.64.3 - 2026-12-18
 
