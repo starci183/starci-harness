@@ -21,6 +21,9 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.65.0 - 2026-12-19
 
 - Added 10 dedicated self-stories for Batch 2 DNA-bearing components (`A18-STORY-03`).
+## 0.65.0 - 2026-12-19
+
+- Added 11 dedicated self-stories with loading coverage for Batch 4 DNA-bearing components (`Tooltip`, `WorkspaceShell`, `Link`, `DropdownMenu`, `FileTree`, `NoteTabs`, `Ribbon`, `SidePanel`, `StatusBar`, `VaultFrame`, `ColorPicker`) (`A18-STORY-05`).
 
 ## 0.64.104 - 2026-12-18
 
