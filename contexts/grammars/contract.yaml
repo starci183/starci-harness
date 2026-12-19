@@ -380,9 +380,9 @@ roles:
 
   - id: alert
     ui: ui/components/toast-alert.md
-    renderers: [Alert, Toaster, toastQueue, ToastStack, stackToast]
+    renderers: [Alert, Toaster, toastQueue]
     vendorParity: [alert, spinner]
-    slots: [title, description, leading, action, secondaryAction, actions, form, dismissLabel]
+    slots: [title, description, meta, leading, action, secondaryAction, actions, form, dismissLabel]
     variants:
       tone: { values: "PresentationState | accent | CustomTone", chosenBy: "app from a settled fact; accent is brand-only (welcome, context strip, editorial callout) and never replaces meaning tones" }
       kind: { values: [notice, callout], chosenBy: "app from the fact: notice (default) is a live status announcement; callout is a static contextual or editorial note (role=note, no default status glyph unless leading is passed)", default: notice }
@@ -390,7 +390,7 @@ roles:
     sizes: none
     states: [persistent (action or negative), timed, paused on hover or focus, callout (static note), isLoading]
     grammarMayChange: [tone paint, toast spacing]
-    dna: [DNA-COMMON-ONE-TOASTER, DNA-COMMON-TOASTER-LIVE, DNA-COMMON-ONE-TOASTSTACK, DNA-COMMON-TOASTSTACK-IN-ROOT, DNA-COMMON-TOASTSTACK-TYPE, DNA-COMMON-ALERT-TONE-PAIR-INFORMATIVE, DNA-COMMON-TOAST-TONE-INFORMATIVE, DNA-COMMON-ALERT-TONE-PAIR-SUCCESS, DNA-COMMON-ALERT-TONE-PAIR-WARNING, DNA-COMMON-ALERT-TONE-PAIR-DANGER, DNA-COMMON-ALERT-TONE-PAIR-DEFAULT, DNA-COMMON-ALERT-TONE-PAIR-ACCENT, DNA-COMMON-RETRY-ONE-LOOK]
+    dna: [DNA-COMMON-ONE-TOASTER, DNA-COMMON-TOASTER-LIVE, DNA-COMMON-TOAST-TYPE, DNA-COMMON-ALERT-TONE-PAIR-INFORMATIVE, DNA-COMMON-TOAST-TONE-INFORMATIVE, DNA-COMMON-ALERT-TONE-PAIR-SUCCESS, DNA-COMMON-ALERT-TONE-PAIR-WARNING, DNA-COMMON-ALERT-TONE-PAIR-DANGER, DNA-COMMON-ALERT-TONE-PAIR-DEFAULT, DNA-COMMON-ALERT-TONE-PAIR-ACCENT, DNA-COMMON-RETRY-ONE-LOOK]
 
   - id: empty-state
     ui: ui/components/empty-state.md
@@ -1147,7 +1147,7 @@ mustKeep:
       owner: "@starci/grammar src/common/spacing.ts; ui/presentation.md (Space)"
     - id: DNA-COMMON-ONE-TOASTER
       role: alert
-      law: A document holds at most one Toaster, inside the grammar root; a toast queue is drawn by one region, so further Toasters and a ToastStack on the same queue render nothing.
+      law: A document holds at most one Toaster, inside the grammar root; a toast queue is drawn by one region, so further Toasters on the same queue render nothing.
       measure: { kind: count, select: 'document [data-component="Toaster"]', op: "<=", value: 1 }
       owner: grammars/common.md#one-root
     - id: DNA-COMMON-TOASTER-LIVE
@@ -1161,19 +1161,9 @@ mustKeep:
           - { select: '[data-grammar-toaster-live="polite"][aria-live="polite"]', value: 1 }
           - { select: '[data-grammar-toaster-live="assertive"][aria-live="assertive"]', value: 1 }
       owner: grammars/common.md#one-root
-    - id: DNA-COMMON-ONE-TOASTSTACK
+    - id: DNA-COMMON-TOAST-TYPE
       role: alert
-      law: A document holds at most one ToastStack, inside the grammar root; stackToast writes the shared toastQueue, drawn by the ToastStack or, when one is mounted, the Toaster.
-      measure: { kind: count, select: 'document [data-component="ToastStack"]', op: "<=", value: 1 }
-      owner: grammars/common.md#one-root
-    - id: DNA-COMMON-TOASTSTACK-IN-ROOT
-      role: alert
-      law: A ToastStack renders inside the grammar root, like every overlay.
-      measure: { kind: count, select: 'document [data-component="ToastStack"]:not(.grammar-common-root[data-grammar-family] *)', op: "=", value: 0 }
-      owner: grammars/common.md#one-root
-    - id: DNA-COMMON-TOASTSTACK-TYPE
-      role: alert
-      law: "A toast's title is one line at 14 / 500 and its description at most one line at 14 / 400, cut with an ellipsis, in every kind and whichever region draws it."
+      law: "A toast's title is one line at 14 / 500 and its description at most one line at 14 / 400, cut with an ellipsis, in every kind."
       measure: { kind: style, select: '[data-component="Toast"] .starci-core-toast-title', checks: [{ metric: font-size, op: "=", value: { token: --grammar-text-md } }, { metric: font-weight, op: "=", value: 500 }] }
       owner: ui/components/toast-alert.md
     - id: DNA-COMMON-OVERLAY-IN-ROOT
@@ -2790,7 +2780,7 @@ mustKeep:
       law: Pink is a fill and a ring, never a text colour.
       measure: { kind: count, select: '*:not(:empty)', where: { metric: color, op: "=", value: { token: --accent } }, op: "=", value: 0 }
       owner: O-2
-      followUp: "ProgressCircle, calendar date states and the run flow draw pink as text"
+      followUp: "calendar date states and the run flow draw pink as text"
     - id: DNA-OFFSET-POP-STEPPER-MARKER-CURRENT
       role: list
       law: "In Offset Pop the current step of the markers form is a pink disc with an ink outline and an ink number (the decision is pink, the label on pink is ink: O-2, grammars/offset-pop.md); a stepper inside a loading region draws geometry and is not measured."

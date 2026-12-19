@@ -167,13 +167,8 @@
     }
 
     /* ---------------------------------------------------------------- loading and measurement */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Spinner"][data-tone="accent"],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="ProgressCircle"] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Spinner"][data-tone="accent"] {
         color: var(--accent);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="ProgressCircle"] [data-slot="progress-circle-track-circle"] {
-        stroke: color-mix(in srgb, var(--foreground) 18%, transparent);
     }
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Skeleton"][data-shape],
@@ -210,7 +205,7 @@
     }
 
     /* The segmented track is Common's 0.25rem line: too thin for the ink outline, so the empty
-       segments take the ink at 18% (the ProgressCircle track's mix) instead. */
+       segments take the ink at 18% instead. */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bar-segment {
         background: color-mix(in srgb, var(--foreground) 18%, transparent);
     }

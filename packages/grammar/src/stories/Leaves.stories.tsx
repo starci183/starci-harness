@@ -685,16 +685,16 @@ export const Meter: Story = {
   ),
 };
 
-export const ProgressCircle: Story = {
+export const ProgressIndeterminate: Story = {
   render: () => (
     <Matrix>
       <State label="Determinate">
-        <G.ProgressCircle label="Task" value={25} size="sm" />
-        <G.ProgressCircle label="Task" value={60} size="md" />
-        <G.ProgressCircle label="Task" value={100} size="lg" />
+        <G.Progress label="Task" value={25} />
+        <G.Progress label="Task" value={60} />
+        <G.Progress label="Task" value={100} />
       </State>
       <State label="Indeterminate (pending)">
-        <G.ProgressCircle label="Loading" isIndeterminate />
+        <G.Progress label="Loading" isIndeterminate />
       </State>
     </Matrix>
   ),
