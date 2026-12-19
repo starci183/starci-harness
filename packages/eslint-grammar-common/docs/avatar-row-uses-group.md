@@ -8,7 +8,7 @@ Every rule below is an error in `commonGrammarConfig`; none can be switched off 
 
 ## `starci-grammar/avatar-row-uses-group`
 
-In product source, a Grammar `Avatar` with no Grammar `AvatarGroup` among its JSX ancestors in the same file that either shares its parent with another Grammar `Avatar` (message `siblings`; fragments, conditions and `&&` are looked through; reported on each one after the first) or is returned from a `.map()` callback (message `mapped`). An element passed as a JSX attribute value, a single `Avatar`, an `AvatarButton`, and Grammar's own `AvatarGroup` (not product source) are left alone.
+In product source, a Grammar `Avatar` with no Grammar `AvatarGroup` among its JSX ancestors in the same file that either shares its parent with another Grammar `Avatar` (message `siblings`; fragments, conditions and `&&` are looked through; reported on each one after the first) or is returned from a `.map()` callback (message `mapped`). An element passed as a JSX attribute value, a single `Avatar`, and Grammar's own `AvatarGroup` (not product source) are left alone.
 
 **Invalid**
 

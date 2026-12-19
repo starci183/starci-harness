@@ -22,7 +22,7 @@ import { rules as iconRules } from "./icon.ts"
 import { rules as layoutTwoAxisRules } from "./layout-two-axis.ts"
 import { rules as linkLookRules } from "./link-look.ts"
 import { rules as linkPlacementRules } from "./link-placement.ts"
-import { rules as mascotRules } from "./mascot.ts"
+import { rules as illustrationAssetSlotRules } from "./illustration-asset-slot.ts"
 import { rules as mediaRules } from "./media.ts"
 import { rules as menuEntriesRules } from "./menu-entries.ts"
 import { rules as noHandBuiltLookalikeRules } from "./no-hand-built-lookalike.ts"
@@ -97,7 +97,7 @@ const DECLARED: readonly { readonly law: string; readonly rules: Readonly<Record
   { law: "layout-two-axis", rules: layoutTwoAxisRules },
   { law: "link-look", rules: linkLookRules },
   { law: "link-placement", rules: linkPlacementRules },
-  { law: "mascot", rules: mascotRules },
+  { law: "illustration-asset-slot", rules: illustrationAssetSlotRules },
   { law: "media", rules: mediaRules },
   { law: "menu-entries", rules: menuEntriesRules },
   { law: "no-hand-built-lookalike", rules: noHandBuiltLookalikeRules },

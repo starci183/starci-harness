@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.34 - 2026-12-19
+
+- Retargeted `R339` from retired `Mascot` (`FE_MASCOT_ASSET_SLOT_MISSING`) to `Illustration` (`FE_ILLUSTRATION_ASSET_SLOT_MISSING`, `illustration-asset-slot-required`) and synced `R338` to reference `Illustration` and framed `Image` (Q07 / `#29`).
+
 ## 6.18.33 - 2026-12-19
 
 - Pins raised in h-batch-26: @starci/grammar 0.64.104 (canon-pins.yaml), @starci/stylelint-canon 2.10.2 (canon-pins.yaml).

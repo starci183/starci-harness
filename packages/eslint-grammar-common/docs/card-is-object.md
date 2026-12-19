@@ -15,10 +15,10 @@ A Grammar `SurfaceCard` of the body kind (no `kind`, or `kind="body"`) whose ONL
 | `DataTable` | `<Section title ...><DataTable .../></Section>` |
 | `Section` of any kind | the `Section` alone, no card around it |
 | `DescriptionList` | `<Section title ...><DescriptionList isDivided items={...} /></Section>` |
-| `DisclosureList`, `Accordion` | `<Section title ...><DisclosureList items={...} /></Section>` |
+| `Accordion` | `<Section title ...><Accordion items={...} /></Section>` |
 | `Form`, `Fieldset`, `Input`, `Textarea`, `Select`, `ComboBox`, `SearchField`, `NumberField`, `RadioGroup`, `CheckboxGroup` | `<Section title ...><Form .../></Section>` |
 | `EmptyNotice` | the `EmptyNotice` on its own |
-| `Markdown`, `MarkdownArticle` | `<Section title ...><Markdown .../></Section>` |
+| `Markdown` | `<Section title ...><Markdown .../></Section>` |
 | `BarChart`, `LineChart`, `Sparkline`, `ProportionBar`, `MermaidDiagram` | `<Section title ...><BarChart .../></Section>` |
 
 Not flagged: a card with `measure="formCompact"` (the sign-in form with no page around it), on the public site a card whose one content is a `Form` that sends (case-2 below), a `kind="tile"` card, a body card with more than one content (an object's name or facts beside a control is an object), a card with a JSX spread, a `kind` that is not a literal, a non-Grammar `SurfaceCard`, and non-product source. `Meter`, `Progress`, `Timeline` and `ListBox` are not in the table. There is no autofix: the card's `label` becomes the `Section` title, which the author reads.

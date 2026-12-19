@@ -32,7 +32,13 @@ export const MOVED: Readonly<Record<string, Level>> = Object.freeze({
 export const ADDED: Readonly<Record<string, Level>> = Object.freeze({
   "starci-grammar/no-component-reach": 2,
   "starci-grammar/fragment-reason-form": 2,
+  "starci-grammar/illustration-asset-slot-required": 2,
 })
+
+/** Rules retired or renamed after the split (dropped from the before-split baseline). */
+export const REMOVED: ReadonlySet<string> = new Set([
+  "starci-grammar/mascot-asset-slot-required",
+])
 
 export const baseline: Baseline = JSON.parse(readFileSync(new URL("effective-config-before-split.json", import.meta.url), "utf8"))
 
@@ -75,6 +81,6 @@ export const expectedAfterSplit = (key: string, file: string): Readonly<Record<s
   const before = Object.fromEntries((baseline.ruleSets[name] ?? []).map((entry): [string, Level] => {
     const cut = entry.lastIndexOf(":")
     return [entry.slice(0, cut), Number(entry.slice(cut + 1)) as Level]
-  }))
+  }).filter(([id]) => !REMOVED.has(id)))
   return { ...before, ...MOVED, ...ADDED }
 }
