@@ -13,7 +13,7 @@ import type { Context, Node } from "./lib/types.ts"
  * (b) is returned from a `.map()` callback, and that has no Grammar `AvatarGroup` among its JSX ancestors in the same file. An element passed as a JSX attribute value is judged
  * where the receiver draws it.
  *
- * WHAT IT LEAVES ALONE. A single `Avatar`, an `AvatarButton`, an `Avatar` inside an `AvatarGroup`, and non-product source; Grammar's own `AvatarGroup` is not product source.
+ * WHAT IT LEAVES ALONE. A single `Avatar`, an `Avatar` passed as a JSX attribute value, an `Avatar` inside an `AvatarGroup`, and non-product source; Grammar's own `AvatarGroup` is not product source.
  */
 
 const AVATAR = "Avatar"

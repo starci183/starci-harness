@@ -4,19 +4,19 @@ import { isProductSource } from "./shared/scope.ts"
 import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Node } from "./lib/types.ts"
 /**
- * The mascot law (HFS R339 `FE_MASCOT_ASSET_SLOT_MISSING`): every `Mascot` stays tied to the asset workflow's request.
+ * The illustration asset-slot law (HFS R339 `FE_ILLUSTRATION_ASSET_SLOT_MISSING`): every `Illustration` stays tied to the asset workflow's request.
  *
- * WHAT IT READS. `assetSlot` on every `Mascot` element (`Mascot` or `<ns>.Mascot`); a spread attribute may carry it, so an
+ * WHAT IT READS. `assetSlot` on every `Illustration` element (`Illustration` or `<ns>.Illustration`); a spread attribute may carry it, so an
  * element with a spread is not judged.
  *
  * WHERE IT APPLIES. Product source (`isProductSource`: the route, feature, component, hook, foundation, module and transport
  * tiers and the workspace packages). A script or a file no slot owns is not judged.
  */
 
-/** The components that render generated art: the element itself, or an ancestor that frames it. */
-const RENDERER = "Mascot"
+/** The component that renders decorative or generated character art. */
+const RENDERER = "Illustration"
 
-/** The element name of a JSX name: `Mascot`, or `G.Mascot` as `Mascot`. */
+/** The element name of a JSX name: `Illustration`, or `G.Illustration` as `Illustration`. */
 const nameOf = (name: TSESTree.JSXTagNameExpression): string | null => {
   if (name.type === "JSXIdentifier") return name.name
   if (name.type === "JSXMemberExpression") return name.property.name
@@ -62,15 +62,15 @@ const namesNothing = (attribute: TSESTree.JSXAttribute): boolean => {
   return false
 }
 
-/** Every `Mascot` names the asset slot its art was requested under. */
-export const mascotAssetSlotRequired: Rule.RuleModule = defineRule({
+/** Every `Illustration` names the asset slot its art was requested under. */
+export const illustrationAssetSlotRequired: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "R339: every Grammar Mascot names its asset slot (assetSlot), tying the rendered art to the asset workflow's request." },
+    docs: { description: "R339: every Grammar Illustration names its asset slot (assetSlot), tying the rendered art to the asset workflow's request." },
     schema: [],
     messages: {
       missing:
-        "This `Mascot` names no `assetSlot`: nothing ties the art it draws to the asset workflow's request, so a drawing, a test or an audit cannot tell which slot it fills. Pass `assetSlot` (and `assetSha256` once the file is delivered).",
+        "This `Illustration` names no `assetSlot`: nothing ties the art it draws to the asset workflow's request, so a drawing, a test or an audit cannot tell which slot it fills. Pass `assetSlot` (and `assetSha256` once the file is delivered).",
     },
   },
   create(context) {
@@ -88,10 +88,10 @@ export const mascotAssetSlotRequired: Rule.RuleModule = defineRule({
 
 /** The rules this law contributes to the plugin. */
 export const rules: Record<string, Rule.RuleModule> = {
-  "mascot-asset-slot-required": mascotAssetSlotRequired,
+  "illustration-asset-slot-required": illustrationAssetSlotRequired,
 }
 
-defineFamilyRules({ "mascot-asset-slot-required": mascotAssetSlotRequired }, "knowledge/hfs/rules.yaml#R339")
+defineFamilyRules({ "illustration-asset-slot-required": illustrationAssetSlotRequired }, "knowledge/hfs/rules.yaml#R339")
 
 /** Every rule of this law is an error. */
 export const recommended: Record<string, "error"> = Object.fromEntries(Object.keys(rules).map((name): [string, "error"] => [`starci-grammar/${name}`, "error"]))

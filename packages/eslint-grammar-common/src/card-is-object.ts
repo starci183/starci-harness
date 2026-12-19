@@ -12,10 +12,10 @@ import type { Context, Node } from "./lib/types.ts"
  * WHAT IT READS. In product source, a Grammar `SurfaceCard` of the body kind (no `kind`, or `kind="body"`) whose ONLY content is one of:
  *   - a table: `DataTable`
  *   - a section: `Section` of any kind (a list, a region or a figures ribbon)
- *   - rows: `DescriptionList`, `DisclosureList`, `Accordion`
+ *   - rows: `DescriptionList`, `Accordion`
  *   - a form or a lone field: `Form`, `Fieldset`, `Input`, `Textarea`, `Select`, `ComboBox`, `SearchField`, `NumberField`, `RadioGroup`, `CheckboxGroup`
  *   - a placeholder: `EmptyNotice`
- *   - markdown: `Markdown`, `MarkdownArticle`
+ *   - markdown: `Markdown`
  *   - a chart: `BarChart`, `LineChart`, `Sparkline`, `ProportionBar`, `MermaidDiagram`
  * The body is read through fragments, `cond && <x/>`, `cond ? <x/> : <y/>` and `.map`, and through the layout wrappers `Stack`, `Cluster`, `Inline`, `Grid`
  * and a plain `div` that hold that one content.
@@ -52,14 +52,13 @@ const CHART: Replacement = {
 }
 const DISCLOSURES: Replacement = {
   content: "disclosures",
-  fix: "Put the disclosures flat under a Section (`<Section title ...><DisclosureList items={...} /></Section>`).",
+  fix: "Put the disclosures flat under a Section (`<Section title ...><Accordion items={...} /></Section>`).",
 }
 
 /** What each lone content is, in the words the message uses, and where it stands instead. */
 const CONTENT: ReadonlyMap<string, Replacement> = new Map<string, Replacement>([
   ["DataTable", TABLE],
   ["DescriptionList", { content: "a `DescriptionList`", fix: "Put the facts flat under a Section (`<Section title ...><DescriptionList isDivided items={...} /></Section>`); the facts of ONE object stay in that object's card beside its name or a control." }],
-  ["DisclosureList", DISCLOSURES],
   ["Accordion", DISCLOSURES],
   ["Form", FORM],
   ["Fieldset", FORM],
@@ -73,7 +72,6 @@ const CONTENT: ReadonlyMap<string, Replacement> = new Map<string, Replacement>([
   ["CheckboxGroup", FIELD],
   ["EmptyNotice", { content: "an `EmptyNotice`", fix: "An empty state stands on its own: drop the card and keep the `EmptyNotice`." }],
   ["Markdown", { content: "`Markdown`", fix: "Put the text flat under a Section (`<Section title ...><Markdown .../></Section>`)." }],
-  ["MarkdownArticle", { content: "`MarkdownArticle`", fix: "Put the text flat under a Section (`<Section title ...><MarkdownArticle .../></Section>`)." }],
   ["BarChart", CHART],
   ["LineChart", CHART],
   ["Sparkline", CHART],

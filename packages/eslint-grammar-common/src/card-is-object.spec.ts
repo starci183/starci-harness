@@ -14,7 +14,7 @@ const SITE_BLOCK = at("apps/web/src/components/blocks/SiteContact/component.tsx"
 const SITE_LEAF = at("packages/app-ui/src/leaves/SiteCompanyForm/index.tsx")
 const CONSOLE_LEAF = at("packages/app-ui/src/leaves/ProfileForm/index.tsx")
 const REQUEST = "<SurfaceCard><Form label=\"Contact\"><Stack gap=\"section\">{fields.map((f) => <Input key={f} label={f} />)}<Button variant=\"primary\" type=\"submit\">Send</Button></Stack></Form></SurfaceCard>"
-const IMPORTS = "import * as G from \"@starci/grammar/core\"\nimport { SurfaceCard, DataTable, ListBox, DisclosureList, Accordion, Timeline, BarChart, Sparkline, ProportionBar, MermaidDiagram, Section, Stack, Cluster, Grid, Text, Button, DescriptionList, Meter, Form, Fieldset, Input, Textarea, Select, ComboBox, SearchField, NumberField, RadioGroup, CheckboxGroup, EmptyNotice, Markdown, MarkdownArticle, Avatar } from \"@starci/grammar/core\"\n"
+const IMPORTS = "import * as G from \"@starci/grammar/core\"\nimport { SurfaceCard, DataTable, ListBox, Accordion, Timeline, BarChart, Sparkline, ProportionBar, MermaidDiagram, Section, Stack, Cluster, Grid, Text, Button, DescriptionList, Meter, Form, Fieldset, Input, Textarea, Select, ComboBox, SearchField, NumberField, RadioGroup, CheckboxGroup, EmptyNotice, Markdown, Avatar } from \"@starci/grammar/core\"\n"
 const code = (body: string): string => `${IMPORTS}export const A = () => ${body}`
 const refused = { messageId: "collection" }
 
@@ -66,7 +66,6 @@ test("CARD-OBJECT: a card whose only content is a collection, a form or a placeh
       { filename: BLOCK, code: code("<SurfaceCard><Section kind=\"figures\" ariaLabel=\"Totals\" items={f} /></SurfaceCard>"), errors: [refused] },
       // facts, disclosures
       { filename: BLOCK, code: code("<SurfaceCard label=\"Order\"><DescriptionList items={i} /></SurfaceCard>"), errors: [refused] },
-      { filename: BLOCK, code: code("<SurfaceCard label=\"Steps\"><DisclosureList label=\"Steps\" items={i} /></SurfaceCard>"), errors: [refused] },
       { filename: BLOCK, code: code("<SurfaceCard label=\"Steps\"><Accordion items={i} /></SurfaceCard>"), errors: [refused] },
       // a form, a fieldset, a lone field
       { filename: BLOCK, code: code("<SurfaceCard label=\"Profile\"><Form onSubmit={s}><Input label=\"Name\" /></Form></SurfaceCard>"), errors: [refused] },
@@ -82,7 +81,6 @@ test("CARD-OBJECT: a card whose only content is a collection, a form or a placeh
       // a placeholder and markdown
       { filename: BLOCK, code: code("<SurfaceCard><EmptyNotice title=\"No runs\" /></SurfaceCard>"), errors: [refused] },
       { filename: BLOCK, code: code("<SurfaceCard label=\"Notes\"><Markdown source={s} /></SurfaceCard>"), errors: [refused] },
-      { filename: BLOCK, code: code("<SurfaceCard label=\"Notes\"><MarkdownArticle source={s} /></SurfaceCard>"), errors: [refused] },
       // charts
       { filename: BLOCK, code: code("<SurfaceCard label=\"Usage\"><BarChart data={d} /></SurfaceCard>"), errors: [refused] },
       { filename: BLOCK, code: code("<SurfaceCard label=\"Trend\"><Sparkline data={d} /></SurfaceCard>"), errors: [refused] },
@@ -122,7 +120,7 @@ test("CARD-OBJECT: the message names the replacement of each content", () => {
       case_("<SurfaceCard label=\"Runs\"><DataTable columns={c} rows={r} /></SurfaceCard>", "a `DataTable`", "Put the table flat under its Section (`<Section title ...><DataTable .../></Section>`)."),
       case_("<SurfaceCard><Section kind=\"list\" items={rows} /></SurfaceCard>", "a `Section kind=\"list\"`", "A list is flat: drop the card and keep `<Section kind=\"list\" title ... items={...} />`, which titles itself."),
       case_("<SurfaceCard><DescriptionList items={i} /></SurfaceCard>", "a `DescriptionList`", "Put the facts flat under a Section (`<Section title ...><DescriptionList isDivided items={...} /></Section>`); the facts of ONE object stay in that object's card beside its name or a control."),
-      case_("<SurfaceCard><DisclosureList items={i} /></SurfaceCard>", "disclosures", "Put the disclosures flat under a Section (`<Section title ...><DisclosureList items={...} /></Section>`)."),
+      case_("<SurfaceCard><Accordion items={i} /></SurfaceCard>", "disclosures", "Put the disclosures flat under a Section (`<Section title ...><Accordion items={...} /></Section>`)."),
       case_("<SurfaceCard><Form onSubmit={s}><Input label=\"Name\" /></Form></SurfaceCard>", "a form", "Put the form flat under a Section (`<Section title ...><Form .../></Section>`); a sign-in form with no page around it keeps `measure=\"formCompact\"`."),
       case_("<SurfaceCard><EmptyNotice title=\"No runs\" /></SurfaceCard>", "an `EmptyNotice`", "An empty state stands on its own: drop the card and keep the `EmptyNotice`."),
       case_("<SurfaceCard><Markdown source={s} /></SurfaceCard>", "`Markdown`", "Put the text flat under a Section (`<Section title ...><Markdown .../></Section>`)."),

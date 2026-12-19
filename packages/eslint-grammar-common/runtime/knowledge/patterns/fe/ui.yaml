@@ -54,12 +54,11 @@ rules:
           library and draw no avatar visuals; the family owns the renderer API (the StarCi recipe is
           groupIdentity in its playbook).
       - id: case-4
-        when: A screen shows generated character art (a mascot)
+        when: A screen shows decorative or generated character art (a mascot)
         write: |-
-          Render it with the selected Grammar's Mascot at a step of its size scale (sm, md, lg, or hero for a split
-          screen), passing the asset slot it was requested under (assetSlot, and assetSha256 once delivered); a scene
-          or illustration is framed by MediaFrame. Generated art under /images/ never renders through a bare Image or
-          img (R338, R339).
+          Render it with the selected Grammar's Illustration (with fit="contain" on a transparent ground for character
+          art), passing the asset slot it was requested under (assetSlot, and assetSha256 once delivered). Generated art
+          under /images/ never renders through a bare Image or img (R338, R339).
       - id: case-5
         when: A screen places content in a PaneGrid
         write: |-
@@ -80,7 +79,7 @@ rules:
         - FE_SINGLE_COMMIT_PER_RENDER
         - FE_NO_COMMIT_IN_COLLECTION_ITEM
         - FE_CONTROL_HEIGHT
-        - FE_MASCOT_ASSET_SLOT_MISSING
+        - FE_ILLUSTRATION_ASSET_SLOT_MISSING
         - FE_RAW_MEDIA_ELEMENT
         - FE_RAISED_SURFACE_IN_SURFACE
         - FE_PANE_GRID_CHILD_NOT_PANE

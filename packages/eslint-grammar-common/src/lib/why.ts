@@ -24,7 +24,7 @@ export const why: Record<string, WhyEntry> = {
   },
   "rows-in-card": {
     code: "FE_ROWS_IN_CARD",
-    en: "A `DescriptionList` or `DisclosureList` in `<file>` stands with no `Section` or `SurfaceCard` around it.",
+    en: "A `DescriptionList` in `<file>` stands with no `Section` or `SurfaceCard` around it.",
     fix: "Key-value and disclosure rows stand flat in a `Section` (`<Section title ...><DescriptionList isDivided items={...} /></Section>`) or, as the facts of ONE object, in the body of that object's `SurfaceCard`; a plain list of rows is `Section kind=\"list\"`, flat.",
   },
   "no-card-lead-description": {
@@ -97,9 +97,9 @@ export const why: Record<string, WhyEntry> = {
     en: "A Grammar layout element in `<file>` (Stack, Cluster, PaneSection, Section, Grid, Form, Fieldset) stands directly inside another whose gap role is not wider: the child's gap is not at least one step closer than its container's.",
     fix: "Step the child down one role (region -> section -> row -> inline -> identity), or step the parent up. Section is always row and Grid and Form fix their own role: do not nest them where the parent is as close. A field stack of controls inside a Form or Fieldset is exempt.",
   },
-  "mascot-asset-slot-required": {
-    code: "FE_MASCOT_ASSET_SLOT_MISSING",
-    en: "A `Mascot` in `<file>` names no `assetSlot`, so nothing ties the art it draws to the asset workflow's request.",
+  "illustration-asset-slot-required": {
+    code: "FE_ILLUSTRATION_ASSET_SLOT_MISSING",
+    en: "An `Illustration` in `<file>` names no `assetSlot`, so nothing ties the art it draws to the asset workflow's request.",
     fix: "Pass `assetSlot` (the slot id of the request) and `assetSha256` once the file is delivered.",
   },
   "no-raw-media": {
@@ -184,8 +184,8 @@ export const why: Record<string, WhyEntry> = {
   },
   "card-is-object": {
     code: "FE_CARD_IS_OBJECT",
-    en: "A `SurfaceCard` in `<file>` holds only a collection, a form or a placeholder (a `DataTable`, a `Section`, a `DescriptionList`, a `DisclosureList`, a `Form` or a lone field, an `EmptyNotice`, `Markdown`, a chart): a card is one object.",
-    fix: "Drop the card and stand the content flat: a table is `<Section title ...><DataTable .../></Section>`, a list `Section kind=\"list\"`, facts `<Section title ...><DescriptionList isDivided items={...} /></Section>`, disclosures `<Section title ...><DisclosureList .../></Section>`, a form or field `<Section title ...><Form .../></Section>`, an empty state an `EmptyNotice` on its own, markdown or a chart a `Section`. A card keeps an object's name and facts beside a control; a sign-in form with no page around it keeps `measure=\"formCompact\"`; on the public site a request form that sends (a `Form` holding a `Button type=\"submit\"`, a contact or sign-up request) may keep its card.",
+    en: "A `SurfaceCard` in `<file>` holds only a collection, a form or a placeholder (a `DataTable`, a `Section`, a `DescriptionList`, an `Accordion`, a `Form` or a lone field, an `EmptyNotice`, `Markdown`, a chart): a card is one object.",
+    fix: "Drop the card and stand the content flat: a table is `<Section title ...><DataTable .../></Section>`, a list `Section kind=\"list\"`, facts `<Section title ...><DescriptionList isDivided items={...} /></Section>`, disclosures `<Section title ...><Accordion items={...} /></Section>`, a form or field `<Section title ...><Form .../></Section>`, an empty state an `EmptyNotice` on its own, markdown or a chart a `Section`. A card keeps an object's name and facts beside a control; a sign-in form with no page around it keeps `measure=\"formCompact\"`; on the public site a request form that sends (a `Form` holding a `Button type=\"submit\"`, a contact or sign-up request) may keep its card.",
   },
   "surface-card-kind": {
     code: "FE_SURFACE_CARD_KIND",

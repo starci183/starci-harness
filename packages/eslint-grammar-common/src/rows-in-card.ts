@@ -6,11 +6,11 @@ import { defineFamilyRules, defineRule } from "./lib/rule-contract.ts"
 import type { Context, Node } from "./lib/types.ts"
 
 /**
- * ROWS IN A SECTION OR AN OBJECT CARD (ROWS-IN-CARD). Key-value rows (`DescriptionList`) and disclosure rows (`DisclosureList`) stand in a `Section`
+ * ROWS IN A SECTION OR AN OBJECT CARD (ROWS-IN-CARD). Key-value rows (`DescriptionList`) stand in a `Section`
  * (the facts or the disclosures of a collection, flat on the surface) or in the body of an object card (a `SurfaceCard` of body kind: the facts of ONE
  * object beside its name or a control). A row primitive written bare, with neither around it, is the repeated bug of rows with no head and no place.
  *
- * WHAT IT READS. In product source, a Grammar `DescriptionList` or `DisclosureList` that no `SurfaceCard` or `Section` of the same file encloses. A row
+ * WHAT IT READS. In product source, a Grammar `DescriptionList` that no `SurfaceCard` or `Section` of the same file encloses. A row
  * primitive passed as a JSX attribute value (`body={<DescriptionList/>}`) is judged where the receiving component draws it.
  *
  * WHAT IT LEAVES ALONE. `ListBox` (a selectable list pane and a menu are navigation, not rows of data: no static signal tells them apart), a row primitive another
@@ -18,7 +18,7 @@ import type { Context, Node } from "./lib/types.ts"
  * A card whose ONLY content is the rows is `card-is-object`.
  */
 
-const ROWS: ReadonlySet<string> = new Set(["DescriptionList", "DisclosureList"])
+const ROWS: ReadonlySet<string> = new Set(["DescriptionList"])
 const HOSTS: ReadonlySet<string> = new Set(["SurfaceCard", "Section"])
 
 /** True when the element sits inside a Grammar `Section` or `SurfaceCard` of this file, or inside a JSX attribute (the receiver draws it). */
@@ -38,7 +38,7 @@ const isHosted = (context: Context, opening: TSESTree.JSXOpeningElement): boolea
 export const rowsInCard: Rule.RuleModule = defineRule({
   meta: {
     type: "problem",
-    docs: { description: "ROWS-IN-CARD: a DescriptionList or DisclosureList stands in a Section or in the body of an object SurfaceCard." },
+    docs: { description: "ROWS-IN-CARD: a DescriptionList stands in a Section or in the body of an object SurfaceCard." },
     schema: [],
     messages: {
       bare: "A `{{name}}` stands with no `Section` or object card around it. Key-value and disclosure rows stand flat in a `Section` (`<Section title ...><DescriptionList isDivided items={...} /></Section>`), or, as the facts of ONE object, in the body of that object's `SurfaceCard`; a plain list of rows is `Section kind=\"list\"`.",

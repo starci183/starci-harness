@@ -11,7 +11,7 @@ Choice `illustration.choose.place`: where decorative or character art may stand.
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| character | the art is the product's generated character (first-run wizard, split sign-in, welcome, or whole-page state) | `Illustration` with `fit="contain"` (transparent ground, no plate) and `assetSlot` provenance, in an `EntryFrame` `artwork`, a page-level `EmptyNotice`, or a bounded layout track | R338 |
+| character | the art is the product's generated character (first-run wizard, split sign-in, welcome, or whole-page state) | `Illustration` with `fit="contain"` (transparent ground, no plate) and non-empty `assetSlot` provenance, in an `EntryFrame` `artwork`, a page-level `EmptyNotice`, or a bounded layout track | R338, R339 (`starci-grammar/illustration-asset-slot-required`) |
 | page state | a whole page has nothing, is gated or failed (first visit, a paywall, a 404, a 500) | the `illustration` of an `EmptyNotice` with `scope="page"` ([empty-state](empty-state.md)) | type: only `scope="page"` takes it |
 | hero | a landing hero or a split screen gives the art its own half | `Illustration` beside the headline (a `Grid kind="pair"` trailing), or in the `artwork` of an `EntryFrame` with `ratio="fill"` | judgement |
 | banner | a strip across a marketing page | `Illustration` with `ratio="21:9"` and a `compact` crop | judgement |
@@ -42,4 +42,4 @@ under a shimmer. The file is `loading="lazy"` by default; the first screen's art
 - **App author decides:** the files and their crops, the compact ratio, the statics base URL.
 
 ## Rules
-BRAND-2, DISCIPLINE-3, DISCIPLINE-4, A11Y-2; R338; lint `starci-grammar/no-raw-media` (R442).
+BRAND-2, DISCIPLINE-3, DISCIPLINE-4, A11Y-2; R338; R339 (`FE_ILLUSTRATION_ASSET_SLOT_MISSING`, lint `starci-grammar/illustration-asset-slot-required`: every `Illustration` in product source names a non-empty `assetSlot`); lint `starci-grammar/no-raw-media` (R442).

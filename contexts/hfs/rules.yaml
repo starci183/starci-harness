@@ -2424,19 +2424,19 @@ rules:
     covers: code/be-event-bus-shape
   - id: R338
     code: FE_GENERATED_ART_OUTSIDE_FRAME
-    law: Generated art, a .webp or .png under the public /images/ tree, renders only through Grammar's Illustration (including character/mascot art with fit="contain" on a transparent ground) or inside a MediaFrame; a bare Image, img or other src-taking element drawing it takes whatever box its page gives.
+    law: Generated art, a .webp or .png under the public /images/ tree, renders only through Grammar's Illustration (including character/mascot art with fit="contain" on a transparent ground) or a framed Image; a bare Image, img or other src-taking element drawing it takes whatever box its page gives.
     failureCodes:
       - FE_GENERATED_ART_OUTSIDE_FRAME
     enforcers: []
     covers: review/fe-generated-art-outside-frame
   - id: R339
-    code: FE_MASCOT_ASSET_SLOT_MISSING
-    law: Generated character art rendered through Illustration names its assetSlot (a non-empty value), tying the rendered art to the asset workflow's request; an element with a spread attribute is not judged.
+    code: FE_ILLUSTRATION_ASSET_SLOT_MISSING
+    law: Every Grammar Illustration names its assetSlot (a non-empty value), tying the rendered art to the asset workflow's request; an element with a spread attribute is not judged.
     failureCodes:
-      - FE_MASCOT_ASSET_SLOT_MISSING
+      - FE_ILLUSTRATION_ASSET_SLOT_MISSING
     enforcers:
-      - {kind: eslint-grammar-core, id: mascot-asset-slot-required}
-    covers: code/fe-mascot-asset-slot-missing
+      - {kind: eslint-grammar-core, id: illustration-asset-slot-required}
+    covers: code/fe-illustration-asset-slot-missing
   - id: R340
     code: FE_RAISED_SURFACE_IN_SURFACE
     law: 'A card never stands inside another card; a SurfaceCard that another SurfaceCard of the same file encloses is refused. A white Pane surface, Drawer, Dialog, AlertDialog or Popover may hold an object card, drawn as everywhere: a 1px --border edge and no shadow (BOUNDARY-6). The Grammar throws the card-in-card refusal in development. Across files the whole-program rule closes it (R356).'
