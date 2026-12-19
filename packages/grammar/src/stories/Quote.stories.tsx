@@ -13,7 +13,6 @@ const Scene = () => (
       text="Đội ngũ phản hồi rất nhanh và báo giá rõ ràng ngay trong buổi sáng."
     />
     <G.Quote
-      variant="line"
       source="Trả lời Minh"
       text="Hẹn giao hàng vào 14:00 thứ Năm tại kho quận 7."
     />
