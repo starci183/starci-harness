@@ -1,14 +1,19 @@
 "use client"
 
 import { withRegionGeometry } from "../../regionScope.js"
-import { Avatar as HeroAvatar, AvatarGroup as HeroAvatarGroup } from "@heroui/react"
+import { AvatarGroup as HeroAvatarGroup } from "@heroui/react"
 import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
 import { Popover as AriaPopover } from "react-aria-components"
 import { AgentName } from "../../leaf/AgentName/index.js"
 import { useOverlayContainer } from "../../overlayScope.js"
-import { Avatar, avatarA11yProps, avatarClusterCells, avatarGroupSlots, avatarParts, avatarToneProps, vendorAvatarSize, type AvatarGroupSize, type AvatarKind, type AvatarMark } from "../../leaf/Avatar/index.js"
+import { Avatar, avatarClusterCells, avatarGroupSlots, vendorAvatarSize, type AvatarGroupSize, type AvatarKind, type AvatarMark } from "../../leaf/Avatar/index.js"
+import { AvatarGroupContext, type AvatarGroupContextValue } from "../../avatarGroupContext.js"
 import type { NoChildren } from "../../tier.js"
 import type { ToneSlot } from "../../toneSlot.js"
+
+export { AvatarGroupContext, type AvatarGroupContextValue } from "../../avatarGroupContext.js"
+
+const ROW_GROUP_CONTEXT: AvatarGroupContextValue = { layout: "row" }
 
 /**
  * One round item of a group: a PERSON (`name`, with an optional `seed`, drawn as initials) or a MARK (`mark`: an icon on a brand-colour circle, the provider or
@@ -230,22 +235,19 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
                 )
                 const item = items[cell.index]
                 if (item === undefined) return null
-                const { plate, style } = avatarToneProps(itemTone(item))
                 return (
-                    <HeroAvatar
-                        key={item.id}
-                        {...avatarA11yProps(item.name, false, item.kind)}
-                        className="starci-core-avatar-group-member"
-                        data-component="Avatar"
-                        data-contract="A11Y-2"
-                        data-grammar-avatar-kind={item.kind ?? "person"}
-                        data-grammar-avatar-tone={plate}
-                        data-grammar-cluster-slot={cell.slot}
-                        {...(style === undefined ? {} : { style })}
-                        size={vendorAvatarSize(size)}
-                    >
-                        {avatarParts(item.name, item.src, item.fallback, item.seed, plate === "slot" ? "slot" : "default", item.mark)}
-                    </HeroAvatar>
+                    <AvatarGroupContext.Provider key={item.id} value={{ layout: "grid", slot: cell.slot }}>
+                        <Avatar
+                            name={item.name}
+                            size={size}
+                            tone={itemTone(item)}
+                            {...(item.src === undefined ? {} : { src: item.src })}
+                            {...(item.seed === undefined ? {} : { seed: item.seed })}
+                            {...(item.kind === undefined ? {} : { kind: item.kind })}
+                            {...(item.mark === undefined ? {} : { mark: item.mark })}
+                            {...(item.fallback === undefined ? {} : { fallback: item.fallback })}
+                        />
+                    </AvatarGroupContext.Provider>
                 )
             })}
         </span>
@@ -260,19 +262,21 @@ const AvatarGroupInner = ({ label, items, layout = "row", max = 4, size = "md", 
             overlap="ring"
             size={vendorAvatarSize(size)}
         >
-            {visible.map((item) => (
-                <Avatar
-                    key={item.id}
-                    name={item.name}
-                    size={size}
-                    tone={itemTone(item)}
-                    {...(item.src === undefined ? {} : { src: item.src })}
-                    {...(item.seed === undefined ? {} : { seed: item.seed })}
-                    {...(item.kind === undefined ? {} : { kind: item.kind })}
-                    {...(item.mark === undefined ? {} : { mark: item.mark })}
-                    {...(item.fallback === undefined ? {} : { fallback: item.fallback })}
-                />
-            ))}
+            <AvatarGroupContext.Provider value={ROW_GROUP_CONTEXT}>
+                {visible.map((item) => (
+                    <Avatar
+                        key={item.id}
+                        name={item.name}
+                        size={size}
+                        tone={itemTone(item)}
+                        {...(item.src === undefined ? {} : { src: item.src })}
+                        {...(item.seed === undefined ? {} : { seed: item.seed })}
+                        {...(item.kind === undefined ? {} : { kind: item.kind })}
+                        {...(item.mark === undefined ? {} : { mark: item.mark })}
+                        {...(item.fallback === undefined ? {} : { fallback: item.fallback })}
+                    />
+                ))}
+            </AvatarGroupContext.Provider>
             {hidden > 0 ? (
                 <HeroAvatarGroup.Count aria-label={overflowLabel(hidden)} className="starci-core-avatar" data-contract="A11Y-2" data-grammar-avatar-size={size} data-grammar-avatar-count="true" role="img">
                     <OverflowCount count={hidden} />
