@@ -57,3 +57,13 @@ const ReceiptUpdates = () => {
 
 /** A changing receipt retains its polite atomic announcement and native mark. */
 export const ReceiptChanges: Story = { render: () => <Matrix><State label="Sent, then delivered, then seen" direction="column"><ReceiptUpdates /></State></Matrix> }
+
+
+/** Loading region parity: MessageStatus keeps its text geometry under a shimmer. */
+export const Loading: Story = {
+    render: () => (
+        <G.SurfaceCard isLoading>
+            <G.MessageBubble side="outgoing" meta="09:14" body="The meeting has moved to Friday." footer={<MessageStatus {...fallbackReceipt} />} />
+        </G.SurfaceCard>
+    ),
+}

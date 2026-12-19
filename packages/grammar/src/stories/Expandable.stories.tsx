@@ -42,3 +42,13 @@ export const SkeletonBoxes: Story = {
         </G.Stack>
     ),
 }
+
+
+/** Loading region parity: Expandable stays inert while its hosting region loads. */
+export const Loading: Story = {
+    render: () => (
+        <G.SurfaceCard isLoading>
+            <G.Expandable content={LONG} moreLabel="Xem thêm" lessLabel="Thu gọn" />
+        </G.SurfaceCard>
+    ),
+}

@@ -14,3 +14,13 @@ export const FullWidthOnPhone: Story = {
     </G.Drawer>
   ),
 };
+
+
+/** Loading state: Drawer keeps its shell and renders its body in loading geometry. */
+export const Loading: Story = {
+  render: () => (
+    <G.Drawer title="Parameters" closeLabel="Close" placement="right" isOpen isLoading onOpenChange={() => undefined} trigger={<G.Button>Open</G.Button>}>
+      <G.Text>Loading drawer parameters.</G.Text>
+    </G.Drawer>
+  ),
+};

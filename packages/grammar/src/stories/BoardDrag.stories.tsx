@@ -166,3 +166,18 @@ export const CardAndGhostOwnership: Story = {
     if (ghost.getAttribute('data-grammar-board-card') !== 'ghost') throw new Error('expected BoardCardGhost row to carry data-grammar-board-card="ghost"');
   },
 };
+
+/** Loading state: Board keeps column heads and draws card placeholders under shimmers. */
+export const Loading: Story = {
+  render: () => (
+    <G.Board
+      label="Loading sales pipeline"
+      isLoading
+      columns={[
+        { id: 'new', title: 'New', items: [], empty: null },
+        { id: 'talking', title: 'Talking', items: [], empty: null },
+        { id: 'won', title: 'Won', items: [], empty: null },
+      ]}
+    />
+  ),
+};

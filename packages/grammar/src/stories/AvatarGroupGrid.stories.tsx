@@ -57,3 +57,16 @@ export const Grid: Story = {
     </Matrix>
   ),
 };
+
+
+/** Loading region parity: AvatarGroup keeps its ready cluster and row geometry under shimmers. */
+export const Loading: Story = {
+  render: () => (
+    <G.SurfaceCard isLoading>
+      <G.Cluster gap="row">
+        <G.AvatarGroup label="Loading group cluster" layout="grid" items={members} overflowLabel={overflowLabel} />
+        <G.AvatarGroup label="Loading member row" size="md" items={members} max={4} overflowLabel={overflowLabel} />
+      </G.Cluster>
+    </G.SurfaceCard>
+  ),
+};
