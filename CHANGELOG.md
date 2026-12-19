@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 1.1.0-alpha.274 - 2026-12-19
 
+- Changed: the CLI requires @starci/hfs@6.18.39, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Added (h-lane-batch-ungated): `starci lane batch --ungated` (opt-in, owner 2026-12-19) also collects lanes that did not pass their own `lane gate --push`: committed, no uncommitted tracked change, not landed and ahead of the land branch, pushed or not. Integrate merges each lane's local HEAD; everything after Collect is unchanged (one batch gate at the full level, halving a red batch, one version step with `raisePins`, the moved-dev rebuild with `recheckMoved`, dropping a conflicting lane), so a landed lane has still been inside a green gate. A lane red alone is reported not landed with its findings, its branch untouched. Without the flag nothing changes, except that a lane skipped only for want of its own gate says `lane batch --ungated takes it`.
 
 ## 1.1.0-alpha.273 - 2026-12-19
