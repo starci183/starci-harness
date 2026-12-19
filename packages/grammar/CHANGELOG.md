@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.65.0 - 2026-12-18
+## 0.64.104 - 2026-12-18
 
 - Added `/* @grammar-owner: <Component> */` ownership section markers across all 69 Grammar stylesheets and replaced the remaining 2 cross-component look overrides (`DescriptionList`->`Icon` redundant color, `Page`->`Section` via `usePageChrome()` `data-grammar-in-document` self-stamp) so `starci/component-owns-look` passes with 0 warnings (`A15-01`).
 
