@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 import { roles as ariaRoles } from "aria-query"
 
 const here = dirname(fileURLToPath(import.meta.url))
-const repoRoot = resolve(here, "../../../..")
+const repoRoot = resolve(here, "../../..")
 const hfsLib = resolve(repoRoot, "packages/hfs/runtime/scripts/lib")
 
 type CssRule = {

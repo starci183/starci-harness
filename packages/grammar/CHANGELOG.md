@@ -11,7 +11,7 @@ Versioned history starts at beta; earlier history is in git.
 - Regenerated `@layer starci-grammar-lock` and baseline HeroUI root locks on `packages/grammar/src/common/styles.css` post-Wave-2.5/A15 (with `!important`-aware `check-type-roles.mts`), eliminating Tailwind `!` utility overrides while keeping host geometry unlocked (`A16-01`).
 ## 0.65.0 - 2026-12-19
 
-- Added `npm run check:parity` (`scripts/check-parity.mts` + `scripts/lib/vendor-heroui.mts`) to validate HeroUI wrapper anatomy, roles, slots, and strict paint parity against the installed `@heroui/styles` and `@heroui/react` vendor references.
+- Added `npm run check:parity` (`scripts/check-parity.mts` + `scripts/vendor-heroui.mts`) to validate HeroUI wrapper anatomy, roles, slots, and strict paint parity against the installed `@heroui/styles` and `@heroui/react` vendor references.
 
 ## 0.64.104 - 2026-12-18
 
