@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.21 - 2026-12-19
+
+- Pins raised in h-batch-14: @starci/grammar 0.64.92 (canon-pins.yaml).
+
 ## 6.18.20 - 2026-12-19
 
 - Pins raised in h-batch-13: @starci/grammar 0.64.91 (canon-pins.yaml).
