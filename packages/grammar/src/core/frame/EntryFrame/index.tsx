@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { GroundScope } from "../../groundContext.js"
 
 /** What every entry task holds, whatever its layout. */
 type EntryFrameBase = {
@@ -38,7 +39,7 @@ const CentredTask = ({ identity, tools, footer, children }: EntryFrameBase) => (
     <div className="starci-core-entry-task" data-grammar-entry-task="true">
         <div className="starci-core-entry-bar" data-grammar-entry-bar="true">
             <div className="starci-core-entry-bar-identity" data-grammar-entry-identity="true">{identity}</div>
-            <div className="starci-core-entry-bar-tools" data-grammar-entry-tools="true">{tools}</div>
+            <div className="starci-core-entry-bar-tools" data-grammar-entry-tools="true"><GroundScope value={{ kind: "band" }}>{tools}</GroundScope></div>
         </div>
         <div className="starci-core-entry-center">
             <div className="starci-core-entry-form" data-grammar-entry-form="true">{children}</div>
@@ -68,7 +69,7 @@ export const EntryFrame = (props: EntryFrameProps) => (
                     <div className="starci-core-entry-intro" data-grammar-entry-intro="true">{props.intro}</div>
                 </div>
                 <div className="starci-core-entry-task" data-grammar-entry-task="true">
-                    <div className="starci-core-entry-tools" data-grammar-entry-tools="true">{props.tools}</div>
+                    <div className="starci-core-entry-tools" data-grammar-entry-tools="true"><GroundScope value={{ kind: "band" }}>{props.tools}</GroundScope></div>
                     <div className="starci-core-entry-center">
                         <div className="starci-core-entry-identity" data-grammar-entry-identity="true">{props.identity}</div>
                         <div className="starci-core-entry-form" data-grammar-entry-form="true">{props.children}</div>

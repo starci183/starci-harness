@@ -86,7 +86,10 @@ button in a tight spot, ui/composition.md CTA-6; 0.64.51, the vendor `ghost` rep
 soft-danger look, and the look never depends on where the Button sits. Common maps the looks onto the vendor: primary is HeroUI `primary`,
 border is `outline`, danger is `danger`, link is `ghost` (`BUTTON_VENDOR_VARIANT`, `src/core/leaf/Button/index.tsx`; the table is in the package's
 `docs/button-variant-props.md`). `tone` (`accent`, `info`, `success`, `warning`) is only the colour of a `primary`, never a fourth look: a toned
-notice's action (an `Alert`) is its primary in the notice's colour. `IconButton` takes the same four looks.
+notice's action (an `Alert`) is its primary in the notice's colour. `IconButton` takes the same four looks. When a `Button` or `IconButton`
+sits inside a host surface (`Toast`, `Alert`, `CardKeyboard`, or a header bar — `TopBar`, `EntryFrame`, `SiteHeader`), the parent provides
+`GroundContext`; the button reads it, stamps its own `data-grammar-host-ground` / `data-grammar-in-key` attribute, and switches its look in its
+own CSS section with no look prop and no parent stylesheet reaching in (Law 7).
 
 The view keeps one primary (lint `single-commit-per-render`, `DNA-COMMON-ONE-ACCENT-FILL`) and a collection item none (lint
 `no-commit-in-collection-item`), except the one lead item a set of peers recommends, whose guard picks one item (its `key` or index equal to a

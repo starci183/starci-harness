@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { GroundScope } from "../../groundContext.js"
 import { Button } from "../../leaf/Button/index.js"
 import { Text } from "../../leaf/Text/index.js"
 import type { NoChildren } from "../../tier.js"
@@ -75,7 +76,7 @@ export const keyboardRowsOf = (rows: ReadonlyArray<ReadonlyArray<CardKey>>): Rea
 export const isEmptyKeyboard = (data: CardKeyboardData): boolean =>
     data.kind === "rows" ? keyboardRowsOf(data.rows).length === 0 : data.kind === "list" ? data.keys.every((key) => key.label.trim() === "") : data.kind === "settled" ? data.line.trim() === "" : false
 
-const Key = ({ cardKey, kind }: { readonly cardKey: CardKey; readonly kind: "primary" | "danger" | "plain" }) => {
+const Key = ({ cardKey, kind, layout }: { readonly cardKey: CardKey; readonly kind: "primary" | "danger" | "plain"; readonly layout: "rows" | "list" }) => {
     const shared = {
         variant: VARIANT[kind],
         size: "md" as const,
@@ -87,9 +88,11 @@ const Key = ({ cardKey, kind }: { readonly cardKey: CardKey; readonly kind: "pri
     }
     return (
         <span className="starci-core-card-keyboard-key" data-grammar-key-kind={kind}>
-            {cardKey.href === undefined
-                ? <Button {...shared} {...(cardKey.onPress === undefined ? {} : { onPress: cardKey.onPress })}>{cardKey.label}</Button>
-                : <Button {...shared} href={cardKey.href}>{cardKey.label}</Button>}
+            <GroundScope value={{ kind: "key", keyKind: kind, layout }}>
+                {cardKey.href === undefined
+                    ? <Button {...shared} {...(cardKey.onPress === undefined ? {} : { onPress: cardKey.onPress })}>{cardKey.label}</Button>
+                    : <Button {...shared} href={cardKey.href}>{cardKey.label}</Button>}
+            </GroundScope>
         </span>
     )
 }
@@ -131,7 +134,7 @@ export const CardKeyboard = (props: CardKeyboardProps) => {
         <div {...base} role="group" aria-label={props.label}>
             {rows.map((row) => (
                 <div key={row.map((key) => key.id).join(" ")} className="starci-core-card-keyboard-row" data-grammar-keys={row.length}>
-                    {row.map((key) => <Key key={key.id} cardKey={key} kind={key.kind ?? "plain"} />)}
+                    {row.map((key) => <Key key={key.id} cardKey={key} kind={key.kind ?? "plain"} layout={props.kind} />)}
                 </div>
             ))}
         </div>

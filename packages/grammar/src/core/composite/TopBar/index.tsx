@@ -3,6 +3,7 @@
 import { Button as HeroButton } from "@heroui/react"
 import { createContext, useContext, useSyncExternalStore, type AriaAttributes, type AriaRole, type ReactNode } from "react"
 import { BadgeHostContext } from "../../badgeHostContext.js"
+import { GroundScope } from "../../groundContext.js"
 import { SurfaceNesting } from "../../surfaceContext.js"
 import { IconButton, iconButtonBadgeText } from "../../leaf/IconButton/index.js"
 import { glyphSource, type GlyphName } from "../../leaf/Icon/glyphs.js"
@@ -207,8 +208,10 @@ export const TopBar = ({ brand, navigation, actions, customButtons, menu, search
         )}
         {actions === undefined && (customButtons === undefined || customButtons.length === 0) ? null : (
             <div className="starci-core-top-bar-actions" data-grammar-top-bar-actions="true">
-                {customButtons === undefined || customButtons.length === 0 ? null : <CustomButtons buttons={customButtons} />}
-                {actions}
+                <GroundScope value={{ kind: "band" }}>
+                    {customButtons === undefined || customButtons.length === 0 ? null : <CustomButtons buttons={customButtons} />}
+                    {actions}
+                </GroundScope>
             </div>
         )}
         </div>

@@ -3,6 +3,7 @@
 import { HiddenSkeleton, withRegionInert } from "../../regionScope.js"
 import { Button as HeroButton, Link as HeroLink, Spinner as HeroSpinner, Tooltip as HeroTooltip, buttonVariants, skeletonVariants } from "@heroui/react"
 import { useId, type ReactNode } from "react"
+import { useGroundContext } from "../../groundContext.js"
 import { useOverlayContainer } from "../../overlayScope.js"
 import { tooltipContentClassName } from "../../tooltipClassName.js"
 import { BrandMark, type BrandMarkName } from "../BrandMark/index.js"
@@ -270,6 +271,22 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
         reasonId,
     } = props
     const variant: ButtonVariant = props.variant ?? "border"
+    const hostGround = useGroundContext()
+    const hostAttrs =
+        hostGround === null
+            ? {}
+            : hostGround.kind === "key"
+              ? {
+                    "data-grammar-in-key": hostGround.keyKind,
+                    ...(hostGround.layout === "list" ? { "data-grammar-key-layout": "list" } : {}),
+                }
+              : props.ground !== undefined
+                ? {}
+                : hostGround.kind === "toast"
+                  ? { "data-grammar-host-ground": "toast" }
+                  : hostGround.kind === "alert" && hostGround.isLoading !== true
+                    ? { "data-grammar-host-ground": "alert" }
+                    : {}
     const tone = props.ground === undefined && props.variant === "primary" ? props.tone : undefined
     const toneAttr = tone === undefined ? {} : { "data-grammar-button-tone": tone }
     const startContent = givenStart ?? (startBrand !== undefined ? <BrandMark name={startBrand} /> : startGlyph === undefined ? undefined : <Icon source={glyphSource(startGlyph)} usage="control" />)
@@ -296,6 +313,7 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
                 data-component="Button"
                 data-grammar-variant={variant}
                 {...(props.ground === undefined ? {} : { "data-grammar-button-ground": props.ground })}
+                {...hostAttrs}
                 {...toneAttr}
                 data-size={SIZES[size]}
                 {...glyphSides}
@@ -327,6 +345,7 @@ const ButtonFace = (props: ButtonProps & { readonly reasonId?: string }) => {
             data-component="Button"
             data-grammar-variant={variant}
             {...(props.ground === undefined ? {} : { "data-grammar-button-ground": props.ground })}
+            {...hostAttrs}
             {...toneAttr}
             data-size={SIZES[size]}
             {...glyphSides}

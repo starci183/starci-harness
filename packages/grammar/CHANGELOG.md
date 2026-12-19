@@ -6,6 +6,7 @@ Versioned history starts at beta; earlier history is in git.
 
 - Tightened `BrandTheme` to typed surface props, enforced token-only `ToneSlot` (`TokenVarRef`), and verified WCAG AA 4.5:1 tone contrast (A12-02).
 - Unified measure bar tracks across `Progress`, `Meter`, `ProportionBar`, `SegmentBar`, `FunnelChart`, and `IntervalChart` onto shared `BarTrack`/`BarFill`/`BarSegment` parts (A13-03).
+- `Button` and `IconButton` own their toast, alert, band, tinted-ground, and `CardKeyboard` looks via `GroundContext`, removing parent CSS overrides (A10-02).
 
 ## 0.64.91 - 2026-12-18
 

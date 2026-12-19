@@ -7,6 +7,7 @@ import { isPresentationState, PRESENTATION_STATES, type PresentationState } from
 import type { CustomTone } from "../../../common/tones.js"
 import { useCustomTone } from "../../useCustomTone.js"
 import { vendorStatusFor } from "../../overlayScope.js"
+import { GroundScope } from "../../groundContext.js"
 import { Button } from "../../leaf/Button/index.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
@@ -201,6 +202,7 @@ const AlertInner = (props: AlertProps) => {
             status={vendorStatusFor(meaning)}
             className="starci-core-alert"
         >
+            <GroundScope value={{ kind: "alert", isLoading }}>
             {leading !== undefined ? (
                 <span className="starci-core-alert-leading" data-grammar-alert-leading="true">{isLoading ? <SkeletonPlaceholder shape="block">{leading}</SkeletonPlaceholder> : leading}</span>
             ) : isCallout ? null : (
@@ -240,6 +242,7 @@ const AlertInner = (props: AlertProps) => {
                     )}
                 </span>
             )}
+            </GroundScope>
         </HeroAlert>
     )
 }
