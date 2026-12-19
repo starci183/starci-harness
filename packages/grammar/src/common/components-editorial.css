@@ -3,21 +3,10 @@
     /* Clause: numbered legal paragraph or standalone numbered reading passage. */
     .starci-core-clause {
         margin: 0;
-        color: var(--foreground);
-        font-size: var(--grammar-text-md);
-        line-height: var(--grammar-leading-relaxed);
     }
 
     .starci-core-clause[data-grammar-clause-kind="paragraph"] .starci-core-clause-number {
         margin-inline-end: var(--grammar-inline-gap);
-        font-weight: var(--grammar-weight-medium);
-        font-variant-numeric: tabular-nums;
-        color: var(--foreground);
-    }
-
-    .starci-core-clause[data-grammar-clause-kind="paragraph"] .starci-core-clause-heading {
-        font-weight: var(--grammar-weight-semibold);
-        color: var(--foreground);
     }
 
     .starci-core-clause[data-grammar-clause-kind="entry"] {
@@ -25,18 +14,7 @@
         grid-template-columns: 2.5rem minmax(0, 1fr);
         column-gap: var(--grammar-row-gap);
         align-items: baseline;
-        border-block-start: 1px solid var(--border);
         padding-block: var(--grammar-inset-card);
-    }
-
-    .starci-core-clause[data-grammar-clause-kind="entry"]:last-child {
-        border-block-end: 1px solid var(--border);
-    }
-
-    .starci-core-clause[data-grammar-clause-kind="entry"] .starci-core-clause-number {
-        font-variant-numeric: tabular-nums;
-        font-weight: var(--grammar-weight-medium);
-        color: var(--accent);
     }
 
     .starci-core-clause[data-grammar-clause-kind="entry"] .starci-core-clause-body {
@@ -44,15 +22,6 @@
         flex-direction: column;
         gap: var(--grammar-identity-gap);
         min-inline-size: 0;
-    }
-
-    .starci-core-clause[data-grammar-clause-kind="entry"] .starci-core-clause-heading {
-        font-weight: var(--grammar-weight-semibold);
-        color: var(--foreground);
-    }
-
-    .starci-core-clause[data-grammar-clause-kind="entry"] .starci-core-clause-prose {
-        color: var(--muted);
     }
 
     /* FigureFrame: semantic <figure> pairing arbitrary content with its <figcaption>. */
@@ -73,18 +42,6 @@
         align-items: baseline;
         column-gap: var(--grammar-inline-gap);
         row-gap: var(--grammar-identity-gap);
-        color: var(--muted);
-        font-size: var(--grammar-text-sm);
-        line-height: var(--grammar-leading-sm);
-    }
-
-    .starci-core-figure-frame-label {
-        font-weight: var(--grammar-weight-semibold);
-        color: var(--foreground);
-    }
-
-    .starci-core-figure-frame-source {
-        color: var(--muted);
     }
 
     /* ChangelogEntry: one dated release entry with category, heading, summary and change list. */
@@ -92,7 +49,6 @@
         display: flex;
         flex-direction: column;
         gap: var(--grammar-inline-gap);
-        border-block-start: 1px solid var(--border);
         padding-block-start: var(--grammar-inset-card);
     }
 
@@ -101,21 +57,6 @@
         flex-wrap: wrap;
         align-items: center;
         gap: var(--grammar-inline-gap);
-    }
-
-    .starci-core-changelog-entry-date {
-        color: var(--muted);
-        font-size: var(--grammar-text-sm);
-        line-height: var(--grammar-leading-sm);
-        font-variant-numeric: tabular-nums;
-    }
-
-    .starci-core-changelog-entry-version {
-        color: var(--muted);
-        font-family: var(--font-mono);
-        font-size: var(--grammar-text-sm);
-        line-height: var(--grammar-leading-sm);
-        font-variant-numeric: tabular-nums;
     }
 
     .starci-core-changelog-entry-summary {
@@ -129,12 +70,76 @@
         flex-direction: column;
         gap: var(--grammar-identity-gap);
         list-style-type: disc;
-        color: var(--muted);
-        font-size: var(--grammar-text-md);
-        line-height: var(--grammar-leading-md);
     }
 
     .starci-core-changelog-entry-item {
         min-inline-size: 0;
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-clause {
+        color: var(--foreground) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-relaxed) !important;
+    }
+    .starci-core-clause[data-grammar-clause-kind="paragraph"] .starci-core-clause-number {
+        font-weight: var(--grammar-weight-medium) !important;
+        font-variant-numeric: tabular-nums !important;
+        color: var(--foreground) !important;
+    }
+    .starci-core-clause[data-grammar-clause-kind="paragraph"] .starci-core-clause-heading {
+        font-weight: var(--grammar-weight-semibold) !important;
+        color: var(--foreground) !important;
+    }
+    .starci-core-clause[data-grammar-clause-kind="entry"] {
+        border-block-start: 1px solid var(--border) !important;
+    }
+    .starci-core-clause[data-grammar-clause-kind="entry"]:last-child {
+        border-block-end: 1px solid var(--border) !important;
+    }
+    .starci-core-clause[data-grammar-clause-kind="entry"] .starci-core-clause-number {
+        font-variant-numeric: tabular-nums !important;
+        font-weight: var(--grammar-weight-medium) !important;
+        color: var(--accent) !important;
+    }
+    .starci-core-clause[data-grammar-clause-kind="entry"] .starci-core-clause-heading {
+        font-weight: var(--grammar-weight-semibold) !important;
+        color: var(--foreground) !important;
+    }
+    .starci-core-clause[data-grammar-clause-kind="entry"] .starci-core-clause-prose {
+        color: var(--muted) !important;
+    }
+    .starci-core-figure-frame-caption {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-sm) !important;
+        line-height: var(--grammar-leading-sm) !important;
+    }
+    .starci-core-figure-frame-label {
+        font-weight: var(--grammar-weight-semibold) !important;
+        color: var(--foreground) !important;
+    }
+    .starci-core-figure-frame-source {
+        color: var(--muted) !important;
+    }
+    .starci-core-changelog-entry {
+        border-block-start: 1px solid var(--border) !important;
+    }
+    .starci-core-changelog-entry-date {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-sm) !important;
+        line-height: var(--grammar-leading-sm) !important;
+        font-variant-numeric: tabular-nums !important;
+    }
+    .starci-core-changelog-entry-version {
+        color: var(--muted) !important;
+        font-family: var(--font-mono) !important;
+        font-size: var(--grammar-text-sm) !important;
+        line-height: var(--grammar-leading-sm) !important;
+        font-variant-numeric: tabular-nums !important;
+    }
+    .starci-core-changelog-entry-items {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
     }
 }

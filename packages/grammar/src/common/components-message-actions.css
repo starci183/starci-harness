@@ -26,7 +26,6 @@
         flex-direction: row;
         align-items: center;
         gap: var(--grammar-inline-gap);
-        opacity: 0;
         pointer-events: none;
         transition: opacity var(--grammar-message-actions-fade) var(--starci-core-motion-easing);
     }
@@ -45,13 +44,11 @@
      */
     .starci-core-message-actions:is(:focus-within, [data-grammar-message-actions-open="true"], [data-grammar-message-actions-visible="true"], [data-grammar-picking]),
     [data-grammar-message-actions-host]:focus-within .starci-core-message-actions {
-        opacity: 1;
         pointer-events: auto;
     }
 
     @media (hover: hover) {
         [data-grammar-message-actions-host]:hover .starci-core-message-actions {
-            opacity: 1;
             pointer-events: auto;
         }
     }
@@ -63,9 +60,6 @@
     }
 
     /* The open trigger keeps the ghost hover fill (the vendor's own hover token), so the button that owns the open picker or menu does not go blank. */
-    .starci-core-message-actions [data-grammar-message-action][aria-expanded="true"] {
-        background: var(--button-bg-hover);
-    }
 
     /* The bubble line: the body and its rail. It is the bubble's own width, so "centred on the bubble" is centred on the body, not on the author line above it. */
     .starci-core-message-bubble-line {
@@ -91,21 +85,12 @@
      * cells, each growing slightly on hover or focus, then the "+" that opens the full picker. It portals into the Grammar root and opens above the react
      * button (placement from the side), over the bubble.
      */
-    .starci-core-message-reactions {
-        border: 0;
-        border-radius: var(--grammar-radius-pill);
-        background: var(--surface);
-        box-shadow: var(--grammar-shadow-popover) !important;
-        color: var(--surface-foreground);
-        outline: none;
-    }
 
     .starci-core-message-reactions-dialog {
         display: flex;
         flex-direction: row;
         align-items: center;
         padding: 0;
-        outline: none;
     }
 
     .starci-core-message-reactions-emoji,
@@ -118,16 +103,7 @@
         inline-size: var(--grammar-message-emoji-cell);
         block-size: var(--grammar-message-emoji-cell);
         padding: 0;
-        border: 0;
-        border-radius: var(--grammar-radius-pill);
-        background: transparent;
-        color: var(--muted);
         cursor: pointer;
-    }
-
-    .starci-core-message-reactions-emoji {
-        font-size: var(--grammar-message-emoji-size);
-        line-height: var(--grammar-leading-none);
     }
 
     .starci-core-message-reactions-emoji > span {
@@ -138,16 +114,6 @@
         transform: scale(var(--grammar-message-emoji-grow));
     }
 
-    .starci-core-message-reactions-emoji[aria-pressed="true"],
-    .starci-core-message-reactions-more:is(:hover, :focus-visible) {
-        background: var(--default);
-    }
-
-    .starci-core-message-reactions :is(button):focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: -2px;
-    }
-
     @media (prefers-reduced-motion: reduce) {
         .starci-core-message-reactions-emoji > span {
             transition: none;
@@ -156,5 +122,52 @@
         .starci-core-message-reactions-emoji:is(:hover, :focus-visible) > span {
             transform: none;
         }
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-message-actions {
+        opacity: 0 !important;
+    }
+    .starci-core-message-actions:is(:focus-within, [data-grammar-message-actions-open="true"], [data-grammar-message-actions-visible="true"], [data-grammar-picking]),
+    [data-grammar-message-actions-host]:focus-within .starci-core-message-actions {
+        opacity: 1 !important;
+    }
+    @media (hover: hover) {
+        [data-grammar-message-actions-host]:hover .starci-core-message-actions {
+            opacity: 1 !important;
+        }
+    }
+    .starci-core-message-actions [data-grammar-message-action][aria-expanded="true"] {
+        background: var(--button-bg-hover) !important;
+    }
+    .starci-core-message-reactions {
+        border: 0 !important;
+        border-radius: var(--grammar-radius-pill) !important;
+        background: var(--surface) !important;
+        box-shadow: var(--grammar-shadow-popover) !important;
+        color: var(--surface-foreground) !important;
+        outline: none !important;
+    }
+    .starci-core-message-reactions-dialog {
+        outline: none !important;
+    }
+    .starci-core-message-reactions-emoji,
+    .starci-core-message-reactions-more {
+        border: 0 !important;
+        border-radius: var(--grammar-radius-pill) !important;
+        background: transparent !important;
+        color: var(--muted) !important;
+    }
+    .starci-core-message-reactions-emoji {
+        font-size: var(--grammar-message-emoji-size) !important;
+        line-height: var(--grammar-leading-none) !important;
+    }
+    .starci-core-message-reactions-emoji[aria-pressed="true"],
+    .starci-core-message-reactions-more:is(:hover, :focus-visible) {
+        background: var(--default) !important;
+    }
+    .starci-core-message-reactions :is(button):focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: -2px !important;
     }
 }

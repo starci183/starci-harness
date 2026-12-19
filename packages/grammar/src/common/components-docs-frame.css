@@ -31,7 +31,6 @@
     }
 
     .starci-core-docs-frame-aside {
-        border-inline-start: var(--grammar-hairline) solid var(--separator);
         padding-inline-start: var(--grammar-inset);
     }
 
@@ -54,5 +53,10 @@
             inset-block-start: var(--grammar-section-gap);
             align-self: start;
         }
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-docs-frame-aside {
+        border-inline-start: var(--grammar-hairline) solid var(--separator) !important;
     }
 }

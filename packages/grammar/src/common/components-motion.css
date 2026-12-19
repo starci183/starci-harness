@@ -64,7 +64,6 @@
 
             .starci-core-reveal[data-grammar-reveal-kind="rise"][data-grammar-reveal-state="pending"],
             .starci-core-reveal[data-grammar-reveal-kind="stagger"][data-grammar-reveal-state="pending"] > * {
-                opacity: 0;
                 translate: 0 var(--grammar-motion-distance-reveal);
             }
 
@@ -136,7 +135,6 @@
     }
 
     /* ---------- CountUp ---------- */
-    .starci-core-count-up { font-variant-numeric: tabular-nums; }
 
     /* ---------- StickyStory ---------- */
     /* Static base: the steps in order, each with its own panel under its text. The pinned stage is not drawn. */
@@ -279,7 +277,6 @@
             }
 
             .starci-core-story[data-grammar-story-mode="observed"] .starci-core-story-panel {
-                opacity: 0;
                 translate: 0 var(--grammar-motion-distance-step);
                 transition:
                     opacity var(--grammar-motion-duration-base) var(--grammar-motion-ease-out),
@@ -287,8 +284,29 @@
             }
 
             .starci-core-story[data-grammar-story-mode="observed"] .starci-core-story-panel[data-active="true"] {
-                opacity: 1;
                 translate: 0 0;
+            }
+        }
+    }
+}
+@layer starci-grammar-lock {
+    @media (prefers-reduced-motion: no-preference) {
+        @supports not (animation-timeline: view()) {
+            .starci-core-reveal[data-grammar-reveal-kind="rise"][data-grammar-reveal-state="pending"],
+            .starci-core-reveal[data-grammar-reveal-kind="stagger"][data-grammar-reveal-state="pending"] > * {
+                opacity: 0 !important;
+            }
+        }
+    }
+    .starci-core-count-up { font-variant-numeric: tabular-nums !important;
+    }
+    @media (prefers-reduced-motion: no-preference) and (min-width: 40rem) {
+        @supports not (animation-timeline: view()) {
+            .starci-core-story[data-grammar-story-mode="observed"] .starci-core-story-panel {
+                opacity: 0 !important;
+            }
+            .starci-core-story[data-grammar-story-mode="observed"] .starci-core-story-panel[data-active="true"] {
+                opacity: 1 !important;
             }
         }
     }

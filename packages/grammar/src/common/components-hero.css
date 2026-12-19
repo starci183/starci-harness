@@ -52,7 +52,6 @@
 
     .starci-core-hero[data-has-media="false"] .starci-core-hero-copy {
         align-items: center;
-        text-align: center;
     }
 
     .starci-core-hero[data-has-media="false"] .starci-core-hero-head {
@@ -74,5 +73,10 @@
         .starci-core-hero[data-has-media="true"] {
             grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         }
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-hero[data-has-media="false"] .starci-core-hero-copy {
+        text-align: center !important;
     }
 }

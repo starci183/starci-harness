@@ -20,11 +20,6 @@
 
     .starci-core-choice-card-question {
         padding: var(--grammar-inset-card);
-        color: var(--foreground);
-        font-size: var(--grammar-type-label-item-size);
-        font-weight: var(--grammar-type-label-item-weight);
-        line-height: var(--grammar-type-label-item-line);
-        overflow-wrap: anywhere;
     }
 
     .starci-core-choice-card-grid {
@@ -43,64 +38,83 @@
         margin: 0;
         padding-block: var(--grammar-identity-gap);
         padding-inline: var(--grammar-inline-gap);
-        border: 0;
-        border-block-start: var(--grammar-separator-edge);
-        background: transparent;
-        color: var(--foreground);
         cursor: pointer;
-        font: inherit;
-        font-size: var(--grammar-type-label-item-size);
-        font-weight: var(--grammar-type-label-item-weight);
-        line-height: var(--grammar-type-label-item-line);
-        text-align: center;
     }
 
     .starci-core-choice-card-cell[data-full="true"] { grid-column: 1 / -1; }
-    .starci-core-choice-card-cell[data-col="1"] { border-inline-start: var(--grammar-separator-edge); }
-    .starci-core-choice-card-cell[data-destructive="true"] { color: var(--danger); }
-    .starci-core-choice-card-cell[data-other="true"] { color: var(--muted); }
-
-    .starci-core-choice-card-cell:hover:not(:disabled) { background: color-mix(in oklab, var(--surface), var(--foreground) 6%); }
 
     .starci-core-choice-card-cell:focus-visible {
         position: relative;
         z-index: 1;
-        outline: var(--grammar-ring-width) solid var(--focus);
-        outline-offset: calc(var(--grammar-ring-width) * -1);
     }
 
     .starci-core-choice-card-cell:disabled { cursor: default; }
-    .starci-core-choice-card-cell[aria-busy="true"] { cursor: progress; opacity: var(--grammar-opacity-faded); }
-
-    .starci-core-choice-card[data-closed="true"] .starci-core-choice-card-cell { color: var(--muted); }
-
-    .starci-core-choice-card .starci-core-choice-card-cell[data-chosen="true"] {
-        background: var(--accent-soft);
-        color: var(--accent-soft-foreground);
-    }
+    .starci-core-choice-card-cell[aria-busy="true"] { cursor: progress; }
 
     /* The words of a cell are ONE run of text: the label and its hint wrap together, centred, so a long label never squeezes into a column beside its hint. */
     .starci-core-choice-card-words {
         display: block;
         min-inline-size: 0;
-        overflow-wrap: break-word;
     }
-
-    .starci-core-choice-card-hint {
-        color: var(--muted);
-        font-weight: var(--grammar-type-body-weight);
-    }
-
-    .starci-core-choice-card-cell[data-chosen="true"] .starci-core-choice-card-hint { color: inherit; opacity: var(--grammar-opacity-secondary); }
 
     .starci-core-choice-card-check {
         flex: none;
         inline-size: 1em;
         block-size: 1em;
     }
-
+}
+@layer starci-grammar-lock {
+    .starci-core-choice-card-question {
+        color: var(--foreground) !important;
+        font-size: var(--grammar-type-label-item-size) !important;
+        font-weight: var(--grammar-type-label-item-weight) !important;
+        line-height: var(--grammar-type-label-item-line) !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-choice-card-cell {
+        border: 0 !important;
+        border-block-start: var(--grammar-separator-edge) !important;
+        background: transparent !important;
+        color: var(--foreground) !important;
+        font: inherit !important;
+        font-size: var(--grammar-type-label-item-size) !important;
+        font-weight: var(--grammar-type-label-item-weight) !important;
+        line-height: var(--grammar-type-label-item-line) !important;
+        text-align: center !important;
+    }
+    .starci-core-choice-card-cell[data-col="1"] { border-inline-start: var(--grammar-separator-edge) !important;
+    }
+    .starci-core-choice-card-cell[data-destructive="true"] { color: var(--danger) !important;
+    }
+    .starci-core-choice-card-cell[data-other="true"] { color: var(--muted) !important;
+    }
+    .starci-core-choice-card-cell:hover:not(:disabled) { background: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important;
+    }
+    .starci-core-choice-card-cell:focus-visible {
+        outline: var(--grammar-ring-width) solid var(--focus) !important;
+        outline-offset: calc(var(--grammar-ring-width) * -1) !important;
+    }
+    .starci-core-choice-card-cell[aria-busy="true"] { opacity: var(--grammar-opacity-faded) !important;
+    }
+    .starci-core-choice-card[data-closed="true"] .starci-core-choice-card-cell { color: var(--muted) !important;
+    }
+    .starci-core-choice-card .starci-core-choice-card-cell[data-chosen="true"] {
+        background: var(--accent-soft) !important;
+        color: var(--accent-soft-foreground) !important;
+    }
+    .starci-core-choice-card-words {
+        overflow-wrap: break-word !important;
+    }
+    .starci-core-choice-card-hint {
+        color: var(--muted) !important;
+        font-weight: var(--grammar-type-body-weight) !important;
+    }
+    .starci-core-choice-card-cell[data-chosen="true"] .starci-core-choice-card-hint { color: inherit !important; opacity: var(--grammar-opacity-secondary) !important;
+    }
     @media (forced-colors: active) {
-        .starci-core-choice-card-cell { border-color: CanvasText; }
-        .starci-core-choice-card-cell[data-chosen="true"] { outline: var(--grammar-hairline) solid Highlight; }
+        .starci-core-choice-card-cell { border-color: CanvasText !important;
+        }
+        .starci-core-choice-card-cell[data-chosen="true"] { outline: var(--grammar-hairline) solid Highlight !important;
+        }
     }
 }

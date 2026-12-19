@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Moved Decision 7 look declarations (paint, edge, corner, type, shadow) across the remaining 33 `packages/grammar/src/common/components-*.css` stylesheets (excluding `components-navigation.css`, `components-overlays.css`, and `components-forms.css`) into `@layer starci-grammar-lock` with `!important` (`A17-02`).
+
 ## 0.64.104 - 2026-12-18
 
 - Added `/* @grammar-owner: <Component> */` ownership section markers across all 69 Grammar stylesheets and replaced the remaining 2 cross-component look overrides (`DescriptionList`->`Icon` redundant color, `Page`->`Section` via `usePageChrome()` `data-grammar-in-document` self-stamp) so `starci/component-owns-look` passes with 0 warnings (`A15-01`).

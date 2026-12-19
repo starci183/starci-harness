@@ -12,8 +12,6 @@
         -webkit-line-clamp: 1;
         line-clamp: 1;
         overflow: hidden;
-        white-space: normal;
-        text-overflow: ellipsis;
     }
 
     .grammar-common-root [data-slot="description"][data-grammar-description-lines="2"] {
@@ -26,7 +24,6 @@
         -webkit-line-clamp: none;
         line-clamp: none;
         overflow: visible;
-        overflow-wrap: anywhere;
     }
 
     .grammar-common-root [data-slot="description"][data-grammar-description-lines="3"] {
@@ -44,7 +41,18 @@
     .grammar-common-root [data-grammar-item-label="true"] {
         max-inline-size: 100%;
         overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
+    }
+}
+@layer starci-grammar-lock {
+    .grammar-common-root [data-slot="description"][data-grammar-item-description="true"] {
+        white-space: normal !important;
+        text-overflow: ellipsis !important;
+    }
+    .grammar-common-root [data-slot="description"][data-grammar-description-lines="wrap"] {
+        overflow-wrap: anywhere !important;
+    }
+    .grammar-common-root [data-grammar-item-label="true"] {
+        white-space: nowrap !important;
+        text-overflow: ellipsis !important;
     }
 }

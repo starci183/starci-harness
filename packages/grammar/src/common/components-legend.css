@@ -21,9 +21,6 @@
         min-width: 0;
         align-items: center;
         gap: var(--grammar-identity-gap);
-        color: var(--foreground);
-        font-size: var(--grammar-text-md);
-        line-height: var(--grammar-leading-md);
     }
 
     .starci-core-legend-mark {
@@ -31,23 +28,41 @@
         flex: none;
         inline-size: 1rem;
         block-size: 0.75rem;
-        border: 0.125rem solid var(--muted);
-        border-radius: var(--grammar-radius-chip);
-        background: var(--default);
     }
 
     .starci-core-legend-mark[data-grammar-form="milestone"] {
         inline-size: 0.75rem;
         transform: rotate(45deg) scale(0.85);
-        border-radius: var(--grammar-radius-chip);
     }
 
-    .starci-core-legend-mark[data-grammar-tone="accent"] { border-color: var(--accent); background: var(--accent-soft); }
-    .starci-core-legend-mark[data-grammar-tone="success"] { border-color: var(--success); background: var(--success-soft); }
-    .starci-core-legend-mark[data-grammar-tone="info"] { border-color: var(--info); background: var(--info-soft); }
-    .starci-core-legend-mark[data-grammar-tone="warning"] { border-color: var(--warning); background: var(--warning-soft); }
-    .starci-core-legend-mark[data-grammar-tone="danger"] { border-color: var(--danger); background: var(--danger-soft); }
-    .starci-core-legend-mark[data-grammar-skeleton="true"] { border-color: transparent; background: var(--surface-secondary); }
-
-    .starci-core-legend-label { min-width: 0; overflow-wrap: anywhere; }
+    .starci-core-legend-label { min-width: 0; }
+}
+@layer starci-grammar-lock {
+    .starci-core-legend-item {
+        color: var(--foreground) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
+    }
+    .starci-core-legend-mark {
+        border: 0.125rem solid var(--muted) !important;
+        border-radius: var(--grammar-radius-chip) !important;
+        background: var(--default) !important;
+    }
+    .starci-core-legend-mark[data-grammar-form="milestone"] {
+        border-radius: var(--grammar-radius-chip) !important;
+    }
+    .starci-core-legend-mark[data-grammar-tone="accent"] { border-color: var(--accent) !important; background: var(--accent-soft) !important;
+    }
+    .starci-core-legend-mark[data-grammar-tone="success"] { border-color: var(--success) !important; background: var(--success-soft) !important;
+    }
+    .starci-core-legend-mark[data-grammar-tone="info"] { border-color: var(--info) !important; background: var(--info-soft) !important;
+    }
+    .starci-core-legend-mark[data-grammar-tone="warning"] { border-color: var(--warning) !important; background: var(--warning-soft) !important;
+    }
+    .starci-core-legend-mark[data-grammar-tone="danger"] { border-color: var(--danger) !important; background: var(--danger-soft) !important;
+    }
+    .starci-core-legend-mark[data-grammar-skeleton="true"] { border-color: transparent !important; background: var(--surface-secondary) !important;
+    }
+    .starci-core-legend-label { overflow-wrap: anywhere !important;
+    }
 }

@@ -18,19 +18,10 @@
         align-items: center;
         gap: var(--grammar-identity-gap);
         padding-inline: var(--grammar-inline-gap);
-        border-radius: var(--grammar-radius-pill);
-        background: var(--surface-secondary);
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-xs);
     }
 
     /* A field the agent is writing: read-only, the box keeps its place, the sheen says it is moving. */
-    .starci-core-schema-field[data-grammar-schema-state="writing"] [data-grammar-field-control="true"] { background: var(--surface-secondary); }
     /* A required field left empty: the warning edge and its words, never colour alone. */
-    .starci-core-schema-field[data-grammar-schema-state="missing"] [data-grammar-field-control="true"] { border-color: var(--warning); }
-    .starci-core-schema-missing { color: var(--warning-soft-foreground, var(--warning)); }
     /* A field with the agent's proposal: the control keeps its look; the proposal block under it is the signal. */
 
     /* The agent's proposal: the value now (struck) over the suggested one, with Accept and Reject. The two lines use the version diff's tones. */
@@ -40,30 +31,20 @@
         flex-direction: column;
         gap: var(--grammar-inline-gap);
         padding: var(--grammar-inline-gap);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface-secondary);
-        font-size: var(--grammar-text-sm);
-        line-height: var(--grammar-leading-sm);
     }
-    .starci-core-schema-proposal-head { color: var(--muted); font-size: var(--grammar-text-xs); font-weight: var(--grammar-weight-medium); line-height: var(--grammar-leading-xs); }
     .starci-core-schema-proposal-line { display: flex; margin: 0; flex-wrap: wrap; gap: 0 var(--grammar-inline-gap); }
-    .starci-core-schema-proposal-name { color: var(--muted); font-size: var(--grammar-text-xs); }
-    .starci-core-schema-proposal-line[data-grammar-diff="removed"] del { color: var(--danger-soft-foreground); text-decoration-thickness: 1px; }
-    .starci-core-schema-proposal-line[data-grammar-diff="added"] ins { color: var(--success-soft-foreground); text-decoration: none; }
     .starci-core-schema-proposal-actions { display: flex; flex-wrap: wrap; gap: var(--grammar-inline-gap); }
 
     /* A group of fields is a fieldset: the legend is its title, the fields keep the form's gap. */
-    .starci-core-schema-group { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-card-padding-block); margin: 0; padding: 0; border: 0; }
-    .starci-core-schema-group-title { padding: 0; margin-block-end: var(--grammar-inline-gap); color: var(--foreground); font-size: var(--grammar-text-sm); font-weight: var(--grammar-weight-medium); line-height: var(--grammar-leading-sm); }
+    .starci-core-schema-group { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-card-padding-block); margin: 0; padding: 0; }
+    .starci-core-schema-group-title { padding: 0; margin-block-end: var(--grammar-inline-gap); }
 
     /* A list of rows: a head with the title, the numbered rows with their actions at the end of their head, an add button and its limit, then the meter. */
     .starci-core-schema-rows { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); }
-    .starci-core-schema-rows-title { color: var(--foreground); font-size: var(--grammar-text-sm); font-weight: var(--grammar-weight-medium); line-height: var(--grammar-leading-sm); }
     .starci-core-schema-row-list { display: flex; min-width: 0; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-    .starci-core-schema-row { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); padding-block: var(--grammar-card-padding-block); border-block-start: var(--grammar-seam-width) solid var(--separator); }
+    .starci-core-schema-row { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); padding-block: var(--grammar-card-padding-block); }
     .starci-core-schema-row-head { display: flex; min-width: 0; align-items: center; gap: var(--grammar-inline-gap); }
-    .starci-core-schema-row-number { color: var(--muted); font-size: var(--grammar-text-sm); font-variant-numeric: tabular-nums; }
-    .starci-core-schema-row-name { min-width: 0; flex: 1 1 auto; color: var(--muted); font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); }
+    .starci-core-schema-row-name { min-width: 0; flex: 1 1 auto; }
     .starci-core-schema-row-actions { display: inline-flex; margin-inline-start: auto; gap: var(--grammar-identity-gap); }
     /* The fields of a row: the wide ones take the room, the narrow ones (a number, a choice) a fixed measure; below 30rem they stack. */
     .starci-core-schema-row-fields { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); }
@@ -72,8 +53,7 @@
         .starci-core-schema-row-fields[data-grammar-schema-columns="wide narrow"] { grid-template-columns: minmax(0, 1fr) 6rem; }
         .starci-core-schema-row-fields[data-grammar-schema-columns="narrow wide"] { grid-template-columns: 6rem minmax(0, 1fr); }
     }
-    .starci-core-schema-rows-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--grammar-inline-gap); padding-block-start: var(--grammar-inline-gap); border-block-start: 1px solid var(--separator); }
-    .starci-core-schema-rows-limit { color: var(--muted); font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
+    .starci-core-schema-rows-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--grammar-inline-gap); padding-block-start: var(--grammar-inline-gap); }
     .starci-core-schema-meter { padding-block-start: var(--grammar-inline-gap); }
 
     /*
@@ -82,13 +62,9 @@
      */
     .starci-core-schema-form[data-layout="kv"] { gap: 0; }
     .starci-core-schema-read { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-identity-gap); padding-block: var(--grammar-inline-gap); }
-    .starci-core-schema-read-title { color: var(--muted); font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); }
-    .starci-core-schema-read-text { min-width: 0; overflow-wrap: anywhere; }
-    .starci-core-schema-read-text[data-grammar-schema-empty="true"], .starci-core-schema-read-empty { color: var(--muted); }
+    .starci-core-schema-read-text { min-width: 0; }
     .starci-core-schema-read-list { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-identity-gap); }
     .starci-core-schema-read-items { display: flex; margin: 0; padding-inline-start: var(--grammar-inset-card); flex-direction: column; gap: var(--grammar-identity-gap); }
-    .starci-core-schema-read-aside, .starci-core-schema-read-total { color: var(--muted); }
-    .starci-core-schema-read-total { font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
     @container starci-core-schema (min-width: 30rem) {
         .starci-core-schema-form[data-layout="kv"] > .starci-core-schema-read,
         .starci-core-schema-form[data-layout="kv"] > .starci-core-schema-field,
@@ -98,10 +74,7 @@
             column-gap: var(--grammar-card-padding-inline);
             align-items: start;
             padding-block: var(--grammar-inline-gap);
-            border-block-start: var(--grammar-seam-width) solid var(--separator);
         }
-        .starci-core-schema-form[data-layout="kv"] > .starci-core-schema-read:first-child,
-        .starci-core-schema-form[data-layout="kv"] > .starci-core-schema-field:first-child { border-block-start: 0; }
     }
 
     /* --- ApprovalCard: the card of facts, and the quick edit's Save and Cancel under it --- */
@@ -112,10 +85,84 @@
     .starci-core-conflict-card { container: starci-core-conflict / inline-size; }
     @container starci-core-conflict (min-width: 30rem) { .starci-core-conflict-sides { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     /* @grammar-owner: ConflictCard */
-    .starci-core-conflict-side { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-identity-gap); padding: var(--grammar-inline-gap); border-radius: var(--grammar-radius-item); background: var(--surface-secondary); }
-    .starci-core-conflict-side[data-grammar-conflict-side="proposed"] { background: var(--warning-soft); }
-    .starci-core-conflict-side-label { color: var(--muted); font-size: var(--grammar-text-xs); font-weight: var(--grammar-weight-medium); line-height: var(--grammar-leading-xs); }
-    .starci-core-conflict-side[data-grammar-conflict-side="proposed"] .starci-core-conflict-side-label { color: var(--warning-soft-foreground); }
-    .starci-core-conflict-side-text { margin: 0; overflow-wrap: anywhere; }
-    .starci-core-conflict-side-source { color: var(--muted); font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
+    .starci-core-conflict-side { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-identity-gap); padding: var(--grammar-inline-gap); }
+    .starci-core-conflict-side-text { margin: 0; }
+}
+@layer starci-grammar-lock {
+    .starci-core-schema-mark {
+        border-radius: var(--grammar-radius-pill) !important;
+        background: var(--surface-secondary) !important;
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-xs) !important;
+    }
+    .starci-core-schema-field[data-grammar-schema-state="writing"] [data-grammar-field-control="true"] { background: var(--surface-secondary) !important;
+    }
+    .starci-core-schema-field[data-grammar-schema-state="missing"] [data-grammar-field-control="true"] { border-color: var(--warning) !important;
+    }
+    .starci-core-schema-missing { color: var(--warning-soft-foreground, var(--warning)) !important;
+    }
+    .starci-core-schema-proposal {
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface-secondary) !important;
+        font-size: var(--grammar-text-sm) !important;
+        line-height: var(--grammar-leading-sm) !important;
+    }
+    .starci-core-schema-proposal-head { color: var(--muted) !important; font-size: var(--grammar-text-xs) !important; font-weight: var(--grammar-weight-medium) !important; line-height: var(--grammar-leading-xs) !important;
+    }
+    .starci-core-schema-proposal-name { color: var(--muted) !important; font-size: var(--grammar-text-xs) !important;
+    }
+    .starci-core-schema-proposal-line[data-grammar-diff="removed"] del { color: var(--danger-soft-foreground) !important; text-decoration-thickness: 1px !important;
+    }
+    .starci-core-schema-proposal-line[data-grammar-diff="added"] ins { color: var(--success-soft-foreground) !important; text-decoration: none !important;
+    }
+    .starci-core-schema-group { border: 0 !important;
+    }
+    .starci-core-schema-group-title { color: var(--foreground) !important; font-size: var(--grammar-text-sm) !important; font-weight: var(--grammar-weight-medium) !important; line-height: var(--grammar-leading-sm) !important;
+    }
+    .starci-core-schema-rows-title { color: var(--foreground) !important; font-size: var(--grammar-text-sm) !important; font-weight: var(--grammar-weight-medium) !important; line-height: var(--grammar-leading-sm) !important;
+    }
+    .starci-core-schema-row { border-block-start: var(--grammar-seam-width) solid var(--separator) !important;
+    }
+    .starci-core-schema-row-number { color: var(--muted) !important; font-size: var(--grammar-text-sm) !important; font-variant-numeric: tabular-nums !important;
+    }
+    .starci-core-schema-row-name { color: var(--muted) !important; font-size: var(--grammar-text-sm) !important; line-height: var(--grammar-leading-sm) !important;
+    }
+    .starci-core-schema-rows-foot { border-block-start: 1px solid var(--separator) !important;
+    }
+    .starci-core-schema-rows-limit { color: var(--muted) !important; font-size: var(--grammar-text-xs) !important; line-height: var(--grammar-leading-xs) !important;
+    }
+    .starci-core-schema-read-title { color: var(--muted) !important; font-size: var(--grammar-text-sm) !important; line-height: var(--grammar-leading-sm) !important;
+    }
+    .starci-core-schema-read-text { overflow-wrap: anywhere !important;
+    }
+    .starci-core-schema-read-text[data-grammar-schema-empty="true"], .starci-core-schema-read-empty { color: var(--muted) !important;
+    }
+    .starci-core-schema-read-aside, .starci-core-schema-read-total { color: var(--muted) !important;
+    }
+    .starci-core-schema-read-total { font-size: var(--grammar-text-xs) !important; line-height: var(--grammar-leading-xs) !important;
+    }
+    @container starci-core-schema (min-width: 30rem) {
+        .starci-core-schema-form[data-layout="kv"] > .starci-core-schema-read,
+        .starci-core-schema-form[data-layout="kv"] > .starci-core-schema-field,
+        .starci-core-schema-form[data-layout="kv"] > .starci-core-schema-rows {
+            border-block-start: var(--grammar-seam-width) solid var(--separator) !important;
+        }
+        .starci-core-schema-form[data-layout="kv"] > .starci-core-schema-read:first-child,
+        .starci-core-schema-form[data-layout="kv"] > .starci-core-schema-field:first-child { border-block-start: 0 !important;
+        }
+    }
+    .starci-core-conflict-side { border-radius: var(--grammar-radius-item) !important; background: var(--surface-secondary) !important;
+    }
+    .starci-core-conflict-side[data-grammar-conflict-side="proposed"] { background: var(--warning-soft) !important;
+    }
+    .starci-core-conflict-side-label { color: var(--muted) !important; font-size: var(--grammar-text-xs) !important; font-weight: var(--grammar-weight-medium) !important; line-height: var(--grammar-leading-xs) !important;
+    }
+    .starci-core-conflict-side[data-grammar-conflict-side="proposed"] .starci-core-conflict-side-label { color: var(--warning-soft-foreground) !important;
+    }
+    .starci-core-conflict-side-text { overflow-wrap: anywhere !important;
+    }
+    .starci-core-conflict-side-source { color: var(--muted) !important; font-size: var(--grammar-text-xs) !important; line-height: var(--grammar-leading-xs) !important;
+    }
 }

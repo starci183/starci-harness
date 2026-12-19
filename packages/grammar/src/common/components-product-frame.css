@@ -15,10 +15,6 @@
         inline-size: 100%;
         max-inline-size: var(--_product-frame-width);
         overflow: hidden;
-        border: var(--grammar-border-edge);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface);
-        box-shadow: var(--grammar-shadow-popover);
     }
 
     .starci-core-product-frame-bar {
@@ -28,8 +24,6 @@
         min-block-size: var(--starci-core-control-min-size);
         padding-block: var(--grammar-inset-nested);
         padding-inline: var(--grammar-inset-card);
-        border-bottom: var(--grammar-separator-edge);
-        background: var(--surface-secondary);
     }
 
     .starci-core-product-frame-dots {
@@ -43,20 +37,12 @@
         display: block;
         inline-size: var(--grammar-bar-md);
         block-size: var(--grammar-bar-md);
-        border-radius: var(--grammar-radius-round);
-        background: var(--border);
     }
 
     .starci-core-product-frame-title {
         min-width: 0;
         flex: 1;
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-size: var(--grammar-type-caption-size);
-        line-height: var(--grammar-type-caption-line);
-        font-weight: var(--grammar-type-caption-weight);
-        color: var(--muted);
     }
 
     .starci-core-product-frame-actions {
@@ -72,7 +58,6 @@
         inline-size: 100%;
         aspect-ratio: var(--_product-frame-aspect);
         overflow: hidden;
-        background: var(--background);
     }
 
     .starci-core-product-frame-stage {
@@ -95,7 +80,36 @@
         gap: var(--grammar-inline-gap);
         padding-block: var(--grammar-inset);
         padding-inline: var(--grammar-inset-card);
-        border-top: var(--grammar-separator-edge);
-        background: var(--surface);
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-product-frame {
+        border: var(--grammar-border-edge) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface) !important;
+        box-shadow: var(--grammar-shadow-popover) !important;
+    }
+    .starci-core-product-frame-bar {
+        border-bottom: var(--grammar-separator-edge) !important;
+        background: var(--surface-secondary) !important;
+    }
+    .starci-core-product-frame-dot {
+        border-radius: var(--grammar-radius-round) !important;
+        background: var(--border) !important;
+    }
+    .starci-core-product-frame-title {
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+        font-weight: var(--grammar-type-caption-weight) !important;
+        color: var(--muted) !important;
+    }
+    .starci-core-product-frame-viewport {
+        background: var(--background) !important;
+    }
+    .starci-core-product-frame-footer {
+        border-top: var(--grammar-separator-edge) !important;
+        background: var(--surface) !important;
     }
 }
