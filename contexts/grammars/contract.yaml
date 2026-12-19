@@ -263,7 +263,7 @@ roles:
     ui: ui/components/select.md
     renderers: [Select, ComboBox, DatePicker, DateRangePicker]
     vendorParity: [select, combo-box, list-box, date-picker, date-range-picker]
-    slots: [label, description, errorMessage, "options: label, description, leading", "Select icon: a decorative glyph at the start of the trigger, before prefix and value"]
+    slots: [label, description, errorMessage, "options: label, description, leading", "Select icon: a decorative glyph at the start of the trigger, before prefix and value", "SectionFilterContext: Select inside Section FilterRow self-stamps data-grammar-in-section-filter and owns its nowrap typography"]
     variants:
       variant: { values: [primary, secondary], chosenBy: context }
     sizes: { steps: [md], default: md }
