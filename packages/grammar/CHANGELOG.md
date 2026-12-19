@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Removed redundant `MessageFrame` and `MessageCard` components (M16, Q08=B): compose structured chat cards directly with `MessageBubble content="card"`, `DescriptionList`, and `CardKeyboard` (`keyboard` / `replyKeyboard`), with zero interim aliases.
+- Removed legacy `onReact`, `onReply`, `onShare`, `reactionLabels` props and `ReactionBar` from `MessageBubble` (Q14=B): keep `MessageActions` publicly exported and use `MessageBubble messageActions` alongside `reactions`.
+
 ## 0.64.101 - 2026-12-18
 
 - Absorbed `AddChip` into `TagGroup` (`onAdd`, `addLabel`, `isAddDisabled`, `isAddPending`) and deleted the standalone `AddChip` leaf, its exports, and `.starci-core-add-chip` CSS (Q02=B).

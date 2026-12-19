@@ -4,7 +4,7 @@ import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
 
 /**
- * THE CARD KEYBOARD (0.64.16, `CardKeyboard`, drawn by `MessageBubble content="card"` from its `keyboard` and `replyKeyboard` data, and by `MessageCard actions`).
+ * THE CARD KEYBOARD (0.64.16, `CardKeyboard`, drawn by `MessageBubble content="card"` from its `keyboard` and `replyKeyboard` data).
  * A message card in the Telegram shape: a one-line title, a muted line under it, the body, then ONE bottom area: rows of 1 to 3 keys edge to edge of the
  * card (a seam above, between rows and between the keys of a row; each key 44 tall at least; the primary filled, a danger key the danger look, a plain key
  * the neutral ink), a pick list (label start, price end), an input row (the field and the send key), the settled line once answered, or nothing; and a reply
@@ -144,23 +144,51 @@ export const PlainSettledPending: Story = {
   ),
 };
 
-/** MessageCard draws its actions through the same keyboard (primary first, an open action last), with the title, its muted subtitle and the compact frame card. */
-export const MessageCardActions: Story = {
+/** A structured card message with a DescriptionList and CardKeyboard rows (primary first, open action last). */
+export const StructuredCardActions: Story = {
   render: () => (
     <Thread>
-      <G.MessageCard
+      <G.MessageBubble
         {...agent}
-        title="Khách mới: Mai Phương"
-        subtitle="Tin Zalo · 14:16"
-        details={[{ id: 'k', term: 'Dịch vụ', description: 'Gội đầu dưỡng sinh' }, { id: 'h', term: 'Hẹn', description: 'Thứ Bảy, 10:00' }]}
-        actions={[{ id: 'open', label: 'Mở hồ sơ', kind: 'open', href: '#lead' }, { id: 'take', label: 'Nhận khách', kind: 'primary', onPress: noop }, { id: 'later', label: 'Để sau', onPress: noop }]}
+        content="card"
+        body={
+          <G.Stack gap="row">
+            <Head title="Khách mới: Mai Phương" subtitle="Tin Zalo · 14:16" />
+            <G.DescriptionList items={[{ id: 'k', term: 'Dịch vụ', description: 'Gội đầu dưỡng sinh' }, { id: 'h', term: 'Hẹn', description: 'Thứ Bảy, 10:00' }]} />
+          </G.Stack>
+        }
+        keyboard={{
+          kind: 'rows',
+          label: 'Khách mới',
+          rows: [[
+            { id: 'take', label: 'Nhận khách', kind: 'primary', onPress: noop },
+            { id: 'later', label: 'Để sau', onPress: noop },
+            { id: 'open', label: 'Mở hồ sơ', opens: true, href: '#lead' },
+          ]],
+        }}
       />
-      <G.MessageFrame
-        kind="lead.overdue"
-        text="Quá hạn liên hệ: Quốc Bảo"
+      <G.MessageBubble
         author="NIVO"
         avatar={<G.Avatar name="NIVO" size="md" />}
-        card={{ title: 'Quá hạn liên hệ: Quốc Bảo', status: { tone: 'danger', label: 'Quá hạn' }, fields: [{ label: 'Trễ', value: '2 ngày' }], actions: [{ id: 'call', label: 'Gọi lại', onPress: noop }, { id: 'snooze', label: 'Hoãn 1 ngày', onPress: noop }, { id: 'drop', label: 'Bỏ qua', onPress: noop }] }}
+        content="card"
+        body={
+          <G.Stack gap="row">
+            <G.Cluster gap="inline" align="center">
+              <G.StatusDot tone="danger" aria-label="Quá hạn" />
+              <G.Text role="label.item">Quá hạn liên hệ: Quốc Bảo</G.Text>
+            </G.Cluster>
+            <G.DescriptionList items={[{ id: 'late', term: 'Trễ', description: '2 ngày' }]} />
+          </G.Stack>
+        }
+        keyboard={{
+          kind: 'rows',
+          label: 'Quá hạn liên hệ',
+          rows: [[
+            { id: 'call', label: 'Gọi lại', onPress: noop },
+            { id: 'snooze', label: 'Hoãn 1 ngày', onPress: noop },
+            { id: 'drop', label: 'Bỏ qua', onPress: noop },
+          ]],
+        }}
       />
     </Thread>
   ),

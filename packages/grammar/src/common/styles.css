@@ -7849,34 +7849,6 @@
     }
 
     /*
-     * The card's content column fills the card (0.37.30): every part stretches to the card's inner width, so a nested bordered list,
-     * a composer or a DescriptionList in the body spans the card; the head, the actions row and the meta line still start at the
-     * reading edge (their own items hug their content).
-     */
-    .starci-core-message-card { display: flex; min-width: 0; flex-direction: column; align-items: stretch; gap: var(--grammar-inline-gap); }
-    .starci-core-message-card-head { display: flex; min-width: 0; max-width: 100%; flex-wrap: wrap; align-items: center; gap: var(--grammar-inline-gap); }
-    .starci-core-message-card-body { min-width: 0; max-width: 100%; }
-    .starci-core-message-card-actions { display: flex; min-width: 0; max-width: 100%; flex-flow: row wrap; align-items: center; gap: var(--grammar-inline-gap); }
-
-    /*
-     * The compact card of a chat frame (0.60.0, MessageFrame): the notification card a sender's structured frame becomes, tighter than the default card (a row step of
-     * inset, an inline gap between its parts), its status dot level with the title's first line, its field rows the compact description list.
-     */
-    .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-body:has(> .starci-core-message-card[data-grammar-message-card-density="compact"]) {
-        --_card-face-inset: var(--grammar-row-gap);
-
-        padding: var(--_card-face-inset);
-    }
-
-    .starci-core-message-card[data-grammar-message-card-density="compact"] { gap: var(--grammar-inline-gap); }
-    .starci-core-message-card[data-grammar-message-card-density="compact"] .starci-core-message-card-head { flex-wrap: nowrap; }
-    .starci-core-message-card[data-grammar-message-card-density="compact"] .starci-core-message-card-head > [data-component="StatusDot"] { flex: none; }
-    .starci-core-message-card[data-grammar-message-card-density="compact"] .starci-core-message-card-actions { padding-block-start: var(--grammar-identity-gap); }
-
-    /* A frame adds no box of its own: its message (a card or a bubble) is the thread's child, so the thread's gap, alignment and grouping stay the message's. */
-    .starci-core-message-frame { display: contents; }
-
-    /*
      * Markdown inside a bubble (0.60.0, MessageMarkdown): the subset a message needs, set to the bubble's own size and foreground. Paragraphs touch the bubble's lines
      * (no outer margin), a second block is one row step below, a list is indented with its markers, a nested list tucks under its item.
      */
@@ -7945,7 +7917,7 @@
      * bubble of the run, bottom-aligned; the earlier bubbles keep an avatar-width spacer.
      *
      * THE CHAT FACES (law DNA-COMMON-CHAT-SURFACES): every thread is on the one white ground (`--background`, equal to `--surface` since 0.64.18, the `ChatFrame` thread); a message of someone else (an incoming
-     * bubble, a MessageCard) is ONE flat look everywhere (law DNA-COMMON-CHAT-INCOMING-FLAT): `--surface` with its foreground, the 1px edge line, no shadow, in every measure;
+     * bubble, a card bubble) is ONE flat look everywhere (law DNA-COMMON-CHAT-INCOMING-FLAT): `--surface` with its foreground, the 1px edge line, no shadow, in every measure;
      * the reader's own message is `--accent` with `--accent-foreground`. No surface changes either face.
      */
     .starci-core-message-bubble {
@@ -7960,7 +7932,7 @@
     .starci-core-message-bubble .starci-core-message-bubble-body { border-radius: var(--grammar-bubble-radius); }
 
     /*
-     * The other party's message and a MessageCard are the flat surface: `--surface` with `--foreground`, the edge line, no shadow: the edge, not a
+     * The other party's message and a card bubble are the flat surface: `--surface` with `--foreground`, the edge line, no shadow: the edge, not a
      * tinted thread, tells it from the one white ground. The Grammar decides both chat faces;
      * no theme hook repaints them.
      */
@@ -7995,61 +7967,8 @@
         border-end-end-radius: 0;
     }
 
-    /* --- Reactions: the hover toolbar, the pill on the bubble's bottom corner and the burst. --- */
+    /* --- Reactions: the pill on the bubble's bottom corner and the burst. --- */
     .starci-core-message-bubble[data-grammar-bubble-reactions="true"] > .starci-core-message-bubble-stack { margin-block-end: 0.75rem; }
-
-    .starci-core-reaction-bar {
-        position: absolute;
-        z-index: 2;
-        inset-block-start: -2.75rem;
-        display: flex;
-        align-items: center;
-        gap: var(--grammar-identity-gap);
-        padding: var(--grammar-identity-gap);
-        border: 1px solid var(--separator);
-        border-radius: var(--grammar-radius-pill);
-        background: var(--surface);
-        box-shadow: var(--surface-shadow);
-        opacity: 0;
-        visibility: hidden;
-        transition: opacity var(--starci-core-motion-duration) var(--starci-core-motion-easing), visibility var(--starci-core-motion-duration) var(--starci-core-motion-easing);
-    }
-
-    .starci-core-message-bubble[data-grammar-bubble-side="incoming"] .starci-core-reaction-bar { inset-inline-start: 0; }
-    .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-reaction-bar { inset-inline-end: 0; }
-    /* The bridge between the bubble and its toolbar, so the hover is not lost crossing the gap. */
-    .starci-core-reaction-bar::after { content: ""; position: absolute; inset-inline: 0; inset-block-start: 100%; block-size: 0.75rem; }
-
-    .starci-core-message-bubble:hover .starci-core-reaction-bar,
-    .starci-core-message-bubble:focus-within .starci-core-reaction-bar,
-    .starci-core-message-bubble[data-grammar-bubble-picking="true"] .starci-core-reaction-bar {
-        opacity: 1;
-        visibility: visible;
-    }
-
-    .starci-core-reaction-bar-emoji,
-    .starci-core-reaction-bar-action {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        /* A pressable: the one control size (40, DNA-COMMON-ONE-CONTROL-SIZE). */
-        inline-size: var(--starci-core-control-min-size);
-        block-size: var(--starci-core-control-min-size);
-        padding: 0;
-        border: 0;
-        border-radius: var(--grammar-radius-pill);
-        background: transparent;
-        color: var(--muted);
-        font-size: var(--grammar-text-2xl);
-        line-height: var(--grammar-leading-none);
-        cursor: pointer;
-    }
-
-    .starci-core-reaction-bar-emoji { transition: transform var(--starci-core-motion-duration) var(--starci-core-motion-easing); }
-    .starci-core-reaction-bar-emoji:hover,
-    .starci-core-reaction-bar-emoji:focus-visible { transform: scale(1.35); }
-    .starci-core-reaction-bar-action:hover { background: var(--default); color: var(--foreground); }
-    .starci-core-reaction-bar :is(button):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 
     .starci-core-reaction-pill {
         position: absolute;
@@ -8095,8 +8014,6 @@
 
     @media (prefers-reduced-motion: reduce) {
         .starci-core-reaction-burst-layer { display: none; }
-        .starci-core-reaction-bar, .starci-core-reaction-bar-emoji { transition: none; }
-        .starci-core-reaction-bar-emoji:hover, .starci-core-reaction-bar-emoji:focus-visible { transform: none; }
     }
 
     /*
@@ -8246,7 +8163,7 @@
             box-shadow: var(--surface-shadow);
         }
 
-        .starci-core-message-bubble-tray > :is(.starci-core-reaction-bar, .starci-core-message-bubble-actions) {
+        .starci-core-message-bubble-tray > .starci-core-message-bubble-actions {
             position: static;
             min-inline-size: 0;
             max-inline-size: 100%;
@@ -8260,8 +8177,6 @@
             transform: none;
             pointer-events: auto;
         }
-
-        .starci-core-message-bubble-tray > .starci-core-reaction-bar::after { content: none; }
     }
 
     /*

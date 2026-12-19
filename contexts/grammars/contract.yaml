@@ -575,23 +575,11 @@ roles:
     grammarMayChange: [the rail's place and fade, the picker pill]
     dna: []
 
-  - id: message-frame
-    ui: ui/components/message-bubble.md
-    renderers: [MessageFrame]
-    vendorParity: [button]
-    slots: ["kind: the frame's kind as the sender wrote it, named in the markup and deciding nothing else", "card: title, status (tone and words, only for a real state), fields (label and value), actions (at most three, the first primary, drawn as the card's keyboard), meta; absent or without a title, the frame is its text", "text: the text line, the whole message of a plain frame and the fallback of an unknown kind, read as safe Markdown (format markdown or plain)", "author, isAgent, avatar, side, meta, measure, groupPosition: the bubble's own"]
-    variants:
-      frame: { values: [card, text], chosenBy: "the frame: a card the app built for a kind it knows, else its text line", default: text }
-    sizes: "the compact card: a row step of inset, an inline gap between its parts"
-    states: [card, "card with a status dot", text line, region loading draws through the card or the bubble]
-    grammarMayChange: [card paint through tokens]
-    dna: [DNA-COMMON-FRAME-CARD-ONE-PRIMARY, DNA-COMMON-FRAME-CARD-MAX-ACTIONS]
-
   - id: card-keyboard
     ui: ui/components/message-bubble.md
     renderers: [CardKeyboard]
     vendorParity: [button]
-    slots: ["placed only by the card face: MessageBubble content=card keyboard (CardKeyboardData) and replyKeyboard (CardKeyboardRows), MessageCard actions; an app never places CardKeyboard itself", "rows: label (the group's accessible name), rows of 1 to 3 CardKeys (a longer row splits into rows of three)", "list: label, keys (one per row: label at the start, meta at the end)", "input: field (the app's Input, NumberField or DateField with isLabelHidden), send (the primary key)", "settled: line (the answered card's one muted line)", "CardKey: id, label, kind (primary, danger, plain), meta, opens (the arrow), onPress or href, isPending, isDisabled"]
+    slots: ["placed only by the card face: MessageBubble content=card keyboard (CardKeyboardData) and replyKeyboard (CardKeyboardRows); an app never places CardKeyboard itself", "rows: label (the group's accessible name), rows of 1 to 3 CardKeys (a longer row splits into rows of three)", "list: label, keys (one per row: label at the start, meta at the end)", "input: field (the app's Input, NumberField or DateField with isLabelHidden), send (the primary key)", "settled: line (the answered card's one muted line)", "CardKey: id, label, kind (primary, danger, plain), meta, opens (the arrow), onPress or href, isPending, isDisabled"]
     variants:
       kind: { values: [rows, list, input, settled], chosenBy: "the card's state: keys it offers, a pick it asks for, a value it asks for, or an answer already taken", compiler: a discriminated union }
       placement: { values: [inside, attached], chosenBy: "the card face's prop: keyboard is inside, replyKeyboard is attached", default: inside }
@@ -599,7 +587,7 @@ roles:
     sizes: "every key at least --grammar-touch-size (44) tall; the keys of a row take equal shares"
     states: [ready, pending key (label kept, busy), disabled key, settled line, nothing drawn when no key has words]
     grammarMayChange: [seam paint through --grammar-seam-width and --separator, key paint through the Button's looks]
-    dna: [DNA-COMMON-CARD-KEYBOARD-BLEED, DNA-COMMON-CARD-KEYBOARD-TOUCH, DNA-COMMON-CARD-KEYBOARD-SEAMS, DNA-COMMON-CARD-KEYBOARD-ROW-MAX, DNA-COMMON-CARD-REPLY-ATTACHED]
+    dna: [DNA-COMMON-CARD-KEYBOARD-BLEED, DNA-COMMON-CARD-KEYBOARD-TOUCH, DNA-COMMON-CARD-KEYBOARD-SEAMS, DNA-COMMON-CARD-KEYBOARD-ROW-MAX, DNA-COMMON-CARD-REPLY-ATTACHED, DNA-COMMON-FRAME-CARD-ONE-PRIMARY, DNA-COMMON-FRAME-CARD-MAX-ACTIONS]
 
   - id: calendar-day
     ui: ui/components/calendar-day.md
@@ -1883,7 +1871,7 @@ mustKeep:
       law: "A description list in the columns layout draws each term beside its value once the list is 16rem wide, a phone-wide drawer included: it answers its own width, not the viewport."
       measure: { kind: relation, select: '[data-grammar-description-layout="columns"] .starci-core-description-value', metric: left, op: ">=", ref: { within: '.starci-core-description-pair', select: '.starci-core-description-term', metric: right } }
       owner: contract roles.list
-      followUp: "a MessageCard description list keeps two columns at 390 (value at 68, not stacked): phone layout"
+      followUp: "a MessageBubble content=card description list keeps two columns at 390 (value at 68, not stacked): phone layout"
     - id: DNA-COMMON-STEPPER-BAR
       role: list
       law: "The current segment of a bar stepper is filled with the accent and every segment is a thin bar (four pixels)."
@@ -2182,7 +2170,7 @@ mustKeep:
       owner: ui/components/message-bubble.md
     - id: DNA-COMMON-CHAT-INCOMING-FLAT
       role: pane-grid
-      law: "A message of someone else (MessageBubble incoming, MessageCard) has one look on every host, in every measure and every content kind: the --surface fill, --foreground words, the 1px edge line, no shadow (a message is never a card), so its edge, not a tinted thread, tells it from the white ground. No surface changes it, and an app never restyles it."
+      law: "A message of someone else (MessageBubble incoming or content=card) has one look on every host, in every measure and every content kind: the --surface fill, --foreground words, the 1px edge line, no shadow (a message is never a card), so its edge, not a tinted thread, tells it from the white ground. No surface changes it, and an app never restyles it."
       measure:
         kind: style
         select: '.starci-core-message-bubble:is([data-grammar-bubble-side="incoming"], [data-grammar-bubble-content="card"]) > .starci-core-message-bubble-stack > .starci-core-message-bubble-body'
@@ -2327,14 +2315,14 @@ mustKeep:
       measure: { kind: style, select: '.starci-core-chat-frame-thread-content[data-grammar-chat-empty="true"]', checks: [{ metric: justify-content, op: "=", value: center }, { metric: align-items, op: "=", value: center }] }
       owner: ui/components/message-bubble.md
     - id: DNA-COMMON-FRAME-CARD-ONE-PRIMARY
-      role: message-frame
-      law: "A chat frame's card has at most one primary action, the first; the others are secondary."
-      measure: { kind: count, scope: '[data-component="MessageFrame"][data-grammar-frame="card"]', select: '[data-component="CardKeyboard"] [data-grammar-variant="primary"]', op: "<=", value: 1 }
+      role: card-keyboard
+      law: "A chat message card has at most one primary action, the first; the others are secondary."
+      measure: { kind: count, scope: '[data-component="MessageBubble"][data-grammar-bubble-content="card"]', select: '[data-component="CardKeyboard"] [data-grammar-variant="primary"]', op: "<=", value: 1 }
       owner: ui/components/message-bubble.md
     - id: DNA-COMMON-FRAME-CARD-MAX-ACTIONS
-      role: message-frame
-      law: "A chat frame's card draws at most three actions."
-      measure: { kind: count, scope: '[data-component="MessageFrame"][data-grammar-frame="card"]', select: '[data-component="CardKeyboard"] [data-component="Button"]', op: "<=", value: 3 }
+      role: card-keyboard
+      law: "A chat message card draws at most three actions in one row."
+      measure: { kind: count, scope: '[data-component="MessageBubble"][data-grammar-bubble-content="card"]', select: '[data-component="CardKeyboard"] [data-component="Button"]', op: "<=", value: 3 }
       owner: ui/components/message-bubble.md
     - id: DNA-COMMON-ROW-ACTIONS-AT-REST
       role: list
