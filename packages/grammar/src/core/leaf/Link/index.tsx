@@ -1,8 +1,6 @@
 "use client"
 
 import { withRegionInert } from "../../regionScope.js"
-"use client"
-
 import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 import { Link as HeroLink } from "@heroui/react"
 import type { CSSProperties } from "react"

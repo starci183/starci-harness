@@ -1,6 +1,6 @@
 {
   "name": "@starci/grammar",
-  "version": "0.64.110",
+  "version": "0.64.111",
   "description": "Reusable StarCi React components, compositions, and packaged visual DNA.",
   "keywords": [
     "starci",
@@ -100,6 +100,8 @@
     "audit:gap": "node scripts/audit-gap.mts",
     "check:loading": "node scripts/check-region-loading.mts",
     "check:client": "node scripts/check-client-boundary.mts",
+    "check:directives": "node scripts/check-directive-position.mts",
+    "check:directives:dist": "node scripts/check-directive-position.mts --dist",
     "check:tones": "node scripts/check-tone-tokens.mts",
     "check:type": "node scripts/check-type-roles.mts",
     "check:hooks": "node scripts/check-theme-hooks.mts",
@@ -108,7 +110,7 @@
     "check:page-document": "node scripts/check-page-document.mts",
     "check:landing-apis": "node scripts/check-landing-apis.mts",
     "check:parity": "node scripts/check-parity.mts",
-    "test": "npm run typecheck && npm run check:loading && npm run check:client && npm run check:tones && npm run check:type && npm run check:hooks && npm run check:brand-contract && npm run check:libraries && npm run lint && npm run build && npm run check:page-document && npm run check:landing-apis && npm run check:parity",
+    "test": "npm run typecheck && npm run check:loading && npm run check:client && npm run check:directives && npm run check:tones && npm run check:type && npm run check:hooks && npm run check:brand-contract && npm run check:libraries && npm run lint && npm run build && npm run check:directives:dist && npm run check:page-document && npm run check:landing-apis && npm run check:parity",
     "pack:check": "npm run build && npm pack --dry-run",
     "prepack": "npm run typecheck && npm run build",
     "storybook": "storybook dev -p 6006",

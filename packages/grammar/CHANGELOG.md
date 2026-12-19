@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.111 - 2026-12-19
+
+- Fixed the published build: `core/leaf/Link` carried a second `"use client"` after its imports (a stray line in the source, emitted as is by `tsc`), which Next.js Turbopack rejects, so a consumer's web build failed on 0.64.109 and 0.64.110. Removed it. New `check:directives` (source, in `npm test` before the build) and `check:directives:dist` (the built `dist`, after the build) fail on any `"use client"`/`"use server"` that is not the first statement of its module or is repeated.
+
 ## 0.64.110 - 2026-12-19
 
 - Fixed six `dna check --storybook` reds at the root: the Offset Pop `[data-grammar-row]` transparent ground no longer overrides the Board card face (`ListRow[data-grammar-board-card]` paints `--surface`); the underline of a Tabs strip sits inside the strip's own scroll box, so a tab bar scrolls one axis; a solid knowledge-map fact bubble takes its tone's foreground (`--accent-foreground` on pink) instead of its own ink. Contract: `DNA-COMMON-GRAPH-DIAGRAM-ICON-TILE` reads the `radius` metric (the round role is `50%`), `DNA-COMMON-FRAME-CARD-MAX-ACTIONS` counts keys per keyboard row (the component already splits a longer row into rows of three), `DNA-COMMON-BOARD-CARD-OWNER` skips the emptied origin slot (dashed outline, no ground), and `DNA-COMMON-PRIMARY-RAIL-STICKY` is judged side by side with its stacked half (`DNA-COMMON-PRIMARY-RAIL-STACKED-FLOWS`) at 390.
