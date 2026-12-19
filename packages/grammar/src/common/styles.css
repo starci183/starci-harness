@@ -3501,11 +3501,6 @@
         max-width: var(--starci-core-rail-wide);
     }
 
-    /* Rail hosted inside PrimaryRailLayout reads PaneHostContext("primary-rail") and owns its full-column fit (Law 7). */
-    .starci-core-rail[data-grammar-in-rail-layout] {
-        inline-size: 100%;
-    }
-
     /*
      * A sticky shell rail starts where the band stops.
      *

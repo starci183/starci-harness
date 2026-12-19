@@ -1,14 +1,13 @@
 import { useState } from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as G from "../common/index.js"
-import { Rail } from "../core/frame/Rail/index.js"
 import { Matrix, State } from "./fixtures.js"
 
 const meta: Meta = { title: "Frames/PaneHostContext" }
 export default meta
 type Story = StoryObj
 
-/** PaneSection, Tabs and Rail read PaneHostContext / PaneHeadRowContext and self-stamp their host states (Law 7). */
+/** PaneSection, Tabs and PrimaryRailLayout read PaneHostContext / PaneHeadRowContext and self-stamp their host states (Law 7). */
 export const HostContextStamps: Story = {
     render: () => {
         const [tab, setTab] = useState("all")
@@ -34,9 +33,10 @@ export const HostContextStamps: Story = {
                         <G.Text tone="muted">Tabs tự đọc PaneHostContext và tự vẽ đường kẻ đáy trong phần CSS của chính nó.</G.Text>
                     </G.Section>
                 </State>
-                <State label="PrimaryRailLayout hosting Rail (data-grammar-in-rail-layout)" direction="column">
+                <State label="PrimaryRailLayout hosting a named aside rail (railLabel)" direction="column">
                     <G.PrimaryRailLayout
                         isDivided
+                        railLabel="Tóm tắt ca trực"
                         primary={
                             <G.SurfaceCard>
                                 <G.Heading level={3}>Nội dung chính</G.Heading>
@@ -44,9 +44,9 @@ export const HostContextStamps: Story = {
                             </G.SurfaceCard>
                         }
                         rail={
-                            <Rail label="Tóm tắt ca trực">
-                                <G.Text tone="muted">Rail tự đọc PaneHostContext từ PrimaryRailLayout.</G.Text>
-                            </Rail>
+                            <G.SurfaceCard>
+                                <G.Text tone="muted">Cột phụ bên trong PrimaryRailLayout với vai trò landmark aside.</G.Text>
+                            </G.SurfaceCard>
                         }
                     />
                 </State>
@@ -82,9 +82,9 @@ export const HostContextStamps: Story = {
         if (tabs?.getAttribute("data-grammar-tabs-host") !== "section-filter") {
             throw new Error(`Expected Tabs data-grammar-tabs-host="section-filter", got ${String(tabs?.getAttribute("data-grammar-tabs-host"))}`)
         }
-        const rail = canvasElement.querySelector<HTMLElement>('[data-component="Rail"]')
-        if (rail === null || !rail.hasAttribute("data-grammar-in-rail-layout")) {
-            throw new Error("Expected Rail to stamp data-grammar-in-rail-layout inside PrimaryRailLayout")
+        const railAside = canvasElement.querySelector<HTMLElement>('aside[data-grammar-rail-region="true"]')
+        if (railAside?.getAttribute("aria-label") !== "Tóm tắt ca trực") {
+            throw new Error("Expected PrimaryRailLayout with railLabel to render an aside[data-grammar-rail-region]")
         }
         const footerSection = canvasElement.querySelector<HTMLElement>('[data-component="PaneSection"][data-grammar-pane-host="pane-footer"]')
         if (footerSection === null) {
