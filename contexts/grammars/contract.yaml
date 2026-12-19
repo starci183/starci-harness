@@ -109,7 +109,7 @@ doc: contexts/grammars/<id>.md                   # how the grammar fills each ro
 roles:
   - id: card
     ui: ui/components/card.md
-    renderers: [SurfaceCard, EntitySummaryCard]
+    renderers: [SurfaceCard]
     vendorParity: [card]
     slots: ["label (a card that heads a section: outside the material)", "name with mark or typed poster, or the name alone (tile identity inside)", "tone (body/spotlight: 1px status border; tile: non-neutral status soft ground pair, no groundTone look prop)", "spotlight: owns its soft ground in CSS automatically; optional full-bleed media half beside the content on wide viewports", "Grid kind=cards size: card (16rem track floor) or tile (9rem, two to a row on a phone)", "tile poster: Image-owned data or localized absence, one preserved media frame; poster bleed: the frame flush to the card's top and side edges, clipped by its corners", "tile facts: plain text; badge or up to three typed badges; primary ItemAction and typed overflow ItemMenu", fact, labelEnd, content, "actions (body/spotlight: the one band of commands at the object's foot, under a --separator hairline; Tabs, SearchField and Divider throw there in development)", note, "wholeAction: excludes inner actions and menu", "ItemAction: Button.isPending preserves action-owned busy state"]
     variants:
@@ -121,7 +121,7 @@ roles:
     sizes: none
     states: [neutral, pending, PresentationState]
     grammarMayChange: [surface paint, edge, the label's paint]
-    dna: [DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE, DNA-COMMON-CARD-LABEL-ABOVE, DNA-COMMON-CARD-LABEL-HEADING, DNA-COMMON-DIVIDER-FULL-BLEED, DNA-CORE-EDGE-TOP, DNA-CORE-CARD-LABEL-OUTSIDE, DNA-OFFSET-POP-STICKER, DNA-OFFSET-POP-CARD-LABEL-OUTSIDE, DNA-COMMON-TILE-BYLINE, DNA-COMMON-TILE-FIGURE-START, DNA-COMMON-TILE-FIGURE-BEFORE-ACTION, DNA-COMMON-TILE-GROUND-ACCENT, DNA-COMMON-TILE-GROUND-SUCCESS, DNA-COMMON-TILE-GROUND-WARNING, DNA-COMMON-TILE-GROUND-DANGER, DNA-COMMON-GRID-TILE-FLOOR, DNA-COMMON-TILE-BLEED-TOP, DNA-COMMON-TILE-BLEED-START, DNA-COMMON-TILE-BLEED-END, DNA-COMMON-ENTITY-SUMMARY-THREE-FIGURES, DNA-COMMON-CONTENT-BUSINESS-FIRST, DNA-COMMON-SCREEN-OWNER-REVIEWED, DNA-COMMON-CARD-TONE-BORDER, DNA-COMMON-ONE-HIGHLIGHT-CARD]
+    dna: [DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE, DNA-COMMON-CARD-LABEL-ABOVE, DNA-COMMON-CARD-LABEL-HEADING, DNA-COMMON-DIVIDER-FULL-BLEED, DNA-CORE-EDGE-TOP, DNA-CORE-CARD-LABEL-OUTSIDE, DNA-OFFSET-POP-STICKER, DNA-OFFSET-POP-CARD-LABEL-OUTSIDE, DNA-COMMON-TILE-BYLINE, DNA-COMMON-TILE-FIGURE-START, DNA-COMMON-TILE-FIGURE-BEFORE-ACTION, DNA-COMMON-TILE-GROUND-ACCENT, DNA-COMMON-TILE-GROUND-SUCCESS, DNA-COMMON-TILE-GROUND-WARNING, DNA-COMMON-TILE-GROUND-DANGER, DNA-COMMON-GRID-TILE-FLOOR, DNA-COMMON-TILE-BLEED-TOP, DNA-COMMON-TILE-BLEED-START, DNA-COMMON-TILE-BLEED-END, DNA-COMMON-CONTENT-BUSINESS-FIRST, DNA-COMMON-SCREEN-OWNER-REVIEWED, DNA-COMMON-CARD-TONE-BORDER, DNA-COMMON-ONE-HIGHLIGHT-CARD]
     lint: [starci-grammar/no-raised-surface-in-surface, starci-grammar/card-is-object]
 
   - id: button
@@ -1305,8 +1305,8 @@ mustKeep:
       followUp: "Offset Pop: an Alert action and a commit Button are both pink in one view"
     - id: DNA-COMMON-ONE-PRIMARY-PER-REGION
       role: button
-      law: "A region (a card: SurfaceCard or EntitySummaryCard; a Section or PaneSection; a Dialog, AlertDialog or Drawer; the page head, PageHeader) holds at most one filled primary Button (variant primary) of its own; a Button inside a region nested in it counts for that inner region, border and danger never count, and neither does a region behind an open modal (inert) or in a catalog story. The finding names the region; the fix keeps one primary Button and sets the others to border."
-      measure: { kind: count, scope: ':is([data-component="SurfaceCard"], [data-component="EntitySummaryCard"], [data-component="Section"], [data-component="PaneSection"], [data-component="Dialog"], [data-component="AlertDialog"], [data-component="Drawer"], [data-component="PageHeader"]):not([inert] *, [data-story-catalog] *)', select: ':scope [data-component="Button"][data-grammar-variant="primary"]:not(:scope :is([data-component="SurfaceCard"], [data-component="EntitySummaryCard"], [data-component="Section"], [data-component="PaneSection"], [data-component="Dialog"], [data-component="AlertDialog"], [data-component="Drawer"], [data-component="PageHeader"]) *, [inert] *)', op: "<=", value: 1 }
+      law: "A region (a card: SurfaceCard; a Section or PaneSection; a Dialog, AlertDialog or Drawer; the page head, PageHeader) holds at most one filled primary Button (variant primary) of its own; a Button inside a region nested in it counts for that inner region, border and danger never count, and neither does a region behind an open modal (inert) or in a catalog story. The finding names the region; the fix keeps one primary Button and sets the others to border."
+      measure: { kind: count, scope: ':is([data-component="SurfaceCard"], [data-component="Section"], [data-component="PaneSection"], [data-component="Dialog"], [data-component="AlertDialog"], [data-component="Drawer"], [data-component="PageHeader"]):not([inert] *, [data-story-catalog] *)', select: ':scope [data-component="Button"][data-grammar-variant="primary"]:not(:scope :is([data-component="SurfaceCard"], [data-component="Section"], [data-component="PaneSection"], [data-component="Dialog"], [data-component="AlertDialog"], [data-component="Drawer"], [data-component="PageHeader"]) *, [inert] *)', op: "<=", value: 1 }
       owner: CTA-1; ui/components/button.md (the CTA rule); lint single-commit-per-render
     - id: DNA-COMMON-TABS-BY-LAYER
       role: tabs
@@ -2599,11 +2599,6 @@ mustKeep:
       law: "An inline status (A) is a bare outline glyph and its words in the state's ink, with no plate; the glyph is 24px beside its own 14px words and 20px in a 12px line; it trails a status tile and is never a second large circle beside it."
       measure: { kind: style, select: '[data-component="InlineStatus"]:not([data-loading="true"])', metric: background-color, op: "=", value: "rgba(0, 0, 0, 0)" }
       owner: ui/components/identity-mark.md
-    - id: DNA-COMMON-ENTITY-SUMMARY-THREE-FIGURES
-      role: card
-      law: "Every agent shows 3 weekly business figures: an EntitySummaryCard draws exactly three figures under its period heading, its type a 3-tuple (owner: \"agent nào cũng có 3 chỉ số tuần này… enforce interface\")."
-      measure: { kind: count, scope: '[data-component="EntitySummaryCard"]', select: '.starci-core-entity-summary-figure', op: "=", value: 3 }
-      owner: ui/situations.md
     - id: DNA-COMMON-CONTENT-BUSINESS-FIRST
       role: card
       law: "A business app renders business concepts (what happened, to whom, what to do next), never system internals: no raw error or refusal code, English engine text, internal id or jargon outside a collapsed \"Chi tiết kỹ thuật\" (owner: \"không render ngôn ngữ kĩ thuật trừ tính chất dự án\"; \"k muốn render kĩ thuật là nói concepts để fe sửa thôi\"; ui/content.md). Judged by the audit's tech-leak lens against the concept, with no word list."

@@ -76,7 +76,6 @@ export { Hero, type HeroAction, type HeroBreadcrumbs, type HeroProps } from "../
 export { PaneHeader, type PaneHeaderProps, type PaneHeaderSecondary } from "../core/composite/PaneHeader/index.js"
 export { EmptyNotice, type EmptyNoticeIllustration, type EmptyNoticeProps, type EmptyNoticeSecondary, type EmptyNoticeStep } from "../core/composite/EmptyNotice/index.js"
 export { MessageBubble, REACTION_EMOJI, type MessageBubbleGroupPosition, type MessageBubbleProps, type MessageBubbleSide, type MessageReaction, type MessageReactionLabels } from "../core/composite/MessageBubble/index.js"
-export { EntitySummaryCard, ENTITY_SUMMARY_FIGURE_COUNT, type EntitySummaryCardProps, type EntitySummaryDelta, type EntitySummaryFigure, type EntitySummaryGroup } from "../core/frame/EntitySummaryCard/index.js"
 export { MessageCard, type MessageCardAction, type MessageCardProps } from "../core/composite/MessageCard/index.js"
 export { CARD_KEYBOARD_ROW_MAX, type CardKey, type CardKeyboardData, type CardKeyboardInput, type CardKeyboardList, type CardKeyboardRows, type CardKeyboardSettled } from "../core/composite/CardKeyboard/index.js"
 export { MessageFrame, MESSAGE_FRAME_MAX_ACTIONS, type MessageFrameAction, type MessageFrameCard, type MessageFrameField, type MessageFrameProps } from "../core/composite/MessageFrame/index.js"

@@ -35,8 +35,7 @@ destructive, a "Cancel" that changes nothing is `border`).
 
 **The CTA rule**: primary is the one main forward action of a region, border is every secondary action (a negative
 outcome included), danger is the destructive one, confirmed and never filled. A destination to another page is a `Link`; a command is a Button.
-The gate is law `DNA-COMMON-ONE-PRIMARY-PER-REGION` ([contract.yaml](../../grammars/contract.yaml)): a region (a `SurfaceCard` or
-`EntitySummaryCard`, a `Section` or `PaneSection`, a `Dialog`, `AlertDialog` or `Drawer`, the page head `PageHeader`) holds at most one filled
+The gate is law `DNA-COMMON-ONE-PRIMARY-PER-REGION` ([contract.yaml](../../grammars/contract.yaml)): a region (a `SurfaceCard`, a `Section` or `PaneSection`, a `Dialog`, `AlertDialog` or `Drawer`, the page head `PageHeader`) holds at most one filled
 `primary` Button of its own; a nested region counts its own, `border` and `danger` never count. Its finding names the region; the fix is to keep
 one primary and turn the others to `border` ("giữ 1 nút chính, nút còn lại đổi sang border").
 

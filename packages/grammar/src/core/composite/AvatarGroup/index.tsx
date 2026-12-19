@@ -78,7 +78,7 @@ export type AvatarGroupProps = NoChildren & {
     readonly agentLabel?: string
     /**
      * Default `true`: hover, focus or a tap opens the member list. `false` only where the group stands inside another press target (a whole-card link such as
-     * `EntitySummaryCard`), which may hold no control of its own; the group is then named by its label and is not focusable.
+     * `SurfaceCard wholeAction`), which may hold no control of its own; the group is then named by its label and is not focusable.
      */
     readonly hasMemberList?: boolean
 }

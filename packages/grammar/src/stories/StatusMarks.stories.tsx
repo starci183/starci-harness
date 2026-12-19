@@ -224,41 +224,76 @@ const channels: ReadonlyArray<G.AvatarGroupItem> = [
 ];
 const more = (count: number) => `${count} nữa`;
 
-/** EntitySummaryCard: the owner's summary of one agent: name, AI Chip, status; role; "Tuần này" with three figures; one "needs you" line; channels and people. */
+/** Entity summary composition: SurfaceCard wholeAction + AgentName + InlineStatus + Section kind="figures" + AvatarGroup. */
 export const EntitySummary: Story = {
   render: () => (
     <Matrix maxWidth={880}>
       <G.Grid kind="cards">
-        <G.EntitySummaryCard
-          name="Sales AI" isAgent role="Trả lời khách hỏi giá và chốt đơn trên Zalo, Facebook."
-          status={{ state: 'running', label: 'Đang làm việc' }} periodLabel="Tuần này"
-          figures={[
-            { label: 'Đơn chốt', value: '42', delta: { text: '+12% so với tuần trước', direction: 'up', goodWhen: 'up' } },
-            { label: 'Doanh thu', value: '18,4tr', delta: { text: '+3,1tr', direction: 'up', goodWhen: 'up' } },
-            { label: 'Khách phàn nàn', value: '3', delta: { text: '+2', direction: 'up', goodWhen: 'down' } },
-          ]}
-          needsYou={{ label: '3 báo giá chờ bạn duyệt' }}
-          channels={{ label: 'Kênh', items: channels, overflowLabel: more, max: 4 }}
-          people={{ label: 'Người phụ trách', items: people, overflowLabel: more, max: 4 }}
-          href="#sales" linkLabel="Mở Sales AI"
-        />
-        <G.EntitySummaryCard
-          name="Chăm sóc khách" isAgent role="Nhắc lịch hẹn và hỏi thăm khách sau khi mua."
-          status={{ state: 'waiting', label: 'Tạm dừng' }} periodLabel="Tuần này"
-          figures={[
-            { label: 'Lịch hẹn giữ được', value: '27' },
-            { label: 'Khách quay lại', value: '9', delta: { text: 'như tuần trước', direction: 'flat', goodWhen: 'up' } },
-            { label: 'Đánh giá 5 sao', value: '14' },
-          ]}
-          channels={{ label: 'Kênh', items: channels.slice(0, 2), overflowLabel: more }}
-          href="#care" linkLabel="Mở Chăm sóc khách"
-        />
-        <G.EntitySummaryCard
-          name="Sales AI" isAgent role=" " status={{ state: 'done', label: ' ' }} periodLabel=" "
-          figures={[{ label: ' ', value: ' ' }, { label: ' ', value: ' ' }, { label: ' ', value: ' ' }]}
-          channels={{ label: 'Kênh', items: channels, overflowLabel: more }}
-          href="#loading" linkLabel="Mở" isLoading
-        />
+        <G.SurfaceCard wholeAction={{ kind: 'link', href: '#sales', label: 'Mở Sales AI' }} tone="warning">
+          <G.Stack gap="row">
+            <G.Cluster gap="inline" align="center" justify="between">
+              <G.AgentName name="Sales AI" isAgent />
+              <G.InlineStatus state="running" label="Đang làm việc" />
+            </G.Cluster>
+            <G.Text role="body" tone="muted">Trả lời khách hỏi giá và chốt đơn trên Zalo, Facebook.</G.Text>
+            <G.Section
+              kind="figures"
+              title="Tuần này"
+              items={[
+                { id: 'orders', term: 'Đơn chốt', value: '42', delta: { text: '+12% so với tuần trước', tone: 'success' } },
+                { id: 'revenue', term: 'Doanh thu', value: '18,4tr', delta: { text: '+3,1tr', tone: 'success' } },
+                { id: 'complaints', term: 'Khách phàn nàn', value: '3', delta: { text: '+2', tone: 'danger' } },
+              ]}
+            />
+            <G.InlineStatus state="waiting" label="3 báo giá chờ bạn duyệt" />
+            <G.Cluster gap="row" align="center">
+              <G.AvatarGroup label="Kênh" items={channels} overflowLabel={more} max={4} size="sm" hasMemberList={false} />
+              <G.AvatarGroup label="Người phụ trách" items={people} overflowLabel={more} max={4} size="sm" hasMemberList={false} />
+            </G.Cluster>
+          </G.Stack>
+        </G.SurfaceCard>
+        <G.SurfaceCard wholeAction={{ kind: 'link', href: '#care', label: 'Mở Chăm sóc khách' }}>
+          <G.Stack gap="row">
+            <G.Cluster gap="inline" align="center" justify="between">
+              <G.AgentName name="Chăm sóc khách" isAgent />
+              <G.InlineStatus state="waiting" label="Tạm dừng" />
+            </G.Cluster>
+            <G.Text role="body" tone="muted">Nhắc lịch hẹn và hỏi thăm khách sau khi mua.</G.Text>
+            <G.Section
+              kind="figures"
+              title="Tuần này"
+              items={[
+                { id: 'appointments', term: 'Lịch hẹn giữ được', value: '27' },
+                { id: 'returning', term: 'Khách quay lại', value: '9', delta: { text: 'như tuần trước', tone: 'neutral' } },
+                { id: 'reviews', term: 'Đánh giá 5 sao', value: '14' },
+              ]}
+            />
+            <G.Cluster gap="row" align="center">
+              <G.AvatarGroup label="Kênh" items={channels.slice(0, 2)} overflowLabel={more} size="sm" hasMemberList={false} />
+            </G.Cluster>
+          </G.Stack>
+        </G.SurfaceCard>
+        <G.SurfaceCard wholeAction={{ kind: 'link', href: '#loading', label: 'Mở' }} isLoading>
+          <G.Stack gap="row">
+            <G.Cluster gap="inline" align="center" justify="between">
+              <G.AgentName name="Sales AI" isAgent />
+              <G.InlineStatus state="done" label="Đang làm việc" />
+            </G.Cluster>
+            <G.Text role="body" tone="muted">Trả lời khách hỏi giá và chốt đơn trên Zalo, Facebook.</G.Text>
+            <G.Section
+              kind="figures"
+              title="Tuần này"
+              items={[
+                { id: 'orders', term: 'Đơn chốt', value: '42' },
+                { id: 'revenue', term: 'Doanh thu', value: '18,4tr' },
+                { id: 'complaints', term: 'Khách phàn nàn', value: '3' },
+              ]}
+            />
+            <G.Cluster gap="row" align="center">
+              <G.AvatarGroup label="Kênh" items={channels} overflowLabel={more} size="sm" hasMemberList={false} />
+            </G.Cluster>
+          </G.Stack>
+        </G.SurfaceCard>
       </G.Grid>
     </Matrix>
   ),
