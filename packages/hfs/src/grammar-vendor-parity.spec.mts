@@ -148,6 +148,124 @@ test('Grammar CSS keyed on a stamp of a vendor part may not repaint what the ven
   assert.deepEqual(rules(judge({ text, styles: sheet('[data-grammar-menu-item] { padding: 0; }'), wrapper: declared })), []);
 });
 
+test('lock-layer mirror declarations keep 100% parity strictness without wrappers.yaml bloat (A16-PARITY-01)', () => {
+  const text = fixture('dropdown-menu.at-b0a5d1f77.tsx.txt');
+  const sheet = (css: string) => [{ file: 'common/x.css', text: css }];
+
+  // 1. PASS: !important mirror of HeroUI's measured token (`rounded-2xl` -> `var(--radius-2xl)`) inside `@layer starci-grammar-lock`
+  assert.deepEqual(
+    judge({ text, styles: sheet('@layer starci-grammar-lock { [data-grammar-menu-item] { border-radius: var(--radius-2xl) !important; } }') }),
+    [],
+    '1. mirror lock of measured vendor token passes with 0 findings',
+  );
+
+  // 2. FAIL: non-mirror repaint inside `@layer starci-grammar-lock` still fires RED `style:`
+  assert.deepEqual(
+    rules(judge({ text, styles: sheet('@layer starci-grammar-lock { [data-grammar-menu-item] { border-radius: 4px !important; } }') })),
+    ['style'],
+    '2. non-mirror literal value inside lock layer is still red',
+  );
+
+  // 3. FAIL: missing `!important` inside `@layer starci-grammar-lock` is NOT a cascade lock -> RED `style:`
+  assert.deepEqual(
+    rules(judge({ text, styles: sheet('@layer starci-grammar-lock { [data-grammar-menu-item] { border-radius: var(--radius-2xl); } }') })),
+    ['style'],
+    '3. non-important declaration inside lock layer is still red',
+  );
+
+  // 4. FAIL (Trap 2): targeting a raw HeroUI vendor class inside `@layer starci-grammar-lock` still fires RED `slot:`
+  assert.deepEqual(
+    rules(judge({ text, styles: sheet('@layer starci-grammar-lock { .menu-item { border-radius: var(--radius-2xl) !important; } }') })),
+    ['slot'],
+    '4. lock layer never bypasses slot parity',
+  );
+
+  // 5. PASS: genuine deviation inside `@layer starci-grammar-lock` with pinned `wrappers.yaml` override consumes override (0 style, 0 stale)
+  const declaredDeviation = row({ overrides: [{ kind: 'style', target: 'Dropdown.Item:padding', reason: 'deliberate deviation test' }] });
+  assert.deepEqual(
+    judge({ text, styles: sheet('@layer starci-grammar-lock { [data-grammar-menu-item] { padding: 0 !important; } }'), wrapper: declaredDeviation }),
+    [],
+    '5. genuine deviation inside lock layer consumes its wrappers.yaml override with 0 stale',
+  );
+
+  // 6. FAIL: redundant `wrappers.yaml` override on a pure mirror lock fires RED `stale:`
+  const redundantOverride = row({ overrides: [{ kind: 'style', target: 'Dropdown.Item:radius', reason: 'redundant for pure mirror lock' }] });
+  assert.deepEqual(
+    rules(judge({ text, styles: sheet('@layer starci-grammar-lock { [data-grammar-menu-item] { border-radius: var(--radius-2xl) !important; } }'), wrapper: redundantOverride })),
+    ['stale'],
+    '6. redundant override on a pure mirror lock is caught as stale',
+  );
+
+  // 7. Gap A PASS: `--grammar-*` token aliasing a measured vendor token passes with 0 findings
+  assert.deepEqual(
+    judge({
+      text,
+      styles: [
+        { file: 'common/tokens.css', text: ':root { --grammar-radius-item: var(--radius-2xl); }' },
+        ...sheet('@layer starci-grammar-lock { [data-grammar-menu-item] { border-radius: var(--grammar-radius-item) !important; } }'),
+      ],
+    }),
+    [],
+    '7. Gap A: --grammar-* alias resolving to measured vendor token passes',
+  );
+
+  // 8. Gap A FAIL: `--grammar-*` token aliasing a non-matching value or foreign vendor token still fires RED `style:`
+  for (const badDef of ['4px', 'var(--radius-sm)']) {
+    assert.deepEqual(
+      rules(judge({
+        text,
+        styles: [
+          { file: 'common/tokens.css', text: `:root { --grammar-radius-bad: ${badDef}; }` },
+          ...sheet('@layer starci-grammar-lock { [data-grammar-menu-item] { border-radius: var(--grammar-radius-bad) !important; } }'),
+        ],
+      })),
+      ['style'],
+      `8. Gap A: --grammar-* alias resolving to ${badDef} is still red`,
+    );
+  }
+
+  // 9. Gap B PASS & FAIL: neutral keyword resets (`border-color: transparent`, `box-shadow: none`) pass when vendor uses them or paints absent default, while resetting a non-neutral vendor default (`rounded-2xl` -> `0`) stays RED `style:`
+  const synthRef = {
+    ...references,
+    dropdown: {
+      ...references.dropdown,
+      parts: {
+        ...references.dropdown.parts,
+        Item: { ...references.dropdown.parts.Item, paints: [...new Set([...references.dropdown.parts.Item.paints, 'border', 'shadow'])] },
+      },
+      css: {
+        ...references.dropdown.css,
+        rules: [
+          ...references.dropdown.css.rules,
+          { file: 'menu.css', selectors: ['.menu-item'], apply: ['border-transparent'], declarations: [], wraps: [] },
+        ],
+      },
+    },
+  };
+  const judgeSynth = (css: string) => parityFindings({
+    grammars: GRAMMARS,
+    references: synthRef,
+    manifest: manifest(row()),
+    sources: [{ file: DROPDOWN_FILE, text }],
+    styles: sheet(css),
+  });
+  assert.deepEqual(
+    judgeSynth('@layer starci-grammar-lock { [data-grammar-menu-item] { border-color: transparent !important; box-shadow: none !important; } }'),
+    [],
+    '9a. Gap B: border-transparent mirror and absent-shadow neutral reset pass',
+  );
+  assert.deepEqual(
+    rules(judgeSynth('@layer starci-grammar-lock { [data-grammar-menu-item] { border-radius: 0 !important; } }')),
+    ['style'],
+    '9b. Gap B: neutral reset cannot override a non-neutral vendor default (rounded-2xl)',
+  );
+  assert.deepEqual(
+    rules(judgeSynth('@layer starci-grammar-lock { [data-grammar-menu-item] { box-shadow: 0 2px 4px red !important; } }')),
+    ['style'],
+    '9c. Gap B: non-neutral shadow on absent vendor default stays red',
+  );
+});
+
 test('DNA arrangement never authorizes a paint override and canon entries belong in DNA', () => {
   const text = fixture('dropdown-menu.at-b0a5d1f77.tsx.txt');
   const styles = [{ file: 'common/x.css', text: '[data-grammar-menu-item] { padding: 0; }' }];
@@ -313,4 +431,55 @@ test('strict repaint findings retain the Grammar value, wrapper, DNA family and 
   assert.equal(entry.wrapperRow, DROPDOWN_FILE);
   assert.deepEqual(entry.grammarValue, { apply: [], declarations: [{ property: 'padding-inline', value: '0' }], wraps: ['@media (min-width: 40rem)'] });
   assert.ok((entry.vendorDefault as { apply: string[] }[]).some((rule) => rule.apply.some((utility) => utility.startsWith('px-'))));
+});
+
+test('WRAPPERS_SCHEMA matches contexts/vendor/wrappers.yaml (starci/vendor-wrappers)', () => {
+  assert.equal(WRAPPERS_SCHEMA, 'starci/vendor-wrappers');
+  const bad = parityFindings({
+    grammars: GRAMMARS,
+    references,
+    manifest: { schema: 'starci/vendor-heroui-wrappers', wrappers: [] },
+    sources: [{ file: DROPDOWN_FILE, text: fixture('dropdown-menu.at-b0a5d1f77.tsx.txt') }],
+    styles: [],
+  });
+  assert.deepEqual(rules(bad), ['manifest']);
+  assert.equal(bad[0]?.file, 'contexts/vendor/wrappers.yaml');
+});
+
+test('a bare data-grammar-* attribute stamp does not match a selector carrying a foreign starci-* component class', () => {
+  const text = `
+import { Dropdown as HeroDropdown } from "@heroui/react"
+export const M = () => (
+  <HeroDropdown>
+    <HeroDropdown.Popover>
+      <HeroDropdown.Menu>
+        <HeroDropdown.Item className="starci-core-menu-item" data-grammar-tone="danger">Delete</HeroDropdown.Item>
+      </HeroDropdown.Menu>
+    </HeroDropdown.Popover>
+  </HeroDropdown>
+)
+`;
+  const wrapper = row({ wraps: ['Dropdown'] });
+  // Foreign component class + shared [data-grammar-tone] attribute must NOT false-positive on Dropdown.Item.
+  const foreign = judge({
+    text,
+    wrapper,
+    styles: [{ file: 'common/x.css', text: '.starci-core-funnel-bar[data-grammar-tone="danger"] { background: var(--danger); }' }],
+  });
+  assert.deepEqual(foreign, []);
+  // Own wrapper class + [data-grammar-tone] MUST still be caught (and reported once, not duplicated).
+  const own = judge({
+    text,
+    wrapper,
+    styles: [{ file: 'common/x.css', text: '.starci-core-menu-item[data-grammar-tone="danger"] { background: var(--danger); }' }],
+  });
+  assert.deepEqual(rules(own), ['style']);
+  assert.ok(/HeroUI Dropdown\.Item/.test(own[0]?.message ?? ''));
+  // Bare [data-grammar-tone] with no foreign class MUST still be caught.
+  const bare = judge({
+    text,
+    wrapper,
+    styles: [{ file: 'common/x.css', text: '[data-grammar-tone="danger"] { background: var(--danger); }' }],
+  });
+  assert.deepEqual(rules(bare), ['style']);
 });

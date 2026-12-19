@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-19
+
+- Added `npm run check:parity` (`scripts/check-parity.mts` + `scripts/vendor-heroui.mts`) to validate HeroUI wrapper anatomy, roles, slots, and strict paint parity against the installed `@heroui/styles` and `@heroui/react` vendor references.
+
 ## 0.64.105 - 2026-12-18
 
 - Shipped the `@starci/grammar/layers.css` cascade lock layer (`@layer starci-grammar-lock*`) and migrated `common`, `core`, `offset-pop`, and `ext` component stylesheets into the lock layer so Tailwind `!` utilities cannot override component look properties while host geometry remains unlocked (`A16-01`, `A17-01`..`A17-03`).
