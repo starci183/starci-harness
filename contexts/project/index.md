@@ -350,5 +350,5 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Button · ColorSwatch · ButtonGroup · ToggleButtonGroup · Tabs · Chip · Input · Select · Card · Modal · Dropdown · Table · Alert · Avatar · Small members · How sizes align
 - [vendor/parity.yaml](../vendor/parity.yaml) · 9 KB — What a grammar must keep of HeroUI and what it may change.
   - ids: accordion, alert, alert-dialog, avatar, avatar-group, badge, breadcrumbs, button, button-group, calendar, card, checkbox, chip, close-button, color-area, color-field, color-picker, color-slider, color-swatch, color-swatch-picker, combo-box, date-field, date-picker, date-range-picker and 39 more
-- [vendor/wrappers.yaml](../vendor/wrappers.yaml) · 12 KB — Every Grammar source file that imports HeroUI (paths under @starci/grammar src/).
+- [vendor/wrappers.yaml](../vendor/wrappers.yaml) · 38 KB — Every Grammar source file that imports HeroUI (paths under @starci/grammar src/).
   - ids: data-slot

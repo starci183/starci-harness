@@ -1777,8 +1777,7 @@
     }
 
     .starci-core-tabs-frame,
-    .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__list,
-    .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__list-container {
+    .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__list {
         margin-bottom: 0;
         padding-bottom: 0;
     }
@@ -1856,12 +1855,6 @@
         width: auto;
         margin-inline: calc(-1 * var(--starci-core-pane-inset-inline-start)) calc(-1 * var(--starci-core-pane-inset-inline-end));
         padding-inline: var(--starci-core-pane-inset-inline-start) var(--starci-core-pane-inset-inline-end);
-    }
-
-    /* The scroller of a strip that scrolls clips below the tab; one line of padding, drawn over the line, keeps the indicator whole. */
-    .starci-core-tabs-frame .tabs__list-container__scroller {
-        padding-block-end: var(--starci-core-tabs-line-width);
-        margin-block-end: calc(-1 * var(--starci-core-tabs-line-width));
     }
 
     /* The underline's colour is the accent by default; `--starci-core-tabs-indicator` (0.40.0) takes it (the vendor paints it, so `!important`). */
@@ -2000,8 +1993,7 @@
     .starci-core-tabs-frame[data-grammar-tabs-kind="views"][data-grammar-tabs-folds="true"] { display: flex; align-items: flex-end; }
     .starci-core-tabs-frame[data-grammar-tabs-kind="views"][data-grammar-tabs-folds="true"][data-grammar-tabs-measuring-fit="true"] { overflow: hidden; visibility: hidden; }
     .starci-core-tabs-frame[data-grammar-tabs-kind="views"][data-grammar-tabs-folds="true"] .starci-core-tabs { flex: 1 1 auto; width: auto; }
-    .starci-core-tabs-frame[data-grammar-tabs-kind="views"][data-grammar-tabs-folds="true"] .starci-core-tabs .tabs__list,
-    .starci-core-tabs-frame[data-grammar-tabs-kind="views"][data-grammar-tabs-folds="true"] .starci-core-tabs .tabs__list-container { overflow: visible; }
+    .starci-core-tabs-frame[data-grammar-tabs-kind="views"][data-grammar-tabs-folds="true"] .starci-core-tabs .tabs__list { overflow: visible; }
     /* The selected underline tab, page (views) and filter alike: one look for every underline row (owner 2026-11-23: a second tab row is never a smaller variant). */
 
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] {
@@ -2015,8 +2007,7 @@
      * An underline filter strip is drawn exactly as the page tabs (owner 2026-11-23): the same text role, 40 height, padding, underline and count chip, its
      * first label on the content edge; it differs only in what it does (it narrows a list in place and scrolls sideways instead of folding).
      */
-    .starci-core-tabs-frame[data-grammar-tabs-kind="filter"]:not([data-grammar-tabs-shape="pill"]) .starci-core-tabs .tabs__list,
-    .starci-core-tabs-frame[data-grammar-tabs-kind="filter"]:not([data-grammar-tabs-shape="pill"]) .starci-core-tabs .tabs__list-container { overflow: visible; }
+    .starci-core-tabs-frame[data-grammar-tabs-kind="filter"]:not([data-grammar-tabs-shape="pill"]) .starci-core-tabs .tabs__list { overflow: visible; }
 
     /*
      * A filter strip as pills (`shape="pill"`, 0.46.2): the primary switch's one pill look (HeroUI's primary variant, the pill on its track, drawn by the vendor and the rules
@@ -2031,7 +2022,7 @@
     }
 
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"][data-grammar-tabs-shape="pill"] .starci-core-tabs { flex: 0 1 auto; }
-    .starci-core-tabs-frame[data-grammar-tabs-kind="filter"][data-grammar-tabs-shape="pill"] .starci-core-tabs :is(.tabs__list, .tabs__list-container) { overflow: visible; }
+    .starci-core-tabs-frame[data-grammar-tabs-kind="filter"][data-grammar-tabs-shape="pill"] .starci-core-tabs .tabs__list { overflow: visible; }
 
     /*
      * A filter strip never folds (0.48.0): wider than its row, it scrolls sideways inside its own scroller (the underline strip in the views' scroll frame with its
@@ -2039,7 +2030,7 @@
      */
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] { min-width: 0; max-width: 100%; }
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] .starci-core-tabs { min-width: 0; }
-    .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] :is(.tabs__list-container__scroller, .starci-core-tabs-pill-scroller) {
+    .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] .starci-core-tabs-pill-scroller {
         min-width: 0;
         max-width: 100%;
         overflow-x: auto;
@@ -7719,8 +7710,7 @@
         line-height: var(--grammar-leading-xs) !important;
     }
 
-    .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__list,
-    .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__list-container{
+    .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__list{
         border-bottom-width: 0 !important;
     }
     /* @grammar-owner: Tabs */

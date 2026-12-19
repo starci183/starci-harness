@@ -32,9 +32,15 @@ type ParityModule = {
     }) => Record<string, { componentRole: boolean; contracts: string[]; publicApi?: string }>
 }
 
+const resolveHfsModule = (file: string): string => {
+    const mjsPath = join(hfsLib, file)
+    if (existsSync(mjsPath)) return pathToFileURL(mjsPath).href
+    return pathToFileURL(mjsPath.replace(/\.mjs$/u, ".mts")).href
+}
+
 const loadHfsHelpers = async (): Promise<{ css: CssRulesModule; parity: ParityModule }> => {
-    const css = (await import(pathToFileURL(join(hfsLib, "css-rules.mjs")).href)) as CssRulesModule
-    const parity = (await import(pathToFileURL(join(hfsLib, "grammar-vendor-parity.mjs")).href)) as ParityModule
+    const css = (await import(resolveHfsModule("css-rules.mjs"))) as CssRulesModule
+    const parity = (await import(resolveHfsModule("grammar-vendor-parity.mjs"))) as ParityModule
     return { css, parity }
 }
 
@@ -204,7 +210,10 @@ export async function loadHeroUiReferences(packageRoot: string): Promise<Record<
             .map((name) => readFileSync(join(componentsRoot, dir, name), "utf8"))
         const combinedJs = jsFiles.join("\n")
 
-        for (const role of extractRolesFromSource(combinedJs)) {
+        const detectedRoles = extractRolesFromSource(combinedJs)
+        const ownRole = parsed.component.toLowerCase()
+        if ((ariaRoles as unknown as ReadonlyMap<string, unknown>).has(ownRole)) detectedRoles.push(ownRole)
+        for (const role of sortedUnique(detectedRoles)) {
             const list = roleCarriers.get(role) ?? []
             list.push(`${parsed.component}.Root`)
             roleCarriers.set(role, list)
