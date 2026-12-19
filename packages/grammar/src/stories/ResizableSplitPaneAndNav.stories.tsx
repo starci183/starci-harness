@@ -219,12 +219,14 @@ export const StickyAsideLayout: Story = {
               </G.Stack>
             }
             rail={
-              <G.SurfaceCard label="Recommended path" emphasis="accent">
-                <G.Stack gap="row">
-                  <G.Text tone="muted">Self-guided setup with two prebuilt approval templates.</G.Text>
-                  <G.Button variant="primary" width="fill">Start workspace setup</G.Button>
-                </G.Stack>
-              </G.SurfaceCard>
+              <G.FeaturedSurface>
+                <G.SurfaceCard label="Recommended path">
+                  <G.Stack gap="row">
+                    <G.Text tone="muted">Self-guided setup with two prebuilt approval templates.</G.Text>
+                    <G.Button variant="primary" width="fill">Start workspace setup</G.Button>
+                  </G.Stack>
+                </G.SurfaceCard>
+              </G.FeaturedSurface>
             }
           />
         </State>

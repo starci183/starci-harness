@@ -188,7 +188,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
     const rawFace = props.kind === "tile"
         ? <SurfaceCardTile data={props} headingId={headingId} headingLevel={headingLevel} isLoading={isLoading} isDisabled={disabled} />
         : <LoadingScope isLoading={isLoading}>{props.children}</LoadingScope>
-    const face = props.kind === "tile" && props.groundTone !== undefined
+    const face = tileGround !== undefined
         ? <GroundContext.Provider value={true}>{rawFace}</GroundContext.Provider>
         : rawFace
 
