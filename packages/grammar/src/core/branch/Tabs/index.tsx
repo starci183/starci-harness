@@ -576,7 +576,7 @@ const TabsInner = (props: TabsProps) => {
         const resizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => { reveal() })
         let watched: HTMLElement | null = null
         const reveal = () => {
-            const scroller = frame.querySelector<HTMLElement>(".tabs__list-container__scroller")
+            const scroller = frame.querySelector<HTMLElement>('[data-slot="scroll-shadow"], .tabs__list-container__scroller')
             const tab = frame.querySelector<HTMLElement>("[role='tab'][aria-selected='true']")
             if (scroller === null || tab === null) return
             // The scroller narrows when a page control's gutter opens beside it (the frame keeps its width): watch the scroller too, so the tab is revealed clear of the control.

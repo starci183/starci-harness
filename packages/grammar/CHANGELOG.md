@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-19
+
+- Fixed horizontal `Tabs` `[data-slot="scroll-shadow"]` inline-only scroll axis (`DNA-COMMON-ONE-SCROLL-OWNER`) and `KnowledgeMap` `data-kind="fact"` contrasting ink (`--_knowledge-on-ink`, `DNA-OFFSET-POP-INK-ON-PINK`).
+
 ## 0.64.109 - 2026-12-19
 
 - Deleted 8 dead `.tabs__list-container*` CSS selectors, synced `contexts/vendor/wrappers.yaml` to 0 HeroUI parity findings across all post-Wave-2.5/Lock-Layer components, and wired `npm run check:parity` into `packages/grammar` `npm test` (`A18-PARITY-05/06`).

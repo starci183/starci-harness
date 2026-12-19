@@ -1857,6 +1857,14 @@
         padding-inline: var(--starci-core-pane-inset-inline-start) var(--starci-core-pane-inset-inline-end);
     }
 
+    /* A horizontal tab strip scrolls on the inline axis only (OVERFLOW-3, DNA-COMMON-ONE-SCROLL-OWNER); one line of block-end padding keeps the indicator whole. */
+    .starci-core-tabs-frame:not([data-grammar-tabs-orientation="vertical"]) [data-slot="scroll-shadow"] {
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-block-end: var(--starci-core-tabs-line-width);
+        margin-block-end: calc(-1 * var(--starci-core-tabs-line-width));
+    }
+
     /* The underline's colour is the accent by default; `--starci-core-tabs-indicator` (0.40.0) takes it (the vendor paints it, so `!important`). */
     .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__indicator {
         /* The vendor indicator is `top-0 size-full`; its `top-auto bottom-0` reaches only a `.tabs__list-container` child, which a folding strip (list rendered bare, no container) does not have. Without `top: auto` the 2px bar keeps `top: 0` and is drawn ABOVE the label. */
@@ -2030,7 +2038,7 @@
      */
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] { min-width: 0; max-width: 100%; }
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] .starci-core-tabs { min-width: 0; }
-    .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] .starci-core-tabs-pill-scroller {
+    .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] :is([data-slot="scroll-shadow"], .starci-core-tabs-pill-scroller) {
         min-width: 0;
         max-width: 100%;
         overflow-x: auto;
