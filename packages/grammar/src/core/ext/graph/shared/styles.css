@@ -262,19 +262,6 @@
         gap: 0.5rem;
     }
 
-    .starci-graph-legend-kind {
-        box-sizing: border-box;
-        inline-size: 0.875rem;
-        block-size: 0.875rem;
-        background: var(--_graph-tile-soft);
-        border: 1px solid var(--_graph-tile-ink);
-        border-radius: var(--grammar-radius-chip);
-    }
-
-    .starci-graph-legend-kind[data-shape="diamond"] {
-        transform: rotate(45deg) scale(0.8);
-    }
-
     .starci-graph-legend-loop {
         box-sizing: border-box;
         inline-size: 1.125rem;

@@ -10,6 +10,7 @@
  * small, CC0 and legible in light and dark alike.
  */
 import type { CSSProperties, ReactElement, ReactNode } from "react"
+import { IconTile } from "../../../leaf/IconTile/index.js"
 import { TECH_ICON_HEX, TECH_ICON_PATHS } from "./techIconPaths.js"
 
 const brand = (path: string): ReactElement => (
@@ -64,12 +65,23 @@ export const brandColorOf = (name: string | undefined, icons: Readonly<Record<st
  */
 export const LogoChip = ({ icon, color, plate = false }: { readonly icon: ReactNode; readonly color?: string | undefined; readonly plate?: boolean }): ReactElement => (
     <span
-        className="starci-graph-diagram-chip starci-graph-diagram-icon"
+        className="starci-graph-diagram-icon"
         data-logo-fill={color === undefined ? "ink" : plate ? "plate" : "brand"}
+        style={color === undefined ? undefined : ({ "--starci-graph-diagram-logo-ink": color } as CSSProperties)}
         aria-hidden="true"
-        style={color === undefined ? undefined : ({ color } satisfies CSSProperties)}
     >
-        {icon}
+        <IconTile
+            artwork={icon}
+            size="item"
+            tone={
+                color === undefined
+                    ? "neutral"
+                    : {
+                          soft: plate ? "var(--starci-graph-diagram-plate-fill)" : "var(--starci-graph-diagram-chip-fill)",
+                          ink: "var(--starci-graph-diagram-logo-ink)",
+                      }
+            }
+        />
     </span>
 )
 

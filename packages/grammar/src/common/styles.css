@@ -6635,6 +6635,17 @@
         height: var(--grammar-icon-head);
     }
 
+    /* Diagram chip host (A14-01, Law 7): IconTile reads DiagramChipContext and owns its diagram chip sizing while staying round (Decision 1). */
+    .starci-core-icon-tile[data-grammar-in-diagram] {
+        inline-size: var(--starci-graph-diagram-chip-size);
+        block-size: var(--starci-graph-diagram-chip-size);
+    }
+
+    .starci-core-icon-tile[data-grammar-in-diagram] > :is(img, svg, picture, .starci-core-icon) {
+        inline-size: var(--starci-graph-diagram-chip-mark);
+        block-size: var(--starci-graph-diagram-chip-mark);
+    }
+
     /*
      * The step tile (D, owner 2026-11-27): the step's number in place of the glyph, as tall as the glyph (20 on the row tile, 24 on the head tile),
      * in the Grammar's own font (inherited) at the medium weight, tabular figures so 1 and 12 sit on the same centre; its ink is the tone's, like a glyph.

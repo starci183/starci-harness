@@ -2239,6 +2239,11 @@ mustKeep:
       law: "PaneSection, Tabs and Rail read PaneHostContext and self-stamp their host state (data-grammar-pane-host, data-grammar-tabs-host, data-grammar-in-rail-layout) instead of relying on cross-component descendant overrides."
       measure: { kind: attr, select: '[data-component="Rail"][data-grammar-in-rail-layout]', metric: data-component, op: "=", value: Rail }
       owner: contract roles.pane-grid
+    - id: DNA-COMMON-GRAPH-DIAGRAM-ICON-TILE
+      role: icon-tile
+      law: "Diagram logo and edit chips in core/ext/graph compose IconTile via DiagramChipContext (data-grammar-in-diagram) and remain round; no global [data-tile-tone] or external Avatar cropping wrapper exists."
+      measure: { kind: style, select: '[data-component="IconTile"][data-grammar-in-diagram]', metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-round } }
+      owner: contract roles.icon-tile
     - id: DNA-COMMON-PANE-SECTION-RULE
       role: pane-grid
       law: "A pane section with rule start draws a 1px separator on its block-start edge and none elsewhere (R4-27)."
