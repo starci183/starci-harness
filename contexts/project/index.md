@@ -290,8 +290,6 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Filter row · Inert actions · Row edge tone · Unread row · Table totals, row ground, phone selection · Expandable row · Section head · Version diff rows · Variants · Size · States · Owner split · Row description · Rules · Key-value rows · Phone fixes for rows, figures, tables and timelines
 - [ui/components/markdown.md](../ui/components/markdown.md) · 5 KB — `@starci/grammar/core/ext/markdown` is part of Grammar core, used ONLY for long authored documents (an article, a lesson, a report written as markdown).
   - sections: Minimal use · Entries · `<Markdown>` props · Highlights · What a text may hold · Built on Grammar core
-- [ui/components/mascot.md](../ui/components/mascot.md) · 3 KB — Contract: Mascot.
-  - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/components/menu.md](../ui/components/menu.md) · 4 KB — Contract: Menu.
   - sections: Job · Choose · Variants · Size · States · Owner split · The header menu (TopBar fit) · Rules
 - [ui/components/message-bubble.md](../ui/components/message-bubble.md) · 21 KB — Contract: MessageBubble.

@@ -585,23 +585,20 @@ export const Image: Story = {
   ),
 };
 
-/** One size scale for generated character art: each step one step down below 48rem, the hero absent below 64rem unless kept. */
-export const Mascot: Story = {
+/** Character artwork rendered through Illustration (`fit="contain"`, transparent ground, asset-slot provenance). */
+export const IllustrationCharacter: Story = {
   render: () => (
     <Matrix>
-      <State label="Steps sm, md, lg (decorative)">
-        <G.Mascot src={turtleUrl} size="sm" assetSlot="story.mascot-sm" />
-        <G.Mascot src={turtleUrl} size="md" assetSlot="story.mascot-md" />
-        <G.Mascot src={turtleUrl} size="lg" assetSlot="story.mascot-lg" assetSha256="0000" assetPrompt="A friendly turtle mascot" />
+      <State label="Square character art (decorative, contained)">
+        <div style={{ width: 96 }}><G.Illustration src={turtleUrl} ratio="1:1" fit="contain" assetSlot="story.character-sm" /></div>
+        <div style={{ width: 160 }}><G.Illustration src={turtleUrl} ratio="1:1" fit="contain" assetSlot="story.character-md" /></div>
+        <div style={{ width: 240 }}><G.Illustration src={turtleUrl} ratio="1:1" fit="contain" assetSlot="story.character-lg" assetSha256="0000" assetPrompt="A friendly turtle character" /></div>
       </State>
-      <State label="Meaningful (named by alt)">
-        <G.Mascot src={turtleUrl} alt="Todo app turtle mascot" size="md" assetSlot="story.mascot-named" />
+      <State label="Meaningful character art (named by alt)">
+        <div style={{ width: 160 }}><G.Illustration src={turtleUrl} alt="Todo app turtle character" ratio="1:1" fit="contain" assetSlot="story.character-named" /></div>
       </State>
-      <State label="Hero fills its host's height (hidden below 64rem)">
-        <div style={{ height: 320, width: 360 }}><G.Mascot src={turtleUrl} size="hero" loading="eager" assetSlot="story.mascot-hero" /></div>
-      </State>
-      <State label="Hero kept at every width">
-        <div style={{ height: 320, width: 360 }}><G.Mascot src={turtleUrl} size="hero" visibility="always" assetSlot="story.mascot-hero-kept" /></div>
+      <State label="Hero character art filling its host box">
+        <div style={{ height: 320, width: 360 }}><G.Illustration src={turtleUrl} ratio="fill" fit="contain" loading="eager" assetSlot="story.character-hero" /></div>
       </State>
     </Matrix>
   ),

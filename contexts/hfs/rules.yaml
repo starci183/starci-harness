@@ -2424,14 +2424,14 @@ rules:
     covers: code/be-event-bus-shape
   - id: R338
     code: FE_GENERATED_ART_OUTSIDE_FRAME
-    law: Generated art, a .webp or .png under the public /images/ tree, renders only through Grammar's Mascot (the character size scale sm, md, lg, hero) or inside a MediaFrame; a bare Image, img or other src-taking element drawing it takes whatever box its page gives.
+    law: Generated art, a .webp or .png under the public /images/ tree, renders only through Grammar's Illustration (including character/mascot art with fit="contain" on a transparent ground) or inside a MediaFrame; a bare Image, img or other src-taking element drawing it takes whatever box its page gives.
     failureCodes:
       - FE_GENERATED_ART_OUTSIDE_FRAME
     enforcers: []
     covers: review/fe-generated-art-outside-frame
   - id: R339
     code: FE_MASCOT_ASSET_SLOT_MISSING
-    law: Every Grammar Mascot names its assetSlot (a non-empty value), tying the rendered art to the asset workflow's request; an element with a spread attribute is not judged.
+    law: Generated character art rendered through Illustration names its assetSlot (a non-empty value), tying the rendered art to the asset workflow's request; an element with a spread attribute is not judged.
     failureCodes:
       - FE_MASCOT_ASSET_SLOT_MISSING
     enforcers:

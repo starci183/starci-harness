@@ -11,8 +11,7 @@ Choice `image.choose.element`: which component draws a picture. The first row th
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| character | the art is the product's generated character | [mascot](mascot.md) | R338 |
-| decorative | the art adds no fact the words beside it do not state: hero art, a backdrop, an empty state's picture | [illustration](illustration.md) | R442 `no-raw-media` |
+| decorative / character | the art adds no fact the words beside it do not state: hero art, a backdrop, an empty state's picture, or the product's generated character (mascot) | [illustration](illustration.md) | R338, R442 `no-raw-media` |
 | content | the picture itself is the information: a product photo, a screenshot, a chart exported as a picture, a person's upload | `Image` with a non-empty `alt` (and optional `measure` for bounded reading-width framing) | `alt` required by type |
 | moving | the media plays | [video](video.md) | R442 `no-raw-media` |
 | media-row | media (video, illustration, or product frame) stands side by side with explanatory copy in one row | `MediaRow` (`media`, `children`, `mediaPosition: "start" \| "end"`): pairs media beside copy on wide viewports and stacks on narrow viewports | type: `media` and `children` required |

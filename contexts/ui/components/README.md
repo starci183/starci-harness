@@ -86,10 +86,9 @@ This table only routes a need to the page whose own Choose tables decide; it is 
 | show one message of a conversation | [message bubble](message-bubble.md) |
 | a region with nothing in it yet, not ready until a setup step, or failed | [empty-state](empty-state.md) |
 | a compact identity beside a name | [identity-mark](identity-mark.md) |
-| show the product's generated character (mascot) art | [mascot](mascot.md) |
 | show a picture that carries content: a photo, a screenshot, an upload | [image](image.md) |
 | play a recording: MP4, WebM, an HLS or DASH stream | [video](video.md) |
-| draw decorative art: a hero, a marketing band, the picture of a page-level state | [illustration](illustration.md) |
+| draw decorative or generated character (mascot) art: a hero, a marketing band, the picture of a page-level state | [illustration](illustration.md) |
 | divide a full-bleed area into flush panes with dividers, side by side and stacked (a list, a main column, an info rail), place a pane's content at its one inset, resize adjacent panes, or frame a docs page with navigation and sticky aside (`DocsFrame`) | [pane-grid](pane-grid.md) |
 | write one region by hand (the app's own plain div and CSS, or a library) because no grammar component or composition fits (a last resort, with its reason) | [fragment](fragment.md) |
 | move a public marketing page: a section rising into view, a loop of names, a figure counting up, a picture that follows the text | [motion](motion.md) |
