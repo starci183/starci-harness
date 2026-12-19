@@ -106,6 +106,12 @@
         box-shadow: 0 0 0 var(--grammar-hairline) var(--foreground);
     }
 
+    /* IconTile inside a Stepper marker reads MarkerContext and leaves the plate to the family's filled disc (Law 7). */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-in-marker][data-grammar-marker-host="stepper"] {
+        background: transparent;
+        color: inherit;
+    }
+
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tone="muted"] {
         border-style: dashed;
     }

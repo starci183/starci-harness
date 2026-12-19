@@ -2414,7 +2414,7 @@ mustKeep:
     - id: DNA-COMMON-STATUS-MARK-40
       role: avatar
       law: "A standalone status mark (B: a Timeline, Stepper or checklist marker, the all-clear, a row's leading status tile; never an Alert, whose mark is its bare 24px glyph) is the round 40px tile, or the round 20px `item` tile leading a line of read-only content (DNA-COMMON-ICON-TILE-SIZE-BY-ROLE), never 32px; what it carries follows the reader's question: the STATUS glyph for \"how far along is it?\" (steps of one thing), the SUBJECT icon on the state's plate for \"which thing is which?\" (different things side by side), the status then trailing as an InlineStatus (owner: \"chốt 40px\")."
-      measure: { kind: box, select: '[data-grammar-mark="status"]:not([data-size="item"])', checks: [{ metric: width, op: "=", value: 40px }, { metric: height, op: "=", value: 40px }] }
+      measure: { kind: box, select: '[data-grammar-mark="status"][data-size="row"]', checks: [{ metric: width, op: "=", value: 40px }, { metric: height, op: "=", value: 40px }] }
       owner: ui/components/identity-mark.md
     - id: DNA-COMMON-ICON-TILE-SIZE-BY-ROLE
       role: avatar

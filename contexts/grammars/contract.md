@@ -31,9 +31,9 @@ WHEN to use it; a grammar file ([core](core.md), [offset-pop](offset-pop.md)) sa
   components and tokens (including `CodeBlock` for fenced code and diff blocks and shared `safeUrls` validation in `ext/markdown`), and the core entry never imports them, so their libraries are optional peers an app installs
   only when it uses an ext (`starci-grammar/ext-boundary`, `DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY`). An ext is used ONLY
   in its situation: a graph when the reader must see a structure of steps, relations or clusters (a run's flow, a data
-  ERD, a knowledge map); markdown for long authored documents. Everything else is core: a list, `Timeline`, `Stepper`,
-  cards. Offset Pop gets no ext.
-- **Context over cross-component overrides (Law 7).** A component owns its own paint, edge, corner, type and shadow in its own stylesheet section. When a child adapts to its host (`Footer` → `Link` via `LinkHostContext`, `Badge` → `InlineStatus` via `ChipHostContext`, `ChatFrame` → `EmptyNotice` via `ChatThreadContext`, `Section` → `EmptyNotice` and `DataTable` footer → `Pagination` and `CommandPalette` → `ListBox` via `PaneHostContext`), the parent provides a React context and the child stamps a `data-grammar-*` attribute on itself rather than accepting look props or letting parent selectors reach into its classes.
+  ERD, a knowledge map); markdown for long authored documents. Everything else is core: a list, `Timeline`, `Stepper`
+  (both provide `MarkerContext` so `IconTile` owns its own marker look without a `plate` prop), cards. Offset Pop gets no ext.
+- **Context over cross-component overrides (Law 7).** A component owns its own paint, edge, corner, type and shadow in its own stylesheet section. When a child adapts to its host (`Footer` → `Link` via `LinkHostContext`, `Badge` → `InlineStatus` via `ChipHostContext`, `ChatFrame` → `EmptyNotice` via `ChatThreadContext`, `Section` → `EmptyNotice` and `DataTable` footer → `Pagination` and `CommandPalette` → `ListBox` via `PaneHostContext`, `Stepper`/`Timeline` → `IconTile` via `MarkerContext`), the parent provides a React context and the child stamps a `data-grammar-*` attribute on itself rather than accepting look props or letting parent selectors reach into its classes.
 - **A lint factory**, even when it only re-exports Common's checks: a grammar without one would give its apps
   zero grammar rules without anyone noticing.
 - **Conformance**: every universal rule id is inherited or carries family evidence that names the mechanism.

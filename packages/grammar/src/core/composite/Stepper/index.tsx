@@ -7,6 +7,7 @@ import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { InlineStatusGlyph, MARK_STATE_TONE, StatusGlyph, StatusTile, type MarkState } from "../../statusMark.js"
 import { StepperBar } from "./StepperBar.js"
 import { IconTile } from "../../leaf/IconTile/index.js"
+import { MarkerContext } from "../../markerContext.js"
 import type { NoChildren } from "../../tier.js"
 
 /** `paused` is a step that stopped for a reason outside the flow (out of credit, waiting on the owner) and resumes by itself. */
@@ -166,7 +167,9 @@ const StepperMarkers = ({
                 const announcement = stateLabel?.(state)
                 const content = <>
                     <span aria-hidden="true" className="starci-core-step-marker" data-contract="A11Y-2" data-grammar-step-marker="true">
-                        {markerOf(step, index, state, renderMarker, size)}
+                        <MarkerContext.Provider value="stepper">
+                            {markerOf(step, index, state, renderMarker, size)}
+                        </MarkerContext.Provider>
                     </span>
                     <span className="starci-core-step-copy">
                         <span className="starci-core-step-label" data-grammar-step-label="true">{step.label}</span>

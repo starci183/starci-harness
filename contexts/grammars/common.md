@@ -25,7 +25,9 @@ to the caller:
   would vanish into the same white, so it takes the neutral fill. The same context refuses a card inside a card: it
   throws in development (`owner: src/core/surfaceContext.tsx`). Likewise, `Board` and `BoardCardGhost` provide
   `BoardCardContext` (`owner: src/core/boardCardContext.tsx`) so `ListRow` self-stamps `data-grammar-board-card="card" | "ghost"`
-  and owns the board card face in its own CSS section (Common and Offset Pop) with no look props. The app
+  and owns the board card face in its own CSS section (Common and Offset Pop) with no look props, and `Stepper` and `Timeline` provide
+  `MarkerContext` (`owner: src/core/markerContext.ts`) so `IconTile` reads it, stamps `data-grammar-in-marker` on itself,
+  and owns its marker look in its own CSS section (no `plate` prop, no `shape` prop; every tile is round). The app
   omits these props; lint refuses a static one. Host contexts follow the same Law 7 pattern: `Footer` provides
   `LinkHostContext` (`src/core/linkHostContext.tsx`) so `Link` owns its directory and muted-footer ink/underline;
   `Badge` provides `ChipHostContext` (`src/core/hostContexts.tsx`) so `InlineStatus` inherits chip sizing;
