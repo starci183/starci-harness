@@ -92,7 +92,7 @@ A row's menu trigger (`ListRow` menu, so every `Section kind="list"` row on any 
 `.starci-core-row-more`, generic: shown and hidden by any `.starci-core-list-row` or `.starci-core-nav-item` it stands in): HeroUI's ghost icon-only button, a bare 16 glyph with no border and no fill
 but the hover tint, 40 in a list row and in a nav item alike (0.64.49: the `size="nav"` 28 box is gone). It shows on the row's hover and on focus inside the row, stays while its menu is
 open, and is always drawn on a touch screen (`(hover: none)`); hidden, it keeps its box and its tab stop, so the keyboard reaches it and the
-focus shows it. A card's menu (`SurfaceCard`, `ApprovalCard`) and `NoteRow` (beside a bordered edit button) keep the border IconButton.
+focus shows it. A card's menu (`SurfaceCard`, `ApprovalCard`) keeps the border IconButton.
 
 ## Keyboard
 Tree: one row in the tab order; Up and Down move, Right opens a folder or enters it, Left closes it or goes to its folder, Home and End jump,

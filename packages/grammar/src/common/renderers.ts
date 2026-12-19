@@ -111,8 +111,6 @@ export * from "./renderers-vault.js"
 
 export { SchemaForm, emptyOf, isBlank, joinPath, kindOf, schemaFormMissing, sumOf, valueAt, withValueAt, type SchemaFormChoice, type SchemaFormDecision, type SchemaFormField, type SchemaFormKind, type SchemaFormLabels, type SchemaFormMark, type SchemaFormMeter, type SchemaFormPath, type SchemaFormProps, type SchemaFormUploadSlot, type SchemaFormValue } from "../core/frame/SchemaForm/index.js"
 export { ApprovalCard, type ApprovalCardLabels, type ApprovalCardProps } from "../core/frame/ApprovalCard/index.js"
-export { WorkbenchSlot, type WorkbenchSlotEmpty, type WorkbenchSlotProps } from "../core/frame/WorkbenchSlot/index.js"
-export { NoteList, NoteRow, type NoteListColumns, type NoteListProps, type NoteRowData } from "../core/frame/NoteList/index.js"
 export { ConflictCard, type ConflictCardProps, type ConflictChoice, type ConflictSide } from "../core/frame/ConflictCard/index.js"
 export { ProductFrame, type ProductFrameProps } from "../core/frame/ProductFrame/index.js"
 export { SpecimenCard, type SpecimenArtworkInk, type SpecimenCardArtworkProps, type SpecimenCardProps, type SpecimenCardTypeProps } from "../core/composite/SpecimenCard/index.js"

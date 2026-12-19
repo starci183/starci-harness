@@ -8,8 +8,8 @@ import { Matrix, State } from './fixtures.js';
  * A FORM DRAWN FROM A SCHEMA, and the agent surfaces beside it. `SchemaForm` takes the JSON Schema a zod schema emits (`z.toJSONSchema`) and draws one control per field: a line, several
  * lines, a number, a switch, a choice, an image or file in an upload slot, a list of lines, a list of rows the person adds to, removes and reorders (with a meter for a limit such as 15
  * seconds). The states of a form two hands fill: a field the person edited carries a marker so the agent leaves it alone, a field the agent is writing is read-only, a field the agent
- * proposes a change to shows the difference with Accept and Reject, a required field left empty says it is needed. `ApprovalCard` is the card of facts with a quick edit,
- * `WorkbenchSlot` the first tab of an agent (with its empty state), `NoteList` and `ConflictCard` what an agent remembers. Every word is the app's; here they are generic.
+ * proposes a change to shows the difference with Accept and Reject, a required field left empty says it is needed. `ApprovalCard` is the card of facts with a quick edit, and
+ * `ConflictCard` compares two notes that disagree. Every word is the app's; here they are generic.
  */
 const meta: Meta = { title: 'Forms/Schema form and agent surfaces', parameters: { layout: 'padded' } };
 export default meta;
@@ -197,27 +197,10 @@ export const ApprovalCardStory: Story = {
   },
 };
 
-const notes: readonly G.NoteRowData[] = [
-  { id: 'n1', kind: 'Rule', source: 'from the setup chat, 26 Nov', text: 'A customer who haggles gets 10% off at most. More needs the owner first.', scope: { label: 'Whole shop' }, usage: { label: 'in 14 runs', href: '#runs' }, edit: { label: 'Edit', press: () => undefined }, menu: { label: 'More', entries: [{ id: 'stop', label: 'Stop using', onAction: () => undefined }] } },
-  { id: 'n2', kind: 'Voice', source: 'from the setup chat, 26 Nov', text: 'Say "we" for the shop and "you" to the customer. Short sentences.', scope: { label: 'Ads only', promote: { label: 'Make it shop-wide', press: () => undefined } }, usage: { label: 'in 9 runs', href: '#runs' }, edit: { label: 'Edit', press: () => undefined } },
-  { id: 'n3', kind: 'Rule', source: 'from the setup chat, 12 Nov', text: 'A single ad above 200k a day always asks the owner first.', scope: { label: 'Ads only' }, usage: { label: 'not used yet' }, edit: { label: 'Edit', press: () => undefined } },
-];
-
-/** The agent's first tab and what it remembers: the workbench slot with its empty state over the fallback, the notes, and two notes that disagree. */
+/** Two notes that disagree: current vs proposed side by side with settlement choices. */
 export const AgentSurfaces: Story = {
   render: () => (
     <Matrix maxWidth={900}>
-      <State label="WorkbenchSlot, empty" direction="column">
-        <G.WorkbenchSlot label="Workbench of Care" empty={{ title: 'This agent has no workbench yet', description: 'The pack made no screen for it. The agent still works; here is what it did lately.' }}>
-          <G.Section kind="list" ariaLabel="Recent runs" items={[{ id: 'r1', title: 'Asked a customer why she left the booking', description: 'Yesterday 20:14' }, { id: 'r2', title: 'Answered a price question', description: 'Today 10:12' }]} empty={<G.EmptyNotice message="No runs" />} />
-        </G.WorkbenchSlot>
-      </State>
-      <State label="NoteList" direction="column">
-        <G.NoteList label="What the agent remembers" notes={notes} columns={{ note: 'Note', scope: 'Applies to', usage: 'Used' }} empty={<G.EmptyNotice message="Nothing yet" />} />
-      </State>
-      <State label="NoteList, loading" direction="column">
-        <G.NoteList label="What the agent remembers" notes={[]} columns={{ note: 'Note', scope: 'Applies to', usage: 'Used' }} empty={<G.EmptyNotice message="Nothing yet" />} isLoading />
-      </State>
       <State label="ConflictCard" direction="column">
         <G.ConflictCard
           title="Two notes disagree about discounts"

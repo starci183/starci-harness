@@ -6,6 +6,8 @@ Versioned history starts at beta; earlier history is in git.
 
 - Removed `EntitySummaryCard` (0 app call sites; `Q09=B`): compose entity summaries from `SurfaceCard wholeAction`, `AgentName`, `InlineStatus`, `Section kind="figures"`, and `AvatarGroup` (`hasMemberList={false}`).
 - Merged `AvatarButton` into `Avatar` (Q06=B, Law 1): `Avatar` now accepts optional interactive facts `onPress`, `isDisabled`, and `status` (`AvatarStatus`), wrapping itself in a circle `PlainPressable` (`size="control"`) when `onPress` is provided and drawing the top-end status dot when `status` is set. Deleted `AvatarButton` and its exports with zero interim aliases.
+- Removed `NoteList` and `NoteRow` (M11; zero app call sites, duplicated list rows — use `Section kind="list"` with `ListRow` instead).
+- Removed `WorkbenchSlot` (Q16=B; zero app call sites — compose `Section` + `EmptyNotice` directly).
 
 ## 0.64.99 - 2026-12-18
 
