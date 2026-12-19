@@ -13,6 +13,7 @@ Versioned history starts at beta; earlier history is in git.
 - Merged `MetaFacts` into `DescriptionList` (`M12`): `PageHeader` and `PaneHeader` now provide `HeaderMetaContext` around their `meta` slot so `DescriptionList` renders inline wrapping facts with optional `lead` (`{ icon } | { avatar }`) and optional `term`, and deleted `MetaFacts`.
 - Merged `PageIntro` into `PageHeader` (`M06`): `Page` now provides `PageChromeContext` so `PageHeader` on `chrome="document"` pages without tabs or toolbar sits on the page ground without the sticky console band or hairline, and deleted `PageIntro`.
 - Made `PaneDrawerOpener` internal to `PaneHeader`/`PaneGrid` (`M08`), removing it from public `@starci/grammar/common` exports, `COMMON_GRAMMAR_COMPONENTS`, and `REGION_LOADING_EXEMPT`.
+- Removed `Quote` `variant?: "block" | "line"` look prop and `data-grammar-quote-variant="line"` CSS (`M13`); `Quote` is strictly a pull quote and replied-to chat messages use `ReplyStrip`.
 
 ## 0.64.98 - 2026-12-18
 
