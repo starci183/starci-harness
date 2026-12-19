@@ -338,9 +338,9 @@ in the middle of the viewport; on a phone and under reduced motion there is no s
 piece: it is a `SurfaceCard kind="tile"` with `poster.bleed`.
 
 - **Context instead of props (Law 7).** `PaneGrid`, `Pane`, `Section` (`FilterRow`) and `PrimaryRailLayout` publish
-  `PaneHostContext` and `PaneHeadRowContext` (`src/core/paneContext.tsx`). `PaneSection`, `Tabs` and `Rail` read
-  their host context, self-stamp (`data-grammar-pane-head`, `data-grammar-pane-host`, `data-grammar-tabs-host`,
-  `data-grammar-in-rail-layout`) and own their look in their own stylesheet sections with no look props (`band`,
+  `PaneHostContext` and `PaneHeadRowContext` (`src/core/paneContext.tsx`). `PaneSection` and `Tabs` read
+  their host context, self-stamp (`data-grammar-pane-head`, `data-grammar-pane-host`, `data-grammar-tabs-host`)
+  and own their look in their own stylesheet sections with no look props (`band`,
   `line`, `divided`) and no parent-to-child descendant overrides.
 
 ### Graph tile and avatar convergence
@@ -460,7 +460,7 @@ the titles and draws each step mark and summary as geometry. `Expandable` owns o
 
 `Clause` is a numbered clause or passage of an editorial or legal document (`composite`, `NoChildren`), pairing its tabular `number` with its `body` (and optional `heading` and anchor `id`). `kind="paragraph"` (default) draws a run-in numbered paragraph (`1.1 ...`); `kind="entry"` draws a standalone numbered passage (`01`) in a reading column with its number in the start track over a hairline. Loading draws skeleton lines inside the unchanged container.
 
-`FigureFrame` is a semantic `<figure>` frame (`frame`, takes `children`) pairing arbitrary Grammar content (a product window, card, table, code block or media) with its required `<figcaption>`, plus optional reference `label`, `source` attribution and anchor `id`. Unlike `MediaFrame` (a leaf that crops bitmaps to an aspect viewport), `FigureFrame` never clips or re-frames its subject (named `FigureFrame` to avoid colliding with the KPI `Figure` data type).
+`FigureFrame` is a semantic `<figure>` frame (`frame`, takes `children`) pairing arbitrary Grammar content (a product window, card, table, code block or media) with its required `<figcaption>`, plus optional reference `label`, `source` attribution and anchor `id`. Unlike `Image` (a leaf that crops bitmaps to a declared aspect ratio), `FigureFrame` never clips or re-frames its subject (named `FigureFrame` to avoid colliding with the KPI `Figure` data type).
 
 `ChangelogEntry` is one dated release or product changelog article (`composite`, `NoChildren`), pairing `<time dateTime>` with optional `version` and `category` `Badge`, a `Heading` at `headingLevel` (default 3), an optional muted `summary` and an optional bullet list of `items`. Loading draws skeleton lines inside the article container. Lead introductory prose on editorial and site pages uses the existing `Text role="lead"`.
 
@@ -502,7 +502,7 @@ for decorative art); its `ratio` is one of 1:1, 4:3, 3:4, 16:9, 9:16, 21:9 or au
 async-decoded by default (inline `data:` URIs such as browser-generated QR codes decode synchronously and paint immediately without shimmer);
 a shimmer stands in the box while a remote image loads and a neutral glyph on the plate when it fails; a caption makes it a
 figure, and `zoom` opens it in a lightbox on the Grammar's overlay mechanics. The corner is the theme's one radius; when rendered inside a
-framed-ground host (`Mascot` or media `Link` via `FramedGroundContext`), `Image` stamps `data-grammar-in-framed-ground` and owns its plate-less
+framed-ground host (media `Link` via `FramedGroundContext`), `Image` stamps `data-grammar-in-framed-ground` and owns its plate-less
 look in its own CSS section rather than being restyled by the parent. The file is a `src`
 or a `staticsKey` resolved by the nearest `StaticsProvider` (an app's statics, addressed by key, never by host); a raw `img` is refused
 (R442). `Image` frames pictures directly at `measure="full"` (default), `"compact"` or `"reading"` (replacing `MediaFrame`, which is removed per Law 1).

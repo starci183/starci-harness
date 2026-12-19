@@ -1207,11 +1207,6 @@ mustKeep:
       measure: { kind: relation, select: '[data-component="Divider"][data-grammar-divider="bare"][data-grammar-divider-orientation="horizontal"]', metric: [left, right], op: "=", ref: { within: '[data-grammar-frame="bounded"]', select: self, metric: [inner-left, inner-right] } }
       owner: ui/presentation.md R3
       followUp: "no story draws a bare Divider in a bounded frame"
-    - id: DNA-COMMON-ACCENT-CORNER
-      role: card
-      law: The corner a SurfaceCard names in accentCorner is drawn at the Common accent radius.
-      measure: { kind: style, select: '[data-grammar-accent-corner="end-end"]', metric: border-end-end-radius, op: "=", value: { token: --grammar-accent-corner } }
-      owner: grammars/contract.md (Corners are roles)
     - id: DNA-COMMON-LIST-SEAMS
       role: list
       law: n rows of a list are divided by exactly n-1 seams, or by gap and no seam.
@@ -2212,8 +2207,8 @@ mustKeep:
       owner: contract roles.pane-grid
     - id: DNA-COMMON-PANE-HOST-CONTEXT-STAMPS
       role: pane-grid
-      law: "PaneSection, Tabs and Rail read PaneHostContext and self-stamp their host state (data-grammar-pane-host, data-grammar-tabs-host, data-grammar-in-rail-layout) instead of relying on cross-component descendant overrides."
-      measure: { kind: attr, select: '[data-component="Rail"][data-grammar-in-rail-layout]', metric: data-component, op: "=", value: Rail }
+      law: "PaneSection and Tabs read PaneHostContext and self-stamp their host state (data-grammar-pane-host, data-grammar-tabs-host) instead of relying on cross-component descendant overrides."
+      measure: { kind: attr, select: '[data-component="PaneSection"][data-grammar-pane-host]', metric: data-component, op: "=", value: PaneSection }
       owner: contract roles.pane-grid
     - id: DNA-COMMON-GRAPH-DIAGRAM-ICON-TILE
       role: icon-tile
