@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Absorbed `AddChip` into `TagGroup` (`onAdd`, `addLabel`, `isAddDisabled`, `isAddPending`) and deleted the standalone `AddChip` leaf, its exports, and `.starci-core-add-chip` CSS (Q02=B).
+
 ## 0.64.100 - 2026-12-18
 
 - Removed `EntitySummaryCard` (0 app call sites; `Q09=B`): compose entity summaries from `SurfaceCard wholeAction`, `AgentName`, `InlineStatus`, `Section kind="figures"`, and `AvatarGroup` (`hasMemberList={false}`).
@@ -9,9 +13,6 @@ Versioned history starts at beta; earlier history is in git.
 - Removed `NoteList` and `NoteRow` (M11; zero app call sites, duplicated list rows — use `Section kind="list"` with `ListRow` instead).
 - Removed `WorkbenchSlot` (Q16=B; zero app call sites — compose `Section` + `EmptyNotice` directly).
 - Removed `Mascot` (`MascotProps`, `MascotSize`, `MascotVisibility`, `MASCOT_SIZE_TOKENS`, and `--grammar-mascot-*` tokens) and folded brand/character art into `Illustration` (`fit="contain"` on a transparent ground with `AssetSlotProps`; zero interim aliases, Q07=B).
-## 0.65.0 - 2026-12-18
-
-- Absorbed `AddChip` into `TagGroup` (`onAdd`, `addLabel`, `isAddDisabled`, `isAddPending`) and deleted the standalone `AddChip` leaf, its exports, and `.starci-core-add-chip` CSS (Q02=B).
 
 ## 0.64.99 - 2026-12-18
 
@@ -126,9 +127,6 @@ Versioned history starts at beta; earlier history is in git.
 - Added `Tabs` `advance` fact prop with automatic progress indicator.
 
 - Added `ProductFrame` frame component for product screenshots and embedded live demos.
-## 0.64.83 - 2026-12-18
-
-- Moved the Button pill border-radius rule from `core/styles.css` into `common/styles.css` (Decision 3), deleted 5 dead CSS variables in `core/styles.css`, fixed `ramps.css` corner comments and `core/ext/markdown/styles.css` header drift, and updated `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE` to `--info-soft` / `--info-soft-foreground` (Decision 2) alongside the README accent-vs-meaning tones section.
 
 ## 0.64.82 - 2026-12-18
 
