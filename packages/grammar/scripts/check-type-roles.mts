@@ -72,9 +72,10 @@ for (const [role, size, line, weight] of ROLES) {
     for (const [part, value] of [["size", size], ["line", line], ["weight", `var(--grammar-weight-${weight})`]] as const) {
         if (!ramps.includes(`--grammar-type-${role}-${part}: ${value};`)) problems.push(`ramps.css: --grammar-type-${role}-${part} must be ${value} (the owner's type roles, 0.54.0)`)
     }
-    const reads = (part: string): string => `${part}: var(--grammar-type-${role}-${part === "font-size" ? "size" : part === "line-height" ? "line" : "weight"});`
-    const body = /\{([^}]*)\}/.exec(all.slice(all.indexOf(`.starci-type-${role} {`)))?.[1] ?? ""
-    if (!all.includes(`.starci-type-${role} {`) || !["font-size", "line-height", "font-weight"].every((part) => body.includes(reads(part)))) problems.push(`styles.css: .starci-type-${role} must read its three role tokens`)
+    const reads = (part: string): RegExp => new RegExp(`${part}:\\s*var\\(--grammar-type-${role}-${part === "font-size" ? "size" : part === "line-height" ? "line" : "weight"}\\)(?:\\s*!important)?;`)
+    const roleMatch = new RegExp(`\\.starci-type-${role}\\s*\\{([^}]*)\\}`).exec(all)
+    const body = roleMatch?.[1] ?? ""
+    if (roleMatch === null || !["font-size", "line-height", "font-weight"].every((part) => reads(part).test(body))) problems.push(`styles.css: .starci-type-${role} must read its three role tokens`)
 }
 /*
  * THE SITE GROUP (0.55.0, owner 2026-11-21, "3. THÊM NHÓM"): five roles of the public site, each with its 390 value and its steps from 48rem and
@@ -105,10 +106,11 @@ for (const { role, weight, tracking, steps } of SITE_ROLES) {
     }
     if (!ramps.includes(`--grammar-type-${role}-weight: var(--grammar-weight-${weight});`)) problems.push(`ramps.css: --grammar-type-${role}-weight must be the ${weight} weight`)
     if (tracking !== ramps.includes(`--grammar-type-${role}-tracking: -0.02em;`)) problems.push(`ramps.css: ${role} ${tracking ? "must track -0.02em" : "takes no tracking"}`)
-    const body = /\{([^}]*)\}/.exec(all.slice(all.indexOf(`.starci-type-${role} {`)))?.[1] ?? ""
+    const roleMatch = new RegExp(`\\.starci-type-${role}\\s*\\{([^}]*)\\}`).exec(all)
+    const body = roleMatch?.[1] ?? ""
     const parts = ["size", "line", "weight", ...(tracking ? ["tracking"] : [])]
     const property: Readonly<Record<string, string>> = { size: "font-size", line: "line-height", weight: "font-weight", tracking: "letter-spacing" }
-    if (!all.includes(`.starci-type-${role} {`) || !parts.every((part) => body.includes(`${property[part] ?? ""}: var(--grammar-type-${role}-${part});`)) || /(^|;)\s*color:/.test(body)) problems.push(`styles.css: .starci-type-${role} must read its role tokens and set no colour`)
+    if (roleMatch === null || !parts.every((part) => new RegExp(`${property[part] ?? ""}:\\s*var\\(--grammar-type-${role}-${part}\\)(?:\\s*!important)?;`).test(body)) || /(^|;)\s*color:/.test(body)) problems.push(`styles.css: .starci-type-${role} must read its role tokens and set no colour`)
 }
 for (const match of all.matchAll(/\.starci-core-tabs[^{]*\.tabs__tab[^{]*\{[^}]*font-size:\s*var\(--grammar-text-([a-z0-9]+)\)/g)) {
     if (match[1] !== "sm" && match[1] !== "md") problems.push(`a tab rule sets --grammar-text-${match[1]}; every tab is 14`)
@@ -147,17 +149,17 @@ const tableSource = readFileSync(resolve(common, "..", "core", "branch", "DataTa
 if (!tableSource.includes('variant="secondary"') || /readonly surface\??:/.test(tableSource) || /data-grammar-table-surface/.test(tableSource + all)) problems.push("a DataTable has one flat look: HeroUI's secondary variant, no `surface` prop and no surface rule")
 /* THE BUBBLE SHAPE AND REACTIONS (0.32.0): Messenger grouping with logical corners (RTL mirrors), reactions with transform/opacity motion only. */
 for (const [needle, message] of [
-    ["--grammar-bubble-radius: 1.125rem", "a lone bubble must be rounded 18"],
-    ["--grammar-bubble-tail: 0.25rem", "a touching corner must be 4"],
-    ['[data-grammar-bubble-side="incoming"]:is([data-grammar-bubble-group="first"], [data-grammar-bubble-group="middle"]) .starci-core-message-bubble-body { border-end-start-radius', "an incoming run squares the bottom-start corner of first and middle"],
-    ['[data-grammar-bubble-side="incoming"]:is([data-grammar-bubble-group="middle"], [data-grammar-bubble-group="last"]) .starci-core-message-bubble-body { border-start-start-radius', "an incoming run squares the top-start corner of middle and last"],
-    ['[data-grammar-bubble-side="outgoing"]:is([data-grammar-bubble-group="first"], [data-grammar-bubble-group="middle"]) .starci-core-message-bubble-body { border-end-end-radius', "an outgoing run mirrors it on the end side"],
-    ['[data-grammar-bubble-side="outgoing"]:is([data-grammar-bubble-group="middle"], [data-grammar-bubble-group="last"]) .starci-core-message-bubble-body { border-start-end-radius', "an outgoing run mirrors it on the end side"],
-    ["border: var(--grammar-border-edge);\n        background: var(--surface);\n        color: var(--foreground);\n        box-shadow: none;", "an incoming bubble and a MessageBubble content=card are one flat look on every host: the surface fill, the 1px edge line, no shadow (DNA-COMMON-CHAT-INCOMING-FLAT)"],
-    ["@keyframes starci-core-reaction-rise", "the reaction burst needs its keyframes"],
-    [".starci-core-reaction-burst-layer { display: none; }", "the burst is off under prefers-reduced-motion"],
+    [/--grammar-bubble-radius:\s*1\.125rem/, "a lone bubble must be rounded 18"],
+    [/--grammar-bubble-tail:\s*0\.25rem/, "a touching corner must be 4"],
+    [/\[data-grammar-bubble-side="incoming"\]:is\(\[data-grammar-bubble-group="first"\],\s*\[data-grammar-bubble-group="middle"\]\)\s*\.starci-core-message-bubble-body\s*\{\s*border-end-start-radius/, "an incoming run squares the bottom-start corner of first and middle"],
+    [/\[data-grammar-bubble-side="incoming"\]:is\(\[data-grammar-bubble-group="middle"\],\s*\[data-grammar-bubble-group="last"\]\)\s*\.starci-core-message-bubble-body\s*\{\s*border-start-start-radius/, "an incoming run squares the top-start corner of middle and last"],
+    [/\[data-grammar-bubble-side="outgoing"\]:is\(\[data-grammar-bubble-group="first"\],\s*\[data-grammar-bubble-group="middle"\]\)\s*\.starci-core-message-bubble-body\s*\{\s*border-end-end-radius/, "an outgoing run mirrors it on the end side"],
+    [/\[data-grammar-bubble-side="outgoing"\]:is\(\[data-grammar-bubble-group="middle"\],\s*\[data-grammar-bubble-group="last"\]\)\s*\.starci-core-message-bubble-body\s*\{\s*border-start-end-radius/, "an outgoing run mirrors it on the end side"],
+    [/border:\s*var\(--grammar-border-edge\)(?:\s*!important)?;\s*background:\s*var\(--surface\)(?:\s*!important)?;\s*color:\s*var\(--foreground\)(?:\s*!important)?;\s*box-shadow:\s*none(?:\s*!important)?;/, "an incoming bubble and a MessageBubble content=card are one flat look on every host: the surface fill, the 1px edge line, no shadow (DNA-COMMON-CHAT-INCOMING-FLAT)"],
+    [/@keyframes\s+starci-core-reaction-rise/, "the reaction burst needs its keyframes"],
+    [/\.starci-core-reaction-burst-layer\s*\{\s*display:\s*none;\s*\}/, "the burst is off under prefers-reduced-motion"],
 ] as const) {
-    if (!all.replace(/\r\n/g, "\n").includes(needle)) problems.push(`${message} (${needle.slice(0, 60)})`)
+    if (!needle.test(all.replace(/\r\n/g, "\n"))) problems.push(`${message} (${needle.source.slice(0, 60)})`)
 }
 /* ONE LOOK: no host repaints the other party's message (no surface-dependent edge or fill). */
 if (/\)\s*\.starci-core-message-bubble:is\(\[data-grammar-bubble-side="incoming"\], \[data-grammar-bubble-content="card"\]\)[^{]*\{/.test(all.replace(/\/\*[\s\S]*?\*\//g, ""))) problems.push("an incoming bubble has one look: no host-dependent rule repaints it")
