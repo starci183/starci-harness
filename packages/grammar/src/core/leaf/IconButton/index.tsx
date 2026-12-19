@@ -3,7 +3,9 @@
 import { HiddenSkeleton, withRegionInert } from "../../regionScope.js"
 import { useGroundContext } from "../../groundContext.js"
 import { Button as HeroButton, Link as HeroLink, Spinner as HeroSpinner, buttonVariants, cn, skeletonVariants } from "@heroui/react"
+import { Badge } from "../Badge/index.js"
 import { Icon, type IconSource } from "../Icon/index.js"
+import { OverlayCountContext } from "../../overlayCountContext.js"
 import { glyphSource, type GlyphName } from "../Icon/glyphs.js"
 import { BUTTON_VENDOR_VARIANT, type ButtonVariant } from "../Button/index.js"
 import { DismissGlyph } from "./dismissGlyph.js"
@@ -142,7 +144,7 @@ const IconButtonFace = ({
                 {...(unavailable ? {} : { href })}
             >
                 {glyph}
-                {badgeText === null ? null : <span aria-hidden className="starci-core-icon-button-badge" data-contract="TONE-2">{badgeText}</span>}
+                {badgeText === null ? null : <OverlayCountContext.Provider value="overlay"><span aria-hidden className="starci-core-icon-button-badge" data-contract="TONE-2"><Badge kind="count" tone="accent">{badgeText}</Badge></span></OverlayCountContext.Provider>}
             </HeroLink>
         )
     }
@@ -173,7 +175,7 @@ const IconButtonFace = ({
         {...(unavailable || onPress === undefined ? {} : { onPress })}
     >
         {glyph}
-        {badgeText === null ? null : <span aria-hidden className="starci-core-icon-button-badge" data-contract="TONE-2">{badgeText}</span>}
+        {badgeText === null ? null : <OverlayCountContext.Provider value="overlay"><span aria-hidden className="starci-core-icon-button-badge" data-contract="TONE-2"><Badge kind="count" tone="accent">{badgeText}</Badge></span></OverlayCountContext.Provider>}
     </HeroButton>
     )
 }

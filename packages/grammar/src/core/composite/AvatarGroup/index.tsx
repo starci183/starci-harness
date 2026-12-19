@@ -5,6 +5,8 @@ import { AvatarGroup as HeroAvatarGroup } from "@heroui/react"
 import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
 import { Popover as AriaPopover } from "react-aria-components"
 import { AgentName } from "../../leaf/AgentName/index.js"
+import { Badge } from "../../leaf/Badge/index.js"
+import { OverlayCountContext } from "../../overlayCountContext.js"
 import { useOverlayContainer } from "../../overlayScope.js"
 import { Avatar, avatarClusterCells, avatarGroupSlots, vendorAvatarSize, type AvatarGroupSize, type AvatarKind, type AvatarMark } from "../../leaf/Avatar/index.js"
 import { AvatarGroupContext, type AvatarGroupContextValue } from "../../avatarGroupContext.js"
@@ -88,7 +90,11 @@ const itemTone = (item: AvatarGroupItem) => item.tone ?? "default"
  * count cell passes the number of members as its own `text` (no plus: Zalo reads "29", the whole group).
  */
 const OverflowCount = ({ count, text }: { readonly count: number; readonly text?: string }) => (
-    <span aria-hidden="true" className="starci-core-avatar-overflow" data-grammar-avatar-overflow-mark="muted">{text ?? `+${count}`}</span>
+    <OverlayCountContext.Provider value="avatar-overflow">
+        <span aria-hidden="true" className="starci-core-avatar-overflow" data-grammar-avatar-overflow-mark="muted">
+            <Badge kind="count" tone="muted">{text ?? `+${count}`}</Badge>
+        </span>
+    </OverlayCountContext.Provider>
 )
 
 /** How long the member list stays after the pointer leaves the group or the list, so the pointer can cross the gap between them. */

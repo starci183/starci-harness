@@ -222,6 +222,7 @@ roles:
     slots: [label, startContent, "aria-label (a StatusDot)"]
     variants:
       tone: { values: [neutral, accent, success, warning, danger, muted (Badge only)], chosenBy: app from a settled fact }
+      kind: { values: [status, count], default: status, chosenBy: "app or Grammar host: count draws the single compact tabular-numeral count pill (`Badge kind=\"count\"`), reading `OverlayCountContext` for overlapping-icon backing, board headers, and avatar-group overflow" }
       emphasis: { values: [soft, muted (no fill, muted ink)], chosenBy: grammar from the tone }
       statusDot: { values: [echo, static], chosenBy: app }
       badgeDot: { values: [dot, live], chosenBy: app, meaning: "Badge isDot is a status with its words; isLive makes it a live feed (the dot echoes, a polite live region)" }
@@ -1626,7 +1627,7 @@ mustKeep:
     - id: DNA-COMMON-NAV-BADGE-TONE
       role: shell
       law: "A count on a navigation item (Sidebar, BottomNav) of tone danger is the danger tint with the danger soft ink, never the solid accent plate it was before 0.46.0; every tone reads its x-soft with x-soft-foreground pair and the count is always printed."
-      measure: { kind: style, select: '.starci-core-sidebar-item-badge[data-grammar-badge-tone="danger"]', metric: color, op: "=", value: { token: --danger-soft-foreground } }
+      measure: { kind: style, select: '.starci-core-sidebar-item-badge[data-grammar-badge-tone="danger"] [data-component="Badge"][data-kind="count"]', metric: color, op: "=", value: { token: --danger-soft-foreground } }
       owner: ui/components/sidebar.md
     - id: DNA-COMMON-LIST-NO-BORDER
       role: list
@@ -1975,12 +1976,12 @@ mustKeep:
     - id: DNA-COMMON-TABS-COUNT-CHIP
       role: tabs
       law: "A tab's count is a chip (a pill with its own ground), grey always, selected or not (--default and --default-foreground); the accent soft pair is only for a tab marked isAttention (DNA-COMMON-TABS-COUNT-CHIP-ATTENTION). The selected tab has no accent chip (ui/components/tabs.md tabs.choose.role filter: \"grey always, selected or not\")."
-      measure: { kind: style, select: '[data-grammar-tab-count]:not([data-grammar-attention="true"])', checks: [{ metric: background-color, op: "=", value: { token: --default } }, { metric: color, op: "=", value: { token: --default-foreground } }] }
+      measure: { kind: style, select: '[data-grammar-tab-count]:not([data-grammar-attention="true"]) [data-component="Badge"][data-kind="count"]', checks: [{ metric: background-color, op: "=", value: { token: --default } }, { metric: color, op: "=", value: { token: --default-foreground } }] }
       owner: contract roles.tabs
     - id: DNA-COMMON-TABS-COUNT-CHIP-ATTENTION
       role: tabs
       law: "The count chip of a tab marked isAttention (work waiting for the owner: to handle, to approve, an error) is the accent soft pair (the pink --accent-soft and --accent-soft-foreground), selected or not. It is never the warning pair (ui/components/tabs.md tabs.choose.role filter: \"the pink accent soft pair ONLY on a tab marked isAttention\")."
-      measure: { kind: style, select: '[data-grammar-tab-count][data-grammar-attention="true"]', checks: [{ metric: background-color, op: "=", value: { token: --info-soft } }, { metric: color, op: "=", value: { token: --info-soft-foreground } }] }
+      measure: { kind: style, select: '[data-grammar-tab-count][data-grammar-attention="true"] [data-component="Badge"][data-kind="count"]', checks: [{ metric: background-color, op: "=", value: { token: --accent-soft } }, { metric: color, op: "=", value: { token: --accent-soft-foreground } }] }
       owner: contract roles.tabs
     - id: DNA-COMMON-TONE-CUSTOM-COMPLETE
       role: chip

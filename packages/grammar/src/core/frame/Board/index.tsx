@@ -5,7 +5,9 @@ import { useDrop } from "react-aria-components"
 import { BoardCardContext } from "../../boardCardContext.js"
 import { HorizontalScrollRegionPart } from "../HorizontalScrollRegion/index.js"
 import { ListRow } from "../../composite/ListRow/index.js"
+import { Badge } from "../../leaf/Badge/index.js"
 import { Heading } from "../../leaf/Heading/index.js"
+import { OverlayCountContext } from "../../overlayCountContext.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
 import type { ListRowData } from "../../surfaceCardData.js"
@@ -207,7 +209,7 @@ const BoardStage = ({ column, rows, isLoading, state, refusal, place, carriedId 
         >
             <div className="starci-core-board-column-head" data-contract="GAP-2">
                 <Heading level={3} isLoading={isLoading}>{column.title}</Heading>
-                {column.count === undefined || isLoading ? null : <span className="starci-core-board-count" data-grammar-board-count="true">{column.count}</span>}
+                {column.count === undefined || isLoading ? null : <OverlayCountContext.Provider value="board"><span data-grammar-board-count="true"><Badge kind="count" tone="neutral">{String(column.count)}</Badge></span></OverlayCountContext.Provider>}
             </div>
             {refusal === undefined ? null : <p className="starci-core-board-refusal" data-grammar-board-refusal="true">{refusal}</p>}
             {rows.length === 0 && slot === null ? <div className="starci-core-board-cards" data-contract="GAP-2"><div className="starci-core-board-empty">{column.empty}</div></div> : (

@@ -9,10 +9,14 @@ import { useBadgeHost } from "../../badgeHostContext.js"
 import { ChipHostContext } from "../../hostContexts.js"
 import { useCustomTone } from "../../useCustomTone.js"
 import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
+import { useOverlayCountHost } from "../../overlayCountContext.js"
 
 /** Core's built-in tones (HeroUI's palette) and the quiet `muted`; an app adds its own through `GrammarToneRegistry` (`tone="info"` where declared). */
 export type BadgeBuiltInTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger" | "muted" | "pink"
 export type BadgeTone = BadgeBuiltInTone | CustomTone
+
+/** What the badge states: a semantic status/label (`"status"`, default) or a numeric/overflow count (`"count"`). */
+export type BadgeKind = "status" | "count"
 
 type BadgeBase = {
     readonly children?: string
@@ -21,6 +25,8 @@ type BadgeBase = {
     /** `muted` is the quiet tone: no fill, muted ink. */
     readonly tone?: BadgeTone
     readonly isLoading?: boolean
+    /** Semantic kind: `"status"` (default) draws a status chip; `"count"` draws the compact tabular-numeral count pill. */
+    readonly kind?: BadgeKind
 }
 
 type BadgePlain = BadgeBase & {
@@ -34,6 +40,7 @@ type BadgeDot = BadgeBase & {
      * `muted` has no dot tone and draws a neutral dot.
      */
     readonly isDot: true
+    readonly kind?: "status"
     /**
      * The status is a live feed (server-sent events, a socket): the dot echoes (off under reduced motion) and the badge is a polite
      * live region, so a change of its words is spoken without moving focus. The words carry the state, never the colour alone.
@@ -78,11 +85,32 @@ const capitaliseFirst = (children: ReactNode): ReactNode => {
  * inferred, and defaults to neutral).
  */
 const BadgeInner = (props: BadgeProps) => {
-    const { children, startContent, tone = "neutral", isLoading = false } = props
+    const { children, startContent, tone = "neutral", isLoading = false, kind = "status" } = props
     const badgeHost = useBadgeHost()
     const { onAccent } = useOutgoingBubble()
     const custom = useCustomTone(tone, BUILT_IN_TONES)
+    const countHost = useOverlayCountHost()
     const hostAttr = badgeHost === null ? {} : { "data-grammar-badge-host": badgeHost }
+    if (kind === "count") {
+        return (
+            <span
+                data-tier="leaf"
+                data-component="Badge"
+                data-kind="count"
+                data-contract="TRUTH-1"
+                data-tone={tone}
+                data-loading={isLoading ? "true" : "false"}
+                {...(countHost === "overlay" ? { "data-grammar-overlay-count": "true" } : {})}
+                {...(countHost === null ? {} : { "data-grammar-count-host": countHost })}
+                ref={custom.ref}
+                {...custom.attrs}
+                className={isLoading ? `starci-core-badge-count ${SKELETON_CLASS_NAME}` : "starci-core-badge-count"}
+                {...(isLoading ? { "aria-hidden": true } : {})}
+            >
+                {children ?? " "}
+            </span>
+        )
+    }
     if (props.isDot === true) {
         const isLive = props.isLive === true
         const dotTone = tone === "muted" ? "neutral" : tone

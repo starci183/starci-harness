@@ -1,6 +1,7 @@
 "use client"
 
 import { useIsLoading, withRegionInert } from "../../regionScope.js"
+import { Badge } from "../../leaf/Badge/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { Tabs as HeroTabs } from "@heroui/react"
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type ReactNode, type SyntheticEvent } from "react"
@@ -621,7 +622,11 @@ const TabsInner = (props: TabsProps) => {
             <span className={tabContentClassName} data-contract="GAP-2" data-grammar-tab-id={item.id}>
                 {item.leading}
                 <span className={tabLabelClassName} style={props.labelVisibility === "always" || item.leading == null ? { display: "inline" } : undefined}>{item.label}</span>
-                {shownCount(item) === undefined ? null : <span className="starci-core-tab-count" data-grammar-tab-count="true" {...(item.isAttention === true ? { "data-grammar-attention": "true" } : {})}>{isLoading ? <SkeletonPlaceholder>{item.count}</SkeletonPlaceholder> : item.count}</span>}
+                {shownCount(item) === undefined ? null : (
+                    <span className="starci-core-tab-count" data-grammar-tab-count="true" {...(item.isAttention === true ? { "data-grammar-attention": "true" } : {})}>
+                        {isLoading ? <SkeletonPlaceholder>{item.count}</SkeletonPlaceholder> : <Badge kind="count" tone={item.isAttention === true ? "accent" : "neutral"}>{String(item.count)}</Badge>}
+                    </span>
+                )}
             </span>
             {hasProgress && item.progress !== undefined
                 ? <TabProgress share={item.progress} />

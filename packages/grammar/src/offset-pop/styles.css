@@ -116,6 +116,11 @@
         border-style: dashed;
     }
 
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-kind="count"][data-grammar-count-host="avatar-overflow"] {
+        border: 0;
+        border-radius: inherit;
+    }
+
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Code"] {
         border: 1px solid var(--foreground);
         border-radius: var(--offset-pop-radius-md);

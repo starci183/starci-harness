@@ -3,6 +3,8 @@
 import type { ReactNode } from "react"
 import { Button as AriaButton } from "react-aria-components"
 import { Tooltip } from "../../branch/Tooltip/index.js"
+import { Badge } from "../../leaf/Badge/index.js"
+import { OverlayCountContext } from "../../overlayCountContext.js"
 import { withRegionInert } from "../../regionScope.js"
 import type { NoChildren } from "../../tier.js"
 
@@ -48,7 +50,7 @@ const RibbonButton = ({ item, isActive, onSelect }: { readonly item: RibbonItem;
                     onPress={() => onSelect(item.id)}
                 >
                     <span className="starci-core-ribbon-glyph" aria-hidden="true">{item.icon}</span>
-                    {count === null ? null : <span className="starci-core-ribbon-badge" aria-hidden="true">{count}</span>}
+                    {count === null ? null : <OverlayCountContext.Provider value="overlay"><span className="starci-core-ribbon-badge" aria-hidden="true"><Badge kind="count" tone={item.tone === "danger" ? "danger" : "accent"}>{count}</Badge></span></OverlayCountContext.Provider>}
                 </AriaButton>
             }
         />

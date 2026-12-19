@@ -2237,27 +2237,12 @@
         display: none;
     }
 
-    /*
-     * A tab's count is a 12px chip (0.36.0): neutral (grey) always, selected or not; the pink accent soft pair ONLY when the number is work waiting
-     * for the owner (`isAttention`). The tabs keep their underline.
-     */
+    /* Layout slot for a tab's count Badge (`Badge kind="count"` owns the pill look). */
     .starci-core-tab-count {
         display: inline-flex;
-        min-width: 1.25rem;
-        box-sizing: border-box;
-        align-items: center;
-        justify-content: center;
+        flex: none;
         margin-inline-start: var(--grammar-identity-gap);
-        padding-inline: var(--grammar-inline-gap);
-        border-radius: var(--grammar-radius-pill);
-        background: var(--default);
-        color: var(--default-foreground);
-        font-size: var(--grammar-text-xs);
-        font-variant-numeric: tabular-nums;
-        font-weight: var(--grammar-weight-medium);
-        line-height: var(--grammar-leading-xs);
     }
-    .starci-core-tab-count[data-grammar-attention="true"] { background: var(--accent-soft); color: var(--accent-soft-foreground); }
 
     /* A list row's title line carries a short fact at its end, and its marks sit in one wrapping row under the description. */
     .starci-core-list-box-item [data-grammar-list-head="true"] { display: flex; align-items: baseline; justify-content: space-between; gap: var(--grammar-inline-gap); min-inline-size: 0; }
@@ -4122,26 +4107,7 @@
     .starci-core-sidebar:not([data-collapsed="true"]) .starci-core-sidebar-item-badge {
         position: static;
         flex: none;
-        box-shadow: none;
     }
-
-    /*
-     * THE TONE OF A NAVIGATION COUNT (0.46.0): a count on a `Sidebar` item (and on a `BottomNav` item) is `neutral` by default and takes a tone for work waiting for
-     * the person. A tone on its tint is `x-soft` with `x-soft-foreground`; neutral is `default` with `default-foreground`, as a `Badge` of that tone. The tint is
-     * layered over the surface so the rail's count, which overlaps its glyph, never lets the glyph show through a translucent soft ground.
-     */
-    :is(.starci-core-sidebar, .starci-core-bottom-nav) :is(.starci-core-sidebar-item-badge, .starci-core-bottom-nav-badge) {
-        --starci-core-nav-badge-ground: var(--default);
-        --starci-core-nav-badge-ink: var(--default-foreground);
-        background: linear-gradient(var(--starci-core-nav-badge-ground), var(--starci-core-nav-badge-ground)), var(--surface);
-        color: var(--starci-core-nav-badge-ink);
-    }
-
-    :is(.starci-core-sidebar-item-badge, .starci-core-bottom-nav-badge)[data-grammar-badge-tone="accent"] { --starci-core-nav-badge-ground: var(--accent-soft); --starci-core-nav-badge-ink: var(--accent-soft-foreground); }
-    :is(.starci-core-sidebar-item-badge, .starci-core-bottom-nav-badge)[data-grammar-badge-tone="success"] { --starci-core-nav-badge-ground: var(--success-soft); --starci-core-nav-badge-ink: var(--success-soft-foreground); }
-    :is(.starci-core-sidebar-item-badge, .starci-core-bottom-nav-badge)[data-grammar-badge-tone="info"] { --starci-core-nav-badge-ground: var(--info-soft); --starci-core-nav-badge-ink: var(--info-soft-foreground); }
-    :is(.starci-core-sidebar-item-badge, .starci-core-bottom-nav-badge)[data-grammar-badge-tone="warning"] { --starci-core-nav-badge-ground: var(--warning-soft); --starci-core-nav-badge-ink: var(--warning-soft-foreground); }
-    :is(.starci-core-sidebar-item-badge, .starci-core-bottom-nav-badge)[data-grammar-badge-tone="danger"] { --starci-core-nav-badge-ground: var(--danger-soft); --starci-core-nav-badge-ink: var(--danger-soft-foreground); }
 
     /*
      * THE "MORE" ITEM (0.64.49): the rail ends its groups with a separator and ONE item (`Sidebar more`) that opens a menu of the rest of the destinations.
@@ -4218,30 +4184,10 @@
     }
 
     .starci-core-menu-item-badge {
-        --starci-core-nav-badge-ground: var(--default);
-        --starci-core-nav-badge-ink: var(--default-foreground);
         display: inline-flex;
-        min-width: 1.25rem;
-        height: 1.25rem;
         flex: none;
-        align-items: center;
-        justify-content: center;
         margin-inline-start: auto;
-        padding-inline: 0.25rem;
-        border-radius: var(--grammar-radius-pill);
-        background: var(--starci-core-nav-badge-ground);
-        color: var(--starci-core-nav-badge-ink);
-        font-size: var(--grammar-text-2xs);
-        font-weight: var(--grammar-weight-semibold);
-        font-variant-numeric: tabular-nums;
-        line-height: var(--grammar-leading-none);
     }
-
-    .starci-core-menu-item-badge[data-grammar-badge-tone="accent"] { --starci-core-nav-badge-ground: var(--accent-soft); --starci-core-nav-badge-ink: var(--accent-soft-foreground); }
-    .starci-core-menu-item-badge[data-grammar-badge-tone="success"] { --starci-core-nav-badge-ground: var(--success-soft); --starci-core-nav-badge-ink: var(--success-soft-foreground); }
-    .starci-core-menu-item-badge[data-grammar-badge-tone="info"] { --starci-core-nav-badge-ground: var(--info-soft); --starci-core-nav-badge-ink: var(--info-soft-foreground); }
-    .starci-core-menu-item-badge[data-grammar-badge-tone="warning"] { --starci-core-nav-badge-ground: var(--warning-soft); --starci-core-nav-badge-ink: var(--warning-soft-foreground); }
-    .starci-core-menu-item-badge[data-grammar-badge-tone="danger"] { --starci-core-nav-badge-ground: var(--danger-soft); --starci-core-nav-badge-ink: var(--danger-soft-foreground); }
 
     .starci-core-sidebar-footer {
         min-width: 0;
@@ -5382,22 +5328,6 @@
         background: var(--surface-secondary);
     }
     .starci-core-board-column-head { display: flex; align-items: center; gap: var(--grammar-inline-gap); padding-inline: var(--grammar-inline-gap); }
-    .starci-core-board-count {
-        display: inline-flex;
-        min-width: 1.25rem;
-        box-sizing: border-box;
-        align-items: center;
-        justify-content: center;
-        padding-inline: var(--grammar-inline-gap);
-        border-radius: var(--grammar-radius-pill);
-        /* White on the lane's gray ground, so the count stays a visible chip. */
-        background: var(--surface);
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        font-variant-numeric: tabular-nums;
-        font-weight: var(--grammar-weight-medium);
-        line-height: var(--grammar-leading-xs);
-    }
     /* Proximity: the column spaces its head and its cards by 12, so the cards, peers inside it, stand 8 apart (12 before 0.27).
        The columns stand 24 apart: on the one white ground the wider gap, not a tinted ground, tells them apart. */
     .starci-core-board-cards { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); margin: 0; padding: 0; list-style: none; container: starci-core-surface / inline-size; }
@@ -6618,24 +6548,12 @@
         overflow: visible !important;
     }
 
+    /* Corner-anchored layout slot for an overlapping count Badge (`Badge kind="count"` owns the pill look). */
     .starci-core-icon-button-badge {
         position: absolute;
         inset-block-start: -0.25rem;
         inset-inline-end: -0.25rem;
         display: inline-flex;
-        min-width: 1.25rem;
-        height: 1.25rem;
-        align-items: center;
-        justify-content: center;
-        padding-inline: 0.25rem;
-        border-radius: var(--grammar-radius-pill);
-        background: var(--accent);
-        color: var(--accent-foreground);
-        box-shadow: 0 0 0 var(--grammar-ring-width) var(--background);
-        font-size: var(--grammar-text-2xs);
-        font-weight: var(--grammar-weight-semibold);
-        font-variant-numeric: tabular-nums;
-        line-height: var(--grammar-leading-none);
         pointer-events: none;
     }
 
@@ -7858,6 +7776,66 @@
         align-items: center;
         gap: var(--grammar-identity-gap);
         color: var(--muted);
+    }
+
+    /*
+     * Single owner of every numeric/overflow count pill (`Badge kind="count"`, A13-01): compact tabular-numeral pill.
+     * Host surface adjustments (overlay backing over icons, board column header, avatar-group overflow cell) are read
+     * through `OverlayCountContext` and self-stamped on the Badge — zero parent-to-child overrides.
+     */
+    .starci-core-badge-count {
+        --_badge-ground: var(--default);
+        --_badge-ink: var(--default-foreground);
+        display: inline-flex;
+        min-inline-size: 1.25rem;
+        block-size: 1.25rem;
+        box-sizing: border-box;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        padding-inline: var(--grammar-identity-gap);
+        border-radius: var(--grammar-radius-pill);
+        background: var(--_badge-ground);
+        color: var(--_badge-ink);
+        font-size: var(--grammar-text-2xs);
+        font-weight: var(--grammar-weight-semibold);
+        font-variant-numeric: tabular-nums;
+        line-height: var(--grammar-leading-none);
+        white-space: nowrap;
+    }
+
+    .starci-core-badge-count[data-tone="accent"] { --_badge-ground: var(--accent-soft); --_badge-ink: var(--accent-soft-foreground); }
+    .starci-core-badge-count[data-tone="info"] { --_badge-ground: var(--info-soft); --_badge-ink: var(--info-soft-foreground); }
+    .starci-core-badge-count[data-tone="success"] { --_badge-ground: var(--success-soft); --_badge-ink: var(--success-soft-foreground); }
+    .starci-core-badge-count[data-tone="warning"] { --_badge-ground: var(--warning-soft); --_badge-ink: var(--warning-soft-foreground); }
+    .starci-core-badge-count[data-tone="danger"] { --_badge-ground: var(--danger-soft); --_badge-ink: var(--danger-soft-foreground); }
+    .starci-core-badge-count[data-tone="muted"] { --_badge-ground: var(--default); --_badge-ink: var(--muted); }
+    .starci-core-badge-count[data-grammar-tone-custom="true"]:not([data-loading="true"]) { --_badge-ground: var(--grammar-tone-soft); --_badge-ink: var(--grammar-tone-soft-foreground); }
+
+    .starci-core-badge-count[data-grammar-overlay-count="true"] {
+        background: linear-gradient(var(--_badge-ground), var(--_badge-ground)), var(--surface);
+        box-shadow: 0 0 0 var(--grammar-ring-width) var(--background);
+        pointer-events: none;
+    }
+
+    .starci-core-badge-count[data-grammar-count-host="board"] {
+        --_badge-ground: var(--surface);
+        --_badge-ink: var(--muted);
+        padding-inline: var(--grammar-inline-gap);
+        font-weight: var(--grammar-weight-medium);
+    }
+
+    .starci-core-badge-count[data-grammar-count-host="avatar-overflow"] {
+        --_badge-ground: var(--default);
+        --_badge-ink: var(--muted);
+        inline-size: 100%;
+        block-size: 100%;
+        min-inline-size: 0;
+        padding-inline: 0;
+        border-radius: inherit;
+        font-size: var(--starci-avatar-letters-size);
+        font-weight: var(--grammar-weight-medium);
+        user-select: none;
     }
 
     /* Text: monospace and tabular figures, opted into. */

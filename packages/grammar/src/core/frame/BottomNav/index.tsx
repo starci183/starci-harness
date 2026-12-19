@@ -1,7 +1,9 @@
 "use client"
 
 import { Button as AriaButton, Link as AriaLink } from "react-aria-components"
+import { Badge } from "../../leaf/Badge/index.js"
 import { Icon, type IconSource } from "../../leaf/Icon/index.js"
+import { OverlayCountContext } from "../../overlayCountContext.js"
 import { iconButtonBadgeText } from "../../leaf/IconButton/index.js"
 import { Sidebar, type SidebarGroup } from "../../composite/Sidebar/index.js"
 import type { NavigationBadgeTone } from "../../navigationBadgeTone.js"
@@ -35,7 +37,7 @@ const PlaceContent = ({ label, source, badge, badgeMax, badgeTone }: Place) => {
         <>
             <span className="starci-core-bottom-nav-glyph" data-grammar-bottom-nav-glyph="true">
                 <Icon source={source} usage="control" />
-                {badgeText === null ? null : <span aria-hidden="true" className="starci-core-icon-button-badge starci-core-bottom-nav-badge" data-grammar-badge-tone={badgeTone ?? "neutral"}>{badgeText}</span>}
+                {badgeText === null ? null : <OverlayCountContext.Provider value="overlay"><span aria-hidden="true" className="starci-core-icon-button-badge starci-core-bottom-nav-badge"><Badge kind="count" tone={badgeTone ?? "neutral"}>{badgeText}</Badge></span></OverlayCountContext.Provider>}
             </span>
             <span className="starci-core-bottom-nav-label">{label}</span>
         </>

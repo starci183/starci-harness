@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react"
 import { Tabs, type SecondaryTabsProps } from "../../branch/Tabs/index.js"
 import { TagGroup, type TagGroupItem } from "../../composite/TagGroup/index.js"
 import { Button } from "../../leaf/Button/index.js"
+import { Badge } from "../../leaf/Badge/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { TextAction } from "../../leaf/TextAction/index.js"
 import { LoadingScope, useIsLoading } from "../../regionScope.js"
@@ -132,7 +133,7 @@ export const PageToolbar = ({ label, lead, tabs, search, filters, actions, chips
     const hasChips = (chips !== undefined && chips.items.length > 0) || clear !== undefined
     const filtersPart = filters === undefined ? null : isLoading ? <SkeletonPlaceholder shape="block">{filters}</SkeletonPlaceholder> : filters
     const count = collapse?.count
-    const countChip = count === undefined || count === 0 ? undefined : <span className="starci-core-tab-count" data-grammar-tab-count="true">{count}</span>
+    const countChip = count === undefined || count === 0 ? undefined : <span className="starci-core-tab-count" data-grammar-tab-count="true"><Badge kind="count" tone="neutral">{String(count)}</Badge></span>
     const folds = collapse !== undefined && (filters !== undefined || hasChips)
     return (
         <div
