@@ -15,7 +15,8 @@
         background: color-mix(in oklab, var(--surface) 94%, var(--foreground));
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-cards > .starci-core-list-row {
+    /* ListRow owns its own board-card treatment via `data-grammar-board-card` (BoardCardContext, Law 7). */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card] {
         border: var(--offset-pop-outline-width) solid var(--border);
         box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground));
         transition:
@@ -24,24 +25,25 @@
     }
 
     /* Common draws a second top edge between two adjacent cards; each card already has its own outline. */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-cards > .starci-core-list-row + .starci-core-list-row {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card] + .starci-core-list-row[data-grammar-board-card] {
         border-top-width: var(--offset-pop-outline-width);
     }
 
     /* Pressing a card to drag it (a mouse press, or a touch screen's long press) is the family's press travel: the shadow collapses into the move. */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-cards > .starci-core-list-row[data-grammar-row-draggable]:active {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card][data-grammar-row-draggable]:active {
         box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground));
         transform: translate(var(--offset-pop-shadow-sm-x), var(--offset-pop-shadow-sm-y));
     }
 
     /* The origin slot is an emptied card: the same outline, dashed, and no shadow. */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-cards > .starci-core-list-row[data-grammar-row-origin="true"] {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card][data-grammar-row-origin="true"] {
         border-style: dashed;
         box-shadow: none;
     }
 
-    /* The lifted card travels with the full hard offset (the popover shadow the root re-binds). */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-row-lifted="true"] {
+    /* The lifted or ghost card travels with the full hard offset (the popover shadow the root re-binds). */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-row-lifted="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card="ghost"] {
         border: var(--offset-pop-outline-width) solid var(--border);
         box-shadow: var(--grammar-shadow-popover);
     }
@@ -141,7 +143,7 @@
     /* ---------------------------------------------------------------- motion and contrast */
     /* Less motion: a pressed card or option keeps its place and its shadow changes at once, the long press of a touch drag included. */
     @media (prefers-reduced-motion: reduce) {
-        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-cards > .starci-core-list-row,
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card],
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option {
             transform: none;
             transition: none;
@@ -149,7 +151,7 @@
     }
 
     @media (forced-colors: active) {
-        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-cards > .starci-core-list-row,
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card],
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option,
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-proposal,
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-conflict-side {

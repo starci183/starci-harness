@@ -1,5 +1,6 @@
 "use client"
 
+import { useBoardCardRole } from "../../boardCardContext.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type RefObject } from "react"
 import { useDrag, type DragPreviewRenderer } from "react-aria-components"
@@ -125,6 +126,7 @@ const RowAction = ({ action }: { readonly action: ItemAction }) => {
  */
 const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: ListRowProps & { readonly dragDom?: RowDragDom | undefined }) => {
     const state = row.state ?? "neutral"
+    const boardRole = useBoardCardRole()
     const treatment = treatmentFor(state)
     const hasLeading = row.leading !== undefined
     const hasMark = !hasLeading && treatment.mark === "check"
@@ -173,6 +175,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 {...(inSidePanel ? { "data-grammar-in-side-panel": "true" } : {})}
                 data-component="ListRow"
                 data-tier="composite"
+                {...(boardRole === null ? {} : { "data-grammar-board-card": boardRole })}
                 data-grammar-skeleton="true"
                 data-grammar-state="neutral"
                 data-grammar-treatment={treatmentFor("neutral").tone}
@@ -227,6 +230,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 {...(inSidePanel ? { "data-grammar-in-side-panel": "true" } : {})}
                 data-component="ListRow"
                 data-tier="composite"
+                {...(boardRole === null ? {} : { "data-grammar-board-card": boardRole })}
                 data-grammar-state={state}
                 data-grammar-treatment={treatment.tone}
                 data-grammar-leading={hasLeading || hasMark || row.diff !== undefined ? "true" : "false"}

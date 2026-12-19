@@ -59,7 +59,7 @@ expect(/\[data-grammar-page-fill="container"\]\s*>\s*\.starci-core-page-body\.st
 const row = { id: "lead-7", title: "Chi Lan", description: "Wants a quote", action: { label: "Call", press: () => undefined } }
 const board = render(createElement(Board, { label: "Pipeline", columns: [{ id: "new", title: "New", items: [row], empty: "None" }] }))
 expect(board.includes('data-grammar-board-column="new"'), "the Board column does not carry data-grammar-board-column")
-expect(board.includes('data-grammar-row-id="lead-7"'), "the Board card does not carry data-grammar-row-id")
+expect(board.includes('data-grammar-row-id="lead-7"') && board.includes('data-grammar-board-card="card"'), "the Board card does not carry data-grammar-row-id and data-grammar-board-card=card")
 expect(board.indexOf('data-grammar-board-column="new"') < board.indexOf('data-grammar-row-id="lead-7"'), "the card is not inside its column")
 let selector = ""
 // Node has no CSS.escape; the id here has nothing to escape.
@@ -70,8 +70,8 @@ expect(typeof boardCardGhostHtml === "function", "boardCardGhostHtml is not expo
 const ghost = render(createElement(BoardCardGhost, { row }))
 expect(ghost.includes('class="starci-core-board-cards"') && ghost.includes('data-grammar-board-ghost="true"'), "BoardCardGhost is not drawn in a starci-core-board-cards list")
 expect(ghost.includes('aria-hidden="true"') && /\binert\b/.test(ghost), "BoardCardGhost is not aria-hidden and inert")
-expect(ghost.includes('data-grammar-row-id="lead-7"') && ghost.includes('data-grammar-actions-inert="true"'), "BoardCardGhost does not draw the row with inert actions")
-expect(/\.starci-core-board-cards\[data-grammar-board-ghost="true"\]\s*>\s*\.starci-core-list-row\s*\{[^}]*box-shadow/.test(css), "the ghost card has no lifted shadow rule")
+expect(ghost.includes('data-grammar-row-id="lead-7"') && ghost.includes('data-grammar-actions-inert="true"') && ghost.includes('data-grammar-board-card="ghost"'), "BoardCardGhost does not draw the row with inert actions and data-grammar-board-card=ghost")
+expect(/\.starci-core-list-row\[data-grammar-board-card="ghost"\]\s*\{[^}]*box-shadow/.test(css), "the ghost card has no self-owned lifted shadow rule")
 
 // ---------- ListRow inert actions and the chevron end
 const list = (data: Record<string, unknown>): string => render(createElement("ul", null, createElement(ListRow, { row: { id: "r", title: "Row", ...data } })))

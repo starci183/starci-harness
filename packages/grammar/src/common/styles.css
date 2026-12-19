@@ -5452,16 +5452,17 @@
     /* Proximity: the column spaces its head and its cards by 12, so the cards, peers inside it, stand 8 apart (12 before 0.27).
        The columns stand 24 apart: on the one white ground the wider gap, not a tinted ground, tells them apart. */
     .starci-core-board-cards { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); margin: 0; padding: 0; list-style: none; container: starci-core-surface / inline-size; }
-    /* An item is a real object, so it is a card: the card face (surface ground, card radius, the 1px `--border` edge, no shadow), its one row at the card padding. */
-    .starci-core-board-cards > .starci-core-list-row {
+    /* Board card (BoardCardContext, Law 7): ListRow owns its own card face (surface ground, card radius, 1px `--border` edge, card padding, no shadow) when inside a Board column or BoardCardGhost. */
+    .starci-core-list-row[data-grammar-board-card] {
         --starci-core-row-inset: var(--grammar-card-padding-block) var(--grammar-card-padding-inline);
+        position: relative;
         border: 1px solid var(--border);
         border-radius: var(--grammar-radius-surface);
         background: var(--surface);
         color: var(--surface-foreground);
         overflow: clip;
     }
-    .starci-core-board-cards > .starci-core-list-row + .starci-core-list-row { border-top: 1px solid var(--border); }
+    .starci-core-list-row[data-grammar-board-card] + .starci-core-list-row[data-grammar-board-card] { border-top: 1px solid var(--border); }
     .starci-core-board-empty { padding: var(--grammar-inline-gap); color: var(--muted); }
 
     /* The column a dragged card would land in. */
@@ -5486,7 +5487,6 @@
      * The drop slot: the dashed card-sized place at the head of the stage under the pointer, in the accent (a question the app will ask: the same dashed edge, the accent text), and under the
      * wide end band the same. No colour is the only cue: the slot says what the drop leads to in words.
      */
-    .starci-core-board-cards > .starci-core-list-row { position: relative; }
     .starci-core-list-row-grip {
         position: absolute;
         inset-block-start: 50%;
@@ -5599,9 +5599,9 @@
         visibility: hidden;
         pointer-events: none;
     }
-    /* A card drawn on its own (BoardCardGhost, boardCardGhostHtml, 0.64.80): the card face is the board's, lifted with the dragged card's soft shadow; nothing in it takes a pointer. */
+    /* A card drawn on its own (BoardCardGhost, boardCardGhostHtml, 0.64.80): ListRow owns the lifted ghost shadow via `data-grammar-board-card="ghost"`; the ghost list takes no pointer. */
     .starci-core-board-cards[data-grammar-board-ghost="true"] { pointer-events: none; }
-    .starci-core-board-cards[data-grammar-board-ghost="true"] > .starci-core-list-row { box-shadow: var(--grammar-shadow-popover); }
+    .starci-core-list-row[data-grammar-board-card="ghost"] { box-shadow: var(--grammar-shadow-popover); }
     .starci-core-board-slot {
         display: flex;
         min-block-size: 5rem;

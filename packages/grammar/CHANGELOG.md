@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- `ListRow` owns its Board card and ghost presentation via `BoardCardContext`, removing parent `.starci-core-board-cards > .starci-core-list-row` CSS overrides (A11-01).
+
 ## 0.64.90 - 2026-12-18
 
 - Added `Wizard` multi-step composite component with step validation, loading parity and stories (A19-09).
