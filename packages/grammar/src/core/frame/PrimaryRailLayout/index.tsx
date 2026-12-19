@@ -1,4 +1,7 @@
+"use client"
+
 import type { ReactNode } from "react"
+import { PaneHostContext } from "../../paneContext.js"
 
 export type PrimaryRailLayoutProps = {
     readonly primary: ReactNode
@@ -56,7 +59,11 @@ export const PrimaryRailLayout = ({
             {...(isRailSticky && rail !== undefined ? { "data-grammar-layout-rail-sticky": "true" } : {})}
         >
             <div className="starci-core-primary-region" data-grammar-primary-region="true">{primary}</div>
-            {rail === undefined ? null : <div className="starci-core-rail-region" data-grammar-rail-region="true">{rail}</div>}
+            {rail === undefined ? null : (
+                <div className="starci-core-rail-region" data-grammar-rail-region="true">
+                    <PaneHostContext.Provider value="primary-rail">{rail}</PaneHostContext.Provider>
+                </div>
+            )}
         </div>
     </div>
 )

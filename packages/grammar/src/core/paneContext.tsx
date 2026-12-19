@@ -31,10 +31,15 @@ export const PaneOpenerContext = createContext<PaneOpenerValue | undefined>(unde
 
 export const usePaneContext = (): PaneContextValue | undefined => useContext(PaneContext)
 
-/** Where a child sits in the pane, section, table or overlay hierarchy; children read this to own their own look. */
+/** Where a child sits in the pane, section, table or overlay hierarchy; children read this to own their own look (Law 7). */
 export type PaneHostKind =
     | "pane-head-row"
     | "pane-head-lone"
+    | "pane-head-slot"
+    | "pane-head-slot-tabs"
+    | "pane-head-slot-filter"
+    | "pane-section"
+    | "pane-footer"
     | "pane-header"
     | "section"
     | "section-filter"
@@ -44,6 +49,29 @@ export type PaneHostKind =
     | "table-footer"
     | "command-palette"
 
+/** Internal to Grammar tiers: parents publish host role, children self-stamp and style themselves in their own section. */
 export const PaneHostContext = createContext<PaneHostKind | null>(null)
 
 export const usePaneHost = (): PaneHostKind | null => useContext(PaneHostContext)
+
+/** Computed shared head-row mode of the outermost PaneGrid (`row`, `lone`, or `none`), read by PaneSections. */
+export type PaneHeadRowMode = "row" | "lone" | "none"
+
+export const PaneHeadRowContext = createContext<PaneHeadRowMode | null>(null)
+
+export const usePaneHeadRow = (): PaneHeadRowMode | null => useContext(PaneHeadRowContext)
+
+/** Page chrome and layout published by `Page` so `PaneGrid` and `PaneSection` own their workspace/panes styles (Law 7). */
+export type PageChromeInfo = { readonly chrome: string; readonly layout: string }
+
+export const PageChromeContext = createContext<PageChromeInfo | null>(null)
+
+export const PageChromeScope = ({
+    chrome,
+    layout,
+    children,
+}: PageChromeInfo & { readonly children: import("react").ReactNode }) => (
+    <PageChromeContext.Provider value={{ chrome, layout }}>{children}</PageChromeContext.Provider>
+)
+
+export const usePageChrome = (): PageChromeInfo | null => useContext(PageChromeContext)

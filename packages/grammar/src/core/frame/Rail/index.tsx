@@ -2,6 +2,7 @@
 
 import { createElement, useId, type ReactNode } from "react"
 import { assertPresentationState, treatmentFor, type PresentationState } from "../../state.js"
+import { usePaneHost } from "../../paneContext.js"
 import { railBodyClassName, railClassName, railFooterClassName, railFrameClassName } from "./classNames.js"
 
 type ComplementaryRailProps = {
@@ -51,6 +52,7 @@ export const Rail = (props: RailProps) => {
     } = props
     assertPresentationState(state)
     const headingId = useId()
+    const inRailLayout = usePaneHost() === "primary-rail"
     const treatment = treatmentFor(state)
 
     const bodyContract = [
@@ -92,6 +94,7 @@ export const Rail = (props: RailProps) => {
         "data-grammar-rail-height": height,
         "data-grammar-motion": motion,
         "data-grammar-rail": "true",
+        ...(inRailLayout ? { "data-grammar-in-rail-layout": "" } : {}),
         "data-component": "Rail",
         "data-tier": "frame",
         "data-grammar-rail-mode": mode,
