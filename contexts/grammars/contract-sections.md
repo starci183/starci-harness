@@ -16,7 +16,7 @@ the whole file and reads a section when it needs it: `starci contexts anchor <an
     - Button · `contexts/grammars/contract.md#button` · 2 KB — Button is a command (`onPress`) or a destination (`href`) drawn as a button; the kind decides semantics, the shape only paints.
     - Tabs · `contexts/grammars/contract.md#tabs` · 2 KB — Tabs switch whole panels; each tab owns its panel.
     - Removable filter chips · `contexts/grammars/contract.md#removable-filter-chips` · 1 KB — Peer values that filter a collection which stays in place are `Tabs kind="filter"`.
-    - Chip · `contexts/grammars/contract.md#chip` · 1 KB — A chip is a label, not a target, on two axes: tone (which settled fact) and emphasis.
+    - Chip · `contexts/grammars/contract.md#chip` · 2 KB — A chip is a label, not a target, on two axes: tone (which settled fact) and emphasis.
     - Input · `contexts/grammars/contract.md#input` · 2 KB — A field is a label, a control, a description and an error slot, drawn in that order, HeroUI's: the label is the accessible name and sits on the control, the description is ...
     - CopyField · `contexts/grammars/contract.md#copyfield` · 1 KB — A copy field is a read-only value the reader takes away: a field whose control is the value and, at its end inside the frame, the copy action, at the height and in the anatomy of ...
     - Select · `contexts/grammars/contract.md#select` · 1 KB — A select is a field whose control opens a list in a popover.
