@@ -11,14 +11,11 @@
         block-size: 100%;
         min-block-size: 16rem;
         overflow: hidden;
-        background: var(--background);
     }
 
     .starci-graph-view[data-compact="true"] {
         block-size: 14rem;
         min-block-size: 0;
-        border: var(--grammar-hairline) solid var(--separator);
-        border-radius: var(--grammar-radius-surface);
     }
 
     .starci-graph-view-canvas {
@@ -43,22 +40,8 @@
     }
 
     .starci-graph-view-edge {
-        stroke: color-mix(in oklab, var(--muted) 55%, var(--background));
-        stroke-width: var(--grammar-hairline);
         vector-effect: non-scaling-stroke;
         transition: opacity var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
-    }
-
-    .starci-graph-view-edge[data-lit="true"] {
-        stroke: var(--accent);
-    }
-
-    .starci-graph-view-edge[data-dim="true"] {
-        opacity: var(--grammar-opacity-dimmed);
-    }
-
-    .starci-graph-view-arrow {
-        fill: color-mix(in oklab, var(--muted) 55%, var(--background));
     }
 
     .starci-graph-view-node {
@@ -89,36 +72,14 @@
         --_graph-view-ink: var(--accent);
     }
 
-    .starci-graph-view-mark {
-        fill: var(--_graph-view-ink);
-    }
-
     .starci-graph-view-node:hover .starci-graph-view-mark,
     .starci-graph-view-node:focus-visible .starci-graph-view-mark {
-        stroke: var(--accent);
-        stroke-width: var(--grammar-ring-width);
         vector-effect: non-scaling-stroke;
-    }
-
-    .starci-graph-view-node:focus-visible {
-        outline: none;
-    }
-
-    .starci-graph-view-node[data-dim="true"] {
-        opacity: var(--grammar-opacity-dimmed);
     }
 
     /* The label: 12 on a 16 line, in graph units, so it zooms with the node it names. */
     .starci-graph-view-label {
-        fill: var(--foreground);
-        font-family: inherit;
-        font-size: var(--grammar-type-caption-size);
-        font-weight: var(--grammar-weight-regular);
         pointer-events: none;
-    }
-
-    .starci-graph-view-node[data-current="true"] .starci-graph-view-label {
-        font-weight: var(--grammar-weight-medium);
     }
 
     .starci-graph-view-controls {
@@ -145,10 +106,6 @@
         max-inline-size: calc(100vw - var(--grammar-region-gap));
         min-block-size: 0;
         overflow: auto;
-        border: var(--grammar-hairline) solid var(--border);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface);
-        box-shadow: var(--grammar-shadow-popover);
     }
 
     .starci-graph-view-settings-body {
@@ -169,8 +126,6 @@
         align-items: center;
         justify-content: space-between;
         gap: var(--grammar-inline-gap);
-        font-size: var(--grammar-text-sm);
-        line-height: var(--grammar-leading-sm);
     }
 
     .starci-graph-view-group {
@@ -191,8 +146,6 @@
         display: inline-flex;
         inline-size: 1.25rem;
         block-size: 1.25rem;
-        border-radius: var(--grammar-radius-round);
-        background: var(--_graph-view-ink);
         cursor: pointer;
     }
 
@@ -205,16 +158,75 @@
         position: absolute;
         inset: 0;
         margin: 0;
-        opacity: 0;
         cursor: pointer;
     }
-
-    .starci-graph-view-swatch:has(input:checked) {
-        box-shadow: 0 0 0 var(--grammar-ring-width) var(--background), 0 0 0 calc(var(--grammar-ring-width) * 2) var(--_graph-view-ink);
+}
+@layer starci-grammar-lock-ext {
+    .starci-graph-view {
+        background: var(--background) !important;
     }
-
+    .starci-graph-view[data-compact="true"] {
+        border: var(--grammar-hairline) solid var(--separator) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+    .starci-graph-view-edge {
+        stroke: color-mix(in oklab, var(--muted) 55%, var(--background)) !important;
+        stroke-width: var(--grammar-hairline) !important;
+    }
+    .starci-graph-view-edge[data-lit="true"] {
+        stroke: var(--accent) !important;
+    }
+    .starci-graph-view-edge[data-dim="true"] {
+        opacity: var(--grammar-opacity-dimmed) !important;
+    }
+    .starci-graph-view-arrow {
+        fill: color-mix(in oklab, var(--muted) 55%, var(--background)) !important;
+    }
+    .starci-graph-view-mark {
+        fill: var(--_graph-view-ink) !important;
+    }
+    .starci-graph-view-node:hover .starci-graph-view-mark,
+    .starci-graph-view-node:focus-visible .starci-graph-view-mark {
+        stroke: var(--accent) !important;
+        stroke-width: var(--grammar-ring-width) !important;
+    }
+    .starci-graph-view-node:focus-visible {
+        outline: none !important;
+    }
+    .starci-graph-view-node[data-dim="true"] {
+        opacity: var(--grammar-opacity-dimmed) !important;
+    }
+    .starci-graph-view-label {
+        fill: var(--foreground) !important;
+        font-family: inherit !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+    }
+    .starci-graph-view-node[data-current="true"] .starci-graph-view-label {
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+    .starci-graph-view-panel {
+        border: var(--grammar-hairline) solid var(--border) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface) !important;
+        box-shadow: var(--grammar-shadow-popover) !important;
+    }
+    .starci-graph-view-switch {
+        font-size: var(--grammar-text-sm) !important;
+        line-height: var(--grammar-leading-sm) !important;
+    }
+    .starci-graph-view-swatch {
+        border-radius: var(--grammar-radius-round) !important;
+        background: var(--_graph-view-ink) !important;
+    }
+    .starci-graph-view-swatch > input {
+        opacity: 0 !important;
+    }
+    .starci-graph-view-swatch:has(input:checked) {
+        box-shadow: 0 0 0 var(--grammar-ring-width) var(--background), 0 0 0 calc(var(--grammar-ring-width) * 2) var(--_graph-view-ink) !important;
+    }
     .starci-graph-view-swatch:has(input:focus-visible) {
-        outline: 2px solid var(--focus);
-        outline-offset: 4px;
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 4px !important;
     }
 }

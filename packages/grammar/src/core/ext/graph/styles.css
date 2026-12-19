@@ -58,10 +58,6 @@
         box-sizing: border-box;
         position: relative;
         inline-size: 248px;
-        background: var(--surface);
-        color: var(--foreground);
-        border: 1.5px solid var(--_graph-tone);
-        border-radius: var(--grammar-radius-surface);
     }
 
     .starci-graph-node {
@@ -78,9 +74,6 @@
         justify-content: center;
         gap: 0.25rem;
         padding: 0.5rem 0.75rem;
-        color: inherit;
-        text-decoration: none;
-        border-radius: inherit;
     }
 
     /* A step card (0.64.2) fills the card from its top: StepCard keeps its own head padding and rows. */
@@ -98,11 +91,6 @@
         padding-block-end: var(--starci-graph-ports-block);
     }
 
-    .starci-graph-node-link:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: -2px;
-    }
-
     .starci-graph-node-head {
         display: flex;
         align-items: center;
@@ -113,34 +101,9 @@
     /* A node that has not been reached is the dashed, quieter state box; a skipped one is faded and dotted. */
     .starci-graph-node--todo {
         --_graph-tone: color-mix(in oklab, var(--muted) 60%, var(--border));
-        border-style: dashed;
-        box-shadow: none;
-        opacity: var(--grammar-opacity-hover);
-    }
-
-    .starci-graph-node--skipped {
-        box-shadow: none;
-        opacity: var(--grammar-opacity-faded);
-    }
-
-    .starci-graph-node[data-dimmed="true"] {
-        opacity: var(--grammar-opacity-faded);
-    }
-
-    .starci-graph-node[data-placeholder="true"] {
-        border-style: dashed;
-        box-shadow: none;
-        color: var(--muted);
     }
 
     /* Selected: one 2px border in the node's own tone (the foreground for a plain one) and a soft tint of it; never a second ring. */
-    .starci-graph-node[data-selected="true"],
-    .starci-graph-entity[data-selected="true"] {
-        border-width: 2px;
-        border-style: solid;
-        border-color: var(--_graph-tone-select, var(--_graph-tone));
-        background: color-mix(in oklab, var(--_graph-tone-select, var(--_graph-tone)) 8%, var(--surface));
-    }
 
     .starci-graph-node--todo[data-selected="true"],
     .starci-graph-node--skipped[data-selected="true"],
@@ -168,7 +131,6 @@
         z-index: 1;
         display: inline-flex;
         align-items: center;
-        white-space: nowrap;
         transform: translate(-50%, -50%);
     }
 
@@ -184,9 +146,6 @@
         align-items: center;
         gap: 0.25rem;
         min-inline-size: 0;
-        color: var(--muted);
-        font-size: var(--grammar-type-label-field-size);
-        line-height: var(--grammar-leading-xs);
     }
 
     /* A schema entity: a head like a flow node, then a row per field. */
@@ -200,17 +159,12 @@
 
     .starci-graph-entity-count {
         flex: none;
-        color: var(--muted);
-        font-size: var(--grammar-type-label-item-size);
-        line-height: var(--grammar-type-label-item-line);
-        font-weight: var(--grammar-type-label-item-weight);
     }
 
     .starci-graph-entity-fields {
         margin: 0;
         padding: 0 0.75rem 0.5rem;
         list-style: none;
-        border-block-start: 1px solid var(--border);
     }
 
     .starci-graph-entity-field {
@@ -219,27 +173,18 @@
         gap: 0.5rem;
         block-size: 24px;
         align-items: center;
-        font-size: var(--grammar-type-label-field-size);
-        line-height: var(--grammar-type-caption-line);
-    }
-
-    .starci-graph-entity-type,
-    .starci-graph-entity-more {
-        color: var(--muted);
     }
 
     /* Output ports of a card: a row along the bottom (TB) or a column down the end side (LR), each pill with the handle its edge leaves from. */
     .starci-graph-ports {
         position: absolute;
         display: flex;
-        border-radius: inherit;
     }
 
     .starci-graph-node[data-direction="TB"] .starci-graph-ports {
         inset-inline: 0;
         inset-block-end: 0;
         block-size: 2rem;
-        border-block-start: 1px solid var(--border);
     }
 
     .starci-graph-node[data-direction="LR"] .starci-graph-ports {
@@ -247,7 +192,6 @@
         inset-inline-end: 0;
         inline-size: 6.5rem;
         flex-direction: column;
-        border-inline-start: 1px solid var(--border);
     }
 
     /* Each port is the core's Badge, centred in its cell beside the handle its edge leaves from. */
@@ -262,16 +206,6 @@
     }
 
     /* A decision diamond: its outline is an SVG polygon, its label inside, the label of each port beside the vertex its branch leaves. */
-    .starci-graph-node[data-shape="diamond"] {
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
-    }
-
-    .starci-graph-node[data-shape="diamond"][data-selected="true"] {
-        background: transparent;
-    }
 
     .starci-graph-diamond-shape {
         position: absolute;
@@ -282,9 +216,6 @@
     }
 
     .starci-graph-diamond-shape polygon {
-        fill: var(--surface);
-        stroke: var(--_graph-tone);
-        stroke-width: 1.5;
         stroke-linejoin: round;
     }
 
@@ -294,10 +225,7 @@
 
 
     .starci-graph-node[data-shape="diamond"][data-selected="true"] .starci-graph-diamond-shape polygon {
-        stroke: var(--_graph-tone-select, var(--_graph-tone));
-        stroke-width: 2;
         stroke-dasharray: none;
-        fill: color-mix(in oklab, var(--_graph-tone-select, var(--_graph-tone)) 8%, var(--surface));
     }
 
     .starci-graph-diamond-text {
@@ -308,14 +236,11 @@
         align-items: center;
         justify-content: center;
         gap: 0.25rem;
-        text-align: center;
     }
 
     .starci-graph-diamond-link {
         position: absolute;
         inset: 0;
-        color: inherit;
-        text-decoration: none;
     }
 
     .starci-graph-diamond-label {
@@ -324,17 +249,12 @@
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 3;
         line-clamp: 3;
-        font-size: var(--grammar-type-label-item-size);
-        line-height: var(--grammar-type-label-item-line);
-        font-weight: var(--grammar-type-label-item-weight);
     }
 
     /* A container: a group is a solid box with a header, a loop is a dashed frame with its exits on its end edge. */
     .starci-graph-container {
         box-sizing: border-box;
         position: relative;
-        color: var(--foreground);
-        border-radius: var(--grammar-radius-surface);
     }
 
     .starci-graph-container {
@@ -347,28 +267,6 @@
 
     .starci-graph-container[data-tone="muted"] {
         --_graph-tone: color-mix(in oklab, var(--muted) 70%, var(--border));
-    }
-
-    .starci-graph-container[data-container] {
-        border: 1px solid var(--_graph-tone);
-        background: color-mix(in oklab, var(--_graph-tone) 5%, transparent);
-    }
-
-    .starci-graph-container[data-status="todo"] {
-        opacity: var(--grammar-opacity-hover);
-    }
-
-    .starci-graph-container[data-status="skipped"] {
-        opacity: var(--grammar-opacity-faded);
-    }
-
-    .starci-graph-container[data-selected="true"] {
-        border-style: solid;
-        border-width: 2px;
-    }
-
-    .starci-graph-container[data-dimmed="true"] {
-        opacity: var(--grammar-opacity-faded);
     }
 
     .starci-graph-container-head {
@@ -386,21 +284,11 @@
 
     .starci-graph-container-label {
         overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-        font-size: var(--grammar-type-label-item-size);
-        line-height: var(--grammar-type-label-item-line);
-        font-weight: var(--grammar-type-label-item-weight);
     }
 
     .starci-graph-container-description,
     .starci-graph-container-note {
         overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
-        color: var(--muted);
-        font-size: var(--grammar-type-label-field-size);
-        line-height: var(--grammar-type-caption-line);
     }
 
     .starci-graph-container-note {
@@ -433,9 +321,6 @@
      * hexagon with its count badge, a wait a pill (its clock), an end the end dot (below), a parallel step a square-cornered rectangle, a step that runs another workflow
      * a hexagon with a dashed outline. Every shape keeps its ports at the middles of its box's sides.
      */
-    .starci-graph-node[data-shape="pill"] {
-        border-radius: var(--grammar-radius-pill);
-    }
 
     .starci-graph-node[data-shape="pill"] .starci-graph-node-body {
         padding-inline: 0.75rem;
@@ -451,9 +336,6 @@
         flex-direction: column;
         align-items: center;
         gap: 0.25rem;
-        border: 0;
-        background: transparent;
-        box-shadow: none;
     }
 
     .starci-graph-node[data-shape="end"][data-direction="LR"] {
@@ -466,29 +348,12 @@
         flex: none;
         inline-size: 2rem;
         block-size: 2rem;
-        border: 2px solid var(--foreground);
-        border-radius: var(--grammar-radius-round);
-        background: radial-gradient(circle, var(--foreground) 0 0.625rem, var(--surface) 0.625rem);
-    }
-
-    .starci-graph-node[data-shape="end"][data-selected="true"] .starci-graph-end-mark {
-        border-color: var(--accent);
     }
 
     .starci-graph-end-reason {
         display: flex;
         min-inline-size: 0;
         max-inline-size: 100%;
-    }
-
-    .starci-graph-node[data-shape="rect"] {
-        border-radius: var(--grammar-radius-chip);
-    }
-
-    .starci-graph-node:is([data-shape="hexagon"], [data-shape="call"]) {
-        border: 0;
-        border-radius: 0;
-        background: transparent;
     }
 
     .starci-graph-node:is([data-shape="hexagon"], [data-shape="call"]) .starci-graph-node-body {
@@ -505,21 +370,12 @@
     }
 
     .starci-graph-shape-outline polygon {
-        fill: var(--surface);
-        stroke: var(--_graph-tone);
-        stroke-width: 1.5;
         stroke-linejoin: round;
     }
 
     .starci-graph-node[data-shape="call"] .starci-graph-shape-outline polygon,
     .starci-graph-node--todo .starci-graph-shape-outline polygon {
         stroke-dasharray: 5 4;
-    }
-
-    .starci-graph-node:is([data-shape="hexagon"], [data-shape="call"])[data-selected="true"] .starci-graph-shape-outline polygon {
-        stroke: var(--_graph-tone-select, var(--_graph-tone));
-        stroke-width: 2;
-        fill: color-mix(in oklab, var(--_graph-tone-select, var(--_graph-tone)) 8%, var(--surface));
     }
 
     /*
@@ -584,9 +440,6 @@
     /* @grammar-owner: StepCard */
     .starci-step-card-kind {
         overflow: hidden;
-        color: var(--muted);
-        white-space: nowrap;
-        text-overflow: ellipsis;
     }
 
     /*
@@ -632,7 +485,6 @@
         block-size: 2rem;
         box-sizing: border-box;
         padding: 0.5rem 0.75rem;
-        border-block-start: var(--_step-card-seam) solid var(--separator);
         min-inline-size: 0;
     }
 
@@ -645,9 +497,6 @@
         block-size: 0.625rem;
         box-sizing: border-box;
         translate: 0 -50%;
-        background: var(--surface);
-        border: calc(var(--grammar-hairline) * 2) solid var(--_step-card-row-tone);
-        border-radius: var(--grammar-radius-round);
         pointer-events: none;
     }
 
@@ -673,27 +522,267 @@
     /* A replay: the row the run took lights up in the run's success green (a state, never the row's meaning), the others fade. */
     .starci-step-card-row[data-state="taken"] {
         --_step-card-row-tone: var(--success);
-
-        background: color-mix(in oklab, var(--_step-card-row-tone) 12%, transparent);
-    }
-
-    .starci-step-card-row[data-state="taken"] .starci-step-card-row-label {
-        color: var(--foreground);
-        font-weight: var(--grammar-weight-medium);
-    }
-
-    .starci-step-card-row[data-state="dimmed"] {
-        opacity: var(--grammar-opacity-faded);
     }
 
     /* The mode badge is the core Badge in the footer row (A14-02); this wrapper holds placement only. */
     .starci-step-card-mode {
         display: inline-flex;
-        white-space: nowrap;
     }
 
     /* A control step's mode badge stands in a footer row under its rows (rule 3: never in a corner), 8px over and under it. */
     .starci-step-card[data-rows] .starci-step-card-foot {
         padding-block: 0.5rem;
+    }
+}
+
+@layer starci-grammar-lock-ext{
+
+    .starci-graph-node,
+    .starci-graph-entity{
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+        border: 1.5px solid var(--_graph-tone) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+
+    .starci-graph-node-body{
+        color: inherit !important;
+        text-decoration: none !important;
+        border-radius: inherit !important;
+    }
+
+    .starci-graph-node-link:focus-visible{
+        outline: 2px solid var(--focus) !important;
+        outline-offset: -2px !important;
+    }
+
+    .starci-graph-node--todo{
+        border-style: dashed !important;
+        box-shadow: none !important;
+        opacity: var(--grammar-opacity-hover) !important;
+    }
+
+    .starci-graph-node--skipped{
+        box-shadow: none !important;
+        opacity: var(--grammar-opacity-faded) !important;
+    }
+
+    .starci-graph-node[data-dimmed="true"]{
+        opacity: var(--grammar-opacity-faded) !important;
+    }
+
+    .starci-graph-node[data-placeholder="true"]{
+        border-style: dashed !important;
+        box-shadow: none !important;
+        color: var(--muted) !important;
+    }
+
+    .starci-graph-node[data-selected="true"],
+    .starci-graph-entity[data-selected="true"]{
+        border-width: 2px !important;
+        border-style: solid !important;
+        border-color: var(--_graph-tone-select, var(--_graph-tone)) !important;
+        background: color-mix(in oklab, var(--_graph-tone-select, var(--_graph-tone)) 8%, var(--surface)) !important;
+    }
+
+    .starci-graph-status{
+        white-space: nowrap !important;
+    }
+
+    .starci-graph-agent{
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-label-field-size) !important;
+        line-height: var(--grammar-leading-xs) !important;
+    }
+
+    .starci-graph-entity-count{
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-label-item-size) !important;
+        line-height: var(--grammar-type-label-item-line) !important;
+        font-weight: var(--grammar-type-label-item-weight) !important;
+    }
+
+    .starci-graph-entity-fields{
+        border-block-start: 1px solid var(--border) !important;
+    }
+
+    .starci-graph-entity-field{
+        font-size: var(--grammar-type-label-field-size) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+    }
+
+    .starci-graph-entity-type,
+    .starci-graph-entity-more{
+        color: var(--muted) !important;
+    }
+
+    .starci-graph-ports{
+        border-radius: inherit !important;
+    }
+
+    .starci-graph-node[data-direction="TB"] .starci-graph-ports{
+        border-block-start: 1px solid var(--border) !important;
+    }
+
+    .starci-graph-node[data-direction="LR"] .starci-graph-ports{
+        border-inline-start: 1px solid var(--border) !important;
+    }
+
+    .starci-graph-node[data-shape="diamond"]{
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .starci-graph-node[data-shape="diamond"][data-selected="true"]{
+        background: transparent !important;
+    }
+
+    .starci-graph-diamond-shape polygon{
+        fill: var(--surface) !important;
+        stroke: var(--_graph-tone) !important;
+        stroke-width: 1.5 !important;
+    }
+
+    .starci-graph-node[data-shape="diamond"][data-selected="true"] .starci-graph-diamond-shape polygon{
+        stroke: var(--_graph-tone-select, var(--_graph-tone)) !important;
+        stroke-width: 2 !important;
+        fill: color-mix(in oklab, var(--_graph-tone-select, var(--_graph-tone)) 8%, var(--surface)) !important;
+    }
+
+    .starci-graph-diamond-text{
+        text-align: center !important;
+    }
+
+    .starci-graph-diamond-link{
+        color: inherit !important;
+        text-decoration: none !important;
+    }
+
+    .starci-graph-diamond-label{
+        font-size: var(--grammar-type-label-item-size) !important;
+        line-height: var(--grammar-type-label-item-line) !important;
+        font-weight: var(--grammar-type-label-item-weight) !important;
+    }
+
+    .starci-graph-container{
+        color: var(--foreground) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+
+    .starci-graph-container[data-container]{
+        border: 1px solid var(--_graph-tone) !important;
+        background: color-mix(in oklab, var(--_graph-tone) 5%, transparent) !important;
+    }
+
+    .starci-graph-container[data-status="todo"]{
+        opacity: var(--grammar-opacity-hover) !important;
+    }
+
+    .starci-graph-container[data-status="skipped"]{
+        opacity: var(--grammar-opacity-faded) !important;
+    }
+
+    .starci-graph-container[data-selected="true"]{
+        border-style: solid !important;
+        border-width: 2px !important;
+    }
+
+    .starci-graph-container[data-dimmed="true"]{
+        opacity: var(--grammar-opacity-faded) !important;
+    }
+
+    .starci-graph-container-label{
+        white-space: nowrap !important;
+        text-overflow: ellipsis !important;
+        font-size: var(--grammar-type-label-item-size) !important;
+        line-height: var(--grammar-type-label-item-line) !important;
+        font-weight: var(--grammar-type-label-item-weight) !important;
+    }
+
+    .starci-graph-container-description,
+    .starci-graph-container-note{
+        white-space: nowrap !important;
+        text-overflow: ellipsis !important;
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-label-field-size) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+    }
+
+    .starci-graph-node[data-shape="pill"]{
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+
+    .starci-graph-node[data-shape="end"]{
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .starci-graph-end-mark{
+        border: 2px solid var(--foreground) !important;
+        border-radius: var(--grammar-radius-round) !important;
+        background: radial-gradient(circle, var(--foreground) 0 0.625rem, var(--surface) 0.625rem) !important;
+    }
+
+    .starci-graph-node[data-shape="end"][data-selected="true"] .starci-graph-end-mark{
+        border-color: var(--accent) !important;
+    }
+
+    .starci-graph-node[data-shape="rect"]{
+        border-radius: var(--grammar-radius-chip) !important;
+    }
+
+    .starci-graph-node:is([data-shape="hexagon"], [data-shape="call"]){
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+    }
+
+    .starci-graph-shape-outline polygon{
+        fill: var(--surface) !important;
+        stroke: var(--_graph-tone) !important;
+        stroke-width: 1.5 !important;
+    }
+
+    .starci-graph-node:is([data-shape="hexagon"], [data-shape="call"])[data-selected="true"] .starci-graph-shape-outline polygon{
+        stroke: var(--_graph-tone-select, var(--_graph-tone)) !important;
+        stroke-width: 2 !important;
+        fill: color-mix(in oklab, var(--_graph-tone-select, var(--_graph-tone)) 8%, var(--surface)) !important;
+    }
+
+    .starci-step-card-kind{
+        color: var(--muted) !important;
+        white-space: nowrap !important;
+        text-overflow: ellipsis !important;
+    }
+
+    .starci-step-card-row{
+        border-block-start: var(--_step-card-seam) solid var(--separator) !important;
+    }
+
+    .starci-step-card-row-dot{
+        background: var(--surface) !important;
+        border: calc(var(--grammar-hairline) * 2) solid var(--_step-card-row-tone) !important;
+        border-radius: var(--grammar-radius-round) !important;
+    }
+
+    .starci-step-card-row[data-state="taken"]{
+
+        background: color-mix(in oklab, var(--_step-card-row-tone) 12%, transparent) !important;
+    }
+
+    .starci-step-card-row[data-state="taken"] .starci-step-card-row-label{
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+
+    .starci-step-card-row[data-state="dimmed"]{
+        opacity: var(--grammar-opacity-faded) !important;
+    }
+
+    .starci-step-card-mode{
+        white-space: nowrap !important;
     }
 }

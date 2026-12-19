@@ -17,8 +17,6 @@
     /* Nodes are never dragged and never chosen: no xyflow outline, the press is the inner button's. */
     .starci-knowledge-graph .react-flow__node-knowledge {
         padding: 0;
-        border: 0;
-        background: transparent;
         cursor: pointer;
     }
 
@@ -37,14 +35,6 @@
         gap: var(--grammar-inline-gap);
         overflow: hidden;
         padding-inline: var(--grammar-inline-gap);
-        border: var(--grammar-hairline) solid var(--_knowledge-graph-edge);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--_knowledge-graph-ground);
-        color: var(--_knowledge-graph-ink);
-        font-size: var(--grammar-text-sm);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-sm);
-        outline: none;
         transition: opacity var(--grammar-motion-duration-base) var(--grammar-motion-ease-out), border-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
     }
 
@@ -52,7 +42,6 @@
     .starci-knowledge-graph-node:is([data-kind="record"], [data-kind="file"]) {
         --_knowledge-graph-edge: transparent;
         gap: var(--grammar-identity-gap);
-        border-radius: var(--grammar-radius-pill);
     }
 
     .starci-knowledge-graph-node[data-kind="record"] {
@@ -79,20 +68,10 @@
     /* The open note: the accent ring, the selected ring of every Grammar row. */
     .starci-knowledge-graph-node[data-current="true"] {
         --_knowledge-graph-edge: var(--accent);
-        box-shadow: 0 0 0 calc(var(--grammar-ring-width) - var(--grammar-hairline)) var(--accent);
     }
 
     .starci-knowledge-graph-node:hover {
         --_knowledge-graph-edge: var(--accent);
-    }
-
-    .starci-knowledge-graph-node:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
-    }
-
-    .starci-knowledge-graph-node[data-dim="true"] {
-        opacity: var(--grammar-opacity-dimmed);
     }
 
     .starci-knowledge-graph-node > [data-component="IconTile"] {
@@ -112,8 +91,6 @@
         min-inline-size: 0;
         flex: 1 1 auto;
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     /* Labels off (the settings, or below the label zoom): the icon alone, centred in its box. */
@@ -127,17 +104,7 @@
 
     /* Links: 1.5px in the strong separator, no label; lit in the accent, dimmed with their nodes. */
     .starci-knowledge-graph .starci-knowledge-graph-edge .react-flow__edge-path {
-        stroke: var(--_knowledge-graph-line);
-        stroke-width: 1.5;
         transition: opacity var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
-    }
-
-    .starci-knowledge-graph .starci-knowledge-graph-edge--lit .react-flow__edge-path {
-        stroke: var(--accent);
-    }
-
-    .starci-knowledge-graph .starci-knowledge-graph-edge--dim .react-flow__edge-path {
-        opacity: var(--grammar-opacity-dimmed);
     }
 
     /* The settings popover: GraphView's panel, scrolling inside the popover when the window is short. */
@@ -161,5 +128,48 @@
         .starci-knowledge-graph .starci-knowledge-graph-edge .react-flow__edge-path {
             transition: none;
         }
+    }
+}
+@layer starci-grammar-lock-ext {
+    .starci-knowledge-graph .react-flow__node-knowledge {
+        border: 0 !important;
+        background: transparent !important;
+    }
+    .starci-knowledge-graph-node {
+        border: var(--grammar-hairline) solid var(--_knowledge-graph-edge) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--_knowledge-graph-ground) !important;
+        color: var(--_knowledge-graph-ink) !important;
+        font-size: var(--grammar-text-sm) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-sm) !important;
+        outline: none !important;
+    }
+    .starci-knowledge-graph-node:is([data-kind="record"], [data-kind="file"]) {
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .starci-knowledge-graph-node[data-current="true"] {
+        box-shadow: 0 0 0 calc(var(--grammar-ring-width) - var(--grammar-hairline)) var(--accent) !important;
+    }
+    .starci-knowledge-graph-node:focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    .starci-knowledge-graph-node[data-dim="true"] {
+        opacity: var(--grammar-opacity-dimmed) !important;
+    }
+    .starci-knowledge-graph-title {
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    .starci-knowledge-graph .starci-knowledge-graph-edge .react-flow__edge-path {
+        stroke: var(--_knowledge-graph-line) !important;
+        stroke-width: 1.5 !important;
+    }
+    .starci-knowledge-graph .starci-knowledge-graph-edge--lit .react-flow__edge-path {
+        stroke: var(--accent) !important;
+    }
+    .starci-knowledge-graph .starci-knowledge-graph-edge--dim .react-flow__edge-path {
+        opacity: var(--grammar-opacity-dimmed) !important;
     }
 }

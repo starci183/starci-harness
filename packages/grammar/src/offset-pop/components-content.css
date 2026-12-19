@@ -12,56 +12,30 @@
     /* ---------------------------------------------------------------- Board */
     /* A card on a board is an object, so it wears the ink outline and the small hard offset; the column is a recessed neutral gray lane: the surface eased toward the ink (no pink, no new colour), so the family's pink stays on decisions. */
     /* @grammar-owner: Board */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-column {
-        background: color-mix(in oklab, var(--surface) 94%, var(--foreground));
-    }
 
     /* ListRow owns its own board-card treatment via `data-grammar-board-card` (BoardCardContext, Law 7). */
     /* @grammar-owner: ListRow */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card] {
-        border: var(--offset-pop-outline-width) solid var(--border);
-        box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground));
         transition:
             transform var(--offset-pop-transition),
             box-shadow var(--offset-pop-transition);
     }
 
     /* Common draws a second top edge between two adjacent cards; each card already has its own outline. */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card] + .starci-core-list-row[data-grammar-board-card] {
-        border-top-width: var(--offset-pop-outline-width);
-    }
 
     /* Pressing a card to drag it (a mouse press, or a touch screen's long press) is the family's press travel: the shadow collapses into the move. */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card][data-grammar-row-draggable]:active {
-        box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground));
         transform: translate(var(--offset-pop-shadow-sm-x), var(--offset-pop-shadow-sm-y));
     }
 
     /* The origin slot is an emptied card: the same outline, dashed, and no shadow. */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card][data-grammar-row-origin="true"] {
-        border-style: dashed;
-        box-shadow: none;
-    }
 
     /* The lifted or ghost card travels with the full hard offset (the popover shadow the root re-binds). */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-row-lifted="true"],
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card="ghost"] {
-        border: var(--offset-pop-outline-width) solid var(--border);
-        box-shadow: var(--grammar-shadow-popover);
-    }
 
     /* Board count pill now uses `Badge kind="count"`, which receives Offset Pop's 2px ink outline from `offset-pop/styles.css`. */
 
     /* The drop slot and the end band keep their dashed line at the family's outline width; their colours stay Common's (accent for a drop, danger for a refusal). */
     /* @grammar-owner: Board */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-slot,
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-band {
-        border-width: var(--offset-pop-outline-width);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-refusal {
-        border-radius: var(--offset-pop-control-radius);
-    }
 
     /* ---------------------------------------------------------------- measure tracks */
     /*
@@ -69,13 +43,6 @@
      * outline width. The ring is a spread shadow, so the track keeps Common's height and the fill keeps its whole thickness.
      */
     /* @grammar-owner: FunnelChart, Progress, ProportionBar, SegmentBar */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress .progress-bar__track:not(.starci-core-progress-steps),
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress-step,
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-proportion-track,
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-segment-track,
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-funnel-track {
-        box-shadow: 0 0 0 var(--offset-pop-outline-width) var(--border);
-    }
 
     /* ---------------------------------------------------------------- GradedChoice */
     /*
@@ -84,24 +51,14 @@
      */
     /* @grammar-owner: GradedChoice */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option {
-        border-radius: var(--offset-pop-control-radius);
         transition:
             transform var(--offset-pop-transition),
             box-shadow var(--offset-pop-transition),
             background-color var(--offset-pop-transition);
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="open"] {
-        box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground));
-    }
-
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="open"]:active {
-        box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground));
         transform: translate(var(--offset-pop-shadow-sm-x), var(--offset-pop-shadow-sm-y));
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option-key {
-        color: var(--foreground);
     }
 
     /* ---------------------------------------------------------------- SchemaForm and ConflictCard */
@@ -111,39 +68,18 @@
      * is writing keeps the secondary paint.
      */
     /* @grammar-owner: Input */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-field[data-grammar-schema-state="missing"] [data-grammar-field-control="true"],
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-input-field[data-grammar-schema-state="missing"] {
-        border-color: var(--warning);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-field[data-grammar-schema-state="writing"] [data-grammar-field-control="true"],
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-input-field[data-grammar-schema-state="writing"] {
-        background: var(--surface-secondary);
-    }
 
     /* A field mark is a small chip, as a Badge is: the ink outline at the pill radius, ink words. */
     /* @grammar-owner: SchemaForm */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-mark {
-        border: var(--offset-pop-outline-width) solid var(--border);
-        color: var(--foreground);
-    }
 
     /* The agent's proposal and each side of a conflict are nested panels inside a card: the outline, the control radius, no shadow (SURFACE-3). */
     /* @grammar-owner: ConflictCard, SchemaForm */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-proposal,
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-conflict-side {
-        border: var(--offset-pop-outline-width) solid var(--border);
-        border-radius: var(--offset-pop-control-radius);
-    }
 
     /* ---------------------------------------------------------------- a featured SurfaceCard */
     /*
      * A featured `SurfaceCard` (via `FeaturedSurfaceContext`, e.g. `Grid kind="featured"`) keeps the ink outline and throws its hard offset in the pink: the
      * selection is marked by the one accent, and the outline stays the family's. The family's card rule would otherwise hide Common's accent edge.
      */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"][data-grammar-surface-featured="true"] {
-        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-y) 0 var(--accent);
-    }
 
     /* ---------------------------------------------------------------- motion and contrast */
     /* Less motion: a pressed card or option keeps its place and its shadow changes at once, the long press of a touch drag included. */
@@ -157,26 +93,97 @@
 
     @media (forced-colors: active) {
         /* @grammar-owner: ConflictCard, GradedChoice, ListRow, SchemaForm */
+
+        /* The ring of a track is a shadow, which forced colours drop; Common's own forced-colour edge on each track stands. */
+        /* @grammar-owner: FunnelChart, ProportionBar, SegmentBar */
+    }
+}
+@layer starci-grammar-lock-offset-pop {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-column {
+        background: color-mix(in oklab, var(--surface) 94%, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card] {
+        border: var(--offset-pop-outline-width) solid var(--border) !important;
+        box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card] + .starci-core-list-row[data-grammar-board-card] {
+        border-top-width: var(--offset-pop-outline-width) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card][data-grammar-row-draggable]:active {
+        box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card][data-grammar-row-origin="true"] {
+        border-style: dashed !important;
+        box-shadow: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-row-lifted="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card="ghost"] {
+        border: var(--offset-pop-outline-width) solid var(--border) !important;
+        box-shadow: var(--grammar-shadow-popover) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-slot,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-band {
+        border-width: var(--offset-pop-outline-width) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-refusal {
+        border-radius: var(--offset-pop-control-radius) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress .progress-bar__track:not(.starci-core-progress-steps),
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress-step,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-proportion-track,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-segment-track,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-funnel-track {
+        box-shadow: 0 0 0 var(--offset-pop-outline-width) var(--border) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option {
+        border-radius: var(--offset-pop-control-radius) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="open"] {
+        box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="open"]:active {
+        box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option-key {
+        color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-field[data-grammar-schema-state="missing"] [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-input-field[data-grammar-schema-state="missing"] {
+        border-color: var(--warning) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-field[data-grammar-schema-state="writing"] [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-input-field[data-grammar-schema-state="writing"] {
+        background: var(--surface-secondary) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-mark {
+        border: var(--offset-pop-outline-width) solid var(--border) !important;
+        color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-proposal,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-conflict-side {
+        border: var(--offset-pop-outline-width) solid var(--border) !important;
+        border-radius: var(--offset-pop-control-radius) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"][data-grammar-surface-featured="true"] {
+        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-y) 0 var(--accent) !important;
+    }
+    @media (forced-colors: active) {
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-board-card],
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option,
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-schema-proposal,
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-conflict-side {
-            border-color: CanvasText;
-            box-shadow: none;
+            border-color: CanvasText !important;
+            box-shadow: none !important;
         }
-
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"][data-grammar-surface-featured="true"] {
-            border-color: Highlight;
-            box-shadow: none;
+            border-color: Highlight !important;
+            box-shadow: none !important;
         }
-
-        /* The ring of a track is a shadow, which forced colours drop; Common's own forced-colour edge on each track stands. */
-        /* @grammar-owner: FunnelChart, ProportionBar, SegmentBar */
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress .progress-bar__track:not(.starci-core-progress-steps),
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-proportion-track,
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-segment-track,
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-funnel-track {
-            box-shadow: none;
+            box-shadow: none !important;
         }
     }
 }

@@ -18,17 +18,6 @@
         --offset-pop-field-ring: var(--danger);
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"] [data-grammar-field-label] {
-        color: var(--foreground);
-        font-weight: var(--grammar-weight-extrabold);
-        letter-spacing: var(--grammar-tracking-snug);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"] [data-grammar-field-error] {
-        color: var(--offset-pop-error);
-        font-weight: var(--grammar-weight-extrabold);
-    }
-
     /*
      * The raw critical is a FILL (3.57:1 as text on the canvas), so every place the vendor or Common
      * paints the danger colour as TEXT reads the ink-mixed error colour instead: HeroUI field errors
@@ -38,11 +27,6 @@
      */
     .grammar-common-root[data-grammar-family="offset-pop"] :is(.field-error, .error-message, .label, .date-input-group__segment, .list-box-item--danger, .menu-item--danger, .starci-core-field-required, .starci-core-field-error, .starci-core-field-count, .starci-core-menu-item, .starci-core-step-marker) {
         --danger: var(--offset-pop-error);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field-count][data-grammar-invalid="true"] {
-        color: var(--offset-pop-error);
-        font-weight: var(--grammar-weight-extrabold);
     }
 
     /* --- The field box: ink outline, surface paint, control radius --- */
@@ -59,11 +43,6 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CopyField"] [data-grammar-field-control="true"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Field"] [data-grammar-field-control="true"] > :where(input, select, textarea),
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-field {
-        border: var(--offset-pop-outline-width) solid var(--foreground);
-        border-radius: var(--offset-pop-control-radius);
-        color: var(--foreground);
-        background: var(--field-background);
-        box-shadow: none;
         transition:
             transform var(--offset-pop-transition),
             box-shadow var(--offset-pop-transition),
@@ -92,39 +71,13 @@
      * would otherwise fill the group and read as a second, differently cornered box), no outline, the group's corner.
      */
     /* @grammar-owner: ComboBox */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="ComboBox"] .starci-core-combo-box-input {
-        border: 0;
-        border-radius: inherit;
-        background: transparent;
-        box-shadow: none;
-    }
 
     /* Focus: the hard offset shadow, ink by default, critical while invalid. */
     /* @grammar-owner: Input */
-    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Select"], [data-component="ComboBox"], [data-component="SearchField"], [data-component="NumberField"], [data-component="DateField"], [data-component="TimeField"], [data-component="DatePicker"], [data-component="DateRangePicker"], [data-component="Textarea"]) [data-grammar-field-control="true"]:is(:focus-visible, :focus-within, [data-focus-visible="true"], [data-focus-within="true"]),
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Field"] [data-grammar-field-control="true"] > :where(input, select, textarea):focus-visible,
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-field:focus-visible,
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CopyField"] [data-grammar-field-control="true"]:has(.starci-core-copy-field-value:focus-visible) {
-        border-color: var(--foreground);
-        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-field-ring, var(--offset-pop-shadow-ink, var(--foreground)));
-        outline: 2px solid transparent;
-    }
 
     /* Press on a field-shaped trigger collapses the shadow into the travel, like Button. */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Select"] [data-grammar-field-control="true"][data-pressed="true"] {
-        box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground));
         transform: translate(var(--offset-pop-shadow-x), var(--offset-pop-shadow-x));
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Select"], [data-component="ComboBox"], [data-component="SearchField"], [data-component="NumberField"], [data-component="DateField"], [data-component="TimeField"], [data-component="DatePicker"], [data-component="DateRangePicker"], [data-component="Textarea"], [data-component="CopyField"]):is([data-grammar-invalid="true"], [data-invalid="true"]) [data-grammar-field-control="true"],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Slider"][data-grammar-invalid="true"] [data-grammar-field-control="true"],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Field"][data-grammar-invalid="true"] [data-grammar-field-control="true"] > :where(input, select, textarea) {
-        border-color: var(--danger);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Select"], [data-component="ComboBox"], [data-component="SearchField"], [data-component="NumberField"], [data-component="DateField"], [data-component="TimeField"], [data-component="DatePicker"], [data-component="DateRangePicker"], [data-component="Textarea"], [data-component="CopyField"])[data-grammar-readonly="true"] [data-grammar-field-control="true"] {
-        border-style: dashed;
-        background: var(--surface-secondary);
     }
 
     /* Disabled dimming stays the vendor's (one opacity, never compounded); the family drops its vectors. */
@@ -134,7 +87,6 @@
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"][data-grammar-disabled="true"] [data-grammar-field-control="true"],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"][data-grammar-disabled="true"] [data-grammar-choice-control] {
-        box-shadow: none;
         transform: none;
     }
 
@@ -143,97 +95,34 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CheckboxGroup"] [data-grammar-choice-control],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-choice-control],
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"] [data-grammar-choice-control] {
-        border: var(--offset-pop-outline-width) solid var(--foreground);
-        background: var(--field-background);
-        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-shadow-ink, var(--foreground));
         transition:
             transform var(--offset-pop-transition),
             box-shadow var(--offset-pop-transition),
             background-color var(--offset-pop-transition);
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Checkbox"] [data-grammar-choice-control="checkbox"],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CheckboxGroup"] [data-grammar-choice-control="checkbox"] {
-        border-radius: var(--offset-pop-radius-xs);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-choice-control="radio"],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"] [data-grammar-choice-control="switch"] {
-        border-radius: var(--offset-pop-pill-radius);
-    }
-
     /* Checked / selected / on: the pink decision accent. */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Checkbox"]:is([data-selected="true"], [data-indeterminate="true"]) [data-grammar-choice-control],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CheckboxGroup"] [data-grammar-option]:is([data-selected="true"], [data-indeterminate="true"]) [data-grammar-choice-control],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-option][data-selected="true"] [data-grammar-choice-control],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-selected="true"] [data-grammar-choice-control] {
-        border-color: var(--foreground);
-        color: var(--accent-foreground);
-        background: var(--accent);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"] [data-grammar-choice-control="switch"] > * {
-        border: var(--offset-pop-outline-width) solid var(--foreground);
-        background: var(--surface);
-        box-shadow: none;
-    }
 
     /* Focus: the family focus ring around the control; press: the shadow collapses into travel. */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"] [data-grammar-choice-target][data-focus-visible="true"] [data-grammar-choice-control],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"] [data-grammar-choice-target]:focus-within:has(:focus-visible) [data-grammar-choice-control] {
-        outline: 2px solid var(--focus);
-        outline-offset: 0.25rem;
-    }
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"] [data-grammar-choice-target][data-pressed="true"] [data-grammar-choice-control] {
-        box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground));
         transform: translate(var(--offset-pop-shadow-x), var(--offset-pop-shadow-x));
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"]:is([data-grammar-invalid="true"], [data-invalid="true"]) [data-grammar-choice-control] {
-        border-color: var(--danger);
-    }
-
     /* --- Slider: outlined track, pink fill, offset-shadow thumb --- */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Slider"] [data-grammar-field-control="true"] {
-        border: var(--offset-pop-outline-width) solid var(--foreground);
-        border-radius: var(--offset-pop-pill-radius);
-        background: var(--field-background);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Slider"] [data-grammar-slider-fill] {
-        border-radius: var(--offset-pop-pill-radius);
-        background: var(--accent);
-    }
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Slider"] [data-grammar-slider-thumb] {
-        border: var(--offset-pop-outline-width) solid var(--foreground);
-        background: var(--surface);
-        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-shadow-ink, var(--foreground));
         transition:
             translate var(--offset-pop-transition),
             box-shadow var(--offset-pop-transition);
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Slider"] [data-grammar-slider-thumb][data-focus-visible="true"] {
-        outline: 2px solid var(--focus);
-        outline-offset: 0.25rem;
-    }
-
     /* The vendor positions the thumb with `transform`; press travel uses `translate` so both compose. */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Slider"] [data-grammar-slider-thumb][data-dragging="true"] {
-        box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground));
         translate: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x);
     }
 
     /* --- Popovers (list, calendar): a top surface with the hard shadow --- */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-popover] {
-        border: var(--offset-pop-outline-width) solid var(--foreground);
-        border-radius: var(--offset-pop-control-radius);
-        color: var(--foreground);
-        background: var(--surface);
-        box-shadow: var(--surface-shadow);
-    }
 
     /*
      * Select and ComboBox options are interactive rows: the vendor moves focus onto the option under
@@ -245,79 +134,17 @@
         transition: background-color var(--offset-pop-transition);
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-popover] [data-grammar-option][data-focused="true"]:not([data-selected="true"]) {
-        background: color-mix(in srgb, var(--warning) 32%, transparent);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-popover] [data-grammar-option][data-focus-visible="true"] {
-        outline: 2px solid var(--focus);
-        outline-offset: 0;
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-popover] [data-grammar-option][data-selected="true"] {
-        background: var(--accent-soft);
-        color: var(--accent-soft-foreground);
-        font-weight: var(--grammar-weight-extrabold);
-        box-shadow: inset var(--offset-pop-shadow-x) 0 0 var(--accent);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-popover] [data-grammar-calendar-cell][data-selected="true"] {
-        color: var(--accent-foreground);
-        background: var(--accent);
-        font-weight: var(--grammar-weight-extrabold);
-    }
-
     /* A standalone Calendar's chosen day is a pink fill, so its number is ink in both themes (--accent-foreground, not --foreground, which turns cream in the dark theme; DNA-OFFSET-POP-INK-ON-PINK). */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Calendar"] [data-grammar-calendar-day][data-selected="true"] {
-        color: var(--accent-foreground);
-        font-weight: var(--grammar-weight-extrabold);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-popover] [data-grammar-calendar-cell][data-focus-visible="true"] {
-        outline: 2px solid var(--foreground);
-        outline-offset: 0;
-    }
 
     /* --- FileDropzone --- */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="FileDropzone"] [data-grammar-field-control="true"] {
-        border: var(--offset-pop-outline-width) dashed var(--foreground);
-        border-radius: var(--offset-pop-surface-radius);
-        color: var(--foreground);
-        background: var(--field-background);
-        font-weight: var(--grammar-weight-bold);
         transition:
             transform var(--offset-pop-transition),
             box-shadow var(--offset-pop-transition),
             background-color var(--offset-pop-transition);
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="FileDropzone"] [data-grammar-field-control="true"][data-grammar-drag="over"] {
-        border-style: solid;
-        border-color: var(--accent);
-        background: var(--accent-soft);
-        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-shadow-ink, var(--foreground));
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="FileDropzone"] [data-grammar-field-control="true"]:focus-within:has(:focus-visible) {
-        border-style: solid;
-        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-field-ring, var(--offset-pop-shadow-ink, var(--foreground)));
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="FileDropzone"][data-grammar-invalid="true"] [data-grammar-field-control="true"] {
-        border-color: var(--danger);
-    }
-
     /* --- Fieldset and Form --- */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Fieldset"] [data-grammar-fieldset-legend] {
-        color: var(--foreground);
-        font-weight: var(--grammar-weight-black);
-        letter-spacing: var(--grammar-tracking-snug);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Fieldset"][data-grammar-invalid="true"] [data-grammar-field-error] {
-        color: var(--offset-pop-error);
-        font-weight: var(--grammar-weight-extrabold);
-    }
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Form"][data-grammar-pending="true"] {
         cursor: progress;
@@ -341,24 +168,207 @@
             transition: none;
         }
     }
-
+}
+@layer starci-grammar-lock-offset-pop {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"] [data-grammar-field-label] {
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-weight-extrabold) !important;
+        letter-spacing: var(--grammar-tracking-snug) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"] [data-grammar-field-error] {
+        color: var(--offset-pop-error) !important;
+        font-weight: var(--grammar-weight-extrabold) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field-count][data-grammar-invalid="true"] {
+        color: var(--offset-pop-error) !important;
+        font-weight: var(--grammar-weight-extrabold) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Select"] [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="ComboBox"] [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="SearchField"] [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="DateField"] [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TimeField"] [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="DatePicker"] [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="DateRangePicker"] [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Textarea"]:not([data-grammar-in-composer]) [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CopyField"] [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Field"] [data-grammar-field-control="true"] > :where(input, select, textarea),
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-field {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        border-radius: var(--offset-pop-control-radius) !important;
+        color: var(--foreground) !important;
+        background: var(--field-background) !important;
+        box-shadow: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="ComboBox"] .starci-core-combo-box-input {
+        border: 0 !important;
+        border-radius: inherit !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Select"], [data-component="ComboBox"], [data-component="SearchField"], [data-component="NumberField"], [data-component="DateField"], [data-component="TimeField"], [data-component="DatePicker"], [data-component="DateRangePicker"], [data-component="Textarea"]) [data-grammar-field-control="true"]:is(:focus-visible, :focus-within, [data-focus-visible="true"], [data-focus-within="true"]),
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Field"] [data-grammar-field-control="true"] > :where(input, select, textarea):focus-visible,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-field:focus-visible,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CopyField"] [data-grammar-field-control="true"]:has(.starci-core-copy-field-value:focus-visible) {
+        border-color: var(--foreground) !important;
+        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-field-ring, var(--offset-pop-shadow-ink, var(--foreground))) !important;
+        outline: 2px solid transparent !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Select"] [data-grammar-field-control="true"][data-pressed="true"] {
+        box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Select"], [data-component="ComboBox"], [data-component="SearchField"], [data-component="NumberField"], [data-component="DateField"], [data-component="TimeField"], [data-component="DatePicker"], [data-component="DateRangePicker"], [data-component="Textarea"], [data-component="CopyField"]):is([data-grammar-invalid="true"], [data-invalid="true"]) [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Slider"][data-grammar-invalid="true"] [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Field"][data-grammar-invalid="true"] [data-grammar-field-control="true"] > :where(input, select, textarea) {
+        border-color: var(--danger) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Select"], [data-component="ComboBox"], [data-component="SearchField"], [data-component="NumberField"], [data-component="DateField"], [data-component="TimeField"], [data-component="DatePicker"], [data-component="DateRangePicker"], [data-component="Textarea"], [data-component="CopyField"])[data-grammar-readonly="true"] [data-grammar-field-control="true"] {
+        border-style: dashed !important;
+        background: var(--surface-secondary) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"][data-grammar-disabled="true"] [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"][data-grammar-disabled="true"] [data-grammar-choice-control] {
+        box-shadow: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Checkbox"] [data-grammar-choice-control],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CheckboxGroup"] [data-grammar-choice-control],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-choice-control],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"] [data-grammar-choice-control] {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        background: var(--field-background) !important;
+        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Checkbox"] [data-grammar-choice-control="checkbox"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CheckboxGroup"] [data-grammar-choice-control="checkbox"] {
+        border-radius: var(--offset-pop-radius-xs) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-choice-control="radio"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"] [data-grammar-choice-control="switch"] {
+        border-radius: var(--offset-pop-pill-radius) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Checkbox"]:is([data-selected="true"], [data-indeterminate="true"]) [data-grammar-choice-control],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CheckboxGroup"] [data-grammar-option]:is([data-selected="true"], [data-indeterminate="true"]) [data-grammar-choice-control],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-option][data-selected="true"] [data-grammar-choice-control],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-selected="true"] [data-grammar-choice-control] {
+        border-color: var(--foreground) !important;
+        color: var(--accent-foreground) !important;
+        background: var(--accent) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"] [data-grammar-choice-control="switch"] > * {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        background: var(--surface) !important;
+        box-shadow: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"] [data-grammar-choice-target][data-focus-visible="true"] [data-grammar-choice-control],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"] [data-grammar-choice-target]:focus-within:has(:focus-visible) [data-grammar-choice-control] {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 0.25rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"] [data-grammar-choice-target][data-pressed="true"] [data-grammar-choice-control] {
+        box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"]:is([data-grammar-invalid="true"], [data-invalid="true"]) [data-grammar-choice-control] {
+        border-color: var(--danger) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Slider"] [data-grammar-field-control="true"] {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        border-radius: var(--offset-pop-pill-radius) !important;
+        background: var(--field-background) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Slider"] [data-grammar-slider-fill] {
+        border-radius: var(--offset-pop-pill-radius) !important;
+        background: var(--accent) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Slider"] [data-grammar-slider-thumb] {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        background: var(--surface) !important;
+        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Slider"] [data-grammar-slider-thumb][data-focus-visible="true"] {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 0.25rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Slider"] [data-grammar-slider-thumb][data-dragging="true"] {
+        box-shadow: 0 0 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-popover] {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        border-radius: var(--offset-pop-control-radius) !important;
+        color: var(--foreground) !important;
+        background: var(--surface) !important;
+        box-shadow: var(--surface-shadow) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-popover] [data-grammar-option][data-focused="true"]:not([data-selected="true"]) {
+        background: color-mix(in srgb, var(--warning) 32%, transparent) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-popover] [data-grammar-option][data-focus-visible="true"] {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 0 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-popover] [data-grammar-option][data-selected="true"] {
+        background: var(--accent-soft) !important;
+        color: var(--accent-soft-foreground) !important;
+        font-weight: var(--grammar-weight-extrabold) !important;
+        box-shadow: inset var(--offset-pop-shadow-x) 0 0 var(--accent) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-popover] [data-grammar-calendar-cell][data-selected="true"] {
+        color: var(--accent-foreground) !important;
+        background: var(--accent) !important;
+        font-weight: var(--grammar-weight-extrabold) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Calendar"] [data-grammar-calendar-day][data-selected="true"] {
+        color: var(--accent-foreground) !important;
+        font-weight: var(--grammar-weight-extrabold) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-popover] [data-grammar-calendar-cell][data-focus-visible="true"] {
+        outline: 2px solid var(--foreground) !important;
+        outline-offset: 0 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="FileDropzone"] [data-grammar-field-control="true"] {
+        border: var(--offset-pop-outline-width) dashed var(--foreground) !important;
+        border-radius: var(--offset-pop-surface-radius) !important;
+        color: var(--foreground) !important;
+        background: var(--field-background) !important;
+        font-weight: var(--grammar-weight-bold) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="FileDropzone"] [data-grammar-field-control="true"][data-grammar-drag="over"] {
+        border-style: solid !important;
+        border-color: var(--accent) !important;
+        background: var(--accent-soft) !important;
+        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="FileDropzone"] [data-grammar-field-control="true"]:focus-within:has(:focus-visible) {
+        border-style: solid !important;
+        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-field-ring, var(--offset-pop-shadow-ink, var(--foreground))) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="FileDropzone"][data-grammar-invalid="true"] [data-grammar-field-control="true"] {
+        border-color: var(--danger) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Fieldset"] [data-grammar-fieldset-legend] {
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-weight-black) !important;
+        letter-spacing: var(--grammar-tracking-snug) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Fieldset"][data-grammar-invalid="true"] [data-grammar-field-error] {
+        color: var(--offset-pop-error) !important;
+        font-weight: var(--grammar-weight-extrabold) !important;
+    }
     @media (forced-colors: active) {
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"] [data-grammar-field-control="true"],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-field="true"] [data-grammar-choice-control],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Slider"] [data-grammar-slider-thumb],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-popover] {
-            border-color: CanvasText;
-            box-shadow: none;
+            border-color: CanvasText !important;
+            box-shadow: none !important;
         }
-
         .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Select"], [data-component="ComboBox"], [data-component="SearchField"], [data-component="NumberField"], [data-component="DateField"], [data-component="TimeField"], [data-component="DatePicker"], [data-component="DateRangePicker"], [data-component="Textarea"]) [data-grammar-field-control="true"]:is(:focus-visible, :focus-within, [data-focus-visible="true"], [data-focus-within="true"]) {
-            outline: 2px solid Highlight;
+            outline: 2px solid Highlight !important;
         }
-
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-popover] [data-grammar-option][data-selected="true"],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-popover] [data-grammar-calendar-cell][data-selected="true"] {
-            color: HighlightText;
-            background: Highlight;
+            color: HighlightText !important;
+            background: Highlight !important;
         }
     }
 }

@@ -38,35 +38,17 @@
     }
 
     .starci-md-compare-side { min-width: 0; }
-    .starci-md-compare-change { color: inherit; }
-    .starci-md-compare-side[data-side="expected"] .starci-md-compare-change { background: var(--grammar-code-inserted-bg); color: var(--grammar-code-inserted); }
-    .starci-md-compare-side[data-side="received"] .starci-md-compare-change { background: var(--grammar-code-deleted-bg); color: var(--grammar-code-deleted); }
 
     /* ---------------------------------------------------------------- highlights: a Grammar soft pair per tone */
     .starci-md-highlight {
-        border-radius: var(--grammar-radius-chip);
         box-decoration-break: clone;
         -webkit-box-decoration-break: clone;
     }
 
     .starci-md-highlight[role="button"] { cursor: pointer; }
-    .starci-md-highlight[role="button"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
-
-    .starci-md-highlight[data-tone="neutral"] { background: var(--default-soft); color: var(--default-soft-foreground); }
-    .starci-md-highlight[data-tone="accent"] { background: var(--accent-soft); color: var(--accent-soft-foreground); }
-    .starci-md-highlight[data-tone="info"] { background: var(--info-soft); color: var(--info-soft-foreground); }
-    .starci-md-highlight[data-tone="success"] { background: var(--success-soft); color: var(--success-soft-foreground); }
-    .starci-md-highlight[data-tone="warning"] { background: var(--warning-soft); color: var(--warning-soft-foreground); }
-    .starci-md-highlight[data-tone="danger"] { background: var(--danger-soft); color: var(--danger-soft-foreground); }
 
     /* A note line under the block where its highlight ends, in the tone's ink. */
     .starci-md-highlight-note { margin: 0; }
-    .starci-md-highlight-note[data-tone="neutral"] { color: var(--default-soft-foreground); }
-    .starci-md-highlight-note[data-tone="accent"] { color: var(--accent-soft-foreground); }
-    .starci-md-highlight-note[data-tone="info"] { color: var(--info-soft-foreground); }
-    .starci-md-highlight-note[data-tone="success"] { color: var(--success-soft-foreground); }
-    .starci-md-highlight-note[data-tone="warning"] { color: var(--warning-soft-foreground); }
-    .starci-md-highlight-note[data-tone="danger"] { color: var(--danger-soft-foreground); }
 
     /* ---------------------------------------------------------------- the mermaid figure (a Grammar Fragment) */
     .starci-md-figure {
@@ -80,15 +62,56 @@
     .starci-md-figure-art {
         overflow-x: auto;
         padding: var(--grammar-inset-card);
-        border: 1px solid var(--border);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface);
-        text-align: center;
     }
 
     .starci-md-figure-art svg { max-inline-size: 100%; block-size: auto; }
-    .starci-md-figure-art svg text { font-family: var(--font-sans); }
-    .starci-md-figure figcaption { color: var(--muted); text-align: center; }
 
     .starci-md-accordion { display: flex; min-width: 0; flex-direction: column; }
+}
+@layer starci-grammar-lock-ext {
+    .starci-md-compare-change { color: inherit !important;
+    }
+    .starci-md-compare-side[data-side="expected"] .starci-md-compare-change { background: var(--grammar-code-inserted-bg) !important; color: var(--grammar-code-inserted) !important;
+    }
+    .starci-md-compare-side[data-side="received"] .starci-md-compare-change { background: var(--grammar-code-deleted-bg) !important; color: var(--grammar-code-deleted) !important;
+    }
+    .starci-md-highlight {
+        border-radius: var(--grammar-radius-chip) !important;
+    }
+    .starci-md-highlight[role="button"]:focus-visible { outline: 2px solid var(--focus) !important; outline-offset: 1px !important;
+    }
+    .starci-md-highlight[data-tone="neutral"] { background: var(--default-soft) !important; color: var(--default-soft-foreground) !important;
+    }
+    .starci-md-highlight[data-tone="accent"] { background: var(--accent-soft) !important; color: var(--accent-soft-foreground) !important;
+    }
+    .starci-md-highlight[data-tone="info"] { background: var(--info-soft) !important; color: var(--info-soft-foreground) !important;
+    }
+    .starci-md-highlight[data-tone="success"] { background: var(--success-soft) !important; color: var(--success-soft-foreground) !important;
+    }
+    .starci-md-highlight[data-tone="warning"] { background: var(--warning-soft) !important; color: var(--warning-soft-foreground) !important;
+    }
+    .starci-md-highlight[data-tone="danger"] { background: var(--danger-soft) !important; color: var(--danger-soft-foreground) !important;
+    }
+    .starci-md-highlight-note[data-tone="neutral"] { color: var(--default-soft-foreground) !important;
+    }
+    .starci-md-highlight-note[data-tone="accent"] { color: var(--accent-soft-foreground) !important;
+    }
+    .starci-md-highlight-note[data-tone="info"] { color: var(--info-soft-foreground) !important;
+    }
+    .starci-md-highlight-note[data-tone="success"] { color: var(--success-soft-foreground) !important;
+    }
+    .starci-md-highlight-note[data-tone="warning"] { color: var(--warning-soft-foreground) !important;
+    }
+    .starci-md-highlight-note[data-tone="danger"] { color: var(--danger-soft-foreground) !important;
+    }
+    .starci-md-figure-art {
+        border: 1px solid var(--border) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface) !important;
+        text-align: center !important;
+    }
+    .starci-md-figure-art svg text { font-family: var(--font-sans) !important;
+    }
+    .starci-md-figure figcaption { color: var(--muted) !important; text-align: center !important;
+    }
 }

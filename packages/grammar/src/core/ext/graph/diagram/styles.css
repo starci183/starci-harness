@@ -23,12 +23,6 @@
     /* @grammar-owner: Graph */
     .starci-graph-diagram > .starci-graph {
         min-block-size: 0;
-        outline: none;
-    }
-
-    .starci-graph-diagram > .starci-graph:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
     }
 
     .starci-graph-diagram .starci-graph-canvas {
@@ -55,9 +49,6 @@
         flex-direction: column;
         gap: var(--grammar-row-gap);
         padding: var(--grammar-inset);
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--grammar-radius-surface);
     }
 
     .starci-graph-diagram-loading > .starci-core-skeleton {
@@ -79,11 +70,6 @@
     }
 
     /* The one-line caption under the canvas: the caption role, muted. */
-    .starci-graph-diagram-caption {
-        color: var(--muted);
-        font-size: var(--grammar-type-caption-size);
-        line-height: var(--grammar-type-caption-line);
-    }
 
     /* ---------------------------------------------------------------- nodes */
 
@@ -137,40 +123,14 @@
         align-items: center;
         justify-content: center;
         padding-inline: var(--grammar-inline-gap);
-        color: var(--_graph-diagram-ink);
-        font-size: var(--grammar-type-label-field-size);
-        font-weight: var(--grammar-weight-medium);
-        line-height: var(--grammar-type-label-field-line);
-        text-align: center;
-        background: var(--_graph-diagram-fill);
-        border: var(--grammar-hairline) solid var(--_graph-diagram-edge);
-        border-radius: var(--grammar-radius-surface);
     }
 
     .starci-graph-diagram-words {
         position: relative;
         min-inline-size: 0;
-        white-space: pre-line;
-        overflow-wrap: anywhere;
-    }
-
-    .starci-graph-diagram-node[data-shape="round"] {
-        border-radius: var(--grammar-radius-surface);
-    }
-
-    .starci-graph-diagram-node:is([data-shape="stadium"], [data-shape="note"]) {
-        border-radius: var(--grammar-radius-pill);
-    }
-
-    .starci-graph-diagram-node[data-shape="circle"] {
-        border-radius: var(--grammar-radius-round);
     }
 
     /* A decision and a database draw their outline as a shape; the box itself is clear. */
-    .starci-graph-diagram-node:is([data-shape="diamond"], [data-shape="cylinder"]) {
-        background: transparent;
-        border-color: transparent;
-    }
 
     .starci-graph-diagram-outline {
         position: absolute;
@@ -180,22 +140,7 @@
         overflow: visible;
     }
 
-    .starci-graph-diagram-outline :is(polygon, path) {
-        fill: var(--_graph-diagram-fill);
-        stroke: var(--_graph-diagram-edge);
-        stroke-width: var(--grammar-hairline);
-    }
-
     /* A store's lid: the top of the cylinder, a shade deeper than its side, edged like the body. */
-    .starci-graph-diagram-outline .starci-graph-diagram-lid {
-        fill: var(--_graph-diagram-store-lid);
-        stroke: var(--_graph-diagram-edge);
-        stroke-width: var(--grammar-hairline);
-    }
-
-    .starci-graph-diagram-node[data-tone] .starci-graph-diagram-outline .starci-graph-diagram-lid {
-        fill: color-mix(in oklab, var(--_graph-diagram-edge) 18%, var(--_graph-diagram-fill));
-    }
 
     .starci-graph-diagram-node[data-shape="cylinder"] > :is(.starci-graph-diagram-words, .starci-graph-diagram-labelled) {
         margin-block-start: var(--grammar-inline-gap);
@@ -256,46 +201,19 @@
         inset: 0 auto auto 0;
         inline-size: 1px;
         block-size: 1px;
-        background: var(--starci-graph-diagram-chip-fill);
         visibility: hidden;
         pointer-events: none;
-    }
-
-    .starci-graph-diagram-probe[data-logo-fill="plate"] {
-        background: var(--starci-graph-diagram-plate-fill);
     }
 
     /* A service's port (`O[orders :4001]`): a muted pill apart from the name, in the caption size. */
     .starci-graph-diagram-port {
         flex: none;
         padding-inline: var(--grammar-inline-gap);
-        color: var(--muted);
-        font-size: var(--grammar-type-caption-size);
-        font-weight: var(--grammar-weight-regular);
-        font-variant-numeric: tabular-nums;
-        line-height: var(--grammar-type-caption-line);
-        white-space: nowrap;
-        background: var(--_graph-diagram-chip-fill);
-        border-radius: var(--grammar-radius-round);
     }
 
     /* A state diagram's marks: the start a foreground dot, the end a dot in a ring, a fork or join a bar. */
     .starci-graph-diagram-node:is([data-shape="start"], [data-shape="end"], [data-shape="bar"]) {
         padding: 0;
-        background: var(--foreground);
-        border-color: var(--foreground);
-        border-radius: var(--grammar-radius-round);
-    }
-
-    .starci-graph-diagram-node[data-shape="end"] {
-        outline: var(--grammar-stroke-fine) solid var(--foreground);
-        outline-offset: var(--grammar-hairline);
-        border-color: var(--surface);
-        border-width: 2px;
-    }
-
-    .starci-graph-diagram-node[data-shape="bar"] {
-        border-radius: var(--grammar-radius-chip);
     }
 
     /* A parallel's fork or join: the bar spans its branches, its words (a fork's "Song song") stand just above its left end, inside its span (right of an upright bar). */
@@ -303,11 +221,6 @@
         position: absolute;
         inset-block-end: calc(100% + 4px);
         inset-inline-start: 0;
-        color: var(--muted);
-        font-size: var(--grammar-type-caption-size);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-type-caption-line);
-        white-space: nowrap;
     }
 
     .starci-graph-diagram-node[data-shape="bar"][data-direction="LR"] .starci-graph-diagram-bar-words {
@@ -319,24 +232,17 @@
         --_graph-diagram-fill: var(--accent-soft);
         --_graph-diagram-edge: transparent;
         --_graph-diagram-ink: var(--accent-soft-foreground);
-
-        font-weight: var(--grammar-weight-regular);
     }
 
     /* A subgraph or composite state: a quiet tinted field with a separator edge, its name muted in its top corner. */
     .starci-graph-diagram-group {
         position: relative;
         box-sizing: border-box;
-        background: var(--_graph-diagram-fill);
-        border: var(--grammar-hairline) solid var(--_graph-diagram-edge);
-        border-radius: var(--grammar-radius-surface);
     }
 
     /* A repeating container (foreach): the dashes mean "repeats", so the frame is the muted line, not the quiet separator. */
     .starci-graph-diagram-group[data-repeat="true"] {
         --_graph-diagram-edge: var(--muted);
-
-        border-style: dashed;
     }
 
     .starci-graph-diagram-group-label {
@@ -346,32 +252,14 @@
         gap: var(--grammar-identity-gap);
         inset-block-start: var(--grammar-inline-gap);
         inset-inline-start: var(--grammar-inline-gap);
-        color: var(--_graph-diagram-ink);
-        font-size: var(--grammar-type-label-field-size);
-        font-weight: var(--grammar-weight-medium);
-        line-height: var(--grammar-type-label-field-line);
     }
 
     /* A thick Mermaid link (`==>`) is the heavier stroke. */
-    .starci-graph .starci-graph-diagram-edge--thick .react-flow__edge-path {
-        stroke-width: 2.5;
-    }
 
     /*
      * What a flowchart's edge carries (owner 2026-11-26): a call is solid in the accent, its arrowhead too; data (`-.->`) is dashed in the muted neutral. A
      * tone below wins over both. A state diagram's transitions keep the quiet line.
      */
-    .starci-graph .react-flow__edge.starci-graph-diagram-edge--call {
-        color: var(--accent);
-    }
-
-    .starci-graph .react-flow__edge.starci-graph-diagram-edge--data {
-        color: var(--muted);
-    }
-
-    .starci-graph :is(.starci-graph-diagram-edge--call, .starci-graph-diagram-edge--data) .react-flow__edge-path {
-        stroke: currentcolor;
-    }
 
     .starci-graph .starci-graph-diagram-edge--data .react-flow__edge-path {
         stroke-dasharray: 6 5;
@@ -381,26 +269,6 @@
      * A toned edge (`edgeTones`, or `class <edge id> <tone>`): its line and arrowhead in the tone, a touch heavier so two flows read apart; its words are the
      * pill in the same tone (StepEdge's Badge). Each edge is its own line, so no tone is ever drawn over another's.
      */
-    .starci-graph .react-flow__edge.starci-graph-diagram-edge--danger {
-        color: var(--danger);
-    }
-
-    .starci-graph .react-flow__edge.starci-graph-diagram-edge--success {
-        color: var(--success);
-    }
-
-    .starci-graph .react-flow__edge.starci-graph-diagram-edge--accent {
-        color: var(--accent);
-    }
-
-    .starci-graph .react-flow__edge.starci-graph-diagram-edge--info {
-        color: var(--info);
-    }
-
-    .starci-graph :is(.starci-graph-diagram-edge--danger, .starci-graph-diagram-edge--success, .starci-graph-diagram-edge--accent, .starci-graph-diagram-edge--info) .react-flow__edge-path {
-        stroke: currentcolor;
-        stroke-width: 2;
-    }
 
     /* The legend under a diagram: the graph's legend row, flush with the caption, each swatch a short line in its tone. */
     .starci-graph-diagram .starci-graph-diagram-legend {
@@ -408,9 +276,6 @@
     }
 
     .starci-graph-diagram-legend-line path {
-        fill: none;
-        stroke: var(--_graph-diagram-legend-tone, var(--foreground));
-        stroke-width: 2;
         stroke-linecap: round;
     }
 
@@ -449,13 +314,7 @@
         min-block-size: 40px;
         margin: 0;
         padding: var(--grammar-identity-gap) var(--grammar-inline-gap);
-        color: var(--muted);
-        font-size: var(--grammar-type-caption-size);
-        line-height: var(--grammar-type-caption-line);
         list-style: none;
-        background: var(--surface);
-        border: var(--grammar-hairline) solid var(--separator);
-        border-radius: var(--grammar-radius-surface);
     }
 
     /* The canvas is the container the legend chip reads: on a narrow canvas (a phone) its two kinds stack, so it stays clear of the zoom buttons. */
@@ -475,18 +334,13 @@
         display: inline-flex;
         align-items: center;
         gap: var(--grammar-identity-gap);
-        white-space: nowrap;
     }
 
     .starci-graph-diagram-kind path {
-        fill: none;
-        stroke: var(--accent);
-        stroke-width: 2;
         stroke-linecap: round;
     }
 
     .starci-graph-diagram-kind[data-kind="data"] path {
-        stroke: var(--muted);
         stroke-dasharray: 4 4;
         stroke-linecap: butt;
     }
@@ -496,8 +350,6 @@
         inline-size: 14px;
         block-size: 14px;
         box-sizing: border-box;
-        border: 1.5px solid var(--accent);
-        border-radius: var(--grammar-radius-item);
     }
 
     /*
@@ -508,33 +360,8 @@
         cursor: pointer;
     }
 
-    .starci-graph-diagram .starci-graph-diagram-node[role="button"]:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
-    }
-
     .starci-graph-diagram-canvas :is(.react-flow__node, .react-flow__edge, .starci-graph-edge-pill) {
         transition: opacity var(--starci-core-motion-duration) var(--starci-core-motion-easing);
-    }
-
-    .starci-graph-diagram-canvas :is(.react-flow__node.starci-graph-diagram-dim, .starci-graph-edge-pill[data-dimmed="true"]) {
-        opacity: var(--grammar-opacity-faded);
-    }
-
-    .starci-graph-diagram-canvas .react-flow__edge.starci-graph-edge--dimmed {
-        opacity: var(--grammar-opacity-dimmed);
-    }
-
-    .starci-graph-diagram-canvas .react-flow__node:is(.starci-graph-diagram-focus, .starci-graph-diagram-near) .starci-graph-diagram-node:not([data-shape="diamond"], [data-shape="cylinder"], [data-shape="tube"]) {
-        border-color: var(--accent);
-    }
-
-    .starci-graph-diagram-canvas .react-flow__node:is(.starci-graph-diagram-focus, .starci-graph-diagram-near) .starci-graph-diagram-outline :is(polygon, path, ellipse) {
-        stroke: var(--accent);
-    }
-
-    .starci-graph .react-flow__edge.starci-graph-diagram-edge--near .react-flow__edge-path {
-        stroke-width: 2.5;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -552,7 +379,6 @@
 
     .starci-graph-diagram-brief-text {
         margin: 0;
-        white-space: pre-line;
     }
 
     .starci-graph-diagram-brief-facts {
@@ -569,25 +395,17 @@
     .starci-graph-diagram-brief-fact dt {
         flex: none;
         min-inline-size: 4rem;
-        color: var(--muted);
     }
 
     .starci-graph-diagram-brief-fact dd {
         margin: 0;
-        font-variant-numeric: tabular-nums;
-        overflow-wrap: anywhere;
     }
 
     /* ---------------------------------------------------------------- a sequence */
 
-    .starci-graph-diagram-participant[data-actor="true"] {
-        border-radius: var(--grammar-radius-pill);
-    }
-
     .starci-graph-diagram-lifeline {
         box-sizing: border-box;
         inline-size: 0;
-        border-inline-start: var(--grammar-hairline) dashed var(--_graph-line);
     }
 
     .starci-graph-diagram-anchor {
@@ -601,12 +419,6 @@
         align-items: center;
         justify-content: center;
         padding-inline: var(--grammar-inline-gap);
-        color: var(--accent-soft-foreground);
-        font-size: var(--grammar-type-label-field-size);
-        line-height: var(--grammar-type-label-field-line);
-        text-align: center;
-        background: var(--accent-soft);
-        border-radius: var(--grammar-radius-pill);
     }
 
     .starci-graph-diagram-message {
@@ -629,28 +441,13 @@
         --_graph-diagram-line: var(--info);
     }
 
-    .starci-graph-diagram-message-line {
-        fill: none;
-        stroke: var(--_graph-diagram-line);
-        stroke-width: var(--grammar-stroke-fine);
-    }
-
     .starci-graph-diagram-message[data-reply="true"] .starci-graph-diagram-message-line {
         stroke-dasharray: 5 4;
     }
 
     /* The one arrowhead of the graphs (StepEdge's): an open triangle at the target only. */
     .starci-graph-diagram-head {
-        fill: none;
-        stroke: var(--_graph-diagram-line);
-        stroke-width: var(--grammar-stroke-fine);
         stroke-linejoin: round;
-    }
-
-    .starci-graph-diagram-cross {
-        fill: none;
-        stroke: var(--_graph-diagram-line);
-        stroke-width: var(--grammar-stroke-fine);
     }
 
     /* A message's words over its line, centred (beside its loop for a self-message); a toned one in the medium weight. */
@@ -661,10 +458,6 @@
         align-items: baseline;
         justify-content: center;
         gap: var(--grammar-identity-gap);
-        color: var(--foreground);
-        font-size: var(--grammar-type-label-field-size);
-        line-height: var(--grammar-type-label-field-line);
-        white-space: pre;
         pointer-events: none;
     }
 
@@ -672,38 +465,10 @@
         justify-content: flex-start;
     }
 
-    .starci-graph-diagram-message-text[data-tone] {
-        font-weight: var(--grammar-weight-medium);
-    }
-
-    .starci-graph-diagram-message-text[data-tone="danger"] {
-        color: var(--danger);
-    }
-
-    .starci-graph-diagram-message-text[data-tone="success"] {
-        color: var(--success-soft-foreground);
-    }
-
-    .starci-graph-diagram-message-text[data-tone="accent"] {
-        color: var(--accent-soft-foreground);
-    }
-
-    .starci-graph-diagram-message-text[data-tone="info"] {
-        color: var(--info-soft-foreground);
-    }
-
-    .starci-graph-diagram-message-number {
-        color: var(--muted);
-        font-variant-numeric: tabular-nums;
-    }
-
     /* A block: a quiet tinted field, its kind a small tag and its words in the top corner, a dashed divider per section. */
     .starci-graph-diagram-field {
         position: relative;
         box-sizing: border-box;
-        background: color-mix(in oklab, var(--surface-secondary) 70%, transparent);
-        border: var(--grammar-hairline) solid var(--separator);
-        border-radius: var(--grammar-radius-surface);
     }
 
     .starci-graph-diagram-field-head {
@@ -713,30 +478,16 @@
         display: inline-flex;
         align-items: center;
         gap: var(--grammar-identity-gap);
-        font-size: var(--grammar-type-label-field-size);
-        line-height: var(--grammar-type-label-field-line);
     }
 
     .starci-graph-diagram-field-kind {
         padding-inline: var(--grammar-identity-gap);
-        color: var(--muted);
-        font-weight: var(--grammar-weight-medium);
-        background: var(--surface);
-        border: var(--grammar-hairline) solid var(--separator);
-        border-radius: var(--grammar-radius-chip);
-    }
-
-    .starci-graph-diagram-field-label {
-        color: var(--muted);
     }
 
     .starci-graph-diagram-field-section {
         position: absolute;
         inset-inline: 0;
         padding-inline-start: var(--grammar-inline-gap);
-        border-block-start: var(--grammar-hairline) dashed var(--separator);
-        font-size: var(--grammar-type-label-field-size);
-        line-height: var(--grammar-type-label-field-line);
     }
 
     /* ---------------------------------------------------------------- Mermaid's own drawing (gantt, pie, journey, ...) */
@@ -751,59 +502,8 @@
      * THE DIAGRAM THEME over Mermaid's own SVG: the Grammar's font at the caption role, boxes on the surface with a hairline edge, lines in the
      * foreground at the fine stroke, groups a quiet tinted field. Mermaid's own sheet sits in the theme layer, so these rules win.
      */
-    [data-grammar-mermaid-svg] {
-        font-family: inherit;
-        font-size: var(--grammar-type-caption-size);
-        line-height: var(--grammar-type-caption-line);
-    }
-
-    [data-grammar-mermaid-svg] :where(text, tspan) {
-        font-family: inherit;
-    }
-
-    [data-grammar-mermaid-svg] :where(rect.actor, .node rect, .node polygon, .node circle, .node path.basic, .node ellipse) {
-        fill: var(--surface);
-        stroke: var(--border);
-        stroke-width: var(--grammar-hairline);
-    }
-
-    [data-grammar-mermaid-svg] :where(.node text, .node tspan, .nodeLabel) {
-        fill: var(--foreground);
-        color: var(--foreground);
-        font-weight: var(--grammar-weight-medium);
-    }
-
-    [data-grammar-mermaid-svg] :where(.flowchart-link, .edgePath .path, .transition) {
-        stroke: var(--foreground);
-        stroke-width: var(--grammar-stroke-fine);
-    }
-
-    [data-grammar-mermaid-svg] :where(marker path, marker circle, .marker, .arrowheadPath) {
-        fill: var(--foreground);
-        stroke: var(--foreground);
-    }
-
-    [data-grammar-mermaid-svg] :where(.edgeLabel rect, .labelBkg, .edgeLabel .background) {
-        fill: var(--surface);
-        opacity: 1;
-    }
-
-    [data-grammar-mermaid-svg] :where(.cluster rect) {
-        fill: var(--surface-secondary);
-        stroke: var(--separator);
-        stroke-width: var(--grammar-hairline);
-    }
-
-    [data-grammar-mermaid-svg] :where(.cluster-label text, .cluster-label tspan) {
-        fill: var(--muted);
-        font-weight: var(--grammar-weight-medium);
-    }
 
     /* The node the learner edits (`class O edit`) wears the accent frame, so the eye finds it first; the pencil chip stays beside its words. */
-    .starci-graph-diagram-node[data-edit="true"]:not([data-shape="diamond"], [data-shape="cylinder"], [data-shape="tube"]) {
-        border-color: var(--accent);
-        border-width: 1.5px;
-    }
 
     /* ---------------------------------------------------------------- an architecture drawing (owner 2026-11-28) */
 
@@ -825,16 +525,8 @@
         --_graph-diagram-plate-fill: color-mix(in oklab, var(--foreground) 88%, var(--surface));
     }
 
-    .starci-graph-diagram-node[data-kind="service"] {
-        border-radius: var(--grammar-radius-surface);
-    }
-
     .starci-graph-diagram-node[data-kind="cache"] {
         --_graph-diagram-fill: var(--_graph-diagram-cache-fill);
-    }
-
-    .starci-graph-diagram-node[data-kind="cache"]:not([data-tone]) .starci-graph-diagram-outline .starci-graph-diagram-lid {
-        fill: var(--_graph-diagram-cache-lid);
     }
 
     /* A queue draws its tube as an outline, like a store; the box itself is clear. */
@@ -842,12 +534,6 @@
         --_graph-diagram-fill: var(--_graph-diagram-queue-fill);
 
         padding-inline: var(--grammar-row-gap);
-        background: transparent;
-        border-color: transparent;
-    }
-
-    .starci-graph-diagram-node[data-shape="tube"]:not([data-tone]) .starci-graph-diagram-outline .starci-graph-diagram-lid {
-        fill: var(--_graph-diagram-queue-lid);
     }
 
     /* The tube's words stand left of its lid, inside its body. */
@@ -869,35 +555,16 @@
     }
 
     /* The muted line under an architecture node's name: its port and its tables, in the caption size. */
-    .starci-graph-diagram-meta {
-        color: var(--muted);
-        font-size: var(--grammar-type-caption-size);
-        font-weight: var(--grammar-weight-regular);
-        font-variant-numeric: tabular-nums;
-        line-height: var(--grammar-type-caption-line);
-        white-space: pre-line;
-        overflow-wrap: anywhere;
-    }
 
     /* A cache's tag over its name ("cache"): small, in the cache's tint. */
     .starci-graph-diagram-tag {
         padding-inline: var(--grammar-identity-gap);
-        color: var(--danger-soft-foreground);
-        font-size: var(--grammar-type-caption-size);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-type-caption-line);
-        background: var(--_graph-diagram-cache-lid);
-        border-radius: var(--grammar-radius-pill);
     }
 
     /* The frame of an architecture drawing (Docker on the learner's machine): a dashed line, no fill, its logo and name in the foreground, top left. */
     .starci-graph-diagram-group[data-frame="true"] {
         --_graph-diagram-edge: var(--muted);
         --_graph-diagram-ink: var(--foreground);
-
-        background: transparent;
-        border-style: dashed;
-        border-width: 1.5px;
     }
 
     .starci-graph-diagram-group[data-frame="true"] .starci-graph-diagram-group-label {
@@ -906,22 +573,14 @@
     }
 
     /* The three edge kinds each draw their head in their own line's colour; a call's head is filled. */
-    .starci-graph :is(.starci-graph-diagram-edge--call, .starci-graph-diagram-edge--message, .starci-graph-diagram-edge--data) .starci-graph-edge-arrow {
-        stroke: currentcolor;
-    }
 
     .starci-graph .starci-graph-edge-arrow[data-head="filled"] {
-        fill: currentcolor;
         stroke-linejoin: round;
     }
 
     /* A message through a queue: dashed, an open head, in the info hue so it reads apart from a call. */
-    .starci-graph .react-flow__edge.starci-graph-diagram-edge--message {
-        color: var(--info);
-    }
 
     .starci-graph .starci-graph-diagram-edge--message .react-flow__edge-path {
-        stroke: currentcolor;
         stroke-dasharray: 7 5;
     }
 
@@ -936,14 +595,6 @@
         stroke-linejoin: round;
     }
 
-    .starci-graph-diagram-kind[data-kind="call"] .starci-graph-diagram-kind-head {
-        fill: var(--accent);
-    }
-
-    .starci-graph-diagram-kind[data-kind="message"] path {
-        stroke: var(--info);
-    }
-
     .starci-graph-diagram-kind[data-kind="message"] path:first-child {
         stroke-dasharray: 4 3;
     }
@@ -951,5 +602,381 @@
     .starci-graph-diagram-kind[data-kind="data"] .starci-graph-diagram-kind-head {
         stroke-dasharray: none;
         stroke-linecap: round;
+    }
+}
+@layer starci-grammar-lock-ext {
+    .starci-graph-diagram > .starci-graph {
+        outline: none !important;
+    }
+    .starci-graph-diagram > .starci-graph:focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    .starci-graph-diagram-loading,
+    .starci-graph-diagram-error {
+        background: var(--surface) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+    .starci-graph-diagram-caption {
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+    }
+    .starci-graph-diagram-node {
+        color: var(--_graph-diagram-ink) !important;
+        font-size: var(--grammar-type-label-field-size) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+        line-height: var(--grammar-type-label-field-line) !important;
+        text-align: center !important;
+        background: var(--_graph-diagram-fill) !important;
+        border: var(--grammar-hairline) solid var(--_graph-diagram-edge) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+    .starci-graph-diagram-words {
+        white-space: pre-line !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-graph-diagram-node[data-shape="round"] {
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+    .starci-graph-diagram-node:is([data-shape="stadium"], [data-shape="note"]) {
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .starci-graph-diagram-node[data-shape="circle"] {
+        border-radius: var(--grammar-radius-round) !important;
+    }
+    .starci-graph-diagram-node:is([data-shape="diamond"], [data-shape="cylinder"]) {
+        background: transparent !important;
+        border-color: transparent !important;
+    }
+    .starci-graph-diagram-outline :is(polygon, path) {
+        fill: var(--_graph-diagram-fill) !important;
+        stroke: var(--_graph-diagram-edge) !important;
+        stroke-width: var(--grammar-hairline) !important;
+    }
+    .starci-graph-diagram-outline .starci-graph-diagram-lid {
+        fill: var(--_graph-diagram-store-lid) !important;
+        stroke: var(--_graph-diagram-edge) !important;
+        stroke-width: var(--grammar-hairline) !important;
+    }
+    .starci-graph-diagram-node[data-tone] .starci-graph-diagram-outline .starci-graph-diagram-lid {
+        fill: color-mix(in oklab, var(--_graph-diagram-edge) 18%, var(--_graph-diagram-fill)) !important;
+    }
+    .starci-graph-diagram-probe {
+        background: var(--starci-graph-diagram-chip-fill) !important;
+    }
+    .starci-graph-diagram-probe[data-logo-fill="plate"] {
+        background: var(--starci-graph-diagram-plate-fill) !important;
+    }
+    .starci-graph-diagram-port {
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        font-variant-numeric: tabular-nums !important;
+        line-height: var(--grammar-type-caption-line) !important;
+        white-space: nowrap !important;
+        background: var(--_graph-diagram-chip-fill) !important;
+        border-radius: var(--grammar-radius-round) !important;
+    }
+    .starci-graph-diagram-node:is([data-shape="start"], [data-shape="end"], [data-shape="bar"]) {
+        background: var(--foreground) !important;
+        border-color: var(--foreground) !important;
+        border-radius: var(--grammar-radius-round) !important;
+    }
+    .starci-graph-diagram-node[data-shape="end"] {
+        outline: var(--grammar-stroke-fine) solid var(--foreground) !important;
+        outline-offset: var(--grammar-hairline) !important;
+        border-color: var(--surface) !important;
+        border-width: 2px !important;
+    }
+    .starci-graph-diagram-node[data-shape="bar"] {
+        border-radius: var(--grammar-radius-chip) !important;
+    }
+    .starci-graph-diagram-bar-words {
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+        white-space: nowrap !important;
+    }
+    .starci-graph-diagram-node[data-shape="note"] {
+
+        font-weight: var(--grammar-weight-regular) !important;
+    }
+    .starci-graph-diagram-group {
+        background: var(--_graph-diagram-fill) !important;
+        border: var(--grammar-hairline) solid var(--_graph-diagram-edge) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+    .starci-graph-diagram-group[data-repeat="true"] {
+
+        border-style: dashed !important;
+    }
+    .starci-graph-diagram-group-label {
+        color: var(--_graph-diagram-ink) !important;
+        font-size: var(--grammar-type-label-field-size) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+        line-height: var(--grammar-type-label-field-line) !important;
+    }
+    .starci-graph .starci-graph-diagram-edge--thick .react-flow__edge-path {
+        stroke-width: 2.5 !important;
+    }
+    .starci-graph .react-flow__edge.starci-graph-diagram-edge--call {
+        color: var(--accent) !important;
+    }
+    .starci-graph .react-flow__edge.starci-graph-diagram-edge--data {
+        color: var(--muted) !important;
+    }
+    .starci-graph :is(.starci-graph-diagram-edge--call, .starci-graph-diagram-edge--data) .react-flow__edge-path {
+        stroke: currentcolor !important;
+    }
+    .starci-graph .react-flow__edge.starci-graph-diagram-edge--danger {
+        color: var(--danger) !important;
+    }
+    .starci-graph .react-flow__edge.starci-graph-diagram-edge--success {
+        color: var(--success) !important;
+    }
+    .starci-graph .react-flow__edge.starci-graph-diagram-edge--accent {
+        color: var(--accent) !important;
+    }
+    .starci-graph .react-flow__edge.starci-graph-diagram-edge--info {
+        color: var(--info) !important;
+    }
+    .starci-graph :is(.starci-graph-diagram-edge--danger, .starci-graph-diagram-edge--success, .starci-graph-diagram-edge--accent, .starci-graph-diagram-edge--info) .react-flow__edge-path {
+        stroke: currentcolor !important;
+        stroke-width: 2 !important;
+    }
+    .starci-graph-diagram-legend-line path {
+        fill: none !important;
+        stroke: var(--_graph-diagram-legend-tone, var(--foreground)) !important;
+        stroke-width: 2 !important;
+    }
+    .starci-graph-diagram-kinds {
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+        background: var(--surface) !important;
+        border: var(--grammar-hairline) solid var(--separator) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+    .starci-graph-diagram-kind {
+        white-space: nowrap !important;
+    }
+    .starci-graph-diagram-kind path {
+        fill: none !important;
+        stroke: var(--accent) !important;
+        stroke-width: 2 !important;
+    }
+    .starci-graph-diagram-kind[data-kind="data"] path {
+        stroke: var(--muted) !important;
+    }
+    .starci-graph-diagram-kind-edit {
+        border: 1.5px solid var(--accent) !important;
+        border-radius: var(--grammar-radius-item) !important;
+    }
+    .starci-graph-diagram .starci-graph-diagram-node[role="button"]:focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    .starci-graph-diagram-canvas :is(.react-flow__node.starci-graph-diagram-dim, .starci-graph-edge-pill[data-dimmed="true"]) {
+        opacity: var(--grammar-opacity-faded) !important;
+    }
+    .starci-graph-diagram-canvas .react-flow__edge.starci-graph-edge--dimmed {
+        opacity: var(--grammar-opacity-dimmed) !important;
+    }
+    .starci-graph-diagram-canvas .react-flow__node:is(.starci-graph-diagram-focus, .starci-graph-diagram-near) .starci-graph-diagram-node:not([data-shape="diamond"], [data-shape="cylinder"], [data-shape="tube"]) {
+        border-color: var(--accent) !important;
+    }
+    .starci-graph-diagram-canvas .react-flow__node:is(.starci-graph-diagram-focus, .starci-graph-diagram-near) .starci-graph-diagram-outline :is(polygon, path, ellipse) {
+        stroke: var(--accent) !important;
+    }
+    .starci-graph .react-flow__edge.starci-graph-diagram-edge--near .react-flow__edge-path {
+        stroke-width: 2.5 !important;
+    }
+    .starci-graph-diagram-brief-text {
+        white-space: pre-line !important;
+    }
+    .starci-graph-diagram-brief-fact dt {
+        color: var(--muted) !important;
+    }
+    .starci-graph-diagram-brief-fact dd {
+        font-variant-numeric: tabular-nums !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-graph-diagram-participant[data-actor="true"] {
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .starci-graph-diagram-lifeline {
+        border-inline-start: var(--grammar-hairline) dashed var(--_graph-line) !important;
+    }
+    .starci-graph-diagram-note {
+        color: var(--accent-soft-foreground) !important;
+        font-size: var(--grammar-type-label-field-size) !important;
+        line-height: var(--grammar-type-label-field-line) !important;
+        text-align: center !important;
+        background: var(--accent-soft) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .starci-graph-diagram-message-line {
+        fill: none !important;
+        stroke: var(--_graph-diagram-line) !important;
+        stroke-width: var(--grammar-stroke-fine) !important;
+    }
+    .starci-graph-diagram-head {
+        fill: none !important;
+        stroke: var(--_graph-diagram-line) !important;
+        stroke-width: var(--grammar-stroke-fine) !important;
+    }
+    .starci-graph-diagram-cross {
+        fill: none !important;
+        stroke: var(--_graph-diagram-line) !important;
+        stroke-width: var(--grammar-stroke-fine) !important;
+    }
+    .starci-graph-diagram-message-text {
+        color: var(--foreground) !important;
+        font-size: var(--grammar-type-label-field-size) !important;
+        line-height: var(--grammar-type-label-field-line) !important;
+        white-space: pre !important;
+    }
+    .starci-graph-diagram-message-text[data-tone] {
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+    .starci-graph-diagram-message-text[data-tone="danger"] {
+        color: var(--danger) !important;
+    }
+    .starci-graph-diagram-message-text[data-tone="success"] {
+        color: var(--success-soft-foreground) !important;
+    }
+    .starci-graph-diagram-message-text[data-tone="accent"] {
+        color: var(--accent-soft-foreground) !important;
+    }
+    .starci-graph-diagram-message-text[data-tone="info"] {
+        color: var(--info-soft-foreground) !important;
+    }
+    .starci-graph-diagram-message-number {
+        color: var(--muted) !important;
+        font-variant-numeric: tabular-nums !important;
+    }
+    .starci-graph-diagram-field {
+        background: color-mix(in oklab, var(--surface-secondary) 70%, transparent) !important;
+        border: var(--grammar-hairline) solid var(--separator) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+    .starci-graph-diagram-field-head {
+        font-size: var(--grammar-type-label-field-size) !important;
+        line-height: var(--grammar-type-label-field-line) !important;
+    }
+    .starci-graph-diagram-field-kind {
+        color: var(--muted) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+        background: var(--surface) !important;
+        border: var(--grammar-hairline) solid var(--separator) !important;
+        border-radius: var(--grammar-radius-chip) !important;
+    }
+    .starci-graph-diagram-field-label {
+        color: var(--muted) !important;
+    }
+    .starci-graph-diagram-field-section {
+        border-block-start: var(--grammar-hairline) dashed var(--separator) !important;
+        font-size: var(--grammar-type-label-field-size) !important;
+        line-height: var(--grammar-type-label-field-line) !important;
+    }
+    [data-grammar-mermaid-svg] {
+        font-family: inherit !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+    }
+    [data-grammar-mermaid-svg] :where(text, tspan) {
+        font-family: inherit !important;
+    }
+    [data-grammar-mermaid-svg] :where(rect.actor, .node rect, .node polygon, .node circle, .node path.basic, .node ellipse) {
+        fill: var(--surface) !important;
+        stroke: var(--border) !important;
+        stroke-width: var(--grammar-hairline) !important;
+    }
+    [data-grammar-mermaid-svg] :where(.node text, .node tspan, .nodeLabel) {
+        fill: var(--foreground) !important;
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+    [data-grammar-mermaid-svg] :where(.flowchart-link, .edgePath .path, .transition) {
+        stroke: var(--foreground) !important;
+        stroke-width: var(--grammar-stroke-fine) !important;
+    }
+    [data-grammar-mermaid-svg] :where(marker path, marker circle, .marker, .arrowheadPath) {
+        fill: var(--foreground) !important;
+        stroke: var(--foreground) !important;
+    }
+    [data-grammar-mermaid-svg] :where(.edgeLabel rect, .labelBkg, .edgeLabel .background) {
+        fill: var(--surface) !important;
+        opacity: 1 !important;
+    }
+    [data-grammar-mermaid-svg] :where(.cluster rect) {
+        fill: var(--surface-secondary) !important;
+        stroke: var(--separator) !important;
+        stroke-width: var(--grammar-hairline) !important;
+    }
+    [data-grammar-mermaid-svg] :where(.cluster-label text, .cluster-label tspan) {
+        fill: var(--muted) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+    .starci-graph-diagram-node[data-edit="true"]:not([data-shape="diamond"], [data-shape="cylinder"], [data-shape="tube"]) {
+        border-color: var(--accent) !important;
+        border-width: 1.5px !important;
+    }
+    .starci-graph-diagram-node[data-kind="service"] {
+        border-radius: var(--grammar-radius-surface) !important;
+    }
+    .starci-graph-diagram-node[data-kind="cache"]:not([data-tone]) .starci-graph-diagram-outline .starci-graph-diagram-lid {
+        fill: var(--_graph-diagram-cache-lid) !important;
+    }
+    .starci-graph-diagram-node[data-shape="tube"] {
+        background: transparent !important;
+        border-color: transparent !important;
+    }
+    .starci-graph-diagram-node[data-shape="tube"]:not([data-tone]) .starci-graph-diagram-outline .starci-graph-diagram-lid {
+        fill: var(--_graph-diagram-queue-lid) !important;
+    }
+    .starci-graph-diagram-meta {
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        font-variant-numeric: tabular-nums !important;
+        line-height: var(--grammar-type-caption-line) !important;
+        white-space: pre-line !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-graph-diagram-tag {
+        color: var(--danger-soft-foreground) !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+        background: var(--_graph-diagram-cache-lid) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .starci-graph-diagram-group[data-frame="true"] {
+
+        background: transparent !important;
+        border-style: dashed !important;
+        border-width: 1.5px !important;
+    }
+    .starci-graph :is(.starci-graph-diagram-edge--call, .starci-graph-diagram-edge--message, .starci-graph-diagram-edge--data) .starci-graph-edge-arrow {
+        stroke: currentcolor !important;
+    }
+    .starci-graph .starci-graph-edge-arrow[data-head="filled"] {
+        fill: currentcolor !important;
+    }
+    .starci-graph .react-flow__edge.starci-graph-diagram-edge--message {
+        color: var(--info) !important;
+    }
+    .starci-graph .starci-graph-diagram-edge--message .react-flow__edge-path {
+        stroke: currentcolor !important;
+    }
+    .starci-graph-diagram-kind[data-kind="call"] .starci-graph-diagram-kind-head {
+        fill: var(--accent) !important;
+    }
+    .starci-graph-diagram-kind[data-kind="message"] path {
+        stroke: var(--info) !important;
     }
 }

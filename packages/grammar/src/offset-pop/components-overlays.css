@@ -43,102 +43,20 @@
     }
 
     /* ---------------------------------------------------------------- backdrop: blush tint */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-backdrop] {
-        background: color-mix(in srgb, var(--accent-soft) 72%, transparent);
-    }
-
-    :is(.dark, [data-theme="dark"]) .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-backdrop] {
-        background: color-mix(in srgb, var(--offset-pop-shadow-ink, var(--foreground)) 72%, var(--accent) 8%);
-    }
 
     /* ---------------------------------------------------------------- surfaces: ink + hard offset */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface] {
-        border: var(--offset-pop-outline-width) solid var(--border);
-        color: var(--surface-foreground);
-        background: var(--surface);
-        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-y) 0 var(--offset-pop-shadow-ink, var(--foreground));
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="dialog"],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="drawer"],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="toast"] {
-        border-radius: var(--offset-pop-surface-radius);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="popover"],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="menu"] {
-        border-radius: var(--offset-pop-control-radius);
-    }
 
     /* Side and bottom sheets throw their hard shadow away from the edge they slide from. */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="drawer"][data-placement="right"] {
-        box-shadow: calc(var(--offset-pop-shadow-x) * -1) 0 0 var(--offset-pop-shadow-ink, var(--foreground));
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="drawer"][data-placement="left"] {
-        box-shadow: var(--offset-pop-shadow-x) 0 0 var(--offset-pop-shadow-ink, var(--foreground));
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="drawer"][data-placement="bottom"] {
-        box-shadow: 0 calc(var(--offset-pop-shadow-y) * -1) 0 var(--offset-pop-shadow-ink, var(--foreground));
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="drawer"][data-placement="top"] {
-        box-shadow: 0 var(--offset-pop-shadow-y) 0 var(--offset-pop-shadow-ink, var(--foreground));
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-drawer-handle] > * {
-        background: var(--foreground);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Dialog"] :is(h1, h2, h3),
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="AlertDialog"] :is(h1, h2, h3),
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Drawer"] :is(h1, h2, h3),
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Popover"] :is(h1, h2, h3) {
-        color: var(--foreground);
-        font-weight: var(--grammar-weight-black);
-        letter-spacing: var(--grammar-tracking-tight);
-    }
 
     /* ---------------------------------------------------------------- pink decision accent */
     /* A banner's buttons are never pink: they take the banner's tint, as in Common (0.55.1, DNA-COMMON-ALERT-ACTION-IN-TONE). */
     /* @grammar-owner: Button */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-action="confirm"] > [data-component="Button"],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-toast-action] [data-component="Button"] {
-        color: var(--accent-foreground);
-        background: var(--accent);
-    }
 
     /* A negative confirm is Common's danger Button. */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-action="confirm"][data-grammar-tone="negative"] > [data-component="Button"] {
-        color: var(--danger-foreground);
-        background: var(--danger);
-    }
 
     /* ---------------------------------------------------------------- menu */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item] {
-        font-weight: var(--grammar-weight-bold);
-    }
 
     /* The soft pink fill is theme-aware (blush-pink in light, plum in dark), so one rule reads in every theme. */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item]:is([data-focused], [data-hovered], [data-open]) {
-        background: var(--accent-soft);
-        color: var(--foreground);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item][data-selected] {
-        color: var(--accent-soft-foreground);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item][data-grammar-tone="danger"] {
-        color: var(--offset-pop-error);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-section] + [data-grammar-menu-section],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-section] + [data-grammar-menu-item],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item] + [data-grammar-menu-section] {
-        border-block-start: var(--offset-pop-outline-width) solid var(--separator);
-    }
 
     /* ---------------------------------------------------------------- toast */
     /* Stacked toasts leave room for each hard shadow. */
@@ -147,51 +65,21 @@
     }
     /* @grammar-owner: Toast */
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Toast"] {
-        border-inline-start-width: calc(var(--offset-pop-outline-width) * 4);
-        border-inline-start-color: var(--offset-pop-tone-color);
-    }
-
     /* ---------------------------------------------------------------- alert banner */
     /* The Alert's one look is Common's soft pair, flat: no ink outline, no sticker shadow. Only the family radius is its own. */
     /* @grammar-owner: Alert */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Alert"] {
-        border-radius: var(--offset-pop-control-radius);
-    }
 
     /* ---------------------------------------------------------------- kbd */
     /* @grammar-owner: Kbd */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Kbd"] {
-        border: var(--offset-pop-outline-width) solid var(--border);
-        border-radius: var(--offset-pop-radius-md);
-        color: var(--foreground);
-        background: var(--surface);
-        box-shadow: 0 var(--offset-pop-outline-width) 0 var(--offset-pop-shadow-ink, var(--foreground));
-        font-weight: var(--grammar-weight-extrabold);
-    }
 
     /* ---------------------------------------------------------------- loading and measurement */
     /* @grammar-owner: Spinner */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Spinner"][data-tone="accent"] {
-        color: var(--accent);
-    }
     /* @grammar-owner: Skeleton */
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Skeleton"][data-shape],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Skeleton"] > [data-grammar-skeleton-line] {
-        background: color-mix(in srgb, var(--accent-soft) 78%, var(--surface));
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Skeleton"][data-shape="text"] {
-        background: transparent;
-    }
 
     /* MEASURE-5: unified Offset Pop bar-track outline & segmented track parity across Meter and shared BarTrack parts. */
     /* @grammar-owner: Meter */
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Meter"] [data-slot="meter-track"], .starci-core-bar-track:not([data-grammar-bar-kind="range"])) {
         height: 0.75rem;
-        border: var(--offset-pop-outline-width) solid var(--border);
-        background: var(--surface);
     }
 
     /* size="sm": the thin track keeps the ink outline at half the plain meter's height. */
@@ -199,55 +87,151 @@
         height: 0.5rem;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Meter"] [data-slot="meter-fill"] {
-        background: var(--offset-pop-tone-color);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Meter"][data-grammar-tone="neutral"] [data-slot="meter-fill"] {
-        background: var(--accent);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Meter"][data-grammar-meter-segments] [data-slot="meter-track"] {
-        border: 0;
-    }
-
     /* The segmented track is Common's 0.25rem line: too thin for the ink outline, so the empty
        segments take the ink at 18% instead. */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bar-segment {
-        background: color-mix(in srgb, var(--foreground) 18%, transparent);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bar-segment[data-grammar-bar-segment="filled"] {
-        background: var(--_bar-fill, var(--accent));
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Meter"] .starci-core-bar-segment[data-grammar-bar-segment="filled"] {
-        background: var(--offset-pop-tone-color);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Meter"][data-grammar-tone="neutral"] .starci-core-bar-segment[data-grammar-bar-segment="filled"] {
-        background: var(--accent);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Meter"] [data-slot="label"] {
-        color: var(--foreground);
-        font-weight: var(--grammar-weight-extrabold);
-    }
 
     /* ---------------------------------------------------------------- motion, theme, contrast */
     @media (forced-colors: active) {
         /* @grammar-owner: Alert, Kbd */
+    }
+}
+@layer starci-grammar-lock-offset-pop {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-backdrop] {
+        background: color-mix(in srgb, var(--accent-soft) 72%, transparent) !important;
+    }
+    :is(.dark, [data-theme="dark"]) .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-backdrop] {
+        background: color-mix(in srgb, var(--offset-pop-shadow-ink, var(--foreground)) 72%, var(--accent) 8%) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface] {
+        border: var(--offset-pop-outline-width) solid var(--border) !important;
+        color: var(--surface-foreground) !important;
+        background: var(--surface) !important;
+        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-y) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="dialog"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="drawer"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="toast"] {
+        border-radius: var(--offset-pop-surface-radius) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="popover"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="menu"] {
+        border-radius: var(--offset-pop-control-radius) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="drawer"][data-placement="right"] {
+        box-shadow: calc(var(--offset-pop-shadow-x) * -1) 0 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="drawer"][data-placement="left"] {
+        box-shadow: var(--offset-pop-shadow-x) 0 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="drawer"][data-placement="bottom"] {
+        box-shadow: 0 calc(var(--offset-pop-shadow-y) * -1) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="drawer"][data-placement="top"] {
+        box-shadow: 0 var(--offset-pop-shadow-y) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-drawer-handle] > * {
+        background: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Dialog"] :is(h1, h2, h3),
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="AlertDialog"] :is(h1, h2, h3),
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Drawer"] :is(h1, h2, h3),
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Popover"] :is(h1, h2, h3) {
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-weight-black) !important;
+        letter-spacing: var(--grammar-tracking-tight) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-action="confirm"] > [data-component="Button"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-toast-action] [data-component="Button"] {
+        color: var(--accent-foreground) !important;
+        background: var(--accent) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-action="confirm"][data-grammar-tone="negative"] > [data-component="Button"] {
+        color: var(--danger-foreground) !important;
+        background: var(--danger) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item] {
+        font-weight: var(--grammar-weight-bold) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item]:is([data-focused], [data-hovered], [data-open]) {
+        background: var(--accent-soft) !important;
+        color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item][data-selected] {
+        color: var(--accent-soft-foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item][data-grammar-tone="danger"] {
+        color: var(--offset-pop-error) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-section] + [data-grammar-menu-section],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-section] + [data-grammar-menu-item],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item] + [data-grammar-menu-section] {
+        border-block-start: var(--offset-pop-outline-width) solid var(--separator) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Toast"] {
+        border-inline-start-width: calc(var(--offset-pop-outline-width) * 4) !important;
+        border-inline-start-color: var(--offset-pop-tone-color) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Alert"] {
+        border-radius: var(--offset-pop-control-radius) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Kbd"] {
+        border: var(--offset-pop-outline-width) solid var(--border) !important;
+        border-radius: var(--offset-pop-radius-md) !important;
+        color: var(--foreground) !important;
+        background: var(--surface) !important;
+        box-shadow: 0 var(--offset-pop-outline-width) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+        font-weight: var(--grammar-weight-extrabold) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Spinner"][data-tone="accent"] {
+        color: var(--accent) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Skeleton"][data-shape],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Skeleton"] > [data-grammar-skeleton-line] {
+        background: color-mix(in srgb, var(--accent-soft) 78%, var(--surface)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Skeleton"][data-shape="text"] {
+        background: transparent !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Meter"] [data-slot="meter-track"], .starci-core-bar-track:not([data-grammar-bar-kind="range"])) {
+        border: var(--offset-pop-outline-width) solid var(--border) !important;
+        background: var(--surface) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Meter"] [data-slot="meter-fill"] {
+        background: var(--offset-pop-tone-color) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Meter"][data-grammar-tone="neutral"] [data-slot="meter-fill"] {
+        background: var(--accent) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Meter"][data-grammar-meter-segments] [data-slot="meter-track"] {
+        border: 0 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bar-segment {
+        background: color-mix(in srgb, var(--foreground) 18%, transparent) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bar-segment[data-grammar-bar-segment="filled"] {
+        background: var(--_bar-fill, var(--accent)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Meter"] .starci-core-bar-segment[data-grammar-bar-segment="filled"] {
+        background: var(--offset-pop-tone-color) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Meter"][data-grammar-tone="neutral"] .starci-core-bar-segment[data-grammar-bar-segment="filled"] {
+        background: var(--accent) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Meter"] [data-slot="label"] {
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-weight-extrabold) !important;
+    }
+    @media (forced-colors: active) {
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Alert"],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Kbd"] {
-            border-color: CanvasText;
-            color: CanvasText;
-            background: Canvas;
-            box-shadow: none;
+            border-color: CanvasText !important;
+            color: CanvasText !important;
+            background: Canvas !important;
+            box-shadow: none !important;
         }
-
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-backdrop] {
-            background: transparent;
+            background: transparent !important;
         }
     }
 }
