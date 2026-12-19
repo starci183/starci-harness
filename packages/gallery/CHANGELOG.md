@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.1.57 - 2026-12-19
+
+- Pins raised in h-batch-31-2-1: @starci/grammar 0.64.108.
+
 ## 0.1.56 - 2026-12-19
 
 - Pins raised in h-batch-31-1: @starci/grammar 0.64.107.
