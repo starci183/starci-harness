@@ -2213,7 +2213,7 @@ mustKeep:
     - id: DNA-COMMON-GRAPH-DIAGRAM-ICON-TILE
       role: icon-tile
       law: "Diagram logo and edit chips in core/ext/graph compose IconTile via DiagramChipContext (data-grammar-in-diagram) and remain round; no global [data-tile-tone] or external Avatar cropping wrapper exists."
-      measure: { kind: style, select: '[data-component="IconTile"][data-grammar-in-diagram]', metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-round } }
+      measure: { kind: style, select: '[data-component="IconTile"][data-grammar-in-diagram]', metric: radius, op: "=", value: { token: --grammar-radius-round } }
       owner: contract roles.icon-tile
     - id: DNA-COMMON-PANE-SECTION-RULE
       role: pane-grid
@@ -2230,7 +2230,7 @@ mustKeep:
       law: "ListRow is the single owner of the Board card face: Board and BoardCardGhost provide BoardCardContext, and ListRow self-stamps data-grammar-board-card (card | ghost) to draw its surface ground, border and radius (and popover lift for ghost) without cross-component Board->ListRow overrides."
       measure:
         kind: style
-        select: '.starci-core-list-row[data-grammar-board-card]'
+        select: '.starci-core-list-row[data-grammar-board-card]:not([data-grammar-row-origin="true"])'
         checks: [{ metric: background-color, op: "=", value: { token: --surface } }, { metric: border-radius, op: "=", value: { token: --grammar-radius-surface } }]
       owner: contract roles.data-views
     - id: DNA-COMMON-SCHEDULE-HEADINGS
@@ -2317,7 +2317,7 @@ mustKeep:
     - id: DNA-COMMON-FRAME-CARD-MAX-ACTIONS
       role: card-keyboard
       law: "A chat message card draws at most three actions in one row."
-      measure: { kind: count, scope: '[data-component="MessageBubble"][data-grammar-bubble-content="card"]', select: '[data-component="CardKeyboard"] [data-component="Button"]', op: "<=", value: 3 }
+      measure: { kind: count, scope: '[data-component="CardKeyboard"] .starci-core-card-keyboard-row', select: '[data-component="Button"]', op: "<=", value: 3 }
       owner: ui/components/message-bubble.md
     - id: DNA-COMMON-ROW-ACTIONS-AT-REST
       role: list
@@ -2596,8 +2596,18 @@ mustKeep:
       law: "PrimaryRailLayout with isRailSticky pins the rail region in view while side by side and flows normally when stacked in one column."
       measure:
         kind: style
+        context: { widths: [1920] }
         select: '[data-component="PrimaryRailLayout"] [data-grammar-layout-rail-sticky="true"] > .starci-core-rail-region'
         checks: [{ metric: position, op: "=", value: sticky }]
+      owner: ui/components/layout.md
+    - id: DNA-COMMON-PRIMARY-RAIL-STACKED-FLOWS
+      role: sticky-aside-and-anchor-nav
+      law: "A sticky PrimaryRailLayout rail region flows normally (not pinned) when the layout is stacked in one column on a phone."
+      measure:
+        kind: style
+        context: { widths: [390] }
+        select: '[data-component="PrimaryRailLayout"] [data-grammar-layout-rail-sticky="true"] > .starci-core-rail-region'
+        checks: [{ metric: position, op: "=", value: static }]
       owner: ui/components/layout.md
     - id: DNA-COMMON-TOC-ACTIVE-LOCATION
       role: sticky-aside-and-anchor-nav

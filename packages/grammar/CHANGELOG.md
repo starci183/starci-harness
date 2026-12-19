@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.110 - 2026-12-19
+
+- Fixed six `dna check --storybook` reds at the root: the Offset Pop `[data-grammar-row]` transparent ground no longer overrides the Board card face (`ListRow[data-grammar-board-card]` paints `--surface`); the underline of a Tabs strip sits inside the strip's own scroll box, so a tab bar scrolls one axis; a solid knowledge-map fact bubble takes its tone's foreground (`--accent-foreground` on pink) instead of its own ink. Contract: `DNA-COMMON-GRAPH-DIAGRAM-ICON-TILE` reads the `radius` metric (the round role is `50%`), `DNA-COMMON-FRAME-CARD-MAX-ACTIONS` counts keys per keyboard row (the component already splits a longer row into rows of three), `DNA-COMMON-BOARD-CARD-OWNER` skips the emptied origin slot (dashed outline, no ground), and `DNA-COMMON-PRIMARY-RAIL-STICKY` is judged side by side with its stacked half (`DNA-COMMON-PRIMARY-RAIL-STACKED-FLOWS`) at 390.
+
 ## 0.64.109 - 2026-12-19
 
 - Deleted 8 dead `.tabs__list-container*` CSS selectors, synced `contexts/vendor/wrappers.yaml` to 0 HeroUI parity findings across all post-Wave-2.5/Lock-Layer components, and wired `npm run check:parity` into `packages/grammar` `npm test` (`A18-PARITY-05/06`).

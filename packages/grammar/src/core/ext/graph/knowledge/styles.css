@@ -10,32 +10,39 @@
 
     .starci-knowledge {
         --_knowledge-ink: var(--muted);
+        --_knowledge-on-ink: var(--surface);
     }
 
     .starci-knowledge [data-tone="accent"] {
         --_knowledge-ink: var(--accent);
+        --_knowledge-on-ink: var(--accent-foreground);
     }
 
     .starci-knowledge [data-tone="info"] {
         --_knowledge-ink: var(--_graph-info, var(--info));
+        --_knowledge-on-ink: var(--info-foreground);
     }
 
     .starci-knowledge [data-tone="success"] {
         --_knowledge-ink: var(--success);
+        --_knowledge-on-ink: var(--success-foreground);
     }
 
     .starci-knowledge [data-tone="warning"] {
         --_knowledge-ink: var(--warning);
+        --_knowledge-on-ink: var(--warning-foreground);
     }
 
     .starci-knowledge [data-tone="danger"] {
         --_knowledge-ink: var(--danger);
+        --_knowledge-on-ink: var(--danger-foreground);
     }
 
     .starci-knowledge [data-tone="muted"],
     .starci-knowledge [data-tone="default"],
     .starci-knowledge [data-tone][data-disabled="true"] {
         --_knowledge-ink: var(--muted);
+        --_knowledge-on-ink: var(--surface);
     }
 
     /* The canvas: the dot grid lives inside the panel only. */
@@ -292,6 +299,7 @@
     }
     .starci-knowledge-bubble[data-kind="fact"] {
         background: var(--_knowledge-ink) !important;
+        color: var(--_knowledge-on-ink) !important;
     }
     .starci-knowledge-bubble[data-kind="concept"] {
         background: var(--_knowledge-deep) !important;

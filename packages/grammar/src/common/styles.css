@@ -1866,6 +1866,12 @@
         margin-block-end: 0 !important;
     }
 
+    /* The selected underline hangs its line width below the strip, so the strip's one scroll axis (x) holds it in its own box: padded down by that width and pulled back by the same margin, the strip lays out as before and no second (y) axis scrolls (DNA-COMMON-ONE-SCROLL-OWNER). */
+    .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .scroll-shadow {
+        padding-block-end: var(--starci-core-tabs-line-width);
+        margin-block-end: calc(-1 * var(--starci-core-tabs-line-width));
+    }
+
     /*
      * TABS WITH PROGRESS (0.64.65, h-grammar-mobile-2): a strip of auto-advancing views (a reel). Every tab that carries a `progress` share
      * draws a 2px line where the selected underline would lie (on the strip's line, across the tab's label box: the tab's own inline padding
