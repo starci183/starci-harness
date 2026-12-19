@@ -27,6 +27,9 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.65.0 - 2026-12-19
 
 - Added dedicated self-stories for the 4 zero-story components (`MessageActions`, `PrimaryRailLayout`, `Sublabel`, `TypingDots`) and loading parity stories for 6 self-story components (`AvatarGroup`, `Board`, `Drawer`, `Expandable`, `MessageStatus`, `Tabs`) (`A18-STORY-01`).
+## 0.65.0 - 2026-12-19
+
+- Added loading parity stories for the remaining loading-capable components (`A18-STORY-06`).
 
 ## 0.64.104 - 2026-12-18
 
