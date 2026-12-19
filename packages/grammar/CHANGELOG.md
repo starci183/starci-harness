@@ -30,6 +30,9 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.98 - 2026-12-18
 
 - Converged `@starci/grammar/core/ext/graph` diagram chips, legend tones, and agent avatars onto core `IconTile`, `StatusDotMark`, and `Avatar` (`A14-01`).
+## 0.65.0 - 2026-12-18
+
+- Absorbed `AddChip` into `TagGroup` (`onAdd`, `addLabel`, `isAddDisabled`, `isAddPending`) and deleted the standalone `AddChip` leaf, its exports, and `.starci-core-add-chip` CSS (Q02=B).
 
 ## 0.64.97 - 2026-12-18
 
@@ -113,9 +116,6 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.83 - 2026-12-18
 
 - Moved the Button pill border-radius rule from `core/styles.css` into `common/styles.css` (Decision 3), deleted 5 dead CSS variables in `core/styles.css`, fixed `ramps.css` corner comments and `core/ext/markdown/styles.css` header drift, and updated `DNA-COMMON-ALERTDIALOG-TONE-INFORMATIVE` to `--info-soft` / `--info-soft-foreground` (Decision 2) alongside the README accent-vs-meaning tones section.
-## 0.65.0 - 2026-12-18
-
-- Absorbed `AddChip` into `TagGroup` (`onAdd`, `addLabel`, `isAddDisabled`, `isAddPending`) and deleted the standalone `AddChip` leaf, its exports, and `.starci-core-add-chip` CSS (Q02=B).
 
 ## 0.64.85 - 2026-12-18
 
