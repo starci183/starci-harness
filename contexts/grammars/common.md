@@ -25,9 +25,11 @@ to the caller:
   would vanish into the same white, so it takes the neutral fill. The same context refuses a card inside a card: it
   throws in development (`owner: src/core/surfaceContext.tsx`). Likewise, `Board` and `BoardCardGhost` provide
   `BoardCardContext` (`owner: src/core/boardCardContext.tsx`) so `ListRow` self-stamps `data-grammar-board-card="card" | "ghost"`
-  and owns the board card face in its own CSS section (Common and Offset Pop) with no look props, and `Stepper` and `Timeline` provide
-  `MarkerContext` (`owner: src/core/markerContext.ts`) so `IconTile` reads it, stamps `data-grammar-in-marker` on itself,
-  and owns its marker look in its own CSS section (no `plate` prop, no `shape` prop; every tile is round). A framed composer
+  and owns the board card face in its own CSS section (Common and Offset Pop) with no look props, and `Stepper`, `Timeline`, and `StateMark` provide
+  `MarkerContext` (`owner: src/core/markerContext.ts`): `IconTile` is the single owner of status marks at `item`, `row`,
+  and `head` sizes (`StepMark`, `StateMark`, `Stepper`, and `Timeline` compose `IconTile`), reads `MarkerContext`, stamps
+  `data-grammar-in-marker` on itself, and owns its marker look in its own CSS section (no `plate` prop, no `shape` prop;
+  every tile is round). A framed composer
   (`AiChat` via `ComposerContext`, `owner: src/core/composerContext.tsx`) signals `Textarea` to stamp
   `data-grammar-in-composer` and drop its outer field chrome in its own CSS section, and a framed-ground host
   (`Mascot` or media `Link` via `FramedGroundContext`, `owner: src/core/framedGroundContext.tsx`) signals `Image` to

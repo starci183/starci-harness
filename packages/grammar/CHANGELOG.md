@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Unified `StateMark`, `StepMark`, `Stepper`, and `Timeline` status marks onto `IconTile` + `MarkerContext` with `.starci-core-icon-tile-dot` (`A13-02`).
+
 ## 0.64.94 - 2026-12-18
 
 - Moved `PaneSection`, `Tabs`, `PaneGrid`, and rail host styling to `PaneHostContext` self-stamps, removing parent cross-component overrides (A11-02).

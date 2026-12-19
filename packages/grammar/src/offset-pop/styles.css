@@ -112,6 +112,14 @@
         color: inherit;
     }
 
+    /* IconTile inside StateMark reads MarkerContext and wears the family's filled success sticker (A13-02, BOUNDARY-5). */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-in-marker][data-grammar-marker-host="state"] {
+        color: var(--success-foreground);
+        background: var(--success);
+        border: var(--offset-pop-outline-width) solid var(--border);
+        border-radius: var(--offset-pop-pill-radius);
+    }
+
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tone="muted"] {
         border-style: dashed;
     }
@@ -182,12 +190,7 @@
         background: transparent;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-state-mark] {
-        color: var(--success-foreground);
-        background: var(--success);
-        border: var(--offset-pop-outline-width) solid var(--border);
-        border-radius: var(--offset-pop-pill-radius);
-    }
+    /* StateMark look is owned by IconTile[data-grammar-in-marker][data-grammar-marker-host="state"] above (A13-02). */
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-rail] {
         color: var(--foreground);
@@ -302,7 +305,7 @@
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"],
-        .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-state-mark],
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-in-marker][data-grammar-marker-host="state"],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-rail] {
             border-color: CanvasText;
             color: CanvasText;

@@ -4,7 +4,7 @@ import { withRegionInert } from "../../regionScope.js"
 import type { ReactNode } from "react"
 import { moveFocusBetweenPeers } from "../../navigationKeys.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
-import { InlineStatusGlyph, MARK_STATE_TONE, StatusGlyph, StatusTile, type MarkState } from "../../statusMark.js"
+import { InlineStatusGlyph, type MarkState } from "../../statusMark.js"
 import { StepperBar } from "./StepperBar.js"
 import { IconTile } from "../../leaf/IconTile/index.js"
 import { MarkerContext } from "../../markerContext.js"
@@ -103,13 +103,14 @@ const markerOf = (
 ): ReactNode => {
     const mark = stepperMarkState(state)
     if (mark === "current") {
-        const content = renderMarker === undefined ? index + 1 : renderMarker(step, index, state)
-        return size === "dense" ? content : <StatusTile tone={MARK_STATE_TONE.running} size="item">{content}</StatusTile>
+        if (renderMarker === undefined) return size === "dense" ? index + 1 : <IconTile step={index + 1} progress="current" />
+        const content = renderMarker(step, index, state)
+        return size === "dense" ? content : <IconTile state="running" artwork={content} size="item" />
     }
     if (size === "dense") return <InlineStatusGlyph state={mark} />
     // A step not reached yet is its number in the outline circle (owner 2026-12-02): a number is always the 20 tile, never a ring on a grey plate.
     if (mark === "notRun") return <IconTile step={index + 1} progress="todo" />
-    return <StatusTile tone={MARK_STATE_TONE[mark]} state={mark} size="item"><StatusGlyph kind={mark} /></StatusTile>
+    return <IconTile state={mark} size="item" />
 }
 
 const StepperMarkers = ({
