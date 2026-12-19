@@ -27,7 +27,6 @@ export const REGION_LOADING_EXEMPT: Readonly<Record<string, string>> = {
     "branch/DragItem": "a drag frame around content the app draws",
     "branch/DropdownMenu": "its entries are an overlay, a fresh region",
     "branch/Tooltip": "an overlay, a fresh region",
-    "composite/DisclosureList": "draws nothing itself: every Disclosure it holds reads the region",
     "composite/EmptyNotice": "an answer that is never drawn while a region loads",
     "composite/CardKeyboard": "drawn only by a loaded MessageBubble card face; its keys are Buttons, which read the region",
     "composite/ReplyStrip": "drawn only in a loaded MessageBubble body; a loading bubble draws its skeleton in its place",

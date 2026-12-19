@@ -1,7 +1,7 @@
 "use client"
 
 import {
-    Badge, Button, CalendarDay, Code, MessageActions, MessageBubble, MessageStatus, PaneGrid, Pane, PaneSection, ChatFrame, PaneHeader, Hero, PageToolbar, Inset, DisclosureList, PrimaryRailLayout, ResizableSplitPane, Board, ScheduleGrid, ProportionBar, Divider, Sublabel, EmptyNotice, Fragment, GrammarRoot,
+    Badge, Button, CalendarDay, Code, MessageActions, MessageBubble, MessageStatus, PaneGrid, Pane, PaneSection, ChatFrame, PaneHeader, Hero, PageToolbar, Inset, PrimaryRailLayout, ResizableSplitPane, Board, ScheduleGrid, ProportionBar, Divider, Sublabel, EmptyNotice, Fragment, GrammarRoot,
     EntryFrame, GlossaryTerm, Heading, HorizontalScrollRegion, Icon, IconButton, IconTile, Input,
     Markdown, MarkdownTableFrame, MediaGrid, MediaRow, BentoGrid, BentoCell, TierScale,
     NavLandmark, OtpInput, Page, PinnedActionBar, PressableField,
@@ -29,7 +29,7 @@ type ExtensionWithoutCommonCollisions<Common extends GrammarRendererRegistry, Ex
 export const COMMON_GRAMMAR_COMPONENTS = Object.freeze({
     IntervalChart, FunnelChart, Legend, SegmentBar,
     SchemaForm, ApprovalCard, ConflictCard, ProductFrame, SpecimenCard, PlaceholderSlot, StepSequence, Wizard,
-    Badge, Button, CalendarDay, Code, MessageActions, MessageBubble, MessageStatus, PaneGrid, Pane, PaneSection, ChatFrame, PaneHeader, Hero, PageToolbar, Inset, DisclosureList, PrimaryRailLayout, ResizableSplitPane, Board, ScheduleGrid, ProportionBar, Divider, Sublabel, EmptyNotice, Fragment, GrammarRoot,
+    Badge, Button, CalendarDay, Code, MessageActions, MessageBubble, MessageStatus, PaneGrid, Pane, PaneSection, ChatFrame, PaneHeader, Hero, PageToolbar, Inset, PrimaryRailLayout, ResizableSplitPane, Board, ScheduleGrid, ProportionBar, Divider, Sublabel, EmptyNotice, Fragment, GrammarRoot,
     EntryFrame, GlossaryTerm, Heading, HorizontalScrollRegion, Icon, IconButton, IconTile, Input,
     Markdown, MarkdownTableFrame, MediaGrid, MediaRow, BentoGrid, BentoCell, TierScale,
     NavLandmark, OtpInput, Page, PinnedActionBar, PressableField,

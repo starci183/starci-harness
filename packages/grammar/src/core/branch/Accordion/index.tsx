@@ -1,8 +1,10 @@
 "use client"
 
-import { withRegionInert } from "../../regionScope.js"
+import { useIsLoading, withRegionInert } from "../../regionScope.js"
+import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
+import { StepMark, type StepLeading } from "../../StepMark.js"
 import { Accordion as HeroAccordion, type Key } from "@heroui/react"
-import { useState, type ReactNode } from "react"
+import { useId, useState, type ReactNode } from "react"
 import { moveFocusBetweenPeers } from "../../navigationKeys.js"
 import { NestedBlockScope } from "../../nestedBlockContext.js"
 import type { NoChildren } from "../../tier.js"
@@ -11,6 +13,13 @@ export type AccordionItem = {
     readonly id: string
     readonly title: ReactNode
     readonly content: ReactNode
+    /** A step mark at the start of the trigger row (a check, the current number, a warning triangle, a grey number); decorative, the words carry the state. */
+    readonly leading?: StepLeading
+    /**
+     * Muted one-line text at the trailing end of the trigger row (truncated with an ellipsis), visible closed and open: a
+     * count, a current value, a status. It is the trigger's accessible description (`aria-describedby`), not part of its name.
+     */
+    readonly summary?: ReactNode
     readonly isDisabled?: boolean
 }
 
@@ -35,9 +44,9 @@ export type AccordionProps = NoChildren & {
  */
 
 /**
- * A generic, unframed stack of disclosures (FAQ, settings groups); a section of them is `Section` + `DisclosureList`, never a card.
+ * A generic, unframed stack of disclosures (FAQ, setup steps, settings groups); a section of them is `Section` + `Accordion`, never a card.
  * Up/Down/Home/End move between section triggers; each section exposes
- * `data-grammar-disclosure-state`.
+ * `data-grammar-disclosure-state`. Pass `allowsMultipleExpanded` for independent open/close sections.
  * Contract: group FOCUS-2 (peer keys), item STATE-7 (controlled open set), trigger FOCUS-1, indicator MOTION-2.
  */
 const AccordionInner = ({
@@ -52,6 +61,8 @@ const AccordionInner = ({
     const [uncontrolled, setUncontrolled] = useState<ReadonlyArray<string>>(defaultExpandedIds)
     const expanded = expandedIds ?? uncontrolled
     const expandedSet = new Set(expanded)
+    const isLoading = useIsLoading(undefined)
+    const idPrefix = useId()
     return (
         <div
             aria-label={label}
@@ -72,35 +83,51 @@ const AccordionInner = ({
                     onExpandedChange?.(next)
                 }}
             >
-                {items.map((item) => (
-                    <HeroAccordion.Item
-                        key={item.id}
-                        id={item.id}
-                        className="starci-core-generic-accordion-item"
-                        data-contract="STATE-7"
-                        data-grammar-disclosure-state={expandedSet.has(item.id) ? "open" : "closed"}
-                        {...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled })}
-                    >
-                        <HeroAccordion.Heading className="starci-core-generic-accordion-heading" level={headingLevel}>
-                            <HeroAccordion.Trigger className="starci-core-generic-accordion-trigger" data-contract="FOCUS-1" data-grammar-accordion-trigger="true">
-                                <HeroAccordion.Indicator className="starci-core-generic-accordion-indicator" data-contract="MOTION-2" />
-                                <span className="starci-core-generic-accordion-title">{item.title}</span>
-                            </HeroAccordion.Trigger>
-                        </HeroAccordion.Heading>
-                        <HeroAccordion.Panel className="starci-core-generic-accordion-panel">
-                            <HeroAccordion.Body className="starci-core-generic-accordion-body"><NestedBlockScope>{item.content}</NestedBlockScope></HeroAccordion.Body>
-                        </HeroAccordion.Panel>
-                    </HeroAccordion.Item>
-                ))}
+                {items.map((item) => {
+                    const hasSummary = item.summary !== undefined && item.summary !== null && item.summary !== false && item.summary !== ""
+                    const summaryId = `${idPrefix}-${item.id}-summary`
+                    return (
+                        <HeroAccordion.Item
+                            key={item.id}
+                            id={item.id}
+                            className="starci-core-generic-accordion-item"
+                            data-contract="STATE-7"
+                            data-grammar-disclosure-state={expandedSet.has(item.id) ? "open" : "closed"}
+                            {...(item.isDisabled === undefined ? {} : { isDisabled: item.isDisabled })}
+                        >
+                            <HeroAccordion.Heading className="starci-core-generic-accordion-heading" level={headingLevel}>
+                                <HeroAccordion.Trigger className="starci-core-generic-accordion-trigger" data-contract="FOCUS-1" data-grammar-accordion-trigger="true" {...(hasSummary ? { "aria-describedby": summaryId } : {})}>
+                                    {item.leading === undefined ? null : (
+                                        <span className="starci-core-generic-accordion-leading">
+                                            {isLoading
+                                                ? <SkeletonPlaceholder shape="circle"><StepMark state={item.leading.state} position={item.leading.position} /></SkeletonPlaceholder>
+                                                : <StepMark state={item.leading.state} position={item.leading.position} />}
+                                        </span>
+                                    )}
+                                    <span className="starci-core-generic-accordion-title">{item.title}</span>
+                                    {hasSummary ? (
+                                        <span id={summaryId} aria-hidden="true" className="starci-core-generic-accordion-summary" data-grammar-disclosure-summary="true">
+                                            {isLoading ? <SkeletonPlaceholder>{item.summary}</SkeletonPlaceholder> : item.summary}
+                                        </span>
+                                    ) : null}
+                                    <HeroAccordion.Indicator className="starci-core-generic-accordion-indicator" data-contract="MOTION-2" />
+                                </HeroAccordion.Trigger>
+                            </HeroAccordion.Heading>
+                            <HeroAccordion.Panel className="starci-core-generic-accordion-panel">
+                                <HeroAccordion.Body className="starci-core-generic-accordion-body"><NestedBlockScope>{item.content}</NestedBlockScope></HeroAccordion.Body>
+                            </HeroAccordion.Panel>
+                        </HeroAccordion.Item>
+                    )
+                })}
             </HeroAccordion>
         </div>
     )
 }
 
 /**
- * A generic, unframed stack of disclosures (FAQ, settings groups); a section of them is `Section` + `DisclosureList`, never a card.
+ * A generic, unframed stack of disclosures (FAQ, setup steps, settings groups); a section of them is `Section` + `Accordion`, never a card.
  * Up/Down/Home/End move between section triggers; each section exposes
- * `data-grammar-disclosure-state`.
+ * `data-grammar-disclosure-state`. Pass `allowsMultipleExpanded` for independent open/close sections.
  * Contract: group FOCUS-2 (peer keys), item STATE-7 (controlled open set), trigger FOCUS-1, indicator MOTION-2.
  */
 export const Accordion = withRegionInert(AccordionInner)

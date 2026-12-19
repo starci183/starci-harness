@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Removed `DisclosureList` (Law 1: converged onto `Accordion`) and added optional `leading` (`StepLeading`) and `summary` fact fields on `AccordionItem` with region-loading parity (`M10`).
+
 ## 0.64.102 - 2026-12-18
 
 - Removed redundant `MessageFrame` and `MessageCard` components (M16, Q08=B): compose structured chat cards directly with `MessageBubble content="card"`, `DescriptionList`, and `CardKeyboard` (`keyboard` / `replyKeyboard`), with zero interim aliases.

@@ -210,6 +210,7 @@ relationship is a different shape.
 | Outgoing bubble children | `Text`, `Badge`, `Quote`, `ReplyStrip`, `MessageActions` inside `MessageBubble`, or `ChatFrame` inside `Drawer` | `MessageBubble` provides `OutgoingBubbleContext` (`onAccent`, `isPicking`) and `Drawer` provides `DrawerChatContext`; each child self-stamps (`data-grammar-on-accent`, `data-grammar-picking`, `data-grammar-drawer-chat`) and owns its look in its own CSS section (no parent-to-child look selectors, no look props) |
 | Numeric or overflow count pill | A tab, nav item, menu item, board column, icon button, ribbon, or avatar group displays a count | `Badge kind="count"` with `tone` (default `neutral`); hosts that overlap icons, sit on board headers, or fill avatar-overflow cells supply `OverlayCountContext` — never hand-styled count spans |
 | Clamped prose vs quiet details | Long copy overflows a few lines, or an optional technical/evidence block hides under a quiet label | `Expandable` (`lines`, `moreLabel`, `lessLabel`) for clamped prose; `Disclosure kind="quiet"` for hidden optional or technical details |
+| Sibling disclosures | A vertical stack of collapsible sections (FAQ, setup steps, settings groups) | `Section` + `Accordion` (with `allowsMultipleExpanded` for independent open/close and optional item `leading` step mark + trailing `summary`; `DisclosureList` is removed per Law 1) |
 
 ## Playbook shapes
 

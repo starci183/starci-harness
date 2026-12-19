@@ -79,7 +79,6 @@ export { MessageMarkdown, type MessageMarkdownProps } from "../core/composite/Me
 export { MessageStatus, type MessageStatusProps, type MessageStatusReaders } from "../core/composite/MessageStatus/index.js"
 export { MessageActions, MESSAGE_REACTION_PICKER_EMOJI, type MessageActionsConfig, type MessageActionsLabels, type MessageActionsProps, type MessageActionsSide } from "../core/composite/MessageActions/index.js"
 export { Inset, type InsetProps } from "../core/frame/Inset/index.js"
-export { DisclosureList, type DisclosureListItem, type DisclosureListProps } from "../core/composite/DisclosureList/index.js"
 export { Quote, type QuoteProps } from "../core/composite/Quote/index.js"
 export { Clause, type ClauseKind, type ClauseProps } from "../core/composite/Clause/index.js"
 export { FigureFrame, type FigureFrameProps } from "../core/frame/FigureFrame/index.js"
