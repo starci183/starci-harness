@@ -232,6 +232,17 @@ export interface FlowLegendItem {
 /** The renderer of a node's link: the app's router link. It must render one anchor-like element that takes `className` and `children`. */
 export type GraphLinkComponent = ComponentType<{ readonly href: string; readonly className: string; readonly children: ReactNode }>
 
+/**
+ * Who sets the graph's height (fact prop, never pixel numbers or look words):
+ * - `frame` (default): fills its parent container (`block-size: 100%`).
+ * - `content`: hugs its laid-out drawing at 100% plus fit insets (clamped between 20rem and `--starci-graph-max-block-size`).
+ * - `inline`: compact inline preview (`16rem`).
+ * - `panel`: standard embedded panel (`24rem`).
+ * - `stage`: tall showcase or editor stage (`32rem`).
+ * - `pane`: fills the remaining viewport height under a page header (`max(22.5rem, calc(100dvh - 18rem))`).
+ */
+export type GraphHeight = "frame" | "content" | "inline" | "panel" | "stage" | "pane"
+
 /** What both graphs share: the canvas, its selection, its editing, its overview map and its words. */
 export interface GraphCanvasProps {
     /** Names the graph for assistive technology. */
@@ -239,11 +250,9 @@ export interface GraphCanvasProps {
     /** `LR` (default) or `TB`. */
     readonly direction?: GraphDirection
     /**
-     * Who sets the graph's height. `frame` (default): the parent gives it (the graph fills it and opens fitted inside). `content` (0.55.1): the graph is as
-     * tall as its laid-out drawing at 100% plus the fit insets, at least 20rem and at most `--starci-graph-max-block-size` (default 80vh), so a top-down
-     * flow in a wide frame opens at full size instead of shrinking to a fixed height; the parent gives it no height.
+     * Who sets the graph's height (`GraphHeight`). Default `frame`.
      */
-    readonly height?: "frame" | "content"
+    readonly height?: GraphHeight
     /** True while the data is fetched: a skeleton graph with no text. */
     readonly isLoading?: boolean
     /** Shown instead of the canvas when there are no nodes. */

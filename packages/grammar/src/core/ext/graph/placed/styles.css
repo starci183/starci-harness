@@ -1,0 +1,25 @@
+/*
+ * PlacedGraph height facts (`inline`, `panel`, `stage`, `pane`) and router-nav wrapper, in `@layer starci-grammar-ext`.
+ */
+@layer starci-grammar-ext {
+    .starci-graph[data-height="inline"] {
+        block-size: 16rem;
+        min-block-size: 16rem;
+    }
+
+    .starci-graph[data-height="panel"] {
+        block-size: 24rem;
+    }
+
+    .starci-graph[data-height="stage"] {
+        block-size: 32rem;
+    }
+
+    .starci-graph[data-height="pane"] {
+        block-size: max(22.5rem, calc(100dvh - 18rem));
+    }
+
+    .starci-placed-graph-nav {
+        display: contents;
+    }
+}
