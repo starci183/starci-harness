@@ -3,7 +3,7 @@ import * as G from '../common/index.js';
 import { Matrix, State, placeholderImage } from './fixtures.js';
 
 /**
- * SurfaceCard (`kind="spotlight"`, `groundTone` on body/spotlight) and Markdown (`kind="article"` vs `"note"`).
+ * SurfaceCard (`kind="spotlight"` owning its soft ground, standard body cards) and Markdown (`kind="article"` vs `"note"`).
  * Renders in both Core and Offset Pop families, light and dark via the Storybook toolbar.
  */
 const meta: Meta = { title: 'Surfaces & Reading/Spotlight Card & Article Markdown', parameters: { layout: 'padded' } };
@@ -36,13 +36,13 @@ const shortNoteSource = `
 Đã đồng bộ bảng giá mới lúc 09:15. Nếu khách hỏi gói **Scale**, gửi kèm bảng so sánh quyền lợi và lịch hẹn trao đổi 15 phút.
 `;
 
-/** Spotlight cards: brand accent ground, quiet neutral ground, split with full-bleed media, and body card with groundTone. */
+/** Spotlight cards (Grammar-owned soft ground, split with full-bleed media, loading skeleton) and standard body comparison cards. */
 export const SpotlightAndGroundToneCards: Story = {
   render: () => (
     <Matrix>
-      <State label="Spotlight card on accent ground (featured solution)" direction="column">
+      <State label="Spotlight card (Grammar-owned soft ground)" direction="column">
         <div style={{ maxWidth: '38rem' }}>
-          <G.SurfaceCard kind="spotlight" groundTone="accent">
+          <G.SurfaceCard kind="spotlight">
             <G.Stack gap="row">
               <G.Cluster gap="inline" justify="between">
                 <G.Text role="label.group">Tự động hoá vận hành</G.Text>
@@ -86,16 +86,16 @@ export const SpotlightAndGroundToneCards: Story = {
         </div>
       </State>
 
-      <State label="Body cards with soft groundTone (neutral & accent comparison)" direction="column">
+      <State label="Body cards (two-column comparison on standard card surface)" direction="column">
         <div style={{ maxWidth: '48rem' }}>
           <G.Grid kind="cards" columns={2}>
-            <G.SurfaceCard groundTone="accent" height="fill">
+            <G.SurfaceCard height="fill">
               <G.Stack gap="row">
                 <G.Heading level={3} scale="title">Phù hợp với đội ngũ của bạn khi</G.Heading>
                 <G.Text role="body">Cần tự động hoá các bước lặp lại nhưng vẫn giữ quyền phê duyệt rõ ràng trước khi gửi cho khách hàng.</G.Text>
               </G.Stack>
             </G.SurfaceCard>
-            <G.SurfaceCard groundTone="neutral" height="fill">
+            <G.SurfaceCard height="fill">
               <G.Stack gap="row">
                 <G.Heading level={3} scale="title">Chưa phù hợp nếu bạn chỉ cần</G.Heading>
                 <G.Text role="body">Một công cụ ghi chú cá nhân đơn lẻ không có phân quyền hay bàn giao giữa nhiều thành viên.</G.Text>
@@ -107,7 +107,7 @@ export const SpotlightAndGroundToneCards: Story = {
 
       <State label="Spotlight card loading state (skeleton parity)" direction="column">
         <div style={{ maxWidth: '38rem' }}>
-          <G.SurfaceCard kind="spotlight" groundTone="neutral" isLoading>
+          <G.SurfaceCard kind="spotlight" isLoading>
             <G.Stack gap="row">
               <G.Heading level={3} scale="title">Đang tải nội dung nổi bật</G.Heading>
               <G.Text role="body">Mô tả ngắn của thẻ nổi bật giữ nguyên khung kích thước trong khi dữ liệu đang tải.</G.Text>

@@ -97,15 +97,17 @@ export const InsideSurfaceCard: Story = {
     <Matrix>
       <State label="Plan card (in-surface context)" direction="column">
         <div style={{ maxWidth: '22rem' }}>
-          <G.SurfaceCard emphasis="accent">
-            <G.Stack gap="row">
-              <G.Badge tone="accent">Phổ biến nhất</G.Badge>
-              <G.Heading level={3} scale="title">Scale</G.Heading>
-              <G.Text role="body" tone="muted">Dành cho đội ngũ vận hành nhiều kênh bán hàng và chăm sóc khách hàng.</G.Text>
-              <G.Button variant="primary" width="fill">Bắt đầu dùng thử</G.Button>
-              <G.CheckList label="Tính năng gói Scale" items={planFeatures} />
-            </G.Stack>
-          </G.SurfaceCard>
+          <G.FeaturedSurface>
+            <G.SurfaceCard>
+              <G.Stack gap="row">
+                <G.Badge tone="accent">Phổ biến nhất</G.Badge>
+                <G.Heading level={3} scale="title">Scale</G.Heading>
+                <G.Text role="body" tone="muted">Dành cho đội ngũ vận hành nhiều kênh bán hàng và chăm sóc khách hàng.</G.Text>
+                <G.Button variant="primary" width="fill">Bắt đầu dùng thử</G.Button>
+                <G.CheckList label="Tính năng gói Scale" items={planFeatures} />
+              </G.Stack>
+            </G.SurfaceCard>
+          </G.FeaturedSurface>
         </div>
       </State>
     </Matrix>

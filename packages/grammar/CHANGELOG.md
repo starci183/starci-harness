@@ -14,6 +14,8 @@ Versioned history starts at beta; earlier history is in git.
 - Merged `PageIntro` into `PageHeader` (`M06`): `Page` now provides `PageChromeContext` so `PageHeader` on `chrome="document"` pages without tabs or toolbar sits on the page ground without the sticky console band or hairline, and deleted `PageIntro`.
 - Made `PaneDrawerOpener` internal to `PaneHeader`/`PaneGrid` (`M08`), removing it from public `@starci/grammar/common` exports, `COMMON_GRAMMAR_COMPONENTS`, and `REGION_LOADING_EXEMPT`.
 - Removed `Quote` `variant?: "block" | "line"` look prop and `data-grammar-quote-variant="line"` CSS (`M13`); `Quote` is strictly a pull quote and replied-to chat messages use `ReplyStrip`.
+- Removed the `emphasis?: "accent"` look prop from `SurfaceCard` (Law 2, `M19`); `SurfaceCard` now reads `FeaturedSurfaceContext` (`<FeaturedSurface>` / `Grid kind="featured"`) and stamps `data-grammar-surface-featured="true"` in its own CSS section.
+- Removed the `groundTone` look prop (`SurfaceCardGroundTone`, `TileGroundTone`) from `SurfaceCard` (`#20.1`): `kind="spotlight"` owns its soft ground automatically in CSS, and `kind="tile"` derives its soft status ground from the existing `tone` fact prop.
 
 ## 0.64.98 - 2026-12-18
 

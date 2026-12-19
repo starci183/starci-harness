@@ -94,9 +94,9 @@ export { ChoiceCard, CHOICE_CARD_SHORT_MAX, choiceCardCellsOf, choiceCardMoveOf,
 export { HorizontalScrollRegion, type HorizontalScrollRegionProps } from "../core/frame/HorizontalScrollRegion/index.js"
 export { VerticalScrollRegion, type VerticalScrollRegionProps } from "../core/frame/VerticalScrollRegion/index.js"
 export type { ErrorData } from "../core/loadingState.js"
-export { SurfaceCard, type SurfaceCardGroundTone, type SurfaceCardHighlightTone, type SurfaceCardProps, type SurfaceCardTone } from "../core/frame/SurfaceCard/index.js"
+export { SurfaceCard, type SurfaceCardHighlightTone, type SurfaceCardProps, type SurfaceCardTone } from "../core/frame/SurfaceCard/index.js"
 export type {
-    AvatarData, BadgeData, CardHead, Figure, FigureAction, FigureDelta, FigureFlag, ImageData, ItemAction, ItemLeading, ItemMenu, ListRowData, RowDrag, RowEdgeTone, RowGroundTone, TileData, TileGroundTone, TileMark, TilePoster, WholeCardAction,
+    AvatarData, BadgeData, CardHead, Figure, FigureAction, FigureDelta, FigureFlag, ImageData, ItemAction, ItemLeading, ItemMenu, ListRowData, RowDrag, RowEdgeTone, RowGroundTone, TileData, TileMark, TilePoster, WholeCardAction,
 } from "../core/surfaceCardData.js"
 export type { AccentCorner } from "../core/accentCorner.js"
 export { FencedCodeBlock, MarkdownTableFrame, type CodeLineRange, type FencedCodeBlockProps, type MarkdownTableFrameProps } from "../core/frame/MarkdownArticle/index.js"

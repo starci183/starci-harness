@@ -2,13 +2,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
 import { userEvent, within } from "storybook/test"
 import * as G from "../common/index.js"
-import type { TileGroundTone } from "../core/surfaceCardData.js"
 import { Matrix, State } from "./fixtures.js"
 import { TablerCalendar, TablerFilter } from "../core/leaf/Icon/tabler.js"
 
 /**
  * WORKBENCH GAPS (0.47.1). Six gaps a screen critique of a working surface (a floor plan, a product grid, a filtered list) found, each answered by a field of an existing
- * component: `Grid kind="cards" size="tile"`, `SurfaceCard kind="tile"` (`groundTone`, no mark, rows that keep their height), `TagGroup` `onClearAll`,
+ * component: `Grid kind="cards" size="tile"`, `SurfaceCard kind="tile"` (status `tone`, no mark, rows that keep their height), `TagGroup` `onClearAll`,
  * `Select` `icon` and `SearchField` `measure="toolbar"`. Both families, light and dark, at 1920 and 390 (the DNA setup).
  */
 const meta: Meta = { title: "Layouts/Workbench gaps (0.47.1)", parameters: { layout: "padded" } }
@@ -45,7 +44,7 @@ export const TileGridTwoColumns: Story = {
   ),
 }
 
-const TONES: ReadonlyArray<{ readonly tone: TileGroundTone | undefined; readonly name: string; readonly status: string }> = [
+const TONES: ReadonlyArray<{ readonly tone: G.SurfaceCardTone | undefined; readonly name: string; readonly status: string }> = [
   { tone: undefined, name: "Table 1", status: "Free" },
   { tone: "success", name: "Table 2", status: "Seated" },
   { tone: "warning", name: "Table 3", status: "Bill asked" },
@@ -53,15 +52,15 @@ const TONES: ReadonlyArray<{ readonly tone: TileGroundTone | undefined; readonly
   { tone: "accent", name: "Table 5", status: "Reserved" },
 ]
 
-/** A floor plan: tiles with no mark, each tinted by status; the badge still says the status in words. */
+/** A floor plan: tiles with no mark, each tinted by status tone; the badge still says the status in words. */
 export const TileGroundAndBare: Story = {
   render: () => (
     <Matrix maxWidth={1000}>
-      <State label="groundTone on bare tiles (no mark, no poster)" direction="column">
+      <State label="status tone on bare tiles (no mark, no poster)" direction="column">
         <div data-story-grid="floor">
           <G.Grid kind="cards" size="tile" columns={5} gap="inline">
             {TONES.map((table) => (
-              <G.SurfaceCard key={table.name} kind="tile" name={table.name} badge={{ label: table.status, tone: table.tone ?? "neutral" }} facts="4 seats" {...(table.tone === undefined ? {} : { groundTone: table.tone })} />
+              <G.SurfaceCard key={table.name} kind="tile" name={table.name} badge={{ label: table.status, tone: table.tone ?? "neutral" }} facts="4 seats" {...(table.tone === undefined ? {} : { tone: table.tone })} />
             ))}
           </G.Grid>
         </div>
@@ -69,7 +68,7 @@ export const TileGroundAndBare: Story = {
       <State label="a marked tile shorter than its row keeps its rows at the top" direction="column">
         <div data-story-grid="rows">
           <G.Grid kind="cards" size="tile" columns={2} gap="inline">
-            <G.SurfaceCard kind="tile" name="Short" mark={{ icon: TablerFilter }} byline="One line" groundTone="success" badge={{ label: "Open", tone: "success" }} />
+            <G.SurfaceCard kind="tile" name="Short" mark={{ icon: TablerFilter }} byline="One line" tone="success" badge={{ label: "Open", tone: "success" }} />
             <G.SurfaceCard kind="tile" name="Taller neighbour" mark={{ icon: TablerCalendar }} byline="Version 2" description="A description that runs over several lines so that this tile sets the height of the row for its short neighbour on the left." facts={["Updated today", "3 members"]} />
           </G.Grid>
         </div>

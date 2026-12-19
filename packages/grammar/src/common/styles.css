@@ -1747,8 +1747,8 @@
         flex: 1 1 auto;
     }
 
-    /* Emphasis: the one card its peers recommend, or the reader has chosen, keeps its ground and takes a 1px accent edge and the accent ring. */
-    .starci-core-surface[data-grammar-surface-emphasis="accent"] {
+    /* Featured surface (via FeaturedSurfaceContext): the one card its host marks as featured keeps its ground and takes a 1px accent edge and the accent ring. */
+    .starci-core-surface[data-grammar-surface-featured="true"] {
         border-color: var(--accent);
         box-shadow: 0 0 0 var(--grammar-ring-width) color-mix(in oklab, var(--accent) 22%, transparent);
     }
@@ -1814,20 +1814,20 @@
     [data-grammar-tone-edge] { border-color: var(--_tone-edge) !important; }
 
     /*
-     * 0.47.1: a tile `groundTone` paints the whole tile with its tone's soft pair, as `DataTableRow.groundTone` does a row; its quiet lines (byline, description,
-     * facts) take the pair's foreground too, so nothing stays the neutral muted grey on the tint.
+     * A tile carrying a non-neutral status `tone` paints the whole tile with its tone's soft pair, as `DataTableRow.groundTone` does a row;
+     * its quiet lines (byline, description, facts) take the pair's foreground too, so nothing stays the neutral muted grey on the tint.
      */
     .starci-core-surface[data-grammar-surface-ground="accent"] { --_ground: var(--accent-soft); --_ground-ink: var(--accent-soft-foreground); }
     .starci-core-surface[data-grammar-surface-ground="success"] { --_ground: var(--success-soft); --_ground-ink: var(--success-soft-foreground); }
     .starci-core-surface[data-grammar-surface-ground="info"] { --_ground: var(--info-soft); --_ground-ink: var(--info-soft-foreground); }
     .starci-core-surface[data-grammar-surface-ground="warning"] { --_ground: var(--warning-soft); --_ground-ink: var(--warning-soft-foreground); }
     .starci-core-surface[data-grammar-surface-ground="danger"] { --_ground: var(--danger-soft); --_ground-ink: var(--danger-soft-foreground); }
-    .starci-core-surface[data-grammar-surface-ground="neutral"] { --_ground: var(--surface-secondary); --_ground-ink: var(--foreground); }
     .starci-core-surface[data-grammar-surface-ground] { background: var(--_ground); color: var(--_ground-ink); }
     .starci-core-surface[data-grammar-surface-ground] :is(.starci-core-tile-byline, .starci-core-tile-description, .starci-core-tile-figure) { color: inherit; }
 
-    /* Spotlight card: featured showcase object with open inset, overlay corner radius, and optional 2-column media split on wide viewports. */
+    /* Spotlight card: featured showcase object with Grammar-owned soft ground, open inset, overlay corner radius, and optional 2-column media split on wide viewports. */
     .starci-core-surface[data-grammar-surface-kind="spotlight"] {
+        background: var(--surface-secondary);
         border-radius: var(--grammar-radius-overlay);
         overflow: hidden;
     }

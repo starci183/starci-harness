@@ -58,8 +58,8 @@ export const AllTypographyHosts: Story = {
       <SurfaceCard
         kind="tile"
         name="Cửa hàng đang kết nối Zalo OA"
-        groundTone="accent"
-        description="Label trên nền tint tự đọc --starci-core-ground-ink qua GroundContext."
+        tone="accent"
+        description="Label trên nền tint tự đọc --_ground-ink qua GroundContext."
       />
 
       <Section

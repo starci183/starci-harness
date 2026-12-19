@@ -17,7 +17,7 @@ Choice `card.choose.role`: what presents the subject, which is the card's `kind`
 | form | fields with a page around them | not a card: a `Section` and a `Form`, which caps its own width (MEASURE-4) | lint `starci-grammar/card-is-object` |
 | sign-in | the one form with no page around it (sign-in, a sign-in callback) | `SurfaceCard measure="formCompact"`, centred | lint `starci-grammar/card-is-object` passes it |
 | whole | the whole card is one destination or command | `wholeAction`, present only where the card holds no inner control (STATE-5) | type: a nested interactive does not compile |
-| tile | one of several peers repeated in a grid, each a thing to recognise or open (a provider, a template, a product, a table of a floor plan) | `kind="tile"`: its name inside with its typed mark or media poster (or no mark: the name alone), operational badges and one visible action; further commands use its menu, in `Grid kind="cards"` (`size="tile"` for small peers: two a row on a phone); `groundTone` tints the whole tile by a status the badge also says; a product picture is full-bleed with `poster.bleed` (flush to the top and side edges, clipped by the card's corners) | type: poster image/absence, single/three badges and wholeAction/inner controls are exclusive; a tile has no `label`; R366 |
+| tile | one of several peers repeated in a grid, each a thing to recognise or open (a provider, a template, a product, a table of a floor plan) | `kind="tile"`: its name inside with its typed mark or media poster (or no mark: the name alone), operational badges and one visible action; further commands use its menu, in `Grid kind="cards"` (`size="tile"` for small peers: two a row on a phone); a non-neutral status `tone` tints the whole tile by a status the badge also says (no `groundTone` look prop); a product picture is full-bleed with `poster.bleed` (flush to the top and side edges, clipped by the card's corners) | type: poster image/absence, single/three badges and wholeAction/inner controls are exclusive; a tile has no `label`; R366 |
 | object | one object whose face is free content (a message, an approval, a receipt, a plan) | `SurfaceCard` of the default `body` kind: label outside; its own facts a `DescriptionList` in the body; its commands the one `actions` band at its foot | judgement |
 
 Choice `card.choose.label`: where the card's name sits. The kind decides, in both families.
@@ -30,12 +30,12 @@ Choice `card.choose.label`: where the card's name sits. The kind decides, in bot
 
 An agent's card (a `label` that names an AI agent) takes `isAgent` on the head: the head draws the AI Chip right after the label, which [identity-mark](identity-mark.md) "The AI Chip" owns.
 
-Choice `card.choose.emphasis`: whether a card stands out from its peers.
+Choice `card.choose.emphasis`: whether a card stands out from its peers (provided by host context, never a look prop on `SurfaceCard`).
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| accent | the one card a set of peers recommends or the reader has chosen (the popular plan, the chosen path) | `emphasis="accent"`: a 1px accent edge and the accent ring (`--grammar-ring-width`, the accent at 22%); the reason stays in words beside it (a badge) | judgement |
-| plain | every other card | no emphasis | judgement |
+| featured | the one card a set of peers recommends or the reader has chosen (the popular plan, the chosen path) | `FeaturedSurfaceContext` (`<FeaturedSurface>` or `Grid kind="featured"`): `SurfaceCard` stamps `data-grammar-surface-featured="true"` for a 1px accent edge and accent ring (`--grammar-ring-width`, the accent at 22%); the reason stays in words beside it (a badge) | judgement |
+| plain | every other card | no featured context | judgement |
 
 A card carries its own title, fact, action and note: the title is its `label`, the fact its `fact`, the action its `labelEnd`
 and the note its `note`. A `Section` whose only child is one card is a heading over one card and is refused (R354), as is a card

@@ -6,10 +6,10 @@ import { DropdownMenu } from "../../branch/DropdownMenu/index.js"
 import { AgentName } from "../../leaf/AgentName/index.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import { useId, type ReactNode } from "react"
-import { SurfaceNesting, assertNoSurfaceInSurface, useSurfaceHost } from "../../surfaceContext.js"
+import { SurfaceNesting, assertNoSurfaceInSurface, useIsFeaturedSurface, useSurfaceHost } from "../../surfaceContext.js"
 import { useBentoContext } from "../../bentoContext.js"
 import { assertPresentationState, treatmentFor, type PresentationState } from "../../state.js"
-import type { CardHead, ItemMenu, TileData, TileGroundTone, WholeCardAction } from "../../surfaceCardData.js"
+import type { CardHead, ItemMenu, TileData, WholeCardAction } from "../../surfaceCardData.js"
 import { VerticalScrollRegionPart } from "../VerticalScrollRegion/index.js"
 import { DEFAULT_SURFACE_HEADING_LEVEL, Label, type SurfaceHeadingLevel } from "../../leaf/Label/index.js"
 import { Sublabel } from "../../leaf/Sublabel/index.js"
@@ -32,7 +32,7 @@ import {
 } from "./classNames.js"
 
 export type {
-    AvatarData, BadgeData, CardHead, Figure, ImageData, ItemAction, ItemLeading, ItemMenu, ListRowData, TileData, TileGroundTone, TileMark, TilePoster, WholeCardAction,
+    AvatarData, BadgeData, CardHead, Figure, ImageData, ItemAction, ItemLeading, ItemMenu, ListRowData, TileData, TileMark, TilePoster, WholeCardAction,
 } from "../../surfaceCardData.js"
 
 /** A group inside a labelled section: named by a Sublabel 8px above the card, never by a second Label; `sublabel` and `label` are never given together. */
@@ -41,11 +41,8 @@ type OptionallyNamed = { readonly label?: string; readonly ariaLabel?: string; r
 
 type Head = Omit<CardHead, "label" | "ariaLabel">
 
-/** The tone of a card's edge: every Grammar tone, each with its standard `--<tone>-border` token (the one tone-edge rule, `toneEdge.ts`). */
+/** The tone of a card's status edge (body/spotlight) or soft status ground (tile): every Grammar tone (`toneEdge.ts`). */
 export type SurfaceCardTone = ToneEdge
-
-/** Soft ground of a body or spotlight card: a Grammar tone's soft pair (`--<tone>-soft` / `--<tone>-soft-foreground`), or `"neutral"` (`--surface-secondary`). */
-export type SurfaceCardGroundTone = TileGroundTone | "neutral"
 
 /** The tone of a highlighted card's travelling streak (`isHighlight`): danger or warning only; any other `tone` draws the danger streak. */
 export type SurfaceCardHighlightTone = "danger" | "warning"
@@ -68,8 +65,10 @@ type Shell = {
     /** Let a peer grid stretch the complete card (a card that fills the height its host gives it). */
     readonly height?: "fill"
     /**
-     * A card that waits on the reader draws its 1px edge in the tone's standard border token (`--<tone>-border`, 0.55.0: "card chờ duyệt có viền
-     * vàng" is `tone="warning"`). Only the edge takes the tone; the fill stays the surface. Say why in words too (a status, a needs-you line).
+     * Status tone of the card: on `body`/`spotlight` it draws the 1px edge in the tone's standard border token (`--<tone>-border`,
+     * 0.55.0: "card chờ duyệt có viền vàng" is `tone="warning"`) while the fill stays the surface; on `tile` a non-neutral status
+     * tone (`accent`, `success`, `info`, `warning`, `danger`) paints the tile's soft ground pair (`--<tone>-soft` / `--<tone>-soft-foreground`).
+     * Always state the status in words too (a badge, a status, a needs-you line).
      */
     readonly tone?: SurfaceCardTone
     /**
@@ -93,16 +92,6 @@ type Shell = {
 type BodyCard = Shell & OptionallyNamed & Head & {
     readonly kind?: "body"
     readonly children: ReactNode
-    /**
-     * Soft ground for a panel on a tinted or neutral surface (`accent`, `success`, `info`, `warning`, `danger`, or `neutral`).
-     * Uses `--<tone>-soft` / `--<tone>-soft-foreground` (or `--surface-secondary` for `neutral`).
-     */
-    readonly groundTone?: SurfaceCardGroundTone
-    /**
-     * `accent`: the one card a set of peers recommends or the reader has chosen (the popular plan, the chosen path), drawn with a 1px
-     * accent edge and the 3px accent ring; the reason stays in words beside it (a badge). Absent: the plain edge.
-     */
-    readonly emphasis?: "accent"
     /** The whole card is one destination or command; the card then holds no control of its own. */
     readonly wholeAction?: WholeCardAction
     /** The card's ⋯ actions, with or without a `wholeAction`: the trigger stands at the top end above the whole-card link and is its own tab stop. */
@@ -116,7 +105,7 @@ type BodyCard = Shell & OptionallyNamed & Head & {
 
 /**
  * A spotlight card: a featured showcase object (a flagship solution, a featured article, a comparison panel) with open inset,
- * overlay corner radius, optional soft `groundTone`, and an optional full-bleed `media` half beside the content on wide viewports.
+ * overlay corner radius, Grammar-owned soft ground, and an optional full-bleed `media` half beside the content on wide viewports.
  */
 type SpotlightCard = Omit<BodyCard, "kind"> & {
     readonly kind: "spotlight"
@@ -162,13 +151,14 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
     const isTile = props.kind === "tile"
     const body = props.kind === "tile" ? undefined : props
     const spotlightMedia = props.kind === "spotlight" ? props.media : undefined
-    const groundTone = props.groundTone
+    const tileGround = isTile && props.isHighlight !== true && props.tone !== undefined && props.tone !== "neutral" ? props.tone : undefined
     const labelled = body?.label
     const sublabel = body?.sublabel
     const accessibleName = isTile ? props.name : props.ariaLabel ?? props.label ?? sublabel
     const headingLevel = props.headingLevel ?? DEFAULT_SURFACE_HEADING_LEVEL
     const measure: SurfaceCardMeasure = props.measure ?? "content"
-    const emphasis = body?.emphasis
+    const featured = useIsFeaturedSurface()
+    const isFeatured = !isTile && featured
     const wholeAction = isTile ? props.wholeAction : body?.wholeAction
     const actions = body?.actions
     const hasNamedHeading = labelled !== undefined
@@ -198,7 +188,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
     const rawFace = props.kind === "tile"
         ? <SurfaceCardTile data={props} headingId={headingId} headingLevel={headingLevel} isLoading={isLoading} isDisabled={disabled} />
         : <LoadingScope isLoading={isLoading}>{props.children}</LoadingScope>
-    const face = props.kind === "tile" && props.groundTone !== undefined
+    const face = tileGround !== undefined
         ? <GroundContext.Provider value={true}>{rawFace}</GroundContext.Provider>
         : rawFace
 
@@ -216,11 +206,11 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             data-grammar-surface-height={height}
             data-grammar-state={state}
             data-grammar-treatment={stateTreatment.tone}
-            data-grammar-surface-emphasis={emphasis}
+            data-grammar-surface-featured={isFeatured ? "true" : undefined}
             data-grammar-in-bento-featured={inBentoFeatured ? "true" : undefined}
-            {...(props.isHighlight === true ? {} : toneEdgeProps(props.tone))}
+            {...(props.isHighlight === true || tileGround !== undefined ? {} : toneEdgeProps(props.tone))}
             data-grammar-surface-highlight={props.isHighlight === true ? highlightToneOf(props.tone) : undefined}
-            data-grammar-surface-ground={groundTone}
+            data-grammar-surface-ground={tileGround}
             data-grammar-surface-split={spotlightMedia === undefined ? undefined : "true"}
             data-grammar-surface-bleed={props.kind === "tile" && props.poster?.bleed === true ? "true" : undefined}
         >
@@ -271,7 +261,7 @@ export const SurfaceCard = (props: SurfaceCardProps) => {
             data-grammar-surface-sublabel={sublabel === undefined ? undefined : "true"}
             data-grammar-surface-card="true"
             data-grammar-nesting="surface"
-            data-grammar-surface-emphasis={emphasis}
+            data-grammar-surface-featured={isFeatured ? "true" : undefined}
             data-component="SurfaceCard"
             data-tier="frame"
             render={(cardProps) => <section {...cardProps} />}
