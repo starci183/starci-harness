@@ -620,6 +620,8 @@ A region (`kind="region"`, the default) holds children under an optional `filter
 region's are one flat wrapping row: the filter tabs, the search and its selects share a line on one bottom edge; below the narrow
 step the tabs and the search take a line each and the compact selects share the next at their content width. A region the page title already names supplies `ariaLabel` in place of `title`, as a headless list or strip does.
 
+A full-width top-level page section passes `sectionRole` (`content` for primary reading or document flow, where adjacent `content` bands under `Page chrome="document"` alternate automatically onto `--surface-secondary` with `--grammar-seam-width` seams in CSS; `callout` for a high-contrast emphasis or commitment region; or `brand` for a brand call-to-action region only). Each role centres its inner content within `--starci-core-page-measure` with horizontal page inset and keeps `overflow: visible` (`DNA-COMMON-SECTION-ROLE-OVERFLOW`) so sticky descendants such as a legal or docs table of contents keep sticking. Any section that serves as an in-page jump target passes standard `id`, which applies sticky-header scroll clearance (`scroll-margin-block-start`, `DNA-COMMON-SECTION-ANCHOR-OFFSET`). A titled section may also pass `eyebrow` (`Q04=B`) for a short kicker line directly above the title.
+
 `kind="figures"` is the one look of key figures, FLAT, wherever it stands (the page, a pane, a drawer; owner 2026-12-11, "A đi",
 `DNA-COMMON-FIGURES-FLAT`): no tile, no ground, no outer border and no drop shadow; the figures touch and are parted by inner 1px `--border`
 hairlines only (a vertical one between two figures of a row, a horizontal one between rows, a plus sign on a phone 2 x 2, none on the strip's edge),

@@ -340,6 +340,58 @@
         min-block-size: 0;
     }
 
+    /*
+     * In-page anchor clearance (A19-17): any `Section` with an `id` clears any sticky top bar or site header so
+     * fragment navigation lands with the section head visible.
+     */
+    .starci-core-section[id] {
+        scroll-margin-block-start: calc(var(--starci-core-band-height) + var(--grammar-region-gap) + var(--grammar-row-gap));
+    }
+
+    /*
+     * `sectionRole` (A19-17, Q10=B): full-width top-level page section (`content`, `callout`, `brand`).
+     * Keeps `overflow: visible` (never `overflow-x: clip` or `hidden`) so sticky descendants such as legal or docs
+     * tables of contents keep sticking. Content centres at `--starci-core-page-measure` inside `.starci-core-section-role-inner`.
+     * Under `Page chrome="document"`, adjacent `content` bands alternate automatically onto `--surface-secondary` with seams.
+     */
+    .starci-core-section[data-grammar-section-role] {
+        width: 100%;
+        overflow: visible;
+        padding-block: calc(var(--grammar-region-gap) * 1.5);
+    }
+
+    .starci-core-section[data-grammar-section-role="content"] {
+        background: var(--background);
+        color: var(--foreground);
+    }
+
+    .starci-core-page[data-grammar-page-chrome="document"] .starci-core-section[data-grammar-section-role="content"]:nth-child(even of .starci-core-section[data-grammar-section-role="content"]) {
+        background: var(--surface-secondary);
+        color: var(--foreground);
+        border-block: var(--grammar-seam-width) solid var(--separator);
+    }
+
+    .starci-core-section[data-grammar-section-role="callout"] {
+        background: var(--foreground);
+        color: var(--background);
+    }
+
+    .starci-core-section[data-grammar-section-role="brand"] {
+        background: var(--accent);
+        color: var(--accent-foreground);
+    }
+
+    .starci-core-section-role-inner {
+        display: flex;
+        min-width: 0;
+        width: 100%;
+        max-inline-size: var(--starci-core-page-measure);
+        margin-inline: auto;
+        padding-inline: var(--grammar-page-inset);
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+    }
+
     /* The head row: the copy and the page command are companions of one unit (GAP-2); the command hugs its label. */
     .starci-core-section-header {
         display: flex;
@@ -351,6 +403,25 @@
         /* A fixed height (0.37.3): the 20px label row and the 40px command (the one control size) both fit, so no head is taller or shorter than another. */
         block-size: var(--grammar-section-head-size);
         gap: var(--grammar-inline-gap);
+    }
+
+    /* When an eyebrow kicker sits above the title (Q04=B), let the head grow cleanly while keeping the 40px floor. */
+    .starci-core-section-header[data-grammar-section-has-eyebrow="true"] {
+        block-size: auto;
+        min-block-size: var(--grammar-section-head-size);
+        align-items: flex-end;
+    }
+
+    .starci-core-section-eyebrow {
+        margin: 0;
+        color: var(--muted);
+        font-size: var(--grammar-text-xs);
+        font-weight: var(--grammar-weight-medium);
+        line-height: var(--grammar-leading-xs);
+    }
+
+    .starci-core-section:is([data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) .starci-core-section-eyebrow {
+        color: color-mix(in oklab, currentColor 76%, transparent);
     }
 
     /* The copy gives way first: the label truncates, the action and the chip keep their size. */
