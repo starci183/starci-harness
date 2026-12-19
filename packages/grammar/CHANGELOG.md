@@ -12,6 +12,9 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.65.0 - 2026-12-19
 
 - Added 17 dedicated self-stories for non-DNA catalog components batch 1 (A18-STORY-07).
+## 0.65.0 - 2026-12-19
+
+- Added 9 dedicated self-stories for Batch 1 DNA-bearing components (A18-STORY-02).
 
 ## 0.64.104 - 2026-12-18
 
