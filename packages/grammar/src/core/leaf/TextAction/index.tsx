@@ -1,5 +1,6 @@
 "use client"
 
+import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 import { withRegionInert } from "../../regionScope.js"
 import { Spinner, skeletonVariants } from "@heroui/react"
 import { useRef, type ReactNode } from "react"
@@ -112,12 +113,14 @@ const TextActionInner = (props: TextActionProps) => {
         isPending = false,
         isLoading = false,
     } = props
+    const { onAccent } = useOutgoingBubble()
     const pressLockRef = useRef(false)
     const unavailable = isDisabled || isPending
 
     const shared = {
         "data-tier": "leaf",
         "data-component": "TextAction",
+        ...(onAccent ? { "data-grammar-on-accent": "true" } : {}),
         "data-appearance": appearance,
         "data-current": isCurrent ? "true" : "false",
         "data-action-pending": isPending ? "true" : "false",

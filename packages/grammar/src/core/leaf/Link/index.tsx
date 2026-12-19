@@ -1,6 +1,9 @@
 "use client"
 
 import { withRegionInert } from "../../regionScope.js"
+"use client"
+
+import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 import { Link as HeroLink } from "@heroui/react"
 import type { CSSProperties } from "react"
 import { Icon } from "../Icon/index.js"
@@ -76,6 +79,7 @@ const LinkInner = ({
     isDisabled = false,
     onFollow,
 }: LinkProps) => {
+    const { onAccent } = useOutgoingBubble()
     const external = kind === "external"
     const linkHost = useLinkHost()
     const linkHostAttr = linkHost === null
@@ -99,6 +103,7 @@ const LinkInner = ({
             aria-current={isCurrent ? "page" : undefined}
             className="starci-core-link"
             data-component="Link"
+            {...(onAccent ? { "data-grammar-on-accent": "true" } : {})}
             data-contract="ACTION-3 FOCUS-1"
             data-tier="leaf"
             data-grammar-link-kind={kind}

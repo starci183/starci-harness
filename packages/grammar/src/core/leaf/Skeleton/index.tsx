@@ -1,5 +1,8 @@
+"use client"
+
 import { Skeleton as HeroSkeleton, skeletonVariants } from "@heroui/react"
 import type { CSSProperties, ReactNode } from "react"
+import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 import type { NoChildren } from "../../tier.js"
 
 /**
@@ -42,6 +45,8 @@ const clampLines = (lines: number) => Math.min(12, Math.max(1, Math.floor(Number
  * `.starci-core-skeleton` in `src/common/components-overlays.css`.
  */
 export const Skeleton = ({ shape = "text", lines = 1, ratio = "landscape", size = "md", width, height, radius, kind = "compact" }: SkeletonProps) => {
+    const { onAccent } = useOutgoingBubble()
+    const accentAttr = onAccent ? { "data-grammar-on-accent": "true" } : {}
     if (shape === "box" || shape === "field" || shape === "button" || shape === "switch") {
         // the geometry of the named shapes is the stylesheet's (ramps.css); a caller's width and height ride on custom properties, never a literal here
         const sized = {
@@ -60,6 +65,7 @@ export const Skeleton = ({ shape = "text", lines = 1, ratio = "landscape", size 
                 aria-hidden="true"
                 data-contract="STATE-2 MOTION-2"
                 className="starci-core-skeleton"
+                {...accentAttr}
                 style={sized as CSSProperties}
             />
         )
@@ -81,6 +87,7 @@ export const Skeleton = ({ shape = "text", lines = 1, ratio = "landscape", size 
                         key={index}
                         animationType="shimmer"
                         className="starci-core-skeleton"
+                        {...accentAttr}
                         data-contract="MOTION-2"
                         data-grammar-skeleton-line={index === count - 1 && count > 1 ? "last" : "line"}
                     />
@@ -99,6 +106,7 @@ export const Skeleton = ({ shape = "text", lines = 1, ratio = "landscape", size 
             aria-hidden="true"
             data-contract="STATE-2 MOTION-2"
             className="starci-core-skeleton"
+            {...accentAttr}
         />
     )
 }

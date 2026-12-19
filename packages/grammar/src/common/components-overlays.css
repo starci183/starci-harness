@@ -255,6 +255,12 @@
         color: var(--surface-foreground);
     }
 
+    /* When hosting a ChatFrame (`DrawerChatContext`): one header zone (no gap) on the thread's background. */
+    .starci-core-drawer[data-grammar-drawer-chat] {
+        gap: 0;
+        background: var(--background);
+    }
+
     /* The vendor header is `flex flex-col`; the title group and the close action share one row, the action at the end. */
     .starci-core-overlay-header {
         display: flex !important;

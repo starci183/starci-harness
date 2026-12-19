@@ -7,6 +7,7 @@ Versioned history starts at beta; earlier history is in git.
 - Tightened `BrandTheme` to typed surface props, enforced token-only `ToneSlot` (`TokenVarRef`), and verified WCAG AA 4.5:1 tone contrast (A12-02).
 - Unified measure bar tracks across `Progress`, `Meter`, `ProportionBar`, `SegmentBar`, `FunnelChart`, and `IntervalChart` onto shared `BarTrack`/`BarFill`/`BarSegment` parts (A13-03).
 - `Button` and `IconButton` own their toast, alert, band, tinted-ground, and `CardKeyboard` looks via `GroundContext`, removing parent CSS overrides (A10-02).
+- Moved outgoing chat bubble (`onAccent`) and chat-drawer styling for `Text`, `Badge`, `Quote`, `ReplyStrip`, `MessageActions`, `Skeleton`, and `Link` to `OutgoingBubbleContext` and `DrawerChatContext` self-stamps (A11-03).
 
 ## 0.64.91 - 2026-12-18
 
@@ -80,7 +81,6 @@ Versioned history starts at beta; earlier history is in git.
 - Wrapped all 9 `@starci/grammar/core/ext/graph` stylesheets in `@layer starci-grammar-ext`, scoped `[data-tile-tone]` under `.starci-graph`, moved `components-spacing.css` and the stray `@layer base` block into Grammar layers, and unified the `@layer` order declaration across `common/styles.css`, `core/theme.css`, and `offset-pop/theme.css`.
 
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
-
 ## 0.64.81 - 2026-12-18
 
 - Fixed the `IconTile` source comment: the corner is the round role (`--grammar-radius-round`), not the theme radius ramp. No rendering change; the `DNA-COMMON-ICON-TILE-ROUND` red over the `Graph/Step anatomy (rules 1-7)` stories was the DNA measure (the harness CLI), not a tile.

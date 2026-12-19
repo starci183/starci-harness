@@ -155,8 +155,9 @@
         background: var(--starci-core-ground);
     }
 
-    /* The reader's own message is the family's pink with its ink; inline content keeps the ink, over the family's own accent text rules. */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body :is(a, [data-component="Link"], [data-component="Text"], [data-component="TextAction"], [data-component="Code"]) {
+    /* The reader's own message is the family's pink with its ink; inline content keeps the ink via OutgoingBubbleContext self-stamps (Law 7). */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Link"], [data-component="Text"], [data-component="TextAction"], [data-component="Code"])[data-grammar-on-accent="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body a:not([data-component]) {
         color: inherit;
     }
 

@@ -2,7 +2,8 @@
 
 import { ErrorView, type ErrorData } from "../../loadingState.js"
 import { withRegionLoading } from "../../regionScope.js"
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { OutgoingBubbleContext } from "../../outgoingBubbleContext.js"
 import { AgentName } from "../../leaf/AgentName/index.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { MessageActions, type MessageActionsConfig } from "../MessageActions/index.js"
@@ -168,7 +169,9 @@ const SkeletonBubble = ({ side, hasAvatar, lines = 2 }: { readonly side: Message
     >
         {hasAvatar ? <div className="starci-core-message-bubble-avatar"><Skeleton shape="circle" size="md" /></div> : null}
         <div className="starci-core-message-bubble-stack">
-            <div className="starci-core-message-bubble-body starci-core-message-bubble-skeleton-body"><Skeleton shape="text" lines={lines} /></div>
+            <OutgoingBubbleContext.Provider value={{ onAccent: side === "outgoing", isPicking: false }}>
+                <div className="starci-core-message-bubble-body starci-core-message-bubble-skeleton-body"><Skeleton shape="text" lines={lines} /></div>
+            </OutgoingBubbleContext.Provider>
         </div>
     </div>
 )
@@ -202,6 +205,8 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
     const react = (emoji: string) => { burst(emoji); (onReact ?? messageActions?.onReact)?.(emoji); setIsPicking(false) }
     const cancelPress = () => { clearTimeout(press.current) }
     const pressable = hasTray || messageActions !== undefined
+    const bodyHost = useMemo(() => ({ onAccent: side === "outgoing", isPicking }), [side, isPicking])
+    const actionsHost = useMemo(() => ({ onAccent: false, isPicking }), [isPicking])
     const bodyElement = (
         <div
             className="starci-core-message-bubble-body"
@@ -211,7 +216,11 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
             onPointerMove={pressable ? cancelPress : undefined}
             {...(keyboard === undefined ? {} : { "data-grammar-card-keyboard": keyboard.kind })}
             {...(replyKeyboard === undefined ? {} : { "data-grammar-card-reply": "true" })}
-        >{body}{keyboard === undefined ? null : <CardKeyboard {...keyboard} />}</div>
+        >
+            <OutgoingBubbleContext.Provider value={bodyHost}>
+                {body}{keyboard === undefined ? null : <CardKeyboard {...keyboard} />}
+            </OutgoingBubbleContext.Provider>
+        </div>
     )
     // A reply keyboard hangs under the face: the face and its keyboard are one column, so the message actions and the reactions still stand beside the pair.
     const faceElement = replyKeyboard === undefined ? bodyElement : (
@@ -241,6 +250,7 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
             data-grammar-bubble-toolbar={hasToolbar ? "true" : undefined}
             data-grammar-bubble-picking={isPicking ? "true" : undefined}
             data-grammar-bubble-avatar={avatar == null ? undefined : "true"}
+            data-grammar-message-actions-host={messageActions !== undefined ? "true" : undefined}
             onKeyDown={(event) => { if (event.key === "Escape") setIsPicking(false) }}
         >
             {avatar == null ? null : <div className="starci-core-message-bubble-avatar" {...(avatarVisible ? {} : { "aria-hidden": true, "data-grammar-avatar-spacer": "true" })}>{avatar}</div>}
@@ -267,14 +277,16 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
                 {messageActions === undefined ? faceElement : (
                     <div className="starci-core-message-bubble-line" data-grammar-message-actions-host="true">
                         {faceElement}
-                        <MessageActions
-                            {...messageActions}
-                            side={side}
-                            isVisible={isPicking}
-                            onReact={react}
-                            {...(messageActions.onReply === undefined ? {} : { onReply: () => { messageActions.onReply?.(); setIsPicking(false) } })}
-                            {...(messageActions.onMenuAction === undefined ? {} : { onMenuAction: (id: string) => { messageActions.onMenuAction?.(id); setIsPicking(false) } })}
-                        />
+                        <OutgoingBubbleContext.Provider value={actionsHost}>
+                            <MessageActions
+                                {...messageActions}
+                                side={side}
+                                isVisible={isPicking}
+                                onReact={react}
+                                {...(messageActions.onReply === undefined ? {} : { onReply: () => { messageActions.onReply?.(); setIsPicking(false) } })}
+                                {...(messageActions.onMenuAction === undefined ? {} : { onMenuAction: (id: string) => { messageActions.onMenuAction?.(id); setIsPicking(false) } })}
+                            />
+                        </OutgoingBubbleContext.Provider>
                     </div>
                 )}
                 {hasReactions ? <ReactionPill reactions={reactions} labels={reactionLabels} onPress={() => { const emoji = topReaction(reactions); if (emoji !== undefined) react(emoji) }} /> : null}

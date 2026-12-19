@@ -1,3 +1,6 @@
+"use client"
+
+import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
 import { SkeletonPlaceholder } from "../Skeleton/index.js"
 
 export type CodeProps = {
@@ -8,8 +11,12 @@ export type CodeProps = {
 }
 
 /** LEAF - `Code`: inline code, a `<code>` in the monospace stack on a soft plate. A block of code is `FencedCodeBlock`. */
-export const Code = ({ children, isLoading = false }: CodeProps) => isLoading ? (
-    <code data-tier="leaf" data-component="Code" data-loading="true" aria-hidden="true" className="starci-core-code"><SkeletonPlaceholder>{children}</SkeletonPlaceholder></code>
-) : (
-    <code data-tier="leaf" data-component="Code" className="starci-core-code">{children}</code>
-)
+export const Code = ({ children, isLoading = false }: CodeProps) => {
+    const { onAccent } = useOutgoingBubble()
+    const accentAttr = onAccent ? { "data-grammar-on-accent": "true" } : {}
+    return isLoading ? (
+        <code data-tier="leaf" data-component="Code" data-loading="true" aria-hidden="true" className="starci-core-code" {...accentAttr}><SkeletonPlaceholder>{children}</SkeletonPlaceholder></code>
+    ) : (
+        <code data-tier="leaf" data-component="Code" className="starci-core-code" {...accentAttr}>{children}</code>
+    )
+}
