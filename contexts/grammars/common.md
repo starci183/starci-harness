@@ -32,7 +32,7 @@ to the caller:
   every tile is round). A framed composer
   (`AiChat` via `ComposerContext`, `owner: src/core/composerContext.tsx`) signals `Textarea` to stamp
   `data-grammar-in-composer` and drop its outer field chrome in its own CSS section, and a framed-ground host
-  (`Mascot` or media `Link` via `FramedGroundContext`, `owner: src/core/framedGroundContext.tsx`) signals `Image` to
+  (media `Link` via `FramedGroundContext`, `owner: src/core/framedGroundContext.tsx`) signals `Image` to
   stamp `data-grammar-in-framed-ground` and own its plate-less look in its own CSS section. In graph
   diagrams, `MermaidDiagram` provides `DiagramChipContext` (`owner: src/core/diagramChipContext.tsx`) so `IconTile`
   self-stamps `data-grammar-in-diagram` and owns its diagram chip sizing without duplicate graph chip CSS, while
@@ -43,9 +43,9 @@ to the caller:
   `Badge` provides `ChipHostContext` (`src/core/hostContexts.tsx`) so `InlineStatus` inherits chip sizing;
   `ChatFrame` provides `ChatThreadContext` (`src/core/hostContexts.tsx`) so `EmptyNotice` drops its card box in a
   thread; `PaneGrid`, `Pane`, `Section`, `PrimaryRailLayout`, `DataTable` footer and `CommandPalette` provide
-  `PaneHostContext` / `PaneHeadRowContext` (`src/core/paneContext.tsx`) so `PaneSection`, `Tabs`, `Rail`, `EmptyNotice`,
-  `Pagination` and `ListBox` self-stamp (`data-grammar-pane-head`, `data-grammar-pane-host`, `data-grammar-tabs-host`,
-  `data-grammar-in-rail-layout`) and own their host rules in their own CSS sections without look props or cross-component
+  `PaneHostContext` / `PaneHeadRowContext` (`src/core/paneContext.tsx`) so `PaneSection`, `Tabs`, `EmptyNotice`,
+  `Pagination` and `ListBox` self-stamp (`data-grammar-pane-head`, `data-grammar-pane-host`, `data-grammar-tabs-host`)
+  and own their host rules in their own CSS sections without look props or cross-component
   descendant rules; `Section` filter rows provide `SectionFilterContext` (so `Select` owns its single-line trigger
   wrapping); and row-more hosts stamp `data-grammar-row-more-host` (so `RowMore` owns its hover/focus reveal without
   cross-component CSS overrides).
@@ -244,7 +244,7 @@ from all three is asked, not invented.
 | Brand kit & example slots | Approved lockup and typography specimens use `SpecimenCard` (`kind="artwork"` with `artworkInk="dark" \| "light" \| "accent"` so the card chooses a high-contrast surface, or `kind="type"` with `glyph`, `sample`, `marks`); palette swatches painted from design tokens use `ColorSwatch` with `token="--*"` and optional `copiedLabel`; unfilled customer marks or story-card formats use `PlaceholderSlot` (`kind="mark"` or `kind="card"` with an explicit example `Badge`). |
 | Numbered step sequence or repeating cycle | `StepSequence` (`relation="ordered"`, `"chained"` with connectors and per-stage `facts`, or `"cycle"` with `cycleNote` and optional `focalStepId`), composing `IconTile` (`step` arm) via `StepHostContext` on the existing place ramp (`item` 20, `row` 40, `head` 48); a standalone numbered anchor uses `IconTile step` directly |
 | Opening or closing hero | `Hero` (`composite`, `NoChildren`) with typed `title`, optional `breadcrumbs`, `eyebrow`, `description`, `primaryAction`/`secondaryAction`, `note`, `supporting`, and `media`; when `media` is omitted, `Hero` centres automatically with no `align` prop; when `media` is present, it splits copy beside media on wide viewports |
-| Grouped identities | `AvatarGroup` (`layout="row"` or `"grid"`, sizes `sm` 24 or `md` 40) provides `AvatarGroupContext` so each `Avatar` owns its own cluster ring, clip and danger outline without look props; `AvatarButton size="floating"` owns its launcher shadow on itself |
+| Grouped identities | `AvatarGroup` (`layout="row"` or `"grid"`, sizes `sm` 24 or `md` 40) provides `AvatarGroupContext` so each `Avatar` owns its own cluster ring, clip and danger outline without look props |
 | Brand theme and custom tones | `BrandTheme` (`accent`, `scope`, `mode`, `children` — runtime tenant accent only); build-time public tokens live in `fe/apps/<app>/src/app/theme.css` per [theme-contract.md](theme-contract.md) (`GRAMMAR_THEME_CONTRACT`); `ToneSlot` takes strict `var(--token)` refs only; custom tones pass WCAG AA 4.5:1 (`checkToneContrast`); `Meter` uses brand `--accent` for measure fills while notices use meaning tones (`info`, `success`, `warning`, `danger`) |
 
 A grammar file lists only the shapes it composes differently.
