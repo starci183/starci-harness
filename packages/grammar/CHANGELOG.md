@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Merged `FencedCodeBlock` into `CodeBlock` (`M14`): `CodeBlock` now auto-hides the language badge for single-line commands without `path`, routes all `Markdown`, `ext/markdown/react`, `ext/chat`, and `ext/graph` (`MermaidDiagram`) fenced code blocks through `CodeBlock`, and removes the duplicate `FencedCodeBlock` export with zero interim aliases.
+- Consolidated plain GFM `source` rendering onto core `<Markdown source={...} />` (`Q13=B`): removed the duplicate `source` prop from `@starci/grammar/core/ext/markdown/react` so the markdown ext renders pre-parsed/directive `tree: MarkdownTree` documents exclusively.
+
 ## 0.64.100 - 2026-12-18
 
 - Removed `EntitySummaryCard` (0 app call sites; `Q09=B`): compose entity summaries from `SurfaceCard wholeAction`, `AgentName`, `InlineStatus`, `Section kind="figures"`, and `AvatarGroup` (`hasMemberList={false}`).
@@ -30,10 +35,6 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.98 - 2026-12-18
 
 - Converged `@starci/grammar/core/ext/graph` diagram chips, legend tones, and agent avatars onto core `IconTile`, `StatusDotMark`, and `Avatar` (`A14-01`).
-## 0.65.0 - 2026-12-18
-
-- Merged `FencedCodeBlock` into `CodeBlock` (`M14`): `CodeBlock` now auto-hides the language badge for single-line commands without `path`, routes all `Markdown`, `ext/markdown/react`, `ext/chat`, and `ext/graph` (`MermaidDiagram`) fenced code blocks through `CodeBlock`, and removes the duplicate `FencedCodeBlock` export with zero interim aliases.
-- Consolidated plain GFM `source` rendering onto core `<Markdown source={...} />` (`Q13=B`): removed the duplicate `source` prop from `@starci/grammar/core/ext/markdown/react` so the markdown ext renders pre-parsed/directive `tree: MarkdownTree` documents exclusively.
 
 ## 0.64.97 - 2026-12-18
 
