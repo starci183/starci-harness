@@ -1,7 +1,27 @@
-import { readdirSync, readFileSync, statSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
+import { registerHooks } from "node:module"
 import { dirname, join, relative, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { loadHeroUiReferences } from "./vendor-heroui.mts"
+
+registerHooks({
+    resolve(specifier, context, nextResolve) {
+        try {
+            return nextResolve(specifier, context)
+        } catch (error) {
+            if (specifier.endsWith(".mjs") && (context.parentURL?.includes("/packages/hfs/") || context.parentURL?.includes("/packages/grammar/scripts/"))) {
+                const mtsUrl = new URL(specifier.replace(/\.mjs$/u, ".mts"), context.parentURL)
+                if (existsSync(fileURLToPath(mtsUrl))) return nextResolve(mtsUrl.href, context)
+            }
+            throw error
+        }
+    },
+})
+
+const resolveRuntimeModule = (mjsPath: string): string => {
+    if (existsSync(mjsPath)) return pathToFileURL(mjsPath).href
+    return pathToFileURL(mjsPath.replace(/\.mjs$/u, ".mts")).href
+}
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const repoRoot = resolve(packageRoot, "../..")
@@ -24,10 +44,10 @@ const walk = (dir: string, predicate: (name: string) => boolean): string[] =>
 
 const toRel = (full: string): string => relative(srcRoot, full).replaceAll("\\", "/")
 
-const { parseYaml } = (await import(pathToFileURL(join(repoRoot, "packages/hfs/runtime/engine/yaml.mjs")).href)) as {
+const { parseYaml } = (await import(resolveRuntimeModule(join(repoRoot, "packages/hfs/runtime/engine/yaml.mjs")))) as {
     readonly parseYaml: (text: string) => unknown
 }
-const { parityFindings } = (await import(pathToFileURL(join(repoRoot, "packages/hfs/runtime/scripts/lib/grammar-vendor-parity.mjs")).href)) as {
+const { parityFindings } = (await import(resolveRuntimeModule(join(repoRoot, "packages/hfs/runtime/scripts/lib/grammar-vendor-parity.mjs")))) as {
     readonly parityFindings: (input: {
         references: Record<string, unknown>
         manifest: unknown

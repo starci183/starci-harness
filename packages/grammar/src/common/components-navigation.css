@@ -2700,9 +2700,6 @@
         background: var(--surface) !important;
         color: var(--foreground) !important;
     }
-    .starci-core-top-bar-subnavigation .tabs__list-container {
-        border-bottom-width: 0 !important;
-    }
     .starci-core-top-bar-brand {
         white-space: nowrap !important;
     }

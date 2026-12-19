@@ -108,7 +108,7 @@
     "check:page-document": "node scripts/check-page-document.mts",
     "check:landing-apis": "node scripts/check-landing-apis.mts",
     "check:parity": "node scripts/check-parity.mts",
-    "test": "npm run typecheck && npm run check:loading && npm run check:client && npm run check:tones && npm run check:type && npm run check:hooks && npm run check:brand-contract && npm run check:libraries && npm run lint && npm run build && npm run check:page-document && npm run check:landing-apis",
+    "test": "npm run typecheck && npm run check:loading && npm run check:client && npm run check:tones && npm run check:type && npm run check:hooks && npm run check:brand-contract && npm run check:libraries && npm run lint && npm run build && npm run check:page-document && npm run check:landing-apis && npm run check:parity",
     "pack:check": "npm run build && npm pack --dry-run",
     "prepack": "npm run typecheck && npm run build",
     "storybook": "storybook dev -p 6006",
