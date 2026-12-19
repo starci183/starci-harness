@@ -16,6 +16,8 @@ Versioned history starts at beta; earlier history is in git.
 - Removed `Quote` `variant?: "block" | "line"` look prop and `data-grammar-quote-variant="line"` CSS (`M13`); `Quote` is strictly a pull quote and replied-to chat messages use `ReplyStrip`.
 - Removed the `emphasis?: "accent"` look prop from `SurfaceCard` (Law 2, `M19`); `SurfaceCard` now reads `FeaturedSurfaceContext` (`<FeaturedSurface>` / `Grid kind="featured"`) and stamps `data-grammar-surface-featured="true"` in its own CSS section.
 - Removed the `groundTone` look prop (`SurfaceCardGroundTone`, `TileGroundTone`) from `SurfaceCard` (`#20.1`): `kind="spotlight"` owns its soft ground automatically in CSS, and `kind="tile"` derives its soft status ground from the existing `tone` fact prop.
+- **BREAKING:** Removed the 7 `BrandTheme` surface props (`sectionDividers`, `scheduleToday`, `fieldRingTone`, `fieldRingWeight`, `controlPlate`, `quoteSurface`, `quoteEdge`), `BrandSurfaceOptions`, their 7 option types, and `brandSurfaceVariables`; `BrandTheme` now accepts only `accent`, `scope`, `mode`, and `children` (`M20` / `#25`).
+- Exported Grammar's public theme token contract (`GRAMMAR_THEME_CONTRACT`, `GRAMMAR_THEME_CONTRACT_NAMES`, `isGrammarThemeContractToken`, `GrammarThemeToken`, `GrammarThemeTokenKind`) from `@starci/grammar/common`, documented the two-place override rule in `contexts/grammars/theme-contract.md`, and added `check:brand-contract` (`M20` / `#26`).
 
 ## 0.64.98 - 2026-12-18
 

@@ -18,21 +18,20 @@ export { assertToneDeclared, checkToneContrast, customToneProps, isCustomTone, M
 // The tones an app adds (tone-registry.ts): an app merges into it from here, `declare module "@starci/grammar/common" { interface GrammarToneRegistry { info: true } }`.
 export type { GrammarToneRegistry } from "./tone-registry.js"
 
-// The brand accent (0.64.56) and typed brand surface hooks (A12): one tenant pick in, every accent token out, light and dark (brand.ts, BrandTheme.tsx, brand.css).
+// The brand accent (0.64.56): one tenant pick in, every accent token out, light and dark (brand.ts, BrandTheme.tsx, brand.css).
 export {
     BrandTheme,
-    brandSurfaceVariables,
-    type BrandControlPlate,
-    type BrandFieldRingTone,
-    type BrandFieldRingWeight,
-    type BrandQuoteEdge,
-    type BrandQuoteSurface,
-    type BrandScheduleToday,
-    type BrandSectionDividers,
-    type BrandSurfaceOptions,
     type BrandThemeProps,
     type BrandThemeScope,
 } from "./BrandTheme.js"
+// Public theme token contract for app `theme.css` overrides (M20).
+export {
+    GRAMMAR_THEME_CONTRACT,
+    GRAMMAR_THEME_CONTRACT_NAMES,
+    isGrammarThemeContractToken,
+    type GrammarThemeToken,
+    type GrammarThemeTokenKind,
+} from "./themeContract.js"
 export {
     BRAND_LINE_CONTRAST,
     BRAND_TEXT_CONTRAST,
