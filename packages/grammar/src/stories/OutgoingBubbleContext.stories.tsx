@@ -43,7 +43,6 @@ export const IncomingVsOutgoingChildren: Story = {
                 onPress={noop}
               />
               <G.Quote
-                variant="line"
                 source="Ghi chú"
                 text="Khách ưu tiên khung giờ sáng thứ Bảy."
               />
@@ -72,11 +71,6 @@ export const IncomingVsOutgoingChildren: Story = {
                 source="Chính sách"
                 text="Nhắc hẹn trước 2 tiếng qua tin nhắn và gọi xác nhận nếu chưa phản hồi."
                 byline="Quy trình lễ tân, 09:40"
-              />
-              <G.Quote
-                variant="line"
-                source="Trả lời Lan"
-                text="Giữ phòng 204 cho khách VIP."
               />
               <G.Cluster gap="inline" align="center">
                 <G.Badge tone="success">@Minh</G.Badge>
