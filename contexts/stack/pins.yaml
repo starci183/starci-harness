@@ -26,7 +26,7 @@ pins:
   '@starci/next-i18n': {version: 0.1.3, group: starci, side: fe, install: registry, why: "the next-intl stack of a front end: defineI18n, the locale proxy, the navigation, the request config and the locale read of the [locale] layout; the app keeps its catalogs"}
   '@starci/eslint-canon-be': {version: 3.28.20, range: '~3.28.20', group: starci, side: be, install: registry, why: "the back-end ESLint canon"}
   '@starci/eslint-canon-fe': {version: 9.22.18, range: '~9.22.18', group: starci, side: fe, install: registry, why: "the universal front-end ESLint canon"}
-  '@starci/eslint-grammar-common': {version: 0.64.8, range: '~0.64.8', group: starci, side: fe, install: registry, why: "the Common layer's lint: every Grammar API check, the Fragment law included, which every grammar's lint package extends; versioned with the grammar"}
+  '@starci/eslint-grammar-common': {version: 0.64.9, range: '~0.64.9', group: starci, side: fe, install: registry, why: "the Common layer's lint: every Grammar API check, the Fragment law included, which every grammar's lint package extends; versioned with the grammar"}
   '@starci/eslint-grammar-core': {version: 0.64.15, range: '~0.64.15', group: starci, side: fe, install: registry, why: "the core grammar's lint factory: Common's checks with the core family selected; versioned with the grammar"}
   '@starci/eslint-grammar-offset-pop': {version: 0.64.5, range: '~0.64.5', group: starci, side: fe, install: registry, why: "the offset-pop grammar's lint factory; versioned with the grammar"}
   '@starci/stylelint-canon': {version: 2.10.2, group: starci, side: fe, install: registry, why: "the front-end stylelint canon"}
@@ -35,7 +35,7 @@ pins:
   '@starci/jest-preset': {version: 2.12.8, group: starci, side: be, install: registry, why: "the back-end Jest preset; pairs exactly with @starci/test-world"}
   '@starci/test-world': {version: 2.2.5, group: starci, side: be, install: registry, why: "the back-end e2e world; pairs exactly with @starci/jest-preset"}
   '@starci/ai-router': {version: 0.10.4, group: starci, side: be, install: registry, why: "the AI pool router module of a back end; jest-preset compiles it as ESM"}
-  '@starci/hfs': {version: 6.18.33, group: starci, side: both, install: registry, why: "the app implementation starci-harness runs for starci app"}
+  '@starci/hfs': {version: 6.18.34, group: starci, side: both, install: registry, why: "the app implementation starci-harness runs for starci app"}
   '@langchain/core': {version: 1.3.5, group: framework, side: be, why: "the LangChain core of the one AI integration (contexts/code/be/ai.md)"}
   '@langchain/openai': {version: 1.8.2, group: framework, side: be, why: "ChatOpenAI and OpenAIEmbeddings of the one AI integration, pointed at the ai-router gateway"}
   openai: {version: 7.62.0, group: framework, side: be, why: "the official OpenAI SDK of the bring-your-own-key streaming integration integrations/ai-byok, a workspace's own key only (BE-AI-1)"}

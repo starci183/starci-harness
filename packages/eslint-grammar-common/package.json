@@ -1,6 +1,6 @@
 {
   "name": "@starci/eslint-grammar-common",
-  "version": "0.64.8",
+  "version": "0.64.9",
   "description": "ESLint rules for the Common layer of the Grammar: every renderer, prop and anatomy, the spacing rhythm, the size ladder, the presentation states and the Fragment law, shared by every grammar. It is the base of the Grammar lint and the canon: the shared source readers and the Fragment region detection live here, and it depends on neither lint canon.",
   "keywords": [
     "eslint",
