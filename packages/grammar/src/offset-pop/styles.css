@@ -308,7 +308,7 @@
         letter-spacing: var(--grammar-tracking-snug) !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-row]{
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-row]:not([data-grammar-board-card]){
         background: transparent !important;
     }
 
