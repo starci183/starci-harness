@@ -1,4 +1,4 @@
-import { Badge, Divider, DisclosureList, Heading, Link, Section, Text } from "@starci/grammar/core"
+import { Accordion, Badge, Divider, Heading, Link, Section, Text } from "@starci/grammar/core"
 import type { ReactElement } from "react"
 import { FIELDS, introClauses } from "../explain.ts"
 import type { Region } from "../explain.ts"
@@ -128,14 +128,15 @@ export function ExplainPanel({ screen, labels, devUrl }: ExplainProps): ReactEle
             ))}
             {screen.doc !== null || rest.length === 0 ? null : (
                 <Section title={labels.regions}>
-                    <DisclosureList
+                    <Accordion
                         label={labels.regions}
+                        allowsMultipleExpanded
+                        headingLevel={3}
                         items={rest.map((region) => ({
                             id: region.name,
                             title: cap(region.name),
-                            headingLevel: 3 as const,
                             ...(region.problems.length === 0 ? {} : { summary: fill(labels.problems, { n: region.problems.length }) }),
-                            body: <Rows region={region} labels={labels} />,
+                            content: <Rows region={region} labels={labels} />,
                         }))}
                     />
                 </Section>

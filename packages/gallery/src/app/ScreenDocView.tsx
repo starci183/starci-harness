@@ -1,4 +1,4 @@
-import { Alert, Badge, DisclosureList, Section, Text } from "@starci/grammar/core"
+import { Accordion, Alert, Badge, Section, Text } from "@starci/grammar/core"
 import type { ReactElement, ReactNode } from "react"
 import { UNCLEAR_VALUE } from "../explain.ts"
 import { fill } from "../labels.ts"
@@ -180,14 +180,15 @@ export function ScreenDocView({ doc, screen, labels }: { readonly doc: ScreenDoc
             {doc.sections.length === 0 ? <Badge tone="danger">{labels.noRegions}</Badge> : null}
             {doc.sections.length === 0 ? null : (
                 <Section title={labels.regions}>
-                    <DisclosureList
+                    <Accordion
                         label={labels.regions}
+                        allowsMultipleExpanded
+                        headingLevel={3}
                         items={doc.sections.map((section) => ({
                             id: section.id || section.title,
                             title: cap(section.title),
-                            headingLevel: 3 as const,
                             ...(whyProblem(section) !== null ? { summary: fill(labels.problems, { n: 1 }) } : section.needsApi.length > 0 ? { summary: labels.needsApi } : {}),
-                            body: <SectionRows section={section} labels={labels} />,
+                            content: <SectionRows section={section} labels={labels} />,
                         }))}
                     />
                 </Section>
