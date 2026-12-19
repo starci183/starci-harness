@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.65.0 - 2026-12-18
+## 0.64.101 - 2026-12-18
 
 - Absorbed `AddChip` into `TagGroup` (`onAdd`, `addLabel`, `isAddDisabled`, `isAddPending`) and deleted the standalone `AddChip` leaf, its exports, and `.starci-core-add-chip` CSS (Q02=B).
 - Merged `FencedCodeBlock` into `CodeBlock` (`M14`): `CodeBlock` now auto-hides the language badge for single-line commands without `path`, routes all `Markdown`, `ext/markdown/react`, `ext/chat`, and `ext/graph` (`MermaidDiagram`) fenced code blocks through `CodeBlock`, and removes the duplicate `FencedCodeBlock` export with zero interim aliases.
