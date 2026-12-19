@@ -123,14 +123,15 @@ void test("two filled primaries in one Section fail, naming the region and the f
     assert.match(law.law, /the fix keeps one primary Button and sets the others to border/)
 })
 
-// DNA-COMMON-ICON-TILE-ROUND, read from the real contract: the round role is a share of the box (50%), so a tile is judged by the px its own box gives,
-// whatever the node around it measures; a square tile still fails.
-const tileLaw = ((): string => {
-    const lines = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "contexts", "grammars", "contract.yaml"), "utf8").split("\n")
-    const start = lines.findIndex((line) => line.trim() === "- id: DNA-COMMON-ICON-TILE-ROUND")
-    const end = lines.findIndex((line, index) => index > start && line.trim().startsWith("- id: "))
-    return lines.slice(start, end).join("\n")
-})()
+// A round-role radius law as a fixture (the shipped ICON-TILE-ROUND law is retired to its self-story): the round role is a share of the box (50%), so a tile is
+// judged by the px its own box gives, whatever the node around it measures; a square tile still fails.
+const tileLaw = [
+    "    - id: DNA-COMMON-ICON-TILE-ROUND",
+    "      role: avatar",
+    "      law: Every IconTile is round, identity tiles and status marks alike.",
+    "      measure: { kind: style, select: '.starci-core-icon-tile', metric: radius, op: \"=\", value: { token: --grammar-radius-round } }",
+    "      owner: fixture",
+].join("\n")
 
 const TILE_CONTRACT = ["schema: starci/grammar-contract", "grammars: [core]", "mustKeep:", "  shape: {}", "  common:", tileLaw, "  core: []", ""].join("\n")
 
