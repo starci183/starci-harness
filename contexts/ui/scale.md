@@ -21,7 +21,7 @@ lệch hàng; button cũng thế, k có button nhỏ hơn"). **Every control has
 card, a drawer, a pane head, a list or table row, a phone; on the same row as other controls or alone. It covers Input, SearchField,
 Select in every appearance (`field`, `pill`, `compact`: a look, never a smaller height), ComboBox, NumberField, DateField and TimeField
 and their pickers, CopyField, Button (primary, border, danger), IconButton, AddChip, the row "..." (`RowMore`), the RowExpander and
-AvatarButton press targets, the Accordion, Disclosure (quiet included) and DisclosureList trigger rows, the toolbar's level-2 tab row,
+interactive Avatar press targets, the Accordion, Disclosure (quiet included) and DisclosureList trigger rows, the toolbar's level-2 tab row,
 list options and every other pressable control.
 
 - **There is no smaller step.** `size="sm"` on a Button, IconButton or field is deprecated and renders as `md`; `RowMore size` and
@@ -29,7 +29,7 @@ list options and every other pressable control.
   literal `size="sm"` or `"xs"`, its fix drops the attribute; a counting rule at warn while the apps drop it, then blocking).
 - **Only `lg` differs**, and it is larger: 48px, the landing hero call to action, once per view.
 - **Not controls, so not bound:** status chips, count badges, the words of an underline tab (its hit row is still at least 40), inline
-  icons and avatars (an `sm` avatar is a 24 mark; as an `AvatarButton` its press target is still 40).
+  icons and avatars (an `sm` avatar is a 24 mark; with `onPress` its press target is still 40).
 - **A row that holds a control is at least 40 tall.** The nav item (`--grammar-nav-item-height`, a Sidebar entry, a FileTree row, a
   SidePanel list row) is 40 on every pointer and its "..." is 40 (`--grammar-nav-item-action`); a Section or card head
   (`--grammar-section-head-size`) is 40; the toolbar row (search, tabs, dropdowns, commands) is one 40 line; a pane head is the touch
@@ -102,7 +102,7 @@ calendar days and the stepper and clear glyphs of fields. Proof: A11Y-4, TASTE-1
 | Tabs | none: the bar is `md` | `md` | a tab bar aligns with the controls beside it; region tabs' pill track and page tabs' bar both land on `md`; every label is one size, 14, in every layer |
 | Switch, Checkbox, Radio | the row (label included) is the target | `md` row | the glyph is small, the labelled row is what is pressed |
 | ListBox and Menu rows | `sm`, `md`, `lg` leading slot | `md` | the step sizes the row's leading identity (glyph, avatar); the row height is that slot plus the vendor row inset, so the leading mark and the row stay aligned |
-| Avatar, AvatarButton, AvatarGroup | `sm` 24, `md` 40 | `md` | two round-mark sizes, no 32: `md` 40 is the common size and the bar's control height, so an avatar in a bar matches the controls beside it; `sm` 24 is the icon size, inline beside text, in a cell or a chip |
+| Avatar, AvatarGroup | `sm` 24, `md` 40 | `md` | two round-mark sizes, no 32: `md` 40 is the common size and the bar's control height, so an avatar in a bar matches the controls beside it; `sm` 24 is the icon size, inline beside text, in a cell or a chip |
 | IconTile | `row` 40, `head` 48 | `row` | the row tile (40, round, glyph 20) leads a list row; the head tile (48, round, glyph 24) stands beside a page title or in an empty state; a status mark is the round 40 |
 | Badge, display Chip, StatusDot | below the ramp; a Badge takes the Chip's `sm`, a StatusDot's hit area follows `sm`, `md`, `lg` | StatusDot `md` | labels, not targets: sized to the text line they annotate, never pressed |
 | Spinner, glyphs | the glyph scale | by host | a glyph follows its host control's step |

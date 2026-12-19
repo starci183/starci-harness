@@ -12,7 +12,6 @@ import { CodeBlock } from "../core/frame/CodeBlock/index.js"
 import { Sidenotes, SidenoteTerm } from "../core/frame/Sidenotes/index.js"
 import { GradedChoice } from "../core/composite/GradedChoice/index.js"
 import { TableOfContents } from "../core/composite/TableOfContents/index.js"
-import { AvatarButton } from "../core/leaf/AvatarButton/index.js"
 import { AvatarGroup } from "../core/composite/AvatarGroup/index.js"
 import { IdentityLockup } from "../core/composite/IdentityLockup/index.js"
 import { DescriptionList } from "../core/composite/DescriptionList/index.js"
@@ -43,7 +42,6 @@ export { GradedChoice, type GradedChoiceLabels, type GradedChoiceLocalProps, typ
 export { TableOfContents, type TableOfContentsGroup, type TableOfContentsItem, type TableOfContentsProps } from "../core/composite/TableOfContents/index.js"
 export { ListBox, type ListBoxItem, type ListBoxSection, type ListBoxProps, type ListBoxSize } from "../core/branch/ListBox/index.js"
 export type { ItemDescriptionLines } from "../core/collectionItem.js"
-export { AvatarButton, type AvatarButtonProps, type AvatarButtonSize, type AvatarButtonStatus } from "../core/leaf/AvatarButton/index.js"
 export { IdentityLockup, type IdentityLockupProps } from "../core/composite/IdentityLockup/index.js"
 export { PlainPressable, type PlainPressableProps, type PlainPressableShape } from "../core/PlainPressable.js"
 export { RowExpander, type RowExpanderProps } from "../core/RowExpander.js"
@@ -57,7 +55,7 @@ export { TagGroup, type TagGroupItem, type TagGroupProps } from "../core/composi
 export { Timeline, type TimelineItem, type TimelineProps } from "../core/composite/Timeline/index.js"
 export { Footer, type FooterBrandPlacement, type FooterColumns, type FooterLink, type FooterLinkGroup, type FooterLinkTone, type FooterProps } from "../core/composite/Footer/index.js"
 export { TopBar, useTopBarOverflowEntries, type TopBarActionItem, type TopBarCustomButton, type TopBarFit, type TopBarMenu, type TopBarNavigationItem, type TopBarProps, type TopBarSearch } from "../core/composite/TopBar/index.js"
-export { Avatar, avatarInitials, CHANNEL_LOGOS, type AvatarChannel, type AvatarKind, type AvatarMark, type AvatarTone, type AvatarProps, type AvatarShape, type AvatarSize, type AvatarGroupSize } from "../core/leaf/Avatar/index.js"
+export { Avatar, avatarInitials, CHANNEL_LOGOS, type AvatarChannel, type AvatarKind, type AvatarMark, type AvatarStatus, type AvatarTone, type AvatarProps, type AvatarShape, type AvatarSize, type AvatarGroupSize } from "../core/leaf/Avatar/index.js"
 export { Image, renditionSrcSet, type AssetSlotProps, type ImageFacts, type ImageLoadState, type ImageMeasure, type ImageProps, type ImageRatio, type ImageRendition, type ImageZoom, type MediaSourceRef } from "../core/leaf/Image/index.js"
 export { Illustration, type IllustrationCompact, type IllustrationProps, type IllustrationRatio } from "../core/leaf/Illustration/index.js"
 export { StaticsProvider, isStaticsKey, staticsUrl } from "../core/staticsScope.js"
@@ -68,6 +66,6 @@ export { Video, formatVideoTime, pickVideoSource, playbackOf, type VideoChapter,
 
 /** Every navigation-group renderer, spread into `COMMON_GRAMMAR_COMPONENTS`. */
 export const COMMON_NAVIGATION_COMPONENTS = Object.freeze({
-    Accordion, Avatar, AvatarButton, AvatarGroup, Calendar, CodeBlock, ColorSwatch, DataTable, DescriptionList, GradedChoice, Sidenotes, SidenoteTerm, TableOfContents,
+    Accordion, Avatar, AvatarGroup, Calendar, CodeBlock, ColorSwatch, DataTable, DescriptionList, GradedChoice, Sidenotes, SidenoteTerm, TableOfContents,
     GeoMap, Disclosure, Expandable, DragItem, Footer, IdentityLockup, Illustration, Image, Link, ListBox, Pagination, Rating, Stepper, TagGroup, Timeline, TopBar, Video,
 } as const)

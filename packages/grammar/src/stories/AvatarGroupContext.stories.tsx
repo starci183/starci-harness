@@ -52,12 +52,13 @@ export const GroupContextLightAndDark: Story = {
                   <G.AvatarGroup label="Assigned reviewers" layout="row" size="md" items={members} overflowLabel={overflowLabel} />
                   <G.AvatarGroup label="Compact reviewers" layout="row" size="sm" items={members} overflowLabel={overflowLabel} />
                 </State>
-                <State label={`${theme}: floating AvatarButton owns its launcher shadow`} direction="row">
-                  <G.AvatarButton
+                <State label={`${theme}: interactive Avatar with status dot (Q06=B)`} direction="row">
+                  <G.Avatar
                     name="Support assistant"
                     kind="agent"
-                    size="floating"
+                    size="lg"
                     status={{ tone: 'success', label: 'Online' }}
+                    onPress={() => undefined}
                   />
                 </State>
               </G.Stack>

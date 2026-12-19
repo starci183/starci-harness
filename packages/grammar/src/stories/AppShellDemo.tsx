@@ -69,7 +69,7 @@ export const AppShellDemo = ({ initialCollapsed, initialDrawerOpen = false, init
         <div className="app-shell-story-actions">
           <div className="app-shell-story-desktop-controls">{languageControl}{themeControl}</div>
           <G.Popover title="Notifications" trigger={<G.IconButton source={BellGlyph} label="Notifications" badge={3} badgeLabel="3 unread notifications" />}><G.Text>Three conversations need your attention.</G.Text></G.Popover>
-          <G.DropdownMenu placement="bottom end" trigger={<G.AvatarButton name="Alex Morgan" seed={userId} size="md" />} entries={[workspaceSection, { kind: 'section', id: 'account', label: 'Account', items: [{ id: 'profile', label: 'Alex Morgan', description: 'alex@example.com · Owner', iconSource: UserGlyph }] }, { id: 'sign-out', label: 'Sign out', iconSource: UserGlyph, tone: 'danger' }]} />
+          <G.DropdownMenu placement="bottom end" trigger={<G.Avatar name="Alex Morgan" seed={userId} size="md" onPress={() => undefined} />} entries={[workspaceSection, { kind: 'section', id: 'account', label: 'Account', items: [{ id: 'profile', label: 'Alex Morgan', description: 'alex@example.com · Owner', iconSource: UserGlyph }] }, { id: 'sign-out', label: 'Sign out', iconSource: UserGlyph, tone: 'danger' }]} />
         </div>
       </div>}
       navigation={<G.Sidebar label="Workspace" groups={groups} selectedKey={selected} isCollapsed={collapsed} onCollapsedChange={changeCollapsed} collapseLabel="Collapse sidebar" expandLabel="Expand sidebar" toggleSource={MenuGlyph} onAction={setSelected} />}

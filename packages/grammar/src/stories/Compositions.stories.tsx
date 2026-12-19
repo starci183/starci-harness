@@ -320,7 +320,7 @@ const FixedShellDemo = ({ defaultOpen = false }: { readonly defaultOpen?: boolea
             <>
               <G.Switch label="Dark mode" isLabelHidden size="control" thumbIcon={SettingsGlyph} selectedThumbIcon={UserGlyph} />
               <G.IconButton source={BellGlyph} label="Notifications" onPress={noop} />
-              <G.AvatarButton name="Alex Morgan" size="md" />
+              <G.Avatar name="Alex Morgan" size="md" onPress={() => undefined} />
             </>
           }
         />

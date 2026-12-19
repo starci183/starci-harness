@@ -537,7 +537,7 @@ provider or a channel); an agent's avatar is initials only with an accessible na
 follows the NAME (`AgentName`, `isAgent` on the name slots); avatars in a row or from a list are one `AvatarGroup` of people and marks
 at one size, with `max - 1` items then a "+N" tile (lint `avatar-row-uses-group`). The provider connections something uses are an `AvatarGroup` of `kind: "logo"` items (a
 brand logo on a white surface in both themes, fitted inside, a hairline edge), and a lone logo an `Avatar kind="logo"` of the same
-`size`; logos are sized by `size` alone. `AvatarGroup` publishes `AvatarGroupContext` so each `Avatar` inside a `row` or `grid` cluster stamps `data-grammar-in-avatar-group` and owns its own ring, clip and danger outline in `Avatar`'s own CSS section (no `ring`, `stacked` or `xs` props). The exported `PlainPressable` lets an app wrap its own content as a menu trigger.
+`size`; logos are sized by `size` alone. `AvatarGroup` publishes `AvatarGroupContext` so each `Avatar` inside a `row` or `grid` cluster stamps `data-grammar-in-avatar-group` and owns its own ring, clip and danger outline in `Avatar`'s own CSS section (no `ring`, `stacked` or `xs` props). Passing `onPress` (with optional `isDisabled` and `status`) turns `Avatar` into a circle `PlainPressable` (`size="control"`, 40px touch target, named once) with an optional top-end status dot. The exported `PlainPressable` lets an app wrap its own content as a menu trigger.
 
 ### Mascot
 

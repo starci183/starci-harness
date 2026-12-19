@@ -6274,7 +6274,7 @@
      * cũng thế, k có button nhỏ hơn"; law DNA-COMMON-ONE-CONTROL-SIZE, lint `starci-grammar/one-control-size`). Every control is the field height,
      * 40 (`--starci-core-field-min-height` = `--starci-core-control-min-size`), wherever it stands: a page head, a toolbar, a form, a card, a drawer,
      * a pane head, a row, a phone. Button and IconButton map the deprecated `sm` onto `md`; a field's `size="sm"` and Select `appearance="compact"`
-     * draw the 40 field; the toolbar tabs, the nav item and its "...", the RowExpander and AvatarButton press targets, the quiet Disclosure and every
+     * draw the 40 field; the toolbar tabs, the nav item and its "...", the RowExpander and interactive Avatar press targets, the quiet Disclosure and every
      * trigger row are 40. Only `lg` (48, the landing hero) is another step, and it is larger. The vendor's own icon-only buttons Grammar draws inside a
      * part (a chat message's rail, a map's zoom) take the same box here. Not controls, so not bound: a status chip, a count badge, an underline tab's
      * words, an inline icon, an avatar.

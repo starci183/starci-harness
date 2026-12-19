@@ -56,7 +56,7 @@ export const TopBarStartInsetAndSearch: Story = {
             wide: <G.Button variant="border" endContent={<G.Kbd keys={['Ctrl', 'K']} />} onPress={noop}>Tìm kiếm</G.Button>,
             compact: <G.IconButton label="Tìm kiếm" source={SearchGlyph} onPress={noop} />,
           }}
-          actions={<G.AvatarButton name="Mai Phương" size="md" />}
+          actions={<G.Avatar name="Mai Phương" size="md" onPress={() => undefined} />}
         />
       }
       navigation={<G.Sidebar label="Không gian" groups={SIDEBAR} selectedKey="home" onAction={noop} />}

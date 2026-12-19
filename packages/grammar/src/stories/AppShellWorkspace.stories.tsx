@@ -34,7 +34,7 @@ const Shell = ({ scope, grid }: { readonly scope: ReturnType<typeof familyScope>
         brand={<G.IdentityLockup title="Studio" subtitle="Owner" />}
         actions={<>
           <G.IconButton source={BellGlyph} label="Notifications" onPress={noop} />
-          <G.AvatarButton name="Alex Morgan" size="md" />
+          <G.Avatar name="Alex Morgan" size="md" onPress={() => undefined} />
         </>}
       />}
       navigation={<G.Sidebar label="Workspace" groups={groups} selectedKey="conversations" />}
@@ -159,7 +159,7 @@ const ChatTabShell = ({ scope }: { readonly scope: ReturnType<typeof familyScope
   <G.GrammarRoot {...scope}>
     <G.WorkspaceShell
       viewport="fixed"
-      header={<G.TopBar position="static" brand={<G.IdentityLockup title="Studio" subtitle="Owner" />} actions={<G.AvatarButton name="Alex Morgan" size="md" />} />}
+      header={<G.TopBar position="static" brand={<G.IdentityLockup title="Studio" subtitle="Owner" />} actions={<G.Avatar name="Alex Morgan" size="md" onPress={() => undefined} />} />}
       navigation={<G.Sidebar label="Workspace" groups={groups} selectedKey="conversations" />}
       navigationLabel="Workspace navigation"
       navigationTrack="intrinsic"

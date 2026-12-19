@@ -32,7 +32,7 @@ const ControlRow = () => {
             <G.Select label="Plan" isLabelHidden options={planOptions} defaultValue="starter" />
             <G.Tabs label="Filter" items={tabItems} selectedKey={tab} onSelect={setTab} panelId={(key) => `control-heights-${key}`} labelVisibility="always" />
             <G.Switch label="Dark mode" isLabelHidden size="control" thumbIcon={SettingsGlyph} selectedThumbIcon={StarGlyph} />
-            <G.AvatarButton name="Alex Morgan" size="md" />
+            <G.Avatar name="Alex Morgan" size="md" onPress={() => undefined} />
             <G.Button variant="primary" startContent={<SearchGlyph />}>Send</G.Button>
         </div>
     )

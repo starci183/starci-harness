@@ -4,20 +4,20 @@ import { BellGlyph, ChartGlyph, GroupGlyph, HomeGlyph, MenuGlyph, SearchGlyph, S
 
 /**
  * SHELL GAPS (0.46.0), each from NIVO's console shell canvas (`nivoos-lite` at `8759c8ab`, `.starcistacks/canvas/pages/01-shell-app.html`): a strong and a solid avatar plate and an
- * `AvatarButton` (`:20-24`, the account avatar), `IdentityLockup markTone="solid"` (`:9`, the brand mark), a `TopBar density="adaptive"` (`:71`, `:186`, `:216`: 56px at 1440, 52px at 390) and a quiet `Meter` reading (`:208`, "Credit thang nay").
+ * interactive `Avatar` (`:20-24`, the account avatar), `IdentityLockup markTone="solid"` (`:9`, the brand mark), a `TopBar density="adaptive"` (`:71`, `:186`, `:216`: 56px at 1440, 52px at 390) and a quiet `Meter` reading (`:208`, "Credit thang nay").
  */
 const meta: Meta = { title: 'Navigation/Shell gaps (0.46.0)', parameters: { layout: 'padded' } };
 export default meta;
 type Story = StoryObj;
 
-/** Four plates side by side: generated, accent soft, solid brand, neutral strong; the account `AvatarButton` carries `tone="strong"`. */
+/** Four plates side by side: generated, accent soft, solid brand, neutral strong; the account `Avatar` carries `tone="strong"`. */
 export const AvatarPlates: Story = {
   render: () => (
     <G.Cluster gap="inline">
       <G.Avatar name="Hoa Moc Spa" tone="accent" />
       <G.Avatar name="Hoa Moc Spa" tone="solid" />
       <G.Avatar name="Le Nguyen" tone="strong" />
-      <G.AvatarButton name="Le Nguyen" tone="strong" size="md" />
+      <G.Avatar name="Le Nguyen" tone="strong" size="md" onPress={() => undefined} />
       <G.IdentityLockup title="NIVO" subtitle="Owner" markTone="solid" size="control" />
     </G.Cluster>
   ),
@@ -32,7 +32,7 @@ const Bar = () => (
   <G.TopBar
     density="adaptive"
     brand={<G.IdentityLockup title="Hoa Moc Spa" markTone="solid" size="control" />}
-    actions={<G.Cluster gap="inline"><G.IconButton label="Search" source={SearchGlyph} /><G.IconButton label="Notifications" source={BellGlyph} badge={7} badgeLabel="7 unread" /><G.AvatarButton name="Le Nguyen" tone="strong" size="md" /></G.Cluster>}
+    actions={<G.Cluster gap="inline"><G.IconButton label="Search" source={SearchGlyph} /><G.IconButton label="Notifications" source={BellGlyph} badge={7} badgeLabel="7 unread" /><G.Avatar name="Le Nguyen" tone="strong" size="md" onPress={() => undefined} /></G.Cluster>}
   />
 );
 
