@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { useIsLoading, useRegionOwnsBusy } from "../../regionScope.js"
+import { BarFill, BarTrack } from "../../barTrack.js"
 import type { NoChildren } from "../../tier.js"
 import type { ProportionBarSize, ProportionBarTone } from "../ProportionBar/index.js"
 
@@ -98,24 +99,24 @@ export const SegmentBar = ({ label, series, rows, empty, isLoading: ownLoading, 
                     return (
                         <li key={row.id} className="starci-core-segment-row" style={style}>
                             <span className="starci-core-segment-label">{isLoading ? <Skeleton shape="text" /> : row.label}</span>
-                            <span className="starci-core-segment-track" aria-hidden="true">
+                            <BarTrack className="starci-core-segment-track" size={size}>
                                 <span className="starci-core-segment-fill">
                                     {series.map((one, index) => {
                                         const amount = isLoading ? 1 : amountOf(row, one.id)
                                         const share = isLoading ? 100 / series.length : sum === 0 ? 0 : (amount / sum) * 100
                                         const segment: SegmentStyle = { "--starci-core-segment-share": `${share}%` }
                                         return share === 0 ? null : (
-                                            <span
+                                            <BarFill
                                                 key={one.id}
                                                 className="starci-core-segment"
                                                 style={segment}
-                                                data-grammar-tone={toneOf(one, index, quiet)}
-                                                data-grammar-skeleton={isLoading ? "true" : undefined}
+                                                tone={toneOf(one, index, quiet)}
+                                                isSkeleton={isLoading}
                                             />
                                         )
                                     })}
                                 </span>
-                            </span>
+                            </BarTrack>
                             <span className="starci-core-segment-value">{isLoading ? <Skeleton shape="text" /> : row.valueLabel ?? String(sum)}</span>
                         </li>
                     )

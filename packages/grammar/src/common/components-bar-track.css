@@ -1,0 +1,109 @@
+/*
+ * Shared internal track-and-fill anatomy for every measure bar and chart (Progress, Meter, ProportionBar,
+ * SegmentBar, FunnelChart, IntervalChart).
+ *
+ * Every bar reads the single empty-track ramp token `--grammar-bar-track` (`ramps.css`), the single size ramp
+ * `--grammar-bar-{sm,md,lg}` / `--grammar-bar-radius-{sm,md,lg}`, and the component-private `--_bar-fill`
+ * (defaulting to `--accent` for measure fills per Decision 9; explicit meaning tones override it).
+ */
+@layer starci-grammar-common {
+    .starci-core-bar-track {
+        --_bar-fill: var(--accent);
+        display: block;
+        min-width: 0;
+        block-size: var(--grammar-bar-md);
+        overflow: hidden;
+        border-radius: var(--grammar-bar-radius-md);
+        background: var(--grammar-bar-track);
+    }
+
+    .starci-core-bar-track[data-grammar-bar-size="sm"] {
+        block-size: var(--grammar-bar-sm);
+        border-radius: var(--grammar-bar-radius-sm);
+    }
+
+    .starci-core-bar-track[data-grammar-bar-size="lg"] {
+        block-size: var(--grammar-bar-lg);
+        border-radius: var(--grammar-bar-radius-lg);
+    }
+
+    .starci-core-bar-track[data-grammar-bar-kind="range"] {
+        position: relative;
+        block-size: 1.75rem;
+        overflow: visible;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .starci-core-bar-fill {
+        --_bar-fill: var(--accent);
+        background: var(--_bar-fill);
+    }
+
+    .starci-core-bar-fill[data-grammar-bar-fill-kind="range"] {
+        --_bar-fill: var(--default);
+    }
+
+    .starci-core-bar-fill[data-grammar-tone="accent"] { --_bar-fill: var(--accent); }
+    .starci-core-bar-fill[data-grammar-tone="success"] { --_bar-fill: var(--success); }
+    .starci-core-bar-fill[data-grammar-tone="info"] { --_bar-fill: var(--info); }
+    .starci-core-bar-fill[data-grammar-tone="warning"] { --_bar-fill: var(--warning); }
+    .starci-core-bar-fill[data-grammar-tone="danger"] { --_bar-fill: var(--danger); }
+    .starci-core-bar-fill[data-grammar-tone="neutral"] { --_bar-fill: var(--muted); }
+    .starci-core-bar-fill[data-grammar-tone="foreground"] { --_bar-fill: var(--foreground); }
+    .starci-core-bar-fill[data-grammar-tone="ink"] { --_bar-fill: color-mix(in oklab, var(--foreground) 72%, var(--surface)); }
+    .starci-core-bar-fill[data-grammar-tone="muted"] { --_bar-fill: color-mix(in oklab, var(--foreground) 22%, var(--surface)); }
+    .starci-core-bar-fill[data-grammar-tone-custom="true"] { --_bar-fill: var(--grammar-tone); }
+
+    .starci-core-bar-fill[data-grammar-bar-fill-kind="range"][data-grammar-tone="accent"] { --_bar-fill: var(--accent-soft); }
+    .starci-core-bar-fill[data-grammar-bar-fill-kind="range"][data-grammar-tone="success"] { --_bar-fill: var(--success-soft); }
+    .starci-core-bar-fill[data-grammar-bar-fill-kind="range"][data-grammar-tone="info"] { --_bar-fill: var(--info-soft); }
+    .starci-core-bar-fill[data-grammar-bar-fill-kind="range"][data-grammar-tone="warning"] { --_bar-fill: var(--warning-soft); }
+    .starci-core-bar-fill[data-grammar-bar-fill-kind="range"][data-grammar-tone="danger"] { --_bar-fill: var(--danger-soft); }
+    .starci-core-bar-fill[data-grammar-bar-fill-kind="range"][data-grammar-tone="neutral"] { --_bar-fill: var(--default); }
+
+    .starci-core-bar-fill[data-grammar-skeleton="true"] {
+        --_bar-fill: var(--surface-secondary);
+    }
+
+    .starci-core-bar-segment {
+        display: block;
+        min-width: 0;
+        block-size: var(--grammar-bar-sm);
+        border-radius: var(--grammar-bar-radius-sm);
+        background: var(--grammar-bar-track);
+        transition: background-color var(--starci-core-motion-duration) var(--starci-core-motion-easing);
+    }
+
+    .starci-core-bar-segment[data-grammar-bar-segment="filled"] {
+        background: var(--_bar-fill, var(--accent));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .starci-core-bar-segment {
+            transition: none;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .starci-core-bar-track:not([data-grammar-bar-kind="range"]) {
+            border: 1px solid CanvasText;
+        }
+
+        .starci-core-bar-fill {
+            forced-color-adjust: none;
+            background: CanvasText;
+        }
+
+        .starci-core-bar-segment {
+            forced-color-adjust: none;
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+            background: Canvas;
+        }
+
+        .starci-core-bar-segment[data-grammar-bar-segment="filled"] {
+            background: CanvasText;
+        }
+    }
+}

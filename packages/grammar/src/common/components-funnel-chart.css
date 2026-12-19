@@ -61,15 +61,10 @@
 
     .starci-core-funnel-step[data-grammar-drop="largest"] { color: var(--danger); font-weight: var(--grammar-weight-medium); }
 
+    /* Track geometry, empty ground, tone fills and forced-colors are owned by `components-bar-track.css`. */
     .starci-core-funnel-track {
-        display: block;
         position: relative;
         inline-size: 100%;
-        min-width: 0;
-        block-size: var(--grammar-bar-md);
-        overflow: hidden;
-        border-radius: var(--grammar-bar-radius-md);
-        background: var(--grammar-bar-track);
     }
 
     .starci-core-funnel-bar {
@@ -77,20 +72,12 @@
         inline-size: var(--starci-core-funnel-share);
         block-size: 100%;
         border-radius: var(--grammar-bar-radius-md);
-        background: var(--accent);
     }
-
-    .starci-core-funnel-bar[data-grammar-skeleton="true"] { background: var(--surface-secondary); }
-    .starci-core-funnel-bar[data-grammar-tone="success"] { background: var(--success); }
-    .starci-core-funnel-bar[data-grammar-tone="info"] { background: var(--info); }
-    .starci-core-funnel-bar[data-grammar-tone="warning"] { background: var(--warning); }
-    .starci-core-funnel-bar[data-grammar-tone="danger"] { background: var(--danger); }
-    .starci-core-funnel-bar[data-grammar-tone="neutral"] { background: var(--muted); }
 
     .starci-core-funnel-body { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-row-gap); }
 
     /* The quiet colour mode: every fill the ink at a soft step; the one status colour left is the largest drop's words. */
-    .starci-core-funnel-chart[data-grammar-quiet="true"] .starci-core-funnel-bar:not([data-grammar-skeleton="true"]) { background: color-mix(in oklab, var(--foreground) 70%, var(--surface)); }
+    .starci-core-funnel-chart[data-grammar-quiet="true"] .starci-core-funnel-bar:not([data-grammar-skeleton="true"]) { --_bar-fill: color-mix(in oklab, var(--foreground) 70%, var(--surface)); }
 
     /* The side bucket: what left the funnel. In rows it is a text row of its own under the stages, over a hairline. */
     .starci-core-funnel-lost {
@@ -123,10 +110,5 @@
         .starci-core-funnel-chart[data-layout="steps"] .starci-core-funnel-count { display: block; color: var(--foreground); font-size: var(--grammar-text-lg); font-weight: var(--grammar-weight-medium); line-height: var(--grammar-leading-lg); }
         .starci-core-funnel-chart[data-layout="steps"] :is(.starci-core-funnel-step-mark, .starci-core-funnel-sep) { display: none; }
         .starci-core-funnel-chart[data-layout="steps"] .starci-core-funnel-lost { flex: 0 0 auto; flex-direction: column; max-inline-size: 14rem; padding-block-start: 0; padding-inline-start: var(--grammar-card-padding-inline); border-block-start: 0; border-inline-start: 1px solid var(--separator); }
-    }
-
-    @media (forced-colors: active) {
-        .starci-core-funnel-track { border: 1px solid CanvasText; }
-        .starci-core-funnel-bar { background: CanvasText; }
     }
 }

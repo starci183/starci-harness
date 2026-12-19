@@ -6,6 +6,7 @@ import type { ComponentPropsWithRef } from "react"
 import type { PresentationState } from "../../../common/state.js"
 import { vendorStatusFor } from "../../overlayScope.js"
 import { Skeleton } from "../Skeleton/index.js"
+import { BarSegment } from "../../barTrack.js"
 import type { NoChildren } from "../../tier.js"
 
 /**
@@ -166,11 +167,11 @@ const MeterInner = ({
             ) : (
                 <HeroMeter.Track className="starci-core-meter-track starci-core-meter-segments">
                     {Array.from({ length: count }, (_, index) => (
-                        <span
+                        <BarSegment
                             key={index}
-                            aria-hidden="true"
                             className="starci-core-meter-segment"
-                            data-grammar-meter-segment={index < filled ? "filled" : "empty"}
+                            isFilled={index < filled}
+                            dataAttrs={{ "data-grammar-meter-segment": index < filled ? "filled" : "empty" }}
                         />
                     ))}
                 </HeroMeter.Track>

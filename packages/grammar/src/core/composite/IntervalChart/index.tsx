@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { useIsLoading, useRegionOwnsBusy } from "../../regionScope.js"
+import { BarFill, BarTrack } from "../../barTrack.js"
 import type { NoChildren } from "../../tier.js"
 
 /** The tone of one row: a HeroUI status or brand token pair, so a row is told from the next by more than its place. */
@@ -117,12 +118,12 @@ export const IntervalChart = ({ label, rows, empty, format = String, isLoading: 
                             <span className="starci-core-interval-label">
                                 {synthetic ? <Skeleton shape="text" /> : row.label}
                             </span>
-                            <span className="starci-core-interval-plot" aria-hidden="true">
+                            <BarTrack className="starci-core-interval-plot" kind="range">
                                 <span className="starci-core-interval-axis" />
                                 {reference === undefined ? null : <span className="starci-core-interval-reference" />}
-                                <span className="starci-core-interval-range" data-grammar-tone={isLoading ? undefined : tone} data-grammar-skeleton={isLoading ? "true" : undefined} />
+                                <BarFill className="starci-core-interval-range" kind="range" tone={tone} isSkeleton={isLoading} />
                                 {isLoading ? null : <span className="starci-core-interval-point" data-grammar-tone={tone} />}
-                            </span>
+                            </BarTrack>
                             <span className="starci-core-interval-value">
                                 {isLoading ? <Skeleton shape="text" /> : row.valueLabel ?? `${format(row.point)} (${format(row.low)} – ${format(row.high)})`}
                             </span>

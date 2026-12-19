@@ -4,6 +4,7 @@ import { withRegionLoading } from "../../regionScope.js"
 import type { CustomTone } from "../../../common/tones.js"
 import { useCustomTone } from "../../useCustomTone.js"
 import { ProgressBar, skeletonVariants } from "@heroui/react"
+import { BarSegment } from "../../barTrack.js"
 import type { NoChildren } from "../../tier.js"
 
 /**
@@ -73,7 +74,12 @@ const ProgressInner = ({ label, value = 0, isLoading = false, steps, valueText, 
             >
                 <ProgressBar.Track className="starci-core-progress-steps" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
                     {Array.from({ length: total }, (_, index) => (
-                        <span key={index} aria-hidden className="starci-core-progress-step" data-grammar-progress-step={index < completed ? "done" : "todo"} />
+                        <BarSegment
+                            key={index}
+                            className="starci-core-progress-step"
+                            isFilled={index < completed}
+                            dataAttrs={{ "data-grammar-progress-step": index < completed ? "done" : "todo" }}
+                        />
                     ))}
                 </ProgressBar.Track>
             </ProgressBar>

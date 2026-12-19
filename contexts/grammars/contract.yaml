@@ -503,7 +503,7 @@ roles:
       tone: { values: [neutral, accent, success, warning, danger], chosenBy: app from the entry's state (ScheduleGrid items, Legend items) }
     sizes: none
     states: [ready, loading, empty, error]
-    grammarMayChange: [column width, bar width, tone paint through tokens]
+    grammarMayChange: [column width, bar width, tone paint through tokens, "shared measure track (`--grammar-bar-track`, `--_bar-fill`, MEASURE-5)"]
     dna: [DNA-COMMON-BOARD-ONE-WIDTH, DNA-COMMON-BOARD-CARD-OWNER, DNA-CORE-BOARD-COLUMN-GROUND, DNA-COMMON-SCHEDULE-HEADINGS, DNA-COMMON-INTERVAL-CHART-ONE-SCALE, DNA-COMMON-INTERVAL-CHART-REFERENCE-ONE-LINE, DNA-COMMON-INTERVAL-CHART-STACKS-NARROW, DNA-COMMON-FUNNEL-CHART-ONE-SCALE, DNA-COMMON-FUNNEL-CHART-ONE-START, DNA-COMMON-FUNNEL-CHART-STACKS-NARROW, DNA-COMMON-LEGEND-ONE-MARK-SIZE, DNA-COMMON-SCHEDULE-SPAN-STARTS-IN-ITS-CELL, DNA-COMMON-SCHEDULE-SPAN-ENDS-IN-ITS-CELL, DNA-COMMON-TABLE-SCROLL-FOCUSABLE]
 
   - id: schema-form
