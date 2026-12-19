@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.65.0 - 2026-12-18
+
+- Merged `AvatarButton` into `Avatar` (Q06=B, Law 1): `Avatar` now accepts optional interactive facts `onPress`, `isDisabled`, and `status` (`AvatarStatus`), wrapping itself in a circle `PlainPressable` (`size="control"`) when `onPress` is provided and drawing the top-end status dot when `status` is set. Deleted `AvatarButton` and its exports with zero interim aliases.
+
 ## 0.64.99 - 2026-12-18
 
 - Retired `ToastStack` / `stackToast` / `TOAST_STACK_TIMEOUT` into `Toaster` / `toastQueue` with optional `meta?: string` on `ToastOptions` (`M02`).
@@ -22,9 +26,6 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.98 - 2026-12-18
 
 - Converged `@starci/grammar/core/ext/graph` diagram chips, legend tones, and agent avatars onto core `IconTile`, `StatusDotMark`, and `Avatar` (`A14-01`).
-## 0.65.0 - 2026-12-18
-
-- Merged `AvatarButton` into `Avatar` (Q06=B, Law 1): `Avatar` now accepts optional interactive facts `onPress`, `isDisabled`, and `status` (`AvatarStatus`), wrapping itself in a circle `PlainPressable` (`size="control"`) when `onPress` is provided and drawing the top-end status dot when `status` is set. Deleted `AvatarButton` and its exports with zero interim aliases.
 
 ## 0.64.97 - 2026-12-18
 
