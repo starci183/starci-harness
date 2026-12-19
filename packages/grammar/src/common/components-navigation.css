@@ -1292,6 +1292,29 @@
         align-items: center;
     }
 
+    /* Trailing dashed add action of TagGroup (`onAdd` + `addLabel`): empty pill with dashed border at the 40px control size. */
+    .starci-core-tag-add {
+        --button-bg: transparent;
+        --button-bg-hover: var(--surface-secondary);
+        --button-bg-pressed: var(--surface-secondary);
+        --button-fg: var(--muted);
+        border-style: dashed;
+        border-color: var(--border);
+        border-radius: var(--grammar-radius-pill);
+        font-weight: var(--grammar-weight-regular);
+        block-size: var(--starci-core-control-min-size);
+        min-block-size: var(--starci-core-control-min-size);
+    }
+
+    @media (hover: hover) {
+        .starci-core-tag-add:hover:not(:disabled, [data-disabled="true"]) { --button-fg: var(--foreground); }
+    }
+
+    .starci-core-tag-add > .starci-core-icon {
+        display: block;
+        flex: none;
+    }
+
     .starci-core-tag {
         max-width: 100%;
         min-block-size: 2rem;

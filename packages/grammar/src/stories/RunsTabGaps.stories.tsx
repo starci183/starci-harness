@@ -8,7 +8,7 @@ import { BookGlyph, noop, UserGlyph } from './fixtures.js';
  * 1. every round tile and round button centres its glyph exactly, at 20, 32, 40 and 48 (a play glyph sat top-left);
  * 2. a figure of a strip carries its own command (`Figure action`: the round pause or play at the end of the "Trạng thái" value);
  * 3. a state said in words takes the state's ink (`Text tone="success"`, `Figure tone`): "Đang bật" green, no dot, no badge;
- * 4. the dashed add chip (`AddChip`): "+ Thêm cách bắt đầu" after a door's ways, "+ Thêm trigger tự động" on a start;
+ * 4. the dashed trailing add action (`TagGroup onAdd` + `addLabel`): "+ Thêm cách bắt đầu" after a door's ways, "+ Thêm trigger tự động" on a start;
  * 5. the labelled facts of a head (`DescriptionList` in `PageHeader`'s `meta` slot via `HeaderMetaContext`): a fact leads with the avatar of the person or agent it names;
  * 6. the 56 avatar (`Avatar size="lg"`) beside a "Tên và ảnh" setting.
  */
@@ -107,18 +107,21 @@ export const TextStatusTones: Story = {
   ),
 };
 
-/** (4) The dashed add chip after the chips it adds to, and alone at `md`; disabled and pending. */
-export const AddChips: Story = {
+/** (4) The dashed trailing add control inside TagGroup (`onAdd` + `addLabel`), after items or alone; disabled and pending. */
+export const TagGroupAdd: Story = {
   render: () => (
     <G.Stack gap="section">
+      <G.TagGroup
+        label="Cách bắt đầu"
+        size="sm"
+        items={[{ id: 'manual', label: 'Bấm chạy' }, { id: 'cron', label: 'Mỗi sáng 8:00' }]}
+        onAdd={noop}
+        addLabel="Thêm cách bắt đầu"
+      />
       <G.Cluster gap="inline" align="center">
-        <G.TagGroup label="Cách bắt đầu" size="sm" items={[{ id: 'manual', label: 'Bấm chạy' }, { id: 'cron', label: 'Mỗi sáng 8:00' }]} />
-        <G.AddChip label="Thêm cách bắt đầu" onPress={noop} />
-      </G.Cluster>
-      <G.Cluster gap="inline" align="center">
-        <G.AddChip label="Thêm trigger tự động" onPress={noop} />
-        <G.AddChip label="Thêm cách bắt đầu" isDisabled />
-        <G.AddChip label="Thêm cách bắt đầu" isPending />
+        <G.TagGroup label="Trigger tự động" items={[]} onAdd={noop} addLabel="Thêm trigger tự động" />
+        <G.TagGroup label="Cách bắt đầu (khoá)" items={[]} onAdd={noop} addLabel="Thêm cách bắt đầu" isAddDisabled />
+        <G.TagGroup label="Cách bắt đầu (đang tải)" items={[]} onAdd={noop} addLabel="Thêm cách bắt đầu" isAddPending />
       </G.Cluster>
     </G.Stack>
   ),

@@ -74,7 +74,7 @@ the values together in Common, never one of them in a grammar.
 ## Size and the Button looks
 
 The shared size ladder, the corner rule, the shared measure bar track (`core/barTrack.tsx` + `common/components-bar-track.css`: `--grammar-bar-track`, `--_bar-fill` defaulting to `--accent` for measures, shared across `Progress`, `Meter`, `ProportionBar`, `SegmentBar`, `FunnelChart` and `IntervalChart`) and the three Button looks are part of every grammar's
-interface, so they are stated once in [contract](contract.md#the-shared-scale). Common implements them.
+interface, so they are stated once in [contract](contract.md#the-shared-scale). Common implements them, including the 40px control height on `TagGroup`'s trailing add control (`onAdd` + `addLabel`).
 
 ## One root
 

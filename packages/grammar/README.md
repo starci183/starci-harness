@@ -49,7 +49,7 @@ lists the published values.
 Every control has ONE size, the field height 40 (`--starci-core-field-min-height`), wherever it stands: a page head, a toolbar, a form,
 a card, a drawer, a pane head, a row, a phone (owner 2026-12-02; `contexts/ui/scale.md` "One control size", law
 `DNA-COMMON-ONE-CONTROL-SIZE`, lint `starci-grammar/one-control-size`). That covers Input, SearchField, Select in every appearance,
-ComboBox, NumberField, the date and time fields, CopyField, Button, IconButton, AddChip, `RowMore`, the RowExpander and interactive Avatar
+ComboBox, NumberField, the date and time fields, CopyField, Button, IconButton, `TagGroup`'s add control (`onAdd` + `addLabel`), `RowMore`, the RowExpander and interactive Avatar
 press targets and every accordion or disclosure trigger row. `size="sm"` on a Button, IconButton or field is deprecated and renders as
 `md`: drop it. Only `lg` (48, the landing hero) is another step. The `Leaves/One control size` story shows them side by side.
 
