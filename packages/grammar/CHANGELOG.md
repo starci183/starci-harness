@@ -20,6 +20,9 @@ Versioned history starts at beta; earlier history is in git.
 - `ListRow` owns its Board card and ghost presentation via `BoardCardContext`, removing parent `.starci-core-board-cards > .starci-core-list-row` CSS overrides (A11-01).
 - Eliminated parent typography and recolouring overrides (`EmptyNotice`, `SurfaceCard`, `ListRow`, `PaneHeader`, `Footer`, `Section`, `TopBar`) via composition and host contexts (A11-04).
 - `Avatar` owns its stacked/ring presentation via `AvatarGroupContext` and `AvatarButton` floating shadow ownership, removing parent cross-component CSS overrides (A10-04).
+## 0.65.0 - 2026-12-18
+
+- Moved `PaneSection`, `Tabs`, `PaneGrid`, and rail host styling to `PaneHostContext` self-stamps, removing parent cross-component overrides (A11-02).
 
 ## 0.64.90 - 2026-12-18
 
@@ -87,9 +90,6 @@ Versioned history starts at beta; earlier history is in git.
 - Wrapped all 9 `@starci/grammar/core/ext/graph` stylesheets in `@layer starci-grammar-ext`, scoped `[data-tile-tone]` under `.starci-graph`, moved `components-spacing.css` and the stray `@layer base` block into Grammar layers, and unified the `@layer` order declaration across `common/styles.css`, `core/theme.css`, and `offset-pop/theme.css`.
 
 - Removed public `className` from `@starci/grammar/core/ext/graph` (`types.ts`, `ErdMap`, `KnowledgeMap`, `KnowledgeLanes`, and `shared/canvas.ts`); no exported Grammar component accepts `className`.
-## 0.65.0 - 2026-12-18
-
-- Moved `PaneSection`, `Tabs`, `PaneGrid`, and rail host styling to `PaneHostContext` self-stamps, removing parent cross-component overrides (A11-02).
 
 ## 0.64.81 - 2026-12-18
 
