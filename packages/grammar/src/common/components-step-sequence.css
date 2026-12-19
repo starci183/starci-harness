@@ -33,13 +33,6 @@
         flex-direction: column;
         gap: var(--grammar-row-gap);
         padding: var(--grammar-inset);
-        border: 1px solid var(--border);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface);
-    }
-
-    .starci-core-step-sequence-item[data-grammar-step-focal="true"] {
-        border-color: var(--accent);
     }
 
     .starci-core-step-sequence[data-grammar-orientation="vertical"] .starci-core-step-sequence-item {
@@ -57,7 +50,6 @@
         flex: 1 1 auto;
         min-inline-size: var(--grammar-inline-gap);
         block-size: 1px;
-        background: var(--border);
     }
 
     .starci-core-step-sequence[data-grammar-orientation="vertical"] .starci-core-step-sequence-connector {
@@ -74,30 +66,15 @@
 
     .starci-core-step-sequence-title {
         margin: 0;
-        color: var(--foreground);
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-medium);
-        line-height: var(--grammar-leading-md);
-        overflow-wrap: anywhere;
     }
 
     .starci-core-step-sequence-description {
         margin: 0;
-        color: var(--muted);
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-md);
-        overflow-wrap: anywhere;
     }
 
     .starci-core-step-sequence-meta {
         margin: 0;
         padding-block-start: var(--grammar-inline-gap);
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-xs);
-        overflow-wrap: anywhere;
     }
 
     .starci-core-step-sequence-facts {
@@ -107,7 +84,6 @@
         gap: var(--grammar-identity-gap);
         margin: 0;
         padding-block-start: var(--grammar-inline-gap);
-        border-block-start: 1px solid var(--border);
     }
 
     .starci-core-step-sequence-fact {
@@ -118,20 +94,8 @@
         gap: var(--grammar-identity-gap) var(--grammar-inline-gap);
     }
 
-    .starci-core-step-sequence-fact-label {
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-xs);
-    }
-
     .starci-core-step-sequence-fact-value {
         margin: 0;
-        color: var(--foreground);
-        font-size: var(--grammar-text-xs);
-        font-weight: var(--grammar-weight-medium);
-        line-height: var(--grammar-leading-xs);
-        overflow-wrap: anywhere;
     }
 
     .starci-core-step-sequence-cycle {
@@ -140,35 +104,20 @@
         align-items: center;
         gap: var(--grammar-row-gap);
         margin: 0;
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-xs);
     }
 
     .starci-core-step-sequence-cycle-rule {
         flex: 1 1 auto;
         block-size: 1px;
-        background: var(--border);
     }
 
     .starci-core-step-sequence-cycle-note {
         min-width: 0;
-        text-align: center;
-        overflow-wrap: anywhere;
     }
 
     .starci-core-step-sequence-footer {
         margin: 0;
         padding: var(--grammar-row-gap) var(--grammar-inset);
-        border: 1px solid var(--border);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface-secondary);
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        font-weight: var(--grammar-weight-regular);
-        line-height: var(--grammar-leading-xs);
-        overflow-wrap: anywhere;
     }
 
     @media (max-width: 48rem) {
@@ -179,5 +128,78 @@
         .starci-core-step-sequence-connector {
             display: none;
         }
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-step-sequence-item {
+        border: 1px solid var(--border) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface) !important;
+    }
+    .starci-core-step-sequence-item[data-grammar-step-focal="true"] {
+        border-color: var(--accent) !important;
+    }
+    .starci-core-step-sequence-connector {
+        background: var(--border) !important;
+    }
+    .starci-core-step-sequence-title {
+        color: var(--foreground) !important;
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+        line-height: var(--grammar-leading-md) !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-step-sequence-description {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-md) !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-step-sequence-meta {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-xs) !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-step-sequence-facts {
+        border-block-start: 1px solid var(--border) !important;
+    }
+    .starci-core-step-sequence-fact-label {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-xs) !important;
+    }
+    .starci-core-step-sequence-fact-value {
+        color: var(--foreground) !important;
+        font-size: var(--grammar-text-xs) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+        line-height: var(--grammar-leading-xs) !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-step-sequence-cycle {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-xs) !important;
+    }
+    .starci-core-step-sequence-cycle-rule {
+        background: var(--border) !important;
+    }
+    .starci-core-step-sequence-cycle-note {
+        text-align: center !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-step-sequence-footer {
+        border: 1px solid var(--border) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface-secondary) !important;
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-xs) !important;
+        overflow-wrap: anywhere !important;
     }
 }

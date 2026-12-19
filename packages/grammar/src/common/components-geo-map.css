@@ -12,16 +12,12 @@
         overflow: hidden;
         block-size: var(--starci-core-geomap-height);
         min-width: 0;
-        border: var(--grammar-hairline) solid var(--separator);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface-secondary);
         cursor: grab;
         touch-action: none;
         user-select: none;
     }
 
     .starci-core-geomap-frame:active { cursor: grabbing; }
-    .starci-core-geomap-frame:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     .starci-core-geomap-frame[data-grammar-geomap-height="sm"] { block-size: 16rem; }
     .starci-core-geomap-frame[data-grammar-geomap-height="md"] { block-size: 24rem; }
     .starci-core-geomap-frame[data-grammar-geomap-height="lg"] { block-size: 32rem; }
@@ -47,22 +43,11 @@
         align-items: center;
         justify-content: center;
         padding: 0;
-        border: 2px solid var(--accent);
-        border-radius: var(--grammar-radius-round);
-        background: var(--accent-soft);
-        color: var(--accent-soft-foreground);
-        font: inherit;
-        font-size: var(--grammar-text-md);
-        font-variant-numeric: tabular-nums;
-        font-weight: var(--grammar-weight-semibold);
-        line-height: var(--grammar-leading-md);
         pointer-events: auto;
         transform: translate(-50%, -50%);
     }
 
     button.starci-core-geomap-marker { cursor: pointer; }
-    button.starci-core-geomap-marker:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-    .starci-core-geomap-marker[data-grammar-geomap-marker="cluster"] { border-color: var(--surface); background: var(--accent); color: var(--accent-foreground); }
     .starci-core-geomap-count { pointer-events: none; }
 
 
@@ -82,10 +67,6 @@
         inset-inline-start: 0;
         margin: 0;
         padding: 0 var(--grammar-identity-gap);
-        background: color-mix(in oklab, var(--surface) 80%, transparent);
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        line-height: var(--grammar-leading-xs);
         pointer-events: none;
     }
 
@@ -99,10 +80,9 @@
         overflow: hidden;
         clip-path: inset(50%);
         list-style: none;
-        white-space: nowrap;
     }
 
-    .starci-core-geomap-list-press { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+    .starci-core-geomap-list-press { margin: 0; padding: 0; }
 
     .starci-core-geomap-list:focus-within {
         z-index: 3;
@@ -114,9 +94,46 @@
         padding: var(--grammar-identity-gap) var(--grammar-inline-gap);
         overflow: visible;
         clip-path: none;
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface);
-        color: var(--foreground);
-        outline: 2px solid var(--focus);
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-geomap-frame {
+        border: var(--grammar-hairline) solid var(--separator) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface-secondary) !important;
+    }
+    .starci-core-geomap-frame:focus-visible { outline: 2px solid var(--focus) !important; outline-offset: 2px !important;
+    }
+    .starci-core-geomap-marker {
+        border: 2px solid var(--accent) !important;
+        border-radius: var(--grammar-radius-round) !important;
+        background: var(--accent-soft) !important;
+        color: var(--accent-soft-foreground) !important;
+        font: inherit !important;
+        font-size: var(--grammar-text-md) !important;
+        font-variant-numeric: tabular-nums !important;
+        font-weight: var(--grammar-weight-semibold) !important;
+        line-height: var(--grammar-leading-md) !important;
+    }
+    button.starci-core-geomap-marker:focus-visible { outline: 2px solid var(--focus) !important; outline-offset: 2px !important;
+    }
+    .starci-core-geomap-marker[data-grammar-geomap-marker="cluster"] { border-color: var(--surface) !important; background: var(--accent) !important; color: var(--accent-foreground) !important;
+    }
+    .starci-core-geomap-attribution {
+        background: color-mix(in oklab, var(--surface) 80%, transparent) !important;
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        line-height: var(--grammar-leading-xs) !important;
+    }
+    .starci-core-geomap-list {
+        white-space: nowrap !important;
+    }
+    .starci-core-geomap-list-press { border: 0 !important; background: none !important; color: inherit !important; font: inherit !important;
+    }
+    .starci-core-geomap-list:focus-within {
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+        outline: 2px solid var(--focus) !important;
     }
 }

@@ -9,23 +9,12 @@
         min-inline-size: 0;
         flex-direction: column;
         padding: 0;
-        border: var(--grammar-border-edge);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface);
-        color: var(--foreground);
         overflow: hidden;
-        text-align: start;
     }
 
     button.starci-core-color-swatch {
         cursor: pointer;
-        font: inherit;
         appearance: none;
-    }
-
-    button.starci-core-color-swatch:focus-visible {
-        outline: var(--grammar-focus-width) solid var(--focus);
-        outline-offset: var(--grammar-focus-offset);
     }
 
     .starci-core-color-swatch-field {
@@ -34,19 +23,11 @@
         min-block-size: var(--grammar-tile-head-size);
         align-items: flex-end;
         padding: var(--grammar-inline-gap);
-        background: var(--_swatch-fill);
-        border-block-end: var(--grammar-seam-width) solid var(--separator);
     }
 
     .starci-core-color-swatch-copied {
         padding-block: var(--grammar-identity-gap);
         padding-inline: var(--grammar-inline-gap);
-        border-radius: var(--grammar-radius-pill);
-        background: var(--surface);
-        color: var(--foreground);
-        font-size: var(--grammar-type-caption-size);
-        line-height: var(--grammar-type-caption-line);
-        font-weight: var(--grammar-type-label-group-weight);
     }
 
     .starci-core-color-swatch-words {
@@ -54,20 +35,6 @@
         flex-direction: column;
         gap: var(--grammar-identity-gap);
         padding: var(--grammar-row-gap);
-    }
-
-    .starci-core-color-swatch-name {
-        font-size: var(--grammar-type-label-item-size);
-        line-height: var(--grammar-type-label-item-line);
-        font-weight: var(--grammar-type-label-item-weight);
-        color: var(--foreground);
-    }
-
-    .starci-core-color-swatch-description {
-        font-size: var(--grammar-type-caption-size);
-        line-height: var(--grammar-type-caption-line);
-        font-weight: var(--grammar-type-caption-weight);
-        color: var(--muted);
     }
 
     /*
@@ -82,25 +49,6 @@
         gap: var(--grammar-row-gap);
         margin: 0;
         padding: var(--grammar-inset-open);
-        border: var(--grammar-border-edge);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface);
-        color: var(--foreground);
-    }
-
-    .starci-core-specimen-card[data-grammar-specimen-ink="dark"] {
-        background: var(--background);
-        color: var(--foreground);
-    }
-
-    .starci-core-specimen-card[data-grammar-specimen-ink="light"] {
-        background: var(--foreground);
-        color: var(--background);
-    }
-
-    .starci-core-specimen-card[data-grammar-specimen-ink="accent"] {
-        background: var(--accent-soft);
-        color: var(--accent-soft-foreground);
     }
 
     .starci-core-specimen-card-stage {
@@ -110,37 +58,16 @@
         justify-content: center;
     }
 
-    .starci-core-specimen-card-caption {
-        font-size: var(--grammar-type-caption-size);
-        line-height: var(--grammar-type-caption-line);
-        font-weight: var(--grammar-type-caption-weight);
-        color: var(--muted);
-        text-align: center;
-    }
-
     .starci-core-specimen-card-glyph {
         margin: 0;
-        font-size: var(--grammar-type-display-hero-size);
-        line-height: var(--grammar-type-display-hero-line);
-        font-weight: var(--grammar-type-display-hero-weight);
-        letter-spacing: var(--grammar-type-display-hero-tracking);
-        color: var(--foreground);
     }
 
     .starci-core-specimen-card-sample {
         margin: 0;
-        font-size: var(--grammar-type-title-card-size);
-        line-height: var(--grammar-type-title-card-line);
-        font-weight: var(--grammar-type-title-card-weight);
-        color: var(--foreground);
     }
 
     .starci-core-specimen-card-marks {
         margin: 0;
-        font-size: var(--grammar-type-body-size);
-        line-height: var(--grammar-type-body-line);
-        font-weight: var(--grammar-type-body-weight);
-        color: var(--muted);
     }
 
     /*
@@ -154,12 +81,6 @@
         flex-direction: column;
         gap: var(--grammar-inline-gap);
         padding: var(--grammar-inset-card);
-        border-width: var(--grammar-seam-width);
-        border-style: dashed;
-        border-color: var(--separator);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface);
-        color: var(--foreground);
     }
 
     .starci-core-placeholder-slot[data-grammar-placeholder-kind="mark"] {
@@ -169,13 +90,6 @@
         justify-content: space-between;
     }
 
-    .starci-core-placeholder-slot-label {
-        font-size: var(--grammar-type-label-item-size);
-        line-height: var(--grammar-type-label-item-line);
-        font-weight: var(--grammar-type-label-item-weight);
-        color: var(--muted);
-    }
-
     .starci-core-placeholder-slot-head {
         display: flex;
         align-items: center;
@@ -183,42 +97,147 @@
         gap: var(--grammar-inline-gap);
     }
 
-    .starci-core-placeholder-slot-eyebrow {
-        font-size: var(--grammar-type-label-group-size);
-        line-height: var(--grammar-type-label-group-line);
-        font-weight: var(--grammar-type-label-group-weight);
-        color: var(--muted);
-    }
-
     .starci-core-placeholder-slot-meta {
         margin: 0;
-        font-size: var(--grammar-type-caption-size);
-        line-height: var(--grammar-type-caption-line);
-        font-weight: var(--grammar-type-caption-weight);
-        color: var(--muted);
     }
 
     .starci-core-placeholder-slot-headline {
         margin: 0;
-        font-size: var(--grammar-type-title-section-size);
-        line-height: var(--grammar-type-title-section-line);
-        font-weight: var(--grammar-type-title-section-weight);
-        color: var(--foreground);
     }
 
     .starci-core-placeholder-slot-summary {
         margin: 0;
-        font-size: var(--grammar-type-body-size);
-        line-height: var(--grammar-type-body-line);
-        font-weight: var(--grammar-type-body-weight);
-        color: var(--muted);
     }
 
     .starci-core-placeholder-slot-footnote {
         margin: 0;
-        font-size: var(--grammar-type-caption-size);
-        line-height: var(--grammar-type-caption-line);
-        font-weight: var(--grammar-type-caption-weight);
-        color: var(--muted);
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-color-swatch {
+        border: var(--grammar-border-edge) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+        text-align: start !important;
+    }
+    button.starci-core-color-swatch {
+        font: inherit !important;
+    }
+    button.starci-core-color-swatch:focus-visible {
+        outline: var(--grammar-focus-width) solid var(--focus) !important;
+        outline-offset: var(--grammar-focus-offset) !important;
+    }
+    .starci-core-color-swatch-field {
+        background: var(--_swatch-fill) !important;
+        border-block-end: var(--grammar-seam-width) solid var(--separator) !important;
+    }
+    .starci-core-color-swatch-copied {
+        border-radius: var(--grammar-radius-pill) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+        font-weight: var(--grammar-type-label-group-weight) !important;
+    }
+    .starci-core-color-swatch-name {
+        font-size: var(--grammar-type-label-item-size) !important;
+        line-height: var(--grammar-type-label-item-line) !important;
+        font-weight: var(--grammar-type-label-item-weight) !important;
+        color: var(--foreground) !important;
+    }
+    .starci-core-color-swatch-description {
+        font-size: var(--grammar-type-caption-size) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+        font-weight: var(--grammar-type-caption-weight) !important;
+        color: var(--muted) !important;
+    }
+    .starci-core-specimen-card {
+        border: var(--grammar-border-edge) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+    }
+    .starci-core-specimen-card[data-grammar-specimen-ink="dark"] {
+        background: var(--background) !important;
+        color: var(--foreground) !important;
+    }
+    .starci-core-specimen-card[data-grammar-specimen-ink="light"] {
+        background: var(--foreground) !important;
+        color: var(--background) !important;
+    }
+    .starci-core-specimen-card[data-grammar-specimen-ink="accent"] {
+        background: var(--accent-soft) !important;
+        color: var(--accent-soft-foreground) !important;
+    }
+    .starci-core-specimen-card-caption {
+        font-size: var(--grammar-type-caption-size) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+        font-weight: var(--grammar-type-caption-weight) !important;
+        color: var(--muted) !important;
+        text-align: center !important;
+    }
+    .starci-core-specimen-card-glyph {
+        font-size: var(--grammar-type-display-hero-size) !important;
+        line-height: var(--grammar-type-display-hero-line) !important;
+        font-weight: var(--grammar-type-display-hero-weight) !important;
+        letter-spacing: var(--grammar-type-display-hero-tracking) !important;
+        color: var(--foreground) !important;
+    }
+    .starci-core-specimen-card-sample {
+        font-size: var(--grammar-type-title-card-size) !important;
+        line-height: var(--grammar-type-title-card-line) !important;
+        font-weight: var(--grammar-type-title-card-weight) !important;
+        color: var(--foreground) !important;
+    }
+    .starci-core-specimen-card-marks {
+        font-size: var(--grammar-type-body-size) !important;
+        line-height: var(--grammar-type-body-line) !important;
+        font-weight: var(--grammar-type-body-weight) !important;
+        color: var(--muted) !important;
+    }
+    .starci-core-placeholder-slot {
+        border-width: var(--grammar-seam-width) !important;
+        border-style: dashed !important;
+        border-color: var(--separator) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+    }
+    .starci-core-placeholder-slot-label {
+        font-size: var(--grammar-type-label-item-size) !important;
+        line-height: var(--grammar-type-label-item-line) !important;
+        font-weight: var(--grammar-type-label-item-weight) !important;
+        color: var(--muted) !important;
+    }
+    .starci-core-placeholder-slot-eyebrow {
+        font-size: var(--grammar-type-label-group-size) !important;
+        line-height: var(--grammar-type-label-group-line) !important;
+        font-weight: var(--grammar-type-label-group-weight) !important;
+        color: var(--muted) !important;
+    }
+    .starci-core-placeholder-slot-meta {
+        font-size: var(--grammar-type-caption-size) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+        font-weight: var(--grammar-type-caption-weight) !important;
+        color: var(--muted) !important;
+    }
+    .starci-core-placeholder-slot-headline {
+        font-size: var(--grammar-type-title-section-size) !important;
+        line-height: var(--grammar-type-title-section-line) !important;
+        font-weight: var(--grammar-type-title-section-weight) !important;
+        color: var(--foreground) !important;
+    }
+    .starci-core-placeholder-slot-summary {
+        font-size: var(--grammar-type-body-size) !important;
+        line-height: var(--grammar-type-body-line) !important;
+        font-weight: var(--grammar-type-body-weight) !important;
+        color: var(--muted) !important;
+    }
+    .starci-core-placeholder-slot-footnote {
+        font-size: var(--grammar-type-caption-size) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+        font-weight: var(--grammar-type-caption-weight) !important;
+        color: var(--muted) !important;
     }
 }

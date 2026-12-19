@@ -12,11 +12,7 @@
         z-index: var(--starci-core-top-bar-z);
         box-sizing: border-box;
         min-inline-size: 0;
-        border-block-end: var(--grammar-hairline) solid var(--separator);
         /* A near-solid page ground with the content blurred through it, so a sticky header stays readable over pictures. */
-        background: color-mix(in oklab, var(--background) 85%, transparent);
-        backdrop-filter: blur(1rem) saturate(1.5);
-        color: var(--foreground);
         padding-block-start: env(safe-area-inset-top, 0px);
     }
 
@@ -26,10 +22,6 @@
     }
 
     /* While a menu is open the header is the surface itself, so the panel and the bar read as one sheet over the dimmed page. */
-    .starci-core-site-header[data-grammar-site-header-open="true"] {
-        background: var(--surface);
-        backdrop-filter: none;
-    }
 
     .starci-core-site-header-row {
         position: relative;
@@ -51,7 +43,6 @@
         flex: 0 1 auto;
         align-items: center;
         overflow: hidden;
-        white-space: nowrap;
     }
 
     /* The entries: one line that never wraps; each a 40 pill, its label on one line. Hidden below the header's breakpoint. */
@@ -72,12 +63,6 @@
         align-items: center;
         gap: var(--grammar-identity-gap);
         padding: 0 var(--grammar-inset);
-        border: 0;
-        border-radius: var(--grammar-radius-pill);
-        background: transparent;
-        color: var(--foreground);
-        font: inherit;
-        white-space: nowrap;
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
     }
@@ -86,30 +71,14 @@
         display: inline-flex;
         block-size: 100%;
         align-items: center;
-        white-space: nowrap;
-    }
-
-    .starci-core-site-header-entry:is(:hover, [data-hovered="true"], [data-grammar-site-header-entry-open="true"]) {
-        background: var(--surface-secondary);
     }
 
     /* The entry of the section being read takes the accent ink. */
-    .starci-core-site-header-entry[data-grammar-current="true"],
-    .starci-core-site-header-entry[data-grammar-current="true"] > a {
-        color: var(--accent);
-    }
-
-    .starci-core-site-header-entry[data-focus-visible="true"],
-    .starci-core-site-header-entry > a:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
-    }
 
     /* The caret ends the entry: down while closed, turned up (-180) while its menu is open; one glyph turned, never swapped. */
     .starci-core-site-header-caret {
         display: inline-flex;
         flex: none;
-        color: var(--muted);
         transition: transform var(--starci-core-motion-duration) var(--starci-core-motion-easing);
     }
 
@@ -186,9 +155,6 @@
         display: none;
         max-block-size: calc(100dvh - 4rem);
         overflow-y: auto;
-        border-block-end: var(--grammar-hairline) solid var(--separator);
-        background: var(--surface);
-        box-shadow: var(--overlay-shadow);
     }
 
     .starci-core-site-header-dim {
@@ -198,7 +164,6 @@
         z-index: 0;
         display: none;
         block-size: 100dvh;
-        background: var(--backdrop, color-mix(in oklab, var(--foreground) 30%, transparent));
     }
 
     @media (min-width: 48rem) {
@@ -225,7 +190,6 @@
 
     .starci-core-site-header-panel-intro {
         margin: 0;
-        color: var(--muted);
     }
 
     .starci-core-site-header-panel-columns {
@@ -247,7 +211,6 @@
 
     .starci-core-site-header-menu-heading {
         margin: 0;
-        color: var(--muted);
     }
 
     .starci-core-site-header-menu-list {
@@ -269,24 +232,11 @@
         align-items: flex-start;
         gap: var(--grammar-row-gap);
         padding: var(--grammar-inline-gap);
-        border-radius: var(--grammar-radius-item);
-        color: var(--foreground);
-        text-decoration: none;
-    }
-
-    .starci-core-site-header-menu-link:hover {
-        background: var(--surface-secondary);
-    }
-
-    .starci-core-site-header-menu-link:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
     }
 
     .starci-core-site-header-menu-glyph {
         display: inline-flex;
         flex: none;
-        color: var(--muted);
     }
 
     .starci-core-site-header-menu-media {
@@ -294,7 +244,6 @@
         flex: none;
         inline-size: 4rem;
         overflow: hidden;
-        border-radius: var(--grammar-radius-item);
     }
 
     .starci-core-site-header-menu-copy {
@@ -304,17 +253,10 @@
         gap: var(--grammar-identity-gap);
     }
 
-    .starci-core-site-header-menu-description {
-        color: var(--muted);
-    }
-
     .starci-core-site-header-feature {
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        border: var(--grammar-hairline) solid var(--border);
-        border-radius: var(--grammar-radius-surface);
-        background: var(--surface);
     }
 
     .starci-core-site-header-feature-body {
@@ -325,10 +267,6 @@
         padding: var(--grammar-inset);
     }
 
-    .starci-core-site-header-feature-description {
-        color: var(--muted);
-    }
-
     .starci-core-site-header-panel-foot {
         display: flex;
         flex-wrap: wrap;
@@ -336,11 +274,6 @@
         justify-content: space-between;
         gap: var(--grammar-row-gap);
         padding-block-start: var(--grammar-row-gap);
-        border-block-start: var(--grammar-hairline) solid var(--separator);
-    }
-
-    .starci-core-site-header-panel-hint {
-        color: var(--muted);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -348,5 +281,95 @@
         .starci-core-site-header-caret {
             transition: none;
         }
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-site-header {
+        border-block-end: var(--grammar-hairline) solid var(--separator) !important;
+        background: color-mix(in oklab, var(--background) 85%, transparent) !important;
+        backdrop-filter: blur(1rem) saturate(1.5) !important;
+        color: var(--foreground) !important;
+    }
+    .starci-core-site-header[data-grammar-site-header-open="true"] {
+        background: var(--surface) !important;
+        backdrop-filter: none !important;
+    }
+    .starci-core-site-header-brand {
+        white-space: nowrap !important;
+    }
+    .starci-core-site-header-entry {
+        border: 0 !important;
+        border-radius: var(--grammar-radius-pill) !important;
+        background: transparent !important;
+        color: var(--foreground) !important;
+        font: inherit !important;
+        white-space: nowrap !important;
+    }
+    .starci-core-site-header-entry > a {
+        white-space: nowrap !important;
+    }
+    .starci-core-site-header-entry:is(:hover, [data-hovered="true"], [data-grammar-site-header-entry-open="true"]) {
+        background: var(--surface-secondary) !important;
+    }
+    .starci-core-site-header-entry[data-grammar-current="true"],
+    .starci-core-site-header-entry[data-grammar-current="true"] > a {
+        color: var(--accent) !important;
+    }
+    .starci-core-site-header-entry[data-focus-visible="true"],
+    .starci-core-site-header-entry > a:focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    .starci-core-site-header-caret {
+        color: var(--muted) !important;
+    }
+    .starci-core-site-header-panel {
+        border-block-end: var(--grammar-hairline) solid var(--separator) !important;
+        background: var(--surface) !important;
+        box-shadow: var(--overlay-shadow) !important;
+    }
+    .starci-core-site-header-dim {
+        background: var(--backdrop, color-mix(in oklab, var(--foreground) 30%, transparent)) !important;
+    }
+    .starci-core-site-header-panel-intro {
+        color: var(--muted) !important;
+    }
+    .starci-core-site-header-menu-heading {
+        color: var(--muted) !important;
+    }
+    .starci-core-site-header-menu-link {
+        border-radius: var(--grammar-radius-item) !important;
+        color: var(--foreground) !important;
+        text-decoration: none !important;
+    }
+    .starci-core-site-header-menu-link:hover {
+        background: var(--surface-secondary) !important;
+    }
+    .starci-core-site-header-menu-link:focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    .starci-core-site-header-menu-glyph {
+        color: var(--muted) !important;
+    }
+    .starci-core-site-header-menu-media {
+        border-radius: var(--grammar-radius-item) !important;
+    }
+    .starci-core-site-header-menu-description {
+        color: var(--muted) !important;
+    }
+    .starci-core-site-header-feature {
+        border: var(--grammar-hairline) solid var(--border) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface) !important;
+    }
+    .starci-core-site-header-feature-description {
+        color: var(--muted) !important;
+    }
+    .starci-core-site-header-panel-foot {
+        border-block-start: var(--grammar-hairline) solid var(--separator) !important;
+    }
+    .starci-core-site-header-panel-hint {
+        color: var(--muted) !important;
     }
 }

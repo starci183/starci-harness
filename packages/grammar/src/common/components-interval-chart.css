@@ -30,9 +30,6 @@
         grid-template-columns: subgrid;
         align-items: center;
         padding-block: var(--grammar-inline-gap);
-        border-block-end: var(--grammar-seam-width) solid var(--separator);
-        font-size: var(--grammar-text-md);
-        line-height: var(--grammar-leading-md);
     }
 
     .starci-core-interval-label {
@@ -41,7 +38,6 @@
         flex-wrap: wrap;
         align-items: baseline;
         gap: 0 var(--grammar-identity-gap);
-        color: var(--foreground);
     }
 
     /* Range track and soft-tone fills are owned by `components-bar-track.css`. */
@@ -50,7 +46,6 @@
         inset-inline: 0;
         inset-block-start: calc(50% - 1px);
         block-size: 2px;
-        background: var(--separator);
     }
 
     .starci-core-interval-range {
@@ -60,7 +55,6 @@
         inline-size: var(--starci-core-interval-span);
         min-inline-size: 2px;
         block-size: 0.75rem;
-        border-radius: var(--grammar-radius-pill);
     }
 
     .starci-core-interval-point {
@@ -71,16 +65,7 @@
         inline-size: 1rem;
         block-size: 1rem;
         margin-inline-start: -0.5rem;
-        border: 0.1875rem solid var(--muted);
-        border-radius: var(--grammar-radius-pill);
-        background: var(--surface);
     }
-
-    .starci-core-interval-point[data-grammar-tone="accent"] { border-color: var(--accent); }
-    .starci-core-interval-point[data-grammar-tone="success"] { border-color: var(--success); }
-    .starci-core-interval-point[data-grammar-tone="info"] { border-color: var(--info); }
-    .starci-core-interval-point[data-grammar-tone="warning"] { border-color: var(--warning); }
-    .starci-core-interval-point[data-grammar-tone="danger"] { border-color: var(--danger); }
 
     /* The reference line runs the row's whole height, through its padding, so the rows read as one dashed line. */
     .starci-core-interval-reference {
@@ -88,15 +73,11 @@
         inset-block: calc(-1 * var(--grammar-inline-gap) - var(--grammar-hairline));
         inset-inline-start: var(--starci-core-interval-reference);
         inline-size: 0;
-        border-inline-start: 1.5px dashed var(--muted);
         pointer-events: none;
     }
 
     .starci-core-interval-value {
         min-width: 0;
-        color: var(--foreground);
-        font-variant-numeric: tabular-nums;
-        text-align: end;
     }
 
     .starci-core-interval-scale {
@@ -104,10 +85,6 @@
         grid-column: 1 / -1;
         grid-template-columns: subgrid;
         padding-block-start: var(--grammar-identity-gap);
-        color: var(--muted);
-        font-size: var(--grammar-text-xs);
-        line-height: var(--grammar-leading-xs);
-        font-variant-numeric: tabular-nums;
     }
 
     .starci-core-interval-scale-plot {
@@ -133,5 +110,50 @@
         .starci-core-interval-value { grid-area: value; }
         .starci-core-interval-scale-plot { grid-column: 1; }
         .starci-core-interval-reference { inset-block: -0.125rem; }
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-interval-row {
+        border-block-end: var(--grammar-seam-width) solid var(--separator) !important;
+        font-size: var(--grammar-text-md) !important;
+        line-height: var(--grammar-leading-md) !important;
+    }
+    .starci-core-interval-label {
+        color: var(--foreground) !important;
+    }
+    .starci-core-interval-axis {
+        background: var(--separator) !important;
+    }
+    .starci-core-interval-range {
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .starci-core-interval-point {
+        border: 0.1875rem solid var(--muted) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+        background: var(--surface) !important;
+    }
+    .starci-core-interval-point[data-grammar-tone="accent"] { border-color: var(--accent) !important;
+    }
+    .starci-core-interval-point[data-grammar-tone="success"] { border-color: var(--success) !important;
+    }
+    .starci-core-interval-point[data-grammar-tone="info"] { border-color: var(--info) !important;
+    }
+    .starci-core-interval-point[data-grammar-tone="warning"] { border-color: var(--warning) !important;
+    }
+    .starci-core-interval-point[data-grammar-tone="danger"] { border-color: var(--danger) !important;
+    }
+    .starci-core-interval-reference {
+        border-inline-start: 1.5px dashed var(--muted) !important;
+    }
+    .starci-core-interval-value {
+        color: var(--foreground) !important;
+        font-variant-numeric: tabular-nums !important;
+        text-align: end !important;
+    }
+    .starci-core-interval-scale {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        line-height: var(--grammar-leading-xs) !important;
+        font-variant-numeric: tabular-nums !important;
     }
 }

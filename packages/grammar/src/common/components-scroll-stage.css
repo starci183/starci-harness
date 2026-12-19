@@ -23,13 +23,7 @@
     .starci-core-scroll-stage-dot {
         inline-size: var(--grammar-scroll-stage-dot-size);
         block-size: var(--grammar-scroll-stage-dot-size);
-        border-radius: var(--grammar-radius-round);
-        background-color: var(--border);
         transition: background-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
-    }
-
-    .starci-core-scroll-stage-dot[data-active="true"] {
-        background-color: var(--accent);
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -61,5 +55,14 @@
                 pointer-events: none;
             }
         }
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-scroll-stage-dot {
+        border-radius: var(--grammar-radius-round) !important;
+        background-color: var(--border) !important;
+    }
+    .starci-core-scroll-stage-dot[data-active="true"] {
+        background-color: var(--accent) !important;
     }
 }

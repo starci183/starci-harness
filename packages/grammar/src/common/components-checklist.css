@@ -42,46 +42,6 @@
         justify-content: center;
         inline-size: var(--grammar-tile-item-size);
         block-size: var(--grammar-tile-item-size);
-        border-radius: var(--grammar-radius-round);
-        background: var(--default);
-        color: var(--muted);
-        font-size: var(--grammar-icon-item);
-        line-height: var(--grammar-leading-none);
-    }
-
-    .starci-core-checklist-mark[data-grammar-tone="accent"] {
-        background: var(--accent-soft);
-        color: var(--accent-soft-foreground);
-    }
-
-    .starci-core-checklist-mark[data-grammar-tone="success"] {
-        background: var(--success-soft);
-        color: var(--success-soft-foreground);
-    }
-
-    .starci-core-checklist-mark[data-grammar-tone="info"] {
-        background: var(--info-soft);
-        color: var(--info-soft-foreground);
-    }
-
-    .starci-core-checklist-mark[data-grammar-tone="warning"] {
-        background: var(--warning-soft);
-        color: var(--warning-soft-foreground);
-    }
-
-    .starci-core-checklist-mark[data-grammar-tone="danger"] {
-        background: var(--danger-soft);
-        color: var(--danger-soft-foreground);
-    }
-
-    .starci-core-checklist-mark[data-grammar-tone="neutral"] {
-        background: var(--default);
-        color: var(--muted);
-    }
-
-    .starci-core-checklist-mark[data-grammar-skeleton="true"] {
-        background: var(--surface-secondary);
-        color: transparent;
     }
 
     .starci-core-checklist-body {
@@ -94,19 +54,60 @@
 
     .starci-core-checklist-label {
         min-width: 0;
-        color: var(--foreground);
-        font-size: var(--grammar-type-body-size);
-        font-weight: var(--grammar-type-body-weight);
-        line-height: var(--grammar-type-body-line);
-        overflow-wrap: anywhere;
     }
 
     .starci-core-checklist-description {
         min-width: 0;
-        color: var(--muted);
-        font-size: var(--grammar-type-caption-size);
-        font-weight: var(--grammar-type-caption-weight);
-        line-height: var(--grammar-type-caption-line);
-        overflow-wrap: anywhere;
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-checklist-mark {
+        border-radius: var(--grammar-radius-round) !important;
+        background: var(--default) !important;
+        color: var(--muted) !important;
+        font-size: var(--grammar-icon-item) !important;
+        line-height: var(--grammar-leading-none) !important;
+    }
+    .starci-core-checklist-mark[data-grammar-tone="accent"] {
+        background: var(--accent-soft) !important;
+        color: var(--accent-soft-foreground) !important;
+    }
+    .starci-core-checklist-mark[data-grammar-tone="success"] {
+        background: var(--success-soft) !important;
+        color: var(--success-soft-foreground) !important;
+    }
+    .starci-core-checklist-mark[data-grammar-tone="info"] {
+        background: var(--info-soft) !important;
+        color: var(--info-soft-foreground) !important;
+    }
+    .starci-core-checklist-mark[data-grammar-tone="warning"] {
+        background: var(--warning-soft) !important;
+        color: var(--warning-soft-foreground) !important;
+    }
+    .starci-core-checklist-mark[data-grammar-tone="danger"] {
+        background: var(--danger-soft) !important;
+        color: var(--danger-soft-foreground) !important;
+    }
+    .starci-core-checklist-mark[data-grammar-tone="neutral"] {
+        background: var(--default) !important;
+        color: var(--muted) !important;
+    }
+    .starci-core-checklist-mark[data-grammar-skeleton="true"] {
+        background: var(--surface-secondary) !important;
+        color: transparent !important;
+    }
+    .starci-core-checklist-label {
+        color: var(--foreground) !important;
+        font-size: var(--grammar-type-body-size) !important;
+        font-weight: var(--grammar-type-body-weight) !important;
+        line-height: var(--grammar-type-body-line) !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-checklist-description {
+        color: var(--muted) !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        font-weight: var(--grammar-type-caption-weight) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+        overflow-wrap: anywhere !important;
     }
 }

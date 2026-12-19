@@ -18,67 +18,78 @@
         margin: 0;
         padding-block: var(--grammar-identity-gap);
         padding-inline: var(--grammar-inline-gap);
-        border: 0;
-        border-inline-start: var(--grammar-reply-edge) solid var(--_reply-strip-edge);
-        border-radius: var(--grammar-radius-item);
-        background: var(--surface-secondary);
-        color: var(--foreground);
-        font: inherit;
-        font-size: var(--grammar-type-caption-size);
-        font-weight: var(--grammar-type-caption-weight);
-        line-height: var(--grammar-type-caption-line);
-        text-align: start;
     }
 
     .starci-core-reply-strip[data-tone="slot"] { --_reply-strip-edge: var(--grammar-tone-slot-ink); }
 
     button.starci-core-reply-strip { cursor: pointer; }
-    button.starci-core-reply-strip:hover { background: color-mix(in oklab, var(--surface-secondary), var(--foreground) 6%); }
-
-    button.starci-core-reply-strip:focus-visible {
-        outline: var(--grammar-ring-width) solid var(--focus);
-        outline-offset: var(--grammar-ring-width);
-    }
 
     .starci-core-reply-strip-glyph {
         flex: none;
         inline-size: 1em;
         block-size: 1em;
-        color: var(--_reply-strip-edge);
     }
 
     .starci-core-reply-strip-author {
         overflow: hidden;
         flex: 0 1 auto;
         max-inline-size: 50%;
-        font-weight: var(--grammar-weight-medium);
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     .starci-core-reply-strip-text {
         overflow: hidden;
         flex: 1 1 0;
         min-inline-size: 0;
-        color: var(--muted);
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 
     /* On the brand face of an outgoing bubble (`OutgoingBubbleContext`) the strip owns its on-accent look. */
     .starci-core-reply-strip[data-grammar-on-accent] {
         --_reply-strip-edge: currentcolor;
-
-        background: color-mix(in oklab, var(--accent-foreground) 16%, transparent);
-        color: inherit;
     }
+}
+@layer starci-grammar-lock {
+    .starci-core-reply-strip {
+        border: 0 !important;
+        border-inline-start: var(--grammar-reply-edge) solid var(--_reply-strip-edge) !important;
+        border-radius: var(--grammar-radius-item) !important;
+        background: var(--surface-secondary) !important;
+        color: var(--foreground) !important;
+        font: inherit !important;
+        font-size: var(--grammar-type-caption-size) !important;
+        font-weight: var(--grammar-type-caption-weight) !important;
+        line-height: var(--grammar-type-caption-line) !important;
+        text-align: start !important;
+    }
+    button.starci-core-reply-strip:hover { background: color-mix(in oklab, var(--surface-secondary), var(--foreground) 6%) !important;
+    }
+    button.starci-core-reply-strip:focus-visible {
+        outline: var(--grammar-ring-width) solid var(--focus) !important;
+        outline-offset: var(--grammar-ring-width) !important;
+    }
+    .starci-core-reply-strip-glyph {
+        color: var(--_reply-strip-edge) !important;
+    }
+    .starci-core-reply-strip-author {
+        font-weight: var(--grammar-weight-medium) !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    .starci-core-reply-strip-text {
+        color: var(--muted) !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+    .starci-core-reply-strip[data-grammar-on-accent] {
 
+        background: color-mix(in oklab, var(--accent-foreground) 16%, transparent) !important;
+        color: inherit !important;
+    }
     .starci-core-reply-strip[data-grammar-on-accent] .starci-core-reply-strip-text {
-        color: inherit;
-        opacity: var(--grammar-opacity-secondary);
+        color: inherit !important;
+        opacity: var(--grammar-opacity-secondary) !important;
     }
-
     @media (forced-colors: active) {
-        .starci-core-reply-strip { border-inline-start-color: CanvasText; }
+        .starci-core-reply-strip { border-inline-start-color: CanvasText !important;
+        }
     }
 }

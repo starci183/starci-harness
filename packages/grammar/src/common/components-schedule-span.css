@@ -24,8 +24,6 @@
         position: absolute;
         inset-block: 0;
         inset-inline-start: 0;
-        background: color-mix(in oklab, var(--_schedule-mark) 30%, transparent);
-        border-inline-end: 2px solid var(--_schedule-mark);
         pointer-events: none;
     }
 
@@ -35,8 +33,6 @@
         grid-template-columns: auto minmax(0, 1fr);
         column-gap: var(--grammar-inline-gap);
         align-items: center;
-        background: transparent;
-        color: var(--foreground);
     }
 
     .starci-core-schedule-item[data-grammar-form="milestone"]::before {
@@ -44,7 +40,6 @@
         grid-row: 1 / span 2;
         inline-size: 0.75rem;
         block-size: 0.75rem;
-        background: var(--_schedule-mark);
         transform: rotate(45deg);
     }
 
@@ -60,7 +55,6 @@
     .starci-core-schedule-cell > .starci-core-schedule-resizable { position: relative; z-index: 1; display: block; }
 
     /* A group row: its label folds the rows under it. */
-    .starci-core-schedule-row-label[data-grammar-group="true"] { color: var(--foreground); font-weight: var(--grammar-weight-semibold); }
     .starci-core-schedule-row-label[data-grammar-depth="1"] { padding-inline-start: calc(var(--grammar-inset-nested) + var(--grammar-inset-card)); }
     .starci-core-schedule-row-label[data-grammar-depth="2"] { padding-inline-start: calc(var(--grammar-inset-nested) + var(--grammar-inset-card) * 2); }
     .starci-core-schedule-row-label[data-grammar-depth="3"] { padding-inline-start: calc(var(--grammar-inset-nested) + var(--grammar-inset-card) * 3); }
@@ -74,20 +68,13 @@
         gap: var(--grammar-identity-gap);
         margin: 0;
         padding: 0;
-        border: 0;
-        background: none;
-        color: inherit;
         cursor: pointer;
-        font: inherit;
-        text-align: start;
     }
-
-    .starci-core-schedule-group-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     /* The group chevron is a caret, text-sized (the text-sized glyph rule, styles.css). */
     /* One caret, one side: it ends the group's head, down while the group is folded, turned up (-180) while it is open (one glyph rotated). */
     .starci-core-schedule-group-chevron { margin-inline-start: auto; transition: transform var(--grammar-motion-duration-base) var(--grammar-motion-ease-out); }
     .starci-core-schedule-group-chevron[data-grammar-collapsed="false"] { transform: rotate(-180deg); }
-    .starci-core-schedule-group-label { min-width: 0; overflow-wrap: anywhere; }
+    .starci-core-schedule-group-label { min-width: 0; }
 
     /* The handles: a grip on each end of a bar, there on hover, focus and drag, and always on a touch screen. */
     .starci-core-schedule-handle {
@@ -97,10 +84,7 @@
         inline-size: 0.75rem;
         margin: 0;
         padding: 0;
-        border: 0;
-        background: transparent;
         cursor: ew-resize;
-        opacity: 0;
         touch-action: none;
     }
 
@@ -112,24 +96,13 @@
         position: absolute;
         inset-block: 25%;
         inset-inline: 0.25rem;
-        border-radius: var(--grammar-radius-pill);
-        background: var(--foreground);
-        opacity: var(--grammar-opacity-faded);
     }
-
-    .starci-core-schedule-resizable:hover > .starci-core-schedule-handle,
-    .starci-core-schedule-resizable:focus-within > .starci-core-schedule-handle,
-    .starci-core-schedule-handle[data-grammar-active="true"] { opacity: 1; }
-    .starci-core-schedule-handle:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
     /* A finger: the handles show only on the entry that is picked, as wide as a touch target. */
     @media (pointer: coarse) {
         .starci-core-schedule-handle { inline-size: var(--grammar-touch-size); pointer-events: none; }
-        .starci-core-schedule-resizable:has(> .starci-core-schedule-item-slot > [data-grammar-selected="true"], > [data-grammar-selected="true"]) > .starci-core-schedule-handle { opacity: 1; pointer-events: auto; }
+        .starci-core-schedule-resizable:has(> .starci-core-schedule-item-slot > [data-grammar-selected="true"], > [data-grammar-selected="true"]) > .starci-core-schedule-handle { pointer-events: auto; }
     }
-
-    .starci-core-schedule-item[data-grammar-resizing="true"] { outline: 2px dashed var(--accent); outline-offset: 1px; }
-    .starci-core-schedule-column[data-grammar-resize-target="true"] { box-shadow: inset 0 calc(-1 * var(--grammar-ring-width)) 0 var(--accent); }
 
     /* The overlay: arrows between bars and the line for now, over the table and out of the way of the pointer. */
     .starci-core-schedule-overlay {
@@ -137,19 +110,82 @@
         inset-block-start: 0;
         inset-inline-start: 0;
         overflow: visible;
-        color: var(--muted);
         pointer-events: none;
     }
 
-    .starci-core-schedule-arrow { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
-    .starci-core-schedule-arrowhead { fill: currentColor; }
-    .starci-core-schedule-today { stroke: var(--accent); stroke-width: 2; }
+    .starci-core-schedule-arrow { stroke-linejoin: round; }
 
     @container starci-core-schedule (max-width: 47.999rem) {
         .starci-core-schedule .starci-core-schedule-plane { min-width: 0; }
         .starci-core-schedule-overlay { display: none; }
-        .starci-core-schedule-table tr[data-grammar-lane]:not([data-grammar-lane="0"]) { padding-block-start: 0; border-block-start: 0; }
-        .starci-core-schedule-handle { opacity: 0; pointer-events: none; }
-        .starci-core-schedule-resizable:focus-within > .starci-core-schedule-handle { opacity: 1; }
+        .starci-core-schedule-table tr[data-grammar-lane]:not([data-grammar-lane="0"]) { padding-block-start: 0; }
+        .starci-core-schedule-handle { pointer-events: none; }
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-schedule-progress {
+        background: color-mix(in oklab, var(--_schedule-mark) 30%, transparent) !important;
+        border-inline-end: 2px solid var(--_schedule-mark) !important;
+    }
+    .starci-core-schedule-item[data-grammar-form="milestone"][data-grammar-tone] {
+        background: transparent !important;
+        color: var(--foreground) !important;
+    }
+    .starci-core-schedule-item[data-grammar-form="milestone"]::before {
+        background: var(--_schedule-mark) !important;
+    }
+    .starci-core-schedule-row-label[data-grammar-group="true"] { color: var(--foreground) !important; font-weight: var(--grammar-weight-semibold) !important;
+    }
+    .starci-core-schedule-group-toggle {
+        border: 0 !important;
+        background: none !important;
+        color: inherit !important;
+        font: inherit !important;
+        text-align: start !important;
+    }
+    .starci-core-schedule-group-toggle:focus-visible { outline: 2px solid var(--focus) !important; outline-offset: 2px !important;
+    }
+    .starci-core-schedule-group-label { overflow-wrap: anywhere !important;
+    }
+    .starci-core-schedule-handle {
+        border: 0 !important;
+        background: transparent !important;
+        opacity: 0 !important;
+    }
+    .starci-core-schedule-handle::before {
+        border-radius: var(--grammar-radius-pill) !important;
+        background: var(--foreground) !important;
+        opacity: var(--grammar-opacity-faded) !important;
+    }
+    .starci-core-schedule-resizable:hover > .starci-core-schedule-handle,
+    .starci-core-schedule-resizable:focus-within > .starci-core-schedule-handle,
+    .starci-core-schedule-handle[data-grammar-active="true"] { opacity: 1 !important;
+    }
+    .starci-core-schedule-handle:focus-visible { outline: 2px solid var(--focus) !important; outline-offset: -2px !important;
+    }
+    @media (pointer: coarse) {
+        .starci-core-schedule-resizable:has(> .starci-core-schedule-item-slot > [data-grammar-selected="true"], > [data-grammar-selected="true"]) > .starci-core-schedule-handle { opacity: 1 !important;
+        }
+    }
+    .starci-core-schedule-item[data-grammar-resizing="true"] { outline: 2px dashed var(--accent) !important; outline-offset: 1px !important;
+    }
+    .starci-core-schedule-column[data-grammar-resize-target="true"] { box-shadow: inset 0 calc(-1 * var(--grammar-ring-width)) 0 var(--accent) !important;
+    }
+    .starci-core-schedule-overlay {
+        color: var(--muted) !important;
+    }
+    .starci-core-schedule-arrow { fill: none !important; stroke: currentColor !important; stroke-width: 1.5 !important;
+    }
+    .starci-core-schedule-arrowhead { fill: currentColor !important;
+    }
+    .starci-core-schedule-today { stroke: var(--accent) !important; stroke-width: 2 !important;
+    }
+    @container starci-core-schedule (max-width: 47.999rem) {
+        .starci-core-schedule-table tr[data-grammar-lane]:not([data-grammar-lane="0"]) { border-block-start: 0 !important;
+        }
+        .starci-core-schedule-handle { opacity: 0 !important;
+        }
+        .starci-core-schedule-resizable:focus-within > .starci-core-schedule-handle { opacity: 1 !important;
+        }
     }
 }

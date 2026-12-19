@@ -35,10 +35,7 @@
         min-inline-size: 0;
         min-block-size: 0;
         aspect-ratio: 1 / 1;
-        border-radius: var(--grammar-radius-round) !important;
         overflow: hidden;
-        font-size: inherit;
-        box-shadow: 0 0 0 var(--grammar-hairline) var(--background);
     }
 
     .starci-core-avatar-cluster > [data-grammar-cluster-slot="whole"] {
@@ -59,10 +56,6 @@
      * a brand's logo keeps the shape and ground its owner drew (identity-mark.md "A brand logo is the plain image").
      */
     /* @grammar-owner: Avatar */
-    .starci-core-avatar[data-grammar-avatar-kind="logo"] {
-        background: transparent;
-        box-shadow: none;
-    }
 
     .starci-core-avatar[data-grammar-avatar-kind="logo"] img {
         box-sizing: border-box;
@@ -76,17 +69,11 @@
      */
     .starci-core-avatar[data-grammar-avatar-kind="logo"]:has(img:not(.starci-core-avatar-initials)) {
         overflow: visible !important;
-        border: 0 !important;
-        border-radius: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
     }
 
     .starci-core-avatar[data-grammar-avatar-kind="logo"]:has(img:not(.starci-core-avatar-initials)) img {
         inline-size: 100% !important;
         block-size: 100% !important;
-        border-radius: 0 !important;
-        background: transparent;
         object-fit: contain !important;
     }
 
@@ -129,14 +116,7 @@
         min-width: 0;
         max-width: 100%;
         vertical-align: middle;
-        border-radius: var(--grammar-radius-pill);
         cursor: default;
-        outline: none;
-    }
-
-    .starci-core-avatar-group-trigger:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
     }
 
     /* The member list: one row per member, its 24px avatar, its name and an agent's small "AI" Chip. */
@@ -162,9 +142,40 @@
     .starci-core-avatar-group-members-name {
         min-width: 0;
         overflow: hidden;
-        font-size: var(--grammar-text-sm);
-        line-height: var(--grammar-leading-sm);
-        text-overflow: ellipsis;
-        white-space: nowrap;
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-avatar-group-count[data-grammar-cluster-slot] {
+        border-radius: var(--grammar-radius-round) !important;
+        font-size: inherit !important;
+        box-shadow: 0 0 0 var(--grammar-hairline) var(--background) !important;
+    }
+    .starci-core-avatar[data-grammar-avatar-kind="logo"] {
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    .starci-core-avatar[data-grammar-avatar-kind="logo"]:has(img:not(.starci-core-avatar-initials)) {
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    .starci-core-avatar[data-grammar-avatar-kind="logo"]:has(img:not(.starci-core-avatar-initials)) img {
+        border-radius: 0 !important;
+        background: transparent !important;
+    }
+    .starci-core-avatar-group-trigger {
+        border-radius: var(--grammar-radius-pill) !important;
+        outline: none !important;
+    }
+    .starci-core-avatar-group-trigger:focus-visible {
+        outline: 2px solid var(--focus) !important;
+        outline-offset: 2px !important;
+    }
+    .starci-core-avatar-group-members-name {
+        font-size: var(--grammar-text-sm) !important;
+        line-height: var(--grammar-leading-sm) !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
     }
 }

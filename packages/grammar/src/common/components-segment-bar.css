@@ -15,12 +15,9 @@
         grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr) auto;
         align-items: center;
         gap: var(--grammar-inline-gap);
-        font-size: var(--grammar-text-sm);
-        line-height: var(--grammar-leading-sm);
     }
 
-    .starci-core-segment-label { min-width: 0; color: var(--foreground); }
-    .starci-core-segment-value { color: var(--muted); font-variant-numeric: tabular-nums; text-align: end; }
+    .starci-core-segment-label { min-width: 0; }
     .starci-core-segment-label > .starci-core-skeleton-group { inline-size: 6rem; }
     .starci-core-segment-value > .starci-core-skeleton-group { min-inline-size: 2.5rem; }
 
@@ -29,20 +26,40 @@
     .starci-core-segment { flex: 0 0 var(--starci-core-segment-share); min-inline-size: 0; }
 
     .starci-core-segment-legend { display: flex; flex-wrap: wrap; gap: var(--grammar-inline-gap) var(--grammar-inset); margin: 0; padding: 0; list-style: none; }
-    .starci-core-segment-legend-item { display: inline-flex; align-items: start; gap: var(--grammar-identity-gap); color: var(--muted); font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
-    .starci-core-segment-dot { flex: none; inline-size: 0.5rem; block-size: 0.5rem; margin-block-start: calc((1lh - 0.5rem) / 2); border-radius: var(--grammar-radius-round); background: var(--accent); }
-
-    .starci-core-segment-dot[data-grammar-tone="success"] { background: var(--success); }
-    .starci-core-segment-dot[data-grammar-tone="info"] { background: var(--info); }
-    .starci-core-segment-dot[data-grammar-tone="warning"] { background: var(--warning); }
-    .starci-core-segment-dot[data-grammar-tone="danger"] { background: var(--danger); }
-    .starci-core-segment-dot[data-grammar-tone="neutral"] { background: var(--muted); }
-    .starci-core-segment-dot[data-grammar-tone="ink"] { background: color-mix(in oklab, var(--foreground) 72%, var(--surface)); }
-    .starci-core-segment-dot[data-grammar-tone="muted"] { background: color-mix(in oklab, var(--foreground) 22%, var(--surface)); }
+    .starci-core-segment-legend-item { display: inline-flex; align-items: start; gap: var(--grammar-identity-gap); }
+    .starci-core-segment-dot { flex: none; inline-size: 0.5rem; block-size: 0.5rem; margin-block-start: calc((1lh - 0.5rem) / 2); }
 
     /* Where the container is narrow the reading drops under the label so the track keeps its length. */
     @container starci-core-segment (max-width: 22rem) {
         .starci-core-segment-row { grid-template-columns: minmax(0, 1fr) auto; }
         .starci-core-segment-track { grid-column: 1 / -1; grid-row: 2; }
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-segment-row {
+        font-size: var(--grammar-text-sm) !important;
+        line-height: var(--grammar-leading-sm) !important;
+    }
+    .starci-core-segment-label { color: var(--foreground) !important;
+    }
+    .starci-core-segment-value { color: var(--muted) !important; font-variant-numeric: tabular-nums !important; text-align: end !important;
+    }
+    .starci-core-segment-legend-item { color: var(--muted) !important; font-size: var(--grammar-text-xs) !important; line-height: var(--grammar-leading-xs) !important;
+    }
+    .starci-core-segment-dot { border-radius: var(--grammar-radius-round) !important; background: var(--accent) !important;
+    }
+    .starci-core-segment-dot[data-grammar-tone="success"] { background: var(--success) !important;
+    }
+    .starci-core-segment-dot[data-grammar-tone="info"] { background: var(--info) !important;
+    }
+    .starci-core-segment-dot[data-grammar-tone="warning"] { background: var(--warning) !important;
+    }
+    .starci-core-segment-dot[data-grammar-tone="danger"] { background: var(--danger) !important;
+    }
+    .starci-core-segment-dot[data-grammar-tone="neutral"] { background: var(--muted) !important;
+    }
+    .starci-core-segment-dot[data-grammar-tone="ink"] { background: color-mix(in oklab, var(--foreground) 72%, var(--surface)) !important;
+    }
+    .starci-core-segment-dot[data-grammar-tone="muted"] { background: color-mix(in oklab, var(--foreground) 22%, var(--surface)) !important;
     }
 }

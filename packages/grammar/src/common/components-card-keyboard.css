@@ -17,20 +17,11 @@
     .starci-core-card-keyboard[data-grammar-keyboard-placement="inside"] {
         margin-block: var(--_card-face-inset) calc(-1 * var(--_card-face-inset));
         margin-inline: calc(-1 * var(--_card-face-inset));
-        border-block-start: var(--grammar-seam-width) solid var(--separator);
-        border-end-start-radius: inherit;
-        border-end-end-radius: inherit;
         overflow: hidden;
     }
 
     /* The reply keyboard: under the face, its edge continuing the face's (no top line: the face's bottom edge is the shared one), its bottom corners the bubble's. */
     .starci-core-card-keyboard[data-grammar-keyboard-placement="attached"] {
-        border: var(--grammar-border-edge);
-        border-block-start: 0;
-        border-end-start-radius: var(--grammar-bubble-radius);
-        border-end-end-radius: var(--grammar-bubble-radius);
-        background: var(--surface);
-        color: var(--foreground);
         overflow: hidden;
     }
 
@@ -41,21 +32,15 @@
         grid-auto-flow: column;
     }
 
-    .starci-core-card-keyboard-row + .starci-core-card-keyboard-row { border-block-start: var(--grammar-seam-width) solid var(--separator); }
-
     .starci-core-card-keyboard-key {
         display: flex;
         min-inline-size: 0;
     }
 
-    .starci-core-card-keyboard-key + .starci-core-card-keyboard-key { border-inline-start: var(--grammar-seam-width) solid var(--separator); }
-
     /* CardKeyboard key button look is owned by Button (`[data-grammar-in-key]`) via GroundContext (A10-02). */
 
     .starci-core-card-keyboard-meta {
         flex: none;
-        font-variant-numeric: tabular-nums;
-        opacity: var(--grammar-opacity-secondary);
     }
 
     /* The input row and the settled line stand at the card's inset under the same full-bleed seam. */
@@ -77,4 +62,27 @@
     }
 
     .starci-core-card-keyboard-send { display: flex; flex: none; }
+}
+@layer starci-grammar-lock {
+    .starci-core-card-keyboard[data-grammar-keyboard-placement="inside"] {
+        border-block-start: var(--grammar-seam-width) solid var(--separator) !important;
+        border-end-start-radius: inherit !important;
+        border-end-end-radius: inherit !important;
+    }
+    .starci-core-card-keyboard[data-grammar-keyboard-placement="attached"] {
+        border: var(--grammar-border-edge) !important;
+        border-block-start: 0 !important;
+        border-end-start-radius: var(--grammar-bubble-radius) !important;
+        border-end-end-radius: var(--grammar-bubble-radius) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+    }
+    .starci-core-card-keyboard-row + .starci-core-card-keyboard-row { border-block-start: var(--grammar-seam-width) solid var(--separator) !important;
+    }
+    .starci-core-card-keyboard-key + .starci-core-card-keyboard-key { border-inline-start: var(--grammar-seam-width) solid var(--separator) !important;
+    }
+    .starci-core-card-keyboard-meta {
+        font-variant-numeric: tabular-nums !important;
+        opacity: var(--grammar-opacity-secondary) !important;
+    }
 }

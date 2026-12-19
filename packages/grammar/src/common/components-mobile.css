@@ -36,9 +36,6 @@
     }
 
     /* A long unbroken word (a key, an address, a URL) breaks inside a card instead of pushing it past the edge. */
-    :where(.starci-core-surface-card, .starci-core-entry-form) {
-        overflow-wrap: anywhere;
-    }
 
     /*
      * ONE FIELD BOX OF 40 ON A PHONE TOO. Under 40rem the vendor sets the value at 16px (so a phone does not zoom into the field) and its padding
@@ -139,5 +136,10 @@
             justify-content: flex-start;
             padding-block-start: var(--grammar-section-gap);
         }
+    }
+}
+@layer starci-grammar-lock {
+    :where(.starci-core-surface-card, .starci-core-entry-form) {
+        overflow-wrap: anywhere !important;
     }
 }
