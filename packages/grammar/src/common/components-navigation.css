@@ -806,9 +806,12 @@
         gap: var(--grammar-inline-gap);
     }
 
+    /* Footer owns its default group label emphasis (foreground, section-title size, semibold weight): no groupLabel look prop. */
     .starci-core-footer-group-label {
         margin: 0;
-        font-size: var(--grammar-text-md);
+        color: var(--foreground);
+        font-size: var(--grammar-type-title-section-size);
+        line-height: var(--grammar-type-title-section-line);
         font-weight: var(--grammar-weight-semibold);
     }
 

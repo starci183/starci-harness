@@ -15,14 +15,25 @@ const Frame = ({ children }: { readonly children: React.ReactNode }) => (
   <div style={{ position: 'relative', width: 'min(100%, 56rem)', height: '24rem', margin: '1rem auto', border: '1px solid var(--border)', borderRadius: 16, overflow: 'hidden' }}>{children}</div>
 );
 
-/** A panes page inside a bounded 24rem frame fills the frame, not the window: `fill="container"` takes the parent's height, with no viewport measure and no 28rem floor. */
+/** A panes page inside a bounded 24rem frame fills the frame, not the window: `fill="container"` takes the parent's height and the compact `1.5rem` page inset (`--grammar-inset-open`) on both the header band and outer panes, with no viewport measure and no 28rem floor. */
 export const PageFillsItsFrame: Story = {
   render: () => (
     <Frame>
-      <G.Page chrome="panes" fill="container" header={{ breadcrumbs: { label: 'Breadcrumb', items: [{ id: 'shop', label: 'Shop', href: '#shop' }, { id: 'chat', label: 'Chat' }] } }}>
+      <G.Page
+        chrome="panes"
+        fill="container"
+        header={{
+          title: 'Workspace inbox and approvals',
+          breadcrumbs: { label: 'Breadcrumb', items: [{ id: 'shop', label: 'Hakuen Matcha House', href: '#shop' }, { id: 'chat', label: 'Team chat' }] },
+        }}
+      >
         <G.PaneGrid label="Chat" areas={['list main']} columns={['list', 'fill']}>
-          <G.Pane area="list" label="Rooms"><G.Text>Rooms</G.Text></G.Pane>
-          <G.Pane area="main" label="Thread"><G.Text>The thread scrolls inside the frame.</G.Text></G.Pane>
+          <G.Pane area="list" label="Rooms">
+            <G.PaneSection><G.Text>Operations &amp; supplier rooms</G.Text></G.PaneSection>
+          </G.Pane>
+          <G.Pane area="main" label="Thread">
+            <G.PaneSection><G.Text>The header band and outer panes share the compact container inset inside the frame.</G.Text></G.PaneSection>
+          </G.Pane>
         </G.PaneGrid>
       </G.Page>
     </Frame>
@@ -75,9 +86,15 @@ export const DialogInline: Story = {
   ),
 };
 
-const groups: ReadonlyArray<G.FooterLinkGroup> = ['Platform', 'Solutions', 'Company', 'Resources', 'Legal'].map((label) => ({ id: label, label, links: [{ id: `${label}-a`, label: 'Overview', href: '#a' }, { id: `${label}-b`, label: 'Pricing', href: '#b' }] }));
+const groups: ReadonlyArray<G.FooterLinkGroup> = [
+  { id: 'platform', label: 'Platform', links: [{ id: 'platform-a', label: 'Overview', href: '#a' }, { id: 'platform-b', label: 'Pricing & plans', href: '#b' }] },
+  { id: 'solutions', label: 'Solutions for operations', links: [{ id: 'solutions-a', label: 'Retail & commerce', href: '#c' }, { id: 'solutions-b', label: 'Finance & approvals', href: '#d' }] },
+  { id: 'company', label: 'Company', links: [{ id: 'company-a', label: 'About NIVO', href: '#e' }, { id: 'company-b', label: 'Careers', href: '#f' }] },
+  { id: 'resources', label: 'Resources', links: [{ id: 'resources-a', label: 'Documentation', href: '#g' }, { id: 'resources-b', label: 'Changelog', href: '#h' }] },
+  { id: 'legal', label: 'Legal', links: [{ id: 'legal-a', label: 'Privacy policy', href: '#i' }, { id: 'legal-b', label: 'Terms of service', href: '#j' }] },
+];
 
-/** A five-column directory, the brand block last under a hairline, the links muted until hovered. */
+/** A five-column directory, the brand block last under a hairline, the links muted until hovered, and group labels carrying Footer's own default emphasis (foreground, section-title size, semibold weight). */
 export const FooterDirectory: Story = {
   render: () => (
     <G.Footer label="Footer" columns={5} brandPlacement="last" linkTone="muted" brand={<G.Text tone="muted">NIVO runs the shop for you.</G.Text>} groups={groups} legal="© NIVO" />
