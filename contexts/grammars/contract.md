@@ -299,8 +299,7 @@ arbitrary column counts and look props. Their DOM and focus order remains the su
 portions are equal by default (`relation="equal"`), or `relation="narrative-media"` when narrative copy stands beside a wider media, demo or summary frame (5/7 tracks from 48rem); a featured focus stays between symmetric support tracks. These roles use the section gap and
 keep one reading column when constrained (a `main-rail` takes the region gap); independent sections follow the wide workspace viewport, while a pair
 and featured layout answer their own container. Choose by the content relation, never the desired breakpoint. A `main-rail` whose two columns are separate subjects
-of one page takes `isDivided`: one rule in the `--border` token in the middle of the region gap, vertical side by side and horizontal once stacked
-(`DNA-COMMON-MAIN-RAIL-DIVIDER`); no column draws its own rule.
+of one page takes `isDivided`: one rule in the `--border` token in the middle of the region gap, vertical side by side and horizontal once stacked; no column draws its own rule.
 
 ### DocsFrame
 
@@ -472,12 +471,12 @@ props. Its `kind="receipt"` has `sent`, `delivered` and `seen` facts, with typed
 marks; readers retain accessible names and localized overflow copy. Its announcement is polite and atomic.
 
 A message bubble is one message of a conversation; every conversation is `MessageBubble`s in a thread the app keeps, and no screen draws its own
-bubble. Every chat draws the same three faces (`DNA-COMMON-CHAT-SURFACES`): the thread stands on the one white ground (`--background`, which is `--surface`),
+bubble. Every chat draws the same three faces (verified on its own stories): the thread stands on the one white ground (`--background`, which is `--surface`),
 the reader's own message (`side="outgoing"`) is the brand fill (`--accent`) with its foreground (`--accent-foreground`), and the
-other party's (incoming, text or `content="card"`) is one flat look on every host, the `--surface` fill with the 1px edge line and no shadow
-(`DNA-COMMON-CHAT-INCOMING-FLAT`). A chat is one `ChatFrame` on any host (`DNA-COMMON-CHAT-FRAME`): the header, the thread and the footer
+other party's (incoming, text or `content="card"`) is one flat look on every host, the `--surface` fill with the 1px edge line and no shadow.
+A chat is one `ChatFrame` on any host: the header, the thread and the footer
 on that ground, two 1px lines between them, a `Pane content="chat"`, a `Drawer` body or a page section as its host; the thread is
-the only scroller (`DNA-COMMON-CHAT-FRAME-SCROLL`). When `ChatFrame` mounts inside a `Drawer`, it registers through `DrawerChatContext` so `Drawer` self-stamps `data-grammar-drawer-chat` and owns its chat-host ground and gap. `MessageBubble` provides `OutgoingBubbleContext` (`onAccent`, `isPicking`) so `Text`, `Badge`, `Quote` and `ReplyStrip` self-stamp `data-grammar-on-accent` and `MessageActions` self-stamps `data-grammar-picking`, each owning its own paint in its own stylesheet section (Law 7). The replies a card offers are `Section kind="list" layout="suggestions"`. The
+the only scroller. When `ChatFrame` mounts inside a `Drawer`, it registers through `DrawerChatContext` so `Drawer` self-stamps `data-grammar-drawer-chat` and owns its chat-host ground and gap. `MessageBubble` provides `OutgoingBubbleContext` (`onAccent`, `isPicking`) so `Text`, `Badge`, `Quote` and `ReplyStrip` self-stamp `data-grammar-on-accent` and `MessageActions` self-stamps `data-grammar-picking`, each owning its own paint in its own stylesheet section (Law 7). The replies a card offers are `Section kind="list" layout="suggestions"`. The
 corner on the author's side tightens to point at the avatar. An app never restyles a face.
 
 A card's bottom area is its keyboard (`CardKeyboard`, role `card-keyboard`), drawn by the card face from `MessageBubble content="card"` `keyboard` and `replyKeyboard` data, never placed by an app: rows of 1 to 3 keys edge to edge of the card with a seam above, between rows and between keys, each key
@@ -635,7 +634,7 @@ step the tabs and the search take a line each and the compact selects share the 
 A full-width top-level page section passes `sectionRole` (`content` for primary reading or document flow, where adjacent `content` bands under `Page chrome="document"` alternate automatically onto `--surface-secondary` with `--grammar-seam-width` seams in CSS; `callout` for a high-contrast emphasis or commitment region; or `brand` for a brand call-to-action region only). Each role centres its inner content within `--starci-core-page-measure` with horizontal page inset and keeps `overflow: visible` (`DNA-COMMON-SECTION-ROLE-OVERFLOW`) so sticky descendants such as a legal or docs table of contents keep sticking. Any section that serves as an in-page jump target passes standard `id`, which applies sticky-header scroll clearance (`scroll-margin-block-start`, `DNA-COMMON-SECTION-ANCHOR-OFFSET`). A titled section may also pass `eyebrow` (`Q04=B`) for a short kicker line directly above the title.
 
 `kind="figures"` is the one look of key figures, FLAT, wherever it stands (the page, a pane, a drawer; owner 2026-12-11, "A đi",
-`DNA-COMMON-FIGURES-FLAT`): no tile, no ground, no outer border and no drop shadow; the figures touch and are parted by inner 1px `--border`
+held on `SectionFigures` stories): no tile, no ground, no outer border and no drop shadow; the figures touch and are parted by inner 1px `--border`
 hairlines only (a vertical one between two figures of a row, a horizontal one between rows, a plus sign on a phone 2 x 2, none on the strip's edge),
 each figure padded 18 from a vertical line and 12 from a horizontal one; the figures of a row share their rows through a subgrid (label, value, flag,
 meta, trend), so values stand on one line even when a label wraps, and a short last row keeps its columns, never stretched. Each figure is a small `--muted` label over a large `--foreground` value in tabular numerals:
