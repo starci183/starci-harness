@@ -1268,14 +1268,14 @@ mustKeep:
     - id: DNA-COMMON-GRAPH-DIAGRAM-ICON-TILE
       role: icon-tile
       law: "Diagram logo and edit chips in core/ext/graph compose IconTile via DiagramChipContext (data-grammar-in-diagram) and remain round; no global [data-tile-tone] or external Avatar cropping wrapper exists."
-      measure: { kind: style, select: '[data-component="IconTile"][data-grammar-in-diagram]', metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-round } }
+      measure: { kind: style, select: '[data-component="IconTile"][data-grammar-in-diagram]', metric: radius, op: "=", value: { token: --grammar-radius-round } }
       owner: contract roles.icon-tile
     - id: DNA-COMMON-BOARD-CARD-OWNER
       role: data-views
       law: "ListRow is the single owner of the Board card face: Board and BoardCardGhost provide BoardCardContext, and ListRow self-stamps data-grammar-board-card (card | ghost) to draw its surface ground, border and radius (and popover lift for ghost) without cross-component Board->ListRow overrides."
       measure:
         kind: style
-        select: '.starci-core-list-row[data-grammar-board-card]'
+        select: '.starci-core-list-row[data-grammar-board-card]:not([data-grammar-row-origin="true"])'
         checks: [{ metric: background-color, op: "=", value: { token: --surface } }, { metric: border-radius, op: "=", value: { token: --grammar-radius-surface } }]
       owner: contract roles.data-views
     - id: DNA-COMMON-FRAME-CARD-ONE-PRIMARY
@@ -1286,7 +1286,7 @@ mustKeep:
     - id: DNA-COMMON-FRAME-CARD-MAX-ACTIONS
       role: card-keyboard
       law: "A chat message card draws at most three actions in one row."
-      measure: { kind: count, scope: '[data-component="MessageBubble"][data-grammar-bubble-content="card"]', select: '[data-component="CardKeyboard"] [data-component="Button"]', op: "<=", value: 3 }
+      measure: { kind: count, scope: '[data-component="MessageBubble"][data-grammar-bubble-content="card"] .starci-core-card-keyboard-row', select: '[data-component="Button"]', op: "<=", value: 3 }
       owner: ui/components/message-bubble.md
     - id: DNA-COMMON-AVATAR-ROW-GROUP
       role: avatar

@@ -5,6 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.65.0 - 2026-12-19
 
 - Fixed horizontal `Tabs` `[data-slot="scroll-shadow"]` inline-only scroll axis (`DNA-COMMON-ONE-SCROLL-OWNER`) and `KnowledgeMap` `data-kind="fact"` contrasting ink (`--_knowledge-on-ink`, `DNA-OFFSET-POP-INK-ON-PINK`).
+- Restored `offset-pop` Board card `--surface` ground and `--surface-foreground` ink (`DNA-COMMON-BOARD-CARD-OWNER`) while keeping dragged-origin placeholders transparent.
 
 ## 0.64.109 - 2026-12-19
 
