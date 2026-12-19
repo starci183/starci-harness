@@ -192,7 +192,7 @@
 
     /* StateMark look is owned by IconTile[data-grammar-in-marker][data-grammar-marker-host="state"] above (A13-02). */
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-rail] {
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-workspace-rail-region] {
         color: var(--foreground);
         background: var(--background);
         border-inline-end: var(--offset-pop-outline-width) solid var(--border);
@@ -306,7 +306,7 @@
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"],
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-icon-tile[data-grammar-in-marker][data-grammar-marker-host="state"],
-        .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-rail] {
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-workspace-rail-region] {
             border-color: CanvasText;
             color: CanvasText;
             background: Canvas;

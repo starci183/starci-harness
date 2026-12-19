@@ -33,7 +33,7 @@ const MORE: G.SidebarMore = {
   ],
 };
 
-const Rail = ({ isCollapsed, start }: { readonly isCollapsed: boolean; readonly start: string }) => {
+const SidebarPreview = ({ isCollapsed, start }: { readonly isCollapsed: boolean; readonly start: string }) => {
   const [selected, setSelected] = useState(start);
   return (
     <div style={{ width: isCollapsed ? undefined : '16rem', height: '30rem', display: 'flex' }}>
@@ -43,13 +43,13 @@ const Rail = ({ isCollapsed, start }: { readonly isCollapsed: boolean; readonly 
 };
 
 /** Expanded on a main page: "More" with the sum of the counts inside (3). */
-export const Expanded: Story = { render: () => <Rail isCollapsed={false} start="overview" /> };
+export const Expanded: Story = { render: () => <SidebarPreview isCollapsed={false} start="overview" /> };
 
 /** The current page is inside the menu: the item is current and reads "Data". */
-export const CurrentInside: Story = { render: () => <Rail isCollapsed={false} start="data" /> };
+export const CurrentInside: Story = { render: () => <SidebarPreview isCollapsed={false} start="data" /> };
 
 /** The icon rail: the glyph with the sum as its count. */
-export const IconRail: Story = { render: () => <Rail isCollapsed start="overview" /> };
+export const IconRail: Story = { render: () => <SidebarPreview isCollapsed start="overview" /> };
 
 /** The phone's header (0.64.52): the menu trigger leads the bar with the summed count and opens a left drawer of the same groups. */
 export const PhoneHeaderDrawer: Story = {

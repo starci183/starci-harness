@@ -623,8 +623,8 @@ The package requires Node 22 or newer.
   overflowLabel={count => `${count} more members`} />
 ```
 
-**Surfaces (14).** EmptyNotice, FencedCodeBlock, HorizontalScrollRegion, Markdown, MarkdownArticle,
-MarkdownTableFrame, MediaFrame, Rail, Section, StaticStateRow, SurfaceAccordionCard,
+**Surfaces (13).** EmptyNotice, FencedCodeBlock, HorizontalScrollRegion, Markdown, MarkdownArticle,
+MarkdownTableFrame, MediaFrame, Section, StaticStateRow, SurfaceAccordionCard,
 SurfaceCard, VerticalScrollRegion.
 
 A `Section`'s `filter` row holds the `Tabs kind="filter"`, a `SearchField` and its `Select`s (each with a muted `prefix`, "Status:"):
@@ -881,7 +881,7 @@ Dialog, AlertDialog and Popover supply the nesting context of ANATOMY-2. Surface
 a surface: the top layer is raised and a nested layer is subordinate; never raise both layers.
 Each family's DNA owns the paint. SurfaceCard and bounded
 SurfaceAccordionCard derive their depth from the parent context. SurfaceAccordionCard defaults to
-`frame="bounded"`; `frame="unpainted"` and Rail pass the parent's context through.
+`frame="bounded"`; `frame="unpainted"` passes the parent's context through.
 A field has ONE look wherever it stands: Input, CopyField, SearchField, Textarea, NumberField, DateField, TimeField,
 Select, ComboBox, DatePicker, DateRangePicker, Checkbox, CheckboxGroup, RadioGroup, PressableField and OtpInput draw HeroUI's
 `primary` field in these surfaces and outside them alike; the theme gives it its edge (`--field-border`, `--field-border-width`).
@@ -1013,7 +1013,7 @@ person uses Avatar. The default `layout="row"` keeps the overlapping member row 
   `SurfaceAccordionCard`) default to `h3`; pass `headingLevel` (2-6) so the outline never skips a
   level. A `Section kind="list"`'s collection is the list (`<ul role="list">`), so
   its rows are `<li>`; use `empty` for an empty-state notice. Every scroll owner that holds
-  non-focusable content (scroll regions, the Rail body, code and table frames) is a named
+  non-focusable content (scroll regions, the WorkspaceShell rail body, code and table frames) is a named
   `tabIndex=0` region. A sticky `TopBar` publishes `--starci-core-band-offset`, which a sticky rail reads.
 - **States.** `PRESENTATION_STATES` (`neutral`, `informative`, `affirmative`, `cautionary`,
   `negative`, `pending`, `unavailable`) is the render-neutral state vocabulary. Components stamp

@@ -685,10 +685,10 @@ export const GridMainRail: Story = {
   render: () => (
     <G.Page>
       <State label="Standard rail, primary first" direction="column">
-        <G.Grid kind="main-rail" primary={<Placeholder label="Primary" />} rail={<Placeholder label="Rail" />} />
+        <G.Grid kind="main-rail" railLabel="Summary" primary={<Placeholder label="Primary" />} rail={<Placeholder label="Aside" />} />
       </State>
       <State label="Wide rail, stretched, rail first when collapsed" direction="column">
-        <G.Grid kind="main-rail" railWidth="wide" align="stretch" collapsedOrder="rail-first" primary={<Placeholder label="Primary" />} rail={<Placeholder label="Rail" />} />
+        <G.Grid kind="main-rail" railLabel="Filters" railWidth="wide" align="stretch" collapsedOrder="rail-first" primary={<Placeholder label="Primary" />} rail={<Placeholder label="Aside" />} />
       </State>
     </G.Page>
   ),
@@ -698,7 +698,7 @@ export const GridMainRail: Story = {
 export const GridMainRailLeading: Story = {
   render: () => (
     <G.Page>
-      <G.Grid kind="main-rail" railPosition="leading" railWidth="compact" primary={<Placeholder label="Primary" />} rail={<Placeholder label="Rail" />} />
+      <G.Grid kind="main-rail" railLabel="Navigation" railPosition="leading" railWidth="compact" primary={<Placeholder label="Primary" />} rail={<Placeholder label="Aside" />} />
     </G.Page>
   ),
 };
