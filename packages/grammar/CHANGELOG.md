@@ -12,6 +12,9 @@ Versioned history starts at beta; earlier history is in git.
 
 - Taught `IconTile` to read `MarkerContext` (with `.starci-core-icon-tile-dot` and zero look props) and deleted the 3 parent contextual overrides in Stepper, Timeline, and EmptyNotice (`A10-01`).
 - Unified all 8 count-pill families onto `Badge kind="count"` and `OverlayCountContext`, deleting duplicate count-pill CSS (A13-01).
+## 0.65.0 - 2026-12-18
+
+- Eliminated the remaining 8 unassigned `component-owns-look` overrides (`Sidebar`->`ListRow`, `ListRow`->`Skeleton`, `Section`->`Select`) via React contexts (A11-06).
 
 ## 0.64.92 - 2026-12-18
 
@@ -26,9 +29,6 @@ Versioned history starts at beta; earlier history is in git.
 - `ListRow` owns its Board card and ghost presentation via `BoardCardContext`, removing parent `.starci-core-board-cards > .starci-core-list-row` CSS overrides (A11-01).
 - Eliminated parent typography and recolouring overrides (`EmptyNotice`, `SurfaceCard`, `ListRow`, `PaneHeader`, `Footer`, `Section`, `TopBar`) via composition and host contexts (A11-04).
 - `Avatar` owns its stacked/ring presentation via `AvatarGroupContext` and `AvatarButton` floating shadow ownership, removing parent cross-component CSS overrides (A10-04).
-## 0.65.0 - 2026-12-18
-
-- Eliminated the remaining 8 unassigned `component-owns-look` overrides (`Sidebar`->`ListRow`, `ListRow`->`Skeleton`, `Section`->`Select`) via React contexts (A11-06).
 
 ## 0.64.90 - 2026-12-18
 
