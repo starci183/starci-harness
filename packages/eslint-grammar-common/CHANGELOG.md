@@ -2,16 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.64.10 - 2026-12-19
-
-- Added `starci-grammar/brand-theme-props` at error level (including inside `<Fragment>` bodies): restricts `<BrandTheme>` to `accent`, `scope`, and `mode` (refusing retired surface props, unknown props, and JSX spreads) and refuses writing any Grammar-owned `--*` custom property in app TSX `style={{ ... }}` or `.style.setProperty(...)` (`A16-THEME-LOCK`).
-
-## 0.64.9 - 2026-12-19
-
-- Retargeted `R339` from retired `Mascot` (`starci-grammar/mascot-asset-slot-required`) to `Illustration` (`starci-grammar/illustration-asset-slot-required`, `FE_ILLUSTRATION_ASSET_SLOT_MISSING`), and removed retired `AvatarButton`, `DisclosureList`, and `MarkdownArticle` references from `app-shell`, `avatar-row-uses-group`, `rows-in-card`, `card-content`, `card-is-object`, and `text-rules` (Q07 / `#29`).
 ## 0.65.0 - 2026-12-18
 
 - Promoted all four `COUNTING` cohort rules (`starci-grammar/no-raw-type-size`, `starci-grammar/no-raw-spacing-style`, `starci-grammar/link-placement`, `starci-grammar/one-control-size`) from `warn` to `error` (blocking) and emptied `COUNTING`.
+
+## 0.64.10 - 2026-12-19
+
+- Added `starci-grammar/brand-theme-props` at error level (including inside `<Fragment>` bodies): restricts `<BrandTheme>` to `accent`, `scope`, and `mode` (refusing retired surface props, unknown props, and JSX spreads) and refuses writing any Grammar-owned `--*` custom property in app TSX `style={{ ... }}` or `.style.setProperty(...)` (`A16-THEME-LOCK`).
 
 ## 0.64.9 - 2026-12-19
 
