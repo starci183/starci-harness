@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.1.52 - 2026-12-19
+
+- Migrated `ExplainPanel` and `ScreenDocView` from removed `DisclosureList` onto `Accordion` (`allowsMultipleExpanded`, `summary`, `headingLevel={3}`) (`M10`).
+
 ## 0.1.51 - 2026-12-19
 
 - Pins raised in h-batch-24: @starci/grammar 0.64.102.
@@ -21,9 +25,6 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.1.47 - 2026-12-19
 
 - Pins raised in h-batch-19: @starci/grammar 0.64.98.
-## 0.1.47 - 2026-12-19
-
-- Migrated `ExplainPanel` and `ScreenDocView` from removed `DisclosureList` onto `Accordion` (`allowsMultipleExpanded`, `summary`, `headingLevel={3}`) (`M10`).
 
 ## 0.1.46 - 2026-12-19
 
