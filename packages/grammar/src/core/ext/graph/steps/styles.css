@@ -625,6 +625,7 @@
      * the bottom border and straddling it (owner 2026-12-18, rule 2), mirroring the status pill on the top: the bolt and the app's words ("3 trigger"), the
      * surface fill and a 1px border. The way out starts at its bottom (`stepCardPorts`, `stepShapePorts`, `loopNodePorts`). A press opens the app's drawer.
      */
+    /* Placement wrapper for the triggers pill on the bottom edge; non-pressable renders Badge via EdgeSlotContext, pressable renders button.starci-step-triggers. */
     .starci-step-triggers {
         position: absolute;
         inset-block-end: 0;
@@ -632,6 +633,11 @@
         z-index: 1;
         display: inline-flex;
         align-items: center;
+        white-space: nowrap;
+        transform: translate(-50%, 50%);
+    }
+
+    button.starci-step-triggers {
         gap: 0.25rem;
         box-sizing: border-box;
         block-size: 1.125rem;
@@ -639,14 +645,9 @@
         padding-inline: 0.5rem;
         font: inherit;
         color: var(--muted);
-        white-space: nowrap;
         background: var(--surface);
         border: var(--grammar-hairline) solid var(--border);
         border-radius: var(--grammar-radius-pill);
-        transform: translate(-50%, 50%);
-    }
-
-    button.starci-step-triggers {
         cursor: pointer;
     }
 

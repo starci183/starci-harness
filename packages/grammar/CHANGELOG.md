@@ -5,6 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.65.0 - 2026-12-18
 
 - Removed unused `Rail` frame (`M07`), inlined `<aside>` directly into `WorkspaceShell`, added optional `railLabel` landmark prop on `PrimaryRailLayout`, and cleaned up `.starci-core-rail*` CSS, Offset Pop conformance, stories, and docs.
+- Converged the read-only `StepCard` `triggersPill` branch (`onTriggersPress` omitted) onto core `Badge` inside `EdgeSlotContext` (`Q03=A`), keeping `<button>` only when pressable.
 
 ## 0.64.98 - 2026-12-18
 
