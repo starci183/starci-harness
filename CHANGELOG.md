@@ -2,6 +2,14 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.275 - 2026-12-19
+
+- Fixed (h-lane-dna-six-root, h-lane-dna-six-root-tests): the dna law measure fixes. The CLI's own specs no longer read retired laws from the shipped contract: `cli/src/core/dna/measure.test.ts` judges a round-role radius law from a fixture, and `cli/src/harness/dna.test.ts` loads the box, seams and text kinds, the interaction `then` and the phone widths from fixture contracts, against the contract that now ships fewer laws (60 or more entries, the kinds style, attr, relation, uniform, count, a11y, tokens, interaction and source).
+
+- Changed (h-gx-a18-retire-b-final): the B laws retired from `contexts/grammars/contract.yaml` to their self-story are no longer loaded, and the contexts search eval (`cli/src/core/contexts/search-eval.json`) follows the smaller contract.
+
+- Added (h-lane-grammar-use-client): the directive-position guard, `packages/grammar/scripts/check-directive-position.mts`, checks that a `"use client"` directive stays the first statement of a Grammar module.
+
 ## 1.1.0-alpha.274 - 2026-12-19
 
 - Changed: the CLI requires @starci/hfs@6.18.39, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
