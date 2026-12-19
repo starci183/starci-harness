@@ -2,7 +2,7 @@
 
 Versioned history starts at beta; earlier history is in git.
 
-## 0.65.0 - 2026-12-18
+## 0.64.97 - 2026-12-18
 
 - Prefixed component-private CSS custom properties with `--_*`, removed unpublished theme hooks, added `--starci-core-disabled-opacity` fallback, and fixed Principle 6 accent-vs-meaning tone fallbacks (`A12-01`).
 
