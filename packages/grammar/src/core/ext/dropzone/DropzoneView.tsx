@@ -110,6 +110,7 @@ export const DropzoneView = ({ phase, labels, target, acceptedTypes, limits, dra
     const titleId = `${id}-title`
     const detailId = `${id}-detail`
     const title = phase === "over" ? labels.dropTo(target) : phase === "rejected" ? labels.rejectedTitle : labels.title
+    const textTone = phase === "over" ? "info" : phase === "rejected" ? "danger" : undefined
     return (
         <div data-tier="ext" data-component="Dropzone" data-contract="A11Y-1 FEEDBACK-1 FOCUS-5" className="starci-core-dropzone">
             <div
@@ -124,10 +125,10 @@ export const DropzoneView = ({ phase, labels, target, acceptedTypes, limits, dra
             >
                 {input}
                 <Icon source={TablerCloudUpload} usage="control" />
-                <Text id={titleId} role="label.item">{title}</Text>
+                <Text id={titleId} role="label.item" {...(textTone === undefined ? {} : { tone: textTone })}>{title}</Text>
                 <div id={detailId} className="starci-core-dropzone-detail">
-                    {phase === "over" ? <Text role="caption">{labels.dragged(draggedCount)}</Text> : null}
-                    {phase === "rejected" ? rejections.map(({ reason, count }) => <Text key={reason} role="body">{labels.rejected(reason, count, limits)}</Text>) : null}
+                    {phase === "over" ? <Text role="caption" tone="info">{labels.dragged(draggedCount)}</Text> : null}
+                    {phase === "rejected" ? rejections.map(({ reason, count }) => <Text key={reason} role="body" tone="danger">{labels.rejected(reason, count, limits)}</Text>) : null}
                     {phase === "idle" ? <Text role="caption">{labels.acceptedTypes(acceptedTypes, limits.maxSize)}</Text> : null}
                 </div>
                 {phase === "over" ? null : (

@@ -16,7 +16,7 @@ Each renderer is a HeroUI component (or a composition of them) with its parts, r
 to the caller:
 
 - **Context instead of props.** A painted surface (`SurfaceCard`, `Sidebar`, `Dialog`, `AlertDialog`, `Drawer`,
-  `Popover`) opens a surface context. Fields, choice controls and `Tabs` read it to pick their look, the way HeroUI's
+  `Popover`) opens a surface context; `SidePanel` provides `SidePanelContext` so `ListRow` owns its side-panel item radius. Fields, choice controls and `Tabs` read it to pick their look, the way HeroUI's
   own `secondary` field exists for a field inside a surface: on the canvas a field is a filled box, inside a surface it
   would vanish into the same white, so it takes the neutral fill. The same context refuses a card inside a card: it
   throws in development (`owner: src/core/surfaceContext.tsx`). The app

@@ -21,6 +21,7 @@ import type { NoChildren } from "../../tier.js"
 import type { BadgeData, ItemAction, ItemLeading, ListRowData } from "../../surfaceCardData.js"
 import { TablerGripVertical } from "../../leaf/Icon/tabler.js"
 import { RowMore } from "../../RowMore.js"
+import { useInSidePanel } from "../../sidePanelContext.js"
 
 /** The gutter mark of a diff row (0.37.28): plus, the true minus sign, tilde; monospace, so the three stand in one column of their own. */
 const DIFF_GLYPHS = { added: "+", removed: "−", changed: "~" } as const
@@ -136,6 +137,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
     const actionCount = [row.action, row.menu, row.control].filter((part) => part != null).length
     const drag = row.drag
     const hintId = useId()
+    const inSidePanel = useInSidePanel()
     const isFoot = row.actionPlacement === "foot"
     const skeletonActions = <span className="starci-core-list-row-actions"><span className="starci-core-list-row-skeleton-action"><Skeleton shape="rect" /></span></span>
     const actions = (
@@ -168,6 +170,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 aria-hidden="true"
                 className={`${staticRowClassName} starci-core-list-row`}
                 data-grammar-row="true"
+                {...(inSidePanel ? { "data-grammar-in-side-panel": "true" } : {})}
                 data-component="ListRow"
                 data-tier="composite"
                 data-grammar-skeleton="true"
@@ -221,6 +224,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
             <li
                 className={`${staticRowClassName} starci-core-list-row`}
                 data-grammar-row="true"
+                {...(inSidePanel ? { "data-grammar-in-side-panel": "true" } : {})}
                 data-component="ListRow"
                 data-tier="composite"
                 data-grammar-state={state}

@@ -10,7 +10,7 @@ export type TextAs = "div" | "p" | "span"
  * "Lỗi") in the tone's soft foreground (hue-800), with no dot and no badge: the words carry the state, the colour repeats it. A status tone wins
  * over a muted role (a caption "Đang bật" is success, not muted); it is never decoration on a sentence that states nothing.
  */
-export type TextTone = "default" | "muted" | "success" | "warning" | "danger"
+export type TextTone = "default" | "muted" | "info" | "success" | "warning" | "danger"
 /** `figure` is the leading value of a region (FONT-5): a price, a total, a count read first, in tabular figures. */
 export type TextLive = "off" | "polite" | "assertive"
 export type TextOverflow = "wrap" | "truncate" | "clamp-2"

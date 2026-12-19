@@ -12,6 +12,7 @@ Versioned history starts at beta; earlier history is in git.
 - Added `Hero` composite with automatic centred layout when no media slot is provided.
 - Removed `MediaFrame` (Law 1: converged onto `Image` / `Illustration` / `Video`) and added `Image measure` (`"full" | "compact" | "reading"`) + inline `data:` URI support alongside `Form` (`isDisabled`, `layout="inline"`) and `WorkspaceShell` (`fullscreenLayer`) (`A19-24`), with stories and contract records.
 - Converged `ext/markdown` onto core `CodeBlock`, shared `parseMdast`, and `safeUrls` with single-owner styling (A14-03).
+- Eliminated the final 3 cross-component-ancestor CSS overrides via self-owned component rules (A11-06).
 
 ## 0.64.89 - 2026-12-18
 

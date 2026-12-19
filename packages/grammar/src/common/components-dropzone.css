@@ -50,10 +50,6 @@
         color: var(--danger-soft-foreground);
     }
 
-    .starci-core-dropzone-zone:is([data-grammar-dropzone-state="over"], [data-grammar-dropzone-state="rejected"]) .starci-core-text {
-        color: inherit;
-    }
-
     .starci-core-dropzone-zone[data-disabled="true"] {
         cursor: default;
         opacity: var(--disabled-opacity);
