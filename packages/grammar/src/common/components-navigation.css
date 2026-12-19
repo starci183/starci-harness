@@ -2200,7 +2200,7 @@
     }
 
     @container starci-core-description-list (min-width: 16rem) {
-        .starci-core-description-list[data-grammar-description-layout="columns"] .starci-core-description-pair {
+        .starci-core-description-list[data-grammar-description-layout="columns"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-pair {
             grid-template-columns: minmax(8rem, 1fr) minmax(0, 2fr);
             align-items: baseline;
             gap: var(--grammar-row-gap);
@@ -2220,10 +2220,45 @@
     }
 
     @container starci-core-description-list (min-width: 16rem) {
-        .starci-core-description-list[data-grammar-description-layout="columns"][data-grammar-description-density="compact"] .starci-core-description-pair {
+        .starci-core-description-list[data-grammar-description-layout="columns"][data-grammar-description-density="compact"]:not([data-grammar-in-header-meta="true"]) .starci-core-description-pair {
             grid-template-columns: 9rem minmax(0, 1fr);
             gap: var(--grammar-row-gap);
         }
+    }
+
+    .starci-core-description-lead {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        color: var(--muted);
+    }
+
+    .starci-core-description-lead > .starci-core-icon {
+        display: block;
+        color: var(--muted);
+    }
+
+    /* Header meta strip (HeaderMetaContext from PageHeader/PaneHeader): one wrapping line of inline facts, each with an optional 16 glyph or 24 avatar lead, muted term with " ·", and foreground value at the host meta line's size. */
+    .starci-core-description-list[data-grammar-in-header-meta="true"] {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: var(--grammar-section-gap);
+        row-gap: var(--grammar-identity-gap);
+    }
+
+    .starci-core-description-list[data-grammar-in-header-meta="true"] .starci-core-description-pair {
+        display: inline-flex;
+        min-width: 0;
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+        padding-block: 0;
+    }
+
+    .starci-core-description-list[data-grammar-in-header-meta="true"] :is(.starci-core-description-term, .starci-core-description-value) {
+        font-size: inherit;
+        line-height: inherit;
     }
 
     /*

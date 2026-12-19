@@ -1,7 +1,8 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { PaneDrawerOpener } from "../PaneDrawerOpener/index.js"
+import { PaneDrawerOpener } from "./PaneDrawerOpener.js"
+import { HeaderMetaHost } from "../../headerMetaContext.js"
 import { DropdownMenu } from "../../branch/DropdownMenu/index.js"
 import { Button } from "../../leaf/Button/index.js"
 import type { IconSource } from "../../leaf/Icon/index.js"
@@ -31,6 +32,8 @@ export type PaneHeaderProps = NoChildren & {
     readonly headingLevel?: 1 | 2
     /** The one muted supporting line under the title (a channel and a time, a count). */
     readonly description?: string
+    /** Short summary facts about the pane's subject (e.g. a `DescriptionList`, rendered inline via `HeaderMetaContext`). */
+    readonly meta?: ReactNode
     /** The identity mark left of the title: an `Avatar`, an `IconTile`, or for a group room an `AvatarGroup layout="grid"` (the Zalo-style cluster, the size of an Avatar). */
     readonly mark?: ReactNode
     /** Settled facts beside the title: one `Badge` or `StatusDot`. */
@@ -73,7 +76,7 @@ export type PaneHeaderProps = NoChildren & {
  * share one height. It is the content of a `PaneSection align="center"`; it takes no padding of its own (the section
  * applies the pane inset) and draws no surface or rule (the grid draws the dividers).
  */
-export const PaneHeader = ({ title, headingLevel = 2, description, mark, status, actions, secondary, back, drawerOpener, close, isLoading: ownLoading }: PaneHeaderProps) => {
+export const PaneHeader = ({ title, headingLevel = 2, description, meta, mark, status, actions, secondary, back, drawerOpener, close, isLoading: ownLoading }: PaneHeaderProps) => {
     const isLoading = useIsLoading(ownLoading)
     const secondaryItems = secondary?.items ?? []
     const secondaryControls = secondary === undefined || secondaryItems.length === 0 ? null : (
@@ -129,6 +132,7 @@ export const PaneHeader = ({ title, headingLevel = 2, description, mark, status,
                         <Text role="caption" isLoading={isLoading}>{description}</Text>
                     </PaneHostContext.Provider>
                 )}
+                {meta === undefined ? null : <div className="starci-core-pane-header-meta" data-contract="FONT-1 TONE-2" aria-hidden={isLoading || undefined}><HeaderMetaHost>{isLoading ? <SkeletonPlaceholder>{meta}</SkeletonPlaceholder> : meta}</HeaderMetaHost></div>}
             </div>
             {actions === undefined && secondaryControls === null && openerButton === null && close === undefined ? null : (
                 <span className="starci-core-pane-header-actions" data-contract="GAP-2" aria-hidden={isLoading || undefined}>

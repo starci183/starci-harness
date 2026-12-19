@@ -5,6 +5,7 @@ import { Breadcrumbs } from "../../composite/Breadcrumbs/index.js"
 import { PageContainerPart, type PageContainerProps } from "../PageContainer/index.js"
 import { PaneGrid, type PaneGridProps } from "../PaneGrid/index.js"
 import { FillBox } from "./FillBox.js"
+import { PageChromeHost, type PageChrome } from "../../pageChromeContext.js"
 import { isTabTuple, PageHeader, type PageHeaderBreadcrumbs, type PageHeaderProps } from "../PageHeader/index.js"
 
 /** The page header Page draws: every `PageHeader` prop except the two Page owns, `measure` and `isLoading`. */
@@ -31,14 +32,7 @@ export type PageFill = "viewport" | "container"
 /** The smallest height a filled body keeps on a short window: `sm` 20rem, `md` 28rem (default), `lg` 36rem, `none` no floor. */
 export type PageMinHeight = "none" | "sm" | "md" | "lg"
 
-/**
- * How Page sits in its region. `standard`: the body in the page measure and gutter, a region step above the bottom, clipped
- * at the gutter. `bleed`: an app surface (a chat, a split editor) that fills the region edge to edge: no inline gutter, no
- * block padding, no clip, and the body is the viewport height left below the trail or the band (less any Grammar bottom
- * chrome), so a card or a split in it fills the region. `document`: a long scrolling document (a public site page, a landing): the body takes the
- * height of its content and never clips, so the document scrolls; no gutter, no block padding, and no box of Page's own around a page that has no band.
- */
-export type PageChrome = "standard" | "bleed" | "panes" | "document"
+export type { PageChrome } from "../../pageChromeContext.js"
 
 /**
  * The page's frame type, declared once (the layout law). `report`: card surfaces in one vertical column on the one white ground, `chrome="standard"`.
@@ -189,7 +183,11 @@ export const Page = (props: PageProps) => {
             {...(props.headerCollapse === undefined ? {} : { "data-grammar-page-header-collapse": props.headerCollapse })}
             {...(isContentLoading ? { "data-grammar-content-loading": "true" } : {})}
         >
-            {headerBand === undefined ? null : <PageHeader {...headerBand} measure={chrome === "panes" ? "full" : measure} isLoading={isLoading} {...(ownsPanel ? { panelId: PAGE_PANEL_ID } : {})} />}
+            {headerBand === undefined ? null : (
+                <PageChromeHost chrome={chrome}>
+                    <PageHeader {...headerBand} measure={chrome === "panes" ? "full" : measure} isLoading={isLoading} {...(ownsPanel ? { panelId: PAGE_PANEL_ID } : {})} />
+                </PageChromeHost>
+            )}
             {trail === undefined ? null : (
                 <div className="starci-core-page-trail" data-grammar-page-trail-row="true">
                     <Breadcrumbs label={trail.label} items={trail.items} {...(trail.onAction === undefined ? {} : { onAction: trail.onAction })} />

@@ -10,6 +10,9 @@ Versioned history starts at beta; earlier history is in git.
 - Converged the read-only `StepCard` `triggersPill` branch (`onTriggersPress` omitted) onto core `Badge` inside `EdgeSlotContext` (`Q03=A`), keeping `<button>` only when pressable.
 - Removed `ExpandableText` (zero interim aliases); use `Expandable` (`lines`, `moreLabel`, `lessLabel`, `isExpanded`, `onExpandedChange`) for all clamped prose (`M09`).
 - Removed `Expandable kind="details"` so `Expandable` owns only clamped prose; use `Disclosure kind="quiet"` for quiet optional/technical detail reveals (`Q12`).
+- Merged `MetaFacts` into `DescriptionList` (`M12`): `PageHeader` and `PaneHeader` now provide `HeaderMetaContext` around their `meta` slot so `DescriptionList` renders inline wrapping facts with optional `lead` (`{ icon } | { avatar }`) and optional `term`, and deleted `MetaFacts`.
+- Merged `PageIntro` into `PageHeader` (`M06`): `Page` now provides `PageChromeContext` so `PageHeader` on `chrome="document"` pages without tabs or toolbar sits on the page ground without the sticky console band or hairline, and deleted `PageIntro`.
+- Made `PaneDrawerOpener` internal to `PaneHeader`/`PaneGrid` (`M08`), removing it from public `@starci/grammar/common` exports, `COMMON_GRAMMAR_COMPONENTS`, and `REGION_LOADING_EXEMPT`.
 
 ## 0.64.98 - 2026-12-18
 

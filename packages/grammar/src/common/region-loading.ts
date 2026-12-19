@@ -17,7 +17,6 @@ export const REGION_LOADING_EXEMPT: Readonly<Record<string, string>> = {
     "leaf/Kbd": "a key name, static",
     "leaf/Label": "static chrome: a field label stays real text",
     "leaf/Mascot": "decorative art",
-    "composite/PaneDrawerOpener": "a layout control, no data",
     "leaf/Skeleton": "is the loading geometry",
     "leaf/Sublabel": "static chrome: a group label stays real text",
     "leaf/Spinner": "is a pending cue, never a skeleton",
