@@ -30,6 +30,9 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.65.0 - 2026-12-19
 
 - Added 6 dedicated self-stories for non-DNA catalog components batch 3 (`PressableField`, `Rating`, `RelativeTime`, `Slider`, `TableOfContents`, `VerticalScrollRegion`) (`A18-STORY-09`).
+## 0.65.0 - 2026-12-19
+
+- Added 9 dedicated catalog self-stories (`Accordion`, `ApprovalCard`, `CodeBlock`, `ConflictCard`, `Disclosure`, `GradedChoice`, `IdentityLockup`, `PageToolbar`, `Pagination`; dropped retired `MarkdownArticle`, `MediaFrame`, `NoteList`, `PageIntro`) to maintain 100% component self-story coverage (`A18-STORY-10`).
 
 ## 0.64.104 - 2026-12-18
 
