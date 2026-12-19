@@ -6,6 +6,7 @@ const rule = (code: string, file = FILES.globals) => lintRule("globals-shape", c
 
 test("accepts imports, sources and alias tokens in a root, dark or theme block", async () => {
   const code = `
+@import "@starci/grammar/layers.css";
 @import "tailwindcss";
 @import url("./brand.css");
 @source "../components";
@@ -15,6 +16,35 @@ test("accepts imports, sources and alias tokens in a root, dark or theme block",
 @theme inline { --color-brand: var(--accent); }
 `
   assert.deepEqual(await rule(code), [])
+})
+
+test("accepts url() syntax for @starci/grammar/layers.css as the first import", async () => {
+  const code = `
+@import url("@starci/grammar/layers.css");
+@import "tailwindcss";
+@import "@starci/grammar/common.css";
+`
+  assert.deepEqual(await rule(code), [])
+})
+
+test("refuses globals.css importing tailwindcss or grammar without @starci/grammar/layers.css", async () => {
+  const withTailwind = await rule(`@import "tailwindcss";\n@import "@starci/grammar/common.css";`)
+  assert.equal(withTailwind.length, 1)
+  assert.match(textAt(withTailwind, 0), /@starci\/grammar\/layers\.css/)
+
+  const grammarOnly = await rule(`@import "@starci/grammar/common.css";`)
+  assert.equal(grammarOnly.length, 1)
+  assert.match(textAt(grammarOnly, 0), /@starci\/grammar\/layers\.css/)
+})
+
+test("refuses @starci/grammar/layers.css when it is not the first import", async () => {
+  const afterTailwind = await rule(`@import "tailwindcss";\n@import "@starci/grammar/layers.css";`)
+  assert.equal(afterTailwind.length, 1)
+  assert.match(textAt(afterTailwind, 0), /first `@import`/)
+
+  const afterBrand = await rule(`@import "./brand.css";\n@import "@starci/grammar/layers.css";\n@import "tailwindcss";`)
+  assert.equal(afterBrand.length, 1)
+  assert.match(textAt(afterBrand, 0), /first `@import`/)
 })
 
 test("refuses a class or element rule", async () => {

@@ -18,6 +18,20 @@ const TOKEN_SELECTOR = /^(?::root|html|\.dark|\.light|\[data-theme=["']?(?:dark|
 
 const TOP_LEVEL_AT_RULES = new Set(["import", "source", "theme"])
 
+const LAYERS_SPECIFIER = "@starci/grammar/layers.css"
+
+/** Extracts the imported specifier from `@import "..."`, `@import '...'`, or `@import url(...)`. */
+const importTargetOf = (params: string): string | undefined => {
+  const trimmed = params.trim()
+  const urlMatch = /^url\(\s*(?:"([^"]+)"|'([^']+)'|([^)\s]+))\s*\)/i.exec(trimmed)
+  if (urlMatch !== null) return urlMatch[1] ?? urlMatch[2] ?? urlMatch[3]
+  const stringMatch = /^(?:"([^"]+)"|'([^']+)')/.exec(trimmed)
+  return stringMatch === null ? undefined : stringMatch[1] ?? stringMatch[2]
+}
+
+const isTailwindImport = (target: string): boolean => target === "tailwindcss" || target.startsWith("tailwindcss/")
+const isGrammarImport = (target: string): boolean => target.startsWith("@starci/grammar/") && target !== LAYERS_SPECIFIER
+
 export const globalsShape = makeRule(
   "globals-shape",
   {
@@ -30,6 +44,10 @@ export const globalsShape = makeRule(
       `\`${prop}\` in globals.css is not a token: only custom properties (\`--name\`) are declared here.`,
     notAlias: (prop: string, value: string) =>
       `\`${prop}: ${value}\` writes a value. A token in globals.css aliases grammar tokens with \`var(--...)\`; values are written in \`modules/brand/brand.css\`.`,
+    missingLayers: () =>
+      `globals.css must \`@import "@starci/grammar/layers.css";\` as its first import (before \`@import "tailwindcss";\`) so \`@layer starci-grammar-lock\` precedes Tailwind utilities.`,
+    layersNotFirst: () =>
+      `\`@import "@starci/grammar/layers.css";\` must be the first \`@import\` in globals.css (before \`@import "tailwindcss";\`) so \`@layer starci-grammar-lock\` precedes Tailwind utilities.`,
   },
   ({ root, report }) => {
     if (fileKind(fileOf(root)) !== "globals") return
@@ -44,11 +62,31 @@ export const globalsShape = makeRule(
       })
     }
 
+    let importIndex = 0
+    let layersNode: AtRule | undefined
+    let layersIndex = -1
+    let tailwindNode: AtRule | undefined
+    let grammarNode: AtRule | undefined
+
     root.each((node) => {
       if (node.type === "comment") return
       if (node.type === "atrule") {
-        if (!TOP_LEVEL_AT_RULES.has(node.name.toLowerCase())) return report(node, "atRule", [node.name], { word: `@${node.name}` })
-        if (node.name.toLowerCase() === "theme") checkBlock(node)
+        const name = node.name.toLowerCase()
+        if (!TOP_LEVEL_AT_RULES.has(name)) return report(node, "atRule", [node.name], { word: `@${node.name}` })
+        if (name === "import") {
+          const target = importTargetOf(node.params)
+          if (target === LAYERS_SPECIFIER && layersNode === undefined) {
+            layersNode = node
+            layersIndex = importIndex
+          } else if (target !== undefined && isTailwindImport(target) && tailwindNode === undefined) {
+            tailwindNode = node
+          } else if (target !== undefined && isGrammarImport(target) && grammarNode === undefined) {
+            grammarNode = node
+          }
+          importIndex += 1
+          return
+        }
+        if (name === "theme") checkBlock(node)
         return
       }
       if (node.type === "rule") {
@@ -59,5 +97,11 @@ export const globalsShape = makeRule(
       }
       if (node.type === "decl") report(node, "declaration", [node.prop], { word: node.prop })
     })
+
+    if (layersNode !== undefined && layersIndex > 0) {
+      report(layersNode, "layersNotFirst", [])
+    } else if (layersNode === undefined && (tailwindNode !== undefined || grammarNode !== undefined)) {
+      report(tailwindNode ?? grammarNode!, "missingLayers", [])
+    }
   },
 )

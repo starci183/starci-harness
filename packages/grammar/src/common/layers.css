@@ -1,0 +1,28 @@
+/*
+ * Grammar lock layer declaration. Every app's globals.css MUST import
+ * `@starci/grammar/layers.css` BEFORE `tailwindcss` (enforced by stylelint `starci/globals-shape`).
+ *
+ * W3C CSS Cascade Level 5 reverses layer priority for `!important` declarations (earliest layer wins):
+ *   1. starci-grammar-lock-offset-pop  (highest `!important` priority: offset-pop family beats core/ext/common)
+ *   2. starci-grammar-lock-core        (core family beats ext/common)
+ *   3. starci-grammar-lock-ext         (ext beats common where ext owns an element)
+ *   4. starci-grammar-lock             (common lock beats Tailwind `@layer utilities` `!important` and unlayered CSS)
+ *   5..8. theme, base, components, utilities (Tailwind v4 layers)
+ *   9..15. normal Grammar layers (later layer wins for normal declarations: offset-pop > core > ext > common > theme)
+ */
+@layer
+    starci-grammar-lock-offset-pop,
+    starci-grammar-lock-core,
+    starci-grammar-lock-ext,
+    starci-grammar-lock,
+    theme,
+    base,
+    components,
+    utilities,
+    starci-grammar-theme,
+    starci-grammar-common,
+    starci-ai-chat,
+    starci-markdown,
+    starci-grammar-ext,
+    starci-grammar-core,
+    starci-grammar-offset-pop;

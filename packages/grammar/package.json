@@ -30,6 +30,7 @@
     "LICENSE"
   ],
   "exports": {
+    "./layers.css": "./dist/common/layers.css",
     "./common": {
       "types": "./dist/common/index.d.ts",
       "import": "./dist/common/index.js"
