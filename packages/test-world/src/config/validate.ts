@@ -6,6 +6,8 @@ import { isFakedService, isInfraName, selectedInfraServices } from "./stack-file
 import { INFRA_SERVICES, type DebeziumStack, type InfraName, type KeycloakStack, type PostgresStack, type TestWorldConfig } from "./types"
 
 const IDENTIFIER = /^[A-Za-z]\w*$/
+/** An app name is a map key and a port lookup, never a SQL identifier, so it is kebab-case (`identity-api`). */
+const APP_NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 /** A stream name is a Redis key segment under `<namespace.kebab>.`: dotted words of letters, digits, `_` and `-`. */
 const STREAM_NAME = /^[A-Za-z0-9][\w-]*(\.[A-Za-z0-9][\w-]*)*$/
 /** A captured table: `schema.table`, as Debezium's `table.include.list` takes it. */
@@ -184,7 +186,7 @@ export const validateDeclaration = (config: TestWorldConfig, root: string): Read
 
     const appNames = Object.keys(config.apps ?? {})
     for (const name of appNames) {
-        if (!IDENTIFIER.test(name)) problems.push(`apps.${name}: the app name must match ${IDENTIFIER.source}`)
+        if (!APP_NAME.test(name)) problems.push(`apps.${name}: the app name must match ${APP_NAME.source}`)
     }
     if (config.identity !== undefined) {
         if (appNames.length === 0) problems.push("identity: declared but `apps` is empty; sign-in goes through an app of the world")

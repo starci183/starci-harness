@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.47 - 2026-12-20
+
+- The bundled canon pin of `@starci/test-world` is 2.2.6 (app names of a test world are kebab-case, h-test-world-app-names); no other change.
+
 ## 6.18.46 - 2026-12-20
 
 - `http-security` is a per-connection platform capability (h-lane-http-security-per-connection): `perConnection` of slot `be.persistence` is `[event-bus, inbox, jobs, http-security]`, so each back-end service keeps the rate-limit windows of `platform/http-security` in its own domain database, as it keeps its outbox, inbox and jobs, with no connection to another service's database, and R35 (`BE_SCHEMA_OWNER`) no longer refuses its table registered on several databases. Any other capability whose table appears in more than one database is still refused. The list stays the harness's alone: no hfs.json key or app option extends it. The R35 and R178 laws (runtime and `contexts/hfs/rules.yaml`), the slot comment and the Vietnamese meaning of `BE_CONTEXT_PLATFORM_TABLES` and `BE_SCHEMA_OWNER` name the list and its reason; the slot manifest is 3.47.0 (minor: a check result can only turn green). `project-graph.contexts.spec.ts` of eslint-canon-be proves the http-security table on 4 databases passes and a domain table on 2 databases is still `BE_SCHEMA_OWNER`.
