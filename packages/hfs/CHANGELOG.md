@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.41 - 2026-12-20
+
+- Pins raised in h-batch-34: @starci/grammar 0.64.112 (canon-pins.yaml).
+
 ## 6.18.40 - 2026-12-20
 
 - `HFS_TEXT_CORRUPT` (R311): a question mark closing an acronym (`SSH?)`, `API?.`) ends a real question and passes; two or more capitals that are no Vietnamese syllable onset cannot be a syllable that lost its last letter. An onset run (`NG?.`, `TR?,`) and a lowercase word (`ssh?)`) are still refused.
