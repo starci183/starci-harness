@@ -34,6 +34,7 @@ import { appDesktopVerb } from "./core/app/desktop.js"
 import { appEmitVerb } from "./core/app/emit.js"
 import { appPushVerb } from "./core/app/push.js"
 import { appReleaseVerb } from "./core/app/release.js"
+import { appAutoReleaseVerb } from "./core/app/release-auto.js"
 import { appScaffoldVerb } from "./core/app/scaffold.js"
 import { appAlertsVerb } from "./core/app/alerts.js"
 import { appSecretVerb } from "./core/app/secret.js"
@@ -212,6 +213,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     appEmitVerb,
     appPushVerb,
     appReleaseVerb,
+    appAutoReleaseVerb,
     appScaffoldVerb,
     appAlertsVerb,
     appSecretVerb,

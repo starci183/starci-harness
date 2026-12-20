@@ -1,7 +1,7 @@
 // The watch of a landed dev sha's GitHub CI: the verdict of its push runs, the loop up to its limit, the verdict in the lanes' status files, and a red
 // one said loudly and sent to the coordinator session without ever touching dev. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
@@ -126,4 +126,18 @@ void test("startDevCiWatch hands the relay the machine copy of the CLI when the 
         return Promise.resolve(1)
     })
     assert.equal(started[0]?.[1], join(machine, "main.js"))
+})
+
+void test("a green verdict runs the step after green (an app's automatic release) once, after the verdict is written; a red one never does", async (t) => {
+    const dir = scratch(t)
+    const after: string[] = []
+    const afterGreen = (root: string, lanes: string, sha: string): Promise<void> => {
+        after.push(`${sha.slice(0, 9)} ${String(existsSync(devCiFile(lanes, sha)))} ${String(root === dir)}`)
+        return Promise.resolve()
+    }
+    const green = await watchDevCi({ root: dir, dir, sha: SHA, lanes: [], limitMs: 60_000, say: () => undefined }, { ...fake([[run(1, "completed", "success")]], []), afterGreen })
+    assert.equal(green.state, "green")
+    assert.deepEqual(after, [`${SHA.slice(0, 9)} true true`])
+    await watchDevCi({ root: dir, dir, sha: SHA, lanes: [], limitMs: 60_000, say: () => undefined }, { ...fake([[run(1, "completed", "failure")]], []), afterGreen })
+    assert.equal(after.length, 1)
 })

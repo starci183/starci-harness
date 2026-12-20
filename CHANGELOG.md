@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.278 - 2026-12-20
+
+- Added (h-lane-auto-app-release): an app releases with no human step (owner 2026-12-20: "ý là auto hết"). Once the CI of a landed dev commit is green, `lane ci-watch` runs `starci app auto-release`: dev's `package.json` version, when no release tag names it, is released in a worktree at dev's tip through `app check --release --execute` and `app release push --execute` with the app's own CLI (one release of an app at a time, `<lanes>/_app-release-<repo>.lock`), and its tag CI deploys every `deploy.auto` environment. A red step refuses `APP_RELEASE_AUTO_RED`, pushes nothing past itself and is recorded under `<lanes>/_land-status/_release/`, which the owner's channel tells as a `release` notice. `dev promote`'s worktree push and the release share `inAppWorktree`.
+
 ## 1.1.0-alpha.277 - 2026-12-20
 
 - Added (h-lane-auto-promote): the harness releases with no human step (owner 2026-12-20: "ý là auto hết, push cũng auto, publish npm cũng auto"). `starci release promote` is the train: run by the new `.github/workflows/promote.yml` after a green `ci` of dev (one at a time, group `promote-main`, never cancelled), it runs `starci check --release` on dev's tip, commits the records as the release record and fast-forwards main through `release push`'s judgements (`pushJudged`: clean, fast-forward, no secret, the publish plan with `RELEASE_DEPENDENCY_SKEW` and `RELEASE_PIN_UNPUBLISHED`, the anchors); a red check refuses `RELEASE_PROMOTE_RED` and pushes nothing, a dev that moved past the green commit waits for its newer run, a main dev lacks is brought back first. publish.yml's new `back-merge` job brings main back into dev after every publish run. Both push with `HARNESS_BOT_TOKEN`, which now needs workflows write as well as contents write.

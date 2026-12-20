@@ -14,7 +14,8 @@ import { handleTicketCallback, mutedUntil, openTicketsMessage, sendTicketCard, t
 import type { CardStage } from "./telegram-tickets.js"
 import { closeTicket, findTicket, isLive, isQuestion, listTickets, ticketHostEscalations, wakeOnClose } from "./tickets.js"
 import type { Ticket } from "./tickets.js"
-import { polledFailedRuns, releaseNoticesOf } from "./release-notices.js"
+import { hostReleaseFailures, hostReleaseNoticesOf, polledFailedRuns, releaseNoticesOf } from "./release-notices.js"
+import { configuredSlotRoot } from "./slots.js"
 import { projectOf } from "./work.js"
 import type { Project } from "./work.js"
 import { listWorkflows } from "./workflow.js"
@@ -23,7 +24,7 @@ import type { WorkflowRow } from "./workflow.js"
 /**
  * One fact the owner hears about once, of one of the kinds ops/telegram.yaml `notices` switches: a question ticket put to the
  * owner and its reminder, a defect ticket opened, reopened by a repeat or closed, an owner request taken up, a workflow that
- * ended, and a failed run of an automatic release workflow (harness/release-notices.ts). A kind left out of `notices` is never read, so it is never sent.
+ * ended, and a failed automatic release: a run of a release workflow, or an app's release on this machine (harness/release-notices.ts). A kind left out of `notices` is never read, so it is never sent.
  */
 interface Notice {
     readonly key: string
@@ -99,8 +100,9 @@ const repositoryProjects = async (): Promise<{ readonly repo: string; readonly p
 
 /** The failed runs of the automatic release workflows (ops/telegram.yaml `releaseWorkflows`) of every registered repository, since `since`: a failure to fix, told once per run. */
 const releaseNotices = async (since: string, config: TelegramConfig): Promise<Notice[]> => {
+    const recorded = hostReleaseFailures(configuredSlotRoot())
     const found = await inOrder(await repositoryProjects(), async ({ repo, project }) =>
-        releaseNoticesOf(project, await polledFailedRuns(repo, config.releaseWorkflows, config.releasePollMinutes), since).map((notice): Notice => ({ ...notice, kind: "release", project, workflow: null })),
+        [...releaseNoticesOf(project, await polledFailedRuns(repo, config.releaseWorkflows, config.releasePollMinutes), since), ...hostReleaseNoticesOf(project, repo, recorded, since)].map((notice): Notice => ({ ...notice, kind: "release", project, workflow: null })),
     )
     return found.flat()
 }

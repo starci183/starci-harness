@@ -1,3 +1,5 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs"
+import { join, resolve } from "node:path"
 import { z } from "zod"
 import { runTool } from "../shared/exec.js"
 import { inOrder } from "./sequential.js"
@@ -7,7 +9,8 @@ import type { Project } from "./work.js"
  * The `release` notices of the owner's channel (ops/telegram.yaml `notices`): a run of a workflow `releaseWorkflows` names (the harness's promote.yml and
  * publish.yml) that failed. The release chain runs with no human step (contexts/harness/rules.md rule 5), so a red step is a failure to fix, told once per
  * run, never a question: nothing waits for the owner's answer. The runs are read from GitHub (`gh run list` in each registered repository), at most once
- * every `releasePollMinutes` per repository and workflow.
+ * every `releasePollMinutes` per repository and workflow. An app's automatic release runs on this machine (core/app/release-auto.ts, after its dev CI is
+ * green), so its failures are read from the records it writes under `<lanes>/_land-status/_release/`, one notice per record.
  */
 
 /** One failed run, as `gh run list --json` names it. */
@@ -80,3 +83,49 @@ export const polledFailedRuns = async (repo: string, workflows: readonly string[
     })
     return found.flat()
 }
+
+/** A failed automatic release of an app, as core/app/release-auto.ts records it. */
+const hostFailureSchema = z.object({
+    schema: z.literal("starci/app-release-failure"),
+    repo: z.string(),
+    sha: z.string(),
+    tag: z.string(),
+    step: z.string(),
+    reason: z.string(),
+    at: z.string(),
+})
+
+/** A failed automatic release of an app recorded on this machine. */
+export type HostReleaseFailure = z.infer<typeof hostFailureSchema>
+
+/** The failed automatic releases recorded under the lanes folder `lanes` (none without one); an unreadable record is skipped. */
+export const hostReleaseFailures = (lanes: string | undefined): HostReleaseFailure[] => {
+    if (lanes === undefined || lanes === "") return []
+    const folder = join(lanes, "_land-status", "_release")
+    if (!existsSync(folder)) return []
+    return readdirSync(folder)
+        .filter((name) => name.endsWith(".json"))
+        .flatMap((name) => {
+            try {
+                const parsed = hostFailureSchema.safeParse(JSON.parse(readFileSync(join(folder, name), "utf8")))
+                return parsed.success ? [parsed.data] : []
+            } catch {
+                return []
+            }
+        })
+}
+
+/** The notices of the failures of `repo` recorded after `since`, one per release commit and tag. Pure. */
+export const hostReleaseNoticesOf = (project: Pick<Project, "key" | "name">, repo: string, failures: readonly HostReleaseFailure[], since: string): ReleaseNotice[] =>
+    failures
+        .filter((failure) => failure.at > since && resolve(failure.repo).toLowerCase() === resolve(repo).toLowerCase())
+        .map((failure) => ({
+            key: `release:${project.key}:${failure.tag}:${failure.sha.slice(0, 12)}`,
+            subject: failure.tag,
+            at: failure.at,
+            text: [
+                `[StarCi] ${project.name} · automatic release ${failure.tag} failed at dev ${failure.sha.slice(0, 9)}: ${failure.step}.`,
+                "A failure to fix, not a question: nothing past the red step was pushed. Fix it in a lane on dev; the next green dev releases by itself.",
+                failure.reason,
+            ].join("\n"),
+        }))
