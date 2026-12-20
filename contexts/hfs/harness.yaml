@@ -73,7 +73,6 @@ slots:
     path:
       - "cli/dist/"
       - "packages/*/dist/"
-      - "app/dist/"
     presence: forbidden
     holds: build output; dist is built from src and ignored, never committed
     rule: .gitignore dist/
@@ -184,7 +183,7 @@ slots:
   - id: github.ci
     path: ".github/workflows/ci.yml"
     presence: required
-    holds: the CI that plans the affected packages, runs the gates, those packages' specs (and packs each once), the harness and the app jobs; a newer push cancels an older run, and it writes to neither npm nor main
+    holds: the CI that plans the affected packages, runs the gates, those packages' specs (and packs each once), and the harness job; a newer push cancels an older run, and it writes to neither npm nor main
     rule: CONTRIB-3; CONTRIB-20
   - id: github.scripts
     path: [".github/scripts/*.mts", ".github/scripts/tsconfig.json"]
@@ -199,7 +198,7 @@ slots:
   - id: github.workflows
     path: ".github/workflows/*.yml"
     presence: optional
-    holds: further CI workflows (publish.yml, which publishes the tested tarballs and moves the CLI, never cancelled; the desktop app build)
+    holds: further CI workflows (publish.yml, which publishes the tested tarballs and moves the CLI, never cancelled)
     rule: CONTRIB-20
   - id: github.meta
     path: ".github/{dependabot.yml,pull_request_template.md,ISSUE_TEMPLATE/*.yml}"
@@ -211,7 +210,7 @@ slots:
   - id: cache.check
     path: ".cache/check/{build,types,declarations,bundles,lint,test}/*.jsonl"
     presence: optional
-    holds: the harness check cache, one green verdict per CI node (a package, cli, app) and step under its content key, written by `starci check` and committed by `lane gate --push`; reused by the lane gate, the full gate and CI's plan, proved nightly by cache-verify.yml
+    holds: the harness check cache, one green verdict per CI node (a package or the CLI) and step under its content key, written by `starci check` and committed by `lane gate --push`; reused by the lane gate, the full gate and CI's plan, proved nightly by cache-verify.yml
     rule: contexts/harness/check-cache.md
 
   # --- StarCi service images, each built in its own starci183 repository
@@ -504,7 +503,7 @@ slots:
     holds: the Grammar's Storybook configuration
     rule: packages/README.md
 
-  # --- skills and the app
+  # --- skills
   - id: skills.skill
     path: "skills/<skill>/{SKILL.md,references/*.md,agents/*.yaml,kit/*.{css,mjs}}"
     presence: required
@@ -513,16 +512,3 @@ slots:
       - SKILL.md
     holds: a skill an agent host loads, with its references and, for a skill that ships one, its kit (stylesheets and node scripts it copies or runs)
     rule: CONTRIB-4
-  - id: app.package
-    path: "app/{package.json,package-lock.json,README.md}"
-    presence: required
-    requires:
-      - app/package.json
-      - app/README.md
-    holds: the desktop app, one package in app/
-    rule: README.md (the desktop app)
-  - id: app.tree
-    path: app/
-    presence: optional
-    holds: the desktop app's source, Tauri shell, assets and screenshots
-    rule: README.md (the desktop app)

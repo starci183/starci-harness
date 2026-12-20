@@ -135,19 +135,19 @@ void test("one bump per batch: each changed published package gets ONE step abov
         { dir: "cli", name: "starci-harness", version: "1.1.0-alpha.265", private: false },
         { dir: "packages/hfs", name: "@starci/hfs", version: "6.18.10", private: false },
         { dir: "packages/grammar", name: "@starci/grammar", version: "0.64.81", private: false },
-        { dir: "app", name: "app", version: "0.0.0", private: true },
+        { dir: "packages/private", name: "@starci/private", version: "0.0.0", private: true },
     ]
     const merged = [
         { dir: "cli", name: "starci-harness", version: "1.1.0-alpha.265", private: false },
         { dir: "packages/hfs", name: "@starci/hfs", version: "6.18.12", private: false },
         { dir: "packages/grammar", name: "@starci/grammar", version: "0.64.81", private: false },
-        { dir: "app", name: "app", version: "0.0.0", private: true },
+        { dir: "packages/private", name: "@starci/private", version: "0.0.0", private: true },
     ]
-    const bumps = planBumps(base, merged, ["cli/src/a.ts", "packages/hfs/package.json", "packages/grammar/.cache/x.jsonl", "app/src/b.ts", "contexts/x.md"])
+    const bumps = planBumps(base, merged, ["cli/src/a.ts", "packages/hfs/package.json", "packages/grammar/.cache/x.jsonl", "packages/private/src/b.ts", "contexts/x.md"])
     assert.deepEqual(bumps, [
         { dir: "cli", name: "starci-harness", from: "1.1.0-alpha.265", to: "1.1.0-alpha.266", merged: "1.1.0-alpha.265" },
         { dir: "packages/hfs", name: "@starci/hfs", from: "6.18.10", to: "6.18.11", merged: "6.18.12" },
-    ], "two lanes that each raised hfs give one step; a cache record changes no package; a private app and a contexts file bump nothing")
+    ], "two lanes that each raised hfs give one step; a cache record changes no package; a private package and a contexts file bump nothing")
 })
 
 void test("one bump per batch: the lanes' changelog sections fold into one section of the batch version, each paragraph once, every older section kept", () => {

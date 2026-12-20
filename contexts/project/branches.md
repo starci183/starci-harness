@@ -112,7 +112,7 @@ conflict that pushes nothing, the dry run), the hook (`packages/hfs/src/pre-push
    squashed commit per lane, a newer push cancels the running gate, the same status files), under the **harness profile** (`cli/src/harness/land-profile.ts`), picked when the repository is the harness checkout (cli/,
    contexts/README.md and packages/, the marker `release push` reads) or by `--profile harness`:
    - the gate is the harness FAST gate, `starci check --level dev --base <dev commit>`: the install, build and typecheck of the packages the
-     batch changed and of every package that needs one of them (`release affected`, CI's plan), the CLI and the desktop app when affected, and the
+     batch changed and of every package that needs one of them (`release affected`, CI's plan), the CLI when affected, and the
      cheap checks a publish needs (built declarations name `.js` only; `bundles:check` where a package has it), then the **package tests**: the
      `npm test` of each of those packages that declares one, the same packages and the same command as CI's `package (...)` jobs on the push to
      `dev`, each on a heavy `test` slot. A package spec the lane breaks is red in the gate, which refuses with the failing test names and the run's

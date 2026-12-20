@@ -31,7 +31,7 @@ const every = (JSON.parse(read("EVERY")) as { data: { packages: EveryPackage[] }
 const jobs = read("JOBS").split("\n").filter((line) => line.trim() !== "").map((line) => JSON.parse(line) as JobRow)
 const tested = new Set((JSON.parse(process.env.MATRIX || '{"include":[]}') as { include: Array<{ package: string }> }).include.map((entry) => entry.package))
 
-// The whole run must be green (Sonar and the app job included): publish.yml only starts on a successful ci, and this repeats it for a
+// The whole run must be green (including Sonar): publish.yml only starts on a successful ci, and this repeats it for a
 // re-run or a manual dispatch, so one red job of the run holds every package and the CLI.
 const notGreen = jobs.filter((job) => job.conclusion !== "success" && job.conclusion !== "skipped")
 for (const job of notGreen) console.log(`::warning::${job.name} is ${job.conclusion}: nothing publishes`)

@@ -9,7 +9,7 @@ import type { GraphNode } from "./affected.js"
 
 /**
  * The committed check cache of the harness repository itself (contexts/harness/check-cache.md), the harness counterpart of an app's
- * `.starcistacks/cache/` (contexts/project/check-cache.md). It keeps, per CI node (a package folder, `cli`, `app`) and per step the harness gate and CI's
+ * `.starcistacks/cache/` (contexts/project/check-cache.md). It keeps, per CI node (a package folder or `cli`) and per step the harness gate and CI's
  * package jobs run on it, the green verdict of the last real run under a content key, in `.cache/check/<step>/<node slug>.jsonl`. A gate or a CI plan reuses
  * a green record whose key the tree computes now; anything else runs and writes a new record. The record format, the canonical JSON Lines writer and the
  * hash combiner are `@starci/hfs`'s own (`cache/jsonl.mjs`, `cache/hash.mjs`), loaded from the installed package, so the two caches share one format.

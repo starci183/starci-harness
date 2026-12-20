@@ -106,7 +106,7 @@ void test("outside reads: a package's spec that climbs to the root names that to
     assert.deepEqual(outsideReads("packages/hfs", ["const owner = new URL('../../../ops/vps/recipients.yaml', import.meta.url)"], tops), ["ops"])
     assert.deepEqual(outsideReads("packages/grammar", ['readFileSync(join(here, "..", "..", "..", "contexts", "ui"))'], tops), ["contexts"])
     assert.deepEqual(outsideReads("packages/gallery", ['import "../grammar/dist/index.js"', "const ops = 1"], tops), [])
-    assert.deepEqual(outsideReads("app", ['import type { Contract } from "../cli/src/core/ui/contract.js"'], tops), ["cli"])
+    assert.deepEqual(outsideReads("packages/hfs", ['import type { Affected } from "../../cli/src/core/release/affected.js"'], tops), ["cli"])
 })
 
 void test("a node whose files climb to the repository root from below its folder is a root reader; one that reaches a sibling or its own root is not", () => {
