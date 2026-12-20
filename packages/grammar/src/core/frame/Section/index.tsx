@@ -1,6 +1,7 @@
 "use client"
 
 import { useId, type ReactNode } from "react"
+import { BandInkScope } from "../../bandInkContext.js"
 import { ListRow } from "../../composite/ListRow/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { SectionDepthScope } from "../../nestedBlockContext.js"
@@ -269,7 +270,11 @@ export const Section = (props: SectionProps) => {
             data-grammar-section-sublabel={props.sublabel === undefined ? undefined : "true"}
             data-contract="GAP-3 MARGIN-0 PADDING-0"
         >
-            {sectionRole === undefined ? content : <div className="starci-core-section-role-inner">{content}</div>}
+            {sectionRole === undefined ? content : (
+                <div className="starci-core-section-role-inner">
+                    <BandInkScope band={sectionRole === "content" ? null : sectionRole}>{content}</BandInkScope>
+                </div>
+            )}
         </section>
     )
 }

@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.112 - 2026-12-20
+
+- Added band ink (A21, item 9): a `Section sectionRole="callout" | "brand"` hands its own ink to the copy inside it through the new `BandInkScope` context; `Text` and `Heading` stamp `data-grammar-on-band` and take the band's colour (a muted line at the secondary emphasis, a status tone keeps its words), the section title, caption and count follow, and `SurfaceNesting` resets it so a card or overlay on the band keeps its own ink. No inverse tone prop. Laws `DNA-COMMON-SECTION-BAND-INK-CALLOUT`, `-BRAND`, `-SURFACE-RESET`; story `Surfaces/Section band ink`.
+
 ## 0.64.111 - 2026-12-19
 
 - Fixed the published build: `core/leaf/Link` carried a second `"use client"` after its imports (a stray line in the source, emitted as is by `tsc`), which Next.js Turbopack rejects, so a consumer's web build failed on 0.64.109 and 0.64.110. Removed it. New `check:directives` (source, in `npm test` before the build) and `check:directives:dist` (the built `dist`, after the build) fail on any `"use client"`/`"use server"` that is not the first statement of its module or is repeated.

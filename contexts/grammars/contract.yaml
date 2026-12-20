@@ -767,7 +767,7 @@ roles:
     sizes: none
     states: [ready, loading (isLoading), error (the error slot), empty (kind list: required)]
     grammarMayChange: [heading weight]
-    dna: [DNA-COMMON-SECTION-ROLE-OVERFLOW, DNA-COMMON-SECTION-ANCHOR-OFFSET]
+    dna: [DNA-COMMON-SECTION-ROLE-OVERFLOW, DNA-COMMON-SECTION-ANCHOR-OFFSET, DNA-COMMON-SECTION-BAND-INK-CALLOUT, DNA-COMMON-SECTION-BAND-INK-BRAND, DNA-COMMON-SECTION-BAND-INK-SURFACE-RESET]
     lint: [starci-fe/no-heading-above-card]
 
   - id: diagram
@@ -1149,6 +1149,36 @@ mustKeep:
       role: section
       law: "A top-level Section with sectionRole (content, callout, brand) never clips overflow (overflow-x and overflow-y stay visible), so sticky descendants such as a legal or docs table of contents keep sticking."
       measure: { kind: style, select: '[data-component="Section"][data-grammar-section-role]', checks: [{ metric: overflow-x, op: "=", value: visible }, { metric: overflow-y, op: "=", value: visible }] }
+      owner: contract roles.section
+    - id: DNA-COMMON-SECTION-BAND-INK-CALLOUT
+      role: section
+      law: "On a callout band (Section sectionRole=callout, the --foreground ground) every Heading, default and muted Text and the section title take the band's own ink, --background (the muted line at the secondary emphasis), never --foreground on --foreground; a card standing on the band is not the band (A21)."
+      measure:
+        kind: style
+        select: '[data-component="Section"][data-grammar-section-role="callout"] :is([data-component="Heading"], [data-component="Text"][data-tone="default"], [data-component="Text"][data-tone="muted"], .starci-core-section-title):not([data-component="SurfaceCard"] *)'
+        metric: color
+        op: "="
+        value: { token: --background }
+      owner: contract roles.section
+    - id: DNA-COMMON-SECTION-BAND-INK-BRAND
+      role: section
+      law: "On a brand band (Section sectionRole=brand, the --accent ground) every Heading, default and muted Text takes the band's own ink, --accent-foreground (A21)."
+      measure:
+        kind: style
+        select: '[data-component="Section"][data-grammar-section-role="brand"] :is([data-component="Heading"], [data-component="Text"][data-tone="default"], [data-component="Text"][data-tone="muted"], .starci-core-section-title):not([data-component="SurfaceCard"] *)'
+        metric: color
+        op: "="
+        value: { token: --accent-foreground }
+      owner: contract roles.section
+    - id: DNA-COMMON-SECTION-BAND-INK-SURFACE-RESET
+      role: section
+      law: "A card standing on a callout or brand band paints its own ground, so the default Text inside it reads the page's --foreground again, never the band's ink (A21)."
+      measure:
+        kind: style
+        select: '[data-component="Section"]:is([data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) [data-component="SurfaceCard"] [data-component="Text"][data-tone="default"]'
+        metric: color
+        op: "="
+        value: { token: --foreground }
       owner: contract roles.section
     - id: DNA-COMMON-SECTION-ANCHOR-OFFSET
       role: section

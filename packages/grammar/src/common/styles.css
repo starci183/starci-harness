@@ -7335,6 +7335,15 @@
         color: color-mix(in oklab, currentColor 76%, transparent) !important;
     }
 
+    /* The band's own head and caption take its ink (the title in full, the caption at the eyebrow's secondary mix), as the copy inside it does. */
+    .starci-core-section:is([data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) .starci-core-section-title{
+        color: inherit !important;
+    }
+
+    .starci-core-section:is([data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) :is(.starci-core-section-caption, .starci-core-section-count){
+        color: color-mix(in oklab, currentColor 76%, transparent) !important;
+    }
+
     .starci-core-section-title{
         color: var(--foreground) !important;
         font-size: var(--grammar-text-xl) !important;
@@ -9344,6 +9353,11 @@
         letter-spacing: var(--grammar-tracking-tight) !important;
         line-height: var(--grammar-leading-tight) !important;
     }
+
+    /* On a callout or brand band (`BandInkScope`), a heading takes the band's own ink. */
+    .grammar-common-root [data-component="Heading"][data-grammar-on-band]{
+        color: inherit !important;
+    }
     /* @grammar-owner: Text */
 
     .starci-core-text{
@@ -9373,6 +9387,13 @@
     }
 
     [data-component="Text"][data-tone="muted"][data-grammar-on-accent]{ opacity: var(--grammar-opacity-secondary) !important;
+    }
+
+    /* On a callout or brand band (`Section sectionRole`, read through `BandInkScope`), the line takes the band's own ink; muted reads it at the secondary emphasis. A status tone keeps its own words. */
+    [data-component="Text"][data-grammar-on-band]:is([data-tone="default"], [data-tone="muted"]){ color: inherit !important;
+    }
+
+    [data-component="Text"][data-tone="muted"][data-grammar-on-band]{ opacity: var(--grammar-opacity-secondary) !important;
     }
 
     .starci-core-text[data-strong="true"]{ font-weight: var(--grammar-weight-medium) !important;
