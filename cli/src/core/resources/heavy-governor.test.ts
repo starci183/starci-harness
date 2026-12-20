@@ -476,7 +476,9 @@ void test("a coordinator and its command share one observer and only simultaneou
     const source = sampleSource((signal, _interval, observe) => {
         starts++
         emit = observe
-        return new Promise<void>((resolve) => signal.addEventListener("abort", () => { stopped++; resolve() }))
+        return new Promise<void>((resolve) => {
+            signal.addEventListener("abort", () => { stopped++; resolve() })
+        })
     })
     const parent = peakProbe(250, source)
     const child = peakProbe(250, source)
@@ -497,11 +499,12 @@ void test("an in-process coordinator records its own RSS once and its nested lan
     await assert.rejects(withCoordinator("gate", "outer", state, () =>
         withCoordinator("land", "inner", state, () => Promise.reject(new Error("stop")), small), small), /stop/u)
     const [outer, inner] = memorySamples(2)
-    assert.equal(inner?.scope, "nested")
-    assert.equal(inner?.peakMb, null)
-    assert.equal(inner?.hostTreeMb, null)
-    assert.equal(inner?.deltaMb, null)
-    assert.ok(outer && outer.scope === "coordinator" && outer.peakMb !== null)
+    assert.ok(inner)
+    assert.equal(inner.scope, "nested")
+    assert.equal(inner.peakMb, null)
+    assert.equal(inner.hostTreeMb, null)
+    assert.equal(inner.deltaMb, null)
+    assert.ok(outer?.scope === "coordinator" && outer.peakMb !== null)
     assert.equal(outer.measurement, "root-rss")
     assert.equal(outer.deltaMb, outer.peakMb - outer.estimateMb)
 })

@@ -84,7 +84,7 @@ const watchPosix = async (signal: AbortSignal, interval: number, observe: Observ
         const result = await captureTool("ps", ["-eo", "pid=,ppid=,rss=,etime="], process.cwd(), {
             helperSignal: signal, onSpawn: (pid) => { helper = pid },
         })
-        if (result.exitCode !== 0 || signal.aborted) return
+        if (result.exitCode !== 0) return
         const at = Date.now()
         observe(result.stdout.split("\n").map((line) => {
             const fields = line.trim().split(/\s+/u)
@@ -126,7 +126,10 @@ const subscribe = sampleSource(process.platform === "win32" ? watchWindows : wat
 const rootScopes = new Set<() => void>()
 
 /** Tree totals are simultaneous observations. Root-only RSS is a separate high-water mark. */
-export const peakProbe = (interval = 250, source = subscribe) => {
+export const peakProbe = (interval = 250, source = subscribe): {
+    start: (root: number) => void
+    finish: () => { peak: number | undefined; rootPeak?: number | undefined; samples: number; processes: number; shared?: boolean }
+} => {
     let samples = 0
     let peak: number | undefined
     let rootPeak: number | undefined
