@@ -1,7 +1,7 @@
 "use client"
 
 import { createElement as h, type ReactElement, type ReactNode } from "react"
-import { Icon, IconTile, InlineStatus, Text, type IconSource, type TileActivity } from "../../index.js"
+import { Icon, IconButton, IconTile, InlineStatus, Text, type IconSource, type TileActivity } from "../../index.js"
 import { EdgeSlotContext } from "../../edgeSlotContext.js"
 import { Badge } from "../../leaf/Badge/index.js"
 import type { IconTileTone } from "../../leaf/IconTile/index.js"
@@ -71,6 +71,18 @@ export const hasTriggersPill = (text: { readonly triggers?: number; readonly tri
  */
 export type StepCardActivity = TileActivity
 
+/**
+ * One action of a step card (A21, item 4: the editor's own commands on a step, "Sửa", "Xoá", "Chạy thử"): a ghost icon button in the card's footer row,
+ * before the mode badge. Its press never presses the card or drags the canvas. The words are the app's and become the button's accessible name.
+ */
+export interface StepCardAction {
+    readonly id: string
+    readonly label: string
+    readonly source: IconSource
+    readonly onPress: () => void
+    readonly isDisabled?: boolean
+}
+
 export interface StepCardProps {
     readonly kind: StepCardKind
     /**
@@ -129,6 +141,11 @@ export interface StepCardProps {
      * edge leaves from its own row. The card itself draws no handle: the canvas that holds it owns them.
      */
     readonly renderPort?: (row: StepCardRow, index: number) => ReactNode
+    /**
+     * The step's own commands (A21), ghost icon buttons in the footer row before the mode badge; the row takes the button's height
+     * (`stepCardHeight` counts it). Left out or empty, the card draws none.
+     */
+    readonly actions?: readonly StepCardAction[]
 }
 
 /**
@@ -149,7 +166,7 @@ export const STEP_PILL = { height: 18, below: 9, statusDrop: 6, triggersRoom: 12
  * The text a card's height depends on (`StepCardProps`' own fields, so a canvas passes the props it draws the card with): the kind line, the name (up to
  * two lines), the description (`subtitle`, up to two lines) and the mode badge, which stands on a line of its own under the description.
  */
-export type StepCardText = Pick<StepCardProps, "title" | "subtitle" | "kindLabel" | "mode" | "modeLabels" | "status" | "tags" | "tagLabels" | "triggers" | "triggerLabel">
+export type StepCardText = Pick<StepCardProps, "title" | "subtitle" | "kindLabel" | "mode" | "modeLabels" | "status" | "tags" | "tagLabels" | "triggers" | "triggerLabel" | "actions">
 
 /** The lines a plain card draws: its kind line (0 or 1), its name (1 or 2), its description (0 to 2) and whether its mode badge takes a line. */
 export interface StepCardLines {
@@ -169,6 +186,8 @@ const STEP_CARD_TYPE = {
     description: { size: 12, weight: 400, line: 17, across: 122 },
     kind: { line: 16 },
     badge: { line: 16, gap: 8 },
+    /** The footer row under actions: the 32px ghost icon button (`IconButton size="sm"`). */
+    actions: { line: 32 },
     gap: 4,
     inset: 8,
     tile: 40,
@@ -233,13 +252,16 @@ export const stepCardHeight = (rows: number, text?: StepCardText): number => {
     const drop = hasTopChip(text) ? STEP_PILL.statusDrop : 0
     const pillRoom = hasTriggersPill(text) ? STEP_PILL.triggersRoom : 0
     const hasBadge = text?.mode !== undefined && text.mode !== "auto" && text.modeLabels !== undefined
-    // A control step's mode badge stands in a footer row under its rows (8px over and under its 16 line), never in a corner (rule 3).
-    if (rows > 0) return Math.max(STEP_CARD.height, STEP_CARD.head + drop + rows * STEP_CARD.row + (hasBadge ? STEP_CARD_TYPE.badge.gap * 2 + STEP_CARD_TYPE.badge.line : 0) + pillRoom)
+    const hasActions = text?.actions !== undefined && text.actions.length > 0
+    // The footer row is as tall as what it holds: the 32 action buttons, else the 16 mode badge.
+    const footLine = hasActions ? STEP_CARD_TYPE.actions.line : hasBadge ? STEP_CARD_TYPE.badge.line : 0
+    // A control step's footer row stands under its rows (8px over and under its line), never in a corner (rule 3).
+    if (rows > 0) return Math.max(STEP_CARD.height, STEP_CARD.head + drop + rows * STEP_CARD.row + (footLine > 0 ? STEP_CARD_TYPE.badge.gap * 2 + footLine : 0) + pillRoom)
     if (text === undefined) return STEP_CARD.height
     const lines = stepCardLines(text)
     const { inset, gap, kind, title, description, badge, tile } = STEP_CARD_TYPE
     const column = lines.kind * kind.line + lines.title * title.line + (lines.description === 0 ? 0 : gap + lines.description * description.line)
-    const foot = lines.badge ? badge.gap + badge.line : 0
+    const foot = footLine > 0 ? badge.gap + footLine : 0
     return Math.max(STEP_CARD.height, inset + drop + Math.max(tile, column) + foot + inset + pillRoom)
 }
 
@@ -341,11 +363,38 @@ export const STEP_FLASH_MS = 1200
  * dashed neutral border; left out (the setup view), the plain border. `flash` pulses the frame once in the accent (`STEP_FLASH_MS`): a jump landed on it.
  * Spread it on the frame element (`starci-step-frame` draws the 1px border itself).
  */
-export const stepCardFrame = (status?: StepRunStatus, flash?: boolean): { readonly className: string; readonly "data-tone"?: string; readonly "data-state"?: string; readonly "data-flash"?: string } => ({
+export const stepCardFrame = (
+    status?: StepRunStatus,
+    flash?: boolean,
+    facts?: StepCardFrameFacts,
+): {
+    readonly className: string
+    readonly "data-tone"?: string
+    readonly "data-state"?: string
+    readonly "data-flash"?: string
+    readonly "data-selected"?: string
+    readonly "data-dimmed"?: string
+    readonly "data-placeholder"?: string
+} => ({
     className: "starci-step-frame",
     ...(status === undefined ? {} : { "data-tone": stepStateTone(status.state), "data-state": status.state }),
     ...(flash === true ? { "data-flash": "true" } : {}),
+    ...(facts?.isSelected === true ? { "data-selected": "true" } : {}),
+    ...(facts?.isDimmed === true ? { "data-dimmed": "true" } : {}),
+    ...(facts?.isPlaceholder === true ? { "data-placeholder": "true" } : {}),
 })
+
+/**
+ * The facts of a card's frame beyond the run's state (A21, item 4), each read from the app's data, never a look:
+ * - `isSelected` the step the reader or the camera picked: the frame's line turns the accent and doubles with a ring outside it;
+ * - `isDimmed` a step outside what the reader is looking at (another path, a filter): the whole frame fades to the faded opacity;
+ * - `isPlaceholder` a step not set up yet (dropped in, nothing chosen): the frame's line is dashed in the neutral border.
+ */
+export interface StepCardFrameFacts {
+    readonly isSelected?: boolean
+    readonly isDimmed?: boolean
+    readonly isPlaceholder?: boolean
+}
 
 /** The core status mark of a parallel branch's own state. */
 const ROW_MARK = { done: "done", running: "running", error: "error" } as const
@@ -415,8 +464,22 @@ export const triggersPill = (count: number, words: string, onPress: (() => void)
  * included; the layout box `stepCardBox`, the ports `stepCardPorts`), draws the border, the selection and the handles; the card fills that frame and
  * seats its status and triggers pills on its edges. Import `@starci/grammar/core/ext/graph.css` once.
  */
+/** The footer row's actions: ghost icon buttons whose press stays theirs (never the card's, never a canvas drag). */
+const actionsOf = (actions: readonly StepCardAction[]): ReactElement =>
+    h(
+        "span",
+        {
+            className: "starci-step-card-actions nodrag nopan",
+            onPointerDown: (event: { stopPropagation: () => void }) => event.stopPropagation(),
+            onClick: (event: { stopPropagation: () => void }) => event.stopPropagation(),
+        },
+        actions.map((action) =>
+            h(IconButton, { key: action.id, source: action.source, label: action.label, variant: "link", size: "sm", onPress: action.onPress, ...(action.isDisabled === true ? { isDisabled: true } : {}) }),
+        ),
+    )
+
 export const StepCard = (props: StepCardProps): ReactElement => {
-    const { kind, activity, kindLabel, title, subtitle, icon, mode, modeLabels, rows = [], renderPort, triggers, triggerLabel, onTriggersPress } = props
+    const { kind, activity, kindLabel, title, subtitle, icon, mode, modeLabels, rows = [], renderPort, triggers, triggerLabel, onTriggersPress, actions = [] } = props
     const pill = triggers !== undefined && triggerLabel !== undefined && hasTriggersPill(props) ? triggerLabel(triggers) : undefined
     const source = icon ?? STEP_CARD_GLYPHS[kind]
     const badge = mode === undefined || mode === "auto" || modeLabels === undefined ? undefined : modeLabels[mode]
@@ -452,7 +515,14 @@ export const StepCard = (props: StepCardProps): ReactElement => {
         ),
         control ? h("span", { className: "starci-step-card-rows" }, rows.map((item, index) => row(item, index, renderPort))) : null,
         // The mode badge stands in the body's footer row, on a plain card and a control step alike, never on the border or in a corner (rule 3).
-        badge === undefined || mode === undefined || mode === "auto" ? null : h("span", { className: "starci-step-card-foot" }, modeChip(mode, badge)),
+        actions.length === 0 && (badge === undefined || mode === undefined || mode === "auto")
+            ? null
+            : h(
+                  "span",
+                  { className: "starci-step-card-foot", "data-actions": actions.length === 0 ? undefined : "true" },
+                  actions.length === 0 ? null : actionsOf(actions),
+                  badge === undefined || mode === undefined || mode === "auto" ? null : modeChip(mode, badge),
+              ),
         triggers === undefined || pill === undefined ? null : triggersPill(triggers, pill, onTriggersPress),
     )
 }

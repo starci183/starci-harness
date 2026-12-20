@@ -529,6 +529,18 @@
         display: inline-flex;
     }
 
+    /* With actions (A21) the footer row holds the step's ghost icon buttons at its start and the mode badge at its end, both centred on the row. */
+    .starci-step-card-foot[data-actions="true"] {
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .starci-step-card-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+    }
+
     /* A control step's mode badge stands in a footer row under its rows (rule 3: never in a corner), 8px over and under it. */
     .starci-step-card[data-rows] .starci-step-card-foot {
         padding-block: 0.5rem;

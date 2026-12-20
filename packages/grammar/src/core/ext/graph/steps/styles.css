@@ -518,6 +518,17 @@
 
         border: var(--grammar-hairline) solid var(--_step-line) !important;
     }
+    /* The frame's facts (A21, `stepCardFrame` facts): selected, the accent line doubled by a ring outside it; dimmed, faded; placeholder, dashed. */
+    .starci-step-frame[data-selected="true"] {
+        border-color: var(--accent) !important;
+        box-shadow: 0 0 0 var(--grammar-hairline) var(--accent) !important;
+    }
+    .starci-step-frame[data-dimmed="true"] {
+        opacity: var(--grammar-opacity-faded) !important;
+    }
+    .starci-step-frame[data-placeholder="true"] {
+        border-style: dashed !important;
+    }
     .starci-step-shape[data-dimmed="true"],
     .starci-loop-node[data-dimmed="true"] {
         opacity: var(--grammar-opacity-faded) !important;

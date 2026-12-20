@@ -423,6 +423,18 @@ the layout stay the canvas's. Every word is the app's. Owner: `@starci/grammar s
   measure })` returns the nodes (each source with its `aside`), the links without the back links, and the `jumps` (`{ id: "jump:<link id>", targetId,
   link, index }`); `placeJumps(split, layout)` the place of each (`position`) and its connector's `points`, out of the source's right-side port (the link's
   own on the right side, else the mid-height) into the jump. The app draws the connector with `StepWire` (the link's words as its `label`).
+- **Frame facts** (A21; `stepCardFrame(status, flash, { isSelected, isDimmed, isPlaceholder })`, `StepCardFrameFacts`): runtime facts of the step, never a
+  look the app picks. `isSelected` (the step the reader or the camera picked) turns the frame's line the accent and doubles it with a hairline ring outside
+  (`DNA-COMMON-STEP-FRAME-SELECTED-ACCENT`); `isDimmed` (a step outside what the reader is looking at) fades the frame to `--grammar-opacity-faded`
+  (`DNA-COMMON-STEP-FRAME-DIMMED-FADED`); `isPlaceholder` (a step dropped in and not set up yet) dashes the frame's neutral line
+  (`DNA-COMMON-STEP-FRAME-PLACEHOLDER-DASHED`). `StepShape` and `LoopNode` keep their own `isSelected` and `dimmed`.
+- **Actions** (A21; `StepCard actions`, `StepCardAction`: `id`, `label`, `source`, `onPress`, `isDisabled`): the step's own commands as ghost icon buttons
+  (`IconButton variant="link" size="sm"`) at the start of the footer row, the mode badge at its end; the row is 32 tall and `stepCardHeight` counts it
+  (pass `actions` in the card's text). A press never presses the card or drags the canvas. Never on the border: the edges keep their two chips.
+- **Reader list** (A21; `PlacedGraph reader`, `PlacedGraphReader`: `nodesLabel`, `nodes` of `id`, `text`, `isCurrent`, `edgesLabel`, `edges` of `id`, `text`):
+  the graph in the app's words for a screen reader, a visually hidden ordered list of the steps, one item keyed by its node id, the current step
+  `aria-current="step"`, then a list of the roads (`DNA-COMMON-PLACED-GRAPH-READER-KEYED`, `DNA-COMMON-PLACED-GRAPH-READER-ONE-CURRENT`). Never one
+  joined string in a `VisuallyHidden`: the list keeps its order, its count and the current step.
 - **Flash** (`isFlashing` on `StepShape` and `LoopNode`; `stepCardFrame(status, flash)` for a card's frame; `STEP_FLASH_MS`, 1200): the outline of a
   step a jump landed on pulses once in the accent and fades; the app sets it with its pan and clears it after `STEP_FLASH_MS`. Under reduced motion the
   accent outline stays still for that time. Nothing else is ever drawn on a target.

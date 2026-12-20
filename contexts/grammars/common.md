@@ -148,7 +148,7 @@ and every use is listed by the Fragment inventory.
 
 Fragment is Common's, not a grammar's: it adds no paint, so it is the same in every grammar, and its whole law (the reason, the libraries only a region may
 import, who may load its stylesheet, what the stylesheet may hold) is Common's. A graph is never a Fragment: a flow, an ERD or a knowledge map is the core's graph ext
-(`@starci/grammar/core/ext/graph`, [graph](../ui/components/graph.md)), drawn in the Grammar's own tokens — including `PlacedGraph` for caller-placed step graphs with height facts (`frame`, `content`, `inline`, `panel`, `stage`, `pane`), camera bridge, and edge-label slots, and composing core `Badge`, `InlineStatus` (via `EdgeSlotContext` when straddling a border or wire), and `Text` tones directly — and the raw toolkits (`@xyflow/react`, `reactflow`) are refused outside a region by
+(`@starci/grammar/core/ext/graph`, [graph](../ui/components/graph.md)), drawn in the Grammar's own tokens — including `PlacedGraph` for caller-placed step graphs with height facts (`frame`, `content`, `inline`, `panel`, `stage`, `pane`), camera bridge, edge-label slots and a keyed screen-reader list (`reader`), step-card frame facts (`stepCardFrame` `isSelected`, `isDimmed`, `isPlaceholder`) and step actions, and composing core `Badge`, `InlineStatus` (via `EdgeSlotContext` when straddling a border or wire), and `Text` tones directly — and the raw toolkits (`@xyflow/react`, `reactflow`) are refused outside a region by
 `starci-grammar/fragment-only-library`: an app has no reason to import them.
 
 ### The Fragment stylesheet

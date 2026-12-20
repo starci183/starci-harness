@@ -487,6 +487,8 @@ export const installProbe = (judgePart: Judge): void => {
         // A radius token may be a share of the box (the round role is 50%): it is the same px the `radius` metric reads off the element, never a share of whatever
         // the probe's containing block is (a tile in a wide node would want 97px of a 40px tile).
         if (metric === "radius" && raw.endsWith("%")) return round((Number.parseFloat(raw) / 100) * Math.min(anchor.getBoundingClientRect().width, anchor.getBoundingClientRect().height))
+        // A unitless token (an opacity, a ratio) is its own number: resolved through `width` it is an invalid length and reads as 0px.
+        if (/^-?(?:\d+\.?\d*|\.\d+)$/u.test(raw)) return String(Number.parseFloat(raw))
         const resolved = lengthOf(anchor, `var(${token})`, "width")
         return resolved === "" || resolved === "auto" ? raw : resolved
     }
