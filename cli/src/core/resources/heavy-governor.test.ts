@@ -10,10 +10,10 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
-import { treeSample, peakProbe } from "../../shared/peak-rss.js"
+import { treeSample, peakProbe, sampleSource } from "../../shared/peak-rss.js"
 import { readHostSettings } from "../config/host-settings.js"
 import { commitFloorHeld } from "./host-floors.js"
-import { HEAVY_PARENTS_ENV, HOST_HELD, withCoordinator, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, loadHeavyRules, oomNote, slotCap, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
+import { HEAVY_PARENTS_ENV, HOST_HELD, withCoordinator, memorySamples, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, loadHeavyRules, oomNote, slotCap, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
 import { runtimeConfig } from "../config/runtime-config.js"
 import { withCore } from "../state/store.js"
 import { corePath } from "../state/ledger.js"
@@ -467,6 +467,43 @@ void test("tree RSS sums concurrent descendants including native grandchildren a
     assert.equal(second?.mb, 90)
     assert.equal(treeSample(1, []), undefined)
     assert.deepEqual(peakProbe().finish(), { peak: undefined, samples: 0, processes: 0 })
+})
+
+void test("a coordinator and its command share one observer and only simultaneous RSS enters the tree peak", () => {
+    let stopped = 0
+    let starts = 0
+    let emit: Parameters<Parameters<typeof sampleSource>[0]>[2] = () => assert.fail("missing observer")
+    const source = sampleSource((signal, _interval, observe) => {
+        starts++
+        emit = observe
+        return new Promise<void>((resolve) => signal.addEventListener("abort", () => { stopped++; resolve() }))
+    })
+    const parent = peakProbe(250, source)
+    const child = peakProbe(250, source)
+    const pid = process.pid
+    const row = (id: number, ppid: number, workingSetMb: number, sampler = false) => ({ pid: id, ppid, workingSetMb, startedMs: 1, sampler })
+    parent.start(pid)
+    child.start(pid + 1)
+    emit([row(pid, 0, 5000), row(pid + 1, pid, 4000), row(pid + 2, pid, 8000, true), row(pid + 3, pid + 2, 7000)])
+    emit([row(pid, 0, 6000), row(pid + 1, pid, 1000)])
+    assert.equal(starts, 1)
+    assert.equal(child.finish().peak, 4000)
+    assert.equal(stopped, 0)
+    assert.deepEqual(parent.finish(), { rootPeak: 6000, peak: 9000, samples: 2, processes: 2 })
+    assert.equal(stopped, 1)
+})
+
+void test("an in-process coordinator records its own RSS once and its nested land stays unmeasured on failure", async () => {
+    await assert.rejects(withCoordinator("gate", "outer", state, () =>
+        withCoordinator("land", "inner", state, () => Promise.reject(new Error("stop")), small), small), /stop/u)
+    const [outer, inner] = memorySamples(2)
+    assert.equal(inner?.scope, "nested")
+    assert.equal(inner?.peakMb, null)
+    assert.equal(inner?.hostTreeMb, null)
+    assert.equal(inner?.deltaMb, null)
+    assert.ok(outer && outer.scope === "coordinator" && outer.peakMb !== null)
+    assert.equal(outer.measurement, "root-rss")
+    assert.equal(outer.deltaMb, outer.peakMb - outer.estimateMb)
 })
 
 void test("two blocked gate families unwind one child and finish the other", async () => {
