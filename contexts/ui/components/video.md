@@ -40,6 +40,7 @@ Choice `video.choose.player`: whether native browser controls suffice or a struc
 | --- | --- | --- | --- |
 | chapters | a recorded product walkthrough or multi-chapter clip needing chapter jumps, playback rates, caption, or structured controls | `Video` (`chapters`, `rates`, `caption`, `controls`, `isLoading`) | type: `label` required (`NoChildren`); `DNA-COMMON-ONE-CONTROL-SIZE` |
 | native | a single recording using native browser controls or an ambient loop | `Video` | lint `starci-grammar/no-raw-media` (R442) |
+| composition | the moving picture is a Remotion composition drawn by code (a product reel, a demo), not a file | `CompositionPlayer` of `@starci/grammar/core/ext/remotion` (`component`, `inputProps`, `durationInFrames`, `fps`, `compositionWidth`, `compositionHeight`, `playbackRate`, `initialFrame`, `loop`, `autoPlay`, `ref`); the app's own controls drive the `ref` | `DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH`, `DNA-COMMON-COMPOSITION-PLAYER-RATIO`; `npm run check:libraries` |
 
 ## Variants
 `ratio`, `controls`, `chapters`, `rates`, `caption`, `autoPlay`, `loop` and `loading` are facts about the video. A source and a track name their file by `src` or by a
