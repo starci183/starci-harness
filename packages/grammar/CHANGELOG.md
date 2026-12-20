@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.112 - 2026-12-20
+
+- New ext `@starci/grammar/core/ext/remotion` (A21): `CompositionPlayer` plays a Remotion composition (`component`, `inputProps`, `durationInFrames`, `fps`, `compositionWidth`, `compositionHeight`, `playbackRate`, `initialFrame`, `loop`, `autoPlay`, `acknowledgeRemotionLicense`, `ref: CompositionPlayerRef`) at its container's full width and the composition's aspect ratio, with no controls of its own and no autoplay under reduced motion; `@remotion/player` and `remotion` are optional peers, and only that ext imports `@remotion/player` (`EXT_LIBRARIES.remotion`). Laws `DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH`, `-RATIO`.
+
 ## 0.64.111 - 2026-12-19
 
 - Fixed the published build: `core/leaf/Link` carried a second `"use client"` after its imports (a stray line in the source, emitted as is by `tsc`), which Next.js Turbopack rejects, so a consumer's web build failed on 0.64.109 and 0.64.110. Removed it. New `check:directives` (source, in `npm test` before the build) and `check:directives:dist` (the built `dist`, after the build) fail on any `"use client"`/`"use server"` that is not the first statement of its module or is repeated.

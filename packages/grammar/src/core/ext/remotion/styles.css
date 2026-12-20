@@ -1,0 +1,25 @@
+/*
+ * `@starci/grammar/core/ext/remotion.css`: the composition player extension (`CompositionPlayer`, A21).
+ * The player fills its container's width at the composition's aspect ratio (`--_composition-ratio`, set from compositionWidth / compositionHeight).
+ * Import after the Grammar's styles.
+ */
+@layer starci-grammar-ext {
+    /* @grammar-owner: CompositionPlayer */
+    .starci-composition-player {
+        display: block;
+        inline-size: 100%;
+        min-inline-size: 0;
+    }
+
+    .starci-composition-player-frame {
+        position: relative;
+        display: block;
+        inline-size: 100%;
+        overflow: hidden;
+        aspect-ratio: var(--_composition-ratio);
+    }
+
+    .starci-composition-player-canvas {
+        display: block;
+    }
+}

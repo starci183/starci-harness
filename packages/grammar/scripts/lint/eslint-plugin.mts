@@ -171,6 +171,8 @@ export const EXT_LIBRARIES: Readonly<Record<string, readonly RegExp[]>> = Object
     recharts: [/^recharts(?:\/|$)/u],
     dropzone: [/^react-dropzone(?:\/|$)/u],
     chat: [/^@assistant-ui\/[^/]+(?:\/|$)/u],
+    // The player only: a composition is the app's own code and imports `remotion` (useCurrentFrame, AbsoluteFill) itself.
+    remotion: [/^@remotion\/player(?:\/|$)/u],
 })
 
 /** The ext a source file belongs to (`src/core/ext/<name>/…`), or null for the core, the families and the stories. */

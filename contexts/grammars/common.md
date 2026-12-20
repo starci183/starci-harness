@@ -101,6 +101,13 @@ Optional `title` and `actions` add a window bar over the viewport, optional `foo
 demos without triggering card-in-card nesting errors; families inherit the frame automatically through Common's root
 tokens.
 
+## CompositionPlayer
+
+`CompositionPlayer` (`core/ext/remotion`, `core/ext/remotion/styles.css`, A21) is the core's one host for a Remotion composition: a labelled region whose frame
+holds the composition's aspect ratio (`--_composition-ratio` from `compositionWidth` / `compositionHeight`) at its container's full width, with Remotion's
+own player inside it at that width, no player controls (the app's `ref` drives it), and no autoplay under reduced motion. `@remotion/player` and `remotion`
+are optional peers; only that ext imports `@remotion/player` (`EXT_LIBRARIES.remotion`, `npm run check:libraries`), and an app imports `remotion` only to write its compositions.
+
 ## Editor menus
 
 `CaretMenu` (`src/core/branch/CaretMenu`) and `SelectionToolbar` (`src/core/branch/SelectionToolbar`), styled by

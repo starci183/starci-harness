@@ -1,6 +1,6 @@
 {
   "name": "@starci/grammar",
-  "version": "0.64.111",
+  "version": "0.64.112",
   "description": "Reusable StarCi React components, compositions, and packaged visual DNA.",
   "keywords": [
     "starci",
@@ -84,6 +84,11 @@
       "import": "./dist/core/ext/markdown/prerender/index.js"
     },
     "./core/ext/markdown.css": "./dist/core/ext/markdown/styles.css",
+    "./core/ext/remotion": {
+      "types": "./dist/core/ext/remotion/index.d.ts",
+      "import": "./dist/core/ext/remotion/index.js"
+    },
+    "./core/ext/remotion.css": "./dist/core/ext/remotion/styles.css",
     "./theme-hooks.json": "./dist/common/theme-hooks.json",
     "./offset-pop": {
       "types": "./dist/offset-pop/index.d.ts",
@@ -134,6 +139,7 @@
   "peerDependencies": {
     "@assistant-ui/react": "0.15.38",
     "@heroui/react": ">=3.2.0",
+    "@remotion/player": "^4.0.540",
     "@xyflow/react": "^12.11.6",
     "beautiful-mermaid": "^1.1.3",
     "d3-force": "^3.0.0",
@@ -146,6 +152,7 @@
     "remark-directive": "^4.0.0",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
+    "remotion": "^4.0.540",
     "shiki": "^4.6.0",
     "unified": "^11.0.5"
   },
@@ -155,6 +162,7 @@
     "@eslint/js": "10.0.1",
     "@internationalized/date": "^3.12.4",
     "@playwright/test": "1.63.0",
+    "@remotion/player": "4.0.540",
     "@starci/tsconfig": "2.0.7",
     "@storybook/addon-a11y": "^10.6.0",
     "@storybook/addon-docs": "^10.6.0",
@@ -181,6 +189,7 @@
     "remark-directive": "4.0.0",
     "remark-gfm": "4.0.1",
     "remark-parse": "11.0.0",
+    "remotion": "4.0.540",
     "shiki": "4.6.0",
     "storybook": "^10.6.0",
     "stylelint": "17.15.0",
@@ -230,6 +239,12 @@
       "optional": true
     },
     "@assistant-ui/react": {
+      "optional": true
+    },
+    "@remotion/player": {
+      "optional": true
+    },
+    "remotion": {
       "optional": true
     }
   }
