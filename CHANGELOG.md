@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## 1.0.0 - 2026-12-21
 
+- Changed: the CLI requires @starci/hfs@6.18.50, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Retired the internal desktop UI and agent orchestration commands. Projects keep their build, verification and release commands.
 - The CLI shares reservations and registry data in core.sqlite. Resource limits and formulas have built-in defaults and optional machine overrides.
 - First stable release of the CLI on npm's `latest` dist-tag.
