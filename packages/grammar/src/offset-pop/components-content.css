@@ -99,6 +99,14 @@
     }
 }
 @layer starci-grammar-lock-offset-pop {
+    /* @grammar-owner: LayerStack */
+    /* Offset Pop draws no blurred shadow (DNA-OFFSET-POP-HARD-SHADOWS): the active layer's halo is a hard accent disc and the beam carries no glow. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-layer-stack-halo {
+        filter: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-layer-stack-beam {
+        box-shadow: none !important;
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-column {
         background: color-mix(in oklab, var(--surface) 94%, var(--foreground)) !important;
     }

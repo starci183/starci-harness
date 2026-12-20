@@ -651,7 +651,7 @@ roles:
     sizes: none
     states: ["static (the base of every piece: content complete, nothing hidden, moving or drawn twice; reduced motion, a failed script and a browser without scroll timelines land here)", "scroll-driven (animation-timeline: view(), no script)", "observed (a small observer marks the state where the browser has no scroll timeline)", "counting (CountUp: the moving figure is aria-hidden, the final value stays in the accessibility tree)", "paused (Marquee under the pointer or focus)", "pinned (StickyStory on a wide screen with motion allowed; ScrollStage across its step runway under motion allowed, collapsing to static unpinned flow under reduced motion)"]
     grammarMayChange: [the ramp values of the motion tokens on the family root, the easing, the distance and the cycle]
-    dna: [DNA-COMMON-MOTION-TOKENS-BOUND, DNA-COMMON-SCROLL-STAGE-PINS, DNA-COMMON-SCROLL-STAGE-REDUCED-STATIC, DNA-COMMON-SCROLL-STAGE-PHONE-NO-DOTS, DNA-COMMON-SCROLL-STAGE-ACTIVE-ACCENT, DNA-COMMON-LAYER-STACK-PICTURE, DNA-COMMON-LAYER-STACK-FIRST-ON-TOP, DNA-COMMON-LAYER-STACK-OTHERS-FADED, DNA-COMMON-LAYER-STACK-REDUCED-STILL]
+    dna: [DNA-COMMON-MOTION-TOKENS-BOUND, DNA-COMMON-SCROLL-STAGE-PINS, DNA-COMMON-SCROLL-STAGE-REDUCED-STATIC, DNA-COMMON-SCROLL-STAGE-PHONE-NO-DOTS, DNA-COMMON-SCROLL-STAGE-ACTIVE-ACCENT, DNA-COMMON-LAYER-STACK-PICTURE, DNA-COMMON-LAYER-STACK-FIRST-ON-TOP, DNA-COMMON-LAYER-STACK-OTHERS-FADED, DNA-COMMON-LAYER-STACK-REDUCED-STILL, DNA-COMMON-DEMO-STAGE-FLOAT-REDUCED-STATIC, DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE, DNA-COMMON-DEMO-STAGE-TILES-PICTURE, DNA-COMMON-DEMO-STAGE-TILE-SURFACE, DNA-COMMON-DEMO-STAGE-TILES-REDUCED-STILL, DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER, DNA-COMMON-DEMO-STAGE-CARRY-DECORATIVE]
 
   - id: entry-frame
     ui: ui/components/entry-frame.md
@@ -1416,8 +1416,8 @@ mustKeep:
       owner: contract roles.motion
     - id: DNA-COMMON-LAYER-STACK-OTHERS-FADED
       role: motion
-      law: "While a LayerStack singles out a layer (activeId), every other layer fades (the faded opacity token, --grammar-opacity-faded, below 1)."
-      measure: { kind: style, select: '[data-component="LayerStack"][data-grammar-layer-stack-active="true"] .starci-core-layer-stack-layer:not([data-active="true"])', metric: opacity, op: "<", value: 1 }
+      law: "While a LayerStack singles out a layer (activeId), every other layer fades to the Common faded opacity (--grammar-opacity-faded)."
+      measure: { kind: style, select: '[data-component="LayerStack"][data-grammar-layer-stack-active="true"] .starci-core-layer-stack-layer:not([data-active="true"])', metric: opacity, op: "=", value: { token: --grammar-opacity-faded } }
       owner: contract roles.motion
     - id: DNA-COMMON-LAYER-STACK-REDUCED-STILL
       role: motion
