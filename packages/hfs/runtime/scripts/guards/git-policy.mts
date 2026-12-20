@@ -1,18 +1,4 @@
-// git-policy.mts — which git commands an op worker may run in a checkout it
-// shares with other workflows. Pure: argv in, verdict out; a caller applies it to a
-// shell command before it runs.
-//
-// Several workflows of one product ledger build in ONE checkout on ONE branch.
-// Their workers damaged each other with commands that are harmless alone:
-//  - a worker ran `git reset --soft HEAD~1` over a peer's landed commit
-//    and re-committed it under its own message;
-//  - a commit swept a foreign file a hook had re-staged;
-//  - `git stash`, `git clean -fd`, `git checkout -- <path>` and `git restore`
-//    discard every peer's uncommitted work under the paths they name.
-// The rule (modules/ops/_common.yaml "Evidence, completion and commits",
-// modules/kernel/api.yaml conventions.sharedCheckout): the shared branch is
-// append-only, a worker discards and stages only its own paths, and a commit
-// names its owned paths explicitly. A wrong commit is undone with `git revert`.
+// Guard changes to a shared repository. Limit each commit to its owned paths and protect other checkouts.
 //
 // The argv/pathspec machinery (parseGitArgv, literalPathspec, pathspecsWithinOwned,
 // --pathspec-from-file handling, literalAppRouterArgv) lives in ./git-pathspec.mts;
@@ -260,7 +246,7 @@ const scopedSubVerdict = ({ sub, words, paths, fileSpecs, scoped }: VerdictConte
 };
 const branchVerdict = ({ options, words }: VerdictContext): GitVerdict => {
   if (has(options, '--delete', '--move', '--copy', '--force', '--set-upstream-to', '--unset-upstream') || [...'dDmMcCfu'].some((l) => hasShort(options, l)))
-    return refusal('HISTORY_REWRITE', `git branch ${options.join(' ')} rewrites or deletes branches of the shared repository`, 'leave branches alone; the kernel lands work on the current branch');
+    return refusal('HISTORY_REWRITE', `git branch ${options.join(' ')} rewrites or deletes branches of the shared repository`, 'leave branches alone and use the lane commands for landing');
   // in list mode the words are patterns or the values of --contains/--merged/--points-at
   if (has(options, '--list', '--contains', '--no-contains', '--merged', '--no-merged', '--points-at', '--all', '--remotes') || [...'lar'].some((l) => hasShort(options, l))) return ALLOW;
   return words.length ? refusal('SHARED_HEAD_MOVE', 'creating branches in the shared repository is not an op effect', 'commit on the current branch') : ALLOW;
@@ -298,7 +284,7 @@ const worktreeVerdict = ({ words }: VerdictContext): GitVerdict => {
   // An op works in the checkout it was dispatched to; it never creates, moves or removes a worktree.
   if (['add', 'move', 'remove'].includes(words[0] ?? ''))
     return refusal('WORKTREE_NOT_OPS', `git worktree ${words[0]}: an op worker never creates, moves or removes a git worktree - it works in the checkout it was dispatched to (a private worktree with links into the live repository deleted live files)`,
-      'work in your dispatched checkout; a worktree is created and removed only by the runtime worktree API (scripts/machine/worktree-git.mjs createScratchWorktree, removeScratchWorktree and safeRemoveWorktree, scripts/machine/worktree-orca.mjs createOrcaWorktree and removeOrcaWorktree) - a build or measurement that needs another revision is reported as a need (report blocked environment), never done in a worktree of your own, and never with a junction or symlink');
+      'work in your assigned checkout and use the lane commands to manage worktrees; never use a junction or symlink');
   return ALLOW;
 };
 const mergeLikeVerdict = ({ sub, options }: VerdictContext): GitVerdict => {

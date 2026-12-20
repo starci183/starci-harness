@@ -2,11 +2,7 @@ import {isPlainObject as plain} from './plain-object.mjs';
 import {invalid} from './invalid-config.mjs';
 
 /**
- * config.yaml `resources` — the owner's host-capacity floors, which override the shipped numbers of
- * modules/models/runtimes.yaml `allocation.resources`. minFreeDiskGb: the free space a drive holding the temp root or the
- * repository must keep before `starci kernel dispatch --spawn` launches another worker. minFreeDiskPct: the same floor as a
- * percentage of the drive's size; when both are set the larger requirement applies. minFreeRamPct: the free-RAM floor below
- * which no new heavy op starts. A null or absent key leaves the shipped number.
+ * Owner overrides for minimum free disk space and memory. Unset keys inherit the supplied defaults.
  */
 const FLOOR_LIMITS=Object.freeze({minFreeDiskGb:Infinity,minFreeDiskPct:100,minFreeRamPct:100});
 /** One of the resources block's floor keys. */
@@ -51,7 +47,7 @@ const declared=(block: ResourcesBlock | null | undefined,key: FloorKey,source: s
  * omits or misspells minFreeDiskGb or minFreeRamPct this refuses, there is no fallback constant.
  */
 export function hostFloors(shipped: ResourcesBlock | null | undefined,owner: ResourcesBlock | null | undefined=null): HostFloors{
-  const source='modules/models/runtimes.yaml allocation.resources';
+  const source='default host resources';
   const base={minFreeDiskGb:declared(shipped,'minFreeDiskGb',source),minFreeDiskPct:declared(shipped,'minFreeDiskPct',source),minFreeRamPct:declared(shipped,'minFreeRamPct',source)};
   for(const key of ['minFreeDiskGb','minFreeRamPct'] as const)if(base[key]===null)throw new Error(`${source}.${key} must declare a positive number`);
   if(owner!==null&&owner!==undefined)validateResources(owner);
