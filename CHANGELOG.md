@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.276 - 2026-12-20
+
+- Landed in h-batch-34: h-gx-a21-contents-bar, h-gx-a21-band-ink, h-gx-a21-layer-stack, h-gx-a21-icon-list, h-gx-a21-composition-player, h-gx-a21-demo-reel, h-gx-a21-step-sequence, h-gx-a21-flow-step-node.
+
 ## 1.1.0-alpha.275 - 2026-12-19
 
 - Fixed (h-lane-dna-six-root, h-lane-dna-six-root-tests): the dna law measure fixes. The CLI's own specs no longer read retired laws from the shipped contract: `cli/src/core/dna/measure.test.ts` judges a round-role radius law from a fixture, and `cli/src/harness/dna.test.ts` loads the box, seams and text kinds, the interaction `then` and the phone widths from fixture contracts, against the contract that now ships fewer laws (60 or more entries, the kinds style, attr, relation, uniform, count, a11y, tokens, interaction and source).

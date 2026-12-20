@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.41 - 2026-12-20
+
+- Pins raised in h-batch-34: @starci/grammar 0.64.112 (canon-pins.yaml).
+
 ## 6.18.40 - 2026-12-20
 
 - `app check --level dev` (lane lint): ESLint is named only the files its side's installed config lints (`lintScopeOf`, the canon scope a whole-side run enumerates), so a `next.config.ts` beside an app no longer comes back "File ignored because no matching configuration was supplied"; and the diff runs one child per workspace, one after another (`workspaceGroups`), so a child holds one workspace's TypeScript programs instead of every app's at once (a 3,600-file fe diff across five apps outgrew the 8 GB eslint cap, exit 134; the largest workspace alone peaks at 5.5 GB). A side whose scope cannot be read is a tool error and the run is red.
