@@ -32,8 +32,8 @@ const feParams = fixtureHfs().ruleParams
 /** The budget is the manifest's (`ruleParams.fe.fileLines`); the cases are sized against it. */
 const BUDGET = feParams.fileLines.soft
 
-test("fe: the parameters come from the shipped manifest, and the law declares its one rule", () => {
-  assert.ok(Number.isInteger(BUDGET) && BUDGET > 0)
+test("fe: the parameters come from the shipped manifest (a 2000-line budget under the ratchet), and the law declares its one rule", () => {
+  assert.equal(BUDGET, 2000)
   assert.equal(feParams.fileLines.hardGrowth, true)
   assert.deepEqual(Object.keys(rules), ["file-size-growth"])
 })

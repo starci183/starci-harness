@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.42 - 2026-12-20
+
+- The file line budget (R20 `HFS_SIZE_GROWTH`, `ruleParams.common.fileLines.soft` of `knowledge/hfs/slots.yaml`) is 2000 lines, up from 500 (owner, h-lane-file-lines-2000). The rule stays at error with its ratchet: a new file over 2000 lines is refused and a file over 2000 may not grow against its parent commit; `hardGrowth`, `functionLines: 80`, `featureFiles: 250`, the slot budgets and the runtime `diff` limits are unchanged. The loosening ceilings of `design-truths.yaml` (slots.yaml and runtime-slots.yaml) are 2000 and its pin is renewed; the slot manifest is 3.46.0 (minor: every repository pinned to major 3 stays green). `loosening-state.spec.mts` holds 2000 as the pin, 2001 above it as red and 500 as a tightening.
+
 ## 6.18.41 - 2026-12-20
 
 - Pins raised in h-batch-34: @starci/grammar 0.64.112 (canon-pins.yaml).

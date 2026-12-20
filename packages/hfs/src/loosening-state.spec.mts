@@ -267,25 +267,28 @@ const SLOTS = 'knowledge/hfs/slots.yaml';
 const budgetsOf = (file: string, text: string) => scan({ [file]: text }).filter((entry) => entry.kind === 'budget').map((entry) => entry.detail);
 
 test('budgets: the slot manifests of the canon equal their pins', () => {
+  assert.ok(SLOTS_TEXT.includes('fileLines: {soft: 2000, hardGrowth: true}'), 'the file line budget of the canon is 2000');
   assert.deepEqual(budgetsOf(SLOTS, SLOTS_TEXT), []);
-  assert.deepEqual(budgetsOf(RUNTIME_SLOTS, runtimeSlots(500)), []);
+  assert.deepEqual(budgetsOf(RUNTIME_SLOTS, runtimeSlots(2000)), []);
 });
 
 test('budgets: a ceiling raised, a floor lowered, a slot budget raised or removed, and a hardGrowth turned off are red', () => {
-  const raised = SLOTS_TEXT.replace('fileLines: {soft: 500, hardGrowth: true}', 'fileLines: {soft: 600, hardGrowth: true}');
-  assert.deepEqual(budgetsOf(SLOTS, raised), ['fileLines.soft 600, the ceiling is 500']);
+  const raised = SLOTS_TEXT.replace('fileLines: {soft: 2000, hardGrowth: true}', 'fileLines: {soft: 2001, hardGrowth: true}');
+  assert.deepEqual(budgetsOf(SLOTS, raised), ['fileLines.soft 2001, the ceiling is 2000']);
   assert.deepEqual(budgetsOf(SLOTS, SLOTS_TEXT.replace('functionLines: 80', 'functionLines: 120')), ['functionLines 120, the ceiling is 80']);
   assert.deepEqual(budgetsOf(SLOTS, SLOTS_TEXT.replace('duplicateBlock: {lines: 8, tokens: 60}', 'duplicateBlock: {lines: 8, tokens: 30}')), ['duplicateBlock.tokens 30, the floor is 60']);
-  assert.deepEqual(budgetsOf(SLOTS, SLOTS_TEXT.replace('fileLines: {soft: 500, hardGrowth: true}', 'fileLines: {soft: 500, hardGrowth: false}')), ['fileLines.hardGrowth false, the canon says true']);
+  assert.deepEqual(budgetsOf(SLOTS, SLOTS_TEXT.replace('fileLines: {soft: 2000, hardGrowth: true}', 'fileLines: {soft: 2000, hardGrowth: false}')), ['fileLines.hardGrowth false, the canon says true']);
   assert.ok(budgetsOf(SLOTS, SLOTS_TEXT.replace('budget: {component.tsx: 300, index.tsx: 200, dataHooks: 6, useState: 6}', 'budget: {component.tsx: 900, index.tsx: 200, dataHooks: 6, useState: 6}')).some((detail) => detail.includes('component.tsx 900')));
   assert.ok(budgetsOf(SLOTS, SLOTS_TEXT.replace('budget: {file: 400}', 'budget: {}')).some((detail) => detail.includes('missing')));
   assert.deepEqual(budgetsOf(SLOTS, SLOTS_TEXT.replace('featureFiles: 250\n', '')), ['featureFiles missing, the ceiling is 250']);
-  assert.deepEqual(budgetsOf(RUNTIME_SLOTS, runtimeSlots(800)), ['fileLines.soft 800, the ceiling is 500']);
+  assert.deepEqual(budgetsOf(RUNTIME_SLOTS, runtimeSlots(2400)), ['fileLines.soft 2400, the ceiling is 2000']);
   assert.deepEqual(budgetsOf(SLOTS, '{{'), ['the file is not readable YAML, so its budgets cannot be judged']);
 });
 
 test('budgets: a tightened budget is no loosening', () => {
   assert.deepEqual(budgetsOf(SLOTS, SLOTS_TEXT.replace('functionLines: 80', 'functionLines: 60')), []);
+  assert.deepEqual(budgetsOf(SLOTS, SLOTS_TEXT.replace('fileLines: {soft: 2000, hardGrowth: true}', 'fileLines: {soft: 500, hardGrowth: true}')), []);
+  assert.deepEqual(budgetsOf(RUNTIME_SLOTS, runtimeSlots(500)), []);
 });
 
 test('skipLibCheck is a design truth of the canon base tsconfig and of no other file', () => {

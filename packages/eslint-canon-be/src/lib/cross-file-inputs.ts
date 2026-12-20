@@ -32,7 +32,7 @@ export interface CrossFileInput {
     readonly reader: string
 }
 
-/** The line count above which `file-size-growth` reads history: the soft budget of the shipped manifest (500) is never lower than this. */
+/** The line count above which `file-size-growth` reads history: the soft budget of the shipped manifest (2000) is never lower than this. */
 export const HISTORY_MIN_LINES = 400
 
 const SOURCE = "{ts,tsx,mts,cts,js,jsx,mjs,cjs}"

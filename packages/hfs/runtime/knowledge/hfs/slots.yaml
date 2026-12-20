@@ -7,7 +7,7 @@
 # catalog READ this file through scripts/hfs/slots.mts; none of them hardcodes a path.
 # Shape: modules/schemas/hfs-slots.schema.yaml. The repository side is hfs.json: modules/schemas/hfs-repo.schema.yaml.
 schema: starci/hfs-slots
-version: 3.45.0
+version: 3.46.0
 
 versioning:
   # MAJOR.MINOR.PATCH of this manifest. A repository pins only the MAJOR in hfs.json ("hfs": 3).
@@ -188,9 +188,9 @@ ruleParams:
     # from its pinned release. No pg_cron, pg_net or supabase_vault.
     extensions: [pgcrypto, pg_trgm, vector, uuid-ossp, unaccent, btree_gist, pgmq]
   common:
-    # HFS_SIZE_GROWTH: a file above soft may not grow against its parent commit; a new file stays within soft. Slot
+    # HFS_SIZE_GROWTH: a file above soft (2000 lines since 3.46.0) may not grow against its parent commit; a new file stays within soft. Slot
     # budgets (component.tsx 300, hooks 200, modules 400) are stricter than this cap where they apply.
-    fileLines: {soft: 500, hardGrowth: true}
+    fileLines: {soft: 2000, hardGrowth: true}
     functionLines: 80
     featureFiles: 250
     # R21 HFS_DUPLICATE_CODE: the one threshold of duplicate code of both sides (the architecture machine reads it here;
