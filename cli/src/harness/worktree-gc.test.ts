@@ -8,7 +8,8 @@ import { captureGitSync } from "../shared/git.js"
 import { pidAlive, startDetached } from "../shared/exec.js"
 import { unlinkCheckoutLinks } from "./install-cache.js"
 import { openMachine, projectDir } from "./ledger.js"
-import { processBlockReason, sameRepository, worktreeGc } from "./worktree-gc.js"
+import { sameRepository, worktreeGc } from "./worktree-gc.js"
+import { processBlockReason } from "./reap.js"
 import { inspectRemnant, preserveCheckout, quarantineRemnant } from "./worktree-preserve.js"
 import type { HostProcess } from "./process-table.js"
 
@@ -164,7 +165,7 @@ void test("a unique detached HEAD receives a durable preservation ref before rem
     assert.equal(git(a, "show", `${manifest.ref}:source.txt`), "detached unique source")
 })
 
-void test("changed files refuse snapshot verification, and a live worker is kept even with --now", async (t) => {
+void test("changed files refuse snapshot verification and the checkout survives", async (t) => {
     const { base, a } = fixture(t)
     const path = linked(a, base, "live-a")
     writeFileSync(join(path, "local.config"), "first version")
@@ -172,13 +173,6 @@ void test("changed files refuse snapshot verification, and a live worker is kept
     assert.ok(saved)
     writeFileSync(join(path, "local.config"), "a different version")
     await assert.rejects(saved.verify(), /metadata changed/)
-    const machine = openMachine()
-    machine.exec("CREATE TABLE IF NOT EXISTS supervisor_workers (id TEXT, worktree TEXT, ended_at TEXT, ended_by TEXT)")
-    machine.prepare("INSERT INTO supervisor_workers (id,worktree,ended_at) VALUES (?,?,NULL)").run("still-working", path)
-    machine.close()
-    const plan = await worktreeGc(a, false, true, { paths: [path], caller: a })
-    assert.equal(plan[0]?.blocked, true)
-    assert.match(plan[0].reason, /worker still-working is live/)
     assert.ok(existsSync(path))
 })
 
@@ -356,20 +350,21 @@ void test("a remnant's root dependency junction is unlinked while its target and
     assert.equal(readFileSync(join(external, "sentinel.txt"), "utf8"), "external install bytes\n")
 })
 
-void test("a live worker blocks an explicitly selected remnant even with now", async (t) => {
-    const { a } = fixture(t)
+void test("a live process blocks an explicitly selected remnant even with now", async (t) => {
+    const { a, onCleanup } = fixture(t)
     const path = join(projectDir(a), "worktrees", "live-remnant")
     mkdirSync(path, { recursive: true })
-    writeFileSync(join(path, "local.config"), "live worker bytes\n")
-    const machine = openMachine()
-    machine.exec("CREATE TABLE IF NOT EXISTS supervisor_workers (id TEXT, worktree TEXT, ended_at TEXT, ended_by TEXT)")
-    machine.prepare("INSERT INTO supervisor_workers (id,worktree,ended_at) VALUES (?,?,NULL)").run("live-remnant-worker", path)
-    machine.close()
+    writeFileSync(join(path, "local.config"), "live process bytes\n")
+    const pid = await startDetached([process.execPath, "-e", 'require("node:fs").writeFileSync("live.marker","ready");setInterval(()=>{},1000)'], path)
+    onCleanup(() => { if (pidAlive(pid)) process.kill(pid) })
+    for (let i = 0; i < 50 && !existsSync(join(path, "live.marker")); i += 1) await pause(100)
+    assert.ok(existsSync(join(path, "live.marker")))
     const result = (await worktreeGc(a, false, true, { paths: [path], caller: a }))[0]
     assert.ok(result)
     assert.equal(result.blocked, true)
-    assert.match(result.reason, /worker live-remnant-worker is live/)
-    assert.equal(readFileSync(join(path, "local.config"), "utf8"), "live worker bytes\n")
+    assert.match(result.reason, /holder pid|inventory unavailable/)
+    assert.ok(pidAlive(pid))
+    assert.equal(readFileSync(join(path, "local.config"), "utf8"), "live process bytes\n")
 })
 
 void test("retired project collection refuses Git-less remnants until explicit custody review", async (t) => {

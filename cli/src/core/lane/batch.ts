@@ -424,7 +424,7 @@ export const runLaneBatch = async (given: { readonly main: string; readonly dir:
     const groups = new Map<string, BatchGroup>()
     const gates: { branch: string; lanes: string[]; verdict: string; detail: string }[] = []
     const outcomes: BatchLaneOutcome[] = []
-    const made = deps.worktrees ?? { add: (branch: string) => addBatchWorktree(main, dir, branch, base), remove: (worktree: string) => removeWorktreeFolder(main, worktree, false, [], true) }
+    const made = deps.worktrees ?? { add: (branch: string) => addBatchWorktree(main, dir, branch, base), remove: (worktree: string) => removeWorktreeFolder(main, worktree) }
     const live = new Set<string>()
     const add = async (branch: string): Promise<string> => {
         const worktree = await made.add(branch)
