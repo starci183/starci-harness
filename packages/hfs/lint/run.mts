@@ -150,7 +150,7 @@ const onSide = (changed: readonly string[], side: string): string[] => changed.f
  */
 export const PACKAGES = 'packages';
 export const PACKAGES_CONFIG = 'eslint.config.mjs';
-const hasPackagesLint = (repoRoot: string): boolean => fs.existsSync(path.join(repoRoot, PACKAGES_CONFIG)) && fs.existsSync(path.join(repoRoot, PACKAGES));
+export const hasPackagesLint = (repoRoot: string): boolean => fs.existsSync(path.join(repoRoot, PACKAGES_CONFIG)) && fs.existsSync(path.join(repoRoot, PACKAGES));
 
 /** The root config of the app, its default export awaited: the flat config the packages are linted by. */
 export async function packagesConfig(repoRoot: string): Promise<Dynamic[]> {
@@ -300,6 +300,25 @@ async function sourceFiles({ repoRoot, cwd, side }: { repoRoot: string; cwd: str
   };
   visit('');
   return files.sort(byCodeUnit);
+}
+
+/**
+ * Whether the installed config of `side` lints `file` (app-relative posix): the canon scope a whole-side run enumerates (`sourceFiles`,
+ * `packageSources`), asked of one file. A diff-scoped run names ESLint only such files: a file the config selects no block for (a
+ * `next.config.ts` beside an app) is no canon source, and ESLint would answer it "File ignored because no matching configuration was supplied".
+ */
+export async function lintScopeOf({ repoRoot, side }: { repoRoot: string; side: string }): Promise<(file: string) => boolean> {
+  const packages = side === PACKAGES;
+  const scope = canonScope(packages ? await packagesConfig(repoRoot) : await installedLintConfig({ repoRoot, cwd: path.join(repoRoot, side), side }));
+  return (file) => {
+    const relative = packages ? file : file.slice(side.length + 1);
+    const folders = relative.split('/').slice(0, -1);
+    for (let at = 1; at <= folders.length; at += 1) {
+      const folder = folders.slice(0, at).join('/');
+      if (scope.ignored(folder) || scope.ignored(`${folder}/__starci_scope_probe__`)) return false;
+    }
+    return !scope.ignored(relative) && scope.source(relative);
+  };
 }
 
 /** Every requested source needs an explicit, well-formed result; suppressed findings and foreign paths cannot witness a completed lint. */
