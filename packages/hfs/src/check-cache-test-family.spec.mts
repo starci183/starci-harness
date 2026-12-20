@@ -510,6 +510,30 @@ function totalsOf(lcov: string): Record<string, string> {
   }));
 }
 
+/**
+ * Whether `file`, a closure entry (a path relative to the app root, posix), is a file of the domain module `name` of the app: `name` is a whole path segment
+ * under `be/src/modules/domain`. An entry that leaves the app (`../..`, the jest-preset's own setup file) is not the app's module whatever the folders above
+ * the app are called: a lane worktree named `h-lane-cli-alpha-275` once failed this spec because its path held the text `alpha`.
+ */
+function inModule(file: string, name: string): boolean {
+  const segments = file.split('/');
+  return segments[0] !== '..' && !path.isAbsolute(file) && segments.slice(0, 5).join('/') === `be/src/modules/domain/${name}`;
+}
+
+test('inModule matches the module folder of the app by path segment, never text of a folder above the app', () => {
+  const lane = '../../../h-lane-cli-alpha-275/packages/jest-preset/dist/matchers.js';
+  assert.equal(inModule(lane, 'alpha'), false, 'a lane folder named alpha is not the alpha module');
+  assert.equal(inModule('../../alpha/node_modules/x/index.js', 'alpha'), false);
+  assert.equal(inModule('C:/lanes/alpha/matchers.js', 'alpha'), false);
+  assert.equal(inModule('be/src/modules/domain/alpha/alpha.service.ts', 'alpha'), true, 'the real case: a file of the alpha module');
+  assert.equal(inModule('be/src/modules/domain/alpha/inner/deep.ts', 'alpha'), true);
+  assert.equal(inModule('be/src/modules/domain/alphabet/alpha.service.ts', 'alpha'), false, 'a folder whose name only starts with alpha');
+  assert.equal(inModule('be/src/shared/alpha.ts', 'alpha'), false);
+  // gamma's closure with a lane folder named alpha passes; the same closure with the alpha module in it fails.
+  assert.equal(['be/src/modules/domain/gamma/gamma.service.ts', lane].some((file) => inModule(file, 'alpha')), false);
+  assert.equal(['be/src/modules/domain/gamma/gamma.service.ts', lane, 'be/src/modules/domain/alpha/alpha.service.ts'].some((file) => inModule(file, 'alpha')), true);
+});
+
 test('with a real Jest: closures come from its resolver and mapper, warm runs re-run only the changed closure, and the merged total equals the full run', { skip: presetBuilt ? false : 'jest-preset is not built or installed' }, async () => {
   const app = realApp();
   try {
@@ -520,7 +544,7 @@ test('with a real Jest: closures come from its resolver and mapper, warm runs re
     assert.deepEqual(env.specs, ['alpha', 'beta', 'gamma'].map((name) => `be/src/modules/domain/${name}/${name}.service.spec.ts`));
     // beta imports alpha through the @modules alias of the project's moduleNameMapper: alpha is in beta's closure.
     assert.ok(env.closureOf(env.specs[1] as string).includes('be/src/modules/domain/alpha/alpha.service.ts'));
-    assert.ok(!env.closureOf(env.specs[2] as string).some((file) => file.includes('alpha')));
+    assert.ok(!env.closureOf(env.specs[2] as string).some((file) => inModule(file, 'alpha')));
     assert.ok(env.closureOf(env.specs[0] as string).includes('be/src/modules/domain/alpha/alpha.service.spec.ts') === false);
     assert.ok(env.closureOf(env.specs[0] as string).some((file) => file.endsWith('matchers.js')), 'the setup file of the unit project is in every closure');
     assert.ok(env.closureOf(env.specs[0] as string).every((file) => !file.includes('node_modules')));

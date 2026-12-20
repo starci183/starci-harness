@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.40 - 2026-12-20
+
+- Fixed (h-lane-cache-path-segment): `check-cache-test-family.spec.mts` no longer fails in a lane whose folder name holds `alpha` (`h-lane-cli-alpha-275`). It asserted that no closure entry of the gamma spec includes the text `alpha`, meant for the alpha domain module, and the entry for the jest-preset's setup file (`matchers.js`) is a path out of the app that runs through the lane folder. The check now matches the module as a path segment under `be/src/modules/domain` inside the app (`inModule`), and a spec proves a lane folder named alpha passes while a real alpha module file in the closure still fails.
+
 ## 6.18.39 - 2026-12-19
 
 - Pins raised in h-batch-32: @starci/grammar 0.64.109 (canon-pins.yaml).
