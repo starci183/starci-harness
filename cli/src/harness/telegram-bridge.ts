@@ -14,6 +14,7 @@ import { handleTicketCallback, mutedUntil, openTicketsMessage, sendTicketCard, t
 import type { CardStage } from "./telegram-tickets.js"
 import { closeTicket, findTicket, isLive, isQuestion, listTickets, ticketHostEscalations, wakeOnClose } from "./tickets.js"
 import type { Ticket } from "./tickets.js"
+import { polledFailedRuns, releaseNoticesOf } from "./release-notices.js"
 import { projectOf } from "./work.js"
 import type { Project } from "./work.js"
 import { listWorkflows } from "./workflow.js"
@@ -21,12 +22,12 @@ import type { WorkflowRow } from "./workflow.js"
 
 /**
  * One fact the owner hears about once, of one of the kinds ops/telegram.yaml `notices` switches: a question ticket put to the
- * owner and its reminder, a defect ticket opened, reopened by a repeat or closed, an owner request taken up, and a workflow that
- * ended. A kind left out of `notices` is never read, so it is never sent.
+ * owner and its reminder, a defect ticket opened, reopened by a repeat or closed, an owner request taken up, a workflow that
+ * ended, and a failed run of an automatic release workflow (harness/release-notices.ts). A kind left out of `notices` is never read, so it is never sent.
  */
 interface Notice {
     readonly key: string
-    readonly kind: "request" | "workflow" | "ticket"
+    readonly kind: "request" | "workflow" | "ticket" | "release"
     readonly project: Project
     readonly workflow: string | null
     readonly subject: string
@@ -96,6 +97,14 @@ const repositoryProjects = async (): Promise<{ readonly repo: string; readonly p
     return found.flat()
 }
 
+/** The failed runs of the automatic release workflows (ops/telegram.yaml `releaseWorkflows`) of every registered repository, since `since`: a failure to fix, told once per run. */
+const releaseNotices = async (since: string, config: TelegramConfig): Promise<Notice[]> => {
+    const found = await inOrder(await repositoryProjects(), async ({ repo, project }) =>
+        releaseNoticesOf(project, await polledFailedRuns(repo, config.releaseWorkflows, config.releasePollMinutes), since).map((notice): Notice => ({ ...notice, kind: "release", project, workflow: null })),
+    )
+    return found.flat()
+}
+
 /** A question's card as sent: when, and the message id its reminder replies to; undefined until it was sent. */
 const sentCard = (key: string): { readonly sentAt: string; readonly messageId: number } | undefined =>
     withChannelStore((db) => {
@@ -153,7 +162,8 @@ const pendingNotices = async (since: string, config: TelegramConfig): Promise<No
     const kinds = new Set(config.notices)
     const ledgers = kinds.has("workflow") ? (await repositoryProjects()).flatMap(({ repo, project }) => ledgerNotices(repo, project, since, chars)) : []
     const requests = kinds.has("request") ? requestNotices(since, chars) : []
-    return [...ledgers, ...requests, ...ticketNotices(since, config, kinds)].sort((a, b) => a.at.localeCompare(b.at) || a.key.localeCompare(b.key))
+    const releases = kinds.has("release") ? await releaseNotices(since, config) : []
+    return [...ledgers, ...requests, ...releases, ...ticketNotices(since, config, kinds)].sort((a, b) => a.at.localeCompare(b.at) || a.key.localeCompare(b.key))
 }
 
 /** Claims a notice to send: new, or failed with tries left; a notice sent or being sent is never claimed again. */

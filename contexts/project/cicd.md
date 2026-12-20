@@ -24,7 +24,7 @@ checkout and no lock: prod work never moves the dev checkout, and a dev batch ne
 | | dev | prod |
 |---|---|---|
 | source | each lane lands itself: `lane gate --push --land` -> `dev` ([branches.md](branches.md) PROJECT-BRANCH-2) | one fixed release sha on `main` |
-| harness packages | local first: every harness change goes to the local registry at once (`starci deps publish-local --execute` in the harness); the app adopts it on dev at once (`deps install-local` in a lane, `devSync.local` on the dev checkout); a lane never waits for npm | npm, published once per release train for prod only (`release push`, CI publish); the cut pins npm versions ONCE: `deps install-local --restore`, then each local pin bumped to its npm version |
+| harness packages | local first: every harness change goes to the local registry at once (`starci deps publish-local --execute` in the harness); the app adopts it on dev at once (`deps install-local` in a lane, `devSync.local` on the dev checkout); a lane never waits for npm | npm, published once per release train for prod only (the train CI runs after a green dev: promote.yml, then CI publish); the cut pins npm versions ONCE: `deps install-local --restore`, then each local pin bumped to its npm version |
 | local pins | committed on `dev` and lane branches when `hfs.json` declares `deps.devAllowsLocalRegistry` (the default for an app on local-first dev) (`deps check` accepts the local-registry codes there, [authority/packages.md](../authority/packages.md) "Dev-only local pins") | refused: `release push`, `release cut`, `app release`, a prod deploy and a push of main hold npm versions |
 | checks | the lane's own fast gate, and a fast re-check (codegen, typecheck) when dev moved before it landed | the full checks, docker images built, `app check --env prod`, staging, the tag, CI (below) |
 | runs on | the app's main dev checkout and its dev stack (`starci app stack up --env dev/<stack>`), exposed through the dev tunnel (Cloudflare, PROJECT-STACKS-15) | `staging/<stack>`, then `prod/<stack>` (Docker Swarm or k3s, "Promotion" below) |
@@ -258,8 +258,9 @@ The invariant holds with or without the flag: **a landed lane has been inside a 
 `lane gate --push --land` under the harness profile (the FAST gate `starci check --level dev`: builds, typechecks, publish checks and the
 `npm test` of each affected package, as CI's package jobs, never the CLI's suite; then the squashed commit with `git push`), and each landing that changed a published package goes to the local registry as the dev line and
 into the apps' dev checkouts by their debounced syncs. npm sees only the
-train: the dev tip passes `starci check --release`, `main` moves to it, `release push` and publish.yml publish the plain versions, and
-`starci release back-merge --execute` brings `main` (the cli-follow commit) back into `dev`. CI runs the FAST level on `dev` and the FULL level on
+train, which runs by itself after every green `ci` of `dev` (promote.yml): the dev tip passes `starci check --release`, `main` moves to it through
+`release push`'s judgements, publish.yml publishes the plain versions, and its back-merge job brings `main` (the release record, the cli-follow commit)
+back into `dev`. CI runs the FAST level on `dev` and the FULL level on
 `main`. The harness checkout's branch (`D:/.claude`, on `dev` today) is the owner's choice.
 
 **Prod** is slow and careful, in this order: harness fixes go to npm (the harness's own release), then the app code is pushed

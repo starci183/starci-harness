@@ -2,7 +2,8 @@ name: publish
 
 # The one publishing path (CONTRIBUTING.md CONTRIB-20), split out of ci.yml so that ci can be cancelled by a newer push without
 # ever cutting a publication short. It starts when a `ci` run of a push to main completes and publishes the versions that run
-# tested, writing to npm and, through cli-follow, to main; no other workflow does. Its runs are never cancelled: they queue one at a
+# tested, writing to npm and, through cli-follow, to main, then bringing main back into dev (its back-merge job); no other workflow
+# writes to npm, and main moves otherwise only by the train (promote.yml). Its runs are never cancelled: they queue one at a
 # time (group publish-main), and a commit that is no longer main's tip when its turn comes publishes nothing, because the run of
 # the newer commit publishes every version not yet on npm, its own and the older ones.
 #
@@ -254,3 +255,56 @@ jobs:
           git fetch origin main
           git rebase origin/main || { git rebase --abort; echo "::error::main moved and the cli-follow commit does not rebase onto it; move the CLI onto its pins by hand"; exit 1; }
           git push origin HEAD:main
+
+  # main comes back into dev after every publish run of main, published or not (contexts/project/branches.md PROJECT-BRANCH-3 item 4): the release record
+  # and the cli-follow commit main holds reach dev, so main stays an ancestor of dev and the next train (promote.yml) can fast-forward main again. It runs
+  # when main's ci failed too (main then holds a commit dev lacks, and only dev's fix can move main), and never for a ci run a newer push cancelled. The push
+  # of dev is made with HARNESS_BOT_TOKEN, so dev's ci runs on it (and, green, the next train); a dev that moved meanwhile is judged again
+  # (`release back-merge` tries BACK_MERGE_TRIES times), and a conflict fails the run, which the owner's channel tells as a failure to fix.
+  back-merge:
+    needs: publish
+    if: >-
+      always()
+      && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_branch == 'main'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+      && github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: back-merge-dev
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      - name: The bot token is set
+        env:
+          HAS_BOT_TOKEN: ${{ secrets.HARNESS_BOT_TOKEN != '' }}
+        run: |
+          if [ "$HAS_BOT_TOKEN" != true ]; then
+            echo "::error::HARNESS_BOT_TOKEN is not set: dev cannot be pushed so that its ci runs; the owner adds it (contents and workflows write on this repository)"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.HARNESS_BOT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            cli/package-lock.json
+            packages/*/package-lock.json
+            app/package-lock.json
+      - name: Install the CLI on this commit's packages
+        uses: ./.github/actions/cli-install
+      - name: Build the CLI
+        working-directory: cli
+        run: npm run build
+      - name: Bring main back into dev
+        run: |
+          set -euo pipefail
+          git config user.name "starci-harness-bot"
+          git config user.email "starci-harness-bot@users.noreply.github.com"
+          node cli/dist/main.js release back-merge --execute

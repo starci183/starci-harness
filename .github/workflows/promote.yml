@@ -1,0 +1,77 @@
+name: promote
+
+# The harness release train with no human step (contexts/project/branches.md PROJECT-BRANCH-3 item 4, CONTRIBUTING.md CONTRIB-20). It starts when a `ci`
+# run of a push to dev succeeds (never when it failed or was cancelled: every job of dev's FAST level green) and runs `starci release promote --execute` on
+# that run's commit: a dev that moved past it waits for its newer run; a main dev lacks is brought back into dev first; a dev holding nothing main lacks
+# releases nothing; else `starci check --release` (the FULL gate, as the coordinator ran it by hand), the records it wrote committed as the release record,
+# and `release push`'s judgements (clean, fast-forward, no secret, the publish plan: RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW,
+# RELEASE_PIN_UNPUBLISHED, the anchors) before main is pushed, never forced. A red step pushes nothing and fails the run, which the owner's channel tells as
+# a failure to fix (ops/telegram.yaml `release`). main's pushed commit starts main's ci (FULL level), whose green run publish.yml publishes; publish.yml's
+# back-merge job then brings main back into dev.
+#
+# The push is made with HARNESS_BOT_TOKEN, the checkout's credential: a push made with GITHUB_TOKEN starts no workflow run, so main's ci (and so
+# publish.yml) would never start. The token needs contents: write and workflows: write on this repository (a pushed range may change .github/workflows).
+run-name: promote ${{ github.event.workflow_run.head_sha }}
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    if: >-
+      github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_branch == 'dev'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+      && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    # One train at a time, never cut short: a run waits for the one in progress, and a waiting run is replaced by a newer one, whose dev holds it.
+    concurrency:
+      group: promote-main
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      # The release check trusts the check cache by the newest cache-verify.yml run, and release push measures the plan from main's last green ci run.
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: The bot token is set
+        env:
+          HAS_BOT_TOKEN: ${{ secrets.HARNESS_BOT_TOKEN != '' }}
+        run: |
+          if [ "$HAS_BOT_TOKEN" != true ]; then
+            echo "::error::HARNESS_BOT_TOKEN is not set: main cannot be pushed so that its ci runs; the owner adds it (contents and workflows write on this repository)"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          token: ${{ secrets.HARNESS_BOT_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            cli/package-lock.json
+            packages/*/package-lock.json
+            app/package-lock.json
+      - name: Install the CLI on this commit's packages
+        uses: ./.github/actions/cli-install
+      - name: Build the CLI
+        working-directory: cli
+        run: npm run build
+      - name: The train
+        run: |
+          set -euo pipefail
+          git config user.name "starci-harness-bot"
+          git config user.email "starci-harness-bot@users.noreply.github.com"
+          node cli/dist/main.js release promote --execute --sha "$SHA"

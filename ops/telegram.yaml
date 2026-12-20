@@ -24,11 +24,17 @@ banner: telegram/ticket-banner.png
 commitUrl: https://github.com/starci183/starci-harness/commit/{sha}
 # How long the "Tắt tiếng 1h" button holds back the defect notices.
 muteMinutes: 60
-# The kinds of notice that go out: only what needs the owner's decision. `question` is a question
-# ticket awaiting his answer, sent once as its card, with its reminder; `defect` a defect ticket opened, reopened or closed;
-# `request` an owner request a Supervisor took up; `workflow` a workflow done, blocked or stopped. The kinds left out stay on
-# /tickets, /status, the harness UI and the monitor's report.
-notices: [question]
+# The kinds of notice that go out: only what needs the owner's decision, or the owner's fix. `question` is a question
+# ticket awaiting their answer, sent once as its card, with its reminder; `defect` a defect ticket opened, reopened or closed;
+# `request` an owner request a Supervisor took up; `workflow` a workflow done, blocked or stopped; `release` a failed run of an
+# automatic release workflow below (the release chain has no human step, contexts/harness/rules.md rule 5): a failure to fix,
+# told once per run, never a question. The kinds left out stay on /tickets, /status, the harness UI and the monitor's report.
+notices: [question, release]
+# The workflows of a registered repository whose failed runs are `release` notices: the harness's train (promote.yml: dev's
+# release check and the push of main) and its publication with the back-merge of main into dev (publish.yml).
+releaseWorkflows: [promote.yml, publish.yml]
+# GitHub is asked for those runs at most this often per repository and workflow.
+releasePollMinutes: 5
 # A question still open this many hours after its card was sent is reminded once, a reply to the card, then again after as
 # many more hours.
 reminderHours: 24

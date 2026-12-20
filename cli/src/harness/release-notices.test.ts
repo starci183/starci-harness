@@ -1,0 +1,38 @@
+// The `release` notices of the owner's channel (harness/release-notices.ts): a failed run of an automatic release workflow is told once, by its run id, as
+// a failure to fix and never a question; GitHub is asked at most once every releasePollMinutes per repository and workflow.
+import assert from "node:assert/strict"
+import { join } from "node:path"
+import test from "node:test"
+import { fileURLToPath } from "node:url"
+import { loadTelegram } from "./telegram.js"
+import { polledFailedRuns, releaseNoticesOf } from "./release-notices.js"
+import type { FailedRun } from "./release-notices.js"
+
+const run = (id: number, createdAt: string): FailedRun => ({ databaseId: id, displayTitle: `promote ${"b".repeat(40)}`, workflowName: "promote", headSha: "b".repeat(40), headBranch: "dev", createdAt, url: `https://github.com/o/r/actions/runs/${String(id)}` })
+
+void test("a failed release run since the channel was connected is one notice keyed by its run, a failure to fix, oldest first", () => {
+    const notices = releaseNoticesOf({ key: "harness", name: ".claude" }, [run(2, "2026-12-20T10:00:00Z"), run(1, "2026-12-20T09:00:00Z"), run(0, "2026-12-19T00:00:00Z")], "2026-12-20T00:00:00Z")
+    assert.deepEqual(notices.map((notice) => notice.key), ["release:harness:1", "release:harness:2"])
+    assert.match(notices[0]?.text ?? "", /A failure to fix, not a question/u)
+    assert.match(notices[0]?.text ?? "", /actions\/runs\/1$/u)
+})
+
+void test("GitHub is asked once per repository and workflow within releasePollMinutes, then again", async () => {
+    const asks: string[] = []
+    const list = (repo: string, workflow: string): Promise<FailedRun[]> => {
+        asks.push(`${repo} ${workflow}`)
+        return Promise.resolve([run(asks.length, "2026-12-20T10:00:00Z")])
+    }
+    const at = Date.parse("2026-12-20T10:00:00Z")
+    await polledFailedRuns("/poll", ["promote.yml", "publish.yml"], 5, list, at)
+    await polledFailedRuns("/poll", ["promote.yml", "publish.yml"], 5, list, at + 60_000)
+    assert.equal(asks.length, 2, "the second sweep within five minutes asks nothing")
+    await polledFailedRuns("/poll", ["promote.yml", "publish.yml"], 5, list, at + 6 * 60_000)
+    assert.equal(asks.length, 4)
+})
+
+void test("ops/telegram.yaml sends release notices and names the harness's release workflows", () => {
+    const config = loadTelegram(join(fileURLToPath(new URL("../../../", import.meta.url)), "ops"))
+    assert.ok(config.notices.includes("release"))
+    assert.deepEqual(config.releaseWorkflows, ["promote.yml", "publish.yml"])
+})

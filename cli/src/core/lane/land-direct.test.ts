@@ -204,3 +204,35 @@ void test("a landing into a branch origin lacks lands nothing and names how to c
     const { lane, dir } = scratch(t)
     await assert.rejects(landLane({ root: lane, lane: "feature", branch: "lane/feature", profile: "app", dir, gatedBase: undefined, into: "dev2", say: () => undefined }, fakeDeps([])), (error: { code?: string }) => error.code === "LANE_LAND_NO_BRANCH")
 })
+
+void test("a push dev refused because it moved meanwhile (CI's back-merge holds no lock here) merges the new dev, re-checks and lands on it; a dev that did not move refuses", async (t) => {
+    const { lane, pusher, dir, origin } = scratch(t)
+    const gated = gitIn(lane, "rev-parse", "origin/dev")
+    const log: string[] = []
+    let raced = false
+    const deps: LandDeps = {
+        ...fakeDeps(log),
+        push: (root, _profile, sha) => {
+            log.push("push")
+            if (!raced) {
+                raced = true
+                writeFileSync(join(pusher, "d.txt"), "back-merge\n")
+                gitIn(pusher, "add", ".")
+                gitIn(pusher, "commit", "-q", "-m", "back-merge main into dev")
+                gitIn(pusher, "push", "-q", "origin", "dev")
+            }
+            return captureTool("git", ["push", "origin", `${sha}:refs/heads/dev`], root)
+        },
+    }
+    const done = await landLane({ root: lane, lane: "feature", branch: "lane/feature", profile: "app", dir, gatedBase: gated, say: () => undefined }, deps)
+    assert.deepEqual(log.slice(0, 3), ["push", "recheck", "push"], "the refused push goes round once: merged again, re-checked, pushed")
+    assert.equal(done.rechecked, true)
+    assert.equal(gitIn(origin, "rev-parse", "dev"), done.sha)
+    assert.equal(gitIn(origin, "log", "-1", "--format=%s", "dev^"), "back-merge main into dev", "it lands on the dev that moved")
+    assert.equal(existsSync(landPaths(dir).devLock), false)
+
+    const still = scratch(t)
+    const refused: LandDeps = { ...fakeDeps([]), push: () => Promise.resolve({ exitCode: 1, timedOut: false, stdout: "", stderr: "remote: denied" }) }
+    await assert.rejects(landLane({ root: still.lane, lane: "feature", branch: "lane/feature", profile: "app", dir: still.dir, gatedBase: gitIn(still.lane, "rev-parse", "origin/dev"), say: () => undefined }, refused), (error: { code?: string; message?: string }) => error.code === "LANE_LAND_PUSH" && (error.message ?? "").includes('dev did not move'))
+    assert.equal(existsSync(landPaths(still.dir).devLock), false)
+})

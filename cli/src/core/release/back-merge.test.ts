@@ -2,7 +2,7 @@
 // lines never drift (core/release/back-merge.ts). Dry until --execute.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { backMerge, backMergeMessage } from "./back-merge.js"
+import { backMerge, backMergeMessage, backMergeSettled } from "./back-merge.js"
 import type { BackMergeGit } from "./back-merge.js"
 
 const MAIN = "a".repeat(40)
@@ -71,4 +71,24 @@ void test("a conflicting back-merge pushes nothing, names its files and removes 
     assert.equal(calls.some((args) => args[0] === "push"), false)
     assert.ok(calls.some((args) => args[0] === "merge" && args[1] === "--abort"))
     assert.deepEqual(calls.at(-1), ["worktree", "remove", "--force", "/tmp/bm"])
+})
+
+void test("a back-merge whose push dev refused (dev moved meanwhile) is judged again, BACK_MERGE_TRIES at most; a conflict is never retried", async () => {
+    const { git: base } = fakeGit("fast-forward")
+    let pushes = 0
+    const racing: BackMergeGit = (cwd, args) => {
+        if (args[0] !== "push") return base(cwd, args)
+        pushes += 1
+        return Promise.resolve(pushes === 1 ? { ok: false, out: "", err: "rejected (fetch first)" } : { ok: true, out: "", err: "" })
+    }
+    const said: string[] = []
+    const done = await backMergeSettled({ root: "/r", execute: true, git: racing, say: (line) => said.push(line) })
+    assert.equal(done.pushed, MAIN)
+    assert.equal(pushes, 2)
+    assert.match(said[0] ?? "", /trying again/u)
+    const refusing: BackMergeGit = (cwd, args) => (args[0] === "push" ? Promise.resolve({ ok: false, out: "", err: "rejected" }) : base(cwd, args))
+    await assert.rejects(backMergeSettled({ root: "/r", execute: true, git: refusing }), (error: { code?: string }) => error.code === "RELEASE_BACKMERGE_PUSH")
+    const { git: conflicting, calls } = fakeGit("merge", true)
+    await assert.rejects(backMergeSettled({ root: "/r", execute: true, git: conflicting, scratch: () => "/tmp/bm" }), (error: { code?: string }) => error.code === "RELEASE_BACKMERGE_CONFLICT")
+    assert.equal(calls.filter((args) => args[0] === "fetch").length, 1, "a conflict is not tried again")
 })

@@ -15,6 +15,7 @@ import { releasePublishVerb } from "./core/release/publish.js"
 import { releasePushVerb } from "./core/release/push.js"
 import { checkVerb, releaseGateVerb } from "./core/release/gate.js"
 import { releaseBackMergeVerb } from "./core/release/back-merge.js"
+import { releasePromoteVerb } from "./core/release/promote.js"
 import { versionVerb } from "./core/version.js"
 import { appInfoVerb } from "./core/app/info.js"
 import { appMasterPlanVerb } from "./core/app/master-plan.js"
@@ -184,6 +185,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     checkVerb,
     releaseGateVerb,
     releaseBackMergeVerb,
+    releasePromoteVerb,
     contractNewVerb,
     contractCheckVerb,
     taskVerifyVerb,

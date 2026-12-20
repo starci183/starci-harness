@@ -691,6 +691,14 @@ a package without one is packed in place), up to four `npm publish` at a time (`
 commit on the remote main or the one cli-follow commit directly above its tip (`onMainOrFollowsIt`). `release affected` plans nothing for a diff that is a cli-follow
 commit whose CLI version npm serves (`isDoneFollow`).
 
+`release promote` (`core/release/promote.ts`) is the harness's train with no human step, run by `.github/workflows/promote.yml` after a green `ci` of dev
+in a checkout of that run's commit (`--sha`): a dev that moved past it releases nothing (`moved`); a main dev lacks is brought back first through
+`backMergeSettled` (`back-merged`); a dev holding nothing main lacks beyond `.cache` records releases nothing (`even`); else `check --release` on HEAD
+(red refuses `RELEASE_PROMOTE_RED` and pushes nothing), the records it wrote committed as `check: release record for <sha>`, and `pushJudged`
+(`core/release/push.ts`, the judgements `release push` makes) pushes HEAD to main, never forced. HEAD must be dev's tip (`RELEASE_PROMOTE_NOT_AT_DEV`).
+Dry until `--execute`. `release back-merge` tries a push dev refused because it moved meanwhile again, `BACK_MERGE_TRIES` times (`backMergeSettled`), and
+publish.yml's back-merge job runs it after every publish run of main that was not cancelled.
+
 #### A local registry
 
 `deps publish-local` publishes a package edit to an npm registry on this machine and `deps install-local` installs it into an app like npm, with no worktree of the package and no copy (`core/deps/publish-local.ts`, `install-local.ts`, `local-registry.ts`, `lock-integrity.ts`). The registry is a Verdaccio container `starci-local-registry` declared as the compose service of [ops/host/stack/registry.yaml](../ops/host/stack/registry.yaml), a file of the host stack `starci` (image pinned by digest, published on 127.0.0.1:4873 only, its config in `ops/host/stack/registry.config.yaml`), with no login, its storage in the named volume `starci-local-registry-storage`, and npmjs as the uplink, so every package not published locally resolves as usual. The port is fixed. It runs only as the host service `local-registry` of ops/host.yaml: `host up local-registry` starts it, `host status` reports it, `host down local-registry` stops it (its storage stays), and an executed `deps publish-local` calls that same `host up` (`ensureRegistry`) when the registry does not answer, so a registry that answers is left as it is.
@@ -981,8 +989,10 @@ how to answer) and, while it stays live, its reminder every `reminderHours` afte
 its buttons keyed by the count of periods elapsed (`ticket:<id>:remind:<n>`), so at most one per period however often the
 sweep runs; a defect ticket's opening and its close (`defect`), once per state and round, only when it is blocking or seen more
 than `ticketOccurrences` times and while the owner has not muted them; an owner request a Supervisor command took up
-(`request`); and a workflow that is done, blocked or stopped (`workflow`), keyed by its status and a hash of its reason, never by
-its goal or graph version, which a Kernel amending a blocked workflow bumps every minute (`workflowNoticeKey`). A kind left out is
+(`request`); a workflow that is done, blocked or stopped (`workflow`), keyed by its status and a hash of its reason, never by
+its goal or graph version, which a Kernel amending a blocked workflow bumps every minute (`workflowNoticeKey`); and a failed run of an automatic release
+workflow of a registered repository (`release`, `harness/release-notices.ts`: the workflows `releaseWorkflows` names, read with `gh run list --status failure`
+at most every `releasePollMinutes` per repository and workflow, keyed `release:<project>:<run id>`), told once per run as a failure to fix, never a question. A kind left out is
 never read and never sent; it stays on `/tickets`, `/status`, `ticket list`, the harness UI and the monitor's report. A ticket's notice is its card
 (`harness/telegram-tickets.ts`): the one banner of ops/telegram.yaml `banner`, uploaded once and then sent by the file id
 Telegram keeps it under (machine.sqlite `telegram_files`, uploaded again when its content changes), its Vietnamese HTML

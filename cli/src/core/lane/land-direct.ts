@@ -62,6 +62,9 @@ export interface LandDeps {
 }
 
 
+/** The most pushes one landing tries: a push refused because the land branch moved meanwhile is merged again, re-checked and pushed again, at most this often. */
+export const LAND_PUSH_TRIES = 3
+
 const tail = (run: ToolRun): string => `${run.stdout}\n${run.stderr}`.trim().split("\n").slice(-5).join(" ").slice(0, 600)
 
 /** The re-check of an app's merged tree: the types family of its own `starci app check` (codegen, then the tsc programs), never a second typecheck of its own. */
@@ -112,38 +115,55 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
     const remote = `origin/${into}`
     const scope = intoLockScope(lockScope(profile), into)
     await takeDevLock(dir, say, scope)
-    let landed: { readonly sha: string; readonly base: string; readonly rechecked: boolean; readonly migrations: readonly string[]; readonly laneSha: string }
-    try {
-        const fetched = await gitOut(root, ["fetch", "-q", "origin"])
-        if (!fetched.ok) throw new Refusal("LANE_LAND_FETCH", `git fetch origin: ${fetched.err}`)
-        const based = await gitOut(root, ["rev-parse", "--verify", "-q", `${remote}^{commit}`])
-        if (!based.ok || based.out === "") throw new Refusal("LANE_LAND_NO_BRANCH", `origin has no branch ${into}: create it from dev first (git push origin origin/dev:refs/heads/${into})`)
-        const base = based.out
-        // The records the gate wrote are the lane's (contexts/project/check-cache.md): committed with its code, never left to block the merge.
-        await commitCacheRecords(root, profile, say)
-        const merge = await mergeOrAbort(root, remote)
-        if (!merge.ok) throw new Refusal("LANE_LAND_CONFLICT", merge.files.length > 0 ? `${remote} (${base.slice(0, 10)}) conflicts with ${lane} in ${merge.files.join(", ")}: merge ${remote} in the lane, resolve, commit, then run lane gate --push --land again` : `git merge ${remote}: ${merge.err}`)
-        const rechecked = given.gatedBase !== base
-        if (rechecked) {
-            say(`${into} moved since the gate (${given.gatedBase?.slice(0, 10) ?? "no merge"} -> ${base.slice(0, 10)}): fast re-check of the merged tree`)
-            await recheckMoved({ root, profile, lane, remote, base, fix: "fix it in the lane and run lane gate --push --land again", say }, deps)
-        } else say(`${into} is where the gate merged it (${base.slice(0, 10)}): no re-check`)
-        const laneSha = (await gitOut(root, ["rev-parse", "HEAD"])).out
-        const tree = (await gitOut(root, ["rev-parse", "HEAD^{tree}"])).out
-        const baseTree = (await gitOut(root, ["rev-parse", `${base}^{tree}`])).out
-        if (tree === baseTree) throw new Refusal("LANE_LAND_EMPTY", `${lane} adds nothing to ${remote} ${base.slice(0, 10)}: it is already on ${into}`)
-        const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..*/, "")
-        const committed = await captureGit(["-c", "commit.gpgsign=false", "commit-tree", tree, "-p", base, "-m", squashMessage(stamp, { lane, branch, sha: laneSha }, into)], root)
-        if (committed.exitCode !== 0) throw new Refusal("LANE_LAND_SQUASH", `git commit-tree: ${committed.stderr.trim()}`)
-        const sha = committed.stdout.trim()
-        say(`squashed ${lane} into ${sha.slice(0, 10)} on ${remote} ${base.slice(0, 10)}; pushing ${into}`)
-        const pushed = await deps.push(root, profile, sha, into)
-        if (pushed.exitCode !== 0) throw new Refusal("LANE_LAND_PUSH", `the push of ${sha.slice(0, 10)} to ${into} failed (nothing forced; run lane gate --push --land again): ${tail(pushed)}`)
-        const migrations = (await gitOut(root, ["diff", "--name-only", "--diff-filter=A", base, sha, "--", MIGRATIONS_FOLDER])).out.split("\n").filter((file) => file !== "")
-        landed = { sha, base, rechecked, migrations, laneSha }
-    } finally {
-        releaseLockFile(landPaths(dir, scope).devLock, process.pid)
-    }
+    const landed = await (async (): Promise<{ readonly sha: string; readonly base: string; readonly rechecked: boolean; readonly migrations: readonly string[]; readonly laneSha: string }> => {
+        try {
+            // A push dev refused because it moved meanwhile (a push that holds no lock of this machine: CI's back-merge, contexts/project/branches.md PROJECT-BRANCH-3)
+            // goes round once more: the newest dev merged again and re-checked, LAND_PUSH_TRIES pushes at most, never forced.
+            let judged = given.gatedBase
+            let rechecked = false
+            for (let attempt = 1; ; attempt += 1) {
+                const fetched = await gitOut(root, ["fetch", "-q", "origin"])
+                if (!fetched.ok) throw new Refusal("LANE_LAND_FETCH", `git fetch origin: ${fetched.err}`)
+                const based = await gitOut(root, ["rev-parse", "--verify", "-q", `${remote}^{commit}`])
+                if (!based.ok || based.out === "") throw new Refusal("LANE_LAND_NO_BRANCH", `origin has no branch ${into}: create it from dev first (git push origin origin/dev:refs/heads/${into})`)
+                const base = based.out
+                // The records the gate wrote are the lane's (contexts/project/check-cache.md): committed with its code, never left to block the merge.
+                await commitCacheRecords(root, profile, say)
+                const merge = await mergeOrAbort(root, remote)
+                if (!merge.ok) throw new Refusal("LANE_LAND_CONFLICT", merge.files.length > 0 ? `${remote} (${base.slice(0, 10)}) conflicts with ${lane} in ${merge.files.join(", ")}: merge ${remote} in the lane, resolve, commit, then run lane gate --push --land again` : `git merge ${remote}: ${merge.err}`)
+                if (judged !== base) {
+                    say(`${into} moved since the ${attempt === 1 ? "gate" : "refused push"} (${judged?.slice(0, 10) ?? "no merge"} -> ${base.slice(0, 10)}): fast re-check of the merged tree`)
+                    await recheckMoved({ root, profile, lane, remote, base, fix: "fix it in the lane and run lane gate --push --land again", say }, deps)
+                    rechecked = true
+                } else say(`${into} is where the gate merged it (${base.slice(0, 10)}): no re-check`)
+                judged = base
+                const laneSha = (await gitOut(root, ["rev-parse", "HEAD"])).out
+                const tree = (await gitOut(root, ["rev-parse", "HEAD^{tree}"])).out
+                const baseTree = (await gitOut(root, ["rev-parse", `${base}^{tree}`])).out
+                if (tree === baseTree) throw new Refusal("LANE_LAND_EMPTY", `${lane} adds nothing to ${remote} ${base.slice(0, 10)}: it is already on ${into}`)
+                const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..*/, "")
+                const committed = await captureGit(["-c", "commit.gpgsign=false", "commit-tree", tree, "-p", base, "-m", squashMessage(stamp, { lane, branch, sha: laneSha }, into)], root)
+                if (committed.exitCode !== 0) throw new Refusal("LANE_LAND_SQUASH", `git commit-tree: ${committed.stderr.trim()}`)
+                const sha = committed.stdout.trim()
+                say(`squashed ${lane} into ${sha.slice(0, 10)} on ${remote} ${base.slice(0, 10)}; pushing ${into} (push ${String(attempt)} of ${String(LAND_PUSH_TRIES)})`)
+                const pushed = await deps.push(root, profile, sha, into)
+                if (pushed.exitCode === 0) {
+                    const migrations = (await gitOut(root, ["diff", "--name-only", "--diff-filter=A", base, sha, "--", MIGRATIONS_FOLDER])).out.split("\n").filter((file) => file !== "")
+                    return { sha, base, rechecked, migrations, laneSha }
+                }
+                const again = await gitOut(root, ["fetch", "-q", "origin"])
+                const now = again.ok ? (await gitOut(root, ["rev-parse", "--verify", "-q", `${remote}^{commit}`])).out : ""
+                const movedAgain = now !== "" && now !== base
+                if (!movedAgain || attempt >= LAND_PUSH_TRIES) {
+                    const why = movedAgain ? `${into} kept moving (${String(LAND_PUSH_TRIES)} pushes tried)` : `${into} did not move`
+                    throw new Refusal("LANE_LAND_PUSH", `the push of ${sha.slice(0, 10)} to ${into} failed and ${why} (nothing forced; run lane gate --push --land again): ${tail(pushed)}`)
+                }
+                say(`the push of ${lane} was refused: ${into} moved meanwhile (${base.slice(0, 10)} -> ${now.slice(0, 10)}); merging it again`)
+            }
+        } finally {
+            releaseLockFile(landPaths(dir, scope).devLock, process.pid)
+        }
+    })()
     // The landing stands from here: what follows is said, never thrown.
     writeStatus(dir, { lane, state: "landed", sha: landed.sha, laneSha: landed.laneSha, branch, ...(onDev ? {} : { into }), migrations: landed.migrations, reason: `landed by lane gate --land${onDev ? "" : ` --into ${into}`}` })
     const repo = await mainCheckout(root)

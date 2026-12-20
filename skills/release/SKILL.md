@@ -28,6 +28,9 @@ Check remote refs and existing runs before resuming. Reuse a completed step only
 
 ## Harness
 
-Follow PROJECT-BRANCH-3 for the fixed cut, checks and dev reconciliation, and
-[the release reference](../starci/references/release.md) for push, CI and publication under
-[CONTRIB-20](../../CONTRIBUTING.md#contrib-20-publishing-is-cis). The push and its publication are routine once the checks are green ([rule 5](../../contexts/harness/rules.md)): no one's OK is awaited.
+The train runs by itself (PROJECT-BRANCH-3 item 4): a green `ci` of dev starts promote.yml (`starci release promote --execute`: the release check,
+the release record, `release push`'s judgements, main fast-forwarded), main's green `ci` publishes, and publish.yml's back-merge job brings main back
+into dev; no one's OK is awaited ([rule 5](../../contexts/harness/rules.md)). Following it is reading its runs (`gh run list --workflow promote.yml`,
+then `starci check ci --sha <main's commit>`), and a red one is a failure to fix in a lane on dev, never a step to take by hand. Only when CI cannot
+run the train, follow [the release reference](../starci/references/release.md) for the push, CI and publication by hand under
+[CONTRIB-20](../../CONTRIBUTING.md#contrib-20-publishing-is-cis).
