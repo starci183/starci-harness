@@ -4922,7 +4922,7 @@ rules:
 
   - id: R372
     code: "STACKS_LOCAL_CONFIG_INVALID"
-    law: "In every app, every docker-compose environment of .starcistacks/application-stacks.yaml declares a coherent `local` block, judged by the same normalizeLocal the dev verbs of `starci app stack` (doctor, prepare, up, status, logs, verify, down) use: closed fields, one loopback port each, compose services that exist in the compose files, an environment-owned database role (never postgres, never the app role), dev-only custody generators and loopback probes; and an app declares at least one such dev environment, so `starci app stack up --env dev` has something to run."
+    law: "In every app, every docker-compose environment of .starcistacks/application-stacks.yaml declares a coherent `local` block, judged by the same normalizeLocal the dev verbs of `starci app stack` (doctor, prepare, up, status, logs, verify, down) use: closed fields, one loopback port each, compose services that exist in the compose files, an environment-owned database role (never postgres, never the app role), a `database.holds` and `processes[].database.name` that name only databases hfs.json `databases` declares (a process binding only a database its unit holds), dev-only custody generators and loopback probes; and an app declares at least one such dev environment, so `starci app stack up --env dev` has something to run."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["STACKS_LOCAL_CONFIG_INVALID"]

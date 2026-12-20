@@ -10,7 +10,7 @@ import { failure, refusal } from './errors.mjs';
 import type { LocalConfig } from './local-config.mjs';
 import { fileEnvironment, grantDirectory } from './local-custody.mjs';
 import type { Custody } from './local-custody.mjs';
-import { appDatabase, devPassword, localDatabases, loginOf } from './local-roles.mjs';
+import { appDatabase, devPassword, heldDatabase, localDatabases, loginOf } from './local-roles.mjs';
 import type { LocalLogin } from './local-roles.mjs';
 import type { DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
 import { hostTool, launch } from './local-host.mjs';
@@ -21,7 +21,7 @@ import type { PeerBase } from './local-peers.mjs';
 import { logFile, stateDirectory } from './local-state.mjs';
 import type { ServeSlot } from './local-state.mjs';
 import { expandPorts } from '../runtime/scripts/hfs/stack-local-config.mjs';
-import type { HttpProbe, LocalCommand, LocalProcess } from '../runtime/scripts/hfs/stack-local-config.mjs';
+import type { HttpProbe, LocalCommand, LocalDatabaseCore, LocalProcess, ProcessDatabase } from '../runtime/scripts/hfs/stack-local-config.mjs';
 
 /** The seams a spec replaces besides the context's own. */
 export interface LocalDeps extends HostDeps, EdgeDeps {
@@ -96,18 +96,28 @@ export function composeValues(local: LocalConfig, custody: Custody | null): Reco
 /** The `files` key a run lists to receive the environment's owner connection string as `DATABASE_OWNER_URL_FILE`. */
 export const OWNER_URL_KEY = 'DATABASE_OWNER_URL';
 
-/** The environment a command or process runs with: ports expanded, custody as `<KEY>_FILE`, the database URL as the environment declares. */
+/** The process's own database binding (`processes[].database`), or null for a run that binds none (setup, seeds, a process without one). */
+const bindingOf = (run: LocalCommand): ProcessDatabase | null => (run as Partial<LocalProcess>).database ?? null;
+
+/**
+ * The environment a command or process runs with: ports expanded, custody as `<KEY>_FILE`, the database URL as the environment declares. A process
+ * that binds its own database (`processes[].database`) gets the URL of that held database's own login under its own key, and not the unit's
+ * `database.urlEnv`: each process reaches only the database it names (least privilege).
+ */
 export function runEnvironment(ctx: StackContext, local: LocalConfig, run: LocalCommand, custody: Custody | null, role: 'migrator' | 'app' | null): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = { ...ctx.env, ...portEnvironment(local.ports) };
   for (const [key, value] of Object.entries(run.env)) env[key] = expand(ctx, local, value);
   if (custody) Object.assign(env, fileEnvironment(custody, run.files));
-  const url = custody && role ? databaseUrl(local, custody, role) : null;
+  const binding = bindingOf(run);
+  const url = custody && role ? databaseUrl(local, custody, role, binding === null ? undefined : heldDatabase(local, binding.name)) : null;
   if (local.database && url !== null && custody) {
-    if (local.database.urlAs === 'env') env[local.database.urlEnv] = url;
+    const key = binding?.urlEnv ?? local.database.urlEnv;
+    if (local.database.urlAs === 'env') env[key] = url;
     else {
-      const file = path.join(custody.directory, local.database.urlEnv);
+      // A binding's file carries its process name: two processes of one key on two databases never share a file.
+      const file = path.join(custody.directory, binding === null ? key : `${key}.${run.name}`);
       fs.writeFileSync(file, url, { mode: 0o600 });
-      env[`${local.database.urlEnv}_FILE`] = file;
+      env[`${key}_FILE`] = file;
     }
   }
   // The environment's ADMIN connection (the database superuser, which only bootstraps and backs up) reaches only a run that lists
@@ -139,7 +149,7 @@ export function runEnvironment(ctx: StackContext, local: LocalConfig, run: Local
 }
 
 /** The loopback connection string of a further database's own role, built in memory from custody (the password key is its own). */
-export function connectionUrl(local: LocalConfig, custody: Custody, database: LocalConfig['databases'][number]): string | null {
+export function connectionUrl(local: LocalConfig, custody: Custody, database: LocalDatabaseCore): string | null {
   const password = custody.values.get(database.password.key);
   if (!password) return null;
   return `postgresql://${database.role}:${encodeURIComponent(password)}@127.0.0.1:${local.ports[database.port]}/${database.name}`;

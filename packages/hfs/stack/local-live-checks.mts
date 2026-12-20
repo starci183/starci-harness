@@ -13,7 +13,7 @@
 import { declaredUnits } from '../runtime/scripts/lib/stack-units.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildModel, declaredScopes, loadDatabase, planMigration } from '../db/migrate.mjs';
+import { buildModel, loadDatabase, planMigration } from '../db/migrate.mjs';
 import { historyVersions, ownContainerTarget } from '../db/postgres.mjs';
 import { STACKS_DIR, STACKS_FILE, readYaml } from './config.mjs';
 import type { StackContext } from './context.mjs';
@@ -23,6 +23,7 @@ import type { LocalConfig } from './local-config.mjs';
 import { baseOverlap, overlapLine, peersOf } from './local-peers.mjs';
 import type { PeerBase } from './local-peers.mjs';
 import { compose, stateOf } from './local-run.mjs';
+import { localDatabases } from './local-roles.mjs';
 import { logFile } from './local-state.mjs';
 
 export const PENDING_MIGRATIONS = 'STACK_PENDING_MIGRATIONS';
@@ -68,9 +69,9 @@ export async function pendingMigrations(ctx: StackContext, local: LocalConfig): 
   const own = ownContainerTarget(ctx, container);
   const url = new URL(own.url);
   url.pathname = `/${database.name}`;
-  // Every declared database is judged against its own ledger; the files are listed with the folder of their database.
+  // Every database the unit holds is judged against its own ledger; the files are listed with the folder of their database.
   const files: string[] = [];
-  for (const scope of declaredScopes(local.repoRoot)) {
+  for (const scope of localDatabases(local)) {
     const decl = loadDatabase(local.repoRoot, scope.name);
     const model = buildModel(local.repoRoot, decl);
     const applied = historyVersions(ctx, { ...own, url: url.toString() }, scope.ledger);

@@ -4,6 +4,7 @@
 // this module; the same normaliser serves `starci app check` (rule R340) and the verbs, so a block the check passes is a block the verbs run.
 import path from 'node:path';
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
+import { DATABASE_NAME } from './databases.mjs';
 import { closedFields, collector, patternField } from './stack-config-kit.mjs';
 import type { Collector, StackProblem } from './stack-config-kit.mjs';
 
@@ -53,8 +54,16 @@ export interface LocalTunnel { name: string; routes: LocalTunnelRoute[] }
  * and `stack restart`; its own `argv` (next dev, ts-node-dev, a watcher) runs only with `--watch`, the explicit opt-in for live coding.
  */
 export interface LocalServe { argv: string[]; cwd: string | null; build: { argv: string[]; cwd: string | null } | null }
+/**
+ * The one database a native process connects to (`processes[].database`): `name`, a database hfs.json `databases` declares and the unit's
+ * `database.holds` lists, reached as that database's own app role; `urlEnv`, the key its URL is handed in (`<urlEnv>_FILE`, or the variable itself
+ * when the `database` block says `urlAs: env`). A process that binds one gets that URL alone, never the unit's `database.urlEnv`.
+ */
+export interface ProcessDatabase { name: string; urlEnv: string }
 /** A native app process. */
 export interface LocalProcess extends LocalCommand {
+  /** The process's own database binding; null: it gets the unit's `database.urlEnv` (the database that key serves). */
+  database: ProcessDatabase | null;
   port: string | null;
   health: HttpProbe | null;
   serve: LocalServe | null;
@@ -63,15 +72,23 @@ export interface LocalProcess extends LocalCommand {
 }
 /** One HTTP probe: the readiness of a process, a `ready` row or a `verify` row. */
 export interface HttpProbe { name: string; url: string; method: string; status: number; contains: string | null }
-/** The per-environment database: its compose service, its own login role and where the app reads its URL. */
-export interface LocalDatabase {
+/** What a PostgreSQL database of the environment is: its compose service, its own login role and where the app reads its URL. */
+export interface LocalDatabaseCore {
   service: string; port: string; name: string; role: string; urlEnv: string; urlAs: 'env' | 'file'; adminUser: string;
   password: CustodyRef; adminPassword: CustodyRef;
   /** The custody key of the app role's password, when the owner wants one of its own to rotate; absent: the dev password derives from `password` (stack/local-roles.mts). */
   appPassword: CustodyRef | null;
 }
+/** The per-environment database (`local.database`). */
+export interface LocalDatabase extends LocalDatabaseCore {
+  /**
+   * The hfs.json databases this unit's database component holds (`database.holds`), in the order they are set up and migrated; null: every database
+   * hfs.json declares. Role setup, adopt, migrations, change data capture and the process bindings reach only these.
+   */
+  holds: string[] | null;
+}
 /** One more database of the environment: the database of one hfs.json connection, in the compose service the `database` block names. */
-export interface LocalConnectionDatabase extends LocalDatabase {
+export interface LocalConnectionDatabase extends LocalDatabaseCore {
   /** The hfs.json connection this database serves (its URL reaches only the runs that list `urlEnv` in `files`). */
   connection: string;
 }
@@ -121,7 +138,7 @@ const onDemandOf = (c: { problem: (at: string, message: string) => void }, at: s
   return { onDemand: value };
 };
 
-const PROCESS = [...COMMAND, 'port', 'health', 'serve', 'onDemand'];
+const PROCESS = [...COMMAND, 'port', 'health', 'serve', 'onDemand', 'database'];
 
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
 
@@ -307,7 +324,7 @@ function tunnelOf(c: Collector, value: unknown, ports: Record<string, number>, b
 
 function databaseOf(c: Collector, value: unknown, ports: Record<string, number>, services: LocalService[], role: string): LocalDatabase | null {
   if (value === undefined) return null;
-  if (!closedFields(c, 'database', value, ['service', 'port', 'name', 'role', 'urlEnv', 'urlAs', 'adminUser', 'password', 'adminPassword', 'appPassword'], 'local')) return null;
+  if (!closedFields(c, 'database', value, ['service', 'port', 'name', 'role', 'urlEnv', 'urlAs', 'adminUser', 'password', 'adminPassword', 'appPassword', 'holds'], 'local')) return null;
   const entry = value as Record<string, unknown>;
   patternField(c, 'database.service', entry.service, NAME);
   if (!services.some((service) => service.name === entry.service)) c.problem('database.service', 'must be one of the started services');
@@ -327,7 +344,32 @@ function databaseOf(c: Collector, value: unknown, ports: Record<string, number>,
     appPassword: entry.appPassword === undefined ? null : ref(c, 'database.appPassword', entry.appPassword),
     service: String(entry.service), port: String(entry.port), name, role: own, urlEnv: String(entry.urlEnv), urlAs: urlAs as 'env' | 'file', adminUser,
     password: ref(c, 'database.password', entry.password), adminPassword: ref(c, 'database.adminPassword', entry.adminPassword),
+    holds: holdsOf(c, entry.holds),
   };
+}
+
+/** `database.holds`: absent (every declared database), or a non-empty list of distinct hfs.json database names. */
+function holdsOf(c: Collector, value: unknown): string[] | null {
+  if (value === undefined) return null;
+  if (!Array.isArray(value) || value.length === 0 || value.some((item) => typeof item !== 'string' || !DATABASE_NAME.test(item))) {
+    c.problem('database.holds', 'must list the hfs.json databases this database component holds, by name (kebab-case), at least one');
+    return null;
+  }
+  if (new Set(value).size !== value.length) c.problem('database.holds', 'names a database twice');
+  return value as string[];
+}
+
+/** `processes[].database`: absent, or `{name, urlEnv}`, the one database of the unit the process connects to and the key its URL is handed in. */
+function processDatabaseOf(c: Collector, at: string, value: unknown, database: LocalDatabase | null): ProcessDatabase | null {
+  if (value === undefined) return null;
+  if (!closedFields(c, at, value, ['name', 'urlEnv'], 'local')) return null;
+  const entry = value as Record<string, unknown>;
+  if (!patternField(c, `${at}.name`, entry.name, DATABASE_NAME)) return null;
+  patternField(c, `${at}.urlEnv`, entry.urlEnv, KEY);
+  const name = String(entry.name);
+  if (database === null) c.problem(at, 'needs the `database` block: it names the database component the process database lives in');
+  else if (database.holds !== null && !database.holds.includes(name)) c.problem(`${at}.name`, `${name} is not held by this unit: database.holds lists ${database.holds.join(', ')}`);
+  return { name, urlEnv: String(entry.urlEnv ?? '') };
 }
 
 /**
@@ -457,7 +499,7 @@ export function normalizeLocal(raw: unknown, { project, env }: { project: string
       const at = `processes[${index}]`;
       const base = command(c, at, item, PROCESS, names);
       const value = plain(item) ? item as Record<string, unknown> : {};
-      return { ...base, port: value.port === undefined ? null : String(value.port), health: value.health === undefined ? null : probe(c, `${at}.health`, { name: base.name || 'health', ...(value.health as object) }), serve: serveOf(c, `${at}.serve`, value.serve), ...onDemandOf(c, `${at}.onDemand`, value.onDemand) };
+      return { ...base, database: processDatabaseOf(c, `${at}.database`, value.database, database), port: value.port === undefined ? null : String(value.port), health: value.health === undefined ? null : probe(c, `${at}.health`, { name: base.name || 'health', ...(value.health as object) }), serve: serveOf(c, `${at}.serve`, value.serve), ...onDemandOf(c, `${at}.onDemand`, value.onDemand) };
     }),
     ready: listOf(c, 'ready', entry.ready, (item, index) => probe(c, `ready[${index}]`, item)),
     verify: listOf(c, 'verify', entry.verify, (item, index) => probe(c, `verify[${index}]`, item)),

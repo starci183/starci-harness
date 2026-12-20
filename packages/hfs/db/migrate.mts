@@ -27,7 +27,7 @@ import type { DbTarget } from './postgres.mjs';
 import { cdcGrantsSql } from './roles-sql.mjs';
 import { withReplayFile } from './role-replay.mjs';
 import { LEGACY_LEDGER, legacyRows } from './ledger-move.mjs';
-import { localDatabaseTarget } from './local-target.mjs';
+import { localDatabaseTarget, localHeldScopes } from './local-target.mjs';
 import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index.mjs';
 
 export { BOOTSTRAP_FILE };
@@ -466,6 +466,8 @@ export function dbMigrateMain(argv: string[], io: VerbIo = {}): Promise<number> 
         if (one.problem) throw refusal(one.problem.code, one.problem.message);
         selected = [one.database];
       } else if (declared.length === 0 && choice.problem) throw refusal(choice.problem.code, choice.problem.message);
+      // `--env` without `--database` migrates the databases that unit holds (`database.holds`), never one another unit's database component holds.
+      else if (flags.env !== undefined) selected = await localHeldScopes(ctx, flags.env as string);
       const results: VerbResult[] = [];
       for (const database of selected) {
         const decl = loadDatabase(ctx.cwd, database.name);
