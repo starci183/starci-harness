@@ -222,7 +222,7 @@ export const appAlertsVerb = defineVerb({
     path: ["app", "alerts"],
     summary: "`alerts setup --env <env> --owner @username`: declare the environment's own alert bot (monitoring.alerts.telegram: member and the owner's plain Telegram username), seal its token at a masked prompt when the member lacks it, and name the bot to Start: the server's monitor bot learns the owner's chat from that message; `alerts discover-chat --env <env>` (legacy) seals ALERTS_TELEGRAM_CHAT_ID instead; never the harness bot",
     effect: "local-write",
-    roles: ["owner", "supervisor"],
+    roles: ["owner"],
     schema: "starci/app-alerts",
     flags: {
         action: { kind: "string", summary: "setup, or discover-chat (legacy)", required: true, positional: true },

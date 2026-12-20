@@ -8,7 +8,7 @@ import type { HostProcess } from "./process-table.js"
  * Who holds this host's memory: the processes with the largest working set, each grouped as managed (a heavy command the
  * governor admitted, a process under it, a seat or any process of the harness's own state folders and CLI) or unmanaged (other
  * node, the WSL VM and Docker, IDEs, agents, the rest), with its command line clipped and redacted. Read by `starci host load` and
- * by the starvation ticket of `supervisor tick`. A read of the process table only,
+ * by host diagnostics. A read of the process table only,
  * never a kill.
  */
 
@@ -54,9 +54,9 @@ export const clipCommand = (text: string): string => {
 
 const WSL_DOCKER = /^(?:vmmem|vmmemwsl|vmwp|wsl|wslhost|wslservice|com\.docker\.[\w.-]+|docker(?:d| desktop)?|containerd)(?:\.exe)?$/i
 const IDE = /^(?:code|code - insiders|cursor|windsurf|devenv|idea64|webstorm64|rider64|pycharm64|zed|sublime_text)(?:\.exe)?$/i
-const AGENT = /^(?:claude|codex|devin|orca|cursor-agent|gemini|aider)(?:\.exe)?$/i
+const AGENT = /^(?:claude|codex|devin|cursor-agent|gemini|aider)(?:\.exe)?$/i
 // An agent a node process hosts, named by its package; a path that merely contains ".claude" is not one.
-const AGENT_COMMAND = /@anthropic-ai[\\/]claude-code|@openai[\\/]codex|[\\/]orca[\\/](?:dist|bin)[\\/]/i
+const AGENT_COMMAND = /@anthropic-ai[\\/]claude-code|@openai[\\/]codex/i
 const NODE = /^node(?:\.exe)?$/i
 
 /** The group of an unmanaged process, by its image name, then its command line. */

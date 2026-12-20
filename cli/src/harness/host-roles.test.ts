@@ -127,7 +127,7 @@ void test("the catalog's pins and limits are the deployers' own: the host stack 
 })
 
 void test("a machine's services are the defaults of its roles plus and minus its toggles; local is starci (sonar, registry, embed) and dev", () => {
-    assert.deepEqual(machineServices(catalog, catalog.local), ["starci.embed", "starci.sonar", "starci.registry", "dev.orca", "dev.docker"])
+    assert.deepEqual(machineServices(catalog, catalog.local), ["starci.embed", "starci.sonar", "starci.registry", "dev.docker"])
     const server = applyRoles(catalog, undefined, "app-host,starci,monitor,edge")
     assert.deepEqual(machineServices(catalog, server), ["starci.embed", "monitor.prometheus", "monitor.grafana", "monitor.loki", "monitor.alertmanager", "monitor.exporters", "monitor.portainer", "edge.traefik"])
     const toggled = applyRoles(catalog, server, "+starci.sonar,-starci.embed,+starci.buildkit")

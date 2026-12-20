@@ -354,22 +354,3 @@ export const assertKeysHanded = async (output: string, tree: string): Promise<vo
 }
 
 export const scrubbed = (text: string, values: readonly string[]): string => values.reduce((out, value) => (value.length < 4 ? out : out.split(value).join("[redacted:custody]")), text)
-
-/**
- * Ends a task a live suite's custody stopped, not as its red: it goes awaiting_owner from `from` (`verifying` in its own verify,
- * `done` in the wave that runs its deferred tests) with a `verify-stuck` event, which the tick files as a ticket the task waits
- * on: a key to seal (`owner`) is the owner's question on credentials, a declaration the harness cannot read (CUSTODY_KEYS_UNRESOLVED,
- * `module` named) one harness-defect ticket every such task waits on. Its attempt takes no red verdict and no try is spent (an
- * awaiting_owner task is never a failed one a retry counts from). Returns the refusal the caller reports.
- */
-export const blockOnCustody = (db: DatabaseSync, taskId: string, from: TaskStatus, error: Refusal): Refusal => {
-    const harness = error.code === CUSTODY_KEYS_UNRESOLVED
-    inTransaction(db, () => {
-        setStatus(db, taskId, "awaiting_owner", from)
-        recordEvent(db, "verify-stuck", taskId, { ends: 0, code: error.code, reason: error.message, owner: !harness, ...(harness ? { module: CUSTODY_MODULE } : {}) })
-    })
-    const next = harness
-        ? "once the harness reads the declaration (its harness-defect ticket), retry it"
-        : "seal the key (starci app secret set --env <env> <member> <KEY> --from-host <KEY>), then retry it"
-    return new Refusal(error.code, `${error.message}\ntask ${taskId} is awaiting_owner, blocked on custody: no try is spent and its work stays where it is; ${next}`)
-}

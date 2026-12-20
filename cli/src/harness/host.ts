@@ -396,7 +396,7 @@ export interface HostStatus {
 
 const scheduleOf = (service: HostService, tasks: readonly ScheduledTask[] | string): ServiceStatus["schedule"] => {
     if (service.install.kind !== "schedule") return undefined
-    if (process.platform !== "win32") return { name: service.install.name, state: "unsupported", evidence: `scheduling on ${process.platform} is not built; run starci supervisor tick --loop --execute in a terminal` }
+    if (process.platform !== "win32") return { name: service.install.name, state: "unsupported", evidence: `scheduling on ${process.platform} is not built` }
     let plan: SchedulePlan
     try {
         plan = planSchedule(service)
@@ -483,11 +483,9 @@ export const hostUp = async (config: HostConfig, services: readonly HostService[
 }
 
 /**
- * The variables an agent session sets for itself and its children (Claude Code, the Anthropic SDK, Codex, Orca panes, the
- * harness role). A service started from inside such a session would hand them to every terminal it opens: Orca started from a
- * Claude Code session made each Claude it launched believe it was that session's child, so Orca never saw it become ready.
+ * Keep interactive session variables out of background services.
  */
-const SESSION_VARIABLE = /^(CLAUDE|CLAUDECODE$|ANTHROPIC_|CODEX_|OPENAI_|ORCA_|STARCI_ROLE$)/i
+const SESSION_VARIABLE = /^(CLAUDE|CLAUDECODE$|ANTHROPIC_|CODEX_|OPENAI_|STARCI_ROLE$)/i
 
 /** This process's environment without the agent-session variables, for a host service to start from. */
 export const serviceEnv = (): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(process.env).filter(([name]) => !SESSION_VARIABLE.test(name)))
@@ -603,7 +601,7 @@ export const targetPlatform = (platform: string | undefined, dry: boolean): stri
 }
 
 const assertSchedulable = (platform: string): void => {
-    if (platform !== "win32") throw new Refusal("HOST_INSTALL_UNSUPPORTED", `scheduling on ${platform} is not built; run starci supervisor tick --loop --execute in a terminal`)
+    if (platform !== "win32") throw new Refusal("HOST_INSTALL_UNSUPPORTED", `scheduling on ${platform} is not built`)
 }
 
 const scheduled = (services: readonly HostService[], platform: string): { readonly plans: HostService[]; readonly skipped: InstallOutcome[] } => {

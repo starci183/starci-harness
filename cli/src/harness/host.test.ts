@@ -126,7 +126,7 @@ void test("a stack selects its services, in ops/host.yaml order, and an unknown 
     assert.deepEqual(inRequiresOrder(config, selectServices(config, [], "starci")).map((service) => service.id), ["docker", ...STACK_SERVICES.slice(0, 5), "embeddings", ...STACK_SERVICES.slice(5)])
     assert.deepEqual(selectServices(config, ["sonar"], "starci").map((service) => service.id), ["sonar"], "an id narrows the stack")
     assert.throws(() => selectServices(config, [], "nope"), (error: unknown) => error instanceof Error && "code" in error && error.code === "HOST_UNKNOWN_STACK")
-    assert.throws(() => selectServices(config, ["orca"], "starci"), (error: unknown) => error instanceof Error && "code" in error && error.code === "HOST_UNKNOWN_SERVICE")
+    assert.throws(() => selectServices(config, ["unknown"], "starci"), (error: unknown) => error instanceof Error && "code" in error && error.code === "HOST_UNKNOWN_SERVICE")
 })
 
 void test("the local registry is a service of the host stack: ping check on 4873, compose up --no-recreate, docker stop, behind docker, its storage a named volume", () => {

@@ -20,7 +20,7 @@ void test("config reads shipped settings, writes sparse private overrides and re
         assert.equal(getSetting("resources.gbPerSlot", ops).value, 2)
         setSetting("tasks.baseMb.gate", 1100, ops)
         assert.equal(getSetting("tasks.baseMb.gate", ops).value, 1100)
-        assert.ok(listSettings(["routing", "slots", "liveness", "heavy", "tasks"], ops).some((row) => row.key === "heavy.workload.tsc.perFileMb"))
+        assert.ok(listSettings(["slots", "liveness", "heavy", "tasks"], ops).some((row) => row.key === "heavy.workload.tsc.perFileMb"))
     } finally {
         if (saved === undefined) delete process.env.STARCI_LOCAL_ROOT
         else process.env.STARCI_LOCAL_ROOT = saved

@@ -9,8 +9,8 @@ import type { Role, VerbResult } from "../../shared/verb.js"
 /** The owner alone runs a verb that opens the fleet's sealed keys. */
 export const OWNER: readonly Role[] = ["owner"]
 
-/** The owner and the Supervisor read the fleet's health (they open the sealed logins, change nothing). */
-export const READERS: readonly Role[] = ["owner", "supervisor"]
+/** The owner reads the fleet's health (they open the sealed logins, change nothing). */
+export const READERS: readonly Role[] = ["owner"]
 
 /** The `--execute` flag every acting verb takes. */
 export const EXECUTE = { kind: "boolean", summary: "apply the plan; without it the verb is a dry run that prints the plan and changes nothing" } as const

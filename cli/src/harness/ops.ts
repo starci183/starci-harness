@@ -85,7 +85,7 @@ export const locateOps = (): string => {
     const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..")
     const candidates = [process.env.STARCI_OPS_DIR, join(packageRoot, "ops"), join(packageRoot, "..", "ops")].filter((path): path is string => path !== undefined)
     const found = candidates.find((path) => existsSync(join(path, "checks.yaml")) && existsSync(join(path, "README.md")))
-    if (found === undefined) throw new Refusal("OPS_NOT_FOUND", `no ops/ folder with checks.yaml and ${OP_FILES}/${OPS_README} (looked in ${candidates.join(", ")})`)
+    if (found === undefined) throw new Refusal("OPS_NOT_FOUND", `no ops/ folder with checks.yaml and README.md (looked in ${candidates.join(", ")})`)
     return found
 }
 

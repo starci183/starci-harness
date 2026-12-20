@@ -8,7 +8,7 @@ export const worktreeGcVerb = defineVerb({
     path: ["worktree", "gc"],
     summary: "collect landed package and retired project worktrees or exclusively selected --path checkouts; preserve Git work and refs, quarantine proven project remnants whole, and block selected live, primary, caller or foreign folders (dry until --execute)",
     effect: "local-write",
-    roles: ["owner", "debug", "supervisor", "kernel", "agent"],
+    roles: ["owner", "debug", "agent"],
     schema: "starci/worktree-gc",
     flags: {
         execute: { kind: "boolean", summary: "remove what is due (default: a dry run that judges every harness worktree and changes nothing)" },

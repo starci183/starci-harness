@@ -74,7 +74,7 @@ export const appStackVerb = defineVerb({
     path: ["app", "stack"],
     summary: "Swarm deploy tooling of an app (prepare to rollback, dry runs without --execute)",
     effect: "remote",
-    roles: ["owner", "release", "supervisor", "op", "worker", "agent"],
+    roles: ["owner", "release", "worker", "agent"],
     schema: "starci/app-stack",
     forward: true,
     flags: FORWARDED,

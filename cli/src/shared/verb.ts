@@ -5,7 +5,7 @@ export type TreeKind = "app" | "runtime" | "none"
 export type Effect = "read" | "local-write" | "host" | "remote" | "publish"
 
 /** Who may run a verb. */
-export type Role = "owner" | "release" | "coordinator" | "lead" | "worker" | "agent" | "kernel" | "supervisor" | "op" | "debug"
+export type Role = "owner" | "release" | "coordinator" | "lead" | "worker" | "agent" | "debug"
 
 /**
  * One flag of a verb: its spelling, kind and help line. A `rest` flag is the verb's last operands, typed after its positional
@@ -88,10 +88,10 @@ export const defineVerb = <T, F extends Readonly<Record<string, FlagSpec>>>(
     definition: VerbDefinition<T, F>,
 ): VerbDefinition<T, F> => definition
 
-/** The roles that may run a read-only verb: every role, the harness's own (kernel, supervisor, op, debug) included. */
-export const EVERYONE: readonly Role[] = ["owner", "release", "coordinator", "lead", "worker", "agent", "kernel", "supervisor", "op", "debug"]
+/** The roles that may run a read-only verb: every role. */
+export const EVERYONE: readonly Role[] = ["owner", "release", "coordinator", "lead", "worker", "agent", "debug"]
 
-/** The roles that may run a local-write verb open to all: everyone but debug, whose writing verbs are `config set`, `supervisor ask` and the `ticket` verbs. */
+/** The roles that may run a local-write verb open to all: everyone but debug. */
 export const WRITERS: readonly Role[] = EVERYONE.filter((role) => role !== "debug")
 
 /** The command spelling of a verb, e.g. `check ci`. */

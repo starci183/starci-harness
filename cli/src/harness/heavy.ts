@@ -72,8 +72,6 @@ const heavySchema = z.strictObject({
     commitFloorMb: z.number().int().nonnegative().optional(),
     /** How long a just-admitted command counts its planned memory against the free commit, before its own pages show in the reading. Absent: 60. */
     commitRampSeconds: z.number().nonnegative().optional(),
-    seatFreeMb: z.number().int().positive(),
-    starvedTicketMinutes: z.number().positive(),
     bootProofTimeoutSeconds: z.number().int().positive(),
     scannerCpuPercent: z.number().positive(),
     plan: z.strictObject({
@@ -82,7 +80,7 @@ const heavySchema = z.strictObject({
     }).optional(),
 })
 
-/** The `heavy` block of .config/resources.yaml: the host's heavy-command slot units (one per `gbPerSlot` GB of RAM), the disk floor, each kind's heap cap and the seat RAM floor. */
+/** The `heavy` block of .config/resources.yaml: the host's heavy-command slot units (one per `gbPerSlot` GB of RAM), the disk floor, each kind's heap cap. */
 export type HeavyRules = z.infer<typeof heavySchema>
 
 const loaded = new Map<string, HeavyRules>()
@@ -274,9 +272,6 @@ const TABLES = `
 CREATE TABLE IF NOT EXISTS heavy_slots (
   id TEXT PRIMARY KEY, pid INTEGER NOT NULL, child_pid INTEGER, kind TEXT NOT NULL, label TEXT NOT NULL, cwd TEXT NOT NULL,
   state TEXT NOT NULL, at TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS seat_holds (
-  task TEXT PRIMARY KEY, repo TEXT NOT NULL, since TEXT NOT NULL, last_at TEXT NOT NULL, free_mb INTEGER NOT NULL, floor_mb INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS host_starvation (id INTEGER PRIMARY KEY CHECK (id = 1), since TEXT NOT NULL, ticket TEXT);
 `
 
 /** Creates the governor's tables, adding the `task` and `weight` columns a store made before them lacks. */
@@ -609,22 +604,8 @@ export const testWorkerArgs = (argv: readonly string[], held: Held): readonly st
     return [...argv, ...(sets("--maxWorkers") ? [] : [`--maxWorkers=${String(sizing.workers)}`]), ...(runner !== "jest" || sets("--workerIdleMemoryLimit") ? [] : [`--workerIdleMemoryLimit=${String(sizing.workerMb)}MB`])]
 }
 
-/** The refusal a heavy command meets in a coordinator's turn (`refuseHeavyWaits`) when the governor does not admit it at once. */
 export const HEAVY_DEFERRED = "HEAVY_DEFERRED"
 
-let waitsRefused = false
-
-/**
- * Marks this process as a coordinator's turn (`kernel next`, `kernel submit`, `supervisor next`, `supervisor tick`): its own heavy
- * commands never queue (`withHeavySlot` refuses HEAVY_DEFERRED instead of waiting), and the workflow step it runs starts every
- * heavy settle (a verify, a wave, a final verify) as a detached job (`heavyWaitsRefused`, core/workflow/engine.ts).
- */
-export const refuseHeavyWaits = (): void => {
-    waitsRefused = true
-}
-
-/** Whether this process is a coordinator's turn that never waits in the heavy queue (`refuseHeavyWaits`). */
-export const heavyWaitsRefused = (): boolean => waitsRefused
 
 /** The refusal of a heavy command a verify's bound (`withHeavyBound`) stopped in the queue: the host held it, no verdict on the work. */
 export const HOST_HELD = "HOST_HELD"
@@ -666,71 +647,6 @@ export const withHeavyBound = async <T>(holdMs: number, task: string | undefined
 
 /** The pid whose verify a heavy command of this process waits for: the bounding verify's (`withHeavyBound`), else this process's. */
 export const heavyOwner = (): number => Number(process.env[OWNER_ENV] ?? process.pid)
-
-/**
- * How long, in ms, the heavy commands counted toward `owner` (its own and its children's, `heavyOwner`) waited in the queue since
- * `since` (an ISO time): every finished wait recorded as a `heavy-wait` host event since then, clipped to `since`, plus each wait
- * still in the queue. What a verify's lock deadline leaves out (harness/settle.ts).
- */
-export const queuedSince = (owner: number, since: string): number =>
-    withGovernor((db) => {
-        ensureTables(db)
-        const from = Date.parse(since)
-        const finished = db
-            .prepare("SELECT at, data_json FROM host_events WHERE kind = 'heavy-wait' AND at >= ? AND json_extract(data_json, '$.owner') = ?")
-            .all(since, owner)
-            .reduce((sum, row) => sum + Math.min(Number((JSON.parse(String(row.data_json)) as { readonly waitedMs?: unknown }).waitedMs ?? 0), Date.parse(String(row.at)) - from), 0)
-        const waiting = db
-            .prepare("SELECT at FROM heavy_slots WHERE state = 'waiting' AND id LIKE ?")
-            .all(`${String(owner)}-%`)
-            .reduce((sum, row) => sum + Date.now() - Math.max(Date.parse(String(row.at)), from), 0)
-        return finished + waiting
-    })
-
-/** A folder as `taskQueuedMs` compares it: resolved, forward slashes, no trailing slash, lower case on Windows. */
-const folderKey = (path: string): string => {
-    const slashed = trimEndChars(resolve(path).replaceAll("\\", "/"), "/")
-    return process.platform === "win32" ? slashed.toLowerCase() : slashed
-}
-
-/** The wall clock the spans cover once: overlapping waits count once, and nothing before `from`. */
-const unionMs = (spans: readonly (readonly [number, number])[], from: number): number => {
-    let total = 0
-    let reached = from
-    for (const [start, end] of spans.filter(([start, end]) => end > start).sort((left, right) => left[0] - right[0])) {
-        if (end <= reached) continue
-        total += end - Math.max(start, reached)
-        reached = end
-    }
-    return total
-}
-
-/**
- * How long, in ms of wall clock between `since` (an ISO time) and `at`, at least one heavy command of a task waited in the queue:
- * a command a verify of the task ran (`withHeavyBound` tags it with the task, its baseline checkout included) or one that ran in
- * the task's own checkout `worktree` (its worker's own checks), finished waits from their `heavy-wait` host events and waits
- * still in the queue from their slot rows. Overlapping waits count once. What a task's budget clock leaves out
- * (harness/budget-ladder.ts): time the host held its work is no time the task spent.
- */
-export const taskQueuedMs = (task: string, worktree: string | null, since: string, at: number = Date.now()): number =>
-    withGovernor((db) => {
-        ensureTables(db)
-        const from = Date.parse(since)
-        const home = worktree === null ? null : folderKey(worktree)
-        const owns = (owner: string | null, cwd: string): boolean => owner === task || (home !== null && cwd !== "" && (folderKey(cwd) === home || folderKey(cwd).startsWith(`${home}/`)))
-        const spans: (readonly [number, number])[] = []
-        const finished = db.prepare("SELECT at, data_json FROM host_events WHERE kind = 'heavy-wait' AND at >= ?").all(since)
-        for (const row of finished) {
-            const data = JSON.parse(String(row.data_json)) as { readonly waitedMs?: unknown; readonly task?: unknown; readonly cwd?: unknown }
-            if (!owns(typeof data.task === "string" ? data.task : null, typeof data.cwd === "string" ? data.cwd : "")) continue
-            const end = Math.min(Date.parse(String(row.at)), at)
-            spans.push([Math.max(end - Number(data.waitedMs ?? 0), from), end])
-        }
-        for (const row of db.prepare("SELECT at, cwd, task FROM heavy_slots WHERE state = 'waiting'").all()) {
-            if (owns(typeof row.task === "string" ? row.task : null, String(row.cwd))) spans.push([Math.max(Date.parse(String(row.at)), from), at])
-        }
-        return unionMs(spans, from)
-    })
 
 /** What one governed command is judged on: the heavy rules, the host's RAM (for its slot count) and the floors. The host's, or a spec's. */
 export interface Governed {
@@ -785,8 +701,7 @@ export const withOomNote = <R extends { readonly exitCode: number | null; readon
  * core.sqlite, taken under the store's lock, so admissions are serialised); nothing the harness spawns that is heavy runs any other way (the
  * heavy-sites audit holds it). It holds its weight in slot units (`heavyWeight`) and starts when it heads the queue and those units are free
  * (`admission`), else waits in a first come, first served queue, holding nothing, polls every `heavy.pollSeconds` and prints its place, why it waits and
- * the running commands every minute. A test run is sized by `testRunSizing`, any other kind runs under its heap cap (`heapFor`). A wait is recorded as a `heavy-wait` host event and never fails the command: a coordinator's turn (`refuseHeavyWaits`) is refused HEAVY_DEFERRED at once
- * instead of waiting, and a verify's command (`withHeavyBound`) still in the queue at the verify's bound is refused HOST_HELD, a non-verdict. The child
+ * the running commands every minute. A test run is sized by `testRunSizing`, any other kind runs under its heap cap (`heapFor`). A wait is recorded as a `heavy-wait` host event and never fails the command: a verify's command (`withHeavyBound`) still in the queue at the verify's bound is refused HOST_HELD, a non-verdict. The child
  * runs below normal priority under its heap caps and inherits HEAVY_PARENTS_ENV with this slot added: a heavy command it starts is admitted on its own,
  * and its ancestors' rows never count against it, so it never waits on them. `options.workers` caps a test run's workers when its caller names a cap. A CI
  * runner keeps no queue: its one job is sized from that runner's own free RAM.
@@ -923,10 +838,6 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
         const tried = tryAcquire(slot, live, host.freeMb(), ancestors, host.floors?.(cwd, live) ?? [], host.totalMb, host.commitMb?.() ?? null, estimate)
         const { load } = tried
         if (tried.holders === null) return { load, waited: lastLineAt !== null }
-        if (waitsRefused) {
-            release(slot.id)
-            throw new Refusal(HEAVY_DEFERRED, `${label} was not admitted at once (${load.reason}) and a coordinator's turn never waits in the heavy queue; it runs detached or on a later turn`)
-        }
         if (Number.isFinite(holdMs) && Date.now() - started >= holdMs) {
             release(slot.id)
             withGovernor((db) => db.prepare("INSERT INTO host_events (at, kind, subject, data_json) VALUES (?, 'heavy-wait', ?, ?)").run(now(), label, JSON.stringify({ kind, cwd, waitedMs: Date.now() - started, pid: process.pid, owner, task, held: true })))
@@ -959,15 +870,6 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
     } finally {
         release(slot.id)
     }
-}
-
-/**
- * Whether a new worker seat may launch now: free memory at or above `heavy.seatFreeMb` (each agent terminal costs memory). A
- * refused launch is a wait; the task stays queued and a later step launches it.
- */
-export const seatRoom = (rules: HeavyRules = loadHeavyRules()): { readonly ok: boolean; readonly freeMb: number; readonly floorMb: number } => {
-    const freeMb = hostFreeMb()
-    return { ok: freeMb >= rules.seatFreeMb, freeMb, floorMb: rules.seatFreeMb }
 }
 
 /** Megabytes as gigabytes with one decimal ("2.6 GB"), the unit every hold reason speaks in. */
@@ -1057,97 +959,6 @@ export const heavyUnitsInUse = (rules: HeavyRules = loadHeavyRules()): number =>
         ensureTables(db)
         return inUse(db, rules).used
     })
-
-/** A queued task whose worker seat the RAM floor held: since when, last seen, and the memory it was judged on. */
-export interface SeatHold {
-    readonly task: string
-    readonly repo: string
-    readonly since: string
-    readonly lastAt: string
-    readonly freeMb: number
-    readonly floorMb: number
-}
-
-/** The reason a seat hold reads as: "free RAM 2.6 GB below seat floor 6 GB (since 21:02Z)". */
-export const seatHoldWhy = (hold: Pick<SeatHold, "freeMb" | "floorMb" | "since">): string => `free RAM ${gb(hold.freeMb)} below seat floor ${gb(hold.floorMb)} (since ${clockOf(hold.since)})`
-
-/**
- * Records that the seat floor held a task's launch (core/seat/start.ts, SEAT_RAM_LOW): its first hold keeps its time, every later
- * one refreshes the memory it was judged on. The hold ends when the task launches or the floor admits again (`clearSeatHolds`).
- */
-export const recordSeatHold = (repo: string, task: string, room: { readonly freeMb: number; readonly floorMb: number }): void => {
-    withGovernor((db) => {
-        ensureTables(db)
-        const at = now()
-        db.prepare("INSERT INTO seat_holds (task, repo, since, last_at, free_mb, floor_mb) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (task) DO UPDATE SET last_at = excluded.last_at, free_mb = excluded.free_mb, floor_mb = excluded.floor_mb").run(task, repo.replaceAll("\\", "/"), at, at, room.freeMb, room.floorMb)
-    })
-}
-
-/** Ends the seat holds of `task`, or every one when no task is named (the floor admits again: nothing it held is held any more). */
-export const clearSeatHolds = (task?: string): void => {
-    withGovernor((db) => {
-        ensureTables(db)
-        if (task === undefined) db.prepare("DELETE FROM seat_holds").run()
-        else db.prepare("DELETE FROM seat_holds WHERE task = ?").run(task)
-    })
-}
-
-/** Every open seat hold, oldest first. */
-export const seatHolds = (): SeatHold[] =>
-    withGovernor((db) => {
-        ensureTables(db)
-        return db
-            .prepare("SELECT * FROM seat_holds ORDER BY since, task")
-            .all()
-            .map((row) => ({ task: String(row.task), repo: String(row.repo), since: String(row.since), lastAt: String(row.last_at), freeMb: Number(row.free_mb), floorMb: Number(row.floor_mb) }))
-    })
-
-/**
- * How long the host has starved the harness's work: since when heavy admission has held a command (its oldest waiting row) and
- * since when the seat floor has held a launch (its oldest seat hold), each null while nothing is held. A seat hold the floor no
- * longer justifies (free memory is back above it) is cleared first.
- */
-export interface Starvation {
-    readonly admissionSince: string | null
-    readonly waiting: number
-    readonly seatSince: string | null
-    readonly seatHeld: number
-}
-
-/** Reads the starvation now (`Starvation`). */
-export const starvation = (rules: HeavyRules = loadHeavyRules()): Starvation => {
-    if (seatRoom(rules).ok) clearSeatHolds()
-    const waiting = heavySlots(rules).filter((slot) => slot.state === "waiting")
-    const holds = seatHolds()
-    return { admissionSince: waiting.map((slot) => slot.at).sort((left, right) => left.localeCompare(right))[0] ?? null, waiting: waiting.length, seatSince: holds[0]?.since ?? null, seatHeld: holds.length }
-}
-
-/**
- * The starvation episode's ticket bookkeeping: `ticketed` when the episode that began at or before `since` already opened its
- * ticket. An episode ends when nothing is held (`endStarvation`), so a new hold after it is a new episode.
- */
-export const starvationTicketed = (): string | null =>
-    withGovernor((db) => {
-        ensureTables(db)
-        const row = db.prepare("SELECT ticket FROM host_starvation WHERE id = 1").get()
-        return row === undefined || row.ticket === null ? null : String(row.ticket)
-    })
-
-/** Records the ticket the starvation episode that began at `since` opened. */
-export const markStarvationTicketed = (since: string, ticket: string): void => {
-    withGovernor((db) => {
-        ensureTables(db)
-        db.prepare("INSERT INTO host_starvation (id, since, ticket) VALUES (1, ?, ?) ON CONFLICT (id) DO UPDATE SET since = excluded.since, ticket = excluded.ticket").run(since, ticket)
-    })
-}
-
-/** Ends the starvation episode: nothing is held any more. */
-export const endStarvation = (): void => {
-    withGovernor((db) => {
-        ensureTables(db)
-        db.prepare("DELETE FROM host_starvation").run()
-    })
-}
 
 /** What a kill of a heavy slot found or did (`killHeavySlot`). */
 export interface HeavyKill {

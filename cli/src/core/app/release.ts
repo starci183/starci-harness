@@ -51,7 +51,7 @@ export const appReleaseVerb = defineVerb({
     path: ["app", "release"],
     summary: "push branch and tag atomically (or the urgent path)",
     effect: "remote",
-    roles: ["owner", "release", "supervisor"],
+    roles: ["owner", "release"],
     schema: "starci/app-release",
     forward: true,
     flags: FORWARDED,
