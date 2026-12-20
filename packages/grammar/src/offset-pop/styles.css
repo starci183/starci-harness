@@ -191,15 +191,19 @@
         background: var(--background) !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Heading"][data-scale="display"]{
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Heading"][data-scale="display"]:not([data-grammar-on-band]){
         color: var(--foreground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Heading"][data-scale="display"]{
         font-weight: var(--grammar-weight-black) !important;
         letter-spacing: var(--grammar-tracking-display) !important;
         line-height: var(--grammar-leading-display) !important;
         text-wrap: balance !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Text"][data-tone="muted"]{
+    /* A muted line on a callout or brand band takes the band's ink (Common's band rule), so the family's muted colour stands only off the band. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Text"][data-tone="muted"]:not([data-grammar-on-band]){
         color: var(--muted) !important;
     }
 

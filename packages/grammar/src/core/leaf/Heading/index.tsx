@@ -2,6 +2,7 @@
 
 import { Typography, cn, skeletonVariants } from "@heroui/react"
 import { usePaneHost } from "../../paneContext.js"
+import { useBandInk } from "../../bandInkContext.js"
 
 export type HeadingLevel = 1 | 2 | 3 | 4
 export type HeadingScale = "standard" | "title" | "display"
@@ -43,6 +44,7 @@ export const Heading = ({
     isVisuallyHidden = false,
 }: HeadingProps) => {
     const inPaneHeader = usePaneHost() === "pane-header"
+    const band = useBandInk()
     return (
     <Typography.Heading
         data-tier="leaf"
@@ -50,6 +52,7 @@ export const Heading = ({
         data-level={level}
         data-scale={scale}
         data-grammar-in-pane-header={inPaneHeader ? "" : undefined}
+        data-grammar-on-band={band ?? undefined}
         data-loading={isLoading ? "true" : "false"}
         aria-hidden={isLoading || undefined}
         data-contract={
