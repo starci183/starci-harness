@@ -1,7 +1,7 @@
 import { getSetting } from "../../harness/settings.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 
-/** `starci config get <key>`: one harness setting's value and the ops/ file that owns it. */
+/** `starci config get <key>`: one harness setting's value and the file that owns it. */
 export const configGetVerb = defineVerb({
     path: ["config", "get"],
     summary: "print one harness setting by its dotted key (e.g. routing.pools.claude.maxParallel) and the file that owns it",

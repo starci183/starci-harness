@@ -368,7 +368,7 @@ readings for `heavy.commitRampSeconds`, before all its pages appear in the sampl
 available budget at dispatch. A command waiting for a slot holds no units.
 
 The disk floor is the machine's, set in ONE place every CLI copy reads: `host.diskFloorMb` of settings.yaml (`harness/host-settings.ts`,
-[contexts/harness/host.md](../contexts/harness/host.md) "Host settings"); `heavy.diskFloorMb` of .config.example/liveness.yaml is only the default of a host
+[contexts/harness/host.md](../contexts/harness/host.md) "Host settings"); `diskFloorMb` of .config.example/resources.yaml is only the default of a host
 that sets none. A waiting command reads the rules again at every admission attempt (`currentHeavyRules`), so a floor or a cap changed while it
 waits reaches it without a restart. Descendants have priority. During the backfill window a smaller request can run if the head cannot fit.
 Ancestors remain charged. Only one active child can borrow the direct parent’s unused fraction.

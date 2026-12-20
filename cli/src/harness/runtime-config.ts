@@ -1,8 +1,12 @@
+import { AsyncLocalStorage } from "node:async_hooks"
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { parse } from "yaml"
 import { Refusal } from "../shared/errors.js"
 import { configDir } from "./machines.js"
+
+/** A candidate overlay is visible only to its validation call, including nested readers. */
+export const candidateConfig = new AsyncLocalStorage<{ readonly name: string; readonly data: Record<string, unknown> }>()
 
 type Settings = Record<string, unknown>
 const object = (value: unknown): value is Settings => typeof value === "object" && value !== null && !Array.isArray(value)
@@ -27,6 +31,8 @@ const overlay = (defaults: Settings, local: Settings): Settings => {
 export const runtimeConfig = (ops: string, name: string, local?: string): Settings => {
     const template = join(dirname(ops), ".config.example", name)
     const defaults = read(template)
+    const candidate = candidateConfig.getStore()
+    if (candidate?.name === name) return overlay(defaults, candidate.data)
     let folder = local
     if (folder === undefined) {
         try { folder = configDir() } catch (error) {

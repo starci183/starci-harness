@@ -1,7 +1,10 @@
-import { cpSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
+import { randomUUID } from "node:crypto"
+import { configDir } from "./machines.js"
+import { candidateConfig, runtimeConfig } from "./runtime-config.js"
+import { existsSync, mkdirSync, cpSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
-import { isMap, isScalar, isSeq, parseDocument } from "yaml"
+import { dirname, join } from "node:path"
+import { isMap, isScalar, isSeq, parseDocument, stringify } from "yaml"
 import type { Document, ToStringOptions } from "yaml"
 import { Refusal, asRefusal } from "../shared/errors.js"
 import { loadCoordinatorLiveness } from "./coordinator-liveness.js"
@@ -25,6 +28,9 @@ import { loadHotfixRules } from "../core/hotfix/rules.js"
  * setting when it resolves in that view, so the loaders' schemas decide the key set; nothing here restates them.
  */
 const SETTINGS: Readonly<Record<string, (dir: string) => unknown>> = {
+    resources: (dir) => loadHeavyRules(dir),
+    heavy: (dir) => loadHeavyRules(dir),
+    tasks: (dir) => loadHeavyRules(dir).coordinator,
     routing: (dir) => loadRouting(dir),
     lanes: (dir) => ({ schema: LANES_SCHEMA, lanes: loadLanes(loadOps(dir)) }),
     routes: (dir) => ({ schema: ROUTES_SCHEMA, routes: loadRoutes(loadOps(dir)) }),
@@ -69,7 +75,7 @@ const KEY_TOKEN = /\.([A-Za-z_][\w-]*)|\[(\d+)\]|\[("(?:[^"\\]|\\.)*")\]/y
 /** Splits `routing.tiers.high[0].effort` into its file and path; a key that is not of that shape is CONFIG_KEY_UNKNOWN. */
 const parseKey = (key: string): { readonly file: string; readonly path: readonly Segment[] } => {
     const file = /^[a-z]+/.exec(key)?.[0] ?? ""
-    if (!(file in SETTINGS)) throw new Refusal("CONFIG_KEY_UNKNOWN", `${key} names no settings file (files: ${SETTINGS_FILES.join(", ")})`)
+    if (!Object.hasOwn(SETTINGS, file)) throw new Refusal("CONFIG_KEY_UNKNOWN", `${key} names no settings file (files: ${SETTINGS_FILES.join(", ")})`)
     const path: Segment[] = []
     KEY_TOKEN.lastIndex = file.length
     while (KEY_TOKEN.lastIndex < key.length) {
@@ -85,11 +91,23 @@ const parseKey = (key: string): { readonly file: string; readonly path: readonly
 /** A settings file name as `--file` gives it (`routing` or `routing.yaml`); refuses one ops/ does not hold. */
 export const settingsFileOf = (name: string): string => {
     const file = name.replace(/\.yaml$/, "")
-    if (!(file in SETTINGS)) throw new Refusal("CONFIG_FILE_UNKNOWN", `no settings file ${name} (files: ${SETTINGS_FILES.join(", ")})`)
+    if (!Object.hasOwn(SETTINGS, file)) throw new Refusal("CONFIG_FILE_UNKNOWN", `no settings file ${name} (files: ${SETTINGS_FILES.join(", ")})`)
     return file
 }
 
-const pathOf = (dir: string, file: string): string => join(dir, `${file}.yaml`)
+const privateFiles = new Map(["routing", "slots", "liveness", "resources", "heavy", "tasks"].map((file) =>
+    [file, (file === "heavy" || file === "tasks" ? "formula/" : "") + file + ".yaml"] as const))
+
+const pathOf = (dir: string, file: string): string => {
+    const name = privateFiles.get(file)
+    return name ? join(configDir(), name) : join(dir, file + ".yaml")
+}
+
+const effective = (dir: string, file: string): Document => {
+    const name = privateFiles.get(file)
+    const path = pathOf(dir, file)
+    return documentOf(path, name ? stringify(runtimeConfig(dir, name)) : readFileSync(path, "utf8"))
+}
 
 const documentOf = (file: string, text: string): Document => {
     const doc = parseDocument(text)
@@ -114,7 +132,7 @@ export const listSettings = (files: readonly string[] = SETTINGS_FILES, dir: str
     files.flatMap((file) => {
         const path = pathOf(dir, file)
         const view = SETTINGS[file]?.(dir)
-        return leavesOf(documentOf(path, readFileSync(path, "utf8")).contents, [])
+        return leavesOf(effective(dir, file).contents, [])
             .filter((leaf) => leaf.path[0] !== "schema" && resolve(view, leaf.path) !== undefined)
             .map((leaf) => ({ key: keyOf(file, leaf.path), value: jsonOf(leaf.node), file: path }))
     })
@@ -123,7 +141,7 @@ export const listSettings = (files: readonly string[] = SETTINGS_FILES, dir: str
 export const getSetting = (key: string, dir: string = locateOps()): Setting => {
     const { file, path } = parseKey(key)
     const filePath = pathOf(dir, file)
-    const node = documentOf(filePath, readFileSync(filePath, "utf8")).getIn(path, true)
+    const node = effective(dir, file).getIn(path, true)
     if (node === undefined || resolve(SETTINGS[file]?.(dir), path) === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", `${filePath} holds no setting ${key}`)
     return { key: keyOf(file, path), value: jsonOf(node), file: filePath }
 }
@@ -145,14 +163,39 @@ export const parseValue = (raw: string): unknown => {
 export const setSetting = (key: string, value: unknown, dir: string = locateOps()): Setting & { readonly previous: unknown } => {
     const { file, path } = parseKey(key)
     const filePath = pathOf(dir, file)
-    const text = readFileSync(filePath, "utf8")
+    const name = privateFiles.get(file)
+    const text = name && !existsSync(filePath) ? "{}\n" : readFileSync(filePath, "utf8")
     const doc = documentOf(filePath, text)
     if (doc.toString(PRINT) !== text) throw new Refusal("CONFIG_UNPRESERVED", `${filePath} does not reprint byte for byte, so a write would reformat it; edit it by hand`)
-    const previous = doc.getIn(path, true)
+    const current = name ? effective(dir, file) : doc
+    const previous = current.getIn(path, true)
+    if (name && previous === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", key + " is not in " + name)
+    // Lists replace defaults as a whole. Copy only that list when overriding one item.
+    const index = path.findIndex((part) => typeof part === "number")
+    if (name && index > 0 && !doc.hasIn(path.slice(0, index))) doc.setIn(path.slice(0, index), current.getIn(path.slice(0, index), true))
     const before = previous === undefined ? null : jsonOf(previous)
     if (previous === undefined && !isMap(doc.getIn(path.slice(0, -1), true))) throw new Refusal("CONFIG_KEY_UNKNOWN", `${filePath} holds no setting ${key}`)
+    if (name && isMap(doc.contents) && doc.contents.items.length === 0) doc.contents.flow = false
     doc.setIn(path, value)
     const next = doc.toString(PRINT)
+    if (name) {
+        const data = doc.toJS() as Record<string, unknown>
+        try {
+            const view = candidateConfig.run({ name, data }, () => SETTINGS[file]?.(join(dirname(dir), randomUUID())))
+            if (resolve(view, path) === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", key)
+        } catch (error) {
+            throw new Refusal("CONFIG_INVALID", key + " was refused: " + asRefusal(error).message)
+        }
+        mkdirSync(dirname(filePath), { recursive: true })
+    } else validatePolicy(dir, file, key, value, path, next)
+    const staged = filePath + "." + randomUUID() + ".tmp"
+    writeFileSync(staged, next, { flag: "wx" })
+    renameSync(staged, filePath)
+    return { key: keyOf(file, path), value, file: filePath, previous: before }
+}
+
+const validatePolicy = (dir: string, file: string, key: string, value: unknown, path: readonly Segment[], next: string): void => {
+    const filePath = pathOf(dir, file)
     const scratch = mkdtempSync(join(tmpdir(), "starci-config-"))
     try {
         cpSync(dir, scratch, { recursive: true })
@@ -167,8 +210,4 @@ export const setSetting = (key: string, value: unknown, dir: string = locateOps(
     } finally {
         rmSync(scratch, { recursive: true, force: true })
     }
-    const staged = `${filePath}.${String(process.pid)}.tmp`
-    writeFileSync(staged, next)
-    renameSync(staged, filePath)
-    return { key: keyOf(file, path), value, file: filePath, previous: before }
 }
