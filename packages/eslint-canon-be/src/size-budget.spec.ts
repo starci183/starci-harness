@@ -1,3 +1,4 @@
+import assert from "node:assert/strict"
 import test, { after } from "node:test"
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -27,6 +28,11 @@ const tester = canonRuleTester({
 })
 /** The budget is the manifest's (`ruleParams.be.fileLines`); the cases are sized against it. */
 const BUDGET = fixtureHfs().ruleParams.fileLines.soft
+
+test("be: the file line budget of the shipped manifest is 2000, held by the ratchet", () => {
+    assert.equal(BUDGET, 2000)
+    assert.equal(fixtureHfs().ruleParams.fileLines.hardGrowth, true)
+})
 
 test("be: a new file over the manifest budget is refused, in a product file and in a spec alike", () => {
     tester.run("file-size-growth", fileSizeGrowth, {

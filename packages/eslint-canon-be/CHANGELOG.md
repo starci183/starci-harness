@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.28.22 - 2026-12-20
+
+- `file-size-growth` (R20 `HFS_SIZE_GROWTH`) reads the 2000-line file budget of @starci/hfs 6.18.42 (was 500): `size-budget.spec.ts` asserts the shipped budget is 2000 under `hardGrowth`, and its born and grew cases are sized against it (a file of 2001 lines is born over budget). No rule, level or option changed.
+
 ## 3.28.21 - 2026-12-18
 
 - `imports-first` (R462, `HFS_IMPORTS_FIRST`) at error: every import of a module comes before its other statements (the directive prologue aside); compiled to CommonJS a statement above an import read its binding before it existed ("Cannot access 'clock_1' before initialization"). The fix moves the imports up and never moves another statement. The plugin entry imports its appended laws (A21, A06) at the top.

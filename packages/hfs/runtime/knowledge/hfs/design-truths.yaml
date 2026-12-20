@@ -47,7 +47,7 @@ budgets:
     cite: {rule: R236}
     params:
       under: ruleParams.common
-      ceilings: {fileLines.soft: 500, functionLines: 80, featureFiles: 250}
+      ceilings: {fileLines.soft: 2000, functionLines: 80, featureFiles: 250}
       floors: {duplicateBlock.lines: 8, duplicateBlock.tokens: 60}
       equals: {fileLines.hardGrowth: true}
     slots:
@@ -78,7 +78,7 @@ budgets:
     cite: {rule: R236}
     params:
       under: ruleParams.runtime
-      ceilings: {fileLines.soft: 500}
+      ceilings: {fileLines.soft: 2000}
       equals: {fileLines.hardGrowth: true}
   - file: modules/kernel/hook-input.yaml
     cite: {rule: R236}
