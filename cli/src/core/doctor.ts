@@ -1,12 +1,9 @@
 import { existsSync } from "node:fs"
 import { join } from "node:path"
-import { LOCAL_ROOT_ENV, ledgerCount, machinePath, runtimeRoot, stateBase } from "../harness/ledger.js"
-import { locateOrca } from "../harness/orca/client.js"
-import { loadPolicy, resolveProfile } from "../harness/policy.js"
-import { hostHas } from "../harness/router.js"
-import { loadRouting } from "../harness/routing.js"
+import { LOCAL_ROOT_ENV, ledgerCount, corePath, runtimeRoot, stateBase } from "./state/ledger.js"
+import { loadPolicy, resolveProfile } from "./config/policy.js"
 import { asRefusal, Refusal } from "../shared/errors.js"
-import { captureTool, probeTool, runNpm } from "../shared/exec.js"
+import { probeTool, runNpm } from "../shared/exec.js"
 import { captureGit } from "../shared/git.js"
 import { formatTable } from "../shared/output.js"
 import { EVERYONE, defineVerb } from "../shared/verb.js"
@@ -42,7 +39,6 @@ interface DoctorData {
     readonly tree: string
     readonly treeRoot: string | null
     readonly probes: readonly Probe[]
-    readonly orca: { readonly path: string; readonly source: string; readonly version: string | null } | null
     readonly harness: HarnessState
     readonly policy: PolicyView
     readonly work: WorkView | null
@@ -54,30 +50,6 @@ const NODE_MAJOR = 24
 const firstLine = (text: string | undefined): string | undefined => text?.split("\n")[0]?.trim()
 
 const lineCount = (text: string): number => text.split("\n").filter((line) => line.trim() !== "").length
-
-/** The host tools ops/routing.yaml probes (browser, docker ...) beyond the ones listed above; the router reads the same probes. */
-const hostToolProbes = (): Probe[] => {
-    try {
-        const routing = loadRouting()
-        return Object.keys(routing.hostProbes)
-            .filter((tool) => tool !== "git" && tool !== "node")
-            .map((tool): Probe => ({ name: tool, required: false, found: hostHas(routing, tool) ? "ok (routing probe)" : undefined }))
-    } catch {
-        return []
-    }
-}
-
-/** The orca binary this host would run and the version it reports; null when there is none (orca is optional). */
-const orcaOf = async (cwd: string): Promise<DoctorData["orca"]> => {
-    try {
-        const binary = await locateOrca(cwd)
-        const run = await captureTool(binary.path, ["--version"], cwd, { timeoutMs: 15_000 }).catch(() => undefined)
-        const version = run?.exitCode === 0 ? (firstLine(run.stdout) ?? null) : null
-        return { path: binary.path, source: binary.source, version }
-    } catch {
-        return null
-    }
-}
 
 const policyOf = (repository: string | undefined, treeRoot: string | undefined): PolicyView => {
     try {
@@ -123,27 +95,24 @@ const workLine = (work: WorkView | null): string => {
 }
 
 /**
- * `starci doctor`: the host tools a verb may need (Orca with its version, optional), the StarCi tree of the folder and its
- * policy profile, where the harness keeps its state (runtime root, state base, how many ledgers machine.sqlite lists), and
+ * `starci doctor`: the host tools a verb may need, the StarCi tree of the folder and its
+ * policy profile, where the harness keeps its state (runtime root, state base, how many ledgers core.sqlite lists), and
  * whether the repository's `.starciwork` is committed Work, warning about an old-layout runtime.sqlite left inside it.
  */
 export const doctorVerb = defineVerb({
     path: ["doctor"],
-    summary: "check Node, git, npm, gh and Orca on this host; report the tree, its policy profile, the harness state base and ledgers, and the repository's .starciwork",
+    summary: "check Node, git, npm, and gh on this host; report the tree, its policy profile, the harness state base and ledgers, and the repository's .starciwork",
     effect: "read",
     roles: EVERYONE,
     schema: "starci/doctor",
     flags: {},
     run: async (context) => {
         const nodeMajor = Number(process.versions.node.split(".")[0])
-        const orca = await orcaOf(context.cwd)
         const probes: Probe[] = [
             { name: "node", required: true, found: nodeMajor >= NODE_MAJOR ? process.versions.node : undefined },
             { name: "git", required: true, found: firstLine(await probeTool("git", ["--version"], context.cwd)) },
             { name: "npm", required: true, found: firstLine(await runNpm(["--version"], context.cwd).then((output) => output.stdout, () => undefined)) },
             { name: "gh", required: false, found: firstLine(await probeTool("gh", ["--version"], context.cwd)) },
-            { name: "orca", required: false, found: orca === null ? undefined : `${orca.version ?? "version unknown"} (${orca.path}, ${orca.source})` },
-            ...hostToolProbes(),
         ]
         const missing = probes.filter((probe) => probe.required && probe.found === undefined)
         if (missing.length > 0) {
@@ -155,13 +124,13 @@ export const doctorVerb = defineVerb({
             runtimeRoot: runtimeRoot(),
             stateBase: stateBase(),
             stateBaseFrom: local === undefined || local === "" ? "runtime root" : "STARCI_LOCAL_ROOT",
-            machine: machinePath(),
+            machine: corePath(),
             ledgers: ledgerCount() ?? null,
         }
         const work = await workOf(context.cwd)
         const policy = policyOf(work?.repository, context.treeRoot)
         const warnings = warningsOf(work)
-        const data: DoctorData = { tree: context.tree, treeRoot: context.treeRoot ?? null, probes, orca, harness, policy, work, warnings }
+        const data: DoctorData = { tree: context.tree, treeRoot: context.treeRoot ?? null, probes, harness, policy, work, warnings }
         const table = formatTable(probes.map((probe) => [probe.name, probe.found ?? (probe.required ? "MISSING" : "absent"), probe.required ? "required" : "optional"]))
         const treeNote = context.treeRoot === undefined ? "" : ` (${context.treeRoot})`
         const ledgerNote = harness.ledgers === null ? `none yet (no ${harness.machine})` : `${String(harness.ledgers)} in ${harness.machine}`

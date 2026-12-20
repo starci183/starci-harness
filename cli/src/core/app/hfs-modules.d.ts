@@ -38,7 +38,7 @@ declare module "@starci/hfs/form-bounds" {
     export function openApiBoundsSource(contracts: Readonly<Record<string, unknown>>): string
 }
 
-// The custody readers `starci app secret materialize` uses, with which a live suite's verify reads its declared keys (harness/custody.ts).
+// The custody readers `starci app secret materialize` uses, with which a live suite's verify reads its declared keys (core/testing/custody.ts).
 declare module "@starci/hfs/runtime/scripts/hfs/secret-store.mjs" {
     /** The sealed member files (`<slug>.enc.yaml`) of an environment's secrets folder, sorted; none when the folder is absent. */
     export function sealedFiles(directory: string): string[]

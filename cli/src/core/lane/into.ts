@@ -1,7 +1,7 @@
 import { resolve } from "node:path"
 import { mainCheckout, repositoryRoot } from "../../shared/git.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
-import { landIntoForRepo } from "../../harness/machines.js"
+import { landIntoForRepo } from "../services/machines.js"
 
 /**
  * `starci lane into`: the branch the lanes of the repository land into, alone on its line (`dev`, or the integration branch `landInto` of the local

@@ -34,19 +34,21 @@ export interface RunOptions {
     readonly timeoutMs?: number
     /** Scope of indexed inputs when a command runs from a monorepo root. */
     readonly workloadDir?: string
-    /** How many source files the command judges: the heavy-command budget of a kind that scales with its work (harness/heavy.ts `heavyTimeoutMinutes`) grows with it. */
+    /** How many source files the command judges: the heavy-command budget of a kind that scales with its work (core/resources/heavy.ts `heavyTimeoutMinutes`) grows with it. */
     readonly files?: number
-    /** The most workers a test run may take (what the caller can use); the heavy governor's room may give fewer (harness/heavy.ts `testRunSizing`). */
+    /** The most workers a test run may take (what the caller can use); the heavy governor's room may give fewer (core/resources/heavy.ts `testRunSizing`). */
     readonly workers?: number
     /** Peak RSS in MiB after a governed process returns. */
     readonly onPeakMb?: (mb: number) => void
     readonly env?: Readonly<Record<string, string>>
     /** The whole environment instead of this process's: a host service must not inherit the agent session that started it. */
     readonly baseEnv?: NodeJS.ProcessEnv
-    /** The OS priority the child runs at once started (os.constants.priority; harness/heavy.ts lowers its heavy commands). */
+    /** The OS priority the child runs at once started (os.constants.priority; core/resources/heavy.ts lowers its heavy commands). */
     readonly priority?: number
     /** Told the child's pid once it started (the heavy-command semaphore records it). */
     readonly onSpawn?: (pid: number) => void
+    /** Shut down a single owned helper (no descendants) on cancellation. */
+    readonly helperSignal?: AbortSignal
     /** Written to the child's stdin, which is then closed; without it the child's stdin is ignored. */
     readonly input?: string
     /** Told every chunk of output as it arrives, beside the capture (a streaming caller splits and shows it live). */
@@ -55,34 +57,8 @@ export interface RunOptions {
     readonly onData?: (chunk: Buffer, stream: "stdout" | "stderr") => void
 }
 
-/** One process this CLI started: its pid, the folder it was started in, and its argv. */
-export interface Spawned {
-    readonly pid: number
-    readonly cwd: string
-    readonly tool: string
-    readonly args: readonly string[]
-}
-
-let spawnObserver: ((spawned: Spawned) => void) | undefined
-
-/**
- * Sets the one observer told of every process this module starts (a run, a detached program, a served one), so the harness can
- * record what it started in a worktree it later removes (harness/reap.ts). An observer that throws never fails the run.
- */
-export const observeSpawns = (observer: ((spawned: Spawned) => void) | undefined): void => {
-    spawnObserver = observer
-}
-
-const told = (pid: number | undefined, cwd: string, tool: string, args: readonly string[]): void => {
-    if (pid === undefined || spawnObserver === undefined) return
-    try {
-        spawnObserver({ pid, cwd, tool, args })
-    } catch {
-        // Recording what was started is bookkeeping; the run goes on without it.
-    }
-}
-
 interface Finished extends ToolRun {
+    readonly signal?: NodeJS.Signals | null
     /** Why the process never started (ENOENT, EINVAL, EACCES ...), or undefined when it ran. */
     readonly notStarted: string | undefined
     readonly incomplete?: "overflow" | "signal" | "pipes" | "error"
@@ -225,23 +201,26 @@ const execute = (tool: string, args: readonly string[], cwd: string, options: Ru
         if (child.pid !== undefined) {
             if (options.priority !== undefined) lowerPriority(child.pid, options.priority)
             options.onSpawn?.(child.pid)
-            told(child.pid, cwd, tool, args)
         }
         child.stdout.on("data", (chunk: Buffer) => { if (!options.streamOnly) stdout.push(chunk); options.onData?.(chunk, "stdout") })
         child.stderr.on("data", (chunk: Buffer) => { stderr.push(chunk); options.onData?.(chunk, "stderr") })
         // A child that exits before reading its input closes the pipe: the write error is its own early exit, never this run's.
         child.stdin?.on("error", () => undefined)
         child.stdin?.end(options.input)
+        const cancelHelper = (): void => {
+            if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL")
+        }
         let done = false
         const finish = (code: number | null, signal: NodeJS.Signals | null = null): void => {
             if (done) return
             done = true
+            options.helperSignal?.removeEventListener("abort", cancelHelper)
             if (timer !== undefined) clearTimeout(timer)
             const errors = stderr.text()
             const separator = errors === "" ? "" : "\n"
             const note = timeoutNote(timedOut, options.timeoutMs, separator)
             if (signal !== null && !timedOut && incomplete === undefined) incomplete = "signal"
-            settle({ exitCode: timedOut ? EXIT_TIMEOUT : (code ?? 1), stdout: stdout.text(), stderr: `${errors}${note}`, notStarted, timedOut, ...(incomplete === undefined ? {} : { incomplete }) })
+            settle({ exitCode: timedOut ? EXIT_TIMEOUT : (code ?? 1), stdout: stdout.text(), stderr: `${errors}${note}`, notStarted, timedOut, ...(incomplete === undefined ? {} : { incomplete, signal }) })
         }
         child.on("error", (error: Error) => {
             stderr.push(Buffer.from(error.message))
@@ -253,6 +232,8 @@ const execute = (tool: string, args: readonly string[], cwd: string, options: Ru
             }
         })
         child.on("close", finish)
+        if (options.helperSignal?.aborted) cancelHelper()
+        else options.helperSignal?.addEventListener("abort", cancelHelper, { once: true })
         // `close` waits for the output pipes too, which a grandchild that outlives the process (a detached daemon a postinstall
         // or a build started) can hold open forever: once the process itself exited, the run ends at most PIPE_GRACE_MS later.
         child.on("exit", (code: number | null) => {
@@ -309,7 +290,15 @@ export const runTool = async (tool: string, args: readonly string[], cwd: string
 export const captureTool = async (tool: string, args: readonly string[], cwd: string, options: RunOptions = {}): Promise<ToolRun> => {
     const run = await execute(tool, args, cwd, options)
     if (run.notStarted !== undefined) throw new ToolNotStarted(tool, run.notStarted)
-    if (options.captureBytes !== undefined && run.incomplete !== undefined) throw new Refusal("CLI_TOOL_INCOMPLETE", `child capture did not complete (${run.incomplete})`)
+    if (options.captureBytes !== undefined && run.incomplete !== undefined) {
+        const refusal = new Refusal("CLI_TOOL_INCOMPLETE", `child capture did not complete (${run.incomplete})`)
+        // Unix reports a fatal V8 abort as a signal. Preserve its diagnostic for the linter without accepting partial output.
+        if (run.incomplete === "signal" && run.signal === "SIGABRT") {
+            const diagnostic = /^FATAL ERROR: [^\r\n]{1,256}$/mu.exec(run.stderr)?.[0]
+            if (diagnostic !== undefined) Object.defineProperty(refusal, "abortDiagnostic", { value: diagnostic })
+        }
+        throw refusal
+    }
     return { exitCode: run.exitCode, stdout: run.stdout, stderr: run.stderr, timedOut: run.timedOut }
 }
 
@@ -389,7 +378,6 @@ export const startDetached = (argv: readonly string[], cwd: string, env: NodeJS.
             refuse(new ToolNotStarted(tool, typeof code === "string" ? code : error.message))
         })
         child.once("spawn", () => {
-            told(child.pid, cwd, tool, args)
             child.unref()
             settle(child.pid ?? 0)
         })

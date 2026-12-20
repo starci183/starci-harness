@@ -1,10 +1,8 @@
 #!/usr/bin/env node
-import { withCoordinator, type CoordinatorKind } from "./harness/heavy.js"
+import { withCoordinator, type CoordinatorKind } from "./core/resources/heavy.js"
 import { resolve } from "node:path"
 import { Command, CommanderError } from "commander"
-import { recordSpawn } from "./harness/reap.js"
 import { verbsFor } from "./registry.js"
-import { observeSpawns } from "./shared/exec.js"
 import { asRefusal, EXIT_USAGE, UsageError } from "./shared/errors.js"
 import { printRefusal, printResult } from "./shared/output.js"
 import type { OutputMode } from "./shared/output.js"
@@ -26,9 +24,9 @@ const profileOf = (verb: AnyVerb): CoordinatorKind | undefined => {
     if (["lane gate", "release gate", "app push", "check"].includes(key)) return "gate"
     if (["hotfix land", "dev promote"].includes(key)) return "land"
     if (verb.path[0] === "check" || ["app check", "app emit", "deps check", "dna check", "contract check"].includes(key)) return "check"
-    if (["test", "release", "deps", "pkg"].includes(verb.path[0]) || ["task verify", "task send", "workflow start", "workflow step", "workflow wave", "gallery shoot", "app look", "app sync", "app coverage", "app audit", "uat run", "app stack", "app release", "app auto-release", "audit run", "slot run"].includes(key)) return "task"
-    if (verb.effect === "read" || ["host", "os", "slot", "config", "supervisor", "kernel", "seat", "provider", "ticket", "route", "budget", "vps", "connect"].includes(verb.path[0])) return undefined
-    if (["task cancel", "workflow stop", "workflow pause", "lane remove", "lane prune-installs", "lane ci-watch"].includes(key)) return undefined
+    if (["test", "release", "deps", "pkg"].includes(verb.path[0]) || ["gallery shoot", "app look", "app sync", "app coverage", "app audit", "uat run", "app stack", "app release", "app auto-release", "audit run", "slot run"].includes(key)) return "task"
+    if (key === "contexts search" || verb.effect === "read" || ["host", "os", "slot", "config", "vps", "connect"].includes(verb.path[0])) return undefined
+    if (["lane remove", "lane prune-installs", "lane ci-watch"].includes(key)) return undefined
     return "task"
 }
 
@@ -43,7 +41,7 @@ const ownsCwd = (verb: AnyVerb): boolean => verb.flags.cwd !== undefined
 const run = async (verb: AnyVerb, options: GlobalOptions, verbs: readonly AnyVerb[], values: (context: VerbContext) => RawFlagValues): Promise<void> => {
     const mode = modeOf(options)
     try {
-        // Only the verb the caller typed is checked; what it runs inside (a step's task verify) is part of that verb.
+        // Only the verb the caller typed is checked; what it runs inside is part of that verb.
         assertRole(verb)
         const cwd = resolve(ownsCwd(verb) ? process.cwd() : (options.cwd ?? process.cwd()))
         const location = locateTree(cwd)
@@ -214,7 +212,5 @@ const lastResort = (error: unknown): void => {
 }
 process.on("uncaughtException", lastResort)
 process.on("unhandledRejection", lastResort)
-// Every process the CLI starts inside an Op worktree is recorded, so the worktree's removal ends it (harness/reap.ts).
-observeSpawns(recordSpawn)
 
 await main()

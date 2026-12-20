@@ -2,12 +2,12 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
 import { z } from "zod"
 import { parse, parseDocument } from "yaml"
-import { chatsOf } from "../../harness/telegram-bridge.js"
-import { botWithToken, getUpdates, loadTelegram } from "../../harness/telegram.js"
-import type { TelegramConfig } from "../../harness/telegram.js"
-import { hostAgeIdentity } from "../../harness/secret-env.js"
-import { promptHidden } from "../../harness/vps/local.js"
-import { ALERT_BOT_KEYS, fieldAt, ownerUsernameOf, projectOf, sealedKeyNames } from "../../harness/vps/alerts.js"
+import { chatsOf } from "../integration/telegram-bridge.js"
+import { botWithToken, getUpdates, loadTelegram } from "../integration/telegram.js"
+import type { TelegramConfig } from "../integration/telegram.js"
+import { hostAgeIdentity } from "../config/secret-env.js"
+import { promptHidden } from "../infra/local.js"
+import { ALERT_BOT_KEYS, fieldAt, ownerUsernameOf, projectOf, sealedKeyNames } from "../infra/alerts.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { declaredUnits, resolveUnit } from "../../shared/stack-units.js"
 import { defineVerb } from "../../shared/verb.js"
@@ -222,7 +222,7 @@ export const appAlertsVerb = defineVerb({
     path: ["app", "alerts"],
     summary: "`alerts setup --env <env> --owner @username`: declare the environment's own alert bot (monitoring.alerts.telegram: member and the owner's plain Telegram username), seal its token at a masked prompt when the member lacks it, and name the bot to Start: the server's monitor bot learns the owner's chat from that message; `alerts discover-chat --env <env>` (legacy) seals ALERTS_TELEGRAM_CHAT_ID instead; never the harness bot",
     effect: "local-write",
-    roles: ["owner", "supervisor"],
+    roles: ["owner"],
     schema: "starci/app-alerts",
     flags: {
         action: { kind: "string", summary: "setup, or discover-chat (legacy)", required: true, positional: true },

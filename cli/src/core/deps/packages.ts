@@ -2,14 +2,14 @@ import { createHash } from "node:crypto"
 import { existsSync, lstatSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join, posix, resolve } from "node:path"
 import { z } from "zod"
-import { installSatisfies } from "../../harness/install-cache.js"
-import { inOrder } from "../../harness/sequential.js"
+import { installSatisfies } from "../dependencies/install-cache.js"
+import { inOrder } from "../../shared/sequential.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
 import type { RunOptions, ToolRun } from "../../shared/exec.js"
 import { redactSecrets } from "../../shared/secrets.js"
-import { withHeavySlot } from "../../harness/heavy.js"
-import { installHazard } from "../../harness/install-guard.js"
+import { withHeavySlot } from "../resources/heavy.js"
+import { installHazard } from "../dependencies/install-guard.js"
 import { git, nulPaths } from "../../shared/git.js"
 import { SPEC_FILE } from "../../shared/spec-file.js"
 import { cliPackageName } from "../version.js"
@@ -156,7 +156,7 @@ export const installStale = (folder: string): boolean => {
 
 /**
  * Installs receive process options only after proving node_modules is private, including after the governor's wait: neither a link
- * (DEPS_INSTALL_LINKED) nor a real folder another worktree links to (DEPS_INSTALL_SHARED), the install guard's two hazards (harness/install-guard.ts).
+ * (DEPS_INSTALL_LINKED) nor a real folder another worktree links to (DEPS_INSTALL_SHARED), the install guard's two hazards (core/dependencies/install-guard.ts).
  */
 const unlinkedInstallOptions = (folder: string, options: RunOptions = {}): RunOptions => {
     const modules = join(folder, "node_modules")
@@ -379,7 +379,7 @@ const readIfThere = (file: string): string | undefined => {
 
 /**
  * The refusal text of a failed npm run. Its first line says how it ended and why, since a status or a runner log keeps only that line: the exit code, a kill
- * past its time budget (heavy.timeoutMinutes of ops/liveness.yaml), the first line of its output that names a cause, or that it printed nothing (killed from
+ * past its time budget (heavy.timeoutMinutes of .config/liveness.yaml), the first line of its output that names a cause, or that it printed nothing (killed from
  * outside, out of memory). Then the tail of its output and of npm's debug log when its output names one. Every value a secret rule recognises is redacted.
  */
 export const npmFailure = (label: string, root: string, run: Pick<ToolRun, "exitCode" | "stdout" | "stderr" | "timedOut">, read: (file: string) => string | undefined = readIfThere): string => {
@@ -387,7 +387,7 @@ export const npmFailure = (label: string, root: string, run: Pick<ToolRun, "exit
     const shown = tail(run.stdout, run.stderr).trim()
     const cause = output.split(/\r?\n/u).map((line) => line.trim()).find((line) => NPM_CAUSE.test(line))
     const why = run.timedOut
-        ? "killed past its time budget (heavy.timeoutMinutes of ops/liveness.yaml), its process tree ended"
+        ? "killed past its time budget (heavy.timeoutMinutes of .config/liveness.yaml), its process tree ended"
         : (cause ?? (shown === "" ? "npm printed nothing (ended from outside, or out of memory)" : (shown.split("\n").at(-1) ?? "")))
     const log = npmLogTail(output, read)
     const lines = [`${label} in ${root} exited ${String(run.exitCode)}: ${why.slice(0, 300)}`, ...(shown === "" ? [] : [shown]), ...(log === undefined ? [] : [`npm's log ${log.file}:`, ...log.lines])]

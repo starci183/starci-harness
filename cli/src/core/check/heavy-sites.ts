@@ -1,6 +1,6 @@
 import { globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { runtimeRoot } from "../../harness/ledger.js"
+import { runtimeRoot } from "../state/ledger.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 
 /** A call that spawns a process through the CLI's runner (shared/exec.ts). */
@@ -16,7 +16,7 @@ const LIGHT_NPM = /\b(?:captureNpm|runNpm)\(\s*\[\s*"(?:view|pack|publish|unpubl
 const HEAVY_TOOL = /\b(?:tsc|eslint|jest|vitest|playwright|next|webpack)\b|(?:"docker"|dockerBin\(\)),\s*(?:\["(?:build|run)"|args\b)/
 
 /** The files that define the runner and the governor themselves. */
-const OWNERS = new Set(["shared/exec.ts", "harness/heavy.ts"])
+const OWNERS = new Set(["shared/exec.ts", "core/resources/heavy.ts"])
 
 /** One spawn site that runs a heavy command outside the governor. */
 interface Bypass {
@@ -43,7 +43,7 @@ export const heavyBypasses = (source: string): Bypass[] =>
                 }),
         )
 
-/** `starci check heavy-sites`: every heavy command the CLI spawns goes through the host governor (harness/heavy.ts); red names each bypass. */
+/** `starci check heavy-sites`: every heavy command the CLI spawns goes through the host governor (core/resources/heavy.ts); red names each bypass. */
 export const checkHeavySitesVerb = defineVerb({
     path: ["check", "heavy-sites"],
     summary: "audit the CLI's source: every spawn of a heavy command (an npm install or build, a command check, tsc, eslint, a test runner, a container) goes through the host heavy-command governor; red names each site that bypasses it",

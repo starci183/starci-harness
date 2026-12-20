@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, statSync } from "node:fs"
 import { basename, dirname, isAbsolute, relative, resolve } from "node:path"
-import { appUnserved, containerName, dockerServer, fileSha256, fileStamps, loadUat, pagesOf, prepareImage, RECEIPT_FILE, receiptFiles, receiptPath, RESERVED_ENV_PREFIX, runContainer, tailOf, UAT_APP_UNSERVED, withoutPages, writeReceipt } from "../../harness/uat.js"
-import type { Prepared, UatReceipt } from "../../harness/uat.js"
+import { appUnserved, containerName, dockerServer, fileSha256, fileStamps, loadUat, pagesOf, prepareImage, RECEIPT_FILE, receiptFiles, receiptPath, RESERVED_ENV_PREFIX, runContainer, tailOf, UAT_APP_UNSERVED, withoutPages, writeReceipt } from "../testing/uat.js"
+import type { Prepared, UatReceipt } from "../testing/uat.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"
@@ -165,7 +165,7 @@ export const uatRunVerb = defineVerb({
     path: ["uat", "run"],
     summary: "run a Playwright ESM script in the pinned Playwright image (ops/uat.yaml), after giving the checkout what a wave gives the checkout it judges, its install and the workspace dependencies its app imports (UAT_APP_SETUP_FAILED when one cannot be given): host ports forwarded on 127.0.0.1, named variables and -- arguments handed to it, its evidence folder at /evidence; exit 0 is green. The harness keeps a receipt of the run (script digest, image, container, exit, times, every evidence file by digest in its store), the only source a uat-flow check reads observations from, and the pages the walk opened; a walk whose every page answered 5xx refuses UAT_APP_UNSERVED, an environment failure",
     effect: "host",
-    roles: ["op", "worker", "agent", "kernel", "supervisor", "owner"],
+    roles: ["worker", "agent", "owner"],
     schema: "starci/uat-run",
     flags: {
         script: { kind: "string", summary: "the script (.mjs): `import { chromium } from \"playwright\"`, work at top level, relative paths land in /evidence", required: true, positional: true },

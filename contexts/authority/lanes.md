@@ -1,6 +1,6 @@
 # Lanes
 
-A lane is one session (a chat agent or an Orca seat) working one branch `lane/<lane>` in its own worktree of an app, cut from the
+A lane is one session working one branch `lane/<lane>` in its own worktree of an app, cut from the
 app's integration branch (`dev`, [project/branches.md](../project/branches.md) PROJECT-BRANCH-1, or the branch its lanes land into, PROJECT-BRANCH-4). Many lanes share one host and one
 lanes folder. A lane brief is this file plus the task: read it, then call the verbs below. A lane never writes its own lock,
 slot or landing script; every step that coordinates with other lanes is a verb.
@@ -37,7 +37,7 @@ Lane slots coordinate installs (`npm`), checks and pushes (`gate`), shots and lo
 and its checkout (`stack`). Each kind in `.config/slots.yaml` has a count. Some allow a burst when enough RAM is free.
 The host's `host.diskFloorMb` and `host.diskWarnMb` in `.config/settings.yaml` override the corresponding resource thresholds.
 A heavy command waits below the disk floor. Early in each `lane gate`, a low disk warning lists removable landed worktrees
-and their removal commands. The warning itself deletes nothing (`cli/src/harness/disk-warning.ts`).
+and their removal commands. The warning itself deletes nothing (`cli/src/core/resources/disk-warning.ts`).
 
 | verb | does |
 |---|---|
@@ -110,7 +110,7 @@ One verb gates and lands (PROJECT-BRANCH-2):
    `LANE_GATE_CONFLICT` with its files: resolve, commit, run it again. With `--push`, right after the merge and before any install or check, the verb reads
    the remote `lane/<lane>`: when it exists and is not an ancestor of `HEAD`, git would reject the push as non-fast-forward (it does so before the hook runs, so the
    hook receives no refs), and the verb refuses `LANE_PUSH_NOT_FAST_FORWARD` with nothing checked or pushed. The fix keeps the tree: `git merge -s ours origin/lane/<lane>`
-   (commit if git asks) and run the gate again, or continue under a new lane name; a force-push is never the fix (`cli/src/harness/lane-fast-forward.ts`, also run by `app push`).
+   (commit if git asks) and run the gate again, or continue under a new lane name; a force-push is never the fix (`cli/src/core/landing/lane-fast-forward.ts`, also run by `app push`).
 2. Green and pushed, `--land` lands the lane at once as ONE squashed commit on `dev`, under the repository's dev lock, the check cache records
    the gate wrote committed with the lane first, re-checked only when dev moved since the gate, never forced: the rule, its refusals (`LANE_LAND_CONFLICT`, `LANE_LAND_RED`, `LANE_LAND_PUSH`) and its enforcer are
    [project/branches.md](../project/branches.md) PROJECT-BRANCH-2, stated there once.
@@ -120,7 +120,7 @@ One verb gates and lands (PROJECT-BRANCH-2):
    marked for its debounced sync (`starci dev sync-runner`, [project/cicd.md](../project/cicd.md) "The debounced dev sync"). A lane never runs
    the sync of the shared checkout itself.
 4. The landing starts the watch of the pushed sha's GitHub CI, detached so nothing waits for it (`starci lane ci-watch <sha>`,
-   cli/src/harness/dev-ci-watch.ts). The watcher reads the push runs of the sha
+   cli/src/core/integration/dev-ci-watch.ts). The watcher reads the push runs of the sha
    (`gh run list --commit`) until they settle or `ciWatch.minutes` (45) of `.config/settings.yaml` passes, and writes the verdict (`green`, `red`,
    `superseded` when a newer push cancelled the run, `pending` past the limit, `none`, `unreadable`) into `<lanes>/_land-status/_dev-ci/<sha>.json`
    and the `ci` of each landed lane's status. A red verdict is printed loudly in its log (`_dev-ci/<sha>.log`) and sent to the coordinator
@@ -128,7 +128,7 @@ One verb gates and lands (PROJECT-BRANCH-2):
    (`starci app auto-release`, [project/branches.md](../project/branches.md) PROJECT-BRANCH-1 item 6), whose outcome the same log says. It never reverts or
    blocks dev: a red dev is fixed by a lane. The watcher stands in the repository's main checkout (its working folder, for `gh`) but runs the machine's CLI copy, `<lanes>/_cli-current/cli/dist/main.js`, never the install of the main checkout or of the lane's worktree: a process running from `node_modules/starci-harness` holds that folder for up to 45 minutes and a dev sync's swap of node_modules would refuse DEV_SYNC_SWAP (EPERM). A host with no `_cli-current` yet falls back to the caller's script and the start line says so.
 5. Last, once dev is pushed, the lane's worktree is removed to save disk, the branch kept, local and remote
-   (`cli/src/harness/land-cleanup.ts`): the same removal as `starci lane remove` (its removal lock, links unlinked as links, a lstat-checked
+   (`cli/src/core/landing/land-cleanup.ts`): the same removal as `starci lane remove` (its removal lock, links unlinked as links, a lstat-checked
    delete) behind the install janitor's in-use guard, and only when the push succeeded. The command runs inside the worktree, and Windows cannot
    delete a folder a live process stands in, so it first leaves for the main checkout (`process.chdir`) and removes in-process. The guard keeps
    the worktree when a removal lock, a slot of the lane or a git operation holds it, a process works inside it, it holds uncommitted work or its
@@ -162,13 +162,13 @@ never runs the promote. The rule, its refusals and its enforcers are [project/br
 **A harness lane** (a worktree of the harness repository itself, [project/branches.md](../project/branches.md) PROJECT-BRANCH-3) runs the same verb.
 `lane gate` picks the harness profile there (or `--profile harness`): it merges `origin/dev`, installs nothing at the root, runs under the
 gate slot the harness FAST gate `starci check --level dev` (the install, build and typecheck of the packages the lane changed and of their
-dependents, the CLI and the desktop app when affected, the publish checks, and the `npm test` of each of those packages that declares one, as CI's
+dependents, the CLI when affected, the publish checks, and the `npm test` of each of those packages that declares one, as CI's
 `package (...)` jobs run it; the typechecks of those folders run together, each `tsc` on its own heavy slot, and each package test takes a heavy `test` slot; the CLI's
 own suite runs only in the train's full gate: [project/branches.md](../project/branches.md) PROJECT-BRANCH-3 item 2). A red package test refuses the gate with
 `HARNESS_GATE_TEST`, the failing test names and the run's last lines, before anything is pushed; with `--push`
 pushes `lane/<lane>` with git once it is green (first committing the harness check cache records the gate wrote, [harness/check-cache.md](../harness/check-cache.md), so a re-gate or another lane reuses them), and with `--land` lands it on the harness's `dev` with `git push`. Before that gate the lane's own tree is brought up to the generator: `lane gate` regenerates the
 generated contexts files (`contexts/project/index.md`, anatomy.md's block and slices, every `*-sections.md`: what `starci contexts anatomy --execute` writes, and
-what the train's full gate compares) and commits those that changed with the lane (cli/src/harness/lane-generated.ts), so a lane that edits a page never lands a
+what the train's full gate compares) and commits those that changed with the lane (cli/src/core/landing/lane-generated.ts), so a lane that edits a page never lands a
 stale size line. `contexts anatomy --execute` writes into the harness of `--cwd` (else of the working folder), never into the checkout the CLI was built in.
 
 **The install of a fresh lane is shared.** When the lane's lockfiles and manifests equal those of a reference install, its `node_modules` is made
@@ -195,7 +195,7 @@ The owner's rule, in his words:
 > "hotfix là sửa xong chạy lại luôn, không gate gì hết"
 
 A hotfix is a small fix the **coordinator** makes directly in the app's dev checkout from the chat, with no lane and no worktree, landed on dev and restarted at
-once. It is coordinator-only (`owner`, `coordinator`): a subagent, a worker or an Orca seat never runs `starci hotfix`; it works in a lane.
+once. It is coordinator-only (`owner`, `coordinator`): a subagent never runs `starci hotfix`; it works in a lane.
 
 | | a hotfix | a lane |
 |---|---|---|

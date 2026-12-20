@@ -1,4 +1,4 @@
-# The apps whose installs push their own metrics and logs to the shared monitor, read by cli/src/harness/vps/monitor-ingest.ts when the
+# The apps whose installs push their own metrics and logs to the shared monitor, read by cli/src/core/infra/monitor-ingest.ts when the
 # monitoring stack runs the `ingest` gateway (components.yaml ingest, ingest-metrics, ingest-logs; contexts/project/monitoring.md
 # "Ingest from customer installs"). One entry per app is its whole registration: an install of the app pushes with a Bearer token, the
 # gateway asks the app's `verify` URL whether the token is good (200 plus the instance id in `header`, else 401 or 403), and every series

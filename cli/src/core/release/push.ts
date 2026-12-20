@@ -1,4 +1,4 @@
-import { loadPolicy, refusalRules } from "../../harness/policy.js"
+import { loadPolicy, refusalRules } from "../config/policy.js"
 import { judgePush } from "../deps/push-gate.js"
 import { assertMayPushBranch } from "../pkg/edit.js"
 import { exceptSecrets } from "../check/secrets-scan.js"

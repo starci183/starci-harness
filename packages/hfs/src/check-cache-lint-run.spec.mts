@@ -7,6 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import type { TestContext } from 'node:test';
+import { MEMORY_PLAN_ENV } from '../runtime/scripts/api/node/memory-plan.mjs';
 import { createFakeSession } from '../cache/fake-session.mjs';
 import type { CacheRecord } from '../cache/types.mjs';
 import { cachedLinters, ESLINT_FILES_PER_HEAP_MB, ESLINT_HEAP_ENV, runLinter, type LinterRunner } from '../lint/run.mjs';
@@ -179,9 +180,7 @@ test('a tool error stores nothing', async (context) => {
 
 test('an eslint child killed during a diff stores no record and the failure is surfaced', async (context) => {
   const app = fixture(context);
-  installedPackage(app.root, 'eslint', '');
-  fs.writeFileSync(path.join(app.root, 'node_modules', 'eslint', 'package.json'), JSON.stringify({ name: 'eslint', version: '0.0.0', bin: { eslint: 'index.mjs' } }));
-  const calls: Call[] = [];
+  installEslint(app);  const calls: Call[] = [];
   const first = await lint(app, undefined, {}, calls);
   fs.writeFileSync(path.join(app.root, 'be/src/backend.ts'), 'export const value = 2;' + String.fromCharCode(10));
   const session = createFakeSession({ files: treeOf(app.root), records: recordsOf(first.session) });
@@ -283,4 +282,90 @@ test('a short room runs a side in more turns of the same small children, never i
   assert.equal(most, 1, 'a room for one runs them one after the other');
   assert.deepEqual(answer.eslint.errors, []);
   assert.equal(answer.eslint.engine.sides['fe']?.files, 2, 'every file is judged');
+});
+
+function installEslint(app: Fixture): void {
+  installedPackage(app.root, 'eslint', '');
+  fs.writeFileSync(path.join(app.root, 'node_modules', 'eslint', 'package.json'), JSON.stringify({ name: 'eslint', version: '0.0.0', bin: { eslint: 'index.mjs' } }));
+}
+
+const fatal = 'FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory';
+
+test('a fatal V8 abort bisects only the failed list, preserves journal separation and asks the first leaf for the graph', async (context) => {
+  const app = fixture(context);
+  installEslint(app);
+  fs.writeFileSync(path.join(app.root, 'fe/src/a.ts'), 'export const a = 0;');
+  const session = createFakeSession({ files: treeOf(app.root), mode: 'full' });
+  session.journal = (_folder, _kind, _context, part = 0) => ({ file: `journal-${String(part)}`, open() {}, append() {} });
+  const requests: (readonly string[] | undefined)[] = [];
+  const journals: (string | undefined)[] = [];
+  const graph: boolean[] = [];
+  const good = linter([]);
+  const run: LinterRunner = async (spec) => {
+    requests.push(spec.list);
+    journals.push(spec.stream?.file);
+    graph.push(spec.graph !== undefined);
+    if (requests.length === 1) return runLinter(spec, async () => ({ status: 134, signal: null, stdout: '[]', stderr: fatal }));
+    if ((spec.list?.length ?? 0) > 1) return runLinter(spec, async () => {
+      throw Object.assign(new Error('incomplete'), { code: 'CLI_TOOL_INCOMPLETE', abortDiagnostic: fatal });
+    });
+    return good(spec);
+  };
+  const answer = await cachedLinters({ repoRoot: app.root, app: readRepoDeclaration(loadSlotManifest(), app.root), side: 'fe', run, session });
+  assert.deepEqual(answer.eslint.errors, []);
+  assert.equal(answer.eslint.engine.sides['fe']?.files, 3);
+  const a = 'src/a.ts', b = 'src/family.tsx', c = 'src/universal.ts';
+  assert.deepEqual(requests, [[a, b, c], [a], [b, c], [b], [c]]);
+  assert.deepEqual(journals, ['journal-0', 'journal-1', 'journal-2', 'journal-3', 'journal-4']);
+  assert.deepEqual(graph, [true, true, false, false, false]);
+});
+
+test('a whole-side OOM stops at the first exhausted singleton with its path and cause', async (context) => {
+  const app = fixture(context);
+  installEslint(app);
+  let attempts = 0;
+  const answer = await lint(app, 'fe', {}, [], 'full', (spec) => runLinter(spec, async () => {
+    attempts++;
+    return { status: null, signal: 'SIGABRT', stdout: '', stderr: fatal };
+  }));
+  assert.equal(attempts, 2);
+  assert.match(answer.eslint.errors.join(' '), /fe\/src\/family.tsx: ESLint exhausted its V8 heap/u);
+  assert.equal(answer.session.replaced.size, 0);
+});
+
+test('lint exits, config errors, echoed heap text, arbitrary signals and deadlines never split a list', async (context) => {
+  const app = fixture(context);
+  installEslint(app);
+  for (const child of [
+    { status: 1, signal: null, stderr: fatal },
+    { status: 2, signal: null, stderr: fatal },
+    { status: 134, signal: null, stderr: `bad config: ${fatal}` },
+    { status: null, signal: 'SIGKILL' as const, stderr: fatal },
+    { status: null, signal: null, stderr: fatal, error: new Error('deadline') },
+  ]) {
+    let attempts = 0;
+    const answer = await lint(app, 'fe', {}, [], 'full', (spec) => runLinter(spec, async () => {
+      attempts++;
+      return { ...child, stdout: '[]' };
+    }));
+    assert.equal(attempts, 1);
+    assert.ok(answer.eslint.errors.length > 0);
+  }
+});
+
+test('the source byte weight reduces a two-file budget before any child starts', async (context) => {
+  const app = fixture(context);
+  const previous = process.env[MEMORY_PLAN_ENV];
+  const heap = process.env[ESLINT_HEAP_ENV];
+  context.after(() => {
+    if (previous === undefined) delete process.env[MEMORY_PLAN_ENV]; else process.env[MEMORY_PLAN_ENV] = previous;
+    if (heap === undefined) delete process.env[ESLINT_HEAP_ENV]; else process.env[ESLINT_HEAP_ENV] = heap;
+  });
+  process.env[ESLINT_HEAP_ENV] = '8192';
+  process.env[MEMORY_PLAN_ENV] = JSON.stringify({ parentMb: 4096, lintChunk: 2, lintReferenceHeapMb: 8192, lintSourceKiBPerFile: 1 });
+  fs.writeFileSync(path.join(app.root, 'fe/src/universal.ts'), '//'.padEnd(1025));
+  const calls: Call[] = [];
+  const answer = await lint(app, 'fe', {}, calls, 'full');
+  assert.deepEqual(answer.eslint.errors, []);
+  assert.deepEqual(calls.map(({ files }) => files), [['src/family.tsx'], ['src/universal.ts']]);
 });

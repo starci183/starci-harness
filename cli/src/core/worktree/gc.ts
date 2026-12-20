@@ -1,20 +1,14 @@
-import { worktreeGc } from "../../harness/worktree-gc.js"
+import { worktreeGc } from "./worktree-gc.js"
 import { formatTable } from "../../shared/output.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"
 
-/**
- * `starci worktree gc [--execute]`: removes the worktrees the harness made for this repository whose owner's work ended (an
- * Op's task settled, a workflow done or stopped, a Supervisor's worker accepted or rejected, a package edit landed) and the
- * orphans no ledger row owns, each after its uncommitted work is preserved, plus the harness worktrees left for a retired
- * project; a folder something holds is left busy and retried with backoff (exit 0); `supervisor tick` runs it for every
- * repository of every project.
- */
+/** Collect landed package edits and retired project checkouts, or exclusively the paths selected for review. */
 export const worktreeGcVerb = defineVerb({
     path: ["worktree", "gc"],
-    summary: "collect ended worktrees or exclusively selected --path checkouts; preserve Git work and refs, quarantine proven project remnants whole, and block selected live, primary, caller or foreign folders (dry until --execute)",
+    summary: "collect landed package and retired project worktrees or exclusively selected --path checkouts; preserve Git work and refs, quarantine proven project remnants whole, and block selected live, primary, caller or foreign folders (dry until --execute)",
     effect: "local-write",
-    roles: ["owner", "debug", "supervisor", "kernel", "agent"],
+    roles: ["owner", "debug", "agent"],
     schema: "starci/worktree-gc",
     flags: {
         execute: { kind: "boolean", summary: "remove what is due (default: a dry run that judges every harness worktree and changes nothing)" },

@@ -3,7 +3,7 @@
 A project's Master Plan is the one record of what it decided, why, and the rules every task holds, kept as data in
 `.starciwork/master-plan.yaml` at the app root. It is product content, committed with the app, written by the owner's rulings
 like the concepts ([work.md](work.md) PROJECT-WORK-5, PROJECT-WORK-7): the concepts say what the product's words, data and
-names are; the Master Plan says which choices bind every layer of the build. This file owns its shape, how a brief carries it
+names are; the Master Plan says which choices bind every layer of the build. This file owns its shape, which layers to read
 and how its rules map to the gates.
 
 ## PROJECT-MASTER-PLAN-1 A project keeps its Master Plan as nine layers of data
@@ -41,20 +41,12 @@ held by review. Known gap: a check preset named in `enforcedBy` is not resolved 
 Why: a decision kept only in chat or in a person's head is rebuilt differently by every agent; nine fixed layers make the same
 questions answered in the same place, and a rule as data can be handed to the task it binds and matched to the gate that holds it.
 
-## PROJECT-MASTER-PLAN-2 A brief carries the layers of its op, and a task that contradicts a rule stops and asks
+## PROJECT-MASTER-PLAN-2 Read the relevant layers and stop on a contradiction
 
-Every worker brief (`cli/src/harness/brief.ts`) carries a "Master Plan" section with the layers its op names in the op file's
-front matter, `masterPlan: [layer...]` ([ops/ops/README.md](../../ops/ops/README.md)): `code` reads patterns, data, ui and
-domains; `design`, `draw`, `image` and `audit` read ui; `prove`, `test` and `verify` read testing; `deliver` reads tech, security and
-observability; `docs` reads business and domains; `inspect` and `review` read all nine. The mapping is data of the op files, never code.
-The brief reads the plan from the task's checkout, then from the Work root its `hfs.json` names (`work.root`, for a side
-repository), then from the workflow's checkout; a project without one gets a line that says so, and a malformed plan refuses
-the brief `MASTER_PLAN_INVALID`.
-
-A task that contradicts a rule or a decision of those layers stops and asks: the worker changes nothing the plan forbids and
-files `blocked` with a `question` naming the rule id (or the decision) and the contradiction, and the plan change it proposes
-as `default` (the worker procedure of [ops/ops/README.md](../../ops/ops/README.md)). The plan changes first, by its owner; the
-code follows. This is held by review: no gate reads whether a change contradicts a decision.
+Read patterns, data, UI and domains for code, UI for design, testing for proof, tech, security and observability for delivery,
+business and domains for documentation, and all nine layers for review.
+If a change contradicts the plan, stop and ask the owner. Name the rule or decision, explain the conflict and propose the
+plan change. The owner changes the plan first. Reviewers check compliance.
 
 ## PROJECT-MASTER-PLAN-3 Each rule's enforcement is reported, so the plan shows what the harness holds
 
@@ -75,5 +67,4 @@ and that a machine could decide is a gap to close as a gate ([lint.md](lint.md) 
 
 ## Read with
 
-[work.md](work.md) (the `.starciwork` tree and the concepts), [README.md](README.md) (the life cycle a task walks),
-[ops/ops/README.md](../../ops/ops/README.md) (the op files and the worker procedure).
+See [Work](work.md) for concepts and [the project guide](README.md) for the development process.

@@ -6,7 +6,7 @@ import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { HEAVY_PARENTS_ENV, governed, loadHeavyRules, testRunSizing, testWorkerCap, type Held, type HeavyKind, type withHeavySlot } from "../../harness/heavy.js"
+import { HEAVY_PARENTS_ENV, governed, loadHeavyRules, testRunSizing, testWorkerCap, type Held, type HeavyKind, type withHeavySlot } from "../resources/heavy.js"
 import type { captureCommand, RunOptions } from "../../shared/exec.js"
 import { hfsCommandRunner, sizedTestArgv } from "./hfs.js"
 

@@ -1,6 +1,6 @@
-import { advanceOffset, chatsOf, sweepNotices } from "../../harness/telegram-bridge.js"
-import { bridgeLiveness, channelCounts, connectedChannel, getUpdates, loadTelegram, readChannel, sendMessage, storeChat, telegramBot, tokenSource, withChannelStore } from "../../harness/telegram.js"
-import { secretHome } from "../../harness/secret-env.js"
+import { advanceOffset, chatsOf, sweepNotices } from "../integration/telegram-bridge.js"
+import { bridgeLiveness, channelCounts, connectedChannel, getUpdates, loadTelegram, readChannel, sendMessage, storeChat, telegramBot, tokenSource, withChannelStore } from "../integration/telegram.js"
+import { secretHome } from "../config/secret-env.js"
 import { EXIT_USAGE, Refusal } from "../../shared/errors.js"
 import { callerRole } from "../../shared/role.js"
 import { defineVerb } from "../../shared/verb.js"
@@ -9,7 +9,7 @@ import { BRIDGE_MODES, telegramBridge } from "./bridge.js"
 
 const ACTIONS = ["discover-chat", "status", "notify", "bridge"] as const
 
-const CONNECTED = "StarCi is connected: only questions that need your decision arrive here. Reply to one to answer it; /status sums up the workflows, /tickets lists the open tickets, /ask <project> <request> sends a request."
+const CONNECTED = "StarCi is connected. This chat receives automatic release failure alerts."
 
 /** Stores the owner chat the bot was written from, the one `--chat` names when several wrote. */
 const discoverChat = async (bot: ReturnType<typeof telegramBot>, flags: { readonly chat: string | undefined }): Promise<VerbResult<unknown>> => {
@@ -27,7 +27,7 @@ const discoverChat = async (bot: ReturnType<typeof telegramBot>, flags: { readon
     storeChat(picked, name, 0)
     advanceOffset(updates)
     await sendMessage(bot, picked, CONNECTED)
-    return { data: { chat: { id: picked, name } }, message: `telegram: owner chat ${name} (${picked}) stored; facts from now on reach it` }
+    return { data: { chat: { id: picked, name } }, message: `telegram: owner chat ${name} (${picked}) stored; new release failures will be reported here` }
 }
 
 /** What `connect telegram status` reports: the token, the owner chat, the bridge and the notice counts. */
@@ -38,7 +38,7 @@ const telegramStatus = (config: ReturnType<typeof loadTelegram>): VerbResult<unk
     const data = { variable: config.tokenVariable, configured: source !== null, source, chat: channel.chatId === null ? null : { id: channel.chatId, name: channel.chatName, connectedAt: channel.connectedAt }, bridge, ...counts }
     const token = source === null ? `${config.tokenVariable} not set (${secretHome(config.tokenVariable)})` : `${config.tokenVariable} set (${source})`
     const chat = channel.chatId === null ? "no owner chat (connect telegram discover-chat)" : `owner chat ${channel.chatName ?? channel.chatId} since ${channel.connectedAt ?? "-"}`
-    return { data, message: `telegram: ${token}; ${chat}; bridge ${bridge}; notices ${JSON.stringify(counts.notices)}; replies ${String(counts.inbound.owner)} from the owner, ${String(counts.inbound.ignored)} ignored` }
+    return { data, message: `telegram: ${token}; ${chat}; bridge ${bridge}; notices ${JSON.stringify(counts.notices)}` }
 }
 
 /**
@@ -52,15 +52,15 @@ const telegramStatus = (config: ReturnType<typeof loadTelegram>): VerbResult<unk
  */
 export const connectTelegramVerb = defineVerb({
     path: ["connect", "telegram"],
-    summary: "the owner's Telegram channel: discover-chat stores the owner's chat, status reports it, notify sends the notices due once, bridge runs the bridge (run) or reports it (status)",
+    summary: "Telegram release alerts: discover-chat connects a private chat, status reports the connection, notify sends pending alerts and bridge runs the service",
     effect: "remote",
-    roles: ["owner", "supervisor", "debug"],
+    roles: ["owner", "debug"],
     schema: "starci/telegram-channel",
     flags: {
         action: { kind: "string", required: true, positional: true, summary: "discover-chat, status, notify or bridge" },
         mode: { kind: "string", positional: true, summary: `bridge: ${BRIDGE_MODES.join(" or ")}` },
         chat: { kind: "string", summary: "discover-chat: the chat id to store when several chats wrote to the bot" },
-        once: { kind: "boolean", summary: "bridge run: one cycle that does not wait for a message, then exit" },
+        once: { kind: "boolean", summary: "bridge run: send pending alerts once, then exit" },
     },
     run: async (context, flags): Promise<VerbResult<unknown>> => {
         const action = ACTIONS.find((known) => known === flags.action)
@@ -71,7 +71,7 @@ export const connectTelegramVerb = defineVerb({
         if (action === "status") {
             return telegramStatus(config)
         }
-        if (callerRole() === "debug") throw new Refusal("ROLE_REFUSED", `connect telegram ${action} is the owner's or the Supervisor's; Debug reads connect telegram status`)
+        if (callerRole() === "debug") throw new Refusal("ROLE_REFUSED", `connect telegram ${action} is the owner's; Debug reads connect telegram status`)
         const bot = telegramBot(config)
         if (action === "notify") {
             const sweep = await sweepNotices(bot, connectedChannel())

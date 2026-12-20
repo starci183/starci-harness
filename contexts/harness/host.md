@@ -59,7 +59,7 @@ Act on the local host through CLI primitives first; fall back to `starci os exec
 
 - **`starci os exec`** (`--script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>] [--execute]`, `roles: ["owner"]`) is the
   local-host counterpart to `starci vps exec`. A dry run prints the detected runtime, the script's sha256, and the script body
-  without running anything. `--execute` enforces `install-guard` (`cli/src/harness/install-guard.ts`), passes `--stdin-env A,B`
+  without running anything. `--execute` enforces `install-guard` (`cli/src/core/dependencies/install-guard.ts`), passes `--stdin-env A,B`
   values from stdin into the process environment without printing them, streams redacted output, and appends an audit record to
   `.runtime/os-exec.log`. When a custom script repeats, promote it to a dedicated CLI primitive in a lane.
 - **`starci ops reap --temp [--temp-minutes <n>] [--execute]`** safely sweeps stale OS temporary files older than `--temp-minutes`
@@ -83,7 +83,7 @@ or both:
 | `monitor` | the monitoring stack `starci-monitor` and the Swarm UI: `prometheus`, `grafana`, `loki`, `alertmanager`, `exporters`, `portainer`, `bot` (off) |
 | `ci` | the CI stack `starci-ci`: `jenkins` (the shared Jenkins of [managed-vps.md](managed-vps.md) "The CI stack"); `gh-runners`, the GitHub Actions runners of the machine's repositories, rootless beside any other role ([managed-vps.md](managed-vps.md) "GitHub Actions runners") |
 | `edge` | `traefik` |
-| `dev` | `orca`, `docker` (the machine `local` only) |
+| `dev` | `docker` (the machine `local` only) |
 
 Each service says, per placement (`on.local` for this harness host, `on.remote` for a managed server), its `kind` (`swarm-stack` or
 `host-compose`), the deployer it already had (`via`: the ops/host.yaml services of this machine, `vps service|monitor|ui|edge up` of a
@@ -91,7 +91,7 @@ server, or a host-compose adapter), its images pinned by digest (pins of context
 to the deployers' own files), its limits, its health probe, the secret names it needs (the values stay in the sealed stores) and its network
 and endpoint. Nothing runs differently because of the catalog: the host stack still runs from ops/host/stack/, the VPS embeddings from
 ops/vps/services/embeddings/. BuildKit's entry (`starci.buildkit`, `host-compose`, project `buildkit`) is reserved: lane t190-buildkit
-builds its definition (ops/vps/services/buildkit/) and registers its adapter (render, up, down, ping) in `cli/src/harness/host-compose.ts`;
+builds its definition (ops/vps/services/buildkit/) and registers its adapter (render, up, down, ping) in `cli/src/core/services/host-compose.ts`;
 until then it reads `unbuilt` (`HOST_SERVICE_UNBUILT`) and nothing is deployed for it.
 
 ### Host settings
@@ -105,29 +105,29 @@ Each installation keeps non-secret settings in one `.config/settings.yaml` (CONT
 A process may pass a resolved budget to a child. Shared defaults live in `ops/`, measurements in `.runtime/`. The schema and tracked
 template change together. CI can run with no private file.
 
-The installation reads private overrides in `.config/{resources,slots,liveness,routing}.yaml` and
+The installation reads private overrides in `.config/{resources,slots,liveness}.yaml` and
 `.config/formula/{heavy,tasks}.yaml`. Missing files or fields inherit the shipped `.config.example/` mappings.
 Lists replace their defaults. Invalid settings refuse the first load. A waiting command retains its last valid rules during a failed reload.
 Legacy host settings take precedence where present. Keep a value in one file only.
 
 Optional `host.resources` reserves `ramReserveMb` (physical RAM) and `commitReserveMb` (Windows commit, including the pagefile) are nonnegative MiB. Other keys are positive integers. `gbPerSlot` sets the size of a slot and `workload` overrides the cost table by kind.
 `bytesPerLine` converts source bytes to estimated lines. `testRun` sets parent and worker sizes. `maxHeavyCommands` also limits the number of running heavy commands at admission.
-`maxTestWorkers` and `maxProjectWorkers` can tighten the test and project limits from `.config.example/liveness.yaml` and `.config.example/routing.yaml`.
+`maxTestWorkers` can tighten the test worker limit from `.config.example/liveness.yaml`.
 `pageBudgetMb` is the shared allowance for additional slot units on Windows. The governor debits the excess over free physical units
 when it starts a process and returns those credits when its row is released. A missing commit reading disables the allowance.
 Windows chooses which pages to evict. This budget cannot partition its pagefile.
-Project workers are StarCi seats. The Codex client manages its own threads.
+The Codex client manages its own threads.
 
 The private `.config/` folder belongs to one harness installation:
 
 - `.config/settings.yaml` (`schema: starci/machines`): the one settings file per installation, holding `host`, `machines`,
-  `devSync` (with `devSync.laneBatch`, batch landing, off by default: [../project/cicd.md](../project/cicd.md) "Batch landing"), and `ciWatch`, read fresh at each use by `harness/host-settings.ts` and `harness/machines.ts`.
+  `devSync` (with `devSync.laneBatch`, batch landing, off by default: [../project/cicd.md](../project/cicd.md) "Batch landing"), and `ciWatch`, read fresh at each use by `core/config/host-settings.ts` and `core/services/machines.ts`.
 - `.config/vps/<id>.yaml`: install and placement declaration per server.
 - `.config/vps/servers/<id>.yaml` and `.config/vps/servers/<id>.enc.yaml`: server inventory and the one sealed envelope per
   server or machine.
 - `.config/vps/cloudflare.enc.yaml`: sealed Cloudflare API token.
 - `.config/secret.env`: the host secret file, every key policy/security.yaml `secretKeys` lists (`KEY=VALUE` lines), read by the one
-  secret loader `cli/src/harness/secret-env.ts` after the process environment; never printed. It is the one place: a `secret.env` at
+  secret loader `cli/src/core/config/secret-env.ts` after the process environment; never printed. It is the one place: a `secret.env` at
   the harness root is not read, and a refusal names `.config/secret.env`.
 
 The tracked `.config.example/` shows what goes where: `.config.example/secret.env.example` names every key of `.config/secret.env`,
@@ -135,10 +135,10 @@ each empty with what it is and where to get it, and `.config.example/settings.ex
 field of the schema, values from the documentation ranges). A new installation runs `starci config init --execute`, copies
 `.config.example/secret.env.example` to `.config/secret.env` and fills the values there.
 
-Git ignores `.config/` whole, and `checkPrivate` in `harness/machines.ts` refuses writes to tracked or unignored settings inside a
+Git ignores `.config/` whole, and `checkPrivate` in `core/services/machines.ts` refuses writes to tracked or unignored settings inside a
 checkout.
 
-`harness/machines.ts` resolves the directory in order:
+`core/services/machines.ts` resolves the directory in order:
 
 1. `STARCI_LOCAL_ROOT/.config` for a fully isolated state root, including tests.
 2. `STARCI_CONFIG_DIR`, an absolute private directory outside `node_modules`. An installed CLI can select the folder this
@@ -147,7 +147,7 @@ checkout.
    then the CLI's source checkout. All linked worktrees resolve to the same installation.
 
 `starci config init` previews the paths to create. With `--execute` it creates the missing `.config/settings.yaml` and
-`.config/vps/` once. Existing files stay untouched. The settings reader in `harness/machines.ts` accepts only the
+`.config/vps/` once. Existing files stay untouched. The settings reader in `core/services/machines.ts` accepts only the
 `starci/machines` schema at this installation's `settings.yaml`. The operation reaches no VPS.
 
 ```yaml
@@ -162,7 +162,7 @@ A host with no settings.yaml (a CI runner) reads every default.
 ### Machines
 
 A machine is an entry of [settings.yaml](#host-settings) written by the CLI. Every CLI write of settings.yaml (a machine, `devSync.local` of a dev
-publish) goes through one round-trip writer (`editSettings`, cli/src/harness/machines.ts): it sets only the key it owns in the file's own YAML
+publish) goes through one round-trip writer (`editSettings`, cli/src/core/services/machines.ts): it sets only the key it owns in the file's own YAML
 document, so every other key, comment and order stays byte for byte, a key that build's schema does not know (`devSync.laneBatch`) included; it
 never re-serialises the file from a parsed object. A published CLI's own package is never
 its configuration directory. With no configuration home `vps add` refuses.
@@ -289,7 +289,7 @@ machine.
 On a Windows host the WSL VM (vmmem, which Docker Desktop runs in) keeps the Linux page cache as committed memory and gives it back only when
 told: it held 32 GB of commit while its distro used 2 GB, and the host ran out of commit ("paging file is too small") with RAM still free.
 `starci host up --host local` merges `[experimental] autoMemoryReclaim=dropcache` into `%UserProfile%/.wslconfig`, keeping every other key and
-section (`cli/src/harness/wsl-config.ts`), and says so; WSL reads it at its next start, so it takes effect after the owner's next
+section (`cli/src/core/services/wsl-config.ts`), and says so; WSL reads it at its next start, so it takes effect after the owner's next
 `wsl --shutdown` (or reboot), which the harness never runs.
 
 ## Docker's disk
@@ -329,7 +329,7 @@ its target's `node_modules` is a junction or symlink, or is a real folder anothe
 background run), wrapped (`cmd /c`, `sh -c`, `powershell -Command`), after a `cd`, or aimed with `--prefix`, `-C`, `--dir` or `--cwd`. To
 install a linked checkout, remove only the link (a plain unlink, never a recursive delete through it) and install its own lockfile.
 
-The judge is one: `installRefusals` of `cli/src/harness/install-guard.ts`. The CLI's own installs ask it before npm runs
+The judge is one: `installRefusals` of `cli/src/core/dependencies/install-guard.ts`. The CLI's own installs ask it before npm runs
 (`DEPS_INSTALL_LINKED`, `DEPS_INSTALL_SHARED`, `cli/src/core/deps/packages.ts`), and every agent host asks it before a shell command
 through `starci host guard --hook`, its pre-tool hook (Claude Code: a `PreToolUse` hook on the shell tool running
 `node <runtime root>/cli/dist/main.js host guard --hook`; the verb answers the deny decision on stdout). `starci host guard <line>` judges a

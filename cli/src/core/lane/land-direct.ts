@@ -2,22 +2,22 @@ import { captureNpm, captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { captureGit, mainCheckout, gitOutcome as gitOut, mergeOrAbort } from "../../shared/git.js"
 import { Refusal } from "../../shared/errors.js"
-import { withHeavySlot } from "../../harness/heavy.js"
-import { intoLockScope, landPaths, releaseLockFile, squashMessage, takeDevLock, writeStatus } from "../../harness/lane-state.js"
-import { MIGRATIONS_FOLDER, appCli, lockScope } from "../../harness/land-profile.js"
-import type { LandProfileName } from "../../harness/land-profile.js"
-import { devSyncForRepo, loadDevSettings } from "../../harness/machines.js"
+import { withHeavySlot } from "../resources/heavy.js"
+import { intoLockScope, landPaths, releaseLockFile, squashMessage, takeDevLock, writeStatus } from "../landing/lane-state.js"
+import { MIGRATIONS_FOLDER, appCli, lockScope } from "../landing/land-profile.js"
+import type { LandProfileName } from "../landing/land-profile.js"
+import { devSyncForRepo, loadDevSettings } from "../services/machines.js"
 import { publishDev } from "../deps/publish-dev.js"
 import type { DevPublishData } from "../deps/publish-dev.js"
 import { requestDevSync } from "../dev/sync-runner.js"
-import { startDevCiWatch } from "../../harness/dev-ci-watch.js"
-import { commitCacheRecords } from "../../harness/lane-generated.js"
+import { startDevCiWatch } from "../integration/dev-ci-watch.js"
+import { commitCacheRecords } from "../landing/lane-generated.js"
 
 /**
  * `lane gate --push --land`: the lane lands on dev itself, right after its own green gate (contexts/authority/lanes.md "Gate and land"). Under the repository's dev lock (the one a
  * hotfix and `release back-merge` take too, so no two push dev at once) it fetches and merges the newest
  * origin/dev into the lane, first committing the check cache records the gate's own runs left in the tree (an app's pre-push hook writes them while the push
- * runs, so no commit carried them yet: harness/lane-generated.ts commitCacheRecords), so the merge never stops on files the gate wrote; when dev moved since the gate's merge, it runs the fast re-check (the app's codegen and typecheck, the harness CLI's typecheck)
+ * runs, so no commit carried them yet: core/landing/lane-generated.ts commitCacheRecords), so the merge never stops on files the gate wrote; when dev moved since the gate's merge, it runs the fast re-check (the app's codegen and typecheck, the harness CLI's typecheck)
  * under the heavy governor, never the whole gate again; it squashes the lane into ONE commit on dev (its message: the lane, its branch and
  * sha, its Landed-lane trailer) and pushes dev, never forced. A conflict stops with the files for the lane's agent to resolve. After the push: on the harness
  * the dev line is published (`deps publish-dev`) when the landing changed a published package, and the dev checkouts are marked for their debounced sync
@@ -57,7 +57,7 @@ export interface LandDeps {
     /** The dev publish of the landed commit: the dev builds published, and those that failed (the rest are published anyway). */
     readonly publish: (root: string, sha: string, say: (line: string) => void) => Promise<Pick<DevPublishData, "published" | "failed">>
     readonly requestSync: (checkout: string, reason: string, say: (line: string) => void) => Promise<unknown>
-    /** Starts the detached watch of the pushed sha's GitHub CI (harness/dev-ci-watch.ts); it never throws and never waits for the verdict. */
+    /** Starts the detached watch of the pushed sha's GitHub CI (core/integration/dev-ci-watch.ts); it never throws and never waits for the verdict. */
     readonly watchCi: (root: string, dir: string, sha: string, lanes: readonly string[], say: (line: string) => void) => Promise<void>
 }
 

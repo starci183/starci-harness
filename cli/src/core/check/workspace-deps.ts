@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto"
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { dirname, join, posix, relative, resolve, sep } from "node:path"
-import { workspaceBuildCachePath } from "../../harness/ledger.js"
-import { withHeavySlot } from "../../harness/heavy.js"
-import { installCheckout, lockfileFolders } from "../../harness/install-cache.js"
+import { workspaceBuildCachePath } from "../state/ledger.js"
+import { withHeavySlot } from "../resources/heavy.js"
+import { installCheckout, lockfileFolders } from "../dependencies/install-cache.js"
 import { captureNpm } from "../../shared/exec.js"
 import type { RunOptions } from "../../shared/exec.js"
 import { git, nulPaths } from "../../shared/git.js"
@@ -12,7 +12,7 @@ import { listPackages, workspacePatterns } from "../../shared/workspace.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
 import type { StepResult } from "./scope.js"
 import { trimEndChars } from "../../shared/trim.js"
-import { inOrder } from "../../harness/sequential.js"
+import { inOrder } from "../../shared/sequential.js"
 
 /** The code of a workspace dependency that did not build, on its own step and on every step it held back. */
 export const DEP_BUILD_FAILED = "CHECK_WORKSPACE_DEP_BUILD_FAILED"
@@ -223,7 +223,7 @@ export const buildWorkspaceDependencies = async (root: string, given: readonly W
 
 /**
  * Prepares the checkout a walk serves the app from as a wave prepares the checkout it judges: each lockfile folder that holds an
- * install is given what a wave's install gives it (harness/install-cache.ts installCheckout), then every
+ * install is given what a wave's install gives it (core/dependencies/install-cache.ts installCheckout), then every
  * in-repository workspace dependency any package of the checkout imports is restored or built (buildWorkspaceDependencies), so
  * the app the walk opens resolves what the wave resolved instead of answering 5xx for a missing module or export. Its steps; a
  * red one names the folder or package, and a red install builds nothing after it.

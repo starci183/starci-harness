@@ -186,7 +186,7 @@ environments:
 ## PROJECT-MONITORING-6 The monitor bot: commands and alerts with buttons
 
 The `monitor-bot` component is one Node process for every app bot of the server. It runs on the pinned node
-image (`monitor-bot-node` in [stack/pins.yaml](../stack/pins.yaml)). Its code is the CLI's own `cli/src/harness/vps/monitor-bot`, compiled
+image (`monitor-bot-node` in [stack/pins.yaml](../stack/pins.yaml)). Its code is the CLI's own `cli/src/core/infra/monitor-bot`, compiled
 by the CLI build and shipped as swarm configs mounted under `/app`. It uses Node's built-ins only, so no image is built and no package
 is installed. It runs read-only as uid 1000 and stops first on an update, because two pollers of one token conflict.
 
@@ -261,7 +261,7 @@ is installed. It runs read-only as uid 1000 and stops first on an update, becaus
 
 The shared monitor also takes metrics and logs pushed by the installs of a registered app on its customers' servers. One entry of
 `ops/vps/monitor/ingest.yaml` is an app's whole registration: its public `host`, its `verify` URL, the `header` the verify answer names the
-instance in, the `label` every series and stream gets, and its caps. The code is `cli/src/harness/vps/monitor-ingest.ts`.
+instance in, the `label` every series and stream gets, and its caps. The code is `cli/src/core/infra/monitor-ingest.ts`.
 
 Three components, off by default, each a toggle of the server file (`monitor.components`):
 

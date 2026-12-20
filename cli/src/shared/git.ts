@@ -55,7 +55,7 @@ export const repositoryRoot = async (cwd: string): Promise<string> => {
 export const gitCommonDir = async (cwd: string): Promise<string> => git(cwd, ["rev-parse", "--path-format=absolute", "--git-common-dir"])
 
 /**
- * The main checkout of the repository a folder belongs to, the one Orca registers as the repository: a linked worktree
+ * The main checkout of the repository a folder belongs to, the one registered as the repository: a linked worktree
  * (a workflow's) is listed under it instead of becoming a project of its own. A bare common dir answers the folder itself.
  */
 export const mainCheckout = async (cwd: string): Promise<string> => {

@@ -1,10 +1,10 @@
-# The owner's Telegram channel, read by cli/src/harness/telegram.ts (`starci connect telegram`, `starci connect telegram bridge`).
+# The owner's Telegram channel, read by cli/src/core/integration/telegram.ts (`starci connect telegram`, `starci connect telegram bridge`).
 # The bot token is read by name through the CLI's secret loader (`tokenVariable`, listed in policy/security.yaml secretKeys).
 schema: starci/telegram
 # The key that holds the bot token, in the environment or the harness .config/secret.env.
 tokenVariable: TELEGRAM_BOT_TOKEN
 apiBase: https://api.telegram.org
-# How long one getUpdates long poll of the bridge waits for the owner, and how long any one API call may take.
+# Seconds between sweeps for release alerts.
 pollSeconds: 25
 requestTimeoutSeconds: 40
 # The bridge is alive while its last beat is this recent; a newer bridge started meanwhile exits at once.
@@ -12,30 +12,11 @@ staleSeconds: 120
 # At most this many notices in any minute; the rest wait for the next sweep. A notice whose send failed is tried this many times.
 sendPerMinute: 6
 sendTries: 3
-# A notice carries at most this many characters of a question or a reason.
-questionChars: 700
-# A defect ticket below blocking severity (harness-internal noise) is noticed, when `defect` is on, only once it was seen more
-# than this many times.
-ticketOccurrences: 5
-# The one decorative banner every ticket notice is sent with (generated once with Codex's image generation), relative to ops/;
-# uploaded once, then sent by the file id Telegram keeps it under. The ticket's facts are the caption and the buttons.
-banner: telegram/ticket-banner.png
-# The link of the "Xem commit" button of a fixed ticket.
-commitUrl: https://github.com/starci183/starci-harness/commit/{sha}
-# How long the "Tắt tiếng 1h" button holds back the defect notices.
-muteMinutes: 60
-# The kinds of notice that go out: only what needs the owner's decision, or the owner's fix. `question` is a question
-# ticket awaiting their answer, sent once as its card, with its reminder; `defect` a defect ticket opened, reopened or closed;
-# `request` an owner request a Supervisor took up; `workflow` a workflow done, blocked or stopped; `release` a failed run of an
-# automatic release workflow below (the release chain has no human step, contexts/harness/rules.md rule 5): a failure to fix,
-# told once per run, never a question. The kinds left out stay on /tickets, /status, the harness UI and the monitor's report.
-notices: [question, release]
+# Notify once per failed release run.
+notices: [release]
 # The workflows of a registered repository whose failed runs are `release` notices: the harness's train (promote.yml: dev's
 # release check and the push of main) and its publication with the back-merge of main into dev (publish.yml). An app's automatic
 # release runs on this machine (starci app auto-release), and its failures are read from <lanes>/_land-status/_release/.
 releaseWorkflows: [promote.yml, publish.yml]
 # GitHub is asked for those runs at most this often per repository and workflow.
 releasePollMinutes: 5
-# A question still open this many hours after its card was sent is reminded once, a reply to the card, then again after as
-# many more hours.
-reminderHours: 24

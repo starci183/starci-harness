@@ -73,7 +73,6 @@ slots:
     path:
       - "cli/dist/"
       - "packages/*/dist/"
-      - "app/dist/"
     presence: forbidden
     holds: build output; dist is built from src and ignored, never committed
     rule: .gitignore dist/
@@ -171,10 +170,9 @@ slots:
       - .config.example/slots.yaml
       - .config.example/resources.yaml
       - .config.example/liveness.yaml
-      - .config.example/routing.yaml
       - .config.example/formula/heavy.yaml
       - .config.example/formula/tasks.yaml
-    holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, a placeholder settings.yaml, and the default resources, scheduling formulas, liveness, routing and slot limits
+    holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, a placeholder settings.yaml, and the default resources, scheduling formulas, liveness and slot limits
     rule: policy/security.yaml secretKeys; contexts/harness/host.md "Host settings"
   - id: root.sonar
     path: sonar-project.properties
@@ -184,7 +182,7 @@ slots:
   - id: github.ci
     path: ".github/workflows/ci.yml"
     presence: required
-    holds: the CI that plans the affected packages, runs the gates, those packages' specs (and packs each once), the harness and the app jobs; a newer push cancels an older run, and it writes to neither npm nor main
+    holds: the CI that plans the affected packages, runs the gates, those packages' specs (and packs each once), and the harness job; a newer push cancels an older run, and it writes to neither npm nor main
     rule: CONTRIB-3; CONTRIB-20
   - id: github.scripts
     path: [".github/scripts/*.mts", ".github/scripts/tsconfig.json"]
@@ -199,7 +197,7 @@ slots:
   - id: github.workflows
     path: ".github/workflows/*.yml"
     presence: optional
-    holds: further CI workflows (publish.yml, which publishes the tested tarballs and moves the CLI, never cancelled; the desktop app build)
+    holds: further CI workflows (publish.yml, which publishes the tested tarballs and moves the CLI, never cancelled)
     rule: CONTRIB-20
   - id: github.meta
     path: ".github/{dependabot.yml,pull_request_template.md,ISSUE_TEMPLATE/*.yml}"
@@ -211,7 +209,7 @@ slots:
   - id: cache.check
     path: ".cache/check/{build,types,declarations,bundles,lint,test}/*.jsonl"
     presence: optional
-    holds: the harness check cache, one green verdict per CI node (a package, cli, app) and step under its content key, written by `starci check` and committed by `lane gate --push`; reused by the lane gate, the full gate and CI's plan, proved nightly by cache-verify.yml
+    holds: the harness check cache, one green verdict per CI node (a package or the CLI) and step under its content key, written by `starci check` and committed by `lane gate --push`; reused by the lane gate, the full gate and CI's plan, proved nightly by cache-verify.yml
     rule: contexts/harness/check-cache.md
 
   # --- StarCi service images, each built in its own starci183 repository
@@ -281,8 +279,6 @@ slots:
     presence: required
     requires:
       - ops/checks.yaml
-      - ops/routes.yaml
-      - ops/lanes.yaml
       - ops/host.yaml
       - ops/uat.yaml
       - ops/telegram.yaml
@@ -298,7 +294,7 @@ slots:
       - ops/host-config/README.md
       - "ops/host-config/catalog/*.yaml"
     presence: optional
-    holds: the addon catalog of host files, one file per category (schema starci/host-catalog) and its README, as data cli/src/harness/host-config/catalog.ts validates
+    holds: the addon catalog of host files, one file per category (schema starci/host-catalog) and its README, as data cli/src/core/host-config/catalog.ts validates
     rule: CONTRIB-9 data is data
   - id: ops.vps-example
     path: ops/vps/server.example.yaml
@@ -325,25 +321,11 @@ slots:
     presence: optional
     holds: the catalog of opt-in shared services of a managed VPS, one folder per service (components.yaml with its stack, network, key, pinned model variants and each component's toggle, pin, limits, rollout and retention, and the config files it mounts, the embeddings gate's Caddyfile first), as data `starci vps service up` renders and deploys; and the host-compose service buildkit (service.yaml, compose.yaml and buildkitd.toml of the rootless remote BuildKit the host roles deploy)
     rule: CONTRIB-9 data is data
-  - id: ops.labels
-    path: "ops/ops/*.md"
+  - id: ops.readme
+    path: "ops/README.md"
     presence: required
-    requires:
-      - ops/ops/README.md
-    holds: one op file per label (its base context, inputs, outputs, checks and procedure) and the op pattern
-    rule: CONTRIB-4
-  - id: ops.coordinators
-    path: "ops/coordinators/*.md"
-    presence: optional
-    holds: the Kernel's and the Supervisor's briefs
-    rule: CONTRIB-4
-  - id: ops.telegram-assets
-    path: "ops/telegram/*.png"
-    presence: required
-    requires:
-      - ops/telegram/ticket-banner.png
-    holds: the one decorative banner every ticket notice is sent with (ops/telegram.yaml banner), generated once with Codex's image generation; the facts are its caption
-    rule: CONTRIB-4
+    holds: the operations policy index
+    rule: CONTRIB-9
   - id: policy.rules
     path: "policy/{README.md,*.yaml}"
     presence: required
@@ -381,6 +363,8 @@ slots:
     path:
       - "cli/src/core/*.ts"
       - "cli/src/core/<group>/*.ts"
+      - "cli/src/core/infra/monitor-bot/*.ts"
+      - "cli/src/core/host-config/providers/*.ts"
     presence: required
     holds: each verb as one defineVerb file at core/<group>/<verb>.ts (core/<verb>.ts for a group of one), beside its group's helpers
     rule: CONTRIB-12 one verb, one file
@@ -389,13 +373,8 @@ slots:
     presence: optional
     holds: data a verb group reads and owns (the search evaluation set)
     rule: CONTRIB-9
-  - id: cli.harness
-    path: "cli/src/harness/**/*.ts"
-    presence: required
-    holds: the shared harness modules (ledgers, settling, graph, routing, seat launch, Orca) the verbs share
-    rule: cli/README.md
-  - id: cli.harness-fixtures
-    path: "cli/src/harness/<group>/fixtures/*.yaml"
+  - id: cli.core-fixtures
+    path: "cli/src/core/host-config/fixtures/*.yaml"
     presence: optional
     holds: test data a harness module's specs read and never compile (the sample host file the host-config specs parse)
     rule: CONTRIB-9
@@ -504,7 +483,7 @@ slots:
     holds: the Grammar's Storybook configuration
     rule: packages/README.md
 
-  # --- skills and the app
+  # --- skills
   - id: skills.skill
     path: "skills/<skill>/{SKILL.md,references/*.md,agents/*.yaml,kit/*.{css,mjs}}"
     presence: required
@@ -513,16 +492,3 @@ slots:
       - SKILL.md
     holds: a skill an agent host loads, with its references and, for a skill that ships one, its kit (stylesheets and node scripts it copies or runs)
     rule: CONTRIB-4
-  - id: app.package
-    path: "app/{package.json,package-lock.json,README.md}"
-    presence: required
-    requires:
-      - app/package.json
-      - app/README.md
-    holds: the desktop app, one package in app/
-    rule: README.md (the desktop app)
-  - id: app.tree
-    path: app/
-    presence: optional
-    holds: the desktop app's source, Tauri shell, assets and screenshots
-    rule: README.md (the desktop app)

@@ -1,22 +1,22 @@
 import { Refusal } from "../../shared/errors.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
-import { liveReapProbe, reapLines, reapRuns } from "../../harness/runs.js"
-import { loadSlotRules, slotRoot } from "../../harness/slots.js"
-import { parseTempMinutes, reapTemp, tempReapLines } from "../../harness/temp-reap.js"
+import { liveReapProbe, reapLines, reapRuns } from "../state/runs.js"
+import { loadSlotRules, slotRoot } from "../resources/slots.js"
+import { parseTempMinutes, reapTemp, tempReapLines } from "../worktree/temp-reap.js"
 
 /**
- * `starci ops reap [--execute] [--temp]`: the orphan reaper (harness/runs.ts) over the runs the harness recorded in `<slot root>/_runs/`: a run whose
- * launcher is gone past `reap.graceMinutes` of ops/slots.yaml has its process tree stopped and logged in `<slot root>/_reap.log`. A process the
- * harness did not record is never touched. With `--temp`, also reaps stale harness/test scratch entries in the OS temp folder (harness/temp-reap.ts).
+ * `starci ops reap [--execute] [--temp]`: the orphan reaper (core/state/runs.ts) over the runs the harness recorded in `<slot root>/_runs/`: a run whose
+ * launcher is gone past `reap.graceMinutes` of .config/slots.yaml has its process tree stopped and logged in `<slot root>/_reap.log`. A process the
+ * harness did not record is never touched. With `--temp`, also reaps stale harness/test scratch entries in the OS temp folder (core/worktree/temp-reap.ts).
  */
 export const opsReapVerb = defineVerb({
     path: ["ops", "reap"],
-    summary: "stop the harness-started runs (slot runs, lane gates, gallery shoots and looks, app checks; recorded in <slot root>/_runs/ with their launchers) whose launcher has been gone longer than reap.graceMinutes of ops/slots.yaml: the run's whole process tree goes and each stop is logged in <slot root>/_reap.log; a process the harness did not record is never touched (dry run until --execute; an --execute also stamps when an orphan was first seen; --temp also reaps stale scratch entries in the OS temp folder)",
+    summary: "stop the harness-started runs (slot runs, lane gates, gallery shoots and looks, app checks; recorded in <slot root>/_runs/ with their launchers) whose launcher has been gone longer than reap.graceMinutes of .config/slots.yaml: the run's whole process tree goes and each stop is logged in <slot root>/_reap.log; a process the harness did not record is never touched (dry run until --execute; an --execute also stamps when an orphan was first seen; --temp also reaps stale scratch entries in the OS temp folder)",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/ops-reap",
     flags: {
-        dir: { kind: "string", summary: "the slot root (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots)" },
+        dir: { kind: "string", summary: "the slot root (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots)" },
         execute: { kind: "boolean", summary: "stop the orphans past their grace (default: a dry run that says what it would stop)" },
         temp: { kind: "boolean", summary: "also reap stale harness/test scratch entries in the OS temp folder older than --temp-minutes (links/junctions unlinked first, never traversed)" },
         "temp-minutes": { kind: "string", summary: "minimum age in minutes for --temp (default 60)" },

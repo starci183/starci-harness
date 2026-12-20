@@ -1,5 +1,5 @@
 # The rootless BuildKit of a managed VPS, a host-level compose project (ops/vps/services/buildkit/service.yaml). Written to the service's
-# dir on the host by `host up` (cli/src/harness/vps/buildkit.ts renderBuildkit); the render refuses privileged, the Docker socket, host
+# dir on the host by `host up` (cli/src/core/infra/buildkit.ts renderBuildkit); the render refuses privileged, the Docker socket, host
 # PID/IPC/network, added capabilities or devices, a root user and missing limits (BUILDKIT_RENDER_UNSAFE).
 name: {{project}}
 services:

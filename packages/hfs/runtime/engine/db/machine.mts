@@ -4,10 +4,10 @@ import type { SqlDb, SqlRow, SqlRunResult } from './sqlite-types.mjs';
 import type { MachineCorruptError, RawConnection, Recovery, ResilientDb } from './machine-connection.mjs';
 // engine/db/machine.mts — the ONE writer of machine.sqlite (DBTREE.sql Part B, schema 'starci/machine', user_version MACHINE_VERSION).
 //
-// machine.sqlite is the host's single operational store: the ledger registry, the Supervisor (sup_*), the engine
+// machine.sqlite is the host's single operational store: the ledger registry, the engine
 // reconciler (process_runs, engine_leader, leader_history, schedules, engine_actions, controller_modes, sla_episodes),
-// services, seats and deliveries, throttle and pool backoff, GC, the land queue, lanes, pushes, machine_logs (+FTS5),
-// metrics and notifications. It replaces reconciler.sqlite, the supervisor ledger, journal.sqlite, the JSON state files
+// services, throttle, GC, the land queue, lanes, pushes, machine_logs (+FTS5),
+// metrics and notifications. It replaces reconciler.sqlite, journal.sqlite, the JSON state files
 // (ram-throttle.json, gc-state.json, reconciler-starts.json, the heartbeat, the land queue dirs, connectors/, env-servers/,
 // uat-slots/) and the text logs. The DDL is engine/db/schema/machine.sql (executed as data).
 //
@@ -29,7 +29,7 @@ import type { MachineCorruptError, RawConnection, Recovery, ResilientDb } from '
 //   reader   : readOnly, query_only=ON, busy_timeout=15000; observer diagnostics never persist
 //   startup  : sqlite_version, node_version, journal_mode and user_version are recorded in machine_meta; a file that is
 //              not 'starci/machine' at user_version MACHINE_VERSION is refused — a fresh machine.sqlite is created by
-//              openMachine on first use from engine/db/schema/machine.sql. The store has exactly one schema: an existing file that is not exactly that schema is refused unchanged, for writers and readers alike, and has no upgrade path.
+//              openMachine on first use from engine/db/schema/machine.sql. Existing version 3 stores open in place after schema validation.
 // Nothing outside engine/ opens machine.sqlite with `new DatabaseSync`: callers use openMachine / openMachineReader / openMachineObserver /
 // withMachine / readMachine and the typed functions on the handle.
 import { assertMutationFence } from '../../scripts/lib/mutation-fence.mjs';
@@ -39,7 +39,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { pathToFileURL, fileURLToPath } from 'node:url';
-import { putBlob as storeBlob, blobPath, getBlob } from './blob.mjs'; import { EVENT_LIMITS } from './event-compact.mjs';
+import { putBlob as storeBlob, blobPath, getBlob } from './blob.mjs';
 import { redactBytes, redactData, redactText } from '../../scripts/lib/redact.mjs'; import { isMain } from '../../scripts/lib/is-main.mjs';
 import { isSpecRun, readEnv } from '../../scripts/lib/env.mjs';
 import { pathKey } from '../../scripts/lib/path-key.mjs'; import { pidAlive } from '../../scripts/lib/pid-alive.mjs'; import { releaseObservedProvisionLock, renewProvisionLock, releaseProvisionLock } from './provision-lock.mjs';
@@ -50,7 +50,6 @@ import { starciLocalRoot } from '../runtime-root.mjs';
 import { machineSchemaMethods } from './machine-schema.mjs';
 import { machineConnectionMethods, corruptDiagnostic, MACHINE_BUSY_TIMEOUT_MS, MACHINE_CORRUPT_CODE, CORRUPT_RETRY_DELAYS_MS,
   waitForRetry, isCorruptError, errText } from './machine-connection.mjs';
-import { providerReservationMethods } from './provider-reservations.mjs';
 import { tempRoot } from '../temp-root.mjs';
 export { MACHINE_BUSY_CODE, isMachineBusy, isBusyError } from './machine-connection.mjs';
 
@@ -60,7 +59,7 @@ const require = createRequire(import.meta.url);
 // Types
 // ---------------------------------------------------------------------------------------------------------------------
 type Env = NodeJS.ProcessEnv;
-/** Camel-case columns passed through to a table (the pass-through writers: seat, terminal, worktree ...). */
+/** Camel-case columns passed through to a table (the pass-through writers: worktree ...). */
 type Fields = Record<string, unknown>;
 /** What the read-only functions need of a handle: the connection (a writer, a reader and an observer all have one). */
 type Reader = { db: SqlDb };
@@ -120,15 +119,15 @@ export interface MachineObserverCore {
   schema: string; file: string; path: string; readOnly: true; db: ResilientDb; recovered: Recovery[]; close(): void;
 }
 /** The reads an observer binds. */
-const OBSERVER_READS = () => ({ listLedgers, services, seats, providerHealth, logs, latestMetrics, throttleState, poolBackoff, quotas, hostLeases, budgets });
+const OBSERVER_READS = () => ({ listLedgers, services, logs, latestMetrics, throttleState, hostLeases });
 export type MachineObserver = MachineObserverCore & { [K in keyof ReturnType<typeof OBSERVER_READS>]: Bound<ReturnType<typeof OBSERVER_READS>[K]> };
 
 const ENGINE_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const MACHINE_SCHEMA = 'starci/machine';
-export const MACHINE_VERSION = 3;
+export const MACHINE_VERSION = 4;
 /** Test seam: STARCI_MACHINE_BUSY_TIMEOUT_MS (a positive integer) replaces the writer's busy_timeout; unset in production. */
 export const INIT_SQL_FILE = path.join(ENGINE_DIR, 'schema', 'machine.sql');
-export const CONTROLLERS = Object.freeze(['job', 'workflow', 'resource', 'host', 'gc', 'workers', 'learning']);
+export const CONTROLLERS = Object.freeze(['resource', 'host', 'gc']);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Paths
@@ -501,172 +500,6 @@ function attachLedgers(m: MachineCore, ledgers: Ledger[] = listLedgers(m)) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// B1. Supervisor
-// ---------------------------------------------------------------------------------------------------------------------
-/** Append one sup_events row; the digest chain is computed here (JS), inside the caller's or a new transaction. */
-function supEvent(m: MachineCore, { entityType = 'supervisor', entityId = 'main', kind, payload = null, spanId = null, at = m.now(), eventId = null }: { entityType?: string; entityId?: string | number; kind: string; payload?: unknown; spanId?: string | null; at?: number; eventId?: string | null }): { seq: number; eventId: string; digest: string } {
-  need(kind, 'supEvent needs kind');
-  return m.transaction((db) => {
-    const { json, sha } = jsonOrBlob(m, payload == null ? null : redactData(payload), EVENT_LIMITS.payloadBytes);
-    const prev = db.prepare('SELECT digest FROM sup_events ORDER BY seq DESC LIMIT 1').get()?.digest ?? null;
-    const id = eventId ?? crypto.randomUUID();
-    const digest = sha256([prev ?? '', id, entityType, entityId, kind, json ?? '', sha ?? '', at].join('\n'));
-    const r = insertRow(db, 'sup_events', { event_id: id, entity_type: entityType, entity_id: String(entityId), kind, span_id: spanId, payload_json: json,
-      payload_sha: sha, prev_digest: prev, digest, created_at: at });
-    return { seq: Number(r.lastInsertRowid), eventId: id, digest };
-  });
-}
-function supEvents(m: Reader, { kind = null, kinds = null, entityType = null, entityId = null, since = null, limit = 200, order = 'desc' }: { kind?: string | null; kinds?: string[] | null; entityType?: string | null; entityId?: string | number | null; since?: number | null; limit?: number; order?: string } = {}) {
-  const where = [], args = [];
-  const list = kinds ?? (kind ? [kind] : null);
-  if (list) { where.push(`kind IN (${list.map(() => '?').join(',')})`); args.push(...list); }
-  if (entityType) { where.push('entity_type=?'); args.push(entityType); }
-  if (entityId) { where.push('entity_id=?'); args.push(String(entityId)); }
-  if (since != null) { where.push('seq>?'); args.push(since); }
-  const rows = m.db.prepare(`SELECT * FROM sup_events ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY seq ${order === 'asc' ? 'ASC' : 'DESC'} LIMIT ?`).all(...args, limit);
-  return rows.map((r) => ({ ...r, payload: fullJson(parse(r.payload_json)) }));
-}
-const newestSupEvent = (m: Reader, kind: string) => supEvents(m, { kind, limit: 1 })[0] ?? null;
-
-function upsertSupJob(m: MachineCore, { jobId, traceId = null, kind, role = 'worker', cluster = null, title, status = 'queued', lane = null, files = null, brief = null, payload = null }: { jobId: string; traceId?: string | null; kind: string; role?: string; cluster?: string | null; title: string; status?: string; lane?: string | null; files?: unknown; brief?: string | null; payload?: unknown }): SqlRunResult {
-  const at = m.now();
-  const existing = m.db.prepare('SELECT trace_id, created_at FROM sup_jobs WHERE job_id=?').get(jobId);
-  return upsertRow(m.db, 'sup_jobs', { job_id: jobId, trace_id: existing?.trace_id ?? traceId ?? newTraceId(), kind, role, cluster, title, status, lane,
-    files_json: files, brief, payload_json: payload, created_at: existing?.created_at ?? at, updated_at: at }, ['job_id']);
-}
-function setSupJobStatus(m: MachineCore, jobId: string, status: string, { payload = undefined }: { payload?: unknown } = {}): boolean {
-  return m.transaction(() => {
-    const changed = updateRow(m.db, 'sup_jobs', { status, updated_at: m.now(), ...(payload !== undefined ? { payload_json: payload } : {}) }, { job_id: jobId }).changes;
-    if (changed) supEvent(m, { entityType: 'sup-job', entityId: jobId, kind: `sup-job-${status}` });
-    return changed > 0;
-  });
-}
-const supJob = (m: Reader, jobId: string) => { const r = m.db.prepare('SELECT * FROM sup_jobs WHERE job_id=?').get(jobId); return r ? { ...r, files: parse(r.files_json), payload: parse(r.payload_json) } : null; };
-function listSupJobs(m: Reader, { status = null, statuses = null, kind = null }: { status?: string | null; statuses?: string[] | null; kind?: string | null } = {}) {
-  const where = [], args = [];
-  const list = statuses ?? (status ? [status] : null);
-  if (list) { where.push(`status IN (${list.map(() => '?').join(',')})`); args.push(...list); }
-  if (kind) { where.push('kind=?'); args.push(kind); }
-  return m.db.prepare(`SELECT * FROM sup_jobs ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY created_at, job_id`).all(...args)
-    .map((r) => ({ ...r, files: parse(r.files_json), payload: parse(r.payload_json) }));
-}
-function acquireSupLeases(m: MachineCore, jobId: string, paths: string[], { ttlMs = 3600000 }: { ttlMs?: number } = {}) {
-  return m.transaction((db) => {
-    const at = m.now();
-    db.prepare('DELETE FROM sup_leases WHERE expires_at<?').run(at);
-    const held = paths.map((p) => db.prepare('SELECT job_id FROM sup_leases WHERE path=?').get(p)).map((r, i) => (r && r.job_id !== jobId ? { path: paths[i], holder: r.job_id } : null)).filter(Boolean);
-    if (held.length) return { ok: false, conflicts: held };
-    for (const p of paths) upsertRow(db, 'sup_leases', { path: p, job_id: jobId, acquired_at: at, expires_at: at + ttlMs }, ['path']);
-    return { ok: true };
-  });
-}
-const releaseSupLeases = (m: MachineCore, jobId: string): number => m.db.prepare('DELETE FROM sup_leases WHERE job_id=?').run(jobId).changes;
-const supLeases = (m: Reader) => m.db.prepare('SELECT * FROM sup_leases ORDER BY path').all();
-function startSupAttempt(m: MachineCore, { jobId, spanId = newSpanId(), parentSpanId = null, ...rest }: { jobId: string; spanId?: string; parentSpanId?: string | null; [column: string]: unknown }): { attemptId: number; dispatchSeq: number; spanId: string } {
-  const seq = Number(m.db.prepare('SELECT COALESCE(max(dispatch_seq),0)+1 n FROM sup_attempts WHERE job_id=?').get(jobId)?.n);
-  const cols = snake(rest);
-  const r = insertRow(m.db, 'sup_attempts', { job_id: jobId, dispatch_seq: seq, span_id: spanId, parent_span_id: parentSpanId, spawned_at: m.now(), ...cols });
-  return { attemptId: Number(r.lastInsertRowid), dispatchSeq: seq, spanId };
-}
-const updateSupAttempt = (m: MachineCore, attemptId: number, fields: Fields): boolean => updateRow(m.db, 'sup_attempts', snake(fields), { attempt_id: attemptId }).changes > 0;
-const latestSupAttempt = (m: Reader, jobId: string) => m.db.prepare('SELECT * FROM sup_attempts WHERE job_id=? ORDER BY dispatch_seq DESC LIMIT 1').get(jobId) ?? null;
-function recordSupReport(m: MachineCore, { attemptId, jobId, outcome, report, reportText = null }: { attemptId: number; jobId: string; outcome: string; report?: unknown; reportText?: string | null }): { reportId: number; reportSha: string | null } {
-  const reportSha = reportText ? textBlob(m, reportText, 'text/markdown') : null;
-  const r = upsertRow(m.db, 'sup_reports', { attempt_id: attemptId, job_id: jobId, outcome, report_json: report ?? {}, report_sha: reportSha, created_at: m.now() }, ['attempt_id']);
-  return { reportId: Number(r.lastInsertRowid), reportSha };
-}
-const supReports = (m: Reader, { jobId = null, unconsumed = false }: { jobId?: string | null; unconsumed?: boolean } = {}) => m.db.prepare(`SELECT * FROM sup_reports WHERE 1=1 ${jobId ? 'AND job_id=?' : ''} ${unconsumed ? 'AND consumed_at IS NULL' : ''} ORDER BY report_id`)
-  .all(...(jobId ? [jobId] : [])).map((r) => ({ ...r, report: parse(r.report_json) }));
-const consumeSupReport = (m: MachineCore, reportId: number): boolean => m.db.prepare('UPDATE sup_reports SET consumed_at=? WHERE report_id=? AND consumed_at IS NULL').run(m.now(), reportId).changes > 0;
-
-/**
- * Open a Supervisor Decision Item, idempotent on its key (MB-07: '<kind>:<entity>:<signature>:<head>', no empty part).
- * Returns {diId, created}. An existing open item with the same key is returned unchanged.
- */
-function openSupDecision(m: MachineCore, { keyParts, kind, decider = 'supervisor', summary, ledgerId = null, workflowId = null, entityType = null, entityId = null,
-  openedBy = 'reconciler', dueAt = null, escalateTo = null, evidence = null, options = null, allowedVerbs = null, payload = {} }: { keyParts: Record<string, unknown>; kind: string; decider?: string; summary: string; ledgerId?: string | null; workflowId?: string | null; entityType?: string | null; entityId?: string | null; openedBy?: string; dueAt?: number | null; escalateTo?: string | null; evidence?: unknown; options?: unknown; allowedVerbs?: unknown; payload?: unknown }) {
-  need(keyParts && typeof keyParts === 'object' && !Array.isArray(keyParts), 'openSupDecision needs keyParts {kind, entity, signature, head, ...}');
-  const parts = Object.values(keyParts).map((v) => String(v ?? ''));
-  need(parts.length >= 2 && parts.every((p) => p.trim() && !p.includes(':')), `openSupDecision: empty or ':'-bearing key part in ${JSON.stringify(keyParts)} (MB-07)`);
-  const key = parts.join(':');
-  return m.transaction((db) => {
-    const hit = db.prepare('SELECT di_id, status FROM sup_decision_items WHERE idempotency_key=?').get(key);
-    if (hit) return { diId: hit.di_id, created: false, status: hit.status };
-    const diId = `sdi-${crypto.randomUUID()}`;
-    insertRow(db, 'sup_decision_items', { di_id: diId, idempotency_key: key, key_parts_json: keyParts, ledger_id: ledgerId, workflow_id: workflowId, kind, decider,
-      entity_type: entityType, entity_id: entityId, summary, status: 'open', opened_by: openedBy, opened_at: m.now(), due_at: dueAt, escalate_to: escalateTo,
-      evidence_json: evidence, options_json: options, allowed_verbs_json: allowedVerbs, payload_json: payload ?? {} });
-    supEvent(m, { entityType: 'sup-decision', entityId: diId, kind: 'sup-decision-opened', payload: { key, kind, summary } });
-    return { diId, created: true, status: 'open' };
-  });
-}
-function setSupDecision(m: MachineCore, diId: string, { status, by = null, verb = null, choice = null, rationale = null, result = null, supersededBy = null, spanId = newSpanId() }: { status: string; by?: string | null; verb?: string | null; choice?: string | null; rationale?: string | null; result?: unknown; supersededBy?: string | null; spanId?: string }) {
-  return m.transaction((db) => {
-    const at = m.now();
-    const set: Fields = { status };
-    if (status === 'claimed') Object.assign(set, { claim_by: by, claim_at: at });
-    if (status === 'escalated') db.prepare('UPDATE sup_decision_items SET escalations=escalations+1 WHERE di_id=?').run(diId);
-    if (status === 'superseded') set.superseded_by = supersededBy;
-    let decisionId = null;
-    if (status === 'resolved') {
-      decisionId = `sdec-${crypto.randomUUID()}`;
-      const di = db.prepare('SELECT * FROM sup_decision_items WHERE di_id=?').get(diId);
-      insertRow(db, 'sup_decisions', { decision_id: decisionId, di_id: diId, decider: by ?? di?.decider ?? 'supervisor', span_id: spanId, ledger_id: di?.ledger_id, workflow_id: di?.workflow_id,
-        subject_type: di?.entity_type, subject_id: di?.entity_id, choice: choice ?? verb ?? 'resolved', rationale, result_json: result, decided_at: at });
-      Object.assign(set, { resolved_by: by, resolved_at: at, resolution_verb: verb, decision_id: decisionId });
-    }
-    const changed = updateRow(db, 'sup_decision_items', set, { di_id: diId }).changes;
-    if (changed) supEvent(m, { entityType: 'sup-decision', entityId: diId, kind: `sup-decision-${status}`, payload: { by, verb } });
-    return { changed: changed > 0, decisionId };
-  });
-}
-const markSupDecisionDelivered = (m: MachineCore, diId: string): boolean => m.db.prepare('UPDATE sup_decision_items SET delivered_at=COALESCE(delivered_at,?) WHERE di_id=?').run(m.now(), diId).changes > 0;
-function listSupDecisions(m: Reader, { open = true, kind = null }: { open?: boolean; kind?: string | null } = {}) {
-  return m.db.prepare(`SELECT * FROM sup_decision_items WHERE 1=1 ${open ? "AND status IN ('open','claimed','escalated')" : ''} ${kind ? 'AND kind=?' : ''} ORDER BY opened_at`)
-    .all(...(kind ? [kind] : [])).map((r) => ({ ...r, keyParts: parse(r.key_parts_json), payload: parse(r.payload_json), evidence: parse(r.evidence_json) }));
-}
-function openOwed(m: MachineCore, { owedId, kind, subject, cluster = null, dueAt = null, detail = null }: { owedId: string; kind: string; subject: string; cluster?: string | null; dueAt?: number | null; detail?: unknown }) {
-  return m.transaction((db) => {
-    const hit = db.prepare('SELECT state FROM sup_owed WHERE owed_id=?').get(owedId);
-    if (hit) { if (detail !== null) { updateRow(db, 'sup_owed', { detail_json: detail, ...(dueAt ? { due_at: dueAt } : {}) }, { owed_id: owedId }); } return { owedId, created: false, state: hit.state }; }
-    insertRow(db, 'sup_owed', { owed_id: owedId, kind, subject, cluster, state: 'open', opened_at: m.now(), due_at: dueAt, detail_json: detail });
-    return { owedId, created: true, state: 'open' };
-  });
-}
-const ackOwed = (m: MachineCore, owedId: string, { by = 'supervisor' }: { by?: string } = {}): boolean => m.db.prepare("UPDATE sup_owed SET state='acked', acked_at=?, acked_by=? WHERE owed_id=? AND state='open'").run(m.now(), by, owedId).changes > 0;
-const closeOwed = (m: MachineCore, owedId: string): boolean => m.db.prepare("UPDATE sup_owed SET state='closed', closed_at=? WHERE owed_id=? AND state<>'closed'").run(m.now(), owedId).changes > 0;
-const listOwed = (m: Reader, { open = true }: { open?: boolean } = {}) => m.db.prepare(`SELECT * FROM sup_owed ${open ? "WHERE state<>'closed'" : ''} ORDER BY opened_at`).all().map((r) => ({ ...r, detail: parse(r.detail_json) }));
-function upsertLearning(m: MachineCore, { itemId, kind, parentId = null, title, state = null, sourceRef = null, lane = null, landedSha = null, detail = null }: { itemId: string; kind: string; parentId?: string | null; title: string; state?: string | null; sourceRef?: string | null; lane?: string | null; landedSha?: string | null; detail?: unknown }): SqlRunResult {
-  const at = m.now();
-  const created = m.db.prepare('SELECT created_at FROM sup_learning WHERE item_id=?').get(itemId)?.created_at ?? at;
-  return upsertRow(m.db, 'sup_learning', { item_id: itemId, kind, parent_id: parentId, title, state, source_ref: sourceRef, lane, landed_sha: landedSha, detail_json: detail, created_at: created, updated_at: at }, ['item_id']);
-}
-const listLearning = (m: Reader, { kind = null }: { kind?: string | null } = {}) => m.db.prepare(`SELECT * FROM sup_learning ${kind ? 'WHERE kind=?' : ''} ORDER BY created_at, item_id`).all(...(kind ? [kind] : [])).map((r) => ({ ...r, detail: parse(r.detail_json) }));
-const recordOwnerRuling = (m: MachineCore, { rulingId = `rul-${crypto.randomUUID()}`, saidAt, channel = null, verbatim, paraphrase = null, appliesTo = null, contractRef = null, recordedBy = null }: { rulingId?: string; saidAt: number | string; channel?: string | null; verbatim: string; paraphrase?: string | null; appliesTo?: string | null; contractRef?: string | null; recordedBy?: string | null }): string => {
-  insertRow(m.db, 'sup_owner_rulings', { ruling_id: rulingId, said_at: saidAt, channel, verbatim, paraphrase, applies_to: appliesTo, contract_ref: contractRef, recorded_by: recordedBy, created_at: m.now() }); return rulingId; };
-function upsertBridge(m: MachineCore, { bridgeId, ledgerId = null, action, state, approvedBy = null, detail = null }: { bridgeId: string; ledgerId?: string | null; action: string; state: string; approvedBy?: string | null; detail?: unknown }): SqlRunResult {
-  const at = m.now();
-  const created = m.db.prepare('SELECT created_at FROM sup_bridges WHERE bridge_id=?').get(bridgeId)?.created_at ?? at;
-  return upsertRow(m.db, 'sup_bridges', { bridge_id: bridgeId, ledger_id: ledgerId, action, state, approved_by: approvedBy, detail_json: detail, created_at: created, updated_at: at }, ['bridge_id']);
-}
-function recordSupMessage(m: MachineCore, { msgId = `msg-${crypto.randomUUID()}`, direction, channel, chatId = null, messageId = null, from = null, to = null, via = null, text, ok = null, at = m.now() }: { msgId?: string; direction: string; channel: string; chatId?: string | null; messageId?: string | null; from?: string | null; to?: string | null; via?: string | null; text: string; ok?: boolean | null; at?: number }): string {
-  insertRow(m.db, 'sup_messages', { msg_id: msgId, direction, channel, chat_id: chatId, message_id: messageId, from_ref: from, to_ref: to, via, text, ok: bool(ok), at }, { orIgnore: true });
-  return msgId;
-}
-const supMessages = (m: Reader, { direction = null, unread = false, limit = 200 }: { direction?: string | null; unread?: boolean; limit?: number } = {}) => m.db.prepare(`SELECT * FROM sup_messages WHERE 1=1 ${direction ? 'AND direction=?' : ''} ${unread ? 'AND read_at IS NULL' : ''} ORDER BY at DESC LIMIT ?`)
-  .all(...(direction ? [direction] : []), limit).reverse();
-const markSupMessagesRead = (m: MachineCore, ids: Iterable<string>): number => { let n = 0; for (const id of ids) { n += m.db.prepare('UPDATE sup_messages SET read_at=? WHERE msg_id=? AND read_at IS NULL').run(m.now(), id).changes; } return n; };
-function setSupSignal(m: MachineCore, { scope, key = 'main', value = null, token = null, holderPid = process.pid, expiresAt = null }: { scope: string; key?: string; value?: unknown; token?: string | null; holderPid?: number; expiresAt?: number | null }): SqlRunResult {
-  return upsertRow(m.db, 'sup_signals', { scope, key, holder_pid: holderPid, token, value_json: value, at: m.now(), expires_at: expiresAt }, ['scope', 'key']);
-}
-const supSignal = (m: Reader, scope: string, key: string = 'main') => { const r = m.db.prepare('SELECT * FROM sup_signals WHERE scope=? AND key=?').get(scope, key); return r ? { ...r, value: parse(r.value_json) } : null; };
-const clearSupSignal = (m: MachineCore, scope: string, key: string = 'main'): boolean => m.db.prepare('DELETE FROM sup_signals WHERE scope=? AND key=?').run(scope, key).changes > 0;
-function recordMachineLlmUsage(m: MachineCore, { subjectType, supAttemptId = null, turnRef = null, spanId = null, provider, requestModel = null, responseModel = null, source = 'cli-transcript', ...counts }: { subjectType: string; supAttemptId?: number | null; turnRef?: string | null; spanId?: string | null; provider: string; requestModel?: string | null; responseModel?: string | null; source?: string; [count: string]: unknown }): number {
-  return Number(insertRow(m.db, 'llm_usage', { subject_type: subjectType, sup_attempt_id: supAttemptId, turn_ref: turnRef, span_id: spanId, provider, request_model: requestModel,
-    response_model: responseModel, source, at: m.now(), ...snake(counts) }).lastInsertRowid);
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
 // B2. Engine: process runs, leader, cursors, queue, schedules, actions, modes, SLA, invariants
 // ---------------------------------------------------------------------------------------------------------------------
 /** A long-lived runtime process starts (MB-04, G1). Returns run_id. */
@@ -851,7 +684,7 @@ function recordViolation(m: MachineCore, { code, severity = 'warn', entity, ledg
 const clearViolation = (m: MachineCore, violationId: number): boolean => m.db.prepare('UPDATE invariant_violations SET cleared_at=? WHERE violation_id=? AND cleared_at IS NULL').run(m.now(), violationId).changes > 0;
 
 // ---------------------------------------------------------------------------------------------------------------------
-// B3. Services, seats, deliveries, terminals, locks, claims, sessions
+// B3. Services, locks and claims
 // ---------------------------------------------------------------------------------------------------------------------
 /** Set a service's state; a change appends service_events (G5). */
 function setService(m: MachineCore, { name, kind, state, pid = undefined, port = undefined, url = undefined, probe = undefined, quarantinedUntil = undefined, action = null, actionId = null, probeMs = null, probeError = null }: { name: string; kind: string; state: string; pid?: number | null; port?: number | null; url?: string | null; probe?: unknown; quarantinedUntil?: number | null; action?: string | null; actionId?: string | null; probeMs?: number | null; probeError?: string | null }) {
@@ -867,48 +700,6 @@ function setService(m: MachineCore, { name, kind, state, pid = undefined, port =
 const recordProbe = (m: MachineCore, { name, ok, latencyMs = null, detail = null }: { name: string; ok: boolean; latencyMs?: number | null; detail?: unknown }): SqlRunResult => insertRow(m.db, 'service_probes', { name, at: m.now(), ok: ok ? 1 : 0, latency_ms: latencyMs, detail_json: detail });
 const services = (m: Reader) => m.db.prepare('SELECT * FROM v_services ORDER BY name').all().map((r) => ({ ...r, lastProbe: parse(r.last_probe_json) }));
 const serviceEvents = (m: MachineCore, { name = null, sinceMs = 86400000 }: { name?: string | null; sinceMs?: number } = {}) => m.db.prepare(`SELECT * FROM service_events WHERE at>? ${name ? 'AND name=?' : ''} ORDER BY seq`).all(m.now() - sinceMs, ...(name ? [name] : []));
-
-const upsertSeat = (m: MachineCore, seat: Fields): SqlRunResult => upsertRow(m.db, 'seats', snake(seat), ['seat_id']);
-const seatOf = (m: Reader, seatId: string) => { const r = m.db.prepare('SELECT * FROM seats WHERE seat_id=?').get(seatId); return r ? { ...r, detail: parse(r.detail_json) } : null; };
-const seats = (m: Reader) => m.db.prepare('SELECT * FROM v_seats ORDER BY seat_id').all();
-/** One delivery attempt to a seat (G11, MB-02); the trigger counts consecutive input failures on the seat. */
-function recordDelivery(m: MachineCore, { messageKind, messageRef, ledgerId = null, seatId = null, terminalHandle = null, channel, outcome, turnId = null, detail = null }: { messageKind: string; messageRef: unknown; ledgerId?: string | null; seatId?: string | null; terminalHandle?: string | null; channel: string; outcome: string; turnId?: number | null; detail?: unknown }): number {
-  return Number(insertRow(m.db, 'deliveries', { message_kind: messageKind, message_ref: String(messageRef), ledger_id: ledgerId, seat_id: seatId, terminal_handle: terminalHandle,
-    channel, attempted_at: m.now(), outcome, turn_id: turnId, detail: detail == null ? null : String(detail) }).lastInsertRowid);
-}
-/** A wake outcome (scripts/kernel/wake-delivery.mjs action) as a deliveries.outcome, or null when it says nothing about input. */
-const WAKE_OUTCOMES: Readonly<Record<string, string>> = Object.freeze({ 'kernel-woken': 'delivered', 'kernel-unwritable': 'unwritable', 'kernel-exited': 'exited', 'kernel-unavailable': 'unavailable',
-  'kernel-send-failed': 'failed', 'kernel-busy': 'busy-deferred' });
-/**
- * MB-05: count one wake of a seat. The outcome becomes a deliveries row; the deliveries trigger keeps
- * seats.input_failures_consecutive / _total (a refused input adds one, a delivered one resets). A seat whose
- * terminal changed starts from zero. Returns {failures, since, replace} with replace at `max` in a row.
- */
-function recordSeatInput(m: MachineCore, { seatId, terminal = null, action, messageKind = 'wake', messageRef = 'wake', channel = 'orca', role = 'supervisor', max = 3, detail = null }: { seatId: string; terminal?: string | null; action: string; messageKind?: string; messageRef?: string; channel?: string; role?: string; max?: number; detail?: string | null }) {
-  return m.transaction((db) => {
-    const seat = db.prepare('SELECT * FROM seats WHERE seat_id=?').get(seatId);
-    if (!seat) insertRow(db, 'seats', { seat_id: seatId, role, state: 'live', terminal_handle: terminal });
-    else if (terminal && seat.terminal_handle !== terminal)
-      db.prepare('UPDATE seats SET terminal_handle=?, input_failures_consecutive=0, last_input_failure_at=NULL WHERE seat_id=?').run(terminal, seatId);
-    const outcome = WAKE_OUTCOMES[action] ?? null;
-    // A busy seat is not an input answer: its row carries no seat_id, so the trigger leaves the run of failures as it is.
-    if (outcome) recordDelivery(m, { messageKind, messageRef, seatId: outcome === 'busy-deferred' ? null : seatId, terminalHandle: terminal, channel, outcome, detail: detail ?? `${seatId} ${action}` });
-    const row = db.prepare('SELECT input_failures_consecutive n, last_input_ok_at ok, last_input_failure_at bad FROM seats WHERE seat_id=?').get(seatId);
-    const failures = Number(row?.n) || 0;
-    const since = failures ? db.prepare("SELECT min(attempted_at) at FROM (SELECT attempted_at FROM deliveries WHERE seat_id=? AND outcome IN ('unwritable','exited','unavailable','failed') ORDER BY delivery_id DESC LIMIT ?)").get(seatId, failures)?.at ?? row?.bad : null;
-    return { failures, since, replace: failures >= max };
-  });
-}
-const startSeatTurn = (m: MachineCore, { seatId, wokenByDelivery = null, spanId = newSpanId() }: { seatId: string; wokenByDelivery?: number | null; spanId?: string }): number => Number(insertRow(m.db, 'seat_turns', { seat_id: seatId, woken_by_delivery: wokenByDelivery, started_at: m.now(), span_id: spanId }).lastInsertRowid);
-const endSeatTurn = (m: MachineCore, turnId: number, { endReason = 'idle', actionsCount = null }: { endReason?: string; actionsCount?: number | null } = {}): boolean => m.db.prepare('UPDATE seat_turns SET ended_at=?, end_reason=?, actions_count=COALESCE(?,actions_count) WHERE turn_id=? AND ended_at IS NULL').run(m.now(), endReason, actionsCount, turnId).changes > 0;
-function seatTranscriptSnapshot(m: MachineCore, { seatId, terminalHandle = null, text }: { seatId: string; terminalHandle?: string | null; text: unknown }): string {
-  const sha = putMachineBlob(m, String(text), { mediaType: 'text/plain' });
-  insertRow(m.db, 'seat_transcript_snapshots', { seat_id: seatId, terminal_handle: terminalHandle, at: m.now(), lines: String(text).split('\n').length, bytes: Buffer.byteLength(String(text)), sha256: sha }, { orIgnore: true });
-  return sha;
-}
-const upsertTerminal = (m: MachineCore, terminal: Fields): SqlRunResult => upsertRow(m.db, 'terminals', snake(terminal), ['handle']);
-const closeTerminal = (m: MachineCore, handle: string, { by = null, verified = false }: { by?: string | null; verified?: boolean } = {}): boolean => m.db.prepare('UPDATE terminals SET closed_at=COALESCE(closed_at,?), closed_by=COALESCE(closed_by,?), close_verified_at=CASE WHEN ? THEN ? ELSE close_verified_at END WHERE handle=?')
-  .run(m.now(), by, verified ? 1 : 0, m.now(), handle).changes > 0;
 
 /**
  * Take a host lock (replaces connectors/*.lock and *.starting.json): succeeds when free, released, expired, or already
@@ -938,10 +729,9 @@ function claimResource(m: MachineCore, { resourcePath, kind, ownerActionId = nul
 const releaseClaim = (m: MachineCore, claimId: number): boolean => m.db.prepare('UPDATE claims SET released_at=? WHERE claim_id=? AND released_at IS NULL').run(m.now(), claimId).changes > 0;
 const sweptClaim = (m: MachineCore, claimId: number, { error = null }: { error?: string | null } = {}): boolean => m.db.prepare('UPDATE claims SET swept_at=?, sweep_error=? WHERE claim_id=?').run(m.now(), error, claimId).changes > 0;
 const liveClaims = (m: Reader) => m.db.prepare('SELECT * FROM claims WHERE released_at IS NULL AND swept_at IS NULL ORDER BY claim_id').all();
-const upsertAgentSession = (m: MachineCore, session: Fields): SqlRunResult => upsertRow(m.db, 'agent_sessions', snake(session), ['session_id']);
 
 // ---------------------------------------------------------------------------------------------------------------------
-// B4. Resources: throttle, samples, providers, pool backoff, quotas, guards, host leases, budgets
+// B4. Resources: throttle, samples, host leases
 // ---------------------------------------------------------------------------------------------------------------------
 const throttleState = (m: Reader) => { const r = m.db.prepare('SELECT * FROM throttle_state WHERE id=1').get(); return r ? { ...r, slotTargets: parse(r.slot_targets_json), priorities: parse(r.priorities_json) } : null; };
 /** Write the current throttle row (MB-15: writer + rev). A mode change appends throttle_events first (G7). */
@@ -967,30 +757,6 @@ const recordThrottleDecision = (m: MachineCore, { ledgerId = null, workflowId = 
 const releaseThrottleDecision = (m: MachineCore, seq: number): boolean => m.db.prepare('UPDATE throttle_decisions SET released_at=?, waited_ms=?-at WHERE seq=? AND released_at IS NULL').run(m.now(), m.now(), seq).changes > 0;
 const recordHostSample = (m: MachineCore, sample: Fields): number => Number(insertRow(m.db, 'host_samples', { at: m.now(), ...snake(sample) }).lastInsertRowid);
 const hostSamples = (m: MachineCore, { kind = 'host', sinceMs = 3600000 }: { kind?: string; sinceMs?: number } = {}) => m.db.prepare('SELECT * FROM host_samples WHERE kind=? AND at>? ORDER BY seq').all(kind, m.now() - sinceMs);
-function setProviderHealth(m: MachineCore, { provider, status, failureKind = null, strikes = 0, strikeLimit = null, circuitOpenUntil = null, reason = null, ledgerId = null, attemptId = null, detail = null }: { provider: string; status: string; failureKind?: string | null; strikes?: number; strikeLimit?: number | null; circuitOpenUntil?: number | null; reason?: string | null; ledgerId?: string | null; attemptId?: string | null; detail?: unknown }) {
-  return m.transaction((db) => {
-    const cur = db.prepare('SELECT status FROM provider_health WHERE provider=?').get(provider);
-    const at = m.now();
-    upsertRow(db, 'provider_health', { provider, status, failure_kind: failureKind, strikes, strike_limit: strikeLimit, circuit_open_until: circuitOpenUntil,
-      recovered_at: status === 'recovered' ? at : undefined, reason, updated_at: at, detail_json: detail }, ['provider']);
-    if (cur?.status !== status) insertRow(db, 'provider_health_events', { provider, at, from_status: cur?.status ?? null, to_status: status, failure_kind: failureKind, ledger_id: ledgerId, attempt_id: attemptId, detail_json: circuitOpenUntil == null ? detail : { ...(detail as object | null | undefined), circuitOpenUntil } });
-    return { changed: cur?.status !== status };
-  });
-}
-const providerHealth = (m: Reader) => m.db.prepare('SELECT * FROM provider_health ORDER BY provider').all();
-const poolBackoff = (m: Reader, pool: string | null = null) => (pool ? m.db.prepare('SELECT * FROM pool_backoff WHERE pool=?').get(pool) ?? null : m.db.prepare('SELECT * FROM pool_backoff ORDER BY pool').all());
-const setPoolBackoff = (m: MachineCore, { pool, untilAt = null, strikes = 0, reason = null }: { pool: string; untilAt?: number | null; strikes?: number; reason?: string | null }): SqlRunResult => upsertRow(m.db, 'pool_backoff', { pool, until_at: untilAt, strikes, reason, updated_at: m.now() }, ['pool']);
-const clearPoolBackoff = (m: MachineCore, pool: string): boolean => m.db.prepare('DELETE FROM pool_backoff WHERE pool=?').run(pool).changes > 0;
-const setQuota = (m: MachineCore, { provider, window, used = null, limitValue = null, resetAt = null, source = null }: { provider: string; window: string; used?: number | null; limitValue?: number | null; resetAt?: number | null; source?: string | null }): SqlRunResult => upsertRow(m.db, 'quotas', { provider, window, used, limit_value: limitValue, reset_at: resetAt, source, observed_at: m.now() }, ['provider', 'window']);
-const quotas = (m: Reader) => m.db.prepare('SELECT * FROM quotas ORDER BY provider, window').all();
-
-const { reserveProvider, providerReservations, providerReservationUsage, markProviderReservation, releaseProviderReservation } = providerReservationMethods({ need, parse, toJson, hex });
-
-const upsertGuardJob = (m: MachineCore, { jobId, ledgerId = null, workflowId = null, attemptId = null, allow, hooks = null, ttlMs = 86400000 }: { jobId: string; ledgerId?: string | null; workflowId?: string | null; attemptId?: string | null; allow: unknown; hooks?: unknown; ttlMs?: number }): SqlRunResult =>
-  upsertRow(m.db, 'guard_jobs', { job_id: jobId, ledger_id: ledgerId, workflow_id: workflowId, attempt_id: attemptId, allow_json: allow, hooks_json: hooks, created_at: m.now(), expires_at: m.now() + ttlMs, released_at: null }, ['job_id']);
-const guardJob = (m: MachineCore, jobId: string) => { const r = m.db.prepare('SELECT * FROM guard_jobs WHERE job_id=?').get(jobId); return r ? { ...r, allow: parse(r.allow_json), hooks: parse(r.hooks_json) } : null; };
-const releaseGuardJob = (m: MachineCore, jobId: string): boolean => m.db.prepare('UPDATE guard_jobs SET released_at=? WHERE job_id=? AND released_at IS NULL').run(m.now(), jobId).changes > 0;
-const recordGuardRefusal = (m: MachineCore, refusal: Fields): number => Number(insertRow(m.db, 'guard_refusals', { at: m.now(), ...snake(refusal) }).lastInsertRowid);
 /** Host leases (the machine side of a ledger's two-phase reserve): drop by token. */
 function releaseHostLeases(m: MachineCore, tokens: unknown): { ok: true; released: number } {
   const list = [...new Set([tokens].flat().map((t) => (typeof t === 'string' ? t : (t as { token?: unknown } | null | undefined)?.token)).filter(Boolean))];
@@ -998,35 +764,8 @@ function releaseHostLeases(m: MachineCore, tokens: unknown): { ok: true; release
   return { ok: true, released };
 }
 const hostLeases = (m: Reader) => m.db.prepare('SELECT * FROM host_leases ORDER BY resource_key').all();
-const setBudget = (m: MachineCore, { scopeKey, limitValue, window = null }: { scopeKey: string; limitValue: number; window?: string | null }): SqlRunResult => m.db.prepare('INSERT INTO budgets(scope_key,limit_value,window,updated_at) VALUES(?,?,?,?) ON CONFLICT(scope_key) DO UPDATE SET limit_value=excluded.limit_value, window=excluded.window, updated_at=excluded.updated_at')
-  .run(scopeKey, limitValue, window, m.now());
-/** Reserve units against a budget; refuses when used+reserved+units > limit. */
-function reserveBudget(m: MachineCore, { scopeKey, ledgerId, jobId, units }: { scopeKey: string; ledgerId: string; jobId: string; units: number }) {
-  return m.transaction((db) => {
-    const b = db.prepare('SELECT * FROM budgets WHERE scope_key=?').get(scopeKey);
-    if (!b) return { ok: false, reason: 'no-budget' };
-    const held = db.prepare('SELECT units FROM budget_reservations WHERE scope_key=? AND ledger_id=? AND job_id=?').get(scopeKey, ledgerId, jobId);
-    if (held) return { ok: true, already: true };
-    if (b.used_value + b.reserved_value + units > b.limit_value) return { ok: false, reason: 'budget-exhausted', budget: b };
-    insertRow(db, 'budget_reservations', { scope_key: scopeKey, ledger_id: ledgerId, job_id: jobId, units, at: m.now() });
-    db.prepare('UPDATE budgets SET reserved_value=reserved_value+?, updated_at=? WHERE scope_key=?').run(units, m.now(), scopeKey);
-    return { ok: true };
-  });
-}
-/** Settle a reservation: `used` units move to used_value, the rest is returned. */
-function settleBudget(m: MachineCore, { scopeKey, ledgerId, jobId, used = null }: { scopeKey: string; ledgerId: string; jobId: string; used?: number | null }): boolean {
-  return m.transaction((db) => {
-    const r = db.prepare('SELECT units FROM budget_reservations WHERE scope_key=? AND ledger_id=? AND job_id=?').get(scopeKey, ledgerId, jobId);
-    if (!r) return false;
-    db.prepare('DELETE FROM budget_reservations WHERE scope_key=? AND ledger_id=? AND job_id=?').run(scopeKey, ledgerId, jobId);
-    db.prepare('UPDATE budgets SET reserved_value=max(0,reserved_value-?), used_value=used_value+?, updated_at=? WHERE scope_key=?').run(r.units, used ?? r.units, m.now(), scopeKey);
-    return true;
-  });
-}
-const budgets = (m: Reader) => m.db.prepare('SELECT * FROM budgets ORDER BY scope_key').all();
-
 // ---------------------------------------------------------------------------------------------------------------------
-// B5. GC, lanes, land queue, land runs, pushes, worktrees, env servers, UAT slots, connectors, asks
+// B5. GC, lanes, land queue, land runs, pushes, worktrees, env servers, UAT slots and connectors
 // ---------------------------------------------------------------------------------------------------------------------
 const startGcRun = (m: MachineCore, { trigger = 'sweep', actionId = null, collectors = null, startedAt = m.now() }: { trigger?: string; actionId?: string | null; collectors?: unknown; startedAt?: number } = {}): number => Number(insertRow(m.db, 'gc_runs', { action_id: actionId, started_at: startedAt, trigger, collectors_json: collectors }).lastInsertRowid);
 /** Finish a GC run; the full report is a blob (G4). */
@@ -1045,24 +784,11 @@ function gcMark(m: MachineCore, runId: number, entries: Array<{ sha256: string; 
 }
 /** A blob whose bytes were archived (zip) before the sweep: archived_at + archive_ref on the machine's blobs row. */
 const markMachineBlobArchived = (m: MachineCore, { sha256: sha, archivedAt = m.now(), archiveRef }: { sha256: string; archivedAt?: number; archiveRef: string }): boolean => m.db.prepare('UPDATE blobs SET archived_at=?, archive_ref=? WHERE sha256=?').run(archivedAt, archiveRef, sha).changes > 0;
-/**
- * Seat scrollback snapshots that are no longer needed (Q4): every snapshot taken before a seat session ended whose FINAL
- * transcript is stored (agent_sessions.transcript_sha of that seat, ended_at set), plus any snapshot older than `seatMs`
- * except each seat's newest one. Returns the rows deleted.
- */
-const pruneSeatSnapshots = (m: MachineCore, { now = m.now(), seatMs }: { now?: number; seatMs: number }): number => m.transaction((db) => {
-  const final = db.prepare(`DELETE FROM seat_transcript_snapshots WHERE EXISTS (SELECT 1 FROM agent_sessions a
-    WHERE a.seat_id=seat_transcript_snapshots.seat_id AND a.transcript_sha IS NOT NULL AND a.ended_at IS NOT NULL
-      AND seat_transcript_snapshots.at<=a.ended_at)`).run().changes;
-  const aged = db.prepare(`DELETE FROM seat_transcript_snapshots WHERE at<? AND snapshot_id NOT IN
-    (SELECT max(snapshot_id) FROM seat_transcript_snapshots GROUP BY seat_id)`).run(now - seatMs).changes;
-  return final + aged;
-});
 const gcRuns = (m: Reader, { limit = 20 }: { limit?: number } = {}) => m.db.prepare('SELECT * FROM gc_runs ORDER BY run_id DESC LIMIT ?').all(limit);
 
-function upsertLane(m: MachineCore, { name, worktreePath, branch, baseSha = null, headSha = null, owner, supJobId = null, state = 'open' }: { name: string; worktreePath: string; branch: string; baseSha?: string | null; headSha?: string | null; owner: string; supJobId?: string | null; state?: string }): SqlRunResult {
+function upsertLane(m: MachineCore, { name, worktreePath, branch, baseSha = null, headSha = null, owner, state = 'open' }: { name: string; worktreePath: string; branch: string; baseSha?: string | null; headSha?: string | null; owner: string; state?: string }): SqlRunResult {
   const cur = m.db.prepare('SELECT created_at FROM lanes WHERE name=?').get(name);
-  return upsertRow(m.db, 'lanes', { name, worktree_path: path.resolve(worktreePath), branch, base_sha: baseSha, head_sha: headSha, owner, sup_job_id: supJobId, state, created_at: cur?.created_at ?? m.now() }, ['name']);
+  return upsertRow(m.db, 'lanes', { name, worktree_path: path.resolve(worktreePath), branch, base_sha: baseSha, head_sha: headSha, owner, state, created_at: cur?.created_at ?? m.now() }, ['name']);
 }
 function setLaneState(m: MachineCore, name: string, state: string, { reportText = null, headSha = null }: { reportText?: string | null; headSha?: string | null } = {}): boolean {
   const set: Fields = { state };
@@ -1176,12 +902,11 @@ const releaseUatSlot = (m: MachineCore, slotId: string): boolean => m.db.prepare
 const upsertConnector = (m: MachineCore, { name, kind = null, state = null, pid = null, port = null, publicUrl = null, config = undefined, cursor = undefined }: { name: string; kind?: string | null; state?: string | null; pid?: number | null; port?: number | null; publicUrl?: string | null; config?: unknown; cursor?: unknown }): SqlRunResult =>
   upsertRow(m.db, 'connectors', { name, kind, state, pid, port, public_url: publicUrl, config_json: config, cursor_json: cursor, updated_at: m.now() }, ['name']);
 const connectorOf = (m: Reader, name: string) => { const r = m.db.prepare('SELECT * FROM connectors WHERE name=?').get(name); return r ? { ...r, config: parse(r.config_json), cursor: parse(r.cursor_json) } : null; };
-const upsertAsk = (m: MachineCore, ask: Fields): SqlRunResult => upsertRow(m.db, 'ask_requests', { asked_at: m.now(), ...snake(ask) }, ['ask_id']);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // B6. Observation: machine_logs (+FTS), metrics, notifications, archives
 // ---------------------------------------------------------------------------------------------------------------------
-const LOG_ACTORS = new Set(['reconciler', 'supervisor', 'worker', 'gc', 'host', 'land', 'watchdog', 'connector', 'harness', 'runtime']);
+const LOG_ACTORS = new Set(['reconciler', 'gc', 'host', 'land', 'watchdog', 'connector', 'harness', 'runtime']);
 /**
  * Append machine_logs rows ({actor, kind, msg, level?, controller?, ledgerId?, workflowId?, jobId?, attemptId?, actionId?,
  * traceId?, spanId?, data?, refs?, src?, at?}). `src` is a unique idempotency key (a duplicate is skipped). data larger than
@@ -1233,19 +958,6 @@ function recordNotification(m: MachineCore, { channel, kind, text, media = null,
 const notificationSent = (m: Reader, dedupeKey: string): boolean => Boolean(m.db.prepare('SELECT 1 FROM notifications WHERE dedupe_key=?').get(dedupeKey));
 const markNotificationSent = (m: MachineCore, id: number, { delivery = 'sent' }: { delivery?: string } = {}): boolean => m.db.prepare('UPDATE notifications SET sent_at=?, delivery=? WHERE notif_id=?').run(m.now(), delivery, id).changes > 0;
 const recordArchive = (m: MachineCore, archive: Fields): SqlRunResult => upsertRow(m.db, 'archives', { created_at: m.now(), ...snake(archive), archive_path: path.resolve((archive.archivePath ?? archive.archive_path) as string) }, ['archive_path']);
-
-// ---------------------------------------------------------------------------------------------------------------------
-// Catalog projection (agents / models from modules/models/*.yaml, rewritten at engine start)
-// ---------------------------------------------------------------------------------------------------------------------
-function projectCatalog(m: MachineCore, { agents = [], models = [], sourceRev = runtimeRev() }: { agents?: Array<{ agent: string; provider?: string | null; spawnCard?: string | null; cliName?: string | null }>; models?: Array<{ profile: string; agent?: string | null; model?: string | null; pool?: string | null; maxParallel?: number | null; roles?: unknown; cost?: unknown }>; sourceRev?: string }) {
-  return m.transaction((db) => {
-    const at = m.now();
-    for (const a of agents) upsertRow(db, 'agents', { agent: a.agent, provider: a.provider ?? null, spawn_card: a.spawnCard ?? null, cli_name: a.cliName ?? null, source_rev: sourceRev, loaded_at: at }, ['agent']);
-    for (const p of models) upsertRow(db, 'models', { profile: p.profile, agent: p.agent ?? null, model: p.model ?? null, pool: p.pool ?? null, max_parallel: int(p.maxParallel),
-      roles_json: p.roles ?? null, cost_json: p.cost ?? null, source_rev: sourceRev, loaded_at: at }, ['profile']);
-    return { agents: agents.length, models: models.length };
-  });
-}
 
 /**
  * The ONE checkpoint of machine.sqlite: PASSIVE, on the checkpointer handle (openMachine({checkpointer:true}), the engine),
@@ -1328,7 +1040,7 @@ function flushOutbox(m: MachineCore) {
   return { flushed, failed, pending: failed ? base : null };
 }
 
-// camelCase → snake_case keys for the pass-through writers (seat, terminal, worktree ...).
+// camelCase → snake_case keys for the pass-through writers (worktree ...).
 function snake(obj: Fields | null | undefined): Fields {
   return Object.fromEntries(Object.entries(obj ?? {}).filter(([, v]) => v !== undefined).map(([k, v]) => [k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`), v]));
 }
@@ -1338,32 +1050,24 @@ const API = {
   update: (m: MachineCore, table: string, set: Fields, where: Fields) => updateRow(m.db, table, set, where),
   putMachineBlob, jsonOrBlob, meta, checkpoint,
   registerLedger, resolveLedger, listLedgers, touchLedger, setLedgerState, upsertRepository, forEachLedger, attachLedgers,
-  supEvent, supEvents, newestSupEvent, upsertSupJob, setSupJobStatus, supJob, listSupJobs, acquireSupLeases, releaseSupLeases, supLeases,
-  startSupAttempt, updateSupAttempt, latestSupAttempt, recordSupReport, supReports, consumeSupReport,
-  openSupDecision, setSupDecision, markSupDecisionDelivered, listSupDecisions, openOwed, ackOwed, closeOwed, listOwed,
-  upsertLearning, listLearning, recordOwnerRuling, upsertBridge, recordSupMessage, supMessages, markSupMessagesRead,
-  setSupSignal, supSignal, clearSupSignal, recordMachineLlmUsage,
   startProcessRun, heartbeatProcessRun, endProcessRun, openProcessRuns, processRuns,
   leaderOf, acquireLeader, renewLeader, releaseLeader, leaderHistory, cursorOf, setCursor, cursors,
   enqueue, dueQueue, queueRows, dequeue, requeue, ensureSchedule, claimSchedule, finishSchedule, schedules,
   actionIntent, actionRunning, actionFinish, markStaleActionsUnknown, actionOf, actions, actionStep,
   controllerModes, setControllerMode, modeChanges, openSlaEpisode, markSlaViolated, markSlaReported, clearSla, openSla, recordViolation, clearViolation,
-  setService, recordProbe, services, serviceEvents, upsertSeat, seatOf, seats, recordDelivery, recordSeatInput, startSeatTurn, endSeatTurn, seatTranscriptSnapshot,
-  upsertTerminal, closeTerminal, acquireHostLock, renewHostLock, releaseHostLock, releaseObservedProvisionLock, renewProvisionLock, releaseProvisionLock, hostLock, hostLocks,
-  claimResource, releaseClaim, sweptClaim, liveClaims, upsertAgentSession,
+  setService, recordProbe, services, serviceEvents,
+  acquireHostLock, renewHostLock, releaseHostLock, releaseObservedProvisionLock, renewProvisionLock, releaseProvisionLock, hostLock, hostLocks,
+  claimResource, releaseClaim, sweptClaim, liveClaims,
   throttleState, setThrottle, throttleEvents, recordThrottleDecision, releaseThrottleDecision, recordHostSample, hostSamples,
-  setProviderHealth, providerHealth, poolBackoff, setPoolBackoff, clearPoolBackoff, setQuota, quotas,
-  reserveProvider, providerReservations, providerReservationUsage, markProviderReservation, releaseProviderReservation,
-  upsertGuardJob, guardJob, releaseGuardJob, recordGuardRefusal, releaseHostLeases, release: releaseHostLeases, hostLeases, setBudget, reserveBudget, settleBudget, budgets,
-  startGcRun, finishGcRun, recordGcItem, addGcItem: recordGcItem, updateGcItem, gcItems, gcMark, addGcMarks: gcMark, gcRuns, markMachineBlobArchived, pruneSeatSnapshots,
+  releaseHostLeases, release: releaseHostLeases, hostLeases,
+  startGcRun, finishGcRun, recordGcItem, addGcItem: recordGcItem, updateGcItem, gcItems, gcMark, addGcMarks: gcMark, gcRuns, markMachineBlobArchived,
   upsertLane, setLaneState, laneOf, lanes, enqueueLand, claimLandGate, finishLandTicket, landQueue, recordLandRun, recordLandOutcome, landRuns, recordPush, pushes, flushOutbox,
-  upsertWorktree, removedWorktree, reserveWorktree, liveWorktrees, worktreeRow, worktreeRepos, dropWorktree, worktreeGcStop, setWorktreeGcStop, gcCursor, setGcCursor, upsertEnvServer, envServer, envServers, upsertUatSlot, uatSlots, releaseUatSlot, upsertConnector, connectorOf, upsertAsk,
-  log, logs, pruneLogs, recordMetrics, latestMetrics, recordNotification, notificationSent, markNotificationSent, recordArchive, projectCatalog,
+  upsertWorktree, removedWorktree, reserveWorktree, liveWorktrees, worktreeRow, worktreeRepos, dropWorktree, worktreeGcStop, setWorktreeGcStop, gcCursor, setGcCursor, upsertEnvServer, envServer, envServers, upsertUatSlot, uatSlots, releaseUatSlot, upsertConnector, connectorOf,
+  log, logs, pruneLogs, recordMetrics, latestMetrics, recordNotification, notificationSent, markNotificationSent, recordArchive,
 };
 
 /** Every typed function at module level too: fn(handle, ...args) — blob-gc and callers holding a handle. */
-export { putMachineBlob, meta, checkpoint, registerLedger, resolveLedger, listLedgers, setLedgerState, upsertRepository, forEachLedger, attachLedgers, supEvent, supEvents, newestSupEvent, upsertSupJob, setSupJobStatus, supJob, listSupJobs, acquireSupLeases, releaseSupLeases, startSupAttempt, updateSupAttempt, latestSupAttempt, recordSupReport, supReports, consumeSupReport, openSupDecision, setSupDecision, markSupDecisionDelivered, listSupDecisions, ackOwed, upsertLearning, recordSupMessage, supMessages, setSupSignal, supSignal, recordMachineLlmUsage, startProcessRun, heartbeatProcessRun, endProcessRun, openProcessRuns, leaderOf, acquireLeader, renewLeader, releaseLeader, cursorOf, setCursor, cursors, enqueue, requeue, ensureSchedule, claimSchedule, finishSchedule, schedules, actionIntent, actionRunning, actionFinish, actionOf, actions, controllerModes, setControllerMode, openSlaEpisode, markSlaViolated, markSlaReported, clearSla, recordViolation, setService, recordProbe, services, upsertSeat, seatOf, seats, recordDelivery, recordSeatInput, seatTranscriptSnapshot, upsertTerminal, closeTerminal, acquireHostLock, renewHostLock, releaseHostLock, hostLock, claimResource, releaseClaim, throttleState, setThrottle, recordThrottleDecision, releaseThrottleDecision, recordHostSample, setProviderHealth, providerHealth, poolBackoff, setPoolBackoff, clearPoolBackoff, setQuota, quotas, setBudget, budgets, startGcRun, finishGcRun, recordGcItem, gcRuns, upsertLane, laneOf, lanes, enqueueLand, claimLandGate, finishLandTicket, landQueue, recordLandRun, recordLandOutcome, landRuns, recordPush, pushes, flushOutbox, removedWorktree, reserveWorktree, liveWorktrees, worktreeRow, worktreeRepos, dropWorktree, worktreeGcStop, setWorktreeGcStop, gcCursor, setGcCursor, upsertEnvServer, envServer, envServers, upsertUatSlot, releaseUatSlot, connectorOf, upsertAsk, log, logs, recordMetrics };
-export { reserveProvider, providerReservations, providerReservationUsage, markProviderReservation, releaseProviderReservation };
+export { putMachineBlob, meta, checkpoint, registerLedger, resolveLedger, listLedgers, setLedgerState, upsertRepository, forEachLedger, attachLedgers, startProcessRun, heartbeatProcessRun, endProcessRun, openProcessRuns, leaderOf, acquireLeader, renewLeader, releaseLeader, cursorOf, setCursor, cursors, enqueue, requeue, ensureSchedule, claimSchedule, finishSchedule, schedules, actionIntent, actionRunning, actionFinish, actionOf, actions, controllerModes, setControllerMode, openSlaEpisode, markSlaViolated, markSlaReported, clearSla, recordViolation, setService, recordProbe, services, acquireHostLock, renewHostLock, releaseHostLock, hostLock, claimResource, releaseClaim, throttleState, setThrottle, recordThrottleDecision, releaseThrottleDecision, recordHostSample, startGcRun, finishGcRun, recordGcItem, gcRuns, upsertLane, laneOf, lanes, enqueueLand, claimLandGate, finishLandTicket, landQueue, recordLandRun, recordLandOutcome, landRuns, recordPush, pushes, flushOutbox, removedWorktree, reserveWorktree, liveWorktrees, worktreeRow, worktreeRepos, dropWorktree, worktreeGcStop, setWorktreeGcStop, gcCursor, setGcCursor, upsertEnvServer, envServer, envServers, upsertUatSlot, releaseUatSlot, connectorOf, log, logs, recordMetrics };
 
 /** Best-effort machine log line from anywhere (never throws): opens, appends, closes. */
 export function machineLog(row: LogRow, { env = process.env }: { env?: Env } = {}): number {

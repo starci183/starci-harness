@@ -1,4 +1,4 @@
-import { parseValue, setSetting } from "../../harness/settings.js"
+import { parseValue, setSetting } from "./settings.js"
 import { defineVerb } from "../../shared/verb.js"
 
 /**

@@ -6,7 +6,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
-import { loadTelegram } from "../../harness/telegram.js"
+import { loadTelegram } from "../integration/telegram.js"
 import { appRootOf, discoverAlertChat, setupAlerts, setYamlPreserving, startLine } from "./alerts.js"
 import type { AlertChatSeams, AlertSetupSeams } from "./alerts.js"
 

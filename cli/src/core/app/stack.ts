@@ -1,4 +1,4 @@
-import { checkAppPlacement } from "../../harness/vps/app-placement.js"
+import { checkAppPlacement } from "../infra/app-placement.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbContext } from "../../shared/verb.js"
@@ -74,7 +74,7 @@ export const appStackVerb = defineVerb({
     path: ["app", "stack"],
     summary: "Swarm deploy tooling of an app (prepare to rollback, dry runs without --execute)",
     effect: "remote",
-    roles: ["owner", "release", "supervisor", "op", "worker", "agent"],
+    roles: ["owner", "release", "worker", "agent"],
     schema: "starci/app-stack",
     forward: true,
     flags: FORWARDED,

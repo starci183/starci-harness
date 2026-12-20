@@ -1,4 +1,4 @@
-import { inOrder } from "../../harness/sequential.js"
+import { inOrder } from "../../shared/sequential.js"
 import { Refusal } from "../../shared/errors.js"
 import { git } from "../../shared/git.js"
 import { committedFiles, LOCKFILE } from "./local-refs.js"

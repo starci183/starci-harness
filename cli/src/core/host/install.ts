@@ -1,4 +1,4 @@
-import { describeOutcomes, hostInstall, loadHost, selectServices, targetPlatform } from "../../harness/host.js"
+import { describeOutcomes, hostInstall, loadHost, selectServices, targetPlatform } from "../services/host.js"
 import { defineVerb } from "../../shared/verb.js"
 
 /** `starci host install [ids]`: registers each service's schedule of ops/host.yaml; without `--execute` it prints the exact scheduler argv instead. */

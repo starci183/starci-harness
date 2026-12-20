@@ -10,7 +10,7 @@
 # refuses a planned enforcer that already exists). An existing eslint enforcer is a rule id of the plugin
 # the backend, universal frontend or selected Grammar family lint package; an existing machine, hfs or work-validate enforcer names the file
 # (`at`) that emits one of the rule's codes. scripts/checks/check-hfs-rules.mjs holds all of this to the packages, the
-# scripts and modules/kernel/failure-codes.yaml.
+# scripts and modules/core/failure-codes.yaml.
 #
 # Every rule is an error, except the warning-level codes a law names (R389 STACKS_BASE_PORT_UNDECLARED). There is no baseline, allowlist or suppression file for a product. The runtime gate
 # (the StarCi runtime repository judged by knowledge/hfs/runtime-slots.yaml) has exactly one, the shrink-only sections of
@@ -21,8 +21,8 @@ version: 3.1.0
 gates:
   pre-commit: the managed L0 hook runs app check --staged, managed-file drift, ESLint per side and stylelint on staged source, and prettier on staged files; typecheck and targeted specs belong to the op gate under R225
   pre-push: the managed app hook invokes the bundled push policy under R225; it starts no source check, build or test
-  settle: the op gate `starci gate run` over the op's changed files (merge guard, starci app check, codegen, tsc, the slice's specs; only findings new against the workflow's previous checkpoint block), re-read at starci kernel settle, which refuses a red done; a green settle commits the op's checkpoint on wf-<workflowId>
-  land: the workflow's finish, the only time main is touched - gate.mjs over the whole workflow branch against its merge-base with main, the merge guard, review.verify of the exact head that lands, the branch rebased onto main, then main fast-forwarded and pushed
+  settle: check the scoped change in its isolated lane
+  land: starci lane gate --push --land checks and squashes the lane into dev
   ci: GitHub Actions runs the same pinned starci app check --gate lint, format:check, typecheck, unit with the per-file coverage threshold, build:be and build:fe, then the Sonar scan and gate
   sonar: Sonar quality gate (knowledge/sonar-gate.yaml) - the imported lint findings, duplication, cognitive complexity and the coverage of the logic of be/src/modules at 100
   runtime: "`starci runtime check` (npm run check) of the StarCi runtime repository itself: scripts/checks/check-runtime.mjs runs node --check, scripts/hfs/runtime-check.mjs with knowledge/hfs/runtime-slots.yaml, and the retained self-checks"
@@ -2791,7 +2791,7 @@ rules:
   - id: R212
     code: "HFS_STARCIWORK_FORBIDDEN"
     docs: [contexts/project/edition.md]
-    law: "An app has ONE edition, what the live apps run. (a) The code structure, slots, patterns and back-end unit specs. (b) No Work features catalog: `.starciwork` is optional and admits only .gitignore, workspace.yaml, brand/** and the product concepts. (c) Chat agents code directly and run the app gates before each commit; no Kernel op is required. (d) The app runs its own stack on Docker Swarm with the backing services it declares: its own PostgreSQL db service, S3-compatible storage, Passport identity, and one minimal instance of each backing service hfs.json sides.be.backing declares (Redis for the queue, Qdrant for vectors); a client library of an undeclared backing service is HFS_BACKING_UNDECLARED and a declared service no dependency consumes (and no imported back-end module src/modules/integrations/<service>/, the client an app writes over the service's own protocol) is HFS_BACKING_UNUSED. The event bus is pgmq in the db service, the queue BullMQ on the declared Redis fed by the Postgres outbox. (e) The integration and e2e test world (useTestWorld, a browser journey) is allowed and runs only on request (R12)."
+    law: "An app has ONE edition, what the live apps run. (a) The code structure, slots, patterns and back-end unit specs. (b) No Work features catalog: `.starciwork` is optional and admits only .gitignore, workspace.yaml, brand/** and the product concepts. (c) Chat agents code directly and run the app gates before each commit. (d) The app runs its own stack on Docker Swarm with the backing services it declares: its own PostgreSQL db service, S3-compatible storage, Passport identity, and one minimal instance of each backing service hfs.json sides.be.backing declares (Redis for the queue, Qdrant for vectors); a client library of an undeclared backing service is HFS_BACKING_UNDECLARED and a declared service no dependency consumes (and no imported back-end module src/modules/integrations/<service>/, the client an app writes over the service's own protocol) is HFS_BACKING_UNUSED. The event bus is pgmq in the db service, the queue BullMQ on the declared Redis fed by the Postgres outbox. (e) The integration and e2e test world (useTestWorld, a browser journey) is allowed and runs only on request (R12)."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_STARCIWORK_FORBIDDEN", "HFS_BACKING_UNDECLARED", "HFS_BACKING_UNUSED"]
@@ -5683,7 +5683,7 @@ rules:
       - contexts/project/master-plan-record.md#project-master-plan-1-a-project-keeps-its-master-plan-as-nine-layers-of-data
   - id: R450
     code: "HFS_CUTOVER_EXPIRED"
-    law: "An environment of `.starcistacks/application-stacks.yaml` that still runs the previous release while the branch carries the next shape may declare `cutover: { state: pending, reason, until: <YYYY-MM-DD>, keep?: [<member> | <member>/<KEY>] }` (PROJECT-STACKS-20): `starci app check` in both envs then reports, for that environment alone, the findings of the codes modules/kernel/failure-codes.yaml marks `cutoverTolerant` (`true`: any finding about the environment; `kept`: only one about a member or key `keep` names) and lists them in a section of their own, while every other finding still blocks; a block that is not that shape is HFS_CUTOVER_DECLARATION_INVALID and a declaration past its `until` is HFS_CUTOVER_EXPIRED, both blocking and neither tolerating anything; while the block is present at all, `stack deploy` in every form (image, --ci-run, --urgent, --adopt, the managed stack-deploy.yml) and `stack prepare --execute` refuse the environment with STACK_CUTOVER_PENDING, and the cutover runbook removes the block as its last step."
+    law: "An environment of `.starcistacks/application-stacks.yaml` that still runs the previous release while the branch carries the next shape may declare `cutover: { state: pending, reason, until: <YYYY-MM-DD>, keep?: [<member> | <member>/<KEY>] }` (PROJECT-STACKS-20): `starci app check` in both envs then reports, for that environment alone, the findings of the codes modules/core/failure-codes.yaml marks `cutoverTolerant` (`true`: any finding about the environment; `kept`: only one about a member or key `keep` names) and lists them in a section of their own, while every other finding still blocks; a block that is not that shape is HFS_CUTOVER_DECLARATION_INVALID and a declaration past its `until` is HFS_CUTOVER_EXPIRED, both blocking and neither tolerating anything; while the block is present at all, `stack deploy` in every form (image, --ci-run, --urgent, --adopt, the managed stack-deploy.yml) and `stack prepare --execute` refuse the environment with STACK_CUTOVER_PENDING, and the cutover runbook removes the block as its last step."
     kinds: [check]
     gates: [pre-commit, settle, land, ci]
     failureCodes: ["HFS_CUTOVER_EXPIRED", "HFS_CUTOVER_DECLARATION_INVALID", "STACKS_SEALED_MEMBER_MISSING", "STACK_CUTOVER_PENDING"]

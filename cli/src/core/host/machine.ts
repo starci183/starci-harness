@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from "node:timers/promises"
-import { hostDown, hostStatus, hostUp, loadHost, probeService, selectServices } from "../../harness/host.js"
-import type { HostConfig } from "../../harness/host.js"
-import { HOST_COMPOSE_ADAPTERS, hostComposeProjects, readPing } from "../../harness/host-compose.js"
+import { hostDown, hostStatus, hostUp, loadHost, probeService, selectServices } from "../services/host.js"
+import type { HostConfig } from "../services/host.js"
+import { HOST_COMPOSE_ADAPTERS, hostComposeProjects, readPing } from "../services/host-compose.js"
 import {
     embedBody,
     endpointsOf,
@@ -25,26 +25,26 @@ import {
     vectorOf,
     withConfigDrift,
     withLocalLock,
-} from "../../harness/host-machine.js"
-import type { EmbedReading, MachineScope, ModelEndpoint, Observed, Parity, ServiceState, UpOutcome, UpStep } from "../../harness/host-machine.js"
-import { composeLimits, containersScript, judgeRestart, limitsLine, lineDiff, readContainers, restartTarget } from "../../harness/host-restart.js"
-import { placementOf, roleService, stackKindOf } from "../../harness/host-roles.js"
-import type { Placement, ServedModel } from "../../harness/host-roles.js"
-import { readMachines, writeMachine } from "../../harness/machines.js"
-import { lookupSecret } from "../../harness/secret-env.js"
-import { configDriftScript, contentDigest, readConfigDrift } from "../../harness/vps/drift.js"
-import type { DesiredFile } from "../../harness/vps/drift.js"
-import { runSteps, sessionFor } from "../../harness/vps/fleet.js"
-import { loadMonitorComponents, monitorDesiredFiles } from "../../harness/vps/monitor.js"
-import type { StackName } from "../../harness/vps/monitor.js"
-import { edgeDesiredFiles, uiDesiredFiles } from "../../harness/vps/plan.js"
-import { inventoryDir, loadServer, loadVpsPolicy, resolvePins } from "../../harness/vps/policy.js"
-import type { ManagedServer, VpsPolicy } from "../../harness/vps/policy.js"
-import { ownerStore } from "../../harness/vps/sealed.js"
-import type { SealedStore } from "../../harness/vps/sealed.js"
-import { loadService } from "../../harness/vps/services.js"
-import { shellQuote } from "../../harness/vps/ssh.js"
-import type { SshSession } from "../../harness/vps/ssh.js"
+} from "../services/host-machine.js"
+import type { EmbedReading, MachineScope, ModelEndpoint, Observed, Parity, ServiceState, UpOutcome, UpStep } from "../services/host-machine.js"
+import { composeLimits, containersScript, judgeRestart, limitsLine, lineDiff, readContainers, restartTarget } from "../services/host-restart.js"
+import { placementOf, roleService, stackKindOf } from "../services/host-roles.js"
+import type { Placement, ServedModel } from "../services/host-roles.js"
+import { readMachines, writeMachine } from "../services/machines.js"
+import { lookupSecret } from "../config/secret-env.js"
+import { configDriftScript, contentDigest, readConfigDrift } from "../infra/drift.js"
+import type { DesiredFile } from "../infra/drift.js"
+import { runSteps, sessionFor } from "../infra/fleet.js"
+import { loadMonitorComponents, monitorDesiredFiles } from "../infra/monitor.js"
+import type { StackName } from "../infra/monitor.js"
+import { edgeDesiredFiles, uiDesiredFiles } from "../infra/plan.js"
+import { inventoryDir, loadServer, loadVpsPolicy, resolvePins } from "../infra/policy.js"
+import type { ManagedServer, VpsPolicy } from "../infra/policy.js"
+import { ownerStore } from "../infra/sealed.js"
+import type { SealedStore } from "../infra/sealed.js"
+import { loadService } from "../infra/services.js"
+import { shellQuote } from "../infra/ssh.js"
+import type { SshSession } from "../infra/ssh.js"
 import { Refusal } from "../../shared/errors.js"
 import { headline } from "../../shared/exec.js"
 import type { VerbContext } from "../../shared/verb.js"
@@ -52,9 +52,9 @@ import { vpsUiVerb } from "../vps/act.js"
 import { vpsEdgeVerb } from "../vps/domain.js"
 import { vpsCiVerb } from "../vps/ci.js"
 import { monitorRunFor, vpsMonitorVerb } from "../vps/monitor.js"
-import { heldLine, registeredRoots, serverAlerts, serverRecipientOf } from "../../harness/vps/alerts.js"
+import { heldLine, registeredRoots, serverAlerts, serverRecipientOf } from "../infra/alerts.js"
 import { serviceDesired, vpsServiceVerb } from "../vps/service.js"
-import { judgeRunners, readRunnerObservation, RUNNER_SERVICE, runnerObserveScript, runnerSlots, runnerStopScript } from "../../harness/vps/runner.js"
+import { judgeRunners, readRunnerObservation, RUNNER_SERVICE, runnerObserveScript, runnerSlots, runnerStopScript } from "../infra/runner.js"
 import { deployRunners, doctorRunners, settingsOf } from "./runners.js"
 
 /**
@@ -473,7 +473,7 @@ const deploy = async (scope: MachineScope, reach: Reach | null, placement: Place
 /** Rolls one deployed placement back: a stop of its ops/host.yaml services, `docker stack rm`, or its adapter's `compose down`; volumes stay. */
 const rollback = async (scope: MachineScope, reach: Reach | null, placement: Placement, context: VerbContext, host: HostConfig): Promise<string> => {
     if (placement.via === "host-stack") {
-        const outcomes = await hostDown(host, selectServices(host, placement.ids.filter((one) => one !== "docker" && one !== "orca")), context.cwd, context.progress)
+        const outcomes = await hostDown(host, selectServices(host, placement.ids.filter((one) => one !== "docker")), context.cwd, context.progress)
         return outcomes.map((outcome) => `${outcome.id} ${outcome.outcome}`).join(", ")
     }
     if (reach === null) return "nothing to roll back"

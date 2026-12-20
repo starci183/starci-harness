@@ -1,4 +1,4 @@
-import { loadPolicy } from "../../harness/policy.js"
+import { loadPolicy } from "../config/policy.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { describeLoosening, scanLoosening } from "./loosening-scan.js"

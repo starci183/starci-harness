@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { basename, dirname, join, resolve } from "node:path"
 import { z } from "zod"
-import { defaultContractFile, entriesFor, judgePart, loadDnaContract } from "../../harness/dna.js"
-import type { DnaBreak, DnaEntry, DnaVariant } from "../../harness/dna.js"
+import { defaultContractFile, entriesFor, judgePart, loadDnaContract } from "../quality/dna.js"
+import type { DnaBreak, DnaEntry, DnaVariant } from "../quality/dna.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { HeadlessPage, findBrowser } from "./browser.js"
@@ -11,7 +11,7 @@ import type { PageBegin, PageVariant } from "./measure.js"
 import { serveFolder } from "./serve.js"
 import type { StaticSite } from "./serve.js"
 import { trimEndChars } from "../../shared/trim.js"
-import { inOrder } from "../../harness/sequential.js"
+import { inOrder } from "../../shared/sequential.js"
 
 /*
  * `starci dna check`: the measured laws of contexts/grammars/contract.yaml, judged on rendered pages in one headless browser. A

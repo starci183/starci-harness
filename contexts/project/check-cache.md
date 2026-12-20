@@ -21,7 +21,7 @@ For a lane, a lead, an app session and CI alike:
    The two environments judge the same code: hfs, format, db, wiring, lint, types, tests, coverage, build and audit are identical and
    blocking in both, and a lint, type or test error is red in both. They differ only in the findings about whether the run is fit to
    commit, push or release, which a developer iterating on locally built harness packages (`starci deps install-local`) cannot satisfy
-   until `starci deps install-local --restore`. Those are the codes marked `localOnly: true` in `modules/kernel/failure-codes.yaml`, the one
+   until `starci deps install-local --restore`. Those are the codes marked `localOnly: true` in `modules/core/failure-codes.yaml`, the one
    list (`packages/hfs/runtime/scripts/hfs/check-env.mts`), and only the instance a local-registry build alone causes:
    `HFS_CANON_PIN_DRIFT` of a pin whose version the lockfile resolved from the local registry, and `HFS_CHECK_CACHE_UNPORTABLE` of a local-registry install whose
    package carries no source digest ([The fingerprint](#the-fingerprint)). `--env local` lists them marked `LOCAL, REPORT ONLY`, never red, writes no
@@ -146,7 +146,7 @@ return or spinner. `--quiet` suppresses progress and keeps the diagnosis. A fami
 interrupted run journaled ([The journal](#the-journal)) says so in its reason, and counts the results it took from the journal among the ones it judged.
 
 The report ends its overview with the steps table: per step, its wall time, the RAM peak its heavy children measured together (each child's process tree
-reports its own peak resident set, `cli/src/harness/peak-rss.ts`, summed over the children that ran at once; a test run is its parent and its workers at the
+reports its own peak resident set, `cli/src/shared/peak-rss.ts`, summed over the children that ran at once; a test run is its parent and its workers at the
 largest worker's peak), its parallelism (a test run's workers, else the children it ran at once, or `in-process`), its family's reused and checked counts, and where
 its results live; a step that failed says so, and `--json` carries the same rows as `steps`. Each run also writes its timings, per family and step (duration,
 files, reused, checked, full or diff and why), to
@@ -524,14 +524,16 @@ that key.
    `exists` dependants. A canon installed without the declaration makes every change in its side a whole-side lint.
 
 ESLint divides each side's dirty files into batches before scheduling workers ([Orchestration](#orchestration)). At the standard heap size, a batch
-contains at most `plan.lintChunk.files` files. A smaller heap reduces that limit proportionally (`eslintChildFiles` in `lint/run.mts`).
-`eslintParts` spreads files evenly across the required batches. Available memory and CPU lanes determine how many workers run concurrently.
+has a budget of `plan.lintChunk.files` units at `referenceHeapMb` (600 at 8192 MiB). A smaller heap reduces that limit proportionally.
+Each file costs at least one unit, growing in proportion to its bytes above `sourceKiBPerFile` (8 KiB). A file over budget runs alone.
+Set all three under `plan.lintChunk` in `.config/formula/heavy.yaml`. Available memory and CPU lanes determine how many workers run concurrently.
 When a worker finishes, the next batch can start. This keeps the file limit intact even when other sides compete for memory.
 Each worker receives file paths through a job file to avoid the Windows command line length limit,
 where a small runner (`lint/eslint-list.cts`) lints them once with the ESLint API of the side's own install and prints the results as the CLI's
 `--format json` does. The launcher and result
-validation are those of a full run, and a child that did not complete (killed, timed out) stores nothing and fails the run;
-every other file of the side's canon scope (enumerated afresh) takes its record, a file of the scope with no record is
+validation are those of a full run. A fatal V8 heap exhaustion splits only that batch into halves, run serially with a fresh journal part each.
+A single file that exhausts the heap fails with its path and cause. Other failures, including timeouts and host holds, never trigger a split.
+Every other file of the side's canon scope (enumerated afresh) takes its record, a file of the scope with no record is
 dirty, and a record outside the scope is dropped. `app check --gate lint` and a default `app check` call the same cached ESLint and the same
 cached app pass on the same records, so they never hold two answers for one tree.
 
@@ -658,7 +660,7 @@ report lines and family reports are folded in graph and family order.
 
 Before its families run, `app check` measures the size of the cache records. The `plan` in `.config/formula/heavy.yaml`
 ([defaults](../../.config.example/formula/heavy.yaml)) sets the check's heap and the number of files in a lint chunk
-(`cli/src/harness/memory-plan.ts`). The check restarts with that heap when Node's limit is lower.
+(`cli/src/core/resources/memory-plan.ts`). The check restarts with that heap when Node's limit is lower.
 
 The governor estimates each command's memory from its workload and reserves enough slot units for it.
 The host sets the unit size and memory reserves in `.config/resources.yaml`. The [host settings](../harness/host.md#host-settings)

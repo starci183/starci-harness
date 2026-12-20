@@ -7,7 +7,7 @@ A host file declares what one VPS runs. It lives in the app that owns the host, 
 - `apply` runs that plan after `--confirm`.
 - `status` reports health and usage against limits per platform, addon and component, plus each domain's HTTPS answer.
 
-The verbs live in `cli/src/core/host/config.ts`, and the model lives in `cli/src/harness/host-config/`.
+The verbs live in `cli/src/core/host/config.ts`, and the model lives in `cli/src/core/host-config/`.
 
 `starci host status <host>` reads a host file when the app has one, or when `--file` is given. Otherwise it reports
 the machine's roles from `.config/settings.yaml`.
@@ -119,7 +119,7 @@ touches a real host. It runs on request only, locally or by the workflow_dispatc
 The catalog is shared tooling, and Keycloak is one option of it, never a requirement: nothing here applies unless the host file picks it
 (`categories.auth.active: keycloak` and an addon `use: keycloak`, which may `adopt:` a Keycloak that already runs). A host that does not pick
 it keeps every tool's own login or the edge basic-auth, and an app's own sign-in (its product login, its product realms) is never touched:
-only the catalog's tools get clients. The layer is `cli/src/harness/host-config/sso.ts`.
+only the catalog's tools get clients. The layer is `cli/src/core/host-config/sso.ts`.
 
 Picked, the realm `ops` of that Keycloak holds the tools, apart from every product realm, which is never read or changed:
 

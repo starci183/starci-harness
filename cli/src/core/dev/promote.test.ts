@@ -9,7 +9,7 @@ import test from "node:test"
 import { stringify } from "yaml"
 import { captureTool } from "../../shared/exec.js"
 import { captureGitSync } from "../../shared/git.js"
-import { landPaths, landedLanesOf } from "../../harness/lane-state.js"
+import { landPaths, landedLanesOf } from "../landing/lane-state.js"
 import { promote, promoteMessage } from "./promote.js"
 import type { PromoteDeps } from "./promote.js"
 

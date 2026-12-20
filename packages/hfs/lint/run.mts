@@ -21,7 +21,7 @@ import { braceVariants, globExpression } from '../runtime/scripts/lib/glob.mjs';
 import { grammarLintFor } from '../runtime/scripts/lib/grammar-lint.mjs';
 import { mergeBase } from '../runtime/scripts/api/git/merge-base.mjs';
 import { STREAM_BATCH, lintFamilyReport, lintSide, loadAppTypeScript, type CanonDeclarations, type EslintResult, type GraphSnapshot, type LintJournal, type LintSideStats, type LinterOutcome, type StylelintResult } from '../cache/lint-family.mjs';
-import { lintChunkOf } from '../runtime/scripts/api/node/memory-plan.mjs';
+import { lintChunkOf, planInForce } from '../runtime/scripts/api/node/memory-plan.mjs';
 import type { CheckSession } from '../cache/types.mjs';
 
 // reason: linter json output (eslint, stylelint), package.json and the installed canon config are parsed or imported from the app's own install; each reader checks the fields it uses
@@ -96,6 +96,12 @@ function readGraphSnapshots(file: string): GraphSnapshotParts | undefined {
   } catch { return undefined; }
 }
 
+// Match the fatal banner on stderr, never a diagnostic in the JSON report, an arbitrary signal or a host refusal.
+const V8_HEAP = /^FATAL ERROR: (?:Reached heap limit |Ineffective mark-compacts near heap limit )?Allocation failed - JavaScript heap out of memory\s*$/mu;
+class EslintHeapFailure extends Error {
+  readonly code = 'HFS_NODE_INCOMPLETE';
+}
+
 /** A linter's json results through the app's own install, run from `cwd` (a side folder): `{ results }` or `{ error }`. The child runs while the caller goes on. */
 export async function runLinter({ cwd, pkg, bin, args, bound = null, list, files, graph, texts, stream, part }: LinterSpec, execute?: HeavyNodeRun): Promise<LinterRun> {
   let entry: string;
@@ -121,8 +127,18 @@ export async function runLinter({ cwd, pkg, bin, args, bound = null, list, files
   let run: HeavyNodeResult;
   let handed: GraphSnapshotParts | undefined;
   try {
-    run = completedNode(await runHeavyNode(execute, { kind: 'eslint', label: `app check lint ${pkg} ${path.basename(cwd)}${part === undefined ? '' : ` ${part}`}`, args: [...heap, ...(bound ? linterBoundArgs() : []), ...childArgs], cwd, maxBuffer: 64 * 1024 * 1024, ...(count === undefined || pkg !== 'eslint' ? {} : { files: count }), ...(bound ? { env: { ...process.env, [BOUND_ENV]: bound } } : {}) }), `${pkg} in ${path.basename(cwd)}/ (${texts === undefined ? `${String(count ?? 'all')} file(s)` : `the lint ratchet, ${String(texts.length)} text(s)`})`);
+    const child = await runHeavyNode(execute, { kind: 'eslint', label: `app check lint ${pkg} ${path.basename(cwd)}${part === undefined ? '' : ` ${part}`}`, args: [...heap, ...(bound ? linterBoundArgs() : []), ...childArgs], cwd, maxBuffer: 64 * 1024 * 1024, ...(count === undefined || pkg !== 'eslint' ? {} : { files: count }), ...(bound ? { env: { ...process.env, [BOUND_ENV]: bound } } : {}) });
+    if (pkg === 'eslint' && child.error === undefined && (child.signal === 'SIGABRT' || (child.signal === null && child.status !== null && Math.abs(child.status) > 2)) && V8_HEAP.test(child.stderr)) {
+      throw new EslintHeapFailure(`ESLint exhausted its V8 heap (${heap[0] ?? 'default heap'})`);
+    }
+    run = completedNode(child, `${pkg} in ${path.basename(cwd)}/ (${texts === undefined ? `${String(count ?? 'all')} file(s)` : `the lint ratchet, ${String(texts.length)} text(s)`})`);
     handed = snapshotFile === null ? undefined : readGraphSnapshots(snapshotFile);
+  } catch (error) {
+    if (pkg === 'eslint' && error instanceof Error && 'code' in error && error.code === 'CLI_TOOL_INCOMPLETE'
+      && 'abortDiagnostic' in error && typeof error.abortDiagnostic === 'string' && V8_HEAP.test(error.abortDiagnostic)) {
+      throw new EslintHeapFailure(`ESLint exhausted its V8 heap (${heap[0] ?? 'default heap'})`, { cause: error });
+    }
+    throw error;
   } finally {
     if (listed !== null) fs.rmSync(listed, { recursive: true, force: true });
   }
@@ -520,30 +536,30 @@ function scopeFailure(error: unknown, scope: string): string {
   return `eslint did not complete in ${scope}/: ${String((error as Error).message).split('\n')[0]}`;
 }
 
-/**
- * The files one ESLint child of an app check may take on the heap it runs under: one chunk of the plan's `lintChunk` files peaks near the eslint cap of
- * ops/liveness.yaml (8192 MiB, `heavy.caps`), so a child takes at most that many files per MiB of the heap the CLI hands it (STARCI_ESLINT_HEAP_MB), and
- * never more than the plan's chunk. A lower heap gives smaller children; without a heap or a plan the bound is the other one, without both a side is one child.
- */
+/** Older CLIs send only a file limit and heap. Preserve their scale until both formula fields arrive. */
 export const ESLINT_FILES_PER_HEAP_MB = 600 / 8192;
 export function eslintChildFiles(env: NodeJS.ProcessEnv = process.env): number {
   const mb = Number(env[ESLINT_HEAP_ENV]);
-  const byHeap = Number.isInteger(mb) && mb > 0 ? Math.max(1, Math.floor(mb * ESLINT_FILES_PER_HEAP_MB)) : Number.POSITIVE_INFINITY;
-  return Math.min(byHeap, lintChunkOf(Number.POSITIVE_INFINITY, env));
+  const files = lintChunkOf(Number.POSITIVE_INFINITY, env);
+  const reference = planInForce(env)?.lintReferenceHeapMb;
+  const scale = reference !== undefined && Number.isSafeInteger(reference) && reference > 0 ? files / reference : ESLINT_FILES_PER_HEAP_MB;
+  return Number.isInteger(mb) && mb > 0 ? Math.min(files, Math.max(1, Math.floor(mb * scale))) : files;
 }
 
-/** How a side's ESLint children run: the files of each, in order, and how many of them run at once (the rest start as earlier ones end). */
+/** How a side's ESLint children run: the files of each, in order, and how many of them run at once. */
 export interface EslintSplit { readonly parts: string[][]; readonly together: number }
 
-/**
- * How a side's judged files split into ESLint children: ceil(files / `childFiles`) children, the files split evenly between them in order, so no child
- * ever takes more than `childFiles` files (`eslintChildFiles`, the share its heap holds) whatever the room is. The room only sets how many run at once,
- * `parallel(children)` (at least one, at most the children): a short room runs the same children in more turns, never fewer, bigger ones.
- */
-export function eslintParts(files: readonly string[], childFiles: number, parallel: ((chunks: number) => number) | undefined): EslintSplit {
-  const chunks = Math.max(1, Math.ceil(files.length / childFiles));
-  const size = Math.max(1, Math.ceil(files.length / chunks));
-  const parts = Array.from({ length: chunks }, (_unused, index) => files.slice(index * size, (index + 1) * size)).filter((part) => part.length > 0);
+/** Keep file order. Charge at least one unit per file and a fractional extra for large sources. An oversized file runs alone. */
+export function eslintParts(files: readonly string[], childFiles: number, parallel: ((chunks: number) => number) | undefined, cost: (file: string) => number = () => 1): EslintSplit {
+  const parts: string[][] = [];
+  let part: string[] = [], used = 0;
+  for (const file of files) {
+    const units = Math.max(1, cost(file));
+    if (part.length && used + units > childFiles) { parts.push(part); part = []; used = 0; }
+    part.push(file);
+    used += units;
+  }
+  if (part.length) parts.push(part);
   const together = parts.length <= 1 ? 1 : Math.max(1, Math.min(parts.length, Math.floor(parallel?.(parts.length) ?? 1)));
   return { parts, together };
 }
@@ -576,19 +592,44 @@ async function chunkedEslint({ repoRoot, app, side, scope, files, journal, run, 
   repoRoot: string; app: RepoDeclaration; side: string; scope: readonly string[]; files: readonly string[] | null; journal: LintJournal | undefined;
   run: LinterRunner | undefined; parallel: ((chunks: number) => number) | undefined;
 }): Promise<LinterOutcome<EslintResult>> {
-  const split = eslintParts(files ?? scope, eslintChildFiles(), parallel);
+  const kib = planInForce()?.lintSourceKiBPerFile;
+  const cost = kib !== undefined && Number.isSafeInteger(kib) && kib > 0 ? (file: string): number => {
+    const stat = fs.statSync(path.join(repoRoot, side, file), { throwIfNoEntry: false });
+    return (stat?.size ?? 0) / (1024 * kib);
+  } : undefined;
+  const split = eslintParts(files ?? scope, eslintChildFiles(), parallel, cost);
   const parts = split.parts.map((part) => part.map((file) => `${side}/${file}`));
   const scopes = { [side]: scope };
-  const stream = (index: number): { stream: LintStream } | Record<string, never> => (journal === undefined ? {} : { stream: { file: journal.part(index), batch: STREAM_BATCH } });
-  if (parts.length <= 1) {
-    const listed = files === null ? null : files.map((file) => `${side}/${file}`);
-    const sub = await eslintRepository({ repoRoot, app, opts: { side }, changed: listed, existing: listed ?? [], run, scopes, handOutGraph: true, ...(listed === null ? {} : stream(0)) });
-    return { results: sub.raw as EslintResult[], errors: sub.errors, ...(sub.graphs[side] === undefined ? {} : { graph: sub.graphs[side] }) };
+  let nextJournal = parts.length;
+  type Answer = Awaited<ReturnType<typeof eslintRepository>>;
+  const attempt = async (paths: string[], index: number, first: boolean, whole = false): Promise<Answer | undefined> => {
+    const stream = journal === undefined || whole ? {} : { stream: { file: journal.part(index), batch: STREAM_BATCH } };
+    const label = index >= parts.length ? `retry ${String(paths.length)} files` : parts.length > 1 ? `chunk ${String(index + 1)}/${String(parts.length)}` : undefined;
+    try {
+      return await eslintRepository({ repoRoot, app, opts: { side }, changed: whole ? null : paths, existing: whole ? [] : paths, run, scopes, handOutGraph: first, ...stream, part: label });
+    } catch (error) {
+      if (!(error instanceof EslintHeapFailure)) throw error;
+      if (paths.length <= 1) throw new EslintHeapFailure(`${paths[0] ?? side}: ${error.message}`, { cause: error });
+      return undefined;
+    }
+  };
+  // Drain the ordinary workers first. Only a failed batch is bisected, strictly serially and at most down to one file.
+  const initial = await inTurns(parts.length, split.together, (index) => attempt(parts[index] ?? [], index, index === 0, files === null && parts.length === 1));
+  const subs: Answer[] = [];
+  const bisect = async (paths: string[], first: boolean): Promise<void> => {
+    const mid = Math.floor(paths.length / 2);
+    for (const half of [paths.slice(0, mid), paths.slice(mid)]) {
+      const answer = await attempt(half, nextJournal++, first);
+      if (answer === undefined) await bisect(half, first);
+      else subs.push(answer);
+      first = false;
+    }
+  };
+  for (const [index, paths] of parts.entries()) {
+    const answer = initial[index];
+    if (answer === undefined) await bisect(paths, index === 0);
+    else subs.push(answer);
   }
-  const subs = await inTurns(parts.length, split.together, (index) => {
-    const listed = parts[index] ?? [];
-    return eslintRepository({ repoRoot, app, opts: { side }, changed: listed, existing: listed, run, scopes, handOutGraph: index === 0, ...stream(index), part: `chunk ${String(index + 1)}/${String(parts.length)}` });
-  });
   const graph = subs[0]?.graphs[side];
   return { results: subs.flatMap((sub) => sub.raw as EslintResult[]), errors: subs.flatMap((sub) => sub.errors), ...(graph === undefined ? {} : { graph }) };
 }

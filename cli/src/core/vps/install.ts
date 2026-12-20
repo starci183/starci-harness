@@ -1,15 +1,15 @@
 import { spawn } from "node:child_process"
 import { fileURLToPath } from "node:url"
-import { sessionFor } from "../../harness/vps/fleet.js"
-import { loadBuildkit } from "../../harness/vps/buildkit.js"
-import { componentCommands, componentOf, readScanFacts, scanScript } from "../../harness/vps/install.js"
-import type { ComponentCommand, ScanFacts } from "../../harness/vps/install.js"
-import { edgeAddressOf } from "../../harness/vps/policy.js"
-import { readPlacement } from "../../harness/vps/placement-files.js"
-import { resolveVpsAddons } from "../../harness/vps/spec.js"
-import { ownerStore } from "../../harness/vps/sealed.js"
-import { loadHostRoles } from "../../harness/host-roles.js"
-import { readMachines } from "../../harness/machines.js"
+import { sessionFor } from "../infra/fleet.js"
+import { loadBuildkit } from "../infra/buildkit.js"
+import { componentCommands, componentOf, readScanFacts, scanScript } from "../infra/install.js"
+import type { ComponentCommand, ScanFacts } from "../infra/install.js"
+import { edgeAddressOf } from "../infra/policy.js"
+import { readPlacement } from "../infra/placement-files.js"
+import { resolveVpsAddons } from "../infra/spec.js"
+import { ownerStore } from "../infra/sealed.js"
+import { loadHostRoles } from "../services/host-roles.js"
+import { readMachines } from "../services/machines.js"
 import { headline } from "../../shared/exec.js"
 import { Refusal } from "../../shared/errors.js"
 import { defineVerb } from "../../shared/verb.js"
@@ -38,7 +38,7 @@ const commandLine = (command: ComponentCommand, execute: boolean): string => `st
 
 /**
  * `starci vps install <component> <id> [--execute]`: installs one component on a managed server through the verbs that already deploy it
- * (harness/vps/install.ts componentCommands). The dry run prints the commands and runs the dry run of each remote one that does not wait on
+ * (core/infra/install.ts componentCommands). The dry run prints the commands and runs the dry run of each remote one that does not wait on
  * a settings.yaml change before it; --execute runs them in order, the settings.yaml write first, and stops at the first that fails.
  */
 export const vpsInstallVerb = defineVerb({

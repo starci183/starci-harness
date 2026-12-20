@@ -1,4 +1,4 @@
-import { initSettings } from "../../harness/machines.js"
+import { initSettings } from "../services/machines.js"
 import { defineVerb } from "../../shared/verb.js"
 
 /** Initializes the private settings file and VPS directory without reaching any server. */

@@ -1,15 +1,14 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { z } from "zod"
-import { withHeavySlot } from "../../harness/heavy.js"
-import type { HeavyKind } from "../../harness/heavy.js"
-import { PACKAGE_SCOPE } from "../../harness/needs.js"
+import { withHeavySlot } from "../resources/heavy.js"
+import type { HeavyKind } from "../resources/heavy.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureCommand } from "../../shared/exec.js"
 import { captureGit, git } from "../../shared/git.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { appName, BRANCH_PREFIX, changedPackages, harnessRepository } from "./edit.js"
-import { inOrder } from "../../harness/sequential.js"
+import { inOrder } from "../../shared/sequential.js"
 
 const TAIL_LINES = 30
 
@@ -40,7 +39,7 @@ interface EditTree {
 const scriptsSchema = z.looseObject({ scripts: z.record(z.string(), z.string()).optional() })
 
 /** The folder under `packages/` a package name means: `@starci/<folder>`, or the bare folder. */
-const folderOf = (name: string): string => (name.startsWith(PACKAGE_SCOPE) ? name.slice(PACKAGE_SCOPE.length) : name)
+const folderOf = (name: string): string => (name.startsWith("@starci/") ? name.slice("@starci/".length) : name)
 
 /** The package edit worktrees of `app` in the harness (`pkg/<app>-*`) whose branch changes `packages/<folder>`, newest head first. */
 const editTreesOf = async (harness: string, app: string, folder: string): Promise<EditTree[]> => {
@@ -71,7 +70,7 @@ const stepsOf = (scripts: Readonly<Record<string, string>>): { readonly step: st
  * `starci pkg test <package>`: a package fix's behavioural proof (the `package-specs` check preset). The fix lives on this app's
  * package edit branch (`pkg branch`), outside the task's checkout, so it runs there: in `packages/<folder>` of the newest package
  * edit worktree of this app that changes the package (or `--worktree`), the package's typecheck and lint scripts its test script
- * does not run already, then `npm test`, each under a heavy-command slot (harness/heavy.ts). Red when any exits non-zero.
+ * does not run already, then `npm test`, each under a heavy-command slot (core/resources/heavy.ts). Red when any exits non-zero.
  */
 export const pkgTestVerb = defineVerb({
     path: ["pkg", "test"],

@@ -1,6 +1,13 @@
 # Changelog
 
-Versioned history starts at beta; earlier history is in git.
+Earlier history is in git.
+
+## 1.0.0 - 2026-12-21
+
+- Retired the internal desktop UI and agent orchestration commands. Projects keep their build, verification and release commands.
+- The CLI shares reservations and registry data in core.sqlite. Resource limits and formulas have built-in defaults and optional machine overrides.
+- First stable release of the CLI on npm's `latest` dist-tag.
+- Automated dependency updates increment the patch version on the stable release line.
 
 ## 1.1.0-alpha.283 - 2026-12-20
 

@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { blockingFindings } from "../../harness/lane-state.js"
+import { blockingFindings } from "../landing/lane-state.js"
 import { CI_LIGHT_GATES, failingTests, failureMessage, findingLines, harnessGateSteps, runHarnessGate, tsSpecifierDeclarations } from "./gate.js"
 import type { GateStep } from "./gate.js"
 import type { Affected } from "./affected.js"
@@ -25,7 +25,7 @@ const plan = (over: Partial<Affected> = {}): Affected => ({
         { name: "@starci/grammar", dir: "packages/grammar", build: ["packages/tsconfig", "packages/grammar"] },
         { name: "@starci/gallery", dir: "packages/gallery", build: ["packages/tsconfig", "packages/grammar", "packages/gallery"] },
     ],
-    harness: false, app: false, appBuild: [], matrix: { include: [] }, summary: ["base b head h", "packages: grammar, gallery"], graph: [],
+    harness: false, matrix: { include: [] }, summary: ["base b head h", "packages: grammar, gallery"], graph: [],
     ...over,
 })
 

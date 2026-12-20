@@ -13,9 +13,8 @@
 // its own path under its parent's real path (any name-surrogate reparse point). A link that cannot be
 // unlinked stops the removal of everything above it; nothing is ever deleted through it.
 //
-// A worktree's removal composes this with git (scripts/machine/worktree-git.mjs safeRemoveWorktree, the Orca home in
-// scripts/machine/worktree-orca.mjs): every link removed as a link first (remove-links-under.mjs), zero asserted, only then
-// git or Orca. The link test is is-link-like.mts, the refused roots forbidden-root.mts. Whether a tree holds an indexed
+// Worktree cleanup must unlink links before asking Git to remove the checkout.
+// The link test is is-link-like.mts, the refused roots forbidden-root.mts. Whether a tree holds an indexed
 // job artifact is the caller's decision (`hold`: scripts/machine/artifact-hold.mts artifactHoldReason), taken before
 // anything is deleted.
 import fs from 'node:fs';

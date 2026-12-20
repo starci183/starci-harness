@@ -1,12 +1,12 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { CANON_TOOLS } from "../../harness/policy.js"
-import type { CanonTool } from "../../harness/policy.js"
+import { CANON_TOOLS } from "../config/policy.js"
+import type { CanonTool } from "../config/policy.js"
 import { packageOf, walkExtends } from "./config-extends.js"
 import type { ExtendsChain } from "./config-extends.js"
 import type { Scope, ScopeTarget, StepResult } from "./scope.js"
 
-/** The canon packages of a profile per tool, as harness/policy.ts canonOf returns them. */
+/** The canon packages of a profile per tool, as core/config/policy.ts canonOf returns them. */
 export type CanonByTool = Readonly<Partial<Record<CanonTool, readonly string[]>>>
 
 /** The files that mark a tool's use in a package; package.json counts when it carries the tool's key. */

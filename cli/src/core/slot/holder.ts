@@ -1,8 +1,8 @@
 import { Refusal } from "../../shared/errors.js"
 import { currentBranch } from "../../shared/git.js"
-import { checkHolder } from "../../harness/slots.js"
+import { checkHolder } from "../resources/slots.js"
 
-/** The variable an Orca seat or a chat lane sets to its lane name, so no verb has to be told it. */
+/** The variable a chat lane sets to its lane name, so no verb has to be told it. */
 export const LANE_ENV = "STARCI_LANE"
 
 /**

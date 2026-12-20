@@ -1,4 +1,4 @@
-import { describeOutcomes, hostUninstall, loadHost, selectServices, targetPlatform } from "../../harness/host.js"
+import { describeOutcomes, hostUninstall, loadHost, selectServices, targetPlatform } from "../services/host.js"
 import { defineVerb } from "../../shared/verb.js"
 
 /** `starci host uninstall [ids]`: removes the schedules `host install` registered; a task no service declares is never touched. */

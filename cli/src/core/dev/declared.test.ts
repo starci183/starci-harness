@@ -5,7 +5,7 @@ import test from "node:test"
 import { declaredOf, processesOfApp } from "./declared.js"
 import { npmCiRetried, processesFor } from "./sync.js"
 import { strayDevServers } from "./sync-runner.js"
-import type { HostProcess } from "../../harness/process-table.js"
+import type { HostProcess } from "../../shared/process-table.js"
 
 const DEFAULTS = { be: ["api"], fe: ["web"] }
 

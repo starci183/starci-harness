@@ -2,8 +2,8 @@ import { Refusal } from "../../shared/errors.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { Role } from "../../shared/verb.js"
-import { lanesDir } from "../../harness/lane-state.js"
-import { profileNameFor } from "../../harness/land-profile.js"
+import { lanesDir } from "../landing/lane-state.js"
+import { profileNameFor } from "../landing/land-profile.js"
 import { assertDevCheckout, hotfixAbort, hotfixLand, hotfixStatus } from "./land.js"
 import { loadHotfixRules } from "./rules.js"
 
@@ -13,7 +13,7 @@ const COORDINATOR: readonly Role[] = ["owner", "coordinator"]
 const ONLY = { only: { kind: "list", summary: "a path of the hotfix (repeat it; a folder ends with a slash). A new file is landed only when named here, tracked changes outside the list stop the hotfix (HOTFIX_FOREIGN), and the harness checkout, which holds other work, requires it" } } as const
 
 const COMMON = {
-    dir: { kind: "string", summary: "the lanes folder holding the dev lock (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml)" },
+    dir: { kind: "string", summary: "the lanes folder holding the dev lock (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)" },
     profile: { kind: "string", summary: "app or harness (default: harness in the harness checkout, else app)" },
 } as const
 

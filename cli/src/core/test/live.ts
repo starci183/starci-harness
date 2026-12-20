@@ -1,6 +1,6 @@
 import { relative } from "node:path"
-import { runsJest } from "../../harness/coverage-scope.js"
-import { heavyCommand, prepareSuite } from "../../harness/run-checks.js"
+import { runsJest } from "../testing/coverage-scope.js"
+import { heavyCommand, prepareSuite } from "../testing/run-checks.js"
 import { Refusal } from "../../shared/errors.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { evidenceTail } from "../../shared/output.js"
@@ -28,7 +28,7 @@ interface LiveData {
 
 /**
  * `starci test live <spec...>`: a worker's run of a live-provider suite, made exactly as the harness's command check makes it
- * (harness/run-checks.ts `prepareSuite`): the suite command (`--run`, default `npm run test:e2e`) runs the named spec files by
+ * (core/testing/run-checks.ts `prepareSuite`): the suite command (`--run`, default `npm run test:e2e`) runs the named spec files by
  * path, and when they hold a `useSandbox` spec the keys its world declares are read from the app's custody and handed to that one
  * child process, under a heavy-command slot, with every value scrubbed from its output. The worker never sees a value. Refuses
  * CUSTODY_KEY_MISSING (a declared key no sealed member holds, or holds empty), CUSTODY_UNREADABLE and CUSTODY_KEYS_UNRESOLVED

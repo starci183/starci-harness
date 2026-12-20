@@ -6,14 +6,14 @@ live in the canon packages ([packages/](../packages/README.md)). The CLI validat
 
 | file | holds | read by |
 |---|---|---|
-| [quality.yaml](quality.yaml) | the two gate tiers, the profiles, the default profile of each kind of tree, and `requireCi` | `check run`, `task verify`, the actions `requireCi` lists |
+| [quality.yaml](quality.yaml) | the two gate tiers, the profiles, the default profile of each kind of tree, and `requireCi` | `check run`, the actions `requireCi` lists |
 | [canon.yaml](canon.yaml) | the canon package of each stack and tool, by npm name | the `canon` gate |
 | [loosening.yaml](loosening.yaml) | the banned loosening markers, the scan bounds, the declared exceptions and `branchProfiles`, the polish gates an app's branch profile may lower on the branches it names, and `optionalGates`, the gates an app may switch off for the whole app (every gate but hfs, secrets and db, PROJECT-LINT-4) | `check loosening`; `starci app`, which hands `branchProfiles` to @starci/hfs |
-| [security.yaml](security.yaml) | the secret scan's configuration: sops envelopes per profile, `neverRead`, exceptions; `secretKeys`, the keys the CLI's secret loader may read | `check secrets`, `task verify`, `release push` |
+| [security.yaml](security.yaml) | the secret scan's configuration: sops envelopes per profile, `neverRead`, exceptions; `secretKeys`, the keys the CLI's secret loader may read | `check secrets`, `release push` |
 
 ## Tiers
 
-- **Runtime tier**: `starci check run` before a push and `task verify` on the clean checkout run it, scoped to what
+- **Runtime tier**: `starci check run` before a push runs it, scoped to what
   changed, each process bounded by `stepTimeoutSeconds`.
 - **CI tier**: CI runs it on main after the push. Nobody waits for it, except the actions `requireCi` lists, which
   refuse `CI_NOT_GREEN` unless `starci check ci` of their commit is green. A deliver contract that ships main

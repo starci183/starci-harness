@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 jobs:
-  # Nothing publishes unless the WHOLE ci run of the commit is green, the Sonar quality gate and the app job included: the run is taken only when ci succeeded, never when it failed or was cancelled by a newer
+  # Nothing publishes unless the WHOLE ci run of the commit is green, including the Sonar quality gate: the run is taken only when ci succeeded, never when it failed or was cancelled by a newer
   # push, and .github/scripts/publish-gate.mts holds every package and the CLI again when any job of that run is not green. One job, not one per phase: a job-level concurrency group
   # is taken only by a job that runs, so a run for a pull request, a manual run or a cancelled ci never queues here, and the
   # CLI's phase cannot be overtaken by the next run's packages phase.
@@ -48,7 +48,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       # Decided when this run's turn comes, not when it was queued: a newer push may have made the commit stale meanwhile. An older
-      # commit published after a newer one would move the dist-tag (`alpha`) back to an older version.
+      # commit published after a newer one could move its dist-tag back to an older version.
       - name: Is this commit still main's tip, and did the ci run plan
         id: gate
         run: |
@@ -103,7 +103,6 @@ jobs:
           cache-dependency-path: |
             cli/package-lock.json
             packages/*/package-lock.json
-            app/package-lock.json
       - name: Install the CLI on this commit's packages
         if: steps.plan.outputs.go == 'true'
         uses: ./.github/actions/cli-install
@@ -167,9 +166,9 @@ jobs:
           for dir in $PUBLISH; do args+=(--package "$dir"); done
           node cli/dist/main.js release publish --execute --base "$BASE" --tarballs "$RUNNER_TEMP/tarballs" "${args[@]}"
       # Phase 2: the CLI (starci-harness), in this run, right after its siblings reached npm, once the harness job and every gate of
-      # the ci run are green (Sonar and the app job never gate a publish). The CLI requires its siblings at versions npm serves, so
+      # the ci run are green. The CLI requires its siblings at versions npm serves, so
       # a CLI trailing its stack pins is moved onto them here (.github/scripts/cli-follow.mts: requirements and lockfile raised, the
-      # prerelease bumped when its version is on npm, the changelog entry), committed, built against the registry copies, tested,
+      # patch or prerelease bumped when its version is on npm, the changelog entry), committed, built against the registry copies, tested,
       # published from that commit, and only then pushed to main. The ci run of the pushed commit finds the CLI version on npm and
       # nothing else changed (`release affected`), so it neither tests nor publishes again. Without HARNESS_BOT_TOKEN the commit
       # cannot be pushed, so nothing is moved and the CLI waits for the owner to add the secret or move it by hand.
@@ -296,7 +295,6 @@ jobs:
           cache-dependency-path: |
             cli/package-lock.json
             packages/*/package-lock.json
-            app/package-lock.json
       - name: Install the CLI on this commit's packages
         uses: ./.github/actions/cli-install
       - name: Build the CLI

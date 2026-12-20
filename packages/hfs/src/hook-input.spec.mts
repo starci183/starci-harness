@@ -18,7 +18,7 @@ const hookFiles = [
 function fixture(t: TestContext) {
   const root = mkdtempSync(path.join(os.tmpdir(), 'starci-hook-input-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const env = { ...process.env, STARCI_ROLE: '', ORCA_TERMINAL_HANDLE: '',
+  const env = { ...process.env, STARCI_ROLE: '',
     STARCI_TEMP_ROOT: root, STARCI_LOCAL_ROOT: path.join(root, 'state'),
     STARCI_GUARDS_ROOT: path.join(root, 'guards'), STARCI_OWNER_CONFIG_WITHIN: root };
   return { root, env };

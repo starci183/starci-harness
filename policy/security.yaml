@@ -12,7 +12,7 @@ sopsEnvelopes:
   profiles:
     runtime: refused
 # Files no agent, tool or gate opens: their presence is judged by name only. The one reader is the CLI's secret loader
-# (cli/src/harness/secret-env.ts), which at run time reads a key `secretKeys` lists from the process environment, else from
+# (cli/src/core/config/secret-env.ts), which at run time reads a key `secretKeys` lists from the process environment, else from
 # .config/secret.env at the harness root (its keys are named in .config.example/secret.env.example), and returns that key alone.
 neverRead:
   - "**/.env"

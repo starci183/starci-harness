@@ -1,4 +1,4 @@
-import { lookupSecret, secretHome } from "../../harness/secret-env.js"
+import { lookupSecret, secretHome } from "../config/secret-env.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { defineVerb } from "../../shared/verb.js"
 import { argValue, FORWARDED, leadingOperands, runHfs, withoutArg } from "./hfs.js"
@@ -31,7 +31,7 @@ export const appSecretVerb = defineVerb({
     path: ["app", "secret"],
     summary: "initialize, seal, edit, materialize, verify, migrate, split and audit app secrets: one <member>.enc.yaml per provider or owner group, set prompts masked and seals several keys in one write, recipients manages .sops.yaml, server-key makes the deploy server's identity on the server and seals the environment to it",
     effect: "remote",
-    roles: ["owner", "supervisor"],
+    roles: ["owner"],
     schema: "starci/app-secret",
     forward: true,
     flags: FORWARDED,

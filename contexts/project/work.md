@@ -42,13 +42,11 @@ the current limits differ, and only a dated source shows when the design must be
 
 | writer | writes |
 |---|---|
-| the Kernel (its own reasoning) or a `docs` task it sends; an app session outside a workflow | a concept and its catalog line once the owner ruled (PROJECT-WORK-7), the Master Plan once the owner ruled (PROJECT-MASTER-PLAN-1), the brand record, the shell, a resource |
-| a `code` or `test` task | code, never Work; what it learned goes into its result for the Kernel to record |
-| a `draw` or `image` task | a drawing or an image the brand record cites; never the record's direction |
-| the owner | the rulings a concept records, and taste; the Kernel records them |
+| app session | record owner decisions in the concept and catalog, implement and check the change |
+| designer | drawings and images cited by the brand record |
+| owner | decisions and taste |
 
-The harness writes nothing in `.starciwork`. A `docs` task names a scope inside the tree as its allowPaths
-(`.starciwork/concepts`, `.starciwork/brand`), never the whole tree, held by review.
+The harness writes no runtime state in `.starciwork`. Scope edits to the affected records.
 
 ## PROJECT-WORK-7 A product's concepts hold its persistent shared context and are read before its code
 
@@ -79,8 +77,8 @@ Every app keeps them, as Markdown with no schema, in `.starciwork/concepts/`:
 
 - **Read first.** Before a requirement, a design, a contract, a plan or code of the product is written or changed, its author reads
   `.starcistacks/application-stacks.yaml` whole and the `.starcistacks/<env>/<stack>/README.md` of each unit the work touches, then
-  `concepts/README.md`, the `conventions` concept and the concept of every folder the work touches, and only then the code; a Kernel
-  names them in the contract's `context.extend`, and a task that contradicts a declaration stops and asks the owner.
+  `concepts/README.md`, the `conventions` concept and the concept of every folder the work touches, then the code.
+  A task that contradicts a declaration stops and asks the owner.
 - **Only what persists.** A concept holds no history, decision log, progress, status or file path: those go stale with every commit
   and bury what stays true. History lives in git, a question that awaits the owner in [harness/questions.md](../harness/questions.md) or in the
   task's result until the owner rules.
@@ -98,10 +96,7 @@ boundary). No gate reads a concept's content: it and the reading before code are
 
 ## Lanes
 
-The brand and each environment resource walk a lane of steps, each a label ([ops/lanes.yaml](../../ops/lanes.yaml)):
-the brand is decided once by `docs`, and an environment is delivered and reviewed. A step the record's evidence already
-satisfies (its file exists, a green task over it) is skipped, and a workflow covering the record carries every other step
-([cli/src/harness/lanes.ts](../../cli/src/harness/lanes.ts)).
+Decide the brand once. Deliver and review each environment, reusing valid evidence recorded for it.
 
 ## Read with
 

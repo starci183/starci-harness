@@ -1,5 +1,5 @@
 // node-test.mts - the package's spec run: `node --test` over the patterns it is given, as many spec processes at once as the harness's heavy governor
-// admitted the run with (STARCI_TEST_WORKERS, cli/src/harness/heavy.ts testRunEnv), each under the worker heap cap (STARCI_WORKER_HEAP_MB). Unbounded,
+// admitted the run with (STARCI_TEST_WORKERS, cli/src/core/resources/heavy.ts testRunEnv), each under the worker heap cap (STARCI_WORKER_HEAP_MB). Unbounded,
 // `node --test` starts the cores less one at once whatever the slot planned, and on a busy host the run outgrows its plan: a spec's git or sh child then
 // fails to commit memory (STATUS_COMMITMENT_LIMIT) and an unrelated spec goes red. With neither variable set (CI, a plain run) node's own defaults hold.
 // The specs run without the caller's repository-local git variables (withoutGitLocalEnv): a fixture repository is judged by its own config, never by a

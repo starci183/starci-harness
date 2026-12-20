@@ -2,7 +2,7 @@
 
 The harness manages the owner's fleet of VPS servers from the harness host: it brings each server to one policy, watches its
 health, opens its doors under the owner's domain and hands each project the narrow deploy access it needs. The policy is
-[ops/vps.yaml](../../ops/vps.yaml); the verbs are `starci vps` (`cli/src/harness/vps/`, `cli/src/core/vps/`); the harness app's
+[ops/vps.yaml](../../ops/vps.yaml); the verbs are `starci vps` (`cli/src/core/infra/`, `cli/src/core/vps/`); the harness app's
 "Máy chủ VPS" page (`#/vps`) reads the same rows as `starci vps list --json`.
 
 ## Machines and roles
@@ -40,7 +40,7 @@ deployers are [ops/host-roles.yaml](../../ops/host-roles.yaml) and [host.md](hos
 that reads the machine, naming the command that drops it: `starci vps set <name> --roles -<role>.<service>`, with `+<role>` of the role
 that hosts it now in the same expression.
 
-**The login of a machine** is resolved in one place (`cli/src/harness/vps/fleet.ts` `loginOf`):
+**The login of a machine** is resolved in one place (`cli/src/core/infra/fleet.ts` `loginOf`):
 
 - a machine whose inventory files are in this host's `.config/vps/servers/` (`<id>.yaml` and `<id>.enc.yaml`) logs in with the login sealed
   there (`VPS_USER`, `privateKey`, `knownHosts`); `vps add <id> --roles ...` imports its address and keeps that login;
@@ -119,7 +119,7 @@ primitives only, each idempotent, a dry run with its rollbacks until `--execute`
 3. The skill reads the file and the facts and picks the primitives ([skills/install-vps/SKILL.md](../../skills/install-vps/SKILL.md)
    "Facts to primitives"): `vps bootstrap`, `vps install <component> <id>` (docker, edge `--ip`, monitor, buildkit `--repo`, runners
    `--repo --count --label`; k3s is declared, not built), `vps swarm init`, `host up --host <id>`. Each component is a thin mapping onto
-   the verbs that already deploy it (`cli/src/harness/vps/install.ts` `componentCommands`). Each runs as a dry run, then with `--execute`
+   the verbs that already deploy it (`cli/src/core/infra/install.ts` `componentCommands`). Each runs as a dry run, then with `--execute`
    on the owner's yes, in order, stopping at the first failure.
 4. `vps verify <id>` again: green.
 
@@ -187,7 +187,7 @@ console (on the terminal, or `--fingerprint SHA256:...`). Every later session ru
 
 Every acting verb prints its plan and changes nothing until `--execute`; every step is idempotent and prints `changed` or
 `unchanged`. No verb prints a secret: a step names the secrets it reads, and their values reach the server only on the script's
-stdin (`cli/src/harness/vps/ssh.ts`, the pattern of @starci/hfs `stack/remote.mts`).
+stdin (`cli/src/core/infra/ssh.ts`, the pattern of @starci/hfs `stack/remote.mts`).
 
 | verb | does |
 |---|---|
@@ -230,7 +230,7 @@ starci vps ci up <name> --execute           # or the CI stack alone; `ci up --lo
 starci vps domain add <name> jenkins-<name> --to starci-ci_jenkins:8080 --execute   # its door, once
 ```
 
-The stack is built by the monitoring stack's machinery (`cli/src/harness/vps/monitor.ts`, `StackName`): its components are
+The stack is built by the monitoring stack's machinery (`cli/src/core/infra/monitor.ts`, `StackName`): its components are
 [ops/vps/ci/components.yaml](../../ops/vps/ci/components.yaml), written like a monitoring component, with the same rollout, rollback, digest
 pins, hash-named configs and secrets, health wait and config drift under `host up`.
 
@@ -296,7 +296,7 @@ starci host up --host <name> --execute                                   # deplo
 starci host doctor --host <name>                                         # GitHub lists each <name>-<n> online with self-hosted, linux, x64 and the labels
 ```
 
-The policy is ops/vps.yaml `runner`; the deployer is `cli/src/core/host/runners.ts` over the pure half `cli/src/harness/vps/runner.ts`. It is a
+The policy is ops/vps.yaml `runner`; the deployer is `cli/src/core/host/runners.ts` over the pure half `cli/src/core/infra/runner.ts`. It is a
 deployer of its own (`via: gh-runners`, `kind: host-units`): a Swarm stack cannot run systemd units of a host user, and a runner in a container
 would need a Docker socket.
 
@@ -347,7 +347,7 @@ the exact reason; there is no privileged fallback, that would be an owner decisi
 - **The service** is the self-contained folder [ops/vps/services/buildkit](../../ops/vps/services/buildkit/): `service.yaml` (the
   catalog entry: role `starci`, service `buildkit`, kind `host-compose`), `compose.yaml` and `buildkitd.toml`. The image is pinned by
   digest in `contexts/stack/pins.yaml` `images.buildkit`; `buildctl` of the same release is pinned by its tarball's sha256 in
-  `service.yaml`. `cli/src/harness/vps/buildkit.ts` renders and plans it; the host roles deploy it with `buildkitUpPlan`, roll it back
+  `service.yaml`. `cli/src/core/infra/buildkit.ts` renders and plans it; the host roles deploy it with `buildkitUpPlan`, roll it back
   with `buildkitDownPlan` and check it with `buildkitDoctorScript` + `readBuildkitDoctor`.
 - **Host compose, not a Swarm stack**: rootless buildkitd needs `seccomp=unconfined` and `apparmor=unconfined` (BuildKit's
   docs/rootless.md), which a Swarm service cannot take. It runs `--oci-worker-no-process-sandbox`, so `/proc` stays masked
@@ -408,5 +408,5 @@ lives as a swarm secret the Traefik container reads as CF_DNS_API_TOKEN_FILE.
 
 ## Who may run what
 
-The acting verbs are the owner's (`roles: owner`). `vps list` and `vps doctor` change nothing and the Supervisor may run them too;
+The acting verbs require `roles: owner`. The read-only `vps list` and `vps doctor`
 both open the sealed logins with the owner key, so they work only where SOPS_AGE_KEY is.

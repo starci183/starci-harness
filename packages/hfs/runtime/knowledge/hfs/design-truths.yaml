@@ -80,7 +80,7 @@ budgets:
       under: ruleParams.runtime
       ceilings: {fileLines.soft: 2000}
       equals: {fileLines.hardGrowth: true}
-  - file: modules/kernel/hook-input.yaml
+  - file: modules/core/hook-input.yaml
     cite: {rule: R236}
     params:
       under: ""

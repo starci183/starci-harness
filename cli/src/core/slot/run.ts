@@ -4,9 +4,9 @@ import { Refusal } from "../../shared/errors.js"
 import { captureCommand, captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
-import { withHeavySlot } from "../../harness/heavy.js"
-import type { HeavyKind } from "../../harness/heavy.js"
-import { loadSlotRules, slotKind, slotRoot, withSlot } from "../../harness/slots.js"
+import { withHeavySlot } from "../resources/heavy.js"
+import type { HeavyKind } from "../resources/heavy.js"
+import { loadSlotRules, slotKind, slotRoot, withSlot } from "../resources/slots.js"
 import { laneHolder, waitSeconds } from "./holder.js"
 
 /**
@@ -27,17 +27,17 @@ export const runArgv = async (argv: readonly string[], cwd: string, label: strin
  */
 export const slotRunVerb = defineVerb({
     path: ["slot", "run"],
-    summary: "run one command while holding a machine-wide slot of a kind (npm ci under npm, a full gate or push under gate): the slot, a row of machine.sqlite, records this process's pid and start and the command's own pid as its child, and is released the moment the command ends (its exit, an error or a signal); a run killed outright leaves a row whose pid is dead, reclaimed at the next take or list",
+    summary: "run one command while holding a machine-wide slot of a kind (npm ci under npm, a full gate or push under gate): the slot, a row of core.sqlite, records this process's pid and start and the command's own pid as its child, and is released the moment the command ends (its exit, an error or a signal); a run killed outright leaves a row whose pid is dead, reclaimed at the next take or list",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/slot-run",
     flags: {
-        kind: { kind: "string", summary: "the slot kind (ops/slots.yaml kinds)", required: true, positional: true },
+        kind: { kind: "string", summary: "the slot kind (.config/slots.yaml kinds)", required: true, positional: true },
         command: { kind: "rest", summary: "the command and its arguments, after -- (npm and npx run through the heavy-command governor)", required: true },
         lane: { kind: "string", summary: "the lane that holds it (default: STARCI_LANE, else the branch lane/<lane>)" },
         wait: { kind: "string", summary: "seconds to wait for a free slot before SLOT_BUSY (default: until one frees)" },
         out: { kind: "string", summary: "also write the command's whole output to this file" },
-        dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots); the slots themselves are rows of machine.sqlite, the same from every folder" },
+        dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder" },
     },
     run: async (context, flags) => {
         const rules = loadSlotRules()

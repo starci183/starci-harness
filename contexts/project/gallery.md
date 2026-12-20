@@ -273,7 +273,7 @@ drawing is where the owner decides how the app looks; the code copies the decisi
 whole gallery. An app with a design board (PROJECT-GALLERY-9) draws on the board; an app without one keeps its canvas (PROJECT-GALLERY-6) in the
 same order until it adopts a board.
 
-1. **Board first, no approval gate.** Draw or revise the app's board (`gallery/board`, the `design` op): one task per app or per board revision
+1. **Board first, no approval gate.** Draw or revise the app's board (`gallery/board`): one task per app or per board revision
    draws every screen it changes in every named state at 1440 and 390, from the Grammar's components and the app's tokens, raises `revision` and
    drops `approvedAt`. The owner may look at the revision on the board (the gallery's `#/board`) and fixes it later if needed; nothing waits for an approval
    (owner decision 2026-11-25), so the lead may set `approvedAt` (a full ISO timestamp with its zone) when the revision is settled, and the code lane starts at once. In an app
@@ -295,7 +295,7 @@ same order until it adopts a board.
    `gallery/pages/<area>/<screen>/` with its `screen.yaml` (PROJECT-GALLERY-1 item 2, PROJECT-GALLERY-5); the shots are generated from the running
    code, never drawn.
 4. **Finally one review of the whole gallery.** The drawing is a decision of direction, and grammar compliance alone is not enough: the screens
-   must also be sensible UX, which only the render shows. So one review (the `inspect` op), by an agent other than the builder, runs the critique
+   must also be sensible UX, which only the render shows. So one review, by an agent other than the builder, runs the critique
    and the audit once over every screen the change reaches, comparing the shots, the gallery and the board, in two rounds that each span all of
    them:
    - **Round 1, the desktop compositions (1440).** Compare each with real products of the same archetype (a collection with Airtable, Notion,
@@ -309,7 +309,7 @@ same order until it adopts a board.
    not weighed is not a final screen. In an app with a canvas, only then does the reviewer move the page `built` → `matches`, setting `matchedAt`.
    The critic brief template is in [skills/claude-design/references/production.md](../../skills/claude-design/references/production.md#the-final-critique-another-agent-after-code).
    The owner gives feedback on the finished screens gradually, never all at once; a `matches` page from before this rule is listed as not final yet.
-5. **Who is bound.** Every author of a UI change: a worker, a Kernel plan, the Supervisor and a person alike. A change that touches no visible
+5. **Who is bound.** Every author of a UI change: people and agents alike. A change that touches no visible
    region (a rename, a refactor, a type fix) needs no drawing.
 6. **No design gate.** Nothing in `starci app check` couples a screen's code change to an approved canvas page, and the UI audit (PROJECT-GALLERY-8) is a local helper, never a gate (owner 2026-11-27); the concept rules and the final review of item 4 are what a UI change answers to.
 
@@ -420,7 +420,7 @@ shots come from the code.
   or it is `planned` while its route is coded.
 
 **Known gap**: the gate reads the record and the files, never the render: that a section module imports only the Grammar, and that the
-code matches its section, is held by the `design` op's `anchors-cited` and by the one review of PROJECT-GALLERY-7 item 4. A board revision's `approvedAt` gates no code change.
+code matches its section, is held by the one review of PROJECT-GALLERY-7 item 4. A board revision's `approvedAt` gates no code change.
 
 ## PROJECT-GALLERY-10 A screen's lane brief maps it to the Grammar first, and its screen.yaml waits for the owner's OK
 

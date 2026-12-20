@@ -1,4 +1,4 @@
-import type { ExceptionKind } from "../../harness/policy.js"
+import type { ExceptionKind } from "../config/policy.js"
 
 /** A declared exception as a scan reads it: one file, one rule (a loosening marker or a secret rule), the exact texts it covers. */
 export interface DeclaredException {

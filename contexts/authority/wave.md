@@ -1,10 +1,6 @@
 # Tier 2: a wave
 
-A wave is one scoped round on a merged tree. It runs when a batch lands on one tree: Debug after merging what it lands
-(its lanes, a workflow's or worker's branch, package edit branches) and before it pushes, a Kernel or the inline runner
-when a batch of tasks has landed on the workflow worktree and again before the workflow finishes, an app session before
-it pushes. Merge every ready branch
-first and run one round; never a round per branch or per merge.
+A wave is one scoped round on the merged tree before a push. Merge ready branches first and run one round for the batch.
 
 ## The scope decision comes first
 
@@ -26,8 +22,4 @@ the reach is everything.
 
 ## Reuse and repair
 
-A row whose inputs did not change since it was green is reused, never rerun: Debug landing a workflow reuses its
-Kernel's green rows, and a push reuses the round it follows. After a red, repair the red files and rerun only the red
-rows and the rows that depend on them. A red belongs to the tasks that landed the files its findings name (a composer also
-answers for the modules deferred to it), whichever task left the check; a task whose own files are green stays green, a finding in a file no task of the round landed is the round's
-error and fails no task, and a task returned on a shared red that names no file spends no try (`cli/src/harness/wave.ts`). A green round goes to main at once ([ci.md](ci.md)).
+Reuse green rows whose inputs have not changed. Repair failures and rerun affected rows and their dependents.

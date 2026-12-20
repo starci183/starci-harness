@@ -1,5 +1,5 @@
 import { captureGitSync, git } from "../../shared/git.js"
-import { landIntoForRepo } from "../../harness/machines.js"
+import { landIntoForRepo } from "../services/machines.js"
 import { LOOPBACK, PORT } from "./local-registry.js"
 
 /**

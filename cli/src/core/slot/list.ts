@@ -1,10 +1,10 @@
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
-import { heavySlots, legacyHeavyRows, loadHeavyRules } from "../../harness/heavy.js"
-import type { HeavySlot } from "../../harness/heavy.js"
-import { machinePath } from "../../harness/ledger.js"
-import { recentEvents } from "../../harness/slot-store.js"
-import { listSlots, loadSlotRules, slotProbe, slotRoot } from "../../harness/slots.js"
-import type { SlotView } from "../../harness/slots.js"
+import { heavySlots, loadHeavyRules } from "../resources/heavy.js"
+import type { HeavySlot } from "../resources/heavy.js"
+import { corePath } from "../state/ledger.js"
+import { recentEvents } from "../resources/slot-store.js"
+import { listSlots, loadSlotRules, slotProbe, slotRoot } from "../resources/slots.js"
+import type { SlotView } from "../resources/slots.js"
 import { positiveInt } from "./holder.js"
 
 const minutesSince = (at: string | undefined): string => (at === undefined ? "?" : String(Math.max(0, Math.round((Date.now() - Date.parse(at)) / 60_000))))
@@ -23,32 +23,32 @@ const laneLine = (slot: SlotView): string => {
 
 /** One heavy slot as a line: id, state, units, pid, child, age, command (its label), and an older copy's row marked. */
 const heavyLine = (slot: HeavySlot): string =>
-    `heavy ${slot.id}: ${slot.state} ${slot.kind} ${String(slot.weight)} unit(s) pid ${String(slot.pid)}${slot.childPid === null ? "" : ` child ${String(slot.childPid)}`} age ${minutesSince(slot.at)} min command ${slot.label}${slot.source === "foreign" ? " [older copy's governor.sqlite, counted, never written]" : ""}`
+    `heavy ${slot.id}: ${slot.state} ${slot.kind} ${String(slot.weight)} unit(s) pid ${String(slot.pid)}${slot.childPid === null ? "" : ` child ${String(slot.childPid)}`} age ${minutesSince(slot.at)} min command ${slot.label}`
 
 /**
- * `starci slot list [kind]`: every slot of the host store (machine.sqlite, the same file from every folder and CLI copy): the lane slots with their lane,
+ * `starci slot list [kind]`: every slot of the host store (core.sqlite, the same file from every folder and CLI copy): the lane slots with their lane,
  * pid, child, age, command, state and whether they are reclaimable, the foreign lock files of older copies, and the heavy-command rows (`heavy`).
  */
 export const slotListVerb = defineVerb({
     path: ["slot", "list"],
     summary:
-        "list the machine-wide slots, all rows of the host store (machine.sqlite: the same file from every folder and CLI copy): each lane slot (npm, gate, shoot, stack) with lane, pid, child, age, command, holder alive (yes, no, unknown), state and whether it is reclaimable (free, held, old: a warning only; reclaimable: dead, reused, rebooted, gone), a foreign lock file of an older copy marked with its path, then every heavy-command slot (kind heavy: id, state, units, pid, child, age, command); a held slot says why it is not reclaimable",
+        "list the machine-wide slots, all rows of the host store (core.sqlite: the same file from every folder and CLI copy): each lane slot (npm, gate, shoot, stack) with lane, pid, child, age, command, holder alive (yes, no, unknown), state and whether it is reclaimable (free, held, old: a warning only; reclaimable: dead, reused, rebooted, gone), a foreign lock file of an older copy marked with its path, then every heavy-command slot (kind heavy: id, state, units, pid, child, age, command); a held slot says why it is not reclaimable",
     effect: "read",
     roles: EVERYONE,
     schema: "starci/slot-list",
     flags: {
-        kind: { kind: "string", summary: "only this kind (a lane kind of ops/slots.yaml, or heavy)", positional: true },
+        kind: { kind: "string", summary: "only this kind (a lane kind of .config/slots.yaml, or heavy)", positional: true },
         events: { kind: "string", summary: "also print the newest N slot events (taken, released, reclaimed, killed, with who and the evidence)" },
-        dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots); the slots themselves are rows of machine.sqlite, the same from every folder" },
+        dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder" },
     },
     run: async (_context, flags) => {
         const rules = loadSlotRules()
         const root = slotRoot(flags.dir, rules)
-        const store = machinePath()
+        const store = corePath()
         const laneKinds = flags.kind === undefined ? [] : flags.kind === "heavy" ? undefined : [flags.kind]
         const slots = laneKinds === undefined ? [] : listSlots(root, rules, laneKinds, await slotProbe(root, rules, laneKinds))
         const heavyRules = loadHeavyRules()
-        const heavy = flags.kind === undefined || flags.kind === "heavy" ? [...heavySlots(heavyRules), ...legacyHeavyRows(heavyRules)] : []
+        const heavy = flags.kind === undefined || flags.kind === "heavy" ? heavySlots(heavyRules) : []
         const limit = positiveInt("events", flags.events)
         const events = limit === undefined ? [] : recentEvents(limit)
         const lines = [

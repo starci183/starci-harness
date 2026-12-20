@@ -8,8 +8,8 @@ import { listPackages } from "../../shared/workspace.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
 import { ciReuse } from "./check-cache.js"
 
-/** The CI nodes of this repository: each package under packages/, the CLI and the desktop app. */
-const NODE = /^(?:packages\/[^/]+|cli|app)$/
+/** The CI nodes of this repository: each package under packages/ and the CLI. */
+const NODE = /^(?:packages\/[^/]+|cli)$/
 
 /** Trees the CLI reads at run time, so a change there is the harness job's (the CLI node's). */
 const HARNESS_TREES = ["contexts/", "ops/", "policy/", "hfs.json"]
@@ -177,7 +177,7 @@ export const climbsToRoot = (dir: string, own: readonly string[]): boolean => {
     return own.some((text) => text.includes(path) || segments.test(text))
 }
 
-/** What a change affects: the packages CI tests (each with its build order), and whether the harness and app jobs run. */
+/** What a change affects: the packages CI tests (each with its build order), and whether the harness job runs. */
 export interface Affected {
     readonly base: string | null
     readonly head: string
@@ -185,8 +185,6 @@ export interface Affected {
     readonly changed: readonly string[]
     readonly packages: readonly { readonly name: string; readonly dir: string; readonly build: readonly string[] }[]
     readonly harness: boolean
-    readonly app: boolean
-    readonly appBuild: readonly string[]
     readonly matrix: { readonly include: readonly { readonly package: string; readonly name: string; readonly build: string }[] }
     /** The plan in two lines: what was measured, then the packages and jobs that run. */
     readonly summary: readonly string[]
@@ -290,21 +288,20 @@ export const affectedBy = async (cwd: string, baseFlag: string | undefined, head
         .filter((node) => node.pkg.relativeDir.startsWith("packages/") && hit.has(node.pkg.relativeDir))
         .map((node) => ({ name: node.pkg.name, dir: node.pkg.relativeDir, build: orderOf(node.pkg.relativeDir) }))
     const harness = hit.has("cli")
-    const app = hit.has("app")
     const tops = readdirSync(root).filter((entry) => entry !== "node_modules" && entry !== ".git" && entry !== ".cache" && entry !== ".runtime")
     const graph: GraphNode[] = nodes.map((node) => {
         const dir = node.pkg.relativeDir
         const named = nodes.filter((other) => other !== node && node.own.some((text) => text.includes(`${other.pkg.relativeDir}/`))).map((other) => other.pkg.relativeDir)
         const needed = [...new Set([...anyNeeds(needs.get(dir) ?? { hard: new Set(), built: new Set(), soft: new Set() }), ...named])].filter((other) => other !== dir).toSorted((left, right) => left.localeCompare(right))
         // A node whose files climb to the repository root from below its own folder can read anything there (a spec that resolves the root and joins
-        // `packages/grammar` and `app` to judge them): its key takes every node and every top-level tree, since what it reads cannot be listed.
+        // `packages/grammar` and `cli` to judge them): its key takes every node and every top-level tree, since what it reads cannot be listed.
         if (climbsToRoot(dir, node.own)) return { dir, needs: nodes.map((other) => other.pkg.relativeDir).filter((other) => other !== dir).toSorted((left, right) => left.localeCompare(right)), reads: tops.filter((top) => top !== "packages").toSorted((left, right) => left.localeCompare(right)) }
         const reads = dir === "cli" ? [...new Set([...outsideReads(dir, node.own, tops), ...CLI_READS.filter((top) => tops.includes(top))])].toSorted((left, right) => left.localeCompare(right)) : outsideReads(dir, node.own, tops)
         return { dir, needs: needed, reads }
     })
     const summary = [
         `base ${base ?? "-"} head ${head}${full ? " (full)" : ""}${done ? " (a cli-follow commit already tested and published: nothing to run)" : ""}: ${String((changed ?? []).length)} file(s) changed`,
-        `packages: ${packages.map((pkg) => pkg.dir).join(", ") || "-"}; harness: ${harness ? "yes" : "no"}; app: ${app ? "yes" : "no"}`,
+        `packages: ${packages.map((pkg) => pkg.dir).join(", ") || "-"}; harness: ${harness ? "yes" : "no"}`,
     ]
     return {
         base,
@@ -313,8 +310,6 @@ export const affectedBy = async (cwd: string, baseFlag: string | undefined, head
         changed: changed ?? [],
         packages,
         harness,
-        app,
-        appBuild: orderOf("app").filter((dir) => dir !== "app"),
         matrix: { include: packages.map((pkg) => ({ package: pkg.dir, name: pkg.name, build: pkg.build.join(" ") })) },
         summary,
         graph,
@@ -323,12 +318,11 @@ export const affectedBy = async (cwd: string, baseFlag: string | undefined, head
 
 /**
  * `starci release affected --base <sha>`: the CI plan of a diff. CI's plan job runs it and fans the packages out to one matrix
- * entry each (installing and building its build order, then testing it), runs the harness job when the CLI is affected and the
- * app job when the desktop app is.
+ * entry each (installing and building its build order, then testing it), runs the harness job when the CLI is affected.
  */
 export const releaseAffectedVerb = defineVerb({
     path: ["release", "affected"],
-    summary: "the CI nodes a diff affects: each package with its build order (sibling requires and file: dependencies first, then relative reads that close no cycle), the harness and app jobs; no base is every node",
+    summary: "the CI nodes a diff affects: each package with its build order (sibling requires and file: dependencies first, then relative reads that close no cycle), the harness job; no base is every node",
     effect: "read",
     roles: EVERYONE,
     schema: "starci/release-affected",

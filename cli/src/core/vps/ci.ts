@@ -1,4 +1,4 @@
-import { locateFleetOps } from "../../harness/vps/policy.js"
+import { locateFleetOps } from "../infra/policy.js"
 import { UsageError } from "../../shared/errors.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
@@ -9,7 +9,7 @@ import type { VpsData } from "./shared.js"
 /**
  * `starci vps ci up <id> [--execute]`, or `up --local`: the CI stack of a server that hosts the role `ci` (ops/host-roles.yaml), or of this
  * machine's swarm. It is a stack of its own (ops/vps.yaml `ci`: `starci-ci`, its own network, its files under /opt/starci/ci), beside the
- * monitoring stack and never a part of it, rendered and rolled out by the monitoring stack's machinery (harness/vps/monitor.ts StackName):
+ * monitoring stack and never a part of it, rendered and rolled out by the monitoring stack's machinery (core/infra/monitor.ts StackName):
  * the components of ops/vps/ci/components.yaml, digests pinned, the Jenkins admin password made once and sealed like Grafana's. `host up
  * --host <name>` hands a missing or drifted `ci.*` service to this verb.
  */

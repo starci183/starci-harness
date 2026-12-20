@@ -87,7 +87,7 @@ const plain = (value: unknown): value is Record<string, unknown> => value !== nu
 const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() !== '' ? value.trim() : null);
 const firstLine = (error: unknown): string => String((error as Error | undefined)?.message ?? error).split('\n')[0] as string;
 
-const FAILURE_CODES = new URL('../../modules/kernel/failure-codes.yaml', import.meta.url);
+const FAILURE_CODES = new URL('../../modules/core/failure-codes.yaml', import.meta.url);
 let harnessCodes: ReadonlySet<string> | null = null;
 /** Every code the harness reports (the top-level keys of its failure-code catalog), the codes an extension may not take. */
 export function reservedCodes(): ReadonlySet<string> {

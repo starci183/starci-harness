@@ -2,7 +2,7 @@
 // stack pin in contexts/stack/pins.yaml while the CLI cannot require that version until publish-packages brings it, so the CLI's
 // requirement trails the pin by one step. Once publish-packages succeeded this script reads `starci check pins --json` (SKEWS) and,
 // when every skewed pin names a version npm now serves, raises the CLI requirement and lockfile to the pins (`npm install --save-exact`
-// in cli/), bumps the CLI's prerelease when its version is already on npm (a published version never changes), and records the move
+// in cli/), bumps the CLI's patch or prerelease when its version is already on npm, and records the move
 // under that version in CHANGELOG.md. It writes `changed`, `version` and `message` to GITHUB_OUTPUT; the publish job commits that, builds and tests the CLI, publishes it from the commit
 // and pushes the commit to main (its own ci run then finds the CLI version on npm: nothing due). A skew to a version npm does not serve yet, or a registry that cannot be asked, changes
 // nothing: the next publication brings it.
@@ -54,8 +54,10 @@ npm(["install", "--save-exact", "--no-audit", "--no-fund", ...specs])
 // Parsed input boundary: the CLI's own package.json.
 const manifest = JSON.parse(readFileSync("cli/package.json", "utf8")) as CliManifest
 let version = manifest.version
-const bumped = served(manifest.name, version)
-if (bumped) version = npm(["version", "prerelease", "--no-git-tag-version"]).replace(/^v/u, "")
+if (served(manifest.name, version)) {
+  const increment = /^\d+\.\d+\.\d+-/u.test(version) ? "prerelease" : "patch"
+  version = npm(["version", increment, "--no-git-tag-version"]).replace(/^v/u, "")
+}
 
 const moved = specs.join(", ")
 const entry = `- Changed: the CLI requires ${moved}, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).`

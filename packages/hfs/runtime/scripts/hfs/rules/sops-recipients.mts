@@ -10,7 +10,7 @@
 //                                  sealed to whatever it names; each environment keeps a rule of its own.
 //   HFS_SOPS_MEMBER_RECIPIENTS     a sealed member is not sealed to exactly its environment's set (a member keeps its recipients until it is sealed again).
 // Severity is data: while the policy's `enforce` (or the server's own) is false, every finding is a warning in every env, so no push is stopped
-// before the owner-approved migration; once true, a finding is an error, report-only in `--env local` (localOnly in modules/kernel/failure-codes.yaml).
+// before the owner-approved migration; once true, a finding is an error, report-only in `--env local` (localOnly in modules/core/failure-codes.yaml).
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { envelopeOf } from '../secret-document.mjs';
 import {

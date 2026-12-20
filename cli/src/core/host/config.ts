@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs"
 import { isAbsolute, resolve } from "node:path"
-import { applyPlan, applySteps, describePlan, describeStatus, hostPlan, hostStatus } from "../../harness/host-config/host.js"
-import { hostConfigPath, loadHostConfig } from "../../harness/host-config/schema.js"
-import type { HostConfig } from "../../harness/host-config/schema.js"
+import { applyPlan, applySteps, describePlan, describeStatus, hostPlan, hostStatus } from "../host-config/host.js"
+import { hostConfigPath, loadHostConfig } from "../host-config/schema.js"
+import type { HostConfig } from "../host-config/schema.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 

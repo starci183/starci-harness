@@ -1,7 +1,7 @@
 import { join, relative } from "node:path"
-import { inCleanCheckout } from "../../harness/clean-verify.js"
-import { underPaths } from "../../harness/contract.js"
-import { linkInstall } from "../../harness/land.js"
+import { inCleanCheckout } from "../testing/clean-verify.js"
+import { underPaths } from "../../shared/rule-paths.js"
+import { linkInstall } from "../landing/land.js"
 import type { StepResult } from "./scope.js"
 
 /** The steps whose output lists findings a base can already hold: a widened typecheck, lint or canon is judged against its base. */

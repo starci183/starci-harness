@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto"
 import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { mainCheckoutOf, runtimeRoot } from "../../harness/ledger.js"
+import { mainCheckoutOf, runtimeRoot } from "../state/ledger.js"
 
 /** One pinned local embedding model: the Hugging Face repository, its commit, the ONNX file and that file's sha256 (its LFS oid). */
 export interface EmbedModel {

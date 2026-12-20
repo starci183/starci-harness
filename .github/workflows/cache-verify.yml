@@ -44,7 +44,6 @@ jobs:
           cache-dependency-path: |
             cli/package-lock.json
             packages/*/package-lock.json
-            app/package-lock.json
       - name: Install the CLI on this commit's packages
         uses: ./.github/actions/cli-install
       - name: Build the CLI

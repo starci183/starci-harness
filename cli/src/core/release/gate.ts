@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { withHeavySlot } from "../../harness/heavy.js"
-import { inOrder } from "../../harness/sequential.js"
+import { withHeavySlot } from "../resources/heavy.js"
+import { inOrder } from "../../shared/sequential.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm, captureTool } from "../../shared/exec.js"
 import { captureGit, refExists, repositoryRoot } from "../../shared/git.js"
@@ -19,7 +19,7 @@ import type { KeyParts, Trust, VerifyRun } from "./check-cache.js"
 /**
  * The harness's own two-level gate, the harness counterpart of `app check --level dev|full`. The FAST level (`dev`) is what landing on the harness's `dev` runs once per lane, before the
  * landed packages go to the local registry: the install, build and typecheck of the packages the diff since `--base` changed and of every package
- * that needs one of them (`release affected`, CI's plan), the CLI when it is affected, the desktop app when it is, the cheap checks a publish
+ * that needs one of them (`release affected`, CI's plan), the CLI when it is affected, the cheap checks a publish
  * needs (built declarations name `.js` only; a package's bundled copies match the build they copy, `bundles:check`), and each of those packages'
  * own `npm test`: the same packages and the same command as CI's `package (...)` jobs on the push to dev, so a package spec the lane breaks is red
  * here, before the landing, and never first in dev's CI. The CLI's own suite, lint and the light gates are not run at this level. The FULL level runs
@@ -59,18 +59,17 @@ export const CI_LIGHT_GATES: readonly (readonly string[])[] = [
 ]
 
 const CLI_DIR = "cli"
-const APP_DIR = "app"
 
 /**
  * The steps of one gate over a plan, in order and each once: every folder of a package's build order is installed and built before the package's own
  * typecheck and publish checks (its built declarations when it builds, its `bundles:check` when it has one), then, at full only, its lint, and at
  * both levels its `npm test` when it declares one (CI's `package (...)` job of the same plan runs exactly that);
- * the CLI is installed, built and typechecked when the plan names it (linted and tested at full only); the desktop app is installed and built after
- * the packages it needs; the full level then runs CI's light gates with the tree's built CLI. `scriptsOf` reads a folder's npm scripts: a step whose
+ * the CLI is installed, built and typechecked when the plan names it (linted and tested at full only).
+ * The full level then runs CI's light gates with the tree's built CLI. `scriptsOf` reads a folder's npm scripts: a step whose
  * script a folder lacks is left out. Pure.
  */
 export const harnessGateSteps = (
-    plan: Pick<Affected, "packages" | "harness" | "app" | "appBuild">,
+    plan: Pick<Affected, "packages" | "harness">,
     level: HarnessLevel,
     scriptsOf: (dir: string) => Readonly<Record<string, string>>,
 ): GateStep[] => {
@@ -101,10 +100,6 @@ export const harnessGateSteps = (
     if (cli) {
         prepare(CLI_DIR)
         own(CLI_DIR)
-    }
-    if (plan.app) {
-        for (const dir of plan.appBuild) prepare(dir)
-        prepare(APP_DIR)
     }
     if (level === "full") for (const args of CI_LIGHT_GATES) steps.push({ dir: ".", kind: "check", args })
     return steps
@@ -254,12 +249,12 @@ export const findingLines = (finding: { readonly code: string; readonly path: st
 
 /**
  * The folders a gate must install and build for the steps that run: for every step that is not reused (`reused[i]`), the build order of its folder (a
- * package's, the desktop app's after the packages it needs, the CLI alone), and the CLI for the light gates, which run its build. An install or build
+ * package's, the CLI alone), and the CLI for the light gates, which run its build. An install or build
  * of a folder outside this set is only preparation nobody needs (its own build verdict reused), so the gate skips it. Pure.
  */
-export const neededFolders = (steps: readonly GateStep[], reused: readonly boolean[], plan: Pick<Affected, "packages" | "appBuild">): Set<string> => {
+export const neededFolders = (steps: readonly GateStep[], reused: readonly boolean[], plan: Pick<Affected, "packages">): Set<string> => {
     const orders = new Map(plan.packages.map((pkg) => [pkg.dir, pkg.build]))
-    const orderOf = (dir: string): readonly string[] => orders.get(dir) ?? (dir === APP_DIR ? [...plan.appBuild, APP_DIR] : [dir])
+    const orderOf = (dir: string): readonly string[] => orders.get(dir) ?? [dir]
     const needed = new Set<string>()
     steps.forEach((step, index) => {
         if (step.kind === "install" || reused[index] === true) return
@@ -285,7 +280,7 @@ export const runHarnessGate = async (root: string, plan: Affected, level: Harnes
     const outcomes: (GateStep & { ok: StepOutcome })[] = []
     const failures: (GateFinding | undefined)[] = []
     // A typecheck reads what its folder and the packages of its build order built before it, and writes nothing, so it starts at its place in the order and the next
-    // steps go on while it runs: the typechecks of the folders run together, each tsc taking its own heavy slot (cli/src/harness/heavy.ts), so the host's slots bound them.
+    // steps go on while it runs: the typechecks of the folders run together, each tsc taking its own heavy slot (cli/src/core/resources/heavy.ts), so the host's slots bound them.
     const pending: Promise<void>[] = []
     const record = (index: number, step: GateStep, result: StepRun): void => {
         outcomes[index] = { ...step, ok: result.ok }
@@ -396,7 +391,7 @@ export const renamedGateNotice = (level: string | undefined): string => `renamed
  */
 export const checkVerb = defineVerb({
     path: ["check"],
-    summary: "the harness's own check (starci release gate is its deprecated spelling): --release (= --level full, the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; --level dev (default, the FAST level of a landing on dev) installs, builds and typechecks the packages changed since --base and their dependents, the CLI and the desktop app when affected, runs the publish checks (declarations name .js, bundles:check) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
+    summary: "the harness's own check (starci release gate is its deprecated spelling): --release (= --level full, the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; --level dev (default, the FAST level of a landing on dev) installs, builds and typechecks the packages changed since --base and their dependents, the CLI when affected, runs the publish checks (declarations name .js, bundles:check) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/release-gate",

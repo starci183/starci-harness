@@ -1,4 +1,4 @@
-import { checkAppPlacement } from "../../harness/vps/app-placement.js"
+import { checkAppPlacement } from "../infra/app-placement.js"
 import { defineVerb, WRITERS } from "../../shared/verb.js"
 import { FORWARDED, runHfs } from "./hfs.js"
 
