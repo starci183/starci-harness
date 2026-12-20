@@ -1,3 +1,4 @@
+import { allocation, parentKey } from "./allocation.js"
 import { spawn, spawnSync } from "node:child_process"
 import type { ChildProcess, ChildProcessByStdio } from "node:child_process"
 import type { Readable, Writable } from "node:stream"
@@ -31,6 +32,8 @@ export interface RunOptions {
     /** Opt-in complete capture: overflow, a signal or unclosed output pipes refuses instead of returning partial text. */
     readonly captureBytes?: number
     readonly timeoutMs?: number
+    /** Scope of indexed inputs when a command runs from a monorepo root. */
+    readonly workloadDir?: string
     /** How many source files the command judges: the heavy-command budget of a kind that scales with its work (harness/heavy.ts `heavyTimeoutMinutes`) grows with it. */
     readonly files?: number
     /** The most workers a test run may take (what the caller can use); the heavy governor's room may give fewer (harness/heavy.ts `testRunSizing`). */
@@ -205,7 +208,8 @@ const execute = (tool: string, args: readonly string[], cwd: string, options: Ru
         const stdout = collector(options.captureBytes, overflow)
         const stderr = collector(options.captureBytes, overflow)
         const base = options.baseEnv ?? process.env
-        const env = { ...base, ...options.env }
+        const parents = allocation.getStore()
+        const env = { ...base, ...(parents ? { [parentKey]: parents } : {}), ...options.env }
         const detached = detaches(options)
         let child: ChildProcessByStdio<Writable | null, Readable, Readable>
         try {

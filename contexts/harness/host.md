@@ -105,9 +105,14 @@ Each installation keeps non-secret settings in one `.config/settings.yaml` (CONT
 A process may pass a resolved budget to a child. Shared defaults live in `ops/`, measurements in `.runtime/`. The schema and tracked
 template change together. CI can run with no private file.
 
+The installation reads private overrides in `.config/{resources,slots,liveness,routing}.yaml` and
+`.config/formula/{heavy,tasks}.yaml`. Missing files or fields inherit the shipped `.config.example/` mappings.
+Lists replace their defaults. Invalid settings refuse the first load. A waiting command retains its last valid rules during a failed reload.
+Legacy host settings take precedence where present. Keep a value in one file only.
+
 Optional `host.resources` reserves `ramReserveMb` (physical RAM) and `commitReserveMb` (Windows commit, including the pagefile) are nonnegative MiB. Other keys are positive integers. `gbPerSlot` sets the size of a slot and `workload` overrides the cost table by kind.
 `bytesPerLine` converts source bytes to estimated lines. `testRun` sets parent and worker sizes. `maxHeavyCommands` also limits the number of running heavy commands at admission.
-`maxTestWorkers` and `maxProjectWorkers` can tighten the test and project limits from `ops/liveness.yaml` and `ops/routing.yaml`.
+`maxTestWorkers` and `maxProjectWorkers` can tighten the test and project limits from `.config.example/liveness.yaml` and `.config.example/routing.yaml`.
 `pageBudgetMb` is the shared allowance for additional slot units on Windows. The governor debits the excess over free physical units
 when it starts a process and returns those credits when its row is released. A missing commit reading disables the allowance.
 Windows chooses which pages to evict. This budget cannot partition its pagefile.
@@ -148,8 +153,8 @@ checkout.
 ```yaml
 schema: starci/machines
 host:
-  diskFloorMb: 15360   # the free space a heavy command's drive keeps; over heavy.diskFloorMb of ops/liveness.yaml, the default
-  diskWarnMb: 51200    # under this much free, lane gate warns early and lists the landed worktrees that can be removed; over heavy.diskWarnMb of ops/liveness.yaml
+  diskFloorMb: 15360   # the free space a heavy command's drive keeps; over heavy.diskFloorMb of .config.example/liveness.yaml, the default
+  diskWarnMb: 51200    # under this much free, lane gate warns early and lists the landed worktrees that can be removed; over heavy.diskWarnMb of .config.example/liveness.yaml
 ```
 
 A host with no settings.yaml (a CI runner) reads every default.
@@ -299,7 +304,7 @@ mostly 2026 unused anonymous volumes (~104 GB), 6752 build cache entries (~14 GB
   (`-v` removes its anonymous volumes and never a named one); a plain `rm -f` pre-empts `--rm` and leaves the volume behind. A
   throwaway compose project is taken down with `compose down -v`; a dev stack's `compose down` and the host stack keep their volumes.
 - **The janitor sweeps the rest.** `starci lane prune-installs` ends with the Docker sweep of `janitor.docker` in
-  [ops/slots.yaml](../../ops/slots.yaml): build cache unused for `buildCacheHours` (72), dangling images, and unused anonymous volumes (a
+  [.config.example/slots.yaml](../../.config.example/slots.yaml): build cache unused for `buildCacheHours` (72), dangling images, and unused anonymous volumes (a
   64-hex name, attached to no container), `batch` (50) per docker call, each removal logged in `<lanes>/_docker-janitor.log`; dry run until
   `--execute`. It never removes a named volume (`starci-local-registry-storage`, an app's data), a container or a tagged image. Never
   run one `docker volume prune` over thousands of volumes: a single prune of ~2000 made the Docker Desktop API answer 502 and stopped the engine.

@@ -44,7 +44,7 @@ kinds:
     pollSeconds: 60
     heavy: install
   gate:
-    count: 5
+    count: 3
     file: "_gate-slot-{n}.lock"
     warnMinutes: 120
     pollSeconds: 5

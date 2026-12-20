@@ -134,7 +134,7 @@ compare-and-swap on the status it read (the loser of a race is refused `TASK_STA
 launch Orca could not confirm or deny, or a running task whose worker Orca reported gone). A launch that certainly
 failed returns the task to `queued`; a red wave verify returns a `done` task to `failed`, and a wave whose deferred live
 suite lacks a custody key, or declares keys the harness cannot read, leaves it `awaiting_owner` (its only ways out; it holds nothing either way); a verify with no verdict returns it to `reported` with no try spent, until one
-result has reached no verdict `settleNoVerdictMax` times ([ops/liveness.yaml](../ops/liveness.yaml)): then the failure is
+result has reached no verdict `settleNoVerdictMax` times ([.config.example/liveness.yaml](../.config.example/liveness.yaml)): then the failure is
 persistent and the task ends `awaiting_owner` with the last reason (`noVerdict` in `core/task/verify.ts`). A command
 with side effects claims an intent on the task first: `cancelling` before a cancel stops seats or resets paths (a
 verify or result arriving later is refused `TASK_INTENT_HELD`; a cancel refused half-way keeps it and resumes when run
@@ -246,7 +246,7 @@ settle cleared, a task in the checkout it lands on by moving the ref. Verifies o
 when another task landed between a verify's rebase and its landing, it verifies again on the new head under the land
 lock, so each lands on the head the previous one left. A lock's holder stamps a heartbeat, so a dead holder whose pid
 Windows reused is taken over once the beat goes stale (`withSettleLock` in `harness/settle.ts`), and holds a lock at most
-`verifyDeadlineMinutes` ([ops/liveness.yaml](../ops/liveness.yaml)), counted over the time its heavy commands ran and never
+`verifyDeadlineMinutes` ([.config.example/liveness.yaml](../.config.example/liveness.yaml)), counted over the time its heavy commands ran and never
 the time they waited in the heavy queue (`queuedSince` of `harness/heavy.ts`, which the beat stamps as `queuedMs`): at the deadline the holder gives it up itself
 (`VERIFY_DEADLINE`, no verdict, back to reported, and work that resumes later lands nothing), and a holder still listed
 past it counts as gone though it beats. A tool run ends at most a few seconds after its process exited or was killed even
@@ -321,14 +321,14 @@ plain unlink (`unlinkInstallLinks`), never a recursive delete through it.
 
 ### Heavy-command governor
 
-The rule, the owner's, in one sentence: the host has one slot unit per `heavy.gbPerSlot` GB of its physical RAM (at least one; 64 GB at 4 GB a unit is
-16), and each heavy command holds its full weight in units, for as long as it runs, so a gate or `app check` that runs several in turn takes each
-step's units as it starts and lets them go when the step ends, and a running web or api server takes none.
+The local queue covers tasks, batch, gate, land and check coordinators as well as the commands they run.
+With 64 GiB of RAM, 16 GiB reserved, a 16 GiB page allowance and 4 GiB units, the ceiling is 16 units when
+commit is observable and 12 otherwise. Current RAM, commit, disk and active reservations further constrain admission.
 
 The reservation is fixed before the request enters the queue. It takes all its units together or waits. The per-kind coefficients in
 `heavy.workload` and the `host.resources` overrides drive `estimateMb`. Let F be the number of indexed JS and TS files below the command
 working directory, K their indexed bytes divided by `bytesPerLine` and 1000, and L the lockfile size in MiB for installs.
-Use `ceil(max(capMb, baseMb + perFileMb × F + perKlocMb × K + perLockMiB × L) / (gbPerSlot × 1024))`.
+Use `ceil(max(0, ceil(safetyFactor × max(capMb, baseMb + perFileMb × F + perKlocMb × K + perLockMiB × L)) - parentCreditMb) / (gbPerSlot × 1024))`. The table shows raw floors before the safety factor and borrowing. A tsc project uses the directory of its explicit JSON project file.
 Each local command records a `heavy-memory` event in the host ledger. `starci host load --json` shows the latest 12 in `data.memory`,
 including indexed file and byte counts, lockfile bytes, worker count, estimated and reserved MiB, units, observed peak, duration, exit
 and signed error `100 × (peak - estimate) / estimate`. Each tree-rss sample sums the working sets of the root process and its descendants in one host snapshot. The peak is the maximum of these sums. samples and processesAtPeak report coverage. Shared pages may count twice, short spikes can be missed and Docker daemon workloads are external. The UAT wrapper reads cgroup v2 memory.peak for the container and reports the host Docker client separately. Missing peaks are null. Compare successful runs of the same workload and
@@ -368,18 +368,13 @@ readings for `heavy.commitRampSeconds`, before all its pages appear in the sampl
 available budget at dispatch. A command waiting for a slot holds no units.
 
 The disk floor is the machine's, set in ONE place every CLI copy reads: `host.diskFloorMb` of settings.yaml (`harness/host-settings.ts`,
-[contexts/harness/host.md](../contexts/harness/host.md) "Host settings"); `heavy.diskFloorMb` of ops/liveness.yaml is only the default of a host
+[contexts/harness/host.md](../contexts/harness/host.md) "Host settings"); `heavy.diskFloorMb` of .config.example/liveness.yaml is only the default of a host
 that sets none. A waiting command reads the rules again at every admission attempt (`currentHeavyRules`), so a floor or a cap changed while it
-waits reaches it without a restart. A command that does not fit waits in a first come, first served queue (`servingOrder`), holding nothing; only the
-head may start, so a light command behind a heavy head waits with it even when it would fit, and the heavy one is never starved; every minute it prints its
-place, why it waits ("9 of 16 slot units in use; next build needs 3") and who runs with the units each holds (`waitLine`). `starci host load` prints
-the units in use and free, the weight of every kind, and the units of each running and queued command. A row whose process is gone is dropped at the next admission (`pidAlive`). A heavy command a running one starts (a
-`starci check run` inside a command check) is admitted on its own: every child inherits `STARCI_HEAVY_PARENTS`, and an admission leaves those
-ancestors' rows out of its count, since they wait on it. `starci app check` holds no row: each heavy child of its steps (a tsc program, an ESLint chunk,
-the jest run, a CI build step, the boot proof, the contract compiler, the Sonar scanner) is admitted on its own the moment its step starts it
-(`hfsNodeRunner` and `hfsCommandRunner` of `core/app/hfs.ts`); the room it hands @starci/hfs for its parallel children (`heavyRoomMb`) is how many eslint
-children the free units admit, at least one, times the eslint cap, so it starts as many as can be admitted at once. `starci app check --release` reaches `hfsCommandRunner` the same way. A CI
-runner (`CI` set) keeps no queue and no lock: its one job runs at once.
+waits reaches it without a restart. Descendants have priority. During the backfill window a smaller request can run if the head cannot fit.
+Ancestors remain charged. Only one active child can borrow the direct parent’s unused fraction.
+Requests that cannot fit with their ancestors defer immediately. If all families block one another,
+the youngest blocked request defers. The nested wait bound also covers external locks.
+The CI runner skips the local queue.
 
 Process limits, never admission: each child runs below normal priority, a node tool under `--max-old-space-size` of its kind's `heavy.caps` (`heapFor`), a
 uat container under `--memory`, a test run's parent under `heavy.testRun.parentMb` and min(`heavy.testWorkers` of the cores, cores - 1, the caller's
@@ -394,14 +389,14 @@ is harness-held (`hostHeldAttempt` of `harness/tasks.ts`): its retry spends no t
 A verify or wave stopped by the harness reaches no verdict (VERIFY_INFRA, `assertNoInfraFailure` of `harness/clean-verify.ts`): an install or setup out
 of time, or an install red although the work changed no file an install reads, which also opens one harness-defect ticket (`INSTALL_RED_HARNESS`). Heavy
 commands run through starci verbs: a raw `npx eslint`, `tsc` or `jest` takes no slot. `check heavy-sites` (a CI gate) is red for a spawn site in
-`cli/src` that runs a heavy command outside the governor. The numbers are the `heavy` block of [ops/liveness.yaml](../ops/liveness.yaml).
+`cli/src` that runs a heavy command outside the governor. The numbers are the `heavy` block of [.config.example/liveness.yaml](../.config.example/liveness.yaml).
 
 ### Harness runs and the orphan reaper
 
 A run the harness starts for a caller (`slot run`, `lane gate`, `gallery shoot`, `app look`, each under its slot, and `app check`) records itself in
 `<slot root>/_runs/<pid>.json` with its launchers, the two processes above it, each with its start (`harness/runs.ts` `registerRun`). A run whose
 launcher is gone has nobody to report to: `starci ops reap --execute` stamps when it first saw that, and once the stamp
-is `reap.graceMinutes` (ops/slots.yaml) old it stops the run's whole process tree (the server and browser of a shoot, the app check of a gate) and
+is `reap.graceMinutes` (.config.example/slots.yaml) old it stops the run's whole process tree (the server and browser of a shoot, the app check of a gate) and
 logs it in `<slot root>/_reap.log`. A process the harness did not record is never touched, nor the reaper and its ancestors.
 `starci ops reap --temp [--temp-minutes <n>] [--execute]` sweeps stale OS temporary files older than `--temp-minutes` (dry run first; `--execute` deletes).
 `seat start` refuses `SEAT_RAM_LOW` while free memory is under the seat floor, which `workflow step` reports as a wait, and
@@ -428,7 +423,7 @@ for a spec, else the file the host pointer `%LOCALAPPDATA%/starci/machine-store`
 running from the harness checkout or any worktree of it, `<main checkout>/.runtime/machine.sqlite`, which it records in the pointer so a CLI installed in an
 app's node_modules reaches the same file. No working folder, lanes folder or CLI copy splits it; under `node --test` without `STARCI_LOCAL_ROOT` a spec uses
 its checkout's own store and never the host's. The heavy governor's `heavy_slots` (above) and the lane slots of `harness/slots.ts` live there, one table each:
-`lane_slots` coordinates the lanes themselves (one gate of a lane at a time, the shared stack, shots, installs; ops/slots.yaml: each kind's count, burst,
+`lane_slots` coordinates the lanes themselves (one gate of a lane at a time, the shared stack, shots, installs; .config.example/slots.yaml: each kind's count, burst,
 free-RAM floor, poll and `warnMinutes`) for `slot take|release|list|run|kill`, `lane gate` (a fresh worktree's install is hard-linked from the per-repository
 install cache, `harness/shared-install.ts`, and the gate prints its phase timings), `gallery shoot` and `app look`; `slot_events` logs every take, release,
 reclaim and kill with who did it and the evidence (`harness/slot-store.ts`).
@@ -548,12 +543,12 @@ red of its own (`harnessCause` in `harness/revive.ts`: a wave red not proven its
 never started its turn, a verify the harness stopped (VERIFY_INFRA) or its lock's deadline stopped, a done task returned
 `land-orphaned`, an attempt whose walk met no app, every page it opened answering 5xx: `walk-unserved`, filed by `task result`)
 carries its node no more, so the node is ready and its next dispatch retries it at the same try, its last included (`tryAfter` in
-`harness/tasks.ts`, a `task-revived` event), up to `reviveMax` of [ops/liveness.yaml](../ops/liveness.yaml) per node, past
+`harness/tasks.ts`, a `task-revived` event), up to `reviveMax` of [.config.example/liveness.yaml](../.config.example/liveness.yaml) per node, past
 which its red names the cause. A retry past its contract's `budget.tries` is refused `TRIES_EXHAUSTED` (`retryOfNode` in
 `harness/workflow.ts`) until `budget raise <workflow> --task <key> --tries <n>` raises that one node's tries (a `tries-raised`
 event; by its Kernel, the Supervisor or the owner), the route out of a harness-caused exhaustion; a workflow-wide raise
 changes only the workflow's ceiling. A workflow with tasks left is `near` its ceiling (`budget show`, `budgetOutlooks` in
-`harness/budget-warn.ts`) once its minutes or tries reach `budgets.nearPercent` of [ops/routing.yaml](../ops/routing.yaml) or
+`harness/budget-warn.ts`) once its minutes or tries reach `budgets.nearPercent` of [.config.example/routing.yaml](../.config.example/routing.yaml) or
 fewer tries are left than tasks to run; `supervisor tick` then asks the owner one `question:business` ticket per ceiling (deduped
 by `keyedFingerprint`, each later tick a repeat) proposing a raise sized to those tasks at the done tasks' pace, opened as the
 Supervisor's so the answer wakes it, and the workflow-wide `budget raise` answers it. Every other retry is the Kernel's amend: the red or question decision carries its
@@ -586,7 +581,7 @@ not, resolve it at once; or `need.reject`) or `supervisor dispatch --need <key>`
 `--input package`, so its contract reads the package contexts and carries the `package-specs` check, and its worker's `pkg handoff` is linked to the need). A wrong answer (another key, an unknown or waiting
 resolver, a resolver from the Supervisor, a need that moved on) is refused `NEED_ANSWER_INVALID` with how to answer, and the
 decision stays open (`harness/need-answer.ts`, `core/needs/answer.ts`). A need routed past `needs.ownerDeadlineMinutes` of
-[ops/liveness.yaml](../ops/liveness.yaml), or whose decision was answered with no owner, climbs one router: Kernel, Supervisor,
+[.config.example/liveness.yaml](../.config.example/liveness.yaml), or whose decision was answered with no owner, climbs one router: Kernel, Supervisor,
 then an `escalation` of kind `owner` (`harness` for a package). The resolver is judged on every step: its tasks landed resolve the
 need, recording every commit its keys landed, each attempt and round of each key in the order the branch holds them (each
 carries its `Starci-Task` trailer: `keyCommits`), so a relay never carries a commit without the ones it stands on; a package edit resolves it once its
@@ -660,7 +655,7 @@ copy and the worker's output file live in the project's state folder, and the sp
 Windows argv cap). The effective agent and model are attested from `worker-show`; a mismatch closes the worker and
 requeues the task. A certain failure is explained before the worker is released (`explainLaunchFailure` in
 `harness/launch-failure.ts`, for an Op's and a Kernel's launch alike): at Orca's `agent_readiness` stage the agent terminal
-its receipt names is read once, a screen at one of `blockedPrompts` ([ops/routing.yaml](../ops/routing.yaml)) is a
+its receipt names is read once, a screen at one of `blockedPrompts` ([.config.example/routing.yaml](../.config.example/routing.yaml)) is a
 `blocked-prompt`, anything else takes its `failureSignals` kind; the seat keeps the explanation (`seats.failure_json`,
 shown by `seat list`). An unknown outcome leaves the task `effect_unknown` with its worktree and seat open, and
 `seat start <task> --resume --execute` replays the same requests.
@@ -859,7 +854,7 @@ or was lost, and launches the queued ones into free slots; then it returns, afte
 Supervisor rules and before owner requests, each worker completion once as kind `worker` (`nextWorkerEvent`). `supervisor
 accept <worker>` settles one that reported done with `task verify` (green commits on its branch, red fails it), `supervisor
 reject <worker>` cancels a live one, and `supervisor workers` lists them with their seat's liveness. A project runs at most
-`projectMaxWorkers` worker seats at once (ops/routing.yaml), every open worker seat of its repositories' ledgers and its own
+`projectMaxWorkers` worker seats at once (.config.example/routing.yaml), every open worker seat of its repositories' ledgers and its own
 workers elsewhere counted together (`projectSlots` in `harness/project-workers.ts`): a dispatch past it waits queued, and a
 Kernel's launch past it is a wait whose task stays queued (`launchTask` in `core/workflow/engine.ts`), before any route is
 picked, so the cap never sends work to another provider.
@@ -1059,11 +1054,11 @@ then by occurrences; `ticket show` reads one; `ticket take` (debug, owner) marks
 feedback is the kind `feedback` (`core/ticket/feedback.ts`, every writing role): `ticket open --kind feedback --title "<words>"`
 records the owner's words verbatim with the day given, `ticket close <id> --kind feedback --target-kind <kind> --target <t>`
 closes it on a target that resolves (kinds `grammar`, `cli`, `app`, `rule`, `context`, and `root-fix`: the commit that fixed the cause, a sha of the harness checkout or `<repo path>@<sha>` of another repository, verified with git in that path; a rule with no enforcer is held by review) or `--target-kind declined --reason <why>` (no target) when the owner or lead decided not to act, and `ticket list --kind feedback --status overdue` exits 1 on an item open past
-`feedback.openMaxDays` of ops/liveness.yaml or a closed one whose target no longer resolves. An end is
+`feedback.openMaxDays` of .config.example/liveness.yaml or a closed one whose target no longer resolves. An end is
 recorded with who gave it and why, releases every waiter and wakes the Supervisor of each waiter's project (and of the
 ticket's, when the Supervisor opened it) with an owner request by the closer naming the ticket, the fix or answer and what it
 released (`wakeOnClose`); every later brief of the workflow lists it under "Answers" (`harness/brief.ts`).
-The **stall ladder** (`harness/stall.ts`, thresholds in ops/liveness.yaml `stall`) reads no screen: a seat with work pending (a
+The **stall ladder** (`harness/stall.ts`, thresholds in .config.example/liveness.yaml `stall`) reads no screen: a seat with work pending (a
 Supervisor decision it rules, never an `owner` or `harness` escalation it waits on, or an owner request, or a Supervisor's
 expired lease alone, its loop stopped; a Kernel decision or a node its driver acts on; an Op's unfiled running task) and no driver call (lease
 renewal; an Op's output) for `idleMinutes` is stalled when Orca says its agent is idle at its prompt (`terminal wait --for
@@ -1125,12 +1120,12 @@ their Kernel, and `kernel next` returns `idle` naming its next task.
 
 ### Routing and liveness
 
-Routing and liveness are data: [ops/routing.yaml](../ops/routing.yaml) (tiers, pools, balance, quota, Orca usage,
+Routing and liveness are data: [.config.example/routing.yaml](../.config.example/routing.yaml) (tiers, pools, balance, quota, Orca usage,
 provider circuit and its half-open probe, outcomes, qualification, scoring, AIMD concurrency, the workflow and project
 parallel caps, workflow budgets, and the
 `coordinators` tiers: a Supervisor or Kernel is routed through the same circuit, quota, probe, scoring and balance as an
 Op; the router's steps are [ops/README.md](../ops/README.md)'s) and
-[ops/liveness.yaml](../ops/liveness.yaml) (thresholds, the Orca answers that prove a worker gone — anything else is
+[.config.example/liveness.yaml](../.config.example/liveness.yaml) (thresholds, the Orca answers that prove a worker gone — anything else is
 unknown, never dead — the `coordinators` block: seat lease, Kernel and Supervisor TTLs, relaunch limit,
 effect-unknown deadline, conflict wait, poisoned-command refusals, and how long `next` waits — and the `stall` block of the
 stall ladder and the host driver). `starci route show --label <label>` prints a pick step by step; a

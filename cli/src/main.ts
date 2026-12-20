@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { withCoordinator, type CoordinatorKind } from "./harness/heavy.js"
 import { resolve } from "node:path"
 import { Command, CommanderError } from "commander"
 import { recordSpawn } from "./harness/reap.js"
@@ -15,6 +16,20 @@ import type { AnyVerb, FlagSpec, RawFlagValues, VerbContext } from "./shared/ver
 interface GlobalOptions {
     readonly json?: boolean
     readonly cwd?: string
+}
+
+// Inspections, cleanup and recovery must stay callable when the host is full.
+const profileOf = (verb: AnyVerb): CoordinatorKind | undefined => {
+    if (process.argv.includes("--help") || process.argv.includes("-h")) return undefined
+    const key = verb.path.join(" ")
+    if (key === "lane batch") return "batch"
+    if (["lane gate", "release gate", "app push", "check"].includes(key)) return "gate"
+    if (["hotfix land", "dev promote"].includes(key)) return "land"
+    if (verb.path[0] === "check" || ["app check", "app emit", "deps check", "dna check", "contract check"].includes(key)) return "check"
+    if (["test", "release", "deps", "pkg"].includes(verb.path[0]) || ["task verify", "task send", "workflow start", "workflow step", "workflow wave", "gallery shoot", "app look", "app sync", "app coverage", "app audit", "uat run", "app stack", "app release", "app auto-release", "audit run", "slot run"].includes(key)) return "task"
+    if (verb.effect === "read" || ["host", "os", "slot", "config", "supervisor", "kernel", "seat", "provider", "ticket", "route", "budget", "vps", "connect"].includes(verb.path[0])) return undefined
+    if (["task cancel", "workflow stop", "workflow pause", "lane remove", "lane prune-installs", "lane ci-watch"].includes(key)) return undefined
+    return "task"
 }
 
 const globalsOf = (command: Command): GlobalOptions => command.optsWithGlobals<GlobalOptions>()
@@ -36,7 +51,9 @@ const run = async (verb: AnyVerb, options: GlobalOptions, verbs: readonly AnyVer
             if (mode === "human") process.stdout.write(`${line}\n`)
         }
         const context: VerbContext = { cwd, tree: location.tree, treeRoot: location.root, verbs, json: mode === "json", progress }
-        const result = await verb.run(context, values(context))
+        const profile = profileOf(verb)
+        const perform = (): ReturnType<AnyVerb["run"]> => verb.run(context, values(context))
+        const result = await (profile ? withCoordinator(profile, verb.path.join(" "), cwd, perform) : perform())
         printResult(mode, verb.schema, result)
         if (result.exitCode !== undefined) process.exitCode = result.exitCode
     } catch (error: unknown) {

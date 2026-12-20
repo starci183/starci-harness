@@ -63,6 +63,7 @@ export const corpusFiles = (root: string): string[] => {
     return [
         ...filesUnder(root, "contexts", /\.(md|ya?ml)$/),
         ...filesUnder(root, "ops", /\.(md|ya?ml)$/),
+        ...filesUnder(root, ".config.example", /\.(md|ya?ml)$/),
         ...filesUnder(root, "policy", /\.(md|ya?ml)$/),
         ...filesUnder(root, "skills", /\.md$/),
         ...docs,

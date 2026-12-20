@@ -1,3 +1,4 @@
+import { withCoordinator } from "../../harness/heavy.js"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { basename, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -486,7 +487,7 @@ export const runLaneBatch = async (given: { readonly main: string; readonly dir:
                 }
                 let landed: GroupLanded
                 try {
-                    landed = await landGroup(group, { dir, into, profile: given.profile, say }, deps.land)
+                    landed = await withCoordinator("land", "batch land " + group.branch, group.worktree, () => landGroup(group, { dir, into, profile: given.profile, say }, deps.land))
                 } catch (error) {
                     const detail = error instanceof Refusal ? `${error.code}: ${error.message}` : firstLine(error)
                     say(`${group.branch}: NOT landed (its gate was green): ${detail}`)

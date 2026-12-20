@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs"
-import { join } from "node:path"
-import { parse } from "yaml"
+import { runtimeConfig } from "./runtime-config.js"
 import { z } from "zod"
 import { Refusal } from "../shared/errors.js"
 import { locateOps } from "./ops.js"
@@ -25,10 +23,10 @@ const loaded = new Map<string, CoordinatorLiveness>()
 export const loadCoordinatorLiveness = (dir: string = locateOps()): CoordinatorLiveness => {
     const known = loaded.get(dir)
     if (known !== undefined) return known
-    const file = join(dir, "liveness.yaml")
+    const file = ".config/liveness.yaml"
     let raw: unknown
     try {
-        raw = parse(readFileSync(file, "utf8"))
+        raw = runtimeConfig(dir, "liveness.yaml")
     } catch (error: unknown) {
         throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }

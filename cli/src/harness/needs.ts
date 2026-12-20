@@ -1,3 +1,4 @@
+import { runtimeConfig } from "./runtime-config.js"
 import { readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
@@ -224,8 +225,8 @@ export const needsOfOutput = (output: unknown): NeedReport[] => {
 
 /** The owner deadline of ops/liveness.yaml's `needs` block, in minutes. */
 export const loadNeedDeadline = (dir: string = locateOps()): number => {
-    const file = join(dir, "liveness.yaml")
-    const parsed = z.looseObject({ needs: z.strictObject({ ownerDeadlineMinutes: z.number().positive() }) }).safeParse(parse(readFileSync(file, "utf8")))
+    const file = ".config/liveness.yaml"
+    const parsed = z.looseObject({ needs: z.strictObject({ ownerDeadlineMinutes: z.number().positive() }) }).safeParse(runtimeConfig(dir, "liveness.yaml"))
     if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} needs block is invalid: ${z.prettifyError(parsed.error)}`)
     return parsed.data.needs.ownerDeadlineMinutes
 }
