@@ -106,9 +106,11 @@ slot or rule is the authority, not this page.
   deploy it from a release tag inside the GitHub Environment `<env>-<stack>` (its deployment refs the tags `v*`), and R294 admits it only with
   `deploy.remote` and custody `environment` (never `ci-key`, which binds no Environment). `approval: reviewers` adds the Environment's required reviewers;
   `approval: none` (GitHub Free refuses required reviewers on a private repository) leaves the gate to who pushes the tag: see
-  "A k3s release from CI" below. `deploy.dispatch: {actors: [<login>...]}` instead makes CI deploy it only by a
-  manual run of k3s-deploy.yml on a release tag (inputs `environment`, `stack` and `tag`) started by one of those GitHub logins (the k3s control gate: `workflow_dispatch` only, one actor, `v*` tags): no ci.yml job deploys it, a tag push only builds
-  and pushes, and the first step of each job refuses another event, actor or tag; R294 judges it as it judges auto.
+  "A k3s release from CI" below. `deploy.dispatch: {actors: [<login>...]}` names who may deploy it (the k3s control gate: one actor list, `v*` tags): alone, it makes CI deploy it only by a
+  manual run of k3s-deploy.yml on a release tag (inputs `environment`, `stack` and `tag`) started by one of those GitHub logins: no ci.yml job deploys it, a tag push only builds
+  and pushes, and the first step of each job refuses another event, actor or tag. With `deploy.auto: true` beside it (owner 2026-12-20: a release reaches prod
+  by itself, no human step), ci.yml also deploys every green release tag one of those logins pushed, after its preflight and the images, as an auto unit
+  deploys; a tag another login pushed, or a re-run another login started, is refused before any secret is read. R294 judges it as it judges auto.
   `deploy.images` and `deploy.verify.http` read as they do there; the Swarm-only fields (`stack`, `volumes`, `secrets`, `environment`, `configs`, `passEnv`, `postDeploy`, `jobs`,
   `tasks`, `backup`, `notify`, `ingress`, `renamedFrom`, `dbUpgrade`) and `composeFiles` are refused: the chart and its values hold what they held.
   Owners: R294 (`STACKS_DEPLOY_CONFIG_INVALID`, and `STACKS_K3S_KIND_MISMATCH` when `runtime` and `deploy.kind` disagree),
@@ -167,10 +169,10 @@ slot or rule is the authority, not this page.
   `preflight`; the images job needs every one (a skipped preflight on a non-release run lets it run, a failed one stops it), the verdict judges them (green on
   a release tag, idle otherwise), and CI_STANDARD (`preflightJobPrefix`) holds that shape. The deploy job of `k3s-deploy.yml` runs the preflight before
   `stack deploy`, and `preflight` is an operation of its own there; the actor guard of a `deploy.dispatch` unit admits the preflight on a release tag push by one
-  of its actors (it deploys nothing). Owner: [`stack/preflight.mts`](../../packages/hfs/stack/preflight.mts); an app gets the wiring by `npx starci app sync --execute`.
-- **A k3s release from CI.** A k3s unit with `deploy.auto: true` deploys ONLY from a release tag `v*` on main. ci.yml gets a
+  of its actors (it deploys nothing), and the deploy too when the unit also declares `deploy.auto`. Owner: [`stack/preflight.mts`](../../packages/hfs/stack/preflight.mts); an app gets the wiring by `npx starci app sync --execute`.
+- **A k3s release from CI.** A k3s unit with `deploy.auto: true` deploys ONLY from a release tag `v*` on main (with `deploy.dispatch.actors` beside it, only from a tag one of those logins pushed). ci.yml gets a
   `deploy-<env>-<stack>` job after the green verdict and the images job (its images tagged `v<version>`, its charts published at that version); it calls the
-  managed reusable `.github/workflows/k3s-deploy.yml` (slot `app.ci-k3s-deploy`, rendered while some k3s environment declares `deploy.auto`), whose jobs
+  managed reusable `.github/workflows/k3s-deploy.yml` (slot `app.ci-k3s-deploy`, rendered while some k3s environment declares `deploy.auto` or `deploy.dispatch`), whose jobs
   bind the GitHub Environment `<env>-<stack>` of the unit (the workflow takes the inputs `environment`, one of dev, staging, prod, and `stack`; renaming a GitHub Environment drops its secrets, so they are set again by name): its deployment refs are the tags `v*`, its required reviewers (approval reviewers) approve the run before any step,
   and its one secret `SOPS_AGE_KEY` opens the sealed member `vps-ci` (the CI transport: `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, `VPS_HOST`, `VPS_USER`, optional
   `VPS_PORT`). The deploy job runs `stack connect`, then `stack deploy --tag <tag> --rollback-on-fail --execute`: the chart and the value files are shipped

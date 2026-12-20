@@ -766,16 +766,17 @@ function k3sBlock(c: Collector, block: Block, probe: DeployProbe, members: Set<s
 const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/u;
 
 /**
- * `deploy.dispatch: {actors: [<login>...]}` of a k3s environment (owner 2026-12-11 "Chỉ bạn được bấm"): CI deploys it ONLY by a manual run of
- * k3s-deploy.yml, dispatched on a release tag by one of `actors` (its first step refuses any other `github.actor` or `github.triggering_actor`),
- * never on a tag push. Like deploy.auto it needs the Environment (custody environment) and deploy.remote; the two are alternatives.
+ * `deploy.dispatch: {actors: [<login>...]}` of a k3s environment (owner 2026-12-11 "Chỉ bạn được bấm"): who may deploy it. Every job of
+ * k3s-deploy.yml refuses a run that another `github.actor` or `github.triggering_actor` started. Alone, it makes CI deploy only on a manual run
+ * dispatched on a release tag by one of `actors`, never on a tag push. With deploy.auto beside it (owner 2026-12-20: releases reach prod by
+ * themselves), ci.yml also deploys every green release tag that one of `actors` pushed, after the preflight and the images. Like deploy.auto, it
+ * needs the Environment (custody environment) and deploy.remote.
  */
 function dispatchBlock(c: Collector, block: Block): void {
   const value = block.dispatch;
   if (!plain(value) || Object.keys(value as Block).some((key) => key !== 'actors')) { c.problem('deploy.dispatch', 'must be {actors: [<GitHub login>...]}'); return; }
   const actors = (value as Block)['actors'];
   if (!Array.isArray(actors) || actors.length === 0 || actors.some((actor) => typeof actor !== 'string' || !GITHUB_LOGIN.test(actor))) c.problem('deploy.dispatch.actors', 'must list one or more GitHub logins: the accounts allowed to start the deploy');
-  if (block.auto === true) c.problem('deploy.dispatch', 'deploy.auto (every green release tag deploys) and deploy.dispatch (only a manual run of the listed actors deploys) are alternatives: give one');
   if (block.custody === 'ci-key') c.problem('deploy.dispatch', 'a manual CI deploy runs inside the GitHub Environment (deployment refs restricted to the tags v*): deploy.custody ci-key binds none; use custody environment');
   if (block.remote === undefined) c.problem('deploy.dispatch', 'CI reaches a k3s server over SSH: declare deploy.remote (its CI transport is the sealed member vps-ci of the environment)');
 }

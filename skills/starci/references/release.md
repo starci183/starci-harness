@@ -1,8 +1,8 @@
 # Release
 
-Selection authorizes no release. Resolve the repository, the commit, the package and version; when any is
-unclear, present the plan and get the owner's OK. Continue an unchanged approved release without asking
-again. Push main after a green wave round ([contexts/authority/wave.md](../../../contexts/authority/wave.md): the
+A release of green checks is routine ([rules.md](../../../contexts/harness/rules.md) rule 5): resolve the repository,
+the commit, the package and version from the state (the green dev tip, the bumped versions) and release without asking.
+Only when the state cannot settle one of them (two candidate commits, a version no rule decides) is it put to the owner. Push main after a green wave round ([contexts/authority/wave.md](../../../contexts/authority/wave.md): the
 scope decision first, then one scoped round); CI is the critic, runs the full suite on main and publishes new package
 versions ([contexts/authority/ci.md](../../../contexts/authority/ci.md)).
 
@@ -72,8 +72,9 @@ and a package whose version is already on npm with other content (`starciContent
 is `unchanged` (finding `RELEASE_UNCHANGED_UNDER_NEW_VERSION`): it does not publish, the bump was unnecessary. A copy on npm without `starciContent` (published
 before it existed) is still judged by its recorded commit, with `--base <commit>` (CI passes its plan's base). `--execute` publishes a dependency before its dependent.
 npm is published once per release train, for prod only; lanes and app dev run on the local registry and never wait for it
-(`deps publish-local`, contexts/project/cicd.md "Dev and prod"). npm is public and permanent: show the plan and get the owner's OK for exactly those packages and versions every time,
-then publish. It publishes from a clean commit on the remote main and reads each version back; `PUBLISH_NOT_CONFIRMED`
+(`deps publish-local`, contexts/project/cicd.md "Dev and prod"). npm is public and permanent: CI publishes the versions a green push raised, with no one's OK; a `--execute` from a
+workstation (the fallback when CI cannot) shows the plan and gets the owner's OK for exactly those packages and versions every time,
+then publishes. It publishes from a clean commit on the remote main and reads each version back; `PUBLISH_NOT_CONFIRMED`
 means the registry does not show it yet.
 
 ## CI gate

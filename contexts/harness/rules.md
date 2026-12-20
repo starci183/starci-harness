@@ -18,10 +18,20 @@ These hold for every role and every task. A rule with a gate names it; the other
 4. **Two tools never touch the same checkout.** Parallel agents, seats or tools each write in a checkout of their own; the
    harness gives every task of a workflow its own Op worktree and lands it on the workflow's branch through a rebase,
    returning a textual conflict as `conflict` (`harness/land.ts`). A defect found outside your paths goes into your report.
-5. **Public actions need the owner's approval.** Publishing a package from a workstation (`release publish --execute`),
-   deploying, and anything posted outside the repository wait for the owner's yes. Who pushes main, and after which
-   checks, is [contexts/authority/](../authority/README.md); on the harness that push publishes, through CI, every package
-   version it raised ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20).
+5. **Releasing is routine once the checks are green; any other public action waits for the owner.** When the app's or the
+   harness's checks are green (the gate its role runs, then CI), releasing (`release push --execute`, `app release push
+   --execute`), publishing through CI and deploying (a `deploy.auto` environment deploys itself; a manual deploy by a
+   listed `deploy.dispatch` actor) are routine steps of the role that holds them: they run without asking the owner
+   (owner 2026-12-20: "tự xử đi", a release must not stall while the owner sleeps). Who pushes main, and after which checks, is
+   [contexts/authority/](../authority/README.md); on the harness that push publishes, through CI, every package version
+   it raised ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20). The safety stays: never a force push (rule 3), never a
+   secret (rule 1), and no action outside the repository that the release flow does not define (a post, a message, a
+   setting, a server step of its own): those still wait for the owner's yes. A red check is fixed, never released past.
+   Not a routine release, and still the owner's: an hfs exception ([contexts/project/lint.md](../project/lint.md)), a
+   major change of the manifest ([contexts/hfs/README.md](../hfs/README.md)), `--execute` on a managed VPS that serves
+   customers ([managed-vps.md](managed-vps.md)), restoring data or rolling back over a data loss window
+   ([contexts/project/cicd.md](../project/cicd.md)), and `release publish --execute` from a workstation (CI publishes;
+   the workstation is only the fallback).
 6. **No examples.** The harness ships no example apps and no `examples/` tree. A behaviour is proved by running the
    built CLI against a scratch repository; a package keeps its own specs.
 7. **Look the rule up; never quote it from memory.** Before an answer, a plan or a brief, and again after a context
