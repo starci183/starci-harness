@@ -206,7 +206,9 @@ Commit with hooks, in small commits whose message says what the change does.
 ### CONTRIB-18 Push after a green scoped check
 
 Main is pushed right after a green wave round ([contexts/authority/wave.md](contexts/authority/wave.md)) with
-`starci release push --execute` (dry without it; it refuses a dirty tree, a non fast-forward and a secret in the pushed range). In this repository it also
+`starci release push --execute` (dry without it; it refuses a dirty tree, a non fast-forward and a secret in the pushed range). In this repository the
+push is the last step of the train CI runs after a green dev (`starci release promote`, the same judgements through `pushJudged` of
+`cli/src/core/release/push.ts`; CONTRIB-20), and the verb by hand is the step when CI cannot. In this repository it also
 runs the light gates CI refuses on, locally and in the dry run: the plan judgement of CI's publish step against the base CI would use
 (`RELEASE_VERSION_NOT_BUMPED`, `RELEASE_DEPENDENCY_SKEW`, `RELEASE_DEPENDENCY_UNPUBLISHED`, `RELEASE_PEER_RANGE_EXCLUDES_PIN`, `RELEASE_PUBLISH_SHAPE`: a publishable package requires no `file:`/`link:`/`workspace:` specifier and no private sibling, so a link between siblings lives in `devDependencies` beside a real semver range in `peerDependencies`/`dependencies`; `release publish` also refuses `RELEASE_SIBLING_NOT_IN_TRAIN`, a run that names a package and leaves out a sibling it requires that npm does not serve yet) and the contexts anchors
 (`PUSH_ANCHORS_RED`: `contexts anchor` with no id) (`cli/src/core/release/push-gate.ts`). The specs of a package stay CI's. CI judges
@@ -221,7 +223,10 @@ block the next push.
 
 An unreleased harness package change is usable the moment it is coded through the local registry (`starci deps publish-local`,
 then `starci deps install-local` in the app; [contexts/authority/packages.md](contexts/authority/packages.md)); reaching npm is a
-separate step CI takes alone. CI is two workflows. [.github/workflows/ci.yml](.github/workflows/ci.yml) only tests and never writes to npm
+separate step CI takes alone, and so is reaching main: no human step stands between a green dev and npm
+([contexts/project/branches.md](contexts/project/branches.md) PROJECT-BRANCH-3 item 4). CI is three workflows. [.github/workflows/promote.yml](.github/workflows/promote.yml)
+starts when a `ci` run of a push to dev succeeds and runs the train, `starci release promote --execute`: the release check of dev's tip, its release record, and
+`release push`'s judgements before main is fast-forwarded, never forced, one train at a time; it writes main and never npm. [.github/workflows/ci.yml](.github/workflows/ci.yml) only tests and never writes to npm
 or to main, so a newer push cancels the `ci` run still going for an older commit (on main as on a pull request) and the newer run tests the
 whole tree: its `plan` measures from the last main commit whose `ci` run succeeded, and a cancelled run is not a success. Each `package` job
 packs its package once, after its specs, and keeps the tarball as the artifact `tarball-<name>-<version>-<sha>`.
@@ -269,15 +274,21 @@ the packages are on npm and npm serves every skewed pin, raises the CLI's requir
 prerelease when that version is on npm and records it in [CHANGELOG.md](CHANGELOG.md); the run commits that, builds the CLI against the registry
 copies, runs its tests, publishes the CLI from that commit (`release publish` accepts the one cli-follow commit directly above main's tip, nothing
 else, though it is not pushed yet) and only then pushes the commit to main with the repository secret
-`HARNESS_BOT_TOKEN` (a fine-grained token, contents: write on this repository; a push with `GITHUB_TOKEN` starts no run; without it the CLI
-waits). The `ci` run of that commit finds nothing due: when a diff changes only the CLI's version and requirements, its lockfile and the changelog,
+`HARNESS_BOT_TOKEN` (a push with `GITHUB_TOKEN` starts no run; without it the CLI waits). Its last job, `back-merge`, runs after every publish run of
+main that was not cancelled, published or not, and brings main back into dev (`starci release back-merge --execute`, pushed with the same token so dev's
+`ci`, and so the next train, runs). The `ci` run of that commit finds nothing due: when a diff changes only the CLI's version and requirements, its lockfile and the changelog,
 and the CLI version it holds is on npm, `release affected` plans no package and no harness job. Every CI job installs the CLI with the siblings of the commit packed over the registry copies
 ([.github/actions/cli-install](.github/actions/cli-install/action.yml)), the siblings those require at run time packed with them (a version npm
 does not serve yet comes from its tarball) and every `file:` sibling they copy built first, and the publish run publishes the CLI as committed,
 refusing while a sibling it requires is held. `starci release publish --execute` from a
 workstation is Debug's fallback when CI cannot publish, with the owner's yes (npm is public and permanent, and the fallback is no step of the release flow; [rules.md](contexts/harness/rules.md) rule 5).
 
-The job reads one repository secret, `NPM_TOKEN`, handed to npm alone in the publish step: an npm granular access token
+The train, cli-follow and the back-merge push with `HARNESS_BOT_TOKEN`: a fine-grained token on this repository alone with contents: read and write and
+workflows: read and write (a train's range may change `.github/workflows`, which GitHub refuses to push without it); the owner adds it, and again when it
+expires, with `gh secret set HARNESS_BOT_TOKEN --repo starci183/starci-harness`, pasting the token at the prompt. A run without it fails, naming the
+secret, and pushes nothing.
+
+The publish job reads one more repository secret, `NPM_TOKEN`, handed to npm alone in the publish step: an npm granular access token
 with read and write on the `starci-harness` package and the `@starci` scope (or an automation token of the publishing
 account). The owner adds it once, and again when it expires, with `gh secret set NPM_TOKEN --repo
 starci183/starci-harness`, pasting the token at the prompt; it is never written to a file, a command line or this

@@ -11,7 +11,7 @@ Supervisor's workers and an app session: a mode or a role changes who acts, neve
 |---|---|---|---|
 | 1, branch | [branch.md](branch.md) | every edit on any branch or worktree, by any role | at most a fast typecheck or lint of exactly the touched files |
 | 2, wave | [wave.md](wave.md) | once a batch lands on one tree, before it moves to main or a workflow finishes | one scoped round on the merged tree, its scope written first |
-| 3, CI | [ci.md](ci.md) | after the push | the full suite and the npm publish of new package versions |
+| 3, CI | [ci.md](ci.md) | after the push | the full suite; on the harness, after a green dev, the train to main, then the npm publish of new package versions and the back-merge |
 
 Package and Grammar edits follow [packages.md](packages.md). Heavy work runs once, as late as it can and on the most
 merged tree there is: a check a later tier runs anyway is not run earlier, and running everything by default is a defect.
@@ -21,7 +21,8 @@ merged tree there is: a check a later tier runs anyway is not run earlier, and r
 | role | edit | commit | merge to main | push | publish | tiers it runs |
 |---|---|---|---|---|---|---|
 | Owner | anything | yes | yes | yes | yes, through a push CI publishes | none required; CI judges |
-| Debug | harness settings (`config set`); code through its own lanes | merge commits of what it lands | main: its lanes, a workflow's or `[Worker]`'s branch, a package edit branch | main (`release push --execute`) | yes, by pushing the bumped version, which CI publishes; `release publish --execute` only as the fallback with the owner's yes (rules.md rule 5; the push itself is routine once green) | 2 after merging, once per batch it lands |
+| CI (the harness's promote.yml and publish.yml, as `HARNESS_BOT_TOKEN`) | the release record (`.cache/check`) and the cli-follow commit only | those two | main of the harness: dev's tip after a green dev `ci` and a green `starci check --release`, by fast-forward (`release promote`) | main (the train, cli-follow) and dev (the back-merge), never forced | yes: every version main's green `ci` tested ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20) | 3; the train runs the full harness check itself |
+| Debug | harness settings (`config set`); code through its own lanes | merge commits of what it lands | dev: its lanes, a workflow's or `[Worker]`'s branch, a package edit branch; main moves by the train CI runs, and `release push --execute` stays Debug's when CI cannot | main (`release push --execute`, routine once green) | through CI, which publishes what the train moved to main; `release publish --execute` only as the fallback with the owner's yes (rules.md rule 5) | 2 after merging, once per batch it lands |
 | Supervisor | nothing: it dispatches a `[Worker]` for any edit, a package edit included | no | no | no | no | none of its own: `supervisor accept` runs the worker's tier 1 verify |
 | Kernel (an orca workflow's seat) | contracts and the workflow file; never product code | no: the harness commits a green task | no | no | no | 2 when a batch of tasks lands and before its handoff |
 | Worker (an Op under a Kernel, a `[Worker]` under the Supervisor) | its contract's `allowPaths`, or a `@starci` package on its package edit branch | only on that package branch; the harness commits a green task (a `[Worker]`'s on `starci/<worker>`) | no | no | no | 1 |

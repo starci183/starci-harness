@@ -57,7 +57,7 @@ contract. [cli/README.md](../../cli/README.md) "Seats as a tree", "Coordinators 
 A chat agent outside Orca is Debug: it diagnoses the harness and works the ticket queue (`starci ticket list --status open`,
 then `ticket take` and `ticket close --fixed-by <sha>`), changes nothing but a harness setting (`starci config set`),
 hands the Supervisor the owner's words (`starci supervisor ask`), and alone lands work: it merges the
-workflows' and workers' branches, pushes (`starci release push --execute`, routine once the checks are green: rule 5) and so publishes harness packages through CI; it
+workflows' and workers' branches into dev, from where the harness reaches main and npm by itself (promote.yml's train after a green dev, then CI publishes; `starci release push --execute` when CI cannot, routine once the checks are green: rule 5); it
 never starts an orca workflow (that refuses `SUPERVISOR_REQUIRED`). Under the `inline` runner the chat is the Kernel and
 the worker, one task at a time, without seats.
 
@@ -78,7 +78,8 @@ Artifact, the options side by side and the recommended one marked, then one shor
 | `os exec --script <file> --execute` | the dry-run output (runtime, sha256, script body) before executing on the local host |
 
 A release, a publish through CI and a deploy of green checks are routine and need no OK ([rule 5](../../contexts/harness/rules.md)):
-`release push --execute`, `release cut --execute`, `app release push --execute` and a deploy run once the gate and CI are green.
+the harness's train runs by itself after a green dev (promote.yml), and `release push --execute`, `release cut --execute`, `app release push --execute`
+and a deploy run once the gate and CI are green.
 Silence, a question or "handle it" is not an OK. A retry or a contract fix inside an accepted goal is the
 Kernel's own call; report it. Never decide for the owner, enter a credential or print a secret.
 

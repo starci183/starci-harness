@@ -19,14 +19,19 @@ These hold for every role and every task. A rule with a gate names it; the other
    harness gives every task of a workflow its own Op worktree and lands it on the workflow's branch through a rebase,
    returning a textual conflict as `conflict` (`harness/land.ts`). A defect found outside your paths goes into your report.
 5. **Releasing is routine once the checks are green; any other public action waits for the owner.** When the app's or the
-   harness's checks are green (the gate its role runs, then CI), releasing (`release push --execute`, `app release push
-   --execute`), publishing through CI and deploying (a `deploy.auto` environment deploys itself; a manual deploy by a
-   listed `deploy.dispatch` actor) are routine steps of the role that holds them: they run without asking the owner
-   (owner 2026-12-20: "tự xử đi", a release must not stall while the owner sleeps). Who pushes main, and after which checks, is
-   [contexts/authority/](../authority/README.md); on the harness that push publishes, through CI, every package version
-   it raised ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20). The safety stays: never a force push (rule 3), never a
-   secret (rule 1), and no action outside the repository that the release flow does not define (a post, a message, a
-   setting, a server step of its own): those still wait for the owner's yes. A red check is fixed, never released past.
+   harness's checks are green (the gate its role runs, then CI), releasing, publishing through CI and deploying (a
+   `deploy.auto` environment deploys itself; a manual deploy by a listed `deploy.dispatch` actor) run without asking the owner
+   (owner 2026-12-20: "tự xử đi", a release must not stall while the owner sleeps; "ý là auto hết, push cũng auto, publish npm
+   cũng auto"). On the harness the whole chain runs by itself, with no human step: a green `ci` run of dev starts the train
+   (`.github/workflows/promote.yml`, `starci release promote`: `starci check --release`, the release record, `release push`'s
+   judgements, main fast-forwarded), main's green `ci` publishes (publish.yml), and publish.yml brings main back into dev
+   ([contexts/project/branches.md](../project/branches.md) PROJECT-BRANCH-3; [CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20). A
+   failed step pushes nothing past itself and reaches the owner's channel as a failure to fix (ops/telegram.yaml `release`), never as
+   a question. `release push --execute` and `app release push --execute` by the role that holds them (Debug, an app session) stay
+   routine. Who pushes main, and after which checks, is [contexts/authority/](../authority/README.md). The safety stays: never a
+   force push (rule 3), never a secret (rule 1), and no action outside the repository that the release flow does not define (a
+   post, a message, a setting, a secret, a server step of its own): those still wait for the owner's yes. A red check is fixed,
+   never released past.
    Not a routine release, and still the owner's: an hfs exception ([contexts/project/lint.md](../project/lint.md)), a
    major change of the manifest ([contexts/hfs/README.md](../hfs/README.md)), `--execute` on a managed VPS that serves
    customers ([managed-vps.md](managed-vps.md)), restoring data or rolling back over a data loss window

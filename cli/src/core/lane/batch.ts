@@ -15,7 +15,7 @@ import { cleanupLanded } from "../../harness/land-cleanup.js"
 import { commitGenerated } from "../../harness/lane-generated.js"
 import { removeWorktreeFolder } from "../../harness/land.js"
 import type { LandCleanup } from "../../harness/land-cleanup.js"
-import { realLandDeps, recheckMoved } from "./land-direct.js"
+import { LAND_PUSH_TRIES, realLandDeps, recheckMoved } from "./land-direct.js"
 import type { LandDeps } from "./land-direct.js"
 import { landInto } from "./gate.js"
 import { PUBLISHED_DIR, changelogOf, commonPrefix, foldChangelog, isolate, nextBatchName, planBumps, selectLanes } from "./batch-plan.js"
@@ -271,8 +271,8 @@ interface GroupLanded {
     readonly dropped: readonly LeftOutLane[]
 }
 
-/** The most pushes one green group's landing tries: a push refused because the land branch moved again is rebuilt, re-checked and pushed again, at most this often. */
-export const LAND_PUSH_TRIES = 3
+/** The most pushes one green group's landing tries, the same bound as a lane landing's: a push refused because the land branch moved again is rebuilt, re-checked and pushed again, at most this often. */
+export { LAND_PUSH_TRIES }
 
 /**
  * Rebuilds a green group on `base`, the land branch's newest commit, in its own batch worktree (no other checkout is touched): its branch starts again at

@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.277 - 2026-12-20
+
+- Added (h-lane-auto-promote): the harness releases with no human step (owner 2026-12-20: "ý là auto hết, push cũng auto, publish npm cũng auto"). `starci release promote` is the train: run by the new `.github/workflows/promote.yml` after a green `ci` of dev (one at a time, group `promote-main`, never cancelled), it runs `starci check --release` on dev's tip, commits the records as the release record and fast-forwards main through `release push`'s judgements (`pushJudged`: clean, fast-forward, no secret, the publish plan with `RELEASE_DEPENDENCY_SKEW` and `RELEASE_PIN_UNPUBLISHED`, the anchors); a red check refuses `RELEASE_PROMOTE_RED` and pushes nothing, a dev that moved past the green commit waits for its newer run, a main dev lacks is brought back first. publish.yml's new `back-merge` job brings main back into dev after every publish run. Both push with `HARNESS_BOT_TOKEN`, which now needs workflows write as well as contents write.
+- Added: the `release` notice kind of the owner's channel (`harness/release-notices.ts`, ops/telegram.yaml `releaseWorkflows`, `releasePollMinutes`): a failed run of promote.yml or publish.yml is told once per run as a failure to fix, never a question.
+- Changed: `lane gate --push --land` merges dev again, re-checks and pushes when its push was refused because dev moved meanwhile, `LAND_PUSH_TRIES` pushes at most (CI's back-merge holds no dev lock of the machine), and `release back-merge` tries a push dev refused again, `BACK_MERGE_TRIES` times (`backMergeSettled`).
+
 ## 1.1.0-alpha.276 - 2026-12-20
 
 - Landed in h-batch-34: h-gx-a21-contents-bar, h-gx-a21-band-ink, h-gx-a21-layer-stack, h-gx-a21-icon-list, h-gx-a21-composition-player, h-gx-a21-demo-reel, h-gx-a21-step-sequence, h-gx-a21-flow-step-node.

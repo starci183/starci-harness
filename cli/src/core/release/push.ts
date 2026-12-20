@@ -45,6 +45,36 @@ const assertNoSecretsAdded = async (root: string, head: string, previous: string
     if (findings.length > 0) throw new Refusal("PUSH_SECRET_FOUND", `the pushed range adds secret material: ${describeFindings(findings)}`)
 }
 
+/**
+ * The light gate of a push of `branch` and the push itself (CONTRIB-18), shared by `release push` and `release promote`: the tree is clean and its
+ * HEAD is what is pushed (so the tree judged is the commit pushed), the deps push gate, a fast-forward of `<remote>/<branch>`, no secret in the pushed
+ * range, and in the harness repository the publish plan CI would judge (RELEASE_VERSION_NOT_BUMPED, RELEASE_DEPENDENCY_SKEW, RELEASE_PIN_UNPUBLISHED, ...)
+ * and the contexts anchors; then `git push <remote> HEAD:refs/heads/<branch>`, never forced, unless `dryRun`.
+ */
+export const pushJudged = async (root: string, remote: string, branch: string, dryRun: boolean): Promise<{ readonly data: PushData; readonly message: string }> => {
+    const dirty = await trackedChanges(root)
+    if (dirty.length > 0) throw new Refusal("PUSH_DIRTY_TREE", `commit or drop the tracked changes first: ${dirty.slice(0, 5).join(", ")}`)
+    await judgePush(root)
+    await captureGit(["fetch", "--quiet", remote, branch], root)
+    const remoteRef = `${remote}/${branch}`
+    const head = await resolveSha(root, "HEAD")
+    const remoteKnown = await refExists(root, remoteRef)
+    const previous = remoteKnown ? await resolveSha(root, remoteRef) : null
+    if (previous === head) {
+        return { data: { remote, branch, head, previous, commits: 0, pushed: false, dryRun }, message: `${remoteRef} already at ${head.slice(0, 9)}; nothing to push` }
+    }
+    if (previous !== null && !(await isAncestor(root, previous, head))) throw new Refusal("PUSH_NOT_FAST_FORWARD", `${remoteRef} has commits this branch lacks; merge or rebase onto it first`)
+    const base = previous ?? EMPTY_TREE
+    await assertNoSecretsAdded(root, head, previous)
+    const judged = isHarnessCheckout(root) ? await judgeHarnessPush(root, head, previous) : undefined
+    const commits = previous === null ? Number(await git(root, ["rev-list", "--count", head])) : Number(await git(root, ["rev-list", "--count", `${base}..${head}`]))
+    if (!dryRun) await git(root, ["push", remote, `HEAD:refs/heads/${branch}`])
+    const data: PushData = { remote, branch, head, previous, commits, pushed: !dryRun, dryRun }
+    const judgedSuffix = judged === undefined ? "" : `
+${judged}${branch === "main" ? `\n${BACK_MERGE_STEP}` : ""}`
+    return { data, message: `${dryRun ? "would push" : "pushed"} ${String(commits)} commit(s) to ${remoteRef} (${head.slice(0, 9)})${dryRun ? " (dry run; add --execute)" : ""}; CI is the critic: starci check ci --sha ${head}${judgedSuffix}` }
+}
+
 /** `starci release push`: the light gate before main is pushed (CONTRIB-18): on the branch, clean, fast-forward, no secret; then git push with hooks. */
 export const releasePushVerb = defineVerb({
     path: ["release", "push"],
@@ -61,30 +91,9 @@ export const releasePushVerb = defineVerb({
         const root = await repositoryRoot(context.cwd)
         const remote = flags.remote ?? "origin"
         const branch = flags.branch ?? "main"
-        const dryRun = !flags.execute
         assertMayPushBranch(branch)
         assertMayPushBranch(await currentBranch(root))
         if ((await currentBranch(root)) !== branch) throw new Refusal("PUSH_NOT_ON_BRANCH", `check out ${branch} first; only ${branch} is pushed`)
-        const dirty = await trackedChanges(root)
-        if (dirty.length > 0) throw new Refusal("PUSH_DIRTY_TREE", `commit or drop the tracked changes first: ${dirty.slice(0, 5).join(", ")}`)
-        await judgePush(root)
-        await captureGit(["fetch", "--quiet", remote, branch], root)
-        const remoteRef = `${remote}/${branch}`
-        const head = await resolveSha(root, "HEAD")
-        const remoteKnown = await refExists(root, remoteRef)
-        const previous = remoteKnown ? await resolveSha(root, remoteRef) : null
-        if (previous === head) {
-            return { data: { remote, branch, head, previous, commits: 0, pushed: false, dryRun } satisfies PushData, message: `${remoteRef} already at ${head.slice(0, 9)}; nothing to push` }
-        }
-        if (previous !== null && !(await isAncestor(root, previous, head))) throw new Refusal("PUSH_NOT_FAST_FORWARD", `${remoteRef} has commits this branch lacks; merge or rebase onto it first`)
-        const base = previous ?? EMPTY_TREE
-        await assertNoSecretsAdded(root, head, previous)
-        const judged = isHarnessCheckout(root) ? await judgeHarnessPush(root, head, previous) : undefined
-        const commits = previous === null ? Number(await git(root, ["rev-list", "--count", head])) : Number(await git(root, ["rev-list", "--count", `${base}..${head}`]))
-        if (!dryRun) await git(root, ["push", remote, `HEAD:refs/heads/${branch}`])
-        const data: PushData = { remote, branch, head, previous, commits, pushed: !dryRun, dryRun }
-        const judgedSuffix = judged === undefined ? "" : `
-${judged}${branch === "main" ? `\n${BACK_MERGE_STEP}` : ""}`
-        return { data, message: `${dryRun ? "would push" : "pushed"} ${String(commits)} commit(s) to ${remoteRef} (${head.slice(0, 9)})${dryRun ? " (dry run; add --execute)" : ""}; CI is the critic: starci check ci --sha ${head}${judgedSuffix}` }
+        return pushJudged(root, remote, branch, !flags.execute)
     },
 })

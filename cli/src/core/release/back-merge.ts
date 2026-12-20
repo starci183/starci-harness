@@ -88,9 +88,27 @@ export const backMerge = async (given: { readonly root: string; readonly remote?
     }
 }
 
+/** The most back-merges one call tries: a push dev refused because it moved meanwhile (a landing, or another back-merge) is fetched and judged again, at most this often. */
+export const BACK_MERGE_TRIES = 3
+
 /**
- * `starci release back-merge`: main -> dev after a release train (contexts/project/branches.md PROJECT-BRANCH-3). Dry until --execute. While it pushes
- * it holds the dev lock of the lanes folder (when one is configured), so it never races a landing's push of dev.
+ * `backMerge`, tried again when its push was refused because dev moved meanwhile (RELEASE_BACKMERGE_PUSH): each try fetches and judges anew, so a dev that
+ * took main through another run ends in-sync. A conflict, or a push refused BACK_MERGE_TRIES times, refuses as `backMerge` does.
+ */
+export const backMergeSettled = async (given: Parameters<typeof backMerge>[0], tries: number = BACK_MERGE_TRIES): Promise<BackMerge> => {
+    try {
+        return await backMerge(given)
+    } catch (error) {
+        if (!(error instanceof Refusal) || error.code !== "RELEASE_BACKMERGE_PUSH" || tries <= 1) throw error
+        given.say?.(`${error.message}; trying again`)
+        return backMergeSettled(given, tries - 1)
+    }
+}
+
+/**
+ * `starci release back-merge`: main -> dev after a release train (contexts/project/branches.md PROJECT-BRANCH-3); publish.yml's back-merge job runs it after
+ * every publish run of main. Dry until --execute. While it pushes it holds the dev lock of the lanes folder (when one is configured, as on a workstation; CI has
+ * none, and a landing whose push it beat merges the new dev and pushes again), and a push refused because dev moved is tried again (`backMergeSettled`).
  */
 export const releaseBackMergeVerb = defineVerb({
     path: ["release", "back-merge"],
@@ -109,7 +127,7 @@ export const releaseBackMergeVerb = defineVerb({
         const lock = flags.execute && dir !== undefined && dir !== "" ? landPaths(dir, lockScope(profileNameFor(root, undefined))).devLock : undefined
         if (lock !== undefined && !takeLiveLock(lock, holderLine(), context.progress)) throw new Refusal("RELEASE_BACKMERGE_LOCKED", `${lock} is held (a landing is pushing dev): run it again in a moment`)
         try {
-            const data = await backMerge({ root, remote: flags.remote, execute: flags.execute, say: context.progress })
+            const data = await backMergeSettled({ root, remote: flags.remote, execute: flags.execute, say: context.progress })
             const what = data.kind === "in-sync" ? "dev already holds main: nothing to merge" : `${String(data.missing.length)} commit(s) on main that dev lacks (${data.kind})`
             const done = data.pushed === undefined ? (data.kind === "in-sync" ? "" : " (dry run; add --execute)") : `; pushed dev ${data.pushed.slice(0, 10)}`
             return { data, message: [`${what}${done}`, ...data.missing.slice(0, 10).map((line) => `  ${line}`)].join("\n") }

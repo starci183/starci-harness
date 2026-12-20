@@ -1,2 +1,2 @@
-/** The step the release verbs print once main moved on the harness (a train lands dev on main, then main comes back into dev): run only with --execute. */
-export const BACK_MERGE_STEP = "then bring main back into dev, after the cli-follow commit when publish.yml makes one: starci release back-merge --execute (dry without it)"
+/** The step the release verbs print once main moved on the harness: CI brings main back into dev by itself (publish.yml's back-merge job), and the verb is the same step by hand. */
+export const BACK_MERGE_STEP = "main comes back into dev by itself: publish.yml's back-merge job runs starci release back-merge --execute once the publish run of main ends (the same verb by hand, dry without --execute)"

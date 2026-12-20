@@ -12,7 +12,7 @@ import type { SecretSource } from "./secret-env.js"
 import { trimEndChars } from "../shared/trim.js"
 
 /** The kinds of notice the channel can send; ops/telegram.yaml `notices` says what each is and lists the ones that go out. */
-export const NOTICE_KINDS = ["question", "defect", "request", "workflow"] as const
+export const NOTICE_KINDS = ["question", "defect", "request", "workflow", "release"] as const
 
 /** A kind of notice. */
 export type NoticeKind = (typeof NOTICE_KINDS)[number]
@@ -33,6 +33,8 @@ const configSchema = z.strictObject({
     muteMinutes: z.number().int().positive(),
     notices: z.array(z.enum(NOTICE_KINDS)).refine((kinds) => new Set(kinds).size === kinds.length, "notices lists a kind twice"),
     reminderHours: z.number().int().positive(),
+    releaseWorkflows: z.array(z.string().regex(/^[\w.-]+\.ya?ml$/)).refine((files) => new Set(files).size === files.length, "releaseWorkflows lists a workflow twice"),
+    releasePollMinutes: z.number().int().positive(),
 })
 
 /** ops/telegram.yaml, validated: the owner's Telegram channel. */

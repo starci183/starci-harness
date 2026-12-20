@@ -51,7 +51,9 @@ itself has the same two lines under its own rule (PROJECT-BRANCH-3). This file o
    `LANE_PUSH_NOT_FAST_FORWARD` up front when the remote `lane/<lane>` is not an ancestor of the commit pushed, which is the state a follow-up commit on top of a
    squashed landing leaves; the refusal names the fix (`git merge -s ours origin/lane/<lane>`, or a new lane name), never a force.
 4. A conflict with the newest dev refuses `LANE_LAND_CONFLICT` with its files and lands nothing: the lane merges `origin/dev`, resolves, commits
-   and runs the verb again. A red re-check refuses `LANE_LAND_RED`, a failed push `LANE_LAND_PUSH`, both landing nothing.
+   and runs the verb again. A red re-check refuses `LANE_LAND_RED`, both landing nothing. A push dev refused because it moved meanwhile (a push that
+   holds no dev lock of this machine, such as CI's back-merge of the harness) goes round again: the newest `origin/dev` merged, re-checked, squashed
+   and pushed, `LAND_PUSH_TRIES` (3) pushes at most; a push refused while dev did not move, or after the last try, refuses `LANE_LAND_PUSH` and lands nothing.
 5. The lane's status (`<lanes>/_land-status/<lane>.json`, `starci lane status`) reads `landed` with `sha`, the dev commit, and `migrations`, the
    files under `db/migrations/` it added, applied by the dev sync. The landing then marks the app's dev checkout (`devSync.repos` of
    `.config/settings.yaml`) for its debounced sync ([cicd.md](cicd.md) "The debounced dev sync"); a repository with sync turned off
@@ -121,19 +123,35 @@ conflict that pushes nothing, the dry run), the hook (`packages/hfs/src/pre-push
    no committed file changes, so `dev` never holds a `-dev` pin. Then `devSync.local` names exactly those versions (exact versions, since the `local`
    dist-tag moves), a dev build whose release npm now serves is dropped from it, and every app's dev checkout of `devSync.repos` is marked for its
    debounced sync, which installs them.
-4. A release train is a `dev` -> `main` move with the FULL gate: `starci check --release` (the same as `--level full`) on the dev tip (every package and the CLI with
-   lint and their test suites, then CI's light gates; each step with a committed green record under its key is reused while the nightly
-   `cache-verify.yml` is green, [harness/check-cache.md](../harness/check-cache.md)), `main` fast-forwarded to that commit, `starci release push --execute`, and publish.yml publishes the plain versions
-   (`release publish`, never a `-dev` version). Then `starci release back-merge --execute` brings `main` back into `dev`, the cli-follow commit
-   included: a fast-forward when dev is behind, else a merge commit, pushed under the harness's dev lock. `release push` of main and
-   `release publish --execute` print that step; it runs only with `--execute`. **Cadence:** one harness train per day, batching the Grammar and canon
-   fixes that landed on `dev` since the last one; an extra train only for a fix that blocks a prod deploy. A train costs the full gate (about 40 minutes), and
-   the coordinator runs it, never a lane.
+4. A release train is a `dev` -> `main` move with the FULL gate, and it runs by itself, with no human step (owner 2026-12-20: "ý là auto hết, push cũng
+   auto, publish npm cũng auto"; [harness/rules.md](../harness/rules.md) rule 5). A `ci` run of a push to `dev` that succeeded starts
+   `.github/workflows/promote.yml`, which runs `starci release promote --execute --sha <that commit>` in a checkout of it:
+   - a `dev` that moved past the commit releases nothing (the run of its newer tip does), so a red `dev` tip is never released;
+   - a `main` holding commits `dev` lacks (a release record or cli-follow commit not back yet) is brought back into `dev` first (`release back-merge`),
+     and the green `ci` of that `dev` starts the next train;
+   - a `dev` holding nothing `main` lacks beyond check records releases nothing;
+   - else `starci check --release` (the same as `--level full`) on the dev tip (every package and the CLI with lint and their test suites, then CI's light
+     gates; each step with a committed green record under its key is reused while the nightly `cache-verify.yml` is green,
+     [harness/check-cache.md](../harness/check-cache.md)); a red check refuses `RELEASE_PROMOTE_RED` and pushes nothing. The records it wrote are committed
+     as the release record (`check: release record for <sha>`), and `release push`'s judgements (a clean tree, a fast-forward, no secret, the publish
+     plan: `RELEASE_VERSION_NOT_BUMPED`, `RELEASE_DEPENDENCY_SKEW`, `RELEASE_PIN_UNPUBLISHED`, the peer ranges, the anchors) run before `main` is pushed,
+     never forced.
+
+   The push is made with `HARNESS_BOT_TOKEN`, so `main`'s `ci` (the FULL level) runs and publish.yml publishes the plain versions it tested
+   (`release publish`, never a `-dev` version). publish.yml's back-merge job then runs `starci release back-merge --execute`, which brings `main` back
+   into `dev`, the release record and the cli-follow commit included: a fast-forward when dev is behind, else a merge commit, pushed without force (under
+   the harness's dev lock when run on a workstation; a push refused because dev moved is judged again, and a landing that loses its push to it merges
+   the new dev and pushes again, `LAND_PUSH_TRIES`). One train runs at a time (concurrency group `promote-main`, never cancelled; a waiting run is
+   replaced by a newer one, whose dev holds it), so a train batches whatever landed while the previous one ran. A failed train, publication or
+   back-merge fails its run and reaches the owner's channel as a failure to fix (ops/telegram.yaml `release`), never a question; it is fixed in a lane on
+   `dev`, and the next green `dev` releases. `release promote` without `--execute` says what the train would do, and `release push --execute` on a
+   workstation stays the step when CI cannot run the train.
 5. CI (`.github/workflows/ci.yml`) runs on pushes of and pull requests into both branches: the FAST level on `dev` (no sonar, no Grammar theme
    proof, no CLI lint), the FULL level on `main`; a newer push cancels the older run. publish.yml listens to the runs of `main` only, and a run
    that publishes is never cancelled.
 
 **Enforced by** the harness profile of `starci lane gate` (`cli/src/harness/land-profile.ts`, proven by
 `land-profile.test.ts`), `starci check` (`cli/src/core/release/gate.ts`, `gate.test.ts`, `check-rename.test.ts`; `starci release gate` is its deprecated spelling, which prints `renamed: use starci check [--release]` and runs the same check), `starci deps publish-dev`
-(`cli/src/core/deps/publish-dev.ts`, `publish-dev.test.ts`), `starci release back-merge` (`back-merge.test.ts`) and ci.yml. That `main` moves only by
-a train is held by review: the harness has no pre-push hook.
+(`cli/src/core/deps/publish-dev.ts`, `publish-dev.test.ts`), `starci release promote` (`cli/src/core/release/promote.ts`, `promote.test.ts`, which also
+holds promote.yml's trigger and concurrency), `starci release back-merge` (`back-merge.test.ts`), ci.yml, promote.yml and publish.yml. That `main` moves
+only by a train is held by review and by the ruleset of `main` (no force push, no deletion): the harness has no pre-push hook.
