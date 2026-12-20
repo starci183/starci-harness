@@ -164,6 +164,38 @@ test.afterEach(async () => {
     while (started.length > 0) await started.pop()?.()
 })
 
+test("Nest boot rejects with the original provider error in the assigned world slot", async () => {
+    await publish()
+    const failure = new Error("provider boot failed")
+    @Module({})
+    class BrokenApp {
+        static register(): DynamicModule {
+            return {
+                module: BrokenApp,
+                providers: [{ provide: "broken", useFactory: () => { throw failure } }],
+            }
+        }
+    }
+    const config = {
+        ...declaration([]),
+        apps: {
+            worker: { module: BrokenApp, options: () => ({}), listen: false },
+            api: { module: BrokenApp, options: () => ({}) },
+        },
+        modules: { base: () => [] },
+        logger: [],
+    } as unknown as AnyTestWorldConfig
+    for (const spec of [{ apps: ["worker"] }, { apps: ["api"] }, { modules: [() => BrokenApp.register()] }]) {
+        const world = new World(config, spec as WorldSpec, { resetRun: async () => undefined })
+        try {
+            await assert.rejects(world.start(), (error: unknown) => error === failure)
+            assert.equal(process.env[SLOT_ENV], "1")
+        } finally {
+            await world.stop()
+        }
+    }
+})
+
 test("apps boot in declared order, the api port is reserved before any options are built, and a worker has no api", async () => {
     await publish()
     const order: Array<string> = []

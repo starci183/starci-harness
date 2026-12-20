@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.2.7 - 2026-12-21
+
+- Preserve the original Nest boot error in the assigned test worker when a provider fails to initialize.
+
 ## 2.2.6 - 2026-12-20
 
 - Fix: app names in `apps` are kebab-case (`identity-api`, `career-api`); they were checked with the Postgres identifier pattern and refused. Postgres connection, database and schema names keep `^[A-Za-z]\w*$`.

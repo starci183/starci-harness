@@ -216,7 +216,7 @@ export const createSandbox = <T>(spec: SandboxSpec<T>, base: () => ReadonlyArray
             }
             describe(name, () => {
                 beforeAll(async () => {
-                    context = await NestFactory.createApplicationContext(SandboxRoot.register(base(), spec.module(values, { isGlobal: true })), { logger: ["error"] })
+                    context = await NestFactory.createApplicationContext(SandboxRoot.register(base(), spec.module(values, { isGlobal: true })), { logger: ["error"], abortOnError: false })
                 }, BOOT_TIMEOUT_MS)
                 afterAll(async () => {
                     await context?.close()
