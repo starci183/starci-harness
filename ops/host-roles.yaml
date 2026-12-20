@@ -341,20 +341,6 @@ roles:
   dev:
     summary: the owner's workstation tools the harness drives (the machine `local` only)
     services:
-      orca:
-        summary: the Orca app and runtime every seat runs in
-        default: true
-        on:
-          local:
-            kind: host-compose
-            via: host-stack
-            ids: [orca]
-            stack: none
-            images: []
-            limits: null
-            secrets: []
-            network: null
-            probe: {kind: host}
       docker:
         summary: Docker Desktop, which runs the host stack and the pinned uat image
         default: true

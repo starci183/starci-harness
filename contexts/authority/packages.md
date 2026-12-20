@@ -3,24 +3,18 @@
 Whenever a new product-agnostic runtime concept arises across apps, birth it directly as a reusable `@starci/<name>` package in
 `packages/<name>` (with its own `node:test` specs, exact stack pins, and a thin glue module in each app that parses settings and registers the module), following the same tier 1 branch and local-registry flow below — never write general runtime boilerplate inside one app first or duplicate it across app repositories ([CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-22).
 
-An app session, or a worker whose input names a `@starci` package (the Supervisor dispatches one for a package defect),
-fixes that package, never a shim in the app. The edit is a tier 1 branch ([branch.md](branch.md)) of the harness repository:
+Fix package defects in the package itself. Use a [tier 1 branch](branch.md) in the harness repository.
 
-1. `starci pkg branch <topic>` cuts `pkg/<app>-<topic>` into a worktree under the harness's `.claude/worktrees/`.
+1. Open a [harness lane](lanes.md) for the package edit.
 2. Edit and commit there. Bump only the package you changed, in the commit that changes it; a
    package that requires it moves only when it needs the new API. A CHANGELOG holds a `## <version>` section with a one-line summary for the
    version being released; versioned history starts at beta.
 3. Publish the changed package to the local registry, the one build a branch takes, and install it in the app (below).
-4. `starci pkg handoff` (`--urgent` when a deploy waits on it: Debug lands it on main first).
+4. Hand the lane and commit to the person responsible for landing it.
 
-The edit's proof is the package's own gates where the edit is: `starci pkg test <package>` runs its typecheck, lint and
-specs in `packages/<name>` of the package edit worktree. The editor runs none of it (a branch runs no tests); a Supervisor
-worker's contract carries it as its `package-specs` check, which the harness runs when the worker is accepted.
-
-Debug alone merges a package edit branch and pushes harness main; once its handed-off head is on main, the worktree goes
-(the collector of [README.md](README.md) "Worktrees"); CI publishes the bumped version (publish.yml, after the ci run of the push completes; a newer push cancels an older ci run, never a publication) as soon as main is
-green ([ci.md](ci.md)). Nobody asks Debug to publish: a change already on harness main is published by CI and is no handoff at all. Only the edited package is bumped and re-pinned: the app that consumes it pins the new version,
-and no other package or app moves.
+For package proof, `starci pkg test <package>` runs the package's typecheck, lint and specs at the package edit.
+Use the [check tiers](README.md) to decide when to run it. The lane lands on dev, and the [CI train](ci.md)
+promotes and publishes the new version. Update the consumer's pin only for the edited package.
 
 ## The local registry: an urgent package change is used at once
 

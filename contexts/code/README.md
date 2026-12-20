@@ -25,19 +25,16 @@ An op that writes code or tests reads, in this order, and cites the rule ids it 
 3. **The side:** [be/README.md](be/README.md) or [fe/README.md](fe/README.md); a front-end screen also reads the ui and
    grammar files of the [knowledge reading order](../README.md#reading-order-by-task).
 4. **The slot topics:** the side topics whose front matter `slots` names a slot the task touches (the anatomy prints
-   each slot's topics), and the topics those cite. The harness hands a worker the topics of the slots its allowPaths
-   govern as the brief's rule pages, so a topic's `slots` front matter is the one place a page is tied to the paths its
-   rules govern; a topic whose `slots` is empty holds cross-cutting rules no path pulls in.
+   each slot's topics), and the topics those cite. Empty `slots` indicate cross-cutting rules.
 5. **The lint of the rules cited:** for each `R<n>` a rule names, its entry in [hfs/rules.yaml](../hfs/rules.yaml) and
    the documentation of its enforcer: the front-end canon's `packages/eslint-canon-fe/docs/<law>.md`, the back-end
    canon's rule source header in `packages/eslint-canon-be/<law>.mjs`, and the grammar lint for a grammar call.
 
-Steps 1 to 3 are the mandatory core of each op label's `context.base`, kept within the op's context budget. The rest of the
+Steps 1 to 3 form the mandatory core. The rest of the
 map is read on demand, through `starci contexts search` or `starci contexts anchor`, when the task meets it:
 [project/README.md](../project/README.md) (what a project is, the Work life cycle), [lint.md](../project/lint.md) (what
 machines judge, opened at a red check or a gate the task adds), the full [anatomy.md](../project/anatomy.md) tree (the
-enforcers of each rule) and the shared topics outside the core. Step 4 comes from the task's allowPaths, and step 5 and
-any topic a task needs beyond its paths are the task's `context.extend`, which the Kernel writes from the anatomy.
+enforcers of each rule) and the shared topics outside the core. Use the paths you edit and their anatomy to select the remaining topics.
 
 ## Review obligations
 

@@ -57,25 +57,15 @@ declares `"policy": "be"` or `"policy": "fe"`; the key is `policy`, and any othe
 
 ```text
 goal                 what the owner asked, read against the concepts of the folders it touches
-  -> contract        the Kernel (or the inline agent) writes one task contract per slice; a workflow file orders them
-  -> op              a worker does the input inside allowPaths and dry-replays its own checks
-  -> clean verify    the harness rebuilds HEAD plus allowPaths on a clean checkout and replays every check
-  -> settle          green moves the branch to a harness commit of exactly those paths; red preserves and resets them
+  -> lane            isolate the change in its own worktree
+  -> check           verify the changed scope
+  -> land            gate the lane and squash it into dev
 ```
 
 - **Concepts first.** A change that moves a term, a shape or a rule the product keeps edits its concept in the same
-  change ([work.md](work.md) PROJECT-WORK-7); code and tests never redefine a concept. The commands that prove a slice
-  are the contract's `checks.extend`, beside the checks its op file holds as base.
-- **Contract.** Its shape, presets and refusals are `starci explain` (`contract new`, `contract check`) and
-  [README.md](../../README.md) "How it works"; a docs task names a scope inside `.starciwork` as its allowPaths, never the
-  whole tree. A project whose clean checkout lacks generated code (GraphQL types, catalogs)
-  declares the commands that produce it in the contract's `context.setup`; the clean verify runs them after install
-  and before the checks, so a green never depends on a file only the worker's checkout had.
-- **Op and verify.** The worker brief is the worker procedure of [ops/ops/README.md](../../ops/ops/README.md) followed
-  by the label's op file; checks cover only what the task
-  changed, and the full suite is CI's after the push.
-- **Settle.** The harness writes no Work at settle; who writes which part of `.starciwork` is PROJECT-WORK-5 in
-  [work.md](work.md).
+  change ([work.md](work.md) PROJECT-WORK-7). Code and tests follow the concept.
+- **Check and land.** Follow [the lane procedure](../authority/lanes.md). Generate any required types or catalogs before checking.
+- **Work ownership.** See PROJECT-WORK-5 in [work.md](work.md).
 
 ## PROJECT-3 An app's shared code lives in root workspace packages
 
@@ -129,7 +119,7 @@ rule 10).
 | [desktop.md](desktop.md) | the desktop app: a Tauri v2 shell that loads the deployed web app (macOS, Windows, Linux), its `sides.desktop` declaration, the rendered `desktop/` tree, `starci app desktop` (init, doctor, build, dev, keygen), the release workflow and the CI secrets for signing (PROJECT-DESKTOP-1..4, R444) |
 | [docs.md](docs.md) | the developer documentation sites of an app: `docs/<site>/` declared in `hfs.json` `docs.sites`, the two stacks (Nextra 4, Docusaurus 3) and the files each needs, the two locales page for page, each site its own npm project, content from the app's own sources, no harness context of its own (PROJECT-DOCS-1..6, R452) |
 | [anatomy.md](anatomy.md) | the tree of an app root and its sides, and what each part is for; its generated slices `anatomy-<side>.md` (the app root and one side) are what a task of that side reads |
-| [index.md](index.md) | generated: every file of `contexts/` with its size, first sentence, sections and ids, which a Kernel reads instead of the whole tree |
+| [index.md](index.md) | generated list of context files, sections and rule ids |
 | [lint.md](lint.md) | each canon package and gate: where it applies and what kind of fact it enforces; the facts no machine checks yet |
 | [check-cache.md](check-cache.md) | the committed result cache in `.starcistacks/cache/` (proposed): when a run is full or incremental on a host and in CI, the fingerprint, trust, which step reuses what |
 | [branches.md](branches.md) | the two long-lived branches of an app, `main` and `dev`, and how the pre-push hook holds them (PROJECT-BRANCH-1) |

@@ -408,5 +408,5 @@ lives as a swarm secret the Traefik container reads as CF_DNS_API_TOKEN_FILE.
 
 ## Who may run what
 
-The acting verbs are the owner's (`roles: owner`). `vps list` and `vps doctor` change nothing and the Supervisor may run them too;
+The acting verbs require `roles: owner`. The read-only `vps list` and `vps doctor`
 both open the sealed logins with the owner key, so they work only where SOPS_AGE_KEY is.

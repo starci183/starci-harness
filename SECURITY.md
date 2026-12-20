@@ -17,8 +17,7 @@ and then disclosed there, with credit if you want it.
 
 ## Scope
 
-The harness runs agents and host processes on the machine that runs it, and stores its ledgers under its state base
-([contexts/harness/state.md](contexts/harness/state.md)). In scope: a verb that acts outside its stated effect, a path
-lease or settle that commits outside a task's `allowPaths`, a secret that reaches a commit, a log or the repository
-past `starci check secrets`, and the CI workflow's handling of its tokens. Out of scope: what an agent you launch does
-with the permissions you gave it.
+The CLI runs host processes and keeps [runtime state](contexts/harness/state.md) on the host.
+Report commands that exceed their documented effect, secrets reaching commits or logs, leaks missed by
+`starci check secrets` and CI token handling issues. Actions an independent agent takes with its own permissions
+fall outside this scope.

@@ -49,18 +49,14 @@ A second copy is a defect even while both agree.
 | fact | owner |
 |---|---|
 | a verb: path, flags, effect, roles, json schema | its one `defineVerb({...})` file, listed in `cli/src/registry.ts`; `starci explain` prints it |
-| a label: its base context, inputs, output keys and checks, floor, host tools and procedure | its op file `ops/ops/<label>.md` |
-| the standard build flow (which labels a Work record walks, in which order, what satisfies a step) and the bounded repair routes | `ops/lanes.yaml` and `ops/routes.yaml`, read by `cli/src/harness/lanes.ts` and `routes.ts` |
-| the op pattern (base and extend) and the worker procedure common to every brief | [ops/ops/README.md](ops/ops/README.md) |
 | other installation-specific non-secret settings | `.config/settings.yaml`, validated in `cli/src/harness/machines.ts` and documented in `.config.example/settings.example.yaml`. Extend the owning block. No per-command settings files or independent environment overrides. Credentials and server inventories follow [Host settings](contexts/harness/host.md#host-settings). |
 | check presets and the uat image | `ops/checks.yaml`, `ops/uat.yaml` |
-| routing, budgets, liveness thresholds, lane slots and host resources | tracked defaults in [.config.example/](.config.example/) and private overrides at the same paths under `.config/` ([state](contexts/harness/state.md)) |
-| the map of ops/, the router's steps, failure classes and their accounting | [ops/README.md](ops/README.md) |
+| lane slots and host resources | tracked defaults in [.config.example/](.config.example/) and private overrides at the same paths under `.config/` ([state](contexts/harness/state.md)) |
+| shared operational declarations | [ops/README.md](ops/README.md) |
 | gate tiers, profiles, project overlays, banned markers, the secret scan's configuration | the files of [policy/](policy/README.md), mapped by its README |
 | what each gate and marker detects | `cli/src/core/check/` and `cli/src/shared/secrets.ts` |
 | every state path | `cli/src/harness/ledger.ts` |
-| task states and their transitions | `TRANSITIONS` in `cli/src/harness/tasks.ts`, changed only through `setStatus` |
-| how the CLI is built, the verb standard, how the harness inside it works (ledgers, settling, graph, seat launch) | [cli/README.md](cli/README.md), naming the code that implements each |
+| CLI build, verb standard and implementation | [cli/README.md](cli/README.md) |
 | load order | [contexts/README.md](contexts/README.md) |
 | who may edit, commit, merge, push and publish, and which tier of checks each role runs | [contexts/authority/](contexts/authority/README.md) |
 | axes, roles, where state lives and how a project is found, the host environment, hard rules, open questions | one file each in [contexts/harness/](contexts/README.md#harness) |
@@ -117,7 +113,7 @@ code or remove the claim.
 
 ### CONTRIB-9 Data is data
 
-`ops/` and `policy/` hold declarative YAML (and the op files' front matter) the CLI validates; a key no code reads is
+`ops/` and `policy/` hold declarative YAML the CLI validates; a key no code reads is
 deleted. Numbers live there once and are never repeated in prose.
 
 ### CONTRIB-10 General checks only
@@ -233,7 +229,7 @@ or to main, so a newer push cancels the `ci` run still going for an older commit
 whole tree: its `plan` measures from the last main commit whose `ci` run succeeded, and a cancelled run is not a success. Each `package` job
 packs its package once, after its specs, and keeps the tarball as the artifact `tarball-<name>-<version>-<sha>`.
 [.github/workflows/publish.yml](.github/workflows/publish.yml) starts when a `ci` run of a push to main succeeds (never when it failed or was
-cancelled: every job green, the Sonar quality gate and the app job included), reads that run's jobs, plan and tarballs, and publishes; it checks out the run's commit, is never cancelled and queues one
+cancelled: every job green, the Sonar quality gate included), reads that run's jobs, plan and tarballs, and publishes; it checks out the run's commit, is never cancelled and queues one
 run at a time (group `publish-main`; a queued run is replaced by a newer queued one). It publishes nothing when its commit is no longer main's
 tip when its turn comes (an older commit published after a newer one would move the `alpha` dist-tag back; the run of the newer commit publishes
 every version not yet on npm, the older ones included). Its run is named `publish <sha>` and is red for that sha when it fails: `starci check ci`
@@ -244,7 +240,7 @@ dependent, skipping a private one and a version already on npm, with npm provena
 their specs (`--tarballs`: the tested bits, stamped with the commit, never rebuilt; a due package no job packed, its folder unchanged since a green base,
 is built and packed in the run), four `npm publish` at a time, and read back together. A package publishes once the repo-wide gates (`gate (repo)`: secrets, loosening, shape) are green and so is the
 `package` job of every folder of its build order the plan tested, itself and the siblings it needs,; a due package any of them failed is held and named, and so is each dependent of it ([.github/scripts/publish-gate.mts](.github/scripts/publish-gate.mts)).
-The CLI follows in the same run, once the harness job and every gate are green. A red Sonar quality gate or app job holds every package and
+The CLI follows in the same run, once the harness job and every gate are green. A red Sonar quality gate holds every package and
 the CLI (2026-11-17): nothing publishes from a ci run that is not green as a whole. A `publish` run is never cancelled, so a publication is never cut short, and a
 re-run (of the failed jobs) publishes only what is still missing. The plan is refused, before anything reaches npm, when a package changed since the base (its
 specs and test folders aside) while its version is already on npm (`RELEASE_VERSION_NOT_BUMPED`, judged by the content digest `starciContent` each tarball carries; only a copy published without one is measured from the
