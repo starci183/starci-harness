@@ -1,7 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { Icon } from "../../leaf/Icon/index.js"
+import { Icon, type IconSource } from "../../leaf/Icon/index.js"
 import { HeroCheck, HeroMinus } from "../../leaf/Icon/heroicons.js"
 import { Skeleton, SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { useRegionOwnsBusy, withRegionLoading } from "../../regionScope.js"
@@ -17,18 +17,35 @@ export type CheckListTone = "accent" | "success" | "info" | "warning" | "danger"
  */
 export type CheckListItemKind = "included" | "excluded"
 
-export type CheckListItem = {
+type CheckListItemBase = {
     /** Stable key for the list item. */
     readonly id: string
-    /** The statement of the item (plain text or inline emphasis such as `<strong>` or `<Code>`). */
+    /** The statement of the item (plain text or inline emphasis such as `<strong>` or `<Code>`): a short bullet's strong lead and the words after it. */
     readonly label: ReactNode
     /** Optional secondary explanation under the label. */
     readonly description?: ReactNode
-    /** Whether this item is included (check mark, default) or excluded (minus mark). */
-    readonly kind?: CheckListItemKind
     /** Optional per-item tone override; defaults to the list's `tone` (or `"neutral"` when `kind="excluded"`). */
     readonly tone?: CheckListTone
 }
+
+/** An included statement: the check mark, or the item's own glyph (an icon bullet list, A21) on the same toned disc. */
+type CheckListIncludedItem = CheckListItemBase & {
+    /** Whether this item is included (check mark, default) or excluded (minus mark). */
+    readonly kind?: "included"
+    /**
+     * The glyph of what this point is about (a shield for a security point, a clock for a time point), from the app's icon map, drawn in place of the
+     * check mark on the same round toned disc (A21: the icon bullet list). Omit it and the item is checked.
+     */
+    readonly icon?: IconSource
+}
+
+/** An excluded statement always draws the minus mark: a point that is not included carries no glyph of its own. */
+type CheckListExcludedItem = CheckListItemBase & {
+    readonly kind: "excluded"
+    readonly icon?: never
+}
+
+export type CheckListItem = CheckListIncludedItem | CheckListExcludedItem
 
 export type CheckListProps = NoChildren & {
     /** Names the list for assistive technology when no visible heading already labels it. */
@@ -51,7 +68,8 @@ const LOADING_PLACEHOLDER_IDS = ["loading-1", "loading-2", "loading-3"] as const
 
 /**
  * COMPOSITE - `CheckList`: a semantic `<ul>`/`<li>` check-bullet list with a required round mark disc per item.
- * Uses Heroicons outline `HeroCheck` (for `included`) and `HeroMinus` (for `excluded`) through `Icon` — never Unicode glyphs.
+ * Uses Heroicons outline `HeroCheck` (for `included`) and `HeroMinus` (for `excluded`) through `Icon` — never Unicode glyphs; an included item
+ * may state its own glyph (`icon`, A21: the icon bullet list), drawn on the same toned disc in place of the check.
  * Reads `SurfaceHostContext` (`useSurfaceHost`): tightens its item gap automatically when seated inside a `SurfaceCard`.
  * Contract: A11Y-2 (decorative mark disc), TRUTH-1 (tone paints the disc via `--<tone>-soft` / `--<tone>-soft-foreground`).
  */
@@ -86,9 +104,15 @@ const CheckListInner = ({ label, items, tone = "accent", isLoading = false }: Ch
                 : items.map((item) => {
                       const kind: CheckListItemKind = item.kind ?? "included"
                       const itemTone: CheckListTone = item.tone ?? (kind === "excluded" ? "neutral" : tone)
-                      const Glyph = kind === "excluded" ? HeroMinus : HeroCheck
+                      const ownGlyph = item.kind === "excluded" ? undefined : item.icon
+                      const Glyph = kind === "excluded" ? HeroMinus : ownGlyph ?? HeroCheck
                       return (
-                          <li key={item.id} className="starci-core-checklist-item" data-grammar-checklist-kind={kind}>
+                          <li
+                              key={item.id}
+                              className="starci-core-checklist-item"
+                              data-grammar-checklist-kind={kind}
+                              data-grammar-checklist-icon={ownGlyph === undefined ? undefined : "true"}
+                          >
                               <span className="starci-core-checklist-lead" aria-hidden="true">
                                   <span
                                       className="starci-core-checklist-mark"
