@@ -3,10 +3,11 @@
 import { createContext, useContext } from "react"
 
 /**
- * Context provided by `BentoCell` when a cell is the featured item of a `BentoGrid`.
+ * Context provided by every `BentoCell` of a `BentoGrid` (0.64.112: every cell, featured or not).
  *
- * `SurfaceCard` reads this context, stamps `data-grammar-in-bento-featured="true"` on itself,
- * and owns its featured edge in `SurfaceCard`'s own CSS section (contributing.md Laws 2 and 7).
+ * `SurfaceCard` reads `isFeatured`, stamps `data-grammar-in-bento-featured="true"` on itself and owns its featured edge in its own CSS
+ * section; a part that moves in a bento tile (`CheckList` with more than three rows slides them as a track, `Meter` rises to its reading)
+ * reads the presence of the context, stamps `data-grammar-in-bento` on itself and owns that motion in its own section (contributing.md Laws 2 and 7).
  */
 export type BentoContextValue = {
     readonly isFeatured: boolean
@@ -15,3 +16,6 @@ export type BentoContextValue = {
 export const BentoContext = createContext<BentoContextValue | undefined>(undefined)
 
 export const useBentoContext = (): BentoContextValue | undefined => useContext(BentoContext)
+
+/** Whether the caller sits inside a `BentoCell`. */
+export const useInBento = (): boolean => useContext(BentoContext) !== undefined

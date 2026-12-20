@@ -30,6 +30,7 @@ export type BentoCellProps = {
 }
 
 const FEATURED_CONTEXT: BentoContextValue = { isFeatured: true }
+const PLAIN_CONTEXT: BentoContextValue = { isFeatured: false }
 
 /**
  * FRAME - `BentoGrid`: a 6-column responsive asymmetric layout grid whose `BentoCell` children declare their relative
@@ -44,7 +45,8 @@ export const BentoGrid = ({ children, label }: BentoGridProps) => (
 )
 
 /**
- * FRAME - `BentoCell`: layout-only cell inside a `BentoGrid` owning column span and `BentoContext` (zero card chrome).
+ * FRAME - `BentoCell`: layout-only cell inside a `BentoGrid` owning column span and `BentoContext` (zero card chrome); every cell publishes it, so a
+ * tile's moving parts (`CheckList`, `Meter`) know they stand in a bento.
  * Wrap a `SurfaceCard` inside `BentoCell`; when `isFeatured` is true, `SurfaceCard` reads `BentoContext` and draws
  * its featured edge in its own CSS section.
  */
@@ -56,6 +58,6 @@ export const BentoCell = ({ children, span = 2, isFeatured = false }: BentoCellP
         data-grammar-bento-span={String(span)}
         {...(isFeatured ? { "data-grammar-bento-featured": "true" } : {})}
     >
-        {isFeatured ? <BentoContext.Provider value={FEATURED_CONTEXT}>{children}</BentoContext.Provider> : children}
+        <BentoContext.Provider value={isFeatured ? FEATURED_CONTEXT : PLAIN_CONTEXT}>{children}</BentoContext.Provider>
     </li>
 )
