@@ -108,9 +108,10 @@ heavy:
   # coverage records at the default heap). It is clamped to minMb..maxMb, and no earlier run changes it:
   #   parent      = baseMb + perRecordMb x L, the check's own process; it re-executes itself under that heap when node's limit is lower. The
   #                 records are held as their lines and parsed one at a time (streaming), so 3 MB a record MB.
-  #   lint chunk  = `files` of one ESLint chunk: a side's judged files make ceil(files / lintChunk) chunks, and as many children start at once as heavy slots
-  #                 are free at the start of the lint step and the check's CPU lanes allow (each child takes its own slot), at most the chunks, the files split evenly between them (one child
-  #                 builds the side's typed program once, so a side is never split into children that wait for each other); the lint ratchet takes half.
+  #   lint chunk  = `files` of one ESLint child at the eslint cap: a side's judged files make ceil(files / lintChunk) children, the files split evenly between
+  #                 them, so no child takes more than its heap holds (a lower eslint cap takes proportionally fewer, hfs eslintChildFiles); as many start at once as
+  #                 the room at the start of the lint step and the check's CPU lanes allow (each child takes its own slot), the rest as earlier ones end. A short
+  #                 room leaves the batch size unchanged. The lint ratchet takes half.
   # A test run's parent and workers are not in the plan: heavy.testRun above sizes them.
   plan:
     parent: { baseMb: 1024, perRecordMb: 3, minMb: 2048, maxMb: 16384 }

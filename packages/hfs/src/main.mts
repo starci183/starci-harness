@@ -700,8 +700,9 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
         said.set('lint', lane.lines);
       } else if (session !== undefined) {
         const app = readRepoDeclaration(loadSlotManifest(), repoRoot);
-        // An ESLint child takes the eslint cap of ops/liveness.yaml, which the CLI hands over as the child's heap: a side runs as many chunks at once as the
-        // room at the lint step's start holds of them and the lanes have free (the step runs alone, so every lane is free).
+        // An ESLint child takes the eslint cap of ops/liveness.yaml, which the CLI hands over as the child's heap, and never more files than that heap holds
+        // (eslintChildFiles): a side runs as many of its children at once as the room at the lint step's start holds of them and the lanes have free (the step
+        // runs alone, so every lane is free), the rest as earlier ones end.
         const cap = Number(io.env[ESLINT_HEAP_ENV]);
         const parallel = (chunks: number): number => Math.min(chunks, Math.max(1, step.lanes.free()), io.heavyRoom === undefined || !(cap > 0) ? 1 : Math.max(1, Math.floor(io.heavyRoom() / cap)));
         const linted = await cachedLinters({ repoRoot, app, side, run, session, parallel });

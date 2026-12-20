@@ -521,36 +521,74 @@ function scopeFailure(error: unknown, scope: string): string {
 }
 
 /**
- * How a side's judged files split into ESLint children that run at once: `chunks` = ceil(files / `chunkFiles`), and as many children as `parallel(chunks)`
- * allows (at least one, at most `chunks`), the files split evenly between them in order. One part is one child.
+ * The files one ESLint child of an app check may take on the heap it runs under: one chunk of the plan's `lintChunk` files peaks near the eslint cap of
+ * ops/liveness.yaml (8192 MiB, `heavy.caps`), so a child takes at most that many files per MiB of the heap the CLI hands it (STARCI_ESLINT_HEAP_MB), and
+ * never more than the plan's chunk. A lower heap gives smaller children; without a heap or a plan the bound is the other one, without both a side is one child.
  */
-export function eslintParts(files: readonly string[], chunkFiles: number, parallel: ((chunks: number) => number) | undefined): string[][] {
-  const chunks = Math.max(1, Math.ceil(files.length / chunkFiles));
-  const children = chunks === 1 ? 1 : Math.max(1, Math.min(chunks, Math.floor(parallel?.(chunks) ?? 1)));
-  const size = Math.max(1, Math.ceil(files.length / children));
-  return Array.from({ length: children }, (_unused, index) => files.slice(index * size, (index + 1) * size)).filter((part) => part.length > 0);
+export const ESLINT_FILES_PER_HEAP_MB = 600 / 8192;
+export function eslintChildFiles(env: NodeJS.ProcessEnv = process.env): number {
+  const mb = Number(env[ESLINT_HEAP_ENV]);
+  const byHeap = Number.isInteger(mb) && mb > 0 ? Math.max(1, Math.floor(mb * ESLINT_FILES_PER_HEAP_MB)) : Number.POSITIVE_INFINITY;
+  return Math.min(byHeap, lintChunkOf(Number.POSITIVE_INFINITY, env));
+}
+
+/** How a side's ESLint children run: the files of each, in order, and how many of them run at once (the rest start as earlier ones end). */
+export interface EslintSplit { readonly parts: string[][]; readonly together: number }
+
+/**
+ * How a side's judged files split into ESLint children: ceil(files / `childFiles`) children, the files split evenly between them in order, so no child
+ * ever takes more than `childFiles` files (`eslintChildFiles`, the share its heap holds) whatever the room is. The room only sets how many run at once,
+ * `parallel(children)` (at least one, at most the children): a short room runs the same children in more turns, never fewer, bigger ones.
+ */
+export function eslintParts(files: readonly string[], childFiles: number, parallel: ((chunks: number) => number) | undefined): EslintSplit {
+  const chunks = Math.max(1, Math.ceil(files.length / childFiles));
+  const size = Math.max(1, Math.ceil(files.length / chunks));
+  const parts = Array.from({ length: chunks }, (_unused, index) => files.slice(index * size, (index + 1) * size)).filter((part) => part.length > 0);
+  const together = parts.length <= 1 ? 1 : Math.max(1, Math.min(parts.length, Math.floor(parallel?.(parts.length) ?? 1)));
+  return { parts, together };
 }
 
 /**
- * The ESLint children of one side's judged files: one child when they fit one chunk (`plan.lintChunk` files of the memory plan) or the room holds one,
- * else `parallel(chunks)` children at once, the files split evenly between them. Each child builds the side's typed program and project graph, so a
- * side is split only as far as the room and the lanes give children that run together, never into chunks that wait for each other; the first hands
- * out the graph snapshot, and each streams to its own journal file.
+ * `task(index)` for every index below `count`, at most `limit` at once, the answers in index order. A throw starts no further task, lets the tasks already
+ * started settle and is then thrown (a hold of the host before any other), so no child is left running unobserved.
+ */
+async function inTurns<R>(count: number, limit: number, task: (index: number) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array<R>(count);
+  let next = 0;
+  let held: { error: unknown } | undefined;
+  const worker = async (): Promise<void> => {
+    while (next < count && held === undefined) {
+      const at = next++;
+      try { out[at] = await task(at); } catch (error) { if (held === undefined || isHostHeld(error)) held = { error }; }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, count)) }, worker));
+  if (held !== undefined) throw held.error;
+  return out;
+}
+
+/**
+ * The ESLint children of one side's judged files: one child when they fit one child's share (`eslintChildFiles`), else as many children as the share
+ * gives, `together` of them at once as the room and the lanes allow and the rest as earlier ones end. Each child builds the side's typed program and
+ * project graph; the first hands out the graph snapshot, and each streams to its own journal file.
  */
 async function chunkedEslint({ repoRoot, app, side, scope, files, journal, run, parallel }: {
   repoRoot: string; app: RepoDeclaration; side: string; scope: readonly string[]; files: readonly string[] | null; journal: LintJournal | undefined;
   run: LinterRunner | undefined; parallel: ((chunks: number) => number) | undefined;
 }): Promise<LinterOutcome<EslintResult>> {
-  const children = eslintParts(files ?? scope, lintChunkOf(Number.POSITIVE_INFINITY), parallel).map((part) => part.map((file) => `${side}/${file}`));
+  const split = eslintParts(files ?? scope, eslintChildFiles(), parallel);
+  const parts = split.parts.map((part) => part.map((file) => `${side}/${file}`));
   const scopes = { [side]: scope };
   const stream = (index: number): { stream: LintStream } | Record<string, never> => (journal === undefined ? {} : { stream: { file: journal.part(index), batch: STREAM_BATCH } });
-  if (children.length <= 1) {
+  if (parts.length <= 1) {
     const listed = files === null ? null : files.map((file) => `${side}/${file}`);
     const sub = await eslintRepository({ repoRoot, app, opts: { side }, changed: listed, existing: listed ?? [], run, scopes, handOutGraph: true, ...(listed === null ? {} : stream(0)) });
     return { results: sub.raw as EslintResult[], errors: sub.errors, ...(sub.graphs[side] === undefined ? {} : { graph: sub.graphs[side] }) };
   }
-  const parts = children;
-  const subs = await Promise.all(parts.map((listed, index) => eslintRepository({ repoRoot, app, opts: { side }, changed: listed, existing: listed, run, scopes, handOutGraph: index === 0, ...stream(index), part: `chunk ${String(index + 1)}/${String(parts.length)}` })));
+  const subs = await inTurns(parts.length, split.together, (index) => {
+    const listed = parts[index] ?? [];
+    return eslintRepository({ repoRoot, app, opts: { side }, changed: listed, existing: listed, run, scopes, handOutGraph: index === 0, ...stream(index), part: `chunk ${String(index + 1)}/${String(parts.length)}` });
+  });
   const graph = subs[0]?.graphs[side];
   return { results: subs.flatMap((sub) => sub.raw as EslintResult[]), errors: subs.flatMap((sub) => sub.errors), ...(graph === undefined ? {} : { graph }) };
 }
