@@ -7,7 +7,7 @@
 # catalog READ this file through scripts/hfs/slots.mts; none of them hardcodes a path.
 # Shape: modules/schemas/hfs-slots.schema.yaml. The repository side is hfs.json: modules/schemas/hfs-repo.schema.yaml.
 schema: starci/hfs-slots
-version: 3.46.0
+version: 3.47.0
 
 versioning:
   # MAJOR.MINOR.PATCH of this manifest. A repository pins only the MAJOR in hfs.json ("hfs": 3).
@@ -2093,9 +2093,11 @@ slots:
     since: 3.1.0
     profiles: [be]
     path: "src/modules/{domain,platform,projections}/<capability>/persistence/"
-    # R178: the platform capabilities whose tables exist on EVERY connection that uses them (the event-bus outbox, the inbox of every service, the job table); their arrays may be
-    # registered on several declared connections. Any other capability registers its arrays on exactly one (BE_SCHEMA_OWNER).
-    perConnection: [event-bus, inbox, jobs]
+    # R35/R178: the platform capabilities whose tables are per-service infrastructure state and exist on EVERY connection that uses them (the event-bus outbox, the
+    # inbox of every service, the job table, the rate-limit windows of http-security), so each service keeps its own rows in its own domain database and never opens a
+    # connection to another's; their arrays may be registered on several declared connections. Any other capability registers its arrays on exactly one
+    # (BE_SCHEMA_OWNER). The list is the harness's alone: no hfs.json key extends it.
+    perConnection: [event-bus, inbox, jobs, http-security]
     presence: optional
     tracked: tracked
     tier: inherit

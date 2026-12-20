@@ -214,6 +214,46 @@ test("context-platform-tables: the event-bus tables exist on every connection th
     g.tester.run("context-platform-tables", ruleNamed(rules, "context-platform-tables"), { valid: ok(g, complete, [`${DOMAIN}/billing/publisher.service.ts`]), invalid: [] })
 })
 
+// The per-connection carve-out of BE_SCHEMA_OWNER for http-security: each service keeps its rate-limit windows in its own domain database
+// (perConnection of slot be.persistence, the harness's list alone), while a domain table in two databases is still refused.
+const FOUR = [...CONNECTIONS, { name: "ledger", envPrefix: "LEDGER", owner: "ledger", isolation: "schema" }]
+const FOUR_APPS = [...APPS.filter((app) => app.kind !== "cli"), { name: "ledger", kind: "api" }, { name: "cli", kind: "cli" }]
+const securityFiles = capability("platform", "http-security", "rate_limit_windows", "export class RateLimitGuard {}\n")
+const withSecurity = (entry: readonly string[]) => registration(entry).replace("@Module(", "import { httpSecurityEntities } from '../../../src/modules/platform/http-security';\n@Module(")
+const SECURED = {
+    identity: "{ name: 'identity', entities: [...identityEntities, ...httpSecurityEntities] }",
+    order: "{ name: 'order', entities: [...orderEntities, ...cartEntities, ...httpSecurityEntities] }",
+    billing: "{ name: 'billing', entities: [...billingEntities, ...httpSecurityEntities] }",
+    ledger: "{ name: 'ledger', entities: httpSecurityEntities }",
+}
+const securedApps = {
+    ...securityFiles,
+    "apps/identity/src/app.module.ts": withSecurity([SECURED.identity]),
+    "apps/order/src/app.module.ts": withSecurity([SECURED.order]),
+    "apps/billing/src/app.module.ts": withSecurity([SECURED.billing]),
+    "apps/ledger/src/app.module.ts": withSecurity([SECURED.ledger]),
+    "apps/cli/src/app.module.ts": withSecurity(Object.values(SECURED)),
+}
+const APP_MODULES = ["identity", "order", "billing", "ledger", "cli"].map((app) => `apps/${app}/src/app.module.ts`)
+test("schema-owner: the http-security rate-limit table on 4 databases passes, a domain table on 2 databases is refused", (t) => {
+    const f = repo(t, securedApps, { connections: FOUR, apps: FOUR_APPS })
+    f.tester.run("schema-owner", ruleNamed(rules, "schema-owner"), {
+        valid: ok(f, securedApps, [...APP_MODULES, `${PLATFORM}/http-security/index.ts`, `${PLATFORM}/http-security/persistence/entities/http-security.entity.ts`]),
+        invalid: [],
+    })
+    const LEAK = "{ name: 'ledger', entities: [...billingEntities, ...httpSecurityEntities] }"
+    const leaked = {
+        ...securedApps,
+        "apps/ledger/src/app.module.ts": withSecurity([LEAK]),
+        "apps/cli/src/app.module.ts": withSecurity([SECURED.identity, SECURED.order, SECURED.billing, LEAK]),
+    }
+    const g = repo(t, leaked, { connections: FOUR, apps: FOUR_APPS })
+    g.tester.run("schema-owner", ruleNamed(rules, "schema-owner"), {
+        valid: ok(g, leaked, ["apps/identity/src/app.module.ts", "apps/order/src/app.module.ts", `${PLATFORM}/http-security/index.ts`]),
+        invalid: [...bad(g, leaked, [["apps/cli/src/app.module.ts", ["{ name: 'ledger'", /BE_SCHEMA_OWNER.*The billing capability's entities are registered on databases billing and ledger/]]])],
+    })
+})
+
 // BE_SQL_TABLE_OWNER, tightened: a context reads and writes only its own context's tables ------------------------------------
 const SQL_FILE = (statements: readonly (readonly [string, string])[]) => `import { sql } from '../../../platform/database';\n${statements.map(([name, text]) => `export const ${name} = sql\`${text}\`;\n`).join("")}`
 // The app reads its tables from db/migrations (SQL authority); a capability owns the table named for it.
