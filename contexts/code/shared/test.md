@@ -1,6 +1,6 @@
 # Test
 
-Which side carries tests, what a coding op tests and what it runs. How a back-end spec is placed, built and asserted
+Which side carries tests, what an author tests and what it runs. How a back-end spec is placed, built and asserted
 is [be/test.md](../be/test.md); the jest projects, doubles and coverage are `@starci/jest-preset`'s README.
 
 ## SHARED-TEST-1 The back end is tested; the front end has no tests
@@ -16,13 +16,12 @@ over screens would test the framework and freeze markup.
 Enforced by: R97 FE_NO_TESTS, R47 BE_TEST_TOPOLOGY. Open: the `fe` profile of
 [policy/quality.yaml](../../../policy/quality.yaml) still lists `unit` in its CI tier, which contradicts R97.
 
-## SHARED-TEST-2 An op tests what it changed and runs only those tests
+## SHARED-TEST-2 An author tests what it changed and runs only those tests
 
-An op that adds or changes a back-end source writes or updates its spec in the same task, even when the goal does not
+An author that adds or changes a back-end source writes or updates its spec in the same task, even when the goal does not
 mention tests, and runs only the specs related to the files it changed, which hold every logic file it changed at the
-app's per-file coverage. The whole unit suite with the per-file coverage of every measured file is CI's or a `verify`
-task's; the integration, e2e and contract suites run only when a person asks for them, on a local machine (R12), never in a CI
-workflow, a hook or a release gate row; none of them is a coding op's or a lane's by default. No test is skipped,
+app's per-file coverage. CI runs the whole unit suite. Integration, e2e and contract suites run only on request,
+locally (R12), never in CI, a hook or a release gate. No test is skipped,
 focused or weakened to pass (SHARED-LOOSENING-1).
 
 Why: a scoped run keeps a task fast and deterministic; CI judges the rest after the push and a red CI becomes its own
@@ -32,19 +31,15 @@ scoped task.
 cd be && npx jest --selectProjects unit --findRelatedTests <changed files>
 ```
 
-Enforced by: R47 (`staged-spec-presence`, BE_UNIT_SPEC_NOT_STAGED); the contract's `tests-pass` check names the
-command, runs the spec files it names with the specs of every changed file under allowPaths (or, for an integration, e2e or
-contract run naming none, the task's own) by path, a
-live-provider spec only when named, and narrows its coverage to the changed logic files (`coverage: changed`,
-`cli/src/harness/coverage-scope.ts`). A named live-provider spec gets the keys its `useSandbox` declares from the app's
+R47 (`staged-spec-presence`, BE_UNIT_SPEC_NOT_STAGED) checks spec presence.
+A named live-provider spec gets the keys its `useSandbox` declares from the app's
 custody (`.starcistacks/<env>/<stack>` sealed members) in that run's environment only; seal a key there (`starci app secret set
 <env> <member> <KEY> --from-host <KEY>`), never in a file or the spec; declare the keys as string literals, inline or in a `const` of the spec or
 of a relative module it imports, so the harness can read them. An agent runs a live-provider spec only through the same run,
-`starci test live <spec...>` (or its contract's dry replay), never by `npm run test:e2e` or jest directly: a run outside
-custody fails `TEST_WORLD_NOT_DECLARED`, and a result showing that, or a custody refusal, is judged by the harness's own
-run with custody instead. A key custody lacks blocks the task for the owner, no try spent (`cli/src/harness/custody.ts`).
+`starci test live <spec...>`. A run outside custody fails `TEST_WORLD_NOT_DECLARED`.
+Report missing keys by name without exposing their values (`cli/src/harness/custody.ts`).
 
-## SHARED-TEST-3 An op picks integration or e2e by what it proves
+## SHARED-TEST-3 An author picks integration or e2e by what it proves
 
 An app has four kinds (unit, integration, e2e, contract), and the difference between the two world kinds is
 what the spec proves, never its size: an **integration** spec proves one module or capability, `useTestWorld({ modules })`,

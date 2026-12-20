@@ -1,6 +1,6 @@
 # Lanes
 
-A lane is one session (a chat agent or an Orca seat) working one branch `lane/<lane>` in its own worktree of an app, cut from the
+A lane is one session working one branch `lane/<lane>` in its own worktree of an app, cut from the
 app's integration branch (`dev`, [project/branches.md](../project/branches.md) PROJECT-BRANCH-1, or the branch its lanes land into, PROJECT-BRANCH-4). Many lanes share one host and one
 lanes folder. A lane brief is this file plus the task: read it, then call the verbs below. A lane never writes its own lock,
 slot or landing script; every step that coordinates with other lanes is a verb.
@@ -162,7 +162,7 @@ never runs the promote. The rule, its refusals and its enforcers are [project/br
 **A harness lane** (a worktree of the harness repository itself, [project/branches.md](../project/branches.md) PROJECT-BRANCH-3) runs the same verb.
 `lane gate` picks the harness profile there (or `--profile harness`): it merges `origin/dev`, installs nothing at the root, runs under the
 gate slot the harness FAST gate `starci check --level dev` (the install, build and typecheck of the packages the lane changed and of their
-dependents, the CLI and the desktop app when affected, the publish checks, and the `npm test` of each of those packages that declares one, as CI's
+dependents, the CLI when affected, the publish checks, and the `npm test` of each of those packages that declares one, as CI's
 `package (...)` jobs run it; the typechecks of those folders run together, each `tsc` on its own heavy slot, and each package test takes a heavy `test` slot; the CLI's
 own suite runs only in the train's full gate: [project/branches.md](../project/branches.md) PROJECT-BRANCH-3 item 2). A red package test refuses the gate with
 `HARNESS_GATE_TEST`, the failing test names and the run's last lines, before anything is pushed; with `--push`
@@ -195,7 +195,7 @@ The owner's rule, in his words:
 > "hotfix là sửa xong chạy lại luôn, không gate gì hết"
 
 A hotfix is a small fix the **coordinator** makes directly in the app's dev checkout from the chat, with no lane and no worktree, landed on dev and restarted at
-once. It is coordinator-only (`owner`, `coordinator`): a subagent, a worker or an Orca seat never runs `starci hotfix`; it works in a lane.
+once. It is coordinator-only (`owner`, `coordinator`): a subagent never runs `starci hotfix`; it works in a lane.
 
 | | a hotfix | a lane |
 |---|---|---|

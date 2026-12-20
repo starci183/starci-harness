@@ -8,28 +8,16 @@ and the laws with their enforcers are [hfs/rules.yaml](../hfs/rules.yaml).
 
 ## Where a check runs
 
-- **Runtime tier**: `starci check run` before a push and `starci task verify` on the clean checkout, scoped to the
-  packages the diff touches (the changed packages below); a task's diff is only what it changed since its work began,
-  never another task's uncommitted work in the same checkout (`cli/src/harness/baseline.ts`). It widens to every package when the diff touches an app-wide
+- **Runtime tier**: `starci check run` before a push, scoped to the changed packages below. It widens to every package when the diff touches an app-wide
   configuration file every side reads (the root paths of the app-root declaration, manifest, lockfile and tool-config
   slots of [hfs/slots.yaml](../hfs/slots.yaml) and any canon tool's config file, `cli/src/core/check/scope.ts`), so each
   side's lint config loads and lints its whole package, and such a widened run is judged against the same run at its base,
-  as the files a shared need's relay node carries are judged against the same run at the source's head it relays
-  (`cli/src/core/check/relay-baseline.ts`): a finding the base holds already (rule, file and message, line numbers aside) is
-  the base's, kept as `baseline-findings` evidence and never the change's, and only a new one is red, a relayed source never
-  answering for a composition rule (`cli/src/core/check/base-findings.ts`); a task that changes nothing is judged on the tracked files
-  under its allowPaths and their packages. A task waits for it. Each package is judged against its workspace
+  with existing findings recorded separately (`cli/src/core/check/base-findings.ts`). Each package is judged against its workspace
   dependencies as a consumer sees them: before its typecheck and lint, every dependency in its workspace (npm, yarn or
   pnpm), transitively and dependencies first, whose manifest entries (`exports`, `main`, `module`, `types`) name a file not on disk is
   restored from the build cache under its content key or built with its own `build` script. A dependency that cannot be
   built is red with `CHECK_WORKSPACE_DEP_BUILD_FAILED` naming it, and holds the steps of the packages that import it
-  (`cli/src/core/check/workspace-deps.ts`). A module built before the task that wires it in names that task in its
-  contract's `composedBy`, and a shared need's relay node is composed by its first waiter (`composerOf` of
-  `cli/src/harness/graph.ts`): its findings of the composition rules (`runtime.compositionRules` of
-  [policy/quality.yaml](../../policy/quality.yaml)) on its own allowPaths are deferred to that task, whose check judges the
-  module in full, and so does the workflow's final verify before the workflow is done; a module whose task names no
-  composer answers for them itself (`cli/src/core/check/composition.ts`). The tail of every red step's output, secrets redacted, is kept as the task's
-  evidence and `starci task status <task>` prints it.
+  (`cli/src/core/check/workspace-deps.ts`).
 - **CI tier**: after the push, on main. Nobody waits for it unless `requireCi` lists the action.
 - **The app's own scripts**: hooks and CI steps the app wires (format check, stylelint, `starci app check`, green only with zero
   error findings that the branch profile does not report), each under the
@@ -62,7 +50,7 @@ app's (both sides), `lib` and `runtime` carry no canon. A workspace root is neve
 
 ## Facts no machine checks yet
 
-These standard facts live only in knowledge; a reviewer (the Kernel judging a result, the owner on taste) holds them.
+Reviewers check these standard facts, which live only in knowledge.
 Each leaves this list the day a machine checks it.
 
 - **Pattern rules held by review.** Every rule of [code/](../code/README.md) whose `Enforced by:` line says review

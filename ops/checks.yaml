@@ -1,14 +1,4 @@
-# Named check presets an op file (checks.base) or a contract (checks.extend) names; ops/ops/README.md says how they compose.
-# Each preset expands into one primitive check: command, starci, files, json, probe, cited or cite.
-# Arguments a preset needs are named in `args`; `{name}` in a value is replaced by the entry's argument, else by the
-# contract's input of that name (so an op's base can name a preset bare and take its arguments from its inputs).
-# Trust tiers (trustTier in cli/src/harness/ops.ts) follow the kind: T0 the harness observes itself (command, starci, files,
-# probe, cite), T2 is the worker's claim (json, cited). `behavioural: true` is
-# allowed only on a T0 check, which loadOps enforces: a claim may make a task red, never prove it green.
-# Where a check runs: a heavy one (a scoped `starci check` verb, or any command: typecheck, lint, tests, a suite) of a workflow
-# task runs in its workflow's wave verify, on a clean checkout of the merged batch, when policy/quality.yaml `verify.tier` is
-# wave (cli/src/harness/wave.ts splitChecks; a Supervisor's [Worker] leaves it to Debug's round); every other check, and every
-# check of a task sent alone, runs in the task's own clean verify. "The clean checkout" below is whichever runs it.
+# Named check presets. Each entry describes one primitive check and its arguments.
 schema: starci/check-presets
 presets:
   check-run-green:
@@ -43,9 +33,7 @@ presets:
       kind: command
       run: "{command}"
       coverage: changed
-  # A package fix edits a @starci package on its package edit branch, outside the task's own checkout, so the harness runs that
-  # package's own gates where the edit is (starci pkg test, cli/src/core/pkg/test.ts): a Supervisor worker of a package need
-  # carries it without being asked (workerChecks, cli/src/core/supervisor/workers.ts).
+  # Run package checks from the harness lane containing the edit.
   package-specs:
     summary: the harness runs the package's own typecheck, lint and specs (npm test) in packages/<name> of this app's package edit worktree, each under a heavy-command slot, and they pass
     behavioural: true

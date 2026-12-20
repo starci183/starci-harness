@@ -83,7 +83,7 @@ or both:
 | `monitor` | the monitoring stack `starci-monitor` and the Swarm UI: `prometheus`, `grafana`, `loki`, `alertmanager`, `exporters`, `portainer`, `bot` (off) |
 | `ci` | the CI stack `starci-ci`: `jenkins` (the shared Jenkins of [managed-vps.md](managed-vps.md) "The CI stack"); `gh-runners`, the GitHub Actions runners of the machine's repositories, rootless beside any other role ([managed-vps.md](managed-vps.md) "GitHub Actions runners") |
 | `edge` | `traefik` |
-| `dev` | `orca`, `docker` (the machine `local` only) |
+| `dev` | `docker` (the machine `local` only) |
 
 Each service says, per placement (`on.local` for this harness host, `on.remote` for a managed server), its `kind` (`swarm-stack` or
 `host-compose`), the deployer it already had (`via`: the ops/host.yaml services of this machine, `vps service|monitor|ui|edge up` of a
@@ -105,18 +105,18 @@ Each installation keeps non-secret settings in one `.config/settings.yaml` (CONT
 A process may pass a resolved budget to a child. Shared defaults live in `ops/`, measurements in `.runtime/`. The schema and tracked
 template change together. CI can run with no private file.
 
-The installation reads private overrides in `.config/{resources,slots,liveness,routing}.yaml` and
+The installation reads private overrides in `.config/{resources,slots,liveness}.yaml` and
 `.config/formula/{heavy,tasks}.yaml`. Missing files or fields inherit the shipped `.config.example/` mappings.
 Lists replace their defaults. Invalid settings refuse the first load. A waiting command retains its last valid rules during a failed reload.
 Legacy host settings take precedence where present. Keep a value in one file only.
 
 Optional `host.resources` reserves `ramReserveMb` (physical RAM) and `commitReserveMb` (Windows commit, including the pagefile) are nonnegative MiB. Other keys are positive integers. `gbPerSlot` sets the size of a slot and `workload` overrides the cost table by kind.
 `bytesPerLine` converts source bytes to estimated lines. `testRun` sets parent and worker sizes. `maxHeavyCommands` also limits the number of running heavy commands at admission.
-`maxTestWorkers` and `maxProjectWorkers` can tighten the test and project limits from `.config.example/liveness.yaml` and `.config.example/routing.yaml`.
+`maxTestWorkers` can tighten the test worker limit from `.config.example/liveness.yaml`.
 `pageBudgetMb` is the shared allowance for additional slot units on Windows. The governor debits the excess over free physical units
 when it starts a process and returns those credits when its row is released. A missing commit reading disables the allowance.
 Windows chooses which pages to evict. This budget cannot partition its pagefile.
-Project workers are StarCi seats. The Codex client manages its own threads.
+The Codex client manages its own threads.
 
 The private `.config/` folder belongs to one harness installation:
 

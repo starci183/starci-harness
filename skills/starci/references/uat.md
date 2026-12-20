@@ -1,6 +1,6 @@
 # Walk screens in a browser with `uat run`
 
-An `audit` task ([ops/ops/audit.md](../../../ops/ops/audit.md)) walks the implemented screens in a real browser and lands
+Walk the implemented screens in a real browser and capture
 one screenshot per screen and state, each held by the run's receipt. The machine is the harness's
 ([contexts/harness/rules.md](../../../contexts/harness/rules.md) hard rule 8): your script runs through the harness's uat run
 verb (section 3) in the image pinned in [ops/uat.yaml](../../../ops/uat.yaml). The run folder is the task's only allowPath.
@@ -21,7 +21,7 @@ await page.screenshot({ path: "step-02.png" })
 await browser.close()
 ```
 
-- One screenshot per screen and state, under the name the contract gives. A relative path lands in the run folder
+- One screenshot per screen and state, under a stable name. A relative path lands in the run folder
   (`/evidence`, the working directory); the script's own folder is mounted read-only.
 - Keep the script outside the app's source (the app canon forbids test runners in the product).
 
@@ -50,9 +50,8 @@ starci uat run <run-folder>/walk.mjs --forward 3000,3001 --out <run-folder>
   `UAT_APP_SETUP_FAILED`.
 - The relay tallies the pages the walk opened (the browser's document requests, redirects aside) into the receipt. When
   every one answered 5xx the walk met no app and is refused `UAT_APP_UNSERVED`: an environment failure, never a finding.
-  File the result as it stands; `task result` fails the attempt as the harness's own (`walk-unserved`) and the workflow
-  dispatches the task again at the same try.
-- A refusal names its cause: `UAT_DOCKER_UNREACHABLE` (no Docker engine; tell the Supervisor), `UAT_SCRIPT_MISSING`,
+  Report the environment failure and check the server before repeating the walk.
+- A refusal names its cause: `UAT_DOCKER_UNREACHABLE` (no Docker engine), `UAT_SCRIPT_MISSING`,
   `UAT_OUT_OUTSIDE`, `UAT_PREPARE_FAILED`, `UAT_IMAGE_UNVERSIONED`, `UAT_ENV_MISSING`, `UAT_APP_SETUP_FAILED`,
   `UAT_APP_UNSERVED`.
 
@@ -77,6 +76,5 @@ A name that is not set refuses `UAT_ENV_MISSING` before anything runs; `STARCI_U
 
 ## 5. File the result
 
-Compare each screenshot with the screen's direction and the grammar, then file the result the audit op asks for
-(`verdict`, `findings`, `citeGrades`) with `starci task result <task> --status done --output @<file>`. A walk that saw
-the product drift is still filed `done` with `"verdict": "failed"`: the verify turns red and the findings route to code.
+Compare each screenshot with the screen's direction and grammar. Report the verdict, findings and the receipt for each screen.
+Record product drift as a failure even if the script ran successfully.

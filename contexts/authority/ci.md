@@ -15,6 +15,5 @@ the owner's channel as a failure to fix (ops/telegram.yaml `release`). Which sui
 profile's CI runs is `ci` of [policy/quality.yaml](../../policy/quality.yaml); the workflows are
 [.github/workflows/ci.yml](../../.github/workflows/ci.yml) and publish.yml.
 
-A red CI after a push opens the next fix at once, scoped to the red checks (`starci check ci` names them): a
-`code` contract from a Supervisor, a lane from Debug, a commit from an app session. It is top priority and blocks nobody:
+After a red CI, prioritize a fix scoped to the checks `starci check ci` names. Other work continues while the fix runs, and
 main, the next push and the next goal keep moving while it runs. Only the actions `requireCi` lists wait for a green CI.

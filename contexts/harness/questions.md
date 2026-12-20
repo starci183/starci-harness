@@ -1,17 +1,9 @@
 # Open questions
 
 1. **`pattern` verbs:** their own group, or inside `app`?
-2. **Placing a feature across running workflows.** Should the Supervisor place it by a path-ownership map kept as data,
-   amending only the workflows that own the touched paths, with the model deciding only what the map cannot place?
-3. **Who pushes in an app.** Under Orca, Debug alone merges and pushes ([authority/README.md](../authority/README.md)), and no worker,
-   Kernel or Supervisor does. How does a chat agent (role `agent`), which has no Debug beside it, push?
 4. **Secret scan reach.** The scan carries the provider shapes, forbidden paths and the quoted keyword assignment, not
    the unquoted dotenv form, SQL role passwords or badge-token exemptions. Add them, or accept the gap?
-5. **Replan owner gate.** When a replan drops or redoes more than a threshold, should the Kernel hold it for the
-   owner's yes before resuming, and at what threshold?
 6. **A lingering red CI.** Fix forward only, as today, or revert the red commit automatically after N minutes?
-7. **Worker guard.** A worker has full Bash: should a PreToolUse guard refuse dangerous commands, beside the
-   `allowPaths` diff, the foreign-commit check and the secret and loosening scans at settle, and the secret scan at push?
 8. **Scroll region height.** Does a contained scroll region fill its parent's block size, so the parent owns the
    height cap and one owner scrolls each axis, or does the region keep a cap of its own?
 9. **Rating.** HeroUI ships no rating: is a rating one radio group of stars (the platform pattern for one value from a
@@ -61,8 +53,6 @@
    mixed glyph sizes in a region, and a skeleton an app or a frame draws. Close each by an API that removes the choice
    (item placement and dense `Toolbar` set `sm`, a responsive Drawer default, a shell-set Toaster placement, `inset`
    derived from a `Page`'s header tabs, `isSkeleton` on the frames), or by a lint rule?
-31. **Proof of the orchestration.** A CLI change is proved by running the built CLI (CONTRIB-1) and the orchestration has no
-   bench. Prove it by real test results in Orca (which runs, recorded where), or keep the built-CLI run as the proof?
 32. **Deleting the legacy runtime.** The legacy runtime tree still exists. Delete
    it now (end and delete its scheduled tasks, repoint the product repositories and the `C:/Users/Hi/.starci/bin` shims
    that still name it, archive it as one git bundle with its untracked ledgers), or keep it read-only, and which of its
