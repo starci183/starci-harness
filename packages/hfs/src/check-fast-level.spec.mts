@@ -185,6 +185,7 @@ test('diff-scoped lane lint selects changed TS/TSX, changed CSS, and Grammar imp
     changed: ['fe/apps/web/src/c.tsx', 'fe/apps/web/src/a.fragment.css', 'fe/package.json'],
     readFile,
     diffOf: (file) => (file === 'fe/package.json' ? '+"@starci/grammar": "1.0.1"\n' : ''),
+    scopeOf: async () => () => true,
     run: async (spec) => {
       seen.push({ pkg: spec.pkg, args: spec.args, ...(spec.list ? { list: spec.list } : {}) });
       if (spec.pkg === 'eslint') {
@@ -198,6 +199,39 @@ test('diff-scoped lane lint selects changed TS/TSX, changed CSS, and Grammar imp
   assert.deepEqual(seen[0]?.list, ['apps/web/src/a.tsx', 'apps/web/src/b.tsx', 'apps/web/src/c.tsx']);
   assert.deepEqual(seen[1]?.args, ['apps/web/src/a.fragment.css', '--formatter', 'json']);
   assert.match(lane.lines[0] ?? '', /lane lint: eslint 3 file\(s\), stylelint 1 file\(s\) \(includes 2 Grammar importer\(s\)\), 0 finding\(s\)/u);
+});
+
+test('the lane lint names ESLint only files its config lints, one workspace child after another, and is red on a scope it cannot read', async (t) => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-lane-shard-')));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'demo', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { grammar: 'core', apps: [{ name: 'web', kind: 'next' }, { name: 'admin', kind: 'next' }] } } }));
+  for (const workspace of ['fe', 'fe/apps/web', 'fe/apps/admin']) {
+    fs.mkdirSync(path.join(root, workspace), { recursive: true });
+    fs.writeFileSync(path.join(root, workspace, 'package.json'), '{}');
+  }
+  const changed = ['fe/apps/web/src/a.tsx', 'fe/apps/web/next.config.ts', 'fe/apps/admin/src/b.tsx', 'fe/apps/web/src/c.tsx', 'be/src/d.ts'];
+  const lists: (readonly string[])[] = [];
+  let running = 0, most = 0;
+  const lane = await runLaneLint({
+    repoRoot: root, tracked: changed, changed, readFile: () => null, diffOf: () => '',
+    scopeOf: async ({ side }) => {
+      if (side === 'be') throw new Error('no installed canon');
+      return (file) => !file.endsWith('next.config.ts');
+    },
+    run: async (spec) => {
+      running += 1;
+      most = Math.max(most, running);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      lists.push(spec.list ?? []);
+      running -= 1;
+      return { results: (spec.list ?? []).map((f) => ({ filePath: path.join(spec.cwd, f), messages: [] })) };
+    },
+  });
+  assert.deepEqual(lists, [['apps/admin/src/b.tsx'], ['apps/web/src/a.tsx', 'apps/web/src/c.tsx']], 'one child per workspace, the file the config never selects left out');
+  assert.equal(most, 1, 'the workspace children run one after another');
+  assert.equal(lane.eslint.engine.sides['fe']?.files, 3);
+  assert.deepEqual(lane.eslint.errors, ['eslint source scope is unavailable in be/: no installed canon']);
+  assert.match(lane.lines[0] ?? '', /lane lint: eslint 3 file\(s\) in 2 workspace children/u);
 });
 
 test('pre-commit enforces --max-warnings=0 on every side and codegen-graphql drops the blanket eslint-disable header', () => {
