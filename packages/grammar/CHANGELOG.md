@@ -5,6 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.112 - 2026-12-20
 
 - `TableOfContents` is responsive in the rail of `Grid kind="main-rail"` (A21): the default `rail` outline draws the rail side by side and, once the layout collapses, the sticky contents bar that leads the column for the document's whole length and names the section in view (PrimaryRailLayout's collapsed column becomes a flex column so the rail region sticks past its own row). `kind="bar"` stays for an outline that is a bar at every width. New laws `DNA-COMMON-TOC-COLLAPSED-BAR`, `DNA-COMMON-TOC-WIDE-RAIL`; `DNA-COMMON-PRIMARY-RAIL-STACKED-FLOWS` excludes a rail holding a responsive outline.
+- Added band ink (A21, item 9): a `Section sectionRole="callout" | "brand"` hands its own ink to the copy inside it through the new `BandInkScope` context; `Text` and `Heading` stamp `data-grammar-on-band` and take the band's colour (a muted line at the secondary emphasis, a status tone keeps its words), the section title, caption and count follow, and `SurfaceNesting` resets it so a card or overlay on the band keeps its own ink. No inverse tone prop. Laws `DNA-COMMON-SECTION-BAND-INK-CALLOUT`, `-BRAND`, `-SURFACE-RESET`; story `Surfaces/Section band ink`.
 
 ## 0.64.111 - 2026-12-19
 

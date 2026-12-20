@@ -1,6 +1,7 @@
 "use client"
 
 import { createContext, useContext, type ReactNode } from "react"
+import { BandInkScope } from "./bandInkContext.js"
 
 /**
  * What stands around the current content.
@@ -18,9 +19,12 @@ export type SurfaceHost = "card" | "pane" | "overlay" | "chrome" | "chat"
 
 const SurfaceHostContext = createContext<SurfaceHost | null>(null)
 
-/** Supplies the surface host (card, pane, overlay, chrome, chat) to every child, including portalled overlay content; a field never reads it (one look, 0.40.0). */
+/**
+ * Supplies the surface host (card, pane, overlay, chrome, chat) to every child, including portalled overlay content; a field never reads it (one look, 0.40.0).
+ * A surface paints its own ground, so it also resets the band ink (`BandInkScope`): copy on a card that stands on a dark band is the card's ink again.
+ */
 export const SurfaceNesting = ({ children, host = "chrome" }: { readonly children: ReactNode; readonly host?: SurfaceHost }) => (
-    <SurfaceHostContext.Provider value={host}>{children}</SurfaceHostContext.Provider>
+    <SurfaceHostContext.Provider value={host}><BandInkScope band={null}>{children}</BandInkScope></SurfaceHostContext.Provider>
 )
 
 /** Whether the current composition supplies a Grammar surface content edge and control layer. */

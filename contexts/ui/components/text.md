@@ -17,6 +17,7 @@ Choice `text.choose.role`: what a run of words is. The first row that applies wi
 | lesson prose | long-form words a learner reads: a lesson's headline or its question, its story, its steps (never console chrome) | `Text role="reading.title"` for the headline, `role="reading.body"` for the prose | judgement |
 | eyebrow | a short category or context label standing directly above a page or section heading | `eyebrow?: string` prop on `Hero`, `PageHeader`, or `Section` (no standalone eyebrow component) | type: `string` prop on heading host; lint `no-hand-built-lookalike` |
 | visually-hidden | text required for screen readers that stays out of visual paint | `VisuallyHidden` (`children`); never raw `starci-core-visually-hidden` or `sr-only` | lint `no-grammar-internals` |
+| copy on a dark or brand band | words standing on a `Section sectionRole="callout"` or `"brand"` band | plain `Text` and `Heading`: the band hands them its ink (`BandInkScope`); never a tone, a colour or an inverse prop, and a card on the band keeps its own ink | DNA-COMMON-SECTION-BAND-INK-CALLOUT, DNA-COMMON-SECTION-BAND-INK-BRAND |
 | copy | everything else | `Text` at the step the scale gives the place | judgement |
 
 Choice `text.choose.content`: what may stand inside a `Text`. Words, `Badge`, `Icon`, a link or a strong span. A block (a `Stack`,

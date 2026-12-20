@@ -5,6 +5,7 @@ import type { ReactNode } from "react"
 import { usePaneHost } from "../../paneContext.js"
 import { READING_TEXT_ROLES, SITE_TEXT_ROLES, TEXT_ROLES, typeRoleClassName, type TextRole } from "../../../common/typeRoles.js"
 import { useOutgoingBubble } from "../../outgoingBubbleContext.js"
+import { useBandInk } from "../../bandInkContext.js"
 
 export { READING_TEXT_ROLES, SITE_TEXT_ROLES, TEXT_ROLES, typeRoleClassName, type TextRole }
 
@@ -157,6 +158,7 @@ export const Text = ({
 }: TextProps) => {
     const inPaneHeader = usePaneHost() === "pane-header"
     const { onAccent } = useOutgoingBubble()
+    const band = useBandInk()
     const resolvedTone: TextTone = tone !== undefined && STATUS_TONES.has(tone) ? tone : role !== undefined && MUTED_ROLES.has(role) ? "muted" : tone ?? "default"
     const showsStartContent = startContent != null
     const font = FONT_RULE_BY_ROLE[role ?? "body"]
@@ -178,6 +180,7 @@ export const Text = ({
             data-tabular={tabular ? "true" : undefined}
             data-loading={isLoading ? "true" : "false"}
             {...(onAccent ? { "data-grammar-on-accent": "" } : {})}
+            data-grammar-on-band={band ?? undefined}
             data-contract={isLoading ? font : getTextContract(font, resolvedTone, showsStartContent)}
             aria-live={isLoading || live === "off" ? undefined : live}
             aria-atomic={isLoading || live === "off" ? undefined : true}
