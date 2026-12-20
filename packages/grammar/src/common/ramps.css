@@ -273,6 +273,22 @@
         --grammar-scroll-stage-tail-height: 25svh;
         --grammar-scroll-stage-steps: 2;
         --grammar-scroll-stage-dot-size: 0.5rem;
+        /* LAYER STACK: the picture's width cap and ratio; where the top layer stands packed and how far the layers lie apart packed and spread (shares of the stack's height); the active layer's slide and growth; the halo, the beam between spread layers and the float. */
+        --grammar-layer-stack-max: 26rem;
+        --grammar-layer-stack-ratio: 520 / 680;
+        --grammar-layer-stack-packed-start: 6%;
+        --grammar-layer-stack-packed-span: 40%;
+        --grammar-layer-stack-spread-span: 64.71%;
+        --grammar-layer-stack-slide: 12%;
+        --grammar-layer-stack-grow: 1.06;
+        --grammar-layer-stack-halo-inset: 18% 8%;
+        --grammar-layer-stack-halo-mix: 35%;
+        --grammar-layer-stack-halo-blur: 2.5rem;
+        --grammar-layer-stack-beam-top: 44.1%;
+        --grammar-layer-stack-beam-width: 0.375rem;
+        --grammar-layer-stack-beam-height: 29.4%;
+        --grammar-layer-stack-float: 0.5rem;
+        --grammar-layer-stack-float-loop: 6s;
 
         /* GEOMETRY of the parts: sizes, measures and layers that have no HeroUI token. Spacing is in styles.css. */
         --starci-core-control-min-size: 2.5rem;
