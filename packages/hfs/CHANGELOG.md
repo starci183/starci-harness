@@ -5,6 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 6.18.40 - 2026-12-20
 
 - Fixed (h-lane-sync-prettier-hang): the package's spec run (`scripts/node-test.mts`) can no longer hang. `sync-prettier.spec.mts` held a gate for about 50 minutes until its worker was killed: `node --test` was given no timeout and waits for ever for a test that never answers or a spec process whose event loop is held open after its tests passed. The run now passes `--test-timeout` (STARCI_TEST_TIMEOUT_MS, default 10 minutes) and `--test-force-exit`, so a stuck test fails at error level (`test timed out`) and a leaked handle ends the process; `sync-prettier.spec.mts` also fails its own tests after 2 minutes. `node-test-runner.spec.mts` proves both with a stuck-child and an open-handle fixture.
+- Fixed (h-lane-cache-path-segment): `check-cache-test-family.spec.mts` no longer fails in a lane whose folder name holds `alpha` (`h-lane-cli-alpha-275`). It asserted that no closure entry of the gamma spec includes the text `alpha`, meant for the alpha domain module, and the entry for the jest-preset's setup file (`matchers.js`) is a path out of the app that runs through the lane folder. The check now matches the module as a path segment under `be/src/modules/domain` inside the app (`inModule`), and a spec proves a lane folder named alpha passes while a real alpha module file in the closure still fails.
 
 ## 6.18.39 - 2026-12-19
 
