@@ -262,6 +262,9 @@ function namespacePrefix(namespace: Parsed) {
 function collectLiteralReads(state: Parsed, node: Parsed) {
   const { ts } = state;
   if (ts.isStringLiteralLike(node) && !declarationName(ts, node)) state.reads.add(node.text);
+  // A capped side already withholds catalog verdicts. Keep marking symbols and error-code literals,
+  // but do not start another catalog walk for each call after its result can no longer be used.
+  if (state.flowOverflow) return;
   jsonCatalogRead(state, node);
   if (!ts.isCallExpression(node)) return;
   for (const namespace of catalogNamespace(state, node.expression)) catalogArguments(state, node.arguments[0], namespacePrefix(namespace)!);
