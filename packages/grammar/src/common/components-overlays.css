@@ -1104,6 +1104,20 @@
         overflow: hidden;
     }
 
+    /* In a bento tile (BentoContext) the fill rises from the track's start to its reading once, when motion is allowed. */
+    @keyframes starci-core-meter-rise {
+        from {
+            scale: 0 1;
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .starci-core-meter[data-grammar-in-bento] .starci-core-meter-fill {
+            transform-origin: 0 50%;
+            animation: starci-core-meter-rise var(--grammar-motion-duration-reveal) var(--grammar-motion-ease-out) both;
+        }
+    }
+
     /* The loading meter root keeps the meter's column (label above the bar) and is inert. */
     .starci-core-meter-skeleton {
         display: flex;

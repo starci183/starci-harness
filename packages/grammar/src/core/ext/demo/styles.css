@@ -1,6 +1,6 @@
 /*
  * `@starci/grammar/core/ext/demo.css`: optional product demonstration choreography extension
- * (`DemoStage`, `DemoStageScene`, `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`).
+ * (`DemoStage`, `DemoStageScene`, `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`, `DemoStageTiles`, `DemoStageCarry`).
  *
  * Every geometry, duration and z-index default is scoped to `.starci-core-demo-stage`; every paint reads HeroUI tokens.
  * Ambient float and transitions run only under `prefers-reduced-motion: no-preference`.
@@ -54,6 +54,40 @@
         --grammar-demo-stage-z-spotlight: 36;
         --grammar-demo-stage-z-pointer: 40;
         --grammar-demo-stage-z-toast: 41;
+        --grammar-demo-stage-z-tiles: 20;
+        --grammar-demo-stage-z-carry: 38;
+        --grammar-demo-stage-tile-width: 13.75rem;
+        --grammar-demo-stage-tile-image: 2.25rem;
+        --grammar-demo-stage-tile-bob: 0.25rem;
+        --grammar-demo-stage-tile-rise: 1.125rem;
+        --grammar-demo-stage-tile-fuse-turn: 12deg;
+        --grammar-demo-stage-tile-fuse-shrink: 0.7;
+        --grammar-demo-stage-tile-scatter-turn: 50deg;
+        --grammar-demo-stage-tile-fling: 68.75rem;
+        --grammar-demo-stage-tangle-dash: 5 6;
+        --grammar-demo-stage-tangle-width: 1.5px;
+        --grammar-demo-stage-tangle-run: 0.6;
+        --grammar-demo-stage-flash-size: 7.5rem;
+        --grammar-demo-stage-flash-opacity: 0.35;
+        --grammar-demo-stage-flash-scale-start: 0.3;
+        --grammar-demo-stage-flash-scale-span: 2.4;
+        --grammar-demo-stage-carry-rise: 0.375rem;
+        --grammar-demo-stage-carry-turn: 2.5deg;
+        --grammar-demo-stage-carry-grow: 0.04;
+        --grammar-demo-stage-carry-shadow-y: 0.875rem;
+        --grammar-demo-stage-carry-shadow-blur: 1.125rem;
+        --grammar-demo-stage-carry-shadow-mix: 18%;
+        --grammar-demo-stage-turn: 0;
+        --grammar-demo-stage-enter: 1;
+        --grammar-demo-stage-bob: 0;
+        --grammar-demo-stage-pull: 0;
+        --grammar-demo-stage-fling: 0;
+        --grammar-demo-stage-dir-x: 0;
+        --grammar-demo-stage-dir-y: 0;
+        --grammar-demo-stage-side: 1;
+        --grammar-demo-stage-dash-run: 0;
+        --grammar-demo-stage-flash: 0;
+        --grammar-demo-stage-lift: 0;
 
         position: relative;
         overflow: hidden;
@@ -171,6 +205,118 @@
         block-size: var(--grammar-icon-control);
         flex-shrink: 0;
     }
+
+    /* @grammar-owner: DemoStageTiles */
+    /* Static base (reduced motion and every first paint): each tile rests at its place with its lean, fully drawn; the tangle is drawn still. */
+    .starci-core-demo-stage-tiles {
+        position: absolute;
+        inset: 0;
+        z-index: var(--grammar-demo-stage-z-tiles);
+        pointer-events: none;
+    }
+
+    .starci-core-demo-stage-tangle {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        overflow: visible;
+    }
+
+    .starci-core-demo-stage-tangle-line {
+        stroke-dasharray: var(--grammar-demo-stage-tangle-dash);
+    }
+
+    .starci-core-demo-stage-tile {
+        position: absolute;
+        inset-inline-start: var(--grammar-demo-stage-x);
+        inset-block-start: var(--grammar-demo-stage-y);
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        inline-size: var(--grammar-demo-stage-tile-width);
+        padding: var(--grammar-inset-nested) var(--grammar-inset);
+        transform: rotate(calc(var(--grammar-demo-stage-turn) * 1deg));
+    }
+
+    .starci-core-demo-stage-tile-image {
+        flex-shrink: 0;
+        inline-size: var(--grammar-demo-stage-tile-image);
+        block-size: var(--grammar-demo-stage-tile-image);
+        object-fit: contain;
+    }
+
+    .starci-core-demo-stage-tile-copy {
+        display: flex;
+        min-inline-size: 0;
+        flex-direction: column;
+    }
+
+    .starci-core-demo-stage-flash {
+        display: none;
+        position: absolute;
+        inset-inline-start: calc(50% - var(--grammar-demo-stage-flash-size) / 2);
+        inset-block-start: calc(50% - var(--grammar-demo-stage-flash-size) / 2);
+        inline-size: var(--grammar-demo-stage-flash-size);
+        block-size: var(--grammar-demo-stage-flash-size);
+        transform: scale(calc(var(--grammar-demo-stage-flash-scale-start) + var(--grammar-demo-stage-flash) * var(--grammar-demo-stage-flash-scale-span)));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .starci-core-demo-stage-flash {
+            display: block;
+        }
+
+        .starci-core-demo-stage-tangle-line {
+            stroke-dashoffset: calc(var(--grammar-demo-stage-dash-run) * var(--grammar-demo-stage-tangle-run));
+        }
+
+        /* fuse: drawn to the centre of the stage (the tile's middle onto the stage's middle), spun to one side and shrunk; scatter: flung along its own direction from the centre. */
+        .starci-core-demo-stage-tile {
+            transform:
+                translate(
+                    calc(
+                        (var(--grammar-demo-stage-width) / 2 - var(--grammar-demo-stage-x) - var(--grammar-demo-stage-tile-width) / 2) * var(--grammar-demo-stage-pull)
+                        + var(--grammar-demo-stage-dir-x) * var(--grammar-demo-stage-tile-fling) * var(--grammar-demo-stage-fling)
+                    ),
+                    calc(
+                        (var(--grammar-demo-stage-height) / 2 - var(--grammar-demo-stage-y)) * var(--grammar-demo-stage-pull)
+                        + var(--grammar-demo-stage-dir-y) * var(--grammar-demo-stage-tile-fling) * var(--grammar-demo-stage-fling)
+                        + var(--grammar-demo-stage-bob) * var(--grammar-demo-stage-tile-bob)
+                        + (1 - var(--grammar-demo-stage-enter)) * var(--grammar-demo-stage-tile-rise)
+                    )
+                )
+                rotate(
+                    calc(
+                        var(--grammar-demo-stage-turn) * 1deg * (1 - var(--grammar-demo-stage-pull))
+                        + var(--grammar-demo-stage-side) * var(--grammar-demo-stage-tile-fuse-turn) * var(--grammar-demo-stage-pull)
+                        + var(--grammar-demo-stage-side) * var(--grammar-demo-stage-tile-scatter-turn) * var(--grammar-demo-stage-fling)
+                    )
+                )
+                scale(calc(1 - var(--grammar-demo-stage-tile-fuse-shrink) * var(--grammar-demo-stage-pull)));
+        }
+    }
+
+    /* @grammar-owner: DemoStageCarry */
+    .starci-core-demo-stage-carry {
+        position: absolute;
+        inset: 0;
+        z-index: var(--grammar-demo-stage-z-carry);
+        pointer-events: none;
+    }
+
+    .starci-core-demo-stage-carry-card {
+        position: absolute;
+        inset-inline-start: var(--grammar-demo-stage-x);
+        inset-block-start: var(--grammar-demo-stage-y);
+        inline-size: var(--grammar-demo-stage-target-width);
+        transform-origin: 50% 50%;
+        transform:
+            translateY(calc(-1 * var(--grammar-demo-stage-lift) * var(--grammar-demo-stage-carry-rise)))
+            rotate(calc(var(--grammar-demo-stage-lift) * var(--grammar-demo-stage-carry-turn)))
+            scale(calc(1 + var(--grammar-demo-stage-lift) * var(--grammar-demo-stage-carry-grow)));
+    }
 }
 @layer starci-grammar-lock-ext {
     .starci-core-demo-stage {
@@ -243,5 +389,49 @@
     .starci-core-demo-stage-toast[data-grammar-demo-stage-tone="info"] {
         background-color: var(--info-soft) !important;
         color: var(--info-soft-foreground) !important;
+    }
+    /* @grammar-owner: DemoStageTiles */
+    .starci-core-demo-stage-tiles {
+        color: var(--foreground) !important;
+    }
+    .starci-core-demo-stage-tangle-line {
+        fill: none !important;
+        stroke: var(--muted) !important;
+        stroke-width: var(--grammar-demo-stage-tangle-width) !important;
+    }
+    .starci-core-demo-stage-tangle {
+        opacity: var(--grammar-demo-stage-progress) !important;
+    }
+    .starci-core-demo-stage-tile {
+        border: 1px solid var(--border) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background-color: var(--surface) !important;
+        box-shadow: var(--surface-shadow) !important;
+    }
+    .starci-core-demo-stage-tile-name {
+        color: var(--foreground) !important;
+        font-size: var(--grammar-type-label-item-size) !important;
+        line-height: var(--grammar-type-label-item-line) !important;
+        font-weight: var(--grammar-type-label-item-weight) !important;
+    }
+    .starci-core-demo-stage-tile-note {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-xs) !important;
+        line-height: var(--grammar-leading-xs) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+    }
+    .starci-core-demo-stage-flash {
+        border-radius: var(--grammar-radius-round) !important;
+        background-color: var(--accent) !important;
+        opacity: calc(var(--grammar-demo-stage-flash-opacity) * (1 - var(--grammar-demo-stage-flash))) !important;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .starci-core-demo-stage-tile {
+            opacity: var(--grammar-demo-stage-presence) !important;
+        }
+    }
+    /* @grammar-owner: DemoStageCarry */
+    .starci-core-demo-stage-carry-card {
+        filter: drop-shadow(0 calc(var(--grammar-demo-stage-lift) * var(--grammar-demo-stage-carry-shadow-y)) calc(var(--grammar-demo-stage-lift) * var(--grammar-demo-stage-carry-shadow-blur)) color-mix(in oklab, var(--foreground) var(--grammar-demo-stage-carry-shadow-mix), transparent)) !important;
     }
 }

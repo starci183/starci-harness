@@ -42,7 +42,7 @@ tokens:
            success, success-foreground, success-soft-foreground, warning, warning-foreground, warning-soft-foreground,
            danger, danger-foreground, danger-soft-foreground,
            field-background, field-foreground, field-placeholder, field-border, field-shadow]
-  motion: [--grammar-motion-ease-out, --grammar-motion-ease-in-out, --grammar-motion-duration-base, --grammar-motion-duration-reveal, --grammar-motion-duration-count, --grammar-motion-stagger, --grammar-motion-distance-reveal, --grammar-motion-distance-step, --grammar-loop-marquee, --grammar-loop-marquee-compact, --grammar-story-pin-top, --grammar-story-height, --grammar-scroll-stage-pin-top, --grammar-scroll-stage-viewport, --grammar-scroll-stage-step-height, --grammar-scroll-stage-tail-height, --grammar-scroll-stage-dot-size]   # 0.47.3 marketing motion: durations, easing and distances of Reveal, Marquee, CountUp, StickyStory and ScrollStage; Common's ramps, a family overrides a step on its own root
+  motion: [--grammar-motion-ease-out, --grammar-motion-ease-in-out, --grammar-motion-duration-base, --grammar-motion-duration-reveal, --grammar-motion-duration-count, --grammar-motion-stagger, --grammar-motion-distance-reveal, --grammar-motion-distance-step, --grammar-loop-marquee, --grammar-loop-marquee-compact, --grammar-story-pin-top, --grammar-story-height, --grammar-scroll-stage-pin-top, --grammar-scroll-stage-viewport, --grammar-scroll-stage-step-height, --grammar-scroll-stage-tail-height, --grammar-scroll-stage-dot-size, --grammar-loop-bento-track, --grammar-bento-track-view]   # 0.47.3 marketing motion: durations, easing and distances of Reveal, Marquee, CountUp, StickyStory and ScrollStage; Common's ramps, a family overrides a step on its own root
   extension: [info, info-foreground]              # the one pair HeroUI lacks: each read falls back to accent, a family's theme.css sets both, an app may; no gate needs it set
   shape: [radius]                                 # the primary corner knob an app tunes (HeroUI's field-radius is the surface role, set by Common); theme hooks such as --starci-core-quote-edge and --starci-core-surface-label-padding also tune geometry, and --grammar-radius-* roles remain CSS custom properties on .grammar-common-root
   corner: [--grammar-radius-round, --grammar-radius-pill, --grammar-radius-surface, --grammar-radius-item,
@@ -910,14 +910,14 @@ roles:
     ui: ui/components/layout.md
     renderers: [BentoGrid, BentoCell]
     vendorParity: []
-    slots: ["BentoGrid: children (BentoCell items), label", "BentoCell: children (SurfaceCard or frame), span (2 | 3 | 4 | 6), isFeatured (publishes BentoContext; SurfaceCard owns its featured edge)"]
+    slots: ["BentoGrid: children (BentoCell items), label", "BentoCell: children (SurfaceCard or frame), span (2 | 3 | 4 | 6), isFeatured (every cell publishes BentoContext; SurfaceCard owns its featured edge, CheckList and Meter their tile motion)"]
     variants:
       span: { values: [2, 3, 4, 6], chosenBy: relative column prominence on the 6-column desktop grid, default: 2 }
       isFeatured: { values: [false, true], chosenBy: whether this cell holds the featured item of the grid (communicated via BentoContext to SurfaceCard), default: false }
     sizes: "6-column desktop grid collapsing to 2-column tablet and 1-column mobile via container queries"
-    states: [default, featured]
-    grammarMayChange: [grid gap and responsive track breakpoints through tokens; SurfaceCard owns card chrome]
-    dna: [DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT]
+    states: [default, featured, "moving parts (motion allowed: a CheckList of more than three rows slides through them in the track view, a Meter rises to its reading; reduced motion: still and complete)"]
+    grammarMayChange: [grid gap and responsive track breakpoints through tokens; SurfaceCard owns card chrome; the bento track view and loop (--grammar-bento-track-view, --grammar-loop-bento-track)]
+    dna: [DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT, DNA-COMMON-BENTO-CHECKLIST-TRACK, DNA-COMMON-BENTO-MOTION-REDUCED-STATIC]
     lint: [starci-grammar/tier-props]
 
   - id: tier-scale
@@ -1250,6 +1250,47 @@ mustKeep:
       law: "Decorative DemoStage choreography overlays (spotlight, pointer, beam in @starci/grammar/core/ext/demo) are aria-hidden and non-interactive."
       measure: { kind: attr, select: ':is([data-component="DemoStageSpotlight"],[data-component="DemoStagePointer"],[data-component="DemoStageBeam"])', metric: aria-hidden, op: "=", value: "true" }
       owner: core/ext/demo
+    - id: DNA-COMMON-DEMO-STAGE-TILES-PICTURE
+      role: motion
+      law: "A DemoStageTiles field (@starci/grammar/core/ext/demo) is one picture: role img named by its label, its tiles aria-hidden."
+      measure:
+        kind: attr
+        op: "="
+        cases:
+          - { select: '[data-component="DemoStageTiles"]', metric: role, value: img }
+          - { select: '[data-component="DemoStageTiles"] .starci-core-demo-stage-tile', metric: aria-hidden, value: "true" }
+      owner: core/ext/demo
+    - id: DNA-COMMON-DEMO-STAGE-TILE-SURFACE
+      role: motion
+      law: "A DemoStageTiles tile stands on the surface ground with the Common surface corner, whatever frame it is drawn at."
+      measure:
+        kind: style
+        select: '[data-component="DemoStageTiles"] .starci-core-demo-stage-tile'
+        checks:
+          - { metric: background-color, op: "=", value: { token: --surface } }
+          - { metric: border-top-left-radius, op: "=", value: { token: --grammar-radius-surface } }
+      owner: core/ext/demo
+    - id: DNA-COMMON-DEMO-STAGE-TILES-REDUCED-STILL
+      role: motion
+      law: "Under reduced motion every DemoStageTiles tile rests fully drawn at its place (opacity 1) and the fuse flash is never drawn, whatever frame the reel is at."
+      measure:
+        kind: style
+        context: { reducedMotion: reduce }
+        op: "="
+        cases:
+          - { select: '[data-component="DemoStageTiles"] .starci-core-demo-stage-tile', metric: opacity, value: "1" }
+          - { select: '[data-component="DemoStageTiles"] .starci-core-demo-stage-flash', metric: display, value: none }
+      owner: core/ext/demo
+    - id: DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER
+      role: motion
+      law: "A DemoStageCarry card rides above the stage's scenes and below every stage pointer: its layer sits under the pointer layer (--grammar-demo-stage-z-pointer, 40)."
+      measure: { kind: style, select: '[data-component="DemoStageCarry"]', metric: z-index, op: "<", value: 40 }
+      owner: core/ext/demo
+    - id: DNA-COMMON-DEMO-STAGE-CARRY-DECORATIVE
+      role: motion
+      law: "A DemoStageCarry card is a picture of the card being moved: aria-hidden and inert, its live card stays the Board's (hidden there while its row is carriedId)."
+      measure: { kind: attr, select: '[data-component="DemoStageCarry"]', metric: aria-hidden, op: "=", value: "true" }
+      owner: core/ext/demo
     - id: DNA-COMMON-CARET-MENU-SURFACE
       role: editor-menus
       law: "A CaretMenu uses the Common overlay background and surface corner radius."
@@ -1522,6 +1563,29 @@ mustKeep:
         metric: data-grammar-in-bento-featured
         op: "="
         value: "true"
+      owner: ui/components/layout.md
+    - id: DNA-COMMON-BENTO-CHECKLIST-TRACK
+      role: bento-grid
+      law: "In a BentoCell a CheckList of more than three rows shows the bento track view (--grammar-bento-track-view) and slides through the rest; three rows or fewer stand still."
+      measure:
+        kind: style
+        op: "="
+        cases:
+          - { select: '[data-component="BentoCell"] .starci-core-checklist-view[data-grammar-in-bento]', metric: max-height, value: { token: --grammar-bento-track-view } }
+          - { select: '[data-component="BentoCell"] .starci-core-checklist[data-grammar-in-bento]', metric: animation-name, value: starci-core-checklist-track }
+          - { select: '[data-component="BentoCell"] .starci-core-checklist:not([data-grammar-in-bento])', metric: animation-name, value: none }
+      owner: ui/components/layout.md
+    - id: DNA-COMMON-BENTO-MOTION-REDUCED-STATIC
+      role: bento-grid
+      law: "Under reduced motion the moving parts of a bento tile stand still and complete: a long CheckList shows every row unclipped and a Meter fill runs no rise."
+      measure:
+        kind: style
+        context: { reducedMotion: reduce }
+        op: "="
+        cases:
+          - { select: '[data-component="BentoCell"] .starci-core-checklist[data-grammar-in-bento]', metric: animation-name, value: none }
+          - { select: '[data-component="BentoCell"] .starci-core-checklist-view[data-grammar-in-bento]', metric: max-height, value: none }
+          - { select: '[data-component="BentoCell"] [data-component="Meter"][data-grammar-in-bento] .starci-core-meter-fill', metric: animation-name, value: none }
       owner: ui/components/layout.md
     - id: DNA-COMMON-TIER-SCALE-ORDERED
       role: tier-scale
