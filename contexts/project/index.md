@@ -147,12 +147,12 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: SHARED-TYPING-1 The repository tsconfig extends the canon preset and adds only paths · SHARED-TYPING-2 No type escape; untrusted values are `unknown` and narrowed · SHARED-TYPING-3 Arrays are `Array<T>` or `ReadonlyArray<T>` · SHARED-TYPING-4 The type-aware rules hold on both sides · SHARED-TYPING-5 An exported declaration states its type
 - [grammars/README.md](../grammars/README.md) · 15 KB — A grammar is the visual language an app's UI is drawn in.
   - sections: Three layers · The model: one contract, composed implementations · Files · Who owns what · Theming · Reading order for an author · Where feedback lands · Grammar lint
-- [grammars/common.md](../grammars/common.md) · 35 KB — Common is the layer every grammar is drawn over.
-  - sections: Anatomy: wrap HeroUI once, never redraw it · Spacing: one scale, roles for gaps and levels for insets · Size and the Button looks · One root · ProductFrame · Editor menus · ScrollStage · Wizard · Fragment · VisuallyHidden and overlayRootOf · Idioms · Playbook shapes · ResizableSplitPane, Sticky Aside and Anchor Nav · BentoGrid, TierScale and MediaRow · Lint
-- [grammars/contract.md](../grammars/contract.md) · 77 KB — Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on the same grammar come out the same.
+- [grammars/common.md](../grammars/common.md) · 38 KB — Common is the layer every grammar is drawn over.
+  - sections: Anatomy: wrap HeroUI once, never redraw it · Spacing: one scale, roles for gaps and levels for insets · Size and the Button looks · One root · ProductFrame · CompositionPlayer · Editor menus · ScrollStage · LayerStack · Wizard · Fragment · VisuallyHidden and overlayRootOf · Idioms · Playbook shapes · ResizableSplitPane, Sticky Aside and Anchor Nav · BentoGrid, TierScale and MediaRow · Lint
+- [grammars/contract.md](../grammars/contract.md) · 82 KB — Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on the same grammar come out the same.
   - sections: What a grammar provides · The shared scale · Button variant · Roles
-- [grammars/contract.yaml](../grammars/contract.yaml) · 120 KB — What every grammar implements.
-  - ids: DNA-<SCOPE>-<NAME>,, DNA-COMMON-AVATAR-ROW-GROUP, DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT, DNA-COMMON-BOARD-CARD-OWNER, DNA-COMMON-CARET-MENU-SURFACE, DNA-COMMON-CHECKLIST-MARK-DISC, DNA-COMMON-CONTENT-BUSINESS-FIRST, DNA-COMMON-DEMO-STAGE-FLOAT-REDUCED-STATIC, DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE, DNA-COMMON-DIALOG-NAMED, DNA-COMMON-DISABLED-REASON, DNA-COMMON-EMPTY-ACTIONS, DNA-COMMON-FIELD-NAME-IS-LABEL, DNA-COMMON-FOOTER-GROUP-LABEL-EMPHASIS, DNA-COMMON-FRAGMENT-FILL-BOX, DNA-COMMON-FRAGMENT-REASON, DNA-COMMON-FRAME-CARD-MAX-ACTIONS, DNA-COMMON-FRAME-CARD-ONE-PRIMARY, DNA-COMMON-GRAPH-DIAGRAM-ICON-TILE, DNA-COMMON-MARKDOWN-ARTICLE-READING-SCALE, DNA-COMMON-MARKDOWN-EXT-CODEBLOCK, DNA-COMMON-MENU-DANGER, DNA-COMMON-MOTION-TOKENS-BOUND and 115 more
+- [grammars/contract.yaml](../grammars/contract.yaml) · 140 KB — What every grammar implements.
+  - ids: DNA-<SCOPE>-<NAME>,, DNA-COMMON-AVATAR-ROW-GROUP, DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY, DNA-COMMON-BENTO-CELL-FEATURED-CONTEXT, DNA-COMMON-BENTO-CHECKLIST-TRACK, DNA-COMMON-BENTO-MOTION-REDUCED-STATIC, DNA-COMMON-BOARD-CARD-OWNER, DNA-COMMON-CARET-MENU-SURFACE, DNA-COMMON-CHECKLIST-ICON-DISC, DNA-COMMON-CHECKLIST-MARK-DISC, DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH, DNA-COMMON-COMPOSITION-PLAYER-RATIO, DNA-COMMON-CONTENT-BUSINESS-FIRST, DNA-COMMON-DEMO-STAGE-CARRY-DECORATIVE, DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER, DNA-COMMON-DEMO-STAGE-FLOAT-REDUCED-STATIC, DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE, DNA-COMMON-DEMO-STAGE-TILE-SURFACE, DNA-COMMON-DEMO-STAGE-TILES-PICTURE, DNA-COMMON-DEMO-STAGE-TILES-REDUCED-STILL, DNA-COMMON-DIALOG-NAMED, DNA-COMMON-DISABLED-REASON, DNA-COMMON-EMPTY-ACTIONS, DNA-COMMON-FIELD-NAME-IS-LABEL and 146 more
 - [grammars/contributing.md](../grammars/contributing.md) · 21 KB — How a component enters `@starci/grammar`, or a prop enters a component.
   - sections: The laws · The question to ask first · Field, context or component · One job · Naming · Which tier · Props · Composition · Where it goes · Paint · Accessibility · Server safety · Skeleton parity · What ships with it · Patch or minor · Proof by reading · Review of a Grammar change
 - [grammars/core.md](../grammars/core.md) · 8 KB — `core` is the product and workspace grammar: one white ground, one violet accent.
@@ -275,7 +275,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · The rhythm · Variants · Size · States · Owner split · Rules · A labelled Switch needs its description (SWITCH-LABEL-DESCRIPTION) · A Switch has two kinds (SWITCH-KIND)
 - [ui/components/fragment.md](../ui/components/fragment.md) · 9 KB — Contract: Fragment; the law, the stylesheet and its pattern are Common's: common.
   - sections: Job · The app's own plain region · The Fragment's own CSS · Choose · Variants · Size and states · Name clash with React's Fragment · Owner split · What lint does inside and outside · Rules · Inventory (audit, never a failure)
-- [ui/components/graph.md](../ui/components/graph.md) · 84 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model ...
+- [ui/components/graph.md](../ui/components/graph.md) · 86 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model ...
   - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · The workflow node anatomy (owner-locked 2026-12-08; rule 7 2026-12-18) · StepCard: the inside of a workflow step card · Step shapes and the loop node · SchemaMap · ErdMap · KnowledgeMap · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo · GraphView · KnowledgeGraph
   - ids: string;
 - [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 25 KB — Contract: Avatar and IconTile.
@@ -284,7 +284,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/components/image.md](../ui/components/image.md) · 6 KB — Contract: Image.
   - sections: Job · Choose · Variants · Size · States · A collection of files: MediaGrid · Owner split · Rules · Eager pictures and the fetch priority
-- [ui/components/lesson.md](../ui/components/lesson.md) · 7 KB — No contract role yet: these are the parts of a lesson page, each a Grammar component an app places; their look is the Grammar's (`src/common/components-lesson.css`), their words ...
+- [ui/components/lesson.md](../ui/components/lesson.md) · 8 KB — No contract role yet: these are the parts of a lesson page, each a Grammar component an app places; their look is the Grammar's (`src/common/components-lesson.css`), their words ...
   - sections: Job · Choose · Variants · Code palette · Size · States · Owner split · Accessibility · Rules
 - [ui/components/list-table.md](../ui/components/list-table.md) · 28 KB — Contract: List and Table.
   - sections: Job · Choose · Filter row · Inert actions · Row edge tone · Unread row · Table totals, row ground, phone selection · Expandable row · Section head · Version diff rows · Variants · Size · States · Owner split · Row description · Rules · Key-value rows · Phone fixes for rows, figures, tables and timelines
@@ -294,13 +294,13 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Size · States · Owner split · The header menu (TopBar fit) · Rules
 - [ui/components/message-bubble.md](../ui/components/message-bubble.md) · 19 KB — Contract: MessageBubble.
   - sections: Job · The chat surfaces · The chat frame · Structured message cards and Markdown in a message · The card keyboard · Choose · The hover rail: MessageActions · Variants · Size · States · Owner split · Rules
-- [ui/components/motion.md](../ui/components/motion.md) · 6 KB — Contract: motion.
+- [ui/components/motion.md](../ui/components/motion.md) · 7 KB — Contract: motion.
   - sections: Job · Choose · Variants · How each one behaves · Size · States · Owner split · Rules
 - [ui/components/page-header.md](../ui/components/page-header.md) · 16 KB — Contract: Page, Section.
   - sections: Job · Choose · The sticky header and its tiers · Variants · Size · States · Owner split · One start edge: band and body share the cap (MEASURE-8) · Rules
 - [ui/components/pane-grid.md](../ui/components/pane-grid.md) · 18 KB — Contract: PaneGrid.
   - sections: Job · Choose · Variants · Size · States · Owner split · Pane content cap (MEASURE-9, the workspace form of MEASURE-8) · Scroll law · The grid owns scroll and height · The shared head row (layout B) · Pane footer · Drawer opener · Rules · Pane head slot · Stacked panes grow with their content (PANE-GRID-STACKED) · A pane grid from a server component
-- [ui/components/product-frame.md](../ui/components/product-frame.md) · 2 KB — Contract: ProductFrame.
+- [ui/components/product-frame.md](../ui/components/product-frame.md) · 3 KB — Contract: ProductFrame.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/components/quote.md](../ui/components/quote.md) · 3 KB — Contract: Quote.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
@@ -314,7 +314,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Tabs with progress · Filter presets as pills · Size · States · Owner split · The second layer · Rules
 - [ui/components/text-field.md](../ui/components/text-field.md) · 6 KB — Contract: Input, CopyField.
   - sections: Job · Choose · Variants · Size · States · Owner split · Chat composer · Rules
-- [ui/components/text.md](../ui/components/text.md) · 9 KB — The type scale is ../presentation.md; the contract holds no role for `Text`, a leaf of that scale.
+- [ui/components/text.md](../ui/components/text.md) · 10 KB — The type scale is ../presentation.md; the contract holds no role for `Text`, a leaf of that scale.
   - sections: Job · Choose · Size · States · Tone · Owner split · Link and Sublabel · Rules · Article headings are 14 (ARTICLE-HEADINGS-14) · Course content is a markdown string (`Markdown`) · A one-line command has no language label (CODE-BLOCK-LANGUAGE)
 - [ui/components/toast-alert.md](../ui/components/toast-alert.md) · 10 KB — Contract: Toast and Alert.
   - sections: Job · Choose · Alert form slot · Variants · Size · States · Owner split · Rules · Buttons in a banner · Toast
@@ -322,7 +322,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Where it lives · Choose · API · States · Keyboard and announcements · Look
 - [ui/components/vault.md](../ui/components/vault.md) · 10 KB — Contract: vault and vault-graph.
   - sections: Job · Choose · Parts · The box rule of the knowledge graph · One nav item · The row's "..." · Keyboard · Owner split · Rules
-- [ui/components/video.md](../ui/components/video.md) · 4 KB — Contract: Video.
+- [ui/components/video.md](../ui/components/video.md) · 5 KB — Contract: Video.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/components/wizard.md](../ui/components/wizard.md) · 2 KB — Contract: Wizard.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
@@ -342,7 +342,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [ui/proof/thresholds.yaml](../ui/proof/thresholds.yaml) · 5 KB — Every numeric threshold of contexts/ui, as data.
 - [ui/scale.md](../ui/scale.md) · 17 KB — One size model for every interactive component, so that a row of mixed controls reads as one object and two apps built on the same grammar size the same thing the same way.
   - sections: Why one ramp · One control size · The phone · The ramp · Drawn height and target size are two facts · How each component sits on the ramp · What travels with a step · The icon table · The spacing roles · Density
-- [ui/situations.md](../ui/situations.md) · 44 KB — An author says what the thing is; the grammar decides how it looks.
+- [ui/situations.md](../ui/situations.md) · 48 KB — An author says what the thing is; the grammar decides how it looks.
   - sections: The situations · Icon and mark sizes · Loading · Where the other decision tables live
 - [vendor/README.md](../vendor/README.md) · 3 KB — The grammar is built on HeroUI (`@heroui/react` with `@heroui/styles`; the version is pinned in stack/pins.yaml).
   - sections: The vendor reference is generated, not kept here
