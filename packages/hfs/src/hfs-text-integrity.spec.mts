@@ -45,6 +45,13 @@ test(`HFS_TEXT_CORRUPT: intact Vietnamese, a final question mark and English que
   assert.deepEqual(run(tree(t, files), files), []);
 });
 
+test(`HFS_TEXT_CORRUPT: a question mark closing an acronym passes; one closing a syllable onset is still a lost letter`, (t) => {
+  const good = { [CATALOG]: bundle('sshd kh\u00F4ng ch\u1EA1y (m\u00E1y d\u1EF1ng t\u1EEB \u1EA3nh c\u0169 ch\u01B0a c\u00F3 SSH?).'), 'src/b.messages.ts': bundle('C\u00F3 c\u1EA7n API?, VM2?.') };
+  assert.deepEqual(run(tree(t, good), good), []);
+  const bad = { [CATALOG]: bundle('T\u1EEB NG?.'), 'src/b.messages.ts': bundle('SSH?) v\u00E0 h?p l?.'), 'src/c.messages.ts': bundle('ssh?)') };
+  assert.equal(run(tree(t, bad), bad).length, 3);
+});
+
 test(`HFS_TEXT_CORRUPT: a file that is not valid UTF-8 is refused once`, (t) => {
   const files = { [CATALOG]: Buffer.concat([Buffer.from('export const M = {\n    vi: {\n        "errors.A": "Kh'), Buffer.from([0xf3]), Buffer.from('a",\n    },\n}\n')]) };
   const findings = run(tree(t, files), files);
