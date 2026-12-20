@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 1.1.0-alpha.276 - 2026-12-20
 
+- Changed: the CLI requires @starci/hfs@6.18.42, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Landed in h-batch-34: h-gx-a21-contents-bar, h-gx-a21-band-ink, h-gx-a21-layer-stack, h-gx-a21-icon-list, h-gx-a21-composition-player, h-gx-a21-demo-reel, h-gx-a21-step-sequence, h-gx-a21-flow-step-node.
 
 ## 1.1.0-alpha.275 - 2026-12-19
