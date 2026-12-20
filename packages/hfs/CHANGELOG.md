@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.48 - 2026-12-20
+
+- ESLint splits each side into batches limited by the configured file count and heap budget. When memory is scarce, fewer children run at once and pending batches start as children finish. This avoids oversized batches during multi-side and release checks.
+
 ## 6.18.47 - 2026-12-20
 
 - The bundled canon pin of `@starci/test-world` is 2.2.6 (app names of a test world are kebab-case, h-test-world-app-names); no other change.

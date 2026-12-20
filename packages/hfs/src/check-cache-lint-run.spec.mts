@@ -9,7 +9,7 @@ import { loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/sl
 import type { TestContext } from 'node:test';
 import { createFakeSession } from '../cache/fake-session.mjs';
 import type { CacheRecord } from '../cache/types.mjs';
-import { cachedLinters, runLinter, type LinterRunner } from '../lint/run.mjs';
+import { cachedLinters, ESLINT_FILES_PER_HEAP_MB, ESLINT_HEAP_ENV, runLinter, type LinterRunner } from '../lint/run.mjs';
 
 interface Fixture { root: string; files: Record<string, string[]> }
 interface Call { side: string; files: string[] }
@@ -259,4 +259,28 @@ test('the cached lint asks the child of each side for the project graph of the i
   }
   const graphRecords = (first.session.replaced.get('lint/be') ?? []).filter((record) => record.step === 'graph');
   assert.deepEqual(graphRecords.map((record) => [record.path, record.findings.map((entry) => [entry.rule, entry.line, entry.column])]), [['src/backend.ts', [['HFS_DUPLICATE_CODE', 3, 1]]]]);
+});
+
+test('a short room runs a side in more turns of the same small children, never in fewer, bigger ones', async (context) => {
+  const app = fixture(context);
+  // A heap whose share is one file a child: fe's two judged files make two children, whatever the room.
+  const previous = process.env[ESLINT_HEAP_ENV];
+  process.env[ESLINT_HEAP_ENV] = String(Math.ceil(1 / ESLINT_FILES_PER_HEAP_MB));
+  context.after(() => { if (previous === undefined) delete process.env[ESLINT_HEAP_ENV]; else process.env[ESLINT_HEAP_ENV] = previous; });
+  const calls: Call[] = [];
+  const inner = linter(calls);
+  let flying = 0, most = 0;
+  const run: LinterRunner = async (spec) => {
+    if (path.basename(spec.cwd) !== 'fe') return inner(spec);
+    flying += 1; most = Math.max(most, flying);
+    try { await new Promise((resolve) => { setTimeout(resolve, 20); }); return await inner(spec); } finally { flying -= 1; }
+  };
+  const session = createFakeSession({ files: treeOf(app.root), records: {}, mode: 'full' });
+  const answer = await cachedLinters({ repoRoot: app.root, app: readRepoDeclaration(loadSlotManifest(), app.root), side: 'fe', run, session, parallel: () => 1 });
+  const fe = calls.filter((call) => call.side === 'fe');
+  assert.equal(fe.length, 2, 'two children, one file each');
+  assert.ok(fe.every((call) => call.files.length === 1), 'no child takes more than its share');
+  assert.equal(most, 1, 'a room for one runs them one after the other');
+  assert.deepEqual(answer.eslint.errors, []);
+  assert.equal(answer.eslint.engine.sides['fe']?.files, 2, 'every file is judged');
 });
