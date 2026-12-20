@@ -97,3 +97,7 @@ These hold for every role and every task. A rule with a gate names it; the other
    ChatGPT, a rendered image or a small HTML page attached to the message. Draw the options side by side, mark the one you
    recommend, then ask one short question. A plain yes/no, a go-ahead or a credential step needs no drawing. Why: the
    owner decides faster and more surely on a picture of the options than on a description of them. Held by review.
+13. **Lint and checks judge patterns; tests judge business.** Never propose or add a lint rule, hfs rule or project check for a
+   business fact (an entity missing from a connection, a missing primary-key select, a missing guard annotation, invalid seed or content):
+   prove it with a spec that runs the code. Why: a wrong pattern leaves the app right, wrong business makes it wrong, and only a running
+   test sees the second ([project/lint.md](../project/lint.md) PROJECT-LINT-8). Held by review.
