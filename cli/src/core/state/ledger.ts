@@ -103,7 +103,7 @@ export interface MachineFacts {
  * - else the store the host pointer names (`machinePointerPath`) when that file exists;
  * - else, for a CLI running from a harness checkout or any of its worktrees, `<main checkout>/.runtime/core.sqlite`, recorded in the pointer, so a
  *   CLI installed in an app's node_modules (no checkout of its own) reaches the same file;
- * - else (an installed CLI on a host whose harness checkout never ran) `<user state>/harness/core.sqlite`.
+ * - else (an installed CLI on a host whose harness checkout never ran) `<user state>/core/core.sqlite`.
  */
 export const machineStoreOf = (facts: MachineFacts): { readonly store: string; readonly writePointer: boolean } => {
     if (facts.localRoot !== undefined && facts.localRoot !== "") return { store: join(resolve(facts.localRoot), "core.sqlite"), writePointer: false }

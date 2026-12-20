@@ -1,5 +1,5 @@
 // memory-plan.ts - the memory plan of `starci app check` (RAM-SIZING): before the families run, the cache folder of the app is measured (the MB of every
-// record), and the check's own heap and the lint chunk are taken from that scope and the constants of .config/liveness.yaml heavy.plan. The plan reaches
+// record), and the check's own heap and the lint chunk are taken from that scope and the constants of .config/formula/heavy.yaml plan. The plan reaches
 // @starci/hfs through STARCI_MEMORY_PLAN. A heavy command's heap is its cap (heavy.caps, heavy.testRun) and a test run's workers come from the RAM free
 // at its admission (`testRunSizing` of heavy.ts); no earlier run is read.
 import { readdirSync, statSync } from "node:fs"

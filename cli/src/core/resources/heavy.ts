@@ -78,12 +78,12 @@ const heavySchema = z.strictObject({
     }).optional(),
 })
 
-/** The `heavy` block of .config/resources.yaml: the host's heavy-command slot units (one per `gbPerSlot` GB of RAM), the disk floor, each kind's heap cap. */
+/** The merged Core resource policy: the host's heavy-command slot units (one per `gbPerSlot` GB of RAM), the disk floor, each kind's heap cap. */
 export type HeavyRules = z.infer<typeof heavySchema>
 
 const loaded = new Map<string, HeavyRules>()
 
-/** Loads and validates the `heavy` block of .config/resources.yaml (STARCI_OPS_DIR honoured); read once per process. */
+/** Loads the merged Core defaults and installation overrides once per cache key. */
 export const loadHeavyRules = (dir: string = locateOps()): HeavyRules => {
     const known = loaded.get(dir)
     if (known !== undefined) return known
@@ -92,7 +92,7 @@ export const loadHeavyRules = (dir: string = locateOps()): HeavyRules => {
     return rules
 }
 
-/** Reads and validates the `heavy` block of .config/resources.yaml now, never from the cache of `loadHeavyRules`. */
+/** Validates the merged Core defaults and optional .config overrides without using the heavy rules cache. */
 export const readHeavyRules = (_dir?: string): HeavyRules => {
     const file = ".config/{liveness,resources,formula/heavy,formula/tasks}.yaml"
     let raw: unknown
