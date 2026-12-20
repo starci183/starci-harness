@@ -10,7 +10,22 @@ const CATALOG_JSON = /(?:^|\/)vi\.json$/;
 const OUTSIDE = /(?:^|\/)(?:node_modules|\.git|dist|build)\//;
 const REPLACEMENT = '\uFFFD';
 // A `?` between letters, doubled, or closing a word before punctuation is a lost diacritic; a sentence-final "?" and a lone "?" are not.
-const LOST_LETTER = /\p{L}\?(?=[\p{L}?])|\?\?|\p{L}\?(?=[.,;:)])|(?:^|[\s("])\?\p{L}/u;
+const LOST_LETTER = /\p{L}\?(?=[\p{L}?])|\?\?|\p{L}\?(?=[.,;:)])|(?:^|[\s("])\?\p{L}/gu;
+// A `?` that closes an acronym (`SSH?)`, `API?.`) ends a real question: two or more capitals that are no Vietnamese syllable onset cannot be a
+// syllable whose last letter was lost. A run that is an onset (`NG?.`, `TR?,`) may be one, and stays a lost letter.
+const ACRONYM_QUESTION = /(?:^|[^\p{L}])([A-Z][A-Z0-9]+)$/u;
+const SYLLABLE_ONSETS = new Set(['CH', 'GH', 'GI', 'KH', 'NG', 'NGH', 'NH', 'PH', 'QU', 'TH', 'TR']);
+
+/** Whether `value` holds a `?` that stands for a lost letter, a question mark closing an acronym excepted. */
+function lostLetter(value: string) {
+  for (const match of value.matchAll(LOST_LETTER)) {
+    const at = match.index + match[0].indexOf('?');
+    const closesWord = match[0].length === 2 && /\p{L}/u.test(match[0][0]!) && /[.,;:)]/.test(value[at + 1] ?? '');
+    const acronym = closesWord ? ACRONYM_QUESTION.exec(value.slice(0, at))?.[1] : undefined;
+    if (acronym === undefined || SYLLABLE_ONSETS.has(acronym)) return true;
+  }
+  return false;
+}
 const STRING_LITERAL = /"((?:[^"\\\n]|\\.)*)"/g;
 
 function lineOf(text: string, index: number) {
@@ -41,7 +56,7 @@ function tsFindings(file: string, text: string) {
   const findings = [];
   for (const { from, to } of viBlocks(text)) {
     for (const literal of text.slice(from, to).matchAll(STRING_LITERAL)) {
-      if (LOST_LETTER.test(literal[1]!)) findings.push(corruptLine(file, lineOf(text, from + literal.index), literal[1]));
+      if (lostLetter(literal[1]!)) findings.push(corruptLine(file, lineOf(text, from + literal.index), literal[1]));
     }
   }
   return findings;
@@ -52,7 +67,7 @@ function jsonFindings(file: string, text: string) {
   try { doc = JSON.parse(text); } catch { return []; }
   const strings: Parsed[] = [];
   jsonStrings(doc, strings);
-  return strings.filter((value) => LOST_LETTER.test(value)).map((value) => corruptLine(file, lineOf(text, text.indexOf(value)), value));
+  return strings.filter((value) => typeof value === 'string' && lostLetter(value)).map((value) => corruptLine(file, lineOf(text, text.indexOf(value)), value));
 }
 
 /** Corrupted Vietnamese copy in the message catalogs of this root/side scope. */
