@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.112 - 2026-12-20
+
+- `StepSequence` takes three facts the landing lost in A20: a step's owner (`avatar`: `name`, optional `src` and `kind`, an `md` `Avatar` beside the number), the holes of a chain (a `chained` stage's `gap`, drawn between it and the next stage as its own list item in the warning tone with a dashed edge; the last stage's gap is never drawn) and the lit step of a narrated sequence (`currentStepId`: accent number and edge, `aria-current="step"`, every other step faded to `--grammar-opacity-faded`), which a `ScrollStage` drives as a scroll story. New types `StepSequenceAvatar`, `StepSequenceStage`; DNA laws `DNA-COMMON-STEP-SEQUENCE-CURRENT-ONE`, `-CURRENT-ACCENT`, `-OTHERS-FADED`, `-GAP-WARNING`, `-GAP-BETWEEN`, `-OWNER-AVATAR` (A21).
+
 ## 0.64.111 - 2026-12-19
 
 - Fixed the published build: `core/leaf/Link` carried a second `"use client"` after its imports (a stray line in the source, emitted as is by `tsc`), which Next.js Turbopack rejects, so a consumer's web build failed on 0.64.109 and 0.64.110. Removed it. New `check:directives` (source, in `npm test` before the build) and `check:directives:dist` (the built `dist`, after the build) fail on any `"use client"`/`"use server"` that is not the first statement of its module or is repeated.
