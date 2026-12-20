@@ -49,13 +49,13 @@ A second copy is a defect even while both agree.
 | fact | owner |
 |---|---|
 | a verb: path, flags, effect, roles, json schema | its one `defineVerb({...})` file, listed in `cli/src/registry.ts`; `starci explain` prints it |
-| other installation-specific non-secret settings | `.config/settings.yaml`, validated in `cli/src/harness/machines.ts` and documented in `.config.example/settings.example.yaml`. Extend the owning block. No per-command settings files or independent environment overrides. Credentials and server inventories follow [Host settings](contexts/harness/host.md#host-settings). |
+| other installation-specific non-secret settings | `.config/settings.yaml`, validated in `cli/src/core/services/machines.ts` and documented in `.config.example/settings.example.yaml`. Extend the owning block. No per-command settings files or independent environment overrides. Credentials and server inventories follow [Host settings](contexts/harness/host.md#host-settings). |
 | check presets and the uat image | `ops/checks.yaml`, `ops/uat.yaml` |
 | lane slots and host resources | tracked defaults in [.config.example/](.config.example/) and private overrides at the same paths under `.config/` ([state](contexts/harness/state.md)) |
 | shared operational declarations | [ops/README.md](ops/README.md) |
 | gate tiers, profiles, project overlays, banned markers, the secret scan's configuration | the files of [policy/](policy/README.md), mapped by its README |
 | what each gate and marker detects | `cli/src/core/check/` and `cli/src/shared/secrets.ts` |
-| every state path | `cli/src/harness/ledger.ts` |
+| every state path | `cli/src/core/state/ledger.ts` |
 | CLI build, verb standard and implementation | [cli/README.md](cli/README.md) |
 | load order | [contexts/README.md](contexts/README.md) |
 | who may edit, commit, merge, push and publish, and which tier of checks each role runs | [contexts/authority/](contexts/authority/README.md) |

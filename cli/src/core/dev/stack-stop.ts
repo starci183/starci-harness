@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs"
 import { join } from "node:path"
-import { listProcesses } from "../../harness/process-table.js"
-import type { HostProcess } from "../../harness/process-table.js"
-import { endAll } from "../../harness/reap.js"
+import { listProcesses } from "../../shared/process-table.js"
+import type { HostProcess } from "../../shared/process-table.js"
+import { endAll } from "../worktree/reap.js"
 import { captureTool, pidAlive } from "../../shared/exec.js"
 
 /**

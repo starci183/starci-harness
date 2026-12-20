@@ -1,7 +1,7 @@
 {
   "uid": "__INGEST_APP__-instance",
   "title": "__INGEST_APP__ instance",
-  "description": "One install pushing through the ingest gateway (ops/vps/monitor/ingest.yaml), chosen by its verified instance id; generated per app by cli/src/harness/vps/monitor-ingest.ts from grafana/dashboards/ingest-instance.json.",
+  "description": "One install pushing through the ingest gateway (ops/vps/monitor/ingest.yaml), chosen by its verified instance id; generated per app by cli/src/core/infra/monitor-ingest.ts from grafana/dashboards/ingest-instance.json.",
   "tags": [
     "starci",
     "ingest"

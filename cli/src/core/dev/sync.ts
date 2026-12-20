@@ -5,8 +5,8 @@ import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { captureGitSync, currentBranch, git, repositoryRoot, resolveSha, trackedChanges, gitOutcome as gitOk } from "../../shared/git.js"
 import { defineVerb, WRITERS } from "../../shared/verb.js"
-import { loadDevSettings } from "../../harness/machines.js"
-import type { DevSyncSettings } from "../../harness/machines.js"
+import { loadDevSettings } from "../services/machines.js"
+import type { DevSyncSettings } from "../services/machines.js"
 import { installLocal, installRecordFile, installUnitOf, parseRequested, readInstallRecord, writeInstallRecord } from "../deps/install-local.js"
 import { OLD, outermost, removeAside, stageTree, stagedOutputs, stagedTrackedChanges, swapStaged } from "./stage.js"
 import { declaredImageInputs, declaredProcesses, isImageInput, processesOfApp } from "./declared.js"
@@ -19,9 +19,9 @@ import { lockfileGaps, repairable, smokeInstall, smokeLine } from "./smoke.js"
 import type { SmokeFailure } from "./smoke.js"
 import { installPlaces, installWithCopyAside, leftAside, realInstallFs, restoreLeftAside } from "./safe-install.js"
 import type { InstallFs } from "./safe-install.js"
-import { PREPARE_SCRIPTS, prepareTree } from "../../harness/prepare-tree.js"
-import type { PrepareFailure } from "../../harness/prepare-tree.js"
-import { MIGRATIONS_FOLDER } from "../../harness/land-profile.js"
+import { PREPARE_SCRIPTS, prepareTree } from "../dependencies/prepare-tree.js"
+import type { PrepareFailure } from "../dependencies/prepare-tree.js"
+import { MIGRATIONS_FOLDER } from "../landing/land-profile.js"
 import { appCli, readStackProcesses, stopStackProcesses } from "./stack-stop.js"
 import type { StackProcesses, StackStop } from "./stack-stop.js"
 
@@ -169,7 +169,7 @@ export interface DevSyncDeps {
     readonly stop: (processes: StackProcesses) => Promise<StackStop>
     /** The clean install of the checkout. */
     readonly npmCi: (root: string) => Promise<void>
-    /** The app's prepare scripts (harness/prepare-tree.ts: codegen, then build:modules, the build of its workspace packages): the failure, or undefined. */
+    /** The app's prepare scripts (core/dependencies/prepare-tree.ts: codegen, then build:modules, the build of its workspace packages): the failure, or undefined. */
     readonly prepare: (root: string) => Promise<PrepareFailure | undefined>
     /** The renames and removals of the install. */
     readonly fs: InstallFs
@@ -220,7 +220,7 @@ export const overlayLine = (overlay: readonly string[]): string =>
 /**
  * One `dev sync` of an app's dev checkout: refuse any tracked change but a recorded overlay's; put a recorded overlay back to the committed
  * pins (the overlay never survives a sync that does not name it again); fast-forward the checkout to origin/dev; npm ci; install the `local`
- * packages from the local registry (deps install-local); prepare the tree (harness/prepare-tree.ts: the app's codegen and build:modules, the build of
+ * packages from the local registry (deps install-local); prepare the tree (core/dependencies/prepare-tree.ts: the app's codegen and build:modules, the build of
  * its workspace packages; a failure refuses DEV_SYNC_BUILD); bring the stack up when files under db/migrations/ or files an image of the dev compose is
  * built from arrived (`app stack up`: the stack's migrate step and its receipt, and compose up --build; a failure refuses DEV_SYNC_MIGRATE and restarts nothing new); and restart the changed side of the running dev stack (`app stack restart`, which
  * builds and serves the built artifact). Before anything writes node_modules, the dev stack processes the checkout's local state records

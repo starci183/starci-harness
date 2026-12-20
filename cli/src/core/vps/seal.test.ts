@@ -10,7 +10,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import type { TestContext } from "node:test"
-import { remoteInput } from "../../harness/vps/ssh.js"
+import { remoteInput } from "../infra/ssh.js"
 import { FINGERPRINT, MEMBER_BEGIN, MEMBER_END, answerMember, armorOf, lastLine, memberShape, retireScript, rotateScript, sealScript } from "./seal.js"
 
 const SERVER = `age1${"s".repeat(58)}`

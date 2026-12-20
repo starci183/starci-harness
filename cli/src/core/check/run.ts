@@ -1,5 +1,5 @@
-import { canonOf, loadPolicy, resolveProfile } from "../../harness/policy.js"
-import type { Policy, RuntimeGate } from "../../harness/policy.js"
+import { canonOf, loadPolicy, resolveProfile } from "../config/policy.js"
+import type { Policy, RuntimeGate } from "../config/policy.js"
 import type { RunOptions } from "../../shared/exec.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { baseCwd, judgeAgainstRuns, judgedAgainstBase, runAtBase } from "./base-findings.js"
@@ -13,8 +13,8 @@ import { describeSecrets, scanSecrets } from "./secrets-scan.js"
 import { treeFiles } from "./tree-files.js"
 import { DEP_BUILD_FAILED, buildWorkspaceDependencies } from "./workspace-deps.js"
 import type { DependencyBuilds } from "./workspace-deps.js"
-import { inOrder } from "../../harness/sequential.js"
-import { checkDigest, greenRow, recordGreen } from "../../harness/check-reuse.js"
+import { inOrder } from "../../shared/sequential.js"
+import { checkDigest, greenRow, recordGreen } from "../testing/check-reuse.js"
 import { listPackages } from "../../shared/workspace.js"
 import { locateTree } from "../../shared/tree.js"
 
@@ -67,7 +67,7 @@ const heldStep = (gate: "typecheck" | "lint", target: ScopeTarget, unbuilt: read
 })
 
 /**
- * A typecheck or lint step whose inputs (harness/check-reuse.ts checkDigest) match a green row of the project's ledger is that row,
+ * A typecheck or lint step whose inputs (core/testing/check-reuse.ts checkDigest) match a green row of the project's ledger is that row,
  * reused and never rerun; a step that runs and is green is recorded for the next round (a wave, Debug's scoped round, a push).
  */
 const reusing = async (gate: "typecheck" | "lint", scope: Scope, target: ScopeTarget, run: () => Promise<StepResult>): Promise<StepResult> => {

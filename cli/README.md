@@ -103,9 +103,9 @@ See [runtime state](../contexts/harness/state.md) and [worktree safety](../conte
 ### Install cache
 
 A clean checkout skips its own `npm ci` when the shared install exists: `cachedInstall`
-(`harness/install-cache.ts`) keys an install by its inputs (`installKey`: the path and bytes of the lockfile, manifest and
+(`core/dependencies/install-cache.ts`) keys an install by its inputs (`installKey`: the path and bytes of the lockfile, manifest and
 .npmrc of the install folder and of each workspace member its lockfile names), Node's version and npm's
-(`<state base>/cache/installs/<key>`, path in `harness/ledger.ts`), so a candidate whose lockfile or any manifest changed is
+(`<state base>/cache/installs/<key>`, path in `core/state/ledger.ts`), so a candidate whose lockfile or any manifest changed is
 never served the base's entry. A miss runs `npm ci` in the checkout under a heavy-command slot, one fill per key across the
 host, and copies its
 node_modules into the cache (staged, then renamed into place), recording the links npm made to the checkout's own folders
@@ -147,8 +147,8 @@ build of `app check` prints the measured peak of its run, the number its cap tak
 its kind's weight.
 
 Every heavy command the harness spawns (tsc, eslint, a command check, a workspace or package build, `npm ci` or `npm install`, a contract's setup, a test
-run, a uat container) runs through `withHeavySlot` of `harness/heavy.ts`: a row of one queue per host (`heavy_slots` in the host store, machine.sqlite,
-`machinePath` of `harness/ledger.ts`: one file per host that every checkout, worktree and installed CLI copy resolves alike, see "Machine-wide slots"),
+run, a uat container) runs through `withHeavySlot` of `core/resources/heavy.ts`: a row of one queue per host (`heavy_slots` in the host store, core.sqlite,
+`machinePath` of `core/state/ledger.ts`: one file per host that every checkout, worktree and installed CLI copy resolves alike, see "Machine-wide slots"),
 whose admissions the store's lock serialises. The row maps 1-1 to the work: `pid` and `pid_start` name the CLI process holding it, `child_pid` and
 `child_start` the heavy command once spawned, and it is deleted the moment the command ends (its exit, an error or a signal; a holder killed outright leaves a
 row whose pid is dead, dropped at the next admission or listing and logged in `slot_events`). A live row of an older CLI copy's own
@@ -162,7 +162,7 @@ This limits admission. The operating system decides which pages reside on disk. 
 readings for `heavy.commitRampSeconds`, before all its pages appear in the samples. CLI and project tests size workers to the
 available budget at dispatch. A command waiting for a slot holds no units.
 
-The disk floor is the machine's, set in ONE place every CLI copy reads: `host.diskFloorMb` of settings.yaml (`harness/host-settings.ts`,
+The disk floor is the machine's, set in ONE place every CLI copy reads: `host.diskFloorMb` of settings.yaml (`core/config/host-settings.ts`,
 [contexts/harness/host.md](../contexts/harness/host.md) "Host settings"); `diskFloorMb` of .config.example/resources.yaml is only the default of a host
 that sets none. A waiting command reads the rules again at every admission attempt (`currentHeavyRules`), so a floor or a cap changed while it
 waits reaches it without a restart. Descendants have priority. During the backfill window a smaller request can run if the head cannot fit.
@@ -183,7 +183,7 @@ commands run through starci verbs: a raw `npx eslint`, `tsc` or `jest` takes no 
 ### Harness runs and the orphan reaper
 
 A run the harness starts for a caller (`slot run`, `lane gate`, `gallery shoot`, `app look`, each under its slot, and `app check`) records itself in
-`<slot root>/_runs/<pid>.json` with its launchers, the two processes above it, each with its start (`harness/runs.ts` `registerRun`). A run whose
+`<slot root>/_runs/<pid>.json` with its launchers, the two processes above it, each with its start (`core/state/runs.ts` `registerRun`). A run whose
 launcher is gone has nobody to report to: `starci ops reap --execute` stamps when it first saw that, and once the stamp
 is `reap.graceMinutes` (.config.example/slots.yaml) old it stops the run's whole process tree (the server and browser of a shoot, the app check of a gate) and
 logs it in `<slot root>/_reap.log`. A process the harness did not record is never touched, nor the reaper and its ancestors.
@@ -195,15 +195,11 @@ harness never runs.
 
 ### Machine-wide slots
 
-Every slot of the host is a row of ONE store, machine.sqlite (`machinePath` of `harness/ledger.ts`, `machineStoreOf`): `STARCI_LOCAL_ROOT/machine.sqlite`
-for a spec, else the file the host pointer `%LOCALAPPDATA%/starci/machine-store` (`~/.local/state/starci/machine-store` elsewhere) names, else, for a CLI
-running from the harness checkout or any worktree of it, `<main checkout>/.runtime/machine.sqlite`, which it records in the pointer so a CLI installed in an
-app's node_modules reaches the same file. No working folder, lanes folder or CLI copy splits it; under `node --test` without `STARCI_LOCAL_ROOT` a spec uses
-its checkout's own store and never the host's. The heavy governor's `heavy_slots` (above) and the lane slots of `harness/slots.ts` live there, one table each:
+Every lane and heavy command uses the same core.sqlite on the host. The harness-store pointer names harness.sqlite beside it, which holds the registry and release notifications. A checkout and its worktrees use the main checkout's .runtime folder. Tests use STARCI_LOCAL_ROOT or their own checkout. The heavy governor's `heavy_slots` (above) and the lane slots of `core/resources/slots.ts` live there, one table each:
 `lane_slots` coordinates the lanes themselves (one gate of a lane at a time, the shared stack, shots, installs; .config.example/slots.yaml: each kind's count, burst,
 free-RAM floor, poll and `warnMinutes`) for `slot take|release|list|run|kill`, `lane gate` (a fresh worktree's install is hard-linked from the per-repository
-install cache, `harness/shared-install.ts`, and the gate prints its phase timings), `gallery shoot` and `app look`; `slot_events` logs every take, release,
-reclaim and kill with who did it and the evidence (`harness/slot-store.ts`).
+install cache, `core/dependencies/shared-install.ts`, and the gate prints its phase timings), `gallery shoot` and `app look`; `slot_events` logs every take, release,
+reclaim and kill with who did it and the evidence (`core/resources/slot-store.ts`).
 
 A lane slot maps 1-1 to a process: its row (`kind`, `n`) names the lane, the ONE process it lives as long as (`pid` with its OS `pid_start`; a take without
 them is refused `SLOT_PID_REQUIRED`, `SLOT_START_UNKNOWN`), the command, the host's boot and, once spawned, the child running the work (`child_pid`). It is
@@ -237,7 +233,7 @@ BE-TEST-17). Before it starts jest the verb asks the preset's `preflight` (`@sta
 A live suite using `useSandbox(...)` reads its declared keys from sealed members under `.starcistacks/<env>/<stack>/secrets`
 in the checkout the suite runs in. The CLI uses the same decryption code as `app secret materialize`
 and the age identity found from the app's main checkout in the order of PROJECT-STACKS-5, and
-hands them to that test run's child environment alone (`harness/custody.ts`): never a file, an argument or a log, and
+hands them to that test run's child environment alone (`core/testing/custody.ts`): never a file, an argument or a log, and
 every handed value is scrubbed from the run's output before it becomes evidence. The keys are read from each
 `useSandbox(...)` call's options with the TypeScript compiler (the app's, else the CLI's): a literal array of strings, or
 a `const` holding one in the spec or in a relative module it imports it from (`as const`, a type annotation or
@@ -252,7 +248,7 @@ An app is judged against the skeleton of the @starci/hfs version it pins and ins
 change reaches an app only when the app raises its hfs and runs `starci app sync`, never through a check or a relay. A
 command check that names a path inside the CLI's own hfs (the harness checkout's `packages/hfs`, or the copy the CLI
 installs), as a contract spells a skeleton parity with `git diff --no-index --exit-code <harness>/packages/hfs/templates/be/skeleton/<dir> be/<dir>`,
-reads that path inside the app's pinned hfs (`toPinnedHfs`, `harness/pinned-hfs.ts`): the version the checkout's lockfile
+reads that path inside the app's pinned hfs (`toPinnedHfs`, `core/dependencies/pinned-hfs.ts`): the version the checkout's lockfile
 resolves for `node_modules/@starci/hfs` (else an exact package.json pin), from an installed copy at that version or else the
 exact published version unpacked once into `<state base>/cache/hfs/<version>`. A checkout whose pin cannot be read makes the
 check red, naming why; the check's detail names the version and copy it read. R253 (`HFS_CANON_COPY_DRIFT`) holds the
@@ -272,7 +268,7 @@ A package build installs only a stale install: one whose npm record (`node_modul
 `DEPS_INSTALL_LINKED` before npm changes it (`core/deps/packages.ts`):
 materialize a private install, or unlink the link itself and install that checkout's lockfile, preserving its shared target; a real
 `node_modules` another worktree of the repository links to is refused `DEPS_INSTALL_SHARED` the same way. Both hazards are the install
-guard's (`harness/install-guard.ts`, contexts/harness/host.md "Dependencies through a link"), which `host guard <line>` applies to any shell
+guard's (`core/dependencies/install-guard.ts`, contexts/harness/host.md "Dependencies through a link"), which `host guard <line>` applies to any shell
 command line (every npm, pnpm or yarn command that writes `node_modules`, chained, in the background or wrapped; exit 1 on a deny) and
 `host guard --hook` to a host's pre-tool hook input on stdin, answering its deny decision (`core/host/guard.ts`).
 
@@ -300,13 +296,13 @@ Dry until `--execute`. `release back-merge` tries a push dev refused because it 
 publish.yml's back-merge job runs it after every publish run of main that was not cancelled.
 
 `app auto-release` (`core/app/release-auto.ts`) is an app's release with no human step, which `lane ci-watch` runs once the verdict of the dev commit a
-landing pushed is green (`afterGreen` of `harness/dev-ci-watch.ts`, `releaseAfterGreen`, said and never thrown; the harness is skipped, it releases
+landing pushed is green (`afterGreen` of `core/integration/dev-ci-watch.ts`, `releaseAfterGreen`, said and never thrown; the harness is skipped, it releases
 through promote.yml). It fetches origin with its tags and reads dev's `package.json` version and the declaration's `release.tagPrefix` (`releaseTag`):
 a dev that moved past `--sha` releases nothing (`moved`), a version whose tag exists is released already (`released-already`), and another release of
 the app holding `<lanes>/_app-release-<repo>.lock` is `busy`. Else `inAppWorktree` of `core/dev/promote.ts` (a detached worktree at dev's tip, installed
 and prepared as a lane is, under a gate slot, removed after; `dev promote`'s push from a worktree runs in it too) runs the app's own CLI for
 `app check --release --execute`, then `app release push --execute` (`RELEASE_STEPS`). A red step refuses `APP_RELEASE_AUTO_RED` and writes
-`starci/app-release-failure` to `<lanes>/_land-status/_release/<repo>-<sha>.json`, which `harness/release-notices.ts` turns into a `release` notice of the
+`starci/app-release-failure` to `<lanes>/_land-status/_release/<repo>-<sha>.json`, which `core/integration/release-notices.ts` turns into a `release` notice of the
 owner's channel (`hostReleaseNoticesOf`, keyed by tag and commit). Dry until `--execute`.
 
 #### A local registry
@@ -321,7 +317,7 @@ owner's channel (`hostReleaseNoticesOf`, keyed by tag and commit). Dry until `--
 
 ### The host
 
-[ops/host.yaml](../ops/host.yaml) declares each service, its check, startup and installation procedure. `harness/host.ts` runs each command
+[ops/host.yaml](../ops/host.yaml) declares each service, its check, startup and installation procedure. `core/services/host.ts` runs each command
 without a shell. The owner runs `host install --execute` once: on Windows each schedule is a `StarCi <name>` scheduled task whose
 action is `wscript //B <state base>/host/<service>.vbs`, which runs the `.cmd` beside it with its window hidden (changing
 to the runtime root, setting the service's environment, appending its output to its log, every token quoted), so the
@@ -356,7 +352,7 @@ services register no schedule: Docker's `restart: unless-stopped` brings the con
 `starci os exec --script <file> [--cwd <dir>] [--stdin-env A,B] [--timeout <s>] [--execute]` (`roles: ["owner"]`) is the local-host
 counterpart to `starci vps exec` for host operations no CLI primitive covers ([contexts/harness/host.md](../contexts/harness/host.md#host-operations-facts-to-primitives)).
 A dry run prints the detected runtime, the script's sha256, and the script body without running anything; `--execute` enforces
-`install-guard` (`harness/install-guard.ts`), passes `--stdin-env` values from stdin into the process environment without printing
+`install-guard` (`core/dependencies/install-guard.ts`), passes `--stdin-env` values from stdin into the process environment without printing
 them, streams redacted output, and appends an audit record to `.runtime/os-exec.log`.
 
 ### Roles and machines
@@ -369,12 +365,12 @@ See [Install from one file](../contexts/harness/managed-vps.md#install-from-one-
 
 `starci host up|status|doctor --host <name>` work on a machine of this host's settings.yaml (`.config/settings.yaml`, never pushed,
 written by `starci vps add|set|remove`; `local` always there) and the union of the services its roles turn on
-([ops/host-roles.yaml](../ops/host-roles.yaml): `app-host`, `starci`, `monitor`, `ci`, `edge`, `dev`; `cli/src/harness/host-roles.ts`,
+([ops/host-roles.yaml](../ops/host-roles.yaml): `app-host`, `starci`, `monitor`, `ci`, `edge`, `dev`; `cli/src/core/services/host-roles.ts`,
 `machines.ts`, `host-machine.ts`, `core/host/machine.ts`). `status` judges each one running, adopted (found by its image under another
 name), partial, missing, unsupported or unbuilt, with its drift, and lists in `--json` `data.endpoints` every served model's endpoints in
 router order (local first). `up` is a dry run that observes the machine; `--execute` adopts (recorded, never redeployed or restarted),
 deploys only what is missing through its deployer (`host up` of ops/host.yaml here, `vps service|monitor|ci|ui|edge up` on a server, a
-host-compose adapter of `harness/host-compose.ts`), waits for its health and rolls it back when it never turns healthy (`--no-rollback`
+host-compose adapter of `core/services/host-compose.ts`), waits for its health and rolls it back when it never turns healthy (`--no-rollback`
 keeps it), under a local lock and a lock on the server (`HOST_BUSY`); no app stack is touched. `doctor [--host <name>]` (default `local`) is a pure read-only service and embedding-parity probe: it makes one real call per running
 service, compares the embed vectors of every machine serving `starci.embed` (`HOST_EMBED_MISMATCH`), and reports config and image drift
 without changing anything. Codes: `HOST_MACHINE_UNKNOWN`,
@@ -385,12 +381,12 @@ environment's `hostServices` (contexts/harness/host.md "What an app needs") is j
 
 ### Host secrets
 
-`harness/secret-env.ts` is the one reader of a credential: `lookupSecret(key)` returns the key from the
+`core/config/secret-env.ts` is the one reader of a credential: `lookupSecret(key)` returns the key from the
 process environment, else from `.config/secret.env` at the harness root (the folder above policy/; the private, git-ignored
 `.config/` beside settings.yaml, the one place: a `secret.env` at the root is not read), parsing dotenv lines (`KEY=VALUE`, `export`, quotes, `#` comments) and
 keeping no other key. It reads only the keys [policy/security.yaml](../policy/security.yaml) `secretKeys` lists and refuses any
 other `SECRET_KEY_UNLISTED` before it opens the file; no message, envelope or evidence carries a value. A host service
-(`telegram-bridge`) reads the file itself, so a key `host up` strips from its environment still arrives. A compose service's `start.secrets` name keys the loader hands to that one start (`startEnv` in `harness/host.ts`).
+(`telegram-bridge`) reads the file itself, so a key `host up` strips from its environment still arrives. A compose service's `start.secrets` name keys the loader hands to that one start (`startEnv` in `core/services/host.ts`).
 [.config.example/secret.env.example](../.config.example/secret.env.example) names every key the host's `.config/secret.env` holds. A provider key the owner sets once
 for several apps (`OPENROUTER_API_KEY`) reaches each app's sealed custody through `app secret set --env <env> <member> <KEY>
 --from-host <HOST_KEY>` (`core/app/secret.ts`): the CLI reads HOST_KEY through the loader and hands the value to @starci/hfs as
@@ -398,7 +394,7 @@ the stdin `set` reads, so no shell, argument, output, error or evidence carries 
 a listed one the host lacks `HOST_SECRET_MISSING`, and `--from-host` names exactly one key. Without it, `app secret set --env <env>
 <member> <KEY>...` prompts on a terminal for each key with masked input and reads redirected stdin otherwise (the whole of it
 for one key, one `KEY=value` line per key for several), sealing every key in one write. `SOPS_AGE_KEY` is one of
-`secretKeys`: every `app` verb (`runHfs`) and `harness/custody.ts` hand @starci/hfs the loader's reader of it
+`secretKeys`: every `app` verb (`runHfs`) and `core/testing/custody.ts` hand @starci/hfs the loader's reader of it
 (`hostAgeIdentity`), read only when neither the environment nor the app's own `.claude/secret.env` selects an identity. It looks in
 this CLI's own `.config/secret.env`, then in the harness home's (`harnessHomeOf` of the verb's directory: the nearest ancestor that is a
 harness checkout or whose `.claude` is one), then in the main checkout of the git repository this CLI is a linked worktree of

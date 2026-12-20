@@ -9,8 +9,8 @@ import { Refusal, UsageError } from "../../shared/errors.js"
 import { declaredUnits, resolveUnit, unitSlug } from "../../shared/stack-units.js"
 import { git, mainCheckout } from "../../shared/git.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
-import { loadSlotRules, slotRoot, withSlot } from "../../harness/slots.js"
-import { projectOf, registeredRoots } from "../../harness/vps/alerts.js"
+import { loadSlotRules, slotRoot, withSlot } from "../resources/slots.js"
+import { projectOf, registeredRoots } from "../infra/alerts.js"
 import { appRootOf, appStore } from "../app/alerts.js"
 import { laneHolder, positiveInt, waitSeconds } from "../slot/holder.js"
 
@@ -349,7 +349,7 @@ export const appLookVerb = defineVerb({
         settle: { kind: "string", summary: "milliseconds to wait after the page settles, before the shot (default 1500)" },
         lane: { kind: "string", summary: "the lane that holds the shoot slot (default: STARCI_LANE, else the branch lane/<lane>)" },
         wait: { kind: "string", summary: "seconds to wait for a shoot slot before SLOT_BUSY (default: until one frees)" },
-        dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots); the slots themselves are rows of machine.sqlite, the same from every folder" },
+        dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder" },
     },
     run: async (context, flags) => {
         const say = context.progress

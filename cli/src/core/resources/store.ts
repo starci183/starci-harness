@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs"
 import { dirname, join } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
-import { connect, inTransaction, machinePath } from "../../harness/ledger.js"
+import { connect, inTransaction, machinePath } from "../state/ledger.js"
 
 /** All CLI copies share the same resource ledger, separate from project metadata. */
 export const corePath = (): string => join(dirname(machinePath()), "core.sqlite")

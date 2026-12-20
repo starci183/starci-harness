@@ -1,5 +1,5 @@
-import { bridgeCycle, releaseBridge, runBridge, takeBridge } from "../../harness/telegram-bridge.js"
-import { bridgeLiveness, channelCounts, connectedChannel, loadTelegram, readChannel, telegramBot, tokenSource, withChannelStore } from "../../harness/telegram.js"
+import { bridgeCycle, releaseBridge, runBridge, takeBridge } from "../integration/telegram-bridge.js"
+import { bridgeLiveness, channelCounts, connectedChannel, loadTelegram, readChannel, telegramBot, tokenSource, withChannelStore } from "../integration/telegram.js"
 import { EXIT_USAGE, Refusal } from "../../shared/errors.js"
 import { callerRole } from "../../shared/role.js"
 import type { VerbContext, VerbResult } from "../../shared/verb.js"

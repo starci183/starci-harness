@@ -5,20 +5,20 @@
 Every file of `contexts/` with its size, the first sentence it opens with, its sections and the ids it names. A Kernel
 reads this index instead of the whole tree, then opens only the files its tasks need and names them in each contract.
 
-- [README.md](../README.md) · 23 KB — Read this file first, in this repository or in any app the harness drives.
+- [README.md](../README.md) · 21 KB — Read this file first, in this repository or in any app the harness drives.
   - sections: Load order · Two layers of context · Harness · Authority · The boundary model: four owners, one app · Three layers decide an interface · Map · Reading order by task · Feedback is fixed at its root · House rules for editing contexts
-- [authority/README.md](../authority/README.md) · 11 KB — Who may edit, commit, merge to main, push and publish, and which checks each role runs.
+- [authority/README.md](../authority/README.md) · 5 KB — This folder defines edit, commit, merge, push and publication authority.
   - sections: Three tiers of checks · Roles · Worktrees · Not enforced yet
-- [authority/branch.md](../authority/branch.md) · 3 KB — Every edit on any branch or worktree, by any role and under either runner, is code, then at most one fast check of what it touched, then a commit and a hand-off.
+- [authority/branch.md](../authority/branch.md) · 2 KB — Every edit on any branch or worktree, by any role, is code, then at most one fast check of what it touched, then a commit and a hand-off.
   - sections: What a branch runs · What a branch never runs
 - [authority/ci.md](../authority/ci.md) · 2 KB — CI is the critic.
-- [authority/lanes.md](../authority/lanes.md) · 34 KB — A lane is one session (a chat agent or an Orca seat) working one branch `lane/<lane>` in its own worktree of an app, cut from the app's integration branch (`dev`, ...
+- [authority/lanes.md](../authority/lanes.md) · 34 KB — A lane is one session working one branch `lane/<lane>` in its own worktree of an app, cut from the app's integration branch (`dev`, project/branches.md PROJECT-BRANCH-1, or the ...
   - sections: The lane's name and its folder · Slots · The shared stack · Gate and land · Hotfix · Shots and looks: the one web and one api server of the app · Processes and cleanup
-- [authority/packages.md](../authority/packages.md) · 12 KB — Whenever a new product-agnostic runtime concept arises across apps, birth it directly as a reusable `@starci/<name>` package in `packages/<name>` (with its own `node:test` specs, ...
+- [authority/packages.md](../authority/packages.md) · 11 KB — Whenever a new product-agnostic runtime concept arises across apps, birth it directly as a reusable `@starci/<name>` package in `packages/<name>` (with its own `node:test` specs, ...
   - sections: The local registry: an urgent package change is used at once · Grammar edits are content only
-- [authority/wave.md](../authority/wave.md) · 2 KB — A wave is one scoped round on a merged tree.
+- [authority/wave.md](../authority/wave.md) · 1 KB — A wave is one scoped round on the merged tree before a push.
   - sections: The scope decision comes first · Reuse and repair
-- [code/README.md](../code/README.md) · 7 KB — How app code is written: shared holds the rules both sides follow, be (NestJS) and fe (Next.js) the rules of one side.
+- [code/README.md](../code/README.md) · 6 KB — How app code is written: shared holds the rules both sides follow, be (NestJS) and fe (Next.js) the rules of one side.
   - sections: Read for a coding task · Review obligations
   - ids: CODE-REVIEW-1, CODE-REVIEW-2, CODE-REVIEW-3, CODE-REVIEW-4, CODE-REVIEW-5, CODE-REVIEW-6, CODE-REVIEW-7
 - [code/be/README.md](../code/be/README.md) · 9 KB — How back-end code is placed and shaped, one Markdown file per topic, true to the reference app and to `@starci/eslint-canon-be`, in the rule form of code/README.md.
@@ -139,10 +139,10 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: SHARED-LOOSENING-1 No inline suppression, escape marker or swallowed failure · SHARED-LOOSENING-2 A wrong rule is changed in its owner, never around it
 - [code/shared/naming.md](../code/shared/naming.md) · 2 KB — The identifier forms both sides share.
   - sections: SHARED-NAMING-1 Identifier case follows what the identifier is · SHARED-NAMING-2 Exports are named; a default export only where a framework loads one · SHARED-NAMING-3 Module-level functions are arrow constants
-- [code/shared/scripts.md](../code/shared/scripts.md) · 3 KB — What an op runs in an app, what the app's CI runs after the push, and who commits.
-  - sections: SHARED-SCRIPTS-1 The app's scripts are managed; an op calls them by name · SHARED-SCRIPTS-2 Generated code is produced by its command, never written by hand · SHARED-SCRIPTS-3 CI judges the app after the push · SHARED-SCRIPTS-4 An op never commits; the harness does
-- [code/shared/test.md](../code/shared/test.md) · 6 KB — Which side carries tests, what a coding op tests and what it runs.
-  - sections: SHARED-TEST-1 The back end is tested; the front end has no tests · SHARED-TEST-2 An op tests what it changed and runs only those tests · SHARED-TEST-3 An op picks integration or e2e by what it proves · SHARED-TEST-4 Integration and e2e run on the slots `.starcistacks` declares, exclusive specs alone, with a cache
+- [code/shared/scripts.md](../code/shared/scripts.md) · 3 KB — What an author runs in an app, what the app's CI runs after the push, and who commits.
+  - sections: SHARED-SCRIPTS-1 The app's scripts are managed; an author calls them by name · SHARED-SCRIPTS-2 Generated code is produced by its command, never written by hand · SHARED-SCRIPTS-3 CI judges the app after the push · SHARED-SCRIPTS-4 Commit only the scoped change
+- [code/shared/test.md](../code/shared/test.md) · 5 KB — Which side carries tests, what an author tests and what it runs.
+  - sections: SHARED-TEST-1 The back end is tested; the front end has no tests · SHARED-TEST-2 An author tests what it changed and runs only those tests · SHARED-TEST-3 An author picks integration or e2e by what it proves · SHARED-TEST-4 Integration and e2e run on the slots `.starcistacks` declares, exclusive specs alone, with a cache
 - [code/shared/typing.md](../code/shared/typing.md) · 6 KB — How strict the compiler is and which spellings tell it something it cannot check.
   - sections: SHARED-TYPING-1 The repository tsconfig extends the canon preset and adds only paths · SHARED-TYPING-2 No type escape; untrusted values are `unknown` and narrowed · SHARED-TYPING-3 Arrays are `Array<T>` or `ReadonlyArray<T>` · SHARED-TYPING-4 The type-aware rules hold on both sides · SHARED-TYPING-5 An exported declaration states its type
 - [grammars/README.md](../grammars/README.md) · 15 KB — A grammar is the visual language an app's UI is drawn in.
@@ -161,7 +161,6 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Material and why · How offset-pop fills the contract · Departures · What an app must not add · Lint
 - [grammars/theme-contract.md](../grammars/theme-contract.md) · 8 KB — `@starci/grammar` exposes a single, closed public theme contract (`GRAMMAR_THEME_CONTRACT` in `@starci/grammar/common`) so every app knows exactly which CSS custom properties it ...
   - sections: The two-place override rule · Public token table (`GRAMMAR_THEME_CONTRACT`) · Runtime API (`@starci/grammar/common`)
-- [harness/axes.md](../harness/axes.md) · 1 KB — An app has one standard (R212 in hfs/rules.yaml, project/edition.md): the code structure, slots, patterns and back-end unit specs; no Work features catalog (`.starciwork` keeps ...
 - [harness/capabilities.yaml](../harness/capabilities.yaml) · 4 KB — One capability, one owner (contexts/project/lint.md PROJECT-LINT-7).
   - ids: CONTRIB-10, PROJECT-LINT-7, app-lint, app-typecheck, check-cache-folder, git-merge-or-abort, git-outcome, git-worktree-remove, local-registry-publish, npm-ci
 - [harness/check-cache.md](../harness/check-cache.md) · 10 KB — The harness repository commits the verdicts of its own per-package checks in `.cache/`, keyed by content, the way an app commits its results in `.starcistacks/cache/` ...
@@ -174,20 +173,19 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Machines and roles · Only the stacks it installs · Install from one file · Two layers · Why the inventory is gitignored · The server and backup recipients are public and tracked · Keys, never passwords · The verbs · The CI stack · GitHub Actions runners · Remote BuildKit · Doors under the owner's domain · Who may run what
 - [harness/presence-audit.md](../harness/presence-audit.md) · 12 KB — A law that says an app must contain something, or a round must produce something, is enforced only when a check refuses its absence as well as a wrong one.
   - sections: hfs rules · contexts laws · Not added
-- [harness/questions.md](../harness/questions.md) · 8 KB
-- [harness/roles.md](../harness/roles.md) · 7 KB — The owner talks to each project's `[Supervisor] <project>`, which runs in the project's main checkout; each running orca workflow of the project has a `[Kernel] <workflow>` under ...
-- [harness/rules.md](../harness/rules.md) · 12 KB — These hold for every role and every task.
+- [harness/questions.md](../harness/questions.md) · 7 KB
+- [harness/rules.md](../harness/rules.md) · 11 KB — These hold for every role and every task.
 - [harness/state.md](../harness/state.md) · 6 KB — The harness stores policy, configuration and runtime state in separate directories.
   - sections: Where state lives · How a project is found
 - [hfs/README.md](../hfs/README.md) · 19 KB — HFS is the one source and storage standard of a StarCi app: what may exist in the repository, where, which tier may import which, and which rules judge it.
   - sections: One word, one meaning: "slot" · Slot fields · Rule parameters (`ruleParams`) · Rules · The harness's own shape · Editing · Rule notes
-- [hfs/harness.yaml](../hfs/harness.yaml) · 24 KB — The harness repository's own HFS: what may exist in this repository (hfs.json kind runtime) and where.
-  - ids: app.package, app.tree, cache.check, charts.chart, charts.config, charts.readme, cli.entry, cli.harness, cli.harness-fixtures, cli.package, cli.shared, cli.verb-data, cli.verbs, contexts.harness-shape, contexts.knowledge, contexts.load-order, github.actions, github.ci, github.meta, github.scripts, github.workflows, images.dockerfile, images.readme, images.sources and 49 more
+- [hfs/harness.yaml](../hfs/harness.yaml) · 22 KB — The harness repository's own HFS: what may exist in this repository (hfs.json kind runtime) and where.
+  - ids: cache.check, charts.chart, charts.config, charts.readme, cli.core-fixtures, cli.entry, cli.package, cli.shared, cli.verb-data, cli.verbs, contexts.harness-shape, contexts.knowledge, contexts.load-order, github.actions, github.ci, github.meta, github.scripts, github.workflows, images.dockerfile, images.readme, images.sources, misc.know-how, never.build-output, never.cli-js and 44 more
 - [hfs/rules.yaml](../hfs/rules.yaml) · 203 KB — The HFS rule catalog: one entry per rule, its finding code, its law in one sentence, the failure codes it reports and the enforcers that judge it.
   - ids: PROJECT-LINT-7, R01, R02, R03, R04, R05, R06, R07, R09, R10, R100, R101, R102, R103, R104, R106, R107, R108, R109, R11, R110, R113, R12, R13 and 310 more
 - [hfs/slots.yaml](../hfs/slots.yaml) · 110 KB — The HFS slot manifest: what may exist in an app repository and where.
   - ids: PROJECT-1, R399, app.agent-output, app.browser, app.browser-config, app.build-output, app.ci, app.ci-authorize-deploy-key, app.ci-cache-verify, app.ci-db, app.ci-deploy, app.ci-desktop-release, app.ci-e2e, app.ci-images, app.ci-stack-deploy, app.db, app.db.bootstrap, app.db.migrations, app.db.migrations.archive, app.db.pending, app.declaration, app.dependabot, app.deploy, app.desktop and 170 more
-- [project/README.md](../project/README.md) · 16 KB — What a StarCi project is, how a piece of product work travels from a goal to a settled commit, and where to read for each kind of task.
+- [project/README.md](../project/README.md) · 15 KB — What a StarCi project is, how a piece of product work travels from a goal to a settled commit, and where to read for each kind of task.
   - sections: PROJECT-1 A project is one app root that declares its sides and holds the Work of each · PROJECT-2 Work travels from a goal to a settled commit · PROJECT-3 An app's shared code lives in root workspace packages · Where to read for a task · Files
 - [project/anatomy.md](../project/anatomy.md) · 50 KB — The canonical tree of an app, one per place (the app root, `be/`, `fe/`).
   - sections: Why the tree is shaped this way · Regenerating and the drift check · Read with · Tree
@@ -211,10 +209,10 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [project/gallery.md](../project/gallery.md) · 49 KB — Every app source repository carries a screenshot gallery at `gallery/`: the one place where the shots of every screen and the explanation of why each region is drawn that way are ...
   - sections: PROJECT-GALLERY-1 Every app carries a gallery, and every UI fix round saves shots to it · PROJECT-GALLERY-2 Every screen is explained, region by region; a region that cannot be explained is a bug · PROJECT-GALLERY-3 Screens link into flows · PROJECT-GALLERY-4 Every route of the front end has a screen · PROJECT-GALLERY-5 A screen's explanation changes with its source · PROJECT-GALLERY-6 An area can be drawn before code: the design canvas mirrors the gallery and records each screen's design status · PROJECT-GALLERY-7 A UI change goes board first, then code, then the gallery, then one review · PROJECT-GALLERY-8 One file per screen, `screen.yaml`, audited until it first passes · PROJECT-GALLERY-9 One design board per app, drawn once from the Grammar · PROJECT-GALLERY-10 A screen's lane brief maps it to the Grammar first, and its screen.yaml waits for the owner's OK
   - ids: customers/import, customers/list
-- [project/lint.md](../project/lint.md) · 40 KB — Which machine judges which kind of fact in a project, where it runs, and which standard facts no machine judges yet.
+- [project/lint.md](../project/lint.md) · 39 KB — Which machine judges which kind of fact in a project, where it runs, and which standard facts no machine judges yet.
   - sections: Where a check runs · Packages and gates · Facts no machine checks yet · PROJECT-LINT-1 A fact a machine can decide moves to the machine · PROJECT-LINT-2 A branch profile lowers only the polish gates · PROJECT-LINT-4 An app may switch every gate off but the hfs ones · PROJECT-LINT-3 A project extends the law through its ext folder · PROJECT-LINT-5 A production audit exception is time-boxed and the owner's · PROJECT-LINT-6 Lint has zero errors; a rule that catches a bug is an error, a style rule a warning · PROJECT-LINT-7 One condition has one check, and one capability has one owner · PROJECT-LINT-8 Lint and checks judge code patterns; whether the app does the right thing is a test's · Read with
-- [project/master-plan-record.md](../project/master-plan-record.md) · 6 KB — A project's Master Plan is the one record of what it decided, why, and the rules every task holds, kept as data in `.starciwork/master-plan.yaml` at the app root.
-  - sections: PROJECT-MASTER-PLAN-1 A project keeps its Master Plan as nine layers of data · PROJECT-MASTER-PLAN-2 A brief carries the layers of its op, and a task that contradicts a rule stops and asks · PROJECT-MASTER-PLAN-3 Each rule's enforcement is reported, so the plan shows what the harness holds · Read with
+- [project/master-plan-record.md](../project/master-plan-record.md) · 5 KB — A project's Master Plan is the one record of what it decided, why, and the rules every task holds, kept as data in `.starciwork/master-plan.yaml` at the app root.
+  - sections: PROJECT-MASTER-PLAN-1 A project keeps its Master Plan as nine layers of data · PROJECT-MASTER-PLAN-2 Read the relevant layers and stop on a contradiction · PROJECT-MASTER-PLAN-3 Each rule's enforcement is reported, so the plan shows what the harness holds · Read with
 - [project/monitoring.md](../project/monitoring.md) · 30 KB — A managed VPS runs one harness-owned monitoring stack, `starci-monitor`, beside the app stacks, the way it runs the Swarm UI and the edge proxy (harness/managed-vps.md).
   - sections: PROJECT-MONITORING-1 One stack per server, every component a toggle · PROJECT-MONITORING-2 A unit opts in · PROJECT-MONITORING-3 Doors, credentials and alerts · PROJECT-MONITORING-4 Dev parity · PROJECT-MONITORING-5 Each app's own alert bot · PROJECT-MONITORING-6 The monitor bot: commands and alerts with buttons · PROJECT-MONITORING-7 Ingest from customer installs · Consul
   - ids: opt-in
@@ -227,7 +225,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [project/statics.md](../project/statics.md) · 10 KB — An app's own images and videos (empty-state illustrations, hero art, a product video) are not code and not user data.
   - sections: PROJECT-STATICS-1 The statics folder · PROJECT-STATICS-2 The storage service and its condition · PROJECT-STATICS-3 Media lives in statics, never beside the code · PROJECT-STATICS-4 Serving: one base, keys only · PROJECT-STATICS-5 Deployed storage · Read with
   - ids: repo-owned
-- [project/work.md](../project/work.md) · 9 KB — `.starciwork/` at the app root holds the product's Work: the concepts the owner ruled, the brand, and what a run of the product resolves.
+- [project/work.md](../project/work.md) · 8 KB — `.starciwork/` at the app root holds the product's Work: the concepts the owner ruled, the brand, and what a run of the product resolves.
   - sections: The tree · PROJECT-WORK-4 An integration is designed from the provider's current documentation · PROJECT-WORK-5 Each writer writes only its part · PROJECT-WORK-7 A product's concepts hold its persistent shared context and are read before its code · Lanes · Read with
 - [stack/README.md](../stack/README.md) · 1 KB — The libraries and versions every app uses.
 - [stack/fe.yaml](../stack/fe.yaml) · 13 KB — The front-end stack of every app: for each concern the ONE library, its home (slot ids of hfs/slots.yaml), the pattern rule that teaches its use when there is a decision beyond ...

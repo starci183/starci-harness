@@ -1,4 +1,4 @@
-# The host roles: what a machine can host, read by cli/src/harness/host-roles.ts (`starci host up|status|doctor --host <name>`,
+# The host roles: what a machine can host, read by cli/src/core/services/host-roles.ts (`starci host up|status|doctor --host <name>`,
 # `starci vps add|set ... --roles`; contexts/harness/host.md "Roles").
 #
 # A machine lists one or more roles in its entry of the LOCAL settings.yaml (never this repository, which is shared), and `host up` brings
@@ -28,8 +28,8 @@
 #                 vps-ci        the components of ops/vps/ci/components.yaml (`starci vps ci up`)
 #                 vps-ui        ops/vps.yaml `ui` (`starci vps ui up`); vps-edge: ops/vps.yaml `edge` (`starci vps edge up`)
 #                 host-compose  a compose project under /opt/starci/services/<project> rendered from `dir` (ops/<dir>/compose.yaml), with
-#                               its adapter registered in cli/src/harness/host-compose.ts (BuildKit: lane t190-buildkit)
-#                 gh-runners    the GitHub Actions runners of ops/vps.yaml `runner` (cli/src/harness/vps/runner.ts): a user, its disk image,
+#                               its adapter registered in cli/src/core/services/host-compose.ts (BuildKit: lane t190-buildkit)
+#                 gh-runners    the GitHub Actions runners of ops/vps.yaml `runner` (cli/src/core/infra/runner.ts): a user, its disk image,
 #                               its rootless Docker and its runner units, registered with a token read here; a Swarm stack cannot hold them
 #   stack       the Swarm stack or compose project it is found as; `match` the image repositories that find it running under another
 #               name (then it is ADOPTED: recorded and checked, never redeployed or restarted; a drift is reported only).
@@ -109,7 +109,7 @@ roles:
         on:
           remote:
             # The definition is ops/vps/services/buildkit (service.yaml, compose.yaml, buildkitd.toml: rootless moby/buildkit by digest, never
-            # privileged, no docker socket); its adapter is BUILDKIT_ADAPTER of cli/src/harness/host-compose.ts (cli/src/harness/vps/buildkit.ts).
+            # privileged, no docker socket); its adapter is BUILDKIT_ADAPTER of cli/src/core/services/host-compose.ts (cli/src/core/infra/buildkit.ts).
             kind: host-compose
             via: host-compose
             project: buildkit

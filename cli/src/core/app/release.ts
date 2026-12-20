@@ -1,5 +1,5 @@
-import { landPaths, lanesDir, releaseLockFile, takeDevLock } from "../../harness/lane-state.js"
-import { checkAppPlacement } from "../../harness/vps/app-placement.js"
+import { landPaths, lanesDir, releaseLockFile, takeDevLock } from "../landing/lane-state.js"
+import { checkAppPlacement } from "../infra/app-placement.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { assertRole, callerRole } from "../../shared/role.js"
 import { judgePush } from "../deps/push-gate.js"

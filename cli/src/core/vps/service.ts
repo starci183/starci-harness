@@ -1,18 +1,18 @@
 import { randomBytes } from "node:crypto"
 import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { basename, dirname, join, resolve } from "node:path"
-import { stateBase } from "../../harness/ledger.js"
-import { configDir } from "../../harness/machines.js"
-import { lookupSecret, secretHome } from "../../harness/secret-env.js"
-import { runSteps, sessionFor } from "../../harness/vps/fleet.js"
-import type { StepOutcome } from "../../harness/vps/fleet.js"
-import type { DesiredFile } from "../../harness/vps/drift.js"
-import { withPrivateDir } from "../../harness/vps/local.js"
-import { loadMonitorComponents, selectComponents } from "../../harness/vps/monitor.js"
-import { inventoryDir, loadServer, loadVpsPolicy, locateFleetOps } from "../../harness/vps/policy.js"
-import type { ManagedServer, VpsPolicy } from "../../harness/vps/policy.js"
-import { ownerStore, requireKey } from "../../harness/vps/sealed.js"
-import type { SealedStore } from "../../harness/vps/sealed.js"
+import { stateBase } from "../state/ledger.js"
+import { configDir } from "../services/machines.js"
+import { lookupSecret, secretHome } from "../config/secret-env.js"
+import { runSteps, sessionFor } from "../infra/fleet.js"
+import type { StepOutcome } from "../infra/fleet.js"
+import type { DesiredFile } from "../infra/drift.js"
+import { withPrivateDir } from "../infra/local.js"
+import { loadMonitorComponents, selectComponents } from "../infra/monitor.js"
+import { inventoryDir, loadServer, loadVpsPolicy, locateFleetOps } from "../infra/policy.js"
+import type { ManagedServer, VpsPolicy } from "../infra/policy.js"
+import { ownerStore, requireKey } from "../infra/sealed.js"
+import type { SealedStore } from "../infra/sealed.js"
 import {
     capacityScript,
     chooseModel,
@@ -30,9 +30,9 @@ import {
     serviceStatusScript,
     serviceUpPlan,
     SERVICE_KEY,
-} from "../../harness/vps/services.js"
-import type { Keep, Measured, RunningShared, ServiceTarget, SharedService } from "../../harness/vps/services.js"
-import type { SshSession } from "../../harness/vps/ssh.js"
+} from "../infra/services.js"
+import type { Keep, Measured, RunningShared, ServiceTarget, SharedService } from "../infra/services.js"
+import type { SshSession } from "../infra/ssh.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { isUnitId } from "../../shared/stack-units.js"
 import { defineVerb } from "../../shared/verb.js"
@@ -140,7 +140,7 @@ const renderUp = (scope: Scope, flags: Pick<UpFlags, "with" | "without" | "ackno
 
 /**
  * The files `vps service up <id> --service <name>` (no toggles, the pinned model) writes on the server before it redeploys, rendered and never
- * written: `host up --host` compares them with the server's for its config drift (harness/vps/drift.ts).
+ * written: `host up --host` compares them with the server's for its config drift (core/infra/drift.ts).
  */
 export const serviceDesired = (opsDir: string, id: string, name: string): DesiredFile[] => {
     const policy = loadVpsPolicy(opsDir)

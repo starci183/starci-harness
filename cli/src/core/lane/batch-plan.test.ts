@@ -2,7 +2,7 @@
 // (with a fake gate runner), and the one version step a batch gives each package it changes. Built with the CLI, run by `npm test`.
 import assert from "node:assert/strict"
 import test from "node:test"
-import { devSyncSchema, laneBatchOf } from "../../harness/machines.js"
+import { devSyncSchema, laneBatchOf } from "../services/machines.js"
 import { commonPrefix, foldChangelog, isolate, nextBatchName, oneStep, planBumps, selectLanes } from "./batch-plan.js"
 import type { GroupGate, LaneCandidate } from "./batch-plan.js"
 

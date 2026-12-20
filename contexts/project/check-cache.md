@@ -146,7 +146,7 @@ return or spinner. `--quiet` suppresses progress and keeps the diagnosis. A fami
 interrupted run journaled ([The journal](#the-journal)) says so in its reason, and counts the results it took from the journal among the ones it judged.
 
 The report ends its overview with the steps table: per step, its wall time, the RAM peak its heavy children measured together (each child's process tree
-reports its own peak resident set, `cli/src/harness/peak-rss.ts`, summed over the children that ran at once; a test run is its parent and its workers at the
+reports its own peak resident set, `cli/src/shared/peak-rss.ts`, summed over the children that ran at once; a test run is its parent and its workers at the
 largest worker's peak), its parallelism (a test run's workers, else the children it ran at once, or `in-process`), its family's reused and checked counts, and where
 its results live; a step that failed says so, and `--json` carries the same rows as `steps`. Each run also writes its timings, per family and step (duration,
 files, reused, checked, full or diff and why), to
@@ -658,7 +658,7 @@ report lines and family reports are folded in graph and family order.
 
 Before its families run, `app check` measures the size of the cache records. The `plan` in `.config/formula/heavy.yaml`
 ([defaults](../../.config.example/formula/heavy.yaml)) sets the check's heap and the number of files in a lint chunk
-(`cli/src/harness/memory-plan.ts`). The check restarts with that heap when Node's limit is lower.
+(`cli/src/core/resources/memory-plan.ts`). The check restarts with that heap when Node's limit is lower.
 
 The governor estimates each command's memory from its workload and reserves enough slot units for it.
 The host sets the unit size and memory reserves in `.config/resources.yaml`. The [host settings](../harness/host.md#host-settings)

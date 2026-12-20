@@ -1,10 +1,10 @@
 import { tmpdir } from "node:os"
-import { serviceSettings } from "../../harness/host-roles.js"
-import type { HostRoles } from "../../harness/host-roles.js"
-import type { Machine } from "../../harness/machines.js"
-import { runSteps } from "../../harness/vps/fleet.js"
-import type { StepOutcome } from "../../harness/vps/fleet.js"
-import type { ManagedServer, VpsPolicy } from "../../harness/vps/policy.js"
+import { serviceSettings } from "../services/host-roles.js"
+import type { HostRoles } from "../services/host-roles.js"
+import type { Machine } from "../services/machines.js"
+import { runSteps } from "../infra/fleet.js"
+import type { StepOutcome } from "../infra/fleet.js"
+import type { ManagedServer, VpsPolicy } from "../infra/policy.js"
 import {
     absentOnGitHub,
     allOnline,
@@ -27,15 +27,15 @@ import {
     RUNNER_SERVICE,
     runnerSettings,
     runnerSlots,
-} from "../../harness/vps/runner.js"
-import type { GhRunner, RunnerSettings } from "../../harness/vps/runner.js"
-import type { SshSession } from "../../harness/vps/ssh.js"
+} from "../infra/runner.js"
+import type { GhRunner, RunnerSettings } from "../infra/runner.js"
+import type { SshSession } from "../infra/ssh.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureTool, headline } from "../../shared/exec.js"
 
 /**
  * The deployer of `ci.gh-runners` that `host up --host <name>` hands the service to, its rollback and its doctor call (the pure half is
- * harness/vps/runner.ts; contexts/harness/managed-vps.md "GitHub Actions runners"). GitHub is read and written through this host's `gh`: the
+ * core/infra/runner.ts; contexts/harness/managed-vps.md "GitHub Actions runners"). GitHub is read and written through this host's `gh`: the
  * runner list, a registration or remove token per repository (captured, handed to the step on stdin, never printed, logged or stored), and the
  * deletion of a runner whose folder was retired.
  */

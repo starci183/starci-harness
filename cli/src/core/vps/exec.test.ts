@@ -2,7 +2,7 @@
 // value, a bad or repeated name is refused without echoing a value, and the values travel only as exports on ssh's stdin (never argv).
 import assert from "node:assert/strict"
 import test from "node:test"
-import { remoteCommand, remoteInput } from "../../harness/vps/ssh.js"
+import { remoteCommand, remoteInput } from "../infra/ssh.js"
 import { stdinSecrets } from "./exec.js"
 
 void test("stdin-env maps one stdin line per name, in order, LF or CRLF, one trailing break optional", () => {

@@ -131,7 +131,7 @@ The request belongs to `ci.github.repository` with explicit `ci.github.visibilit
 through `ci.runner` with `use: self-hosted` or `variable`, `vps`, a positive `count` and custom `labels` ([The runner](cicd.md#the-runner)).
 An app using the shared remote builder pairs `ci.imageBuilder: remote` with `ci.buildkit.vps`. The declaration grants no access.
 `app check`, `app sync`, `app release` and `app stack deploy` check these bindings when the app declares `k3ses`, `ci.buildkit`,
-`ci.runner.vps` or `ci.runner.count` (`cli/src/harness/vps/app-placement.ts`, `APP_PLACEMENT_INVALID`).
+`ci.runner.vps` or `ci.runner.count` (`cli/src/core/infra/app-placement.ts`, `APP_PLACEMENT_INVALID`).
 
 **Scheduled work.** Recurring queue triggers live in the dedicated worker app (`<project>/<worker>`) as BullMQ
 `QueueSchedulerDefinition`s (BE-BACKGROUND-1, BE-QUEUES-3). Periodic batch and maintenance jobs (`migrate`, `bootstrap`,
@@ -230,7 +230,7 @@ image, so any digest-pinned supported reverse proxy serves.
   the CLI's custody) finds the identity with nothing exported or pointed to through one lookup, taking the first of: SOPS_AGE_KEY or
   SOPS_AGE_KEY_FILE of the environment, the app's git-ignored `.claude/secret.env` (its main checkout's for a worktree), the harness
   `.config/secret.env` (the running CLI's own, then the harness home's: the nearest ancestor of the app that is a harness checkout or holds one as
-  `.claude`, `cli/src/harness/secret-env.ts`), the sops `keys.txt` (`decryptionIdentity`, @starci/hfs `secret-init.mjs`), and with none
+  `.claude`, `cli/src/core/config/secret-env.ts`), the sops `keys.txt` (`decryptionIdentity`, @starci/hfs `secret-init.mjs`), and with none
   refuses before asking for a value, naming each place. Before sops runs, the SOPS_AGE_KEY guard (`secret-identity-guard.mjs`) compares
   the public recipient of each SOPS_AGE_KEY that lookup could take with the dev member's recipients. When the one it takes opens nothing,
   `stack up` (and every verb that opens a dev member) refuses `SECRET_IDENTITY_MISMATCH`, naming the file the key was read from, its
@@ -877,7 +877,7 @@ copy complete.
 Why: one model for every copy lets the harness prove sealing, size, pins and receipts the same way for every project, while a standard
 stays readable for review and a backup stays unreadable to every environment but its own.
 
-**The verbs.** `starci app data <action> --env <env>` (the `starci/app-data` verb of `@starci/hfs`; `--json` prints the result; roles owner, release, supervisor)
+**The verbs.** `starci app data <action> --env <env>` (the `starci/app-data` verb of `@starci/hfs`; `--json` prints the result; roles owner, release)
 reads a backup, always through the git driver of `@starci/seed` over a checkout kept under the harness state base, never inside a repository, and always with the
 one age identity lookup of the harness (never printed):
 

@@ -1,8 +1,8 @@
-import { hostUp, loadHost, selectServices } from "../../harness/host.js"
+import { hostUp, loadHost, selectServices } from "../services/host.js"
 import { UsageError } from "../../shared/errors.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { defineVerb } from "../../shared/verb.js"
-import { ensureWslReclaim } from "../../harness/wsl-config.js"
+import { ensureWslReclaim } from "../services/wsl-config.js"
 import { machineUp } from "./machine.js"
 import type { MachineUp } from "./machine.js"
 
@@ -23,7 +23,7 @@ const describeUp = (up: MachineUp): string => {
  * requires order; idempotent. `starci host up --host <name> [--execute]`: the role-driven verb (contexts/harness/host.md "Roles"): plans the
  * union of the services the machine's roles turn on (settings.yaml) and, with --execute, adopts what runs under another name, deploys what is
  * missing and updates an owned service its deployer would render otherwise, each with its rollback, under one writer per host. On `--host local` it also merges `[experimental] autoMemoryReclaim=dropcache` into this
- * user's .wslconfig (harness/wsl-config.ts), effective after the next WSL restart.
+ * user's .wslconfig (core/services/wsl-config.ts), effective after the next WSL restart.
  */
 export const hostUpVerb = defineVerb({
     path: ["host", "up"],
@@ -43,7 +43,7 @@ export const hostUpVerb = defineVerb({
             if (flags.ids.length > 0 || flags.stack !== undefined) throw new UsageError("host up --host <name> brings up the machine's role services; it takes no service ids or --stack")
             const up = await machineUp(flags.host, context, { execute: flags.execute, rollback: !flags["no-rollback"] })
             const red = up.outcomes.some((outcome) => outcome.outcome === "failed" || outcome.outcome === "rolled back") || (up.execute && !up.status.reached)
-            // This machine's WSL gives its page cache back (harness/wsl-config.ts); it applies after the next WSL restart, which the owner runs.
+            // This machine's WSL gives its page cache back (core/services/wsl-config.ts); it applies after the next WSL restart, which the owner runs.
             const wsl = flags.host === "local" ? ensureWslReclaim(flags.execute) : undefined
             const message = wsl === undefined || wsl.state === "not windows" ? describeUp(up) : `${describeUp(up)}
   wsl: ${wsl.note}`

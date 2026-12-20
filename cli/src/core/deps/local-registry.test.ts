@@ -7,7 +7,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
-import type { UpOutcome } from "../../harness/host.js"
+import type { UpOutcome } from "../services/host.js"
 import { ensureRegistry, installFlags, installNpmrc, publishNpmrc, registryFlags, registryFolder, registryState, registryUrl } from "./local-registry.js"
 import type { RegistryIo } from "./local-registry.js"
 

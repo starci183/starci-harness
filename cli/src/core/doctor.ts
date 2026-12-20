@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs"
 import { join } from "node:path"
-import { LOCAL_ROOT_ENV, ledgerCount, machinePath, runtimeRoot, stateBase } from "../harness/ledger.js"
-import { loadPolicy, resolveProfile } from "../harness/policy.js"
+import { LOCAL_ROOT_ENV, ledgerCount, machinePath, runtimeRoot, stateBase } from "./state/ledger.js"
+import { loadPolicy, resolveProfile } from "./config/policy.js"
 import { asRefusal, Refusal } from "../shared/errors.js"
 import { probeTool, runNpm } from "../shared/exec.js"
 import { captureGit } from "../shared/git.js"
@@ -96,7 +96,7 @@ const workLine = (work: WorkView | null): string => {
 
 /**
  * `starci doctor`: the host tools a verb may need, the StarCi tree of the folder and its
- * policy profile, where the harness keeps its state (runtime root, state base, how many ledgers machine.sqlite lists), and
+ * policy profile, where the harness keeps its state (runtime root, state base, how many ledgers harness.sqlite lists), and
  * whether the repository's `.starciwork` is committed Work, warning about an old-layout runtime.sqlite left inside it.
  */
 export const doctorVerb = defineVerb({

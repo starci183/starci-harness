@@ -1,10 +1,10 @@
-# The owner's Telegram channel, read by cli/src/harness/telegram.ts (`starci connect telegram`, `starci connect telegram bridge`).
+# The owner's Telegram channel, read by cli/src/core/integration/telegram.ts (`starci connect telegram`, `starci connect telegram bridge`).
 # The bot token is read by name through the CLI's secret loader (`tokenVariable`, listed in policy/security.yaml secretKeys).
 schema: starci/telegram
 # The key that holds the bot token, in the environment or the harness .config/secret.env.
 tokenVariable: TELEGRAM_BOT_TOKEN
 apiBase: https://api.telegram.org
-# How long one getUpdates long poll of the bridge waits for the owner, and how long any one API call may take.
+# Seconds between sweeps for release alerts.
 pollSeconds: 25
 requestTimeoutSeconds: 40
 # The bridge is alive while its last beat is this recent; a newer bridge started meanwhile exits at once.

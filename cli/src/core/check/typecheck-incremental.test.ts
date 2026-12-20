@@ -5,7 +5,7 @@ import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { withHeavySlot } from "../../harness/heavy.js"
+import { withHeavySlot } from "../resources/heavy.js"
 import { captureTool } from "../../shared/exec.js"
 import { buildInfoFor, typecheckArgs } from "./scope.js"
 

@@ -3,11 +3,11 @@ import { CHECK_CACHE_DIR, captureGitSync } from "../../shared/git.js"
 import { Refusal } from "../../shared/errors.js"
 import { defineVerb, WRITERS } from "../../shared/verb.js"
 import type { FlagSpec, VerbContext, VerbResult } from "../../shared/verb.js"
-import { appRootOf } from "../../harness/memory-plan.js"
+import { appRootOf } from "../resources/memory-plan.js"
 import { levelOfTarget, pushTargetOfArgs } from "./fast-check.js"
 import type { CheckLevel } from "./fast-check.js"
 import { integrationRefs } from "../deps/dev-local.js"
-import { assertLaneFastForward } from "../../harness/lane-fast-forward.js"
+import { assertLaneFastForward } from "../landing/lane-fast-forward.js"
 
 /** The committed cache folder of an app. */
 /** The committed check cache folder, without its trailing slash (shared/git.ts CHECK_CACHE_DIR owns the path). */

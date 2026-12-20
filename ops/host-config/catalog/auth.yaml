@@ -80,7 +80,7 @@ entries:
     platforms: [swarm]
     install:
       by: builtin
-      note: "rendered by the sign-in layer (cli/src/harness/host-config/sso.ts): the swarm stack named as this addon runs one proxy per proxy client of the realm ops (image pin host-oauth2-proxy), each guarding its hosts by the edge's forward-auth; it deploys nothing while the host has not picked keycloak or the keycloak admin is not sealed"
+      note: "rendered by the sign-in layer (cli/src/core/host-config/sso.ts): the swarm stack named as this addon runs one proxy per proxy client of the realm ops (image pin host-oauth2-proxy), each guarding its hosts by the edge's forward-auth; it deploys nothing while the host has not picked keycloak or the keycloak admin is not sealed"
     health: {path: /ping, note: "each proxy 1/1; /ping answers 200"}
     backup: []
     monitor: {dashboard: deployments, alerts: [ServiceReplicasBelowDesired]}

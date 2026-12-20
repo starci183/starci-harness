@@ -2,13 +2,13 @@ import { allocation, parentKey } from "../../shared/allocation.js"
 import { spawnSync } from "node:child_process"
 import { basename, dirname, resolve } from "node:path"
 import { availableParallelism } from "node:os"
-import { heavyRoomMb, hfsLimitsEnv, loadHeavyRules, testWorkerArgs, withHeavySlot, withOomNote, type Held } from "../../harness/heavy.js"
-import { appRootOf, formatPlan, MEMORY_PLAN_ENV, MEMORY_REEXEC_ENV, measureScope, needsReexec, planMemory } from "../../harness/memory-plan.js"
+import { heavyRoomMb, hfsLimitsEnv, loadHeavyRules, testWorkerArgs, withHeavySlot, withOomNote, type Held } from "../resources/heavy.js"
+import { appRootOf, formatPlan, MEMORY_PLAN_ENV, MEMORY_REEXEC_ENV, measureScope, needsReexec, planMemory } from "../resources/memory-plan.js"
 import { captureCommand } from "../../shared/exec.js"
 import type { HeavyNodeRequest, HeavyNodeRun } from "@starci/hfs/runtime/scripts/api/node/run-node.mjs"
 import type { HeavyCommandRun } from "@starci/hfs"
-import { loadPolicy } from "../../harness/policy.js"
-import { hostAgeIdentity } from "../../harness/secret-env.js"
+import { loadPolicy } from "../config/policy.js"
+import { hostAgeIdentity } from "../config/secret-env.js"
 import type { FlagSpec, VerbContext, VerbResult } from "../../shared/verb.js"
 import { packageVersion } from "../version.js"
 import { ALLOW_SKEW_ENV, runSkew, writes, type Skew } from "./skew.js"
@@ -195,7 +195,7 @@ export const hfsCommandRunner = (admit = withHeavySlot, capture = captureCommand
     return peakMb === undefined ? ran : { ...ran, peakMb }
 }
 
-/** Sets on this process what @starci/hfs reads from its environment: the limits of ops/liveness.yaml and what a branch profile may lower (policy/loosening.yaml). */
+/** Sets on this process what @starci/hfs reads from its environment: the limits of .config/liveness.yaml and what a branch profile may lower (policy/loosening.yaml). */
 export const applyHfsEnv = (context: Pick<VerbContext, "treeRoot">): void => {
     const policy = loadPolicy(context.treeRoot)
     Object.assign(process.env, hfsLimitsEnv(), {
@@ -211,7 +211,7 @@ export const applyHfsEnv = (context: Pick<VerbContext, "treeRoot">): void => {
  * `--json` to a verb that `printsJson` and carries what it printed in the one envelope on stdout. The CLI passes its own version as `harness`: it is the starci-harness an app is judged and scaffolded at,
  * never a pin bundled in @starci/hfs. The exit code is @starci/hfs's (0 clean, 1 findings or red, 2 refusal or usage, 3 an unarmed mutation).
  * `stdin`, when given, replaces the process stdin of a verb that reads one (`app secret set`): what it returns stays in memory
- * and reaches @starci/hfs alone. `extra` adds the role and ticket queue of HfsHarness. The limits of ops/liveness.yaml @starci/hfs reads from its
+ * and reaches @starci/hfs alone. `extra` adds the role and ticket queue of HfsHarness. The limits of .config/liveness.yaml @starci/hfs reads from its
  * environment (`hfsLimitsEnv`: the ESLint heap, the boot proof's budget) and the branch profile policy are set on this process
  * first, so the children it spawns inherit them.
  */

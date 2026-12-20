@@ -1,4 +1,4 @@
-# The components of the CI stack of a managed VPS (the role `ci` of ops/host-roles.yaml), read by cli/src/harness/vps/monitor.ts through
+# The components of the CI stack of a managed VPS (the role `ci` of ops/host-roles.yaml), read by cli/src/core/infra/monitor.ts through
 # cli/src/core/vps/ci.ts (`starci vps ci up`). It is a stack of its own (ops/vps.yaml `ci`: its stack, its network), never a part of the
 # monitoring stack, built by the same machinery: a component here is written exactly as one of ops/vps/monitor/components.yaml (its header
 # names every field and token), and deploys with the same rollout, rollback and digest pins. Its files are this folder's.

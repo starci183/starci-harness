@@ -8,7 +8,7 @@ renders and deploys exactly as it did before (PROJECT-STACKS-21 in [stacks.md](s
 ## PROJECT-SHARED-SERVICES-1 A catalog entry per service, every component a toggle
 
 `starci vps service up <id> --service <name>` deploys `ops/vps/services/<name>/components.yaml` (schema `starci/vps-service`, read by
-`cli/src/harness/vps/services.ts`). The entry names:
+`cli/src/core/infra/services.ts`). The entry names:
 
 - its stack and the external attachable overlay network apps join;
 - what an opted-in app service gets (`app`: the gate's alias on the network, the URL, the URL variable, the key name and the default member);
@@ -32,7 +32,7 @@ is a dry run until `--execute`.
 
 Monitoring is not folded into the catalog. Its render assembles configs across components (each component's Prometheus jobs, alert
 groups, Grafana datasources and dashboards, the Alloy pipeline, the Telegram receiver), which a catalog entry does not have; folding it would
-put monitoring-only hooks into the generic renderer, or move `cli/src/harness/vps/monitor.ts` while other trains change it. The capacity
+put monitoring-only hooks into the generic renderer, or move `cli/src/core/infra/monitor.ts` while other trains change it. The capacity
 check counts the monitoring stack as one of the shared stacks that run instead.
 
 ## PROJECT-SHARED-SERVICES-2 The embeddings server

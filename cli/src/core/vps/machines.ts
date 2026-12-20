@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
-import { applyRoles, applySetting, loadHostRoles, machineServices } from "../../harness/host-roles.js"
-import type { HostRoles } from "../../harness/host-roles.js"
-import { allMachines, importedFields, keyPath, LOCAL, MACHINE_NAME, machineNamed, machineSealedFile, readMachines, siteOf, writeMachine } from "../../harness/machines.js"
-import type { Machine, MachinesRead } from "../../harness/machines.js"
-import { inventoryDir, loadVpsPolicy, locateFleetOps } from "../../harness/vps/policy.js"
+import { applyRoles, applySetting, loadHostRoles, machineServices } from "../services/host-roles.js"
+import type { HostRoles } from "../services/host-roles.js"
+import { allMachines, importedFields, keyPath, LOCAL, MACHINE_NAME, machineNamed, machineSealedFile, readMachines, siteOf, writeMachine } from "../services/machines.js"
+import type { Machine, MachinesRead } from "../services/machines.js"
+import { inventoryDir, loadVpsPolicy, locateFleetOps } from "../infra/policy.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
@@ -13,7 +13,7 @@ import { OWNER } from "./shared.js"
 import type { VpsData } from "./shared.js"
 
 /**
- * The machines of this harness host (settings.yaml, harness/machines.ts): `vps add <name> --host --user [--port] [--ssh-key] --roles r1,r2` registers
+ * The machines of this harness host (settings.yaml, core/services/machines.ts): `vps add <name> --host --user [--port] [--ssh-key] --roles r1,r2` registers
  * one with no question asked, `vps set` changes its roles (`+starci.sonar,-starci.embed`) or its login, `vps show` prints one with the services
  * its roles turn on, `vps remove` forgets one. They write settings.yaml only: no server is reached, and no secret is read or written.
  */

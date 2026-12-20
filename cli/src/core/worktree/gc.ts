@@ -1,4 +1,4 @@
-import { worktreeGc } from "../../harness/worktree-gc.js"
+import { worktreeGc } from "./worktree-gc.js"
 import { formatTable } from "../../shared/output.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"

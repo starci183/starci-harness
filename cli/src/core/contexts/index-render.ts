@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
-import { ruleIdsIn } from "../../harness/contract.js"
+import { ruleIdsIn } from "../../shared/rule-paths.js"
 import { SLICE_SIDES, sliceFile } from "./anatomy-render.js"
 import { SECTIONED_DOCS } from "./sectioned-docs.js"
 

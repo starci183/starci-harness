@@ -1,4 +1,4 @@
-import { SETTINGS_FILES, listSettings, settingsFileOf } from "../../harness/settings.js"
+import { SETTINGS_FILES, listSettings, settingsFileOf } from "./settings.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 
 /** `starci config list [--file <name>]`: every harness setting as a dotted key, its value and the file that owns it. */

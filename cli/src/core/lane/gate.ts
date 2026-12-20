@@ -1,4 +1,4 @@
-import { withCoordinator } from "../../harness/heavy.js"
+import { withCoordinator } from "../resources/heavy.js"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -7,25 +7,25 @@ import { captureTool } from "../../shared/exec.js"
 import { captureGitSync, currentBranch, mainCheckout, repositoryRoot, trackedWorkChanges, gitOutcome as gitOut, mergeOrAbort } from "../../shared/git.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
-import { blockingFindings, isOutOfMemory, lanesDir } from "../../harness/lane-state.js"
-import type { LaneFinding } from "../../harness/lane-state.js"
-import { loadSlotRules, slotRoot, withSlot } from "../../harness/slots.js"
-import { cancelLaneGate } from "../../harness/supersede.js"
-import { harnessProfile, profileNameFor } from "../../harness/land-profile.js"
-import type { LandProfileName } from "../../harness/land-profile.js"
-import { devSyncForRepo, landBranchSchema, landIntoForRepo, loadDevSettings } from "../../harness/machines.js"
-import { installWorktree } from "../../harness/lane-install.js"
+import { blockingFindings, isOutOfMemory, lanesDir } from "../landing/lane-state.js"
+import type { LaneFinding } from "../landing/lane-state.js"
+import { loadSlotRules, slotRoot, withSlot } from "../resources/slots.js"
+import { cancelLaneGate } from "../landing/supersede.js"
+import { harnessProfile, profileNameFor } from "../landing/land-profile.js"
+import type { LandProfileName } from "../landing/land-profile.js"
+import { devSyncForRepo, landBranchSchema, landIntoForRepo, loadDevSettings } from "../services/machines.js"
+import { installWorktree } from "../landing/lane-install.js"
 import { laneHolder, waitSeconds } from "../slot/holder.js"
-import { PREPARE_SCRIPTS, prepareTree } from "../../harness/prepare-tree.js"
+import { PREPARE_SCRIPTS, prepareTree } from "../dependencies/prepare-tree.js"
 import { landLane } from "./land-direct.js"
 import type { LaneLanded } from "./land-direct.js"
-import { diskWarningLines } from "../../harness/disk-warning.js"
-import { assertCleanAfterGate, commitCacheRecords, commitGenerated, settleCacheRecords } from "../../harness/lane-generated.js"
+import { diskWarningLines } from "../resources/disk-warning.js"
+import { assertCleanAfterGate, commitCacheRecords, commitGenerated, settleCacheRecords } from "../landing/lane-generated.js"
 import { findingLines } from "../release/gate.js"
 import { noticesOf } from "../release/grammar-proof.js"
-import { assertLaneFastForward } from "../../harness/lane-fast-forward.js"
-import { cleanupLanded } from "../../harness/land-cleanup.js"
-import type { LandCleanup } from "../../harness/land-cleanup.js"
+import { assertLaneFastForward } from "../landing/lane-fast-forward.js"
+import { cleanupLanded } from "../landing/land-cleanup.js"
+import type { LandCleanup } from "../landing/land-cleanup.js"
 
 /** The root of the starci-harness package this process runs (dist/core/lane/ is three levels below it). */
 const runningCliRoot = (): string => fileURLToPath(new URL("../../..", import.meta.url))
@@ -53,7 +53,7 @@ export interface LaneGate {
     readonly timings: readonly { readonly phase: string; readonly seconds: number }[]
     readonly prepared: readonly string[]
     readonly mode: "check" | "push"
-    /** The repository's profile (harness/land-profile.ts): an app's pinned CLI and hook, or the harness FAST gate and a plain git push. */
+    /** The repository's profile (core/landing/land-profile.ts): an app's pinned CLI and hook, or the harness FAST gate and a plain git push. */
     readonly profile: LandProfileName
     readonly exitCode: number
     readonly verdict: GateVerdict
@@ -61,7 +61,7 @@ export interface LaneGate {
     readonly pushed: boolean
     /** --land: the dev commit the lane landed as, the re-check, the dev publish and the dev checkouts marked for their sync. */
     readonly landed: LaneLanded | null
-    /** --land: what became of the lane's worktree after the landing (harness/land-cleanup.ts); null when nothing landed. */
+    /** --land: what became of the lane's worktree after the landing (core/landing/land-cleanup.ts); null when nothing landed. */
     readonly cleanup: LandCleanup | null
 }
 
@@ -198,7 +198,7 @@ const gateHarness = async (given: { readonly root: string; readonly lane: string
  * `starci lane gate [lane]`: the local gate a lane runs before it lands (contexts/authority/lanes.md). It merges the base ref
  * (origin/dev), installs under an npm slot when the merge changed a manifest or lockfile, runs codegen (and build:modules after an
  * install), then, under a gate slot, the app's own `app check --env prod --level dev` (the fast level of a landing on dev) or, with --push, `app push origin
- * HEAD:<branch>`, whose pre-push hook runs the fast level once. A new gate of the same lane cancels the lane's running one (harness/supersede.ts). --land then lands the
+ * HEAD:<branch>`, whose pre-push hook runs the fast level once. A new gate of the same lane cancels the lane's running one (core/landing/supersede.ts). --land then lands the
  * lane on dev itself (core/lane/land-direct.ts).
  */
 export const laneGateVerb = defineVerb({
@@ -217,7 +217,7 @@ export const laneGateVerb = defineVerb({
         land: { kind: "boolean", summary: "after a green push, land the lane on dev now: under the dev lock merge the newest origin/dev, re-check (the app's app check --gate types, the harness CLI's typecheck) only when dev moved since the gate, squash into ONE commit on dev and push it (never forced); a conflict refuses LANE_LAND_CONFLICT with its files; then the harness publishes its dev line and the dev checkout is marked for its debounced sync; with an integration branch (--into, landInto) all of it happens on that branch, and neither the dev publish nor the dev sync follows" },
         keep: { kind: "boolean", summary: "with --land: keep the lane's worktree after the landing (default: once dev is pushed it is removed to save disk, the branch kept, local and remote; a worktree in use, with uncommitted non-cache work, or still busy after retries is kept and the one line says why)" },
         wait: { kind: "string", summary: "seconds to wait for each slot before SLOT_BUSY (default: until one frees)" },
-        dir: { kind: "string", summary: "the slot root and lanes folder (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml)" },
+        dir: { kind: "string", summary: "the slot root and lanes folder (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)" },
         profile: { kind: "string", summary: "app or harness (default: harness in the harness checkout, else app): the harness gates with starci check --level dev and pushes with git push" },
     },
     run: async (context, flags) => {
@@ -258,7 +258,7 @@ export const laneGateVerb = defineVerb({
         // The commit the gate judged the lane on: --land re-checks only when the land branch moved past it.
         const gatedBase = merged === null ? undefined : (await gitOut(root, ["rev-parse", ref])).out
         const land = async (green: boolean): Promise<LaneLanded | null> => (flags.land && green ? withCoordinator("land", "lane land " + lane, root, () => landLane({ root, lane, branch, profile: profileName, dir: lanesDir(flags.dir), gatedBase, into, say })) : null)
-        // After a landing the worktree is removed (harness/land-cleanup.ts) unless --keep; the command leaves it first, and the one line it prints says what happened.
+        // After a landing the worktree is removed (core/landing/land-cleanup.ts) unless --keep; the command leaves it first, and the one line it prints says what happened.
         const tidy = async (landed: LaneLanded | null): Promise<LandCleanup | null> => (landed === null ? null : cleanupLanded({ root, lane, branch, laneSha: landed.laneSha, dir: lanesDir(flags.dir), keep: flags.keep }))
         if (profileName === "harness") {
             const harness = await gateHarness({ root, lane, branch, ref, merging, push: flags.push, slots, rules, wait, say })

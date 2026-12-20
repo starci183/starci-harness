@@ -5,7 +5,7 @@ These hold for every role and every task. A rule with a gate names it; the other
 1. **No secret is read, printed or committed.** Never open a file that `policy/security.yaml` `neverRead` lists
    (`.env`, `secret.env`, keys, credentials); judge it by name.
    A verb that needs a credential gets it from the CLI's secret loader, which alone reads the keys
-   `secretKeys` lists (`cli/src/harness/secret-env.ts`). Never echo a token. `starci check secrets` and
+   `secretKeys` lists (`cli/src/core/config/secret-env.ts`). Never echo a token. `starci check secrets` and
    `release push` scan for leaks; this repository is public and tracks no secret envelope.
 2. **No loosening.** No inline disable, `ts-ignore`, `NOSONAR`, skipped or focused test, `|| true`, `--no-verify` or
    widened allowlist. Change the code, not the gate. `starci check loosening` reads the tree as it stands; an exception lives only in `policy/loosening.yaml`, pinned to the exact lines of a fixture, template or detector file, or of a file a rule of the rule book covers, citing that rule,

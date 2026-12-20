@@ -1,4 +1,4 @@
-import type { LooseningMarker } from "../../harness/policy.js"
+import type { LooseningMarker } from "../config/policy.js"
 import { SPEC_FILE } from "../../shared/spec-file.js"
 import { textViews } from "./code-text.js"
 import type { TextSyntax, TextView } from "./code-text.js"

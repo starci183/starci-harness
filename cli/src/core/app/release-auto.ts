@@ -5,15 +5,15 @@ import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { gitOutcome, mainCheckout, repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"
-import { appCli } from "../../harness/land-profile.js"
-import { holderLine, landPaths, lanesDir, releaseLockFile, writeJsonWhole } from "../../harness/lane-state.js"
-import { takeLiveLock } from "../../harness/slots.js"
+import { appCli } from "../landing/land-profile.js"
+import { holderLine, landPaths, lanesDir, releaseLockFile, writeJsonWhole } from "../landing/lane-state.js"
+import { takeLiveLock } from "../resources/slots.js"
 import { isHarnessCheckout } from "../release/harness-checkout.js"
 import { inAppWorktree } from "../dev/promote.js"
 
 /**
  * An app's release with no human step (contexts/project/branches.md PROJECT-BRANCH-1 item 6, owner 2026-12-20: "ý là auto hết, push cũng auto"). The dev CI
- * watcher (`lane ci-watch`, harness/dev-ci-watch.ts) runs it on this machine when the CI of the dev commit a landing pushed is green. The release is the one an
+ * watcher (`lane ci-watch`, core/integration/dev-ci-watch.ts) runs it on this machine when the CI of the dev commit a landing pushed is green. The release is the one an
  * app session ran by hand, every gate kept: a clean worktree at dev's green tip, `starci app check --release --execute` there (the cache warm round, every row of
  * the release, the L4 record and the annotated tag) and `starci app release push --execute` (main and the tag in one atomic push through the app's own pre-push
  * hook, never forced). What is released is data, as on the harness, where a version npm does not serve publishes: dev's `package.json` version, once no
@@ -40,7 +40,7 @@ export interface AutoReleaseDeps {
     readonly unlock: (file: string) => void
     /** `app check --release --execute`, then `app release push --execute`, in a worktree at `sha`: the first failing step's run, or undefined when both are green. */
     readonly release: (repo: string, sha: string, lanes: string, say: (line: string) => void) => Promise<{ readonly step: string; readonly run: ToolRun } | undefined>
-    /** Records a failed release where the owner's channel reads it (harness/release-notices.ts). */
+    /** Records a failed release where the owner's channel reads it (core/integration/release-notices.ts). */
     readonly record: (file: string, failure: ReleaseFailure) => void
 }
 

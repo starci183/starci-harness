@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { withHeavySlot } from "../../harness/heavy.js"
-import { inOrder } from "../../harness/sequential.js"
+import { withHeavySlot } from "../resources/heavy.js"
+import { inOrder } from "../../shared/sequential.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm, captureTool } from "../../shared/exec.js"
 import { captureGit, refExists, repositoryRoot } from "../../shared/git.js"
@@ -280,7 +280,7 @@ export const runHarnessGate = async (root: string, plan: Affected, level: Harnes
     const outcomes: (GateStep & { ok: StepOutcome })[] = []
     const failures: (GateFinding | undefined)[] = []
     // A typecheck reads what its folder and the packages of its build order built before it, and writes nothing, so it starts at its place in the order and the next
-    // steps go on while it runs: the typechecks of the folders run together, each tsc taking its own heavy slot (cli/src/harness/heavy.ts), so the host's slots bound them.
+    // steps go on while it runs: the typechecks of the folders run together, each tsc taking its own heavy slot (cli/src/core/resources/heavy.ts), so the host's slots bound them.
     const pending: Promise<void>[] = []
     const record = (index: number, step: GateStep, result: StepRun): void => {
         outcomes[index] = { ...step, ok: result.ok }

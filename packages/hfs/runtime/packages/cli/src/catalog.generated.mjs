@@ -46,7 +46,7 @@ export const CATALOG = {
     "doctor": {
       "verbs": {},
       "self": {
-        "summary": "check Node, git, npm, gh and Orca on this host; report the tree, its policy profile, the harness state base and ledgers, and the repository's .starciwork",
+        "summary": "check Node, git, npm, and gh on this host; report the tree, its policy profile, the harness state base and ledgers, and the repository's .starciwork",
         "flags": [],
         "positional": [],
         "json": "flag"
@@ -68,24 +68,9 @@ export const CATALOG = {
               "summary": "check every package and scan every file, not only the changed ones"
             },
             {
-              "name": "task",
-              "type": "string",
-              "summary": "judge as this task: only the files it changed since its work began, its composition rules deferred to its composer, and the modules it composes judged in full"
-            },
-            {
-              "name": "workflow",
-              "type": "string",
-              "summary": "the workflow's final verify: judge every module whose composition rules a task of it deferred, with no deferral"
-            },
-            {
               "name": "within",
               "type": "boolean",
-              "summary": "judge only the changed files under the given paths, never the rest of the diff (a wave hands the files its tasks landed)"
-            },
-            {
-              "name": "wave",
-              "type": "string",
-              "summary": "a wave's tasks, comma-separated: each one's composition rules stay deferred on its own allowPaths unless its composer is among them, and the modules those composers answer for are judged in full"
+              "summary": "judge only the changed files under the given paths, never the rest of the diff"
             }
           ],
           "positional": [
@@ -113,7 +98,7 @@ export const CATALOG = {
             {
               "name": "within",
               "type": "boolean",
-              "summary": "judge only the changed files under the given paths, never the rest of the diff (a wave hands the files its tasks landed)"
+              "summary": "judge only the changed files under the given paths, never the rest of the diff"
             }
           ],
           "positional": [
@@ -197,7 +182,7 @@ export const CATALOG = {
         }
       },
       "self": {
-        "summary": "the harness's own check (starci release gate is its deprecated spelling): --release (= --level full, the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; --level dev (default, the FAST level of a landing on dev) installs, builds and typechecks the packages changed since --base and their dependents, the CLI and the desktop app when affected, runs the publish checks (declarations name .js, bundles:check) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
+        "summary": "the harness's own check (starci release gate is its deprecated spelling): --release (= --level full, the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates; --level dev (default, the FAST level of a landing on dev) installs, builds and typechecks the packages changed since --base and their dependents, the CLI when affected, runs the publish checks (declarations name .js, bundles:check) and each of those packages' own npm test (CI's package jobs; not the CLI's suite); --level full (the train's dev -> main merge) every package and the CLI with lint and tests, then CI's light gates",
         "flags": [
           {
             "name": "release",
@@ -313,7 +298,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "affected": {
-          "summary": "the CI nodes a diff affects: each package with its build order (sibling requires and file: dependencies first, then relative reads that close no cycle), the harness and app jobs; no base is every node",
+          "summary": "the CI nodes a diff affects: each package with its build order (sibling requires and file: dependencies first, then relative reads that close no cycle), the harness job; no base is every node",
           "flags": [
             {
               "name": "base",
@@ -387,266 +372,27 @@ export const CATALOG = {
           ],
           "positional": [],
           "json": "flag"
-        }
-      }
-    },
-    "contract": {
-      "verbs": {
-        "new": {
-          "summary": "write a contract for one task: its label's op file gives the base, --read, --input, --output and --check extend it; it says what still keeps it unfit",
+        },
+        "promote": {
+          "summary": "the harness release train with no human step (promote.yml runs it after a green ci of dev): dev's green tip checked with starci check --release, its records committed as the release record and main fast-forwarded to it by release push's judgements; a main dev lacks is brought back into dev first; dry until --execute",
           "flags": [
             {
-              "name": "label",
+              "name": "remote",
               "type": "string",
-              "summary": "the worker label, an op file of ops/ops/ (code, design, prove, inspect, docs, deliver; on trial beside them: draw, image, test, verify, review, audit)",
-              "required": true
+              "summary": "the remote holding main and dev (default origin)"
             },
             {
-              "name": "summary",
+              "name": "sha",
               "type": "string",
-              "summary": "what the task must do, in one sentence",
-              "required": true
+              "summary": "the dev commit the green ci run tested; a dev that moved past it releases nothing (its newer run does)"
             },
             {
-              "name": "allow",
-              "type": "list",
-              "summary": "a repository path the task may write, literal folder or file, no globs (repeat or comma-separate; at least one)"
-            },
-            {
-              "name": "read",
-              "type": "string",
-              "summary": "comma-separated files the task reads beyond its op's base: repository paths, or harness:<path> for a file of the harness"
-            },
-            {
-              "name": "input",
-              "type": "string",
-              "summary": "named inputs, \"name=value;name=value\": the op's base inputs (ops/ops/<label>.md) and any the task adds"
-            },
-            {
-              "name": "output",
-              "type": "string",
-              "summary": "output keys the result must carry beyond the op's base, \"key=type;key=type\" (string, number, boolean, object, array, string[])"
-            },
-            {
-              "name": "cwd",
-              "type": "string",
-              "summary": "the repository folder the checks run in (default: the repository root)"
-            },
-            {
-              "name": "check",
-              "type": "list",
-              "summary": "a check to add (repeat, or separate by \";\" since an entry holds commas): preset or preset:arg=value,arg=value (a|b is a list), or {\"preset\":\"tests-pass\",\"args\":{\"command\":\"npm test\"}}"
-            },
-            {
-              "name": "note",
-              "type": "string",
-              "summary": "more words on the input, beyond the summary"
-            },
-            {
-              "name": "base",
-              "type": "string",
-              "summary": "the revision the task starts from (default: HEAD)"
-            },
-            {
-              "name": "out",
-              "type": "string",
-              "summary": "the file to write (default: contracts/<summary>.json in the project's state folder under the state base)"
-            },
-            {
-              "name": "force",
+              "name": "execute",
               "type": "boolean",
-              "summary": "overwrite an existing file"
+              "summary": "check, commit the release record and push main (default: say what the train would do)"
             }
           ],
           "positional": [],
-          "json": "flag"
-        },
-        "check": {
-          "summary": "judge whether a contract is fit to send: schema, label, presets, concrete allowPaths, its op's base kept, the context budget, a harness-observed behavioural check",
-          "flags": [],
-          "positional": [
-            {
-              "name": "file",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        }
-      }
-    },
-    "task": {
-      "verbs": {
-        "verify": {
-          "summary": "verify a task on a clean checkout of HEAD plus its allowPaths and commit it on green; --contract dry-replays a contract file",
-          "flags": [
-            {
-              "name": "contract",
-              "type": "string",
-              "summary": "dry-replay this contract json file in the working tree instead (no task status change)"
-            },
-            {
-              "name": "record",
-              "type": "boolean",
-              "summary": "with --contract: file every check run in the project's ledger"
-            },
-            {
-              "name": "no-commit",
-              "type": "boolean",
-              "summary": "verify the task on a clean checkout without settling it or changing its status"
-            },
-            {
-              "name": "recover",
-              "type": "boolean",
-              "summary": "reconcile a task stuck in verifying (its verifier died) from git: done when its settle commit landed, else reported; finish a broken preserve reset; or return a done task whose named files never landed (land-orphaned, its work preserved)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "task",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "send": {
-          "summary": "queue a fit contract as a task; --launch also starts an Orca worker on it; prints the task id",
-          "flags": [
-            {
-              "name": "workflow",
-              "type": "string",
-              "summary": "the workflow the task belongs to"
-            },
-            {
-              "name": "retry-of",
-              "type": "string",
-              "summary": "the task this one retries (same label and allowPaths); it gets the next try number"
-            },
-            {
-              "name": "launch",
-              "type": "boolean",
-              "summary": "then start a worker seat on the task, as seat start does (the router picks agent and model unless both are given)"
-            },
-            {
-              "name": "agent",
-              "type": "string",
-              "summary": "with --launch: the Orca agent id (claude, codex, ...), together with --model"
-            },
-            {
-              "name": "model",
-              "type": "string",
-              "summary": "with --launch: the provider model id, together with --agent"
-            },
-            {
-              "name": "effort",
-              "type": "string",
-              "summary": "with --launch: the reasoning effort of the model"
-            },
-            {
-              "name": "worktree",
-              "type": "string",
-              "summary": "with --launch: where the worker runs, a path or an Orca worktree selector"
-            },
-            {
-              "name": "run",
-              "type": "string",
-              "summary": "with --launch: an existing Orca Run id (default: create one)"
-            },
-            {
-              "name": "timeout",
-              "type": "string",
-              "summary": "with --launch: seconds Orca may wait for a ready worker"
-            }
-          ],
-          "positional": [
-            {
-              "name": "contract",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "status": {
-          "summary": "one task with its contract, attempts, latest result, Op worktree and check runs, and the kept output of the red checks of its newest verify; without an id, the table of tasks",
-          "flags": [
-            {
-              "name": "workflow",
-              "type": "string",
-              "summary": "list only the tasks of this workflow"
-            }
-          ],
-          "positional": [
-            {
-              "name": "task",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "result": {
-          "summary": "file the one result of a task's open attempt (done, blocked, mismatch or failed) with its json output; blocked --needs <key> reports a missing shared thing; failed preserves and resets its dirty allowPaths; a failed or blocked output showing TEST_WORLD_NOT_DECLARED or a custody refusal is reported for the harness's own verify with custody instead, spending no try; a result whose attempt's walk met no app (every page 5xx, UAT_APP_UNSERVED) fails as the harness's own failure and is dispatched again at the same try",
-          "flags": [
-            {
-              "name": "status",
-              "type": "string",
-              "summary": "done, blocked, mismatch or failed",
-              "required": true
-            },
-            {
-              "name": "output",
-              "type": "string",
-              "summary": "the output as json, or @file to read it from a file",
-              "required": true
-            },
-            {
-              "name": "needs",
-              "type": "list",
-              "summary": "blocked on a missing shared thing, never built here: its key, capability:<name>, package:<npm name> or config:<name> (repeatable)"
-            },
-            {
-              "name": "rule",
-              "type": "string",
-              "summary": "with --needs: the rule id that asks for the missing thing"
-            },
-            {
-              "name": "paths",
-              "type": "list",
-              "summary": "with --needs: the shared paths it would touch, which name its canonical key (repeatable)"
-            },
-            {
-              "name": "note",
-              "type": "string",
-              "summary": "with --needs: one line on what is missing"
-            }
-          ],
-          "positional": [
-            {
-              "name": "task",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "cancel": {
-          "summary": "cancel a task: claim it, stop its seat, preserve and reset its dirty allowPaths, then remove its Op worktree",
-          "flags": [
-            {
-              "name": "reason",
-              "type": "string",
-              "summary": "why, recorded in the ledger's events"
-            }
-          ],
-          "positional": [
-            {
-              "name": "task",
-              "required": true,
-              "variadic": false
-            }
-          ],
           "json": "flag"
         }
       }
@@ -821,6 +567,28 @@ export const CATALOG = {
           ],
           "json": "flag"
         },
+        "auto-release": {
+          "summary": "the automatic release of an app (the dev CI watcher runs it once the dev CI of a landing is green): when dev's tip is --sha and its package.json version has no release tag, a worktree at it runs starci app check --release --execute and starci app release push --execute (main and the tag, never forced), one release of an app at a time; a red step is recorded for the owner's channel and pushes nothing past itself; dry until --execute",
+          "flags": [
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "the lanes folder (default: STARCI_LANES_DIR, else slots.root)"
+            },
+            {
+              "name": "sha",
+              "type": "string",
+              "summary": "the dev commit whose CI is green; a dev that moved past it releases nothing (the CI of its newer tip does)"
+            },
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "release for real (default: say what would be released)"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
+        },
         "scaffold": {
           "summary": "create a StarCi app in its own Git repository (its first commit on main, dev checked out)",
           "flags": [],
@@ -984,7 +752,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots); the slots themselves are rows of machine.sqlite, the same from every folder"
+              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
             }
           ],
           "positional": [],
@@ -1069,586 +837,10 @@ export const CATALOG = {
         }
       }
     },
-    "seat": {
-      "verbs": {
-        "start": {
-          "summary": "launch an Orca worker on a queued task with its rendered brief (dry until --execute: it writes the brief and prints the orca argv); --resume --execute replays a launch whose outcome is unknown",
-          "flags": [
-            {
-              "name": "agent",
-              "type": "string",
-              "summary": "the Orca agent id (claude, codex, ...); with --model, or neither and the router picks; --resume reuses the recorded one"
-            },
-            {
-              "name": "model",
-              "type": "string",
-              "summary": "the provider model id; with --agent, or neither and the router picks; --resume reuses the recorded one"
-            },
-            {
-              "name": "effort",
-              "type": "string",
-              "summary": "the reasoning effort of the model"
-            },
-            {
-              "name": "worktree",
-              "type": "string",
-              "summary": "where the worker runs: a path or an Orca worktree selector (default: this repository)"
-            },
-            {
-              "name": "run",
-              "type": "string",
-              "summary": "an existing Orca Run id (default: create a Run for this task)"
-            },
-            {
-              "name": "timeout",
-              "type": "string",
-              "summary": "seconds Orca may wait for a ready worker (default 120)"
-            },
-            {
-              "name": "resume",
-              "type": "boolean",
-              "summary": "replay the recorded launch of an effect_unknown task under the same Orca request id (needs --execute: a replay has no dry run)"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "launch for real (default: a dry run that writes the brief, prints the orca argv, launches nothing and leaves the ledger as it is)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "task",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "list": {
-          "summary": "list the seats of this project's ledger with each one's liveness from its recorded pings; --live asks Orca for each open seat's worker state",
-          "flags": [
-            {
-              "name": "live",
-              "type": "boolean",
-              "summary": "ask Orca (worker-show) for the state of every open seat; nothing is recorded"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "stop": {
-          "summary": "stop one seat's Orca worker, release it and close its terminal tab; the seat's task keeps its state",
-          "flags": [],
-          "positional": [
-            {
-              "name": "seat",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "ping": {
-          "summary": "ask Orca whether a seat's worker is alive and record it (last pong, quiet time); a worker Orca reports gone is marked worker-lost (exit 1)",
-          "flags": [],
-          "positional": [
-            {
-              "name": "seat",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        }
-      }
-    },
-    "project": {
-      "verbs": {
-        "retire": {
-          "summary": "retire an abandoned project's ledger from the host registry (no sweep, tick or pool count reads it), remove its harness worktrees and detach it from Orca; --restore reverses the registry",
-          "flags": [
-            {
-              "name": "restore",
-              "type": "boolean",
-              "summary": "make a retired ledger active again"
-            }
-          ],
-          "positional": [
-            {
-              "name": "ledger",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "park": {
-          "summary": "pause every workflow of a project, stop its live seats keeping their work, close its Kernels, Supervisor and every Orca terminal of it; resumable with project unpark (dry until --execute)",
-          "flags": [
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of the project's repositories (default: the working directory)"
-            },
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "park for real (default: a dry run that says what would be paused, stopped and closed, and changes nothing)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "unpark": {
-          "summary": "bring a parked project back: start its Supervisor, relaunch each parked workflow's Kernel, resume it and re-dispatch the parked tasks from their patches",
-          "flags": [
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of the project's repositories (default: the working directory)"
-            },
-            {
-              "name": "wait",
-              "type": "string",
-              "summary": "seconds to wait for the Supervisor to attach before leaving the rest to supervisor tick (default 180)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        }
-      }
-    },
-    "workflow": {
-      "verbs": {
-        "define": {
-          "summary": "record a workflow file (starci/workflow: goal, runner, tasks as contracts with dependsOn) as graph v1; refuses an unfit contract or a cycle",
-          "flags": [
-            {
-              "name": "check",
-              "type": "boolean",
-              "summary": "run every define check and record nothing"
-            }
-          ],
-          "positional": [
-            {
-              "name": "file",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "start": {
-          "summary": "start a defined workflow: orca (from the terminal of its project's Supervisor) makes its one worktree and launches its [Kernel] agent; inline prints the next task",
-          "flags": [],
-          "positional": [
-            {
-              "name": "workflow",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "status": {
-          "summary": "one workflow: status and reason, graph version, progress, and each task's state, ledger task and why it waits",
-          "flags": [],
-          "positional": [
-            {
-              "name": "workflow",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "list": {
-          "summary": "the project's workflows: runner, status, graph version, tasks done of total, and the reason of a blocked one",
-          "flags": [],
-          "positional": [],
-          "json": "flag"
-        },
-        "step": {
-          "summary": "one dispatch tick: ping running seats, verify reported tasks, dispatch newly ready ones within maxParallel, update the status (exit 1 when blocked); --loop repeats it in the foreground until done, blocked or idle",
-          "flags": [
-            {
-              "name": "loop",
-              "type": "boolean",
-              "summary": "repeat the step in a foreground loop, one line per change, until done, blocked, idle or --max-ticks"
-            },
-            {
-              "name": "interval",
-              "type": "string",
-              "summary": "with --loop: seconds between ticks (default 30, at least 1)"
-            },
-            {
-              "name": "until",
-              "type": "string",
-              "summary": "with --loop: done (default for orca), blocked, or idle (default for inline): when the loop returns"
-            },
-            {
-              "name": "max-ticks",
-              "type": "string",
-              "summary": "with --loop: return after this many ticks at most"
-            }
-          ],
-          "positional": [
-            {
-              "name": "workflow",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "wave": {
-          "summary": "run the workflow's due wave verify now, one per workflow at a time: record its scope decision, run the heavy checks the landed tasks left once over their union, fail the tasks whose files are red (exit 1 when red); --wait waits for a wave another process runs",
-          "flags": [
-            {
-              "name": "wait",
-              "type": "string",
-              "summary": "seconds to wait for a wave another process runs (or a job starting) before running a due one or reporting its verdict"
-            },
-            {
-              "name": "final",
-              "type": "boolean",
-              "summary": "run the workflow's due final verify (check run --workflow over its checkout) and record its verdict, instead of a wave"
-            }
-          ],
-          "positional": [
-            {
-              "name": "workflow",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "amend": {
-          "summary": "replan a workflow from a desired graph (--desired, --based-on) or a change file: reconcile by task key, record graph n+1, cancel what is dropped or redone live, resume; --goal records goal n+1 instead",
-          "flags": [
-            {
-              "name": "desired",
-              "type": "string",
-              "summary": "the desired graph: a whole starci/workflow file of the same id (needs --based-on)"
-            },
-            {
-              "name": "change",
-              "type": "string",
-              "summary": "a starci/workflow-change file (add, edit, remove, retry, accept), or a whole workflow file"
-            },
-            {
-              "name": "goal",
-              "type": "string",
-              "summary": "a starci/goal-change file, yaml or json: record goal n+1 (goal text, acceptance, scope ceiling) based on goal n (--based-on); owner and Supervisor only"
-            },
-            {
-              "name": "based-on",
-              "type": "string",
-              "summary": "the graph version the replan was built on (with --goal: the goal version); STALE when the workflow moved past it"
-            },
-            {
-              "name": "cmd-id",
-              "type": "string",
-              "summary": "the command id: the same id again returns the graph version it recorded"
-            },
-            {
-              "name": "keep-effect",
-              "type": "string",
-              "summary": "comma list of removed keys whose committed effect stays (no revert node)"
-            },
-            {
-              "name": "accept",
-              "type": "string",
-              "summary": "comma list of stale keys kept on their dependencies' current results"
-            }
-          ],
-          "positional": [
-            {
-              "name": "workflow",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "stop": {
-          "summary": "stop a workflow: --graceful dispatches nothing new and waits for live tasks, --hard cancels every live task and its seats now; once stopped, its Kernel terminal is closed",
-          "flags": [
-            {
-              "name": "graceful",
-              "type": "boolean",
-              "summary": "send nothing new; live tasks finish and settle"
-            },
-            {
-              "name": "hard",
-              "type": "boolean",
-              "summary": "cancel every live task and its seats now"
-            }
-          ],
-          "positional": [
-            {
-              "name": "workflow",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "pause": {
-          "summary": "hold a running workflow's dispatch: nothing new is sent, live tasks keep running and each step still settles them; resume restarts it",
-          "flags": [
-            {
-              "name": "reason",
-              "type": "string",
-              "summary": "why, kept as the workflow's reason while it is paused"
-            }
-          ],
-          "positional": [
-            {
-              "name": "workflow",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "resume": {
-          "summary": "restart a paused workflow's dispatch and take one step (exit 1 when it is blocked)",
-          "flags": [],
-          "positional": [
-            {
-              "name": "workflow",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        }
-      }
-    },
-    "plan": {
-      "verbs": {
-        "show": {
-          "summary": "a workflow's graph: tasks, dependencies, contract and node hashes, each task's state and ledger task, and the graph versions",
-          "flags": [
-            {
-              "name": "version",
-              "type": "string",
-              "summary": "an earlier graph version (default: the current one, the only one with states)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "workflow",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "diff": {
-          "summary": "classify a replan without applying it: keep, continue, redo, add or drop for every task, and the live tasks it would cancel",
-          "flags": [
-            {
-              "name": "to",
-              "type": "string",
-              "summary": "a starci/workflow-change file, or a whole starci/workflow file of the same id",
-              "required": true
-            }
-          ],
-          "positional": [
-            {
-              "name": "workflow",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        }
-      }
-    },
-    "route": {
-      "verbs": {
-        "show": {
-          "summary": "dry-run worker or coordinator routing: tier, filters, qualification, quota, probe, scores, exploration and the chosen member; --simulate tallies n picks",
-          "flags": [
-            {
-              "name": "label",
-              "type": "string",
-              "summary": "the label: a worker label (one op file ops/ops/<label>.md) or a coordinator seat named in routing.yaml coordinators (supervisor, kernel)",
-              "required": true
-            },
-            {
-              "name": "difficulty",
-              "type": "string",
-              "summary": "the measured difficulty: easy, medium, hard, insane or 1..4 (the label's floor raises it)"
-            },
-            {
-              "name": "attempt",
-              "type": "string",
-              "summary": "the attempt number in the task's lineage (default 1)"
-            },
-            {
-              "name": "red",
-              "type": "string",
-              "summary": "the contract-red attempts so far, as agent/model,... (the second escalates the tier)"
-            },
-            {
-              "name": "risk",
-              "type": "string",
-              "summary": "the task's risk tags (comma list of routing.yaml qualification.riskTags); any makes it high-risk"
-            },
-            {
-              "name": "simulate",
-              "type": "string",
-              "summary": "run this many picks over one snapshot, each remembering the ones before, and tally them"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        }
-      }
-    },
-    "provider": {
-      "verbs": {
-        "status": {
-          "summary": "each provider's circuit and strikes, its pools' concurrency cap, running workers and quota window, and its latest events",
-          "flags": [
-            {
-              "name": "events",
-              "type": "string",
-              "summary": "how many recent events to show per provider (default 5)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "recover": {
-          "summary": "record the Supervisor's close of a provider's circuit after a probe it ran passed; circuits otherwise recover by their own half-open probe",
-          "flags": [
-            {
-              "name": "reason",
-              "type": "string",
-              "summary": "the probe that passed",
-              "required": true
-            }
-          ],
-          "positional": [
-            {
-              "name": "provider",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "report": {
-          "summary": "record a provider outcome (success, unknown, rate, quota, capacity, auth, launch) for its circuit and pool concurrency, or a pool's quota reading",
-          "flags": [
-            {
-              "name": "outcome",
-              "type": "string",
-              "summary": "what happened: success, unknown, rate, quota, capacity, auth, launch"
-            },
-            {
-              "name": "quota",
-              "type": "string",
-              "summary": "instead of an outcome: the percent of the pool's quota window used"
-            },
-            {
-              "name": "pool",
-              "type": "string",
-              "summary": "the pool it concerns (default: every pool of the provider; a quota reading needs one when it has several)"
-            },
-            {
-              "name": "resets-at",
-              "type": "string",
-              "summary": "when the quota window resets (ISO time), for a quota outcome or reading"
-            },
-            {
-              "name": "reason",
-              "type": "string",
-              "summary": "the provider's own words (the typed error)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "provider",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "sync": {
-          "summary": "read provider usage from Orca's account list now (or a saved reply) into each pool's quota windows, and the ledgers' ended attempts into member outcomes",
-          "flags": [
-            {
-              "name": "file",
-              "type": "string",
-              "summary": "a saved `orca account list --json` reply to read instead of calling Orca"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        }
-      }
-    },
-    "budget": {
-      "verbs": {
-        "show": {
-          "summary": "each workflow of this project: minutes and tries used against its ceiling (the ops default or as raised), tasks left, and whether it is exhausted or near its ceiling",
-          "flags": [],
-          "positional": [
-            {
-              "name": "workflow",
-              "required": false,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "raise": {
-          "summary": "raise a workflow's minutes or tries ceiling (owner or Supervisor), or with --task one task's tries (owner, Supervisor or its Kernel: the way out of TRIES_EXHAUSTED); who and why are kept",
-          "flags": [
-            {
-              "name": "minutes",
-              "type": "string",
-              "summary": "add this many minutes to the ceiling"
-            },
-            {
-              "name": "tries",
-              "type": "string",
-              "summary": "add this many tries to the ceiling, or with --task to that task's try budget"
-            },
-            {
-              "name": "task",
-              "type": "string",
-              "summary": "raise the tries of this one task (its plan key or a ledger task id) instead of the workflow's ceiling"
-            },
-            {
-              "name": "reason",
-              "type": "string",
-              "summary": "why the workflow or task needs more",
-              "required": true
-            }
-          ],
-          "positional": [
-            {
-              "name": "workflow",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        }
-      }
-    },
     "worktree": {
       "verbs": {
         "gc": {
-          "summary": "collect ended worktrees or exclusively selected --path checkouts; preserve Git work and refs, quarantine proven project remnants whole, and block selected live, primary, caller or foreign folders (dry until --execute)",
+          "summary": "collect landed package and retired project worktrees or exclusively selected --path checkouts; preserve Git work and refs, quarantine proven project remnants whole, and block selected live, primary, caller or foreign folders (dry until --execute)",
           "flags": [
             {
               "name": "execute",
@@ -1881,428 +1073,10 @@ export const CATALOG = {
         }
       }
     },
-    "supervisor": {
-      "verbs": {
-        "start": {
-          "summary": "launch the project's [Supervisor] <project> agent in its main checkout (the project of the working directory, or --project)",
-          "flags": [
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of the project's repositories (default: the working directory)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "status": {
-          "summary": "report one project's Supervisor (--project) or every project's: record, lease and liveness (absent, starting, alive, stalled past its lease, gone or unknown)",
-          "flags": [
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of one project's repositories (default: every project)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "stop": {
-          "summary": "close the project's [Supervisor] tab, its agent with it, and retire its record (--abandon: a reserved launch Orca gave no receipt for)",
-          "flags": [
-            {
-              "name": "abandon",
-              "type": "boolean",
-              "summary": "retire a reservation whose launch has no terminal receipt, after checking Orca by hand"
-            },
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of the project's repositories (default: the working directory)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "ask": {
-          "summary": "hand the owner's request to the project's Supervisor: recorded in its mailbox, its Run mailed awake; supervisor next returns it as owner-request",
-          "flags": [
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of the project's repositories (default: the working directory)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "request",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "attach": {
-          "summary": "attach the project's reserved Supervisor agent terminal and create its Run and task",
-          "flags": [
-            {
-              "name": "launch",
-              "type": "string",
-              "summary": "the launch id supplied in the generated Supervisor brief",
-              "required": true
-            },
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of the project's repositories (default: the working directory)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "ensure": {
-          "summary": "start the project's Supervisor when none is alive by Orca's word, replay a lost launch, else nothing",
-          "flags": [
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of the project's repositories (default: the working directory)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "next": {
-          "summary": "sweep the project's Kernels and [Worker] seats, then return its next escalation, handoff, shared-need or kernel-undecided decision with a digest, else a worker's report or end (once), else its oldest owner-request, else one awaiting the owner or Debug (once); idle after --wait",
-          "flags": [
-            {
-              "name": "wait",
-              "type": "string",
-              "summary": "seconds to wait for a decision before returning idle (default ops/liveness.yaml coordinators.nextWaitSeconds)"
-            },
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of the project's repositories (default: the working directory)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "dispatch": {
-          "summary": "hand one job to a [Worker] seat under the project's Supervisor: its own worktree of --repo, a task whose contract is the brief on the label's op, launched by the router (queued past projectMaxWorkers)",
-          "flags": [
-            {
-              "name": "brief",
-              "type": "string",
-              "summary": "the job: a file whose text is the brief, or the brief's text itself",
-              "required": true
-            },
-            {
-              "name": "label",
-              "type": "string",
-              "summary": "the worker label the router and the checks go by (an op of ops/ops/; default code)"
-            },
-            {
-              "name": "repo",
-              "type": "string",
-              "summary": "the checkout the worker branches from and writes (default: the project's Work-root repository); a @starci package fix keeps the default and names the package with --input package=<name>"
-            },
-            {
-              "name": "allow",
-              "type": "list",
-              "summary": "a path the worker may write (repeat or comma-separate); default its one report file starci-worker-<id>.md"
-            },
-            {
-              "name": "input",
-              "type": "list",
-              "summary": "an input of the label's op as name=value (code: side=be|fe|harness|package); a check preset takes its arguments from these"
-            },
-            {
-              "name": "check",
-              "type": "list",
-              "summary": "a check preset of ops/checks.yaml the contract adds to checks.extend (repeat or comma-separate), e.g. tests-pass with --input command=<argv>; a package fix carries package-specs itself"
-            },
-            {
-              "name": "topic",
-              "type": "string",
-              "summary": "the topic in the worker's title (default the brief's first line)"
-            },
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of the project's repositories (default: the working directory)"
-            },
-            {
-              "name": "need",
-              "type": "string",
-              "summary": "the shared need this worker owns and resolves (starci needs list); a package need fills --input package, which reads side=package and carries the package-specs check"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "workers": {
-          "summary": "list the project's [Worker] seats: task status, filed result, seat and its liveness, and what supervisor next handed (--all: the ended ones too)",
-          "flags": [
-            {
-              "name": "all",
-              "type": "boolean",
-              "summary": "also the workers the Supervisor accepted or rejected"
-            },
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of the project's repositories (default: the working directory)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "accept": {
-          "summary": "accept a [Worker] that reported done: task verify settles it (green commits on its branch starci/<worker>, red fails it); the worker ends accepted or red",
-          "flags": [
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of the project's repositories (default: the working directory)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "worker",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "reject": {
-          "summary": "reject a [Worker]: a live task is cancelled (seat stopped and released, tab closed, dirty paths preserved); the worker ends rejected and its worktree is removed",
-          "flags": [
-            {
-              "name": "reason",
-              "type": "string",
-              "summary": "why, recorded with the cancel"
-            },
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of the project's repositories (default: the working directory)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "worker",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "submit": {
-          "summary": "apply one Supervisor command file (goal, goal-change, stop, need-owner; or a workflow-change or escalation ruling a kernel-undecided decision) to a workflow of the Supervisor's project; answers close decisions",
-          "flags": [
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "the workflow's repository when the command names no project (default: the working directory)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "file",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "tick": {
-          "summary": "one host-driver pass (dry until --execute): close finished and orphaned harness terminals, ensure every project's Supervisor, sweep each one's Kernels and their Ops, nudge or relaunch stalled agents (for a scheduled task); --loop repeats it in a foreground terminal",
-          "flags": [
-            {
-              "name": "execute",
-              "type": "boolean",
-              "summary": "act: close, launch and relaunch (default: a dry run that reports the terminals the sweep would close)"
-            },
-            {
-              "name": "loop",
-              "type": "boolean",
-              "summary": "repeat the pass every stall.watchSeconds of ops/liveness.yaml in a foreground terminal; it reloads itself on a new build of the CLI"
-            },
-            {
-              "name": "ticks",
-              "type": "string",
-              "summary": "with --loop: stop after this many passes (default: run until killed)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        }
-      }
-    },
-    "kernel": {
-      "verbs": {
-        "start": {
-          "summary": "launch (or relaunch) a running orca workflow's [Kernel] agent from the terminal of its project's Supervisor, retiring the previous Kernel seat and its tab; refuses while Orca shows one alive unless --replace",
-          "flags": [
-            {
-              "name": "replace",
-              "type": "boolean",
-              "summary": "retire the previous Kernel even while Orca shows it alive (stop, release, close its tab), then launch"
-            }
-          ],
-          "positional": [
-            {
-              "name": "workflow",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "attach": {
-          "summary": "adopt the launched Kernel agent's terminal as coordinator of the workflow's child Run and its [Kernel] task",
-          "flags": [
-            {
-              "name": "launch",
-              "type": "string",
-              "summary": "the launch id the Kernel brief names",
-              "required": true
-            }
-          ],
-          "positional": [
-            {
-              "name": "workflow",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "next": {
-          "summary": "drive a workflow until a decision is needed and return it (red|stale|question|conflict|goal|goal-change|escalation-answer|done) with a digest; idle after --wait",
-          "flags": [
-            {
-              "name": "wait",
-              "type": "string",
-              "summary": "seconds to wait for a decision before returning idle (default ops/liveness.yaml coordinators.nextWaitSeconds)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "workflow",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "submit": {
-          "summary": "apply one Kernel command file (workflow-change -> workflow amend; escalation|handoff -> a Supervisor decision and a wake-up mail)",
-          "flags": [],
-          "positional": [
-            {
-              "name": "file",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        }
-      }
-    },
-    "needs": {
-      "verbs": {
-        "list": {
-          "summary": "list the project's shared needs (open ones; --all also resolved, rejected and merged): key, state, router, owner or resolver, and the tasks waiting on each",
-          "flags": [
-            {
-              "name": "all",
-              "type": "boolean",
-              "summary": "also the needs that ended: resolved, rejected and merged"
-            },
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of the project's repositories (default: the working directory)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "show": {
-          "summary": "show one shared need: its state, router and decision, owner and resolver with the commits it landed, why it stands there, every waiter with what it reported, and each relay of those commits onto a waiting branch",
-          "flags": [
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of the project's repositories (default: the working directory)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "key",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "merge": {
-          "summary": "fold shared need <from> into <into> when two workers named one need differently: its waiters move, <from> ends merged and later reports of it join <into>",
-          "flags": [
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of the project's repositories (default: the working directory)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "into",
-              "required": true,
-              "variadic": false
-            },
-            {
-              "name": "from",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "reopen": {
-          "summary": "reopen a rejected shared need in a new round: the waiters its rejection released are parked again and it resolves through its last resolver, whose commits the next step relays",
-          "flags": [
-            {
-              "name": "reason",
-              "type": "string",
-              "summary": "why the rejection no longer holds (recorded on the need)",
-              "required": true
-            },
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout or worktree of the project's repositories (default: the working directory)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "key",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        }
-      }
-    },
     "connect": {
       "verbs": {
         "telegram": {
-          "summary": "the owner's Telegram channel: discover-chat stores the owner's chat, status reports it, notify sends the notices due once, bridge runs the bridge (run) or reports it (status)",
+          "summary": "Telegram release alerts: discover-chat connects a private chat, status reports the connection, notify sends pending alerts and bridge runs the service",
           "flags": [
             {
               "name": "chat",
@@ -2312,7 +1086,7 @@ export const CATALOG = {
             {
               "name": "once",
               "type": "boolean",
-              "summary": "bridge run: one cycle that does not wait for a message, then exit"
+              "summary": "bridge run: send pending alerts once, then exit"
             }
           ],
           "positional": [
@@ -2469,7 +1243,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "load": {
-          "summary": "show the host's heavy-command governor: the slot units (one per heavy.gbPerSlot GB of RAM), the units in use and the weight of each kind, the disk floor when it holds, every running one with its child's pid and RSS, the queue with each wait and why, the seat RAM floor and its holds, the harness worktrees left held after their reap with who holds each, who holds the memory (managed or not), and on Windows a Defender scan burning CPU with the owner's exclusion command",
+          "summary": "show the host's heavy-command governor: the slot units (one per heavy.gbPerSlot GB of RAM), the units in use and the weight of each kind, the disk floor when it holds, every running one with its child's pid and RSS, the queue with each wait and why, the harness worktrees left held after their reap with who holds each, who holds the memory (managed or not), and on Windows a Defender scan burning CPU with the owner's exclusion command",
           "flags": [],
           "positional": [],
           "json": "flag"
@@ -3423,12 +2197,12 @@ export const CATALOG = {
     "config": {
       "verbs": {
         "list": {
-          "summary": "list every harness setting (or one file's) as a dotted key with its value and the ops/ yaml that owns it",
+          "summary": "list every harness setting (or one file's) as a dotted key with its value and the YAML file that owns it",
           "flags": [
             {
               "name": "file",
               "type": "string",
-              "summary": "only this settings file: routing, lanes, routes, liveness, checks, host, uat, telegram, vps, slots, hotfix"
+              "summary": "only this settings file: liveness, resources, heavy, tasks, checks, host, uat, telegram, vps, slots, hotfix"
             }
           ],
           "positional": [],
@@ -3447,7 +2221,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "set": {
-          "summary": "change one harness setting in the ops/ yaml that owns it, comments kept; the whole file is validated first and a refused value leaves it untouched",
+          "summary": "change one harness setting in the YAML file that owns it, comments kept; the whole file is validated first and a refused value leaves it untouched",
           "flags": [],
           "positional": [
             {
@@ -3475,26 +2249,6 @@ export const CATALOG = {
           "positional": [],
           "json": "flag"
         }
-      }
-    },
-    "ui": {
-      "verbs": {},
-      "self": {
-        "summary": "serve the desktop app's local API on 127.0.0.1 (default port 4317) with a printed bearer token: overview, workflows, tasks, the owner's inbox, config and a live event stream; writes run their verbs as the owner",
-        "flags": [
-          {
-            "name": "port",
-            "type": "string",
-            "summary": "the port to bind on 127.0.0.1 (default 4317; 0 takes a free one)"
-          },
-          {
-            "name": "open",
-            "type": "boolean",
-            "summary": "open the server's address in the default browser once it listens"
-          }
-        ],
-        "positional": [],
-        "json": "flag"
       }
     },
     "dna": {
@@ -3719,217 +2473,6 @@ export const CATALOG = {
         }
       }
     },
-    "ticket": {
-      "verbs": {
-        "open": {
-          "summary": "file what the Supervisor cannot resolve: a defect for Debug or a question for the owner, deduped (a repeat bumps occurrences); --task and --decision wait on it; --kind feedback records the owner's words",
-          "flags": [
-            {
-              "name": "kind",
-              "type": "string",
-              "summary": "what it is: harness-defect, package, launch, verify, routing, other, question:business, question:code, question:spec, or feedback (owner feedback, core/ticket/feedback.ts)",
-              "required": true
-            },
-            {
-              "name": "title",
-              "type": "string",
-              "summary": "one line: the defect with its error code and module, or the question itself (feedback: the owner's words, verbatim)",
-              "required": true
-            },
-            {
-              "name": "on",
-              "type": "string",
-              "summary": "feedback: the day the owner gave it, YYYY-MM-DD (default today)"
-            },
-            {
-              "name": "id",
-              "type": "string",
-              "summary": "feedback: the id to record it under (default fb-<day>-<n>)"
-            },
-            {
-              "name": "severity",
-              "type": "string",
-              "summary": "blocking or normal (default: blocking for a question, normal for a defect)"
-            },
-            {
-              "name": "default",
-              "type": "string",
-              "summary": "a question's proposed default, which the owner may simply accept"
-            },
-            {
-              "name": "option",
-              "type": "list",
-              "summary": "another answer the question allows, offered to the owner as a button (repeatable)"
-            },
-            {
-              "name": "task",
-              "type": "string",
-              "summary": "the task it stops, in this checkout's ledger: its workflow, attempt and seat become evidence and it waits on the ticket"
-            },
-            {
-              "name": "decision",
-              "type": "string",
-              "summary": "the escalation it answers, in this checkout's ledger: it waits on the ticket"
-            },
-            {
-              "name": "evidence-file",
-              "type": "string",
-              "summary": "a file holding the red output; its tail is kept, secrets redacted"
-            },
-            {
-              "name": "tried",
-              "type": "string",
-              "summary": "what was already done about it, by the Op, the Kernel and the Supervisor"
-            },
-            {
-              "name": "code",
-              "type": "string",
-              "summary": "a defect's error code to dedupe by (default: the first one the title or evidence names)"
-            },
-            {
-              "name": "module",
-              "type": "string",
-              "summary": "a defect's harness module to dedupe by (default: the first one the title or evidence names)"
-            },
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "any checkout of the project it happened in (default: the working directory)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "list": {
-          "summary": "list the harness tickets, blocking first and then by occurrences (Debug's queue: --status open); --kind feedback lists the owner feedback, --status overdue judges it",
-          "flags": [
-            {
-              "name": "status",
-              "type": "string",
-              "summary": "only tickets in this state: open, in-progress, fixed, wontfix, duplicate, answered (feedback: open, closed, all or overdue)"
-            },
-            {
-              "name": "kind",
-              "type": "string",
-              "summary": "only tickets of this kind: harness-defect, package, launch, verify, routing, other, question:business, question:code, question:spec, or feedback"
-            },
-            {
-              "name": "project",
-              "type": "string",
-              "summary": "only tickets of this project (its name or key)"
-            }
-          ],
-          "positional": [],
-          "json": "flag"
-        },
-        "show": {
-          "summary": "show one ticket: evidence, what was tried, its proposed default, its state, fix or answer, and the tasks and decisions waiting on it",
-          "flags": [
-            {
-              "name": "kind",
-              "type": "string",
-              "summary": "feedback: the id is an owner feedback's (default: a ticket's)"
-            }
-          ],
-          "positional": [
-            {
-              "name": "id",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "take": {
-          "summary": "take a live ticket from Debug's queue: in-progress, under the taker's role",
-          "flags": [],
-          "positional": [
-            {
-              "name": "id",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "close": {
-          "summary": "close a ticket: --fixed-by <sha>, --wontfix --reason, or --duplicate <id>; releases what waits on it and wakes its Supervisor; --kind feedback closes an owner feedback on a target that resolves (--target-kind, --target) or as declined with --reason",
-          "flags": [
-            {
-              "name": "kind",
-              "type": "string",
-              "summary": "feedback: the id is an owner feedback's (default: a ticket's)"
-            },
-            {
-              "name": "fixed-by",
-              "type": "string",
-              "summary": "the harness commit that fixed it"
-            },
-            {
-              "name": "wontfix",
-              "type": "boolean",
-              "summary": "it is not fixed; --reason says why"
-            },
-            {
-              "name": "reason",
-              "type": "string",
-              "summary": "why it is not fixed (with --wontfix), or with --kind feedback why it is not acted on (--target-kind declined)"
-            },
-            {
-              "name": "duplicate",
-              "type": "string",
-              "summary": "the ticket it duplicates"
-            },
-            {
-              "name": "target-kind",
-              "type": "string",
-              "summary": "feedback: the kind of target that closes it: grammar, cli, app, rule, context, root-fix, declined"
-            },
-            {
-              "name": "target",
-              "type": "string",
-              "summary": "feedback: a commit sha (grammar, cli, app), a rule id R<n> (rule), an anchor id (context), or the commit that fixed the cause (root-fix): a sha of the harness checkout or <repo path>@<sha> of another repository; none for declined"
-            }
-          ],
-          "positional": [
-            {
-              "name": "id",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        },
-        "answer": {
-          "summary": "answer a question ticket (--answer <text> or --accept-default) and say why; releases what waits on it and wakes its Supervisor",
-          "flags": [
-            {
-              "name": "answer",
-              "type": "string",
-              "summary": "the answer"
-            },
-            {
-              "name": "accept-default",
-              "type": "boolean",
-              "summary": "the proposed default is the answer"
-            },
-            {
-              "name": "reason",
-              "type": "string",
-              "summary": "why the answer holds"
-            }
-          ],
-          "positional": [
-            {
-              "name": "id",
-              "required": true,
-              "variadic": false
-            }
-          ],
-          "json": "flag"
-        }
-      }
-    },
     "lane": {
       "verbs": {
         "status": {
@@ -3963,7 +2506,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "ci-watch": {
-          "summary": "follow the GitHub CI runs of a dev commit a landing pushed (gh run list --commit) until they settle or ciWatch.minutes (45) passes, then write the verdict (green, red, superseded, pending, none, unreadable) into <lanes>/_land-status/_dev-ci/<sha>.json and the ci of each landed lane's status; a red one is printed loudly and sent to ciWatch.notifySession of the local settings (claude -p --resume) when set. Never reverts, blocks or pushes dev. lane gate --land starts it detached after each landing",
+          "summary": "follow the GitHub CI runs of a dev commit a landing pushed (gh run list --commit) until they settle or ciWatch.minutes (45) passes, then write the verdict (green, red, superseded, pending, none, unreadable) into <lanes>/_land-status/_dev-ci/<sha>.json and the ci of each landed lane's status; a red one is printed loudly and sent to ciWatch.notifySession of the local settings (claude -p --resume) when set; a green one of an app starts its automatic release (starci app auto-release: dev's untagged version released through app check --release --execute and app release push --execute). Never reverts or blocks dev. lane gate --land starts it detached after each landing",
           "flags": [
             {
               "name": "dir",
@@ -4036,7 +2579,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the slot root and lanes folder (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml)"
+              "summary": "the slot root and lanes folder (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)"
             },
             {
               "name": "profile",
@@ -4051,6 +2594,63 @@ export const CATALOG = {
               "variadic": false
             }
           ],
+          "json": "flag"
+        },
+        "batch": {
+          "summary": "batch landing, a merge queue (off unless devSync.laneBatch.enabled of the local settings is true; refused LANE_BATCH_OFF otherwise): take the lanes of this repository in the lanes folder that passed their own gate (pushed at HEAD by lane gate --push, clean, not landed; --ungated also takes committed lanes that did not pass their own gate; --lanes narrows them), at most laneBatch.maxLanes, oldest first; merge them into a branch <prefix>batch-<n> from origin/<land branch> with git merge --no-ff (one revertible merge commit per lane; a lane that does not merge is left out and reported); give each published package it changes ONE version step above the land branch's (pins a lane raised kept equal, changelog sections folded into one); run lane gate on the batch branch once, the same gate at the same level; green lands it as it is (fast-forward under the dev lock, with the dev publish, dev sync, CI watch and lane cleanup of a lane landing); red halves the batch, each half on its own branch and gate, at most laneBatch.maxParallelGates at once, until the failing lanes are isolated: they are reported and not landed, the rest land; lane gate itself is unchanged",
+          "flags": [
+            {
+              "name": "lanes",
+              "type": "string",
+              "summary": "only these lanes, comma-separated (default: every ready lane of the lanes folder, up to laneBatch.maxLanes)"
+            },
+            {
+              "name": "ungated",
+              "type": "boolean",
+              "summary": "also take committed, clean, unlanded lanes that did not pass their own lane gate --push (the batch gate is their gate; a red one is isolated by halving and not landed)"
+            },
+            {
+              "name": "push",
+              "type": "boolean",
+              "summary": "push each batch branch whose gate is green (lane gate --push on it); without it the batch is gated and nothing is pushed"
+            },
+            {
+              "name": "land",
+              "type": "boolean",
+              "summary": "after a green pushed gate, land each green group on the land branch, under the dev lock, its merge commits kept"
+            },
+            {
+              "name": "keep",
+              "type": "boolean",
+              "summary": "with --land: keep each landed lane's worktree (default: removed as lane gate --land removes it)"
+            },
+            {
+              "name": "into",
+              "type": "string",
+              "summary": "the branch to merge from and land into, overriding devSync.repos.<repo>.landInto of the local settings (default dev)"
+            },
+            {
+              "name": "prefix",
+              "type": "string",
+              "summary": "the prefix of the batch branch (default: the <word>- every chosen lane's name starts with, e.g. h-, else none)"
+            },
+            {
+              "name": "wait",
+              "type": "string",
+              "summary": "seconds each gate waits for its slot before SLOT_BUSY (default: until one frees)"
+            },
+            {
+              "name": "dir",
+              "type": "string",
+              "summary": "the lanes folder (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)"
+            },
+            {
+              "name": "profile",
+              "type": "string",
+              "summary": "app or harness (default: harness in the harness checkout, else app)"
+            }
+          ],
+          "positional": [],
           "json": "flag"
         },
         "remove": {
@@ -4074,7 +2674,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder whose foreign slot lock files of the lane are released too (its store rows always are; default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots)"
+              "summary": "the lanes folder whose foreign slot lock files of the lane are released too (its store rows always are; default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots)"
             },
             {
               "name": "execute",
@@ -4092,17 +2692,17 @@ export const CATALOG = {
           "json": "flag"
         },
         "prune-installs": {
-          "summary": "delete the reinstallable folders (janitor.dirs of ops/slots.yaml: node_modules, .next, dist, .turbo, and safe-install trash) of every lane worktree of the lanes folder idle at least --idle-hours that nothing holds (no removal lock, no live slot of its lane, no git operation, no process working inside it); links are unlinked first, never deleted through; the worktree, its branch and every tracked file stay; then the Docker sweep of janitor.docker: build cache unused for buildCacheHours (72), dangling images, and unused anonymous volumes (64-hex name, attached to no container) removed batch (50) per docker call, each removal logged in <lanes>/_docker-janitor.log, never a named volume, a container or a tagged image (dry run until --execute, printing what and how many MB)",
+          "summary": "delete the reinstallable folders (janitor.dirs of .config/slots.yaml: node_modules, .next, dist, .turbo, and safe-install trash) of every lane worktree of the lanes folder idle at least --idle-hours that nothing holds (no removal lock, no live slot of its lane, no git operation, no process working inside it); links are unlinked first, never deleted through; the worktree, its branch and every tracked file stay; then the Docker sweep of janitor.docker: build cache unused for buildCacheHours (72), dangling images, and unused anonymous volumes (64-hex name, attached to no container) removed batch (50) per docker call, each removal logged in <lanes>/_docker-janitor.log, never a named volume, a container or a tagged image (dry run until --execute, printing what and how many MB)",
           "flags": [
             {
               "name": "idle-hours",
               "type": "string",
-              "summary": "take a worktree only when it has not moved for this many hours (default: janitor.idleHours of ops/slots.yaml)"
+              "summary": "take a worktree only when it has not moved for this many hours (default: janitor.idleHours of .config/slots.yaml)"
             },
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots)"
+              "summary": "the lanes folder (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots)"
             },
             {
               "name": "execute",
@@ -4229,7 +2829,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder holding the dev lock (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml)"
+              "summary": "the lanes folder holding the dev lock (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)"
             },
             {
               "name": "profile",
@@ -4251,7 +2851,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder holding the dev lock (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml)"
+              "summary": "the lanes folder holding the dev lock (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)"
             },
             {
               "name": "profile",
@@ -4284,7 +2884,7 @@ export const CATALOG = {
     "slot": {
       "verbs": {
         "take": {
-          "summary": "wait for a free machine-wide slot of a kind (npm, gate, shoot, stack; ops/slots.yaml) and hold it under the lane's name, reclaiming a holder proven gone (pid dead or reused, or taken before this boot; never by age); prefer slot run",
+          "summary": "wait for a free machine-wide slot of a kind (npm, gate, shoot, stack; .config/slots.yaml) and hold it under the lane's name, reclaiming a holder proven gone (pid dead or reused, or taken before this boot; never by age); prefer slot run",
           "flags": [
             {
               "name": "lane",
@@ -4305,7 +2905,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots); the slots themselves are rows of machine.sqlite, the same from every folder"
+              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
             }
           ],
           "positional": [
@@ -4338,7 +2938,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots); the slots themselves are rows of machine.sqlite, the same from every folder"
+              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
             }
           ],
           "positional": [
@@ -4351,7 +2951,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "list": {
-          "summary": "list the machine-wide slots, all rows of the host store (machine.sqlite: the same file from every folder and CLI copy): each lane slot (npm, gate, shoot, stack) with lane, pid, child, age, command, holder alive (yes, no, unknown), state and whether it is reclaimable (free, held, old: a warning only; reclaimable: dead, reused, rebooted, gone), a foreign lock file of an older copy marked with its path, then every heavy-command slot (kind heavy: id, state, units, pid, child, age, command); a held slot says why it is not reclaimable",
+          "summary": "list the machine-wide slots, all rows of the host store (core.sqlite: the same file from every folder and CLI copy): each lane slot (npm, gate, shoot, stack) with lane, pid, child, age, command, holder alive (yes, no, unknown), state and whether it is reclaimable (free, held, old: a warning only; reclaimable: dead, reused, rebooted, gone), a foreign lock file of an older copy marked with its path, then every heavy-command slot (kind heavy: id, state, units, pid, child, age, command); a held slot says why it is not reclaimable",
           "flags": [
             {
               "name": "events",
@@ -4361,7 +2961,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots); the slots themselves are rows of machine.sqlite, the same from every folder"
+              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
             }
           ],
           "positional": [
@@ -4384,7 +2984,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots)"
+              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots)"
             }
           ],
           "positional": [
@@ -4402,7 +3002,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "run": {
-          "summary": "run one command while holding a machine-wide slot of a kind (npm ci under npm, a full gate or push under gate): the slot, a row of machine.sqlite, records this process's pid and start and the command's own pid as its child, and is released the moment the command ends (its exit, an error or a signal); a run killed outright leaves a row whose pid is dead, reclaimed at the next take or list",
+          "summary": "run one command while holding a machine-wide slot of a kind (npm ci under npm, a full gate or push under gate): the slot, a row of core.sqlite, records this process's pid and start and the command's own pid as its child, and is released the moment the command ends (its exit, an error or a signal); a run killed outright leaves a row whose pid is dead, reclaimed at the next take or list",
           "flags": [
             {
               "name": "lane",
@@ -4422,7 +3022,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots); the slots themselves are rows of machine.sqlite, the same from every folder"
+              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
             }
           ],
           "positional": [
@@ -4499,7 +3099,7 @@ export const CATALOG = {
             {
               "name": "dir",
               "type": "string",
-              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots); the slots themselves are rows of machine.sqlite, the same from every folder"
+              "summary": "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder"
             }
           ],
           "positional": [
@@ -4516,12 +3116,12 @@ export const CATALOG = {
     "ops": {
       "verbs": {
         "reap": {
-          "summary": "stop the harness-started runs (slot runs, lane gates, gallery shoots and looks, app checks; recorded in <slot root>/_runs/ with their launchers) whose launcher has been gone longer than reap.graceMinutes of ops/slots.yaml: the run's whole process tree goes and each stop is logged in <slot root>/_reap.log; a process the harness did not record is never touched (dry run until --execute; an --execute also stamps when an orphan was first seen; --temp also reaps stale scratch entries in the OS temp folder)",
+          "summary": "stop the harness-started runs (slot runs, lane gates, gallery shoots and looks, app checks; recorded in <slot root>/_runs/ with their launchers) whose launcher has been gone longer than reap.graceMinutes of .config/slots.yaml: the run's whole process tree goes and each stop is logged in <slot root>/_reap.log; a process the harness did not record is never touched (dry run until --execute; an --execute also stamps when an orphan was first seen; --temp also reaps stale scratch entries in the OS temp folder)",
           "flags": [
             {
               "name": "dir",
               "type": "string",
-              "summary": "the slot root (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots)"
+              "summary": "the slot root (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots)"
             },
             {
               "name": "execute",

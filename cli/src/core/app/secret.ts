@@ -1,4 +1,4 @@
-import { lookupSecret, secretHome } from "../../harness/secret-env.js"
+import { lookupSecret, secretHome } from "../config/secret-env.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { defineVerb } from "../../shared/verb.js"
 import { argValue, FORWARDED, leadingOperands, runHfs, withoutArg } from "./hfs.js"

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { withCoordinator, type CoordinatorKind } from "./harness/heavy.js"
+import { withCoordinator, type CoordinatorKind } from "./core/resources/heavy.js"
 import { resolve } from "node:path"
 import { Command, CommanderError } from "commander"
 import { verbsFor } from "./registry.js"
@@ -212,6 +212,5 @@ const lastResort = (error: unknown): void => {
 }
 process.on("uncaughtException", lastResort)
 process.on("unhandledRejection", lastResort)
-// Every process the CLI starts inside an Op worktree is recorded, so the worktree's removal ends it (harness/reap.ts).
 
 await main()

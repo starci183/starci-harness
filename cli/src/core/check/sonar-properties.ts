@@ -1,4 +1,4 @@
-import type { LooseningMarker } from "../../harness/policy.js"
+import type { LooseningMarker } from "../config/policy.js"
 import { blockMatches, findBlock } from "./sonar-scope.js"
 
 /** One gate-widening hit of a properties file (the shape of markers.ts MarkerHit). */

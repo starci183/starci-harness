@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
-import { installRefusals } from "../../harness/install-guard.js"
-import type { InstallRefusal } from "../../harness/install-guard.js"
+import { installRefusals } from "../dependencies/install-guard.js"
+import type { InstallRefusal } from "../dependencies/install-guard.js"
 import { Refusal } from "../../shared/errors.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs"
-import { executeOsExec, parseStdinEnv, parseStdinEnvNames, prepareOsExec } from "../../harness/os-exec.js"
-import type { OsExecRuntime } from "../../harness/os-exec.js"
+import { executeOsExec, parseStdinEnv, parseStdinEnvNames, prepareOsExec } from "../services/os-exec.js"
+import type { OsExecRuntime } from "../services/os-exec.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 

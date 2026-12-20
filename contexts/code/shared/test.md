@@ -37,7 +37,7 @@ custody (`.starcistacks/<env>/<stack>` sealed members) in that run's environment
 <env> <member> <KEY> --from-host <KEY>`), never in a file or the spec; declare the keys as string literals, inline or in a `const` of the spec or
 of a relative module it imports, so the harness can read them. An agent runs a live-provider spec only through the same run,
 `starci test live <spec...>`. A run outside custody fails `TEST_WORLD_NOT_DECLARED`.
-Report missing keys by name without exposing their values (`cli/src/harness/custody.ts`).
+Report missing keys by name without exposing their values (`cli/src/core/testing/custody.ts`).
 
 ## SHARED-TEST-3 An author picks integration or e2e by what it proves
 

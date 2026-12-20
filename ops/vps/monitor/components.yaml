@@ -1,4 +1,4 @@
-# The components of the shared monitoring stack of a managed VPS, read by cli/src/harness/vps/monitor.ts (`starci vps monitor up`).
+# The components of the shared monitoring stack of a managed VPS, read by cli/src/core/infra/monitor.ts (`starci vps monitor up`).
 # Each component is one entry and one toggle: `default` says whether a server runs it when its file says nothing (true, false, or `alert-bots`:
 # on when an app on the server has an alert bot ready, PROJECT-MONITORING-6), and a server's file
 # turns any one on or off (`monitor: {components: {tempo: true, cadvisor: false}}` in .config/vps/servers/<id>.yaml). The plan refuses a
@@ -15,7 +15,7 @@
 # <stack>_<component>:<port>`), with its own login behind it; on the local swarm it is published on 127.0.0.1-facing `localPort` instead.
 # Every in-stack address is the full swarm name, `{{stack}}_<component>` or `tasks.{{stack}}_<component>`, never a short one: the host's search
 # domain would complete a short name the embedded DNS does not answer, and a provider wildcard there answers with the public IP. The plan
-# also sets `dns_search: ["."]` on every service, so no search domain applies (cli/src/harness/vps/monitor.ts swarmName).
+# also sets `dns_search: ["."]` on every service, so no search domain applies (cli/src/core/infra/monitor.ts swarmName).
 schema: starci/vps-monitor
 # The one rollout of a stateful single-replica service (its volume is held by one task) and of a stateless one.
 x-rollout:
@@ -263,7 +263,7 @@ components:
       environment: {GOMEMLIMIT: 230MiB}
     scrape:
       - {job_name: alloy, dns_sd_configs: [{names: ["tasks.{{stack}}_alloy"], type: A, port: 12345}]}
-  # The ingest of customer installs (ops/vps/monitor/ingest.yaml, cli/src/harness/vps/monitor-ingest.ts, contexts/project/monitoring.md
+  # The ingest of customer installs (ops/vps/monitor/ingest.yaml, cli/src/core/infra/monitor-ingest.ts, contexts/project/monitoring.md
   # "Ingest from customer installs"): one public gateway, and a metrics and a logs pipeline each its own toggle. Off by default; the server
   # whose host file routes the apps' ingest names to `<stack>_ingest:8080` turns them on in its file (monitor.components).
   ingest:

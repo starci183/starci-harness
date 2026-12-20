@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { captureGitSync } from "../../shared/git.js"
-import { checkLaneName, landedLanesOf, landPaths, lanesDir, readStatuses } from "../../harness/lane-state.js"
-import type { LandedLane } from "../../harness/lane-state.js"
-import { devSyncForRepo, loadDevSettings } from "../../harness/machines.js"
+import { checkLaneName, landedLanesOf, landPaths, lanesDir, readStatuses } from "../landing/lane-state.js"
+import type { LandedLane } from "../landing/lane-state.js"
+import { devSyncForRepo, loadDevSettings } from "../services/machines.js"
 
 const held = (file: string): string | null => {
     try {

@@ -22,7 +22,7 @@ presets:
       onlyAllowPaths: true
   # A jest run (this and every command check) runs the task's own spec files by path when it names test paths (those under the
   # paths and the specs of every changed file under allowPaths) or runs the test world alone, never a live-provider spec it did
-  # not name (scopedTests, cli/src/harness/coverage-scope.ts), and its coverage is
+  # not name (scopedTests, cli/src/core/testing/coverage-scope.ts), and its coverage is
   # narrowed to the changed logic files under allowPaths (coverage: changed), so the app's own thresholds hold what the task
   # changed while its whole measured scope stays CI's.
   tests-pass:
@@ -84,15 +84,7 @@ presets:
       file: "@result"
       requiredKeys: [verdict]
       expect: {verdict: passed}
-  # The anchor cites (cli/src/harness/cite.ts): layer 2 of the Grammar principle, the author's pick of component, variant,
-  # intent and spacing, cited from the Choose sections it read and graded by the reviewer. The harness resolves every id against
-  # the contexts and reads the changed files' Grammar imports itself (T0), yet green proves no behaviour.
-  anchors-cited:
-    summary: every id under cites resolves to a Choose anchor, rule or DNA id of the contexts, each Grammar component family the changed files import has a Choose anchor cited, every id the contract hands is cited (author) or graded once under citeGrades (grader), and no grade is violated
-    behavioural: false
-    check:
-      kind: cite
-  # The DNA gate (cli/src/core/dna, the laws and their shape in contexts/grammars/contract.yaml, read by cli/src/harness/dna.ts): the
+  # The DNA gate (cli/src/core/dna, the laws and their shape in contexts/grammars/contract.yaml, read by cli/src/core/quality/dna.ts): the
   # harness renders the target in a headless browser and measures the static laws on it; a target is a url, a built Storybook
   # folder, a static folder or one html file, relative to the checkout. It measures the DOM and takes no picture.
   dna:

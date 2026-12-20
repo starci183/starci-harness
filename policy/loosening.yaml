@@ -4,7 +4,7 @@
 # Exceptions live only in a repository's own policy/loosening.yaml, never inline: each names one file, one marker, its
 # kind, the exact text of each line it covers (`match`, the line trimmed; a list for several lines) and the reason. A
 # fixture, template or detector file takes one, and so does any file a rule of the rule book (contexts/, CONTRIBUTING.md)
-# covers, as a `rule` exception naming that rule's id in `cites` (`exceptionKindProblem` in cli/src/harness/policy.ts holds
+# covers, as a `rule` exception naming that rule's id in `cites` (`exceptionKindProblem` in cli/src/core/config/policy.ts holds
 # the test of each kind; any other file is refused EXCEPTION_KIND_REFUSED, an id the rule book does not hold
 # EXCEPTION_RULE_UNKNOWN). Any other line of the
 # file stays a finding, and a `match` that covers no finding is EXCEPTION_STALE, so the list cannot accrete.

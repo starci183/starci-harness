@@ -1,4 +1,4 @@
-import { inOrder } from "../../harness/sequential.js"
+import { inOrder } from "../../shared/sequential.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
 import { locateTree } from "../../shared/tree.js"

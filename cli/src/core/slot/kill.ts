@@ -1,10 +1,10 @@
 import { Refusal } from "../../shared/errors.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
-import { killHeavySlot } from "../../harness/heavy.js"
-import type { HeavyKill } from "../../harness/heavy.js"
-import { killSlot, loadSlotRules, slotKind, slotRoot, tableProbe } from "../../harness/slots.js"
-import type { SlotKill } from "../../harness/slots.js"
+import { killHeavySlot } from "../resources/heavy.js"
+import type { HeavyKill } from "../resources/heavy.js"
+import { killSlot, loadSlotRules, slotKind, slotRoot, tableProbe } from "../resources/slots.js"
+import type { SlotKill } from "../resources/slots.js"
 import { positiveInt } from "./holder.js"
 
 /**
@@ -21,10 +21,10 @@ export const slotKillVerb = defineVerb({
     roles: WRITERS,
     schema: "starci/slot-kill",
     flags: {
-        kind: { kind: "string", summary: "the slot kind (ops/slots.yaml kinds), or heavy", required: true, positional: true },
+        kind: { kind: "string", summary: "the slot kind (.config/slots.yaml kinds), or heavy", required: true, positional: true },
         slot: { kind: "string", summary: "the slot number of a lane kind, or the row id of a heavy slot (starci slot list)", required: true, positional: true },
         execute: { kind: "boolean", summary: "kill and free; without it, print what would be killed" },
-        dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots)" },
+        dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots)" },
     },
     run: async (_context, flags): Promise<VerbResult<HeavyKill | SlotKill>> => {
         const by = `slot kill (pid ${String(process.pid)})`

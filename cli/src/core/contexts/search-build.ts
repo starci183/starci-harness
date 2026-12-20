@@ -1,5 +1,5 @@
 import { statSync } from "node:fs"
-import { runtimeRoot } from "../../harness/ledger.js"
+import { runtimeRoot } from "../state/ledger.js"
 import { INDEX_PATH, buildIndex, writeIndex } from "./search-index.js"
 
 /**

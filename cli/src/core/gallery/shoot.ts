@@ -5,7 +5,7 @@ import { setTimeout as sleep } from "node:timers/promises"
 import { Refusal } from "../../shared/errors.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
-import { loadSlotRules, slotRoot, withSlot } from "../../harness/slots.js"
+import { loadSlotRules, slotRoot, withSlot } from "../resources/slots.js"
 import { laneHolder, positiveInt, waitSeconds } from "../slot/holder.js"
 import { runArgv } from "../slot/run.js"
 
@@ -122,7 +122,7 @@ export const galleryShootVerb = defineVerb({
         timeout: { kind: "string", summary: "seconds --ready-url has to answer (default 180)" },
         lane: { kind: "string", summary: "the lane that holds the slot (default: STARCI_LANE, else the branch lane/<lane>)" },
         wait: { kind: "string", summary: "seconds to wait for a shoot slot before SLOT_BUSY (default: until one frees)" },
-        dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots); the slots themselves are rows of machine.sqlite, the same from every folder" },
+        dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder" },
     },
     run: async (context, flags) => {
         const say = context.progress

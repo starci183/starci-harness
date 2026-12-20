@@ -1,4 +1,4 @@
-import { withCoordinator } from "../../harness/heavy.js"
+import { withCoordinator } from "../resources/heavy.js"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { basename, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -7,15 +7,15 @@ import { captureTool } from "../../shared/exec.js"
 import { gitOutcome as gitOut, isAncestor, mainCheckout, mergeOrAbort, nulPaths, repositoryRoot, trackedWorkChanges } from "../../shared/git.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import { assertPosixSh } from "../../shared/posix-sh.js"
-import { LANDED_TRAILER, checkLaneName, intoLockScope, landPaths, lanesDir, readStatuses, releaseLockFile, takeDevLock, writeStatus } from "../../harness/lane-state.js"
-import { MIGRATIONS_FOLDER, lockScope, profileNameFor } from "../../harness/land-profile.js"
-import type { LandProfileName } from "../../harness/land-profile.js"
-import { devSyncForRepo, laneBatchOf, loadDevSettings, machinesFile } from "../../harness/machines.js"
-import type { LaneBatchSettings } from "../../harness/machines.js"
-import { cleanupLanded } from "../../harness/land-cleanup.js"
-import { commitGenerated } from "../../harness/lane-generated.js"
-import { removeWorktreeFolder } from "../../harness/land.js"
-import type { LandCleanup } from "../../harness/land-cleanup.js"
+import { LANDED_TRAILER, checkLaneName, intoLockScope, landPaths, lanesDir, readStatuses, releaseLockFile, takeDevLock, writeStatus } from "../landing/lane-state.js"
+import { MIGRATIONS_FOLDER, lockScope, profileNameFor } from "../landing/land-profile.js"
+import type { LandProfileName } from "../landing/land-profile.js"
+import { devSyncForRepo, laneBatchOf, loadDevSettings, machinesFile } from "../services/machines.js"
+import type { LaneBatchSettings } from "../services/machines.js"
+import { cleanupLanded } from "../landing/land-cleanup.js"
+import { commitGenerated } from "../landing/lane-generated.js"
+import { removeWorktreeFolder } from "../landing/land.js"
+import type { LandCleanup } from "../landing/land-cleanup.js"
 import { LAND_PUSH_TRIES, realLandDeps, recheckMoved } from "./land-direct.js"
 import type { LandDeps } from "./land-direct.js"
 import { landInto } from "./gate.js"
@@ -400,7 +400,7 @@ const afterLanding = async (group: BatchGroup, landed: GroupLanded, given: { rea
 export interface BatchDeps {
     readonly gate: BatchGate
     readonly land: LandDeps
-    /** The cleanup of a landed lane's worktree (harness/land-cleanup.ts). */
+    /** The cleanup of a landed lane's worktree (core/landing/land-cleanup.ts). */
     readonly cleanup: (given: { readonly root: string; readonly lane: string; readonly branch: string; readonly laneSha: string; readonly dir: string; readonly keep: boolean }) => Promise<LandCleanup>
     /** The batch's own worktrees: `add` makes the branch's worktree from the batch base, `remove` takes one away (default addBatchWorktree and removeWorktreeFolder). */
     readonly worktrees?: BatchWorktrees
@@ -554,7 +554,7 @@ export const laneBatchVerb = defineVerb({
         into: { kind: "string", summary: "the branch to merge from and land into, overriding devSync.repos.<repo>.landInto of the local settings (default dev)" },
         prefix: { kind: "string", summary: "the prefix of the batch branch (default: the <word>- every chosen lane's name starts with, e.g. h-, else none)" },
         wait: { kind: "string", summary: "seconds each gate waits for its slot before SLOT_BUSY (default: until one frees)" },
-        dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml)" },
+        dir: { kind: "string", summary: "the lanes folder (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml)" },
         profile: { kind: "string", summary: "app or harness (default: harness in the harness checkout, else app)" },
     },
     run: async (context, flags) => {

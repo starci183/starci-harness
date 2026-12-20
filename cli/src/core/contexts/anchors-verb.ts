@@ -1,5 +1,5 @@
 import { isAbsolute, join, resolve } from "node:path"
-import { runtimeRoot } from "../../harness/ledger.js"
+import { runtimeRoot } from "../state/ledger.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { EVAL_FILE, checkAnchors, loadAnchors, resolveAnchor } from "./anchors.js"

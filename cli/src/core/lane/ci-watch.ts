@@ -1,9 +1,9 @@
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { repositoryRoot } from "../../shared/git.js"
-import { lanesDir } from "../../harness/lane-state.js"
-import { loadDevSettings } from "../../harness/machines.js"
-import { realCiWatchDeps, watchDevCi } from "../../harness/dev-ci-watch.js"
+import { lanesDir } from "../landing/lane-state.js"
+import { loadDevSettings } from "../services/machines.js"
+import { realCiWatchDeps, watchDevCi } from "../integration/dev-ci-watch.js"
 import { releaseAfterGreen } from "../app/release-auto.js"
 
 /** `starci lane ci-watch <sha>`: follow the GitHub CI of a dev commit a landing pushed and write its verdict; a landing starts it detached. */

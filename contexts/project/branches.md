@@ -52,7 +52,7 @@ itself has the same two lines under its own rule (PROJECT-BRANCH-3). This file o
    the fast level once; a hook cannot add a commit to the push under way, so the check cache records its run wrote stay in the lane's tree).
 2. Green and pushed, the lane lands at once. Under the repository's dev lock (`<lanes>/_dev-push.lock`; the harness's `_dev-push-harness.lock`),
    it first commits the check cache records the gate's runs left in the lane's tree (`chore(cache): check records (lane gate)`, `commitCacheRecords`
-   of `cli/src/harness/lane-generated.ts`), so they land with the code they judged and the merge never stops on a file the gate wrote, then
+   of `cli/src/core/landing/lane-generated.ts`), so they land with the code they judged and the merge never stops on a file the gate wrote, then
    fetches and merges the newest `origin/dev` into the lane. When dev moved since the gate's merge, the merged tree is re-checked fast: the
    app's own `starci app check --gate types --env prod` (codegen and the tsc programs; the harness: the CLI's typecheck under the heavy governor);
    the whole gate never runs twice, and the records the re-check wrote are committed with the lane the same way. When dev did not move, nothing is re-checked.
@@ -109,7 +109,7 @@ conflict that pushes nothing, the dry run), the hook (`packages/hfs/src/pre-push
    released to npm. `main` is always an ancestor of `dev`. Which branch the harness checkout (`D:/.claude`) has checked out is the owner's choice;
    today it runs on `dev`. No verb switches it.
 2. Harness lanes fork from `origin/dev` and land with `starci lane gate --push --land` exactly as an app's lanes do (PROJECT-BRANCH-2: one
-   squashed commit per lane, a newer push cancels the running gate, the same status files), under the **harness profile** (`cli/src/harness/land-profile.ts`), picked when the repository is the harness checkout (cli/,
+   squashed commit per lane, a newer push cancels the running gate, the same status files), under the **harness profile** (`cli/src/core/landing/land-profile.ts`), picked when the repository is the harness checkout (cli/,
    contexts/README.md and packages/, the marker `release push` reads) or by `--profile harness`:
    - the gate is the harness FAST gate, `starci check --level dev --base <dev commit>`: the install, build and typecheck of the packages the
      batch changed and of every package that needs one of them (`release affected`, CI's plan), the CLI when affected, and the
@@ -161,7 +161,7 @@ conflict that pushes nothing, the dry run), the hook (`packages/hfs/src/pre-push
    proof, no CLI lint), the FULL level on `main`; a newer push cancels the older run. publish.yml listens to the runs of `main` only, and a run
    that publishes is never cancelled.
 
-**Enforced by** the harness profile of `starci lane gate` (`cli/src/harness/land-profile.ts`, proven by
+**Enforced by** the harness profile of `starci lane gate` (`cli/src/core/landing/land-profile.ts`, proven by
 `land-profile.test.ts`), `starci check` (`cli/src/core/release/gate.ts`, `gate.test.ts`, `check-rename.test.ts`; `starci release gate` is its deprecated spelling, which prints `renamed: use starci check [--release]` and runs the same check), `starci deps publish-dev`
 (`cli/src/core/deps/publish-dev.ts`, `publish-dev.test.ts`), `starci release promote` (`cli/src/core/release/promote.ts`, `promote.test.ts`, which also
 holds promote.yml's trigger and concurrency), `starci release back-merge` (`back-merge.test.ts`), ci.yml, promote.yml and publish.yml. That `main` moves

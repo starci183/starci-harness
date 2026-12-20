@@ -34,16 +34,16 @@ export interface RunOptions {
     readonly timeoutMs?: number
     /** Scope of indexed inputs when a command runs from a monorepo root. */
     readonly workloadDir?: string
-    /** How many source files the command judges: the heavy-command budget of a kind that scales with its work (harness/heavy.ts `heavyTimeoutMinutes`) grows with it. */
+    /** How many source files the command judges: the heavy-command budget of a kind that scales with its work (core/resources/heavy.ts `heavyTimeoutMinutes`) grows with it. */
     readonly files?: number
-    /** The most workers a test run may take (what the caller can use); the heavy governor's room may give fewer (harness/heavy.ts `testRunSizing`). */
+    /** The most workers a test run may take (what the caller can use); the heavy governor's room may give fewer (core/resources/heavy.ts `testRunSizing`). */
     readonly workers?: number
     /** Peak RSS in MiB after a governed process returns. */
     readonly onPeakMb?: (mb: number) => void
     readonly env?: Readonly<Record<string, string>>
     /** The whole environment instead of this process's: a host service must not inherit the agent session that started it. */
     readonly baseEnv?: NodeJS.ProcessEnv
-    /** The OS priority the child runs at once started (os.constants.priority; harness/heavy.ts lowers its heavy commands). */
+    /** The OS priority the child runs at once started (os.constants.priority; core/resources/heavy.ts lowers its heavy commands). */
     readonly priority?: number
     /** Told the child's pid once it started (the heavy-command semaphore records it). */
     readonly onSpawn?: (pid: number) => void

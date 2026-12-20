@@ -1,6 +1,6 @@
 import { Refusal } from "../../shared/errors.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
-import { loadSlotRules, reclaimStale, releaseSlots, slotKind, slotRoot } from "../../harness/slots.js"
+import { loadSlotRules, reclaimStale, releaseSlots, slotKind, slotRoot } from "../resources/slots.js"
 import { laneHolder, positiveInt } from "./holder.js"
 
 /**
@@ -14,11 +14,11 @@ export const slotReleaseVerb = defineVerb({
     roles: WRITERS,
     schema: "starci/slot-release",
     flags: {
-        kind: { kind: "string", summary: "the slot kind (ops/slots.yaml kinds); with --stale, all for every kind", required: true, positional: true },
+        kind: { kind: "string", summary: "the slot kind (.config/slots.yaml kinds); with --stale, all for every kind", required: true, positional: true },
         lane: { kind: "string", summary: "the lane that holds it (default: STARCI_LANE, else the branch lane/<lane>)" },
         n: { kind: "string", summary: "only this slot number" },
         stale: { kind: "boolean", summary: "reclaim the slots of the kind whose holder is proven gone, whoever holds them; an old one is reported, never removed" },
-        dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots); the slots themselves are rows of machine.sqlite, the same from every folder" },
+        dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder" },
     },
     run: async (context, flags) => {
         const rules = loadSlotRules()

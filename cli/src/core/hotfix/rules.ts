@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
-import { locateOps } from "../../harness/ops.js"
+import { locateOps } from "../config/ops.js"
 
 export const HOTFIX_SCHEMA = "starci/hotfix"
 

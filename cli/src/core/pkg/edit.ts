@@ -1,13 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { basename, join } from "node:path"
 import { z } from "zod"
-import { now, openMachine, runtimeRoot } from "../../harness/ledger.js"
+import { now, openMachine, runtimeRoot } from "../state/ledger.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureGit, git, gitCommonDir, mainCheckout } from "../../shared/git.js"
 import { callerRole } from "../../shared/role.js"
 
 /**
- * A package edit: an app session, or a worker its Kernel or Supervisor assigns, may fix or extend a `@starci` package while
+ * A package edit: an app session may fix or extend a `@starci` package while
  * its app runs on local sources. It edits on its own harness branch `pkg/<app>-<topic>`, in a worktree under the harness's
  * `.claude/worktrees/` (never the harness main checkout), cut from harness `main` (`starci pkg branch`); the app takes the
  * packages from there through the local registry (`starci deps publish-local --execute --cwd <worktree>`, then `starci deps install-local`); and the editor records the branch for
@@ -87,11 +87,6 @@ export const assertMayPushBranch = (branch: string | undefined): void => {
     throw new Refusal("PKG_EDIT_PUSH_REFUSED", `${branch} is a package edit branch: record it with starci pkg handoff; Debug merges, pushes and publishes it (STARCI_ROLE debug or owner)`)
 }
 
-const TABLE = `
-CREATE TABLE IF NOT EXISTS package_handoffs (
-  branch TEXT NOT NULL, head TEXT NOT NULL, harness TEXT NOT NULL, worktree TEXT NOT NULL, app TEXT NOT NULL, packages TEXT NOT NULL,
-  urgent INTEGER NOT NULL, note TEXT, by_role TEXT, at TEXT NOT NULL, PRIMARY KEY (branch, head));
-`
 
 /** One package edit handed to Debug: the branch and the head to merge, the packages it changes and whether a deploy waits on it. */
 export interface Handoff {
@@ -114,7 +109,6 @@ export interface Handoff {
 export const recordHandoff = (handoff: Omit<Handoff, "at">): Handoff => {
     const db = openMachine()
     try {
-        db.exec(TABLE)
         const at = now()
         db.prepare(
             "INSERT INTO package_handoffs (branch, head, harness, worktree, app, packages, urgent, note, by_role, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(branch, head) DO UPDATE SET urgent = max(urgent, excluded.urgent), note = coalesce(excluded.note, note)",
@@ -129,7 +123,6 @@ export const recordHandoff = (handoff: Omit<Handoff, "at">): Handoff => {
 export const listHandoffs = (): Handoff[] => {
     const db = openMachine()
     try {
-        db.exec(TABLE)
         return db
             .prepare("SELECT * FROM package_handoffs ORDER BY urgent DESC, at DESC")
             .all()

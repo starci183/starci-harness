@@ -1,4 +1,4 @@
-import { loadPolicy, resolveProfile } from "../../harness/policy.js"
+import { loadPolicy, resolveProfile } from "../config/policy.js"
 import { Refusal } from "../../shared/errors.js"
 import { branchBase, changedFiles, refExists, repositoryRoot } from "../../shared/git.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"

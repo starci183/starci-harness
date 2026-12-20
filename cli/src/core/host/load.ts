@@ -1,16 +1,16 @@
-import { listProcesses } from "../../harness/process-table.js"
+import { listProcesses } from "../../shared/process-table.js"
 import { join } from "node:path"
-import { gb, heavyFloors, heavySlots, heldWhy, hostLoad, kindWeights, memorySamples, loadHeavyRules } from "../../harness/heavy.js"
-import type { HeavyKind, HeavyRules, HeavySlot, HostLoad } from "../../harness/heavy.js"
-import { memoryHolders } from "../../harness/host-holders.js"
-import type { Holders } from "../../harness/host-holders.js"
-import { openExistingLedger, stateBase } from "../../harness/ledger.js"
-import { openBusyRecords } from "../../harness/worktree-busy.js"
-import { registeredRepositories } from "../../harness/project-workers.js"
+import { gb, heavyFloors, heavySlots, heldWhy, hostLoad, kindWeights, memorySamples, loadHeavyRules } from "../resources/heavy.js"
+import type { HeavyKind, HeavyRules, HeavySlot, HostLoad } from "../resources/heavy.js"
+import { memoryHolders } from "../services/host-holders.js"
+import type { Holders } from "../services/host-holders.js"
+import { openExistingLedger, stateBase } from "../state/ledger.js"
+import { openBusyRecords } from "../worktree/worktree-busy.js"
+import { registeredRepositories } from "../state/registry.js"
 import { captureTool } from "../../shared/exec.js"
 import { formatTable } from "../../shared/output.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
-import { treeSample } from "../../harness/peak-rss.js"
+import { treeSample } from "../../shared/peak-rss.js"
 
 /** One heavy command as `host load` shows it: its slot row and the summed RSS of its child process tree. */
 interface LoadRow extends HeavySlot {
@@ -34,7 +34,7 @@ interface LoadData {
     readonly holders: Holders
     /** On Windows, the CPU Defender's real-time scan burns and, past heavy.scannerCpuPercent, the owner's exclusion command. */
     readonly scanner: Scanner | null
-    /** The harness worktrees left held after their reap (harness/worktree-busy.ts), each with who holds it and when gc retries. */
+    /** The harness worktrees left held after their reap (core/worktree/worktree-busy.ts), each with who holds it and when gc retries. */
     readonly heldWorktrees: readonly HeldWorktree[]
 }
 
@@ -107,7 +107,7 @@ const waited = (seconds: number): string => {
 
 /**
  * `starci host load`: the host's heavy-command semaphore as it stands: the load that admits, the slots in use, the queue with how
- * long each waited and why, each heavy child's memory, and who holds the host's memory (harness/host-holders.ts).
+ * long each waited and why, each heavy child's memory, and who holds the host's memory (core/services/host-holders.ts).
  */
 export const hostLoadVerb = defineVerb({
     path: ["host", "load"],

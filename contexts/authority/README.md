@@ -26,7 +26,7 @@ The CLI records each verb's `roles` and `effect` under [the verb standard](../..
 
 ## Worktrees
 
-**A lane or agent worktree is removed only by `starci lane remove <worktree-path> [--discard] [--execute]`** (`cli/src/harness/worktree-remove.ts`;
+**A lane or agent worktree is removed only by `starci lane remove <worktree-path> [--discard] [--execute]`** (`cli/src/core/worktree/worktree-remove.ts`;
 a dry run is the default). Never `git worktree remove --force`, `rmdir /S`, `robocopy` or a recursive delete on one by hand: on Windows npm
 makes directory junctions (`node_modules/@scope/pkg` to a workspace folder, a node_modules to another install) that git, robocopy and
 `rmdir /S` follow, so one such removal can empty another lane's node_modules and delete tracked files elsewhere. The verb
@@ -48,4 +48,4 @@ The CLI holds part of this folder. Until the code below lands, the rest is held 
   `tsconfig*.json` it holds; a package with source and neither an ESLint config nor that entry is red `LINT_CONFIG_MISSING`,
   and one whose TypeScript sits under no tsconfig is red `TYPECHECK_CONFIG_MISSING` (`cli/src/core/check/scope.ts`).
 - The checks before a push and `release push` run `starci check run`, which reuses every green row whose inputs did not change
-  (`cli/src/harness/check-reuse.ts`).
+  (`cli/src/core/testing/check-reuse.ts`).

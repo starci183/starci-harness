@@ -1,4 +1,4 @@
-import { hostStatus, loadHost, selectServices } from "../../harness/host.js"
+import { hostStatus, loadHost, selectServices } from "../services/host.js"
 import { UsageError } from "../../shared/errors.js"
 import type { VerbResult } from "../../shared/verb.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"

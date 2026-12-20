@@ -2,7 +2,7 @@ import { existsSync, lstatSync, readlinkSync, renameSync, rmdirSync, symlinkSync
 import { join, resolve } from "node:path"
 import { captureNpm, captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
-import { withHeavySlot } from "../../harness/heavy.js"
+import { withHeavySlot } from "../resources/heavy.js"
 
 /**
  * The after-push step of a HARNESS hotfix (contexts/authority/lanes.md "Hotfix"): nothing of the harness is a dev server, so what the machine runs is a built copy of

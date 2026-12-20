@@ -18,7 +18,7 @@ body:
     id: host
     attributes:
       label: Host
-      description: Operating system, how you run the CLI (checkout, npx, global install) and the runner (orca or inline) when it matters.
+      description: Operating system, how you run the CLI (checkout, npx, global install).
     validations:
       required: true
   - type: textarea

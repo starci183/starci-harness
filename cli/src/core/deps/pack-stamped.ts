@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { z } from "zod"
-import { withHeavySlot } from "../../harness/heavy.js"
+import { withHeavySlot } from "../resources/heavy.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"

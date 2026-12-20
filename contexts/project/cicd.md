@@ -77,7 +77,7 @@ to `origin/dev` and its running dev stack onto that code:
    A failed `npm ci` says on the first line of its refusal how it ended and why (`DEPS_INSTALL_FAILED`: the exit code, a kill past
    the install budget of `heavy.timeoutMinutes`, npm's first error line, or that it printed nothing), then the tail of its output and
    the error lines of npm's debug log, secrets redacted; the runner's status keeps that line and its log the whole refusal. Then the tree is prepared as the lane gate and the
-   lane gate prepares its own (`harness/prepare-tree.ts`): the app's `codegen` and `build:modules` (its workspace packages, whose `main`
+   lane gate prepares its own (`core/dependencies/prepare-tree.ts`): the app's `codegen` and `build:modules` (its workspace packages, whose `main`
    is their `dist`), each it declares, whenever the sync installed or a running process reads a changed file. A step that fails is
    `DEV_SYNC_BUILD` with its output; the next sync builds again and restarts both sides though the checkout has not moved. The
    stopped processes restart after the install and the build, with the changed ones, even under `--no-restart`, and alone when the

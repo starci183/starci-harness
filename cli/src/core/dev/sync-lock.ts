@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { pidAlive } from "../../shared/exec.js"
-import { takeLockFile } from "../../harness/slots.js"
+import { takeLockFile } from "../resources/slots.js"
 
 /** How long a sync waits for another sync of the same checkout before it gives up (the other one is an npm ci and a rebuild: minutes). */
 export const SYNC_LOCK_WAIT_MS = 30 * 60_000

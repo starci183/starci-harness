@@ -1,4 +1,4 @@
-import { checkAppPlacement } from "../../harness/vps/app-placement.js"
+import { checkAppPlacement } from "../infra/app-placement.js"
 import { repositoryRoot } from "../../shared/git.js"
 import { defineVerb } from "../../shared/verb.js"
 import type { VerbContext } from "../../shared/verb.js"

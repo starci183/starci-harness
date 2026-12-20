@@ -1,4 +1,4 @@
-import { hostDown, loadHost, selectServices } from "../../harness/host.js"
+import { hostDown, loadHost, selectServices } from "../services/host.js"
 import { Refusal } from "../../shared/errors.js"
 import { defineVerb } from "../../shared/verb.js"
 

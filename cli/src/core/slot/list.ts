@@ -1,10 +1,10 @@
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
-import { heavySlots, legacyHeavyRows, loadHeavyRules } from "../../harness/heavy.js"
-import type { HeavySlot } from "../../harness/heavy.js"
+import { heavySlots, legacyHeavyRows, loadHeavyRules } from "../resources/heavy.js"
+import type { HeavySlot } from "../resources/heavy.js"
 import { corePath } from "../resources/store.js"
-import { recentEvents } from "../../harness/slot-store.js"
-import { listSlots, loadSlotRules, slotProbe, slotRoot } from "../../harness/slots.js"
-import type { SlotView } from "../../harness/slots.js"
+import { recentEvents } from "../resources/slot-store.js"
+import { listSlots, loadSlotRules, slotProbe, slotRoot } from "../resources/slots.js"
+import type { SlotView } from "../resources/slots.js"
 import { positiveInt } from "./holder.js"
 
 const minutesSince = (at: string | undefined): string => (at === undefined ? "?" : String(Math.max(0, Math.round((Date.now() - Date.parse(at)) / 60_000))))
@@ -37,9 +37,9 @@ export const slotListVerb = defineVerb({
     roles: EVERYONE,
     schema: "starci/slot-list",
     flags: {
-        kind: { kind: "string", summary: "only this kind (a lane kind of ops/slots.yaml, or heavy)", positional: true },
+        kind: { kind: "string", summary: "only this kind (a lane kind of .config/slots.yaml, or heavy)", positional: true },
         events: { kind: "string", summary: "also print the newest N slot events (taken, released, reclaimed, killed, with who and the evidence)" },
-        dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of ops/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder" },
+        dir: { kind: "string", summary: "the lanes folder, where foreign slot lock files of older copies are honoured too (default: STARCI_LANES_DIR, else slots.root of .config/slots.yaml, else <harness state>/slots); the slots themselves are rows of core.sqlite, the same from every folder" },
     },
     run: async (_context, flags) => {
         const rules = loadSlotRules()

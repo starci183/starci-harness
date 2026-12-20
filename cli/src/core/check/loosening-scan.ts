@@ -1,5 +1,5 @@
-import { neverRead } from "../../harness/policy.js"
-import type { LooseningMarker, Policy } from "../../harness/policy.js"
+import { neverRead } from "../config/policy.js"
+import type { LooseningMarker, Policy } from "../config/policy.js"
 import { applyExceptions, coverageLabel } from "./exceptions.js"
 import type { Coverage, StaleEntry } from "./exceptions.js"
 import { markerFileKind, markersIn } from "./markers.js"

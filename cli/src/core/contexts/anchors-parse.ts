@@ -1,4 +1,4 @@
-import { isRuleId } from "../../harness/contract.js"
+import { isRuleId } from "../../shared/rule-paths.js"
 
 /**
  * How a heading or a yaml entry names its anchor. One owner for the syntax: the corpus chunker and the anchor table both read

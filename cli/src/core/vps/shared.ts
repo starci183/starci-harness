@@ -1,8 +1,8 @@
-import { inventoryDir, loadServer, loadVpsPolicy, locateFleetOps, resolvePins } from "../../harness/vps/policy.js"
-import type { ManagedServer, VpsPins, VpsPolicy } from "../../harness/vps/policy.js"
-import { describePlan } from "../../harness/vps/plan.js"
-import type { VpsPlan } from "../../harness/vps/plan.js"
-import type { StepOutcome } from "../../harness/vps/fleet.js"
+import { inventoryDir, loadServer, loadVpsPolicy, locateFleetOps, resolvePins } from "../infra/policy.js"
+import type { ManagedServer, VpsPins, VpsPolicy } from "../infra/policy.js"
+import { describePlan } from "../infra/plan.js"
+import type { VpsPlan } from "../infra/plan.js"
+import type { StepOutcome } from "../infra/fleet.js"
 import { UsageError } from "../../shared/errors.js"
 import type { Role, VerbResult } from "../../shared/verb.js"
 

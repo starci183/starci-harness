@@ -1,9 +1,9 @@
-import { requireHostServices } from "../../harness/host-needs.js"
-import { checkAppPlacement } from "../../harness/vps/app-placement.js"
-import { registerRun } from "../../harness/runs.js"
-import type { RunHandle } from "../../harness/runs.js"
-import { loadSlotRules, slotRoot } from "../../harness/slots.js"
-import { appRootOf } from "../../harness/memory-plan.js"
+import { requireHostServices } from "../services/host-needs.js"
+import { checkAppPlacement } from "../infra/app-placement.js"
+import { registerRun } from "../state/runs.js"
+import type { RunHandle } from "../state/runs.js"
+import { loadSlotRules, slotRoot } from "../resources/slots.js"
+import { appRootOf } from "../resources/memory-plan.js"
 import { captureGitSync } from "../../shared/git.js"
 import { defineVerb, WRITERS } from "../../shared/verb.js"
 import type { VerbContext } from "../../shared/verb.js"
@@ -77,7 +77,7 @@ export const appCheckVerb = defineVerb({
         checkAppPlacement(context.cwd)
         const env = argValue(flags.args, "env") ?? "local"
         if (isProdEnv(env)) judgeHostServices(context)
-        // The check records itself with its launchers, so the reaper (harness/runs.ts) stops it once its caller is gone.
+        // The check records itself with its launchers, so the reaper (core/state/runs.ts) stops it once its caller is gone.
         const run = await recordCheck(context.cwd)
         try {
             if (argValue(flags.args, LEVEL_FLAG) !== "dev") return await runHfs(context, "check", flags.args, true)
