@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.112 - 2026-12-20
+
+- Added `LayerStack` (composite, Common motion role, A21): the layers of a system as stacked slabs in one `role="img"` picture, the first on top; `spread` (0 packed to 1 spread) opens them, `activeId` slides one out over an accent halo while the others fade to `--grammar-opacity-faded`, spread with none singled out a beam joins them; the stage content a `ScrollStage` drives, still, spread and unfaded under reduced motion. Tokens `--grammar-layer-stack-*` in `ramps.css`; DNA laws `DNA-COMMON-LAYER-STACK-PICTURE`, `-FIRST-ON-TOP`, `-OTHERS-FADED`, `-REDUCED-STILL`.
+
 ## 0.64.111 - 2026-12-19
 
 - Fixed the published build: `core/leaf/Link` carried a second `"use client"` after its imports (a stray line in the source, emitted as is by `tsc`), which Next.js Turbopack rejects, so a consumer's web build failed on 0.64.109 and 0.64.110. Removed it. New `check:directives` (source, in `npm test` before the build) and `check:directives:dist` (the built `dist`, after the build) fail on any `"use client"`/`"use server"` that is not the first statement of its module or is repeated.
