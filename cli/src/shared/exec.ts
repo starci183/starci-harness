@@ -47,6 +47,8 @@ export interface RunOptions {
     readonly priority?: number
     /** Told the child's pid once it started (the heavy-command semaphore records it). */
     readonly onSpawn?: (pid: number) => void
+    /** Shut down a single owned helper (no descendants) on cancellation. */
+    readonly helperSignal?: AbortSignal
     /** Written to the child's stdin, which is then closed; without it the child's stdin is ignored. */
     readonly input?: string
     /** Told every chunk of output as it arrives, beside the capture (a streaming caller splits and shows it live). */
@@ -204,10 +206,14 @@ const execute = (tool: string, args: readonly string[], cwd: string, options: Ru
         // A child that exits before reading its input closes the pipe: the write error is its own early exit, never this run's.
         child.stdin?.on("error", () => undefined)
         child.stdin?.end(options.input)
+        const cancelHelper = (): void => {
+            if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL")
+        }
         let done = false
         const finish = (code: number | null, signal: NodeJS.Signals | null = null): void => {
             if (done) return
             done = true
+            options.helperSignal?.removeEventListener("abort", cancelHelper)
             if (timer !== undefined) clearTimeout(timer)
             const errors = stderr.text()
             const separator = errors === "" ? "" : "\n"
@@ -225,6 +231,8 @@ const execute = (tool: string, args: readonly string[], cwd: string, options: Ru
             }
         })
         child.on("close", finish)
+        if (options.helperSignal?.aborted) cancelHelper()
+        else options.helperSignal?.addEventListener("abort", cancelHelper, { once: true })
         // `close` waits for the output pipes too, which a grandchild that outlives the process (a detached daemon a postinstall
         // or a build started) can hold open forever: once the process itself exited, the run ends at most PIPE_GRACE_MS later.
         child.on("exit", (code: number | null) => {

@@ -154,7 +154,7 @@ export const hostLoadVerb = defineVerb({
             `estimated units for commands in this folder: ${weights.map((one) => `${one.kind} ${String(one.weight)}`).join(", ")} (its planned MB rounded up to whole units)`,
             ...runningTable,
             ...queueTable,
-            ...(data.memory.length === 0 ? [] : ["Recent memory estimates and process tree and container peaks (MiB)", formatTable([["KIND", "FOLDER", "EST", "UNITS", "RESERVED", "PEAK", "DELTA %", "SOURCE", "HOST SAMPLES", "PIDS AT HOST PEAK", "EXIT"], ...data.memory.map((row) => [row.kind, row.folder, String(row.estimateMb), String(row.units), String(row.reservedMb), String(row.peakMb ?? "-"), String(row.deltaPercent ?? "-"), row.measurement, String(row.samples ?? "-"), String(row.processesAtPeak ?? "-"), String(row.exitCode ?? "-")])])]),
+            ...(data.memory.length === 0 ? [] : ["Recent memory estimates and process tree and container peaks (MiB)", formatTable([["KIND", "FOLDER", "EST", "UNITS", "RESERVED", "PEAK", "DELTA %", "SOURCE", "SCOPE", "HOST TREE", "HOST SAMPLES", "PIDS AT HOST PEAK", "EXIT"], ...data.memory.map((row) => [row.kind, row.folder, String(row.estimateMb), String(row.units), String(row.reservedMb), String(row.peakMb ?? "-"), String(row.deltaPercent ?? "-"), row.measurement, row.scope ?? "-", String(row.hostTreeMb ?? "-"), String(row.samples ?? "-"), String(row.processesAtPeak ?? "-"), String(row.exitCode ?? "-")])])]),
             ...heldTable,
             ...holderLines,
             ...(scanner?.ownerCommand == null
