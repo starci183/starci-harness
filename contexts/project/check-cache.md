@@ -524,7 +524,7 @@ that key.
    `exists` dependants. A canon installed without the declaration makes every change in its side a whole-side lint.
 
 ESLint divides each side's dirty files into batches before scheduling workers ([Orchestration](#orchestration)). At the standard heap size, a batch
-contains at most `heavy.plan.lintChunk` files. A smaller heap reduces that limit proportionally (`eslintChildFiles` in `lint/run.mts`).
+contains at most `plan.lintChunk.files` files. A smaller heap reduces that limit proportionally (`eslintChildFiles` in `lint/run.mts`).
 `eslintParts` spreads files evenly across the required batches. Available memory and CPU lanes determine how many workers run concurrently.
 When a worker finishes, the next batch can start. This keeps the file limit intact even when other sides compete for memory.
 Each worker receives file paths through a job file to avoid the Windows command line length limit,
@@ -656,18 +656,20 @@ report lines and family reports are folded in graph and family order.
 
 ## The memory plan
 
-Before its families run, `app check` measures the cache folder of the app (the MB of every record) and takes the check's own heap and the files of one lint chunk
-from it and the constants of `ops/liveness.yaml` `heavy.plan` (`cli/src/harness/memory-plan.ts`; the check re-executes itself under its heap when
-node's limit is lower). Every heavy command then takes one of the host's heavy slots while it runs (one per `heavy.gbPerSlot` GB of RAM; `withHeavySlot` of
-`cli/src/harness/heavy.ts`, [cli/README.md](../../cli/README.md) "Heavy-command governor") and runs under the process limits of `heavy.caps` and `heavy.testRun`:
+Before its families run, `app check` measures the size of the cache records. The `plan` in `.config/formula/heavy.yaml`
+([defaults](../../.config.example/formula/heavy.yaml)) sets the check's heap and the number of files in a lint chunk
+(`cli/src/harness/memory-plan.ts`). The check restarts with that heap when Node's limit is lower.
 
-- A test run takes min(`heavy.testWorkers` of the cores, cores - 1) workers, at least one: the jest parent is held to its cap, each worker to its cap by
-  `--workerIdleMemoryLimit` and a `--max-old-space-size` a preload of the parent's `NODE_OPTIONS` gives every forked worker.
-- Any other node tool runs under its cap. A side of the lint family runs as many ESLint chunks at once as heavy slots are free and the free lanes allow, at most
-  its chunks ([ESLint](#eslint)); the programs of the types step likewise, read when the step starts (the CLI hands the caps over as `STARCI_ESLINT_HEAP_MB`
-  and `STARCI_TSC_HEAP_MB`, and the room as the free slots times the eslint cap). Each chunk and program takes its own slot.
-- A command past the slots waits, first come, first served, and starts when one frees. A command that runs out of memory names the heap cap it hit and the
-  RAM free at its admission. `--explain` prints the plan and the test run's sizing.
+The governor estimates each command's memory from its workload and reserves enough slot units for it.
+The host sets the unit size and memory reserves in `.config/resources.yaml`. The [host settings](../harness/host.md#host-settings)
+and the [CLI governor](../../cli/README.md#heavy-command-governor) describe the limits and admission rules.
+
+- The `testRun` formula budgets memory for the Jest parent and each worker. The `heavy.testWorkers` setting in
+  `.config/liveness.yaml` bounds worker parallelism. A preload in `NODE_OPTIONS` applies the heap limit to each fork.
+- The `caps` in `.config/formula/heavy.yaml` bound Node tools. The CLI passes `STARCI_ESLINT_HEAP_MB` and
+  `STARCI_TSC_HEAP_MB` to the check. Available capacity limits parallel lint chunks and typecheck programs.
+- A command waits until the governor admits its workload. A command that runs out of memory reports the heap cap
+  and free RAM at admission. `--explain` prints the plan and test sizing.
 
 The per-spec coverage records are held as their lines and parsed one at a time (a lazy record, `cache/jsonl.mts`), and their union folds through the
 preset's merge one record at a time, so the parent holds about three times the records' MB, not the seven times their parsed tree took.

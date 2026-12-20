@@ -49,7 +49,7 @@ from the app (its new goal or ruling is a `goal-change` applied as the owner's).
    contract is the brief on the label's op (default `code`) plus each `--check` preset (its arguments from the `--input` of the
    same name; a `code` job needs a behavioural one, such as `--check tests-pass --input command=<argv>`, and a refused
    `CONTRACT_UNFIT` names the flags that fit it), and a seat launched into your Run and routed by the label's
-   worker tier. Past the project's worker cap (`projectMaxWorkers` of ops/routing.yaml, your workers and your Kernels' Ops
+   worker tier. Past the project's worker cap (`projectMaxWorkers` of .config/routing.yaml, your workers and your Kernels' Ops
    together) it waits queued and `next` starts it once a seat is released. `starci supervisor workers` lists them. Your
    accept or reject removes the worker's worktree (its branch stays for Debug to land), and the tick removes every other
    worktree whose owner ended (`{runtimeRoot}/contexts/authority/README.md` "Worktrees"); never remove or keep one by hand.
@@ -60,7 +60,7 @@ from the app (its new goal or ruling is a `goal-change` applied as the owner's).
    Debug set is theirs: `workflow resume` refuses you `WORKFLOW_HELD`, and a parked project waits for `project unpark`), decides for you every
    `owner` escalation that carries a default you may rule (a `product` choice inside the goal: its Kernel gets an
    `escalation-answer` whose ruling is that default, recorded with its reasoning as `escalation-defaulted`), hands you each
-   decision a Kernel left undecided past `decisionStallMinutes` of ops/liveness.yaml as a `kernel-undecided` (never a ticket),
+   decision a Kernel left undecided past `decisionStallMinutes` of .config/liveness.yaml as a `kernel-undecided` (never a ticket),
    and returns the oldest `escalation`, `handoff`, `shared-need` or `kernel-undecided` you rule with the workflow's digest,
    then, once each, a `worker` that reported, failed or
    was lost (its result and seat; its seat is closed already), then the oldest `owner-request` (step 2), then, once

@@ -93,9 +93,9 @@ preserves and resets its paths, and a textual conflict returns the task `conflic
 verify settles a task, and the task's worktree is removed once it settled.
 
 A workflow is a graph of such tasks, written by the Kernel (an agent) as a workflow file. The harness validates and
-records it, never invents a task, and dispatches each task once its dependencies are done: under the `orca` runner to
-worker seats launched through Orca, routed to an agent and model by [ops/routing.yaml](ops/routing.yaml); under the
-`inline` runner to the chat agent, one task at a time. A running workflow is changed by an amend, which keeps the done
+records it, then dispatches each task once its dependencies are done. Orca launches worker seats using the
+[routing defaults](.config.example/routing.yaml) and local `.config/routing.yaml` overrides to choose an agent and model.
+The `inline` runner gives the chat agent one task at a time. A running workflow is changed by an amend, which keeps the done
 work and redoes only what the change reaches. Everything is recorded in SQLite ledgers outside the product
 repositories, so a run survives a closed chat or a dead agent. [contexts/harness/roles.md](contexts/harness/roles.md) names the roles and
 [axes.md](contexts/harness/axes.md) the runner (orca or inline); [cli/README.md](cli/README.md) says how the CLI implements the rest.
@@ -105,7 +105,8 @@ repositories, so a run survives a closed chat or a dead agent. [contexts/harness
 | folder | holds |
 |---|---|
 | [cli/](cli/README.md) | the `starci` command (npm `starci-harness`), one TypeScript source: core verbs, the harness verbs and the app verbs |
-| [ops/](ops/) | the work as data: the worker brief, the worker labels, the lanes and repair routes, the check presets, routing and budgets, liveness, the uat image |
+| [ops/](ops/) | the work as data: the worker brief, the worker labels, the lanes and repair routes, the check presets and the uat image |
+| [.config.example/](.config.example/) | defaults for routing, budgets, liveness, lane slots and resource allocation. Each installation can override these in its private `.config/` folder |
 | [policy/](policy/README.md) | the gates: tiers and profiles, canon packages, banned loosening markers, the secret scan |
 | [contexts/](contexts/README.md) | how StarCi app code and UI are written: app shape, stack, code patterns, grammars, UI rules, vendor parity |
 | [packages/](packages/README.md) | the packages apps install from npm: the canon (ESLint fe and be, stylelint, tsconfig, prettier, jest), the Grammar and its lint families, `hfs`, the shared libraries (heroicons, event-stream, test-world) and the AI pool router |

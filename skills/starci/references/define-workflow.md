@@ -38,8 +38,8 @@ Split the goal into tasks, one outcome each. Per task decide:
   `result-json`, `probe`, `ci-green` or a command) for every label that requires it. What a task, the
   merged batch and CI each run is [contexts/authority/](../../../contexts/authority/README.md); never ask a task for a suite.
 - `dependsOn`: only real order. Overlapping `allowPaths` without an order are allowed: both run at once in their own worktrees, the second to land rebases onto the first, and a textual conflict comes back as a `conflict` decision.
-- `difficulty`, and `risk` when the work carries one of the risks `qualification.riskTags` of
-  [ops/routing.yaml](../../../ops/routing.yaml) names: a risk-tagged task refuses a member still on probation for its
+- `difficulty`, plus `risk` for any risk in `qualification.riskTags`. Read the [routing defaults](../../../.config.example/routing.yaml)
+  and the overrides in `.config/routing.yaml`. A risk-tagged task refuses a member still on probation for its
   label. Nothing in a workflow file names an agent or a model; the router alone picks.
 
 For a contract you want as its own file, write it and judge it:
@@ -62,7 +62,7 @@ schema: starci/workflow
 id: <lower-case-key>
 goal: <the owner's goal, enriched by the scan>
 runner: orca            # or inline
-maxParallel: 4          # orca only, optional: fewer than workflowParallel of ops/routing.yaml (the default), never more
+maxParallel: 4          # orca only, optional: fewer than workflowParallel of .config/routing.yaml (the default), never more
 tasks:
   - id: <key>
     label: <label>
