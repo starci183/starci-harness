@@ -1142,6 +1142,8 @@ export function stackWorkflowVariables({ images = [], passEnv = [], imageEnviron
   const image = imageWorkflowVariables(stack, project, apps, nodeMajor, releaseEnvironment(environments));
   return {
     imageEnvironment: unitSlug(releaseEnvironment(environments)),
+    ciSetupHelm: SETUP_HELM,
+    ciHelmVersion: HELM_VERSION,
     ...image,
     ...releaseTextVariables(autoDeployed(deploying), charts.length > 0),
     ...ciDeployVariables(stack, image.imagesCollected === 'true'),
