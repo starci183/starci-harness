@@ -8,6 +8,7 @@ import { vendorStatusFor } from "../../overlayScope.js"
 import { Skeleton } from "../Skeleton/index.js"
 import { BarSegment } from "../../barTrack.js"
 import type { NoChildren } from "../../tier.js"
+import { useInBento } from "../../bentoContext.js"
 
 /**
  * How many equal parts a segmented meter draws: a discrete count such as "2 of 3 capabilities".
@@ -108,6 +109,7 @@ const MeterInner = ({
     labelTone = "default",
 }: MeterProps) => {
     const ownsBusy = useRegionOwnsBusy()
+    const inBento = useInBento()
     if (isLoading) {
         return (
             <div
@@ -141,6 +143,7 @@ const MeterInner = ({
             data-component="Meter"
             data-grammar-tone={tone}
             data-grammar-label-tone={labelTone}
+            data-grammar-in-bento={inBento ? "" : undefined}
             data-size={size}
             data-contract="A11Y-3 ACCENT-4"
             value={reading}

@@ -59,6 +59,35 @@
     .starci-core-checklist-description {
         min-width: 0;
     }
+
+    /* @grammar-owner: CheckList */
+    /* In a bento tile (BentoContext), a list of more than three rows slides through them as a track; the static base shows every row. */
+    @keyframes starci-core-checklist-track {
+        0%,
+        15% {
+            translate: 0 0;
+        }
+
+        50%,
+        65% {
+            translate: 0 calc(var(--grammar-bento-track-view) - 100%);
+        }
+
+        100% {
+            translate: 0 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .starci-core-checklist-view[data-grammar-in-bento] {
+            overflow: hidden;
+            max-block-size: var(--grammar-bento-track-view);
+        }
+
+        .starci-core-checklist[data-grammar-in-bento] {
+            animation: starci-core-checklist-track var(--grammar-loop-bento-track) var(--grammar-motion-ease-in-out) infinite;
+        }
+    }
 }
 @layer starci-grammar-lock {
     .starci-core-checklist-mark {

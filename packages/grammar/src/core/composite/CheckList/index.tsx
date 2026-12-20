@@ -6,6 +6,7 @@ import { HeroCheck, HeroMinus } from "../../leaf/Icon/heroicons.js"
 import { Skeleton, SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { useRegionOwnsBusy, withRegionLoading } from "../../regionScope.js"
 import { useSurfaceHost } from "../../surfaceContext.js"
+import { useInBento } from "../../bentoContext.js"
 import type { NoChildren } from "../../tier.js"
 
 /** Meaning or brand tone for a checklist's check-mark discs. */
@@ -47,20 +48,26 @@ export type CheckListProps = NoChildren & {
     readonly isLoading?: boolean
 }
 
+/** How many rows a bento tile shows at once: a longer list slides through them as a track. */
+const BENTO_VISIBLE_ROWS = 3
+
 const LOADING_PLACEHOLDER_IDS = ["loading-1", "loading-2", "loading-3"] as const
 
 /**
  * COMPOSITE - `CheckList`: a semantic `<ul>`/`<li>` check-bullet list with a required round mark disc per item.
  * Uses Heroicons outline `HeroCheck` (for `included`) and `HeroMinus` (for `excluded`) through `Icon` — never Unicode glyphs.
- * Reads `SurfaceHostContext` (`useSurfaceHost`): tightens its item gap automatically when seated inside a `SurfaceCard`.
+ * Reads `SurfaceHostContext` (`useSurfaceHost`): tightens its item gap automatically when seated inside a `SurfaceCard`. Reads `BentoContext`:
+ * inside a `BentoCell` a list of more than three rows shows three at a time and slides through the rest as a track (motion allowed only; the
+ * static base shows every row).
  * Contract: A11Y-2 (decorative mark disc), TRUTH-1 (tone paints the disc via `--<tone>-soft` / `--<tone>-soft-foreground`).
  */
 const CheckListInner = ({ label, items, tone = "accent", isLoading = false }: CheckListProps) => {
     const ownsBusy = useRegionOwnsBusy()
     const surfaceHost = useSurfaceHost()
+    const slides = useInBento() && !isLoading && items.length > BENTO_VISIBLE_ROWS
     if (!isLoading && items.length === 0) return null
 
-    return (
+    const list = (
         <ul
             className="starci-core-checklist"
             aria-label={label}
@@ -68,6 +75,7 @@ const CheckListInner = ({ label, items, tone = "accent", isLoading = false }: Ch
             data-tier="composite"
             data-contract="A11Y-2 TRUTH-1"
             data-grammar-in-surface={surfaceHost === "card" ? "" : undefined}
+            data-grammar-in-bento={slides ? "" : undefined}
             {...(isLoading ? { "data-loading": "true", ...(ownsBusy ? {} : { "aria-busy": true }) } : {})}
         >
             {isLoading && items.length === 0
@@ -113,6 +121,7 @@ const CheckListInner = ({ label, items, tone = "accent", isLoading = false }: Ch
                   })}
         </ul>
     )
+    return slides ? <div className="starci-core-checklist-view" data-grammar-in-bento="">{list}</div> : list
 }
 
 export const CheckList = withRegionLoading(CheckListInner)

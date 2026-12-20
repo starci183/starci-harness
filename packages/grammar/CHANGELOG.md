@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.112 - 2026-12-20
+
+- Added reel choreography to `core/ext/demo` (A21): `DemoStageTiles` (a frame-driven field of tool tiles at stage positions that enter in turn, bob, tangle with running dashed paths, then `fuse` into the centre in an accent flash or `scatter` outward; one `role="img"` picture, still and complete under reduced motion) and `DemoStageCarry` (a `BoardCardGhost` carried between two stage rectangles under the pointer, lifted by `lift`, below the pointer layer; the Board hides the live card by `carriedId`). Every `BentoCell` now publishes `BentoContext`, and a tile's moving parts own their motion: a `CheckList` of more than three rows slides through them in the bento track view, a `Meter` fill rises to its reading (motion allowed only). New tokens `--grammar-loop-bento-track`, `--grammar-bento-track-view`; DNA laws `DNA-COMMON-DEMO-STAGE-TILES-PICTURE`, `-TILE-SURFACE`, `-TILES-REDUCED-STILL`, `-CARRY-UNDER-POINTER`, `-CARRY-DECORATIVE`, `DNA-COMMON-BENTO-CHECKLIST-TRACK`, `DNA-COMMON-BENTO-MOTION-REDUCED-STATIC`.
+
 ## 0.64.111 - 2026-12-19
 
 - Fixed the published build: `core/leaf/Link` carried a second `"use client"` after its imports (a stray line in the source, emitted as is by `tsc`), which Next.js Turbopack rejects, so a consumer's web build failed on 0.64.109 and 0.64.110. Removed it. New `check:directives` (source, in `npm test` before the build) and `check:directives:dist` (the built `dist`, after the build) fail on any `"use client"`/`"use server"` that is not the first statement of its module or is repeated.

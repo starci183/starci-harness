@@ -1,6 +1,7 @@
 /**
  * `@starci/grammar/core/ext/demo`: optional product demonstration choreography extension of the core grammar
- * (`DemoStage`, `DemoStageScene`, `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`).
+ * (`DemoStage`, `DemoStageScene`, `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`,
+ * `DemoStageTiles`, `DemoStageCarry`).
  * The ext imports core's icons and types; core and Common never import it. Import `@starci/grammar/core/ext/demo.css`
  * after the Grammar's styles.
  */
@@ -109,6 +110,56 @@ export type DemoStageToastProps = NoChildren & {
     readonly x?: number
     /** Meaning tone of the toast (`neutral`, `success`, `info`). Default `neutral`. */
     readonly tone?: DemoStageToastTone
+}
+
+/** One tile of a `DemoStageTiles` field: where it rests on the stage, how it leans, and what it shows. */
+export type DemoStageTile = {
+    readonly id: string
+    /** Left edge of the resting tile in stage coordinates. */
+    readonly x: number
+    /** Top edge of the resting tile in stage coordinates. */
+    readonly y: number
+    /** Resting lean in degrees (a small tilt, e.g. -3 to 3). Default 0. */
+    readonly turn?: number
+    /** The tile's picture (a tool's logo), drawn decoratively beside its name. */
+    readonly image?: { readonly src: string; readonly alt: string }
+    readonly name: string
+    /** One quiet line under the name (what became of the tool). */
+    readonly note?: string
+}
+
+/** How the field resolves: the tiles are drawn into the centre and fuse in an accent flash, or they fly apart outward. */
+export type DemoStageTilesOutcome = "fuse" | "scatter"
+
+export type DemoStageTilesProps = NoChildren & {
+    /** Names the picture the field draws (e.g. "Six tools, each with its own login"). */
+    readonly label: string
+    readonly tiles: ReadonlyArray<DemoStageTile>
+    /** The frame of the reel since the field began (a Remotion frame or a timer tick); every movement is derived from it. */
+    readonly frame: number
+    /** Logical width of the stage coordinate space. */
+    readonly stageWidth: number
+    /** Logical height of the stage coordinate space. */
+    readonly stageHeight: number
+    /** Dashed connector paths that tangle the tiles, as SVG path data in stage coordinates; their dash runs with the frame. */
+    readonly tangle?: ReadonlyArray<string>
+    /** How the field resolves once `resolveAt` is reached. */
+    readonly outcome: DemoStageTilesOutcome
+    /** The frame at which the resolution begins; omitted, the tiles keep bobbing in place. */
+    readonly resolveAt?: number
+}
+
+export type DemoStageCarryProps = NoChildren & {
+    /** The card being carried, drawn as a picture (a `BoardCardGhost` of the row the Board marks `carriedId`). */
+    readonly card: ReactNode
+    /** The card's rectangle where it was picked up, in stage coordinates. */
+    readonly from: DemoStageRect
+    /** The card's rectangle where it is put down, in stage coordinates. */
+    readonly to: DemoStageRect
+    /** Normalized travel from `from` to `to` (0 to 1); eased by the stage. */
+    readonly progress: number
+    /** Normalized lift of the card off the board (0 to 1); `<= 0` renders nothing, the card is back in its column. */
+    readonly lift: number
 }
 
 type StageVars = CSSProperties & Readonly<Record<`--grammar-demo-stage-${string}`, string>>
@@ -325,6 +376,128 @@ export const DemoStageToast = ({ message, progress, x, tone = "neutral" }: DemoS
         >
             {tone === "success" ? <HeroCheckCircle className="starci-core-demo-stage-toast-icon" aria-hidden="true" /> : null}
             <span className="starci-core-demo-stage-toast-text">{message}</span>
+        </div>
+    )
+}
+
+/** The choreography of `DemoStageTiles`, in frames of the caller's clock: each tile enters `TILE_ENTER_STEP` after the one before it and takes `TILE_ENTER_SPAN`; a bob turns once every `TILE_BOB_PERIOD`; a resolution takes `TILE_RESOLVE_SPAN`, the fuse flash `TILE_FLASH_SPAN` from `TILE_FLASH_AT`. */
+const TILE_ENTER_STEP = 5
+const TILE_ENTER_SPAN = 14
+const TILE_BOB_PERIOD = 14
+const TILE_BOB_PHASE = 11
+const TILE_RESOLVE_SPAN = 26
+const TILE_FADE_AT = 16
+const TILE_FLASH_AT = 14
+const TILE_FLASH_SPAN = 20
+const TANGLE_IN_SPAN = 24
+const TANGLE_OUT_LEAD = 6
+
+/** Where the pointer holds a carried card, as a share of its width and height. */
+const CARRY_HOLD = { x: 0.55, y: 0.45 } as const
+
+/** Where `frame` stands between `from` and `to`, clamped to 0..1. */
+const between = (frame: number, from: number, to: number): number => (to <= from ? (frame >= to ? 1 : 0) : clamp01((frame - from) / (to - from)))
+
+/** Smooth in and out. */
+const ease = (t: number): number => t * t * (3 - 2 * t)
+
+/**
+ * A frame-driven field of tiles on a `DemoStage` (a soup of tools): the tiles enter one after another, lean and bob where they rest, may be tangled by dashed
+ * paths whose dash runs with the frame, then resolve by the `outcome` fact: `fuse` draws them into the centre, spins and shrinks them into an accent flash;
+ * `scatter` flings them outward, spinning. Every number comes from `frame`; lengths and turns are the stage's tokens. Under reduced motion the tiles rest,
+ * fully drawn, with no movement and no resolution. The field is one picture (`role="img"` named by `label`).
+ */
+export const DemoStageTiles = ({ label, tiles, frame, stageWidth, stageHeight, tangle, outcome, resolveAt }: DemoStageTilesProps) => {
+    const safeW = positive(stageWidth, 1200)
+    const safeH = positive(stageHeight, 750)
+    const f = Number.isFinite(frame) ? frame : 0
+    const resolve = resolveAt === undefined ? 0 : between(f, resolveAt, resolveAt + TILE_RESOLVE_SPAN)
+    const pull = ease(resolve)
+    const flash = outcome === "fuse" && resolveAt !== undefined ? between(f, resolveAt + TILE_FLASH_AT, resolveAt + TILE_FLASH_AT + TILE_FLASH_SPAN) : 0
+    const tangleShown = between(f, 0, TANGLE_IN_SPAN) * (resolveAt === undefined ? 1 : 1 - between(f, resolveAt - TANGLE_OUT_LEAD, resolveAt))
+    const fieldVars: StageVars = {
+        "--grammar-demo-stage-dash-run": String(-f),
+        "--grammar-demo-stage-progress": String(tangleShown),
+        "--grammar-demo-stage-flash": String(flash),
+    }
+    return (
+        <div
+            data-tier="frame"
+            data-component="DemoStageTiles"
+            data-contract="MOTION-1 MOTION-2 MOTION-3"
+            className="starci-core-demo-stage-tiles"
+            data-grammar-demo-stage-outcome={outcome}
+            data-grammar-demo-stage-resolving={resolve > 0 ? "true" : undefined}
+            role="img"
+            aria-label={label}
+            style={fieldVars}
+        >
+            {tangle !== undefined && tangle.length > 0 ? (
+                <svg className="starci-core-demo-stage-tangle" viewBox={`0 0 ${String(safeW)} ${String(safeH)}`} aria-hidden="true" focusable="false">
+                    {tangle.map((path) => <path key={path} className="starci-core-demo-stage-tangle-line" d={path} />)}
+                </svg>
+            ) : null}
+            {tiles.map((tile, index) => {
+                const enter = between(f, index * TILE_ENTER_STEP, index * TILE_ENTER_STEP + TILE_ENTER_SPAN)
+                const bob = Math.sin((f + index * TILE_BOB_PHASE) / TILE_BOB_PERIOD) * (1 - pull)
+                const dx = tile.x - safeW / 2
+                const dy = tile.y - safeH / 2
+                const length = Math.max(1, Math.hypot(dx, dy))
+                const fade = outcome === "fuse" && resolveAt !== undefined ? 1 - between(f, resolveAt + TILE_FADE_AT, resolveAt + TILE_RESOLVE_SPAN) : 1 - resolve
+                const vars: StageVars = {
+                    "--grammar-demo-stage-x": `${String(tile.x)}px`,
+                    "--grammar-demo-stage-y": `${String(tile.y)}px`,
+                    "--grammar-demo-stage-turn": String(Number.isFinite(tile.turn) ? tile.turn : 0),
+                    "--grammar-demo-stage-enter": String(enter),
+                    "--grammar-demo-stage-bob": String(bob),
+                    "--grammar-demo-stage-pull": String(outcome === "fuse" ? pull : 0),
+                    "--grammar-demo-stage-fling": String(outcome === "scatter" ? resolve * resolve : 0),
+                    "--grammar-demo-stage-dir-x": String(dx / length),
+                    "--grammar-demo-stage-dir-y": String(dy / length),
+                    "--grammar-demo-stage-side": index % 2 === 0 ? "-1" : "1",
+                    "--grammar-demo-stage-presence": String(enter * fade),
+                }
+                return (
+                    <div key={tile.id} className="starci-core-demo-stage-tile" data-grammar-demo-stage-tile={tile.id} aria-hidden="true" style={vars}>
+                        {tile.image === undefined ? null : <img className="starci-core-demo-stage-tile-image" src={tile.image.src} alt="" />}
+                        <span className="starci-core-demo-stage-tile-copy">
+                            <span className="starci-core-demo-stage-tile-name">{tile.name}</span>
+                            {tile.note === undefined || tile.note === "" ? null : <span className="starci-core-demo-stage-tile-note">{tile.note}</span>}
+                        </span>
+                    </div>
+                )
+            })}
+            {flash > 0 && flash < 1 ? <span className="starci-core-demo-stage-flash" aria-hidden="true" /> : null}
+        </div>
+    )
+}
+
+/**
+ * A card carried across a `DemoStage` by the pointer (a Board card moved to its next column in a reel): the card picture rides from its `from` rectangle to
+ * its `to` rectangle as `progress` runs, lifted off the board by `lift` (it rises, leans, grows a little and casts a deeper shadow, all by the stage's tokens),
+ * with the stage's pointer holding it. The card in the column stays the Board's: the Board hides it while its row is `carriedId`. Decorative: `aria-hidden`.
+ */
+export const DemoStageCarry = ({ card, from, to, progress, lift }: DemoStageCarryProps) => {
+    const k = clamp01(lift)
+    if (k <= 0) return null
+    const t = ease(clamp01(progress))
+    const at = {
+        x: from.x + (to.x - from.x) * t,
+        y: from.y + (to.y - from.y) * t,
+        width: Math.max(0, from.width + (to.width - from.width) * t),
+        height: Math.max(0, from.height + (to.height - from.height) * t),
+    }
+    const vars: StageVars = {
+        "--grammar-demo-stage-x": `${String(at.x)}px`,
+        "--grammar-demo-stage-y": `${String(at.y)}px`,
+        "--grammar-demo-stage-target-width": `${String(at.width)}px`,
+        "--grammar-demo-stage-target-height": `${String(at.height)}px`,
+        "--grammar-demo-stage-lift": String(k),
+    }
+    return (
+        <div data-tier="frame" data-component="DemoStageCarry" data-contract="MOTION-2 MOTION-3" className="starci-core-demo-stage-carry" aria-hidden="true" inert style={vars}>
+            <div className="starci-core-demo-stage-carry-card">{card}</div>
+            <DemoStagePointer target={{ x: at.x + at.width * CARRY_HOLD.x, y: at.y + at.height * CARRY_HOLD.y }} progress={1} isPressed />
         </div>
     )
 }

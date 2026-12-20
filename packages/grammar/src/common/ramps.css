@@ -261,6 +261,9 @@
         /* The seconds a Marquee takes for one full run of its content; the shorter cycle is for a phone. */
         --grammar-loop-marquee: 40s;
         --grammar-loop-marquee-compact: 28s;
+        /* A bento tile's moving parts (0.64.112): a CheckList of more than three rows shows this much of itself and slides through the rest once per loop; a Meter rises to its reading in the reveal time. */
+        --grammar-loop-bento-track: 9s;
+        --grammar-bento-track-view: 6.5rem;
         /* How wide the edge of a Marquee fades into the page. */
         --grammar-marquee-fade: 4rem;
         /* StickyStory: how far from the top the stage pins, and the height of the stage and of each step beside it. */
