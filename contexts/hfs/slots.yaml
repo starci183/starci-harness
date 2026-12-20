@@ -4,7 +4,7 @@
 # factories, the architecture machine and templates read this file; none hardcodes a path. Field meanings and the
 # ruleParams keys are explained in hfs/README.md; the reason for a slot's shape is its pattern topic.
 schema: starci/hfs-slots
-version: 3.46.0
+version: 3.47.0
 presenceValues:
   - required
   - optional
@@ -2863,6 +2863,7 @@ slots:
       - event-bus
       - inbox
       - jobs
+      - http-security
     presence: optional
     tracked: tracked
     tier: inherit
