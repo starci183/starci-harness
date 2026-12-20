@@ -9,12 +9,15 @@ import {
   StepPort,
   StepWire,
   WireLegend,
+  stepCardFrame,
+  stepCardHeight,
   type GraphCamera,
   type GraphHeight,
   type PlacedGraphEdge,
   type PlacedGraphNode,
 } from '../core/ext/graph/index.js';
 import '../core/ext/graph/styles.css';
+import { TablerPencil, TablerTrash } from '../core/leaf/Icon/tabler.js';
 
 /**
  * `PlacedGraph` (A19-19):
@@ -158,5 +161,82 @@ export const PaneFill: Story = {
     if (paneGraph !== null) {
       expect(Number.parseFloat(getComputedStyle(paneGraph).blockSize)).toBeGreaterThanOrEqual(360);
     }
+  },
+};
+
+/** The frame of each node from `stepCardFrame(status, flash, facts)` (A21): the selected step, a dimmed step, a placeholder step and one with actions. */
+const factNode = (
+  id: string,
+  y: number,
+  facts: { readonly isSelected?: boolean; readonly isDimmed?: boolean; readonly isPlaceholder?: boolean },
+  card: { readonly title: string; readonly subtitle: string; readonly withActions?: boolean },
+): PlacedGraphNode => {
+  const text = {
+    title: card.title,
+    subtitle: card.subtitle,
+    ...(card.withActions === true ? { actions: STEP_ACTIONS } : {}),
+  };
+  const height = stepCardHeight(0, text);
+  return {
+    id,
+    kind: 'step',
+    position: { x: 140, y },
+    width: STEP_CARD.width,
+    height,
+    render: () => (
+      <div {...stepCardFrame(undefined, false, facts)} style={{ display: 'flex', boxSizing: 'border-box', inlineSize: STEP_CARD.width, blockSize: height, borderRadius: 12, background: 'var(--surface)' }}>
+        <StepPort port={{ id: 'in', side: 'NORTH' }} />
+        <StepCard kind="action" kindLabel="Hành động" {...text} />
+        <StepPort port={{ id: 'out', side: 'SOUTH' }} />
+      </div>
+    ),
+  };
+};
+
+const STEP_ACTIONS = [
+  { id: 'edit', label: 'Sửa bước', source: TablerPencil, onPress: () => undefined },
+  { id: 'remove', label: 'Xoá bước', source: TablerTrash, onPress: () => undefined },
+] as const;
+
+const FACT_NODES: readonly PlacedGraphNode[] = [
+  factNode('receive', 70, { isSelected: true }, { title: 'Nhận đơn hàng', subtitle: 'Webhook · Shop API' }),
+  factNode('check', 210, { isDimmed: true }, { title: 'Kiểm tra tồn kho', subtitle: 'Kho Quận 7' }),
+  factNode('pick', 350, { isPlaceholder: true }, { title: 'Chọn bước tiếp theo', subtitle: 'Chưa thiết lập' }),
+  factNode('notify', 510, {}, { title: 'Gửi tin xác nhận cho khách', subtitle: 'Zalo OA · khách', withActions: true }),
+];
+
+const FACT_EDGES: readonly PlacedGraphEdge[] = [
+  { id: 'receive-check', source: 'receive', target: 'check', sourcePort: 'out', targetPort: 'in', render: () => <StepWire points={[{ x: 140, y: 118 }, { x: 140, y: 162 }]} run="taken" /> },
+  { id: 'check-pick', source: 'check', target: 'pick', sourcePort: 'out', targetPort: 'in', render: () => <StepWire points={[{ x: 140, y: 258 }, { x: 140, y: 302 }]} /> },
+];
+
+/** Look at: the selected step has the accent line and ring; the dimmed one fades; the placeholder is dashed; the last carries two ghost action buttons before its footer edge. The reader list (visually hidden) names every step, keyed, the selected one current. */
+export const StepFactsAndReader: Story = {
+  render: () => (
+    <PlacedGraph
+      label="Luồng xử lý đơn hàng"
+      nodes={FACT_NODES}
+      edges={FACT_EDGES}
+      height="stage"
+      reader={{
+        nodesLabel: 'Các bước',
+        nodes: [
+          { id: 'receive', text: 'Nhận đơn hàng, đang chọn', isCurrent: true },
+          { id: 'check', text: 'Kiểm tra tồn kho' },
+          { id: 'pick', text: 'Chọn bước tiếp theo, chưa thiết lập' },
+          { id: 'notify', text: 'Gửi tin xác nhận cho khách' },
+        ],
+        edgesLabel: 'Các đường nối',
+        edges: [
+          { id: 'receive-check', text: 'Nhận đơn hàng tới Kiểm tra tồn kho' },
+          { id: 'check-pick', text: 'Kiểm tra tồn kho tới Chọn bước tiếp theo' },
+        ],
+      }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const items = canvasElement.querySelectorAll('[data-component="PlacedGraphReader"] ol > li');
+    expect(items.length).toBe(4);
+    expect(canvasElement.querySelectorAll('[data-component="PlacedGraphReader"] [aria-current="step"]').length).toBe(1);
   },
 };

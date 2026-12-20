@@ -19,7 +19,9 @@ export {
     stepCardHeight,
     stepCardLines,
     stepCardPorts,
+    type StepCardAction,
     type StepCardActivity,
+    type StepCardFrameFacts,
     type StepCardKind,
     type StepCardLines,
     type StepCardMode,
@@ -44,6 +46,8 @@ export {
     type PlacedGraphNode,
     type PlacedGraphNodeRenderContext,
     type PlacedGraphProps,
+    type PlacedGraphReader,
+    type PlacedGraphReaderLine,
 } from "./placed/PlacedGraph.js"
 export { CornerUpLeft, TRIGGER_KIND_ICONS, type TriggerKind } from "./steps/glyphs.js"
 export { ROUND_STRIP_MAX, RoundStrip, roundStripItems, type LoopRound, type RoundStripProps, type RoundStripWords } from "./steps/RoundStrip.js"

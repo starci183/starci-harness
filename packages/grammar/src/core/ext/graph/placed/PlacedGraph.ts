@@ -48,6 +48,25 @@ export interface PlacedGraphEdge {
     readonly renderLabel?: (context: PlacedGraphEdgeRenderContext) => ReactNode
 }
 
+/** One line of a placed graph's reader list: a step or a road in words, keyed by its node or edge id. */
+export interface PlacedGraphReaderLine {
+    readonly id: string
+    readonly text: string
+    /** The step the run (or the story) is at: its line carries `aria-current="step"`. At most one node line is current. */
+    readonly isCurrent?: boolean
+}
+
+/**
+ * The graph in words for a screen reader (A21, item 4): a visually hidden ordered list of the steps (`nodesLabel`), one keyed item per node, the
+ * current one marked `aria-current="step"`, then a list of the roads (`edgesLabel`) when there are any. The words are the app's.
+ */
+export interface PlacedGraphReader {
+    readonly nodesLabel: string
+    readonly nodes: readonly PlacedGraphReaderLine[]
+    readonly edgesLabel: string
+    readonly edges: readonly Omit<PlacedGraphReaderLine, "isCurrent">[]
+}
+
 /**
  * A graph whose nodes and roads are already laid out by the caller (`PlacedGraph`, A19-19):
  * owns the ext's frame, height facts (`frame | content | pane | stage | inline | panel`), dot grid, zoom, overview map,
@@ -69,6 +88,8 @@ export interface PlacedGraphProps
     readonly onNavigate?: (href: string) => void
     /** Drawn inside the frame under the canvas (e.g. `WireLegend`). */
     readonly footer?: ReactNode
+    /** The graph in words for a screen reader: keyed lists of the steps (the current one `aria-current="step"`) and the roads, visually hidden. */
+    readonly reader?: PlacedGraphReader
 }
 
 type PlacedNodeData = {
@@ -131,6 +152,25 @@ const PlacedEdgeView = ({ id, source, target, data }: EdgeProps<Edge<PlacedEdgeD
         null,
         data.render(ctx),
         data.renderLabel === undefined ? null : h(EdgeLabelRenderer, null, data.renderLabel(ctx)),
+    )
+}
+
+/** The reader list: clipped off screen by Common's visually hidden box, read in order (steps, then roads). */
+const ReaderList = ({ reader }: { readonly reader: PlacedGraphReader }): ReactElement | null => {
+    if (reader.nodes.length === 0 && reader.edges.length === 0) return null
+    return h(
+        "div",
+        { className: "starci-core-visually-hidden starci-placed-graph-reader", "data-component": "PlacedGraphReader" },
+        reader.nodes.length === 0
+            ? null
+            : h(
+                  "ol",
+                  { "aria-label": reader.nodesLabel, "data-reader": "nodes" },
+                  reader.nodes.map((line) => h("li", { key: line.id, "data-id": line.id, ...(line.isCurrent === true ? { "aria-current": "step" as const } : {}) }, line.text)),
+              ),
+        reader.edges.length === 0
+            ? null
+            : h("ul", { "aria-label": reader.edgesLabel, "data-reader": "edges" }, reader.edges.map((line) => h("li", { key: line.id, "data-id": line.id }, line.text))),
     )
 }
 
@@ -229,7 +269,7 @@ export const PlacedGraph = (props: PlacedGraphProps): ReactElement => {
         ...(props.selectedId === undefined ? {} : { selectedId: props.selectedId }),
         ...(props.onSelect === undefined ? {} : { onSelect: props.onSelect }),
         ...(props.onNodePress === undefined ? {} : { onNodePress: props.onNodePress }),
-        footer: h(Fragment, null, cameraBridge, followBridge, props.footer ?? null),
+        footer: h(Fragment, null, cameraBridge, followBridge, props.reader === undefined ? null : h(ReaderList, { reader: props.reader }), props.footer ?? null),
     })
 
     if (onNavigate === undefined) return canvas
