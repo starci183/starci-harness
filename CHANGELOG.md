@@ -7,6 +7,10 @@ Earlier history is in git.
 - First stable release of the CLI on npm's `latest` dist-tag.
 - Automated dependency updates increment the patch version on the stable release line.
 
+## 1.1.0-alpha.283 - 2026-12-20
+
+- Changed: the CLI requires @starci/hfs@6.18.48, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 ## 1.1.0-alpha.282 - 2026-12-20
 
 - Changed: the CLI requires @starci/hfs@6.18.47, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
