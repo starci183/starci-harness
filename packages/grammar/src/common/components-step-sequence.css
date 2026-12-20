@@ -115,6 +115,34 @@
         min-width: 0;
     }
 
+    /* A hole between two stages of a chain: its own item of the list, a warning mark and its words. */
+    .starci-core-step-sequence-gap {
+        box-sizing: border-box;
+        display: flex;
+        min-width: 0;
+        align-items: flex-start;
+        gap: var(--grammar-inline-gap);
+        padding: var(--grammar-inset);
+    }
+
+    .starci-core-step-sequence-gap-mark {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        block-size: var(--grammar-leading-md);
+    }
+
+    .starci-core-step-sequence-gap-text {
+        min-width: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .starci-core-step-sequence-item[data-grammar-step-current] {
+            transition: opacity var(--grammar-motion-duration-base) var(--grammar-motion-ease-out),
+                border-color var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
+        }
+    }
+
     .starci-core-step-sequence-footer {
         margin: 0;
         padding: var(--grammar-row-gap) var(--grammar-inset);
@@ -136,8 +164,22 @@
         border-radius: var(--grammar-radius-surface) !important;
         background: var(--surface) !important;
     }
-    .starci-core-step-sequence-item[data-grammar-step-focal="true"] {
+    .starci-core-step-sequence-item:is([data-grammar-step-focal="true"], [data-grammar-step-current="true"]) {
         border-color: var(--accent) !important;
+    }
+    /* A narrated sequence (currentStepId): the step the reader is on stays lit, every other step fades. */
+    .starci-core-step-sequence-item[data-grammar-step-current="false"] {
+        opacity: var(--grammar-opacity-faded) !important;
+    }
+    .starci-core-step-sequence-gap {
+        border: 1px dashed var(--warning) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--warning-soft) !important;
+        color: var(--warning-soft-foreground) !important;
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-md) !important;
+        overflow-wrap: anywhere !important;
     }
     .starci-core-step-sequence-connector {
         background: var(--border) !important;
