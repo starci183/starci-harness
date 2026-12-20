@@ -694,7 +694,7 @@ for factual status lists. `CheckList` accepts no `children` (`NoChildren`), no `
 
 - **`ResizableSplitPane`** (frame): a two- or three-column workspace split (`leading?`, primary `children`, `trailing?`) with interactive pointer-capture and keyboard-accessible vertical separators (`role="separator"`, Arrow/Shift+Arrow/Home/End keys, clamped between `minWidth` and `maxWidth`).
 - **`PrimaryRailLayout` sticky aside (`isRailSticky`)**: pins the rail region at Common's sticky rail offset when laid out side by side and stacks naturally in reading order on narrow containers.
-- **`TableOfContents` anchor nav (`groups`, `count`, `footer`)**: supports flat `items` or named `groups` of anchors, an optional tabular `count` per item (such as FAQ group counts), and an optional `footer` slot (such as an article share row), with scroll-spy and `aria-current="location"` across both forms.
+- **`TableOfContents` anchor nav (`groups`, `count`, `footer`)**: supports flat `items` or named `groups` of anchors, an optional tabular `count` per item (such as FAQ group counts), and an optional `footer` slot (such as an article share row), with scroll-spy and `aria-current="location"` across both forms. In the rail of a `main-rail` layout the default `rail` outline is responsive (0.64.112): the rail side by side, the sticky contents bar leading the column once the layout collapses (`DNA-COMMON-TOC-COLLAPSED-BAR`, `DNA-COMMON-TOC-WIDE-RAIL`); `kind="bar"` stays for an outline that is a bar at every width.
 
 ### Markdown
 

@@ -36,6 +36,13 @@ Choice `lesson.choose.outline`: whether a long part carries an outline. A part o
 `TableOfContents` in the column beside it (`items` are the sections' ids and names; `offset` is the height of a sticky bar above); a shorter part
 takes none. Measure: judgement.
 
+Choice `lesson.choose.outline-form`: which form the outline takes. The first row that applies wins.
+
+| Row | When | Choose | Measure |
+| --- | --- | --- | --- |
+| responsive | the outline stands beside the text in the rail of `Grid kind="main-rail"` (an article, a legal document, a lesson part) | `TableOfContents` with the default `kind`: the rail beside the column, and once the layout collapses on a phone the sticky contents bar leading the column for the document's whole length; never a second outline or a breakpoint class | `DNA-COMMON-TOC-COLLAPSED-BAR`, `DNA-COMMON-TOC-WIDE-RAIL` |
+| bar | the outline is a bar at every width (a phone-only screen, a narrow pane with no rail) | `TableOfContents kind="bar"` | judgement |
+
 ## Variants
 - `CodeBlock`: `scheme` (`page` follows the page; `dark` or `light` sets the block in that theme whatever the page's, from the same tokens:
   the code palette's dark or light set);
@@ -79,7 +86,7 @@ values; it never points them at its brand. Stories `Content/Code palette (0.55.1
   filled, the verdict and the reason), spent (every answer still open once the right one is found: muted words, locked). Inside a loading
   region it waits inert.
 - `Sidenotes`: a note is active while its term is hovered or focused (the accent edge on the note, the foreground underline on the term).
-- `TableOfContents`: the section in view is active (foreground on the rail, `aria-current="location"`); inside a loading region it waits inert.
+- `TableOfContents`: the section in view is active (foreground on the rail, `aria-current="location"`); inside a loading region it waits inert. In the rail of a collapsed main-rail layout it is the contents bar: closed (the section in view named, its place and count above it) or open (the list folded under the bar); a pick closes it.
 
 ## Owner split
 - **Grammar owns:** the plates, the verdicts and their tones; the code block's frame, gutter, band and fold, and the code palette; the margin column, the notes' places

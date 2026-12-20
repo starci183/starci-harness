@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.112 - 2026-12-20
+
+- `TableOfContents` is responsive in the rail of `Grid kind="main-rail"` (A21): the default `rail` outline draws the rail side by side and, once the layout collapses, the sticky contents bar that leads the column for the document's whole length and names the section in view (PrimaryRailLayout's collapsed column becomes a flex column so the rail region sticks past its own row). `kind="bar"` stays for an outline that is a bar at every width. New laws `DNA-COMMON-TOC-COLLAPSED-BAR`, `DNA-COMMON-TOC-WIDE-RAIL`; `DNA-COMMON-PRIMARY-RAIL-STACKED-FLOWS` excludes a rail holding a responsive outline.
+
 ## 0.64.111 - 2026-12-19
 
 - Fixed the published build: `core/leaf/Link` carried a second `"use client"` after its imports (a stray line in the source, emitted as is by `tsc`), which Next.js Turbopack rejects, so a consumer's web build failed on 0.64.109 and 0.64.110. Removed it. New `check:directives` (source, in `npm test` before the build) and `check:directives:dist` (the built `dist`, after the build) fail on any `"use client"`/`"use server"` that is not the first statement of its module or is repeated.
