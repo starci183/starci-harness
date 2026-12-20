@@ -1,5 +1,6 @@
 // Machine schema lifecycle runs only through the machine store's connection owner.
 import fs from 'node:fs';
+import { sha256 } from '../digest.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -50,7 +51,7 @@ function rollbackSchema(db: SqlDb, error: unknown): never {
   throw error;
 }
 
-/** Create the one host schema on an empty file, or validate that an existing store is exactly that schema; there is no upgrade path. */
+/** Create the current schema on an empty file. Check existing stores against their declared version. */
 /** What the schema lifecycle is built from: the schema name and version, its DDL file, the controllers, the runtime rev and the pragma reader. */
 export interface MachineSchemaDeps {
   schema: string;
@@ -67,17 +68,18 @@ export function machineSchemaMethods({ schema: MACHINE_SCHEMA, version: MACHINE_
     requiredObjects = describeSchema(fs.readFileSync(INIT_SQL_FILE, 'utf8')).objects;
     return requiredObjects;
   }
-  /** Refuse any store that is not exactly the current schema, leaving it unchanged; the operator replaces it with a fresh store. */
+  /** Refuse unknown or damaged schemas without changing their contents. */
   function refuseOld(file: string, why: string): never {
-    throw Object.assign(new Error(`machine-schema-old: ${path.resolve(file)} ${why}; expected '${MACHINE_SCHEMA}' (user_version ${MACHINE_VERSION}) with its current physical schema; the store is not the current schema and has been left unchanged: replace it with a fresh store`),
+    throw Object.assign(new Error(`machine-schema-old: ${path.resolve(file)} ${why}; expected '${MACHINE_SCHEMA}' (user_version ${MACHINE_VERSION}) with its current physical schema; the store has been left unchanged`),
       { code: 'STARCI_MACHINE_SCHEMA_OLD' });
   }
-  function checkIdentity(db: SqlDb, file: string): void {
+  function checkIdentity(db: SqlDb, file: string): number {
     const version = Number(pragma(db, 'user_version'));
     if (!hasTable(db, 'machine_meta')) refuseOld(file, 'has no machine_meta (user_version '+version+')');
     const schema = db.prepare("SELECT value FROM machine_meta WHERE key='schema'").get()?.value;
     if (schema !== MACHINE_SCHEMA) refuseOld(file, "is schema '"+(schema ?? 'none')+"'");
-    if (version !== MACHINE_VERSION) refuseOld(file, 'is user_version '+version);
+    if (version !== MACHINE_VERSION && version !== 3) refuseOld(file, 'is user_version '+version);
+    return version;
   }
   function checkObjects(db: SqlDb, file: string, expected: SchemaObject[]): void {
     const rows = readSchemaObjects(db), actual = new Map(rows.map(row => [row.type+':'+row.name, row.identity]));
@@ -88,7 +90,14 @@ export function machineSchemaMethods({ schema: MACHINE_SCHEMA, version: MACHINE_
       refuseOld(file, 'has an unexpected '+row.type+" '"+row.name+"'");
   }
   function checkSchema(db: SqlDb, file: string): void {
-    checkIdentity(db, file);
+    if (checkIdentity(db, file) === 3) {
+      // Version 3 contains a superset of the retained tables. Validate its complete canonical
+      // schema before opening it in place so existing rows remain accessible to older clients.
+      const objects = readSchemaObjects(db).map(row => [row.type, row.name, row.identity]);
+      if (sha256(JSON.stringify(objects)) !== '4915fc7a0162f876a5429d047919412789a607504ec716680febe13edb50db7f')
+        refuseOld(file, 'has a changed version 3 schema');
+      return;
+    }
     checkObjects(db, file, expectedObjects());
   }
   function createSchema(db: SqlDb, { file, env, now }: { file: string; env: NodeJS.ProcessEnv; now: () => number }): void {

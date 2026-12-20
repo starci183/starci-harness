@@ -7,7 +7,7 @@ import type { MachineCorruptError, RawConnection, Recovery, ResilientDb } from '
 // machine.sqlite is the host's single operational store: the ledger registry, the engine
 // reconciler (process_runs, engine_leader, leader_history, schedules, engine_actions, controller_modes, sla_episodes),
 // services, throttle, GC, the land queue, lanes, pushes, machine_logs (+FTS5),
-// metrics and notifications. It replaces reconciler.sqlite, the supervisor ledger, journal.sqlite, the JSON state files
+// metrics and notifications. It replaces reconciler.sqlite, journal.sqlite, the JSON state files
 // (ram-throttle.json, gc-state.json, reconciler-starts.json, the heartbeat, the land queue dirs, connectors/, env-servers/,
 // uat-slots/) and the text logs. The DDL is engine/db/schema/machine.sql (executed as data).
 //
@@ -29,7 +29,7 @@ import type { MachineCorruptError, RawConnection, Recovery, ResilientDb } from '
 //   reader   : readOnly, query_only=ON, busy_timeout=15000; observer diagnostics never persist
 //   startup  : sqlite_version, node_version, journal_mode and user_version are recorded in machine_meta; a file that is
 //              not 'starci/machine' at user_version MACHINE_VERSION is refused — a fresh machine.sqlite is created by
-//              openMachine on first use from engine/db/schema/machine.sql. The store has exactly one schema: an existing file that is not exactly that schema is refused unchanged, for writers and readers alike, and has no upgrade path.
+//              openMachine on first use from engine/db/schema/machine.sql. Existing version 3 stores open in place after schema validation.
 // Nothing outside engine/ opens machine.sqlite with `new DatabaseSync`: callers use openMachine / openMachineReader / openMachineObserver /
 // withMachine / readMachine and the typed functions on the handle.
 import { assertMutationFence } from '../../scripts/lib/mutation-fence.mjs';
@@ -119,15 +119,15 @@ export interface MachineObserverCore {
   schema: string; file: string; path: string; readOnly: true; db: ResilientDb; recovered: Recovery[]; close(): void;
 }
 /** The reads an observer binds. */
-const OBSERVER_READS = () => ({ listLedgers, services, logs, latestMetrics, throttleState, hostLeases, budgets });
+const OBSERVER_READS = () => ({ listLedgers, services, logs, latestMetrics, throttleState, hostLeases });
 export type MachineObserver = MachineObserverCore & { [K in keyof ReturnType<typeof OBSERVER_READS>]: Bound<ReturnType<typeof OBSERVER_READS>[K]> };
 
 const ENGINE_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const MACHINE_SCHEMA = 'starci/machine';
-export const MACHINE_VERSION = 3;
+export const MACHINE_VERSION = 4;
 /** Test seam: STARCI_MACHINE_BUSY_TIMEOUT_MS (a positive integer) replaces the writer's busy_timeout; unset in production. */
 export const INIT_SQL_FILE = path.join(ENGINE_DIR, 'schema', 'machine.sql');
-export const CONTROLLERS = Object.freeze(['job', 'workflow', 'resource', 'host', 'gc', 'workers', 'learning']);
+export const CONTROLLERS = Object.freeze(['resource', 'host', 'gc']);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Paths
@@ -731,7 +731,7 @@ const sweptClaim = (m: MachineCore, claimId: number, { error = null }: { error?:
 const liveClaims = (m: Reader) => m.db.prepare('SELECT * FROM claims WHERE released_at IS NULL AND swept_at IS NULL ORDER BY claim_id').all();
 
 // ---------------------------------------------------------------------------------------------------------------------
-// B4. Resources: throttle, samples, guards, host leases, budgets
+// B4. Resources: throttle, samples, host leases
 // ---------------------------------------------------------------------------------------------------------------------
 const throttleState = (m: Reader) => { const r = m.db.prepare('SELECT * FROM throttle_state WHERE id=1').get(); return r ? { ...r, slotTargets: parse(r.slot_targets_json), priorities: parse(r.priorities_json) } : null; };
 /** Write the current throttle row (MB-15: writer + rev). A mode change appends throttle_events first (G7). */
@@ -757,11 +757,6 @@ const recordThrottleDecision = (m: MachineCore, { ledgerId = null, workflowId = 
 const releaseThrottleDecision = (m: MachineCore, seq: number): boolean => m.db.prepare('UPDATE throttle_decisions SET released_at=?, waited_ms=?-at WHERE seq=? AND released_at IS NULL').run(m.now(), m.now(), seq).changes > 0;
 const recordHostSample = (m: MachineCore, sample: Fields): number => Number(insertRow(m.db, 'host_samples', { at: m.now(), ...snake(sample) }).lastInsertRowid);
 const hostSamples = (m: MachineCore, { kind = 'host', sinceMs = 3600000 }: { kind?: string; sinceMs?: number } = {}) => m.db.prepare('SELECT * FROM host_samples WHERE kind=? AND at>? ORDER BY seq').all(kind, m.now() - sinceMs);
-const upsertGuardJob = (m: MachineCore, { jobId, ledgerId = null, workflowId = null, attemptId = null, allow, hooks = null, ttlMs = 86400000 }: { jobId: string; ledgerId?: string | null; workflowId?: string | null; attemptId?: string | null; allow: unknown; hooks?: unknown; ttlMs?: number }): SqlRunResult =>
-  upsertRow(m.db, 'guard_jobs', { job_id: jobId, ledger_id: ledgerId, workflow_id: workflowId, attempt_id: attemptId, allow_json: allow, hooks_json: hooks, created_at: m.now(), expires_at: m.now() + ttlMs, released_at: null }, ['job_id']);
-const guardJob = (m: MachineCore, jobId: string) => { const r = m.db.prepare('SELECT * FROM guard_jobs WHERE job_id=?').get(jobId); return r ? { ...r, allow: parse(r.allow_json), hooks: parse(r.hooks_json) } : null; };
-const releaseGuardJob = (m: MachineCore, jobId: string): boolean => m.db.prepare('UPDATE guard_jobs SET released_at=? WHERE job_id=? AND released_at IS NULL').run(m.now(), jobId).changes > 0;
-const recordGuardRefusal = (m: MachineCore, refusal: Fields): number => Number(insertRow(m.db, 'guard_refusals', { at: m.now(), ...snake(refusal) }).lastInsertRowid);
 /** Host leases (the machine side of a ledger's two-phase reserve): drop by token. */
 function releaseHostLeases(m: MachineCore, tokens: unknown): { ok: true; released: number } {
   const list = [...new Set([tokens].flat().map((t) => (typeof t === 'string' ? t : (t as { token?: unknown } | null | undefined)?.token)).filter(Boolean))];
@@ -769,35 +764,8 @@ function releaseHostLeases(m: MachineCore, tokens: unknown): { ok: true; release
   return { ok: true, released };
 }
 const hostLeases = (m: Reader) => m.db.prepare('SELECT * FROM host_leases ORDER BY resource_key').all();
-const setBudget = (m: MachineCore, { scopeKey, limitValue, window = null }: { scopeKey: string; limitValue: number; window?: string | null }): SqlRunResult => m.db.prepare('INSERT INTO budgets(scope_key,limit_value,window,updated_at) VALUES(?,?,?,?) ON CONFLICT(scope_key) DO UPDATE SET limit_value=excluded.limit_value, window=excluded.window, updated_at=excluded.updated_at')
-  .run(scopeKey, limitValue, window, m.now());
-/** Reserve units against a budget; refuses when used+reserved+units > limit. */
-function reserveBudget(m: MachineCore, { scopeKey, ledgerId, jobId, units }: { scopeKey: string; ledgerId: string; jobId: string; units: number }) {
-  return m.transaction((db) => {
-    const b = db.prepare('SELECT * FROM budgets WHERE scope_key=?').get(scopeKey);
-    if (!b) return { ok: false, reason: 'no-budget' };
-    const held = db.prepare('SELECT units FROM budget_reservations WHERE scope_key=? AND ledger_id=? AND job_id=?').get(scopeKey, ledgerId, jobId);
-    if (held) return { ok: true, already: true };
-    if (b.used_value + b.reserved_value + units > b.limit_value) return { ok: false, reason: 'budget-exhausted', budget: b };
-    insertRow(db, 'budget_reservations', { scope_key: scopeKey, ledger_id: ledgerId, job_id: jobId, units, at: m.now() });
-    db.prepare('UPDATE budgets SET reserved_value=reserved_value+?, updated_at=? WHERE scope_key=?').run(units, m.now(), scopeKey);
-    return { ok: true };
-  });
-}
-/** Settle a reservation: `used` units move to used_value, the rest is returned. */
-function settleBudget(m: MachineCore, { scopeKey, ledgerId, jobId, used = null }: { scopeKey: string; ledgerId: string; jobId: string; used?: number | null }): boolean {
-  return m.transaction((db) => {
-    const r = db.prepare('SELECT units FROM budget_reservations WHERE scope_key=? AND ledger_id=? AND job_id=?').get(scopeKey, ledgerId, jobId);
-    if (!r) return false;
-    db.prepare('DELETE FROM budget_reservations WHERE scope_key=? AND ledger_id=? AND job_id=?').run(scopeKey, ledgerId, jobId);
-    db.prepare('UPDATE budgets SET reserved_value=max(0,reserved_value-?), used_value=used_value+?, updated_at=? WHERE scope_key=?').run(r.units, used ?? r.units, m.now(), scopeKey);
-    return true;
-  });
-}
-const budgets = (m: Reader) => m.db.prepare('SELECT * FROM budgets ORDER BY scope_key').all();
-
 // ---------------------------------------------------------------------------------------------------------------------
-// B5. GC, lanes, land queue, land runs, pushes, worktrees, env servers, UAT slots, connectors, asks
+// B5. GC, lanes, land queue, land runs, pushes, worktrees, env servers, UAT slots and connectors
 // ---------------------------------------------------------------------------------------------------------------------
 const startGcRun = (m: MachineCore, { trigger = 'sweep', actionId = null, collectors = null, startedAt = m.now() }: { trigger?: string; actionId?: string | null; collectors?: unknown; startedAt?: number } = {}): number => Number(insertRow(m.db, 'gc_runs', { action_id: actionId, started_at: startedAt, trigger, collectors_json: collectors }).lastInsertRowid);
 /** Finish a GC run; the full report is a blob (G4). */
@@ -818,9 +786,9 @@ function gcMark(m: MachineCore, runId: number, entries: Array<{ sha256: string; 
 const markMachineBlobArchived = (m: MachineCore, { sha256: sha, archivedAt = m.now(), archiveRef }: { sha256: string; archivedAt?: number; archiveRef: string }): boolean => m.db.prepare('UPDATE blobs SET archived_at=?, archive_ref=? WHERE sha256=?').run(archivedAt, archiveRef, sha).changes > 0;
 const gcRuns = (m: Reader, { limit = 20 }: { limit?: number } = {}) => m.db.prepare('SELECT * FROM gc_runs ORDER BY run_id DESC LIMIT ?').all(limit);
 
-function upsertLane(m: MachineCore, { name, worktreePath, branch, baseSha = null, headSha = null, owner, supJobId = null, state = 'open' }: { name: string; worktreePath: string; branch: string; baseSha?: string | null; headSha?: string | null; owner: string; supJobId?: string | null; state?: string }): SqlRunResult {
+function upsertLane(m: MachineCore, { name, worktreePath, branch, baseSha = null, headSha = null, owner, state = 'open' }: { name: string; worktreePath: string; branch: string; baseSha?: string | null; headSha?: string | null; owner: string; state?: string }): SqlRunResult {
   const cur = m.db.prepare('SELECT created_at FROM lanes WHERE name=?').get(name);
-  return upsertRow(m.db, 'lanes', { name, worktree_path: path.resolve(worktreePath), branch, base_sha: baseSha, head_sha: headSha, owner, sup_job_id: supJobId, state, created_at: cur?.created_at ?? m.now() }, ['name']);
+  return upsertRow(m.db, 'lanes', { name, worktree_path: path.resolve(worktreePath), branch, base_sha: baseSha, head_sha: headSha, owner, state, created_at: cur?.created_at ?? m.now() }, ['name']);
 }
 function setLaneState(m: MachineCore, name: string, state: string, { reportText = null, headSha = null }: { reportText?: string | null; headSha?: string | null } = {}): boolean {
   const set: Fields = { state };
@@ -934,12 +902,11 @@ const releaseUatSlot = (m: MachineCore, slotId: string): boolean => m.db.prepare
 const upsertConnector = (m: MachineCore, { name, kind = null, state = null, pid = null, port = null, publicUrl = null, config = undefined, cursor = undefined }: { name: string; kind?: string | null; state?: string | null; pid?: number | null; port?: number | null; publicUrl?: string | null; config?: unknown; cursor?: unknown }): SqlRunResult =>
   upsertRow(m.db, 'connectors', { name, kind, state, pid, port, public_url: publicUrl, config_json: config, cursor_json: cursor, updated_at: m.now() }, ['name']);
 const connectorOf = (m: Reader, name: string) => { const r = m.db.prepare('SELECT * FROM connectors WHERE name=?').get(name); return r ? { ...r, config: parse(r.config_json), cursor: parse(r.cursor_json) } : null; };
-const upsertAsk = (m: MachineCore, ask: Fields): SqlRunResult => upsertRow(m.db, 'ask_requests', { asked_at: m.now(), ...snake(ask) }, ['ask_id']);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // B6. Observation: machine_logs (+FTS), metrics, notifications, archives
 // ---------------------------------------------------------------------------------------------------------------------
-const LOG_ACTORS = new Set(['reconciler', 'supervisor', 'worker', 'gc', 'host', 'land', 'watchdog', 'connector', 'harness', 'runtime']);
+const LOG_ACTORS = new Set(['reconciler', 'gc', 'host', 'land', 'watchdog', 'connector', 'harness', 'runtime']);
 /**
  * Append machine_logs rows ({actor, kind, msg, level?, controller?, ledgerId?, workflowId?, jobId?, attemptId?, actionId?,
  * traceId?, spanId?, data?, refs?, src?, at?}). `src` is a unique idempotency key (a duplicate is skipped). data larger than
@@ -1092,15 +1059,15 @@ const API = {
   acquireHostLock, renewHostLock, releaseHostLock, releaseObservedProvisionLock, renewProvisionLock, releaseProvisionLock, hostLock, hostLocks,
   claimResource, releaseClaim, sweptClaim, liveClaims,
   throttleState, setThrottle, throttleEvents, recordThrottleDecision, releaseThrottleDecision, recordHostSample, hostSamples,
-  upsertGuardJob, guardJob, releaseGuardJob, recordGuardRefusal, releaseHostLeases, release: releaseHostLeases, hostLeases, setBudget, reserveBudget, settleBudget, budgets,
+  releaseHostLeases, release: releaseHostLeases, hostLeases,
   startGcRun, finishGcRun, recordGcItem, addGcItem: recordGcItem, updateGcItem, gcItems, gcMark, addGcMarks: gcMark, gcRuns, markMachineBlobArchived,
   upsertLane, setLaneState, laneOf, lanes, enqueueLand, claimLandGate, finishLandTicket, landQueue, recordLandRun, recordLandOutcome, landRuns, recordPush, pushes, flushOutbox,
-  upsertWorktree, removedWorktree, reserveWorktree, liveWorktrees, worktreeRow, worktreeRepos, dropWorktree, worktreeGcStop, setWorktreeGcStop, gcCursor, setGcCursor, upsertEnvServer, envServer, envServers, upsertUatSlot, uatSlots, releaseUatSlot, upsertConnector, connectorOf, upsertAsk,
+  upsertWorktree, removedWorktree, reserveWorktree, liveWorktrees, worktreeRow, worktreeRepos, dropWorktree, worktreeGcStop, setWorktreeGcStop, gcCursor, setGcCursor, upsertEnvServer, envServer, envServers, upsertUatSlot, uatSlots, releaseUatSlot, upsertConnector, connectorOf,
   log, logs, pruneLogs, recordMetrics, latestMetrics, recordNotification, notificationSent, markNotificationSent, recordArchive,
 };
 
 /** Every typed function at module level too: fn(handle, ...args) — blob-gc and callers holding a handle. */
-export { putMachineBlob, meta, checkpoint, registerLedger, resolveLedger, listLedgers, setLedgerState, upsertRepository, forEachLedger, attachLedgers, startProcessRun, heartbeatProcessRun, endProcessRun, openProcessRuns, leaderOf, acquireLeader, renewLeader, releaseLeader, cursorOf, setCursor, cursors, enqueue, requeue, ensureSchedule, claimSchedule, finishSchedule, schedules, actionIntent, actionRunning, actionFinish, actionOf, actions, controllerModes, setControllerMode, openSlaEpisode, markSlaViolated, markSlaReported, clearSla, recordViolation, setService, recordProbe, services, acquireHostLock, renewHostLock, releaseHostLock, hostLock, claimResource, releaseClaim, throttleState, setThrottle, recordThrottleDecision, releaseThrottleDecision, recordHostSample, setBudget, budgets, startGcRun, finishGcRun, recordGcItem, gcRuns, upsertLane, laneOf, lanes, enqueueLand, claimLandGate, finishLandTicket, landQueue, recordLandRun, recordLandOutcome, landRuns, recordPush, pushes, flushOutbox, removedWorktree, reserveWorktree, liveWorktrees, worktreeRow, worktreeRepos, dropWorktree, worktreeGcStop, setWorktreeGcStop, gcCursor, setGcCursor, upsertEnvServer, envServer, envServers, upsertUatSlot, releaseUatSlot, connectorOf, upsertAsk, log, logs, recordMetrics };
+export { putMachineBlob, meta, checkpoint, registerLedger, resolveLedger, listLedgers, setLedgerState, upsertRepository, forEachLedger, attachLedgers, startProcessRun, heartbeatProcessRun, endProcessRun, openProcessRuns, leaderOf, acquireLeader, renewLeader, releaseLeader, cursorOf, setCursor, cursors, enqueue, requeue, ensureSchedule, claimSchedule, finishSchedule, schedules, actionIntent, actionRunning, actionFinish, actionOf, actions, controllerModes, setControllerMode, openSlaEpisode, markSlaViolated, markSlaReported, clearSla, recordViolation, setService, recordProbe, services, acquireHostLock, renewHostLock, releaseHostLock, hostLock, claimResource, releaseClaim, throttleState, setThrottle, recordThrottleDecision, releaseThrottleDecision, recordHostSample, startGcRun, finishGcRun, recordGcItem, gcRuns, upsertLane, laneOf, lanes, enqueueLand, claimLandGate, finishLandTicket, landQueue, recordLandRun, recordLandOutcome, landRuns, recordPush, pushes, flushOutbox, removedWorktree, reserveWorktree, liveWorktrees, worktreeRow, worktreeRepos, dropWorktree, worktreeGcStop, setWorktreeGcStop, gcCursor, setGcCursor, upsertEnvServer, envServer, envServers, upsertUatSlot, releaseUatSlot, connectorOf, log, logs, recordMetrics };
 
 /** Best-effort machine log line from anywhere (never throws): opens, appends, closes. */
 export function machineLog(row: LogRow, { env = process.env }: { env?: Env } = {}): number {

@@ -16,7 +16,7 @@ export {readDotenv,connectorSecret} from './secrets.mjs';
 /** config.yaml `connectors.cloudflare`. */
 export interface CloudflareConfig {mode?: string; tunnel?: string | null; credentialsFile?: string | null; tokenEnv?: string; hostname?: string | null; access?: boolean}
 /** config.yaml `connectors.telegram`. */
-export interface TelegramConfig {enabled?: boolean; botTokenEnv?: string; chatId?: number | string | null; exposeCredentialAsks?: boolean}
+export interface TelegramConfig {enabled?: boolean; botTokenEnv?: string; chatId?: number | string | null}
 /** config.yaml `connectors`. */
 export interface ConnectorsBlock {repos?: string[]; gateway?: {port?: number}; cloudflare?: CloudflareConfig; telegram?: TelegramConfig}
 /** config.yaml `uat`. */
@@ -39,18 +39,18 @@ export const configRoot=skillRoot;
 /** The owner-facing language when config.yaml `language` is absent — the one default every reader shares (scripts/lib/i18n.mts ownerLanguage). A base-tier value: machine (home.mjs) re-exports it, not the reverse. */
 export const DEFAULT_OWNER_LANGUAGE='en';
 /**
- * config.yaml `connectors` — the owner's public ask channel (docs/connectors.md). Everything defaults off.
+ * config.yaml `connectors` — host connector settings. Everything defaults off.
  * Secrets never live here: `tokenEnv`/`botTokenEnv` NAME the environment variable holding the secret
  * (or `<NAME>_FILE` pointing at a custody file); a value that is not an env var name is refused, so a
  * pasted token fails closed instead of landing in a plain-text file.
  */
 const CLOUDFLARE_MODES=['off','quick','named'];
-/** The serve-ask port band, both ends included (scripts/kernel/ask-server.mjs scans [first..last]); the gateway stays outside it. */
-export const ASK_PORT_BAND: readonly [number, number]=[6969,7069];
+/** Reserved local service ports, both ends included. The gateway stays outside this range. */
+export const RESERVED_PORT_BAND: readonly [number, number]=[6969,7069];
 /** The settings of config.yaml `connectors.cloudflare` once defaults are filled in. */
 export interface CloudflareSettings {mode: string; tunnel: string | null; credentialsFile: string | null; tokenEnv: string; hostname: string | null; access: boolean}
 /** The settings of config.yaml `connectors.telegram` once defaults are filled in. */
-export interface TelegramSettings {enabled: boolean; botTokenEnv: string; chatId: string | number | null; exposeCredentialAsks: boolean}
+export interface TelegramSettings {enabled: boolean; botTokenEnv: string; chatId: string | number | null}
 /** The normalized cloudflare connector: the secrets' presence and the derived auth and public base. */
 export interface CloudflareState extends CloudflareSettings {tokenPresent: boolean; credentialsPresent: boolean; auth: 'credentials-file' | 'token' | null; publicBase: string | null}
 /** The normalized telegram connector. */
@@ -61,7 +61,7 @@ export const CONNECTOR_DEFAULTS: Readonly<{repos: string[]; gateway: {port: numb
   repos:[],
   gateway:{port:7070},
   cloudflare:{mode:'off',tunnel:null,credentialsFile:null,tokenEnv:'CLOUDFLARE_TUNNEL_TOKEN',hostname:null,access:false},
-  telegram:{enabled:false,botTokenEnv:'TELEGRAM_BOT_TOKEN',chatId:null,exposeCredentialAsks:false},
+  telegram:{enabled:false,botTokenEnv:'TELEGRAM_BOT_TOKEN',chatId:null},
 });
 const HOSTNAME=/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
 const TUNNEL_REF=/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
@@ -93,12 +93,11 @@ const validateCloudflareConnector=(cf: unknown): void=>{
 };
 const validateTelegramConnector=(tg: unknown): void=>{
   const bad: Bad=invalid('connectors');
-  closedConnectorShape(bad,tg,'telegram',['enabled','botTokenEnv','chatId','exposeCredentialAsks']);
+  closedConnectorShape(bad,tg,'telegram',['enabled','botTokenEnv','chatId']);
   if(tg.enabled!==undefined&&typeof tg.enabled!=='boolean')bad('.telegram.enabled must be true or false.');
   connectorEnvName(bad,'telegram.botTokenEnv',tg.botTokenEnv);
   if(tg.chatId!==undefined&&tg.chatId!==null&&!((Number.isSafeInteger(tg.chatId))||(typeof tg.chatId==='string'&&CHAT_ID.test(tg.chatId))))
     bad('.telegram.chatId must be a numeric chat id, an @channel name, or null.');
-  if(tg.exposeCredentialAsks!==undefined&&typeof tg.exposeCredentialAsks!=='boolean')bad('.telegram.exposeCredentialAsks must be true or false.');
   if(tg.enabled===true&&(tg.chatId===undefined||tg.chatId===null))bad('.telegram.enabled needs telegram.chatId.');
 };
 function validateConnectors(connectors: unknown): void{
@@ -110,8 +109,8 @@ function validateConnectors(connectors: unknown): void{
   if(connectors.gateway!==undefined){
     closedConnectorShape(bad,connectors.gateway,'gateway',['port']);
     const port=connectors.gateway.port;
-    if(port!==undefined&&(typeof port!=='number'||!Number.isInteger(port)||port<1024||port>65535||(port>=ASK_PORT_BAND[0]&&port<=ASK_PORT_BAND[1])))
-      bad(`.gateway.port must be an integer port in 1024..65535 outside the serve-ask band ${ASK_PORT_BAND.join('..')}.`);
+    if(port!==undefined&&(typeof port!=='number'||!Number.isInteger(port)||port<1024||port>65535||(port>=RESERVED_PORT_BAND[0]&&port<=RESERVED_PORT_BAND[1])))
+      bad(`.gateway.port must be an integer port in 1024..65535 outside the reserved band ${RESERVED_PORT_BAND.join('..')}.`);
   }
   if(connectors.cloudflare!==undefined)validateCloudflareConnector(connectors.cloudflare);
   if(connectors.telegram!==undefined)validateTelegramConnector(connectors.telegram);
@@ -122,12 +121,11 @@ function validateConnectors(connectors: unknown): void{
  */
 const connectorWarnings=(cloudflare: CloudflareState,telegram: TelegramState): string[]=>{
   const warnings: string[]=[];
-  if(cloudflare.mode==='quick')warnings.push('cloudflare.mode quick: the ask link is public and unauthenticated — anyone holding the URL can open and answer the form; the hostname changes on every restart.');
+  if(cloudflare.mode==='quick')warnings.push('cloudflare.mode quick: the tunnel is public and unauthenticated. The hostname changes on every restart.');
   if(cloudflare.mode==='named'&&!cloudflare.access)warnings.push(`cloudflare.access is false: ${cloudflare.hostname} is not fronted by Cloudflare Access, so the nonce URL is the only credential.`);
   if(cloudflare.auth==='credentials-file'&&!cloudflare.credentialsPresent)warnings.push(`cloudflare.credentialsFile ${cloudflare.credentialsFile} does not exist.`);
   if(cloudflare.auth==='token'&&!cloudflare.tokenPresent)warnings.push(`cloudflare.mode named: the tunnel token is not set — export ${cloudflare.tokenEnv} (or ${cloudflare.tokenEnv}_FILE).`);
   if(telegram.enabled&&!telegram.botTokenPresent)warnings.push(`telegram.enabled: the bot token is not set — export ${telegram.botTokenEnv} (or ${telegram.botTokenEnv}_FILE).`);
-  if(telegram.exposeCredentialAsks)warnings.push('telegram.exposeCredentialAsks is true: credential asks are posted as public links; Telegram cloud chats are not end-to-end encrypted.');
   return warnings;
 };
 export function connectorsConfig(config: OwnerConfig | null | undefined=loadConfig(),env: NodeJS.ProcessEnv=process.env,root: string=configRoot): ConnectorsConfig{
@@ -167,11 +165,9 @@ export function uatSettings(config: {uat?: UatBlock | null} | null | undefined=l
 }
 const SPEC_FAMILIES=Object.freeze(['unit','e2e'] as const);
 const ACTIVE_KEYS=new Set(['language','connectors','uat','specs','roots','resources','sonar','release']);
-// Old installations have these keys in their private config. Ignore them without rewriting the file.
-const RETIRED_KEYS=new Set(['model','effort','models','allocation','kernel','budgets','supervisor','parallel','delegation','asks','reconciler','debugLoop','orca','launchTrust','retention']);
 
 export function validateConfig(config: unknown): OwnerConfig {
-  if(!plain(config)||Object.keys(config).some(key=>!ACTIVE_KEYS.has(key)&&!RETIRED_KEYS.has(key))||
+  if(!plain(config)||Object.keys(config).some(key=>!ACTIVE_KEYS.has(key))||
     typeof config.language!=='string'||!/^[a-z]{2,3}(?:-[A-Za-z0-9]+)*$/.test(config.language))
     throw new Error('Invalid config.yaml: expected language and known configuration keys.');
   if(config.connectors!==undefined)validateConnectors(config.connectors);

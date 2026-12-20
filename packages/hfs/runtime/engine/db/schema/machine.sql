@@ -1,13 +1,6 @@
 -- ############################################################################################################
 -- machine.sqlite (one per machine) - this file is the single schema step of the database.
--- Tables: machine_meta - identity; ui_states/ui_state_map - display
--- vocabulary; blob_ref_columns - blob-referencing columns; ledgers/repositories - registered projects;
--- agents/models - agent and model catalog; blobs/archives/gc_marks - content store and GC; sup_* - Supervisor;
--- process_runs/engine_*/schedules/sla_episodes/invariant_violations - reconciler; services/seats/deliveries/
--- seat_turns/terminals/host_locks/claims/agent_sessions - machine objects; throttle_*/
--- host_samples/provider_*/pool_backoff/quotas/guard_*/host_*/budgets - capacity and spend; gc_*/lanes/land_*/
--- pushes/worktrees/env_servers/uat_slots/connectors/ask_requests - worker operations; machine_logs/
--- metrics_snapshots/notifications - observability; v_* - durable views.
+-- Host registry, services, resources, lanes, release operations and audit history.
 -- ############################################################################################################
 
 -- ---------------------------------------------------------------------------------------------------------
@@ -26,8 +19,7 @@ CREATE TABLE IF NOT EXISTS ui_state_map(
 INSERT OR IGNORE INTO ui_state_map VALUES
   ('service','healthy','ok'),('service','ok','ok'),('service','live','ok'),('service','down','bad'),('service','dead','bad'),
   ('service','quarantined','bad'),('service','stale','bad'),('service','restarting','warn'),('service','booting','running'),
-  ('seat','empty','waiting'),('seat','parked','done'),('seat','booting','running'),('seat','live','ok'),('seat','busy','running'),
-  ('seat','stale','bad'),('seat','dead','bad'),('seat','replacing','warn'),('seat','quarantined','bad'),('service','degraded','warn'),
+  ('service','degraded','warn'),
   ('engine-action','fenced','warn'),('push','failed','bad'),
   ('sla','running','waiting'),('sla','violated','warn'),('sla','violated-critical','bad'),('sla','cleared','done'),
   ('engine-action','intent','running'),('engine-action','running','running'),('engine-action','done','done'),
@@ -36,27 +28,19 @@ INSERT OR IGNORE INTO ui_state_map VALUES
   ('land','conflict','bad'),('land','refused','bad'),('land','cancelled','done'),
   ('push','pushed','done'),('push','skipped','waiting'),('push','refused','bad'),
   ('lane','open','running'),('lane','landing','running'),('lane','landed','done'),('lane','abandoned','done'),('lane','removed','done'),
-  ('provider','healthy','ok'),('provider','recovered','ok'),('provider','striking','warn'),('provider','unavailable','bad'),
   ('throttle','normal','ok'),('throttle','heavy','warn'),('throttle','critical','bad'),
-  ('sup-job','queued','waiting'),('sup-job','spawning','running'),('sup-job','running','running'),('sup-job','reported','running'),
-  ('sup-job','landing','running'),('sup-job','succeeded','done'),('sup-job','failed','bad'),('sup-job','cancelled','done'),
-  ('decision','open','waiting'),('decision','claimed','running'),('decision','escalated','warn'),('decision','expired','warn'),
-  ('decision','resolved','done'),('decision','superseded','done'),
-  ('owed','open','waiting'),('owed','acked','running'),('owed','closed','done'),
   ('gc-run','running','running'),('gc-run','done','done'),('gc-run','errors','warn'),
-  ('env-server','starting','running'),('env-server','ready','ok'),('env-server','failed','bad'),('env-server','stopped','done'),
-  ('ask','open','waiting'),('ask','answered','done'),('ask','retired','done'),('ask','expired','warn');
+  ('env-server','starting','running'),('env-server','ready','ok'),('env-server','failed','bad'),('env-server','stopped','done');
 
 CREATE TABLE IF NOT EXISTS blob_ref_columns(
   table_name TEXT NOT NULL, column_name TEXT NOT NULL, PRIMARY KEY(table_name,column_name)) STRICT;
 INSERT OR IGNORE INTO blob_ref_columns VALUES
   ('lanes','report_sha'),('land_runs','stdout_sha'),('land_runs','stderr_sha'),
   ('engine_actions','result_sha'),('engine_actions','stdout_sha'),('engine_actions','stderr_sha'),
-  ('metrics_snapshots','data_sha'),('sup_reports','report_sha'),('sup_attempts','prompt_sha'),('sup_attempts','transcript_sha'),
-  ('env_servers','log_sha'),('notifications','media_sha'),('agent_sessions','transcript_sha'),('sup_events','payload_sha'),
-  ('seat_transcript_snapshots','sha256'),('pushes','stdout_sha'),('pushes','stderr_sha'),('gc_runs','report_sha');
+  ('metrics_snapshots','data_sha'),('env_servers','log_sha'),('notifications','media_sha'),
+  ('pushes','stdout_sha'),('pushes','stderr_sha'),('gc_runs','report_sha');
 
--- ledgers: the ONLY registry of every runtime.sqlite (reconciler, GC, harness read it here; replaces config.yaml supervisor.repos).
+-- Registered project ledgers.
 CREATE TABLE IF NOT EXISTS ledgers(
   ledger_id      TEXT PRIMARY KEY,               -- = meta.ledger_id inside the file (UUID)
   name           TEXT NOT NULL UNIQUE,           -- 'acme-backend'
@@ -78,19 +62,6 @@ CREATE TABLE IF NOT EXISTS repositories(
   default_branch TEXT, remote TEXT,
   seen_at        INTEGER NOT NULL) STRICT;
 
--- agents / models: PROJECTION of modules/models/*.yaml (YAML stays the contract), rewritten on each engine boot.
-CREATE TABLE IF NOT EXISTS agents(
-  agent      TEXT PRIMARY KEY CHECK(agent IN ('devin','codex','claude')),
-  provider   TEXT, spawn_card TEXT, cli_name TEXT,
-  source_rev TEXT NOT NULL, loaded_at INTEGER NOT NULL) STRICT;
-CREATE TABLE IF NOT EXISTS models(
-  profile     TEXT PRIMARY KEY,
-  agent       TEXT REFERENCES agents(agent),
-  model       TEXT, pool TEXT, max_parallel INTEGER, share_pct REAL,
-  roles_json  TEXT CHECK(roles_json IS NULL OR json_valid(roles_json)),
-  cost_json   TEXT CHECK(cost_json IS NULL OR json_valid(cost_json)),
-  source_rev  TEXT NOT NULL, loaded_at INTEGER NOT NULL) STRICT;
-
 CREATE TABLE IF NOT EXISTS blobs(
   sha256 TEXT PRIMARY KEY CHECK(length(sha256)=64), bytes INTEGER NOT NULL CHECK(bytes>=0), media_type TEXT NOT NULL,
   encoding TEXT CHECK(encoding IS NULL OR encoding='gzip'), redaction TEXT CHECK(redaction IS NULL OR redaction IN ('v1','binary')),
@@ -101,7 +72,7 @@ CREATE TABLE IF NOT EXISTS blobs(
 -- archives: every verified zip/copy in the starci-archive store (purge, DB backup, blob retention, lane logs).
 CREATE TABLE IF NOT EXISTS archives(
   archive_path    TEXT PRIMARY KEY,
-  kind            TEXT NOT NULL CHECK(kind IN ('workflow-purge','db-backup','blob-retention','lane-logs','agent-sessions')),
+  kind            TEXT NOT NULL CHECK(kind IN ('db-backup','blob-retention','lane-logs')),
   subject         TEXT,
   bytes           INTEGER NOT NULL, sha256 TEXT NOT NULL, manifest_sha256 TEXT, entries INTEGER,
   integrity       TEXT,                          -- 'ok' from integrity_check (db-backup) / 'sha-verified' (zip)
@@ -116,156 +87,6 @@ CREATE TABLE IF NOT EXISTS gc_marks(
   source  TEXT NOT NULL,                         -- ledger name | 'machine'
   pinned  INTEGER NOT NULL DEFAULT 0 CHECK(pinned IN (0,1)),
   PRIMARY KEY(run_id,sha256,source)) STRICT, WITHOUT ROWID;
-
--- ---------------------------------------------------------------------------------------------------------
--- B1. Supervisor (own tables prefixed sup_; seats in `seats`, log in `machine_logs`, cost in `llm_usage`)
--- ---------------------------------------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS sup_jobs(
-  job_id       TEXT PRIMARY KEY,
-  trace_id     TEXT NOT NULL CHECK(length(trace_id)=32),
-  kind         TEXT NOT NULL,                    -- runtime.fix | runtime.review | ...
-  role         TEXT NOT NULL CHECK(role IN ('worker','supervisor')),
-  cluster      TEXT,
-  title        TEXT NOT NULL,
-  status       TEXT NOT NULL CHECK(status IN ('queued','spawning','running','reported','landing','succeeded','failed','cancelled')),
-  lane         TEXT,
-  files_json   TEXT CHECK(files_json IS NULL OR json_valid(files_json)),     -- .claude paths the job may edit
-  brief        TEXT,
-  payload_json TEXT CHECK(payload_json IS NULL OR json_valid(payload_json)),
-  created_at   INTEGER NOT NULL, updated_at INTEGER NOT NULL) STRICT;
-CREATE INDEX IF NOT EXISTS ix_sup_jobs_status ON sup_jobs(status,created_at);
-
-CREATE TABLE IF NOT EXISTS sup_leases(
-  path        TEXT PRIMARY KEY,
-  job_id      TEXT NOT NULL REFERENCES sup_jobs(job_id) ON DELETE CASCADE,
-  acquired_at INTEGER NOT NULL, expires_at INTEGER NOT NULL) STRICT;
-
--- sup_attempts: same column groups as op_attempts (who, where, when, outcome, replay) so they do not drift apart.
-CREATE TABLE IF NOT EXISTS sup_attempts(
-  attempt_id     INTEGER PRIMARY KEY AUTOINCREMENT,
-  job_id         TEXT NOT NULL REFERENCES sup_jobs(job_id) ON DELETE CASCADE,
-  dispatch_seq   INTEGER NOT NULL DEFAULT 1,
-  span_id        TEXT NOT NULL CHECK(length(span_id)=16), parent_span_id TEXT,
-  agent          TEXT CHECK(agent IS NULL OR agent IN ('devin','codex','claude')),
-  provider TEXT, model TEXT, effort TEXT, terminal_handle TEXT, worker_pid INTEGER,
-  runtime_rev TEXT, cli_name TEXT, cli_version TEXT,
-  prompt_sha     TEXT REFERENCES blobs(sha256), transcript_sha TEXT REFERENCES blobs(sha256),
-  worktree_path TEXT, branch TEXT, base_sha TEXT, head_sha TEXT, landed_sha TEXT,
-  spawned_at INTEGER, reported_at INTEGER, acked_at INTEGER, landed_at INTEGER, cancelled_at INTEGER, closed_at INTEGER,
-  report_outcome TEXT, verdict TEXT, failure_class TEXT,
-  tokens_in INTEGER, tokens_out INTEGER, cost_usd REAL,
-  UNIQUE(job_id,dispatch_seq)) STRICT;
-
-CREATE TABLE IF NOT EXISTS sup_reports(
-  report_id    INTEGER PRIMARY KEY AUTOINCREMENT,
-  attempt_id   INTEGER NOT NULL UNIQUE REFERENCES sup_attempts(attempt_id) ON DELETE CASCADE,
-  job_id       TEXT NOT NULL,
-  outcome      TEXT NOT NULL,
-  report_json  TEXT NOT NULL CHECK(json_valid(report_json)),
-  summary      TEXT GENERATED ALWAYS AS (json_extract(report_json,'$.summary')) VIRTUAL,
-  report_sha   TEXT REFERENCES blobs(sha256),    -- <lane>.REPORT.md
-  consumed_at  INTEGER, created_at INTEGER NOT NULL) STRICT;
-
--- sup_events: Supervisor audit journal; digest computed in the JS writer like events.
-CREATE TABLE IF NOT EXISTS sup_events(
-  seq          INTEGER PRIMARY KEY AUTOINCREMENT,
-  event_id     TEXT NOT NULL UNIQUE,
-  entity_type  TEXT NOT NULL, entity_id TEXT NOT NULL, kind TEXT NOT NULL, span_id TEXT,
-  payload_json TEXT CHECK(payload_json IS NULL OR (json_valid(payload_json) AND length(payload_json)<=16384)),
-  payload_sha  TEXT REFERENCES blobs(sha256),
-  prev_digest  TEXT, digest TEXT NOT NULL CHECK(length(digest)=64), created_at INTEGER NOT NULL) STRICT;
-CREATE INDEX IF NOT EXISTS ix_sup_events_kind   ON sup_events(kind,seq);
-CREATE INDEX IF NOT EXISTS ix_sup_events_entity ON sup_events(entity_type,entity_id,seq);
-CREATE TRIGGER IF NOT EXISTS sup_events_append_only BEFORE UPDATE ON sup_events BEGIN
-    SELECT RAISE(ABORT,'sup_events are append-only');
-  END;
-
-CREATE TABLE IF NOT EXISTS sup_decision_items(
-  di_id           TEXT PRIMARY KEY,
-  -- MB-07: '<kind>:<entity>:<error signature>:<head>' - no empty part (a head-less push-refused merged 73 times into an old DI).
-  idempotency_key TEXT NOT NULL UNIQUE CHECK(idempotency_key NOT LIKE '%::%' AND idempotency_key NOT LIKE '%:'
-                                              AND idempotency_key NOT LIKE ':%' AND length(idempotency_key)>=5),
-  key_parts_json  TEXT NOT NULL CHECK(json_valid(key_parts_json) AND json_type(key_parts_json)='object'),
-  superseded_by   TEXT REFERENCES sup_decision_items(di_id),
-  delivered_at    INTEGER,                       -- MB-02: whether it reached the Supervisor seat yet (detail in deliveries)
-  ledger_id       TEXT REFERENCES ledgers(ledger_id),
-  workflow_id     TEXT,
-  kind            TEXT NOT NULL,                 -- cap-starved | quota-exhausted | runtime-defect | cross-workflow | deadlock | ...
-  decider         TEXT NOT NULL CHECK(decider IN ('supervisor','owner')),
-  entity_type TEXT, entity_id TEXT,
-  summary         TEXT NOT NULL,
-  status          TEXT NOT NULL CHECK(status IN ('open','claimed','resolved','escalated','expired','superseded')),
-  opened_by       TEXT NOT NULL, opened_at INTEGER NOT NULL, due_at INTEGER,
-  escalate_to TEXT, escalations INTEGER NOT NULL DEFAULT 0,
-  claim_by TEXT, claim_at INTEGER, claim_ttl_ms INTEGER,
-  resolved_by TEXT, resolved_at INTEGER, resolution_verb TEXT, decision_id TEXT,
-  evidence_json TEXT CHECK(evidence_json IS NULL OR json_valid(evidence_json)),
-  options_json TEXT CHECK(options_json IS NULL OR json_valid(options_json)),
-  allowed_verbs_json TEXT CHECK(allowed_verbs_json IS NULL OR json_valid(allowed_verbs_json)),
-  payload_json TEXT NOT NULL CHECK(json_valid(payload_json))) STRICT;
-CREATE INDEX IF NOT EXISTS ix_sup_di_open ON sup_decision_items(status,due_at);
-
-CREATE TABLE IF NOT EXISTS sup_decisions(
-  decision_id TEXT PRIMARY KEY, di_id TEXT REFERENCES sup_decision_items(di_id), decider TEXT NOT NULL,
-  span_id TEXT NOT NULL CHECK(length(span_id)=16), parent_span_id TEXT,
-  ledger_id TEXT, workflow_id TEXT, subject_type TEXT, subject_id TEXT,
-  choice TEXT NOT NULL, rationale TEXT, result_json TEXT CHECK(result_json IS NULL OR json_valid(result_json)),
-  decided_at INTEGER NOT NULL) STRICT;
-
-CREATE TABLE IF NOT EXISTS sup_owed(
-  owed_id    TEXT PRIMARY KEY,
-  kind       TEXT NOT NULL, subject TEXT NOT NULL, cluster TEXT,
-  state      TEXT NOT NULL CHECK(state IN ('open','acked','closed')),
-  opened_at  INTEGER NOT NULL, due_at INTEGER, acked_at INTEGER, acked_by TEXT, closed_at INTEGER,
-  detail_json TEXT CHECK(detail_json IS NULL OR json_valid(detail_json))) STRICT;
-CREATE INDEX IF NOT EXISTS ix_sup_owed_open ON sup_owed(state,due_at);
-
-CREATE TABLE IF NOT EXISTS sup_learning(
-  item_id     TEXT PRIMARY KEY,
-  kind        TEXT NOT NULL CHECK(kind IN ('lesson','hypothesis','experiment','experiment-result','proposal','owner-feedback','leftover')),
-  parent_id   TEXT REFERENCES sup_learning(item_id),
-  title       TEXT NOT NULL, state TEXT, source_ref TEXT, lane TEXT, landed_sha TEXT,
-  detail_json TEXT CHECK(detail_json IS NULL OR json_valid(detail_json)),
-  created_at  INTEGER NOT NULL, updated_at INTEGER NOT NULL) STRICT;
-
-CREATE TABLE IF NOT EXISTS sup_owner_rulings(
-  ruling_id TEXT PRIMARY KEY, said_at INTEGER NOT NULL, channel TEXT, verbatim TEXT NOT NULL, paraphrase TEXT,
-  applies_to TEXT, contract_ref TEXT, recorded_by TEXT, created_at INTEGER NOT NULL) STRICT;
-
-CREATE TABLE IF NOT EXISTS sup_bridges(
-  bridge_id TEXT PRIMARY KEY, ledger_id TEXT REFERENCES ledgers(ledger_id),
-  action TEXT NOT NULL CHECK(action IN ('bridge','transfer','rewire')),
-  state TEXT NOT NULL, approved_by TEXT, detail_json TEXT CHECK(detail_json IS NULL OR json_valid(detail_json)),
-  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL) STRICT;
-
-CREATE TABLE IF NOT EXISTS sup_messages(
-  msg_id     TEXT PRIMARY KEY,
-  direction  TEXT NOT NULL CHECK(direction IN ('in','out')),
-  channel    TEXT NOT NULL CHECK(channel IN ('telegram','tell','ask-gateway')),
-  chat_id TEXT, message_id TEXT, from_ref TEXT, to_ref TEXT, via TEXT,
-  text       TEXT NOT NULL,
-  ok         INTEGER CHECK(ok IS NULL OR ok IN (0,1)),
-  read_at    INTEGER, at INTEGER NOT NULL) STRICT;
-CREATE INDEX IF NOT EXISTS ix_sup_messages_unread ON sup_messages(direction,read_at,at);
-
-CREATE TABLE IF NOT EXISTS sup_signals(
-  scope TEXT NOT NULL CHECK(scope IN ('supervisor-enabled','supervisor-busy','core-debug-enabled','core-debug-diagnostics')), key TEXT NOT NULL,
-  holder_pid INTEGER, token TEXT, value_json TEXT CHECK(value_json IS NULL OR json_valid(value_json)),
-  at INTEGER NOT NULL, expires_at INTEGER, PRIMARY KEY(scope,key)) STRICT;
-
--- llm_usage (machine): cost of Supervisor and [Worker].
-CREATE TABLE IF NOT EXISTS llm_usage(
-  usage_id           INTEGER PRIMARY KEY AUTOINCREMENT,
-  subject_type       TEXT NOT NULL CHECK(subject_type IN ('supervisor-turn','worker-attempt')),
-  sup_attempt_id     INTEGER REFERENCES sup_attempts(attempt_id) ON DELETE CASCADE,
-  turn_ref           TEXT, span_id TEXT,
-  provider           TEXT NOT NULL, request_model TEXT, response_model TEXT,
-  input_tokens INTEGER, output_tokens INTEGER, cache_read_tokens INTEGER, cache_write_tokens INTEGER, reasoning_tokens INTEGER,
-  cost_usd REAL, turns INTEGER, tool_calls INTEGER, tool_errors INTEGER,
-  source             TEXT NOT NULL CHECK(source IN ('cli-transcript','provider-report')),
-  at                 INTEGER NOT NULL,
-  CHECK((subject_type='worker-attempt' AND sup_attempt_id IS NOT NULL) OR (subject_type='supervisor-turn' AND turn_ref IS NOT NULL))) STRICT;
-CREATE INDEX IF NOT EXISTS ix_musage ON llm_usage(subject_type,at);
 
 -- ---------------------------------------------------------------------------------------------------------
 -- B2. Reconciler engine (replaces reconciler.sqlite, reconciler-starts.json, reconciler.heartbeat)
@@ -286,7 +107,7 @@ CREATE TABLE IF NOT EXISTS process_runs(
   ended_at          INTEGER,
   exit_code         INTEGER,
   exit_reason       TEXT CHECK(exit_reason IS NULL OR exit_reason IN ('clean','reload-handover','crash','killed','lost-lease','stopped','unknown')),
-  killed_by         TEXT,                          -- 'boot-ensure' | 'supervisor' | 'owner' | pid:<n>
+  killed_by         TEXT,
   heartbeat_age_at_end_ms INTEGER,
   CHECK(ended_at IS NULL OR exit_reason IS NOT NULL)) STRICT;
 CREATE INDEX IF NOT EXISTS ix_process_runs ON process_runs(role,started_at);
@@ -336,7 +157,7 @@ CREATE TABLE IF NOT EXISTS engine_queue(
 -- schedules (MB-01): the timetable of every periodic duty lives in the DB, NOT in RAM - a fresh engine rereads it,
 -- no repeated "first run" (housekeeping once/day once ran 32 times in 3.5 hours).
 CREATE TABLE IF NOT EXISTS schedules(
-  controller       TEXT NOT NULL CHECK(controller IN ('job','workflow','resource','host','gc','workers','learning','sla')),
+  controller       TEXT NOT NULL CHECK(controller IN ('resource','host','gc','sla')),
   duty             TEXT NOT NULL,                -- housekeeping, sweep, push, digest, backup, blob-sweep, transcripts, boot ...
   interval_ms      INTEGER NOT NULL CHECK(interval_ms>0),
   last_started_at  INTEGER, last_finished_at INTEGER,
@@ -351,7 +172,7 @@ CREATE TABLE IF NOT EXISTS schedules(
 -- the full result, stdout and stderr of the child verb are blobs. id is DETERMINISTIC = sha(controller, key, verb, epoch, observed_generation).
 CREATE TABLE IF NOT EXISTS engine_actions(
   id TEXT PRIMARY KEY,
-  controller TEXT NOT NULL CHECK(controller IN ('job','workflow','resource','host','gc','workers','learning','sla')),
+  controller TEXT NOT NULL CHECK(controller IN ('resource','host','gc','sla')),
   duty TEXT,                                     -- schedules.duty when the action is a periodic run
   key TEXT, verb TEXT, argv_digest TEXT, epoch INTEGER, observed_generation INTEGER,
   span_id TEXT CHECK(span_id IS NULL OR length(span_id)=16), trace_id TEXT,
@@ -378,7 +199,7 @@ CREATE TABLE IF NOT EXISTS action_steps(
 
 -- controller_modes: current mode; mode_changes (G6): append-only history, who changed it and why.
 CREATE TABLE IF NOT EXISTS controller_modes(
-  controller TEXT PRIMARY KEY CHECK(controller IN ('job','workflow','resource','host','gc','workers','learning')),
+  controller TEXT PRIMARY KEY CHECK(controller IN ('resource','host','gc')),
   mode TEXT NOT NULL CHECK(mode IN ('off','shadow','active')), set_at INTEGER, set_by TEXT) STRICT;
 CREATE TABLE IF NOT EXISTS mode_changes(
   change_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -397,7 +218,7 @@ CREATE TRIGGER IF NOT EXISTS controller_modes_recorded BEFORE UPDATE OF mode ON 
 -- reported_at, cleared_at (+ clear_reason) are each filled exactly once. Open clocks = v_sla_open.
 CREATE TABLE IF NOT EXISTS sla_episodes(
   episode_id   INTEGER PRIMARY KEY AUTOINCREMENT,
-  entity       TEXT NOT NULL, state TEXT NOT NULL, code TEXT NOT NULL,   -- READY_UNDISPATCHED, WORKER_SILENT, SEAT_DEAF, TRANSCRIPT_MISSING ...
+  entity       TEXT NOT NULL, state TEXT NOT NULL, code TEXT NOT NULL,
   severity     TEXT NOT NULL CHECK(severity IN ('warn','critical')),
   ledger_id TEXT, workflow_id TEXT,
   entered_at   INTEGER NOT NULL, sla_ms INTEGER NOT NULL,
@@ -427,9 +248,7 @@ CREATE TABLE IF NOT EXISTS invariant_violations(
 CREATE INDEX IF NOT EXISTS ix_inv_open ON invariant_violations(cleared_at,code);
 
 -- ---------------------------------------------------------------------------------------------------------
--- B3. Machine: services, seats, terminals, deliveries, turns, locks, claims, agent sessions
--- Ownership rule (no cross-DB transaction): machine resources (terminals, worktrees, locks) are owned by machine;
--- op_attempts only POINTS to them (terminal_handle, worktree_path). Resource ctrl/GC reconcile drift both ways.
+-- Machine services, locks and claims.
 -- ---------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS services(
   name TEXT PRIMARY KEY,
@@ -454,81 +273,6 @@ CREATE TRIGGER IF NOT EXISTS service_events_append_only BEFORE UPDATE ON service
     SELECT RAISE(ABORT,'service_events are append-only');
   END;
 
--- seats: long-lived LLM seats - ONE place. 'parked' = deliberately no Kernel (workflow paused/stopped): the
--- controller does NOT "fix" a parked seat (MB-08). Consecutive input failures counted per seat (MB-05); replace
--- the seat after K failures in T minutes (SLA SEAT_DEAF).
-CREATE TABLE IF NOT EXISTS seats(
-  seat_id TEXT PRIMARY KEY,                      -- 'kernel:<ledger name>:<wf>' | 'supervisor'
-  role TEXT NOT NULL CHECK(role IN ('kernel','supervisor')),
-  ledger_id TEXT REFERENCES ledgers(ledger_id), workflow_id TEXT,
-  state TEXT NOT NULL CHECK(state IN ('empty','parked','booting','live','busy','stale','dead','replacing','quarantined')),
-  parked_reason TEXT,
-  terminal_handle TEXT, agent TEXT, model TEXT, routed_by TEXT, pid INTEGER,
-  kernel_rev TEXT, acked_rev TEXT,
-  booted_at INTEGER, last_seen_at INTEGER, replaced_count INTEGER NOT NULL DEFAULT 0,
-  input_failures_consecutive INTEGER NOT NULL DEFAULT 0,   -- consecutive unwritable/exited/unavailable
-  input_failures_total INTEGER NOT NULL DEFAULT 0,
-  last_input_failure_at INTEGER, last_input_ok_at INTEGER,
-  detail_json TEXT CHECK(detail_json IS NULL OR json_valid(detail_json)),
-  CHECK(state<>'parked' OR parked_reason IS NOT NULL)) STRICT;
-
--- deliveries (G11, MB-02): EVERY message delivery to a seat (DI, inbox, doorbell, wake, telegram) and its outcome.
-CREATE TABLE IF NOT EXISTS deliveries(
-  delivery_id  INTEGER PRIMARY KEY AUTOINCREMENT,
-  message_kind TEXT NOT NULL CHECK(message_kind IN ('decision','inbox','doorbell','wake','telegram','notice')),
-  message_ref  TEXT NOT NULL,                    -- di_id | inbox_id | msg_id
-  ledger_id TEXT, seat_id TEXT REFERENCES seats(seat_id), terminal_handle TEXT,
-  channel      TEXT NOT NULL,
-  attempted_at INTEGER NOT NULL,
-  outcome      TEXT NOT NULL CHECK(outcome IN ('delivered','busy-deferred','unwritable','exited','unavailable','failed')),
-  turn_id      INTEGER,                          -- seat_turns.turn_id the message opened
-  detail TEXT) STRICT;
-CREATE INDEX IF NOT EXISTS ix_deliveries_seat ON deliveries(seat_id,attempted_at);
-CREATE INDEX IF NOT EXISTS ix_deliveries_msg  ON deliveries(message_kind,message_ref);
--- Per-seat input-failure counters live in the DB, maintained automatically on each delivery.
-CREATE TRIGGER IF NOT EXISTS deliveries_count_seat_failures AFTER INSERT ON deliveries WHEN NEW.seat_id IS NOT NULL BEGIN
-    UPDATE seats SET
-      input_failures_consecutive = CASE WHEN NEW.outcome IN ('unwritable','exited','unavailable','failed')
-                                        THEN input_failures_consecutive+1 ELSE 0 END,
-      input_failures_total = input_failures_total + (NEW.outcome IN ('unwritable','exited','unavailable','failed')),
-      last_input_failure_at = CASE WHEN NEW.outcome IN ('unwritable','exited','unavailable','failed') THEN NEW.attempted_at ELSE last_input_failure_at END,
-      last_input_ok_at = CASE WHEN NEW.outcome='delivered' THEN NEW.attempted_at ELSE last_input_ok_at END
-    WHERE seat_id=NEW.seat_id;
-  END;
-CREATE TRIGGER IF NOT EXISTS deliveries_append_only BEFORE UPDATE OF outcome, attempted_at, message_ref ON deliveries BEGIN
-    SELECT RAISE(ABORT,'deliveries are append-only');
-  END;
-
--- seat_turns (G12): each work turn of a seat: who woke it, how long it ran, why it ended.
-CREATE TABLE IF NOT EXISTS seat_turns(
-  turn_id      INTEGER PRIMARY KEY AUTOINCREMENT,
-  seat_id      TEXT NOT NULL REFERENCES seats(seat_id),
-  woken_by_delivery INTEGER REFERENCES deliveries(delivery_id),
-  started_at   INTEGER NOT NULL, ended_at INTEGER,
-  end_reason   TEXT CHECK(end_reason IS NULL OR end_reason IN ('idle','budget','interrupted','replaced','crashed')),
-  actions_count INTEGER NOT NULL DEFAULT 0,
-  span_id      TEXT) STRICT;
-CREATE INDEX IF NOT EXISTS ix_seat_turns ON seat_turns(seat_id,started_at);
-
--- seat_transcript_snapshots: periodic redacted scrollback snapshots of Kernel/Supervisor seats.
-CREATE TABLE IF NOT EXISTS seat_transcript_snapshots(
-  snapshot_id INTEGER PRIMARY KEY AUTOINCREMENT,
-  seat_id     TEXT NOT NULL REFERENCES seats(seat_id),
-  terminal_handle TEXT,
-  at INTEGER NOT NULL, lines INTEGER NOT NULL, bytes INTEGER NOT NULL,
-  sha256 TEXT NOT NULL REFERENCES blobs(sha256),
-  UNIQUE(seat_id,sha256)) STRICT;
-CREATE INDEX IF NOT EXISTS ix_seat_snap ON seat_transcript_snapshots(seat_id,at);
-
--- Worker accounting is Orca's (orchestration worker-list): which worker terminal is active, reclaimable or released, its
--- liveness and its next action are read from Orca, never from a runtime table. This table keeps only what Orca does not
--- account for: the GC's first sighting of a plain shell (role shell/other) and its verified close.
-CREATE TABLE IF NOT EXISTS terminals(
-  handle TEXT PRIMARY KEY, title TEXT,
-  role TEXT NOT NULL CHECK(role IN ('shell','other')),
-  opened_at INTEGER, closed_at INTEGER, close_verified_at INTEGER, closed_by TEXT) STRICT;
-CREATE INDEX IF NOT EXISTS ix_terminals_open    ON terminals(closed_at,role);
-
 CREATE TABLE IF NOT EXISTS host_locks(
   name TEXT PRIMARY KEY, holder_pid INTEGER NOT NULL, holder TEXT, process_run_id INTEGER REFERENCES process_runs(run_id),
   started_at INTEGER NOT NULL, heartbeat_at INTEGER NOT NULL, expires_at INTEGER NOT NULL,
@@ -546,16 +290,9 @@ CREATE TABLE IF NOT EXISTS claims(
   created_at      INTEGER NOT NULL, released_at INTEGER, swept_at INTEGER, sweep_error TEXT) STRICT;
 CREATE UNIQUE INDEX IF NOT EXISTS ux_claims_live ON claims(resource_path) WHERE released_at IS NULL AND swept_at IS NULL;
 
-CREATE TABLE IF NOT EXISTS agent_sessions(
-  session_id      TEXT PRIMARY KEY,
-  agent           TEXT NOT NULL CHECK(agent IN ('devin','codex','claude')),
-  terminal_handle TEXT, ledger_id TEXT, workflow_id TEXT, job_id TEXT, attempt_id INTEGER, sup_attempt_id INTEGER, seat_id TEXT,
-  started_at INTEGER, ended_at INTEGER,
-  transcript_sha  TEXT REFERENCES blobs(sha256), archive_ref TEXT, bytes INTEGER, archived_at INTEGER) STRICT;
-CREATE INDEX IF NOT EXISTS ix_agent_sessions_attempt ON agent_sessions(ledger_id,attempt_id);
 
 -- ---------------------------------------------------------------------------------------------------------
--- B4. Resources: RAM/CPU, pool, provider, quota, guard, host leases, budget
+-- Host resources and leases.
 -- ---------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS throttle_state(       -- replaces ram-throttle.json (one current row; carries the writer's rev - MB-15)
   id INTEGER PRIMARY KEY CHECK(id=1),
@@ -590,48 +327,18 @@ CREATE TABLE IF NOT EXISTS throttle_decisions(
 
 CREATE TABLE IF NOT EXISTS host_samples(
   seq INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL,
-  kind TEXT NOT NULL CHECK(kind IN ('host','op-footprint','worker-footprint')),
-  ledger_id TEXT, workflow_id TEXT, attempt_id INTEGER, sup_attempt_id INTEGER, subject TEXT,
+  kind TEXT NOT NULL CHECK(kind = 'host'),
+  ledger_id TEXT, workflow_id TEXT, attempt_id INTEGER, subject TEXT,
   ram_mb INTEGER, cpu_pct REAL, free_ram_mb INTEGER, free_ram_pct REAL, free_disk_gb REAL,
   mode TEXT, effective_cap INTEGER, running INTEGER,
   detail_json TEXT CHECK(detail_json IS NULL OR json_valid(detail_json))) STRICT;           -- kept 14 days
 CREATE INDEX IF NOT EXISTS ix_host_samples ON host_samples(kind,at);
-CREATE TABLE IF NOT EXISTS provider_health(
-  provider TEXT PRIMARY KEY CHECK(provider IN ('devin','codex','claude')),
-  status TEXT NOT NULL CHECK(status IN ('healthy','striking','unavailable','recovered')),
-  failure_kind TEXT, strikes INTEGER NOT NULL DEFAULT 0, strike_limit INTEGER,
-  circuit_open_until INTEGER, recovered_at INTEGER, reason TEXT, updated_at INTEGER NOT NULL,
-  detail_json TEXT CHECK(detail_json IS NULL OR json_valid(detail_json))) STRICT;
-CREATE TABLE IF NOT EXISTS provider_health_events(
-  seq INTEGER PRIMARY KEY AUTOINCREMENT, provider TEXT NOT NULL, at INTEGER NOT NULL, from_status TEXT, to_status TEXT,
-  failure_kind TEXT, ledger_id TEXT, attempt_id INTEGER,
-  detail_json TEXT CHECK(detail_json IS NULL OR json_valid(detail_json))) STRICT;
-CREATE TABLE IF NOT EXISTS pool_backoff(
-  pool TEXT PRIMARY KEY, until_at INTEGER, strikes INTEGER NOT NULL DEFAULT 0, reason TEXT, updated_at INTEGER NOT NULL) STRICT;
-CREATE TABLE IF NOT EXISTS quotas(
-  provider TEXT NOT NULL, window TEXT NOT NULL, used REAL, limit_value REAL, reset_at INTEGER, source TEXT,
-  observed_at INTEGER NOT NULL, PRIMARY KEY(provider,window)) STRICT;
-CREATE TABLE IF NOT EXISTS guard_jobs(           -- replaces .claude/runtime/guards/jobs/<job>.json (STARCI_GUARD_FILE)
-  job_id TEXT PRIMARY KEY, ledger_id TEXT, workflow_id TEXT, attempt_id INTEGER,
-  allow_json TEXT NOT NULL CHECK(json_valid(allow_json)),
-  hooks_json TEXT CHECK(hooks_json IS NULL OR json_valid(hooks_json)),
-  created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, released_at INTEGER) STRICT;
-CREATE TABLE IF NOT EXISTS guard_refusals(       -- replaces .claude/runtime/guards/refusals.jsonl
-  seq INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, ledger_id TEXT, workflow_id TEXT, job_id TEXT, attempt_id INTEGER,
-  tool TEXT, command TEXT, code TEXT, reason TEXT, remedy TEXT, cwd TEXT) STRICT;
 CREATE TABLE IF NOT EXISTS host_resources(resource_key TEXT PRIMARY KEY, capacity INTEGER NOT NULL CHECK(capacity>=0)) STRICT;
 CREATE TABLE IF NOT EXISTS host_leases(
   resource_key TEXT NOT NULL, token TEXT NOT NULL, ledger_id TEXT NOT NULL REFERENCES ledgers(ledger_id),
   workflow_id TEXT NOT NULL, job_id TEXT NOT NULL, attempt_id INTEGER, holder TEXT, units INTEGER NOT NULL CHECK(units>0),
   acquired_at INTEGER NOT NULL, expires_at INTEGER NOT NULL CHECK(expires_at>acquired_at), PRIMARY KEY(resource_key,token)) STRICT;
 CREATE INDEX IF NOT EXISTS ix_host_leases_expiry ON host_leases(expires_at);
-CREATE TABLE IF NOT EXISTS budgets(
-  scope_key TEXT PRIMARY KEY, limit_value INTEGER NOT NULL, used_value INTEGER NOT NULL DEFAULT 0,
-  reserved_value INTEGER NOT NULL DEFAULT 0, window TEXT, updated_at INTEGER) STRICT;
-CREATE TABLE IF NOT EXISTS budget_reservations(
-  scope_key TEXT NOT NULL REFERENCES budgets(scope_key), ledger_id TEXT NOT NULL, job_id TEXT NOT NULL,
-  units INTEGER NOT NULL, at INTEGER, PRIMARY KEY(scope_key,ledger_id,job_id)) STRICT;
-
 -- ---------------------------------------------------------------------------------------------------------
 -- B5. GC, land gate, push, lane, worktree, environment
 -- ---------------------------------------------------------------------------------------------------------
@@ -665,8 +372,7 @@ CREATE TABLE IF NOT EXISTS gc_marks(
 
 CREATE TABLE IF NOT EXISTS lanes(
   name TEXT PRIMARY KEY, worktree_path TEXT NOT NULL, branch TEXT NOT NULL, base_sha TEXT, head_sha TEXT,
-  owner TEXT NOT NULL,                           -- 'supervisor' | 'owner-chat' | 'worker:<job>'
-  sup_job_id TEXT REFERENCES sup_jobs(job_id),
+  owner TEXT NOT NULL,
   state TEXT NOT NULL CHECK(state IN ('open','landing','landed','abandoned','removed')),
   created_at INTEGER NOT NULL, landed_at INTEGER, removed_at INTEGER,
   report_sha TEXT REFERENCES blobs(sha256)) STRICT;
@@ -701,17 +407,13 @@ CREATE INDEX IF NOT EXISTS ix_pushes ON pushes(repo_root,at);
 
 CREATE TABLE IF NOT EXISTS worktrees(
   path TEXT PRIMARY KEY,
-  kind TEXT NOT NULL CHECK(kind IN ('workflow','critic','land-scratch','push-scratch','supervisor-staging','lane')),
+  kind TEXT NOT NULL CHECK(kind IN ('land-scratch','push-scratch','lane')),
   repo_root TEXT NOT NULL, branch TEXT, base_sha TEXT, head_sha TEXT, port INTEGER,
   ledger_id TEXT, workflow_id TEXT, job_id TEXT, attempt_id INTEGER, lane TEXT, claim_id INTEGER REFERENCES claims(claim_id),
   created_at INTEGER NOT NULL, removed_at INTEGER, archived_ref TEXT, remove_error TEXT,
-  -- One worktree per Kernel workflow: Orca creates and owns it, so the registry keys it by Orca's worktree id, records the
-  -- workflow's last checkpoint and the moment its finish asked for its release (the host-side GC removes it once the
-  -- Kernel's and the ops' terminals are released; never from inside itself).
-  orca_id TEXT, checkpoint_sha TEXT, release_pending_at INTEGER) STRICT;
+  checkpoint_sha TEXT, release_pending_at INTEGER) STRICT;
 CREATE INDEX IF NOT EXISTS ix_worktrees_live    ON worktrees(removed_at,kind);
 CREATE INDEX IF NOT EXISTS ix_worktrees_attempt ON worktrees(ledger_id,attempt_id);
-CREATE UNIQUE INDEX IF NOT EXISTS ux_worktrees_orca_id ON worktrees(orca_id) WHERE orca_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS ix_worktrees_workflow ON worktrees(workflow_id,kind,removed_at);
 
 CREATE TABLE IF NOT EXISTS env_servers(
@@ -728,18 +430,12 @@ CREATE TABLE IF NOT EXISTS connectors(           -- holds NO secrets; secrets li
   config_json TEXT CHECK(config_json IS NULL OR json_valid(config_json)),
   cursor_json TEXT CHECK(cursor_json IS NULL OR json_valid(cursor_json)),     -- e.g. telegram offset, route chats
   updated_at INTEGER NOT NULL) STRICT;
-CREATE TABLE IF NOT EXISTS ask_requests(
-  ask_id TEXT PRIMARY KEY, ledger_id TEXT, workflow_id TEXT, di_id TEXT, channel TEXT, question TEXT NOT NULL,
-  form_url TEXT,
-  state TEXT NOT NULL CHECK(state IN ('open','answered','retired','expired')),
-  asked_at INTEGER NOT NULL, answered_at INTEGER, answer_ref TEXT) STRICT;
-
 -- ---------------------------------------------------------------------------------------------------------
 -- B6. Machine-level observability
 -- ---------------------------------------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS machine_logs(
   seq INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL,
-  actor TEXT NOT NULL CHECK(actor IN ('reconciler','supervisor','worker','gc','host','land','watchdog','connector','harness','runtime')),
+  actor TEXT NOT NULL CHECK(actor IN ('reconciler','gc','host','land','watchdog','connector','harness','runtime')),
   controller TEXT, ledger_id TEXT, workflow_id TEXT, job_id TEXT, attempt_id INTEGER, action_id TEXT,
   trace_id TEXT, span_id TEXT,
   level TEXT NOT NULL CHECK(level IN ('debug','info','warn','error')),
@@ -773,7 +469,7 @@ CREATE INDEX IF NOT EXISTS ix_metrics ON metrics_snapshots(kind,ledger_id,workfl
 
 CREATE TABLE IF NOT EXISTS notifications(
   notif_id INTEGER PRIMARY KEY AUTOINCREMENT, channel TEXT NOT NULL,
-  kind TEXT NOT NULL CHECK(kind IN ('digest','urgent','ask','ack','media')),
+  kind TEXT NOT NULL CHECK(kind IN ('digest','urgent','ack','media')),
   text TEXT NOT NULL, media_sha TEXT REFERENCES blobs(sha256), sent_at INTEGER, delivery TEXT, ref TEXT,
   dedupe_key TEXT UNIQUE) STRICT;                -- replaces telegram-sent.json / telegram-media-sent.json
 
@@ -787,11 +483,6 @@ SELECT s.*, COALESCE(m.ui,'unknown') AS ui,
        (SELECT count(*) FROM service_probes p WHERE p.name=s.name AND p.ok=0
           AND p.at > CAST(unixepoch('subsec')*1000 AS INTEGER) - 86400000) AS failed_probes_24h
 FROM services s LEFT JOIN ui_state_map m ON m.entity='service' AND m.native=s.state;
-
-CREATE VIEW IF NOT EXISTS v_seats AS
-SELECT s.*, COALESCE(m.ui,'unknown') AS ui,
-       (SELECT max(at) FROM seat_transcript_snapshots x WHERE x.seat_id=s.seat_id) AS last_snapshot_at
-FROM seats s LEFT JOIN ui_state_map m ON m.entity='seat' AND m.native=s.state;
 
 CREATE VIEW IF NOT EXISTS v_engine_actions AS
 SELECT a.*, COALESCE(m.ui,'unknown') AS ui FROM engine_actions a
@@ -813,27 +504,11 @@ SELECT s.*, (CAST(unixepoch('subsec')*1000 AS INTEGER) - s.next_due_at) AS overd
             WHEN s.next_due_at < CAST(unixepoch('subsec')*1000 AS INTEGER) - s.interval_ms THEN 'warn' ELSE 'ok' END AS ui
 FROM schedules s;
 
-CREATE VIEW IF NOT EXISTS v_open_sup_decisions AS
-SELECT di_id, kind, summary, status, opened_at, due_at, escalations, delivered_at,
-       (CAST(unixepoch('subsec')*1000 AS INTEGER) - opened_at) AS age_ms,
-       CASE WHEN due_at IS NOT NULL AND due_at < CAST(unixepoch('subsec')*1000 AS INTEGER) THEN 'bad'
-            WHEN delivered_at IS NULL THEN 'warn'
-            WHEN status='claimed' THEN 'running' ELSE 'waiting' END AS ui
-FROM sup_decision_items WHERE status IN ('open','claimed','escalated');
-
--- Deaf seats (MB-05): consecutive input failures >= 3 -> SLA SEAT_DEAF -> replace the seat.
-CREATE VIEW IF NOT EXISTS v_deaf_seats AS
-SELECT seat_id, role, workflow_id, state, input_failures_consecutive, last_input_failure_at, last_input_ok_at
-FROM seats WHERE state NOT IN ('parked','empty') AND input_failures_consecutive >= 3;
-
 CREATE VIEW IF NOT EXISTS v_leaks AS
 SELECT 'worktree' AS kind, path AS target, ledger_id, job_id AS owner, created_at AS since FROM worktrees
  WHERE removed_at IS NULL AND kind IN ('push-scratch','land-scratch')
 UNION ALL SELECT 'lease', resource_key, ledger_id, job_id, acquired_at FROM host_leases
  WHERE expires_at < CAST(unixepoch('subsec')*1000 AS INTEGER)
-UNION ALL SELECT 'lease', path, NULL, job_id, acquired_at FROM sup_leases WHERE expires_at < CAST(unixepoch('subsec')*1000 AS INTEGER)
-UNION ALL SELECT 'guard', job_id, ledger_id, job_id, created_at FROM guard_jobs
- WHERE released_at IS NULL AND expires_at < CAST(unixepoch('subsec')*1000 AS INTEGER)
 UNION ALL SELECT 'claim', resource_path, NULL, owner_action_id, created_at FROM claims
  WHERE released_at IS NULL AND swept_at IS NULL AND created_at < CAST(unixepoch('subsec')*1000 AS INTEGER) - 3600000
 UNION ALL SELECT 'lock', name, NULL, holder, started_at FROM host_locks
@@ -852,15 +527,10 @@ SELECT l.holder, l.pid, l.epoch, l.rev, l.heartbeat_at, l.draining, l.passes, l.
 FROM engine_leader l;
 
 CREATE VIEW IF NOT EXISTS v_search_ids AS
-SELECT 'sup-decision' AS kind, di_id AS id, summary AS title FROM sup_decision_items
-UNION ALL SELECT 'sup-job', job_id, title FROM sup_jobs
-UNION ALL SELECT 'trace', trace_id, title FROM sup_jobs
-UNION ALL SELECT 'lane', name, branch FROM lanes
+SELECT 'lane' AS kind, name AS id, branch AS title FROM lanes
 UNION ALL SELECT 'land-ticket', ticket_id, commit_sha FROM land_queue
 UNION ALL SELECT 'commit', landed_sha, lane FROM land_runs WHERE landed_sha IS NOT NULL
 UNION ALL SELECT 'action', id, controller||' '||COALESCE(verb,'') FROM engine_actions
-UNION ALL SELECT 'terminal', handle, title FROM terminals
-UNION ALL SELECT 'seat', seat_id, state FROM seats
 UNION ALL SELECT 'service', name, state FROM services
 UNION ALL SELECT 'worktree', path, branch FROM worktrees
 UNION ALL SELECT 'ledger', name, repo_root FROM ledgers
@@ -870,51 +540,4 @@ CREATE VIEW IF NOT EXISTS v_live_marks AS
 SELECT 'machine_logs' AS topic, COALESCE(max(seq),0) AS mark FROM machine_logs
 UNION ALL SELECT 'engine_actions', COALESCE(max(COALESCE(finished_at,started_at)),0) FROM engine_actions
 UNION ALL SELECT 'violations', COALESCE(max(max(violation_id), max(COALESCE(cleared_at,0))),0) FROM invariant_violations
-UNION ALL SELECT 'services', COALESCE(max(seq),0) FROM service_events
-UNION ALL SELECT 'deliveries', COALESCE(max(delivery_id),0) FROM deliveries
-UNION ALL SELECT 'sup_decisions', COALESCE(max(max(opened_at), max(COALESCE(resolved_at,0))),0) FROM sup_decision_items;
-
--- ---------------------------------------------------------------------------------------------------------
--- B8. Cross-DB queries - NO durable view (SQLite forbids a main view referencing an ATTACHed DB).
---   * Cross-ledger lists (progress, op_history, media, open_work, blocking, settle_overdue, scorecard): engine/db/machine.mjs
---     forEachLedger(fn) opens each runtime.sqlite read-only, runs the same-named view, adds the ledger column, merges in JS.
---     attachLedgers(batch <= 9) is for ad-hoc queries only.
---   * Blob GC: mark PER ledger into gc_marks (per each DB's blob_ref_columns) then sweep - no ATTACH-UNION.
--- ---------------------------------------------------------------------------------------------------------
-
--- Provider/account capacity and durable launch/release evidence share this current host schema.
--- Additive host provider/account admission receipts. Slot units are concurrent launches,
--- never provider tokens, credits or measured spend. Released receipts retain attempt identity.
-CREATE TABLE provider_reservations(
-  fence INTEGER PRIMARY KEY AUTOINCREMENT,
-  id TEXT NOT NULL UNIQUE,
-  attempt_id TEXT NOT NULL UNIQUE,
-  provider TEXT NOT NULL,
-  account TEXT NOT NULL,
-  model TEXT NOT NULL,
-  role TEXT NOT NULL CHECK(role IN ('kernel','op','supervisor','worker','critic')),
-  scope_json TEXT,
-  state TEXT NOT NULL CHECK(state IN ('reserved','launching','live','unknown','released')),
-  slots INTEGER NOT NULL DEFAULT 1 CHECK(slots=1),
-  max_parallel INTEGER NOT NULL CHECK(max_parallel>=0),
-  quota_json TEXT,
-  estimate_json TEXT,
-  override_json TEXT,
-  launch_identity TEXT,
-  host_request_id TEXT,
-  handle TEXT,
-  pid INTEGER,
-  created_at INTEGER NOT NULL,
-  updated_at INTEGER NOT NULL,
-  released_at INTEGER,
-  proof_json TEXT
-) STRICT;
-CREATE INDEX provider_reservations_active ON provider_reservations(provider,account,state);
-CREATE TABLE provider_reservation_events(
-  id INTEGER PRIMARY KEY,
-  reservation_id TEXT NOT NULL REFERENCES provider_reservations(id),
-  at INTEGER NOT NULL,
-  from_state TEXT,
-  to_state TEXT NOT NULL,
-  proof_json TEXT
-) STRICT;
+UNION ALL SELECT 'services', COALESCE(max(seq),0) FROM service_events;
