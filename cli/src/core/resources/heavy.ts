@@ -87,13 +87,13 @@ const loaded = new Map<string, HeavyRules>()
 export const loadHeavyRules = (dir: string = locateOps()): HeavyRules => {
     const known = loaded.get(dir)
     if (known !== undefined) return known
-    const rules = readHeavyRules(dir)
+    const rules = readHeavyRules()
     loaded.set(dir, rules)
     return rules
 }
 
 /** Validates the merged Core defaults and optional .config overrides without using the heavy rules cache. */
-export const readHeavyRules = (_dir?: string): HeavyRules => {
+export const readHeavyRules = (): HeavyRules => {
     const file = ".config/{liveness,resources,formula/heavy,formula/tasks}.yaml"
     let raw: unknown
     try {

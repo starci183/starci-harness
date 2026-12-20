@@ -7,7 +7,7 @@ import { dirname, join } from "node:path"
 import { isMap, isScalar, isSeq, parseDocument, stringify } from "yaml"
 import type { Document, ToStringOptions } from "yaml"
 import { Refusal, asRefusal } from "../../shared/errors.js"
-import { loadHeavyRules } from "../resources/heavy.js"
+import { readHeavyRules } from "../resources/heavy.js"
 import { loadHost } from "../services/host.js"
 import { loadOps, locateOps } from "./ops.js"
 import { loadSlotRules } from "../resources/slots.js"
@@ -21,16 +21,16 @@ import { loadHotfixRules } from "../hotfix/rules.js"
  * setting when it resolves in that view, so the loaders' schemas decide the key set; nothing here restates them.
  */
 const SETTINGS: Readonly<Record<string, (dir: string) => unknown>> = {
-    liveness: (dir) => ({ heavy: loadHeavyRules(dir) }),
-    resources: (dir) => loadHeavyRules(dir),
-    heavy: (dir) => loadHeavyRules(dir),
-    tasks: (dir) => loadHeavyRules(dir).coordinator,
+    liveness: () => ({ heavy: readHeavyRules() }),
+    resources: () => readHeavyRules(),
+    heavy: () => readHeavyRules(),
+    tasks: () => readHeavyRules().coordinator,
     checks: (dir) => ({ presets: loadOps(dir).presets }),
     host: (dir) => loadHost(dir),
     uat: (dir) => loadUat(dir),
     telegram: (dir) => loadTelegram(dir),
     vps: (dir) => loadVpsPolicy(dir),
-    slots: (dir) => loadSlotRules(dir),
+    slots: () => loadSlotRules(),
     hotfix: (dir) => loadHotfixRules(dir),
 }
 
@@ -175,7 +175,7 @@ export const setSetting = (key: string, value: unknown, dir: string = locateOps(
     if (name) {
         const data = doc.toJS() as Record<string, unknown>
         try {
-            const view = candidateConfig.run({ name, data }, () => SETTINGS[file]?.(join(dirname(dir), randomUUID())))
+            const view = candidateConfig.run({ name, data }, () => SETTINGS[file]?.(dir))
             if (resolve(view, path) === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", key)
         } catch (error) {
             throw new Refusal("CONFIG_INVALID", key + " was refused: " + asRefusal(error).message)

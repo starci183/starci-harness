@@ -75,7 +75,7 @@ export type SlotKind = z.infer<typeof kindSchema>
 export const SLOTS_SCHEMA = "starci/slots"
 
 /** Loads and validates .config/slots.yaml over the built-in defaults. */
-export const loadSlotRules = (_dir?: string): SlotRules => {
+export const loadSlotRules = (): SlotRules => {
     const file = ".config/slots.yaml"
     let raw: unknown
     try {
