@@ -512,6 +512,51 @@ test('up adopts every database hfs.json declares, by name and before migrate, wi
   assert.deepEqual(after, ['core', 'licensing'], 'a refused database stops the run: launch and migrate do not run');
 });
 
+test('a unit holding some databases sets up, adopts and migrates only those, and each process gets its own database as its own app role', async (t) => {
+  // nivoos dev/control: plain postgres (no pgvector) holds licensing and launch, never core; license, launch-api and control-worker each bind one.
+  const block = BLOCK
+    .replace('urlEnv: CORE_DB_URL', 'urlEnv: LICENSING_DB_URL\n        holds: [licensing, launch]')
+    .replace(/ {6}processes:\n.*\n/u, [
+      '      processes:',
+      '        - {name: license, argv: [node, license.mjs], port: api, files: [JWT_KEY], env: {PORT: "${port.api}"}, database: {name: licensing, urlEnv: LICENSING_DB_URL}}',
+      '        - {name: launch-api, argv: [node, launch.mjs], database: {name: launch, urlEnv: LAUNCH_DB_URL}}',
+      '        - {name: control-worker, argv: [node, worker.mjs], database: {name: launch, urlEnv: LAUNCH_DB_URL}}',
+      '',
+    ].join('\n'));
+  const root = app(t, { block });
+  fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'demo', databases: { core: { schema: 'public', apps: ['api'], extensions: ['unaccent', 'vector'] }, licensing: { schema: 'licensing', apps: ['license'] }, launch: { schema: 'launch', apps: ['license'] } } }));
+  const h = host(root);
+  const record: string[] = [];
+  const files = new Map<string, string>();
+  const spawnOf = h.io.spawn;
+  h.io.spawn = ((command: string, args: readonly string[], options: { env?: NodeJS.ProcessEnv; background?: boolean } = {}) => {
+    // read each URL file the moment a process starts: the file is the process's alone
+    if (options.background) for (const [key, value] of Object.entries(options.env ?? {})) if (/_DB_URL_FILE$/u.test(key) && value) files.set(`${String(args.find((arg) => arg.endsWith('.mjs')) ?? command)} ${key}`, fs.readFileSync(value, 'utf8'));
+    return (spawnOf as unknown as (...rest: unknown[]) => unknown)(command, args, options);
+  }) as unknown as Spawn;
+  const code = await run(root, ['up', '--env', 'dev/app', '--execute'], h, {
+    adopt: async (_urlEnv, _env, _cwd, _report, name) => { record.push(`adopt ${String(name)}`); return 0; },
+    migrate: async (_urlEnv, env, _cwd, name) => { record.push(`migrate ${String(name)} ${String(env.DATABASE_URL).split(':')[1]?.slice(2)}`); return 0; },
+  });
+  assert.equal(code, 0, h.err.join(''));
+  assert.deepEqual(record, ['adopt licensing', 'adopt launch', 'migrate licensing licensing_migrator', 'migrate launch launch_migrator'], 'only the held databases, each as its own migrator');
+  const sql = h.calls.filter((call) => call.args.includes('exec')).map((call) => String(call.input)).join('\n');
+  assert.match(sql, /CREATE ROLE "licensing_owner" NOLOGIN/u);
+  assert.match(sql, /CREATE ROLE "launch_owner" NOLOGIN/u);
+  assert.doesNotMatch(sql, /core_owner|core_app/u, 'no role of a database the unit does not hold');
+  assert.doesNotMatch(sql, /vector|unaccent/u, 'no extension of a database the unit does not hold: plain postgres has no pgvector');
+  const urls = [...files].map(([where, url]) => `${where} ${url.replace(/:[^:@]+@/u, ':***@')}`);
+  assert.deepEqual(urls.sort(), [
+    'launch.mjs LAUNCH_DB_URL_FILE postgresql://launch_app:***@127.0.0.1:54322/demo_dev_app',
+    'license.mjs LICENSING_DB_URL_FILE postgresql://licensing_app:***@127.0.0.1:54322/demo_dev_app',
+    'worker.mjs LAUNCH_DB_URL_FILE postgresql://launch_app:***@127.0.0.1:54322/demo_dev_app',
+  ], 'each process gets the URL of its own database alone, as that database app role');
+  assert.doesNotMatch(h.out.join(''), /value-of-/u);
+  const plan = host(root);
+  assert.equal(await run(root, ['up', '--env', 'dev/app'], plan), 0, plan.err.join(''));
+  assert.match(plan.out.join(''), /plan database: demo_dev_app holding licensing, launch, with the four roles of each/u);
+});
+
 test('a service declared after: migrate starts once the database is migrated and the always runners ran, before the seed levels, so an empty database comes up in one run', async (t) => {
   const block = BLOCK
     .replace('services: [{name: db, wait: healthy}]', 'services: [{name: db, wait: healthy}, {name: cdc, wait: healthy, after: migrate}, {name: mail, wait: healthy}]')
@@ -647,7 +692,7 @@ test('a restart counts the readiness wait of a process from its start: a build q
 test('a restarted process is waited for over each tunnel hostname that routes its port, on its health path', async () => {
   const { restartProbes } = await import('../stack/local-restart.mjs');
   const health = { name: 'api', url: 'http://localhost:${port.api}/health/live', method: 'GET', status: 200, contains: null };
-  const process = { name: 'api', argv: ['node'], cwd: 'be', heavy: 'none' as const, skipIfExists: null, env: {}, files: [], after: 'migrate' as const, port: 'api', health, serve: null };
+  const process = { name: 'api', argv: ['node'], cwd: 'be', heavy: 'none' as const, skipIfExists: null, env: {}, files: [], after: 'migrate' as const, port: 'api', health, serve: null, database: null };
   const local = { tunnel: { name: 't', routes: [{ name: 'api', host: 'api.dev.example.com', port: 'api' }, { name: 'web', host: 'dev.example.com', port: 'web' }] } } as unknown as Parameters<typeof restartProbes>[0];
   assert.deepEqual(restartProbes(local, process).map((row) => row.url), ['http://localhost:${port.api}/health/live', 'https://api.dev.example.com/health/live']);
   assert.deepEqual(restartProbes(local, { ...process, health: null }), []);

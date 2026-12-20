@@ -147,6 +147,6 @@ test('the dev stack serves the database its URL key names, with the migrator, th
     const [shop] = databasesOf(JSON.parse(fs.readFileSync(path.join(root, 'hfs.json'), 'utf8')));
     assert.equal(loginOf(local, custody, shop!, 'readonly')?.user, 'shop_readonly');
     assert.notEqual(loginOf(local, custody, shop!, 'migrator')?.password, loginOf(local, custody, shop!, 'readonly')?.password);
-    assert.throws(() => appDatabase({ repoRoot: root, database: { ...database, urlEnv: 'OTHER_DB_URL' } } as unknown as Parameters<typeof appDatabase>[0]), /is the URL key of none of the declared databases/u);
+    assert.throws(() => appDatabase({ repoRoot: root, database: { ...database, urlEnv: 'OTHER_DB_URL' } } as unknown as Parameters<typeof appDatabase>[0]), /is the URL key of none of the databases this unit holds/u);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

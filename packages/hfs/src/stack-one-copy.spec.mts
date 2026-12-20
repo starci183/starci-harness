@@ -23,7 +23,7 @@ test('a recorded watcher whose port went silent is the environment\'s own: silen
 });
 
 test('the on-demand processes start only when named, and a left-out gallery takes its readiness row with it', () => {
-  const run = (name: string, onDemand?: boolean) => ({ name, argv: [], cwd: '.', env: {}, files: [], heavy: 'none', skipIfExists: null, after: 'migrate', port: name, health: null, serve: null, ...(onDemand === undefined ? {} : { onDemand }) });
+  const run = (name: string, onDemand?: boolean) => ({ name, argv: [], cwd: '.', env: {}, files: [], heavy: 'none', skipIfExists: null, after: 'migrate', port: name, health: null, serve: null, database: null, ...(onDemand === undefined ? {} : { onDemand }) });
   const local = {
     processes: [run('api'), run('web'), run('gallery', true), run('landing', true)],
     ready: [{ name: 'api-live', url: 'u', method: 'GET', status: 200, contains: null }, { name: 'gallery-live', url: 'g', method: 'GET', status: 200, contains: null }],

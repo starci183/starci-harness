@@ -46,6 +46,31 @@ test('R372 a docker-compose environment without a local block, or with a service
   assert.match(findings[0]?.message ?? '', /cache is not a service of the compose files of dev\/app/u);
 });
 
+test('R372 a unit holds, and a process binds, only databases hfs.json declares; a process binds only a database its unit holds', (t) => {
+  const unit = (holds: string, bindings: string): string => `  dev/control:\n    status: supported\n    runtime: docker-compose\n    composeFiles: [infra/compose/compose.yaml]\n    components: {}\n    runbook: README.md\n    secrets: []\n    local:\n      ports: {db: 54322}\n      services: [{name: db, wait: healthy}]\n      database: {service: db, port: db, urlEnv: LICENSING_DB_URL, holds: [${holds}], password: {member: db, key: OWNER_PASSWORD}, adminPassword: {member: db, key: ADMIN_PASSWORD}}\n      processes:\n${bindings}`;
+  const bind = (name: string, database: string, key: string): string => `        - {name: ${name}, argv: [node, ${name}.js], database: {name: ${database}, urlEnv: ${key}}}\n`;
+  const judged = (environment: string): string[] => {
+    const root = app(t, { environment });
+    fs.mkdirSync(path.join(root, '.starcistacks', 'dev', 'control', 'infra', 'compose'), { recursive: true });
+    fs.writeFileSync(path.join(root, '.starcistacks', 'dev', 'control', 'infra', 'compose', 'compose.yaml'), 'services:\n  db:\n    image: postgres:17-alpine\n');
+    fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ hfs: 3, kind: 'app', project: 'demo', databases: { core: { schema: 'public', apps: ['api'] }, licensing: { schema: 'licensing', apps: ['license'] }, launch: { schema: 'launch', apps: ['license'] } } }));
+    return run(root).map((finding) => finding.message);
+  };
+  const license = bind('license', 'licensing', 'LICENSING_DB_URL');
+  assert.deepEqual(judged(unit('licensing, launch', license + bind('launch-api', 'launch', 'LAUNCH_DB_URL') + bind('control-worker', 'launch', 'LAUNCH_DB_URL'))), []);
+  assert.match(judged(unit('licensing, billing', license)).join('\n'), /database\.holds\[1\]: billing is no database hfs\.json `databases` declares \(core, licensing, launch\)/u);
+  assert.match(judged(unit('licensing, launch', license + bind('worker', 'core', 'CORE_DB_URL'))).join('\n'), /processes\[1\]\.database\.name: core is not held by this unit: database\.holds lists licensing, launch/u);
+  assert.match(judged(unit('licensing', license + bind('worker', 'ledger', 'LEDGER_DB_URL')).replace(', holds: [licensing]', '')).join('\n'), /processes\[1\]\.database\.name: ledger is no database hfs\.json `databases` declares/u, 'a unit holding every declared database still binds only declared ones');
+  const outside = normalizeLocal({ ports: { db: 54322 }, services: [{ name: 'db', wait: 'healthy' }], processes: [{ name: 'api', argv: ['node'], database: { name: 'core', urlEnv: 'CORE_DB_URL' } }] }, { project: 'demo', env: 'dev' });
+  assert.match(outside.problems.map((item) => `${item.at}: ${item.message}`).join('\n'), /processes\[0\]\.database: needs the `database` block/u);
+  const shapes = normalizeLocal({ ports: { db: 54322 }, services: [{ name: 'db', wait: 'healthy' }], database: { service: 'db', port: 'db', urlEnv: 'CORE_DB_URL', holds: ['core', 'core'], password: { member: 'db', key: 'A' }, adminPassword: { member: 'db', key: 'B' } }, processes: [{ name: 'api', argv: ['node'], database: { name: 'core', urlEnv: 'core_url', extra: 1 } }] }, { project: 'demo', env: 'dev' });
+  const problems = shapes.problems.map((item) => `${item.at}: ${item.message}`).join('\n');
+  assert.match(problems, /database\.holds: names a database twice/u);
+  assert.match(problems, /processes\[0\]\.database\.extra: is not a field/u);
+  const empty = normalizeLocal({ ports: { db: 54322 }, services: [{ name: 'db', wait: 'healthy' }], database: { service: 'db', port: 'db', urlEnv: 'CORE_DB_URL', holds: [], password: { member: 'db', key: 'A' }, adminPassword: { member: 'db', key: 'B' } } }, { project: 'demo', env: 'dev' });
+  assert.match(empty.problems.map((item) => `${item.at}: ${item.message}`).join('\n'), /database\.holds: must list the hfs\.json databases this database component holds/u);
+});
+
 test('a grant names the keys one service reads, and an empty one is refused', () => {
   const ok = normalizeLocal({ ports: { db: 54322 }, services: [{ name: 'db', wait: 'started' }], grants: [{ name: 'agent', keys: ['WORKER_BRIDGE_SECRET'] }] }, { project: 'demo', env: 'dev' });
   assert.deepEqual(ok.config?.grants, [{ name: 'agent', keys: ['WORKER_BRIDGE_SECRET'] }]);

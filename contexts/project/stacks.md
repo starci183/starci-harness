@@ -593,6 +593,30 @@ Rules learned from running apps on developer hosts; each holds in every app.
   migrations run as the environment's own owner role, the app role the migrations create gets a password of this environment, and neither is a
   role of another environment or server. The client tools of `db migrate` run inside that container (`STARCI_DB_CONTAINER`), so the host needs no
   PostgreSQL client.
+- **The databases a unit holds, and each process its own.** A unit's database component holds the hfs.json databases its `local.database.holds`
+  lists (absent: every declared one). `stack up` sets up the four roles, the shared objects and the extensions of those databases only, adopts and
+  migrates only those, and `starci app db migrate --env <env>` without `--database` migrates those; a database another unit's component holds is
+  refused (`STACK_LOCAL_DB_ROLES`), so a unit on plain `postgres:17-alpine` never meets the pgvector a database it does not hold declares. A process
+  connects to one held database by `local.processes[].database: {name, urlEnv}`: it gets that database's own app-role URL under `urlEnv`
+  (`<urlEnv>_FILE`, or the variable with `database.urlAs: env`) and not the unit's `database.urlEnv`, which stays the URL of the runs that bind none
+  (setup, seed commands, a process without a binding). R372 refuses a `holds` or binding name hfs.json `databases` does not declare and a binding to a
+  database the unit does not hold. NIVO OS's `dev/control` is the example: one plain postgres holding `licensing` and `launch`, never `core`:
+
+  ```yaml
+  dev/control:
+    local:
+      database:
+        service: control-db
+        port: control-db
+        urlEnv: LICENSING_DB_URL
+        holds: [licensing, launch]
+        password: {member: control-db, key: DB_OWNER_PASSWORD}
+        adminPassword: {member: control-db, key: POSTGRES_PASSWORD}
+      processes:
+        - {name: license, argv: [...], database: {name: licensing, urlEnv: LICENSING_DB_URL}}
+        - {name: launch-api, argv: [...], database: {name: launch, urlEnv: LAUNCH_DB_URL}}
+        - {name: control-worker, argv: [...], database: {name: launch, urlEnv: LAUNCH_DB_URL}}
+  ```
 
 ## PROJECT-STACKS-11 A customised service is an image the app builds, the same in every environment
 

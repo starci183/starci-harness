@@ -1,7 +1,9 @@
 // stacks-local.mts - R372 and R389: the dev environment of an app is declared runnable and its native ports follow the base port.
 //   R372 STACKS_LOCAL_CONFIG_INVALID  every docker-compose environment carries a `local` block that the dev verbs of `starci app stack`
 //                                      normalise (scripts/hfs/stack-local-config.mts), and its compose services exist in the compose files; an app declares at
-//                                      least one docker-compose environment (the dev kind of PROJECT-STACKS-3);
+//                                      least one docker-compose environment (the dev kind of PROJECT-STACKS-3); `local.database.holds` and every
+//                                      `local.processes[].database.name` name only databases hfs.json `databases` declares, and a process binds only a
+//                                      database its unit holds (PROJECT-STACKS-6 "The databases a unit holds");
 //   R389 STACKS_LOCAL_CONFIG_INVALID  the native process ports of an environment that declares `local.basePort` follow the role table of
 //                                      scripts/hfs/stack-base-port.mts (front end base, api base+1, AI gateway base+2, the rest up to base+79), its compose ports that
 //                                      play a role of the table do too (database base+90, mail SMTP base+91, mail UI base+92, object storage API base+93, its console
@@ -43,7 +45,17 @@ function basePortFindings(config: Parameters<typeof basePortProblems>[0], at: st
   return [...table, ...literal];
 }
 
-function localFindings({ repoRoot, project, environment, spec }: { repoRoot: string; project: string; environment: string; spec: Parsed }) {
+/** The database names of the unit (`database.holds`, its process bindings) that hfs.json `databases` does not declare. */
+function databaseFindings(config: NonNullable<ReturnType<typeof normalizeLocal>['config']>, at: string, declared: ReadonlySet<string>) {
+  const named = [
+    ...(config.database?.holds ?? []).map((name, index) => ({ where: `database.holds[${index}]`, name })),
+    ...config.processes.flatMap((process, index) => (process.database === null ? [] : [{ where: `processes[${index}].database.name`, name: process.database.name }])),
+  ];
+  return named.filter(({ name }) => !declared.has(name)).map(({ where, name }) => found('STACKS_LOCAL_CONFIG_INVALID', DECLARATION,
+    `${at}.${where}: ${name} is no database hfs.json \`databases\` declares (${[...declared].join(', ') || 'none'}): a unit holds, and a process connects to, only declared databases (PROJECT-STACKS-6)`));
+}
+
+function localFindings({ repoRoot, project, environment, spec, declared }: { repoRoot: string; project: string; environment: string; spec: Parsed; declared: ReadonlySet<string> }) {
   const at = `environments.${environment}.local`;
   if (spec.local === undefined) return [found('STACKS_LOCAL_CONFIG_INVALID', DECLARATION, `environments.${environment} runs docker-compose and declares no local block: declare the ports, services, processes and probes \`starci app stack up --env ${environment}\` runs`)];
   const { config, problems } = normalizeLocal(spec.local, { project, env: environment });
@@ -52,7 +64,7 @@ function localFindings({ repoRoot, project, environment, spec }: { repoRoot: str
     const files = composeFiles(path.join(repoRoot, STACK_ROOT, environment), spec);
     const services = new Set([...files.values()].flatMap((mapped) => Object.keys(mapped)));
     for (const service of config.services) if (!services.has(service.name)) findings.push(found('STACKS_LOCAL_CONFIG_INVALID', DECLARATION, `${at}.services: ${service.name} is not a service of the compose files of ${environment}`));
-    findings.push(...basePortFindings(config, at, environment, files));
+    findings.push(...basePortFindings(config, at, environment, files), ...databaseFindings(config, at, declared));
   }
   return findings;
 }
@@ -62,9 +74,11 @@ export function stacksLocalFindings({ repoRoot, repo, isRoot }: { repoRoot: stri
   if (repo?.kind !== 'app' || isRoot === false) return [];
   const { doc } = findStackDeclaration(repoRoot);
   if (!doc) return [];
-  const project = String(readJson(repoRoot, 'hfs.json')?.project ?? 'app');
+  const hfs = readJson(repoRoot, 'hfs.json');
+  const project = String(hfs?.project ?? 'app');
+  const declared = new Set<string>(plain(hfs?.databases) ? Object.keys(hfs.databases as object) : []);
   const judged = Object.entries(mapping(mapping(doc).environments)).filter(([environment, spec]) => ENV_NAME.test(environment) && plain(spec) && (spec as Parsed).runtime === 'docker-compose');
-  const findings = judged.flatMap(([environment, spec]) => localFindings({ repoRoot, project, environment, spec }));
+  const findings = judged.flatMap(([environment, spec]) => localFindings({ repoRoot, project, environment, spec, declared }));
   if (judged.length === 0) findings.push(found('STACKS_LOCAL_CONFIG_INVALID', DECLARATION, 'an app declares its dev environment: an environment with runtime docker-compose and a local block, run by `starci app stack up --env dev` (PROJECT-STACKS-3, PROJECT-STACKS-6)'));
   return findings;
 }

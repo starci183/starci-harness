@@ -63,6 +63,8 @@ function stackDeclarations(stacks: Parsed, env: string): { processes: Map<string
       const keys = processes.get(process.name) ?? new Set<string>();
       addKeys(keys, process.env);
       addKeys(keys, process.files);
+      // A process's own database binding hands it that URL key (`processes[].database.urlEnv`).
+      if (isPlainObject(process.database) && typeof process.database.urlEnv === 'string') keys.add(process.database.urlEnv);
       processes.set(process.name, keys);
     }
   }
