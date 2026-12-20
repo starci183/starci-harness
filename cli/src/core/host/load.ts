@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs"
+import { listProcesses } from "../../harness/process-table.js"
 import { join } from "node:path"
 import { gb, heavyFloors, heavySlots, heldWhy, hostLoad, kindWeights, memorySamples, loadHeavyRules, seatHolds, seatHoldWhy, seatRoom, starvation } from "../../harness/heavy.js"
 import type { HeavyKind, HeavyRules, HeavySlot, HostLoad, SeatHold, Starvation } from "../../harness/heavy.js"
@@ -10,9 +10,9 @@ import { registeredRepositories } from "../../harness/project-workers.js"
 import { captureTool } from "../../shared/exec.js"
 import { formatTable } from "../../shared/output.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
-import { inOrder } from "../../harness/sequential.js"
+import { treeSample } from "../../harness/peak-rss.js"
 
-/** One heavy command as `host load` shows it: its slot row and the resident memory of the child it spawned. */
+/** One heavy command as `host load` shows it: its slot row and the summed RSS of its child process tree. */
 interface LoadRow extends HeavySlot {
     readonly rssMb: number | null
     /** How long a queued command has waited, in seconds; null for a running one. */
@@ -109,32 +109,6 @@ const waited = (seconds: number): string => {
     return minutes < 60 ? `${String(minutes)}m` : `${String(Math.floor(minutes / 60))}h${String(minutes % 60).padStart(2, "0")}m`
 }
 
-/** The resident memory of each pid in MB, read from the host (tasklist on Windows, /proc on Linux, ps elsewhere); a pid it cannot read is absent. */
-const residentMb = async (pids: readonly number[]): Promise<Map<number, number>> => {
-    const found = new Map<number, number>()
-    if (pids.length === 0) return found
-    if (process.platform === "win32") {
-        const run = await captureTool(join(process.env.SystemRoot ?? String.raw`C:\Windows`, "System32", "tasklist.exe"), ["/FO", "CSV", "/NH"], process.cwd(), { timeoutMs: 30_000 })
-        for (const line of run.stdout.split("\n")) {
-            const cells = [...line.matchAll(/"([^"]*)"/g)].map((match) => match[1] ?? "")
-            const pid = Number(cells[1])
-            if (pids.includes(pid)) found.set(pid, Math.round(Number((cells[4] ?? "").replaceAll(/[^\d]/g, "")) / 1024))
-        }
-        return found
-    }
-    await inOrder(pids, async (pid) => {
-        const status = join("/proc", String(pid), "status")
-        if (existsSync(status)) {
-            const kb = /VmRSS:\s+(\d+)/.exec(readFileSync(status, "utf8"))?.[1]
-            if (kb !== undefined) found.set(pid, Math.round(Number(kb) / 1024))
-            return
-        }
-        const run = await captureTool("ps", ["-o", "rss=", "-p", String(pid)], process.cwd(), { timeoutMs: 10_000 })
-        if (run.exitCode === 0 && run.stdout.trim() !== "") found.set(pid, Math.round(Number(run.stdout.trim()) / 1024))
-    })
-    return found
-}
-
 /**
  * `starci host load`: the host's heavy-command semaphore as it stands: the load that admits, the slots in use, the queue with how
  * long each waited and why, the seat floor's holds, each heavy child's memory, and who holds the host's memory (harness/host-holders.ts).
@@ -150,7 +124,8 @@ export const hostLoadVerb = defineVerb({
         const rules = loadHeavyRules()
         const load = hostLoad(rules)
         const slots = heavySlots(rules)
-        const [rss, holders] = await Promise.all([residentMb(slots.flatMap((slot) => (slot.childPid === null ? [] : [slot.childPid]))), memoryHolders(slots)])
+        const listed = await listProcesses()
+        const holders = await memoryHolders(slots, 12, listed)
         const nowMs = Date.now()
         const head = slots.find((slot) => slot.state === "waiting")
         const rows = slots.map((slot): LoadRow => {
@@ -158,7 +133,7 @@ export const hostLoadVerb = defineVerb({
             const turn = slot === head ? "admitted at its next poll" : `waits its turn behind ${head?.label ?? "the head of the queue"}`
             return {
                 ...slot,
-                rssMb: slot.childPid === null ? null : (rss.get(slot.childPid) ?? null),
+                rssMb: slot.childPid === null || typeof listed === "string" ? null : (treeSample(slot.childPid, listed)?.mb ?? null),
                 waitedSeconds: queued ? Math.max(0, Math.round((nowMs - Date.parse(slot.at)) / 1000)) : null,
                 why: queued ? (heldWhy(rules, load.used, heavyFloors(rules, slot.cwd), slot.weight, slot.label) ?? turn) : null,
             }
@@ -170,7 +145,7 @@ export const hostLoadVerb = defineVerb({
         const weights = kindWeights(rules, undefined, process.cwd())
         const data: LoadData = { memory: memorySamples(), load, slots: load.cap, weights, running: rows.filter((row) => row.state === "running"), queue: rows.filter((row) => row.state === "waiting"), seat: seatRoom(rules), seatHolds: holds, starvation: starved, holders, scanner, heldWorktrees: held }
         const heldTable = held.length === 0 ? [] : [`held worktrees (${String(held.length)}), retried by worktree gc:`, formatTable([["WORKTREE", "ATTEMPT", "RETRY", "HELD BY"], ...held.map((one) => [one.path, String(one.attempt), one.nextAt, one.holders])])]
-        const runningTable = data.running.length === 0 ? [`running (0): none`] : [`running (${String(data.running.length)}):`, formatTable([["KIND", "UNITS", "LABEL", "PID", "CHILD", "RSS MB", "SINCE"], ...data.running.map((row) => [row.kind, String(row.weight), row.label, String(row.pid), row.childPid === null ? "-" : String(row.childPid), row.rssMb === null ? "-" : String(row.rssMb), row.at])])]
+        const runningTable = data.running.length === 0 ? [`running (0): none`] : [`running (${String(data.running.length)}):`, formatTable([["KIND", "UNITS", "LABEL", "PID", "CHILD", "TREE MiB", "SINCE"], ...data.running.map((row) => [row.kind, String(row.weight), row.label, String(row.pid), row.childPid === null ? "-" : String(row.childPid), row.rssMb === null ? "-" : String(row.rssMb), row.at])])]
         const queueTable = data.queue.length === 0 ? [`queue (0): none`] : [`queue (${String(data.queue.length)}):`, formatTable([["KIND", "UNITS", "LABEL", "PID", "WAITED", "WHY"], ...data.queue.map((row) => [row.kind, String(row.weight), row.label, String(row.pid), waited(row.waitedSeconds ?? 0), row.why ?? "-"])])]
         const holdTable = holds.length === 0 ? [] : [`seat holds (${String(holds.length)}):`, formatTable([["TASK", "REPO", "WAITED", "WHY"], ...holds.map((hold) => [hold.task, hold.repo, waited(Math.max(0, Math.round((nowMs - Date.parse(hold.since)) / 1000))), hold.why])])]
         const groupsSuffix = holders.unmanagedGroups === "" ? "" : ` (${holders.unmanagedGroups})`
@@ -188,7 +163,7 @@ export const hostLoadVerb = defineVerb({
             `seat launches: ${okText} (floor ${String(data.seat.floorMb)} MB)`,
             ...runningTable,
             ...queueTable,
-            ...(data.memory.length === 0 ? [] : ["Recent memory estimates and Node observations (MiB)", formatTable([["KIND", "FOLDER", "EST", "UNITS", "RESERVED", "PEAK", "DELTA %", "SOURCE", "EXIT"], ...data.memory.map((row) => [row.kind, row.folder, String(row.estimateMb), String(row.units), String(row.reservedMb), String(row.peakMb ?? "-"), String(row.deltaPercent ?? "-"), row.measurement, String(row.exitCode ?? "-")])])]),
+            ...(data.memory.length === 0 ? [] : ["Recent memory estimates and process tree and container peaks (MiB)", formatTable([["KIND", "FOLDER", "EST", "UNITS", "RESERVED", "PEAK", "DELTA %", "SOURCE", "HOST SAMPLES", "PIDS AT HOST PEAK", "EXIT"], ...data.memory.map((row) => [row.kind, row.folder, String(row.estimateMb), String(row.units), String(row.reservedMb), String(row.peakMb ?? "-"), String(row.deltaPercent ?? "-"), row.measurement, String(row.samples ?? "-"), String(row.processesAtPeak ?? "-"), String(row.exitCode ?? "-")])])]),
             ...holdTable,
             ...heldTable,
             ...holderLines,

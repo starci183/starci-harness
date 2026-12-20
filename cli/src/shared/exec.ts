@@ -47,6 +47,8 @@ export interface RunOptions {
     /** Written to the child's stdin, which is then closed; without it the child's stdin is ignored. */
     readonly input?: string
     /** Told every chunk of output as it arrives, beside the capture (a streaming caller splits and shows it live). */
+    /** For continuous monitoring, deliver stdout without retaining the samples. */
+    readonly streamOnly?: boolean
     readonly onData?: (chunk: Buffer, stream: "stdout" | "stderr") => void
 }
 
@@ -221,7 +223,7 @@ const execute = (tool: string, args: readonly string[], cwd: string, options: Ru
             options.onSpawn?.(child.pid)
             told(child.pid, cwd, tool, args)
         }
-        child.stdout.on("data", (chunk: Buffer) => { stdout.push(chunk); options.onData?.(chunk, "stdout") })
+        child.stdout.on("data", (chunk: Buffer) => { if (!options.streamOnly) stdout.push(chunk); options.onData?.(chunk, "stdout") })
         child.stderr.on("data", (chunk: Buffer) => { stderr.push(chunk); options.onData?.(chunk, "stderr") })
         // A child that exits before reading its input closes the pipe: the write error is its own early exit, never this run's.
         child.stdin?.on("error", () => undefined)

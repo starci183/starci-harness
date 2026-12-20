@@ -57,6 +57,7 @@ const hostSettingsSchema = z.strictObject({
         ramReserveMb: z.number().int().nonnegative().optional(),
         pageBudgetMb: z.number().int().nonnegative().optional(),
         commitReserveMb: z.number().int().nonnegative().optional(),
+        sampleIntervalMs: z.number().int().min(100).max(10000).optional(),
         bytesPerLine: z.number().positive().optional(),
         workload: workloadSchema.optional(),
         testRun: z.strictObject({ parentMb: z.number().int().positive(), workerMb: z.number().int().positive() }).optional(),

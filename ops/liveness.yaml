@@ -63,6 +63,7 @@ reviveMax: 3
 heavy:
   gbPerSlot: 4
   # Initial cost model. Indexed bytes estimate source lines. Recalibrate with measured process-tree peaks.
+  sampleIntervalMs: 250
   bytesPerLine: 52
   workload:
     eslint: { baseMb: 4096, perFileMb: 0.75, perKlocMb: 8 }

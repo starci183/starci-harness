@@ -7,7 +7,7 @@
 // The relay reads the HTTP/1.x framing it pipes (never altering a byte) and tallies the pages the walk opened: each response to
 // a request the browser made for a document (Sec-Fetch-Dest: document), redirects aside, and how many of them answered 5xx. At
 // exit it prints the tally as one `starci-uat-pages {...}` line on stderr, which `starci uat run` keeps in the run's receipt.
-import { writeSync } from "node:fs"
+import { readFileSync, writeSync } from "node:fs"
 import { createConnection, createServer } from "node:net"
 import type { Server, Socket } from "node:net"
 import { pathToFileURL } from "node:url"
@@ -33,6 +33,10 @@ const PAGES_MARKER = "starci-uat-pages"
 const pages = { opened: 0, serverErrors: 0 }
 
 process.on("exit", () => {
+    try {
+        const bytes = Number(readFileSync("/sys/fs/cgroup/memory.peak", "utf8"))
+        if (Number.isSafeInteger(bytes) && bytes > 0) writeSync(2, "starci-uat-peak " + String(Math.ceil(bytes / 1048576)) + "\n")
+    } catch { /* cgroup v2 counters are optional */ }
     writeSync(2, `${PAGES_MARKER} ${JSON.stringify(pages)}\n`)
 })
 

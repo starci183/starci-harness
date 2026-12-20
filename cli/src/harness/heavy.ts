@@ -45,6 +45,7 @@ type FixedKind = (typeof FIXED_KINDS)[number]
 
 const heavySchema = z.strictObject({
     gbPerSlot: z.number().int().positive(),
+    sampleIntervalMs: z.number().int().min(100).max(10000).optional(),
     bytesPerLine: z.number().positive().optional(),
     workload: workloadSchema.optional(),
     ramReserveMb: z.number().int().nonnegative().optional(),
@@ -110,6 +111,7 @@ export const readHeavyRules = (dir: string = locateOps()): HeavyRules => {
         ramReserveMb: resources.ramReserveMb ?? rules.ramReserveMb,
         pageBudgetMb: resources.pageBudgetMb ?? rules.pageBudgetMb,
         commitFloorMb: resources.commitReserveMb ?? rules.commitFloorMb,
+        sampleIntervalMs: resources.sampleIntervalMs ?? rules.sampleIntervalMs,
         bytesPerLine: resources.bytesPerLine ?? rules.bytesPerLine,
         workload: { ...rules.workload, ...resources.workload },
         testRun: resources.testRun ?? rules.testRun,
@@ -835,16 +837,19 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
     })()
     // A command on a CI runner has no queue: its runner runs one job.
     const execute = async (held: Held, local: boolean): Promise<T> => {
-        const probe = peakProbe()
+        const probe = peakProbe(rules.sampleIntervalMs)
         const before = Date.now()
         let result: unknown
         try {
-            const measured = { ...held.options.env, ...probe.env(held.options.env?.NODE_OPTIONS ?? "") }
-            const value = await work({ ...held, options: { ...held.options, env: measured } })
+            const onSpawn = (pid: number): void => { probe.start(pid); held.options.onSpawn?.(pid) }
+            const value = await work({ ...held, options: { ...held.options, onSpawn } })
             result = value
             return value
         } finally {
-            const peak = probe.peakMb(held.test?.workers)
+            const { peak: hostTreeMb, samples, processes } = probe.finish()
+            const reply = result
+            const container = kind === "uat" && reply !== null && typeof reply === "object" && "containerPeakMb" in reply
+            const peak = container ? typeof reply.containerPeakMb === "number" ? reply.containerPeakMb : undefined : hostTreeMb
             if (peak !== undefined) options.onPeakMb?.(peak)
             if (local) {
                 const exit = result !== null && typeof result === "object" ? ("exitCode" in result ? result.exitCode : "status" in result ? result.status : null) : null
@@ -853,7 +858,7 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
                     peakMb: peak ?? null, deltaMb: peak === undefined ? null : peak - estimate,
                     deltaPercent: peak === undefined ? null : Math.round(1000 * (peak - estimate) / estimate) / 10,
                     elapsedMs: Date.now() - before, exitCode: typeof exit === "number" ? exit : null,
-                    measurement: peak === undefined ? "unmeasured" : held.test === undefined ? "largest-node" : "jest-proxy",
+                    measurement: peak === undefined ? "unmeasured" : container ? "cgroup-peak" : "tree-rss", hostTreeMb: hostTreeMb ?? null, samples, processesAtPeak: processes,
                 }
                 withGovernor((db) => db.prepare("INSERT INTO host_events (at, kind, subject, data_json) VALUES (?, 'heavy-memory', ?, ?)").run(now(), kind, JSON.stringify(data)))
             }
@@ -952,7 +957,10 @@ interface MemorySample {
     readonly deltaPercent: number | null
     readonly elapsedMs: number
     readonly exitCode: number | null
-    readonly measurement: "unmeasured" | "largest-node" | "jest-proxy"
+    readonly samples?: number
+    readonly processesAtPeak?: number
+    readonly hostTreeMb?: number | null
+    readonly measurement: "cgroup-peak" | "tree-rss" | "unmeasured" | "largest-node" | "jest-proxy"
 }
 
 /** Recent local commands, newest first. */

@@ -331,9 +331,7 @@ working directory, K their indexed bytes divided by `bytesPerLine` and 1000, and
 Use `ceil(max(capMb, baseMb + perFileMb × F + perKlocMb × K + perLockMiB × L) / (gbPerSlot × 1024))`.
 Each local command records a `heavy-memory` event in the host ledger. `starci host load --json` shows the latest 12 in `data.memory`,
 including indexed file and byte counts, lockfile bytes, worker count, estimated and reserved MiB, units, observed peak, duration, exit
-and signed error `100 × (peak - estimate) / estimate`. `largest-node` covers the largest reporting Node process. `jest-proxy` uses the test
-probe (largest parent plus worker count times largest worker when workers report). A missing observation is null. Neither method
-measures a Docker container or simultaneous RSS across all native children. Compare successful runs of the same workload and
+and signed error `100 × (peak - estimate) / estimate`. Each tree-rss sample sums the working sets of the root process and its descendants in one host snapshot. The peak is the maximum of these sums. samples and processesAtPeak report coverage. Shared pages may count twice, short spikes can be missed and Docker daemon workloads are external. The UAT wrapper reads cgroup v2 memory.peak for the container and reports the host Docker client separately. Missing peaks are null. Compare successful runs of the same workload and
 measurement type before changing the coefficients. A failed or partial run is unsuitable for lowering a reservation.
 
 A missing coefficient contributes zero. `starci host load` previews the weight for the current folder. The index omits generated, untracked and unstaged content. Recalibrate these estimates against measured

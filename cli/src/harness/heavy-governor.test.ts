@@ -11,6 +11,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
+import { treeSample, peakProbe } from "./peak-rss.js"
 import { machinePath } from "./ledger.js"
 import { readHostSettings } from "./host-settings.js"
 import { commitFloorHeld } from "./host-floors.js"
@@ -440,4 +441,15 @@ void test("a live row of an older copy's governor.sqlite counts against the cap;
     const rows = legacyHeavyRows(rules, file)
     assert.deepEqual(rows.map((row) => [row.id, row.source, row.weight]), [["old-live", "foreign", 1]])
     assert.deepEqual(legacyHeavyRows(rules, join(state, "missing.sqlite")), [])
+})
+
+void test("tree RSS sums concurrent descendants including native grandchildren and rejects older PID links", () => {
+    const row = (pid: number, ppid: number, workingSetMb: number, startedMs = pid) => ({ pid, ppid, workingSetMb, startedMs })
+    const root = row(1, 0, 10)
+    const first = treeSample(1, [row(3, 2, 100), row(2, 1, 20), root, row(4, 1, 15), row(7, 0, 500), row(8, 2, 500, 1)])
+    const second = treeSample(1, [root, row(2, 1, 80)])
+    assert.deepEqual(first, { mb: 145, processes: 4, started: 1 })
+    assert.equal(second?.mb, 90)
+    assert.equal(treeSample(1, []), undefined)
+    assert.deepEqual(peakProbe().finish(), { peak: undefined, samples: 0, processes: 0 })
 })
