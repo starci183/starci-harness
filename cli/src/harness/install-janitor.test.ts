@@ -11,8 +11,8 @@ import { commitsAfter, installTargets, isInstallEntry, laneTrees, liveReasons, p
 import type { HostProcess } from "./process-table.js"
 import type { SlotRules } from "./slots.js"
 
-// A host store of this file's own (STARCI_LOCAL_ROOT/machine.sqlite, cli/README.md "Machine-wide slots"): without it every spec process of the checkout
-// shares `<state base>/machine.sqlite`, so a lanes folder another spec remembers there (`slot_lock_folders`) and its lock files leak into this file's slots.
+// A host store of this file's own (STARCI_LOCAL_ROOT/core.sqlite, cli/README.md "Machine-wide slots"): without it every spec process of the checkout
+// shares `<state base>/core.sqlite`, so a lanes folder another spec remembers there (`slot_lock_folders`) and its lock files leak into this file's slots.
 const storeBefore = process.env.STARCI_LOCAL_ROOT
 const store = mkdtempSync(join(tmpdir(), "starci-janitor-store-"))
 process.env.STARCI_LOCAL_ROOT = store

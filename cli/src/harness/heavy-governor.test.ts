@@ -12,12 +12,11 @@ import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { treeSample, peakProbe } from "./peak-rss.js"
-import { machinePath } from "./ledger.js"
 import { readHostSettings } from "./host-settings.js"
 import { commitFloorHeld } from "./host-floors.js"
 import { HEAVY_PARENTS_ENV, HOST_HELD, withCoordinator, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, legacyHeavyRows, loadHeavyRules, oomNote, slotCap, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
 import { runtimeConfig } from "./runtime-config.js"
-import { withMachine } from "./machine.js"
+import { withCore, corePath } from "../core/resources/store.js"
 
 const state = mkdtempSync(join(tmpdir(), "starci-governor-"))
 process.env.STARCI_LOCAL_ROOT = state
@@ -228,7 +227,7 @@ void test("a heavy command that does not fit heads the queue, and a light one be
 
 void test("a command that ended frees its slot at once, though the next shares its process", async () => {
     await run(host, "tsc", "finished-step", [])
-    assert.deepEqual(withMachine((db) => db.prepare("SELECT id FROM heavy_slots").all(), machinePath()), [], "the row went with the command, not with its process")
+    assert.deepEqual(withCore((db) => db.prepare("SELECT id FROM heavy_slots").all(), corePath()), [], "the row went with the command, not with its process")
 })
 
 void test("the disk floor holds a start: a verify's bound ends the wait as HOST_HELD, no verdict", async () => {
@@ -271,7 +270,7 @@ void test("the disk floor is the host's settings.yaml host.diskFloorMb when set,
 void test("a row of a process that is gone is dropped at admission, so nothing waits for a dead holder", async () => {
     heavySlots()
     const dead = spawnSync(process.execPath, ["-e", ""]).pid
-    withMachine((db) => db.prepare("INSERT INTO heavy_slots (id, pid, kind, label, cwd, state, at) VALUES ('ghost', ?, 'tsc', 'ghost', ?, 'running', ?)").run(dead, state, new Date().toISOString()), machinePath())
+    withCore((db) => db.prepare("INSERT INTO heavy_slots (id, pid, kind, label, cwd, state, at) VALUES ('ghost', ?, 'tsc', 'ghost', ?, 'running', ?)").run(dead, state, new Date().toISOString()), corePath())
     const order: string[] = []
     const text = await stderrOf(() => run(small, "tsc", "after-ghost", order))
     assert.deepEqual(order, ["after-ghost"])
@@ -281,11 +280,11 @@ void test("a row of a process that is gone is dropped at admission, so nothing w
 
 void test("a row written without a weight (by a CLI copy that has none) holds its kind's weight", () => {
     heavySlots()
-    withMachine((db) => db.prepare("INSERT INTO heavy_slots (id, pid, kind, label, cwd, state, at) VALUES ('unweighted', ?, 'eslint', 'unweighted', ?, 'running', ?)").run(process.pid, state, new Date().toISOString()), machinePath())
+    withCore((db) => db.prepare("INSERT INTO heavy_slots (id, pid, kind, label, cwd, state, at) VALUES ('unweighted', ?, 'eslint', 'unweighted', ?, 'running', ?)").run(process.pid, state, new Date().toISOString()), corePath())
     try {
         assert.equal(must(heavySlots().find((slot) => slot.id === "unweighted")).weight, 2)
     } finally {
-        withMachine((db) => db.prepare("DELETE FROM heavy_slots WHERE id = 'unweighted'").run(), machinePath())
+        withCore((db) => db.prepare("DELETE FROM heavy_slots WHERE id = 'unweighted'").run(), corePath())
     }
 })
 

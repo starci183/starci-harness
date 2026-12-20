@@ -7,7 +7,6 @@ import { z } from "zod"
 import { Refusal } from "../shared/errors.js"
 import { captureTool, headline, runTool, startDetached, ToolNotStarted } from "../shared/exec.js"
 import { hostLauncherPath, runtimeRoot, sharedStateBase, stateBase } from "./ledger.js"
-import { orcaBinarySync } from "./orca/client.js"
 import { locateOps } from "./ops.js"
 import { lookupSecret, secretHome } from "./secret-env.js"
 import { inOrder } from "./sequential.js"
@@ -131,14 +130,13 @@ export const loadHost = (dir: string = locateOps()): HostConfig => {
     return parsed.data
 }
 
-const TOKEN = /\{(starci|node|orca|state|shared-state|runtime|env:[A-Za-z_]\w*)\}/g
+const TOKEN = /\{(starci|node|state|shared-state|runtime|env:[A-Za-z_]\w*)\}/g
 
 const mainScript = (): string => join(dirname(fileURLToPath(import.meta.url)), "..", "main.js")
 
 const expandToken = (token: string): string =>
     token.replaceAll(TOKEN, (_, name: string) => {
         if (name === "node") return process.execPath
-        if (name === "orca") return orcaBinarySync()?.path ?? "orca"
         if (name === "state") return stateBase()
         if (name === "shared-state") return sharedStateBase()
         if (name === "runtime") return runtimeRoot()

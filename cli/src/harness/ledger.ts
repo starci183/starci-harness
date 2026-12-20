@@ -23,7 +23,7 @@ export const LEDGER_BUSY_MS = 30_000
  * The tables of a project ledger: the eight of the task protocol, plus the workflow graph (plan_nodes, edges and
  * graph_versions, one set per graph version, since version 4). Status rules live in the code's one state machine, not in
  * triggers; the tables only keep facts (contracts, results and recorded graphs are immutable once written). Provider health is host-wide and lives in
- * machine.sqlite since version 3, and a task holds no path lease (a land lock serialises landing, harness/land.ts); a ledger from
+ * harness.sqlite since version 3, and a task holds no path lease (a land lock serialises landing, harness/land.ts); a ledger from
  * before keeps its unused provider_health and leases tables, since a migration never drops.
  */
 const SCHEMA = `
@@ -215,19 +215,19 @@ export interface MachineFacts {
 /**
  * The host store, ONE file per host that every CLI copy and every working folder resolves alike (the lane slots, the heavy governor, the ledger registry),
  * and whether the pointer is to be written. Pure:
- * - `STARCI_LOCAL_ROOT/machine.sqlite` when that is set (specs and probes);
- * - under `node --test` without it, the checkout's own `<state base>/machine.sqlite`, so a spec never writes the host's live store;
+ * - `STARCI_LOCAL_ROOT/harness.sqlite` when that is set (specs and probes);
+ * - under `node --test` without it, the checkout's own `<state base>/harness.sqlite`, so a spec never writes the host's live store;
  * - else the store the host pointer names (`machinePointerPath`) when that file exists;
- * - else, for a CLI running from a harness checkout or any of its worktrees, `<main checkout>/.runtime/machine.sqlite`, recorded in the pointer, so a
+ * - else, for a CLI running from a harness checkout or any of its worktrees, `<main checkout>/.runtime/harness.sqlite`, recorded in the pointer, so a
  *   CLI installed in an app's node_modules (no checkout of its own) reaches the same file;
- * - else (an installed CLI on a host whose harness checkout never ran) `<user state>/harness/machine.sqlite`.
+ * - else (an installed CLI on a host whose harness checkout never ran) `<user state>/harness/harness.sqlite`.
  */
 export const machineStoreOf = (facts: MachineFacts): { readonly store: string; readonly writePointer: boolean } => {
-    if (facts.localRoot !== undefined && facts.localRoot !== "") return { store: join(resolve(facts.localRoot), "machine.sqlite"), writePointer: false }
-    if (facts.testing) return { store: join(facts.stateBase, "machine.sqlite"), writePointer: false }
-    if (facts.pointed !== undefined && facts.pointedExists) return { store: facts.pointed, writePointer: false }
-    if (facts.checkout !== undefined) return { store: join(facts.checkout, ".runtime", "machine.sqlite"), writePointer: true }
-    return { store: join(facts.userState, "harness", "machine.sqlite"), writePointer: false }
+    if (facts.localRoot !== undefined && facts.localRoot !== "") return { store: join(resolve(facts.localRoot), "harness.sqlite"), writePointer: false }
+    if (facts.testing) return { store: join(facts.stateBase, "harness.sqlite"), writePointer: false }
+    if (facts.pointed !== undefined && facts.pointedExists) return { store: join(dirname(facts.pointed), "harness.sqlite"), writePointer: false }
+    if (facts.checkout !== undefined) return { store: join(facts.checkout, ".runtime", "harness.sqlite"), writePointer: true }
+    return { store: join(facts.userState, "harness", "harness.sqlite"), writePointer: false }
 }
 
 /** The host store (`machineStoreOf` over this process's facts), resolved once per process. */
@@ -269,7 +269,7 @@ export const sharedStateBase = (): string => ((process.env[LOCAL_ROOT_ENV] ?? ""
 
 /**
  * The store older CLI copies (before the slots moved into the host store) kept the heavy governor in (`userStateDir/governor.sqlite`); undefined when it is the host store itself
- * (a spec's STARCI_LOCAL_ROOT). The governor now lives in machine.sqlite; this one is only read, so the units a running older copy holds still count
+ * (a spec's STARCI_LOCAL_ROOT). The governor now lives in harness.sqlite; this one is only read, so the units a running older copy holds still count
  * (harness/heavy.ts `legacyHeavyRows`) until its commands end.
  */
 export const legacyGovernorPath = (): string | undefined => {
@@ -386,7 +386,7 @@ const damaged = (file: string, error: unknown): unknown => {
  * Opens a host or project store and reads its header, so a damaged file is refused LEDGER_CORRUPT at the open (damaged); a
  * writable open switches to WAL with foreign keys on. Every store of the harness is opened here.
  */
-const connect = (file: string, readOnly = false): DatabaseSync => {
+export const connect = (file: string, readOnly = false): DatabaseSync => {
     // The busy timeout must hold before the WAL switch, or a concurrent open fails with "database is locked".
     const db = new DatabaseSync(file, { readOnly, timeout: LEDGER_BUSY_MS })
     try {
@@ -433,7 +433,7 @@ export const openMachine = (file: string = machinePath()): DatabaseSync => {
     return db
 }
 
-/** How many project ledgers the host registry lists, read-only; undefined when there is no machine.sqlite (or no registry) yet. */
+/** How many project ledgers the host registry lists, read-only; undefined when there is no harness.sqlite (or no registry) yet. */
 export const ledgerCount = (): number | undefined => {
     const file = machinePath()
     if (!existsSync(file)) return undefined
@@ -474,7 +474,7 @@ const lookUp = (project: Project): { readonly id: string; readonly version: numb
 }
 
 /**
- * The repository's ledger id, registered in the host registry on first use; this module is the one writer of `machine.sqlite`.
+ * The repository's ledger id, registered in the host registry on first use; this module is the one writer of `harness.sqlite`.
  * A registered project at this build's version (or newer) is read without a write lock, so opening a ledger never queues on
  * the host store; only a first registration or a version raise takes BEGIN IMMEDIATE, and a version is never lowered.
  */

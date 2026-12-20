@@ -1,10 +1,3 @@
-import { contractCheckVerb } from "./core/contract/check.js"
-import { contractNewVerb } from "./core/contract/new.js"
-import { taskVerifyVerb } from "./core/task/verify.js"
-import { taskSendVerb } from "./core/task/send.js"
-import { taskStatusVerb } from "./core/task/status.js"
-import { taskResultVerb } from "./core/task/result.js"
-import { taskCancelVerb } from "./core/task/cancel.js"
 import { checkLintVerb } from "./core/check/lint.js"
 import { checkRunVerb } from "./core/check/run.js"
 import { doctorVerb } from "./core/doctor.js"
@@ -42,12 +35,6 @@ import { appStackVerb } from "./core/app/stack.js"
 import { appSyncVerb } from "./core/app/sync.js"
 import { appSlotVerb } from "./core/app/slot.js"
 import { appWorldVerb } from "./core/app/world.js"
-import { projectParkVerb } from "./core/project/park.js"
-import { projectRetireVerb } from "./core/project/retire.js"
-import { projectUnparkVerb } from "./core/project/unpark.js"
-import { seatListVerb } from "./core/seat/list.js"
-import { seatStartVerb } from "./core/seat/start.js"
-import { seatStopVerb } from "./core/seat/stop.js"
 import { checkLooseningVerb } from "./core/check/loosening.js"
 import { checkSecretsVerb } from "./core/check/secrets.js"
 import { checkShapeVerb } from "./core/check/shape.js"
@@ -56,54 +43,13 @@ import { checkPublishShapeVerb } from "./core/check/publish-shape.js"
 import { checkEsmDistVerb } from "./core/check/esm-dist.js"
 import { checkHeavySitesVerb } from "./core/check/heavy-sites.js"
 import { checkCiVerb } from "./core/check/ci.js"
-import { workflowDefineVerb } from "./core/workflow/define.js"
-import { workflowStartVerb } from "./core/workflow/start.js"
-import { workflowStatusVerb } from "./core/workflow/status.js"
-import { workflowListVerb } from "./core/workflow/list.js"
-import { workflowStepVerb } from "./core/workflow/step.js"
-import { workflowWaveVerb } from "./core/workflow/wave.js"
-import { workflowAmendVerb } from "./core/workflow/amend.js"
-import { workflowStopVerb } from "./core/workflow/stop.js"
-import { planShowVerb } from "./core/plan/show.js"
-import { planDiffVerb } from "./core/plan/diff.js"
-import { routeShowVerb } from "./core/route/show.js"
-import { providerStatusVerb } from "./core/provider/status.js"
-import { providerRecoverVerb } from "./core/provider/recover.js"
-import { providerReportVerb } from "./core/provider/report.js"
-import { providerSyncVerb } from "./core/provider/sync.js"
-import { budgetShowVerb } from "./core/budget/show.js"
-import { budgetRaiseVerb } from "./core/budget/raise.js"
-import { workflowPauseVerb } from "./core/workflow/pause.js"
 import { worktreeGcVerb } from "./core/worktree/gc.js"
-import { workflowResumeVerb } from "./core/workflow/resume.js"
-import { seatPingVerb } from "./core/seat/ping.js"
 import { uatRunVerb } from "./core/uat/run.js"
 import { testLiveVerb } from "./core/test/live.js"
 import { testE2eVerb, testIntegrationVerb } from "./core/test/world.js"
 import { contextsAnatomyVerb } from "./core/contexts/anatomy.js"
 import { contextsAnchorVerb } from "./core/contexts/anchors-verb.js"
 import { contextsSearchVerb } from "./core/contexts/search.js"
-import { supervisorStartVerb } from "./core/supervisor/start.js"
-import { supervisorStatusVerb } from "./core/supervisor/status.js"
-import { supervisorStopVerb } from "./core/supervisor/stop.js"
-import { supervisorAskVerb } from "./core/supervisor/ask.js"
-import { supervisorAttachVerb } from "./core/supervisor/attach.js"
-import { kernelStartVerb } from "./core/kernel/start.js"
-import { kernelAttachVerb } from "./core/kernel/attach.js"
-import { kernelNextVerb } from "./core/kernel/next.js"
-import { kernelSubmitVerb } from "./core/kernel/submit.js"
-import { supervisorEnsureVerb } from "./core/supervisor/ensure.js"
-import { supervisorNextVerb } from "./core/supervisor/next.js"
-import { supervisorDispatchVerb } from "./core/supervisor/dispatch.js"
-import { supervisorWorkersVerb } from "./core/supervisor/worker-list.js"
-import { needsListVerb } from "./core/needs/list.js"
-import { needsShowVerb } from "./core/needs/show.js"
-import { needsMergeVerb } from "./core/needs/merge.js"
-import { needsReopenVerb } from "./core/needs/reopen.js"
-import { supervisorAcceptVerb } from "./core/supervisor/accept.js"
-import { supervisorRejectVerb } from "./core/supervisor/reject.js"
-import { supervisorSubmitVerb } from "./core/supervisor/submit.js"
-import { supervisorTickVerb } from "./core/supervisor/tick.js"
 import { connectTelegramVerb } from "./core/connect/telegram.js"
 import { hostStatusVerb } from "./core/host/status.js"
 import { hostApplyVerb, hostPlanVerb } from "./core/host/config.js"
@@ -133,7 +79,6 @@ import { configListVerb } from "./core/config/list.js"
 import { configGetVerb } from "./core/config/get.js"
 import { configSetVerb } from "./core/config/set.js"
 import { configInitVerb } from "./core/config/init.js"
-import { uiVerb } from "./core/ui/serve.js"
 import { dnaCheckVerb } from "./core/dna/check.js"
 import { depsCheckVerb } from "./core/deps/check.js"
 import { depsPublishLocalVerb } from "./core/deps/publish-local.js"
@@ -142,12 +87,6 @@ import { depsInstallLocalVerb } from "./core/deps/install-local.js"
 import { pkgBranchVerb } from "./core/pkg/branch.js"
 import { pkgHandoffVerb } from "./core/pkg/handoff.js"
 import { pkgTestVerb } from "./core/pkg/test.js"
-import { ticketAnswerVerb } from "./core/ticket/answer.js"
-import { ticketCloseVerb } from "./core/ticket/close.js"
-import { ticketListVerb } from "./core/ticket/list.js"
-import { ticketOpenVerb } from "./core/ticket/open.js"
-import { ticketShowVerb } from "./core/ticket/show.js"
-import { ticketTakeVerb } from "./core/ticket/take.js"
 import { devSyncVerb } from "./core/dev/sync.js"
 import { devSyncRunnerVerb } from "./core/dev/sync-runner.js"
 import { devPromoteVerb } from "./core/dev/promote.js"
@@ -187,13 +126,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     releaseGateVerb,
     releaseBackMergeVerb,
     releasePromoteVerb,
-    contractNewVerb,
-    contractCheckVerb,
-    taskVerifyVerb,
-    taskSendVerb,
-    taskStatusVerb,
-    taskResultVerb,
-    taskCancelVerb,
     appInfoVerb,
     appMasterPlanVerb,
     appAddVerb,
@@ -221,12 +153,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     appStackVerb,
     appSyncVerb,
     appWorldVerb,
-    seatStartVerb,
-    projectRetireVerb,
-    projectParkVerb,
-    projectUnparkVerb,
-    seatListVerb,
-    seatStopVerb,
     checkLooseningVerb,
     checkSecretsVerb,
     checkShapeVerb,
@@ -235,27 +161,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     checkEsmDistVerb,
     checkHeavySitesVerb,
     checkCiVerb,
-    workflowDefineVerb,
-    workflowStartVerb,
-    workflowStatusVerb,
-    workflowListVerb,
-    workflowStepVerb,
-    workflowWaveVerb,
-    workflowAmendVerb,
-    workflowStopVerb,
-    planShowVerb,
-    planDiffVerb,
-    routeShowVerb,
-    providerStatusVerb,
-    providerRecoverVerb,
-    providerReportVerb,
-    providerSyncVerb,
-    budgetShowVerb,
-    budgetRaiseVerb,
-    workflowPauseVerb,
     worktreeGcVerb,
-    workflowResumeVerb,
-    seatPingVerb,
     uatRunVerb,
     testLiveVerb,
     testIntegrationVerb,
@@ -263,27 +169,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     contextsAnatomyVerb,
     contextsAnchorVerb,
     contextsSearchVerb,
-    supervisorStartVerb,
-    supervisorStatusVerb,
-    supervisorStopVerb,
-    supervisorAskVerb,
-    supervisorAttachVerb,
-    kernelStartVerb,
-    kernelAttachVerb,
-    kernelNextVerb,
-    kernelSubmitVerb,
-    supervisorEnsureVerb,
-    supervisorNextVerb,
-    supervisorDispatchVerb,
-    supervisorWorkersVerb,
-    needsListVerb,
-    needsShowVerb,
-    needsMergeVerb,
-    needsReopenVerb,
-    supervisorAcceptVerb,
-    supervisorRejectVerb,
-    supervisorSubmitVerb,
-    supervisorTickVerb,
     connectTelegramVerb,
     hostStatusVerb,
     hostPlanVerb,
@@ -328,7 +213,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     configGetVerb,
     configSetVerb,
     configInitVerb,
-    uiVerb,
     dnaCheckVerb,
     depsInstallLocalVerb,
     depsPublishLocalVerb,
@@ -337,12 +221,6 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     pkgBranchVerb,
     pkgHandoffVerb,
     pkgTestVerb,
-    ticketOpenVerb,
-    ticketListVerb,
-    ticketShowVerb,
-    ticketTakeVerb,
-    ticketCloseVerb,
-    ticketAnswerVerb,
     laneStatusVerb,
     laneIntoVerb,
     laneCiWatchVerb,

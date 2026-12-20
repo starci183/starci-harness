@@ -17,7 +17,7 @@ import { locateOps } from "./ops.js"
 
 /**
  * Machine-wide lane slots (ops/slots.yaml): a bounded number per kind (`npm`, `gate`, `shoot`, `stack`), each a row of `lane_slots` in the host
- * store (machine.sqlite, ledger.ts `machinePath`: one file per host that every checkout, installed CLI and working folder resolves alike;
+ * store (core.sqlite, ledger.ts `corePath`: one file per host that every checkout, installed CLI and working folder resolves alike;
  * harness/slot-store.ts). The heavy-command governor (harness/heavy.ts) keeps its rows in the same store.
  *
  * A row maps 1-1 to the process doing the work: it names the lane, the ONE process it lives as long as (pid and its OS start, required: SLOT_PID_REQUIRED,
@@ -517,7 +517,7 @@ export const describeRow = (row: SlotRow): string =>
     `${row.lane} ${row.takenAt} pid=${String(row.pid)} start=${row.pidStart}${row.childPid === null ? "" : ` child=${String(row.childPid)}`} command=${JSON.stringify(row.command)}`
 
 /** Where a row lives, as a message names it. */
-const whereOfRow = (kind: string, n: number): string => `machine.sqlite lane_slots ${kind} ${String(n)}`
+const whereOfRow = (kind: string, n: number): string => `core.sqlite lane_slots ${kind} ${String(n)}`
 
 /**
  * The live host with every process start read once from the process table (one query, not one per pid); the plain probe when the table cannot be
@@ -544,7 +544,7 @@ export const slotProbe = async (root: string, rules: SlotRules, names: readonly 
 export interface SlotView {
     readonly kind: string
     readonly n: number
-    /** Where it is held: the store row (`machine.sqlite lane_slots <kind> <n>`) or the foreign lock file's path; empty when free. */
+    /** Where it is held: the store row (`core.sqlite lane_slots <kind> <n>`) or the foreign lock file's path; empty when free. */
     readonly where: string
     readonly source: "store" | "foreign" | "free"
     readonly state: SlotState
@@ -614,7 +614,7 @@ export const listSlots = (root: string, rules: SlotRules, names: readonly string
 export interface Taken {
     readonly kind: string
     readonly n: number
-    /** The store row it holds (`machine.sqlite lane_slots <kind> <n>`). */
+    /** The store row it holds (`core.sqlite lane_slots <kind> <n>`). */
     readonly where: string
     readonly holder: string
     readonly pid: number

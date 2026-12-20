@@ -1,10 +1,10 @@
 import { existsSync } from "node:fs"
 import type { DatabaseSync } from "node:sqlite"
 import { now } from "./ledger.js"
-import { withMachine } from "./machine.js"
+import { withCore } from "../core/resources/store.js"
 
 /**
- * The slot tables of the host store (machine.sqlite, ledger.ts `machinePath`: one file per host, whatever checkout, installed CLI or working folder
+ * The slot tables of the host store (core.sqlite, ledger.ts `corePath`: one file per host, whatever checkout, installed CLI or working folder
  * asks), one table per concept:
  * - lane_slots: a lane slot held (ops/slots.yaml kinds: npm, gate, shoot, stack), one row per (kind, n). The row names the lane and the ONE process
  *   it lives as long as (`pid`, with its OS start so a reused pid is told apart), the command it runs and, once spawned, the child that does the work
@@ -20,14 +20,11 @@ CREATE TABLE IF NOT EXISTS lane_slots (
   child_pid INTEGER, child_start TEXT, command TEXT NOT NULL, cwd TEXT NOT NULL, boot TEXT NOT NULL, host TEXT NOT NULL,
   taken_at TEXT NOT NULL, PRIMARY KEY (kind, n));
 CREATE INDEX IF NOT EXISTS lane_slots_by_lane ON lane_slots (lane, kind);
-CREATE TABLE IF NOT EXISTS slot_events (
-  id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, action TEXT NOT NULL, slot TEXT NOT NULL, holder TEXT,
-  pid INTEGER, child_pid INTEGER, command TEXT, by TEXT NOT NULL, evidence TEXT NOT NULL);
 `
 
 /** Runs `work` on the host store with the slot tables in place, atomically (BEGIN IMMEDIATE). */
 export const withSlotStore = <T>(work: (db: DatabaseSync) => T): T =>
-    withMachine((db) => {
+    withCore((db) => {
         db.exec(TABLES)
         return work(db)
     })

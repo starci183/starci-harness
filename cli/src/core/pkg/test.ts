@@ -3,7 +3,6 @@ import { join } from "node:path"
 import { z } from "zod"
 import { withHeavySlot } from "../../harness/heavy.js"
 import type { HeavyKind } from "../../harness/heavy.js"
-import { PACKAGE_SCOPE } from "../../harness/needs.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureCommand } from "../../shared/exec.js"
 import { captureGit, git } from "../../shared/git.js"
@@ -40,7 +39,7 @@ interface EditTree {
 const scriptsSchema = z.looseObject({ scripts: z.record(z.string(), z.string()).optional() })
 
 /** The folder under `packages/` a package name means: `@starci/<folder>`, or the bare folder. */
-const folderOf = (name: string): string => (name.startsWith(PACKAGE_SCOPE) ? name.slice(PACKAGE_SCOPE.length) : name)
+const folderOf = (name: string): string => (name.startsWith("@starci/") ? name.slice("@starci/".length) : name)
 
 /** The package edit worktrees of `app` in the harness (`pkg/<app>-*`) whose branch changes `packages/<folder>`, newest head first. */
 const editTreesOf = async (harness: string, app: string, folder: string): Promise<EditTree[]> => {

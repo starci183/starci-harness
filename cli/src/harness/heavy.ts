@@ -17,7 +17,7 @@ import { peakProbe } from "./peak-rss.js"
 import { readHostSettings } from "./host-settings.js"
 import type { HostSettings } from "./host-settings.js"
 import { legacyGovernorPath, now } from "./ledger.js"
-import { withMachine } from "./machine.js"
+import { withCore } from "../core/resources/store.js"
 import { logEvent, selfStartMs } from "./slot-store.js"
 import { DatabaseSync as Sqlite } from "node:sqlite"
 import { assertNotRemoving } from "./remove-lock.js"
@@ -267,8 +267,8 @@ export const admission = (rules: Pick<HeavyRules, "gbPerSlot" | "maxHeavyCommand
     }
 }
 
-/** Runs `work` on the host store (machine.sqlite, ledger.ts machinePath), the one every checkout and installed CLI of the host resolves. */
-const withGovernor = <T>(work: (db: DatabaseSync) => T): T => withMachine(work)
+/** Runs `work` on the host store (core.sqlite, ledger.ts corePath), the one every checkout and installed CLI of the host resolves. */
+const withGovernor = <T>(work: (db: DatabaseSync) => T): T => withCore(work)
 
 const TABLES = `
 CREATE TABLE IF NOT EXISTS heavy_slots (
@@ -366,7 +366,7 @@ export interface HeavySlot {
     /** The heavy command itself, once spawned, and when: the process the row maps to, which `killHeavySlot` kills. */
     readonly childPid: number | null
     readonly childStart: string | null
-    /** store: a row of machine.sqlite; foreign: a live row of an older copy's governor.sqlite, counted, never written. */
+    /** store: a row of core.sqlite; foreign: a live row of an older copy's governor.sqlite, counted, never written. */
     readonly source: "store" | "foreign"
     readonly kind: string
     readonly label: string
@@ -396,7 +396,7 @@ export const heavySlots = (rules: HeavyRules = loadHeavyRules()): HeavySlot[] =>
     })
 
 /**
- * One try for a slot, atomically (withMachine runs it under BEGIN IMMEDIATE, so two processes never both take the last units). The row joins the
+ * One try for a slot, atomically (withCore runs it under BEGIN IMMEDIATE, so two processes never both take the last units). The row joins the
  * queue (keeping its place), and the queue is first come, first served (`servingOrder`): only the head may start, and it starts when `admission`
  * admits its weight against the units the commands running at this instant hold. A light command behind a heavy head waits with it, so the heavy one
  * is never starved by light ones that would fit. The rows of the caller's ancestors (`parents`) are not counted: they wait on it. The load it was
@@ -782,7 +782,7 @@ export const withOomNote = <R extends { readonly exitCode: number | null; readon
 
 /**
  * Runs one heavy command (tsc, eslint, a test runner, a build, an npm install, a uat container) under a row of the machine-wide queue (`heavy_slots` in
- * machine.sqlite, taken under the store's lock, so admissions are serialised); nothing the harness spawns that is heavy runs any other way (the
+ * core.sqlite, taken under the store's lock, so admissions are serialised); nothing the harness spawns that is heavy runs any other way (the
  * heavy-sites audit holds it). It holds its weight in slot units (`heavyWeight`) and starts when it heads the queue and those units are free
  * (`admission`), else waits in a first come, first served queue, holding nothing, polls every `heavy.pollSeconds` and prints its place, why it waits and
  * the running commands every minute. A test run is sized by `testRunSizing`, any other kind runs under its heap cap (`heapFor`). A wait is recorded as a `heavy-wait` host event and never fails the command: a coordinator's turn (`refuseHeavyWaits`) is refused HEAVY_DEFERRED at once

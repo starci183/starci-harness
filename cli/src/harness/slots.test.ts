@@ -1,4 +1,4 @@
-// Slot hygiene on a scratch host store (STARCI_LOCAL_ROOT/machine.sqlite) and a scratch lanes folder, never the host's: one slot per lane and kind, a
+// Slot hygiene on a scratch host store (STARCI_LOCAL_ROOT/core.sqlite) and a scratch lanes folder, never the host's: one slot per lane and kind, a
 // killed process reclaimed, the lane's slots released by a removal, the row naming its process and child, a foreign lock file honoured, a kill proven.
 import assert from "node:assert/strict"
 import { spawn } from "node:child_process"
