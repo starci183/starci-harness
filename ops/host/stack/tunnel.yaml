@@ -19,7 +19,7 @@ services:
     container_name: ${STARCI_HOST_PROJECT:-starci}-cloudflared-sonarqube
     command: tunnel --no-autoupdate run
     environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in the harness secret.env or the environment}
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in the harness .config/secret.env or the environment}
     depends_on:
       sonarqube:
         condition: service_healthy

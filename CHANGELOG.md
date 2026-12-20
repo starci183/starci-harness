@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 1.1.0-alpha.277 - 2026-12-20
+
+- Changed (h-lane-secrets-in-config): the harness host secret file moves into the private, git-ignored `.config/`: the one secret loader (`cli/src/harness/secret-env.ts`, `secretEnvIn`) reads `<harness root>/.config/secret.env` (this CLI's own, then the harness home's, then the main checkout's of a lane worktree), beside settings.yaml, and nothing else; a `secret.env` at the harness root is no longer read (no fallback), and every refusal (`secretHome`) names `.config/secret.env`. Move an existing file with `mv <harness>/secret.env <harness>/.config/secret.env`.
+- Added (h-lane-secrets-in-config): the tracked `.config.example/` shows what goes where in `.config/`: `.config.example/secret.env.example` (moved from the root `secret.env.example`) names every key of policy/security.yaml `secretKeys`, each empty with what it is and where to get it, and `.config.example/settings.example.yaml` is a placeholder settings.yaml the CLI parses. `secret-env.test.ts` holds both to that; contexts/hfs/harness.yaml slot `root.config-example` requires them.
+
 ## 1.1.0-alpha.276 - 2026-12-20
 
 - Landed in h-batch-34: h-gx-a21-contents-bar, h-gx-a21-band-ink, h-gx-a21-layer-stack, h-gx-a21-icon-list, h-gx-a21-composition-player, h-gx-a21-demo-reel, h-gx-a21-step-sequence, h-gx-a21-flow-step-node.

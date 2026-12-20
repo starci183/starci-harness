@@ -5,7 +5,7 @@ import { hostAgeIdentity } from "../secret-env.js"
 
 /**
  * The sealed files of the managed fleet: a server's `<id>.enc.yaml` and the owner's `cloudflare.enc.yaml`, sops YAML sealed to the
- * owner key alone (SOPS_AGE_KEY, the harness secret.env), through the same sops seam `starci app secret` seals an app member with
+ * owner key alone (SOPS_AGE_KEY, the harness .config/secret.env), through the same sops seam `starci app secret` seals an app member with
  * (@starci/hfs secret-store `writeSecret`, secret-sops `defaultSops`). Values are opened in memory and handed to the caller only.
  */
 

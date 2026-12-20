@@ -168,7 +168,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Layout and format · The key · Who reuses what · Forged records · The nightly verify
 - [harness/host-config.md](../harness/host-config.md) · 17 KB — A host file declares what one VPS runs.
   - sections: Shape: platforms and addons · Validation codes · The addon catalog · Sign-in through Keycloak (opt-in) · Apply · Secrets · Providers · Known gaps
-- [harness/host.md](../harness/host.md) · 28 KB — What a shell on the harness host does differently from the textbook, and the one way to work with it.
+- [harness/host.md](../harness/host.md) · 29 KB — What a shell on the harness host does differently from the textbook, and the one way to work with it.
   - sections: Spawning a process · The host stack · Host Operations: Facts to Primitives · Roles and machines · Host services · WSL memory · Docker's disk · Dependencies through a link · Files and folders
 - [harness/managed-vps.md](../harness/managed-vps.md) · 41 KB — The harness manages the owner's fleet of VPS servers from the harness host: it brings each server to one policy, watches its health, opens its doors under the owner's domain and ...
   - sections: Machines and roles · Only the stacks it installs · Install from one file · Two layers · Why the inventory is gitignored · The server and backup recipients are public and tracked · Keys, never passwords · The verbs · The CI stack · GitHub Actions runners · Remote BuildKit · Doors under the owner's domain · Who may run what
@@ -181,7 +181,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Where state lives · How a project is found
 - [hfs/README.md](../hfs/README.md) · 19 KB — HFS is the one source and storage standard of a StarCi app: what may exist in the repository, where, which tier may import which, and which rules judge it.
   - sections: One word, one meaning: "slot" · Slot fields · Rule parameters (`ruleParams`) · Rules · The harness's own shape · Editing · Rule notes
-- [hfs/harness.yaml](../hfs/harness.yaml) · 23 KB — The harness repository's own HFS: what may exist in this repository (hfs.json kind runtime) and where.
+- [hfs/harness.yaml](../hfs/harness.yaml) · 24 KB — The harness repository's own HFS: what may exist in this repository (hfs.json kind runtime) and where.
   - ids: app.package, app.tree, cache.check, charts.chart, charts.config, charts.readme, cli.entry, cli.harness, cli.harness-fixtures, cli.package, cli.shared, cli.verb-data, cli.verbs, contexts.harness-shape, contexts.knowledge, contexts.load-order, github.actions, github.ci, github.meta, github.scripts, github.workflows, images.dockerfile, images.readme, images.sources and 49 more
 - [hfs/rules.yaml](../hfs/rules.yaml) · 203 KB — The HFS rule catalog: one entry per rule, its finding code, its law in one sentence, the failure codes it reports and the enforcers that judge it.
   - ids: PROJECT-LINT-7, R01, R02, R03, R04, R05, R06, R07, R09, R10, R100, R101, R102, R103, R104, R106, R107, R108, R109, R11, R110, R113, R12, R13 and 310 more

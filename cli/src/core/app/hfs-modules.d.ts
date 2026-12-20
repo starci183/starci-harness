@@ -13,7 +13,7 @@ declare module "@starci/hfs" {
         readonly harness: { readonly version: string }
         /** Replaces the process stdin of a verb that reads one (`secret set`): the value it returns stays in memory. */
         readonly stdin?: (() => string) | undefined
-        /** The harness secret.env's age identity, the last place `secret` looks: its path, and its reader (read only when needed). */
+        /** The harness .config/secret.env's age identity, the last place `secret` looks: its path, and its reader (read only when needed). */
         readonly hostIdentity?: { readonly label: string; readonly read: () => string | undefined } | undefined
         readonly stdout: (text: string) => void
         readonly stderr: (text: string) => void

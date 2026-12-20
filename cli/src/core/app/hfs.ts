@@ -18,9 +18,9 @@ export type HfsVerb = "add" | "artifact" | "remove" | "check" | "ci" | "coverage
 
 /**
  * What the CLI hands @starci/hfs besides its version, for the verbs that use it: the caller's role an urgent release record names, and the
- * ticket queue a red release back-fill files its fix ticket into (returns the ticket id), and the harness secret.env's age identity
+ * ticket queue a red release back-fill files its fix ticket into (returns the ticket id), and the harness .config/secret.env's age identity
  * every verb that opens a sealed member reads last (`hostIdentity`, handed to @starci/hfs as its own io port, never inside
- * `harness`; `hostAgeIdentity` of the verb's working directory when the caller names none: this CLI's secret.env, then the harness home's).
+ * `harness`; `hostAgeIdentity` of the verb's working directory when the caller names none: this CLI's .config/secret.env, then the harness home's).
  */
 export interface HfsHarness {
     readonly hostIdentity?: { readonly label: string; readonly read: () => string | undefined }

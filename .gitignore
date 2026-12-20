@@ -2,10 +2,11 @@ node_modules/
 dist/
 *.tsbuildinfo
 .runtime/
-# Per-installation settings and VPS declarations live only on this machine.
+# Per-installation settings, VPS declarations and the host secret file (.config/secret.env) live only on this machine.
+# .config.example/ is tracked: it shows what goes where in .config/, every value a placeholder.
 /.config/
-# Secrets stay on the machine: secret.env at the root (and any env file) is never tracked; secret.env.example names its keys
-# (policy/security.yaml says who may read them).
+# Secrets stay on the machine: .config/secret.env (and any env file) is never tracked; .config.example/secret.env.example names
+# its keys (policy/security.yaml says who may read them).
 *.env
 .env
 .env.*

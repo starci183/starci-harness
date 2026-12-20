@@ -20,7 +20,7 @@ const hostValue = (hostKey: string): string => {
  * `starci app secret`: initialize, seal, edit, materialize and verify app secrets; @starci/hfs runs it in-process in the app.
  * `set` on a terminal prompts for each key with masked input; redirected stdin gives one key's value, or one `KEY=value` line per
  * key; every key of one `set` is sealed in one write. The age identity is the environment's, else the app's `.claude/secret.env`,
- * else the harness secret.env's SOPS_AGE_KEY. `set --env <env> <slug> <KEY> --from-host <HOST_KEY>` copies a host key into the app's
+ * else the harness .config/secret.env's SOPS_AGE_KEY. `set --env <env> <slug> <KEY> --from-host <HOST_KEY>` copies a host key into the app's
  * sealed member: the CLI takes the flag out, reads the key through the secret loader and hands it to @starci/hfs as the stdin `set`
  * would read, so the value never reaches the shell, an argument, output or evidence. `server-key --env <env>` makes the deploy server's
  * own age identity on the server, through the deploy's ssh transport, and seals the environment to it beside the owner key

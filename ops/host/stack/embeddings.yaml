@@ -29,7 +29,7 @@ services:
     container_name: ${STARCI_HOST_PROJECT:-starci}-embeddings-gate
     command: caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
     environment:
-      EMBEDDINGS_API_KEY: ${EMBEDDINGS_API_KEY:?set EMBEDDINGS_API_KEY in the harness secret.env or the environment}
+      EMBEDDINGS_API_KEY: ${EMBEDDINGS_API_KEY:?set EMBEDDINGS_API_KEY in the harness .config/secret.env or the environment}
     volumes:
       - ./embeddings.Caddyfile:/etc/caddy/Caddyfile:ro
     ports:
@@ -57,7 +57,7 @@ services:
     container_name: ${STARCI_HOST_PROJECT:-starci}-cloudflared-embeddings
     command: tunnel --no-autoupdate --metrics 127.0.0.1:20241 --config /etc/cloudflared/config.yml run
     environment:
-      TUNNEL_TOKEN: ${HOST_SERVICES_TUNNEL_TOKEN:?set HOST_SERVICES_TUNNEL_TOKEN in the harness secret.env or the environment}
+      TUNNEL_TOKEN: ${HOST_SERVICES_TUNNEL_TOKEN:?set HOST_SERVICES_TUNNEL_TOKEN in the harness .config/secret.env or the environment}
     volumes:
       - ./embeddings-tunnel.yml:/etc/cloudflared/config.yml:ro
     networks:

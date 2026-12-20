@@ -52,7 +52,7 @@ export const loadTelegram = (dir: string = locateOps()): TelegramConfig => {
     return parsed.data
 }
 
-/** Where the bot token comes from (the environment or secret.env), or null when neither sets it; the value is never returned. */
+/** Where the bot token comes from (the environment or the harness .config/secret.env), or null when neither sets it; the value is never returned. */
 export const tokenSource = (config: TelegramConfig): SecretSource | null => lookupSecret(config.tokenVariable)?.source ?? null
 
 /** A ready Bot API client: the config, the API base and the token, which only `call` uses and every message redacts. */
@@ -67,7 +67,7 @@ const replySchema = z.looseObject({ ok: z.boolean(), result: z.unknown().optiona
 
 /**
  * The Bot API client of this host, the token read by the secret loader (harness/secret-env.ts), refused TELEGRAM_NOT_CONFIGURED
- * (naming the key and where the owner sets it) when neither the environment nor secret.env sets it. The token goes only into
+ * (naming the key and where the owner sets it) when neither the environment nor the harness .config/secret.env sets it. The token goes only into
  * the request URL; every error text has it replaced before it is shown.
  */
 export const telegramBot = (config: TelegramConfig = loadTelegram()): TelegramBot => {
