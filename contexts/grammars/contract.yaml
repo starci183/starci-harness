@@ -823,14 +823,14 @@ roles:
     ui: ui/situations.md
     renderers: [CheckList]
     vendorParity: [skeleton]
-    slots: ["label (aria-label), items ({ id, label, description?, kind?, tone? }), tone, isLoading"]
+    slots: ["label (aria-label), items ({ id, label, description?, kind?, tone?, icon? }: icon, on an included item only, is the point's own glyph drawn on the toned disc in place of the check, the icon bullet list of A21), tone, isLoading"]
     variants:
       kind: [included, excluded]
       tone: [accent, success, info, warning, danger, neutral]
     sizes: none
     states: [ready, in-surface (reads SurfaceHostContext and tightens gap automatically inside a SurfaceCard), loading (skeleton parity on known items, or 3 shimmer rows when empty), empty (renders nothing)]
     grammarMayChange: [disc soft ground and ink through HeroUI tone tokens]
-    dna: [DNA-COMMON-CHECKLIST-MARK-DISC]
+    dna: [DNA-COMMON-CHECKLIST-MARK-DISC, DNA-COMMON-CHECKLIST-ICON-DISC]
 
   - id: resizable-split-pane
     ui: ui/components/layout.md
@@ -1418,6 +1418,11 @@ mustKeep:
       role: checklist
       law: "Every CheckList item leads with a round 20px mark disc (--grammar-tile-item-size, --grammar-radius-round) holding a Heroicons outline glyph through Icon (HeroCheck when included, HeroMinus when excluded), painted via --<tone>-soft and --<tone>-soft-foreground (or --default / --muted for neutral)."
       measure: { kind: style, select: '[data-component="CheckList"] .starci-core-checklist-mark', checks: [{ metric: width, op: "=", value: { token: --grammar-tile-item-size } }, { metric: height, op: "=", value: { token: --grammar-tile-item-size } }, { metric: border-radius, op: "=", value: "50%" }] }
+      owner: grammars/contract.md
+    - id: DNA-COMMON-CHECKLIST-ICON-DISC
+      role: checklist
+      law: "An icon bullet (a CheckList item with its own icon, A21) draws its glyph on the same round toned disc as the check: on the accent list tone the disc ground is --accent-soft and the glyph --accent-soft-foreground, never the solid accent and never a bare glyph."
+      measure: { kind: style, select: '[data-component="CheckList"] [data-grammar-checklist-icon="true"] .starci-core-checklist-mark[data-grammar-tone="accent"]', checks: [{ metric: background-color, op: "=", value: { token: --accent-soft } }, { metric: color, op: "=", value: { token: --accent-soft-foreground } }, { metric: width, op: "=", value: { token: --grammar-tile-item-size } }] }
       owner: grammars/contract.md
     - id: DNA-COMMON-SPLIT-PANE-SEPARATOR
       role: resizable-split-pane

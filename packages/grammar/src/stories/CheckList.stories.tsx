@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
-import { Matrix, State } from './fixtures.js';
+import { BellGlyph, ChartGlyph, GroupGlyph, Matrix, SettingsGlyph, State } from './fixtures.js';
 
 /**
  * CheckList: a semantic `<ul>`/`<li>` check-bullet list with a required round check-mark disc per item.
@@ -129,6 +129,41 @@ export const LoadingAndEmpty: Story = {
       </State>
       <State label="Empty (draws nothing)" direction="column">
         <G.CheckList label="Cam kết bảo mật" items={[]} />
+      </State>
+    </Matrix>
+  ),
+};
+
+const iconBullets: readonly G.CheckListItem[] = [
+  { id: 'control', icon: SettingsGlyph, label: <><strong>Bạn giữ quyền duyệt.</strong> Mọi tin gửi ra ngoài chờ chủ doanh nghiệp bấm đồng ý cho tới khi bạn bật tự động.</> },
+  { id: 'team', icon: GroupGlyph, label: <><strong>Cả đội cùng thấy một việc.</strong> Ai đang giữ khách nào, việc nào đang chờ ai, hiện trên một bảng.</> },
+  { id: 'alerts', icon: BellGlyph, label: <><strong>Nhắc đúng lúc.</strong> Khách chờ quá hạn thì người phụ trách nhận thông báo ngay.</>, description: 'Ngưỡng nhắc chỉnh được cho từng quy trình.' },
+  { id: 'report', icon: ChartGlyph, label: <><strong>Số liệu mỗi tuần.</strong> Doanh thu, số đơn và thời gian phản hồi gửi về hộp thư vào sáng thứ Hai.</>, tone: 'success' },
+];
+
+/** The icon bullet list (A21): each point states its own glyph on the same toned disc in place of the check; lead and sentence in one label. */
+export const IconBullets: Story = {
+  render: () => (
+    <Matrix>
+      <State label="Icon bullets, accent (the list tone) and one per-item tone" direction="column">
+        <G.CheckList label="Bạn kiểm soát được gì" items={iconBullets} />
+      </State>
+      <State label="Icon bullets beside checked and excluded items, narrow" direction="column">
+        <div style={{ maxWidth: '20rem' }}>
+          <G.CheckList
+            label="Gói Khởi đầu"
+            items={[
+              { id: 'icon', icon: GroupGlyph, label: 'Tối đa năm người dùng trong một không gian làm việc' },
+              { id: 'check', label: 'Hai quy trình chạy cùng lúc' },
+              { id: 'excluded', kind: 'excluded', label: 'Không gồm tên miền riêng' },
+            ]}
+          />
+        </div>
+      </State>
+      <State label="Icon bullets in a card" direction="column">
+        <G.SurfaceCard kind="body" label="Vì sao chọn gói Doanh nghiệp">
+          <G.CheckList label="Lý do chọn gói" items={iconBullets.slice(0, 2)} />
+        </G.SurfaceCard>
       </State>
     </Matrix>
   ),
