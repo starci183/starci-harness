@@ -83,7 +83,7 @@ describe("validateDeclaration", () => {
                 },
                 k3d: { enable: true, images: { api: "docker/none.Dockerfile" } },
                 identity: { register: "keycloak" },
-                apps: { "bad-name": {} },
+                apps: { "Bad_name": {} },
                 migrate: undefined,
             }),
             root,
@@ -99,12 +99,22 @@ describe("validateDeclaration", () => {
             "stacks.gpu.reason",
             "stacks.vision.fakedBy: must name",
             "k3d.images.api",
-            "apps.bad-name",
+            "apps.Bad_name",
             "identity.signIn",
             "migrate: the migrate block is required",
         ]) {
             assert.ok(message.includes(expected), `missing "${expected}" in:\n${message}`)
         }
+    })
+
+    test("kebab-case app names are accepted; other names and hyphenated Postgres names are refused", () => {
+        const root = fixture(FILES)
+        assert.doesNotThrow(() => validateDeclaration(config({ apps: { "career-api": {}, "identity-api": {}, api: {} } }), root))
+        for (const bad of ["Career-api", "career_api", "-api", "api-", "career--api", "1api"]) {
+            assert.match(problemsOf(config({ apps: { [bad]: {} } }), root), /apps\..*: the app name must match/, bad)
+        }
+        const hyphenSchema = config({ stacks: { postgresql: { connections: [{ name: "main", schema: "my-schema" }] }, redis: {} } })
+        assert.match(problemsOf(hyphenSchema, root), /connections\[0\]\.schema: "my-schema" must match/)
     })
 
     test("postgres needs connections; realm file needs a realm name and must exist", () => {

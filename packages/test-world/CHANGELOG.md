@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 2.2.6 - 2026-12-20
+
+- Fix: app names in `apps` are kebab-case (`identity-api`, `career-api`); they were checked with the Postgres identifier pattern and refused. Postgres connection, database and schema names keep `^[A-Za-z]\w*$`.
+
 ## 2.2.5 - 2026-12-17
 
 - Require `@starci/common@1.0.4`.
