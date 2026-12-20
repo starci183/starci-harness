@@ -520,6 +520,16 @@ player. `Video` takes `NoChildren`, accepts no `className`, `style`, or look pro
 controls cleanly on `error` or `unsupported`, and skips `autoPlay` (always muted and inline) under reduced motion. A raw `video` is refused
 (R442).
 
+### CompositionPlayer
+
+A `CompositionPlayer` (A21, `@starci/grammar/core/ext/remotion`, tier `branch`) plays a Remotion composition, a moving picture drawn by code rather
+than read from a file (a file is `Video`'s). It takes the composition (`component`, `inputProps`, `durationInFrames`, `fps`, `compositionWidth`,
+`compositionHeight`) and its playback facts (`playbackRate`, `initialFrame`, `loop`, `autoPlay`, `acknowledgeRemotionLicense`), fills its container's
+width at the composition's aspect ratio (`DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH`, `DNA-COMMON-COMPOSITION-PLAYER-RATIO`), is a labelled region
+(`label`), draws no controls of its own (no click to play, double click to full screen or space key; the app's controls drive its `ref`,
+`CompositionPlayerRef`, Remotion's `PlayerRef`), and drops `autoPlay` under reduced motion so the reader sees `initialFrame` still. `@remotion/player`
+and `remotion` are optional peers; only the ext imports `@remotion/player`, and an app imports `remotion` only to write its compositions.
+
 ### Illustration
 
 An illustration is decorative or generated character art for a hero, a marketing band or a page-level state: it says nothing the words beside it do not and is hidden
