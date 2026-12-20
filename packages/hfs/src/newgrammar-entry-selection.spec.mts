@@ -196,6 +196,27 @@ test(`architecture accepts an exported core-ext stylesheet beside the style entr
     'an ext stylesheet never replaces the selected style entry');
 });
 
+test(`architecture accepts the exported lock-layer order before the style entry and refuses it unexported or alone`, context => {
+  selectedCatalog(context);
+  const { package: name, styleEntry } = genericContract;
+  const root = fixture(context, 'alternate', genericResolved, {
+    'apps/web/src/app/globals.css': `@import "${name}/layers.css";\n@import "tailwindcss";\n@import "${styleEntry}";\n`,
+  });
+  const installed = path.join(path.dirname(root), 'node_modules', name, 'package.json');
+  const manifest = JSON.parse(fs.readFileSync(installed, 'utf8'));
+  const config = loadArchitectureConfig(root);
+  assert.deepEqual(checkGrammar(config, EMPTY_CONTEXT, sourceFinding).map(finding => finding.ruleId).sort(),
+    ['ARCH_GRAMMAR_CONTRACT_INVALID', 'ARCH_GRAMMAR_EXPORT_BYPASS'], 'a layers.css the install does not export is refused');
+
+  manifest.exports['./layers.css'] = './dist/common/layers.css';
+  fs.writeFileSync(installed, JSON.stringify(manifest));
+  assert.deepEqual(checkGrammar(config, EMPTY_CONTEXT, sourceFinding), [], 'the exported lock-layer order is accepted beside the style entry (R61 globals-shape)');
+
+  fs.writeFileSync(path.join(root, 'apps/web/src/app/globals.css'), `@import "${name}/layers.css";\n`);
+  assert.deepEqual(checkGrammar(config, EMPTY_CONTEXT, sourceFinding).map(finding => finding.ruleId), ['ARCH_GRAMMAR_CONTRACT_INVALID'],
+    'the lock-layer order never replaces the selected style entry');
+});
+
 test(`architecture accepts an exported core-ext code entry in product source and refuses the rest`, context => {
   selectedCatalog(context);
   const { package: name } = genericContract;
