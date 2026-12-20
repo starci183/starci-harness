@@ -256,3 +256,12 @@ void test('a step whose work is wholly reused asks no slot and costs no time, so
   assert.equal(governor.ran[0]?.workers, Math.floor((room - NEED.test) / WORKER_MB) + 1);
   for (const id of ['lint', 'types'] as const) assert.equal(byId(runs, id).endedAt - byId(runs, id).startedAt, 0, `${id}, wholly reused, took no time`);
 });
+
+void test('lint scale follows the plan and fractional weights preserve order and isolate oversized files', () => {
+  const plan = { parentMb: 4096, lintChunk: 6, lintReferenceHeapMb: 4096, lintSourceKiBPerFile: 8 };
+  const budget = eslintChildFiles({ [ESLINT_HEAP_ENV]: '2048', [MEMORY_PLAN_ENV]: JSON.stringify(plan) });
+  assert.equal(budget, 3);
+  const parts = eslintParts(['1.5', '1.5', '0.5', '2.1', '10', '1'], budget, () => 2, Number);
+  assert.deepEqual(parts.parts, [['1.5', '1.5'], ['0.5'], ['2.1'], ['10'], ['1']]);
+  assert.equal(parts.together, 2);
+});

@@ -9,6 +9,8 @@ export const MEMORY_PLAN_ENV = 'STARCI_MEMORY_PLAN';
 export interface PlanInForce {
   readonly parentMb: number;
   readonly lintChunk: number;
+  readonly lintReferenceHeapMb?: number;
+  readonly lintSourceKiBPerFile?: number;
 }
 
 /** The plan in force for this process; undefined without one or when it does not read as one. */

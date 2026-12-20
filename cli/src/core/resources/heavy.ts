@@ -74,7 +74,11 @@ const heavySchema = z.strictObject({
     scannerCpuPercent: z.number().positive(),
     plan: z.strictObject({
         parent: z.strictObject({ baseMb: z.number().positive(), perRecordMb: z.number().positive(), minMb: z.number().int().positive(), maxMb: z.number().int().positive() }),
-        lintChunk: z.strictObject({ files: z.number().int().positive() }),
+        lintChunk: z.strictObject({
+            files: z.number().int().positive(),
+            referenceHeapMb: z.number().int().positive(),
+            sourceKiBPerFile: z.number().int().positive(),
+        }),
     }).optional(),
 })
 

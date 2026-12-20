@@ -7,7 +7,8 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
-import { heapFor, hfsLimitsEnv, loadHeavyRules, testRunEnv, testRunSizing, testWorkerArgs, testWorkerCap, type Held, type HeavyRules } from "./heavy.js"
+import { candidateConfig } from "../config/runtime-config.js"
+import { readHeavyRules, heapFor, hfsLimitsEnv, loadHeavyRules, testRunEnv, testRunSizing, testWorkerArgs, testWorkerCap, type Held, type HeavyRules } from "./heavy.js"
 import { formatPlan, MEMORY_REEXEC_ENV, measureScope, needsReexec, planMemory, type Scope } from "./memory-plan.js"
 
 const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
@@ -25,9 +26,23 @@ void test("the plan holds the check's own heap from the cache records, and the l
     const plan = must(planMemory(REFERENCE, rules))
     assert.equal(plan.parentMb, 3072, "1024 + 3 x 520 MB of records, streamed, rounded up")
     assert.equal(plan.lintChunk, 600)
+    assert.equal(plan.lintReferenceHeapMb, 8192)
+    assert.equal(plan.lintSourceKiBPerFile, 8)
     assert.equal(must(planMemory({ coverageMb: 0.5, recordMb: 1, largestMb: 0.2 }, rules)).parentMb, 2048, "the floor")
     assert.equal(must(planMemory({ coverageMb: 9000, recordMb: 9000, largestMb: 31 }, rules)).parentMb, 16384, "the ceiling")
     assert.equal(planMemory(REFERENCE, { ...rules, plan: undefined }), null, "an ops file without a plan block plans nothing")
+})
+
+void test("private lint overrides retain the other built-in fields and reject a zero byte budget", () => {
+    const configured = (sourceKiBPerFile: number): HeavyRules => candidateConfig.run({
+        name: "formula/heavy.yaml",
+        data: { plan: { lintChunk: { referenceHeapMb: 4096, sourceKiBPerFile } } },
+    }, readHeavyRules)
+    const custom = must(planMemory(REFERENCE, configured(12)))
+    assert.equal(custom.lintChunk, 600)
+    assert.equal(custom.lintReferenceHeapMb, 4096)
+    assert.equal(custom.lintSourceKiBPerFile, 12)
+    assert.throws(() => configured(0), /sourceKiBPerFile/u)
 })
 
 void test("a test run takes min(testWorkers of the cores, its caller's cap) workers, at least one, one core left to the parent", () => {

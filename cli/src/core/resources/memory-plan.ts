@@ -27,6 +27,8 @@ export interface MemoryPlan {
     readonly scope: Scope
     readonly parentMb: number
     readonly lintChunk: number
+    readonly lintReferenceHeapMb: number
+    readonly lintSourceKiBPerFile: number
 }
 
 const MB = 1_048_576
@@ -81,14 +83,14 @@ export const planMemory = (scope: Scope, rules: HeavyRules): MemoryPlan | null =
     if (constants === undefined) return null
     const { parent, lintChunk } = constants
     const parentMb = ceil512(clamp(parent.baseMb + parent.perRecordMb * scope.recordMb, parent.minMb, parent.maxMb))
-    return { scope, parentMb, lintChunk: lintChunk.files }
+    return { scope, parentMb, lintChunk: lintChunk.files, lintReferenceHeapMb: lintChunk.referenceHeapMb, lintSourceKiBPerFile: lintChunk.sourceKiBPerFile }
 }
 
 /** The plan in one line per part, as `app check --explain` names it, and the test run's fixed sizing (`testRunSizing`). */
 export const formatPlan = (plan: MemoryPlan, rules: HeavyRules, cores: number): string[] => {
     const run = testRunSizing(rules, cores)
     return [
-        `memory plan: records ${plan.scope.recordMb.toFixed(1)} MB (coverage ${plan.scope.coverageMb.toFixed(1)} MB, largest file ${plan.scope.largestMb.toFixed(1)} MB); parent heap ${String(plan.parentMb)} MB; lint chunk ${String(plan.lintChunk)} files`,
+        `memory plan: records ${plan.scope.recordMb.toFixed(1)} MB (coverage ${plan.scope.coverageMb.toFixed(1)} MB, largest file ${plan.scope.largestMb.toFixed(1)} MB); parent heap ${String(plan.parentMb)} MB; lint chunk ${String(plan.lintChunk)} files at ${String(plan.lintReferenceHeapMb)} MB, ${String(plan.lintSourceKiBPerFile)} KiB per file`,
         `memory plan: a test run: parent ${String(run.parentMb)} MB, ${String(run.workers)} workers at ${String(run.workerMb)} MB`,
     ]
 }

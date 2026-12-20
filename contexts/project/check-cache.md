@@ -524,14 +524,16 @@ that key.
    `exists` dependants. A canon installed without the declaration makes every change in its side a whole-side lint.
 
 ESLint divides each side's dirty files into batches before scheduling workers ([Orchestration](#orchestration)). At the standard heap size, a batch
-contains at most `plan.lintChunk.files` files. A smaller heap reduces that limit proportionally (`eslintChildFiles` in `lint/run.mts`).
-`eslintParts` spreads files evenly across the required batches. Available memory and CPU lanes determine how many workers run concurrently.
+has a budget of `plan.lintChunk.files` units at `referenceHeapMb` (600 at 8192 MiB). A smaller heap reduces that limit proportionally.
+Each file costs at least one unit, growing in proportion to its bytes above `sourceKiBPerFile` (8 KiB). A file over budget runs alone.
+Set all three under `plan.lintChunk` in `.config/formula/heavy.yaml`. Available memory and CPU lanes determine how many workers run concurrently.
 When a worker finishes, the next batch can start. This keeps the file limit intact even when other sides compete for memory.
 Each worker receives file paths through a job file to avoid the Windows command line length limit,
 where a small runner (`lint/eslint-list.cts`) lints them once with the ESLint API of the side's own install and prints the results as the CLI's
 `--format json` does. The launcher and result
-validation are those of a full run, and a child that did not complete (killed, timed out) stores nothing and fails the run;
-every other file of the side's canon scope (enumerated afresh) takes its record, a file of the scope with no record is
+validation are those of a full run. A fatal V8 heap exhaustion splits only that batch into halves, run serially with a fresh journal part each.
+A single file that exhausts the heap fails with its path and cause. Other failures, including timeouts and host holds, never trigger a split.
+Every other file of the side's canon scope (enumerated afresh) takes its record, a file of the scope with no record is
 dirty, and a record outside the scope is dropped. `app check --gate lint` and a default `app check` call the same cached ESLint and the same
 cached app pass on the same records, so they never hold two answers for one tree.
 

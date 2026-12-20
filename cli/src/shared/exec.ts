@@ -58,6 +58,7 @@ export interface RunOptions {
 }
 
 interface Finished extends ToolRun {
+    readonly signal?: NodeJS.Signals | null
     /** Why the process never started (ENOENT, EINVAL, EACCES ...), or undefined when it ran. */
     readonly notStarted: string | undefined
     readonly incomplete?: "overflow" | "signal" | "pipes" | "error"
@@ -219,7 +220,7 @@ const execute = (tool: string, args: readonly string[], cwd: string, options: Ru
             const separator = errors === "" ? "" : "\n"
             const note = timeoutNote(timedOut, options.timeoutMs, separator)
             if (signal !== null && !timedOut && incomplete === undefined) incomplete = "signal"
-            settle({ exitCode: timedOut ? EXIT_TIMEOUT : (code ?? 1), stdout: stdout.text(), stderr: `${errors}${note}`, notStarted, timedOut, ...(incomplete === undefined ? {} : { incomplete }) })
+            settle({ exitCode: timedOut ? EXIT_TIMEOUT : (code ?? 1), stdout: stdout.text(), stderr: `${errors}${note}`, notStarted, timedOut, ...(incomplete === undefined ? {} : { incomplete, signal }) })
         }
         child.on("error", (error: Error) => {
             stderr.push(Buffer.from(error.message))
@@ -289,7 +290,15 @@ export const runTool = async (tool: string, args: readonly string[], cwd: string
 export const captureTool = async (tool: string, args: readonly string[], cwd: string, options: RunOptions = {}): Promise<ToolRun> => {
     const run = await execute(tool, args, cwd, options)
     if (run.notStarted !== undefined) throw new ToolNotStarted(tool, run.notStarted)
-    if (options.captureBytes !== undefined && run.incomplete !== undefined) throw new Refusal("CLI_TOOL_INCOMPLETE", `child capture did not complete (${run.incomplete})`)
+    if (options.captureBytes !== undefined && run.incomplete !== undefined) {
+        const refusal = new Refusal("CLI_TOOL_INCOMPLETE", `child capture did not complete (${run.incomplete})`)
+        // Unix reports a fatal V8 abort as a signal. Preserve its diagnostic for the linter without accepting partial output.
+        if (run.incomplete === "signal" && run.signal === "SIGABRT") {
+            const diagnostic = /^FATAL ERROR: [^\r\n]{1,256}$/mu.exec(run.stderr)?.[0]
+            if (diagnostic !== undefined) Object.defineProperty(refusal, "abortDiagnostic", { value: diagnostic })
+        }
+        throw refusal
+    }
     return { exitCode: run.exitCode, stdout: run.stdout, stderr: run.stderr, timedOut: run.timedOut }
 }
 

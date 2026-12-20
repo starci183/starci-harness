@@ -146,7 +146,9 @@ export const resourceDefaults = {
                 "maxMb": 16384
             },
             "lintChunk": {
-                "files": 600
+                "files": 600,
+                "referenceHeapMb": 8192,
+                "sourceKiBPerFile": 8
             }
         }
     },
