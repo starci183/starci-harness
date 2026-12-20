@@ -24,9 +24,9 @@
 #                     age to the recipients the declaration names (ASCII armor, in the log and the job summary). No person and no agent sees it in
 #                     clear: it is not an input, not an output, not a log line, and it never reaches this runner, so there is nothing here to mask.
 #                     Needs no release: run it from any release tag v* (it deploys nothing).
-# An environment that declares deploy.dispatch.actors (R294) is never called by ci.yml: only a manual run deploys it, on the tag its input "tag"
-# names, started by one of those actors; the first step of every job refuses any other event or actor before any secret is read (the one exception: the
-# preflight ci.yml runs on a release tag those actors pushed).
+# An environment that declares deploy.dispatch.actors (R294) is deployed only by a run one of those actors started: a manual run on the tag its input
+# "tag" names, or, when it also declares deploy.auto, the deploy ci.yml runs on a green release tag one of them pushed (after its preflight and the
+# images). Without deploy.auto ci.yml runs only its preflight. The first step of every job refuses any other event, operation or actor before any secret is read.
 #   gh workflow run k3s-deploy.yml --ref v<version> -f environment=<env> -f stack=<stack> -f operation=deploy -f tag=v<version>
 # Promotion is one image per tag: deploy staging/<stack>, verify, then prod/<stack> from the same tag (the same image sha).
 # Every job binds the GitHub Environment <env>-<stack> of its unit (R294): its deployment refs are restricted to the tags v*, its required reviewers (an

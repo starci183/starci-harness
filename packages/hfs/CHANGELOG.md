@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.43 - 2026-12-20
+
+- A k3s environment may declare `deploy.auto: true` beside `deploy.dispatch: {actors: [...]}` (owner 2026-12-20: a release reaches prod by itself, no human step; h-lane-auto-prod-deploy). R294 (`STACKS_DEPLOY_CONFIG_INVALID`) no longer refuses the pair as alternatives; both still need `deploy.remote` and custody `environment`. `starci app sync` then renders a `deploy-<env>-<stack>` job in ci.yml that calls k3s-deploy.yml with operation deploy after the green verdict and the images job, and the release tag run's `preflight-<env>-<stack>` job still runs before the images. The actor guard, the first step of every job of k3s-deploy.yml, admits a release tag push by a listed actor (`github.actor` and `github.triggering_actor`) for the preflight, and for the deploy only when the unit declares `deploy.auto` (`on_tag`). Any other event, operation or actor is refused before a secret is read, and a `dispatch` unit without `auto` still deploys only by a manual run. The deploy job runs its own preflight, then `stack deploy --rollback-on-fail`, which verifies the release, its workloads and every `deploy.verify.http` journey. The R294 law, the schema, `contexts/project/edition.md` and the k3s-deploy.yml header say so. `stack-k3s-release.spec.mts` and `stack-preflight.spec.mts` prove the rendered jobs and the guard.
+
 ## 6.18.42 - 2026-12-20
 
 - The file line budget (R20 `HFS_SIZE_GROWTH`, `ruleParams.common.fileLines.soft` of `knowledge/hfs/slots.yaml`) is 2000 lines, up from 500 (owner, h-lane-file-lines-2000). The rule stays at error with its ratchet: a new file over 2000 lines is refused and a file over 2000 may not grow against its parent commit; `hardGrowth`, `functionLines: 80`, `featureFiles: 250`, the slot budgets and the runtime `diff` limits are unchanged. The loosening ceilings of `design-truths.yaml` (slots.yaml and runtime-slots.yaml) are 2000 and its pin is renewed; the slot manifest is 3.46.0 (minor: every repository pinned to major 3 stays green). `loosening-state.spec.mts` holds 2000 as the pin, 2001 above it as red and 500 as a tightening.

@@ -275,7 +275,7 @@ and the CLI version it holds is on npm, `release affected` plans no package and 
 ([.github/actions/cli-install](.github/actions/cli-install/action.yml)), the siblings those require at run time packed with them (a version npm
 does not serve yet comes from its tarball) and every `file:` sibling they copy built first, and the publish run publishes the CLI as committed,
 refusing while a sibling it requires is held. `starci release publish --execute` from a
-workstation is Debug's fallback when CI cannot publish, with the owner's approval.
+workstation is Debug's fallback when CI cannot publish, with the owner's yes (npm is public and permanent, and the fallback is no step of the release flow; [rules.md](contexts/harness/rules.md) rule 5).
 
 The job reads one repository secret, `NPM_TOKEN`, handed to npm alone in the publish step: an npm granular access token
 with read and write on the `starci-harness` package and the `@starci` scope (or an automation token of the publishing

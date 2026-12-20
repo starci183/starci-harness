@@ -344,8 +344,8 @@ image, so any digest-pinned supported reverse proxy serves.
 ## PROJECT-STACKS-6 Every runbook declares the same operations
 
 Every environment's runbook declares the same seven operations, one row each, with the project's command and its
-acceptance gate. They are run by the owner or a `deliver` worker; deploying needs the owner's approval
-([contexts/harness/rules.md](../harness/rules.md) hard rule 5) and `deploy.prod` waits for green CI (`requireCi` in
+acceptance gate. They are run by the owner, a `deliver` worker or CI; deploying a green release is routine and needs no one's yes
+([contexts/harness/rules.md](../harness/rules.md) hard rule 5), and `deploy.prod` waits for green CI (`requireCi` in
 [policy/quality.yaml](../../policy/quality.yaml)).
 
 **The dev kind is a verb set.** For a docker-compose environment the seven operations are `starci app stack prepare|doctor|up|status|logs|down|verify

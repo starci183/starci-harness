@@ -1,18 +1,21 @@
 ---
 name: deploy
-description: Deploy an approved release tag to one declared application unit and verify the result.
+description: Deploy a green release tag to one declared application unit and verify the result.
 disable-model-invocation: true
 ---
 
 # Deploy one unit
 
 1. Read [the load order](../../contexts/README.md), [StarCi](../starci/SKILL.md), the tag's whole stack declaration,
-   the unit's declared runbook and its key roster. Confirm the owner's repository, tag, environment, stack and operation.
+   the unit's declared runbook and its key roster. Resolve the repository, tag, environment, stack and operation from the
+   request and the state; a deploy of a green tag is routine and waits for no one's yes ([rule 5](../../contexts/harness/rules.md)).
+   Only an operation that is no deploy of a release (a data restore, a rollback over a loss window) waits for the owner.
    Verify the tag commit, green CI verdict, image references, promotion prerequisites and pause state against
    [the pipeline](../../contexts/project/cicd.md#the-pipeline-graph). Check for an existing deployment before dispatch.
 2. Follow [Deploy targets](../../contexts/project/edition.md#deploy-targets) and the unit's runbook. For automatic
-   delivery follow the existing job. For manual k3s delivery notify the owner, check the active login against
-   `deploy.dispatch.actors` and run from the app checkout with the approved inputs:
+   delivery follow the existing job. For manual k3s delivery check the active login against
+   `deploy.dispatch.actors` and run from the app checkout with the resolved inputs (a unit that also declares `deploy.auto`
+   needs no manual run: its tag run deploys it):
 
    ```sh
    gh workflow run k3s-deploy.yml --ref "$tag" -f environment="$env" -f stack="$stack" -f operation=deploy -f tag="$tag"

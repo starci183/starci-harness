@@ -285,7 +285,6 @@ test('deploy.dispatch: a k3s environment only a manual run of its listed actors 
   assert.match(problems((text) => dispatched(text).replace('[starci183]', '[]')), /must list one or more GitHub logins/);
   assert.match(problems((text) => dispatched(text).replace('[starci183]', '["-bad login"]')), /must list one or more GitHub logins/);
   assert.match(problems((text) => dispatched(text).replace(`      remote: {host: nivo-control, sealed: vps}${NL}`, '')), /deploy\.dispatch: CI reaches a k3s server over SSH/);
-  assert.match(problems((text) => dispatched(text).replace(`      dispatch:`, `      auto: true${NL}      dispatch:`)), /are alternatives: give one/);
   assert.match(problems((text) => dispatched(text).replace(`      dispatch:`, `      custody: ci-key${NL}      dispatch:`)), /deploy\.dispatch: a manual CI deploy runs inside the GitHub Environment/);
   const stack = readDeclaredStack(tree(t, dispatched));
   assert.equal(stack.k3sCi, true, 'k3s-deploy.yml is rendered');
@@ -301,6 +300,29 @@ test('deploy.dispatch: a k3s environment only a manual run of its listed actors 
   for (const job of template.split(/\n  (?=preflight:|deploy:|rollback:|rotate-login:|run-command:)/).slice(1)) assert.match(job, /steps:\n\{\{k3sDispatchGuard\}\}\n/, 'the guard is the first step of every job');
   assert.match(template, /      tag:\n        description: The release tag v<version> to deploy/);
   assert.equal(declaredStack({ environments: { 'prod/control': { deploy: { kind: 'k3s', dispatch: { actors: ['starci183'] } } } } }).environments?.[0]?.actors?.[0], 'starci183');
+});
+
+test('deploy.auto beside deploy.dispatch: ci.yml deploys a green release tag one of the actors pushed, after its preflight and the images; the guard admits that deploy and nothing else', (t) => {
+  const NL = String.fromCharCode(10);
+  const automatic = (text: string): string => text.replace(`      auto: false${NL}`, `      auto: true${NL}      dispatch: {actors: [release-bot]}${NL}      remote: {host: control-vm, sealed: vps}${NL}`);
+  assert.deepEqual(findings(tree(t, automatic)).map((finding) => finding.message), [], 'R294 admits auto and dispatch together');
+  const stack = readDeclaredStack(tree(t, automatic));
+  assert.equal(stack.k3sCi, true);
+  const variables = stackWorkflowVariables(stack, 'demo', [], '22');
+  const deployJobs = variables.ciDeployJobs ?? '';
+  assert.match(deployJobs, /deploy-prod-control:\n\s+needs: \[plan, verdict\]/, 'the deploy job waits for the verdict');
+  assert.match(deployJobs, /uses: \.\/\.github\/workflows\/k3s-deploy\.yml/);
+  assert.match(deployJobs, /operation: deploy/);
+  assert.match(variables.ciPreflightJobs ?? '', /preflight-prod-control:/, 'the preflight runs before the images');
+  assert.match(variables.ciImagesNeeds ?? '', /preflight-prod-control/);
+  assert.match(variables.verdictDeploy ?? '', /deploy: runs \(release tag run, verdict green\): prod\/control/);
+  const guard = variables.k3sDispatchGuard ?? '';
+  assert.match(guard, /prod\/control\) allowed=" release-bot "; on_tag=" preflight deploy " ;;/);
+  assert.match(guard, /if \[\[ -n "\$allowed" && "\$EVENT" == push && "\$on_tag" == \*" \$OPERATION "\* \]\]; then/);
+  assert.match(guard, /"\$allowed" == \*" \$ACTOR "\* && "\$allowed" == \*" \$TRIGGERING_ACTOR "\*/, 'the tag must be pushed, and the run started, by a listed actor');
+  const manual = stackWorkflowVariables(readDeclaredStack(tree(t, (text) => automatic(text).replace(`      auto: true${NL}`, ''))), 'demo', [], '22');
+  assert.match(manual.k3sDispatchGuard ?? '', /prod\/control\) allowed=" release-bot " ;;/, 'without auto a tag push runs only the preflight');
+  assert.equal(manual.ciDeployJobs ?? '', '');
 });
 
 test('no runtime builds a backing image: the matrix holds the app and job images, and a deploy that names db or storage is refused', () => {

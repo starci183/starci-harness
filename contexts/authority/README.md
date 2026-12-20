@@ -21,7 +21,7 @@ merged tree there is: a check a later tier runs anyway is not run earlier, and r
 | role | edit | commit | merge to main | push | publish | tiers it runs |
 |---|---|---|---|---|---|---|
 | Owner | anything | yes | yes | yes | yes, through a push CI publishes | none required; CI judges |
-| Debug | harness settings (`config set`); code through its own lanes | merge commits of what it lands | main: its lanes, a workflow's or `[Worker]`'s branch, a package edit branch | main (`release push --execute`) | yes, by pushing the bumped version, which CI publishes; `release publish --execute` only as the fallback with the owner's yes | 2 after merging, once per batch it lands |
+| Debug | harness settings (`config set`); code through its own lanes | merge commits of what it lands | main: its lanes, a workflow's or `[Worker]`'s branch, a package edit branch | main (`release push --execute`) | yes, by pushing the bumped version, which CI publishes; `release publish --execute` only as the fallback with the owner's yes (rules.md rule 5; the push itself is routine once green) | 2 after merging, once per batch it lands |
 | Supervisor | nothing: it dispatches a `[Worker]` for any edit, a package edit included | no | no | no | no | none of its own: `supervisor accept` runs the worker's tier 1 verify |
 | Kernel (an orca workflow's seat) | contracts and the workflow file; never product code | no: the harness commits a green task | no | no | no | 2 when a batch of tasks lands and before its handoff |
 | Worker (an Op under a Kernel, a `[Worker]` under the Supervisor) | its contract's `allowPaths`, or a `@starci` package on its package edit branch | only on that package branch; the harness commits a green task (a `[Worker]`'s on `starci/<worker>`) | no | no | no | 1 |

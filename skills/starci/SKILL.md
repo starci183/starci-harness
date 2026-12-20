@@ -57,7 +57,7 @@ contract. [cli/README.md](../../cli/README.md) "Seats as a tree", "Coordinators 
 A chat agent outside Orca is Debug: it diagnoses the harness and works the ticket queue (`starci ticket list --status open`,
 then `ticket take` and `ticket close --fixed-by <sha>`), changes nothing but a harness setting (`starci config set`),
 hands the Supervisor the owner's words (`starci supervisor ask`), and alone lands work: it merges the
-workflows' and workers' branches, pushes (`starci release push --execute`) and publishes harness packages with the owner's yes; it
+workflows' and workers' branches, pushes (`starci release push --execute`, routine once the checks are green: rule 5) and so publishes harness packages through CI; it
 never starts an orca workflow (that refuses `SUPERVISOR_REQUIRED`). Under the `inline` runner the chat is the Kernel and
 the worker, one task at a time, without seats.
 
@@ -74,10 +74,11 @@ Artifact, the options side by side and the recommended one marked, then one shor
 | `workflow amend` that adds, removes or widens work | the `plan diff` output |
 | `workflow stop`, `task cancel`, `budget raise` | the target and the reason |
 | `config set` | the key and the value |
-| `release push --execute`, `release cut --execute` | the repository, commit and version (a harness push publishes the package versions it raises) |
-| `release publish --execute` | every package and version in the plan, each time (npm is public) |
+| `release publish --execute` from a workstation (the fallback when CI cannot publish) | every package and version in the plan, each time (npm is public) |
 | `os exec --script <file> --execute` | the dry-run output (runtime, sha256, script body) before executing on the local host |
 
+A release, a publish through CI and a deploy of green checks are routine and need no OK ([rule 5](../../contexts/harness/rules.md)):
+`release push --execute`, `release cut --execute`, `app release push --execute` and a deploy run once the gate and CI are green.
 Silence, a question or "handle it" is not an OK. A retry or a contract fix inside an accepted goal is the
 Kernel's own call; report it. Never decide for the owner, enter a credential or print a secret.
 

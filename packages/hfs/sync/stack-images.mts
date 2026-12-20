@@ -33,7 +33,7 @@ export interface StackImage { service: string; app: string; /** Absent: the app'
 /** The name a declared image is published under. */
 const publishedName = (image: StackImage): string => image.image ?? image.app;
 /** One environment that deploys: its deploy.kind (swarm or k3s), the deploy.auto, deploy.approval and deploy.platforms keys of its deploy block, and deploy.custody when it is ci-key (absent: environment). */
-export interface DeployEnvironment { name: string; /** Absent: swarm. */ kind?: 'swarm' | 'k3s'; auto: boolean; /** deploy.dispatch.actors of a k3s environment: only a manual run of k3s-deploy.yml by one of them deploys it. */ actors?: string[]; approval: 'none' | 'reviewers'; platforms: string[]; custody?: 'ci-key' }
+export interface DeployEnvironment { name: string; /** Absent: swarm. */ kind?: 'swarm' | 'k3s'; auto: boolean; /** deploy.dispatch.actors of a k3s environment: only a run one of them started deploys it (a manual run of k3s-deploy.yml, and with auto a release tag one of them pushed). */ actors?: string[]; approval: 'none' | 'reviewers'; platforms: string[]; custody?: 'ci-key' }
 /** What the managed workflows render from the declaration. `environments` are the deploying ones in declared order; `imageCache` is ci.imageCache. */
 export interface DeclaredStack { images: StackImage[]; /** `images.jobs`: the job-only stack images (names), each built from .starcistacks/images/<name>/Dockerfile and published, never a Swarm service. */ jobImages?: string[]; passEnv: string[]; imageEnvironments?: Record<string, string[]>; environments?: DeployEnvironment[]; imageCache?: 'gha' | 'registry'; /** ci.imageBuilder: `remote` builds through the server's rootless BuildKit (falling back to the runner), `runner` (default) on the runner alone. */ imageBuilder?: ImageBuilder; /** ci.imageMaxParallel: how many image builds run at once (strategy.max-parallel of images.yml); absent is DEFAULT_IMAGE_MAX_PARALLEL. */ imageMaxParallel?: number; /** ci.runner: where the jobs run (ci-runner.mts); absent is the GitHub-hosted image. */ runner?: CiRunner; /** `local.basePort` of the dev environment (R389); null when none is declared. */ basePort?: number | null; /** The public hosts `local.tunnel.routes[]` named `gallery` declare (PROJECT-GALLERY-1 item 4); empty when none. */ galleryHosts?: string[]; /** The top-level `images.registry` (stack-images-registry.mts); absent or null: ghcr.io. */ registry?: ImagesRegistry | null; /** `images.charts`: the Helm charts a release tag run publishes (an invalid list publishes none; R294 judges it). */ charts?: ChartPublish[]; /** Some environment runs docker-swarm: only then is stack-deploy.yml rendered. */ swarm?: boolean; /** Some k3s environment declares deploy.auto: only then is k3s-deploy.yml rendered. */ k3sCi?: boolean }
 
@@ -152,7 +152,7 @@ export function declaresSwarm(declaration: Declaration): boolean {
   return runtimes || deployEnvironments(declaration).some((environment) => environment.kind !== 'k3s');
 }
 
-/** True when some k3s environment declares deploy.auto (CI deploys it from a release tag): the one condition under which the app has a k3s-deploy.yml. */
+/** True when some k3s environment declares deploy.auto or deploy.dispatch (CI deploys it from a release tag): the one condition under which the app has a k3s-deploy.yml. */
 export function declaresK3sCi(declaration: Declaration): boolean {
   return deployEnvironments(declaration).some((environment) => environment.kind === 'k3s' && (environment.auto || (environment.actors ?? []).length > 0));
 }
@@ -230,9 +230,10 @@ const GITHUB_LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/u;
 
 /**
  * The first step of every job of k3s-deploy.yml (owner 2026-12-11 "Chỉ bạn được bấm"): an environment that declares deploy.dispatch.actors deploys
- * only by a manual run (workflow_dispatch) that one of them started and that runs on the tag its input `tag` names; any other event or actor fails the
- * job before any secret is read. The one exception is operation preflight on a release tag push by one of them (ci.yml calls it before the images; it deploys
- * nothing). A run of an environment without actors (deploy.auto, called by ci.yml) passes, as does its manual run on a tag.
+ * only by a run one of them started: a manual run (workflow_dispatch) on the tag its input `tag` names, or a release tag push by one of them for operation
+ * preflight (ci.yml calls it before the images; it deploys nothing) and, when the environment also declares deploy.auto (owner 2026-12-20: releases reach
+ * prod by themselves), for operation deploy (ci.yml calls it after a green verdict and the images). Any other event, operation or actor fails the job before
+ * any secret is read. A run of an environment without actors (deploy.auto, called by ci.yml) passes, as does its manual run on a tag.
  */
 export function dispatchGuardSteps(environments: readonly DeployEnvironment[]): string[] {
   const guarded = environments.filter(entry => entry.kind === 'k3s' && (entry.actors ?? []).length > 0);
@@ -247,11 +248,14 @@ export function dispatchGuardSteps(environments: readonly DeployEnvironment[]): 
     '    OPERATION: ${{ inputs.operation }}',
     '  run: |',
     '    allowed=""',
-    ...(guarded.length ? ['    case "$STACK_UNIT" in', ...guarded.map(entry => `      ${entry.name}) allowed=" ${(entry.actors ?? []).join(' ')} " ;;`), '    esac'] : []),
-    // The preflight of a release tag pushed by one of the actors (ci.yml calls it, the event is that push) reads and deploys nothing: it may run before the images.
-    '    if [[ -n "$allowed" && "$OPERATION" == preflight && "$EVENT" == push ]]; then',
-    '      [[ "$GITHUB_REF" == refs/tags/v* ]] || { echo "::error::the preflight of $STACK_UNIT runs on a release tag push only"; exit 1; }',
-    '      [[ "$allowed" == *" $ACTOR "* && "$allowed" == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::$STACK_UNIT is preflighted only on a release tag pushed by:$allowed- this tag was pushed by $TRIGGERING_ACTOR"; exit 1; }',
+    // on_tag: the operations a release tag push by one of the actors runs through ci.yml: the preflight always, the deploy too when the unit declares deploy.auto.
+    '    on_tag=" preflight "',
+    ...(guarded.length ? ['    case "$STACK_UNIT" in', ...guarded.map(entry => `      ${entry.name}) allowed=" ${(entry.actors ?? []).join(' ')} "${entry.auto ? '; on_tag=" preflight deploy "' : ''} ;;`), '    esac'] : []),
+    // A release tag pushed by one of the actors (ci.yml calls this workflow, the event is that push): the preflight reads and deploys nothing and may run before
+    // the images; the deploy of an auto unit runs after a green verdict and the images, its own preflight first.
+    '    if [[ -n "$allowed" && "$EVENT" == push && "$on_tag" == *" $OPERATION "* ]]; then',
+    '      [[ "$GITHUB_REF" == refs/tags/v* ]] || { echo "::error::the $OPERATION of $STACK_UNIT runs on a release tag push only"; exit 1; }',
+    '      [[ "$allowed" == *" $ACTOR "* && "$allowed" == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::$STACK_UNIT runs $OPERATION only on a release tag pushed by:$allowed- this run was started by $TRIGGERING_ACTOR"; exit 1; }',
     '    elif [[ -n "$allowed" ]]; then',
     '      [[ "$EVENT" == workflow_dispatch ]] || { echo "::error::$STACK_UNIT deploys only by a manual run of this workflow (Actions > deploy k3s > Run workflow), never by $EVENT"; exit 1; }',
     '      [[ "$allowed" == *" $ACTOR "* && "$allowed" == *" $TRIGGERING_ACTOR "* ]] || { echo "::error::$STACK_UNIT is deployed only by:$allowed- this run was started by $TRIGGERING_ACTOR"; exit 1; }',
@@ -262,7 +266,7 @@ export function dispatchGuardSteps(environments: readonly DeployEnvironment[]): 
   ];
 }
 
-/** The reusable workflow that deploys a k3s environment from a release tag (slot app.ci-k3s-deploy, rendered while some k3s environment declares deploy.auto). */
+/** The reusable workflow that deploys a k3s environment from a release tag (slot app.ci-k3s-deploy, rendered while some k3s environment declares deploy.auto or deploy.dispatch). */
 export const K3S_DEPLOY_WORKFLOW = 'k3s-deploy.yml';
 
 const TAG_MATCHES_VERSION = 'node -e "const version=require(\'./package.json\').version;if(process.env.GITHUB_REF_NAME!==\'v\'+version)process.exit(1)"';
@@ -955,7 +959,8 @@ function imageWorkflowVariables(stack: DeclaredStack, project: string, apps: rea
 
 /**
  * The environments CI deploys from a release tag: every one with deploy.auto, in declared order. A Swarm one through stack-deploy.yml, a k3s one through
- * k3s-deploy.yml (R294 admits auto on a k3s environment only inside its GitHub Environment and with a sealed remote).
+ * k3s-deploy.yml (R294 admits auto on a k3s environment only inside its GitHub Environment and with a sealed remote; with deploy.dispatch.actors beside it,
+ * the guard of k3s-deploy.yml deploys only a release tag one of them pushed).
  */
 const autoDeployed = (environments: readonly DeployEnvironment[]): DeployEnvironment[] => environments.filter(environment => environment.auto);
 const isK3s = (environment: DeployEnvironment): boolean => environment.kind === 'k3s';

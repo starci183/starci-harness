@@ -1114,18 +1114,19 @@ $defs:
         items: {$ref: '#/$defs/deployKey'}
       auto:
         description: >-
-          true: every release tag whose CI is green deploys to this environment by itself, in the order the environments are declared (the owner's yes, given once by this setting).
+          true: every release tag whose CI is green deploys to this environment by itself, in the order the environments are declared (a routine release step: no human approval, hard rule 5).
           The variable STARCI_DEPLOY_PAUSED=true on the GitHub Environment stops it without a code change. Default false (a manual dispatch deploys).
           A k3s environment deploys through k3s-deploy.yml and takes auto only inside its GitHub Environment (custody environment, never ci-key) and with
           deploy.remote (R294); with approval reviewers a reviewer of its GitHub
-          Environment approves each release tag deploy.
+          Environment approves each release tag deploy, and with deploy.dispatch beside it only a release tag one of its actors pushed deploys.
         type: boolean
       dispatch:
         description: >-
-          A k3s environment only (R294; owner 2026-12-11 "Chỉ bạn được bấm"): CI deploys it ONLY by a manual run of k3s-deploy.yml dispatched on a
-          release tag (input `tag` = that tag) by one of `actors` (GitHub logins); the first step of every job refuses another event, actor
-          (github.actor and github.triggering_actor) or tag before any secret is read. A tag push still builds and pushes the images and charts and
-          deploys nothing. An alternative to auto; needs deploy.remote and custody environment.
+          A k3s environment only (R294; owner 2026-12-11 "Chỉ bạn được bấm"): who may deploy it, `actors` (GitHub logins). Alone, CI deploys it ONLY by a
+          manual run of k3s-deploy.yml dispatched on a release tag (input `tag` = that tag) by one of `actors`; a tag push still builds and pushes the
+          images and charts and deploys nothing. With auto: true beside it (owner 2026-12-20), ci.yml also deploys every green release tag one of `actors`
+          pushed, after its preflight and the images. The first step of every job refuses another event, actor (github.actor and github.triggering_actor)
+          or tag before any secret is read. Needs deploy.remote and custody environment.
         type: object
         additionalProperties: false
         required: [actors]

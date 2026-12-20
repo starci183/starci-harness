@@ -759,8 +759,9 @@ running local gate (the new gate prints `superseded by <sha>`).
   <tag>`: green promotes the record to a normal L4 with no re-release, red opens a `verify` ticket (a red CI the harness
   fixes) and changes nothing on production, and the tag run's deploy job finds the sha already current and does nothing.
   The manager lock serialises the urgent deploy with any CI deploy.
-- **Owner approval.** Deploying waits for the owner's yes (hard rule 5): for an environment with
-  `deploy.auto: true`, the owner's yes is given once, by that setting, and each release push that turns green deploys.
+- **No human step.** Deploying a green release is routine (hard rule 5): an environment with `deploy.auto: true` deploys
+  each release tag whose CI turns green by itself (a k3s one with `deploy.dispatch.actors` only a tag one of those logins
+  pushed), and a manual deploy of a green tag needs no one's yes. The pause variable `STARCI_DEPLOY_PAUSED` stops it.
 
 ## Records
 
