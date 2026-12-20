@@ -36,6 +36,30 @@ const renderOf = (root: string): { text: string; ci: string } => {
 
 type Job = { 'timeout-minutes'?: number; needs?: string[] | string; strategy?: { 'fail-fast'?: boolean; matrix?: { args?: string[] } }; steps?: { name?: string; run?: string; if?: string }[]; if?: string };
 
+test('only the hfs shard installs the tools for distribution files present in the checkout before verification', (t) => {
+  const { text } = renderOf(newApp(t));
+  type Step = { name?: string; uses?: string; if?: string; with?: Record<string, unknown>; run?: string };
+  const { jobs } = parseWorkflow(text) as unknown as { jobs: { verify: { steps: Step[] } } };
+  const steps = jobs.verify.steps;
+  const verify = steps.findIndex(step => step.name === 'verify the committed cache');
+  const checkout = steps.findIndex(step => step.uses?.startsWith('actions/checkout@'));
+  assert.ok(checkout >= 0 && checkout < verify);
+  const setup = steps.slice(checkout + 1, verify);
+  const helm = setup.find(step => /^azure\/setup-helm@[a-f0-9]{40}$/u.test(step.uses ?? ''));
+  const terraform = setup.find(step => /^hashicorp\/setup-terraform@[a-f0-9]{40}$/u.test(step.uses ?? ''));
+  const condition = (pattern: string) => "${{ matrix.args == '--gate hfs' && hashFiles('" + pattern + "') != '' }}";
+  assert.equal(helm?.if, condition('charts/*/Chart.yaml'));
+  assert.equal(helm?.with?.['checksum-policy'], 'required');
+  assert.match(String(helm?.with?.version), /^v\d+\.\d+\.\d+$/u);
+  assert.equal(terraform?.if, condition('terraform/**/*.tf'));
+  assert.deepEqual(terraform?.with, { terraform_version: '1.14.2', terraform_wrapper: false });
+  for (const [tool, pattern] of [['kubeconform', 'charts/*/Chart.yaml'], ['shellcheck', 'deploy/k3s/*.sh']] as const) {
+    const install = setup.find(step => step.name === `install ${tool}`);
+    assert.equal(install?.if, condition(pattern));
+    assert.match(install?.run ?? '', /sha256sum --check -[\s\S]*tar -xf archive[\s\S]*GITHUB_PATH/u);
+  }
+});
+
 test('the shards are the cached families once each and the lint family once per side of the lint matrix', () => {
   assert.deepEqual(listed(verifyShards(['be', 'fe'])), shardsOf(['be', 'fe']));
   assert.deepEqual(listed(verifyShards(['be', 'fe', 'packages'])), shardsOf(['be', 'fe', 'packages']));

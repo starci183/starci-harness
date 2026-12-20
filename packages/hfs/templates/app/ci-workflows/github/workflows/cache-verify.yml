@@ -37,6 +37,49 @@ jobs:
 {{ciVerifyShards}}
     steps:
 {{> app/ci-workflows/install-steps.yml}}
+      # The hfs shard checks the distribution files present in this checkout (R453).
+      - uses: {{ciSetupHelm}}
+        if: ${{ matrix.args == '--gate hfs' && hashFiles('charts/*/Chart.yaml') != '' }}
+        with:
+          version: {{ciHelmVersion}}
+          checksum-policy: required
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        if: ${{ matrix.args == '--gate hfs' && hashFiles('terraform/**/*.tf') != '' }}
+        with:
+          terraform_version: 1.14.2
+          terraform_wrapper: false
+      - name: install kubeconform
+        if: ${{ matrix.args == '--gate hfs' && hashFiles('charts/*/Chart.yaml') != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$RUNNER_ARCH" in
+            X64) arch=amd64; sha=9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883 ;;
+            ARM64) arch=arm64; sha=1f53fc8e81258197a35e8603054162a5af1de8c5af13746c71ab680d9534ed87 ;;
+            *) echo "::error::Unsupported runner architecture $RUNNER_ARCH"; exit 1 ;;
+          esac
+          tools=$(mktemp -d "$RUNNER_TEMP/kubeconform.XXXXXXXX")
+          cd "$tools"
+          curl -fsSL --retry 3 "https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-$arch.tar.gz" -o archive
+          echo "$sha  archive" | sha256sum --check -
+          tar -xf archive kubeconform
+          echo "$tools" >> "$GITHUB_PATH"
+      - name: install shellcheck
+        if: ${{ matrix.args == '--gate hfs' && hashFiles('deploy/k3s/*.sh') != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$RUNNER_ARCH" in
+            X64) arch=x86_64; sha=28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754 ;;
+            ARM64) arch=aarch64; sha=ce1d8583a588c1065afc6808ee2d80746d463228323281e625300b3c5df35491 ;;
+            *) echo "::error::Unsupported runner architecture $RUNNER_ARCH"; exit 1 ;;
+          esac
+          tools=$(mktemp -d "$RUNNER_TEMP/shellcheck.XXXXXXXX")
+          cd "$tools"
+          curl -fsSL --retry 3 "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.$arch.tar.xz" -o archive
+          echo "$sha  archive" | sha256sum --check -
+          tar -xf archive --strip-components=1 shellcheck-v0.12.0/shellcheck
+          echo "$tools" >> "$GITHUB_PATH"
 {{ciPackagesBuild}}
 {{ciVerifyCodegen}}
       - name: build the lint inputs

@@ -127,3 +127,14 @@ void test("a restore puts back the pins of every unit and reinstalls in each; a 
     assert.match(readFileSync(join(root, "gallery/package.json"), "utf8"), /"@starci\/gallery": "0\.1\.20"/)
     assert.doesNotMatch(readFileSync(join(root, "gallery/package-lock.json"), "utf8"), /127\.0\.0\.1/)
 })
+
+void test("a name only in the root overrides is absent: an override-only pin installs nothing, and a locked one still gets its override", async (t) => {
+    const root = fixture(t)
+    writeFileSync(join(root, "package.json"), '{\n  "name": "app",\n  "private": true,\n  "workspaces": ["packages/*"],\n  "overrides": {\n    "@starci/eslint-grammar-core": "0.55.0",\n    "@starci/hfs": "6.17.8"\n  }\n}\n')
+    const plan = await planInstall(root, [{ name: "@starci/eslint-grammar-core", version: "0.55.1-dev.1" }, { name: "@starci/hfs", version: "6.17.9-dev.1" }], undefined)
+    assert.deepEqual(plan.absent, ["@starci/eslint-grammar-core"])
+    assert.deepEqual(plan.packages.map((one) => one.name), ["@starci/hfs"])
+    const manifest = plan.texts.get("package.json") ?? ""
+    assert.match(manifest, /"@starci\/eslint-grammar-core": "0\.55\.0"/)
+    assert.match(manifest, /"@starci\/hfs": "6\.17\.9-dev\.1"/)
+})

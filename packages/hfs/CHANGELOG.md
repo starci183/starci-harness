@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.49 - 2026-12-21
+
+- The cache verification workflow installs Helm and kubeconform for charts, Terraform for modules and ShellCheck for deployment scripts in the hfs shard.
+
 ## 6.18.48 - 2026-12-20
 
 - ESLint splits each side into batches limited by the configured file count and heap budget. When memory is scarce, fewer children run at once and pending batches start as children finish. This avoids oversized batches during multi-side and release checks.
