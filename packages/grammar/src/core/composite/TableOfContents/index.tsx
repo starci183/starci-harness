@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type MouseEve
 import { withRegionInert } from "../../regionScope.js"
 import { Icon } from "../../leaf/Icon/index.js"
 import { glyphSource } from "../../leaf/Icon/glyphs.js"
+import { usePaneHost } from "../../paneContext.js"
 import type { NoChildren } from "../../tier.js"
 
 /** One section of the page the outline lists. */
@@ -41,6 +42,9 @@ export type TableOfContentsProps = NoChildren & TableOfContentsEntries & {
     /**
      * `rail` (default): the outline on a quiet rail beside the page. `bar` (0.58.0, a phone): one sticky selector at the top of the page
      * that names the section in view and opens the whole list; a pick jumps to it and closes the list.
+     * A `rail` outline standing in the rail of a `Grid kind="main-rail"` (PrimaryRailLayout) is responsive (0.64.112): once that layout
+     * collapses to one column it draws as the bar itself, leading the column and sticking under the site header for the whole length of
+     * the layout, so an app passes `bar` only where the outline is a bar at every width.
      */
     readonly kind?: "rail" | "bar"
     /** One quiet line under the list (a count such as "Self-check: 1/6 right"). */
@@ -79,6 +83,8 @@ const TableOfContentsInner = ({ title, items, groups, offset = 0, activeId, onAc
     )
     const [ownActive, setOwnActive] = useState<string | undefined>(flatItems[0]?.id)
     const [isOpen, setOpen] = useState(false)
+    const host = usePaneHost()
+    const collapses = kind === "rail" && host === "primary-rail"
     const listId = useId()
     const active = activeId ?? ownActive
 
@@ -164,22 +170,42 @@ const TableOfContentsInner = ({ title, items, groups, offset = 0, activeId, onAc
         style: { insetBlockStart: offset },
     } as const
 
+    const index = Math.max(0, flatItems.findIndex((item) => item.id === active))
+    const current = flatItems[index]
+    const lead = [position(index + 1, flatItems.length), current?.meta ?? ""].filter((part) => part !== "").join(" · ")
+    const barButton = (
+        <button type="button" className="starci-core-toc-bar" aria-expanded={isOpen} aria-controls={listId} onClick={() => setOpen((open) => !open)}>
+            <span className="starci-core-toc-bar-words">
+                <span className="starci-core-toc-bar-position">{lead}</span>
+                <span className="starci-core-toc-bar-label">{current?.label ?? title}</span>
+            </span>
+            <span className="starci-core-toc-bar-caret" aria-hidden="true">
+                <Icon source={glyphSource("chevron-down")} usage="text" />
+            </span>
+        </button>
+    )
+
     if (kind === "bar") {
-        const index = Math.max(0, flatItems.findIndex((item) => item.id === active))
-        const current = flatItems[index]
-        const lead = [position(index + 1, flatItems.length), current?.meta ?? ""].filter((part) => part !== "").join(" · ")
         return (
             <nav {...shared} data-grammar-toc-kind="bar" data-grammar-toc-open={isOpen ? "true" : "false"}>
-                <button type="button" className="starci-core-toc-bar" aria-expanded={isOpen} aria-controls={listId} onClick={() => setOpen((open) => !open)}>
-                    <span className="starci-core-toc-bar-words">
-                        <span className="starci-core-toc-bar-position">{lead}</span>
-                        <span className="starci-core-toc-bar-label">{current?.label ?? title}</span>
-                    </span>
-                    <span className="starci-core-toc-bar-caret" aria-hidden="true">
-                        <Icon source={glyphSource("chevron-down")} usage="text" />
-                    </span>
-                </button>
+                {barButton}
                 <div className="starci-core-toc-bar-panel" hidden={!isOpen}>
+                    {list}
+                    {noteLine}
+                    {footerSlot}
+                </div>
+            </nav>
+        )
+    }
+
+    if (collapses) {
+        // One outline, two forms: the rail beside the column, and the bar once the layout collapses (its container query, in this
+        // component's own section). The list is drawn once; in the bar form it is the folded panel the bar opens.
+        return (
+            <nav {...shared} data-grammar-toc-kind="rail" data-grammar-toc-collapses="true" data-grammar-toc-open={isOpen ? "true" : "false"}>
+                {barButton}
+                <p className="starci-core-toc-title" aria-hidden="true">{title}</p>
+                <div className="starci-core-toc-fold">
                     {list}
                     {noteLine}
                     {footerSlot}

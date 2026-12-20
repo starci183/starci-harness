@@ -3060,6 +3060,23 @@
         .starci-core-primary-rail-layout[data-grammar-layout-collapsed-order="rail-first"] .starci-core-rail-region {
             order: -1;
         }
+
+        /*
+         * A rail that holds a responsive outline (TableOfContents, 0.64.112) becomes its phone contents bar: it leads the column and sticks under
+         * the site header (the sticky rail offset) for the layout's whole length. A grid item can stick only inside its own grid area, so the
+         * collapsed column is a flex column here, whose items stick across the whole layout.
+         */
+        .starci-core-primary-rail-layout:has(> .starci-core-rail-region [data-grammar-toc-collapses="true"]) {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .starci-core-primary-rail-layout:has(> .starci-core-rail-region [data-grammar-toc-collapses="true"]) > .starci-core-rail-region {
+            position: sticky;
+            inset-block-start: var(--starci-core-rail-offset, var(--starci-core-band-offset));
+            z-index: 1;
+            order: -1;
+        }
     }
 
     @container starci-core-primary-rail (max-width: 32rem) {

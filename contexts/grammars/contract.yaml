@@ -851,11 +851,11 @@ roles:
     slots: ["PrimaryRailLayout: primary, rail, isRailSticky", "TableOfContents: title, items | groups, count per item, note, footer"]
     variants:
       isRailSticky: { values: [false, true], chosenBy: whether the rail stays pinned in view while the primary column scrolls }
-      kind: { values: [rail, bar], chosenBy: desktop rail outline or compact mobile selector bar, default: rail }
+      kind: { values: [rail, bar], chosenBy: "bar only where the outline is a bar at every width; a rail outline in the rail of a main-rail layout turns into the bar by itself once the layout collapses", default: rail }
     sizes: "PrimaryRailLayout rail tracks from compact to wide; TableOfContents follows body and caption type roles"
-    states: [flow, sticky beside primary, stacked narrow, active anchor with aria-current="location"]
+    states: [flow, sticky beside primary, stacked narrow, active anchor with aria-current="location", "contents bar (a rail outline in a collapsed main-rail layout: the rail region leads the column and sticks for the layout's whole length, the bar names the section in view, the list folds under it)"]
     grammarMayChange: [separator, active indicator and muted ink through tokens]
-    dna: [DNA-COMMON-PRIMARY-RAIL-STICKY, DNA-COMMON-TOC-ACTIVE-LOCATION]
+    dna: [DNA-COMMON-PRIMARY-RAIL-STICKY, DNA-COMMON-PRIMARY-RAIL-STACKED-FLOWS, DNA-COMMON-TOC-ACTIVE-LOCATION, DNA-COMMON-TOC-COLLAPSED-BAR, DNA-COMMON-TOC-WIDE-RAIL]
     lint: [starci-grammar/tier-props]
 
   - id: clause
@@ -1372,11 +1372,11 @@ mustKeep:
       owner: ui/components/layout.md
     - id: DNA-COMMON-PRIMARY-RAIL-STACKED-FLOWS
       role: sticky-aside-and-anchor-nav
-      law: "A sticky PrimaryRailLayout rail region flows normally (not pinned) when the layout is stacked in one column on a phone."
+      law: "A sticky PrimaryRailLayout rail region flows normally (not pinned) when the layout is stacked in one column on a phone, unless it holds a responsive outline, which is the contents bar (DNA-COMMON-TOC-COLLAPSED-BAR)."
       measure:
         kind: style
         context: { widths: [390] }
-        select: '[data-component="PrimaryRailLayout"] [data-grammar-layout-rail-sticky="true"] > .starci-core-rail-region'
+        select: '[data-component="PrimaryRailLayout"] [data-grammar-layout-rail-sticky="true"]:not(:has(> .starci-core-rail-region [data-grammar-toc-collapses="true"])) > .starci-core-rail-region'
         checks: [{ metric: position, op: "=", value: static }]
       owner: ui/components/layout.md
     - id: DNA-COMMON-TOC-ACTIVE-LOCATION
@@ -1386,6 +1386,30 @@ mustKeep:
         kind: style
         select: '[data-component="TableOfContents"] [data-grammar-toc-active="true"]'
         checks: [{ metric: text-decoration-line, op: "=", value: none }]
+      owner: ui/components/layout.md
+    - id: DNA-COMMON-TOC-COLLAPSED-BAR
+      role: sticky-aside-and-anchor-nav
+      law: "On a phone a rail TableOfContents in a collapsed main-rail layout is the contents bar: its rail region sticks for the layout's whole length, the bar is drawn, the rail title is not and the closed list stays folded."
+      measure:
+        kind: style
+        context: { widths: [390] }
+        op: "="
+        cases:
+          - { select: '[data-component="PrimaryRailLayout"] .starci-core-rail-region:has([data-grammar-toc-collapses="true"])', metric: position, value: sticky }
+          - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-bar', metric: display, value: flex }
+          - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-title', metric: display, value: none }
+          - { select: '[data-grammar-toc-collapses="true"][data-grammar-toc-open="false"] > .starci-core-toc-fold', metric: display, value: none }
+      owner: ui/components/layout.md
+    - id: DNA-COMMON-TOC-WIDE-RAIL
+      role: sticky-aside-and-anchor-nav
+      law: "Beside the column (the main-rail layout side by side) the same responsive TableOfContents is the rail: no bar, its list open."
+      measure:
+        kind: style
+        context: { widths: [1920] }
+        op: "="
+        cases:
+          - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-bar', metric: display, value: none }
+          - { select: '[data-grammar-toc-collapses="true"] > .starci-core-toc-fold', metric: display, value: flex }
       owner: ui/components/layout.md
     - id: DNA-COMMON-SPOTLIGHT-CARD-INSET
       role: card
