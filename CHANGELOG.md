@@ -4,6 +4,8 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 1.1.0-alpha.278 - 2026-12-20
 
+- Changed: the CLI requires @starci/hfs@6.18.43, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Added (h-lane-auto-app-release): an app releases with no human step (owner 2026-12-20: "ý là auto hết"). Once the CI of a landed dev commit is green, `lane ci-watch` runs `starci app auto-release`: dev's `package.json` version, when no release tag names it, is released in a worktree at dev's tip through `app check --release --execute` and `app release push --execute` with the app's own CLI (one release of an app at a time, `<lanes>/_app-release-<repo>.lock`), and its tag CI deploys every `deploy.auto` environment. A red step refuses `APP_RELEASE_AUTO_RED`, pushes nothing past itself and is recorded under `<lanes>/_land-status/_release/`, which the owner's channel tells as a `release` notice. `dev promote`'s worktree push and the release share `inAppWorktree`.
 
 ## 1.1.0-alpha.277 - 2026-12-20
