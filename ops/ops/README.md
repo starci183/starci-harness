@@ -23,7 +23,7 @@ A Kernel plans new work with the new label. After the trial the old files go and
 | `code`, `docs`, `deliver` | unchanged | |
 
 Routes follow the new labels: `inspect-findings-repair-build`, `inspect-systemic-redesigns` (to `design`) and `prove-red-repairs-build`
-([../routes.yaml](../routes.yaml)); the pools of [../routing.yaml](../routing.yaml) take them.
+([../routes.yaml](../routes.yaml)); the pools of [the router](../../.config.example/routing.yaml) with local `.config/routing.yaml` overrides take them.
 
 ## An op file
 

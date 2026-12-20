@@ -19,7 +19,7 @@ workflow, task or debug does not enroll into StarCi.
 
 - **Runtime root**: the harness checkout that holds this skill, two folders up from this file (it holds
   `cli/`, `ops/`, `policy/`, `contexts/`). Shared policy and templates live in `ops/` (git-tracked); installation-private
-  settings and sealed envelopes live in `<runtime root>/.config/` (git-ignored: `settings.yaml`, `vps/<id>.yaml`,
+  overrides for the defaults in `.config.example/`, settings and sealed envelopes live in `<runtime root>/.config/` (git-ignored: `settings.yaml`, `vps/<id>.yaml`,
   `vps/servers/<id>.yaml`, `vps/servers/<id>.enc.yaml`, `vps/cloudflare.enc.yaml`); disposable runtime state lives in
   `<runtime root>/.runtime/` (git-ignored: `machine.sqlite`, `projects/<ledger_id>/`, caches, locks, logs).
 - **CLI**: `starci` in these files means `node <runtime root>/cli/dist/main.js`. If `cli/dist` is missing,

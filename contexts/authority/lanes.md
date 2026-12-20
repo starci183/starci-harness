@@ -10,8 +10,8 @@ slot or landing script; every step that coordinates with other lanes is a verb.
 - **Name.** Set `STARCI_LANE=<lane>`, or work on the branch `lane/<lane>`; every verb below reads it from there (`--lane` overrides).
   A verb that cannot tell the lane refuses `SLOT_LANE_UNSET`, so no slot names a lane that does not exist.
 - **The lanes folder** (land status, the dev lock, run records, and the foreign slot lock files older copies left): `--dir`, else `STARCI_LANES_DIR`, else
-  `slots.root` of `ops/slots.yaml` (`starci config set slots.root <dir>`), else `<harness state>/slots`. The coordinator sets it once per host. The slots
-  themselves are rows of the host store, the same from every folder.
+  `root` in `.config/slots.yaml` ([defaults](../../.config.example/slots.yaml)), else `<harness state>/slots`. The coordinator sets it once per host
+  with `starci config set slots.root <dir>`. The slots themselves are rows of the host store, the same from every folder.
 - **The CLI** is the worktree's own, `node_modules/.bin/starci` after its install, so the judge is the harness the app pins. A
   global or another checkout's CLI reports false pin drift. `HFS_CLI_HFS_SKEW` means reinstall, never `STARCI_ALLOW_CLI_SKEW`. A harness
   lane is gated by the CLI build the coordinator names (a `_cli-<sha>` worktree of the harness); `lane gate` warns at its start when that build
@@ -27,16 +27,17 @@ Every slot maps 1-1 to the OS process doing the work, is released the moment tha
 resort. Every slot of the host is a row of ONE store, machine.sqlite, that every CLI copy resolves alike from any folder ([cli/README.md](../../cli/README.md)
 "Machine-wide slots"), so `slot list` shows the same slots from a lane, the lanes folder or an app.
 
-Two layers bound the host's work. The heavy-command governor ([cli/README.md](../../cli/README.md) "Heavy-command governor") is the owner's
-rule: one heavy slot per 16 GB of the host's RAM (`heavy.gbPerSlot`, 4 on a 64 GB host), and each heavy command (a tsc, an eslint, a build, an
-install, a test run) holds one while it runs, whichever checkout or installed CLI starts it; a gate that runs several in turn takes one for each
-step, and a running web or api server takes none. Nothing starts while the drive has under the host's disk floor free (`host.diskFloorMb` of settings.yaml, else
-`heavy.diskFloorMb`), nor while the free commit, less what the commands just admitted and the command itself plan, is under `heavy.commitFloorMb` of
-ops/liveness.yaml. The lane slots of `ops/slots.yaml` coordinate the lanes themselves: `npm` (an install), `gate` (a full `app check` or a push), `shoot` (a
-shot or a look), `stack` (the shared stack and its main checkout). Early in every `lane gate`, while the drive still has room, a warning shows when the lanes
-drive has under `host.diskWarnMb` free (settings.yaml, else `heavy.diskWarnMb` of ops/liveness.yaml, 50 GB; never under the floor): it lists the landed lanes whose
-worktrees can be removed and the command that removes each, and deletes nothing (cli/src/harness/disk-warning.ts). Each kind has a count, and some a burst
-opened only with free RAM.
+Two layers bound the host's work. The heavy-command governor ([cli/README.md](../../cli/README.md) "Heavy-command governor")
+reserves slot units for each compiler, linter, build, install or test run. The estimated workload determines the units a command
+needs. The host sets the size of a unit, the memory reserves and the disk thresholds in `.config/resources.yaml`
+([defaults](../../.config.example/resources.yaml)). A gate acquires resources as its steps start. Running web and API servers
+hold no heavy slots.
+
+Lane slots coordinate installs (`npm`), checks and pushes (`gate`), shots and looks (`shoot`), and access to the shared stack
+and its checkout (`stack`). Each kind in `.config/slots.yaml` has a count. Some allow a burst when enough RAM is free.
+The host's `host.diskFloorMb` and `host.diskWarnMb` in `.config/settings.yaml` override the corresponding resource thresholds.
+A heavy command waits below the disk floor. Early in each `lane gate`, a low disk warning lists removable landed worktrees
+and their removal commands. The warning itself deletes nothing (`cli/src/harness/disk-warning.ts`).
 
 | verb | does |
 |---|---|
@@ -296,12 +297,12 @@ answered 4xx/5xx is listed and the verb exits 1.
 - Kill only processes you started, by the pid you recorded; never by a command-line pattern (`node`, `next`, a script name),
   which other lanes run too. The verbs above stop what they start.
 - **Orphans and temp files are reaped.** A run the harness starts for you (`slot run`, `lane gate`, `gallery shoot`, `app look`, `app check`) records its
-  launchers in `<lanes>/_runs/`; once its launcher (your shell, or the agent above it) has been gone `reap.graceMinutes` of `ops/slots.yaml`,
+  launchers in `<lanes>/_runs/`; once its launcher (your shell, or the agent above it) has been gone `reap.graceMinutes` of `.config/slots.yaml`,
   `starci ops reap --execute` stops its process tree and logs it in `<lanes>/_reap.log`. Keep the launching shell alive
   for the run's life; a run started detached on purpose is reaped too. A process the harness did not record is never touched.
   `starci ops reap --temp [--temp-minutes <n>] [--execute]` sweeps stale OS temporary files safely (dry run first; `--execute` deletes).
 - **Installs go back to the drive.** `starci lane prune-installs` deletes the reinstallable folders of a landed lane's worktree
-  (`janitor.dirs` of `ops/slots.yaml`: node_modules, .next, dist, .turbo, and a failed safe install's `.starci-trash-` folders), links unlinked
+  (`janitor.dirs` of `.config/slots.yaml`: node_modules, .next, dist, .turbo, and a failed safe install's `.starci-trash-` folders), links unlinked
   first and never deleted through, the worktree, its branch and its tracked files kept, unless the worktree is live (a slot of the lane, a
   removal lock, a git operation, a process working inside it, uncommitted work, commits on its branch after the landed sha because the lane moved on to a follow-up, or a touch within `janitor.touchedMinutes`, default 60). `starci lane prune-installs [--idle-hours N] [--execute]` does the same for every
   lane worktree idle that long (dry run first: it prints what and how many MB). The next `lane gate` installs again. The same run then sweeps

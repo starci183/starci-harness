@@ -1,11 +1,13 @@
 # ops/
 
 The git-tracked policy and templates the harness reads to give a task its base, check its result, route it and watch its seat.
-Every file here is tracked in git; installation-private configuration and sealed envelopes live only in `.config/`
-([contexts/harness/state.md](../contexts/harness/state.md)), and disposable runtime state lives in `.runtime/`. Every file is
-validated by the CLI when it is read; a key no code reads is deleted. A setting of the yaml files below is changed through
-`starci config set <key> <value>` (`config list` and `config get` read them), which writes it into the file that owns
-it, comments kept, only after that file's loaders accept the whole new file (`cli/src/harness/settings.ts`).
+The repository tracks every file in this directory. The routing, liveness and slot links below point to defaults in
+`.config.example/`. Each installation can override them in `.config/`. Disposable runtime state lives in `.runtime/`
+([Where state lives](../contexts/harness/state.md#where-state-lives)).
+
+Read the effective settings with `starci config list` or `starci config get`. Use `starci config set <key> <value>` to
+change a setting. The CLI validates the result and writes the owning file. Host overrides stay private
+(`cli/src/harness/settings.ts`).
 
 | file | holds | read by |
 |---|---|---|
@@ -14,14 +16,14 @@ it, comments kept, only after that file's loaders accept the whole new file (`cl
 | [lanes.yaml](lanes.yaml) | the standard build flow: the lane of steps each Work record family walks (the brand, an environment), what satisfies a step and what makes it optional | `lanes.ts` (`FLOW_INCOMPLETE` at define and replan, the Kernel's planning digest) |
 | [routes.yaml](routes.yaml) | the bounded repair routes of a red or question decision: what may repair what, and how many times | `routes.ts` (decision evidence, `ROUTE_ILLEGAL` at `kernel submit`) |
 | [checks.yaml](checks.yaml) | the check presets an op or a contract names, each expanding into one primitive check | `contract.ts`, `run-checks.ts` |
-| [routing.yaml](routing.yaml) | tiers, pools, host probes, balance, quota, usage, the provider circuit and its probe, failure signals, blocked prompts, outcomes, qualification, scoring, pool concurrency, workflow budgets: every number of the router | `router.ts`, `circuit.ts`, `launch-failure.ts`, `usage.ts`, `outcomes.ts`, `pools.ts`, `budget.ts` |
-| [liveness.yaml](liveness.yaml) | seat liveness thresholds and Orca's words for a gone worker (the `orca` runner), the bound of a harness-killed task's revivals, and the coordinators', budget, stall, ready-idle, decision-idle and shared-need deadlines | `liveness.ts`, `revive.ts`, `coordinator-liveness.ts`, `budget-ladder.ts`, `stall.ts`, `needs.ts` |
+| [routing.yaml](../.config.example/routing.yaml) | tiers, pools, host probes, balance, quota, usage, the provider circuit and its probe, failure signals, blocked prompts, outcomes, qualification, scoring, pool concurrency, workflow budgets: every number of the router | `router.ts`, `circuit.ts`, `launch-failure.ts`, `usage.ts`, `outcomes.ts`, `pools.ts`, `budget.ts` |
+| [liveness.yaml](../.config.example/liveness.yaml) | seat liveness thresholds and Orca's words for a gone worker (the `orca` runner), the bound of a harness-killed task's revivals, and the coordinators', budget, stall, ready-idle, decision-idle and shared-need deadlines | `liveness.ts`, `revive.ts`, `coordinator-liveness.ts`, `budget-ladder.ts`, `stall.ts`, `needs.ts` |
 | [needs.yaml](needs.yaml) | the shared roots of an app and the canonical need key each one gives a reported path | `needs.ts` (the key and scope of a shared need, cli/README.md "Shared needs") |
 | [host.yaml](host.yaml) | the services a host runs for the harness: each one's check, start, schedule and requires | `host.ts` |
 | [host-roles.yaml](host-roles.yaml) | machine roles and service placement, image pins, limits, probes and endpoints. Each installation keeps its [machine settings](../contexts/harness/host.md) in `.config/settings.yaml` | `host-roles.ts`, `host-machine.ts`, `core/host/machine.ts` (`starci host up\|status\|doctor --host`, `starci vps add\|set\|show\|remove`) |
 | [uat.yaml](uat.yaml) | the pinned Playwright image and the bounds of one `starci uat run` | `uat.ts` |
 | [vps.yaml](vps.yaml) | the managed-VPS policy (no host, no secret) and its tracked template [vps/server.example.yaml](vps/server.example.yaml): bootstrap (ops user, sshd, firewall, fail2ban or CSF lfd, security updates), Docker by OS family at its pin, swarm, what makes a box not clean, the Portainer UI stack, the Traefik edge stack, each name's door under the owner's domain (Cloudflare tunnel or Traefik) and the token scopes, deploy grants, and health alerts; real server declarations and sealed envelopes live only in `.config/vps/` ([contexts/harness/managed-vps.md](../contexts/harness/managed-vps.md)) | `vps/policy.ts`, `vps/plan.ts`, `vps/probe.ts` (`starci vps`) |
-| [slots.yaml](slots.yaml) | the machine-wide slots (npm, gate, shoot, stack), rows of the host store machine.sqlite: the lanes folder (`root`, overridden by STARCI_LANES_DIR and `--dir`, where a foreign lock file of an older copy is honoured), how many of each kind, the burst a kind opens with free RAM, and when a holder is stale ([contexts/authority/lanes.md](../contexts/authority/lanes.md)) | `slots.ts` (`starci slot`, `lane gate`, `gallery shoot`) |
+| [slots.yaml](../.config.example/slots.yaml) | the machine-wide slots (npm, gate, shoot, stack), rows of the host store machine.sqlite: the lanes folder (`root`, overridden by STARCI_LANES_DIR and `--dir`, where a foreign lock file of an older copy is honoured), how many of each kind, the burst a kind opens with free RAM, and when a holder is stale ([contexts/authority/lanes.md](../contexts/authority/lanes.md)) | `slots.ts` (`starci slot`, `lane gate`, `gallery shoot`) |
 | [hotfix.yaml](hotfix.yaml) | the scope of a coordinator hotfix: the most files and lines one change may touch, and how long the health wait lasts ([contexts/authority/lanes.md](../contexts/authority/lanes.md) "Hotfix") | `core/hotfix/rules.ts` (`starci hotfix`) |
 | [telegram.yaml](telegram.yaml) | the owner's Telegram channel: the token variable's name, the API, the bridge's poll and liveness, the notice budget, which notice kinds go out and the question reminder | `telegram.ts`, `telegram-bridge.ts` |
 
@@ -83,14 +85,14 @@ verdicts say otherwise, and anything else is probation.
 | blocked-prompt | an agent that never became ready because it waits at a host or config prompt (`blockedPrompts`): the seat keeps the prompt and the screen, the provider takes no strike, the task is re-picked with that pool behind every other and no try spent, and the Supervisor gets a `harness` escalation naming the prompt and the worktree, which `supervisor tick` names on every pass | until the Supervisor answers the escalation |
 | worker-lost | Orca's explicit word that the worker is gone makes the seat `worker-lost` and the task `effect_unknown`; it is cancelled and retried on another pool | 2, then the Supervisor |
 | worker-hung | Orca answers but the worker printed nothing for `activeStaleMinutes`; handled as worker-lost | 2, then the Supervisor |
-| harness-killed | a task ended by the harness with no red of its own (a wave red not proven its own, a fenced or lost launch, a verify stopped by infrastructure or its deadline, a done task returned land-orphaned, an attempt whose walk met no app because every page it opened answered 5xx; `harnessCause` in `cli/src/harness/revive.ts`) returns to ready and is dispatched again at the same try, its last included, with no Kernel decision | `reviveMax` of [liveness.yaml](liveness.yaml) per node, then the Kernel's red naming the cause, escalated kind harness |
+| harness-killed | a task ended by the harness with no red of its own (a wave red not proven its own, a fenced or lost launch, a verify stopped by infrastructure or its deadline, a done task returned land-orphaned, an attempt whose walk met no app because every page it opened answered 5xx; `harnessCause` in `cli/src/harness/revive.ts`) returns to ready and is dispatched again at the same try, its last included, with no Kernel decision | `reviveMax` of [liveness.yaml](../.config.example/liveness.yaml) per node, then the Kernel's red naming the cause, escalated kind harness |
 | contract-red | `task verify` is red; the Kernel takes the decision's legal route ([routes.yaml](routes.yaml)), and a retry carries the red checks and goes to another member | the route's limit, then the owner through the Supervisor |
 | mismatch | the worker shows the contract is wrong; the Kernel rewrites it on its route, and no try is spent | the route's limit, then the owner through the Supervisor |
 | blocked | `env` goes to the Supervisor, `authority` to the owner, a `gap` to the Kernel's plan | |
 
 - A failure with no effect is free: a launch that certainly failed returns its task to `queued`, and a verify that
   reached no verdict returns it to `reported` (`TRANSITIONS` in `cli/src/harness/tasks.ts`), up to `settleNoVerdictMax`
-  times per result ([liveness.yaml](liveness.yaml)); past it the task is `awaiting_owner` with the last reason.
+  times per result ([liveness.yaml](../.config.example/liveness.yaml)); past it the task is `awaiting_owner` with the last reason.
 - An unknown effect costs a try and is reconciled before the retry.
 - `awaiting_owner` costs nothing.
 - A task's tries are its contract's `budget.tries`; a workflow's minutes and tries are capped by `budgets` and raised only
