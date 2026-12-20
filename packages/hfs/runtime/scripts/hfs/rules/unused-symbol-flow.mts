@@ -46,9 +46,11 @@ export function writtenDeclarations(state: Parsed, sources: Parsed) {
 
 /** Whether any analysed source assigns to the declaration; the index is built once per analysed source set. */
 function isWritten(state: Parsed, declaration: Parsed) {
-  const sources = state.flowSources ? [...state.flowSources.values()] : null;
-  if (sources) {
-    if (state.writeIndexFor !== state.flowSources) { state.writeIndex = writtenDeclarations(state, sources); state.writeIndexFor = state.flowSources; }
+  if (state.flowSources) {
+    if (state.writeIndexFor !== state.flowSources) {
+      state.writeIndex = writtenDeclarations(state, state.flowSources.values());
+      state.writeIndexFor = state.flowSources;
+    }
     return state.writeIndex.has(declaration);
   }
   const files = state.writeIndexByFile ??= new Map();

@@ -762,10 +762,11 @@ export class World {
         const options = (decl.options as (w: typeof wiring) => never)(wiring)
         const module = (decl.module as unknown as { register(o: unknown): DynamicModule }).register(options)
         const logger = [...(this.declaration.logger ?? DEFAULT_LOGGER)]
+        // Nest must reject boot in this worker. Exiting would cause Jest to retry the file outside its assigned slot.
         if (port === null) {
-            return { name, context: await NestFactory.createApplicationContext(module, { logger }), api: null, url: null }
+            return { name, context: await NestFactory.createApplicationContext(module, { logger, abortOnError: false }), api: null, url: null }
         }
-        const app = await NestFactory.create(module, { logger, rawBody: decl.rawBody === true })
+        const app = await NestFactory.create(module, { logger, abortOnError: false, rawBody: decl.rawBody === true })
         await decl.configure?.(app, options)
         await app.listen(port, "127.0.0.1")
         const baseUrl = `http://127.0.0.1:${port}`
@@ -787,7 +788,7 @@ export class World {
         const base = this.declaration.modules
         if (base === undefined) throw notDeclared("modules (declare `modules.base` in test-world.config.ts)")
         const logger = [...(this.declaration.logger ?? DEFAULT_LOGGER)]
-        return NestFactory.createApplicationContext(TestModulesRoot.register([...base.base(wiring), ...spec.modules.map((factory) => factory(wiring))]), { logger })
+        return NestFactory.createApplicationContext(TestModulesRoot.register([...base.base(wiring), ...spec.modules.map((factory) => factory(wiring))]), { logger, abortOnError: false })
     }
 }
 

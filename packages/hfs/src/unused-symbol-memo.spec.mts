@@ -117,11 +117,13 @@ test('a chain deeper than the depth cap withholds catalog-key verdicts with a wa
     ...Array.from({ length: layers - 1 }, (_, index) => `export const l${index + 1} = (t: (key: string) => string, k: string) => l${index}(t, k);`),
     'const tr = useTranslations("ns");',
     `l${layers - 1}(tr, "used");`,
-    'export enum Dead { A = "a" }',
+    'export enum Dead { A = "a", Live = "live" }',
+    'export enum OrderErrorCode { Missing = "ORDER_MISSING", Old = "ORDER_OLD" }',
+    'export const useAfterCap = () => [Dead.Live, "ORDER_MISSING", tr("used")];',
   ].join('\n');
   // The enum is judged without value flow and stays reported; no catalog key is, neither the read one nor the dead one, and a
   // warning names the cap and where it cut the walk.
-  assert.deepEqual(findings(t, { 'fe/src/deep.ts': source }, { ns: { used: 'Used', unused: 'Unused' } }), ['Dead.A', `depth ${String(FLOW_DEPTH_LIMIT)}`]);
+  assert.deepEqual(findings(t, { 'fe/src/deep.ts': source }, { ns: { used: 'Used', unused: 'Unused' } }), ['Dead.A', 'OrderErrorCode.Old', `depth ${String(FLOW_DEPTH_LIMIT)}`]);
   const warning = unusedSymbolFindings({ repoRoot: lastRoot, files: ['fe/src/deep.ts', 'fe/src/messages/en.json'], repo: {}, ts }).find(item => item.kind === 'value flow cap');
   assert.equal(warning?.level, 'warning');
   assert.equal(warning?.path, 'fe/src/deep.ts');

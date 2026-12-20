@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.51 - 2026-12-21
+
+- Stop repeated catalog lookups after R280 reports a value-flow cap. Preserve the warning and the checks for symbols, error codes and the dynamic-key ledger. Reuse the write index without copying the source list on every lookup.
+- Pin `@starci/test-world` to 2.2.7 so Nest boot failures reach the test worker with their original cause.
+
 ## 6.18.50 - 2026-12-21
 
 - Remove embedded agent dispatch, provider reservations and obsolete worker configuration. New machine databases use the reduced v4 schema. Existing verified v3 stores keep their data.

@@ -159,7 +159,7 @@ const runMigrate = async (config: AnyTestWorldConfig, context: RunContext): Prom
         if (typeof entry === "function") await (entry as (o: never) => Promise<unknown>)(options)
         else if (typeof entry === "object" && entry !== null && "bootstrap" in entry) await (entry as { bootstrap: (o: never) => Promise<unknown> }).bootstrap(options)
         else if (typeof entry === "object" && entry !== null && "register" in entry) {
-            const app = await NestFactory.createApplicationContext((entry as { register: (o: never) => never }).register(options), { logger: ["error"] })
+            const app = await NestFactory.createApplicationContext((entry as { register: (o: never) => never }).register(options), { logger: ["error"], abortOnError: false })
             await app.close()
         } else throw worldError(TestWorldErrorCode.ConfigInvalid, "migrate.module must be a module that exports bootstrap, a bootstrap function, or an AppModule with register")
     } catch (cause) {
