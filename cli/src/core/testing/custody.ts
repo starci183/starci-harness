@@ -7,19 +7,7 @@ import { hostAgeIdentity } from "../config/secret-env.js"
 import { loadTypeScript } from "../../shared/typescript.js"
 import type { TypeScript } from "../../shared/typescript.js"
 
-/**
- * Custody into a live suite: when a task's own spec is an opt-in live suite (`useSandbox`, core/testing/coverage-scope.ts) whose world
- * declares the keys it needs (`keys: ["OPENROUTER_API_KEY"]`, or a `const` holding them), the harness reads those keys from the
- * app's custody, the sealed members of `.starcistacks/<env>/<stack>/secrets`, with the same @starci/hfs code `starci app secret
- * materialize` decrypts with, and hands them to that one test run's child environment: a command check's run, or a worker's own
- * through `starci test live` (core/test/live.ts); a worker's report of a run custody stopped is judged by the harness's own run
- * (CUSTODY_RECHECK). Never a file, an argument, a log line or
- * evidence: the run's output has every handed value scrubbed. A key the suite needs that no member of the environment holds (or
- * holds empty or blank) is CUSTODY_KEY_MISSING, an owner-gated block that spends no try (core/task/verify.ts, harness/wave.ts),
- * whether its declaration names it before the run or the run reports it as not declared; a declaration the harness cannot read
- * is CUSTODY_KEYS_UNRESOLVED, the same block filed as the harness's defect; a run that still reports a key custody holds as not
- * declared is the harness's failure too, VERIFY_INFRA with no verdict.
- */
+/** Read declared keys for a live suite from sealed stack members. Pass values only to the child environment and redact output. */
 
 /** A key a live suite needs that no sealed member of the environment holds, or holds empty or blank: the owner seals it, the verify spends no try meanwhile. */
 export const CUSTODY_KEY_MISSING = "CUSTODY_KEY_MISSING"

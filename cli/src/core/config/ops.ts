@@ -17,7 +17,7 @@ export const outputTypeSchema = z.enum(["string", "number", "boolean", "object",
 /** The type of one output key. */
 export type OutputType = z.infer<typeof outputTypeSchema>
 
-/** A primitive check: the only kinds `task verify` knows how to run. */
+/** Primitive checks supported by the master-plan presets. */
 export const primitiveCheckSchema = z.discriminatedUnion("kind", [
     z.object({ kind: z.literal("starci"), args: z.array(z.string()).min(1) }),
     // `verdict` names a key of the filed result that must agree with the exit code the harness observed (0: passed, else
@@ -40,15 +40,7 @@ export const primitiveCheckSchema = z.discriminatedUnion("kind", [
         expect: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
     }),
     z.object({ kind: z.literal("probe"), url: z.url(), status: z.coerce.number().int() }),
-    // The anchor cites (harness/cite.ts): every id resolves, a UI change cites a Choose anchor per Grammar family, grades hold.
-    // resolveChecks fills the rest from the contract; the preset names the kind alone.
-    z.object({
-        kind: z.literal("cite"),
-        harness: z.string().min(1).optional(),
-        required: z.array(z.string().min(1)).optional(),
-        author: z.boolean().optional(),
-        grade: z.boolean().optional(),
-    }),
+
 ])
 
 /** One primitive check after preset expansion. */
@@ -59,8 +51,6 @@ export type PrimitiveCheck = z.infer<typeof primitiveCheckSchema>
  * T1: values parsed from files whose digests a T0 receipt holds; no check kind reads one, and a ledger row may still carry it.
  * T2: the worker's own claims (its filed result, a json file it wrote). Only T0 and T1 prove behaviour; a T2 check may make a
  * task red, never green by itself.
- * A `cite` check is T0: the harness resolves each cited id against the contexts and reads the changed files' imports itself;
- * it is never behavioural (BEHAVIOURAL_KINDS), so it too can only make a task red.
  */
 export type TrustTier = "T0" | "T1" | "T2"
 

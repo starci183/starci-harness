@@ -61,7 +61,7 @@ export const diskWarningLines = async (dir: string, except: string, deps: DiskWa
         const configured = settings.diskWarnMb ?? heavy.diskWarnMb ?? DEFAULT_DISK_WARN_MB
         const warnMb = Math.max(configured, floorMb)
         if (freeMb >= warnMb) return []
-        const where = settings.diskWarnMb === undefined ? "heavy.diskWarnMb of .config/liveness.yaml" : "host.diskWarnMb"
+        const where = settings.diskWarnMb === undefined ? "diskWarnMb of .config/resources.yaml" : "host.diskWarnMb"
         const lines = [`WARNING: ${gb(freeMb)} free on the drive of ${dir}, under the early warning of ${gb(warnMb)} (${where}); under ${gb(floorMb)} nothing heavy starts and every gate waits.`]
         const landed = new Map(deps.landed(dir).map((status) => [status.lane, status.laneSha]))
         const trees = deps.trees(dir).filter((tree) => tree.lane !== except && landed.has(tree.lane))

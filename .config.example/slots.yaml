@@ -1,8 +1,8 @@
 # The machine-wide lane slots: how many lanes run one kind of job at once (an install, a gate, a shot, the shared stack) across every checkout
 # and agent of a host; each heavy command inside a job also takes one of the host's heavy slots (.config/resources.yaml, one per gbPerSlot GB of
 # RAM) while it runs. Read by
-# cli/src/harness/slots.ts (`starci slot take|release|list|run|kill`, `starci lane gate`, `starci gallery shoot` and `starci app look`). A slot is one row of
-#   `lane_slots` in the host store (machine.sqlite, the same file for every CLI copy and folder), naming the ONE process it lives as long as (pid and start),
+# cli/src/core/resources/slots.ts (`starci slot take|release|list|run|kill`, `starci lane gate`, `starci gallery shoot` and `starci app look`). A slot is one row of
+#   `lane_slots` in the host store (core.sqlite, the same file for every CLI copy and folder), naming the ONE process it lives as long as (pid and start),
 #   its command and its child; taken in one transaction, deleted the moment that process lets it go, released only by the holder it names.
 # root: the lanes folder (land status, the dev lock, run records); null is `<shared harness state>/slots`. STARCI_LANES_DIR and a verb's --dir override it,
 #   and the lane verbs (`lane gate`, `lane status`) fall back to it when neither is given. A lock file `file` there (an older copy's, or a script's) is foreign:
@@ -16,12 +16,12 @@
 #   `slot_events` of the host store (`slot list --events N`).
 # One slot per lane per kind: a take for a lane that holds one returns it. A lane's slots are released when it lands or is removed (`lane remove`).
 # reap.graceMinutes: a run the harness started under a slot (or an app check) records its launchers in `<root>/_runs/`; once a launcher
-#   has been gone this long, `starci ops reap --execute` stops the run's process tree (cli/src/harness/runs.ts).
+#   has been gone this long, `starci ops reap --execute` stops the run's process tree (cli/src/core/state/runs.ts).
 # janitor: what `starci lane prune-installs` and the land step of `lane gate --land` delete from a lane worktree (the ignored folders named in
 #   `dirs`, links unlinked first, never deleted through), and how long a worktree must be idle before prune-installs takes it (`idleHours`).
 #   A worktree still in use is never taken, by the land step or by prune-installs: touched within `touchedMinutes` (default 60; the newest of
 #   its git index, HEAD and top-level entries), uncommitted work in it, a branch with commits after the landed sha, a process inside it.
-#   janitor.docker: the Docker sweep of `starci lane prune-installs` (cli/src/harness/docker-janitor.ts; contexts/harness/host.md "Docker's disk"):
+#   janitor.docker: the Docker sweep of `starci lane prune-installs` (cli/src/core/services/docker-janitor.ts; contexts/harness/host.md "Docker's disk"):
 #   build cache unused for `buildCacheHours`, dangling (untagged) images, and unused ANONYMOUS volumes (64-hex name, attached to no container),
 #   removed `batch` per docker call so the Docker Desktop API never times out. Never a named volume, a container or a tagged image.
 schema: starci/slots

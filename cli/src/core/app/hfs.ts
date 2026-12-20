@@ -17,15 +17,13 @@ import { ALLOW_SKEW_ENV, runSkew, writes, type Skew } from "./skew.js"
 export type HfsVerb = "add" | "artifact" | "remove" | "check" | "ci" | "coverage" | "audit" | "uiaudit" | "gallery" | "data" | "db" | "desktop" | "emit" | "release" | "scaffold" | "secret" | "slot" | "stack" | "stacks" | "sync" | "world"
 
 /**
- * What the CLI hands @starci/hfs besides its version, for the verbs that use it: the caller's role an urgent release record names, and the
- * ticket queue a red release back-fill files its fix ticket into (returns the ticket id), and the harness .config/secret.env's age identity
+ * What the CLI hands @starci/hfs besides its version, for the verbs that use it: the caller's role an urgent release record names, and the harness .config/secret.env's age identity
  * every verb that opens a sealed member reads last (`hostIdentity`, handed to @starci/hfs as its own io port, never inside
  * `harness`; `hostAgeIdentity` of the verb's working directory when the caller names none: this CLI's .config/secret.env, then the harness home's).
  */
 export interface HfsHarness {
     readonly hostIdentity?: { readonly label: string; readonly read: () => string | undefined }
     readonly role?: string
-    readonly openTicket?: (input: { readonly title: string; readonly tail: string; readonly code: string; readonly tag: string; readonly head: string }) => string | null
 }
 
 /** What one `starci app` run did: the @starci/hfs argv, its exit code and, under `--json`, what it printed. */
@@ -211,7 +209,7 @@ export const applyHfsEnv = (context: Pick<VerbContext, "treeRoot">): void => {
  * `--json` to a verb that `printsJson` and carries what it printed in the one envelope on stdout. The CLI passes its own version as `harness`: it is the starci-harness an app is judged and scaffolded at,
  * never a pin bundled in @starci/hfs. The exit code is @starci/hfs's (0 clean, 1 findings or red, 2 refusal or usage, 3 an unarmed mutation).
  * `stdin`, when given, replaces the process stdin of a verb that reads one (`app secret set`): what it returns stays in memory
- * and reaches @starci/hfs alone. `extra` adds the role and ticket queue of HfsHarness. The limits of .config/liveness.yaml @starci/hfs reads from its
+ * and reaches @starci/hfs alone. `extra` adds the role of HfsHarness. The limits of .config/liveness.yaml @starci/hfs reads from its
  * environment (`hfsLimitsEnv`: the ESLint heap, the boot proof's budget) and the branch profile policy are set on this process
  * first, so the children it spawns inherit them.
  */

@@ -39,7 +39,7 @@ void test("slot writes stay in core, old running holders count and only durable 
     try {
         const row = metadata.prepare("SELECT * FROM telegram_channel").get()
         assert.equal(row?.chat_id, "chat")
-        assert.equal(row?.bridge_pid, null)
+        assert.equal(row.bridge_pid, null)
         assert.equal(metadata.prepare("SELECT name FROM sqlite_master WHERE name IN ('seats','heavy_slots','lane_slots')").get(), undefined)
         metadata.exec("DELETE FROM telegram_channel")
     } finally {

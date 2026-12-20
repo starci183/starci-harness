@@ -203,7 +203,7 @@ export const runContainer = async (spec: UatRunSpec, cwd: string): Promise<UatRu
         "starci.uat=1",
         "--shm-size",
         spec.shmSize,
-        // The container's memory cap is the uat kind's of the heavy-command rules (.config/liveness.yaml heavy.caps).
+        // The container's memory cap is the uat kind's of the heavy-command rules (.config/formula/heavy.yaml caps).
         "--memory",
         `${String(loadHeavyRules().caps.uat.capMb)}m`,
         ...host,

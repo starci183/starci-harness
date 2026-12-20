@@ -7,16 +7,12 @@
 schema: starci/quality-policy
 runtime:
   stepTimeoutSeconds: 300
-  # Lint rules that check whether a module is composed.
-  compositionRules: [dead-exports, feature-not-composed]
   # Package folders that keep no ESLint config. Their lint step is the compiler's, `tsc --noEmit --noUnusedLocals
   # --noUnusedParameters` over every tsconfig*.json the folder holds, never a pass for want of a config
   # (cli/src/core/check/scope.ts compilerLintPackage). A folder that is not listed and has no config is red. None today:
   # packages/grammar keeps the ESLint and Stylelint configs that refuse a literal, and its
   # `npm test` runs them in CI (contexts/authority/packages.md "Grammar edits are content only").
   compilerLint: []
-verify:
-  tier: wave
 # Actions that refuse CI_NOT_GREEN unless `starci check ci` of their commit is green, or, when the caller passes --urgent,
 # unless the commit carries the pushed URGENT record of `starci app release push --urgent` (an urgent deploy needs no CI;
 # its full gate runs later as `app check --release --backfill <tag>`, and

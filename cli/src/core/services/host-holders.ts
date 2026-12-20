@@ -6,7 +6,7 @@ import type { HostProcess } from "../../shared/process-table.js"
 
 /**
  * Who holds this host's memory: the processes with the largest working set, each grouped as managed (a heavy command the
- * governor admitted, a process under it, a seat or any process of the harness's own state folders and CLI) or unmanaged (other
+ * governor admitted, a process under it, any process of the harness's own state folders and CLI) or unmanaged (other
  * node, the WSL VM and Docker, IDEs, agents, the rest), with its command line clipped and redacted. Read by `starci host load` and
  * by host diagnostics. A read of the process table only,
  * never a kill.
@@ -90,8 +90,7 @@ const withDescendants = <T>(processes: readonly HostProcess[], managed: Map<numb
 
 /**
  * The harness's own processes: each recorded heavy command's process and child (`slots`, the governor's rows), every process
- * under them, and any process whose command line names the harness's state folder (an Op or a verify checkout, a seat working
- * there) or runs the harness CLI.
+ * under them, and any process whose command line names the harness's state folder.
  */
 const managedPids = (processes: readonly HostProcess[], slots: readonly HeavySlot[]): Map<number, HolderGroup> => {
     const managed = new Map<number, HolderGroup>()
@@ -100,15 +99,14 @@ const managedPids = (processes: readonly HostProcess[], slots: readonly HeavySlo
         if (slot.childPid !== null) managed.set(slot.childPid, "heavy")
     }
     // The CLI alone does not make a process managed: another app's `starci app release` runs it ungoverned, and is exactly what
-    // this section has to name. A seat or a verify works in the state folder (an Op worktree `<workflow>.ops/<task>`, a clean
-    // checkout `starci-verify-<task>`), so its command line names that place.
+    // this section has to name.
     const state = stateBase().replaceAll("\\", "/").toLowerCase()
     const harnessCommand = (line: string): boolean => {
         const slashed = line.replaceAll("\\", "/").toLowerCase()
-        return (state !== "" && slashed.includes(state)) || /\.ops\/t-[0-9a-f]{8}\b|\bstarci-verify-t-[0-9a-f]{8}\b/.test(slashed)
+        return state !== "" && slashed.includes(state)
     }
     for (const item of processes) if (!managed.has(item.pid) && harnessCommand(item.commandLine)) managed.set(item.pid, "harness")
-    // A process under a managed one (an eslint worker under a heavy lint, a tool under a seat) is managed as its root is.
+    // A process under a managed one (an eslint worker under a heavy lint) is managed as its root is.
     return withDescendants(processes, managed)
 }
 

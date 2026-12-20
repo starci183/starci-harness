@@ -30,8 +30,7 @@ const cutsRelease = (verb: "check" | "release", args: readonly string[]): boolea
 
 /**
  * Runs `verb` (`check` with `--release`, or `release`) of @starci/hfs for a release: an executed check or push is judged
- * installable first (`judgePush`: its @starci pins must be installable and no local copy may run ahead of npm), and an executed back-fill gets the host
- * ticket queue of its project. An executed cut first warms the committed check cache and lands the records on dev (`warmReleaseCut`), so its rows write
+ * installable first (`judgePush`: its @starci pins must be installable and no local copy may run ahead of npm). An executed cut first warms the committed check cache and lands the records on dev (`warmReleaseCut`), so its rows write
  * nothing and the one commit it judges, records and tags is on dev.
  */
 export const runRelease = async (context: VerbContext, verb: "check" | "release", args: readonly string[]): Promise<VerbResult<HfsRunData>> => {

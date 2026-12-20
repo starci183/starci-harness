@@ -2,7 +2,7 @@
 # .config/settings.yaml at the harness root (git-ignored with the whole .config/, because this repository is public), created once by
 # `starci config init --execute` (which writes the `schema` line alone) and edited by `starci vps add`, `dev sync --local` and the owner.
 # It holds no secret: credentials go in .config/secret.env (.config.example/secret.env.example names every key). Fields and defaults are
-# in contexts/harness/host.md "Host settings" and cli/src/harness/machines.ts; every value below is a placeholder.
+# in contexts/harness/host.md "Host settings" and cli/src/core/services/machines.ts; every value below is a placeholder.
 schema: starci/machines
 
 # This host as a machine: the free space a heavy command's drive keeps, and under which `lane gate` warns, in MB.

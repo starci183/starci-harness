@@ -62,12 +62,11 @@ const hostSettingsSchema = z.strictObject({
         workload: workloadSchema.optional(),
         testRun: z.strictObject({ parentMb: z.number().int().positive(), workerMb: z.number().int().positive() }).optional(),
         maxTestWorkers: z.number().int().positive().optional(),
-        maxProjectWorkers: z.number().int().positive().optional(),
         maxHeavyCommands: z.number().int().positive().optional(),
     }).optional(),
-    // The free space a heavy command's drive keeps, in MB; over .config/liveness.yaml heavy.diskFloorMb, which is only the default of a host that sets none.
+    // The free space a heavy command's drive keeps, in MB; over .config/resources.yaml diskFloorMb, which is only the default of a host that sets none.
     diskFloorMb: z.number().int().nonnegative().optional(),
-    // The free space under which `lane gate` warns early and lists the landed worktrees that can be removed (core/resources/disk-warning.ts); over heavy.diskWarnMb of .config/liveness.yaml.
+    // The free space under which `lane gate` warns early and lists the landed worktrees that can be removed (core/resources/disk-warning.ts); over diskWarnMb of .config/resources.yaml.
     diskWarnMb: z.number().int().nonnegative().optional(),
 })
 
@@ -254,6 +253,11 @@ const parseMachines = (file: string, content: string): MachinesFile => {
         raw = parse(content)
     } catch {
         throw new Refusal("MACHINES_INVALID", `${file} is not readable YAML`)
+    }
+    // Accept private files from before the host scheduler was retired.
+    if (typeof raw === "object" && raw !== null && "host" in raw && typeof raw.host === "object" && raw.host !== null && "resources" in raw.host) {
+        const resources = raw.host.resources
+        if (typeof resources === "object" && resources !== null) Reflect.deleteProperty(resources, "maxProjectWorkers")
     }
     const parsed = fileSchema.safeParse(raw)
     if (!parsed.success) {

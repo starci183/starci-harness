@@ -96,7 +96,7 @@ export interface MachineFacts {
 }
 
 /**
- * The host store, ONE file per host that every CLI copy and every working folder resolves alike (the lane slots, the heavy governor, the ledger registry),
+ * The host store, ONE file per host that every CLI copy and every working folder resolves alike (the project registry and release metadata),
  * and whether the pointer is to be written. Pure:
  * - `STARCI_LOCAL_ROOT/harness.sqlite` when that is set (specs and probes);
  * - under `node --test` without it, the checkout's own `<state base>/harness.sqlite`, so a spec never writes the host's live store;
@@ -173,7 +173,7 @@ export const tsBuildInfoCachePath = (key: string): string => join(stateBase(), "
 export const installCachePath = (key: string): string => join(stateBase(), "cache", "installs", key)
 
 /**
- * The folder every clean-verify and wave checkout is made in: `<state base>/checkouts`, outside every product repository, the
+ * The folder each clean checkout is made in: `<state base>/checkouts`, outside every product repository, the
  * system temp folder and the project folders whose `worktrees/` the collector judges (core/worktree/worktree-gc.ts).
  */
 export const cleanCheckoutsPath = (): string => join(stateBase(), "checkouts")
@@ -422,17 +422,13 @@ export const ensureLedgerId = (root: string): string => {
     }
 }
 
-/** A project's state folder under the state base: its ledger plus briefs/, contracts/, preserved/, prior/ and outputs/. Created on first use. */
+/** A project's state folder under the state base: its ledger and local cache. Created on first use. */
 export const projectDir = (root: string): string => {
     const dir = dirname(ledgerFile(ensureLedgerId(root)))
     mkdirSync(dir, { recursive: true })
     return dir
 }
 
-/**
- * The project's prior-work store, `prior/<sha256>.patch` of its state folder: the one patch a key keeps for its next attempt
- * (a KEEP or a REPAIR settle, harness/prior.ts), named by the sha256 of its bytes and indexed in the ledger's prior_work table;
- * the settle of that attempt deletes it.
 /** The project's ledger file when the host registry knows it and it exists, else undefined; creates nothing. */
 export const ledgerPath = (root: string): string | undefined => {
     const id = findLedgerId(root)
@@ -448,7 +444,7 @@ const metaVersion = (db: DatabaseSync): number => {
 
 /**
  * Opens (and creates or migrates) the project's ledger, `<state base>/projects/<ledger_id>/runtime.sqlite`, shared by every
- * linked worktree of the repository; with WAL and a busy timeout for concurrent seats.
+ * linked worktree of the repository; with WAL and a busy timeout for concurrent commands.
  */
 export const openLedger = (root: string): DatabaseSync => {
     const dir = projectDir(root)
@@ -500,7 +496,7 @@ export const now = (): string => new Date().toISOString()
 
 /**
  * Runs `work` atomically. Outside a transaction it takes the write lock up front (BEGIN IMMEDIATE), so a read
- * followed by a write cannot lose a race to another seat; inside one it nests as a savepoint.
+ * followed by a write cannot lose a race to another process; inside one it nests as a savepoint.
  */
 export const inTransaction = <T>(db: DatabaseSync, work: () => T): T => {
     const nested = db.isTransaction

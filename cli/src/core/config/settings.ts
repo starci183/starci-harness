@@ -17,7 +17,7 @@ import { loadVpsPolicy } from "../infra/policy.js"
 import { loadHotfixRules } from "../hotfix/rules.js"
 
 /**
- * Every settings file of ops/ by name, with the validated view its own loaders give of a folder holding it. A key is a
+ * Every settings file by name, with the validated view its own loaders give of a folder holding it. A key is a
  * setting when it resolves in that view, so the loaders' schemas decide the key set; nothing here restates them.
  */
 const SETTINGS: Readonly<Record<string, (dir: string) => unknown>> = {
@@ -34,7 +34,7 @@ const SETTINGS: Readonly<Record<string, (dir: string) => unknown>> = {
     hotfix: (dir) => loadHotfixRules(dir),
 }
 
-/** The names of the settings files, `<name>.yaml` in ops/. */
+/** The names of the settings files, `<name>.yaml` or its private override. */
 export const SETTINGS_FILES: readonly string[] = Object.keys(SETTINGS)
 
 /** One step of a key's path: a map key or a sequence index. */
@@ -62,7 +62,7 @@ const keyOf = (file: string, path: readonly Segment[]): string =>
 
 const KEY_TOKEN = /\.([A-Za-z_][\w-]*)|\[(\d+)\]|\[("(?:[^"\\]|\\.)*")\]/y
 
-/** Splits `routing.tiers.high[0].effort` into its file and path; a key that is not of that shape is CONFIG_KEY_UNKNOWN. */
+/** Splits `heavy.workload.eslint.perFileMb` into its file and path; a key that is not of that shape is CONFIG_KEY_UNKNOWN. */
 const parseKey = (key: string): { readonly file: string; readonly path: readonly Segment[] } => {
     const file = /^[a-z]+/.exec(key)?.[0] ?? ""
     if (!Object.hasOwn(SETTINGS, file)) throw new Refusal("CONFIG_KEY_UNKNOWN", `${key} names no settings file (files: ${SETTINGS_FILES.join(", ")})`)
@@ -70,7 +70,7 @@ const parseKey = (key: string): { readonly file: string; readonly path: readonly
     KEY_TOKEN.lastIndex = file.length
     while (KEY_TOKEN.lastIndex < key.length) {
         const token = KEY_TOKEN.exec(key)
-        if (token === null) throw new Refusal("CONFIG_KEY_UNKNOWN", `${key} is no key: write it as <file>.<key>[<index>]... (e.g. routing.tiers.high[0].effort)`)
+        if (token === null) throw new Refusal("CONFIG_KEY_UNKNOWN", `${key} is no key: write it as <file>.<key>[<index>]... (e.g. heavy.workload.eslint.perFileMb)`)
         const [, name, index, quoted] = token
         path.push(name ?? (index === undefined ? (JSON.parse(quoted ?? "\"\"") as string) : Number(index)))
     }
@@ -78,7 +78,7 @@ const parseKey = (key: string): { readonly file: string; readonly path: readonly
     return { file, path }
 }
 
-/** A settings file name as `--file` gives it (`routing` or `routing.yaml`); refuses one ops/ does not hold. */
+/** A settings file name as `--file` gives it (`resources` or `resources.yaml`); refuses unknown files. */
 export const settingsFileOf = (name: string): string => {
     const file = name.replace(/\.yaml$/, "")
     if (!Object.hasOwn(SETTINGS, file)) throw new Refusal("CONFIG_FILE_UNKNOWN", `no settings file ${name} (files: ${SETTINGS_FILES.join(", ")})`)

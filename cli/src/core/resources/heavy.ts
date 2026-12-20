@@ -624,16 +624,10 @@ const HOLD_ENV = "STARCI_HEAVY_HOLD_MS"
 /** The environment variable naming the pid whose wait a heavy command's queue time counts toward (`heavyOwner`). */
 const OWNER_ENV = "STARCI_HEAVY_OWNER"
 
-/** The environment variable naming the task whose verify a heavy command runs for (`withHeavyBound`, `taskQueuedMs`). */
+/** The environment variable naming the task whose verify a heavy command runs for (`withHeavyBound`). */
 const TASK_ENV = "STARCI_HEAVY_TASK"
 
-/**
- * Runs a verify (`task verify`) whose heavy commands, and those of every process it starts while it runs, wait in the queue at most
- * `holdMs` (the verify's timeout) and are then refused HOST_HELD: the host held the work, nothing judged it, so the verify ends with
- * no verdict and spends no try. Their queue time is counted toward the verify's process (`heavyOwner`, `queuedSince`), so its lock
- * deadline counts only the time its commands ran, and toward `task`, the task it verifies (`taskQueuedMs`), so that task's budget
- * clock leaves it out. The bound ends with `work`: whatever the same process runs after it waits as before.
- */
+/** Bound admission time for a command and any children it starts. Restore the caller’s environment on exit. */
 export const withHeavyBound = async <T>(holdMs: number, task: string | undefined, work: () => Promise<T>): Promise<T> => {
     const before = { hold: process.env[HOLD_ENV], owner: process.env[OWNER_ENV], task: process.env[TASK_ENV] }
     process.env[HOLD_ENV] = String(holdMs)

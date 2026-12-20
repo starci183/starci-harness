@@ -137,7 +137,7 @@ jobs:
           - gate: publish shape (no file, link or workspace specifier in a publishable package's dependencies or peerDependencies, no private sibling)
             scope: harness
             run: check publish-shape
-          - gate: heavy spawn sites (every heavy command through the governor of cli/src/harness/heavy.ts)
+          - gate: heavy spawn sites (every heavy command through the governor of cli/src/core/resources/heavy.ts)
             scope: harness
             run: check heavy-sites
           - gate: contexts anchors (one place per anchor, no dangling link)

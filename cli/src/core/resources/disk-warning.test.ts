@@ -36,7 +36,7 @@ const world = (t: { after: (fn: () => void) => void }, over: Partial<DiskWarning
 void test("under the early threshold the gate warns and lists the landed worktrees that can go, not the one in use, not unlanded, not its own", async (t) => {
     const w = world(t)
     const lines = await diskWarningLines(w.dir, "mine", w.deps)
-    assert.match(lines[0] ?? "", /^WARNING: 29\.3 GB free on the drive of .+ under the early warning of 50 GB \(heavy\.diskWarnMb of ops\/liveness\.yaml\); under 15 GB nothing heavy starts/)
+    assert.match(lines[0] ?? "", /^WARNING: 29\.3 GB free on the drive of .+ under the early warning of 50 GB \(diskWarnMb of \.config\/resources\.yaml\); under 15 GB nothing heavy starts/)
     assert.match(lines[1] ?? "", /^ {2}2 landed lane worktree\(s\) can be removed .*this gate removes none/)
     const listed = lines.filter((line) => line.startsWith("    "))
     assert.deepEqual(listed, [`    a: ${join(w.dir, "h-a")}`, `    c: ${join(w.dir, "h-c")}`])

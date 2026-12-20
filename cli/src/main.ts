@@ -41,7 +41,7 @@ const ownsCwd = (verb: AnyVerb): boolean => verb.flags.cwd !== undefined
 const run = async (verb: AnyVerb, options: GlobalOptions, verbs: readonly AnyVerb[], values: (context: VerbContext) => RawFlagValues): Promise<void> => {
     const mode = modeOf(options)
     try {
-        // Only the verb the caller typed is checked; what it runs inside (a step's task verify) is part of that verb.
+        // Only the verb the caller typed is checked; what it runs inside is part of that verb.
         assertRole(verb)
         const cwd = resolve(ownsCwd(verb) ? process.cwd() : (options.cwd ?? process.cwd()))
         const location = locateTree(cwd)
