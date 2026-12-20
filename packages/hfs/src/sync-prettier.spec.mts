@@ -14,6 +14,9 @@ import { init } from '../runtime/scripts/api/git/init.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 import type { Prettier } from '../sync/format.mjs';
 
+/** A sync of a fixture app takes seconds; a test past two minutes is stuck (a git or prettier child that never answers) and fails at that, never holds the run. */
+const SPEC_TIMEOUT_MS = 120_000;
+
 const require = createRequire(import.meta.url);
 const prettier = require('prettier') as Prettier;
 const CANON_CONFIG = path.resolve(import.meta.dirname, '..', '..', 'prettier-config', 'dist', 'index.js');
@@ -63,7 +66,7 @@ test('the layout of canon-layout is the canon config: its print width, its code 
 });
 
 for (const grammar of ['core', 'offset-pop']) {
-  test(`a sync of an app with root packages (grammar ${grammar}) renders every managed file prettier-clean, the root eslint.config.mjs included`, async (t) => {
+  test(`a sync of an app with root packages (grammar ${grammar}) renders every managed file prettier-clean, the root eslint.config.mjs included`, { timeout: SPEC_TIMEOUT_MS }, async (t) => {
     const root = mkdtemp(t, 'starci-sync-prettier-');
     write(root, 'hfs.json', JSON.stringify({ hfs: 3, kind: 'app', project: 'fixture', sides: { be: { apps: [{ name: 'api', kind: 'api' }] }, fe: { grammar, apps: [{ name: 'web', kind: 'next' }] } } }));
     write(root, 'package.json', JSON.stringify({ name: 'fixture', private: true, workspaces: ['packages/*'] }));
@@ -74,7 +77,7 @@ for (const grammar of ['core', 'offset-pop']) {
   });
 }
 
-test('a sync of the starter renders its managed sign-in files prettier-clean', async (t) => {
+test('a sync of the starter renders its managed sign-in files prettier-clean', { timeout: SPEC_TIMEOUT_MS }, async (t) => {
   const root = scaffoldApp({
     name: 'demo',
     into: mkdtemp(t, 'starci-sync-prettier-'),
@@ -90,7 +93,7 @@ test('a sync of the starter renders its managed sign-in files prettier-clean', a
   assert.deepEqual(await unformatted(root), []);
 });
 
-test("every file the starter scaffold writes passes the app's own prettier --check (format:check), not only the managed ones", async (t) => {
+test("every file the starter scaffold writes passes the app's own prettier --check (format:check), not only the managed ones", { timeout: SPEC_TIMEOUT_MS }, async (t) => {
   const { root, files } = scaffoldApp({
     name: 'demo',
     into: mkdtemp(t, 'starci-scaffold-prettier-'),
@@ -115,7 +118,7 @@ test("every file the starter scaffold writes passes the app's own prettier --che
   assert.deepEqual(found, []);
 });
 
-test('canonList and canonJson print what prettier prints: one line while it fits, else one item a line', async () => {
+test('canonList and canonJson print what prettier prints: one line while it fits, else one item a line', { timeout: SPEC_TIMEOUT_MS }, async () => {
   const check = async (text: string, filepath: string): Promise<boolean> => prettier.check(text, { ...canon, ...(filepath.endsWith('.json') ? { tabWidth: CANON_JSON_INDENT.length } : {}), overrides: [], filepath });
   const short = `${canonList({ head: 'export default ', items: ['a', 'b'] })}\n`;
   assert.equal(short, 'export default [a, b]\n');

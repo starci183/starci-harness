@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.40 - 2026-12-20
+
+- Fixed (h-lane-sync-prettier-hang): the package's spec run (`scripts/node-test.mts`) can no longer hang. `sync-prettier.spec.mts` held a gate for about 50 minutes until its worker was killed: `node --test` was given no timeout and waits for ever for a test that never answers or a spec process whose event loop is held open after its tests passed. The run now passes `--test-timeout` (STARCI_TEST_TIMEOUT_MS, default 10 minutes) and `--test-force-exit`, so a stuck test fails at error level (`test timed out`) and a leaked handle ends the process; `sync-prettier.spec.mts` also fails its own tests after 2 minutes. `node-test-runner.spec.mts` proves both with a stuck-child and an open-handle fixture.
+
 ## 6.18.39 - 2026-12-19
 
 - Pins raised in h-batch-32: @starci/grammar 0.64.109 (canon-pins.yaml).
