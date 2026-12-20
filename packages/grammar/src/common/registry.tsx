@@ -6,7 +6,7 @@ import {
     Markdown, MarkdownTableFrame, MediaGrid, MediaRow, BentoGrid, BentoCell, TierScale,
     NavLandmark, OtpInput, Page, PinnedActionBar, PressableField,
     Progress, Quote, Clause, FigureFrame, ChangelogEntry, RelativeTime, ReplyStrip, ChoiceCard, CheckList, Section, Sidebar, StateMark, StatusDot,
-    Stack, Cluster, Grid, Reveal, Marquee, ScrollStage, CountUp, StickyStory,
+    Stack, Cluster, Grid, Reveal, Marquee, ScrollStage, LayerStack, CountUp, StickyStory,
     SurfaceCard, Tabs, Terminal, Text, InlineStatus,
     TextAction, Tooltip, VerticalScrollRegion, VisuallyHidden, WorkspaceShell,
 } from "./renderers.js"
@@ -34,7 +34,7 @@ export const COMMON_GRAMMAR_COMPONENTS = Object.freeze({
     Markdown, MarkdownTableFrame, MediaGrid, MediaRow, BentoGrid, BentoCell, TierScale,
     NavLandmark, OtpInput, Page, PinnedActionBar, PressableField,
     Progress, Quote, Clause, FigureFrame, ChangelogEntry, RelativeTime, ReplyStrip, ChoiceCard, CheckList, Section, Sidebar, StateMark, StatusDot,
-    Stack, Cluster, Grid, Reveal, Marquee, ScrollStage, CountUp, StickyStory,
+    Stack, Cluster, Grid, Reveal, Marquee, ScrollStage, LayerStack, CountUp, StickyStory,
     SurfaceCard, Tabs, Terminal, Text, InlineStatus,
     TextAction, Tooltip, VerticalScrollRegion, VisuallyHidden, WorkspaceShell,
     ...COMMON_FORMS_COMPONENTS,

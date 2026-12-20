@@ -1,0 +1,103 @@
+/*
+ * LAYER STACK (0.64.112, A21): the layers of a system as stacked slabs inside one picture.
+ * Static base (reduced motion, a failed script): spread, every layer at full opacity, still. Packing, sliding, fading and float apply only under
+ * `prefers-reduced-motion: no-preference`. Every position and distance is a token of ramps.css "LAYER STACK".
+ */
+@layer starci-grammar-common {
+    /* @grammar-owner: LayerStack */
+    .starci-core-layer-stack {
+        position: relative;
+        isolation: isolate;
+        inline-size: 100%;
+        max-inline-size: var(--grammar-layer-stack-max);
+        margin-inline: auto;
+        aspect-ratio: var(--grammar-layer-stack-ratio);
+    }
+
+    .starci-core-layer-stack-layer {
+        position: absolute;
+        inset-inline: 0;
+        inset-block-start: calc(var(--grammar-layer-stack-position) * var(--grammar-layer-stack-spread-span));
+    }
+
+    .starci-core-layer-stack-picture {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+    }
+
+    .starci-core-layer-stack-skeleton {
+        position: absolute;
+        inset: 0;
+        display: block;
+    }
+
+    .starci-core-layer-stack-halo {
+        position: absolute;
+        inset: var(--grammar-layer-stack-halo-inset);
+        z-index: -1;
+        pointer-events: none;
+    }
+
+    .starci-core-layer-stack-beam {
+        position: absolute;
+        inset-block-start: var(--grammar-layer-stack-beam-top);
+        inset-inline-start: calc(50% - var(--grammar-layer-stack-beam-width) / 2);
+        inline-size: var(--grammar-layer-stack-beam-width);
+        block-size: var(--grammar-layer-stack-beam-height);
+        pointer-events: none;
+    }
+
+    @keyframes starci-core-layer-stack-float {
+        0%,
+        100% {
+            translate: 0 0;
+        }
+
+        50% {
+            translate: 0 calc(var(--grammar-layer-stack-side) * var(--grammar-layer-stack-float));
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .starci-core-layer-stack-layer {
+            inset-block-start: calc(
+                var(--grammar-layer-stack-packed-start) * (1 - var(--grammar-layer-stack-spread)) +
+                var(--grammar-layer-stack-position) * (
+                    var(--grammar-layer-stack-packed-span) * (1 - var(--grammar-layer-stack-spread)) +
+                    var(--grammar-layer-stack-spread-span) * var(--grammar-layer-stack-spread)
+                )
+            );
+            transition:
+                inset-block-start var(--grammar-motion-duration-reveal) var(--grammar-motion-ease-out),
+                transform var(--grammar-motion-duration-reveal) var(--grammar-motion-ease-out),
+                opacity var(--grammar-motion-duration-reveal) var(--grammar-motion-ease-out);
+        }
+
+        .starci-core-layer-stack-layer[data-active="true"] {
+            transform: translateX(var(--grammar-layer-stack-slide)) scale(var(--grammar-layer-stack-grow));
+        }
+
+        .starci-core-layer-stack-picture {
+            animation: starci-core-layer-stack-float var(--grammar-layer-stack-float-loop) var(--grammar-motion-ease-in-out) infinite;
+        }
+    }
+}
+@layer starci-grammar-lock {
+    /* @grammar-owner: LayerStack */
+    .starci-core-layer-stack-halo {
+        border-radius: var(--grammar-radius-round) !important;
+        background: color-mix(in oklab, var(--accent) var(--grammar-layer-stack-halo-mix), transparent) !important;
+        filter: blur(var(--grammar-layer-stack-halo-blur)) !important;
+    }
+    .starci-core-layer-stack-beam {
+        border-radius: var(--grammar-radius-pill) !important;
+        background: linear-gradient(to top, var(--accent), transparent) !important;
+        box-shadow: 0 0 var(--grammar-layer-stack-halo-blur) color-mix(in oklab, var(--accent) var(--grammar-layer-stack-halo-mix), transparent) !important;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .starci-core-layer-stack[data-grammar-layer-stack-active="true"] .starci-core-layer-stack-layer:not([data-active="true"]) {
+            opacity: var(--grammar-opacity-faded) !important;
+        }
+    }
+}
