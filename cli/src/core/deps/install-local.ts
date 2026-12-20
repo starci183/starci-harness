@@ -144,15 +144,15 @@ export interface InstallPlan {
     readonly originals: ReadonlyMap<string, string>
     readonly packages: InstallRecord["packages"]
     readonly units: readonly InstallUnit[]
-    /** The named packages this app neither pins nor has in its root lockfile: an `overrides` entry installs nothing, so they are left out. */
+    /** Packages absent from both dependency lists and the root lockfile. An override alone installs nothing. */
     readonly absent: readonly string[]
 }
 
 /**
  * Plans the pins of an install: every requirement of a named package in the repository's manifests is raised to its local version in the
  * manifest that holds it, and a package nothing requires but the root lockfile holds (hfs, brought in by starci-harness) gets an `overrides`
- * entry in the root manifest. A package neither pinned nor locked is not in the app's tree at all (a canon of another Grammar in the dev line):
- * an override cannot add it, so it is left out and named in `absent`.
+ * entry in the root manifest. An override can change the version of a dependency but cannot add one to the tree.
+ * The plan leaves out packages absent from both dependency lists and the lockfile and reports them in `absent`.
  * Each edited manifest belongs to the install unit that owns it (`installUnitOf`). A package an earlier install already replaced keeps the
  * original specs that install recorded.
  */
@@ -160,7 +160,7 @@ export const planInstall = async (root: string, versions: readonly { readonly na
     const pins = await workingPins(root)
     const rootLock = join(root, "package-lock.json")
     const locked = new Set(existsSync(rootLock) ? lockedPackages(readFileSync(rootLock, "utf8"), "package-lock.json").map((one) => one.name) : [])
-    const absent = versions.filter(({ name }) => !pins.some((pin) => pin.name === name) && !locked.has(name)).map(({ name }) => name)
+    const absent = versions.filter(({ name }) => !pins.some((pin) => pin.name === name && pin.field !== "overrides") && !locked.has(name)).map(({ name }) => name)
     const texts = new Map<string, string>()
     const originals = new Map<string, string>()
     const sites: { file: string; name: string }[] = []
@@ -240,7 +240,7 @@ export const installLocal = async (root: string, requested: readonly Requested[]
     const before = readInstallRecord(root)
     const plan = await planInstall(root, versions, before)
     const lines = versions.filter((one) => !plan.absent.includes(one.name)).map((one) => `${one.name}@${one.version}`)
-    const absentLine = plan.absent.length === 0 ? [] : [`left out ${plan.absent.join(", ")}: this app neither pins it nor has it in package-lock.json, so there is nothing to install`]
+    const absentLine = plan.absent.length === 0 ? [] : [`left out ${plan.absent.join(", ")}: no matching dependency or lockfile entry to install`]
     const lockfiles = plan.units.map((unit) => lockPath(unit.folder)).join(", ")
     if (!execute) {
         return { data: { mode: "plan", registry: registryUrl(port), installed: versions, restored: [], record: undefined }, message: [`would install ${lines.join(", ")} from ${registryUrl(port)} into ${lockfiles} (plan only, add --execute)`, ...absentLine, ...plan.packages.flatMap((one) => one.pins.map((pin) => `  ${pin.file} ${pin.field} ${one.name}: ${pin.spec ?? "(none)"} -> ${one.version}`))].join("\n") }
