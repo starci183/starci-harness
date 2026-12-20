@@ -1264,7 +1264,7 @@ environments:
 unsound declaration tolerates nothing.
 
 - **The check reports, for that environment alone.** `starci app check` (in `--env local` and `--env prod` alike) reports, instead of blocking, the
-  findings of the codes `modules/kernel/failure-codes.yaml` marks `cutoverTolerant` whose environment is the pending one: a finding's environment is
+  findings of the codes `modules/core/failure-codes.yaml` marks `cutoverTolerant` whose environment is the pending one: a finding's environment is
   its `.starcistacks/<env>/<stack>/` folder, or the one `environments.<env>/<stack>.` its message names on the declaration file. `cutoverTolerant: true` codes are
   the not-yet-cut-over shape: a declared sealed member or key not sealed yet (`STACKS_SEALED_MEMBER_MISSING`) and the rendered stack of the old shape
   (`STACKS_BACKING_UNDECLARED_STORE`, `STACK_STORAGE_MISSING`, `STACKS_IMAGE_ENV_DIVERGES`). A `cutoverTolerant: kept` code

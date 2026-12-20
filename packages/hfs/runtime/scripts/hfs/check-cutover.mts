@@ -1,5 +1,5 @@
 // check-cutover.mts - how `starci app check` judges an environment declared `cutover: {state: pending}` (contexts/project/stacks.md PROJECT-STACKS-20).
-// The catalog (modules/kernel/failure-codes.yaml) is the one list of the codes a not-yet-cut-over environment may cause: each such code carries
+// The catalog (modules/core/failure-codes.yaml) is the one list of the codes a not-yet-cut-over environment may cause: each such code carries
 // `cutoverTolerant: true` (any finding of it about that environment) or `cutoverTolerant: kept` (only a finding about a sealed member, or one key of
 // it, that the declaration's `keep` lists). A finding of a tolerated code whose environment is pending is reported (`report: true`, `cutover: <env>`),
 // never part of the verdict; every other finding still blocks, in both `--env local` and `--env prod`. The declaration itself is judged here on every

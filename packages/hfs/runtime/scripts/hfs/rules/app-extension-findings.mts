@@ -4,7 +4,7 @@
 //                                                answers no path; and the findings of every sound hfs rule, under the rule's own code and
 //                                                severity (its project checks run as the `checks` step, cache/project-checks.mts, R402)
 //   R382 HFS_PACKAGE_SLOT_*                      the slots the manifest declares for a root workspace package (scripts/hfs/package-slots.mts)
-// An extension only adds: its codes never reuse a code of modules/kernel/failure-codes.yaml, so no finding of it stands in for, or hides, a harness one.
+// An extension only adds: its codes never reuse a code of modules/core/failure-codes.yaml, so no finding of it stands in for, or hides, a harness one.
 import { rootPackageFoldersOf } from '../coverage-scope.mjs';
 import { PACKAGE_SLOTS_FILE, PACKAGE_SLOTS_INVALID, judgePackageSlots, packageSlotProblems, readPackageSlots } from '../package-slots.mjs';
 import { PROJECT_EXT_MANIFEST, hasProjectExt, loadProjectExt, projectExtFindings, reservedCodes } from '../../lib/project-ext.mjs';
