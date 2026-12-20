@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { gb, heavyFloors, heavySlots, heldWhy, hostLoad, kindWeights, loadHeavyRules, seatHolds, seatHoldWhy, seatRoom, starvation } from "../../harness/heavy.js"
+import { gb, heavyFloors, heavySlots, heldWhy, hostLoad, kindWeights, memorySamples, loadHeavyRules, seatHolds, seatHoldWhy, seatRoom, starvation } from "../../harness/heavy.js"
 import type { HeavyKind, HeavyRules, HeavySlot, HostLoad, SeatHold, Starvation } from "../../harness/heavy.js"
 import { memoryHolders } from "../../harness/host-holders.js"
 import type { Holders } from "../../harness/host-holders.js"
@@ -22,6 +22,7 @@ interface LoadRow extends HeavySlot {
 }
 
 interface LoadData {
+    readonly memory: ReturnType<typeof memorySamples>
     readonly load: HostLoad
     /** The slot units of the host. */
     readonly slots: number
@@ -166,8 +167,8 @@ export const hostLoadVerb = defineVerb({
         const scanner = await scannerLoad(rules)
         const holds = seatHolds().map((hold) => ({ ...hold, why: seatHoldWhy(hold) }))
         const held = heldWorktrees()
-        const weights = kindWeights(rules)
-        const data: LoadData = { load, slots: load.cap, weights, running: rows.filter((row) => row.state === "running"), queue: rows.filter((row) => row.state === "waiting"), seat: seatRoom(rules), seatHolds: holds, starvation: starved, holders, scanner, heldWorktrees: held }
+        const weights = kindWeights(rules, undefined, process.cwd())
+        const data: LoadData = { memory: memorySamples(), load, slots: load.cap, weights, running: rows.filter((row) => row.state === "running"), queue: rows.filter((row) => row.state === "waiting"), seat: seatRoom(rules), seatHolds: holds, starvation: starved, holders, scanner, heldWorktrees: held }
         const heldTable = held.length === 0 ? [] : [`held worktrees (${String(held.length)}), retried by worktree gc:`, formatTable([["WORKTREE", "ATTEMPT", "RETRY", "HELD BY"], ...held.map((one) => [one.path, String(one.attempt), one.nextAt, one.holders])])]
         const runningTable = data.running.length === 0 ? [`running (0): none`] : [`running (${String(data.running.length)}):`, formatTable([["KIND", "UNITS", "LABEL", "PID", "CHILD", "RSS MB", "SINCE"], ...data.running.map((row) => [row.kind, String(row.weight), row.label, String(row.pid), row.childPid === null ? "-" : String(row.childPid), row.rssMb === null ? "-" : String(row.rssMb), row.at])])]
         const queueTable = data.queue.length === 0 ? [`queue (0): none`] : [`queue (${String(data.queue.length)}):`, formatTable([["KIND", "UNITS", "LABEL", "PID", "WAITED", "WHY"], ...data.queue.map((row) => [row.kind, String(row.weight), row.label, String(row.pid), waited(row.waitedSeconds ?? 0), row.why ?? "-"])])]
@@ -183,10 +184,11 @@ export const hostLoadVerb = defineVerb({
         const okText = data.seat.ok ? "allowed" : `held: free RAM ${gb(data.seat.freeMb)} below seat floor ${gb(data.seat.floorMb)}`
         const message = [
             `heavy commands: ${String(load.running)} running, ${load.reason}, ${String(load.free)} free now (one unit per heavy.gbPerSlot ${String(rules.gbPerSlot)} GB of RAM); free RAM ${String(load.freeMb)} MB`,
-            `units a command holds: ${weights.map((one) => `${one.kind} ${String(one.weight)}`).join(", ")} (its planned MB in units, from 1 to 3)`,
+            `estimated units for commands in this folder: ${weights.map((one) => `${one.kind} ${String(one.weight)}`).join(", ")} (its planned MB rounded up to whole units)`,
             `seat launches: ${okText} (floor ${String(data.seat.floorMb)} MB)`,
             ...runningTable,
             ...queueTable,
+            ...(data.memory.length === 0 ? [] : ["Recent memory estimates and Node observations (MiB)", formatTable([["KIND", "FOLDER", "EST", "UNITS", "RESERVED", "PEAK", "DELTA %", "SOURCE", "EXIT"], ...data.memory.map((row) => [row.kind, row.folder, String(row.estimateMb), String(row.units), String(row.reservedMb), String(row.peakMb ?? "-"), String(row.deltaPercent ?? "-"), row.measurement, String(row.exitCode ?? "-")])])]),
             ...holdTable,
             ...heldTable,
             ...holderLines,

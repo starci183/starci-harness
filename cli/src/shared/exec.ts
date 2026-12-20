@@ -35,6 +35,8 @@ export interface RunOptions {
     readonly files?: number
     /** The most workers a test run may take (what the caller can use); the heavy governor's room may give fewer (harness/heavy.ts `testRunSizing`). */
     readonly workers?: number
+    /** Peak RSS in MiB after a governed process returns. */
+    readonly onPeakMb?: (mb: number) => void
     readonly env?: Readonly<Record<string, string>>
     /** The whole environment instead of this process's: a host service must not inherit the agent session that started it. */
     readonly baseEnv?: NodeJS.ProcessEnv

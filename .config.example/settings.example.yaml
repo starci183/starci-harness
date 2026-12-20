@@ -12,8 +12,18 @@ host:
   # Optional local limits. Omit to use the shared defaults.
   resources:
     gbPerSlot: 4
-    eslintHeapMb: 8192
-    tscHeapMb: 8192
+    ramReserveMb: 8192
+    pageBudgetMb: 16384
+    commitReserveMb: 8192
+    bytesPerLine: 52
+    workload:
+      eslint: { baseMb: 4096, perFileMb: 0.75, perKlocMb: 8 }
+      tsc: { baseMb: 3072, perFileMb: 0.5, perKlocMb: 6 }
+      build: { baseMb: 1536, perFileMb: 0.25, perKlocMb: 2 }
+      appBuild: { baseMb: 4096, perFileMb: 0.25, perKlocMb: 5 }
+      install: { baseMb: 1024, perLockMiB: 128 }
+      uat: { baseMb: 4096 }
+    testRun: { parentMb: 2048, workerMb: 1536 }
     maxTestWorkers: 4
     maxProjectWorkers: 10
     maxHeavyCommands: 3

@@ -105,9 +105,12 @@ Each installation keeps non-secret settings in one `.config/settings.yaml` (CONT
 A process may pass a resolved budget to a child. Shared defaults live in `ops/`, measurements in `.runtime/`. The schema and tracked
 template change together. CI can run with no private file.
 
-Optional `host.resources` keys are positive integers. `gbPerSlot` sets the size of a slot and `eslintHeapMb` and `tscHeapMb` set the
-respective process heap caps over `ops/liveness.yaml`. `maxHeavyCommands` also limits the number of running heavy commands at admission.
+Optional `host.resources` reserves `ramReserveMb` (physical RAM) and `commitReserveMb` (Windows commit, including the pagefile) are nonnegative MiB. Other keys are positive integers. `gbPerSlot` sets the size of a slot and `workload` overrides the cost table by kind.
+`bytesPerLine` converts source bytes to estimated lines. `testRun` sets parent and worker sizes. `maxHeavyCommands` also limits the number of running heavy commands at admission.
 `maxTestWorkers` and `maxProjectWorkers` can tighten the test and project limits from `ops/liveness.yaml` and `ops/routing.yaml`.
+`pageBudgetMb` is the shared allowance for additional slot units on Windows. The governor debits the excess over free physical units
+when it starts a process and returns those credits when its row is released. A missing commit reading disables the allowance.
+Windows chooses which pages to evict. This budget cannot partition its pagefile.
 Project workers are StarCi seats. The Codex client manages its own threads.
 
 The private `.config/` folder belongs to one harness installation:

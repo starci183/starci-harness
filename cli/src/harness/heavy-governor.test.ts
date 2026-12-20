@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url"
 import { machinePath } from "./ledger.js"
 import { readHostSettings } from "./host-settings.js"
 import { commitFloorHeld } from "./host-floors.js"
-import { HEAVY_PARENTS_ENV, HOST_HELD, MAX_WEIGHT, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, legacyHeavyRows, loadHeavyRules, oomNote, plannedMb, slotCap, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
+import { HEAVY_PARENTS_ENV, HOST_HELD, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, legacyHeavyRows, loadHeavyRules, oomNote, slotCap, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
 import { withMachine } from "./machine.js"
 
 const state = mkdtempSync(join(tmpdir(), "starci-governor-"))
@@ -26,7 +26,7 @@ const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "
 const rules: HeavyRules = { ...loadHeavyRules(opsDir), pollSeconds: 0.05, testWorkers: "50%" }
 const GB = 1024
 /** A host of 16 GB: four units at 4 GB a unit. */
-const host: Governed = { rules: { ...rules, gbPerSlot: 4 }, freeMb: () => 20 * GB, totalMb: 16 * GB }
+const host: Governed = { rules: { ...rules, gbPerSlot: 4, ramReserveMb: 0, pageBudgetMb: 0 }, freeMb: () => 20 * GB, totalMb: 16 * GB }
 /** A host of 8 GB: two units. */
 const small: Governed = { ...host, totalMb: 8 * GB }
 
@@ -82,20 +82,71 @@ void test("the units are one per gbPerSlot GB of RAM, at least one", () => {
     assert.equal(slotCap(rules, 2 * GB), 1)
 })
 
-void test("a command's weight is its kind's planned MB in units, rounded up, from 1 to 3, read from the caps alone", () => {
+void test("a command's weight is its kind's planned MB in units, rounded up without clipping, read from the caps alone", () => {
     assert.deepEqual(
         Object.fromEntries(kindWeights(rules, 28).map((one) => [one.kind, one.weight])),
-        { tsc: 2, eslint: 2, test: 3, build: 1, appBuild: 3, install: 1, uat: 1 },
-        "npm ci, codegen and package builds 1; tsc and an ESLint chunk 2; an app build and a full test run 3",
+        { tsc: 2, eslint: 2, test: 6, build: 1, appBuild: 3, install: 1, uat: 1 },
+        "npm ci, codegen and package builds 1; tsc and an ESLint chunk 2; an app build 3, a full test run 6",
     )
     assert.equal(heavyWeight(rules, "test", 28, 1), 1, "a test run sized to one worker (the jest discovery) plans the parent and one worker")
     assert.equal(heavyWeight(rules, "test", 2), 1, "a two-core runner plans one worker")
     assert.equal(heavyWeight(rules, "codegen-of-another-copy", 28), 1, "a kind this CLI does not know weighs 1")
     assert.equal(heavyWeight({ ...rules, caps: { ...rules.caps, tsc: { capMb: 4096 } } }, "tsc"), 1, "a measured cap that drops moves the weight with it")
-    assert.equal(heavyWeight({ ...rules, caps: { ...rules.caps, tsc: { capMb: 40_000 } } }, "tsc"), MAX_WEIGHT, "never above 3")
+    assert.equal(heavyWeight({ ...rules, caps: { ...rules.caps, tsc: { capMb: 40_000 } } }, "tsc"), 10, "a large program reserves all ten units")
 })
 
-void test("admission is used + weight <= the units; a floor holds even a lone command; a weight above the units counts as all of them", () => {
+void test("the same four-unit source job waits at three free units and starts at four", () => {
+    const sample = { files: 7800, bytes: 23_400_000, lockBytes: 0 }
+    const weight = Math.ceil(estimateMb(rules, "eslint", sample) / (rules.gbPerSlot * GB))
+    assert.equal(weight, 4)
+    assert.equal(admission(rules, { used: 13, weight, totalMb: 64 * GB }).admits, false)
+    assert.equal(admission(rules, { used: 12, weight, totalMb: 64 * GB }).admits, true)
+    assert.equal(admission(rules, { used: 13, weight: 3, totalMb: 64 * GB }).admits, true)
+    assert.equal(estimateMb(rules, "appBuild", sample), 12288)
+    assert.equal(estimateMb(rules, "install", { ...sample, lockBytes: 20 * 1_048_576 }), 3584)
+})
+
+void test("a four-unit task keeps its full demand until the fourth unit is returned", async () => {
+    const on = { ...host, rules: { ...host.rules, workload: { eslint: { baseMb: 16 * GB } } } }
+    const order: string[] = []
+    const holder = gate()
+    await stderrOf(async () => {
+        const first = run(on, "install", "one", order, holder.wait)
+        await pause(150)
+        const next = run(on, "eslint", "four", order)
+        await pause(150)
+        try {
+            assert.deepEqual(order, ["one"])
+            assert.equal(heavySlots().find((row) => row.label === "four")?.weight, 4)
+        } finally {
+            holder.open()
+            await Promise.all([first, next])
+        }
+    })
+    assert.deepEqual(order, ["one", "four"])
+})
+
+void test("page credits are bounded across admissions and disappear without commit telemetry", () => {
+    const machine = { ...rules, ramReserveMb: 8 * GB, commitFloorMb: 8 * GB, pageBudgetMb: 16 * GB }
+    const budget = (commit: number | null, used = 0, borrowed = 0, recent = 0) => memoryBudget(machine, 31 * GB, commit, used, borrowed, recent, 64 * GB)
+    assert.deepEqual(budget(60 * GB), { cap: 20, free: 9, physical: 5 })
+    assert.deepEqual(budget(null), { cap: 16, free: 5, physical: 5 })
+    assert.equal(budget(60 * GB, 4, 4).free, 5)
+    assert.equal(budget(60 * GB, 19, 3).free, 1)
+    assert.equal(budget(7 * GB).free, 0)
+    assert.equal(budget(60 * GB, 2, 0, 8 * GB).free, 7)
+    assert.equal(admission(machine, { used: 0, weight: 1, budget: budget(7 * GB) }).admits, false)
+})
+
+void test("parallel room respects the free physical budget, command count and tool-specific caps", () => {
+    const sample = { ...rules, ramReserveMb: 8192, caps: { ...rules.caps, tsc: { capMb: 4096 } } }
+    assert.equal(parallelRoomMb(sample, 31 * GB, 0, 0, 64 * GB), 5 * 4096)
+    assert.equal(Math.floor(parallelRoomMb(sample, 31 * GB, 0, 0, 64 * GB) / sample.caps.eslint.capMb), 2)
+    assert.equal(parallelRoomMb({ ...sample, maxHeavyCommands: 3 }, 31 * GB, 3, 3, 64 * GB), 0)
+    assert.equal(commitNeedOf(sample, "test", 6), 24 * GB)
+})
+
+void test("admission is used + weight <= the units; a floor holds even a lone command; an oversized request is never clipped", () => {
     assert.equal(admission(rules, { used: 13, weight: 3, totalMb: 64 * GB }).admits, true)
     const full = admission(rules, { used: 14, running: 6, weight: 3, what: "next build", totalMb: 64 * GB })
     assert.equal(full.admits, false)
@@ -104,8 +155,8 @@ void test("admission is used + weight <= the units; a floor holds even a lone co
     assert.equal(full.free, 2)
     assert.equal(admission(rules, { used: 7, totalMb: 64 * GB }).reason, "7 of 16 slot units in use")
     const alone = admission(rules, { used: 0, weight: 3, totalMb: 8 * GB })
-    assert.equal(alone.admits, true, "a weight-3 command on a two-unit host runs alone")
-    assert.equal(alone.need, 2)
+    assert.equal(alone.admits, false, "a three-unit job cannot enter with two")
+    assert.equal(alone.need, 3)
     const floored = admission(rules, { used: 0, floors: ["free disk 4 GB on the drive of D: is under heavy.diskFloorMb 15 GB"], totalMb: 64 * GB })
     assert.equal(floored.admits, false, "a floor holds a lone command too")
     assert.equal(floored.free, 0)
@@ -126,7 +177,7 @@ void test("a test run takes its fixed workers, with the heap caps and the idle l
     const seen: Held[] = []
     await run(host, "test", "jest-wide", [], undefined, (held) => seen.push(held))
     const held = must(seen[0])
-    const expected = testRunSizing(rules).workers
+    const expected = testRunSizing(rules, undefined, Math.floor((16 * GB - rules.testRun.parentMb) / rules.testRun.workerMb)).workers
     assert.equal(held.test?.workers, expected)
     assert.deepEqual(testWorkerArgs(["node", "jest", "--coverage"], held), ["node", "jest", "--coverage", `--maxWorkers=${String(expected)}`, `--workerIdleMemoryLimit=${String(rules.testRun.workerMb)}MB`])
     assert.match(held.options.env?.NODE_OPTIONS ?? "", new RegExp(`--max-old-space-size=${String(rules.testRun.parentMb)} --require=.*starci-jest-worker-heap`, "u"), "the parent's heap is its cap")
@@ -317,7 +368,7 @@ void test("the commit floor holds a start while the free commit, less what just-
     assert.deepEqual(order, [])
     assert.match(text, /npm-ci-tight waits .*under heavy\.commitFloorMb 8 GB/u)
     // With room, one install starts; a second admitted right after counts the first's planned 3 GB against the reading.
-    const roomy: Governed = { ...host, rules: { ...host.rules, commitFloorMb: 8192, commitRampSeconds: 60 }, commitMb: () => 11 * GB }
+    const roomy: Governed = { ...host, rules: { ...host.rules, commitFloorMb: 8192, commitRampSeconds: 60 }, commitMb: () => 12 * GB }
     const ran: string[] = []
     const holder = gate()
     const first = run(roomy, "install", "first-install", ran, holder.wait)
@@ -325,20 +376,20 @@ void test("the commit floor holds a start while the free commit, less what just-
     const second = stderrOf(async () => {
         await assert.rejects(withHeavyBound(300, undefined, () => run(roomy, "install", "second-install", ran)), (error: { code?: string }) => error.code === HOST_HELD)
     })
-    assert.match(await second, /3 GB promised to commands just admitted/u)
+    assert.match(await second, /4 GB promised to commands just admitted/u)
     holder.open()
     await first
     assert.deepEqual(ran, ["first-install"])
     assert.equal(heavySlots().length, 0)
 })
 
-void test("a head planning more than the free commit runs alone instead of waiting forever, and counts only its held units once others run", async () => {
+void test("a test head charges every planned unit before starting", async () => {
     // The live stall: a test run planning 23 GB (every worker's heap cap) on a host with 24 GB free commit waited for an hour at the head of the queue.
     const big: Governed = { ...host, rules: { ...host.rules, commitFloorMb: 8192 }, commitMb: () => 24 * GB }
     const ran: string[] = []
     await run(big, "test", "big-test-alone", ran)
     assert.deepEqual(ran, ["big-test-alone"], "nothing runs, the free commit is over the floor: the head starts")
-    assert.equal(commitNeedOf(big.rules, "test", 3), Math.min(plannedMb(big.rules, "test"), 3 * big.rules.gbPerSlot * 1024), "the commit need is capped at the units held")
+    assert.equal(commitNeedOf(big.rules, "test", 3), 3 * big.rules.gbPerSlot * 1024, "the commit need covers all the units held")
     assert.equal(heavySlots().length, 0)
 })
 

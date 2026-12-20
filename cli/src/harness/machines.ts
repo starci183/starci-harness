@@ -43,11 +43,23 @@ const machineSchema = z.strictObject({
  * The settings of this host as a machine (contexts/harness/host.md "Host settings"): the one place every CLI copy on the machine (the harness checkout,
  * its lane worktrees, a CLI installed in an app's node_modules) reads them from, fresh at each use (harness/host-settings.ts).
  */
+/** The dimensions of a task reservation, shared by ops defaults and the private settings reader. */
+export const workloadSchema = z.partialRecord(z.enum(["eslint", "tsc", "build", "appBuild", "install", "uat"]), z.strictObject({
+    baseMb: z.number().positive(),
+    perFileMb: z.number().nonnegative().optional(),
+    perKlocMb: z.number().nonnegative().optional(),
+    perLockMiB: z.number().nonnegative().optional(),
+}))
+
 const hostSettingsSchema = z.strictObject({
     resources: z.strictObject({
         gbPerSlot: z.number().int().positive().optional(),
-        eslintHeapMb: z.number().int().positive().optional(),
-        tscHeapMb: z.number().int().positive().optional(),
+        ramReserveMb: z.number().int().nonnegative().optional(),
+        pageBudgetMb: z.number().int().nonnegative().optional(),
+        commitReserveMb: z.number().int().nonnegative().optional(),
+        bytesPerLine: z.number().positive().optional(),
+        workload: workloadSchema.optional(),
+        testRun: z.strictObject({ parentMb: z.number().int().positive(), workerMb: z.number().int().positive() }).optional(),
         maxTestWorkers: z.number().int().positive().optional(),
         maxProjectWorkers: z.number().int().positive().optional(),
         maxHeavyCommands: z.number().int().positive().optional(),

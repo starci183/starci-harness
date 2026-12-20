@@ -35,11 +35,11 @@ reviveMax: 3
 # Heavy commands (both runners, every verb): tsc, eslint, a test or suite command, a workspace or package build (build), an app's own build
 # @starci/hfs asks for (appBuild: the api and web builds of `app stack`, a compose build, the CI-parity build, the Sonar scan), npm ci or install,
 # a uat container. The owner's rule, the whole of admission: the host has one slot unit per gbPerSlot GB of its physical RAM, at least one (64 GB
-# at 4 GB a unit: 16), and each heavy command holds its WEIGHT in units for as long as it runs: ceil(planned MB / (gbPerSlot x 1024)), from 1 to
-# 3, where the planned MB is its kind's caps.capMb below and a test run's parent plus its workers (testRun). It starts when it heads the queue
+# at 4 GB a unit: 16), and each heavy command holds its WEIGHT in units for as long as it runs: ceil(planned MB / (gbPerSlot x 1024)), at least 1,
+# where workload estimates have a floor of caps.capMb, and tests reserve the parent plus all workers (testRun). It starts when it heads the queue
 # and used + weight <= the units; a light command behind a heavy one waits with it, so the heavy one is never starved. A gate or `app check`
 # that runs several in turn takes each one's units as it starts and lets them go when that step ends; a running web or api server (the dev
-# stack, a look) takes none. No free-RAM room, reserve or CPU rule decides a start. The one floor: while the drive a command works on has under diskFloorMb free, nothing
+# stack, a look) takes none. Physical RAM and Windows commit constrain concurrent starts. The disk floor: while the drive a command works on has under diskFloorMb free, nothing
 # starts (npm installs onto a full drive died with ENOSPC and "disk I/O error"), and the queue line names it.
 # The slots are rows of one queue per host (`heavy_slots` in the governor's store, cli/src/harness/heavy.ts, ledger.ts governorStorePath), shared by
 # every checkout and installed CLI, its admissions serialised by the store's lock. A command past the cap waits first come, first served, holding
@@ -62,6 +62,18 @@ reviveMax: 3
 # one core): at scannerCpuPercent or more it prints the owner's exclusion command and never runs it (security settings are the owner's).
 heavy:
   gbPerSlot: 4
+  # Initial cost model. Indexed bytes estimate source lines. Recalibrate with measured process-tree peaks.
+  bytesPerLine: 52
+  workload:
+    eslint: { baseMb: 4096, perFileMb: 0.75, perKlocMb: 8 }
+    tsc: { baseMb: 3072, perFileMb: 0.5, perKlocMb: 6 }
+    build: { baseMb: 1536, perFileMb: 0.25, perKlocMb: 2 }
+    appBuild: { baseMb: 4096, perFileMb: 0.25, perKlocMb: 5 }
+    install: { baseMb: 1024, perLockMiB: 128 }
+    uat: { baseMb: 4096 }
+  ramReserveMb: 8192
+  # Extra units backed by measured Windows commit only.
+  pageBudgetMb: 16384
   diskFloorMb: 15360
   # `lane gate` warns when the lanes drive has under diskWarnMb free (50 GB, over the floor, so the warning comes while gates still run) and lists the landed
   # worktrees that can be removed; it deletes nothing. A host sets its own as host.diskWarnMb of settings.yaml.
@@ -69,7 +81,7 @@ heavy:
   # The commit floor (Windows: the memory the host can still promise, FreeVirtualMemory): a heavy command waits while the free commit, less the planned MB
   # (its cap) of the commands admitted in the last commitRampSeconds, whose pages the reading does not show yet, and its own, is under commitFloorMb. Six
   # npm installs admitted at once while the host had about 6 GB of free commit left other processes unable to start (STATUS_COMMITMENT_LIMIT, 0xC000012D).
-  commitFloorMb: 0
+  commitFloorMb: 8192
   commitRampSeconds: 60
   pollSeconds: 2
   # The heap cap of one process of each kind is its measured peak (uat: its `--memory`), and sets its weight: a typecheck of a large app's back

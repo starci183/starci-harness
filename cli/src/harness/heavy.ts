@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto"
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { availableParallelism, constants, freemem, tmpdir, totalmem } from "node:os"
 import { basename, join, resolve } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
@@ -10,6 +10,9 @@ import { EXIT_HOST_HELD, Refusal } from "../shared/errors.js"
 import { killPidTree, pidAlive } from "../shared/exec.js"
 import type { RunOptions } from "../shared/exec.js"
 import { COMMIT_FLOOR_MB, COMMIT_RAMP_SECONDS, commitFloorHeld, floorsHeld, freeCommitMb, readFloors } from "./host-floors.js"
+import { captureGitSync } from "../shared/git.js"
+import { workloadSchema } from "./machines.js"
+import { peakProbe } from "./peak-rss.js"
 import { readHostSettings } from "./host-settings.js"
 import type { HostSettings } from "./host-settings.js"
 import { legacyGovernorPath, now } from "./ledger.js"
@@ -31,7 +34,7 @@ const HEAVY_KINDS = ["tsc", "eslint", "test", "build", "appBuild", "install", "u
 
 /** The memory free for heavy commands, in MB: the free RAM, and on Windows never more than the free commit (`freeCommitMb`). */
 export const hostFreeMb = (): number => {
-    const ram = Math.floor(freemem() / 1_048_576)
+    const ram = Math.floor(Math.min(freemem(), process.availableMemory()) / 1_048_576)
     const commit = freeCommitMb()
     return commit === null ? ram : Math.min(ram, commit)
 }
@@ -42,6 +45,10 @@ type FixedKind = (typeof FIXED_KINDS)[number]
 
 const heavySchema = z.strictObject({
     gbPerSlot: z.number().int().positive(),
+    bytesPerLine: z.number().positive().optional(),
+    workload: workloadSchema.optional(),
+    ramReserveMb: z.number().int().nonnegative().optional(),
+    pageBudgetMb: z.number().int().nonnegative().optional(),
     diskFloorMb: z.number().int().nonnegative(),
     /** The free space under which `lane gate` warns and lists the landed worktrees that can be removed (harness/disk-warning.ts); default 50 GB, never under the floor. */
     diskWarnMb: z.number().int().nonnegative().optional(),
@@ -96,15 +103,16 @@ export const readHeavyRules = (dir: string = locateOps()): HeavyRules => {
     const rules = parsed.data.heavy
     const resources = readHostSettings().resources
     if (resources === undefined) return rules
-    const { gbPerSlot, eslintHeapMb, tscHeapMb, maxTestWorkers, maxHeavyCommands } = resources
+    const { gbPerSlot, maxTestWorkers, maxHeavyCommands } = resources
     return {
         ...rules,
         gbPerSlot: gbPerSlot ?? rules.gbPerSlot,
-        caps: {
-            ...rules.caps,
-            eslint: { capMb: eslintHeapMb ?? rules.caps.eslint.capMb },
-            tsc: { capMb: tscHeapMb ?? rules.caps.tsc.capMb },
-        },
+        ramReserveMb: resources.ramReserveMb ?? rules.ramReserveMb,
+        pageBudgetMb: resources.pageBudgetMb ?? rules.pageBudgetMb,
+        commitFloorMb: resources.commitReserveMb ?? rules.commitFloorMb,
+        bytesPerLine: resources.bytesPerLine ?? rules.bytesPerLine,
+        workload: { ...rules.workload, ...resources.workload },
+        testRun: resources.testRun ?? rules.testRun,
         ...(maxTestWorkers === undefined ? {} : { testWorkers: String(Math.min(maxTestWorkers, testWorkerCap(rules))) }),
         ...(maxHeavyCommands === undefined ? {} : { maxHeavyCommands }),
     }
@@ -184,9 +192,6 @@ export interface HostLoad {
  */
 export const slotCap = (rules: Pick<HeavyRules, "gbPerSlot">, totalMb: number = Math.floor(totalmem() / 1_048_576)): number => Math.max(1, Math.floor(Math.round(totalMb / 1024) / rules.gbPerSlot))
 
-/** The most units one heavy command holds, the owner's rule: light 1, medium 2, the heaviest 3. */
-export const MAX_WEIGHT = 3
-
 /**
  * The memory a command of `kind` plans to take, in MB: its kind's heap cap (`heavy.caps`), and for a test run the parent and every worker it is sized to
  * (`testRunSizing`: `heavy.testRun` and `heavy.testWorkers` of the cores, at most `workers` when its caller names them).
@@ -195,25 +200,26 @@ export const plannedMb = (rules: HeavyRules, kind: HeavyKind, cores: number = av
     kind === "test" ? testRunSizing(rules, cores, workers).holdMb : rules.caps[kind].capMb
 
 /**
- * The units a heavy command holds while it runs: its planned memory (`plannedMb`) in slot units, rounded up, from 1 to MAX_WEIGHT. Nothing else sets it: the
+ * The units a heavy command holds while it runs: its planned memory (`plannedMb`) in slot units, rounded up to at least one unit. Nothing else sets it: the
  * caps of ops/liveness.yaml are the one table, so a measured cap that changes moves the weight with it. A kind this CLI does not know (a row another CLI
  * copy wrote) weighs 1.
  */
 export const heavyWeight = (rules: HeavyRules, kind: string, cores: number = availableParallelism(), workers?: number): number => {
     if (!(HEAVY_KINDS as readonly string[]).includes(kind)) return 1
     const unitMb = rules.gbPerSlot * 1024
-    return Math.min(MAX_WEIGHT, Math.max(1, Math.ceil(plannedMb(rules, kind as HeavyKind, cores, workers) / unitMb)))
+    return Math.max(1, Math.ceil(plannedMb(rules, kind as HeavyKind, cores, workers) / unitMb))
 }
 
 /** Every kind with its weight on this host, lightest first: what `host load` prints. */
-export const kindWeights = (rules: HeavyRules, cores: number = availableParallelism()): { readonly kind: HeavyKind; readonly weight: number }[] =>
-    HEAVY_KINDS.map((kind) => ({ kind, weight: heavyWeight(rules, kind, cores) })).sort((left, right) => left.weight - right.weight)
+export const kindWeights = (rules: HeavyRules, cores: number = availableParallelism(), cwd?: string): { readonly kind: HeavyKind; readonly weight: number }[] =>
+    HEAVY_KINDS.map((kind) => ({ kind, weight: cwd === undefined ? heavyWeight(rules, kind, cores) : requestUnits(rules, kind, cwd, cores, machineWorkers(rules, Math.floor(totalmem() / 1_048_576))) })).sort((left, right) => left.weight - right.weight)
 
 /** What one admission is judged on: the units in use, the commands running, the weight and name of the command, the floors held, the free RAM shown. */
 export interface Judged {
     readonly used: number
     readonly running?: number
     readonly weight?: number
+    readonly budget?: MemoryBudget
     readonly what?: string
     readonly floors?: readonly string[]
     readonly freeMb?: number
@@ -222,18 +228,17 @@ export interface Judged {
 
 /**
  * Admission is a sum: a heavy command of weight W starts when `used + W <= cap` (`slotCap`) and no host floor holds (`floors`: the free disk and the free
- * commit, harness/host-floors.ts). A weight above the cap counts as the cap, so the heaviest command still runs alone on a small host. Nothing else decides
- * it: no free-RAM room, no reserve, no CPU rule. Each heavy command holds its units only while it runs, so a gate that runs several in turn takes each one's
+ * commit, harness/host-floors.ts). A request must fit in full. The caller supplies physical memory, commit and disk holds. Each heavy command holds its units only while it runs, so a gate that runs several in turn takes each one's
  * as it starts. A running web or api server takes none. Pure.
  */
 export const admission = (rules: Pick<HeavyRules, "gbPerSlot" | "maxHeavyCommands">, judged: Judged): HostLoad & { readonly admits: boolean } => {
     const { used, floors = [], freeMb = 0 } = judged
-    const cap = slotCap(rules, judged.totalMb)
-    const need = Math.min(judged.weight ?? 1, cap)
-    const full = used + need > cap
+    const cap = judged.budget?.cap ?? slotCap(rules, judged.totalMb)
+    const need = judged.weight ?? 1
+    const full = used + need > cap || (judged.budget !== undefined && need > judged.budget.free)
     const limited = rules.maxHeavyCommands !== undefined && judged.running !== undefined && judged.running >= rules.maxHeavyCommands
     const floored = floors.length > 0 || limited
-    const inUse = `${String(used)} of ${String(cap)} slot units in use`
+    const inUse = `${String(used)} of ${String(cap)} slot units in use` + (judged.budget === undefined || judged.budget.free >= cap - used ? "" : `, ${String(judged.budget.free)} available after memory reserves`)
     const reasons = [...floors, ...(limited ? [`heavy command limit ${String(rules.maxHeavyCommands)} reached`] : []), ...(full ? [`${inUse}; ${judged.what ?? "the next command"} needs ${String(need)}`] : [])]
     return {
         freeMb,
@@ -241,7 +246,7 @@ export const admission = (rules: Pick<HeavyRules, "gbPerSlot" | "maxHeavyCommand
         used,
         running: judged.running ?? used,
         floors,
-        free: floored ? 0 : Math.max(0, cap - used),
+        free: floored ? 0 : Math.min(judged.budget?.free ?? cap, Math.max(0, cap - used)),
         need,
         admits: !floored && !full,
         pressure: floored || full,
@@ -266,6 +271,7 @@ const ensureTables = (db: DatabaseSync): void => {
     db.exec(TABLES)
     const columns = db.prepare("PRAGMA table_info(heavy_slots)").all().map((column) => column.name)
     if (!columns.includes("task")) db.exec("ALTER TABLE heavy_slots ADD COLUMN task TEXT")
+    if (!columns.includes("page_units")) db.exec("ALTER TABLE heavy_slots ADD COLUMN page_units INTEGER NOT NULL DEFAULT 0")
     if (!columns.includes("weight")) db.exec("ALTER TABLE heavy_slots ADD COLUMN weight INTEGER")
     // The OS start of the holder and of its child, so a kill (`killHeavySlot`) can prove a pid is still the process that took the row.
     if (!columns.includes("pid_start")) db.exec("ALTER TABLE heavy_slots ADD COLUMN pid_start TEXT")
@@ -317,10 +323,11 @@ const rowWeight = (rules: HeavyRules, row: { readonly kind?: unknown; readonly w
     typeof row.weight === "number" || typeof row.weight === "bigint" ? Number(row.weight) : heavyWeight(rules, String(row.kind))
 
 /** The running commands (live rows) but the `except` ones (the caller's ancestors, which wait on it): how many, and the units they hold. */
-const inUse = (db: DatabaseSync, rules: HeavyRules, except: ReadonlySet<string> = new Set()): { readonly running: number; readonly used: number } => {
-    const rows = db.prepare("SELECT id, kind, weight FROM heavy_slots WHERE state = 'running'").all().filter((row) => !except.has(String(row.id)))
+const inUse = (db: DatabaseSync, rules: HeavyRules, except: ReadonlySet<string> = new Set()): { readonly running: number; readonly used: number; readonly page: number; readonly recent: number } => {
+    const rows = db.prepare("SELECT id, kind, weight, page_units, at FROM heavy_slots WHERE state = 'running'").all().filter((row) => !except.has(String(row.id)))
     const foreign = legacyHeavyRows(rules).filter((row) => !except.has(row.id))
-    return { running: rows.length + foreign.length, used: rows.reduce((sum, row) => sum + rowWeight(rules, row), 0) + foreign.reduce((sum, slot) => sum + slot.weight, 0) }
+    const recent = recentMb(rules, [...rows, ...foreign])
+    return { page: rows.reduce((sum, row) => sum + Number(row.page_units), 0), recent, running: rows.length + foreign.length, used: rows.reduce((sum, row) => sum + rowWeight(rules, row), 0) + foreign.reduce((sum, slot) => sum + slot.weight, 0) }
 }
 
 /**
@@ -329,10 +336,10 @@ const inUse = (db: DatabaseSync, rules: HeavyRules, except: ReadonlySet<string> 
  */
 export const hostLoad = (rules: HeavyRules = loadHeavyRules()): HostLoad => {
     const head = heavySlots(rules).find((slot) => slot.state === "waiting")
-    const { running, used } = withGovernor((db) => inUse(db, rules))
-    const commit =
-        commitFloorHeld(freeCommitMb(), rules.commitFloorMb ?? COMMIT_FLOOR_MB, head === undefined || running === 0 ? 0 : commitNeedOf(rules, head.kind, head.weight))
-    return admission(rules, { used, running, ...(head === undefined ? {} : { weight: head.weight, what: head.label }), floors: [...heavyFloors(rules, process.cwd()), ...commit], freeMb: hostFreeMb() })
+    const { running, used, page, recent } = withGovernor((db) => inUse(db, rules))
+    const freeMb = hostFreeMb()
+    const budget = memoryBudget(rules, freeMb, freeCommitMb(), used, page, recent)
+    return admission(rules, { used, running, budget, ...(head === undefined ? {} : { weight: head.weight, what: head.label }), floors: heavyFloors(rules, process.cwd()), freeMb })
 }
 
 /** The waiting rows in the order the governor serves them: first come, first served (the order they joined the queue). */
@@ -397,7 +404,7 @@ const tryAcquire = (
         for (const row of db.prepare("SELECT id, pid, child_pid, label FROM heavy_slots").all()) if (!pidAlive(Number(row.pid))) dropDead(db, row, `${slot.label} (pid ${String(process.pid)})`)
         db.prepare("INSERT INTO heavy_slots (id, pid, pid_start, kind, label, cwd, task, weight, state, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'waiting', ?) ON CONFLICT (id) DO NOTHING").run(slot.id, slot.pid, slot.pidStart, slot.kind, slot.label, slot.cwd, slot.task, slot.weight, now())
         const rows = db.prepare("SELECT id, kind, state FROM heavy_slots ORDER BY rowid").all().map((row) => ({ id: String(row.id), kind: String(row.kind), state: String(row.state) }))
-        const own = db.prepare("SELECT id, label, pid, at, kind, weight FROM heavy_slots WHERE state = 'running'").all().filter((row) => !parents.has(String(row.id)))
+        const own = db.prepare("SELECT id, label, pid, at, kind, weight, page_units FROM heavy_slots WHERE state = 'running'").all().filter((row) => !parents.has(String(row.id)))
         // The live rows of an older CLI copy's own store count too (`legacyHeavyRows`): the host's cap is one, whoever runs.
         const foreign = legacyHeavyRows(rules)
             .filter((row) => !parents.has(row.id))
@@ -405,21 +412,18 @@ const tryAcquire = (
         const running: Record<string, unknown>[] = [...own, ...foreign]
         const used = running.reduce((sum, row) => sum + rowWeight(rules, row), 0)
         // The commit floor: the planned memory of the commands admitted in the last commitRampSeconds is not in the reading yet, so it is taken off.
-        const rampFrom = Date.now() - (rules.commitRampSeconds ?? COMMIT_RAMP_SECONDS) * 1000
-        const rampingMb = running.filter((row) => Date.parse(String(row.at)) >= rampFrom).reduce((sum, row) => sum + commitNeedOf(rules, String(row.kind), rowWeight(rules, row)), 0)
-        // With no heavy command running, no admission of the governor's can free the commit the head plans: the head then waits only while the free
-        // commit itself is under the floor, never for its own plan, so a command planning more than the host's free commit runs alone instead of
-        // waiting forever (as a weight above the cap does; h-commit-floor-head).
-        const need = running.length === 0 ? 0 : commitNeedOf(rules, slot.kind, slot.weight)
-        const commit = commitFloorHeld(commitMb, rules.commitFloorMb ?? COMMIT_FLOOR_MB, need, rampingMb)
-        const load = admission(rules, { used, running: running.length, weight: slot.weight, what: slot.label, floors: [...floors, ...commit], freeMb, ...(totalMb === undefined ? {} : { totalMb }) })
+        const recent = recentMb(rules, running)
+        const page = own.reduce((sum, row) => sum + Number(row.page_units), 0)
+        const budget = memoryBudget(rules, freeMb, commitMb, used, page, recent, totalMb)
+        const commit = commitFloorHeld(commitMb, rules.commitFloorMb ?? COMMIT_FLOOR_MB, commitNeedOf(rules, slot.kind, slot.weight), recent)
+        const load = admission(rules, { used, running: running.length, budget, weight: slot.weight, what: slot.label, floors: [...floors, ...commit], freeMb, ...(totalMb === undefined ? {} : { totalMb }) })
         const order = servingOrder(rows)
         if (order[0]?.id !== slot.id || !load.admits) {
             const place = order.findIndex((row) => row.id === slot.id)
             const queued = place <= 0 ? "first in the queue" : `${String(place)} ahead of it in the queue`
             return { load: { ...load, reason: `${load.reason}; ${queued}` }, holders: running.map((row) => `${String(row.label)} (${String(rowWeight(rules, row))} units, pid ${String(row.pid)}, since ${String(row.at)})`), place: Math.max(0, place) }
         }
-        db.prepare("UPDATE heavy_slots SET state = 'running', at = ? WHERE id = ?").run(now(), slot.id)
+        db.prepare("UPDATE heavy_slots SET state = 'running', at = ?, page_units = ? WHERE id = ?").run(now(), Math.max(0, load.need - budget.physical), slot.id)
         return { load, holders: null, place: 0 }
     })
 
@@ -430,18 +434,9 @@ const dropDead = (db: DatabaseSync, row: Record<string, unknown>, by: string): v
     logEvent(db, { action: "reclaimed", slot: `heavy ${String(row.id)}`, holder: String(row.label), pid: Number(row.pid), childPid: child, command: String(row.label), by, evidence: `dead: pid ${String(row.pid)} is not alive` })
 }
 
-/**
- * The commit a command is judged to need against heavy.commitFloorMb: its planned MB capped at the slot units it holds (weight x gbPerSlot). A test
- * run plans every worker's heap cap (23 GB on this host), which is a ceiling its pages never all commit; counting it whole kept the head of the queue
- * waiting forever on a host with 24 GB free commit (h-commit-floor-head).
- */
-export const commitNeedOf = (rules: HeavyRules, kind: string, weight?: unknown): number => {
-    const units = Math.min(MAX_WEIGHT, Math.max(1, Number.isFinite(Number(weight)) && Number(weight) > 0 ? Number(weight) : 1))
-    return Math.min(plannedOf(rules, kind), units * rules.gbPerSlot * 1024)
-}
-
-/** The planned MB of a row's kind (`plannedMb`); a kind this copy does not know plans one slot unit. */
-const plannedOf = (rules: HeavyRules, kind: string): number => ((HEAVY_KINDS as readonly string[]).includes(kind) ? plannedMb(rules, kind as HeavyKind) : rules.gbPerSlot * 1024)
+/** Reserve all the units actually charged, including the extra cost of a large project. */
+export const commitNeedOf = (rules: HeavyRules, kind: string, weight?: unknown): number =>
+    (Number.isSafeInteger(Number(weight)) && Number(weight) > 0 ? Number(weight) : heavyWeight(rules, kind)) * rules.gbPerSlot * 1024
 
 const setChild = (id: string, pid: number): void => {
     withGovernor((db) => db.prepare("UPDATE heavy_slots SET child_pid = ?, child_start = ? WHERE id = ?").run(pid, now(), id))
@@ -765,6 +760,53 @@ export const withHeavySlot = async <T>(kind: HeavyKind, label: string, cwd: stri
     return governed(liveHost(), kind, label, cwd, options, work)
 }
 
+/** Source sizes from the index only. A changed index invalidates the sample. Never open source or credentials. */
+interface Workload {
+    readonly files: number
+    readonly bytes: number
+    readonly lockBytes: number
+}
+
+const sourceTotals = new Map<string, Workload>()
+const workloadAt = (cwd: string, lockOnly: boolean): Workload => {
+    if (lockOnly) return { files: 0, bytes: 0, lockBytes: statSync(join(cwd, "package-lock.json"), { throwIfNoEntry: false })?.size ?? 0 }
+    const index = captureGitSync(["rev-parse", "--git-path", "index"], cwd)
+    const stamp = index.exitCode === 0 ? statSync(resolve(cwd, index.stdout.trim()), { throwIfNoEntry: false })?.mtimeMs : undefined
+    const key = `${cwd}:${String(stamp)}`
+    const known = sourceTotals.get(key)
+    if (known !== undefined && stamp !== undefined) return known
+    const result = captureGitSync(["ls-files", "--format=%(objectsize)", "--", "*.ts", "*.tsx", "*.js", "*.jsx", "*.mts", "*.mjs", "*.cts", "*.cjs"], cwd)
+    const sizes = result.exitCode === 0 ? result.stdout.split(/\r?\n/u).filter((line) => /^\d+$/u.test(line)).map(Number) : []
+    const sample = { files: sizes.length, bytes: sizes.reduce((sum, bytes) => sum + bytes, 0), lockBytes: 0 }
+    if (stamp !== undefined) sourceTotals.set(key, sample)
+    return sample
+}
+
+/** Estimate one complete process before queueing. A heap cap is a floor on the reservation, not a source of extra free units. */
+export const estimateMb = (rules: HeavyRules, kind: FixedKind, sample: Workload): number => {
+    const cost = rules.workload?.[kind]
+    const floor = rules.caps[kind].capMb
+    if (cost === undefined) return floor
+    const kloc = rules.bytesPerLine === undefined ? 0 : sample.bytes / rules.bytesPerLine / 1000
+    return Math.max(floor, Math.ceil(cost.baseMb + sample.files * (cost.perFileMb ?? 0) + kloc * (cost.perKlocMb ?? 0) + sample.lockBytes / 1_048_576 * (cost.perLockMiB ?? 0)))
+}
+
+/** The same estimate drives the queue and the preview in host load. */
+const requestCost = (rules: HeavyRules, kind: HeavyKind, cwd: string, cores: number, workers?: number): { readonly mb: number; readonly inputs: Workload } => {
+    const cost = kind === "test" ? undefined : rules.workload?.[kind]
+    const inputs = cost?.perFileMb || cost?.perKlocMb || cost?.perLockMiB ? workloadAt(cwd, kind === "install") : { files: 0, bytes: 0, lockBytes: 0 }
+    return { inputs, mb: kind === "test" ? plannedMb(rules, kind, cores, workers) : estimateMb(rules, kind, inputs) }
+}
+
+const requestUnits = (rules: HeavyRules, kind: HeavyKind, cwd: string, cores: number, workers?: number): number =>
+    Math.ceil(requestCost(rules, kind, cwd, cores, workers).mb / (rules.gbPerSlot * 1024))
+
+/** A test pool is sized to the machine once. Existing work affects admission, never the size of a queued request. */
+export const machineWorkers = (rules: HeavyRules, totalMb: number, requested?: number): number => {
+    const room = totalMb - (rules.ramReserveMb ?? 0)
+    return Math.max(1, Math.min(requested ?? Infinity, Math.floor((room - rules.testRun.parentMb) / rules.testRun.workerMb)))
+}
+
 /** `withHeavySlot` on the given rules and free-RAM reading. */
 export const governed = async <T>(host: Governed, kind: HeavyKind, label: string, cwd: string, options: RunOptions, work: (held: Held) => Promise<T>): Promise<T> => {
     const { rules } = host
@@ -779,20 +821,50 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
     const timed = budget === undefined ? options : { ...options, timeoutMs: budget * 60_000 }
     const base: RunOptions = { ...timed, env, priority: constants.priority.PRIORITY_BELOW_NORMAL }
     // The command's process limits: its heap cap in its environment, or a test run's parent, workers and worker caps.
+    const totalMb = host.totalMb ?? Math.floor(totalmem() / 1_048_576)
+    const workers = kind === "test" ? machineWorkers(rules, totalMb, options.workers) : options.workers
+    const { mb: estimate, inputs } = requestCost(rules, kind, cwd, availableParallelism(), workers)
+    const weight = Math.ceil(estimate / (rules.gbPerSlot * 1024))
     const limits = ((): Pick<Held, "test" | "options" | "heapMb"> => {
         if (kind === "test") {
-            const test = testRunSizing(rules, availableParallelism(), options.workers)
+            const test = testRunSizing(rules, availableParallelism(), workers)
             return { test, heapMb: test.parentMb, options: { ...base, env: { ...env, ...testRunEnv(test, inherited) } } }
         }
         const heapMb = heapFor(rules, kind)
         return { heapMb, options: { ...base, env: { ...env, NODE_OPTIONS: withHeap(inherited, heapMb) } } }
     })()
     // A command on a CI runner has no queue: its runner runs one job.
-    if (onCiRunner()) return work({ rules, freeMb: host.freeMb(), ...limits })
+    const execute = async (held: Held, local: boolean): Promise<T> => {
+        const probe = peakProbe()
+        const before = Date.now()
+        let result: unknown
+        try {
+            const measured = { ...held.options.env, ...probe.env(held.options.env?.NODE_OPTIONS ?? "") }
+            const value = await work({ ...held, options: { ...held.options, env: measured } })
+            result = value
+            return value
+        } finally {
+            const peak = probe.peakMb(held.test?.workers)
+            if (peak !== undefined) options.onPeakMb?.(peak)
+            if (local) {
+                const exit = result !== null && typeof result === "object" ? ("exitCode" in result ? result.exitCode : "status" in result ? result.status : null) : null
+                const data: MemorySample = {
+                    kind, folder: basename(cwd), inputs, workers: held.test?.workers ?? null, estimateMb: estimate, units: weight, reservedMb: weight * rules.gbPerSlot * 1024,
+                    peakMb: peak ?? null, deltaMb: peak === undefined ? null : peak - estimate,
+                    deltaPercent: peak === undefined ? null : Math.round(1000 * (peak - estimate) / estimate) / 10,
+                    elapsedMs: Date.now() - before, exitCode: typeof exit === "number" ? exit : null,
+                    measurement: peak === undefined ? "unmeasured" : held.test === undefined ? "largest-node" : "jest-proxy",
+                }
+                withGovernor((db) => db.prepare("INSERT INTO host_events (at, kind, subject, data_json) VALUES (?, 'heavy-memory', ?, ?)").run(now(), kind, JSON.stringify(data)))
+            }
+        }
+    }
+    if (onCiRunner()) return execute({ rules, freeMb: host.freeMb(), ...limits }, false)
     const task = process.env[TASK_ENV] ?? null
     const ancestors = new Set(parents)
     // The units it holds: its kind's planned memory in slot units, a test run's from the workers it is sized to.
-    const weight = heavyWeight(rules, kind, availableParallelism(), options.workers)
+    const ceiling = memoryBudget(rules, totalMb, host.commitMb?.() == null ? null : Infinity, 0, 0, 0, totalMb).free
+    if (weight > ceiling) throw new Refusal(HEAVY_DEFERRED, `${label} requires ${String(weight)} whole units, host capacity ${String(ceiling)}`)
     const slot = { id: slotId, pid: process.pid, pidStart: new Date(selfStartMs()).toISOString(), kind, label, cwd, task, weight }
     const started = Date.now()
     const holdMs = Number(process.env[HOLD_ENV] ?? Number.NaN)
@@ -834,7 +906,7 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
             setChild(slot.id, pid)
             options.onSpawn?.(pid)
         }
-        return await work({ options: { ...limits.options, onSpawn }, rules, freeMb: load.freeMb, heapMb: limits.heapMb, test: limits.test })
+        return await execute({ options: { ...limits.options, onSpawn }, rules, freeMb: load.freeMb, heapMb: limits.heapMb, test: limits.test }, true)
     } finally {
         release(slot.id)
     }
@@ -866,20 +938,66 @@ export const heldWhy = (rules: HeavyRules, used: number, floors: readonly string
     return judged.admits ? undefined : judged.reason
 }
 
-/**
- * What @starci/hfs reads as the room of an app check's parallel children (`io.heavyRoom`): how many eslint children the units free now admit (this
- * process's ancestors aside), at least one, times the eslint heap cap, so it starts as many children as can be admitted at once; each child still
- * takes its own units. On a CI runner, its one job's free RAM.
- */
+/** Per-command estimates and observations. Never persist command arguments, environment or child output. */
+interface MemorySample {
+    readonly inputs: Workload
+    readonly workers: number | null
+    readonly kind: HeavyKind
+    readonly folder: string
+    readonly estimateMb: number
+    readonly units: number
+    readonly reservedMb: number
+    readonly peakMb: number | null
+    readonly deltaMb: number | null
+    readonly deltaPercent: number | null
+    readonly elapsedMs: number
+    readonly exitCode: number | null
+    readonly measurement: "unmeasured" | "largest-node" | "jest-proxy"
+}
+
+/** Recent local commands, newest first. */
+export const memorySamples = (limit = 12): (MemorySample & { readonly at: string })[] =>
+    withGovernor((db) => db.prepare("SELECT at, data_json FROM host_events WHERE kind = 'heavy-memory' ORDER BY rowid DESC LIMIT ?").all(limit).map((row) => ({ at: String(row.at), ...JSON.parse(String(row.data_json)) as MemorySample })))
+
+/** Units available from RAM and from a separate host-wide allowance for commit-backed overflow. */
+interface MemoryBudget {
+    readonly cap: number
+    readonly physical: number
+    readonly free: number
+}
+
+const recentMb = (rules: HeavyRules, rows: readonly { readonly at?: unknown; readonly kind?: unknown; readonly weight?: unknown }[]): number => {
+    const from = Date.now() - (rules.commitRampSeconds ?? COMMIT_RAMP_SECONDS) * 1000
+    return rows.filter((row) => Date.parse(String(row.at)) >= from).reduce((total, row) => total + commitNeedOf(rules, String(row.kind), rowWeight(rules, row)), 0)
+}
+
+/** F and C are already net of resident and committed work. Subtract only startup promises during the ramp. */
+export const memoryBudget = (rules: HeavyRules, freeMb: number, commitMb: number | null, used: number, page: number, recent: number, totalMb?: number): MemoryBudget => {
+    const unit = rules.gbPerSlot * 1024
+    const units = (mb: number): number => Math.max(0, Math.floor(mb / unit))
+    const extra = commitMb === null ? 0 : units(rules.pageBudgetMb ?? 0)
+    const cap = slotCap(rules, totalMb) + extra
+    const physical = units(freeMb - (rules.ramReserveMb ?? 0) - recent)
+    const commit = commitMb === null ? Infinity : units(commitMb - (rules.commitFloorMb ?? COMMIT_FLOOR_MB) - recent)
+    const free = Math.max(0, Math.min(cap - used, physical + Math.max(0, extra - page), commit))
+    return { cap, physical, free }
+}
+
+/** The caller divides the available MiB by its own process cap. Admission rechecks the complete request. */
+export const parallelRoomMb = (rules: HeavyRules, freeMb: number, used: number, running: number, totalMb?: number, commitMb: number | null = null, page = 0, recent = 0): number => {
+    const budget = memoryBudget(rules, freeMb, commitMb, used, page, recent, totalMb)
+    if (running >= (rules.maxHeavyCommands ?? Infinity)) return 0
+    return budget.free * rules.gbPerSlot * 1024
+}
+
+/** The room a family sees before dispatch, excluding ancestors that wait for this process. */
 export const heavyRoomMb = (host: Governed = liveHost()): number => {
-    const { rules } = host
-    if (onCiRunner()) return host.freeMb()
     const ancestors = new Set(heavyParents())
-    const { used } = withGovernor((db) => {
+    const { used, running, page, recent } = onCiRunner() ? { used: 0, running: 0, page: 0, recent: 0 } : withGovernor((db) => {
         ensureTables(db)
-        return inUse(db, rules, ancestors)
+        return inUse(db, host.rules, ancestors)
     })
-    return Math.max(1, Math.floor((slotCap(rules, host.totalMb) - used) / heavyWeight(rules, "eslint"))) * rules.caps.eslint.capMb
+    return parallelRoomMb(host.rules, host.freeMb(), used, running, host.totalMb, host.commitMb?.() ?? null, page, recent)
 }
 
 /** The slot units the running heavy commands hold now, from the governor's store (live rows only after `heavySlots`). */

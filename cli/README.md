@@ -322,12 +322,22 @@ plain unlink (`unlinkInstallLinks`), never a recursive delete through it.
 ### Heavy-command governor
 
 The rule, the owner's, in one sentence: the host has one slot unit per `heavy.gbPerSlot` GB of its physical RAM (at least one; 64 GB at 4 GB a unit is
-16), and each heavy command holds its weight, 1, 2 or 3 units, for as long as it runs, so a gate or `app check` that runs several in turn takes each
+16), and each heavy command holds its full weight in units, for as long as it runs, so a gate or `app check` that runs several in turn takes each
 step's units as it starts and lets them go when the step ends, and a running web or api server takes none.
 
-The weight comes from the caps alone, never from a second table (`heavyWeight`): ceil(planned MB / (`gbPerSlot` x 1024)), clamped to 1..3, where the
-planned MB is the kind's `heavy.caps.<kind>.capMb` and, for a test run, its parent and every worker it is sized to (`testRunSizing`). A measured cap that
-changes moves the weight with it. On this host (4 GB a unit, 28 cores):
+The reservation is fixed before the request enters the queue. It takes all its units together or waits. The per-kind coefficients in
+`heavy.workload` and the `host.resources` overrides drive `estimateMb`. Let F be the number of indexed JS and TS files below the command
+working directory, K their indexed bytes divided by `bytesPerLine` and 1000, and L the lockfile size in MiB for installs.
+Use `ceil(max(capMb, baseMb + perFileMb × F + perKlocMb × K + perLockMiB × L) / (gbPerSlot × 1024))`.
+Each local command records a `heavy-memory` event in the host ledger. `starci host load --json` shows the latest 12 in `data.memory`,
+including indexed file and byte counts, lockfile bytes, worker count, estimated and reserved MiB, units, observed peak, duration, exit
+and signed error `100 × (peak - estimate) / estimate`. `largest-node` covers the largest reporting Node process. `jest-proxy` uses the test
+probe (largest parent plus worker count times largest worker when workers report). A missing observation is null. Neither method
+measures a Docker container or simultaneous RSS across all native children. Compare successful runs of the same workload and
+measurement type before changing the coefficients. A failed or partial run is unsuitable for lowering a reservation.
+
+A missing coefficient contributes zero. `starci host load` previews the weight for the current folder. The index omits generated, untracked and unstaged content. Recalibrate these estimates against measured
+peaks. `test` uses the parent and the requested worker pool instead. The caps below are the minimum charges (4 GiB per unit, 28 cores).
 
 | kind | what runs as it | planned | units |
 |---|---|---|---|
@@ -337,7 +347,7 @@ changes moves the weight with it. On this host (4 GB a unit, 28 cores):
 | `tsc` | a typecheck | 8 GB | 2 |
 | `eslint` | one ESLint chunk of an app check | 8 GB | 2 |
 | `appBuild` | a `build` @starci/hfs asks for: the api and web builds of `app stack` (`next build`), a compose build, pull or up, the CI-parity build of `app check`, the Sonar scan | 12 GB | 3 |
-| `test` | a test or suite run: the jest parent and its workers | 2 GB + workers x 1.5 GB | 3 (1 for a one-worker run) |
+| `test` | a test or suite run: the jest parent and its workers | 2 GB + workers x 1.5 GB | 6 at 14 workers (1 for one worker) |
 
 `appBuild`'s 12 GB is an estimate of a Next.js production build of an app the size of NIVO with its build workers, not a measurement; the CI-parity
 build of `app check` prints the measured peak of its run, the number its cap takes once read. A row another CLI copy wrote without a weight holds
@@ -350,13 +360,16 @@ whose admissions the store's lock serialises. The row maps 1-1 to the work: `pid
 `child_start` the heavy command once spawned, and it is deleted the moment the command ends (its exit, an error or a signal; a holder killed outright leaves a
 row whose pid is dead, dropped at the next admission or listing and logged in `slot_events`). A live row of an older CLI copy's own
 `%LOCALAPPDATA%/starci/governor.sqlite` is foreign: read only, its units count against the cap until its command ends (`legacyHeavyRows`). `admission`
-is a sum and nothing else: a command starts when it heads the queue and `used + weight <= units` (`slotCap`; a weight above the units counts as all of them,
-so the heaviest command still runs alone on a small host); no free-RAM room, reserve or CPU rule decides a start. Two host floors hold every start, a lone
-command included, and the queue line names the floor: the disk, while the drive the command works on has under the host's disk floor free
-(`harness/host-floors.ts`), and the free commit (Windows: the memory the host can still promise), while the free commit less the planned memory of the
-commands admitted in the last `heavy.commitRampSeconds` (their pages are not in the reading yet) and the command's own is under `heavy.commitFloorMb` of
-ops/liveness.yaml (`commitFloorHeld`): six npm installs admitted at once on a host with 6 GB of free commit left the next process unable to start
-(STATUS_COMMITMENT_LIMIT, 0xC000012D). The disk floor is the machine's, set in ONE place every CLI copy reads: `host.diskFloorMb` of settings.yaml (`harness/host-settings.ts`,
+checks the head of the queue against the disk floor, the host command limit and the budget of `memoryBudget`. In units of
+`heavy.gbPerSlot` GiB, let R be the free physical memory after the RAM reserve and startup promises, C the remaining commit
+after its reserve and the same promises, and P the page budget. Round each down and clamp it at zero. The free units are
+`max(0, min(physicalCapacity + P - used, R + max(0, P - borrowed), C))`. Without a commit reading P is zero and C is unbounded.
+A process borrows the excess of its weight over R. The transaction writes this to its row and releasing that row returns the credit.
+This limits admission. The operating system decides which pages reside on disk. A command just started counts against both
+readings for `heavy.commitRampSeconds`, before all its pages appear in the samples. CLI and project tests size workers to the
+available budget at dispatch. A command waiting for a slot holds no units.
+
+The disk floor is the machine's, set in ONE place every CLI copy reads: `host.diskFloorMb` of settings.yaml (`harness/host-settings.ts`,
 [contexts/harness/host.md](../contexts/harness/host.md) "Host settings"); `heavy.diskFloorMb` of ops/liveness.yaml is only the default of a host
 that sets none. A waiting command reads the rules again at every admission attempt (`currentHeavyRules`), so a floor or a cap changed while it
 waits reaches it without a restart. A command that does not fit waits in a first come, first served queue (`servingOrder`), holding nothing; only the
