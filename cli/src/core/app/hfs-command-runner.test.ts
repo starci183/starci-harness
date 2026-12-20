@@ -45,7 +45,7 @@ void test("through the real governor, a test request runs under the parent's hea
     const kinds: HeavyKind[] = []
     const admit: typeof withHeavySlot = <T,>(kind: HeavyKind, label: string, cwd: string, options: RunOptions, work: (held: Held) => Promise<T>): Promise<T> => {
         kinds.push(kind)
-        return governed({ rules: pace, freeMb: () => 22 * GB }, kind, label, cwd, options, work)
+        return governed({ rules: pace, totalMb: 64 * GB, freeMb: () => 64 * GB }, kind, label, cwd, options, work)
     }
     const capture: typeof captureCommand = (argv, _cwd, options) => {
         calls.push({ argv, env: options?.env })

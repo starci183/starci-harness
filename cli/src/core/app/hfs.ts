@@ -1,8 +1,8 @@
+import { allocation, parentKey } from "../../shared/allocation.js"
 import { spawnSync } from "node:child_process"
-import { basename } from "node:path"
+import { basename, dirname, resolve } from "node:path"
 import { availableParallelism } from "node:os"
 import { heavyRoomMb, hfsLimitsEnv, loadHeavyRules, testWorkerArgs, withHeavySlot, withOomNote, type Held } from "../../harness/heavy.js"
-import { peakProbe } from "../../harness/peak-rss.js"
 import { appRootOf, formatPlan, MEMORY_PLAN_ENV, MEMORY_REEXEC_ENV, measureScope, needsReexec, planMemory } from "../../harness/memory-plan.js"
 import { captureCommand } from "../../shared/exec.js"
 import type { HeavyNodeRequest, HeavyNodeRun } from "@starci/hfs/runtime/scripts/api/node/run-node.mjs"
@@ -101,29 +101,30 @@ type NodeRequest = HeavyNodeRequest & {
 
 /**
  * The HFS child execution port: admission and worker limits apply to each actual Node tool, each child admitted by the governor on its own (`app check`
- * itself holds no slot: it orchestrates). A request that names the number of files it judges (`files`) has its kind's liveness budget scaled with it
+ * reserves its coordinator separately). A request that names the number of files it judges (`files`) has its kind's liveness budget scaled with it
  * (`heavyTimeoutMinutes`); one that names `workers` caps a test run's workers at them. Each runs under its heap cap, a test run with the workers the RAM
  * free at its admission holds (`withHeavySlot`); `onAdmit` is told what it was admitted with, and the answer carries the tree's measured RAM peak (`peakProbe`).
  */
 export const hfsNodeRunner = (admit = withHeavySlot, capture = captureCommand): HeavyNodeRun => async (request: NodeRequest) => {
-    const probe = peakProbe()
-    const inherited = request.env === undefined ? process.env.NODE_OPTIONS ?? "" : request.env.NODE_OPTIONS ?? ""
-    let workers: number | undefined
+    let peakMb: number | undefined
+    const flag = request.kind === "tsc" ? request.args.findIndex((arg) => arg === "-p" || arg === "--project") : -1
+    const project = flag < 0 ? undefined : request.args[flag + 1]
     const ran = await admit(
         request.kind,
         request.label,
         request.cwd,
         {
+            ...(project?.endsWith(".json") ? { workloadDir: dirname(resolve(request.cwd, project)) } : {}),
             baseEnv: request.env ?? process.env,
-            env: probe.env(inherited),
+            onPeakMb: (mb) => { peakMb = mb },
+            env: { NODE_OPTIONS: request.env?.NODE_OPTIONS ?? (request.env === undefined ? process.env.NODE_OPTIONS ?? "" : "") },
             captureBytes: request.maxBuffer,
             ...(request.timeoutMs === undefined ? {} : { timeoutMs: request.timeoutMs }),
             ...(request.files === undefined ? {} : { files: request.files }),
             ...(request.workers === undefined ? {} : { workers: request.workers }),
         },
         async (held) => {
-            workers = held.test?.workers
-            request.onAdmit?.({ workers, heapMb: held.heapMb })
+            request.onAdmit?.({ workers: held.test?.workers, heapMb: held.heapMb })
             const argv = [process.execPath, ...request.args]
             const run = withOomNote(await capture(request.kind === "test" && !argv.includes("--runInBand") ? testWorkerArgs(argv, held) : argv, request.cwd, held.options), held)
             return {
@@ -135,7 +136,6 @@ export const hfsNodeRunner = (admit = withHeavySlot, capture = captureCommand): 
             }
         },
     )
-    const peakMb = probe.peakMb(workers)
     return peakMb === undefined ? ran : { ...ran, peakMb }
 }
 
@@ -154,7 +154,7 @@ export const applyMemoryPlan = (appRoot: string, argv: readonly string[], write:
     const flags = process.execArgv.filter((flag) => !flag.startsWith("--max-old-space-size"))
     const run = spawnSync(process.execPath, [`--max-old-space-size=${String(plan.parentMb)}`, ...flags, ...process.argv.slice(1)], {
         stdio: "inherit",
-        env: { ...process.env, [MEMORY_REEXEC_ENV]: "1", NODE_OPTIONS: kept },
+        env: { ...process.env, [parentKey]: allocation.getStore() ?? process.env[parentKey], [MEMORY_REEXEC_ENV]: "1", NODE_OPTIONS: kept },
     })
     return run.status ?? 1
 }
@@ -181,8 +181,8 @@ export const sizedTestArgv = (argv: readonly string[], held: Held): readonly str
  * as `appBuild` (its weight is the heaviest), never as the package build the CLI's own `build` kind is.
  */
 export const hfsCommandRunner = (admit = withHeavySlot, capture = captureCommand): HeavyCommandRun => async (request: Parameters<HeavyCommandRun>[0] & { readonly onAdmit?: ((admitted: { readonly heapMb?: number | undefined }) => void) | undefined }) => {
-    const probe = peakProbe()
-    const ran = await admit(request.kind === "build" ? "appBuild" : request.kind, request.label, request.cwd, { baseEnv: request.env, env: probe.env(request.env.NODE_OPTIONS ?? process.env.NODE_OPTIONS ?? "") }, async (held) => {
+    let peakMb: number | undefined
+    const ran = await admit(request.kind === "build" ? "appBuild" : request.kind, request.label, request.cwd, { baseEnv: request.env, env: { NODE_OPTIONS: request.env.NODE_OPTIONS ?? process.env.NODE_OPTIONS ?? "" }, onPeakMb: (mb) => { peakMb = mb } }, async (held) => {
         request.onAdmit?.({ heapMb: held.heapMb })
         const run = withOomNote(await capture(request.kind === "test" ? sizedTestArgv(request.argv, held) : request.argv, request.cwd, held.options), held)
         return {
@@ -192,7 +192,6 @@ export const hfsCommandRunner = (admit = withHeavySlot, capture = captureCommand
             ...(run.timedOut ? { error: Object.assign(new Error("child deadline reached"), { code: "ETIMEDOUT" }) } : {}),
         }
     })
-    const peakMb = probe.peakMb()
     return peakMb === undefined ? ran : { ...ran, peakMb }
 }
 

@@ -163,12 +163,18 @@ slots:
     holds: what git ignores (env files, build output, state) and the LF line endings
     rule: CONTRIB-14
   - id: root.config-example
-    path: ".config.example/{secret.env.example,settings.example.yaml}"
+    path: ".config.example/**"
     presence: required
     requires:
       - .config.example/secret.env.example
       - .config.example/settings.example.yaml
-    holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, and a placeholder settings.yaml
+      - .config.example/slots.yaml
+      - .config.example/resources.yaml
+      - .config.example/liveness.yaml
+      - .config.example/routing.yaml
+      - .config.example/formula/heavy.yaml
+      - .config.example/formula/tasks.yaml
+    holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, a placeholder settings.yaml, and the default resources, scheduling formulas, liveness, routing and slot limits
     rule: policy/security.yaml secretKeys; contexts/harness/host.md "Host settings"
   - id: root.sonar
     path: sonar-project.properties
@@ -275,14 +281,12 @@ slots:
     presence: required
     requires:
       - ops/checks.yaml
-      - ops/routing.yaml
       - ops/routes.yaml
       - ops/lanes.yaml
-      - ops/liveness.yaml
       - ops/host.yaml
       - ops/uat.yaml
       - ops/telegram.yaml
-    holds: check presets, routing, routes, lanes, liveness thresholds, the host, the uat image and the Telegram channel, as data the CLI validates
+    holds: check presets, routes, lanes, the host, the uat image and the Telegram channel, as data the CLI validates
     rule: CONTRIB-9 data is data
   - id: ops.host-services
     path: "ops/host/**"

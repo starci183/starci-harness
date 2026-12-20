@@ -169,6 +169,11 @@ export interface UatRunSpec {
     readonly args: readonly string[]
 }
 
+const containerMemory = (result: ToolRun): ToolRun & { containerPeakMb: number | null } => {
+    const mb = Number(/^starci-uat-peak (\d+)\r?$/mu.exec(result.stderr)?.[1])
+    return { ...result, containerPeakMb: Number.isSafeInteger(mb) && mb > 0 ? mb : null, stderr: result.stderr.replace(/^starci-uat-peak \d+\r?\n?/mu, "") }
+}
+
 /** The prefix of the variables the harness itself sets in the container; a script's --env may not name one. */
 export const RESERVED_ENV_PREFIX = "STARCI_UAT_"
 
@@ -220,7 +225,7 @@ export const runContainer = async (spec: UatRunSpec, cwd: string): Promise<UatRu
     const started = Date.now()
     let run: ToolRun
     try {
-        run = await withHeavySlot("uat", "playwright (uat run)", cwd, { timeoutMs: spec.timeoutMs }, (held) => captureTool(dockerBin(), args, cwd, held.options))
+        run = await withHeavySlot("uat", "playwright (uat run)", cwd, { timeoutMs: spec.timeoutMs }, (held) => captureTool(dockerBin(), args, cwd, held.options).then(containerMemory))
     } finally {
         // Killing the client leaves the container running; a finished --rm container is already gone and this answers "no such container".
         await captureTool(dockerBin(), ["rm", "--force", "--volumes", container], cwd, { timeoutMs: 60_000 })

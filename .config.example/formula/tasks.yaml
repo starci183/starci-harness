@@ -1,0 +1,9 @@
+safetyFactor: 1.15
+nestedWaitSeconds: 180
+backfillSeconds: 120
+baseMb:
+  gate: 1024
+  batch: 1024
+  land: 1024
+  check: 1024
+  task: 512

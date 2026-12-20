@@ -1,6 +1,6 @@
 # Routing, providers and budgets
 
-Every tunable lives once in [ops/routing.yaml](../../../ops/routing.yaml); read it, never restate it.
+Read the [routing defaults](../../../.config.example/routing.yaml) together with the host overrides in `.config/routing.yaml`. Use `starci route show` to inspect the effective choice.
 
 ## Who will run a task
 

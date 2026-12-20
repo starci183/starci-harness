@@ -1,8 +1,8 @@
+import { runtimeConfig } from "./runtime-config.js"
 import { existsSync, linkSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs"
 import { hostname, uptime } from "node:os"
 import { basename, join, resolve } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
-import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../shared/errors.js"
 import { captureToolSync, killPidTree, pidAlive } from "../shared/exec.js"
@@ -77,10 +77,10 @@ export const SLOTS_SCHEMA = "starci/slots"
 
 /** Loads and validates ops/slots.yaml from the ops folder (STARCI_OPS_DIR honoured). */
 export const loadSlotRules = (dir: string = locateOps()): SlotRules => {
-    const file = join(dir, "slots.yaml")
+    const file = ".config/slots.yaml"
     let raw: unknown
     try {
-        raw = parse(readFileSync(file, "utf8"))
+        raw = runtimeConfig(dir, "slots.yaml")
     } catch (error: unknown) {
         throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }

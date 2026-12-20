@@ -1,60 +1,106 @@
-// peak-rss.ts - the measured RAM peak of a heavy command's process tree, for the steps table of `starci app check`. A preload that NODE_OPTIONS carries to
-// every node process of the tree (npm, next build, a jest worker forked with the parent's options) writes its own peak resident set (`resourceUsage().maxRSS`,
-// the peak working set on Windows) to a folder of the command when it exits; the peak of the command is then its largest process, and for a test run the
-// parent and its workers at the largest worker's peak each. A process killed before it exits writes nothing, so a killed command is unmeasured.
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { captureTool } from "../shared/exec.js"
+import { listProcesses } from "./process-table.js"
 
-/** The environment variable naming the folder every process of the command writes its peak to. */
-const PEAK_DIR_ENV = "STARCI_PEAK_DIR"
-
-const PRELOAD_FILE = "starci-peak-rss-1.cjs"
-const PRELOAD_SOURCE = `const fs = require("node:fs")
-const path = require("node:path")
-const dir = process.env.STARCI_PEAK_DIR
-if (dir) process.on("exit", () => {
-  try { fs.writeFileSync(path.join(dir, process.pid + ".json"), JSON.stringify({ kb: process.resourceUsage().maxRSS, worker: Boolean(process.env.JEST_WORKER_ID) })) } catch {}
-})
-`
-
-/** Writes the preload once and returns its path, slash-separated so NODE_OPTIONS takes it on any host. */
-const preload = (): string => {
-    const file = join(tmpdir(), PRELOAD_FILE)
-    if (!existsSync(file) || readFileSync(file, "utf8") !== PRELOAD_SOURCE) writeFileSync(file, PRELOAD_SOURCE)
-    return file.replaceAll("\\", "/")
+interface Row {
+    readonly pid: number
+    readonly ppid: number
+    readonly startedMs: number | null
+    readonly workingSetMb: number
 }
 
-/** One command's probe: the environment its tree runs under, and its peak once it ended. */
-export interface PeakProbe {
-    /** `inherited` NODE_OPTIONS with the preload, and the folder the tree writes to. */
-    readonly env: (inherited: string) => Readonly<Record<string, string>>
-    /** The command's peak in MB, `workers` its test run's workers when it was one; undefined when no process wrote one. Removes the folder. */
-    readonly peakMb: (workers?: number) => number | undefined
-}
-
-/** A probe for one command. */
-export const peakProbe = (): PeakProbe => {
-    const dir = mkdtempSync(join(tmpdir(), "starci-peak-"))
-    return {
-        env: (inherited) => ({ NODE_OPTIONS: `${inherited} --require=${preload()}`.trim(), [PEAK_DIR_ENV]: dir }),
-        peakMb: (workers) => {
-            const peaks: { readonly mb: number; readonly worker: boolean }[] = []
-            try {
-                for (const name of readdirSync(dir)) {
-                    const read = JSON.parse(readFileSync(join(dir, name), "utf8")) as { readonly kb?: unknown; readonly worker?: unknown }
-                    if (typeof read.kb === "number") peaks.push({ mb: read.kb / 1024, worker: read.worker === true })
-                }
-            } catch {
-                // An unreadable folder or file leaves the command unmeasured.
-            } finally {
-                rmSync(dir, { recursive: true, force: true })
-            }
-            if (peaks.length === 0) return undefined
-            const largest = (list: readonly { readonly mb: number }[]): number => list.reduce((best, peak) => Math.max(best, peak.mb), 0)
-            const workerPeaks = peaks.filter((peak) => peak.worker)
-            const total = workers === undefined || workerPeaks.length === 0 ? largest(peaks) : largest(peaks.filter((peak) => !peak.worker)) + workers * largest(workerPeaks)
-            return Math.round(total)
-        },
+/** Sum only contemporaneous RSS. Shared mappings may be counted in several processes. */
+export const treeSample = (root: number, rows: readonly Row[]): { mb: number; processes: number; started: number | null } | undefined => {
+    const children = new Map<number, Row[]>()
+    const first = rows.find((row) => row.pid === root)
+    if (first === undefined) return undefined
+    for (const row of rows) {
+        const group = children.get(row.ppid) ?? []
+        group.push(row)
+        children.set(row.ppid, group)
     }
+    const seen = new Set<number>()
+    let total = 0
+    const queue = [first]
+    for (const parent of queue) {
+        if (seen.has(parent.pid)) continue
+        seen.add(parent.pid)
+        total += parent.workingSetMb
+        for (const child of children.get(parent.pid) ?? []) {
+            if (parent.startedMs !== null && child.startedMs !== null && child.startedMs < parent.startedMs) continue
+            queue.push(child)
+        }
+    }
+    return { mb: Math.ceil(total), processes: seen.size, started: first.startedMs }
+}
+
+// Keep PowerShell alive between samples. Query only numeric fields, never command lines.
+const watchWindows = async (root: number, interval: number, observe: (rows: Row[]) => void): Promise<void> => {
+    const shell = join(process.env.SystemRoot ?? "C:/Windows", "System32/WindowsPowerShell/v1.0/powershell.exe")
+    const script = `
+$ErrorActionPreference='Stop'
+$target=[System.Diagnostics.Process]::GetProcessById(${String(root)})
+$owner=[System.Diagnostics.Process]::GetProcessById(${String(process.pid)})
+while (!$target.HasExited -and !$owner.HasExited) {
+    $table=Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,WorkingSetSize,CreationDate
+    $rows=foreach ($r in $table) {
+        if ($r.CreationDate) { "$($r.ProcessId),$($r.ParentProcessId),$($r.WorkingSetSize),$($r.CreationDate.ToFileTimeUtc())" }
+    }
+    [Console]::WriteLine(($rows -join '|'))
+    Start-Sleep -Milliseconds ${String(interval)}
+}`
+    let pending = ""
+    await captureTool(shell, ["-NoProfile", "-NonInteractive", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")], process.cwd(), {
+        streamOnly: true,
+        onData: (chunk, stream) => {
+            if (stream !== "stdout") return
+            const lines = (pending + chunk.toString()).split("\n")
+            pending = lines.pop() ?? ""
+            for (const line of lines) {
+                observe(line.trim().split("|").map((entry) => {
+                    const fields = entry.split(",")
+                    return { pid: Number(fields[0]), ppid: Number(fields[1]), workingSetMb: Number(fields[2]) / 1048576, startedMs: Number(fields[3]) / 10000 }
+                }))
+            }
+        },
+    })
+}
+
+/** A probe belongs to one governed run. No matching sample is an unknown peak. */
+export const peakProbe = (interval = 250): { start: (root: number) => void; finish: () => { peak: number | undefined; samples: number; processes: number } } => {
+    let samples = 0
+    let peak: number | undefined
+    let processes = 0
+    let stopped = false
+    let timer: NodeJS.Timeout | undefined
+    const start = (root: number): void => {
+        let identity: number | null = null
+        const observe = (rows: Row[]): void => {
+            if (stopped) return
+            const sample = treeSample(root, rows)
+            if (sample === undefined || !Number.isFinite(sample.mb) || sample.mb <= 0) return
+            if (process.platform === "win32" && identity !== null && sample.started !== identity) return
+            identity = sample.started
+            samples++
+            if (peak === undefined || sample.mb > peak) {
+                peak = sample.mb
+                processes = sample.processes
+            }
+        }
+        if (process.platform === "win32") {
+            void watchWindows(root, interval, observe).catch(() => undefined)
+            return
+        }
+        const poll = async (): Promise<void> => {
+            const rows = await listProcesses().catch(() => undefined)
+            if (Array.isArray(rows)) observe(rows)
+            if (!stopped) timer = setTimeout(() => { void poll() }, interval)
+        }
+        void poll()
+    }
+    return { start, finish: () => {
+        stopped = true
+        clearTimeout(timer)
+        return { peak, samples, processes }
+    } }
 }

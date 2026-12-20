@@ -123,8 +123,8 @@ export const unmanagedByGroup = (holders: readonly Holder[]): string => {
 }
 
 /** Who holds the host's memory now (`Holders`), given the governor's rows (`heavySlots`), the `top` largest working sets first. */
-export const memoryHolders = async (slots: readonly HeavySlot[], top = 12): Promise<Holders> => {
-    const listed = await listProcesses()
+export const memoryHolders = async (slots: readonly HeavySlot[], top = 12, snapshot?: HostProcess[] | string): Promise<Holders> => {
+    const listed = snapshot ?? await listProcesses()
     if (typeof listed === "string") return { top: [], managedMb: 0, unmanagedMb: 0, processes: 0, unmanagedGroups: "", unreadable: listed }
     const managed = managedPids(listed, slots)
     const holders = listed

@@ -2,12 +2,17 @@
 
 ## Where state lives
 
-The harness splits its files across three directories:
+The harness stores policy, configuration and runtime state in separate directories.
 
 - **`ops/`** (git-tracked) holds shared policy, catalogs, and templates (`ops/*.yaml`, `ops/vps/server.example.yaml`,
   `ops/host/stack/`, `ops/vps/{monitor,ci,services}/`). No installation-private setting or sealed envelope lives here.
+- **[`.config.example/`](../../.config.example/)** holds the tracked defaults for `routing.yaml`, `liveness.yaml`, `slots.yaml`,
+  `resources.yaml`, `formula/heavy.yaml` and `formula/tasks.yaml`. The CLI loads each default and then applies the matching
+  private file when present. Nested mappings merge by key. A local list replaces the entire default list
+  ([runtime-config.ts](../../cli/src/harness/runtime-config.ts)).
 - **`.config/`** (git-ignored) holds all installation-private configuration and sealed envelopes ([host.md](host.md#host-settings)):
-  - `.config/settings.yaml` (`schema: starci/machines`: `host`, `machines`, `devSync`, `ciWatch` — the one settings file per installation);
+  - `.config/settings.yaml` (`schema: starci/machines`: `host`, `machines`, `devSync`, `ciWatch`),
+  - overrides for this installation at the relative paths listed above,
   - `.config/vps/<id>.yaml` (install and placement declaration);
   - `.config/vps/servers/<id>.yaml` (server inventory) and `.config/vps/servers/<id>.enc.yaml` (the one sealed envelope per server or machine);
   - `.config/vps/cloudflare.enc.yaml` (sealed Cloudflare API token).

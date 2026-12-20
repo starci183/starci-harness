@@ -1,3 +1,4 @@
+import { allocation, parentKey } from "./allocation.js"
 import { spawn, spawnSync } from "node:child_process"
 import type { ChildProcess, ChildProcessByStdio } from "node:child_process"
 import type { Readable, Writable } from "node:stream"
@@ -31,10 +32,14 @@ export interface RunOptions {
     /** Opt-in complete capture: overflow, a signal or unclosed output pipes refuses instead of returning partial text. */
     readonly captureBytes?: number
     readonly timeoutMs?: number
+    /** Scope of indexed inputs when a command runs from a monorepo root. */
+    readonly workloadDir?: string
     /** How many source files the command judges: the heavy-command budget of a kind that scales with its work (harness/heavy.ts `heavyTimeoutMinutes`) grows with it. */
     readonly files?: number
     /** The most workers a test run may take (what the caller can use); the heavy governor's room may give fewer (harness/heavy.ts `testRunSizing`). */
     readonly workers?: number
+    /** Peak RSS in MiB after a governed process returns. */
+    readonly onPeakMb?: (mb: number) => void
     readonly env?: Readonly<Record<string, string>>
     /** The whole environment instead of this process's: a host service must not inherit the agent session that started it. */
     readonly baseEnv?: NodeJS.ProcessEnv
@@ -45,6 +50,8 @@ export interface RunOptions {
     /** Written to the child's stdin, which is then closed; without it the child's stdin is ignored. */
     readonly input?: string
     /** Told every chunk of output as it arrives, beside the capture (a streaming caller splits and shows it live). */
+    /** For continuous monitoring, deliver stdout without retaining the samples. */
+    readonly streamOnly?: boolean
     readonly onData?: (chunk: Buffer, stream: "stdout" | "stderr") => void
 }
 
@@ -201,7 +208,8 @@ const execute = (tool: string, args: readonly string[], cwd: string, options: Ru
         const stdout = collector(options.captureBytes, overflow)
         const stderr = collector(options.captureBytes, overflow)
         const base = options.baseEnv ?? process.env
-        const env = { ...base, ...options.env }
+        const parents = allocation.getStore()
+        const env = { ...base, ...(parents ? { [parentKey]: parents } : {}), ...options.env }
         const detached = detaches(options)
         let child: ChildProcessByStdio<Writable | null, Readable, Readable>
         try {
@@ -219,7 +227,7 @@ const execute = (tool: string, args: readonly string[], cwd: string, options: Ru
             options.onSpawn?.(child.pid)
             told(child.pid, cwd, tool, args)
         }
-        child.stdout.on("data", (chunk: Buffer) => { stdout.push(chunk); options.onData?.(chunk, "stdout") })
+        child.stdout.on("data", (chunk: Buffer) => { if (!options.streamOnly) stdout.push(chunk); options.onData?.(chunk, "stdout") })
         child.stderr.on("data", (chunk: Buffer) => { stderr.push(chunk); options.onData?.(chunk, "stderr") })
         // A child that exits before reading its input closes the pipe: the write error is its own early exit, never this run's.
         child.stdin?.on("error", () => undefined)

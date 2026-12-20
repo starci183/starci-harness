@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs"
-import { join } from "node:path"
-import { parse } from "yaml"
+import { runtimeConfig } from "./runtime-config.js"
 import { z } from "zod"
 import { Refusal } from "../shared/errors.js"
 import { loadOps, locateOps } from "./ops.js"
@@ -157,10 +155,10 @@ const loaded = new Map<string, Routing>()
 export const loadRouting = (dir: string = locateOps()): Routing => {
     const known = loaded.get(dir)
     if (known !== undefined) return known
-    const file = join(dir, "routing.yaml")
+    const file = ".config/routing.yaml"
     let raw: unknown
     try {
-        raw = parse(readFileSync(file, "utf8"))
+        raw = runtimeConfig(dir, "routing.yaml")
     } catch (error: unknown) {
         throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }
