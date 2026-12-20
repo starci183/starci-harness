@@ -185,6 +185,18 @@ function extStylesheetAllowed(grammar: GrammarContext, consumers: GrammarConsume
 }
 
 /**
+ * The lock-layer declaration of the grammar package (`<package>/layers.css`): the `@layer` order every app `globals.css`
+ * imports first, before `tailwindcss` (stylelint `starci/globals-shape`, R61). It carries no rules, only the order, so it
+ * is part of every family's style contract; admitted when the Grammar install the source resolves declares it as a safe export.
+ */
+function layersStylesheetAllowed(grammar: GrammarContext, consumers: GrammarConsumer[], installs: GrammarConsumer[], sourceFile: string, specifier: string): boolean {
+  if (specifier !== `${grammar.package}/layers.css`) return false;
+  const owner = grammarOwner(consumers, sourceFile);
+  const judged = owner ? [owner] : installs;
+  return judged.length > 0 && judged.every(install => grammarExport(install.packageManifest, grammar.package, specifier));
+}
+
+/**
  * A stylesheet of the selected family's own (its base sheet `<package>/<family>/styles.css` or its optional palette `theme.css`) that the
  * Grammar install the source resolves declares as a safe package export; judged like a core-ext stylesheet. `themes` admits the palettes too.
  */
@@ -204,11 +216,12 @@ function addGrammarStyleProblems(config: ArchitectureConfig, grammar: GrammarCon
     if (!grammarStyles.some(item => base(item.specifier))) problems.push(`${source} does not import ${grammar.styleEntries.join(' or ')}`);
     for (const imported of grammarStyles) {
       if (imported.specifier === grammar.styleEntry || familyStylesheetAllowed(grammar, consumers, installs, sourceFile, imported.specifier, true)
-        || extStylesheetAllowed(grammar, consumers, installs, sourceFile, imported.specifier)) continue;
-      problems.push(`${source} imports Grammar style ${imported.specifier} outside the selected style entries, the family theme and the declared core-ext stylesheets`);
+        || extStylesheetAllowed(grammar, consumers, installs, sourceFile, imported.specifier)
+        || layersStylesheetAllowed(grammar, consumers, installs, sourceFile, imported.specifier)) continue;
+      problems.push(`${source} imports Grammar style ${imported.specifier} outside the selected style entries, the family theme, the lock-layer order and the declared core-ext stylesheets`);
       styleBypasses.push({ ruleId: 'ARCH_GRAMMAR_EXPORT_BYPASS', path: source,
         line: content.slice(0, imported.index).split(/\r?\n/u).length, column: 1, package: grammar.package, specifier: imported.specifier,
-        message: `Style source must use a selected Grammar style entry (${styleContract(grammar)}), beside which only a core-ext stylesheet (${grammar.package}/core/ext/<name>.css) the installed Grammar exports may be imported; ${imported.specifier} is outside that contract.` });
+        message: `Style source must use a selected Grammar style entry (${styleContract(grammar)}), beside which only the lock-layer order (${grammar.package}/layers.css) and a core-ext stylesheet (${grammar.package}/core/ext/<name>.css) the installed Grammar exports may be imported; ${imported.specifier} is outside that contract.` });
     }
   }
 }
