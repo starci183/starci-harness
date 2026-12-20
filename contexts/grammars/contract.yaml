@@ -690,14 +690,14 @@ roles:
     ui: ui/scale.md
     renderers: [StepSequence]
     vendorParity: []
-    slots: ["StepSequence: label (required ordered-list landmark name), steps (id, title, description, meta, facts), relation (ordered, chained, cycle), orientation (horizontal, vertical), focalStepId, cycleNote, footerNote, isLoading; composes IconTile (step arm) via StepHostContext at row size on the existing place ramp (item | row | head)"]
+    slots: ["StepSequence: label (required ordered-list landmark name), steps (id, title, description, meta, facts, avatar {name, src, kind}; a chained stage also gap, the hole before the next stage), relation (ordered, chained, cycle), orientation (horizontal, vertical), focalStepId, currentStepId (the narrated step the reader is on), cycleNote, footerNote, isLoading; composes IconTile (step arm) via StepHostContext at row size on the existing place ramp (item | row | head) and Avatar (md) for a step's owner"]
     variants:
       relation: { values: [ordered, chained, cycle], default: ordered, chosenBy: "app from the fact about the sequence: independent ordered steps, chained stages linked in order, or a repeating cycle where the last step feeds back into the first", applies: StepSequence }
       orientation: { values: [horizontal, vertical], default: horizontal, chosenBy: "app from reading axis on wide viewports; stacks automatically on narrow viewports", applies: StepSequence }
     sizes: "StepSequence composes IconTile (step arm) at --grammar-tile-row-size (40px) via StepHostContext with --grammar-radius-round; StepSequence uses Common spacing roles and stacks to one column below 48rem"
-    states: [ready, focal step marked with accent tone and border, chained connectors, cycle return closure, loading with skeleton parity]
+    states: [ready, focal step marked with accent tone and border, "narrated (currentStepId): the current step lit with the accent tile and edge and aria-current=step, every other step faded", chained connectors, "gapped chain (a stage's gap stands as its own list item before the next stage)", cycle return closure, step owner avatar, loading with skeleton parity]
     grammarMayChange: [tile and card paint through HeroUI semantic tokens]
-    dna: []
+    dna: [DNA-COMMON-STEP-SEQUENCE-CURRENT-ONE, DNA-COMMON-STEP-SEQUENCE-CURRENT-ACCENT, DNA-COMMON-STEP-SEQUENCE-OTHERS-FADED, DNA-COMMON-STEP-SEQUENCE-GAP-WARNING, DNA-COMMON-STEP-SEQUENCE-GAP-BETWEEN, DNA-COMMON-STEP-SEQUENCE-OWNER-AVATAR]
 
   - id: wizard
     ui: ui/components/wizard.md
@@ -1306,6 +1306,42 @@ mustKeep:
       law: "A SelectionToolbar exposes role=toolbar and uses the Common surface corner radius."
       measure: { kind: attr, select: '[data-component="SelectionToolbar"]', metric: role, op: "=", value: toolbar }
       owner: contract roles.editor-menus
+    - id: DNA-COMMON-STEP-SEQUENCE-CURRENT-ONE
+      role: step-sequence
+      law: "A narrated StepSequence (currentStepId) marks exactly one step aria-current=\"step\": the step the reader is on."
+      measure: { kind: count, scope: '[data-component="StepSequence"]:has([data-grammar-step-current])', select: 'li[aria-current="step"]', op: "=", value: 1 }
+      owner: contract roles.step-sequence
+    - id: DNA-COMMON-STEP-SEQUENCE-CURRENT-ACCENT
+      role: step-sequence
+      law: "The current step of a narrated StepSequence carries the accent edge, the same as a focal step."
+      measure: { kind: style, select: '[data-component="StepSequence"] .starci-core-step-sequence-item[data-grammar-step-current="true"]', metric: border-top-color, op: "=", value: { token: --accent } }
+      owner: contract roles.step-sequence
+    - id: DNA-COMMON-STEP-SEQUENCE-OTHERS-FADED
+      role: step-sequence
+      law: "Every step of a narrated StepSequence other than the current one fades to the Common faded opacity."
+      measure: { kind: style, select: '[data-component="StepSequence"] .starci-core-step-sequence-item[data-grammar-step-current="false"]', metric: opacity, op: "=", value: { token: --grammar-opacity-faded } }
+      owner: contract roles.step-sequence
+    - id: DNA-COMMON-STEP-SEQUENCE-GAP-WARNING
+      role: step-sequence
+      law: "A hole in a chained StepSequence is drawn in the warning tone: its words read --warning-soft-foreground on the --warning-soft ground, inside a dashed edge."
+      measure:
+        kind: style
+        select: '[data-component="StepSequence"] .starci-core-step-sequence-gap'
+        checks:
+          - { metric: color, op: "=", value: { token: --warning-soft-foreground } }
+          - { metric: background-color, op: "=", value: { token: --warning-soft } }
+          - { metric: border-top-style, op: "=", value: dashed }
+      owner: contract roles.step-sequence
+    - id: DNA-COMMON-STEP-SEQUENCE-GAP-BETWEEN
+      role: step-sequence
+      law: "A hole of a chained StepSequence always stands between two stages: no gap item is the last item of its list."
+      measure: { kind: count, scope: '[data-component="StepSequence"]:has(.starci-core-step-sequence-gap)', select: '.starci-core-step-sequence-list > .starci-core-step-sequence-gap:last-child', op: "=", value: 0 }
+      owner: contract roles.step-sequence
+    - id: DNA-COMMON-STEP-SEQUENCE-OWNER-AVATAR
+      role: step-sequence
+      law: "A step's owner is the md Avatar (40px) in the step's head, beside its number."
+      measure: { kind: style, select: '[data-component="StepSequence"] .starci-core-step-sequence-head > [data-component="Avatar"]', metric: width, op: "=", value: { token: --grammar-avatar-md-size } }
+      owner: contract roles.step-sequence
     - id: DNA-COMMON-SCROLL-STAGE-PINS
       role: motion
       law: "With motion allowed, the frame of a ScrollStage sticks under the site header across its step runway."
