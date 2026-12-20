@@ -523,11 +523,11 @@ that key.
    changed path matching a `content` input dirties the files that declare it; an added or removed path dirties its
    `exists` dependants. A canon installed without the declaration makes every change in its side a whole-side lint.
 
-The dirty set of a side is linted by as many ESLint children as run at once, never more ([Orchestration](#orchestration)): the files make
-ceil(files / `heavy.plan.lintChunk`) chunks, and the side runs as many children together as the room at the start of the lint step holds of the eslint cap and the run's CPU
-lanes (all free, the step being alone) allow, at most the chunks, the files split evenly between them (`eslintParts` of `lint/run.mts`). Every child builds the side's whole
-TypeScript program, so a side is never split into children that would wait for each other; on a room for one, the side is one child however long
-the list. The files go to each child through a job file, not the command line (a diff of hundreds of long paths outgrows the Windows command line),
+ESLint divides each side's dirty files into batches before scheduling workers ([Orchestration](#orchestration)). At the standard heap size, a batch
+contains at most `heavy.plan.lintChunk` files. A smaller heap reduces that limit proportionally (`eslintChildFiles` in `lint/run.mts`).
+`eslintParts` spreads files evenly across the required batches. Available memory and CPU lanes determine how many workers run concurrently.
+When a worker finishes, the next batch can start. This keeps the file limit intact even when other sides compete for memory.
+Each worker receives file paths through a job file to avoid the Windows command line length limit,
 where a small runner (`lint/eslint-list.cts`) lints them once with the ESLint API of the side's own install and prints the results as the CLI's
 `--format json` does. The launcher and result
 validation are those of a full run, and a child that did not complete (killed, timed out) stores nothing and fails the run;

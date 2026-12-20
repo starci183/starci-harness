@@ -1,10 +1,11 @@
 // The orchestration of `app check` (cache/schedule.mts) on a fake governor and a fake clock: the steps run one after another in priority order and never overlap, each step
-// sizes its children on the RAM free at its own start (the unit run holds no lane and takes more than one worker when the room holds them), a side's ESLint chunks run at once
-// up to the room, and a red step cancels no other.
+// sizes its children on the RAM free at its own start (the unit run holds no lane and takes more than one worker when the room holds them), a side's ESLint children run at once
+// up to the room (each bounded by its heap's share, a short room running them in more turns), and a red step cancels no other.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CHECK_GRAPH, createLanes, peakOf, runGraph, stepRow, type Clock, type StepBody, type StepId, type StepRun } from '../cache/schedule.mjs';
-import { eslintParts } from '../lint/run.mjs';
+import { ESLINT_HEAP_ENV, eslintChildFiles, eslintParts } from '../lint/run.mjs';
+import { MEMORY_PLAN_ENV } from '../runtime/scripts/api/node/memory-plan.mjs';
 import type { HeavyNodeRequest, HeavyNodeResult, HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import type { ParityRun } from '../cache/parity-family.mjs';
 
@@ -120,26 +121,52 @@ void test('a step never starts before the one before it ended, even when the roo
   assert.deepEqual(governor.ran.map((entry) => [entry.label, entry.start, entry.end]), [['test', 0, 10_000], ['lint', 10_000, 14_000]]);
 });
 
-void test("a side's ESLint chunks run at once up to the room the governor holds, never more than its chunks", async () => {
+void test("a side's ESLint children run at once up to the room the governor holds, never more than its children", async () => {
   const files = Array.from({ length: 6000 }, (_unused, index) => `src/${String(index).padStart(5, '0')}.ts`);
-  assert.equal(eslintParts(files, 600, () => 3).length, 3, 'three children fit the room');
-  assert.equal(eslintParts(files, 600, () => 50).length, 10, 'never more children than chunks');
-  assert.equal(eslintParts(files, 600, () => 0).length, 1, 'one child at least');
-  assert.equal(eslintParts(files.slice(0, 500), 600, () => 4).length, 1, 'a side within one chunk is one child');
-  assert.deepEqual(eslintParts(files, 600, () => 4).flat(), files, 'every file is judged once, in order');
+  assert.equal(eslintParts(files, 600, () => 3).together, 3, 'three children fit the room');
+  assert.equal(eslintParts(files, 600, () => 50).together, 10, 'never more at once than children');
+  assert.equal(eslintParts(files, 600, () => 0).together, 1, 'one at a time at least');
+  assert.equal(eslintParts(files.slice(0, 500), 600, () => 4).parts.length, 1, 'a side within one share is one child');
+  assert.deepEqual(eslintParts(files, 600, () => 4).parts.flat(), files, 'every file is judged once, in order');
   const clock = fakeClock();
   const room = 3 * NEED.eslint + 500;
   const governor = fakeGovernor(clock, room, {});
   const lanes = createLanes(27);
   const bodies = new Map<StepId, StepBody>([['lint', async ({ execute }) => {
-    const parts = eslintParts(files, 600, (chunks) => Math.min(chunks, lanes.free(), Math.floor(room / NEED.eslint)));
-    await Promise.all(parts.map((_part, index) => (execute as HeavyNodeRun)({ kind: 'eslint', label: `chunk ${String(index)}`, args: [], cwd: '.', maxBuffer: 1 })));
+    const split = eslintParts(files.slice(0, 1800), 600, (chunks) => Math.min(chunks, lanes.free(), Math.floor(room / NEED.eslint)));
+    await Promise.all(split.parts.map((_part, index) => (execute as HeavyNodeRun)({ kind: 'eslint', label: `chunk ${String(index)}`, args: [], cwd: '.', maxBuffer: 1 })));
   }]]);
   const runs = await clock.drive(runGraph({ bodies, execute: governor.run, parity: governor.parity, lanes, clock }));
   assert.equal(governor.ran.length, 3);
-  assert.ok(governor.ran.every((entry) => entry.start === governor.ran[0]?.start), 'the three chunks started together');
+  assert.ok(governor.ran.every((entry) => entry.start === governor.ran[0]?.start), 'the three children started together');
   assert.equal(stepRow(byId(runs, 'lint'), undefined).children, 3);
-  assert.equal(peakOf(byId(runs, 'lint').meter), 3 * NEED.eslint, 'the peak is the chunks that ran at once');
+  assert.equal(peakOf(byId(runs, 'lint').meter), 3 * NEED.eslint, 'the peak is the children that ran at once');
+});
+
+void test('a short room never makes a child bigger: the same children run in more turns', () => {
+  const files = Array.from({ length: 4100 }, (_unused, index) => `src/${String(index).padStart(5, '0')}.ts`);
+  const roomy = eslintParts(files, 600, () => 7);
+  for (const room of [0, 1, 2, 3]) {
+    const short = eslintParts(files, 600, () => room);
+    assert.equal(short.parts.length, 7, `a room for ${String(room)} still splits 4100 files into seven children`);
+    assert.ok(short.parts.every((part) => part.length <= 600), `no child takes more than its share in a room for ${String(room)}`);
+    assert.deepEqual(short.parts, roomy.parts, 'the room changes how many run at once, never what each takes');
+    assert.equal(short.together, Math.max(1, room));
+    assert.deepEqual(short.parts.flat(), files, 'every file is judged once, in order');
+  }
+  assert.ok(eslintParts(files, 1, () => 1).parts.every((part) => part.length === 1), 'a share of one file is one file a child');
+  assert.deepEqual(eslintParts([], 600, () => 1).parts, [], 'no files, no child');
+});
+
+void test("a child's share is the files its heap holds, never more than the plan's chunk", () => {
+  const plan = (lintChunk: number): string => JSON.stringify({ parentMb: 4096, lintChunk });
+  assert.equal(eslintChildFiles({ [ESLINT_HEAP_ENV]: '8192', [MEMORY_PLAN_ENV]: plan(600) }), 600, 'the plan chunk at the eslint cap');
+  assert.equal(eslintChildFiles({ [ESLINT_HEAP_ENV]: '4096', [MEMORY_PLAN_ENV]: plan(600) }), 300, 'half the heap, half the files');
+  assert.equal(eslintChildFiles({ [ESLINT_HEAP_ENV]: '8192', [MEMORY_PLAN_ENV]: plan(5000) }), 600, 'a plan chunk the heap cannot hold is cut to the heap');
+  assert.equal(eslintChildFiles({ [ESLINT_HEAP_ENV]: '8192', [MEMORY_PLAN_ENV]: plan(200) }), 200, 'a smaller plan chunk stands');
+  assert.equal(eslintChildFiles({ [ESLINT_HEAP_ENV]: '8192' }), 600, 'without a plan the heap bounds the child');
+  assert.equal(eslintChildFiles({ [MEMORY_PLAN_ENV]: plan(600) }), 600, 'without a heap the plan bounds the child');
+  assert.equal(eslintChildFiles({}), Number.POSITIVE_INFINITY, 'without both a side is one child');
 });
 
 void test('a red or failing step cancels no other: every step ends, and its dependents still run', async () => {
