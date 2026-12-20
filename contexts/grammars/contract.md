@@ -684,6 +684,9 @@ scrolls each axis. Every bar control is `control`. The only bottom bar is the `B
 A check-bullet list (`CheckList`, composite tier) renders a semantic `<ul>`/`<li>` of typed `items`, each led by a required
 round 20px mark disc (`--grammar-tile-item-size`, `--grammar-radius-round`) carrying a Heroicons outline glyph through `Icon`
 (`HeroCheck` for `kind="included"`, the default; `HeroMinus` for `kind="excluded"` — never a Unicode check or dash character).
+An included item may state its own glyph (`icon`, an `IconSource` from the app's icon map, A21): the icon bullet list, where each point says
+what it is about; the glyph stands on the same toned disc in place of the check (`DNA-COMMON-CHECKLIST-ICON-DISC`), and an excluded item takes
+no `icon` (the type refuses it). A short bullet's strong lead and the sentence after it are one `label`.
 Each disc reads its tone's soft ground and soft-foreground ink (`--<tone>-soft` / `--<tone>-soft-foreground`, or `--default` / `--muted`
 for `neutral`), with `accent` as the default for plan and feature lists and meaning tones (`success`, `info`, `warning`, `danger`, `neutral`)
 for factual status lists. `CheckList` accepts no `children` (`NoChildren`), no `className`, no `style` and no look props; it reads

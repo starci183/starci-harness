@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.112 - 2026-12-20
+
+- Added the icon bullet list to `CheckList` (A21, item 8): an included item may state its own glyph (`icon: IconSource`), drawn on the same round toned disc in place of the check; an excluded item takes no `icon` (a discriminated `CheckListItem`). Law `DNA-COMMON-CHECKLIST-ICON-DISC`; story `Navigation & Data/CheckList` `IconBullets`.
+
 ## 0.64.111 - 2026-12-19
 
 - Fixed the published build: `core/leaf/Link` carried a second `"use client"` after its imports (a stray line in the source, emitted as is by `tsc`), which Next.js Turbopack rejects, so a consumer's web build failed on 0.64.109 and 0.64.110. Removed it. New `check:directives` (source, in `npm test` before the build) and `check:directives:dist` (the built `dist`, after the build) fail on any `"use client"`/`"use server"` that is not the first statement of its module or is repeated.
