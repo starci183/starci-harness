@@ -415,13 +415,18 @@ const tryAcquire = (
         const waiting = new Set(nested.map((row) => row.parent_id))
         const blocked = nested.length > 1 && own.every((row) => waiting.has(row.id) || own.some((child) => child.parent_id === row.id))
         // An expired backfill window must not leave every parent waiting when a nested child fits.
-        const canPass = head !== undefined && Number(head.weight) > budget.free && (blocked || Date.now() - Date.parse(String(head.at)) < (rules.coordinator?.backfillSeconds ?? 0) * 1000)
+        const windowOpen = head !== undefined && Date.now() - Date.parse(String(head.at)) < (rules.coordinator?.backfillSeconds ?? 0) * 1000
+        const canPass = head !== undefined && Number(head.weight) > budget.free && (blocked || windowOpen)
         // If all runnable roots are waiting on descendants and none can fit, unwind
         // the youngest blocked family. A bounded wait also covers external lock inversions.
-        if (parent && !load.admits && blocked) {
-            if (nested.every((row) => Number(row.weight) > budget.cap - used) && nested.at(-1)?.id === slot.id) {
-                throw new Refusal(HEAVY_DEFERRED, slot.label + " deferred to release a blocked parent reservation")
-            }
+        if (parent && blocked && nested.at(-1)?.id === slot.id && nested.every((row) => Number(row.weight) > budget.free)) {
+            const overCap = nested.every((row) => Number(row.weight) > budget.cap - used)
+            // A host can have spare theoretical capacity but all of its page allowance booked by idle parents.
+            // Unwind only when the other family could start after this one releases, once startup reservations settle.
+            const booked = ancestors.reduce((sum, row) => sum + Number(row.page_units), 0)
+            const after = memoryBudget(rules, freeMb, commitMb, used - held, page - booked, recent, totalMb)
+            const unblocks = !windowOpen && recent === 0 && booked > 0 && nested.some((row) => !parents.has(String(row.parent_id)) && Number(row.weight) <= after.free)
+            if (overCap || unblocks) throw new Refusal(HEAVY_DEFERRED, slot.label + " deferred to release a blocked parent reservation")
         }
         const next = canPass ? (blocked ? nested : order).find((row) => Number(row.weight) <= budget.free) : head
         if (next?.id !== slot.id || !load.admits) {

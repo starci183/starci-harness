@@ -539,20 +539,28 @@ void test("a fitting nested child frees its parent after the backfill window exp
     assert.equal(heavySlots().length, 0)
 })
 
-void test("two blocked gate families unwind one child and finish the other", async () => {
+const blockedFamilies = async (machine: Governed): Promise<void> => {
     const ready = gate()
     let count = 0
     const family = (name: string): Promise<void> => withCoordinator("gate", name, state, async () => {
         if (++count === 2) ready.open()
         await ready.wait
-        await run(small, "uat", name + " child", [])
-    }, small)
+        await run(machine, "uat", name + " child", [])
+    }, machine)
     const results = await Promise.allSettled([family("A"), family("B")])
     assert.equal(results.filter((r) => r.status === "fulfilled").length, 1)
     const rejected = results.find((r) => r.status === "rejected")
     assert.match(String(rejected?.reason), /blocked parent reservation/)
     assert.equal(heavySlots().length, 0)
-})
+}
+void test("two blocked gate families unwind one child and finish the other", () => blockedFamilies(small))
+
+void test("blocked parents cannot strand the last page units when physical memory is already reserved", () => blockedFamilies({
+    ...host,
+    freeMb: () => 1024,
+    commitMb: () => 32 * GB,
+    rules: { ...host.rules, pageBudgetMb: 8 * GB, commitRampSeconds: 0, coordinator: { ...must(host.rules.coordinator), nestedWaitSeconds: 3 } },
+}))
 
 void test("private overrides merge fields, absent settings fall back, broken settings refuse", () => {
     const dir = mkdtempSync(join(state, "config-"))
