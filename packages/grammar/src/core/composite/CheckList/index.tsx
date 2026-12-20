@@ -56,10 +56,10 @@ const LOADING_PLACEHOLDER_IDS = ["loading-1", "loading-2", "loading-3"] as const
 /**
  * COMPOSITE - `CheckList`: a semantic `<ul>`/`<li>` check-bullet list with a required round mark disc per item.
  * Uses Heroicons outline `HeroCheck` (for `included`) and `HeroMinus` (for `excluded`) through `Icon` — never Unicode glyphs.
- * Reads `SurfaceHostContext` (`useSurfaceHost`): tightens its item gap automatically when seated inside a `SurfaceCard`. Reads `BentoContext`:
- * inside a `BentoCell` a list of more than three rows shows three at a time and slides through the rest as a track (motion allowed only; the
- * static base shows every row).
+ * Reads `SurfaceHostContext` (`useSurfaceHost`): tightens its item gap automatically when seated inside a `SurfaceCard`.
  * Contract: A11Y-2 (decorative mark disc), TRUTH-1 (tone paints the disc via `--<tone>-soft` / `--<tone>-soft-foreground`).
+ * Reads `BentoContext`: inside a `BentoCell` a list of more than three rows shows three at a time and slides through the rest as a track
+ * (motion allowed only; the static base shows every row).
  */
 const CheckListInner = ({ label, items, tone = "accent", isLoading = false }: CheckListProps) => {
     const ownsBusy = useRegionOwnsBusy()
