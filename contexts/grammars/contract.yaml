@@ -1056,6 +1056,32 @@ mustKeep:
       law: Every wrapper keeps HeroUI's parts, required parts, roles, keyboard, focus, props, closed values and defaults.
       measure: { kind: source, check: "parity:always" }
       owner: vendor/parity.yaml
+    # --- workflow graph frame facts and reader list (A21)
+    - id: DNA-COMMON-STEP-FRAME-SELECTED-ACCENT
+      role: workflow-graph
+      law: "The frame of a selected step card (stepCardFrame facts.isSelected) draws its line in the brand accent."
+      measure: { kind: style, select: '.starci-step-frame[data-selected="true"]', metric: border-top-color, op: "=", value: { token: --accent } }
+      owner: contract roles.workflow-graph
+    - id: DNA-COMMON-STEP-FRAME-DIMMED-FADED
+      role: workflow-graph
+      law: "The frame of a dimmed step card (stepCardFrame facts.isDimmed) fades to the Common faded opacity."
+      measure: { kind: style, select: '.starci-step-frame[data-dimmed="true"]', metric: opacity, op: "=", value: { token: --grammar-opacity-faded } }
+      owner: contract roles.workflow-graph
+    - id: DNA-COMMON-STEP-FRAME-PLACEHOLDER-DASHED
+      role: workflow-graph
+      law: "The frame of a placeholder step card (a step not set up yet, stepCardFrame facts.isPlaceholder) draws a dashed line."
+      measure: { kind: style, select: '.starci-step-frame[data-placeholder="true"]', metric: border-top-style, op: "=", value: dashed }
+      owner: contract roles.workflow-graph
+    - id: DNA-COMMON-PLACED-GRAPH-READER-KEYED
+      role: workflow-graph
+      law: "Every item of a PlacedGraph reader list is keyed by its node or edge id (data-id), so the words of a step always name the same step."
+      measure: { kind: count, scope: '[data-component="PlacedGraphReader"]', select: 'li:not([data-id])', op: "=", value: 0 }
+      owner: contract roles.workflow-graph
+    - id: DNA-COMMON-PLACED-GRAPH-READER-ONE-CURRENT
+      role: workflow-graph
+      law: "A PlacedGraph reader list marks at most one step current (aria-current=step)."
+      measure: { kind: count, scope: '[data-component="PlacedGraphReader"]', select: '[aria-current="step"]', op: "<=", value: 1 }
+      owner: contract roles.workflow-graph
     # --- surfaces and cards
     - id: DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE
       role: card
@@ -1332,32 +1358,6 @@ mustKeep:
       law: "Chart, graph, markdown and upload libraries (recharts; @xyflow/react, elkjs, d3-force; unified, remark-*, mdast-util-directive, shiki, beautiful-mermaid; react-dropzone; @assistant-ui/react) are imported only inside Grammar's core ext, each in its own ext (src/core/ext/recharts, src/core/ext/graph, src/core/ext/markdown, src/core/ext/dropzone, lazily, and src/core/ext/chat), and declared only as optional peers; the core entry, Common and the families never import an ext or its libraries, and an ext imports the core and itself. Apps never import those libraries directly: they draw through @starci/grammar/core/ext/recharts (EVERY chart and sparkline), @starci/grammar/core/ext/graph, @starci/grammar/core/ext/markdown, @starci/grammar/core/ext/dropzone (EVERY upload) and @starci/grammar/core/ext/chat (EVERY chat with an assistant), each only in its own situation. A rich text editor (@tiptap/*, prosemirror-*) and a PDF viewer (pdfjs-dist) are an app's own components, built from public Grammar parts: the Grammar never imports or declares those libraries. No animation library (motion, framer-motion, gsap, react-spring, lottie, ...) is imported or declared anywhere: Grammar motion is the CSS transitions its tokens drive."
       measure: { kind: source, check: "lint:starci-grammar/no-graph-or-animation-library, lint:starci-grammar/ext-boundary, npm run check:libraries" }
       owner: ui/components/fragment.md
-    # --- workflow graph frame facts and reader list (A21)
-    - id: DNA-COMMON-STEP-FRAME-SELECTED-ACCENT
-      role: workflow-graph
-      law: "The frame of a selected step card (stepCardFrame facts.isSelected) draws its line in the brand accent."
-      measure: { kind: style, select: '.starci-step-frame[data-selected="true"]', metric: border-top-color, op: "=", value: { token: --accent } }
-      owner: contract roles.workflow-graph
-    - id: DNA-COMMON-STEP-FRAME-DIMMED-FADED
-      role: workflow-graph
-      law: "The frame of a dimmed step card (stepCardFrame facts.isDimmed) fades to the Common faded opacity."
-      measure: { kind: style, select: '.starci-step-frame[data-dimmed="true"]', metric: opacity, op: "=", value: { token: --grammar-opacity-faded } }
-      owner: contract roles.workflow-graph
-    - id: DNA-COMMON-STEP-FRAME-PLACEHOLDER-DASHED
-      role: workflow-graph
-      law: "The frame of a placeholder step card (a step not set up yet, stepCardFrame facts.isPlaceholder) draws a dashed line."
-      measure: { kind: style, select: '.starci-step-frame[data-placeholder="true"]', metric: border-top-style, op: "=", value: dashed }
-      owner: contract roles.workflow-graph
-    - id: DNA-COMMON-PLACED-GRAPH-READER-KEYED
-      role: workflow-graph
-      law: "Every item of a PlacedGraph reader list is keyed by its node or edge id (data-id), so the words of a step always name the same step."
-      measure: { kind: count, scope: '[data-component="PlacedGraphReader"]', select: 'li:not([data-id])', op: "=", value: 0 }
-      owner: contract roles.workflow-graph
-    - id: DNA-COMMON-PLACED-GRAPH-READER-ONE-CURRENT
-      role: workflow-graph
-      law: "A PlacedGraph reader list marks at most one step current (aria-current=step)."
-      measure: { kind: count, scope: '[data-component="PlacedGraphReader"]', select: '[aria-current="step"]', op: "<=", value: 1 }
-      owner: contract roles.workflow-graph
     # --- diagram
     - id: DNA-COMMON-ONE-HIGHLIGHT-CARD
       role: card
