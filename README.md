@@ -5,7 +5,7 @@
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=starci183_starci-harness&metric=coverage)](https://sonarcloud.io/summary/new_code?id=starci183_starci-harness)
 [![Bugs](https://sonarcloud.io/api/project_badges/measure?project=starci183_starci-harness&metric=bugs)](https://sonarcloud.io/project/issues?id=starci183_starci-harness&types=BUG)
 [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=starci183_starci-harness&metric=vulnerabilities)](https://sonarcloud.io/project/issues?id=starci183_starci-harness&types=VULNERABILITY)
-[![npm (alpha)](https://img.shields.io/npm/v/starci-harness/alpha?label=npm%40alpha)](https://www.npmjs.com/package/starci-harness)
+[![npm](https://img.shields.io/npm/v/starci-harness)](https://www.npmjs.com/package/starci-harness)
 [![Node](https://img.shields.io/badge/node-%3E%3D24-brightgreen)](https://nodejs.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -22,7 +22,7 @@ Every package is published to [npm](https://www.npmjs.com/org/starci) by CI when
 
 | Package | Version | What it is |
 |---|---|---|
-| [`starci-harness`](https://www.npmjs.com/package/starci-harness) | [![npm](https://img.shields.io/npm/v/starci-harness/alpha)](https://www.npmjs.com/package/starci-harness) | the `starci` CLI (dist-tag `alpha`) |
+| [`starci-harness`](https://www.npmjs.com/package/starci-harness) | [![npm](https://img.shields.io/npm/v/starci-harness)](https://www.npmjs.com/package/starci-harness) | the `starci` CLI |
 | [`@starci/grammar`](https://www.npmjs.com/package/@starci/grammar) | [![npm](https://img.shields.io/npm/v/@starci/grammar)](https://www.npmjs.com/package/@starci/grammar) | React components and compositions with packaged visual DNA |
 | [`@starci/eslint-grammar-common`](https://www.npmjs.com/package/@starci/eslint-grammar-common) | [![npm](https://img.shields.io/npm/v/@starci/eslint-grammar-common)](https://www.npmjs.com/package/@starci/eslint-grammar-common) | lint rules for the Common Grammar contracts, shared by every grammar |
 | [`@starci/eslint-grammar-core`](https://www.npmjs.com/package/@starci/eslint-grammar-core) | [![npm](https://img.shields.io/npm/v/@starci/eslint-grammar-core)](https://www.npmjs.com/package/@starci/eslint-grammar-core) | lint entry for the core Grammar |
@@ -45,7 +45,7 @@ Use Node 24 and Git. Install `gh` for CI queries and Docker for browser tests.
 
 ```sh
 npx starci-harness explain        # run it once, nothing installed
-npm i -g starci-harness@alpha     # or put `starci` and `starci-harness` on the PATH
+npm i -g starci-harness           # or put `starci` and `starci-harness` on the PATH
 ```
 
 The npm package `starci-harness` carries the built CLI with its `ops/`, `policy/`, `contexts/` and the search index.

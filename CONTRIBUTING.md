@@ -231,7 +231,7 @@ packs its package once, after its specs, and keeps the tarball as the artifact `
 [.github/workflows/publish.yml](.github/workflows/publish.yml) starts when a `ci` run of a push to main succeeds (never when it failed or was
 cancelled: every job green, the Sonar quality gate included), reads that run's jobs, plan and tarballs, and publishes; it checks out the run's commit, is never cancelled and queues one
 run at a time (group `publish-main`; a queued run is replaced by a newer queued one). It publishes nothing when its commit is no longer main's
-tip when its turn comes (an older commit published after a newer one would move the `alpha` dist-tag back; the run of the newer commit publishes
+tip when its turn comes (an older commit published after a newer one could move its dist-tag back; the run of the newer commit publishes
 every version not yet on npm, the older ones included). Its run is named `publish <sha>` and is red for that sha when it fails: `starci check ci`
 counts it ([cli/README.md](cli/README.md) "CI verdict and publication"). `starci release publish --base <the plan's base>` judges the plan (its dry run), then with `--execute` publishes in two phases every package under
 `packages/` and then the CLI (`starci-harness`, from `cli/`) whose version is not on npm yet, a dependency before its
@@ -258,7 +258,7 @@ patch, in that commit: the range stays same-minor and is never widened, since a 
 A canon or Grammar release cut on an older hfs minor while a newer one is open serves that older line only, and the newer line
 takes its own cut. `packages/hfs/src/canon-pins.spec.mts` holds each canon's peer admitting the hfs folder's version, and
 `deps publish-local` holds the same line on the local registry ([contexts/authority/packages.md](contexts/authority/packages.md) "The local registry"). A change to a package therefore raises the version in its `package.json` and sets its CHANGELOG
-(the CLI's is [CHANGELOG.md](CHANGELOG.md)) to a `## <version>` section with a one-line summary in the commit that makes it (versioned history starts at beta); a package and the sibling version it requires
+(the CLI's is [CHANGELOG.md](CHANGELOG.md)) to a `## <version>` section with a one-line summary in the commit that makes it; a package and the sibling version it requires
 move in one commit. The CLI is the one exception, held for the second phase: `cli/package-lock.json` installs its
 siblings from npm, so its commit requires each at a version npm serves, and it requires every `@starci` package
 (`cli/package.json` and each copy its lockfile resolves) at its pin in [contexts/stack/pins.yaml](contexts/stack/pins.yaml),
@@ -268,8 +268,8 @@ already serves the new version, else in the next one once the first phase publis
 `pending` (exit 0), not red, while every skew pins this commit's own package version that npm answers with a 404; a skew to a
 version npm already serves, or a registry that cannot be asked, stays red, and the publish run skips a CLI that trails its pins.
 The follow-up commit is CI's own and is made inside the publish run: the `cli-follow` step ([.github/scripts/cli-follow.mts](.github/scripts/cli-follow.mts)), once
-the packages are on npm and npm serves every skewed pin, raises the CLI's requirement and lockfile to the pins, bumps its
-prerelease when that version is on npm and records it in [CHANGELOG.md](CHANGELOG.md); the run commits that, builds the CLI against the registry
+the packages are on npm and npm serves every skewed pin, raises the CLI's requirement and lockfile to the pins. If its version is on npm, the step
+increments the patch for a stable version or the prerelease number for a prerelease. It records the move in [CHANGELOG.md](CHANGELOG.md); the run commits that, builds the CLI against the registry
 copies, runs its tests, publishes the CLI from that commit (`release publish` accepts the one cli-follow commit directly above main's tip, nothing
 else, though it is not pushed yet) and only then pushes the commit to main with the repository secret
 `HARNESS_BOT_TOKEN` (a push with `GITHUB_TOKEN` starts no run; without it the CLI waits). Its last job, `back-merge`, runs after every publish run of

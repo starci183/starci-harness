@@ -1,6 +1,11 @@
 # Changelog
 
-Versioned history starts at beta; earlier history is in git.
+Earlier history is in git.
+
+## 1.0.0 - 2026-12-20
+
+- First stable release of the CLI on npm's `latest` dist-tag.
+- Automated dependency updates increment the patch version on the stable release line.
 
 ## 1.1.0-alpha.282 - 2026-12-20
 

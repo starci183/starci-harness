@@ -104,6 +104,17 @@ void test("judgePlan: an unchanged bump is a finding and does not publish; a cha
     assert.match(planTable(rows), /a\s+1\.0\.1\s+unchanged\s+RELEASE_UNCHANGED_UNDER_NEW_VERSION/)
 })
 
+void test("judgePlan: the stable CLI is planned on latest even when alpha has a higher version with the same content", async () => {
+    const name = "starci-harness"
+    const asked: PublishQuestions = {
+        served: () => Promise.resolve(undefined),
+        tagged: (_name, tag) => Promise.resolve(tag === "alpha" ? tagged("1.1.0-alpha.283", "stable") : tagged("1.0.0-alpha.1", "old")),
+        content: () => Promise.resolve("stable"),
+    }
+    const rows = await judgePlan("/nowhere", [pkg(name, "1.0.0")], undefined, asked)
+    assert.deepEqual(rows.map((row) => [row.version, row.distTag, row.action]), [["1.0.0", "latest", "publish"]])
+})
+
 void test("judgePlan: a sibling that requires an unchanged version is refused, since npm will never serve it", async () => {
     const world1 = world({}, { a: tagged("1.0.0", "same"), b: tagged("1.0.0", "old") }, { a: "same", b: "new" })
     await assert.rejects(judgePlan("/nowhere", [pkg("a", "1.0.1"), pkg("b", "1.0.1", { a: "1.0.1" })], undefined, world1), (error: unknown) => error instanceof Error && "code" in error && error.code === "RELEASE_DEPENDENCY_UNPUBLISHED")

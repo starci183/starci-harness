@@ -48,7 +48,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       # Decided when this run's turn comes, not when it was queued: a newer push may have made the commit stale meanwhile. An older
-      # commit published after a newer one would move the dist-tag (`alpha`) back to an older version.
+      # commit published after a newer one could move its dist-tag back to an older version.
       - name: Is this commit still main's tip, and did the ci run plan
         id: gate
         run: |
@@ -168,7 +168,7 @@ jobs:
       # Phase 2: the CLI (starci-harness), in this run, right after its siblings reached npm, once the harness job and every gate of
       # the ci run are green. The CLI requires its siblings at versions npm serves, so
       # a CLI trailing its stack pins is moved onto them here (.github/scripts/cli-follow.mts: requirements and lockfile raised, the
-      # prerelease bumped when its version is on npm, the changelog entry), committed, built against the registry copies, tested,
+      # patch or prerelease bumped when its version is on npm, the changelog entry), committed, built against the registry copies, tested,
       # published from that commit, and only then pushed to main. The ci run of the pushed commit finds the CLI version on npm and
       # nothing else changed (`release affected`), so it neither tests nor publishes again. Without HARNESS_BOT_TOKEN the commit
       # cannot be pushed, so nothing is moved and the CLI waits for the owner to add the secret or move it by hand.
