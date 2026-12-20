@@ -86,7 +86,8 @@ Each leaves this list the day a machine checks it.
 
 ## PROJECT-LINT-1 A fact a machine can decide moves to the machine
 
-A fact of a broad recurring class that a machine can decide (CONTRIB-10) is checked by a machine and kept once: the rule moves into the package or gate that owns
+A fact of a broad recurring class that a machine can decide (CONTRIB-10) is checked by a machine (a pattern fact by lint or a check, a
+business fact by a test, PROJECT-LINT-8) and kept once: the rule moves into the package or gate that owns
 its kind (the placement test of [code/fe](../code/fe/README.md#fe-rule-ownership-the-placement-test-puts-each-requirement-and-its-check-with-one-owner) decides
 which), its law is added to [hfs/rules.yaml](../hfs/rules.yaml) with the enforcer, the pattern section cites the rule
 id in its "Enforced by" line, and the fact leaves the list above in the same change. Knowledge then states the reason
@@ -205,7 +206,7 @@ lint plugin of its own (R103).
     `starciFeConfig`, `starciBePackagesConfig`) load it over the files `appliesTo` names inside their own scope, under the plugin `project-ext`,
     so the law that tool configs call only the canon factories and define no local rule still holds: a declared file of `ext/lint/` is the
     one rule file a repository may hold (`HFS_TOOL_CONFIG_LOCAL`, R16, judges the same file undeclared, and a rule file anywhere else).
-- **Project checks.** A check that reads the whole app as a program, where a rule over files is the wrong shape (an id no file may still
+- **Project checks.** A project rule or check judges a pattern of the project's code, never its business (PROJECT-LINT-8). A check that reads the whole app as a program, where a rule over files is the wrong shape (an id no file may still
   write, a generated list that must match its source, a generator's `--check`), is a file `ext/checks/<name>.mts` that the manifest's `checks`
   declares as `{ "id": "<kebab-id>", "run": "ext/checks/<name>.mts", "why": "<what it guards>" }`. `starci app check` runs every declared
   check as its own step, `checks`, wherever the hfs gate runs (CI's included): with this Node, from the app root, one after another; exit 0 is
@@ -326,6 +327,31 @@ Enforced by: the dry run of `starci contexts anatomy` (`cli/src/core/contexts/an
 `capability-owners.ts` `capabilityGaps`), which CI and the release gate run: a rule without `covers`, two rules covering one condition or
 carrying one code, an engine that does not match the enforcers, a silent `split`, an undeclared shared enforcer, catalog drift and a
 capability implemented outside its owner are each red.
+
+## PROJECT-LINT-8 Lint and checks judge code patterns; whether the app does the right thing is a test's
+
+A lint rule, an hfs rule or a project check judges how code is written: its shape, where it lives, its names, its imports, how it is
+composed and which primitive it uses. It never judges whether the app does the right thing. The test is the owner's (2026-12-20): a wrong
+pattern still leaves the app doing its business right, and that is what lint and checks catch; wrong business makes the app do the wrong
+thing, and only a test that runs the app catches that.
+
+- **Pattern, so lint or a check:** an inline disable, a default export outside its slot, a style prop in app code, a business package that
+  uses the machine clock or a hand-written retry, an entity outside its capability's `persistence/`, a file over the size budget, a Fragment
+  without an `external:` reason.
+- **Business, so a test:** an entity missing from a connection's entity list, a query that does not select the primary key, a route
+  without its guard or door annotation, a seed or catalogue row that is invalid, a migration that rewrites published content, a page whose
+  copy does not match its source, a board that reads a metric nobody emits, a schema that exposes a server-only field. Each is proved by a
+  unit, integration or e2e spec that runs the code (the app's test world, an e2e door spec), never by a rule that reads the source.
+- **A check that runs code is a test.** A project check that executes the app's code on a fixture and compares the result (a round trip,
+  a scrubber over a sample log) belongs in the test suite, not in `ext/checks`.
+- **No rule is added for a business fact,** however many times the fact went wrong. A business defect a gate missed is answered with the
+  spec that would have failed, in the app or the harness spec of the capability.
+
+Why: a rule that encodes business repeats the domain a second time in a form that cannot run it, so it passes while the app is broken (a
+guard annotation present on a door whose guard is not registered) and fails while the app is right, and it tells the reader that business
+was verified when no code ran.
+
+Held by review: a lane that adds or keeps a rule asserting business is refused, and the rule is replaced by its test.
 
 ## Read with
 
