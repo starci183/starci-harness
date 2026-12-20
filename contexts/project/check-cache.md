@@ -21,7 +21,7 @@ For a lane, a lead, an app session and CI alike:
    The two environments judge the same code: hfs, format, db, wiring, lint, types, tests, coverage, build and audit are identical and
    blocking in both, and a lint, type or test error is red in both. They differ only in the findings about whether the run is fit to
    commit, push or release, which a developer iterating on locally built harness packages (`starci deps install-local`) cannot satisfy
-   until `starci deps install-local --restore`. Those are the codes marked `localOnly: true` in `modules/kernel/failure-codes.yaml`, the one
+   until `starci deps install-local --restore`. Those are the codes marked `localOnly: true` in `modules/core/failure-codes.yaml`, the one
    list (`packages/hfs/runtime/scripts/hfs/check-env.mts`), and only the instance a local-registry build alone causes:
    `HFS_CANON_PIN_DRIFT` of a pin whose version the lockfile resolved from the local registry, and `HFS_CHECK_CACHE_UNPORTABLE` of a local-registry install whose
    package carries no source digest ([The fingerprint](#the-fingerprint)). `--env local` lists them marked `LOCAL, REPORT ONLY`, never red, writes no

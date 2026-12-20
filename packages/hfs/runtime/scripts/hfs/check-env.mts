@@ -1,6 +1,6 @@
 // check-env.mts - the environment a `starci app check` run judges for (`--env local|prod`, default local). Both environments judge the same code: hfs, format, db, wiring, lint,
 // types, tests, coverage, build and audit are identical and blocking. They differ only in the findings about whether the run is fit to commit, push or release, which a developer
-// iterating with locally built harness packages cannot satisfy until `starci deps install-local --restore`. Those codes are marked `localOnly: true` in modules/kernel/failure-codes.yaml,
+// iterating with locally built harness packages cannot satisfy until `starci deps install-local --restore`. Those codes are marked `localOnly: true` in modules/core/failure-codes.yaml,
 // the one owner list; a finding of such a code that carries `local: true` (its producer saw a local-registry build as the only cause) is report-only in `local` and blocks in `prod`.
 import path from 'node:path';
 import { skillRoot } from '../../engine/runtime-root.mjs';

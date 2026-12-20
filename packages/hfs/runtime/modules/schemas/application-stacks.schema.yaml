@@ -775,7 +775,7 @@ $defs:
         description: >-
           Optional: this environment still runs the previous release and waits for the owner's cutover while the branch already carries the
           code of the next shape (contexts/project/stacks.md PROJECT-STACKS-20). `starci app check` reports, for this environment alone, the
-          findings of the codes modules/kernel/failure-codes.yaml marks `cutoverTolerant` (a sealed member not created yet, a kept old member
+          findings of the codes modules/core/failure-codes.yaml marks `cutoverTolerant` (a sealed member not created yet, a kept old member
           nobody reads, the rendered stack of the old shape) and lists them in its own section; every other finding still blocks. `stack deploy`
           in every form and `stack prepare --execute` refuse the environment (STACK_CUTOVER_PENDING) while the block is present. A past `until`
           is the blocking HFS_CUTOVER_EXPIRED. The cutover runbook removes the block as its last step. scripts/lib/stack-cutover.mjs

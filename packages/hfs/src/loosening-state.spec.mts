@@ -316,7 +316,7 @@ test('lex: strings, templates with nested expressions, regular expressions and c
   assert.ok(!lexed.code.includes('tail') && !lexed.code.includes("'+"));
 });
 
-const HOOK_INPUT = 'modules/kernel/hook-input.yaml';
+const HOOK_INPUT = 'modules/core/hook-input.yaml';
 const HOOK_INPUT_TEXT = fs.readFileSync(new URL(`../runtime/${HOOK_INPUT}`, import.meta.url), 'utf8');
 
 test('budgets: the hook input limits equal their pins, and a raised byte bound or deadline, a shortened input window or a removed limit is red', () => {

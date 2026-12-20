@@ -138,7 +138,7 @@ export const FAILURE_CODE_VIETNAMESE_FIELDS = Object.freeze(['title_vi', 'meanin
  * typed content, never a path pattern over content. `fields` are block keys (the key's own value and its list items are exempt);
  * `flowFields` are keys inside an inline flow map (`{ vi: ..., en: ... }`), where only that key's value is exempt. A Vietnamese
  * value under any other key of the same file is still a finding.
- *  - modules/kernel/failure-codes.yaml: the operator text the owner mandated for the failure-code catalog.
+ *  - modules/core/failure-codes.yaml: the operator text the owner mandated for the failure-code catalog.
  *  - modules/ops/_labels.yaml: the op-label catalogue, one `{ vi, en }` pair per op (the `vi` field is the localized label).
  *  - modules/goal/archetypes.yaml: the Vietnamese phrase lexicons matched against owner input (the signal phrase sets, and the
  *    phrase lists of the archetype recognisers).
@@ -149,7 +149,7 @@ export const FAILURE_CODE_VIETNAMESE_FIELDS = Object.freeze(['title_vi', 'meanin
  * owner's reading of the same rule.
  */
 export const DECLARED_VIETNAMESE_FIELDS: Readonly<Record<string, DeclaredVietnameseFields>> = Object.freeze({
-  'modules/kernel/failure-codes.yaml': Object.freeze({ fields: FAILURE_CODE_VIETNAMESE_FIELDS }),
+  'modules/core/failure-codes.yaml': Object.freeze({ fields: FAILURE_CODE_VIETNAMESE_FIELDS }),
   'modules/ops/_labels.yaml': Object.freeze({ flowFields: Object.freeze(['vi']) }),
   'modules/goal/archetypes.yaml': Object.freeze({
     fields: Object.freeze([
