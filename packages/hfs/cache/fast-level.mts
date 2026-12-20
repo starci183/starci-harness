@@ -16,8 +16,8 @@ import { DEV_LEVEL_FAMILIES, FAMILY_COST, FULL_ONLY_FAMILIES, HEAVY_HFS_PARTS } 
 import { git } from './git.mjs';
 import { createJestEnvironment, type JestEnvironment } from './test-family.mjs';
 import type { FamilyId } from './types.mjs';
-import { eslintRepository, runLinter, type LinterRunner } from '../lint/run.mjs';
-import { appRelativeMessages, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
+import { PACKAGES, eslintRepository, hasPackagesLint, lintScopeOf, runLinter, type LinterRunner } from '../lint/run.mjs';
+import { appRelativeMessages, declaredAppSides, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { stylelintFindings } from '../report/stylelint-findings.mjs';
 
 /** The levels of `app check`: `full` (the default, every gate, the main cut and the release verbs) and `dev` (the fast level of a landing on dev). */
@@ -236,6 +236,48 @@ export function laneLintTargets({ repoRoot, tracked, changed, base, changedExpor
   return { eslint: [...code].sort(), stylelint, grammarBumped: bump.bumped, grammarImporters: importers };
 }
 
+/** The lane's ESLint targets that their side's installed config lints, and an error for each side whose scope cannot be read (the run is then red). */
+async function inLintScope({ repoRoot, files, sides, scopeOf }: {
+  repoRoot: string;
+  files: readonly string[];
+  sides: readonly string[];
+  scopeOf: (input: { repoRoot: string; side: string }) => Promise<(file: string) => boolean>;
+}): Promise<{ files: string[]; errors: string[] }> {
+  const kept: string[] = [], errors: string[] = [];
+  const scopes = new Map<string, ((file: string) => boolean) | null>();
+  for (const file of files) {
+    const side = sides.find((candidate) => file.startsWith(`${candidate}/`));
+    if (side === undefined) continue;
+    if (!scopes.has(side)) {
+      try { scopes.set(side, await scopeOf({ repoRoot, side })); }
+      catch (error) { scopes.set(side, null); errors.push(`eslint source scope is unavailable in ${side}/: ${String((error as Error | undefined)?.message ?? error)}`); }
+    }
+    if (scopes.get(side)?.(file) === true) kept.push(file);
+  }
+  return { files: kept, errors };
+}
+
+/** `files` (app-relative posix) grouped by their workspace: the nearest folder above each that holds a package.json, in path order. */
+export function workspaceGroups(repoRoot: string, files: readonly string[]): string[][] {
+  const owners = new Map<string, string>();
+  const ownerOf = (folder: string): string => {
+    const known = owners.get(folder);
+    if (known !== undefined) return known;
+    const parent = folder.includes('/') ? folder.slice(0, folder.lastIndexOf('/')) : '';
+    const owner = folder === '' || fs.existsSync(path.join(repoRoot, folder, 'package.json')) ? folder : ownerOf(parent);
+    owners.set(folder, owner);
+    return owner;
+  };
+  const groups = new Map<string, string[]>();
+  for (const file of files) {
+    const owner = ownerOf(file.includes('/') ? file.slice(0, file.lastIndexOf('/')) : '');
+    const group = groups.get(owner);
+    if (group === undefined) groups.set(owner, [file]);
+    else group.push(file);
+  }
+  return [...groups.keys()].sort().map((owner) => groups.get(owner) as string[]);
+}
+
 /** What the lane's diff-scoped lint came to: ESLint + stylelint results, errors, duration and summary lines. */
 export interface LaneLint {
   readonly targets: LaneLintTargets;
@@ -249,7 +291,7 @@ export interface LaneLint {
  * Runs diff-scoped lint for `app check --level dev`: ESLint (`--max-warnings=0`) on changed TS/TSX plus Grammar importers when Grammar is bumped,
  * and stylelint on changed `fe/` CSS. Never lints unchanged files outside the diff + Grammar importer set.
  */
-export async function runLaneLint({ repoRoot, tracked, changed, base, run, changedExports, readFile, diffOf }: {
+export async function runLaneLint({ repoRoot, tracked, changed, base, run, changedExports, readFile, diffOf, scopeOf = lintScopeOf }: {
   repoRoot: string;
   tracked: readonly string[];
   changed: readonly string[];
@@ -258,14 +300,35 @@ export async function runLaneLint({ repoRoot, tracked, changed, base, run, chang
   changedExports?: readonly string[] | 'all' | undefined;
   readFile?: ((file: string) => string | null) | undefined;
   diffOf?: ((file: string) => string) | undefined;
+  /** The lint scope of a side (`lintScopeOf`: the installed config's), injectable for a spec. */
+  scopeOf?: ((input: { repoRoot: string; side: string }) => Promise<(file: string) => boolean>) | undefined;
 }): Promise<LaneLint> {
   const started = Date.now();
   const targets = laneLintTargets({ repoRoot, tracked, changed, base, changedExports, readFile, diffOf });
-  let eslint: Omit<Awaited<ReturnType<typeof eslintRepository>>, 'graphs'> = { findings: [], errors: [], raw: [], engine: { sides: {} } };
+  const eslint: Omit<Awaited<ReturnType<typeof eslintRepository>>, 'graphs'> = { findings: [], errors: [], raw: [], engine: { sides: {} } };
+  let workspaces = 0, linting = 0;
   if (targets.eslint.length > 0) {
     const app = readRepoDeclaration(loadSlotManifest(), repoRoot);
-    const ran = await eslintRepository({ repoRoot, app, changed: targets.eslint, existing: targets.eslint, run });
-    eslint = { findings: ran.findings, errors: ran.errors, raw: ran.raw, engine: ran.engine };
+    const sides = [...declaredAppSides(app), ...(hasPackagesLint(repoRoot) ? [PACKAGES] : [])];
+    const linted = await inLintScope({ repoRoot, files: targets.eslint, sides, scopeOf });
+    eslint.errors.push(...linted.errors);
+    // One child per workspace, one after another: a child holds the TypeScript programs of the tsconfig projects its files open, so a diff across
+    // every workspace of a side in one child holds them all at once (a typed fe lint of 3,600 files across five apps outgrew an 8 GB heap) and
+    // children side by side would hold them all again. The heap of the step is that of its largest workspace.
+    linting = linted.files.length;
+    const groups = workspaceGroups(repoRoot, linted.files);
+    workspaces = groups.length;
+    for (const group of groups) {
+      const ran = await eslintRepository({ repoRoot, app, changed: group, existing: group, run });
+      eslint.findings.push(...ran.findings);
+      eslint.errors.push(...ran.errors);
+      eslint.raw.push(...ran.raw);
+      for (const [side, entry] of Object.entries(ran.engine.sides)) {
+        const known = eslint.engine.sides[side];
+        if (entry.skipped !== undefined && known === undefined) eslint.engine.sides[side] = entry;
+        else if (entry.skipped === undefined) eslint.engine.sides[side] = { files: (known?.skipped === undefined ? known?.files ?? 0 : 0) + entry.files };
+      }
+    }
   }
   const stylelint: { results: unknown[]; errors: string[] } = { results: [], errors: [] };
   if (targets.stylelint.length > 0) {
@@ -282,6 +345,6 @@ export async function runLaneLint({ repoRoot, tracked, changed, base, run, chang
   const grammarNote = targets.grammarBumped ? ` (includes ${String(targets.grammarImporters.length)} Grammar importer(s))` : '';
   const summary = targets.eslint.length === 0 && targets.stylelint.length === 0
     ? `  lane lint: no changed TS/TSX or CSS files (${(durationMs / 1000).toFixed(2)}s)`
-    : `  lane lint: eslint ${String(targets.eslint.length)} file(s), stylelint ${String(targets.stylelint.length)} file(s)${grammarNote}, ${String(totalFindings)} finding(s) (${(durationMs / 1000).toFixed(2)}s)`;
+    : `  lane lint: eslint ${String(linting)} file(s)${workspaces > 1 ? ` in ${String(workspaces)} workspace children` : ''}, stylelint ${String(targets.stylelint.length)} file(s)${grammarNote}, ${String(totalFindings)} finding(s) (${(durationMs / 1000).toFixed(2)}s)`;
   return { targets, eslint, stylelint, durationMs, lines: [summary] };
 }
