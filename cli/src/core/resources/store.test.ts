@@ -1,16 +1,14 @@
 import assert from "node:assert/strict"
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { mkdtempSync, readdirSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { DatabaseSync } from "node:sqlite"
 import test from "node:test"
-import { machinePath, openMachine } from "../state/ledger.js"
-import { corePath } from "./store.js"
+import { corePath, openCore } from "../state/ledger.js"
 import { withSlotStore } from "./slot-store.js"
-import { legacyHeavyRows, loadHeavyRules } from "./heavy.js"
+import { heavySlots, loadHeavyRules } from "./heavy.js"
 
-void test("slot writes stay in core, old running holders count and only durable metadata is imported once", (t) => {
-    const dir = mkdtempSync(join(tmpdir(), "store-split-"))
+void test("registry, lane reservations and heavy accounting share one core database", (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "core-store-"))
     const saved = process.env.STARCI_LOCAL_ROOT
     process.env.STARCI_LOCAL_ROOT = dir
     t.after(() => {
@@ -18,38 +16,19 @@ void test("slot writes stay in core, old running holders count and only durable 
         else process.env.STARCI_LOCAL_ROOT = saved
         rmSync(dir, { recursive: true, force: true })
     })
-    const old = join(dir, "machine.sqlite")
-    const previous = new DatabaseSync(old)
-    previous.exec(`CREATE TABLE heavy_slots (id, pid, kind, label, cwd, state, at, weight);
-        CREATE TABLE telegram_channel (id, chat_id, chat_name, connected_at, update_offset, bridge_pid);
-        INSERT INTO telegram_channel VALUES (1, 'chat', 'name', '2026', 2, 12345);
-        CREATE TABLE seats (id);`)
-    previous.prepare("INSERT INTO heavy_slots VALUES ('active', ?, 'tsc', 'check', '.', 'running', '2026', 3)").run(process.pid)
-    previous.close()
-    const before = readFileSync(old)
-    assert.equal(legacyHeavyRows(loadHeavyRules())[0]?.weight, 3)
     withSlotStore((db) => {
-        assert.equal(db.prepare("SELECT count(*) AS n FROM lane_slots").get()?.n, 0)
-        assert.equal(db.prepare("SELECT name FROM sqlite_master WHERE name IN ('seats','ledgers')").get(), undefined)
+        db.prepare("INSERT INTO host_events (at, kind, subject, data_json) VALUES ('2026', 'probe', 'slot', '{}')").run()
     })
+    assert.deepEqual(heavySlots(loadHeavyRules()), [])
+    const db = openCore()
+    try {
+        assert.equal(db.prepare("SELECT subject FROM host_events WHERE kind = 'probe'").get()?.subject, "slot")
+        const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((row) => row.name)
+        for (const table of ["lane_slots", "heavy_slots", "ledgers", "package_handoffs", "telegram_channel"]) assert.ok(tables.includes(table))
+        for (const table of ["seats", "tickets", "workflows", "tasks", "supervisor_workers"]) assert.ok(!tables.includes(table))
+    } finally {
+        db.close()
+    }
     assert.equal(corePath(), join(dir, "core.sqlite"))
-    assert.ok(existsSync(corePath()))
-    assert.ok(!existsSync(machinePath()))
-    const metadata = openMachine()
-    try {
-        const row = metadata.prepare("SELECT * FROM telegram_channel").get()
-        assert.equal(row?.chat_id, "chat")
-        assert.equal(row.bridge_pid, null)
-        assert.equal(metadata.prepare("SELECT name FROM sqlite_master WHERE name IN ('seats','heavy_slots','lane_slots')").get(), undefined)
-        metadata.exec("DELETE FROM telegram_channel")
-    } finally {
-        metadata.close()
-    }
-    const again = openMachine()
-    try {
-        assert.equal(again.prepare("SELECT * FROM telegram_channel").get(), undefined)
-    } finally {
-        again.close()
-    }
-    assert.deepEqual(readFileSync(old), before)
+    assert.deepEqual(readdirSync(dir).filter((name) => name.endsWith(".sqlite")), ["core.sqlite"])
 })

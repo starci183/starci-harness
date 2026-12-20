@@ -11,7 +11,7 @@ import { captureGitSync } from "../../shared/git.js"
 export const LEDGER_VERSION = 9
 
 /** Schema of the host metadata registry, independent of scheduler state. */
-export const MACHINE_VERSION = 3
+export const CORE_VERSION = 1
 
 /**
  * How long an open of a ledger waits on another process's write lock before SQLite answers "database is locked": every
@@ -54,13 +54,13 @@ export const projectsRoot = (): string => {
 export const userStateDir = (): string =>
     join(process.platform === "win32" ? (process.env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local")) : join(homedir(), ".local", "state"), "starci")
 
-/** The host's pointer to its one machine store: a file in `userStateDir` whose one line is the store's absolute path (`machinePath`). */
-export const machinePointerPath = (): string => join(userStateDir(), "harness-store")
+/** The host's pointer to its one machine store: a file in `userStateDir` whose one line is the store's absolute path (`corePath`). */
+export const machinePointerPath = (): string => join(userStateDir(), "core-store")
 
 const readPointer = (): string | undefined => {
     try {
         const pointer = machinePointerPath()
-        const named = readFileSync(existsSync(pointer) ? pointer : join(userStateDir(), "machine-store"), "utf8").trim()
+        const named = readFileSync(pointer, "utf8").trim()
         return named === "" ? undefined : resolve(named)
     } catch {
         return undefined
@@ -78,7 +78,7 @@ const writePointer = (store: string): void => {
 
 let machineResolved: string | undefined
 
-/** What decides the host store: the facts `machinePath` reads, handed in so the rule is one pure function. */
+/** What decides the host store: the facts `corePath` reads, handed in so the rule is one pure function. */
 export interface MachineFacts {
     /** STARCI_LOCAL_ROOT, when set. */
     readonly localRoot: string | undefined
@@ -98,23 +98,23 @@ export interface MachineFacts {
 /**
  * The host store, ONE file per host that every CLI copy and every working folder resolves alike (the project registry and release metadata),
  * and whether the pointer is to be written. Pure:
- * - `STARCI_LOCAL_ROOT/harness.sqlite` when that is set (specs and probes);
- * - under `node --test` without it, the checkout's own `<state base>/harness.sqlite`, so a spec never writes the host's live store;
+ * - `STARCI_LOCAL_ROOT/core.sqlite` when that is set (specs and probes);
+ * - under `node --test` without it, the checkout's own `<state base>/core.sqlite`, so a spec never writes the host's live store;
  * - else the store the host pointer names (`machinePointerPath`) when that file exists;
- * - else, for a CLI running from a harness checkout or any of its worktrees, `<main checkout>/.runtime/harness.sqlite`, recorded in the pointer, so a
+ * - else, for a CLI running from a harness checkout or any of its worktrees, `<main checkout>/.runtime/core.sqlite`, recorded in the pointer, so a
  *   CLI installed in an app's node_modules (no checkout of its own) reaches the same file;
- * - else (an installed CLI on a host whose harness checkout never ran) `<user state>/harness/harness.sqlite`.
+ * - else (an installed CLI on a host whose harness checkout never ran) `<user state>/harness/core.sqlite`.
  */
 export const machineStoreOf = (facts: MachineFacts): { readonly store: string; readonly writePointer: boolean } => {
-    if (facts.localRoot !== undefined && facts.localRoot !== "") return { store: join(resolve(facts.localRoot), "harness.sqlite"), writePointer: false }
-    if (facts.testing) return { store: join(facts.stateBase, "harness.sqlite"), writePointer: false }
-    if (facts.pointed !== undefined && facts.pointedExists) return { store: join(dirname(facts.pointed), "harness.sqlite"), writePointer: false }
-    if (facts.checkout !== undefined) return { store: join(facts.checkout, ".runtime", "harness.sqlite"), writePointer: true }
-    return { store: join(facts.userState, "harness", "harness.sqlite"), writePointer: false }
+    if (facts.localRoot !== undefined && facts.localRoot !== "") return { store: join(resolve(facts.localRoot), "core.sqlite"), writePointer: false }
+    if (facts.testing) return { store: join(facts.stateBase, "core.sqlite"), writePointer: false }
+    if (facts.pointed !== undefined && facts.pointedExists) return { store: join(dirname(facts.pointed), "core.sqlite"), writePointer: false }
+    if (facts.checkout !== undefined) return { store: join(facts.checkout, ".runtime", "core.sqlite"), writePointer: true }
+    return { store: join(facts.userState, "core", "core.sqlite"), writePointer: false }
 }
 
 /** The host store (`machineStoreOf` over this process's facts), resolved once per process. */
-export const machinePath = (): string => {
+export const corePath = (): string => {
     const local = process.env[LOCAL_ROOT_ENV]
     const testing = (process.env.NODE_TEST_CONTEXT ?? "") !== ""
     if ((local !== undefined && local !== "") || testing) return machineStoreOf({ localRoot: local, testing, stateBase: stateBase(), pointed: undefined, pointedExists: false, checkout: undefined, userState: userStateDir() }).store
@@ -126,11 +126,11 @@ export const machinePath = (): string => {
         testing: false,
         stateBase: stateBase(),
         pointed,
-        pointedExists: pointed !== undefined && (existsSync(pointed) || existsSync(join(dirname(pointed), "core.sqlite"))),
+        pointedExists: pointed !== undefined && existsSync(pointed),
         checkout: existsSync(join(root, ".git")) ? mainCheckoutOf(root) : undefined,
         userState: userStateDir(),
     })
-    if (resolved.writePointer || (pointed !== undefined && !existsSync(machinePointerPath()) && existsSync(pointed))) writePointer(resolved.store)
+    if (resolved.writePointer) writePointer(resolved.store)
     machineResolved = resolved.store
     return resolved.store
 }
@@ -150,16 +150,6 @@ export const mainCheckoutOf = (root: string): string => {
 /** The state base every checkout of this machine shares: STARCI_LOCAL_ROOT, else the main checkout's `.runtime` (a worktree's CLI reaches the same one). */
 export const sharedStateBase = (): string => ((process.env[LOCAL_ROOT_ENV] ?? "") === "" ? join(mainCheckoutOf(runtimeRoot()), ".runtime") : stateBase())
 
-/**
- * The store older CLI copies (before the slots moved into the host store) kept the heavy governor in (`userStateDir/governor.sqlite`); undefined when it is the host store itself
- * (a spec's STARCI_LOCAL_ROOT). The governor now lives in core.sqlite; this one is only read, so the units a running older copy holds still count
- * (core/resources/heavy.ts `legacyHeavyRows`) until its commands end.
- */
-export const legacyGovernorPath = (): string | undefined => {
-    if ((process.env[LOCAL_ROOT_ENV] ?? "") !== "" || (process.env.NODE_TEST_CONTEXT ?? "") !== "") return undefined
-    return join(userStateDir(), "governor.sqlite")
-}
-
 /** A launcher of a host service's schedule (`starci host install`): `<state base>/host/<service>.cmd`, and the `.vbs` that runs it hidden. */
 export const hostLauncherPath = (service: string, extension: "cmd" | "vbs"): string => join(stateBase(), "host", `${service}.${extension}`)
 
@@ -178,10 +168,10 @@ export const installCachePath = (key: string): string => join(stateBase(), "cach
  */
 export const cleanCheckoutsPath = (): string => join(stateBase(), "checkouts")
 
-const MACHINE_SCHEMA = `
-CREATE TABLE IF NOT EXISTS machine_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-INSERT INTO machine_meta (key, value) VALUES ('version', '${String(MACHINE_VERSION)}')
-  ON CONFLICT(key) DO UPDATE SET value = excluded.value;
+const CORE_SCHEMA = `
+CREATE TABLE IF NOT EXISTS core_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+INSERT INTO core_meta (key, value) VALUES ('version', '${String(CORE_VERSION)}')
+  ON CONFLICT(key) DO NOTHING;
 CREATE TABLE IF NOT EXISTS ledgers (
   ledger_id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, repo_common_dir TEXT NOT NULL UNIQUE, repo_root TEXT NOT NULL,
   file TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'active' CHECK (state IN ('active', 'idle', 'retired')),
@@ -197,41 +187,12 @@ CREATE TABLE IF NOT EXISTS telegram_channel (
 CREATE TABLE IF NOT EXISTS telegram_notices (
   key TEXT PRIMARY KEY, kind TEXT NOT NULL, project TEXT NOT NULL, project_root TEXT NOT NULL, workflow_id TEXT, subject TEXT NOT NULL,
   text TEXT NOT NULL, status TEXT NOT NULL, tries INTEGER NOT NULL, chat_id TEXT, message_id INTEGER, at TEXT NOT NULL, sent_at TEXT, error TEXT);
+CREATE TABLE IF NOT EXISTS host_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, kind TEXT NOT NULL, subject TEXT NOT NULL, data_json TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS slot_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, action TEXT NOT NULL, slot TEXT NOT NULL, holder TEXT,
+    pid INTEGER, child_pid INTEGER, command TEXT, by TEXT NOT NULL, evidence TEXT NOT NULL);
 `
-
-/** Import only durable registry, package and release records. Never adopt old process IDs or locks. */
-const importHostRecords = (db: DatabaseSync, file: string): void => {
-    if (basename(file) !== "harness.sqlite") return
-    const legacy = join(dirname(file), "machine.sqlite")
-    if (!existsSync(legacy)) return
-    if (db.prepare("SELECT 1 FROM machine_meta WHERE key='registry-import'").get() !== undefined) return
-    const source = connect(legacy, true)
-    try {
-        inTransaction(db, () => {
-            if (db.prepare("INSERT OR IGNORE INTO machine_meta VALUES ('registry-import', '1')").run().changes === 0) return
-            const tables = [
-                ["ledgers", "ledger_id,name,repo_common_dir,repo_root,file,state,schema_version,registered_at"],
-                ["package_handoffs", "branch,head,harness,worktree,app,packages,urgent,note,by_role,at"],
-                ["telegram_channel", "id,chat_id,chat_name,connected_at,update_offset"],
-                ["telegram_notices", "key,kind,project,project_root,workflow_id,subject,text,status,tries,chat_id,message_id,at,sent_at,error"],
-            ] as const
-            for (const [table, fields] of tables) {
-                if (source.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table) === undefined) continue
-                const names = fields.split(",")
-                const insert = db.prepare(`INSERT OR IGNORE INTO ${table} (${fields}) VALUES (${names.map(() => "?").join(",")})`)
-                const filter = table === "telegram_notices" ? " WHERE kind='release'" : ""
-                for (const row of source.prepare(`SELECT ${fields} FROM ${table}${filter}`).iterate()) insert.run(...names.map((key) => row[key] ?? null))
-            }
-        })
-    } finally {
-        source.close()
-    }
-}
-
-const applyMachineSchema = (db: DatabaseSync, file: string): void => {
-    db.exec(MACHINE_SCHEMA)
-    importHostRecords(db, file)
-}
 
 interface Project {
     readonly root: string
@@ -282,7 +243,7 @@ const damaged = (file: string, error: unknown): unknown => {
     if (typeof code !== "number" || !DAMAGED.has(code)) return error
     const why = error instanceof Error ? error.message : String(error)
     const after =
-        file === machinePath()
+        file === corePath()
             ? "the host store starts empty and each project's ledger is registered again, under the same id, by its next writing verb"
             : "the project starts a new empty ledger, and its history stays readable only in the moved file"
     return new Refusal("LEDGER_CORRUPT", `${file} is not a readable SQLite database (${why}); it is kept as it is. To recover, move it aside (rename it to ${basename(file)}.corrupt) and run the verb again: ${after}`)
@@ -327,11 +288,11 @@ const mintLedgerId = (project: Project): string => `${nameOf(project)}-${createH
 const ledgerFile = (id: string): string => join(projectsRoot(), id, "runtime.sqlite")
 
 /** Opens (creating it) the host store (or the store at `file`, the governor's) with its base tables, for modules that add host-wide tables of their own; the caller closes it. */
-export const openMachine = (file: string = machinePath()): DatabaseSync => {
+export const openCore = (file: string = corePath()): DatabaseSync => {
     mkdirSync(dirname(file), { recursive: true })
     const db = connect(file)
     try {
-        applyMachineSchema(db, file)
+        db.exec(CORE_SCHEMA)
     } catch (error: unknown) {
         db.close()
         throw error
@@ -339,9 +300,9 @@ export const openMachine = (file: string = machinePath()): DatabaseSync => {
     return db
 }
 
-/** How many project ledgers the host registry lists, read-only; undefined when there is no harness.sqlite (or no registry) yet. */
+/** How many project ledgers the host registry lists, read-only; undefined when there is no core.sqlite (or no registry) yet. */
 export const ledgerCount = (): number | undefined => {
-    const file = machinePath()
+    const file = corePath()
     if (!existsSync(file)) return undefined
     const db = connect(file, true)
     try {
@@ -354,9 +315,9 @@ export const ledgerCount = (): number | undefined => {
 
 /** The ledger id the host registry holds for a repository, without creating anything; undefined when it has none. */
 export const findLedgerId = (root: string): string | undefined => {
-    const file = machinePath()
-    if (!existsSync(file) && !existsSync(join(dirname(file), "machine.sqlite"))) return undefined
-    const db = openMachine(file)
+    const file = corePath()
+    if (!existsSync(file)) return undefined
+    const db = openCore(file)
     try {
         return registered(db, projectOf(root))
     } finally {
@@ -366,7 +327,7 @@ export const findLedgerId = (root: string): string | undefined => {
 
 /** The registry row of a project read without any lock or write: its id and the schema version it records; undefined when not registered. */
 const lookUp = (project: Project): { readonly id: string; readonly version: number } | undefined => {
-    const file = machinePath()
+    const file = corePath()
     if (!existsSync(file)) return undefined
     const db = connect(file, true)
     try {
@@ -379,7 +340,7 @@ const lookUp = (project: Project): { readonly id: string; readonly version: numb
 }
 
 /**
- * The repository's ledger id, registered in the host registry on first use; this module is the one writer of `harness.sqlite`.
+ * The repository's ledger id, registered in the host registry on first use; this module is the one writer of `core.sqlite`.
  * A registered project at this build's version (or newer) is read without a write lock, so opening a ledger never queues on
  * the host store; only a first registration or a version raise takes BEGIN IMMEDIATE, and a version is never lowered.
  */
@@ -388,10 +349,10 @@ export const ensureLedgerId = (root: string): string => {
     const known = lookUp(project)
     if (known !== undefined && known.version >= LEDGER_VERSION) return known.id
     mkdirSync(stateBase(), { recursive: true })
-    const file = machinePath()
+    const file = corePath()
     const db = connect(file)
     try {
-        applyMachineSchema(db, file)
+        db.exec(CORE_SCHEMA)
         db.exec("BEGIN IMMEDIATE")
         try {
             let id = registered(db, project)

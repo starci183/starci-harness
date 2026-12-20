@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs"
-import { readMachine, textOf } from "./machine.js"
+import { readCore, textOf } from "./store.js"
 /** The repositories whose ledgers the host registry lists and that exist. */
 export const registeredRepositories = (): string[] =>
-    readMachine((db) => db.prepare("SELECT repo_root, file FROM ledgers WHERE state != 'retired'").all(), [])
+    readCore((db) => db.prepare("SELECT repo_root, file FROM ledgers WHERE state != 'retired'").all(), [])
         .filter((row) => existsSync(textOf(row.file) ?? "") && existsSync(textOf(row.repo_root) ?? ""))
         .map((row) => textOf(row.repo_root) ?? "")

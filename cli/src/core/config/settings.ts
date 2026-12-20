@@ -45,6 +45,7 @@ export interface Setting {
     readonly key: string
     readonly value: unknown
     readonly file: string
+    readonly source?: "core" | "override"
 }
 
 // The writer keeps a file byte for byte except the value it sets; a file it cannot reprint unchanged is refused, never reformatted.
@@ -96,7 +97,7 @@ const pathOf = (dir: string, file: string): string => {
 const effective = (dir: string, file: string): Document => {
     const name = privateFiles.get(file)
     const path = pathOf(dir, file)
-    return documentOf(path, name ? stringify(runtimeConfig(dir, name)) : readFileSync(path, "utf8"))
+    return documentOf(path, name ? stringify(runtimeConfig(name)) : readFileSync(path, "utf8"))
 }
 
 const documentOf = (file: string, text: string): Document => {
@@ -133,7 +134,10 @@ export const getSetting = (key: string, dir: string = locateOps()): Setting => {
     const filePath = pathOf(dir, file)
     const node = effective(dir, file).getIn(path, true)
     if (node === undefined || resolve(SETTINGS[file]?.(dir), path) === undefined) throw new Refusal("CONFIG_KEY_UNKNOWN", `${filePath} holds no setting ${key}`)
-    return { key: keyOf(file, path), value: jsonOf(node), file: filePath }
+    const setting = { key: keyOf(file, path), value: jsonOf(node), file: filePath }
+    if (!privateFiles.has(file)) return setting
+    const overridden = existsSync(filePath) && documentOf(filePath, readFileSync(filePath, "utf8")).hasIn(path)
+    return { ...setting, source: overridden ? "override" : "core" }
 }
 
 /** A value as the command line gives it: JSON when it parses (a number, true, null, an array, a quoted string), else the text itself. */

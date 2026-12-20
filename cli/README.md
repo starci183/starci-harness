@@ -155,8 +155,7 @@ run, a uat container) runs through `withHeavySlot` of `core/resources/heavy.ts`:
 `machinePath` of `core/state/ledger.ts`: one file per host that every checkout, worktree and installed CLI copy resolves alike, see "Machine-wide slots"),
 whose admissions the store's lock serialises. The row maps 1-1 to the work: `pid` and `pid_start` name the CLI process holding it, `child_pid` and
 `child_start` the heavy command once spawned, and it is deleted the moment the command ends (its exit, an error or a signal; a holder killed outright leaves a
-row whose pid is dead, dropped at the next admission or listing and logged in `slot_events`). A live row in the previous machine.sqlite or an older CLI copy’s own
-`%LOCALAPPDATA%/starci/governor.sqlite` is foreign: read only, its units count against the cap until its command ends (`legacyHeavyRows`). `admission`
+row whose pid is dead, dropped at the next admission or listing and logged in `slot_events`). `admission`
 checks the head of the queue against the disk floor, the host command limit and the budget of `memoryBudget`. In units of
 `heavy.gbPerSlot` GiB, let R be the free physical memory after the RAM reserve and startup promises, C the remaining commit
 after its reserve and the same promises, and P the page budget. Round each down and clamp it at zero. The free units are
@@ -182,7 +181,7 @@ uat container under `--memory`, a test run's parent under `heavy.testRun.parentM
 hit and the RAM free at its admission (`oomNote`). A command's timeout starts at its admission. A command not admitted records a `heavy-wait` host
 event. Use `starci` verbs for heavy work. Heavy
 commands run through starci verbs: a raw `npx eslint`, `tsc` or `jest` takes no slot. `check heavy-sites` (a CI gate) is red for a spawn site in
-`cli/src` that runs a heavy command outside the governor. The defaults are [workload formulas](../.config.example/formula/heavy.yaml), [coordinator formulas](../.config.example/formula/tasks.yaml) and [host limits](../.config.example/resources.yaml). Matching keys in the private .config/ tree override these defaults.
+`cli/src` that runs a heavy command outside the governor. Core loads constants from `cli/src/core/config/defaults.ts`. The optional overrides are documented by [workload formulas](../.config.example/formula/heavy.yaml), [coordinator formulas](../.config.example/formula/tasks.yaml) and [host limits](../.config.example/resources.yaml). Matching keys in the private .config/ tree override these defaults.
 
 ### Harness runs and the orphan reaper
 
@@ -199,7 +198,7 @@ harness never runs.
 
 ### Machine-wide slots
 
-Every lane and heavy command uses the same core.sqlite on the host. The harness-store pointer names harness.sqlite beside it, which holds the registry and release notifications. A checkout and its worktrees use the main checkout's .runtime folder. Tests use STARCI_LOCAL_ROOT or their own checkout. The heavy governor's `heavy_slots` (above) and the lane slots of `core/resources/slots.ts` live there, one table each:
+Every lane and heavy command uses the same core.sqlite on the host. The core-store pointer locates this same file for the registry, package handoffs and release notifications. A checkout and its worktrees use the main checkout's .runtime folder. Tests use STARCI_LOCAL_ROOT or their own checkout. The heavy governor's `heavy_slots` (above) and the lane slots of `core/resources/slots.ts` live there, one table each:
 `lane_slots` coordinates the lanes themselves (one gate of a lane at a time, the shared stack, shots, installs; .config.example/slots.yaml: each kind's count, burst,
 free-RAM floor, poll and `warnMinutes`) for `slot take|release|list|run|kill`, `lane gate` (a fresh worktree's install is hard-linked from the per-repository
 install cache, `core/dependencies/shared-install.ts`, and the gate prints its phase timings), `gallery shoot` and `app look`; `slot_events` logs every take, release,

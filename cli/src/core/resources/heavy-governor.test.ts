@@ -5,7 +5,6 @@
 // caps are passed as process limits; an out-of-memory run names the cause; the wait line says why.
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { DatabaseSync } from "node:sqlite"
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
@@ -14,9 +13,10 @@ import { fileURLToPath } from "node:url"
 import { treeSample, peakProbe } from "../../shared/peak-rss.js"
 import { readHostSettings } from "../config/host-settings.js"
 import { commitFloorHeld } from "./host-floors.js"
-import { HEAVY_PARENTS_ENV, HOST_HELD, withCoordinator, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, legacyHeavyRows, loadHeavyRules, oomNote, slotCap, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
+import { HEAVY_PARENTS_ENV, HOST_HELD, withCoordinator, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, loadHeavyRules, oomNote, slotCap, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
 import { runtimeConfig } from "../config/runtime-config.js"
-import { withCore, corePath } from "./store.js"
+import { withCore } from "../state/store.js"
+import { corePath } from "../state/ledger.js"
 
 const state = mkdtempSync(join(tmpdir(), "starci-governor-"))
 process.env.STARCI_LOCAL_ROOT = state
@@ -458,19 +458,6 @@ void test("a heavy row names its holder and the command it runs, each with its s
     assert.throws(() => killHeavySlot("no-such-row", { execute: true, by: "spec", startOf: () => null }), /HEAVY_SLOT_UNKNOWN|no heavy slot/u)
 })
 
-void test("a live row of an older copy's governor.sqlite counts against the cap; a dead one does not", () => {
-    const file = join(state, "legacy-governor.sqlite")
-    const db = new DatabaseSync(file)
-    db.exec("CREATE TABLE heavy_slots (id TEXT PRIMARY KEY, pid INTEGER NOT NULL, child_pid INTEGER, kind TEXT NOT NULL, label TEXT NOT NULL, cwd TEXT NOT NULL, state TEXT NOT NULL, at TEXT NOT NULL, task TEXT, weight INTEGER)")
-    const dead = must(spawnSync(process.execPath, ["-e", ""]).pid)
-    db.prepare("INSERT INTO heavy_slots VALUES ('old-live', ?, NULL, 'install', 'npm ci (older copy)', ?, 'running', ?, NULL, 1)").run(process.pid, state, new Date().toISOString())
-    db.prepare("INSERT INTO heavy_slots VALUES ('old-dead', ?, NULL, 'tsc', 'tsc (older copy)', ?, 'running', ?, NULL, 2)").run(dead, state, new Date().toISOString())
-    db.close()
-    const rows = legacyHeavyRows(rules, file)
-    assert.deepEqual(rows.map((row) => [row.id, row.source, row.weight]), [["old-live", "foreign", 1]])
-    assert.deepEqual(legacyHeavyRows(rules, join(state, "missing.sqlite")), [])
-})
-
 void test("tree RSS sums concurrent descendants including native grandchildren and rejects older PID links", () => {
     const row = (pid: number, ppid: number, workingSetMb: number, startedMs = pid) => ({ pid, ppid, workingSetMb, startedMs })
     const root = row(1, 0, 10)
@@ -500,11 +487,11 @@ void test("two blocked gate families unwind one child and finish the other", asy
 void test("private overrides merge fields, absent settings fall back, broken settings refuse", () => {
     const dir = mkdtempSync(join(state, "config-"))
     const file = join(dir, "resources.yaml")
-    assert.equal(runtimeConfig(opsDir, "resources.yaml", dir).gbPerSlot, 4)
+    assert.equal(runtimeConfig("resources.yaml", dir).gbPerSlot, 4)
     writeFileSync(file, "gbPerSlot: 2")
-    const merged = runtimeConfig(opsDir, "resources.yaml", dir)
+    const merged = runtimeConfig("resources.yaml", dir)
     assert.equal(merged.gbPerSlot, 2)
     assert.equal(merged.pageBudgetMb, 16384)
     writeFileSync(file, "gbPerSlot: [")
-    assert.throws(() => runtimeConfig(opsDir, "resources.yaml", dir), /resources.yaml/)
+    assert.throws(() => runtimeConfig("resources.yaml", dir), /resources.yaml/)
 })

@@ -1,7 +1,7 @@
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
-import { heavySlots, legacyHeavyRows, loadHeavyRules } from "../resources/heavy.js"
+import { heavySlots, loadHeavyRules } from "../resources/heavy.js"
 import type { HeavySlot } from "../resources/heavy.js"
-import { corePath } from "../resources/store.js"
+import { corePath } from "../state/ledger.js"
 import { recentEvents } from "../resources/slot-store.js"
 import { listSlots, loadSlotRules, slotProbe, slotRoot } from "../resources/slots.js"
 import type { SlotView } from "../resources/slots.js"
@@ -23,7 +23,7 @@ const laneLine = (slot: SlotView): string => {
 
 /** One heavy slot as a line: id, state, units, pid, child, age, command (its label), and an older copy's row marked. */
 const heavyLine = (slot: HeavySlot): string =>
-    `heavy ${slot.id}: ${slot.state} ${slot.kind} ${String(slot.weight)} unit(s) pid ${String(slot.pid)}${slot.childPid === null ? "" : ` child ${String(slot.childPid)}`} age ${minutesSince(slot.at)} min command ${slot.label}${slot.source === "foreign" ? " [older copy's governor.sqlite, counted, never written]" : ""}`
+    `heavy ${slot.id}: ${slot.state} ${slot.kind} ${String(slot.weight)} unit(s) pid ${String(slot.pid)}${slot.childPid === null ? "" : ` child ${String(slot.childPid)}`} age ${minutesSince(slot.at)} min command ${slot.label}`
 
 /**
  * `starci slot list [kind]`: every slot of the host store (core.sqlite, the same file from every folder and CLI copy): the lane slots with their lane,
@@ -48,7 +48,7 @@ export const slotListVerb = defineVerb({
         const laneKinds = flags.kind === undefined ? [] : flags.kind === "heavy" ? undefined : [flags.kind]
         const slots = laneKinds === undefined ? [] : listSlots(root, rules, laneKinds, await slotProbe(root, rules, laneKinds))
         const heavyRules = loadHeavyRules()
-        const heavy = flags.kind === undefined || flags.kind === "heavy" ? [...heavySlots(heavyRules), ...legacyHeavyRows(heavyRules)] : []
+        const heavy = flags.kind === undefined || flags.kind === "heavy" ? heavySlots(heavyRules) : []
         const limit = positiveInt("events", flags.events)
         const events = limit === undefined ? [] : recentEvents(limit)
         const lines = [

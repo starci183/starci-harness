@@ -5,7 +5,7 @@ import { basename, dirname, join, resolve } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { captureGitSync, git, nulPaths, samePath } from "../../shared/git.js"
 import { unlinkInstallLinks } from "../dependencies/install-cache.js"
-import { findLedgerId, now, openMachine, projectDir, projectsRoot } from "../state/ledger.js"
+import { findLedgerId, now, openCore, projectDir, projectsRoot } from "../state/ledger.js"
 
 // These are reproducible installs and compiler/test caches, never custody or runtime state.
 const CACHE_FOLDERS = new Set(["node_modules", ".next", ".turbo", "coverage", "storybook-static"])
@@ -98,7 +98,7 @@ export const inspectRemnant = (root: string, path: string): CheckoutFiles => {
     const repository = captureGitSync(["rev-parse", "--path-format=absolute", "--git-common-dir"], root)
     if (id === undefined || repository.exitCode !== 0) throw new Refusal("WORKTREE_REMNANT_SCOPE", "remnant has no registered Git repository provenance; nothing removed")
     const registered = (() => {
-        const db = openMachine()
+        const db = openCore()
         try {
             return db.prepare("SELECT repo_common_dir FROM ledgers WHERE ledger_id = ?").get(id)
         } finally {

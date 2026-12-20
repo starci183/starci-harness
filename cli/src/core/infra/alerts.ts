@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { parse } from "yaml"
-import { openMachine } from "../state/ledger.js"
+import { openCore } from "../state/ledger.js"
 import { isUnitId, unitSlug } from "../../shared/stack-units.js"
 import { shellQuote } from "./ssh.js"
 
@@ -131,7 +131,7 @@ export const serverRecipientOf = (id: string, opsDir: string): string | null => 
 
 /** The repository roots this harness knows (its registered ledgers, retired ones left out). */
 export const registeredRoots = (): string[] => {
-    const db = openMachine()
+    const db = openCore()
     try {
         return (db.prepare("SELECT repo_root FROM ledgers WHERE state != 'retired'").all() as { repo_root: string }[]).map((row) => row.repo_root)
     } finally {

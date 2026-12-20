@@ -6,7 +6,7 @@ The harness stores policy, configuration and runtime state in separate directori
 
 - **`ops/`** (git-tracked) holds shared policy, catalogs, and templates (`ops/*.yaml`, `ops/vps/server.example.yaml`,
   `ops/host/stack/`, `ops/vps/{monitor,ci,services}/`). No installation-private setting or sealed envelope lives here.
-- **[`.config.example/`](../../.config.example/)** holds the tracked defaults for `liveness.yaml`, `slots.yaml`,
+- **[`.config.example/`](../../.config.example/)** shows examples of the built-in defaults in `cli/src/core/config/defaults.ts` for `liveness.yaml`, `slots.yaml`,
   `resources.yaml`, `formula/heavy.yaml` and `formula/tasks.yaml`. The CLI loads each default and then applies the matching
   private file when present. Nested mappings merge by key. A local list replaces the entire default list
   ([runtime-config.ts](../../cli/src/core/config/runtime-config.ts)).
@@ -16,11 +16,11 @@ The harness stores policy, configuration and runtime state in separate directori
   - `.config/vps/<id>.yaml` (install and placement declaration);
   - `.config/vps/servers/<id>.yaml` (server inventory) and `.config/vps/servers/<id>.enc.yaml` (the one sealed envelope per server or machine);
   - `.config/vps/cloudflare.enc.yaml` (sealed Cloudflare API token).
-- **`.runtime/`** (git-ignored) holds disposable runtime state, SQLite ledgers, caches, and logs (`core.sqlite`, `harness.sqlite`, `projects/`,
+- **`.runtime/`** (git-ignored) holds disposable runtime state, SQLite ledgers, caches, and logs (`core.sqlite`, `projects/`,
   `cache/`, `local-registry/`, `models/`, `locks/`, `slots/`, `uat/`, `*.log`) — never private configuration or sealed envelopes.
 
 - **Harness state** lives under the runtime root (this checkout, or the folder of an installed `starci-harness`
-  package) in `.runtime/`, git-ignored. `core.sqlite` holds slot reservations, queue events and memory samples. `harness.sqlite` holds the
+  package) in `.runtime/`, git-ignored. `core.sqlite` holds slot reservations, queue events, memory samples, package handoffs, the
   host registry and release notifications. `projects/<ledger_id>/` holds per-repository data. Keep [lanes](../authority/lanes.md) outside the repository.
   See [worktree safety](../authority/README.md#worktrees) before cleanup.
   `STARCI_LOCAL_ROOT` replaces the whole state base and `STARCI_PROJECTS_ROOT` only `projects/`; under `npx`, whose
@@ -41,7 +41,7 @@ The harness stores policy, configuration and runtime state in separate directori
 ## How a project is found
 
 A ledger belongs to a git repository, identified by its git common dir (`git rev-parse --git-common-dir`), so every
-linked worktree of one repository shares one ledger. The host registry, `harness.sqlite` table `ledgers`, maps the
+linked worktree of one repository shares one ledger. The host registry, `core.sqlite` table `ledgers`, maps the
 common dir to a `ledger_id` (`<main checkout name>-<hash>`), minted on the first writing verb; read verbs create
 nothing. A folder outside git has a ledger of its own, keyed by its path.
 

@@ -13,7 +13,6 @@ import { registerRun } from "../state/runs.js"
 import { deleteRow, insertRow, logEvent, recordEvent, rememberLockFolders, selfStartMs, slotRows, withSlotStore } from "./slot-store.js"
 import type { SlotRow } from "./slot-store.js"
 import { sharedStateBase } from "../state/ledger.js"
-import { locateOps } from "../config/ops.js"
 
 /**
  * Machine-wide lane slots (.config/slots.yaml): a bounded number per kind (`npm`, `gate`, `shoot`, `stack`), each a row of `lane_slots` in the host
@@ -75,12 +74,12 @@ export type SlotKind = z.infer<typeof kindSchema>
 /** The schema of .config/slots.yaml. */
 export const SLOTS_SCHEMA = "starci/slots"
 
-/** Loads and validates .config/slots.yaml from the ops folder (STARCI_OPS_DIR honoured). */
-export const loadSlotRules = (dir: string = locateOps()): SlotRules => {
+/** Loads and validates .config/slots.yaml over the built-in defaults. */
+export const loadSlotRules = (_dir?: string): SlotRules => {
     const file = ".config/slots.yaml"
     let raw: unknown
     try {
-        raw = runtimeConfig(dir, "slots.yaml")
+        raw = runtimeConfig("slots.yaml")
     } catch (error: unknown) {
         throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
     }

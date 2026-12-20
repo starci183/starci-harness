@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { basename, join } from "node:path"
 import { z } from "zod"
-import { now, openMachine, runtimeRoot } from "../state/ledger.js"
+import { now, openCore, runtimeRoot } from "../state/ledger.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureGit, git, gitCommonDir, mainCheckout } from "../../shared/git.js"
 import { callerRole } from "../../shared/role.js"
@@ -107,7 +107,7 @@ export interface Handoff {
  * keeps one row and raises `urgent` if asked), where Debug reads it (`starci pkg handoff --list`); it never reaches the owner.
  */
 export const recordHandoff = (handoff: Omit<Handoff, "at">): Handoff => {
-    const db = openMachine()
+    const db = openCore()
     try {
         const at = now()
         db.prepare(
@@ -121,7 +121,7 @@ export const recordHandoff = (handoff: Omit<Handoff, "at">): Handoff => {
 
 /** Every recorded handoff, urgent first, newest first. */
 export const listHandoffs = (): Handoff[] => {
-    const db = openMachine()
+    const db = openCore()
     try {
         return db
             .prepare("SELECT * FROM package_handoffs ORDER BY urgent DESC, at DESC")

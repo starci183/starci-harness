@@ -3,7 +3,7 @@ import { runtimeConfig } from "../config/runtime-config.js"
 import { randomBytes } from "node:crypto"
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { availableParallelism, constants, freemem, tmpdir, totalmem } from "node:os"
-import { basename, dirname, join, resolve } from "node:path"
+import { basename, join, resolve } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
 import type { DatabaseSync } from "node:sqlite"
 import { z } from "zod"
@@ -16,10 +16,9 @@ import { workloadSchema } from "../services/machines.js"
 import { peakProbe } from "../../shared/peak-rss.js"
 import { readHostSettings } from "../config/host-settings.js"
 import type { HostSettings } from "../config/host-settings.js"
-import { legacyGovernorPath, now } from "../state/ledger.js"
-import { corePath, withCore } from "./store.js"
+import { now } from "../state/ledger.js"
+import { withCore } from "../state/store.js"
 import { logEvent, selfStartMs } from "./slot-store.js"
-import { DatabaseSync as Sqlite } from "node:sqlite"
 import { assertNotRemoving } from "../worktree/remove-lock.js"
 import { locateOps } from "../config/ops.js"
 
@@ -94,19 +93,16 @@ export const loadHeavyRules = (dir: string = locateOps()): HeavyRules => {
 }
 
 /** Reads and validates the `heavy` block of .config/resources.yaml now, never from the cache of `loadHeavyRules`. */
-export const readHeavyRules = (dir: string = locateOps()): HeavyRules => {
+export const readHeavyRules = (_dir?: string): HeavyRules => {
     const file = ".config/{liveness,resources,formula/heavy,formula/tasks}.yaml"
     let raw: unknown
     try {
-        const liveness = { ...(runtimeConfig(dir, "liveness.yaml").heavy as Record<string, unknown>) }
-        // Older private overrides may still carry the retired scheduler settings.
-        delete liveness.seatFreeMb
-        delete liveness.starvedTicketMinutes
+        const liveness = { ...(runtimeConfig("liveness.yaml").heavy as Record<string, unknown>) }
         raw = { heavy: {
             ...liveness,
-            ...runtimeConfig(dir, "resources.yaml"),
-            ...runtimeConfig(dir, "formula/heavy.yaml"),
-            coordinator: runtimeConfig(dir, "formula/tasks.yaml"),
+            ...runtimeConfig("resources.yaml"),
+            ...runtimeConfig("formula/heavy.yaml"),
+            coordinator: runtimeConfig("formula/tasks.yaml"),
         } }
     } catch (error: unknown) {
         throw new Refusal("OPS_INVALID", `${file} is not readable yaml: ${error instanceof Error ? error.message : String(error)}`)
@@ -292,7 +288,7 @@ const ensureTables = (db: DatabaseSync): void => {
 }
 
 /** A heavy_slots row as a slot. */
-const slotOf = (rules: HeavyRules, row: Record<string, unknown>, source: HeavySlot["source"] = "store"): HeavySlot => ({
+const slotOf = (rules: HeavyRules, row: Record<string, unknown>): HeavySlot => ({
     id: String(row.id),
     pid: Number(row.pid),
     pidStart: typeof row.pid_start === "string" ? row.pid_start : null,
@@ -305,36 +301,8 @@ const slotOf = (rules: HeavyRules, row: Record<string, unknown>, source: HeavySl
     weight: rowWeight(rules, row),
     state: row.state === "running" ? "running" : "waiting",
     at: String(row.at),
-    source,
+    source: "store",
 })
-
-/**
- * The running rows of a CLI copy older than the host store (its own `governor.sqlite`, ledger.ts legacyGovernorPath) whose pid is alive, read only: they
- * are foreign, never written, and their units count against the cap until their commands end and their copy deletes them.
- */
-export const legacyHeavyRows = (rules: HeavyRules, file?: string): HeavySlot[] => {
-    if (file === undefined) {
-        const oldest = legacyGovernorPath()
-        const machine = join(dirname(corePath()), "machine.sqlite")
-        return [...legacyHeavyRows(rules, machine), ...(oldest === undefined ? [] : legacyHeavyRows(rules, oldest))]
-    }
-    if (!existsSync(file)) return []
-    try {
-        const db = new Sqlite(file, { readOnly: true, timeout: 5000 })
-        try {
-            if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'heavy_slots'").get() === undefined) return []
-            return db
-                .prepare("SELECT * FROM heavy_slots WHERE state = 'running' ORDER BY at")
-                .all()
-                .filter((row) => pidAlive(Number(row.pid)))
-                .map((row) => slotOf(rules, row, "foreign"))
-        } finally {
-            db.close()
-        }
-    } catch {
-        return []
-    }
-}
 
 /** The units a row holds: the weight it was admitted with, else (a row a CLI copy without weights wrote) its kind's weight now. */
 const rowWeight = (rules: HeavyRules, row: { readonly kind?: unknown; readonly weight?: unknown }): number =>
@@ -343,9 +311,8 @@ const rowWeight = (rules: HeavyRules, row: { readonly kind?: unknown; readonly w
 /** The running commands (live rows) but the `except` ones (the caller's ancestors, which wait on it): how many, and the units they hold. */
 const inUse = (db: DatabaseSync, rules: HeavyRules, except: ReadonlySet<string> = new Set()): { readonly running: number; readonly used: number; readonly page: number; readonly recent: number } => {
     const rows = db.prepare("SELECT id, kind, weight, page_units, at FROM heavy_slots WHERE state = 'running'").all().filter((row) => !except.has(String(row.id)))
-    const foreign = legacyHeavyRows(rules).filter((row) => !except.has(row.id))
-    const recent = recentMb(rules, [...rows, ...foreign])
-    return { page: rows.reduce((sum, row) => sum + Number(row.page_units), 0), recent, running: rows.length + foreign.length, used: rows.reduce((sum, row) => sum + rowWeight(rules, row), 0) + foreign.reduce((sum, slot) => sum + slot.weight, 0) }
+    const recent = recentMb(rules, rows)
+    return { page: rows.reduce((sum, row) => sum + Number(row.page_units), 0), recent, running: rows.length, used: rows.reduce((sum, row) => sum + rowWeight(rules, row), 0) }
 }
 
 /**
@@ -369,8 +336,7 @@ export interface HeavySlot {
     /** The heavy command itself, once spawned, and when: the process the row maps to, which `killHeavySlot` kills. */
     readonly childPid: number | null
     readonly childStart: string | null
-    /** store: a row of core.sqlite; foreign: a live row of an older copy's governor.sqlite, counted, never written. */
-    readonly source: "store" | "foreign"
+    readonly source: "store"
     readonly kind: string
     readonly label: string
     readonly cwd: string
@@ -429,10 +395,7 @@ const tryAcquire = (
         const spare = credit + weight * unit - costMb
         db.prepare("UPDATE heavy_slots SET parent_id = ?, weight = ? WHERE id = ?").run(parentId, weight, slot.id)
         const rows = db.prepare("SELECT id, kind, state, at, parent_id, weight FROM heavy_slots WHERE state = 'waiting' ORDER BY rowid").all()
-        // The live rows of an older CLI copy's own store count too (`legacyHeavyRows`): the host's cap is one, whoever runs.
-        const foreign = legacyHeavyRows(rules)
-            .map((row) => ({ id: row.id, label: `${row.label} [older copy]`, pid: row.pid, at: row.at, kind: row.kind, weight: row.weight }))
-        const running: Record<string, unknown>[] = [...own, ...foreign]
+        const running: Record<string, unknown>[] = own
         const used = running.reduce((sum, row) => sum + rowWeight(rules, row), 0)
         // The commit floor: the planned memory of the commands admitted in the last commitRampSeconds is not in the reading yet, so it is taken off.
         const recent = recentMb(rules, running)
@@ -450,7 +413,7 @@ const tryAcquire = (
         const canPass = head !== undefined && Number(head.weight) > budget.free && Date.now() - Date.parse(String(head.at)) < (rules.coordinator?.backfillSeconds ?? 0) * 1000
         // If all runnable roots are waiting on descendants and none can fit, unwind
         // the youngest blocked family. A bounded wait also covers external lock inversions.
-        if (parent && !load.admits && nested.length > 1 && foreign.length === 0) {
+        if (parent && !load.admits && nested.length > 1) {
             const waiting = new Set(nested.map((row) => row.parent_id))
             const blocked = own.every((row) => waiting.has(row.id) || own.some((child) => child.parent_id === row.id))
             if (blocked && nested.every((row) => Number(row.weight) > budget.cap - used) && nested.at(-1)?.id === slot.id) {
@@ -981,8 +944,7 @@ const START_MATCH_MS = 2000
 
 /**
  * The last resort on a heavy slot (`starci slot kill heavy <id>`): kills the process tree of the heavy command the row maps to (its child, else its
- * holder while nothing is spawned yet) and deletes the row, logged in slot_events. Refused HEAVY_SLOT_UNKNOWN for no such row of the store (a foreign
- * row of an older copy is never touched), SLOT_KILL_UNPROVEN when the row records no start to match, and SLOT_KILL_REUSED when the pid now runs a process
+ * holder while nothing is spawned yet) and deletes the row, logged in slot_events. Refused HEAVY_SLOT_UNKNOWN for no such row of the store, SLOT_KILL_UNPROVEN when the row records no start to match, and SLOT_KILL_REUSED when the pid now runs a process
  * started at another time. A holder already gone is not killed: its row is reclaimed. Dry unless `execute`; `startOf`, `alive` and `kill` are seams.
  */
 export const killHeavySlot = (
@@ -996,7 +958,7 @@ export const killHeavySlot = (
         const found = db.prepare("SELECT * FROM heavy_slots WHERE id = ?").get(id)
         return found === undefined ? undefined : slotOf(rules, found)
     })
-    if (row === undefined) throw new Refusal("HEAVY_SLOT_UNKNOWN", `no heavy slot ${id} in the host store (starci slot list heavy); a row of an older copy's governor.sqlite is never touched`)
+    if (row === undefined) throw new Refusal("HEAVY_SLOT_UNKNOWN", `no heavy slot ${id} in the host store (starci slot list heavy)`)
     const childPid = row.childPid
     const child = childPid !== null && alive(childPid)
     const target = child ? childPid : row.pid

@@ -1,8 +1,9 @@
 import { AsyncLocalStorage } from "node:async_hooks"
 import { existsSync, readFileSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { join } from "node:path"
 import { parse } from "yaml"
 import { Refusal } from "../../shared/errors.js"
+import { resourceDefaults } from "./defaults.js"
 import { configDir } from "../services/machines.js"
 
 /** A candidate overlay is visible only to its validation call, including nested readers. */
@@ -27,10 +28,10 @@ const overlay = (defaults: Settings, local: Settings): Settings => {
     return result
 }
 
-/** Local data is private. Only the shipped defaults are read from the checkout or npm package. */
-export const runtimeConfig = (ops: string, name: string, local?: string): Settings => {
-    const template = join(dirname(ops), ".config.example", name)
-    const defaults = read(template)
+/** Read one optional override. No checkout templates or private files are required. */
+export const runtimeConfig = (name: string, local?: string): Settings => {
+    if (!Object.hasOwn(resourceDefaults, name)) throw new Refusal("CONFIG_KEY_UNKNOWN", name)
+    const defaults: Settings = structuredClone(resourceDefaults[name as keyof typeof resourceDefaults])
     const candidate = candidateConfig.getStore()
     if (candidate?.name === name) return overlay(defaults, candidate.data)
     let folder = local

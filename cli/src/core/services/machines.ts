@@ -254,11 +254,6 @@ const parseMachines = (file: string, content: string): MachinesFile => {
     } catch {
         throw new Refusal("MACHINES_INVALID", `${file} is not readable YAML`)
     }
-    // Accept private files from before the host scheduler was retired.
-    if (typeof raw === "object" && raw !== null && "host" in raw && typeof raw.host === "object" && raw.host !== null && "resources" in raw.host) {
-        const resources = raw.host.resources
-        if (typeof resources === "object" && resources !== null) Reflect.deleteProperty(resources, "maxProjectWorkers")
-    }
     const parsed = fileSchema.safeParse(raw)
     if (!parsed.success) {
         const issue = parsed.error.issues[0]

@@ -4,7 +4,7 @@ import { git, gitCommonDir, isAncestor, mainCheckout, samePath } from "../../sha
 import { Refusal } from "../../shared/errors.js"
 import { pruneVerifyWorktrees } from "../testing/clean-verify.js"
 import { removeWorktreeFolder } from "../landing/land.js"
-import { openExistingLedger, openMachine, projectDir } from "../state/ledger.js"
+import { openExistingLedger, openCore, projectDir } from "../state/ledger.js"
 import { inOrder } from "../../shared/sequential.js"
 import { busyDue, busyRecordOf, clearBusy, recordBusy, recordWorktreeEvent } from "./worktree-busy.js"
 import { listProcesses } from "../../shared/process-table.js"
@@ -94,7 +94,7 @@ const remnantsUnder = (repo: string, listed: readonly Listed[], now = false): Co
 
 /** The package edit worktrees of this Git repository whose handed-off head is on main. */
 const landedPackages = async (root: string): Promise<GcEntry[]> => {
-    const machine = openMachine()
+    const machine = openCore()
     let rows: Record<string, unknown>[]
     try {
         rows = machine.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'package_handoffs'").get() === undefined ? [] : machine.prepare("SELECT branch, head, harness, worktree FROM package_handoffs").all()
@@ -243,7 +243,7 @@ const collect = async (root: string, collected: Collected, selection: GcSelectio
 
 /** Only registered retired projects can release their state checkouts without an explicit selection. */
 const retired = (root: string): boolean => {
-    const machine = openMachine()
+    const machine = openCore()
     try {
         return machine.prepare("SELECT repo_root FROM ledgers WHERE state = 'retired'").all().some((row) => samePath(String(row.repo_root), root))
     } finally {

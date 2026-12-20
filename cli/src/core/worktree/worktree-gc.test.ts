@@ -7,7 +7,7 @@ import { setTimeout as pause } from "node:timers/promises"
 import { captureGitSync } from "../../shared/git.js"
 import { pidAlive, startDetached } from "../../shared/exec.js"
 import { unlinkCheckoutLinks } from "../dependencies/install-cache.js"
-import { openMachine, projectDir } from "../state/ledger.js"
+import { openCore, projectDir } from "../state/ledger.js"
 import { sameRepository, worktreeGc } from "./worktree-gc.js"
 import { processBlockReason } from "./reap.js"
 import { inspectRemnant, preserveCheckout, quarantineRemnant } from "./worktree-preserve.js"
@@ -68,7 +68,7 @@ void test("a repository collection cannot remove another repository's landed pac
     const { base, a, b, c } = fixture(t)
     const packageTree = linked(b, base, "package-b")
     const retiredTree = linked(c, join(projectDir(c), "worktrees"), "retired-c")
-    const machine = openMachine()
+    const machine = openCore()
     machine.prepare("INSERT INTO package_handoffs (branch,head,harness,worktree,app,packages,urgent,at) VALUES (?,?,?,?,?,'[]',0,CURRENT_TIMESTAMP)").run("package-b", git(b, "rev-parse", "HEAD"), b, packageTree, a)
     machine.prepare("UPDATE ledgers SET state = 'retired' WHERE repo_root = ?").run(c)
     machine.close()
@@ -373,7 +373,7 @@ void test("retired project collection refuses Git-less remnants until explicit c
     writeFileSync(join(path, "local.config"), "retain retired bytes\n")
     const old = new Date(Date.now() - 60 * 60_000)
     utimesSync(path, old, old)
-    const machine = openMachine()
+    const machine = openCore()
     machine.prepare("UPDATE ledgers SET state = 'retired' WHERE repo_root = ?").run(a)
     machine.close()
     await assert.rejects(worktreeGc(a, false), /lacks Git metadata/)
