@@ -5,15 +5,9 @@ import type * as ts from "typescript"
 import { Refusal } from "../shared/errors.js"
 import { evidenceTail } from "../shared/output.js"
 import { ENVIRONMENT_LEVELS } from "../shared/stack-units.js"
-import { VERIFY_INFRA } from "./clean-verify.js"
-import { inTransaction } from "./ledger.js"
 import { hostAgeIdentity } from "./secret-env.js"
-import { recordEvent, setStatus } from "./tasks.js"
-import type { TaskStatus } from "./tasks.js"
-import { openTicket } from "./tickets.js"
 import { loadTypeScript } from "./typescript.js"
 import type { TypeScript } from "./typescript.js"
-import { projectOf } from "./work.js"
 
 /**
  * Custody into a live suite: when a task's own spec is an opt-in live suite (`useSandbox`, harness/coverage-scope.ts) whose world
@@ -350,64 +344,15 @@ export const undeclaredIn = (output: string): string[] => [
             .filter((name) => !name.startsWith("TEST_WORLD_")),
     ),
 ]
-
-/**
- * Judges the keys a failed test run (its scrubbed `output`) reports as not declared against the custody of the checkout `tree` it
- * ran from; a run reporting none keeps its own verdict. A run reporting any is never the task's red, since its world never booted. A key custody holds
- * means the harness did not hand over what it had (a declaration it did not read, a spec it did not take for live): it refuses
- * VERIFY_INFRA and opens one harness-defect ticket, deduped by CUSTODY_KEY_NOT_HANDED, and the caller reaches no verdict
- * (core/task/verify.ts returns the task to reported with no try spent; a wave fails and judges no task). Keys custody holds none
- * of refuse CUSTODY_KEY_MISSING naming them, the owner's block as when a declaration names them before the run (`blockOnCustody`).
- */
 export const assertKeysHanded = async (output: string, tree: string): Promise<void> => {
     const named = undeclaredIn(output)
     if (named.length === 0) return
     const { environment, holder } = await holdersOf(tree, named)
     if (holder.size === 0) throw lacking([...named].sort((left, right) => left.localeCompare(right)), environment)
     const held = [...holder.keys()].sort((left, right) => left.localeCompare(right))
-    const { ticket } = openTicket({
-        kind: "harness-defect",
-        severity: "blocking",
-        title: "a live suite failed TEST_WORLD_NOT_DECLARED for a key the app's custody holds: the harness did not hand it to the run",
-        evidence: { tail: evidenceTail(output.split("\n").filter((line) => line.includes("TEST_WORLD_NOT_DECLARED")).join("\n")) },
-        tried: "the verify reached no verdict and spent no try; every later step verifies again and goes on once the harness hands the key",
-        proposedDefault: null,
-        options: [],
-        project: await projectOf(tree, false),
-        workflow: null,
-        by: "verify",
-        code: CUSTODY_KEY_NOT_HANDED,
-        module: CUSTODY_MODULE,
-        waiters: [],
-    })
-    const heldText = held.map((key) => `${key} in ${holder.get(key) ?? ""}`).join(", ")
-    throw new Refusal(VERIFY_INFRA, `the run reports ${held.join(", ")} as not declared although custody of ${environment} holds ${held.length === 1 ? "it" : "them"} (${heldText}): the harness did not hand ${held.length === 1 ? "it" : "them"} to the run (${CUSTODY_KEY_NOT_HANDED}: an infrastructure failure, not the task's; harness-defect ticket ${ticket.id})`)
+    throw new Refusal(CUSTODY_KEY_NOT_HANDED, "Required keys missing from the test process: " + held.join(", "))
 }
 
-/** The event that hands a worker's custody-stopped report to the harness's own run (core/task/result.ts), keyed by the attempt it judges. */
-export const CUSTODY_RECHECK = "custody-recheck"
-
-/** What a worker's filed output shows custody stopped: the keys its run reported as not declared, and the custody refusals it met. */
-export interface CustodyEvidence {
-    readonly keys: readonly string[]
-    readonly codes: readonly string[]
-}
-
-/**
- * The custody evidence of a worker's filed output (every string in it read as one text): the key names on its
- * `TEST_WORLD_NOT_DECLARED` lines and each custody refusal code it names. Undefined when it shows neither, so its report stands.
- */
-export const custodyEvidence = (output: unknown): CustodyEvidence | undefined => {
-    const text = JSON.stringify(output).replaceAll(String.raw`\n`, "\n")
-    const codes = [...CUSTODY_CODES, CUSTODY_KEY_NOT_HANDED].filter((code) => text.includes(code))
-    return codes.length === 0 && !text.includes("TEST_WORLD_NOT_DECLARED") ? undefined : { keys: undeclaredIn(text), codes }
-}
-
-/** Whether the harness took over the judgement of this attempt's report from a custody-stopped worker run (CUSTODY_RECHECK). */
-export const isCustodyRecheck = (db: DatabaseSync, taskId: string, attemptId: string): boolean =>
-    db.prepare("SELECT 1 FROM events WHERE subject = ? AND kind = ? AND json_extract(data_json, '$.attempt') = ?").get(taskId, CUSTODY_RECHECK, attemptId) !== undefined
-
-/** Text with every handed value replaced by `[redacted:custody]`, so a run that echoes one leaves it in no output or evidence. */
 export const scrubbed = (text: string, values: readonly string[]): string => values.reduce((out, value) => (value.length < 4 ? out : out.split(value).join("[redacted:custody]")), text)
 
 /**

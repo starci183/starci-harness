@@ -7,17 +7,10 @@ import { dirname, join } from "node:path"
 import { isMap, isScalar, isSeq, parseDocument, stringify } from "yaml"
 import type { Document, ToStringOptions } from "yaml"
 import { Refusal, asRefusal } from "../shared/errors.js"
-import { loadCoordinatorLiveness } from "./coordinator-liveness.js"
-import { loadFeedbackRules } from "./feedback.js"
 import { loadHeavyRules } from "./heavy.js"
 import { loadHost } from "./host.js"
-import { LANES_SCHEMA, loadLanes } from "./lanes.js"
-import { loadLiveness } from "./liveness.js"
 import { loadOps, locateOps } from "./ops.js"
-import { ROUTES_SCHEMA, loadRoutes } from "./routes.js"
-import { loadRouting } from "./routing.js"
 import { loadSlotRules } from "./slots.js"
-import { loadStallRules } from "./stall.js"
 import { loadTelegram } from "./telegram.js"
 import { loadUat } from "./uat.js"
 import { loadVpsPolicy } from "./vps/policy.js"
@@ -28,13 +21,10 @@ import { loadHotfixRules } from "../core/hotfix/rules.js"
  * setting when it resolves in that view, so the loaders' schemas decide the key set; nothing here restates them.
  */
 const SETTINGS: Readonly<Record<string, (dir: string) => unknown>> = {
+    liveness: (dir) => ({ heavy: loadHeavyRules(dir) }),
     resources: (dir) => loadHeavyRules(dir),
     heavy: (dir) => loadHeavyRules(dir),
     tasks: (dir) => loadHeavyRules(dir).coordinator,
-    routing: (dir) => loadRouting(dir),
-    lanes: (dir) => ({ schema: LANES_SCHEMA, lanes: loadLanes(loadOps(dir)) }),
-    routes: (dir) => ({ schema: ROUTES_SCHEMA, routes: loadRoutes(loadOps(dir)) }),
-    liveness: (dir) => ({ ...loadLiveness(dir), coordinators: loadCoordinatorLiveness(dir), heavy: loadHeavyRules(dir), stall: loadStallRules(dir), feedback: loadFeedbackRules(dir) }),
     checks: (dir) => ({ presets: loadOps(dir).presets }),
     host: (dir) => loadHost(dir),
     uat: (dir) => loadUat(dir),
@@ -95,7 +85,7 @@ export const settingsFileOf = (name: string): string => {
     return file
 }
 
-const privateFiles = new Map(["routing", "slots", "liveness", "resources", "heavy", "tasks"].map((file) =>
+const privateFiles = new Map(["slots", "liveness", "resources", "heavy", "tasks"].map((file) =>
     [file, (file === "heavy" || file === "tasks" ? "formula/" : "") + file + ".yaml"] as const))
 
 const pathOf = (dir: string, file: string): string => {

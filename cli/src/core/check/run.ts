@@ -7,9 +7,8 @@ import type { BaseJudgement, BaseRun } from "./base-findings.js"
 import { canonPackage } from "./canon.js"
 import type { CanonByTool } from "./canon.js"
 import { describeLoosening, scanLoosening } from "./loosening-scan.js"
-import { relaySources } from "./relay-baseline.js"
 import { describeScope, describeStep, lintPackage, resolveScope, typecheckPackage } from "./scope.js"
-import type { Judging, Scope, ScopeTarget, StepResult } from "./scope.js"
+import type { Scope, ScopeTarget, StepResult } from "./scope.js"
 import { describeSecrets, scanSecrets } from "./secrets-scan.js"
 import { treeFiles } from "./tree-files.js"
 import { DEP_BUILD_FAILED, buildWorkspaceDependencies } from "./workspace-deps.js"
@@ -72,8 +71,7 @@ const heldStep = (gate: "typecheck" | "lint", target: ScopeTarget, unbuilt: read
  * reused and never rerun; a step that runs and is green is recorded for the next round (a wave, Debug's scoped round, a push).
  */
 const reusing = async (gate: "typecheck" | "lint", scope: Scope, target: ScopeTarget, run: () => Promise<StepResult>): Promise<StepResult> => {
-    // The composition a lint judges by (a deferral, the modules judged in full) is part of what the step checks.
-    const digest = await checkDigest(scope.root, listPackages(scope.root), target.pkg, gate, `${gate} ${JSON.stringify(scope.composition)}`, target.files, scope.all)
+    const digest = await checkDigest(scope.root, listPackages(scope.root), target.pkg, gate, gate, target.files, scope.all)
     const row = greenRow(scope.root, digest)
     if (row !== undefined) return { package: target.pkg.name, step: gate, command: row.command, status: "green", reason: `reused: green row ${digest.slice(0, 12)} of ${row.at}, inputs unchanged (${row.reason})`, output: "" }
     const result = await run()
@@ -110,23 +108,13 @@ const asStep = (gate: GateResult): StepResult => ({ package: "(repository)", ste
 interface TierFlags {
     readonly base?: string | undefined
     readonly all: boolean
-    readonly task?: string | undefined
-    readonly workflow?: string | undefined
     readonly within: boolean
-    readonly wave?: string | undefined
     readonly paths: readonly string[]
 }
 
-/** Whom the flags judge as: a task, a workflow's final verify or a wave's tasks (scope.ts Judging). */
-const judgingOf = (flags: TierFlags): Judging => ({
-    ...(flags.task === undefined ? {} : { task: flags.task }),
-    ...(flags.workflow === undefined ? {} : { workflow: flags.workflow }),
-    ...(flags.wave === undefined ? {} : { wave: flags.wave.split(",").filter((id) => id !== "") }),
-})
-
 /** One run of the profile's runtime tier from `cwd`: the scope, the repository gates, then each package step. */
 const runTier = async (cwd: string, treeRoot: string | undefined, flags: TierFlags) => {
-    const scope = await resolveScope(cwd, flags.base, flags.all, flags.paths, judgingOf(flags), flags.within)
+    const scope = await resolveScope(cwd, flags.base, flags.all, flags.paths, flags.within)
     const policy = loadPolicy(scope.root)
     const choice = resolveProfile(policy, treeRoot)
     const tier = choice.profile.runtime
@@ -151,19 +139,12 @@ export const checkRunVerb = defineVerb({
     flags: {
         base: { kind: "string", summary: "compare against this ref (default the branch base: origin/main on main, else the fork point from main or origin/main)" },
         all: { kind: "boolean", summary: "check every package and scan every file, not only the changed ones" },
-        task: { kind: "string", summary: "judge as this task: only the files it changed since its work began, its composition rules deferred to its composer, and the modules it composes judged in full" },
-        workflow: { kind: "string", summary: "the workflow's final verify: judge every module whose composition rules a task of it deferred, with no deferral" },
-        within: { kind: "boolean", summary: "judge only the changed files under the given paths, never the rest of the diff (a wave hands the files its tasks landed)" },
-        wave: { kind: "string", summary: "a wave's tasks, comma-separated: each one's composition rules stay deferred on its own allowPaths unless its composer is among them, and the modules those composers answer for are judged in full" },
+        within: { kind: "boolean", summary: "judge only the changed files under the given paths, never the rest of the diff" },
         paths: { kind: "rest", summary: "when the diff changes nothing, judge the tracked files under these repository paths instead (what a task that changes nothing proves)" },
     },
     run: async (context, flags) => {
         const ran = await runTier(context.cwd, context.treeRoot, flags)
         const { scope, choice, tier, canon, policy, gates } = ran
-        // A red step is judged against the same run where its findings may already be: a run an app-wide configuration file
-        // widened (never --all) against its base, and the files a relay node carries against the source's head it relays
-        // (relay-baseline.ts), whether judged as the relay node, its composer or the final verify. Findings already there are that
-        // base's, kept as baseline-findings evidence, and only new ones are red (base-findings.ts).
         const judgedRed = judgedAgainstBase(ran.steps)
         const rerun =
             (atBase: TierFlags) =>
@@ -173,12 +154,6 @@ export const checkRunVerb = defineVerb({
             }
         const runs: BaseRun[] = []
         if (judgedRed && scope.all && !flags.all) runs.push(await runAtBase(scope.root, scope.base, rerun({ all: true, within: false, paths: [] })))
-        // At the source's head the relayed files are judged as they stand there: tracked files under their paths, no diff.
-        // Its composition findings are never the source's: the relay node defers them to its composer, which answers for them.
-        const except = policy.quality.runtime.compositionRules
-        await inOrder(judgedRed ? relaySources(scope.root, judgingOf(flags)) : [], async (source) => {
-            runs.push(await runAtBase(scope.root, source.head, rerun({ base: "HEAD", all: false, within: false, paths: source.paths }), { paths: source.paths, except }))
-        })
         const based = runs.length === 0 ? undefined : judgeAgainstRuns(scope.root, ran.steps, runs)
         const steps = based?.steps ?? ran.steps
         const red = [...gates, ...steps].some((result) => result.status === "red")

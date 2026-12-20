@@ -17,11 +17,11 @@ export const checkLintVerb = defineVerb({
     flags: {
         base: { kind: "string", summary: "compare against this ref (default the branch base: origin/main on main, else the fork point from main or origin/main)" },
         all: { kind: "boolean", summary: "lint every package in full" },
-        within: { kind: "boolean", summary: "judge only the changed files under the given paths, never the rest of the diff (a wave hands the files its tasks landed)" },
+        within: { kind: "boolean", summary: "judge only the changed files under the given paths, never the rest of the diff" },
         paths: { kind: "rest", summary: "when the diff changes nothing, judge the tracked files under these repository paths instead (what a task that changes nothing proves)" },
     },
     run: async (context, flags) => {
-        const scope = await resolveScope(context.cwd, flags.base, flags.all, flags.paths, {}, flags.within)
+        const scope = await resolveScope(context.cwd, flags.base, flags.all, flags.paths, flags.within)
         const steps = await Promise.all(scope.targets.map((target) => lintPackage(scope, target)))
         const red = steps.some((step) => step.status === "red")
         const data: LintData = { scope, steps }
