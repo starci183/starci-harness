@@ -1304,6 +1304,17 @@ mustKeep:
       law: "Avatars that stand in a row or come from a list are one AvatarGroup: two Avatar elements as siblings, or an Avatar returned from a .map(), outside an AvatarGroup is refused; the group shows max - 1 items and a +N tile."
       measure: { kind: source, check: "lint:starci-grammar/avatar-row-uses-group" }
       owner: ui/components/identity-mark.md
+    # --- composition player (A21)
+    - id: DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH
+      role: composition-player
+      law: "A CompositionPlayer's picture fills its frame's width: the app never sizes the player."
+      measure: { kind: relation, select: '[data-component="CompositionPlayer"] .starci-composition-player-canvas', metric: width, op: "=", ref: { within: '[data-component="CompositionPlayer"]', select: '.starci-composition-player-frame', metric: width } }
+      owner: contract roles.composition-player
+    - id: DNA-COMMON-COMPOSITION-PLAYER-RATIO
+      role: composition-player
+      law: "A CompositionPlayer's picture is as tall as its frame, which holds the composition's aspect ratio (compositionWidth by compositionHeight): the box is never cropped or letterboxed."
+      measure: { kind: relation, select: '[data-component="CompositionPlayer"] .starci-composition-player-canvas', metric: height, op: "=", ref: { within: '[data-component="CompositionPlayer"]', select: '.starci-composition-player-frame', metric: height } }
+      owner: contract roles.composition-player
     # --- page header
     - id: DNA-COMMON-PAGE-HEADER-ONE-H1
       role: page
@@ -1343,17 +1354,6 @@ mustKeep:
       law: "Chart, graph, markdown and upload libraries (recharts; @xyflow/react, elkjs, d3-force; unified, remark-*, mdast-util-directive, shiki, beautiful-mermaid; react-dropzone; @assistant-ui/react; @remotion/player, whose compositions an app writes with `remotion` itself) are imported only inside Grammar's core ext, each in its own ext (src/core/ext/recharts, src/core/ext/graph, src/core/ext/markdown, src/core/ext/dropzone, lazily, src/core/ext/chat and src/core/ext/remotion), and declared only as optional peers; the core entry, Common and the families never import an ext or its libraries, and an ext imports the core and itself. Apps never import those libraries directly: they draw through @starci/grammar/core/ext/recharts (EVERY chart and sparkline), @starci/grammar/core/ext/graph, @starci/grammar/core/ext/markdown, @starci/grammar/core/ext/dropzone (EVERY upload), @starci/grammar/core/ext/chat (EVERY chat with an assistant) and @starci/grammar/core/ext/remotion (EVERY Remotion composition, CompositionPlayer), each only in its own situation. A rich text editor (@tiptap/*, prosemirror-*) and a PDF viewer (pdfjs-dist) are an app's own components, built from public Grammar parts: the Grammar never imports or declares those libraries. No animation library (motion, framer-motion, gsap, react-spring, lottie, ...) is imported or declared anywhere: Grammar motion is the CSS transitions its tokens drive."
       measure: { kind: source, check: "lint:starci-grammar/no-graph-or-animation-library, lint:starci-grammar/ext-boundary, npm run check:libraries" }
       owner: ui/components/fragment.md
-    # --- composition player (A21)
-    - id: DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH
-      role: composition-player
-      law: "A CompositionPlayer's picture fills its frame's width: the app never sizes the player."
-      measure: { kind: relation, select: '[data-component="CompositionPlayer"] .starci-composition-player-canvas', metric: width, op: "=", ref: { within: '[data-component="CompositionPlayer"]', select: '.starci-composition-player-frame', metric: width } }
-      owner: contract roles.composition-player
-    - id: DNA-COMMON-COMPOSITION-PLAYER-RATIO
-      role: composition-player
-      law: "A CompositionPlayer's picture is as tall as its frame, which holds the composition's aspect ratio (compositionWidth by compositionHeight): the box is never cropped or letterboxed."
-      measure: { kind: relation, select: '[data-component="CompositionPlayer"] .starci-composition-player-canvas', metric: height, op: "=", ref: { within: '[data-component="CompositionPlayer"]', select: '.starci-composition-player-frame', metric: height } }
-      owner: contract roles.composition-player
     - id: DNA-COMMON-ONE-HIGHLIGHT-CARD
       role: card
       law: "A page holds at most one highlighted card (SurfaceCard isHighlight): its edge is the neutral --border, the one colour a short streak in the danger or warning tone travelling round it (still at the top-left under reduced motion)."
