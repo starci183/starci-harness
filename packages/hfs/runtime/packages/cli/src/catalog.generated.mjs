@@ -2209,7 +2209,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "get": {
-          "summary": "print one harness setting by its dotted key (e.g. routing.pools.claude.maxParallel) and the file that owns it",
+          "summary": "print one harness setting by its dotted key (e.g. heavy.workload.eslint.perFileMb) and the file that owns it",
           "flags": [],
           "positional": [
             {
