@@ -33,6 +33,17 @@ void test("the plan holds the check's own heap from the cache records, and the l
     assert.equal(planMemory(REFERENCE, { ...rules, plan: undefined }), null, "an ops file without a plan block plans nothing")
 })
 
+void test("indexed source raises the check heap even when the cache is cold", () => {
+    const scope = { coverageMb: 0, recordMb: 28.5, largestMb: 7.7, source: { files: 14_037, bytes: 45_339_347 } }
+    const defaults = { ...rules, plan: { ...must(rules.plan), parent: { ...must(rules.plan).parent, minMb: 2048 } } }
+    const plan = must(planMemory(scope, defaults))
+    assert.equal(plan.parentMb, 8192)
+    assert.equal(needsReexec(plan, {}, 4288), true)
+    assert.equal(needsReexec(plan, {}, 8390), false)
+    assert.equal(must(planMemory({ ...scope, source: { files: 0, bytes: 0 } }, defaults)).parentMb, 2048)
+    assert.equal(must(planMemory({ ...scope, source: { files: 100_000, bytes: 0 } }, defaults)).parentMb, 16384)
+})
+
 void test("private lint overrides retain the other built-in fields and reject a zero byte budget", () => {
     const configured = (sourceKiBPerFile: number): HeavyRules => candidateConfig.run({
         name: "formula/heavy.yaml",

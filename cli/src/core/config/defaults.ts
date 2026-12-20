@@ -142,6 +142,8 @@ export const resourceDefaults = {
             "parent": {
                 "baseMb": 1024,
                 "perRecordMb": 3,
+                "perFileMb": 0.25,
+                "perKlocMb": 4,
                 "minMb": 2048,
                 "maxMb": 16384
             },

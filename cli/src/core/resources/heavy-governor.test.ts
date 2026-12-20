@@ -297,6 +297,17 @@ void test("an impossible parent and child fail without dropping the parent charg
     assert.equal(heavySlots().length, 0)
 })
 
+void test("one app check reserves the planned heap plus safety and returns all its units", async () => {
+    const planned = { ...host, rules: { ...host.rules, coordinator: { ...must(host.rules.coordinator), safetyFactor: 1.15 } } }
+    await withCoordinator("check", "app check", state, async () => {
+        assert.deepEqual(heavySlots().map((slot) => slot.weight), [3])
+    }, planned, { parentMb: 8192, source: { files: 14_037, bytes: 45_339_347 } })
+    assert.deepEqual(memorySamples(1)[0]?.inputs, { files: 14_037, bytes: 45_339_347, lockBytes: 0 })
+    assert.equal(heavySlots().length, 0)
+    await assert.rejects(withCoordinator("check", "app check", state, async () => assert.fail("cannot fit"), { ...planned, totalMb: 8 * GB }, { parentMb: 8192 }), /capacity/)
+    assert.equal(heavySlots().length, 0)
+})
+
 void test("a gate borrows its unused fraction once and releases it even on failure", async () => {
     await withCoordinator("gate", "parent", state, async () => {
         const done = gate()
@@ -507,6 +518,25 @@ void test("an in-process coordinator records its own RSS once and its nested lan
     assert.ok(outer?.scope === "coordinator" && outer.peakMb !== null)
     assert.equal(outer.measurement, "root-rss")
     assert.equal(outer.deltaMb, outer.peakMb - outer.estimateMb)
+})
+
+void test("a fitting nested child frees its parent after the backfill window expired", async () => {
+    const bounded = { ...host, rules: { ...host.rules, coordinator: { ...must(host.rules.coordinator), nestedWaitSeconds: 3 } } }
+    const order: string[] = []
+    const ready = gate()
+    const first = withCoordinator("gate", "A", state, async () => {
+        await ready.wait
+        await run(bounded, "appBuild", "large", order)
+    }, bounded)
+    const second = withCoordinator("gate", "B", state, async () => {
+        ready.open()
+        await pause(150)
+        assert.ok(heavySlots().some((row) => row.label === "large" && row.state === "waiting"))
+        await run(bounded, "install", "small", order)
+    }, bounded)
+    await Promise.all([first, second])
+    assert.deepEqual(order, ["small", "large"])
+    assert.equal(heavySlots().length, 0)
 })
 
 void test("two blocked gate families unwind one child and finish the other", async () => {

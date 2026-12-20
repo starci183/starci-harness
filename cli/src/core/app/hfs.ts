@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process"
 import { basename, dirname, resolve } from "node:path"
 import { availableParallelism } from "node:os"
 import { heavyRoomMb, hfsLimitsEnv, loadHeavyRules, testWorkerArgs, withHeavySlot, withOomNote, type Held } from "../resources/heavy.js"
-import { appRootOf, formatPlan, MEMORY_PLAN_ENV, MEMORY_REEXEC_ENV, measureScope, needsReexec, planMemory } from "../resources/memory-plan.js"
+import { type Scope, appRootOf, formatPlan, MEMORY_PLAN_ENV, MEMORY_REEXEC_ENV, measureScope, needsReexec, planMemory } from "../resources/memory-plan.js"
 import { captureCommand } from "../../shared/exec.js"
 import type { HeavyNodeRequest, HeavyNodeRun } from "@starci/hfs/runtime/scripts/api/node/run-node.mjs"
 import type { HeavyCommandRun } from "@starci/hfs"
@@ -137,24 +137,23 @@ export const hfsNodeRunner = (admit = withHeavySlot, capture = captureCommand): 
     return peakMb === undefined ? ran : { ...ran, peakMb }
 }
 
-/**
- * The memory plan of an app check (memory-plan.ts): measured on the app at `appRoot`, set in this process's environment for @starci/hfs and the node
- * runner, and printed under `--explain`. When node's heap is below the planned parent heap the check re-executes itself under it and this returns
- * the exit code of that run; otherwise undefined, and the check goes on here.
- */
-export const applyMemoryPlan = (appRoot: string, argv: readonly string[], write: (text: string) => void): number | undefined => {
-    const plan = planMemory(measureScope(appRoot), loadHeavyRules())
+/** Size the real app check before admission. A launcher waiting for its heap-sized replacement holds no check reservation. */
+export const prepareAppCheck = (cwd: string, argv: readonly string[], write: (text: string) => void): { parentMb: number; source: Scope["source"] } | { exitCode: number } | undefined => {
+    const rules = loadHeavyRules()
+    const plan = planMemory(measureScope(appRootOf(cwd)), rules)
     if (plan === null) return undefined
-    process.env[MEMORY_PLAN_ENV] = JSON.stringify(plan)
-    if (argv.includes("--explain")) write(`${formatPlan(plan, loadHeavyRules(), availableParallelism()).join("\n")}\n`)
-    if (!needsReexec(plan)) return undefined
+    if (!needsReexec(plan)) {
+        process.env[MEMORY_PLAN_ENV] = JSON.stringify(plan)
+        if (argv.includes("--explain")) write(formatPlan(plan, rules, availableParallelism()).join("\n") + "\n")
+        return { parentMb: plan.parentMb, source: plan.scope.source }
+    }
     const kept = (process.env.NODE_OPTIONS ?? "").replaceAll(/--max-old-space-size=\d+/g, "").trim()
     const flags = process.execArgv.filter((flag) => !flag.startsWith("--max-old-space-size"))
     const run = spawnSync(process.execPath, [`--max-old-space-size=${String(plan.parentMb)}`, ...flags, ...process.argv.slice(1)], {
         stdio: "inherit",
         env: { ...process.env, [parentKey]: allocation.getStore() ?? process.env[parentKey], [MEMORY_REEXEC_ENV]: "1", NODE_OPTIONS: kept },
     })
-    return run.status ?? 1
+    return { exitCode: run.status ?? 1 }
 }
 
 /**
@@ -237,11 +236,6 @@ export const runHfs = async (context: VerbContext, verb: HfsVerb, argv: readonly
     const io = context.json
         ? { cwd: context.cwd, harness, stdin, hostIdentity, runHeavyNode, heavyRoom, stackIo, stdout: (text: string) => { stdout += text }, stderr: (text: string) => { stderr += text; process.stderr.write(text) } }
         : { cwd: context.cwd, harness, stdin, hostIdentity, runHeavyNode, heavyRoom, stackIo, stdout: (text: string) => { process.stdout.write(text) }, stderr: (text: string) => { process.stderr.write(text) } }
-    if (verb === "check") {
-        // The memory plan (memory-plan.ts): a check whose parent heap is below its plan ran again under it, and that run printed everything.
-        const rerun = applyMemoryPlan(appRootOf(context.cwd), full, io.stdout)
-        if (rerun !== undefined) process.exit(rerun)
-    }
     const { main } = await import("@starci/hfs")
     const exitCode = await main([verb, ...full], io)
     const data: HfsRunData = { verb, argv: full, exitCode, output: context.json ? parsed(stdout.trim()) : null, stderr, ...(skew === null ? {} : { skew }) }
