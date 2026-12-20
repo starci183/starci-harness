@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.113 - 2026-12-20
+
+- Offset Pop draws the `LayerStack` halo as a hard accent disc and the beam without a glow, so the family keeps `DNA-OFFSET-POP-HARD-SHADOWS` (the LayerStack stories broke it under that law's known follow-up). Contract: `DNA-COMMON-LAYER-STACK-OTHERS-FADED` reads the faded opacity token itself now that a unitless token resolves to its number, and the motion role lists the DemoStage laws it owns (A21).
+
 ## 0.64.112 - 2026-12-20
 
 - `TableOfContents` is responsive in the rail of `Grid kind="main-rail"` (A21): the default `rail` outline draws the rail side by side and, once the layout collapses, the sticky contents bar that leads the column for the document's whole length and names the section in view (PrimaryRailLayout's collapsed column becomes a flex column so the rail region sticks past its own row). `kind="bar"` stays for an outline that is a bar at every width. New laws `DNA-COMMON-TOC-COLLAPSED-BAR`, `DNA-COMMON-TOC-WIDE-RAIL`; `DNA-COMMON-PRIMARY-RAIL-STACKED-FLOWS` excludes a rail holding a responsive outline.
