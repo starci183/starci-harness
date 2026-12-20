@@ -699,6 +699,16 @@ in a checkout of that run's commit (`--sha`): a dev that moved past it releases 
 Dry until `--execute`. `release back-merge` tries a push dev refused because it moved meanwhile again, `BACK_MERGE_TRIES` times (`backMergeSettled`), and
 publish.yml's back-merge job runs it after every publish run of main that was not cancelled.
 
+`app auto-release` (`core/app/release-auto.ts`) is an app's release with no human step, which `lane ci-watch` runs once the verdict of the dev commit a
+landing pushed is green (`afterGreen` of `harness/dev-ci-watch.ts`, `releaseAfterGreen`, said and never thrown; the harness is skipped, it releases
+through promote.yml). It fetches origin with its tags and reads dev's `package.json` version and the declaration's `release.tagPrefix` (`releaseTag`):
+a dev that moved past `--sha` releases nothing (`moved`), a version whose tag exists is released already (`released-already`), and another release of
+the app holding `<lanes>/_app-release-<repo>.lock` is `busy`. Else `inAppWorktree` of `core/dev/promote.ts` (a detached worktree at dev's tip, installed
+and prepared as a lane is, under a gate slot, removed after; `dev promote`'s push from a worktree runs in it too) runs the app's own CLI for
+`app check --release --execute`, then `app release push --execute` (`RELEASE_STEPS`). A red step refuses `APP_RELEASE_AUTO_RED` and writes
+`starci/app-release-failure` to `<lanes>/_land-status/_release/<repo>-<sha>.json`, which `harness/release-notices.ts` turns into a `release` notice of the
+owner's channel (`hostReleaseNoticesOf`, keyed by tag and commit). Dry until `--execute`.
+
 #### A local registry
 
 `deps publish-local` publishes a package edit to an npm registry on this machine and `deps install-local` installs it into an app like npm, with no worktree of the package and no copy (`core/deps/publish-local.ts`, `install-local.ts`, `local-registry.ts`, `lock-integrity.ts`). The registry is a Verdaccio container `starci-local-registry` declared as the compose service of [ops/host/stack/registry.yaml](../ops/host/stack/registry.yaml), a file of the host stack `starci` (image pinned by digest, published on 127.0.0.1:4873 only, its config in `ops/host/stack/registry.config.yaml`), with no login, its storage in the named volume `starci-local-registry-storage`, and npmjs as the uplink, so every package not published locally resolves as usual. The port is fixed. It runs only as the host service `local-registry` of ops/host.yaml: `host up local-registry` starts it, `host status` reports it, `host down local-registry` stops it (its storage stays), and an executed `deps publish-local` calls that same `host up` (`ensureRegistry`) when the registry does not answer, so a registry that answers is left as it is.

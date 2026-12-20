@@ -1,11 +1,13 @@
 // The `release` notices of the owner's channel (harness/release-notices.ts): a failed run of an automatic release workflow is told once, by its run id, as
 // a failure to fix and never a question; GitHub is asked at most once every releasePollMinutes per repository and workflow.
 import assert from "node:assert/strict"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { loadTelegram } from "./telegram.js"
-import { polledFailedRuns, releaseNoticesOf } from "./release-notices.js"
+import { hostReleaseFailures, hostReleaseNoticesOf, polledFailedRuns, releaseNoticesOf } from "./release-notices.js"
 import type { FailedRun } from "./release-notices.js"
 
 const run = (id: number, createdAt: string): FailedRun => ({ databaseId: id, displayTitle: `promote ${"b".repeat(40)}`, workflowName: "promote", headSha: "b".repeat(40), headBranch: "dev", createdAt, url: `https://github.com/o/r/actions/runs/${String(id)}` })
@@ -35,4 +37,21 @@ void test("ops/telegram.yaml sends release notices and names the harness's relea
     const config = loadTelegram(join(fileURLToPath(new URL("../../../", import.meta.url)), "ops"))
     assert.ok(config.notices.includes("release"))
     assert.deepEqual(config.releaseWorkflows, ["promote.yml", "publish.yml"])
+})
+
+void test("an app's failed automatic release recorded on this machine is one notice per tag and commit of that repository, a failure to fix", (t) => {
+    const lanes = mkdtempSync(join(tmpdir(), "starci-release-notices-"))
+    t.after(() => { rmSync(lanes, { recursive: true, force: true }); })
+    const folder = join(lanes, "_land-status", "_release")
+    mkdirSync(folder, { recursive: true })
+    const repo = join(lanes, "nivoos")
+    writeFileSync(join(folder, "nivoos-b.json"), JSON.stringify({ schema: "starci/app-release-failure", repo, sha: "b".repeat(40), tag: "v0.0.44", step: "starci app check --release --execute", reason: "HFS_GATE_RED lint", at: "2026-12-20T10:00:00Z" }))
+    writeFileSync(join(folder, "broken.json"), "{")
+    const failures = hostReleaseFailures(lanes)
+    assert.equal(failures.length, 1)
+    assert.deepEqual(hostReleaseFailures(undefined), [])
+    const notices = hostReleaseNoticesOf({ key: "nivoos", name: "nivoos" }, repo, failures, "2026-12-20T00:00:00Z")
+    assert.deepEqual(notices.map((notice) => notice.key), ["release:nivoos:v0.0.44:bbbbbbbbbbbb"])
+    assert.match(notices[0]?.text ?? "", /A failure to fix, not a question/u)
+    assert.deepEqual(hostReleaseNoticesOf({ key: "other", name: "other" }, join(lanes, "other"), failures, "2026-12-20T00:00:00Z"), [], "another repository's failure is not its notice")
 })

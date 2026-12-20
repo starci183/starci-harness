@@ -31,7 +31,8 @@ muteMinutes: 60
 # told once per run, never a question. The kinds left out stay on /tickets, /status, the harness UI and the monitor's report.
 notices: [question, release]
 # The workflows of a registered repository whose failed runs are `release` notices: the harness's train (promote.yml: dev's
-# release check and the push of main) and its publication with the back-merge of main into dev (publish.yml).
+# release check and the push of main) and its publication with the back-merge of main into dev (publish.yml). An app's automatic
+# release runs on this machine (starci app auto-release), and its failures are read from <lanes>/_land-status/_release/.
 releaseWorkflows: [promote.yml, publish.yml]
 # GitHub is asked for those runs at most this often per repository and workflow.
 releasePollMinutes: 5

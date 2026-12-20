@@ -12,6 +12,11 @@ Check remote refs and existing runs before resuming. Reuse a completed step only
 
 ## App
 
+An app releases by itself (PROJECT-BRANCH-1 item 6): once the CI of a landed dev commit is green, the dev CI watcher runs
+`starci app auto-release --execute`, which releases dev's untagged `package.json` version through the two steps below in a worktree at dev's tip, and its
+tag CI deploys every `deploy.auto` environment. To release, a lane raises the version; following it is reading the watcher's log
+(`<lanes>/_land-status/_dev-ci/<sha>.log`) and the tag CI. The steps below are that release by hand, for when the watcher cannot run it:
+
 1. Record the scope per [wave](../../contexts/authority/wave.md). Check the diff from remote main through the chosen
    commit on dev, the root version, the published dependency pins and the absence of a conflicting tag. Use a clean
    release checkout detached at that commit, separate from the running app. Follow

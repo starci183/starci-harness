@@ -17,6 +17,17 @@ itself has the same two lines under its own rule (PROJECT-BRANCH-3). This file o
 5. Promoting `dev` to `main` passes the full `starci app check` gate. The branch profile of `dev`
    ([lint.md](lint.md) PROJECT-LINT-2) never applies to `main` (the gates an app switches off for the whole app, [lint.md](lint.md) PROJECT-LINT-4, are off on `main` too): a push of `main` or of a release tag is judged as `main` whatever branch
    is checked out, and a merge of `dev` into `main` cannot skip `app check`.
+6. The release runs by itself, with no human step (owner 2026-12-20: "ý là auto hết, push cũng auto, publish npm cũng auto"; [harness/rules.md](../harness/rules.md)
+   rule 5). What is released is data: `dev`'s `package.json` version, once no release tag (`release.tagPrefix`, default `v`, and the version) names it;
+   a lane that raises the version asks for its release, and a `dev` whose version is released already releases nothing. When the GitHub CI of the
+   `dev` commit a landing pushed is green, the dev CI watcher (`lane ci-watch`, started by every landing) runs `starci app auto-release --sha <that
+   commit> --execute` on this machine: a `dev` that moved past the commit waits for the CI of its newer tip; else, under the app's release lock
+   (`<lanes>/_app-release-<repo>.lock`, one release of an app at a time), a worktree at `dev`'s tip, installed and prepared as a lane is, runs under a
+   gate slot the two steps an app session ran by hand with the app's own pinned CLI, `starci app check --release --execute` (the cache warm round,
+   every row of the release, the L4 record and the annotated tag) and `starci app release push --execute` (main and the tag in one atomic push through
+   the managed pre-push hook, never forced, never `--no-verify`). Its tag CI then builds the images and deploys every `deploy.auto` environment. A red
+   step refuses `APP_RELEASE_AUTO_RED`, pushes nothing past itself and is recorded under `<lanes>/_land-status/_release/`, which the owner's channel
+   tells as a failure to fix (ops/telegram.yaml `release`), never a question. `starci app auto-release` without `--execute` says what it would release.
 
 **Enforced by** (R388):
 

@@ -61,34 +61,41 @@ export const promoteMessage = (from: string, tip: string, lanes: readonly Landed
     [`promote ${from} ${tip.slice(0, 10)} into dev`, "", ...(lanes.length === 0 ? [`- no lane trailers: the commits of ${from} that dev lacks`] : lanes.map((lane) => `- ${lane.lane} (${lane.sha})`))].join("\n")
 
 /**
- * The push of an app's promoted commit: a detached worktree at `sha` under the lanes folder, installed as a lane is (the shared install, else npm ci),
- * prepared (codegen, build:modules), then `app push origin <sha>:refs/heads/dev` in it under a gate slot, so the pre-push hook judges the very tree dev
- * receives; the worktree is removed by the lane removal (links unlinked first) whatever happens.
+ * Runs `work` in a detached worktree of the app `repo` at `sha` under the lanes folder (`_<holder>`), installed as a lane is (the shared install, else npm ci)
+ * and prepared (codegen, build:modules), under a gate slot, so the app's own CLI (`appCli`) and its pre-push hook judge that very tree; the worktree is
+ * removed by the lane removal (links unlinked first) whatever happens. `label` names the refusals' step (`DEV_PROMOTE`, `APP_RELEASE_AUTO`).
  */
-export const pushFromWorktree = async (repo: string, sha: string, lanes: string, say: (line: string) => void): Promise<ToolRun> => {
+export const inAppWorktree = async <T>(given: { readonly repo: string; readonly sha: string; readonly lanes: string; readonly holder: string; readonly label: string; readonly say: (line: string) => void }, work: (tree: string, spawned: (pid: number) => void, slot: number) => Promise<T>): Promise<T> => {
+    const { repo, sha, lanes, holder, label, say } = given
     const rules = loadSlotRules()
     const slots = slotRoot(lanes, rules)
-    const holder = `promote-${sha.slice(0, 9)}`
     const tree = join(lanes, `_${holder}`)
     const added = await captureGit(["worktree", "add", "--detach", tree, sha], repo)
-    if (added.exitCode !== 0) throw new Refusal("DEV_PROMOTE_WORKTREE", `git worktree add ${tree}: ${added.stderr.trim()}`)
+    if (added.exitCode !== 0) throw new Refusal(`${label}_WORKTREE`, `git worktree add ${tree}: ${added.stderr.trim()}`)
     try {
         await installWorktree({ root: tree, holder, slots, rules, wait: undefined, ref: "origin/dev", force: false, devSyncCheckout: devSyncForRepo(loadDevSettings().devSync, repo).checkout, say })
-        const prepared = await prepareTree(tree, `dev promote ${sha.slice(0, 9)}`)
-        if (prepared.failure !== undefined) throw new Refusal("DEV_PROMOTE_PREPARE", `${prepared.failure.command} exited ${String(prepared.failure.exitCode)} at ${sha.slice(0, 10)}: ${prepared.failure.output.split("\n").slice(-3).join(" ")}`)
-        if (!existsSync(appCli(tree))) throw new Refusal("DEV_PROMOTE_NO_APP_CLI", `${appCli(tree)} is missing after the install: the app pins starci-harness`)
-        return await withSlot(slots, rules, "gate", holder, { say }, (taken) => {
-            say(`app push origin ${sha.slice(0, 10)}:refs/heads/dev from ${tree} (gate slot ${String(taken.n)}); its pre-push hook judges this tree`)
-            return captureTool(process.execPath, [appCli(tree), "app", "push", "origin", `${sha}:refs/heads/dev`], tree, { onSpawn: taken.spawned })
-        })
+        const prepared = await prepareTree(tree, `${holder} ${sha.slice(0, 9)}`)
+        if (prepared.failure !== undefined) throw new Refusal(`${label}_PREPARE`, `${prepared.failure.command} exited ${String(prepared.failure.exitCode)} at ${sha.slice(0, 10)}: ${prepared.failure.output.split("\n").slice(-3).join(" ")}`)
+        if (!existsSync(appCli(tree))) throw new Refusal(`${label}_NO_APP_CLI`, `${appCli(tree)} is missing after the install: the app pins starci-harness`)
+        return await withSlot(slots, rules, "gate", holder, { say }, (taken) => work(tree, taken.spawned, taken.n))
     } finally {
         try {
             await removeWorktree(await planRemoval(tree, repo, true), holder, () => undefined)
         } catch (error) {
-            say(`the promote worktree ${tree} was kept (${error instanceof Error ? error.message : String(error)}): starci lane remove ${tree} --execute`)
+            say(`the worktree ${tree} was kept (${error instanceof Error ? error.message : String(error)}): starci lane remove ${tree} --execute`)
         }
     }
 }
+
+/**
+ * The push of an app's promoted commit: `app push origin <sha>:refs/heads/dev` in a worktree at `sha` (`inAppWorktree`), so the pre-push hook judges the
+ * very tree dev receives.
+ */
+export const pushFromWorktree = (repo: string, sha: string, lanes: string, say: (line: string) => void): Promise<ToolRun> =>
+    inAppWorktree({ repo, sha, lanes, holder: `promote-${sha.slice(0, 9)}`, label: "DEV_PROMOTE", say }, (tree, spawned, slot) => {
+        say(`app push origin ${sha.slice(0, 10)}:refs/heads/dev from ${tree} (gate slot ${String(slot)}); its pre-push hook judges this tree`)
+        return captureTool(process.execPath, [appCli(tree), "app", "push", "origin", `${sha}:refs/heads/dev`], tree, { onSpawn: spawned })
+    })
 
 export const realPromoteDeps: PromoteDeps = {
     push: (repo, profile, sha, lanes, say) => (profile === "harness" ? captureGit(["push", "origin", `${sha}:refs/heads/dev`], repo) : pushFromWorktree(repo, sha, lanes, say)),

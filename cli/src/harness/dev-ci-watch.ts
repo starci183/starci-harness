@@ -14,7 +14,8 @@ import { loadDevSettings } from "./machines.js"
  * (`starci lane ci-watch`, started through the relay so the landing never waits for it) follows the GitHub runs of that sha: every run of a push
  * of the sha, read with `gh run list --commit`. The verdict is written into each landed lane's status file (`ci`) and into
  * `<lanes>/_land-status/_dev-ci/<sha>.json`; a red one is said loudly in the watcher's log and sent to the coordinator session the local settings
- * name (`ciWatch.notifySession`). The watcher never blocks, reverts or pushes dev: a red dev is fixed by a lane.
+ * name (`ciWatch.notifySession`). A green one of an app starts its automatic release (`afterGreen`, core/app/release-auto.ts). The watcher never blocks or
+ * reverts dev: a red dev is fixed by a lane.
  */
 export type DevCiState = "green" | "red" | "superseded" | "pending" | "none" | "unreadable"
 
@@ -62,6 +63,8 @@ export interface CiWatchDeps {
     readonly pause: (ms: number) => Promise<void>
     readonly now: () => number
     readonly notify: (session: string, message: string) => Promise<ToolRun>
+    /** The step after a green verdict: an app's automatic release (core/app/release-auto.ts `releaseAfterGreen`, which `lane ci-watch` hands in); said, never thrown. */
+    readonly afterGreen?: (root: string, dir: string, sha: string, say: (line: string) => void) => Promise<void>
 }
 
 const realListRuns = async (root: string, sha: string): Promise<readonly DevCiRun[]> => {
@@ -146,6 +149,7 @@ export const watchDevCi = async (given: CiWatchGiven, deps: CiWatchDeps = realCi
     }
     writeDevCiVerdict(dir, lanes, verdict)
     say(`dev CI of ${sha.slice(0, 10)}: ${verdict.state} (${verdict.reason})`)
+    if (verdict.state === "green" && deps.afterGreen !== undefined) await deps.afterGreen(root, dir, sha, say)
     if (verdict.state === "red") {
         for (const line of redBanner(verdict, lanes)) say(line)
         if (given.notifySession === undefined) say("no ciWatch.notifySession in the local settings: the red verdict is in this log and the lanes' status files only")

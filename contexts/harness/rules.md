@@ -25,8 +25,10 @@ These hold for every role and every task. A rule with a gate names it; the other
    cũng auto"). On the harness the whole chain runs by itself, with no human step: a green `ci` run of dev starts the train
    (`.github/workflows/promote.yml`, `starci release promote`: `starci check --release`, the release record, `release push`'s
    judgements, main fast-forwarded), main's green `ci` publishes (publish.yml), and publish.yml brings main back into dev
-   ([contexts/project/branches.md](../project/branches.md) PROJECT-BRANCH-3; [CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20). A
-   failed step pushes nothing past itself and reaches the owner's channel as a failure to fix (ops/telegram.yaml `release`), never as
+   ([contexts/project/branches.md](../project/branches.md) PROJECT-BRANCH-3; [CONTRIBUTING.md](../../CONTRIBUTING.md) CONTRIB-20). An app's
+   release runs by itself too: once the CI of a landed `dev` commit is green, the dev CI watcher releases `dev`'s untagged version
+   (`starci app auto-release`: `app check --release --execute`, then `app release push --execute`; PROJECT-BRANCH-1 item 6), and its tag CI
+   deploys every `deploy.auto` environment. A failed step pushes nothing past itself and reaches the owner's channel as a failure to fix (ops/telegram.yaml `release`), never as
    a question. `release push --execute` and `app release push --execute` by the role that holds them (Debug, an app session) stay
    routine. Who pushes main, and after which checks, is [contexts/authority/](../authority/README.md). The safety stays: never a
    force push (rule 3), never a secret (rule 1), and no action outside the repository that the release flow does not define (a
