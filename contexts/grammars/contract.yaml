@@ -340,12 +340,12 @@ roles:
     ui: ui/components/graph.md
     renderers: [StepCard, StepShape, LoopNode, FlowGraph, PlacedGraph]
     vendorParity: []
-    slots: ["the ONE top slot (rule 7): status (run view, InlineStatus via EdgeSlotContext) or tags with tagLabels (editor, Badge via EdgeSlotContext, one by priority problem, changed, new); status wins", "triggers with triggerLabel: the chip centred on the bottom border (core Badge via EdgeSlotContext when read-only; button when onTriggersPress is given), the out port at its bottom", "mode with modeLabels: core Badge in the body's footer row", "GraphCanvasProps.floorZoom with focusId: a still picture's zoom floor that follows the active step", "PlacedGraph: caller-placed node/edge/edge-label slots, camera bridge (onCamera, followId), client router callback (onNavigate), and height facts (frame, content, inline, panel, stage, pane) with no className or style"]
+    slots: ["the ONE top slot (rule 7): status (run view, InlineStatus via EdgeSlotContext) or tags with tagLabels (editor, Badge via EdgeSlotContext, one by priority problem, changed, new); status wins", "triggers with triggerLabel: the chip centred on the bottom border (core Badge via EdgeSlotContext when read-only; button when onTriggersPress is given), the out port at its bottom", "mode with modeLabels: core Badge in the body's footer row", "GraphCanvasProps.floorZoom with focusId: a still picture's zoom floor that follows the active step", "PlacedGraph: caller-placed node/edge/edge-label slots, camera bridge (onCamera, followId), client router callback (onNavigate), and height facts (frame, content, inline, panel, stage, pane) with no className or style", "PlacedGraph reader (A21): nodesLabel, nodes of id, text, isCurrent (a visually hidden ordered list, one keyed item per node, the current one aria-current=step), edgesLabel, edges of id, text", "StepCard actions (A21): id, label, source, onPress, isDisabled; ghost icon buttons in the footer row before the mode badge", "stepCardFrame(status, flash, facts): facts isSelected, isDimmed, isPlaceholder stamped on the frame"]
     variants: {}
     sizes: "chips 18 tall (STEP_PILL), straddling their border by 9 (STEP_CHIP_RISE, STEP_PILL.below)"
-    states: [setup, editor (edit tag), run (status), not reached (dashed, neutral)]
+    states: [setup, editor (edit tag), run (status), not reached (dashed, neutral), "selected (stepCardFrame facts.isSelected: accent line and ring)", "dimmed (facts.isDimmed: faded)", "placeholder (facts.isPlaceholder: a step not set up yet, dashed neutral line)"]
     grammarMayChange: [chip and outline paint through tokens]
-    dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY]
+    dna: [DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY, DNA-COMMON-STEP-FRAME-SELECTED-ACCENT, DNA-COMMON-STEP-FRAME-DIMMED-FADED, DNA-COMMON-STEP-FRAME-PLACEHOLDER-DASHED, DNA-COMMON-PLACED-GRAPH-READER-KEYED, DNA-COMMON-PLACED-GRAPH-READER-ONE-CURRENT]
     lint: [starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library]
 
   - id: menu
@@ -1332,6 +1332,32 @@ mustKeep:
       law: "Chart, graph, markdown and upload libraries (recharts; @xyflow/react, elkjs, d3-force; unified, remark-*, mdast-util-directive, shiki, beautiful-mermaid; react-dropzone; @assistant-ui/react) are imported only inside Grammar's core ext, each in its own ext (src/core/ext/recharts, src/core/ext/graph, src/core/ext/markdown, src/core/ext/dropzone, lazily, and src/core/ext/chat), and declared only as optional peers; the core entry, Common and the families never import an ext or its libraries, and an ext imports the core and itself. Apps never import those libraries directly: they draw through @starci/grammar/core/ext/recharts (EVERY chart and sparkline), @starci/grammar/core/ext/graph, @starci/grammar/core/ext/markdown, @starci/grammar/core/ext/dropzone (EVERY upload) and @starci/grammar/core/ext/chat (EVERY chat with an assistant), each only in its own situation. A rich text editor (@tiptap/*, prosemirror-*) and a PDF viewer (pdfjs-dist) are an app's own components, built from public Grammar parts: the Grammar never imports or declares those libraries. No animation library (motion, framer-motion, gsap, react-spring, lottie, ...) is imported or declared anywhere: Grammar motion is the CSS transitions its tokens drive."
       measure: { kind: source, check: "lint:starci-grammar/no-graph-or-animation-library, lint:starci-grammar/ext-boundary, npm run check:libraries" }
       owner: ui/components/fragment.md
+    # --- workflow graph frame facts and reader list (A21)
+    - id: DNA-COMMON-STEP-FRAME-SELECTED-ACCENT
+      role: workflow-graph
+      law: "The frame of a selected step card (stepCardFrame facts.isSelected) draws its line in the brand accent."
+      measure: { kind: style, select: '.starci-step-frame[data-selected="true"]', metric: border-top-color, op: "=", value: { token: --accent } }
+      owner: contract roles.workflow-graph
+    - id: DNA-COMMON-STEP-FRAME-DIMMED-FADED
+      role: workflow-graph
+      law: "The frame of a dimmed step card (stepCardFrame facts.isDimmed) fades to the Common faded opacity."
+      measure: { kind: style, select: '.starci-step-frame[data-dimmed="true"]', metric: opacity, op: "=", value: { token: --grammar-opacity-faded } }
+      owner: contract roles.workflow-graph
+    - id: DNA-COMMON-STEP-FRAME-PLACEHOLDER-DASHED
+      role: workflow-graph
+      law: "The frame of a placeholder step card (a step not set up yet, stepCardFrame facts.isPlaceholder) draws a dashed line."
+      measure: { kind: style, select: '.starci-step-frame[data-placeholder="true"]', metric: border-top-style, op: "=", value: dashed }
+      owner: contract roles.workflow-graph
+    - id: DNA-COMMON-PLACED-GRAPH-READER-KEYED
+      role: workflow-graph
+      law: "Every item of a PlacedGraph reader list is keyed by its node or edge id (data-id), so the words of a step always name the same step."
+      measure: { kind: count, scope: '[data-component="PlacedGraphReader"]', select: 'li:not([data-id])', op: "=", value: 0 }
+      owner: contract roles.workflow-graph
+    - id: DNA-COMMON-PLACED-GRAPH-READER-ONE-CURRENT
+      role: workflow-graph
+      law: "A PlacedGraph reader list marks at most one step current (aria-current=step)."
+      measure: { kind: count, scope: '[data-component="PlacedGraphReader"]', select: '[aria-current="step"]', op: "<=", value: 1 }
+      owner: contract roles.workflow-graph
     # --- diagram
     - id: DNA-COMMON-ONE-HIGHLIGHT-CARD
       role: card

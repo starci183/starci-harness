@@ -172,3 +172,36 @@ void test("a square or rounded-rect IconTile still fails the round law", { skip:
         assert.equal(laws[0].broken, 2)
     }
 })
+
+// A unitless token (the faded opacity) is compared as the number it is, never as a length: a faded frame is green, a frame at full opacity red.
+const fadedLaw = [
+    "    - id: DNA-COMMON-FADED-FIXTURE",
+    "      role: workflow-graph",
+    "      law: A dimmed frame fades to the faded opacity.",
+    "      measure: { kind: style, select: '.frame', metric: opacity, op: \"=\", value: { token: --grammar-opacity-faded } }",
+    "      owner: fixture",
+].join("\n")
+
+const FADED_CONTRACT = ["schema: starci/grammar-contract", "grammars: [core]", "mustKeep:", "  shape: {}", "  common:", fadedLaw, "  core: []", ""].join("\n")
+
+const fadedPage = (opacity: string): string =>
+    `<!doctype html><html><body><div data-grammar-family="core" class="grammar-common-root" style="--grammar-opacity-faded:0.45"><div class="frame" style="opacity:${opacity}">x</div></div></body></html>`
+
+const runFadedLaw = async (page: string): Promise<readonly LawRow[]> => {
+    const folder = mkdtempSync(join(tmpdir(), "starci-dna-faded-"))
+    mkdirSync(join(folder, "grammars"), { recursive: true })
+    mkdirSync(join(folder, "ui", "proof"), { recursive: true })
+    writeFileSync(join(folder, "ui", "proof", "thresholds.yaml"), "schema: x\n")
+    writeFileSync(join(folder, "grammars", "contract.yaml"), FADED_CONTRACT)
+    writeFileSync(join(folder, "index.html"), page)
+    const context = { cwd: folder, tree: "none" as const, treeRoot: undefined, verbs: [], json: false, progress: (): void => undefined }
+    const result = await dnaCheckVerb.run(context, { target: folder, storybook: undefined, url: undefined, stories: undefined, shard: undefined, browser: undefined, timeout: undefined, out: undefined, contract: join(folder, "grammars", "contract.yaml"), widths: "1280", routes: "index.html" })
+    return result.data.laws
+}
+
+void test("a unitless opacity token is measured as its number: faded is green, full opacity is red", { skip: browser === undefined }, async () => {
+    const green = await runFadedLaw(fadedPage("0.45"))
+    assert.equal(green[0]?.status, "green", `${String(green[0]?.broken)} broken`)
+    const red = await runFadedLaw(fadedPage("1"))
+    assert.equal(red[0]?.status, "red")
+})
