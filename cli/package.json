@@ -1,13 +1,12 @@
 {
   "name": "starci-harness",
   "version": "1.0.0",
-  "description": "The StarCi harness CLI: every piece of AI agent work gets a contract of machine checks, is verified on a clean checkout, and only then committed.",
+  "description": "StarCi CLI for project checks, resource-aware builds, worktree management and releases.",
   "keywords": [
     "starci",
     "harness",
-    "ai-agents",
-    "agent-orchestration",
-    "contracts",
+    "release",
+    "worktrees",
     "verification",
     "cli",
     "workflow"

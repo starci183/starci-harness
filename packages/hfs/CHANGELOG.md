@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.50 - 2026-12-21
+
+- Remove embedded agent dispatch, provider reservations and obsolete worker configuration. New machine databases use the reduced v4 schema. Existing verified v3 stores keep their data.
+
 ## 6.18.49 - 2026-12-21
 
 - The cache verification workflow installs Helm and kubeconform for charts, Terraform for modules and ShellCheck for deployment scripts in the hfs shard.
