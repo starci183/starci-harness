@@ -1,1 +1,0 @@
-export { logoSrc } from "./logo"

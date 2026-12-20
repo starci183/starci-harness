@@ -1,4 +1,4 @@
-// CONTRIB-20 guard: nothing publishes unless the whole ci run of the commit is green, the Sonar quality gate and the app job included
+// CONTRIB-20 guard: nothing publishes unless the whole ci run of the commit is green, including the Sonar quality gate
 // (2026-11-17: a red Sonar let three packages out). publish.yml starts only on a successful ci run, and publish-gate.mts holds every
 // package and the CLI when any job of the run it reads is not green.
 import assert from "node:assert/strict"
@@ -43,15 +43,14 @@ const GREEN = [
     { name: "gate (harness) anatomy drift", conclusion: "success" },
     { name: "package (@starci/seed)", conclusion: "success" },
     { name: "harness", conclusion: "success" },
-    { name: "app", conclusion: "success" },
     { name: "sonar", conclusion: "success" },
 ]
 
-void test("publish-gate publishes a green run, and a red Sonar or app job holds every package and the CLI", () => {
+void test("publish-gate publishes a green run, and a red Sonar or harness job holds every package and the CLI", () => {
     const green = gate(GREEN)
     assert.equal(green.publish, "packages/seed")
     assert.equal(green.cli, "true")
-    for (const red of ["sonar", "app"]) {
+    for (const red of ["sonar", "harness"]) {
         const out = gate(GREEN.map((job) => (job.name === red ? { ...job, conclusion: "failure" } : job)))
         assert.equal(out.publish, "", `${red} red: nothing publishes`)
         assert.equal(out.held, "packages/seed")

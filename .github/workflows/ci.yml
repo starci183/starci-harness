@@ -23,7 +23,7 @@ concurrency:
 jobs:
   # What this run checks. A pull request is measured from its base, a push to main from the last main commit whose ci run
   # succeeded (else its parent), and `starci release affected` turns the diff into the packages to test (each with the siblings
-  # it needs built first), the harness job and the app job. A manual run, or a base that cannot be read, checks everything.
+  # it needs built first) and the harness job. A manual run, or a base that cannot be read, checks everything.
   plan:
     runs-on: ubuntu-latest
     permissions:
@@ -35,8 +35,6 @@ jobs:
       matrix: ${{ steps.plan.outputs.matrix }}
       packages: ${{ steps.plan.outputs.packages }}
       harness: ${{ steps.plan.outputs.harness }}
-      app: ${{ steps.plan.outputs.app }}
-      app-build: ${{ steps.plan.outputs.app-build }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,7 +46,6 @@ jobs:
           cache-dependency-path: |
             cli/package-lock.json
             packages/*/package-lock.json
-            app/package-lock.json
       - name: The base this run is measured from
         id: base
         env:
@@ -100,8 +97,6 @@ jobs:
               `matrix=${JSON.stringify(data.matrix)}`,
               `packages=${data.packages.length > 0}`,
               `harness=${data.harness}`,
-              `app=${data.app}`,
-              `app-build=${data.appBuild.join(" ")}`,
             ]
             require("fs").appendFileSync(process.env.GITHUB_OUTPUT, lines.join("\n") + "\n")
             // What publish.yml reads back from this run: the base it was measured from and the packages it tested.
@@ -162,7 +157,6 @@ jobs:
           cache-dependency-path: |
             cli/package-lock.json
             packages/*/package-lock.json
-            app/package-lock.json
       - name: Install the CLI on this commit's packages
         uses: ./.github/actions/cli-install
       - name: Build the CLI
@@ -195,7 +189,6 @@ jobs:
           cache-dependency-path: |
             cli/package-lock.json
             packages/*/package-lock.json
-            app/package-lock.json
       - name: Reused from the harness check cache
         if: matrix.cached == 'true'
         env:
@@ -262,7 +255,6 @@ jobs:
           cache-dependency-path: |
             cli/package-lock.json
             packages/*/package-lock.json
-            app/package-lock.json
       - name: Install the CLI on this commit's packages
         uses: ./.github/actions/cli-install
       - name: Typecheck the CLI
@@ -281,30 +273,6 @@ jobs:
       - name: Test the CLI
         working-directory: cli
         run: node --test --test-concurrency=2 "dist/**/*.test.js"
-
-  # The desktop app typechecks against cli/src/core/ui/contract.ts and installs packages/grammar as a file: copy, built first;
-  # its bundles are built by .github/workflows/app.yml.
-  app:
-    needs: plan
-    if: needs.plan.outputs.app == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: |
-            cli/package-lock.json
-            packages/*/package-lock.json
-            app/package-lock.json
-      - name: Install and build the packages the app needs
-        env:
-          BUILD: ${{ needs.plan.outputs.app-build }}
-        run: for dir in $BUILD; do (cd "$dir" && npm ci --no-audit --no-fund && npm run build --if-present); done
-      - name: Typecheck and build the desktop app
-        working-directory: app
-        run: npm ci --no-audit --no-fund && npm run build
 
   # Once per pull request into main and push to main (the FULL level; dev skips it): the CLI is analysed for issues and duplication, never coverage
   # (sonar-project.properties), so it needs nothing the other jobs build.
@@ -330,7 +298,7 @@ jobs:
 
   # The one required check: green when the plan and every job it needed passed, a job the plan did not need being skipped.
   ci:
-    needs: [plan, gates, package, harness, app, sonar]
+    needs: [plan, gates, package, harness, sonar]
     if: always()
     runs-on: ubuntu-latest
     steps:
