@@ -943,11 +943,12 @@ environment's `hostServices` (contexts/harness/host.md "What an app needs") is j
 ### Host secrets
 
 `harness/secret-env.ts` is the one reader of a credential: `lookupSecret(key)` returns the key from the
-process environment, else from `secret.env` at the harness root (the folder above policy/), parsing dotenv lines (`KEY=VALUE`, `export`, quotes, `#` comments) and
+process environment, else from `.config/secret.env` at the harness root (the folder above policy/; the private, git-ignored
+`.config/` beside settings.yaml, the one place: a `secret.env` at the root is not read), parsing dotenv lines (`KEY=VALUE`, `export`, quotes, `#` comments) and
 keeping no other key. It reads only the keys [policy/security.yaml](../policy/security.yaml) `secretKeys` lists and refuses any
 other `SECRET_KEY_UNLISTED` before it opens the file; no message, envelope or evidence carries a value. A host service
 (`telegram-bridge`, `supervisor tick`) reads the file itself, so a key `host up` strips from its environment still arrives. A compose service's `start.secrets` name keys the loader hands to that one start (`startEnv` in `harness/host.ts`).
-[secret.env.example](../secret.env.example) names every key the host's secret.env holds. A provider key the owner sets once
+[.config.example/secret.env.example](../.config.example/secret.env.example) names every key the host's `.config/secret.env` holds. A provider key the owner sets once
 for several apps (`OPENROUTER_API_KEY`) reaches each app's sealed custody through `app secret set --env <env> <member> <KEY>
 --from-host <HOST_KEY>` (`core/app/secret.ts`): the CLI reads HOST_KEY through the loader and hands the value to @starci/hfs as
 the stdin `set` reads, so no shell, argument, output, error or evidence carries it; an unlisted key is `SECRET_KEY_UNLISTED`,
@@ -956,12 +957,12 @@ a listed one the host lacks `HOST_SECRET_MISSING`, and `--from-host` names exact
 for one key, one `KEY=value` line per key for several), sealing every key in one write. `SOPS_AGE_KEY` is one of
 `secretKeys`: every `app` verb (`runHfs`) and `harness/custody.ts` hand @starci/hfs the loader's reader of it
 (`hostAgeIdentity`), read only when neither the environment nor the app's own `.claude/secret.env` selects an identity. It looks in
-this CLI's own secret.env, then in the harness home's (`harnessHomeOf` of the verb's directory: the nearest ancestor that is a
+this CLI's own `.config/secret.env`, then in the harness home's (`harnessHomeOf` of the verb's directory: the nearest ancestor that is a
 harness checkout or whose `.claude` is one), then in the main checkout of the git repository this CLI is a linked worktree of
-(`mainCheckoutOf`, read from the files git keeps, no git process), so a CLI an app installs, which carries no secret.env, and a
+(`mainCheckoutOf`, read from the files git keeps, no git process), so a CLI an app installs, which carries no `.config/secret.env`, and a
 lane-built CLI in `<lanes>/<lane>` both find the host's key without a copy of it. An app keeps its custody in `.starcistacks/<env>/<stack>/secrets/<member>.enc.yaml`
 under the app's `.sops.yaml`. Another shared key is one line in `secretKeys`, its entry in
-secret.env.example and one `set --from-host` per app.
+`.config.example/secret.env.example` and one `set --from-host` per app.
 
 ### The owner's Telegram channel
 

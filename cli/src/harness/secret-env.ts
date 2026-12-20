@@ -3,8 +3,14 @@ import { dirname, join, resolve } from "node:path"
 import { Refusal } from "../shared/errors.js"
 import { loadPolicy, locatePolicy } from "./policy.js"
 
-/** The harness's secret.env: secret.env at the harness root (the folder that holds policy/). */
-export const secretEnvPath = (): string => join(dirname(locatePolicy()), "secret.env")
+/**
+ * The host secret file of a harness root: `.config/secret.env`, beside settings.yaml in the root's private, git-ignored `.config/`
+ * (contexts/harness/host.md "Host settings"). The one place; no other path is read. `.config.example/secret.env.example` names its keys.
+ */
+export const secretEnvIn = (root: string): string => join(root, ".config", "secret.env")
+
+/** This CLI's own host secret file: secretEnvIn of the harness root (the folder that holds policy/). */
+export const secretEnvPath = (): string => secretEnvIn(dirname(locatePolicy()))
 
 /** Where a secret was found: the process environment wins over secret.env. */
 export type SecretSource = "environment" | "secret.env"
@@ -50,7 +56,7 @@ const fileValue = (key: string, file: string = secretEnvPath()): string | undefi
 /**
  * The one reader of host secrets: `key` from the process environment, else from the first secret.env of secretEnvFiles(cwd) that
  * sets it (this CLI's own, then the harness home's of the working folder, so an installed CLI run from D:/.claude reads
- * D:/.claude/secret.env as SOPS_AGE_KEY is found), or undefined when
+ * D:/.claude/.config/secret.env as SOPS_AGE_KEY is found), or undefined when
  * neither sets it (an empty value is unset). Only the keys policy/security.yaml `secretKeys` lists are read; any other is
  * refused SECRET_KEY_UNLISTED before a file is opened. No other key of the file is kept, and no message carries a value.
  */
@@ -67,7 +73,7 @@ export const lookupSecret = (key: string): Secret | undefined => {
 }
 
 /** Where the owner sets `key`, for a refusal or a status line. */
-export const secretHome = (key: string): string => `set ${key} in secret.env (see secret.env.example) or in the environment`
+export const secretHome = (key: string): string => `set ${key} in the harness .config/secret.env (see .config.example/secret.env.example) or in the environment`
 
 /** The host key that holds the age identity apps' sealed members open with. */
 const AGE_IDENTITY_KEY = "SOPS_AGE_KEY"
@@ -79,8 +85,8 @@ const isHarnessCheckout = (dir: string): boolean =>
 /**
  * The harness home of a folder: the nearest ancestor of `from` (itself included) that is a harness checkout, or whose `.claude`
  * folder is one (an app under `D:/apps/x` finds `D:/.claude`, the checkout every agent started below it inherits), else
- * undefined. A CLI an app installs (`<app>/node_modules/starci-harness`) is its own runtime root and carries no secret.env, so
- * this is where the host's secret.env is found for it.
+ * undefined. A CLI an app installs (`<app>/node_modules/starci-harness`) is its own runtime root and carries no .config/secret.env,
+ * so this is where the host's secret file is found for it.
  */
 export const harnessHomeOf = (from: string): string | undefined => {
     let dir = resolve(from)
@@ -121,16 +127,16 @@ export const mainCheckoutOf = (worktree: string): string | undefined => {
 /**
  * The secret.env files every host secret is looked for in, in order: this CLI's own (secretEnvPath), then the harness home's of
  * `cwd` (harnessHomeOf) and the main checkout of the repository this CLI is a worktree of (mainCheckoutOf: a lane-built CLI in
- * `<lanes>/<lane>` finds the owner's `<harness>/secret.env`), each only when it is a harness checkout and another file than one
+ * `<lanes>/<lane>` finds the owner's `<harness>/.config/secret.env`), each only when it is a harness checkout and another file than one
  * already listed. Only paths are resolved; no file is opened.
  */
 export const secretEnvFiles = (cwd: string): string[] => {
     const own = secretEnvPath()
-    const main = mainCheckoutOf(dirname(own))
+    const main = mainCheckoutOf(dirname(locatePolicy()))
     const homes = [harnessHomeOf(cwd), main !== undefined && isHarnessCheckout(main) ? main : undefined]
     const files = [own]
     for (const home of homes) {
-        const file = home === undefined ? undefined : join(home, "secret.env")
+        const file = home === undefined ? undefined : secretEnvIn(home)
         if (file !== undefined && !files.some((known) => samePath(known, file))) files.push(file)
     }
     return files

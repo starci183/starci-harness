@@ -201,7 +201,7 @@ image, so any digest-pinned supported reverse proxy serves.
   (`HFS_SOPS_CATCH_ALL`). The recipients are data: `ops/vps/recipients.yaml` of the harness repository (public halves only, shipped to
   @starci/hfs as `knowledge/hfs/sops-recipients.yaml`) names the harness recipient, each managed VPS's server and backup recipient, and
   each environment level's set: a unit's set is the one of its `<env>` level, whatever its stack.
-  - **dev** holds the harness recipient alone, the public half of `SOPS_AGE_KEY` in the harness secret.env (`age173qf…`). Every app
+  - **dev** holds the harness recipient alone, the public half of `SOPS_AGE_KEY` in the harness .config/secret.env (`age173qf…`). Every app
     made from the harness shares it; there is no app-only identity, and `starci app secret init` and the scaffold mint none and write
     nothing into the app's `.claude/secret.env`. A freshly scaffolded app gets the dev rule only: its production has no server yet, so it
     gets no rule and no sealed placeholders, R451 reports `HFS_SOPS_RECIPIENT_UNDECLARED` for it as a warning (it never fails `--env prod`
@@ -214,7 +214,7 @@ image, so any digest-pinned supported reverse proxy serves.
     bound to its GitHub Environment, or by the break-glass workflow. Owed to a follow-up lane: the `vps` verbs that mint the backup key
     and set or rotate a deployed value on the server, and the break-glass workflow.
   - **The accepted cost.** Whoever holds the harness key opens every app's dev members in the whole git history, so it never leaves the
-    harness secret.env. A value that was ever sealed to a dev-side key (the harness key or an app-only key) is rotated, not only resealed,
+    harness .config/secret.env. A value that was ever sealed to a dev-side key (the harness key or an app-only key) is rotated, not only resealed,
     when its environment moves to the server-only set, since git keeps the old envelope.
 
   `starci app check` holds this (R451). Its severity is data: while `enforce` of `ops/vps/recipients.yaml` is false (and a server's own
@@ -229,7 +229,7 @@ image, so any digest-pinned supported reverse proxy serves.
 - **The dev identity, found by itself and guarded.** Every verb that opens a dev member (`starci app secret`, `stack`, `release`, `db`,
   the CLI's custody) finds the identity with nothing exported or pointed to through one lookup, taking the first of: SOPS_AGE_KEY or
   SOPS_AGE_KEY_FILE of the environment, the app's git-ignored `.claude/secret.env` (its main checkout's for a worktree), the harness
-  secret.env (the running CLI's own, then the harness home's: the nearest ancestor of the app that is a harness checkout or holds one as
+  `.config/secret.env` (the running CLI's own, then the harness home's: the nearest ancestor of the app that is a harness checkout or holds one as
   `.claude`, `cli/src/harness/secret-env.ts`), the sops `keys.txt` (`decryptionIdentity`, @starci/hfs `secret-init.mjs`), and with none
   refuses before asking for a value, naming each place. Before sops runs, the SOPS_AGE_KEY guard (`secret-identity-guard.mjs`) compares
   the public recipient of each SOPS_AGE_KEY that lookup could take with the dev member's recipients. When the one it takes opens nothing,
@@ -535,7 +535,7 @@ Rules learned from running apps on developer hosts; each holds in every app.
   for the OS (winget, brew or apt). The harness installs no host tool: installing software and Docker Desktop is the owner's action (hard rule 5),
   and an agent runs no Docker or package manager by hand (hard rule 8), so the doctor prints the commands and `up` refuses a machine that fails
   the table before any effect. On a fresh clone `up --execute` then needs nothing but the identity: the owner obtains the age identity of the
-  environment into the harness secret.env, or, when the app has no dev values yet, arms `secret init --env dev --execute` once.
+  environment into the harness .config/secret.env, or, when the app has no dev values yet, arms `secret init --env dev --execute` once.
 - **One base port per app: every dev host port, native or compose, derives from it.** The host ports of every app's dev environment derive
   from one project base port, `environments.<env>/<stack>.local.basePort`, so two apps run side by side on one machine (R389). The app owns `basePort`
   to `basePort + 99`: the native processes (a process with a `port`; its role is its name) below base + 80, the compose services (a port of

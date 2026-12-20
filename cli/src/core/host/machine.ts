@@ -305,7 +305,7 @@ const embedOn = async (scope: MachineScope, reach: Reach | null, model: ServedMo
     try {
         if (reach === null) {
             const key = lookupSecret("EMBEDDINGS_API_KEY")?.value
-            if (key === undefined) return { machine: scope.name, error: "EMBEDDINGS_API_KEY is not set (the harness secret.env)" }
+            if (key === undefined) return { machine: scope.name, error: "EMBEDDINGS_API_KEY is not set (the harness .config/secret.env)" }
             const url = `${(placement.endpoint ?? "").replace(/\/$/, "")}/embeddings`
             const answer = await fetch(url, { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: embedBody(model), signal: AbortSignal.timeout(60_000) })
             const text = await answer.text()

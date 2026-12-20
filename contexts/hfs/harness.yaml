@@ -162,11 +162,14 @@ slots:
       - .gitattributes
     holds: what git ignores (env files, build output, state) and the LF line endings
     rule: CONTRIB-14
-  - id: root.secret-example
-    path: secret.env.example
+  - id: root.config-example
+    path: ".config.example/{secret.env.example,settings.example.yaml}"
     presence: required
-    holds: the keys of the host's untracked secret.env, each empty with what it is and where to get it
-    rule: policy/security.yaml secretKeys
+    requires:
+      - .config.example/secret.env.example
+      - .config.example/settings.example.yaml
+    holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, and a placeholder settings.yaml
+    rule: policy/security.yaml secretKeys; contexts/harness/host.md "Host settings"
   - id: root.sonar
     path: sonar-project.properties
     presence: optional

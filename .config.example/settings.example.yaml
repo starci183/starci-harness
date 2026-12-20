@@ -1,0 +1,44 @@
+# The settings of one harness installation, by example: tracked at .config.example/settings.example.yaml. The real file is
+# .config/settings.yaml at the harness root (git-ignored with the whole .config/, because this repository is public), created once by
+# `starci config init --execute` (which writes the `schema` line alone) and edited by `starci vps add`, `dev sync --local` and the owner.
+# It holds no secret: credentials go in .config/secret.env (.config.example/secret.env.example names every key). Fields and defaults are
+# in contexts/harness/host.md "Host settings" and cli/src/harness/machines.ts; every value below is a placeholder.
+schema: starci/machines
+
+# This host as a machine: the free space a heavy command's drive keeps, and under which `lane gate` warns, in MB.
+host:
+  diskFloorMb: 15360
+  diskWarnMb: 30720
+
+# The servers this host reaches (the synthesized `local` is never listed). Add one with
+# `starci vps add <name> --host <addr> --user <user> --roles <r1,r2>`; a role is one of ops/host-roles.yaml `roles`.
+machines:
+  box-1:
+    host: 203.0.113.10
+    user: starci-ops
+    port: 22
+    # The private key file ssh logs in with (its path, never its content).
+    sshKey: C:/Users/owner/.ssh/box-1
+    os: ubuntu
+    roles: [monitor]
+
+# What happens after a lane lands: off unless afterLand is true. `repos` keys are the repository paths lanes run in.
+devSync:
+  landInto: dev
+  afterLand: false
+  env: dev
+  debounceSeconds: 120
+  repos:
+    D:/Repositories/example-app:
+      afterLand: true
+      checkout: D:/Repositories/example-app
+  # Batch landing (`starci lane batch`), off by default.
+  laneBatch:
+    enabled: false
+    maxLanes: 10
+    maxParallelGates: 2
+
+# The watcher of a landed sha's CI: how long it follows the runs, and the coordinator session a red run is sent to.
+ciWatch:
+  minutes: 45
+  notifySession: 00000000-0000-0000-0000-000000000000

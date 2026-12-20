@@ -11,7 +11,7 @@
 # No secret is stored here or beside it (contexts/harness/rules.md rule 1). Compose reads ${SONARQUBE_DB_PASSWORD} and
 # ${SONARQUBE_ADMIN_PASSWORD} from the environment of the one process `host up` starts, which the CLI's secret loader
 # (cli/src/harness/secret-env.ts, keys in policy/security.yaml secretKeys) fills from the process environment or the harness
-# secret.env; `host up` refuses HOST_SECRET_MISSING, naming the key, when one is unset. The published port is
+# .config/secret.env; `host up` refuses HOST_SECRET_MISSING, naming the key, when one is unset. The published port is
 # ${STARCI_PORT_SONARQUBE}; the project prefix ${STARCI_HOST_PROJECT} exists so the CLI can be proved on a scratch project
 # without touching the live `starci` group, and is never set on the live host.
 #
@@ -24,7 +24,7 @@ services:
     container_name: ${STARCI_HOST_PROJECT:-starci}-sonarqube-postgres
     environment:
       POSTGRES_USER: sonarqube
-      POSTGRES_PASSWORD: ${SONARQUBE_DB_PASSWORD:?set SONARQUBE_DB_PASSWORD in the harness secret.env or the environment}
+      POSTGRES_PASSWORD: ${SONARQUBE_DB_PASSWORD:?set SONARQUBE_DB_PASSWORD in the harness .config/secret.env or the environment}
       POSTGRES_DB: sonarqube
     volumes:
       - sonarqube-postgres-data:/var/lib/postgresql/data
@@ -46,7 +46,7 @@ services:
     environment:
       SONAR_JDBC_URL: jdbc:postgresql://sonarqube-postgres:5432/sonarqube
       SONAR_JDBC_USERNAME: sonarqube
-      SONAR_JDBC_PASSWORD: ${SONARQUBE_DB_PASSWORD:?set SONARQUBE_DB_PASSWORD in the harness secret.env or the environment}
+      SONAR_JDBC_PASSWORD: ${SONARQUBE_DB_PASSWORD:?set SONARQUBE_DB_PASSWORD in the harness .config/secret.env or the environment}
     ports:
       - "${STARCI_PORT_SONARQUBE:-9010}:9000"
     volumes:
@@ -73,7 +73,7 @@ services:
       sonarqube:
         condition: service_healthy
     environment:
-      SONARQUBE_ADMIN_PASSWORD: ${SONARQUBE_ADMIN_PASSWORD:?set SONARQUBE_ADMIN_PASSWORD in the harness secret.env or the environment}
+      SONARQUBE_ADMIN_PASSWORD: ${SONARQUBE_ADMIN_PASSWORD:?set SONARQUBE_ADMIN_PASSWORD in the harness .config/secret.env or the environment}
     entrypoint:
       - /bin/sh
       - -ec
