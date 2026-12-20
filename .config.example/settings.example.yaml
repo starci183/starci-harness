@@ -9,6 +9,14 @@ schema: starci/machines
 host:
   diskFloorMb: 15360
   diskWarnMb: 30720
+  # Optional local limits. Omit to use the shared defaults.
+  resources:
+    gbPerSlot: 4
+    eslintHeapMb: 8192
+    tscHeapMb: 8192
+    maxTestWorkers: 4
+    maxProjectWorkers: 10
+    maxHeavyCommands: 3
 
 # The servers this host reaches (the synthesized `local` is never listed). Add one with
 # `starci vps add <name> --host <addr> --user <user> --roles <r1,r2>`; a role is one of ops/host-roles.yaml `roles`.

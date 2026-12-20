@@ -69,7 +69,7 @@ const heavySchema = z.strictObject({
 })
 
 /** The `heavy` block of ops/liveness.yaml: the host's heavy-command slot units (one per `gbPerSlot` GB of RAM), the disk floor, each kind's heap cap and the seat RAM floor. */
-export type HeavyRules = z.infer<typeof heavySchema>
+export type HeavyRules = z.infer<typeof heavySchema> & { readonly maxHeavyCommands?: number }
 
 const loaded = new Map<string, HeavyRules>()
 
@@ -93,7 +93,21 @@ export const readHeavyRules = (dir: string = locateOps()): HeavyRules => {
     }
     const parsed = z.looseObject({ heavy: heavySchema }).safeParse(raw)
     if (!parsed.success) throw new Refusal("OPS_INVALID", `${file} heavy block is invalid: ${z.prettifyError(parsed.error)}`)
-    return parsed.data.heavy
+    const rules = parsed.data.heavy
+    const resources = readHostSettings().resources
+    if (resources === undefined) return rules
+    const { gbPerSlot, eslintHeapMb, tscHeapMb, maxTestWorkers, maxHeavyCommands } = resources
+    return {
+        ...rules,
+        gbPerSlot: gbPerSlot ?? rules.gbPerSlot,
+        caps: {
+            ...rules.caps,
+            eslint: { capMb: eslintHeapMb ?? rules.caps.eslint.capMb },
+            tsc: { capMb: tscHeapMb ?? rules.caps.tsc.capMb },
+        },
+        ...(maxTestWorkers === undefined ? {} : { testWorkers: String(Math.min(maxTestWorkers, testWorkerCap(rules))) }),
+        ...(maxHeavyCommands === undefined ? {} : { maxHeavyCommands }),
+    }
 }
 
 /**
@@ -212,14 +226,15 @@ export interface Judged {
  * it: no free-RAM room, no reserve, no CPU rule. Each heavy command holds its units only while it runs, so a gate that runs several in turn takes each one's
  * as it starts. A running web or api server takes none. Pure.
  */
-export const admission = (rules: Pick<HeavyRules, "gbPerSlot">, judged: Judged): HostLoad & { readonly admits: boolean } => {
+export const admission = (rules: Pick<HeavyRules, "gbPerSlot" | "maxHeavyCommands">, judged: Judged): HostLoad & { readonly admits: boolean } => {
     const { used, floors = [], freeMb = 0 } = judged
     const cap = slotCap(rules, judged.totalMb)
     const need = Math.min(judged.weight ?? 1, cap)
     const full = used + need > cap
-    const floored = floors.length > 0
+    const limited = rules.maxHeavyCommands !== undefined && judged.running !== undefined && judged.running >= rules.maxHeavyCommands
+    const floored = floors.length > 0 || limited
     const inUse = `${String(used)} of ${String(cap)} slot units in use`
-    const reasons = [...floors, ...(full ? [`${inUse}; ${judged.what ?? "the next command"} needs ${String(need)}`] : [])]
+    const reasons = [...floors, ...(limited ? [`heavy command limit ${String(rules.maxHeavyCommands)} reached`] : []), ...(full ? [`${inUse}; ${judged.what ?? "the next command"} needs ${String(need)}`] : [])]
     return {
         freeMb,
         cap,

@@ -44,6 +44,14 @@ const machineSchema = z.strictObject({
  * its lane worktrees, a CLI installed in an app's node_modules) reads them from, fresh at each use (harness/host-settings.ts).
  */
 const hostSettingsSchema = z.strictObject({
+    resources: z.strictObject({
+        gbPerSlot: z.number().int().positive().optional(),
+        eslintHeapMb: z.number().int().positive().optional(),
+        tscHeapMb: z.number().int().positive().optional(),
+        maxTestWorkers: z.number().int().positive().optional(),
+        maxProjectWorkers: z.number().int().positive().optional(),
+        maxHeavyCommands: z.number().int().positive().optional(),
+    }).optional(),
     // The free space a heavy command's drive keeps, in MB; over ops/liveness.yaml heavy.diskFloorMb, which is only the default of a host that sets none.
     diskFloorMb: z.number().int().nonnegative().optional(),
     // The free space under which `lane gate` warns early and lists the landed worktrees that can be removed (harness/disk-warning.ts); over heavy.diskWarnMb of ops/liveness.yaml.

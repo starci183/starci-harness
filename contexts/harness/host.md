@@ -101,6 +101,15 @@ templates (`ops/vps/server.example.yaml`); `.config/` (git-ignored) holds all in
 envelopes; and `.runtime/` (git-ignored) holds disposable runtime state, SQLite ledgers, caches, and logs — never private
 configuration or sealed envelopes.
 
+Each installation keeps non-secret settings in one `.config/settings.yaml` (CONTRIB-4). Consumers read validated settings through the harness.
+A process may pass a resolved budget to a child. Shared defaults live in `ops/`, measurements in `.runtime/`. The schema and tracked
+template change together. CI can run with no private file.
+
+Optional `host.resources` keys are positive integers. `gbPerSlot` sets the size of a slot and `eslintHeapMb` and `tscHeapMb` set the
+respective process heap caps over `ops/liveness.yaml`. `maxHeavyCommands` also limits the number of running heavy commands at admission.
+`maxTestWorkers` and `maxProjectWorkers` can tighten the test and project limits from `ops/liveness.yaml` and `ops/routing.yaml`.
+Project workers are StarCi seats. The Codex client manages its own threads.
+
 The private `.config/` folder belongs to one harness installation:
 
 - `.config/settings.yaml` (`schema: starci/machines`): the one settings file per installation, holding `host`, `machines`,

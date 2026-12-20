@@ -52,6 +52,7 @@ A second copy is a defect even while both agree.
 | a label: its base context, inputs, output keys and checks, floor, host tools and procedure | its op file `ops/ops/<label>.md` |
 | the standard build flow (which labels a Work record walks, in which order, what satisfies a step) and the bounded repair routes | `ops/lanes.yaml` and `ops/routes.yaml`, read by `cli/src/harness/lanes.ts` and `routes.ts` |
 | the op pattern (base and extend) and the worker procedure common to every brief | [ops/ops/README.md](ops/ops/README.md) |
+| installation-specific non-secret settings | `.config/settings.yaml`, validated in `cli/src/harness/machines.ts` and documented in `.config.example/settings.example.yaml`. Extend the owning block. No per-command settings files or independent environment overrides. Credentials and server inventories follow [Host settings](contexts/harness/host.md#host-settings). |
 | check presets, routing, failure bounds, budgets, liveness thresholds, the uat image | `ops/checks.yaml`, `ops/routing.yaml`, `ops/liveness.yaml`, `ops/uat.yaml` |
 | the map of ops/, the router's steps, failure classes and their accounting | [ops/README.md](ops/README.md) |
 | gate tiers, profiles, project overlays, banned markers, the secret scan's configuration | the files of [policy/](policy/README.md), mapped by its README |

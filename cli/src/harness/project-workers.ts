@@ -6,6 +6,7 @@ import { asRefusal } from "../shared/errors.js"
 import { LEDGER_BUSY_MS, ledgerPath, now } from "./ledger.js"
 import { holdsSlot, listedTerminals, readMachine, textOf, withMachine } from "./machine.js"
 import type { ListedTerminals } from "./machine.js"
+import { readHostSettings } from "./host-settings.js"
 import { loadRouting } from "./routing.js"
 import { inOrder } from "./sequential.js"
 import { projectOf } from "./work.js"
@@ -132,7 +133,8 @@ export const projectSlots = async (project: Project): Promise<ProjectSlots> => {
             if (owner === project.key || (owner === undefined && inProject)) running += 1
         }
     }
-    return { running, cap: loadRouting().projectMaxWorkers }
+    const cap = loadRouting().projectMaxWorkers
+    return { running, cap: Math.min(cap, readHostSettings().resources?.maxProjectWorkers ?? cap) }
 }
 
 /** The slots of the project a repository belongs to. */
