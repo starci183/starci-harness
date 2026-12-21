@@ -223,8 +223,10 @@ test(`webhook-inbox-key accepts a declared many receipt port whose effects only 
               { filename: SERVICE, code: many(`const events = delivery.events; const fresh = await this.port.receiveAll(tx, events); ${each}`) },
               { filename: SERVICE, code: many(`${fresh}; for (const event of fresh) { const row = { id: event.id, delivery: event }; await tx.save(row) }`) },
               { filename: SERVICE, code: many(fresh) },
+              { filename: SERVICE, code: many("return await this.port.receiveAll(tx, delivery)") },
           ],
           invalid: [
+              { filename: SERVICE, code: many("return await this.port.receiveAll(tx, delivery); await tx.save(delivery)"), errors: error },
               // an effect before the declared call
               { filename: SERVICE, code: many(`await tx.save({ early: true }); ${fresh}; ${each}`), errors: error },
               // an effect on the raw delivery or its events: directly, through a binding made before the claim, from a nested function, or through arguments

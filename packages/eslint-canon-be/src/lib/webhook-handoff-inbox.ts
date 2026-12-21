@@ -192,6 +192,8 @@ const readsOnlyLoop = (context: Context, method: TSESTree.MethodDefinition, loop
  */
 const iteratesOnlyNew = (context: Context, method: TSESTree.MethodDefinition, awaited: TSESTree.AwaitExpression, body: TSESTree.BlockStatement, manager: TSESTree.Identifier): boolean => {
     const parent = awaited.parent
+    // A terminal receipt can report its outcome directly. No code runs after the claim.
+    if (parent.type === "ReturnStatement") return parent.argument === awaited && body.body.at(-1) === parent
     if (parent.type !== "VariableDeclarator" || parent.id.type !== "Identifier" || parent.init !== awaited) return false
     const declaration = parent.parent
     const index = body.body.indexOf(declaration)
@@ -328,7 +330,7 @@ export const webhookInboxKey: RuleModule = {
         docs: { description: "Delivery methods with first *Id parameters or DTO properties, or raw-body signature contracts, claim the real Inbox (claim, or claimRow on its EntityInbox) with a stable delivery key before work and return on duplicates. Receipt transactions publish events and leave processing to a reactor/job." },
         schema: [],
         messages: {
-            key: "[BE_WEBHOOK_INBOX_KEY] This delivery intake must first await the real platform/inbox claim(source, deliveryId), or claimRow(source, deliveryId, tx, receipt) on its EntityInbox, using its first *Id parameter or DTO property, or a decoded id for a signed raw-body intake, and return immediately on a repeat (claim answers false, claimRow undefined). A transaction claim uses that callback's own manager; raw payloads and fixed literals are not delivery keys. A receipt port the app declares in hfs.json sides.be.receiptPorts is held to the same contract: awaited first inside the receipt transaction, on that transaction's manager as its first argument, with an argument that comes from the delivery and no call inside its arguments, and its declared repeat answer (false or undefined) returned on at once; a port declared many: true answers the list of the new events, bound to one const, and every later statement of the transaction is a for (const event of <that const>) whose body reads nothing of the delivery.",
+            key: "[BE_WEBHOOK_INBOX_KEY] This delivery intake must first await the real platform/inbox claim(source, deliveryId), or claimRow(source, deliveryId, tx, receipt) on its EntityInbox, using its first *Id parameter or DTO property, or a decoded id for a signed raw-body intake, and return immediately on a repeat (claim answers false, claimRow undefined). A transaction claim uses that callback's own manager; raw payloads and fixed literals are not delivery keys. A receipt port the app declares in hfs.json sides.be.receiptPorts is held to the same contract: awaited first inside the receipt transaction, on that transaction's manager as its first argument, with an argument that comes from the delivery and no call inside its arguments, and its declared repeat answer (false or undefined) returned on at once; a port declared many: true may return its awaited outcome directly as the last statement, or answer the list of the new events, bound to one const, and every later statement of the transaction is a for (const event of <that const>) whose body reads nothing of the delivery.",
             handoff: "[BE_WEBHOOK_INBOX_KEY] A receipt transaction records the inbox delivery and publishes the typed event. Remove the process callback and domain/command processing from this transaction; a reactor or job processes the delivery after commit.",
         },
     },

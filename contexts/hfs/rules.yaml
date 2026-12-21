@@ -1483,7 +1483,7 @@ rules:
     covers: code/be-sql-returning-shape
   - id: R182
     code: BE_WEBHOOK_SHAPE
-    law: A webhook door is one public signed-webhook controller whose POST verifies, then makes one durable domain intake and returns nothing or a declared literal ack, with no bus or handler dispatch.
+    law: A webhook door is one public signed-webhook controller whose POST verifies, then makes one durable domain intake and returns nothing, a declared literal ack or the unchanged result of its declared combined verifier, with no bus or handler dispatch.
     failureCodes:
       - BE_WEBHOOK_SHAPE
     enforcers:

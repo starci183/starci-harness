@@ -9,7 +9,7 @@
  *   - `webhook-shape` (R182): the door is one `@Controller` with one `@Post` handler, `@Public({ reason: PublicReason.SignedWebhook })`;
  *     it injects only the `WebhookSignatureService` of `platform/http-security` and services of `modules/domain`; its handler has no
  *     branch, loop or `try`, makes one domain intake call, optionally preceded by a declared domain verifier, and returns nothing or
- *     its own exported literal `PROVIDER_ACK`. An optional signed `@Get` verifies and echoes only the domain verifier result.
+ *     its own exported literal `PROVIDER_ACK` or the declared combined intake result. An optional signed `@Get` verifies and echoes only the domain verifier result.
  *     A single declared domain method may verify and intake internally, using per-connection secrets.
  *   - `webhook-verify-first` (R183): the first statement is the unconditional shared or declared domain proof call, so no path reaches the
  *     intake with an unproven delivery.
@@ -26,7 +26,7 @@ import { baseName, enumMemberOf } from "./lib/ports.ts"
 import { childNode, resolvedSymbol, typed } from "./lib/types.ts"
 import { isProviderAcknowledgement } from "./lib/webhook-ack.ts"
 import { webhookForbiddenReferences, webhookIntakeDispatchesCommand } from "./lib/webhook-handoff.ts"
-import { firstWebhookChallenge, firstWebhookVerification, isWebhookChallengeReturn, isWebhookDomainServiceType as isDomainServiceType, isWebhookSignatureType as isSignatureType } from "./lib/webhook-verifiers.ts"
+import { firstWebhookChallenge, firstWebhookVerification, verifiedReply, isWebhookChallengeReturn, isWebhookDomainServiceType as isDomainServiceType, isWebhookSignatureType as isSignatureType } from "./lib/webhook-verifiers.ts"
 import { webhookInboxKey } from "./lib/webhook-handoff-inbox.ts"
 import { webhookIntakeProcessesDelivery } from "./lib/webhook-handoff-intake.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
@@ -91,10 +91,11 @@ const reportDecisions = (context: Context, method: TSESTree.MethodDefinition): v
     })
 }
 
-/** POST returns are restricted to the immutable literal acknowledgement of this webhook feature. */
+/** A declared combined intake can forward the exact proof result. Static replies must be immutable. */
 const reportPostReturns = (context: Context, hfs: HfsView, handler: TSESTree.MethodDefinition): void => {
+    const reply = verifiedReply(context, hfs, handler)
     walk(handler.value.body, (child) => {
-        if (child.type === "ReturnStatement" && child.argument && !isProviderAcknowledgement(context, hfs, child.argument)) context.report({ node: child, messageId: "returns", data: { name: methodName(handler) } })
+        if (child !== reply?.echo && child.type === "ReturnStatement" && child.argument && !isProviderAcknowledgement(context, hfs, child.argument)) context.report({ node: child, messageId: "returns", data: { name: methodName(handler) } })
     })
 }
 
@@ -358,7 +359,7 @@ export const webhookShape: RuleModule = {
             branch: "`{{what}}` is a decision or a loop in a webhook door. The door proves the delivery and hands it over: a refusal is the thrown error of `verify`, and every other decision belongs in the domain intake method.",
             call: "`{{what}}` is a call a webhook door does not make. The handler starts with the shared signature proof or a declared domain verifier and hands the delivery to one domain intake; a declared domain method may do both internally. Parsing, mapping and publishing belong in the domain service.",
             intakeCalls: "`{{name}}` makes {{count}} domain intake calls. A webhook hands the verified delivery to exactly one domain method that records its inbox delivery in a transaction; a separate first domain proof is allowed, and a second intake is orchestration that belongs in that method.",
-            returns: "`{{name}}` returns an undeclared or computed body. POST returns empty or the exported `PROVIDER_ACK` const of this webhook feature, initialized only with literal object/string data and declared `as const` or with a readonly literal type. GET echoes exactly its first declared domain verifier call's result. Domain data, inline literals and every other computed body are refused.",
+            returns: "`{{name}}` returns an undeclared or computed body. POST forwards its declared combined verifier result unchanged, returns empty or returns the exported `PROVIDER_ACK` const of this webhook feature, initialized only with literal object/string data and declared `as const` or with a readonly literal type. GET echoes exactly its first declared domain verifier call's result. Other domain data, inline literals and computed bodies are refused.",
             handoff: "A webhook door, its declaring HTTP module or its called domain method reaches the command/query bus or a feature command handler. A delivery or challenge verifier cannot conceal command dispatch. Verify, record the inbox delivery, and let a reactor or job dispatch the command afterward.",
         },
     },
