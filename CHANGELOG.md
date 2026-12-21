@@ -2,6 +2,10 @@
 
 Earlier history is in git.
 
+## 1.0.9 - 2026-12-21
+
+- Changed: the CLI requires @starci/hfs@6.18.57, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 ## 1.0.8 - 2026-12-21
 
 - Size nested app checks independently during release cache warm-up by limiting the heap restart guard to one process generation.
