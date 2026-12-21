@@ -12,6 +12,8 @@ Earlier history is in git.
 
 ## 1.0.3 - 2026-12-21
 
+- Changed: the CLI requires @starci/hfs@6.18.52, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Reserve memory in MiB from recent per-project process tree peaks. Seed new machines from the stack and keep the V8 heap limit independent.
 - Identify queued, running and finished work by repository and link child runs to their gate. Preserve a failed verdict even when no process exit code is available.
 
