@@ -110,10 +110,10 @@ The installation reads private overrides in `.config/{resources,slots,liveness}.
 Lists replace their defaults. Invalid settings refuse the first load. A waiting command retains its last valid rules during a failed reload.
 Legacy host settings take precedence where present. Keep a value in one file only.
 
-Optional `host.resources` reserves `ramReserveMb` (physical RAM) and `commitReserveMb` (Windows commit, including the pagefile) are nonnegative MiB. Other keys are positive integers. `gbPerSlot` sets the size of a slot and `workload` overrides the cost table by kind.
+Optional `host.resources` reserves `ramReserveMb` (physical RAM) and `commitReserveMb` (Windows commit, including the pagefile) are nonnegative MiB. The machine ceiling is `memoryLimitMb`. Each request reserves its own MiB amount.
 `bytesPerLine` converts source bytes to estimated lines. `testRun` sets parent and worker sizes. `maxHeavyCommands` also limits the number of running heavy commands at admission.
 `maxTestWorkers` can tighten the test worker limit from `.config.example/liveness.yaml`.
-`pageBudgetMb` is the shared allowance for additional slot units on Windows. The governor debits the excess over free physical units
+`pageBudgetMb` limits the fraction (`pageFraction`) of allocated Windows pagefile available to the queue. The governor debits the excess over available physical MiB
 when it starts a process and returns those credits when its row is released. A missing commit reading disables the allowance.
 Windows chooses which pages to evict. This budget cannot partition its pagefile.
 The Codex client manages its own threads.

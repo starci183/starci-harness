@@ -8,7 +8,7 @@ purpose: |-
   intake records the delivery (deduplicated through the inbox) and publishes a typed receipt event with
   `eventBus.publish(event, tx)` inside its own transaction, because publishing is allowed only from `modules/domain`.
   A reactor or job consumes the durable receipt and dispatches the processing command. Neither the door, its HTTP module,
-  nor its called domain intake dispatches on a command/query bus or feature handler. A provider may receive a declared fixed `PROVIDER_ACK` body;
+  nor its called domain intake dispatches on a command/query bus or feature handler. A provider may receive the unchanged typed result of a declared combined verifier or a declared fixed `PROVIDER_ACK` body;
   a subscription provider may also use one GET verifier that echoes its challenge result.
 appliesTo:
   - backend
@@ -101,9 +101,10 @@ rules:
       `try`, and calls nothing else (no parsing, mapping or publishing). Neither the door nor its HTTP module imports or injects
       `CommandBus`, `QueryBus` from `@nestjs/cqrs`, or a feature command handler. The called domain intake must not dispatch on
       a command or query bus or feature handler either; it records the inbox receipt and outbox event so a reactor or job can dispatch after commit.
-      The POST handler returns nothing (an empty body) or exactly `return PROVIDER_ACK`. That exported constant belongs to the
+      The POST handler may return the unchanged typed result of its declared combined verifier and intake call, without mapping or further work.
+      It may also return nothing (an empty body) or exactly `return PROVIDER_ACK`. That exported constant belongs to the
       same webhook feature, is declared with `as const` or a readonly literal type, and contains only literal object values or
-      a literal string. Calls, interpolated templates, spreads, input-derived values, inline returned objects and constants of
+      a literal string. In a literal acknowledgement, calls, interpolated templates, spreads, input-derived values, inline returned objects and constants of
       another feature are refused. A provider acknowledgement does not weaken the first-statement proof requirement.
       The optional GET starts with a declared domain verifier's challenge call, awaited when async, and returns exactly that
       call's result: `const challenge = this.verifier.challenge(query); return challenge`, or directly returns that call.

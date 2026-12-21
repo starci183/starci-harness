@@ -660,12 +660,12 @@ report lines and family reports are folded in graph and family order.
 
 Before its families run, `app check` measures the cache records and the indexed JavaScript and TypeScript sources. The `plan` in `.config/formula/heavy.yaml`
 ([defaults](../../.config.example/formula/heavy.yaml)) sets the check's heap and the number of files in a lint chunk
-(`cli/src/core/resources/memory-plan.ts`). The check restarts with that heap when Node's limit is lower. Only the process running the check reserves the planned heap, once, with the configured safety margin.
+(`cli/src/core/resources/memory-plan.ts`). The check restarts with that heap when Node's limit is lower. Only the process running the check requests its own memory once. The planned heap supplies the cold reservation.
 
 The parent budget in MiB is the configured base plus the cache MiB times `perRecordMb`, indexed source file count times `perFileMb`, and estimated thousands of lines times `perKlocMb`. Clamp this sum to the configured minimum and maximum and round up to 512 MiB. Source terms cover the in-process architecture scan even with an empty cache. The coefficients are estimates.
 
-The governor estimates each command's memory from its workload and reserves enough slot units for it.
-The host sets the unit size and memory reserves in `.config/resources.yaml`. The [host settings](../harness/host.md#host-settings)
+The governor stores peak samples per project and job in core.sqlite. A local check on a lane writes the estimates in MiB to the app declaration under heavyMemoryMiB. A new host seeds its estimates from that mapping.
+The host sets its capacity and memory reserves in `.config/resources.yaml`. The [host settings](../harness/host.md#host-settings)
 and the [CLI governor](../../cli/README.md#heavy-command-governor) describe the limits and admission rules.
 
 - The `testRun` formula budgets memory for the Jest parent and each worker. The `heavy.testWorkers` setting in

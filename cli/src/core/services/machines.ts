@@ -53,7 +53,8 @@ export const workloadSchema = z.partialRecord(z.enum(["eslint", "tsc", "build", 
 
 const hostSettingsSchema = z.strictObject({
     resources: z.strictObject({
-        gbPerSlot: z.number().int().positive().optional(),
+        memoryLimitMb: z.number().int().positive().optional(),
+        pageFraction: z.number().min(0).max(1).optional(),
         ramReserveMb: z.number().int().nonnegative().optional(),
         pageBudgetMb: z.number().int().nonnegative().optional(),
         commitReserveMb: z.number().int().nonnegative().optional(),

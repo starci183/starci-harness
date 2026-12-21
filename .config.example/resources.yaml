@@ -1,4 +1,5 @@
-gbPerSlot: 4
+memoryLimitMb: 81920
+pageFraction: 0.25
 ramReserveMb: 16384
 pageBudgetMb: 16384
 commitFloorMb: 8192

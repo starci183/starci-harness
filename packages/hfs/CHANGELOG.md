@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.52 - 2026-12-21
+
+- Accept optional per-command memory budgets in application stacks. Document the unchanged result of a declared combined webhook verifier.
+
 ## 6.18.51 - 2026-12-21
 
 - Stop repeated catalog lookups after R280 reports a value-flow cap. Preserve the warning and the checks for symbols, error codes and the dynamic-key ledger. Reuse the write index without copying the source list on every lookup.

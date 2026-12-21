@@ -1,4 +1,5 @@
-safetyFactor: 1.15
+safetyFactor: 1.2
+historySize: 5
 nestedWaitSeconds: 180
 backfillSeconds: 120
 baseMb:

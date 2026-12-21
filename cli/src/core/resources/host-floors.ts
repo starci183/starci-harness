@@ -13,6 +13,10 @@ const COMMIT_READING_MS = 2000
 
 let commitReading: { readonly atMs: number; readonly mb: number | null } | undefined
 
+let allocatedPageMb = 0
+/** Pagefile allocation from the latest successful Windows sample. */
+export const pageFileMb = (): number => allocatedPageMb
+
 /**
  * The commit charge the host can still give, in MB, on Windows (Win32_OperatingSystem FreeVirtualMemory): a process that cannot commit its memory
  * fails to start (STATUS_COMMITMENT_LIMIT, exit 3221225773) or dies in its first fork however much RAM is free, and on a host whose processes commit
@@ -22,8 +26,10 @@ export const freeCommitMb = (): number | null => {
     if (process.platform !== "win32") return null
     if (commitReading !== undefined && Date.now() - commitReading.atMs < COMMIT_READING_MS) return commitReading.mb
     const shell = join(process.env.SystemRoot ?? String.raw`C:\Windows`, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
-    const run = captureToolSync(shell, ["-NoProfile", "-NonInteractive", "-Command", "[Console]::Out.Write((Get-CimInstance Win32_OperatingSystem -Property FreeVirtualMemory).FreeVirtualMemory)"], process.cwd(), 10_000)
-    const kb = Number(run.stdout)
+    const run = captureToolSync(shell, ["-NoProfile", "-NonInteractive", "-Command", "$os = Get-CimInstance Win32_OperatingSystem -Property FreeVirtualMemory; $pages = (Get-CimInstance Win32_PageFileUsage | Measure-Object AllocatedBaseSize -Sum).Sum; [Console]::Out.Write(('{0},{1}' -f $os.FreeVirtualMemory,$pages))"], process.cwd(), 10_000)
+    const [free, pages] = run.stdout.trim().split(",")
+    const kb = Number(free)
+    allocatedPageMb = run.exitCode === 0 && Number.isSafeInteger(Number(pages)) && Number(pages) > 0 ? Number(pages) : 0
     commitReading = { atMs: Date.now(), mb: run.exitCode === 0 && Number.isFinite(kb) && kb > 0 ? Math.floor(kb / 1024) : null }
     return commitReading.mb
 }

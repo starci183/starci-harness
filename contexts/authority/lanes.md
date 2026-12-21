@@ -24,14 +24,13 @@ The owner's rule, in his words:
 > "phải nhả slot khi xong việc, phải mapping 1-1 để kill process nếu cần biện pháp mạnh tay"
 
 Every slot maps 1-1 to the OS process doing the work, is released the moment that work ends, and can be killed through, its whole process tree, as a last
-resort. Every slot of the host is a row of ONE store, machine.sqlite, that every CLI copy resolves alike from any folder ([cli/README.md](../../cli/README.md)
+resort. Every slot of the host is a row of core.sqlite, that every CLI copy resolves alike from any folder ([cli/README.md](../../cli/README.md)
 "Machine-wide slots"), so `slot list` shows the same slots from a lane, the lanes folder or an app.
 
 Two layers bound the host's work. The heavy-command governor ([cli/README.md](../../cli/README.md) "Heavy-command governor")
-reserves slot units for each compiler, linter, build, install or test run. The estimated workload determines the units a command
-needs. The host sets the size of a unit, the memory reserves and the disk thresholds in `.config/resources.yaml`
+reserves memory in MiB for each compiler, linter, build, install or test run. Demand comes from the job’s recent peaks, the app declaration or the initial process budget. The host sets its ceiling, pagefile fraction, reserves and disk thresholds in `.config/resources.yaml`
 ([defaults](../../.config.example/resources.yaml)). A gate acquires resources as its steps start. Running web and API servers
-hold no heavy slots.
+hold no queue reservations.
 
 Lane slots coordinate installs (`npm`), checks and pushes (`gate`), shots and looks (`shoot`), and access to the shared stack
 and its checkout (`stack`). Each kind in `.config/slots.yaml` has a count. Some allow a burst when enough RAM is free.
