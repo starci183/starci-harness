@@ -69,9 +69,9 @@ export const returnsLoading = (context: AnyContext, fn: Node, fold: Node, reads:
         const binding = variableOf(context, read)
         const owner = binding?.defs.find(def => def.type === "Variable")?.node
         const sameRead = (node: Node): boolean => {
-            const value = valueOfExpression(context, node)
-            return value.type === "Identifier" && owner?.type === "VariableDeclarator" && owner.id.type === "Identifier"
-                && variableOf(context, value) === binding
+            if (owner?.type !== "VariableDeclarator" || owner.id.type !== "Identifier") return false
+            // An alias resolves to the hook call itself. Compare the originating AST nodes, not their text.
+            return valueOfExpression(context, node) === valueOfExpression(context, read)
         }
         return someValue(context, output, node => {
             if (node.type === "MemberExpression") {
