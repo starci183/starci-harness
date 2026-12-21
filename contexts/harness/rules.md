@@ -55,7 +55,7 @@ These hold for every role and every task. A rule with a gate names it; the other
    or app name, no named third-party provider an app integrates, no business domain rule, and no rule, check, template,
    generator, fixture or example whose only reason is one app. The harness holds the mechanism every app shares; what one
    app needs beyond it lives in that app's repository: its own rules and checks in its `ext/` folder, which the harness
-   only runs, in every `starci app check`, the pre-push hook and CI ([contexts/project/lint.md](../project/lint.md)
+   runs according to the selected gates, check level and scope ([contexts/project/lint.md](../project/lint.md)
    PROJECT-LINT-3; R381, R382, R402), and its own words, data model, naming and business rules in its
    `.starciwork/concepts` ([contexts/project/work.md](../project/work.md) PROJECT-WORK-7). There is no extension point
    inside a package: a project rule reaches a package by naming its paths. To apply it: before adding anything here, ask
@@ -99,5 +99,5 @@ These hold for every role and every task. A rule with a gate names it; the other
    The front end also keeps logic checks, including project checks that run front-end code and compare results. R97
    prohibits a front-end test suite. Review screens through UAT. On the back end, prove business facts such as access
    decisions and data integrity with tests that exercise the code. A rule checking a decorator cannot establish that
-   the caller was refused. Follow [PROJECT-LINT-8](../project/lint.md) and [SHARED-TEST-1](../code/shared/test.md).
+   the caller was refused. Follow [PROJECT-LINT-7 and PROJECT-LINT-8](../project/lint.md) and [SHARED-TEST-1](../code/shared/test.md).
    Held by review.
