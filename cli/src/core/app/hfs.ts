@@ -156,7 +156,7 @@ export const prepareAppCheck = (cwd: string, argv: readonly string[], write: (te
     const flags = process.execArgv.filter((flag) => !flag.startsWith("--max-old-space-size"))
     const run = spawnSync(process.execPath, [`--max-old-space-size=${String(plan.parentMb)}`, ...flags, ...process.argv.slice(1)], {
         stdio: "inherit",
-        env: { ...process.env, [parentKey]: allocation.getStore() ?? process.env[parentKey], [MEMORY_REEXEC_ENV]: "1", NODE_OPTIONS: kept },
+        env: { ...process.env, [parentKey]: allocation.getStore() ?? process.env[parentKey], [MEMORY_REEXEC_ENV]: String(process.pid), NODE_OPTIONS: kept },
     })
     return { exitCode: run.status ?? 1 }
 }

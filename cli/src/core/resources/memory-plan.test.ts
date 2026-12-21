@@ -102,7 +102,11 @@ void test("the check re-executes itself only when node's heap is under the plan,
     const plan = must(planMemory(REFERENCE, rules))
     assert.equal(needsReexec(plan, {}, 4144), false, "4 GB holds the streamed parent of 3 GB")
     assert.equal(needsReexec({ ...plan, parentMb: 5632 }, {}, 4144), true)
-    assert.equal(needsReexec({ ...plan, parentMb: 5632 }, { [MEMORY_REEXEC_ENV]: "1" }, 4144), false)
+    const replacement = { [MEMORY_REEXEC_ENV]: String(process.ppid) }
+    assert.equal(needsReexec({ ...plan, parentMb: 5632 }, replacement, 4144), false)
+    const nested = { [MEMORY_REEXEC_ENV]: String(process.ppid + 1) }
+    assert.equal(needsReexec({ ...plan, parentMb: 5632 }, nested, 4144), true, "release warm-up runs a new check with its own V8 limit")
+    assert.equal(needsReexec({ ...plan, parentMb: 5632 }, nested, 8192), false)
 })
 
 void test("--explain prints the test run's sizing", () => {

@@ -10,7 +10,7 @@ import { testRunSizing, workloadAt, type HeavyRules } from "./heavy.js"
 
 /** The environment variable that carries the plan to @starci/hfs and to the CLI's own node runner. */
 export const MEMORY_PLAN_ENV = "STARCI_MEMORY_PLAN"
-/** Set on the re-executed check, so it never re-executes again. */
+/** Only the launcher's immediate replacement inherits its restart guard. A nested check sizes its own heap. */
 export const MEMORY_REEXEC_ENV = "STARCI_MEMORY_REEXEC"
 /** The scope the plan is sized from. */
 export interface Scope {
@@ -104,4 +104,4 @@ export const formatPlan = (plan: MemoryPlan, rules: HeavyRules, cores: number): 
 export const heapLimitMb = (): number => Math.floor(getHeapStatistics().heap_size_limit / MB)
 
 /** Whether the check must re-execute itself under the planned parent heap: node's limit is below it and this is not already the re-executed one. */
-export const needsReexec = (plan: MemoryPlan, env: NodeJS.ProcessEnv = process.env, limitMb: number = heapLimitMb()): boolean => env[MEMORY_REEXEC_ENV] !== "1" && limitMb < plan.parentMb
+export const needsReexec = (plan: MemoryPlan, env: NodeJS.ProcessEnv = process.env, limitMb: number = heapLimitMb()): boolean => env[MEMORY_REEXEC_ENV] !== String(process.ppid) && limitMb < plan.parentMb

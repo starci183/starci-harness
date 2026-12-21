@@ -2,6 +2,10 @@
 
 Earlier history is in git.
 
+## 1.0.8 - 2026-12-21
+
+- Size nested app checks independently during release cache warm-up by limiting the heap restart guard to one process generation.
+
 ## 1.0.7 - 2026-12-21
 
 - Classify npm tool invocations by workload and keep cache and no-cache RAM history separate per scope. Save nested budgets only with a compatible stack schema.
