@@ -16,6 +16,7 @@
 // app check) or `runtime` (the runtime repository's own workflows, scripts/hfs/runtime-rules/runtime-ci-standard.mjs), each checking the items whose `covers` names it.
 import fs from 'node:fs';
 import { parseYaml } from '../../../engine/yaml.mjs';
+import { runsManualSuite } from '../architecture/automatic-gates.mjs';
 import { parseWorkflow } from '../runtime-rules/workflow-source.mjs';
 import { found } from './read.mjs';
 import { appWorkflowFindings } from './app-workflow-findings.mjs';
@@ -167,7 +168,7 @@ function noWorldLayers(doc: Parsed, say: Parsed) {
   for (const [id, job] of jobsOf(doc)) {
     for (const step of stepsOf(job)) {
       const command = runOf(step).split('\n').filter((line: string) => !/^\s*#/.test(line)).join('\n');
-      if (WORLD_RUN.test(command)) out.push(say('no-world-layers', `job ${id}, step ${step.name ?? command.split('\n')[0].slice(0, 60)}: it runs an integration, e2e or contract suite; those run only on request on a local machine (npm run test:e2e), never in a workflow (R12)`));
+      if (WORLD_RUN.test(command) || runsManualSuite(command)) out.push(say('no-world-layers', `job ${id}, step ${step.name ?? command.split('\n')[0].slice(0, 60)}: it runs an integration, e2e or contract suite; those run only on request on a local machine (npm run test:e2e), never in a workflow (R12)`));
     }
   }
   return out;

@@ -23,7 +23,7 @@ test('all staged linters and prerequisite builds run under the host memory gover
   const calls = [...blocking.matchAll(/npx (eslint|stylelint|turbo) /gu)];
   assert.deepEqual(calls.map(m => m[1]), ['eslint', 'turbo', 'eslint', 'turbo', 'eslint', 'stylelint']);
   for (const call of calls) assert.ok(blocking.slice(0, call.index).endsWith('npx --no-install starci slot run npm -- '));
-  assert.ok(blocking.includes('export STARCI_LANE="${STARCI_LANE:-commit-$}"'));
+  assert.ok(blocking.includes('export STARCI_LANE="${STARCI_LANE:-commit-$$}"'));
 });
 
 test('the report profile keeps the ratchet and no packages step runs outside the blocking branch', () => {

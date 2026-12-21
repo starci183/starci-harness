@@ -375,6 +375,15 @@ const isCryptoDigest = (context: Context, node: Node) => {
     return CRYPTO_PACKAGES.has(moduleOf(declaration, String(declaration.getSourceFile().fileName).split("\\").join("/")))
 }
 
+/** An enum member such as a parser's PlusPlusToken is a numeric tag, even when its name ends in Token. */
+const isNumericTag = (context: Context, node: Node): boolean => {
+    const { checker, toTs } = typed(context)
+    const value = toTs(node)
+    if (!value) return false
+    const { flags } = checker.getTypeAtLocation(value)
+    return (flags & ts.TypeFlags.EnumLiteral) !== 0 && (flags & ts.TypeFlags.NumberLiteral) !== 0
+}
+
 /** A secret is compared with `timingSafeEqual`, never with an equality operator. */
 export const secretCompareTimingSafe: RuleModule = {
     meta: {
@@ -398,7 +407,7 @@ export const secretCompareTimingSafe: RuleModule = {
                         return
                     }
                     const name = operandName(side)
-                    if (name && isCredentialName(name)) {
+                    if (name && isCredentialName(name) && !isNumericTag(context, side)) {
                         context.report({ node, messageId: "compare", data: { name, operator: node.operator } })
                         return
                     }

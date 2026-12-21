@@ -79,7 +79,10 @@ test(`R40 logger valid and invalid cases`, () => {
           invalid: [{ filename: CONTROLLER, code: "class AuthGuard implements CanActivate { constructor(private readonly credentials: CredentialGuard) {} }", errors: [{ messageId: "guardInGuard" }] }],
       })
       tester.run("secret-compare-timing-safe", secretCompareTimingSafe, {
-          valid: [{ filename: SERVICE, code: "if (timingSafeEqual(a, b)) {}" }],
+          valid: [
+              { filename: SERVICE, code: "if (timingSafeEqual(a, b)) {}" },
+              { filename: SERVICE, code: "enum Kind { PlusPlusToken, MinusMinusToken } declare const op: Kind; if (op === Kind.PlusPlusToken) {}" },
+          ],
           invalid: [{ filename: SERVICE, code: "if (token === expected) {}", errors: [{ messageId: "compare" }] }],
       })
   })

@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { existsSync, globSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -194,6 +194,10 @@ const worldVerb = (kind: WorldKind) =>
 export const testIntegrationVerb = worldVerb("integration")
 export const testE2eVerb = worldVerb("e2e")
 
+/** Empty layers must be visible even when the preset has only registered unit. */
+export const hasContractSpecs = (root: string): boolean =>
+    globSync("be/src/tests/contract/**/*.contract-spec.ts", { cwd: root, withFileTypes: true }).some((file) => file.isFile())
+
 /** A contract can reach a live sandbox. Use Jest's own result, without the world preflight or cache report. */
 export const testContractVerb = defineVerb({
     path: ["test", "contract"],
@@ -206,6 +210,13 @@ export const testContractVerb = defineVerb({
     },
     run: async (context, flags) => {
         const root = await repositoryRoot(context.cwd)
+        if (!hasContractSpecs(root)) {
+            return {
+                data: { kind: "contract", cwd: root, argv: [], verdict: "empty" },
+                message: "No contract specs in be/src/tests/contract/. No suite ran.",
+                exitCode: 1,
+            }
+        }
         const argv = suiteArgv("contract", flags.spec)
         const run = await heavyCommand(argv, root, {})
         const output = evidenceTail(run.stdout, run.stderr)

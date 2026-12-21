@@ -25,6 +25,10 @@ const workflowRunning = (run: string) => ({
 });
 
 const WORLD_COMMANDS = [
+  'starci test contract',
+  'npx --no-install starci test e2e',
+  'npm ci && npm exec -- starci test integration',
+  'node node_modules/starci-harness/dist/main.js test contract --spec provider',
   'npm run test:e2e',
   'npm run test:integration',
   'npm run test:contract',
@@ -40,6 +44,8 @@ const WORLD_COMMANDS = [
   'echo start\nnpm ci && npm run test:e2e',
 ];
 const CLEAN_COMMANDS = [
+  'echo "starci test contract"',
+  'starci test contract --help',
   'npm run test:unit',
   'npx jest --selectProjects unit --shard=1/6',
   'npm run typecheck',
