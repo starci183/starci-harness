@@ -2,6 +2,10 @@
 
 Earlier history is in git.
 
+## 1.0.12 - 2026-12-21
+
+- Changed: the CLI requires @starci/hfs@6.18.59, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 ## 1.0.11 - 2026-12-22
 
 - Point app sync at ext/rules/project/ under the common project rule tree.
