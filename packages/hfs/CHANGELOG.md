@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.53 - 2026-12-21
+
+- Emit the same event contract for generic and bracket arrays of strings or numbers. Recognize the shared and block Fragment stylesheets in the front-end slots.
+
 ## 6.18.52 - 2026-12-21
 
 - Accept optional per-command memory budgets in application stacks. Document the unchanged result of a declared combined webhook verifier.

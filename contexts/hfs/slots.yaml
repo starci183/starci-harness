@@ -3578,6 +3578,7 @@ slots:
       - _*/**
       - providers.tsx
       - globals.css
+      - site.fragment.css
       - "{icon,favicon,apple-icon,opengraph-image,twitter-image}.*"
       - robots.ts
       - sitemap.ts
@@ -3679,6 +3680,7 @@ slots:
       - index.tsx
       - component.tsx
       - classNames.ts
+      - "blocks:<kebab-name>.fragment.css"
     roles:
       entry: index.tsx
       drawing: component.tsx

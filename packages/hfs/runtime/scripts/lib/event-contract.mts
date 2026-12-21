@@ -43,8 +43,13 @@ function fieldType(ts: TypeScript, node: TypeNode): string | null {
   if (node.kind === ts.SyntaxKind.StringKeyword) return 'string';
   if (node.kind === ts.SyntaxKind.NumberKeyword) return 'number';
   if (node.kind === ts.SyntaxKind.BooleanKeyword) return 'boolean';
-  if (ts.isArrayTypeNode(node)) {
-    const element = fieldType(ts, node.elementType);
+  let item: TypeNode | undefined;
+  if (ts.isArrayTypeNode(node)) item = node.elementType;
+  if (ts.isTypeReferenceNode(node) && ts.isIdentifier(node.typeName) && node.typeName.text === 'Array' && node.typeArguments?.length === 1) {
+    item = node.typeArguments[0];
+  }
+  if (item) {
+    const element = fieldType(ts, item);
     return element === 'string' || element === 'number' ? `${element}[]` : null;
   }
   return null;

@@ -52,12 +52,28 @@ function isMeasuredSpec(resolver: Resolver, classified: PlacedPath, slot: Slot, 
   return (params?.logicRoles ?? []).includes(role as string) && named.some((matcher) => matcher.expression.test(subject));
 }
 
+/** A kind prefix limits a file role to one layer of a shared directory slot. */
+function allowsOf(slot: Slot, kind: string | undefined): string[] {
+  return (slot.allows ?? []).flatMap(entry => {
+    const separator = entry.indexOf(':');
+    if (separator < 0) return [entry];
+    return entry.slice(0, separator) === kind ? [entry.slice(separator + 1)] : [];
+  });
+}
+
+/** The filename placeholder uses the same lowercase word boundaries as the Fragment stylesheet prefix. */
+function entryExpression(variant: string): RegExp {
+  const glob = globExpression(variant);
+  if (!variant.includes('<kebab-name>')) return glob;
+  return new RegExp(glob.source.replaceAll('<kebab-name>', '[a-z][a-z0-9]*(?:-[a-z0-9]+)*'), 'u');
+}
+
 function matchersOf(entries: readonly string[] | undefined, bindings: Bindings): EntryMatcher[] {
   return (entries ?? []).flatMap((entry) => {
     const directory = entry.endsWith('/');
     const body = directory ? entry.slice(0, -1) : entry;
-    const filled = body.replace(VAR, (_whole: string, name: string) => bindings[name] ?? '*');
-    return braceVariants(filled).map((variant: string) => ({ entry, directory, expression: globExpression(directory ? `${variant}/**` : variant) }));
+    const filled = body.replace(VAR, (whole: string, name: string) => bindings[name] ?? (name === 'kebab-name' ? whole : '*'));
+    return braceVariants(filled).map((variant: string) => ({ entry, directory, expression: entryExpression(directory ? `${variant}/**` : variant) }));
   });
 }
 
@@ -76,7 +92,7 @@ export function slotAdmitsFile(resolver: Resolver, file: string): boolean | null
   if (classified.status === 'no-slot' || classified.status === 'ambiguous' || !classified.slot) return null;
   const slot = resolver.slot(classified.slot) as Slot;
   const relative = relativeToRoot(classified.path, classified.root);
-  const named = matchersOf([...(slot.requires ?? []), ...(slot.allows ?? [])], classified.bindings);
+  const named = matchersOf([...(slot.requires ?? []), ...allowsOf(slot, classified.kind)], classified.bindings);
   const hit = named.some(matcher => matcher.expression.test(relative)) || isMeasuredSpec(resolver, classified, slot, relative, named);
   const forbidden = matchersOf(slot.forbids, classified.bindings).some(matcher => matcher.expression.test(relative) || matcher.expression.test(`${relative}/`));
   return hit && !forbidden;
@@ -92,9 +108,10 @@ export function allowsFile(resolver: Resolver, file: string): AllowsResult | nul
   const slot = resolver.slot(classified.slot) as Slot;
   if (!slot?.allows?.length) return null;
   const relative = relativeToRoot(classified.path, classified.root);
-  const named = matchersOf([...(slot.requires ?? []), ...slot.allows], classified.bindings);
+  const allows = allowsOf(slot, classified.kind);
+  const named = matchersOf([...(slot.requires ?? []), ...allows], classified.bindings);
   const hit = named.find(matcher => matcher.expression.test(relative));
   const spec = !hit && isMeasuredSpec(resolver, classified, slot, relative, named);
   const forbidden = matchersOf(slot.forbids, classified.bindings).find(matcher => matcher.expression.test(relative) || matcher.expression.test(`${relative}/`));
-  return { slot: slot.id, root: classified.root, relative, allowed: (Boolean(hit) || spec) && !forbidden, entry: hit?.entry, forbiddenBy: forbidden?.entry, allows: slot.allows };
+  return { slot: slot.id, root: classified.root, relative, allowed: (Boolean(hit) || spec) && !forbidden, entry: hit?.entry, forbiddenBy: forbidden?.entry, allows };
 }
