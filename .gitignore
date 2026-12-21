@@ -2,6 +2,8 @@ node_modules/
 dist/
 *.tsbuildinfo
 .runtime/
+# The optional host monitor is installed separately.
+/app/
 # Per-installation settings, VPS declarations and the host secret file (.config/secret.env) live only on this machine.
 # .config.example/ is tracked: it shows what goes where in .config/, every value a placeholder.
 /.config/

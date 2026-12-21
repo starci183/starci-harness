@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { dirname, join, normalize, win32 } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
 import { fileURLToPath } from "node:url"
@@ -39,8 +39,9 @@ const serviceSchema = z.strictObject({
     // How long `host up` and `host down` wait for this service's check to turn (default: the file's waitSeconds).
     waitSeconds: z.number().int().positive().optional(),
     platform: z.enum(["win32", "linux", "darwin", "any"]),
-    // The compose project this service is a container of (ops/host/stack/): `host up --stack <name>` brings the whole stack up.
+    // Native services can share a stack with the containers of its Compose project.
     stack: z.string().regex(/^[a-z][a-z0-9-]*$/).optional(),
+    whenInstalled: z.string().min(1).optional(),
     check: checkSchema.optional(),
     start: z
         .strictObject({
@@ -153,8 +154,14 @@ export const expandArgv = (argv: readonly string[]): string[] => argv.flatMap((t
 /** The platforms a service runs on, judged against a target platform. */
 export const appliesTo = (service: HostService, platform: string): boolean => service.platform === "any" || service.platform === platform
 
+const missingInstallation = (service: HostService): string | undefined => {
+    if (service.whenInstalled === undefined) return undefined
+    const file = normalize(expandToken(service.whenInstalled))
+    return statSync(file, { throwIfNoEntry: false })?.isFile() === true ? undefined : file
+}
+
 /**
- * The services ids name, in ops/host.yaml order; every service when none is named. With `stack`, the services of that stack (its ids
+ * The services ids name, in ops/host.yaml order. Bulk requests omit absent optional services. With `stack`, the services of that stack (its ids
  * narrow it). Refuses a stack no service declares and an id that is no service, or no service of the stack.
  */
 export const selectServices = (config: HostConfig, ids: readonly string[], stack?: string): HostService[] => {
@@ -165,7 +172,7 @@ export const selectServices = (config: HostConfig, ids: readonly string[], stack
     }
     const unknown = ids.filter((id) => !pool.some((service) => service.id === id))
     if (unknown.length > 0) throw new Refusal("HOST_UNKNOWN_SERVICE", `no service ${unknown.join(", ")} in ${stack === undefined ? "ops/host.yaml" : `stack ${stack} of ops/host.yaml`} (services: ${pool.map((service) => service.id).join(", ")})`)
-    return ids.length === 0 ? [...pool] : pool.filter((service) => ids.includes(service.id))
+    return ids.length === 0 ? pool.filter((service) => missingInstallation(service) === undefined) : pool.filter((service) => ids.includes(service.id))
 }
 
 /** What one check found: up or not, and the evidence that says so. */
@@ -409,6 +416,8 @@ const scheduleOf = (service: HostService, tasks: readonly ScheduledTask[] | stri
 const statusOf = async (service: HostService, config: HostConfig, tasks: readonly ScheduledTask[] | string, cwd: string): Promise<ServiceStatus> => {
     const base = { id: service.id, summary: service.summary, platform: service.platform }
     if (!appliesTo(service, process.platform)) return { ...base, state: "other platform", evidence: `runs on ${service.platform}` }
+    const missing = missingInstallation(service)
+    if (missing !== undefined) return { ...base, state: "not installed", evidence: `missing ${missing}` }
     const schedule = scheduleOf(service, tasks)
     const withSchedule = schedule === undefined ? {} : { schedule }
     if (service.check !== undefined) {
@@ -530,6 +539,7 @@ const upService = async (
     if (!appliesTo(service, process.platform)) return { id: service.id, outcome: "other platform", evidence: `runs on ${service.platform}` }
     const status = await statusOf(service, config, host.tasks, cwd)
     if (status.state === "up") return { id: service.id, outcome: "already up", evidence: status.evidence }
+    if (status.state === "not installed" && service.whenInstalled !== undefined) return { id: service.id, outcome: "blocked", evidence: status.evidence }
     const down = service.requires.filter((need) => !host.upIds.has(need))
     if (down.length > 0) return { id: service.id, outcome: "blocked", evidence: `requires ${down.join(", ")}, which is not up` }
     if (service.start === undefined || service.check === undefined) return { id: service.id, outcome: "not startable", evidence: status.evidence }
