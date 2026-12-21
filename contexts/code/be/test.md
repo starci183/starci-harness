@@ -21,8 +21,11 @@ specs are `src/tests/integration/<area>/*.integration-spec.ts` on real infrastru
 specs `src/tests/contract/<provider>/*.contract-spec.ts`; e2e flows `src/tests/e2e/<area>/*.e2e-spec.ts`. Test
 infrastructure lives only in `src/tests/world/`, shared data and builders in `src/tests/fixtures/` (a fixtures file holds
 data and builders only: no boot helper, no `@nestjs/testing`, no AppModule, no `NestFactory`, no container or docker client,
-no `.listen(`, no `override*` call; BE-TEST-12). Integration and contract run
-through `npm run test:integration` and `npm run test:e2e` (after `typecheck:tests`; `starci test integration|e2e` is the same run with the cache report, BE-TEST-17) on a local machine, never in a hook, the default typecheck or a CI workflow (R12).
+no `.listen(`, no `override*` call; BE-TEST-12). Integration and e2e run through
+`npm run test:integration` and `npm run test:e2e` respectively (after `typecheck:tests`). The Jest preset selects
+`contract` separately. A script selecting only `unit`, `integration` or `e2e` leaves contract specs out. Check the
+app scripts before naming a shortcut. A contract spec checks an interface and may call a provider sandbox.
+Run integration, e2e and contract only on request locally, outside hooks, default typechecks and CI (R12).
 
 The world is also the one place of raw SQL text (R334): plain CRUD on an application table goes through its entity on
 `world.db.<connection>`, a database function of the app through `callDbFunction`, and seeded rows come from builders
