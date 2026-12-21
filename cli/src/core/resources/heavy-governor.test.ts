@@ -299,12 +299,13 @@ void test("an impossible parent and child fail without dropping the parent charg
 
 void test("one app check reserves the planned heap plus safety and returns all its units", async () => {
     const planned = { ...host, rules: { ...host.rules, coordinator: { ...must(host.rules.coordinator), safetyFactor: 1.15 } } }
-    await withCoordinator("check", "app check", state, async () => {
+    await withCoordinator("check", "app check", state, () => {
         assert.deepEqual(heavySlots().map((slot) => slot.weight), [3])
+        return Promise.resolve()
     }, planned, { parentMb: 8192, source: { files: 14_037, bytes: 45_339_347 } })
     assert.deepEqual(memorySamples(1)[0]?.inputs, { files: 14_037, bytes: 45_339_347, lockBytes: 0 })
     assert.equal(heavySlots().length, 0)
-    await assert.rejects(withCoordinator("check", "app check", state, async () => assert.fail("cannot fit"), { ...planned, totalMb: 8 * GB }, { parentMb: 8192 }), /capacity/)
+    await assert.rejects(withCoordinator("check", "app check", state, () => assert.fail("cannot fit"), { ...planned, totalMb: 8 * GB }, { parentMb: 8192 }), /capacity/)
     assert.equal(heavySlots().length, 0)
 })
 

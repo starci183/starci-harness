@@ -107,11 +107,14 @@ export const hfsNodeRunner = (admit = withHeavySlot, capture = captureCommand): 
     let peakMb: number | undefined
     const flag = request.kind === "tsc" ? request.args.findIndex((arg) => arg === "-p" || arg === "--project") : -1
     const project = flag < 0 ? undefined : request.args[flag + 1]
+    // The packages lint uses the root ESLint config, but it does not lint the app sides again.
+    const packages = request.kind === "eslint" && request.args.at(-1) === "packages" && request.args.includes("--max-warnings=0")
     const ran = await admit(
         request.kind,
         request.label,
         request.cwd,
         {
+            ...(packages ? { workloadDir: resolve(request.cwd, "packages") } : {}),
             ...(project?.endsWith(".json") ? { workloadDir: dirname(resolve(request.cwd, project)) } : {}),
             baseEnv: request.env ?? process.env,
             onPeakMb: (mb) => { peakMb = mb },

@@ -8,7 +8,7 @@ import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { HEAVY_PARENTS_ENV, governed, loadHeavyRules, testRunSizing, testWorkerCap, type Held, type HeavyKind, type withHeavySlot } from "../resources/heavy.js"
 import type { captureCommand, RunOptions } from "../../shared/exec.js"
-import { hfsCommandRunner, sizedTestArgv } from "./hfs.js"
+import { hfsCommandRunner, hfsNodeRunner, sizedTestArgv } from "./hfs.js"
 
 const state = mkdtempSync(join(tmpdir(), "starci-runner-"))
 process.env.STARCI_LOCAL_ROOT = state
@@ -63,4 +63,17 @@ void test("through the real governor, a test request runs under the parent's hea
     assert.deepEqual(built.argv, ["npm", "run", "build:be"])
     assert.deepEqual(kinds, ["test", "appBuild"], "a build @starci/hfs asks for is an app's own build")
     assert.match(built.env?.NODE_OPTIONS ?? "", new RegExp(`--max-old-space-size=${String(pace.caps.appBuild.capMb)}`, "u"), "an app build runs under the appBuild heap cap")
+})
+
+void test("the packages lint estimates packages only and side lint keeps its whole program", async () => {
+    const scopes: (string | undefined)[] = []
+    const runner = hfsNodeRunner((_kind, _label, cwd, opts) => {
+        assert.equal(cwd, state)
+        scopes.push(opts.workloadDir)
+        return Promise.reject(new Error("stop before launch"))
+    })
+    for (const target of ["packages", "."]) {
+        await assert.rejects(runner({ kind: "eslint", label: "lint", cwd: state, args: ["eslint", "--max-warnings=0", target], maxBuffer: 1024 }), /stop before launch/)
+    }
+    assert.deepEqual(scopes, [join(state, "packages"), undefined])
 })
