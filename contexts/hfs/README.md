@@ -35,7 +35,7 @@ PROJECT-1, R399; owner `@starci/hfs runtime/scripts/hfs/project-sides.mts`). An 
 | `tracked` | `tracked`, `ignored` (must be git-ignored) or `external` (must not exist; `goesTo` says where it lives) |
 | `tier`, `owner`, `entries` | the node in the direction matrix; whether each matching directory is an owner; extra entry files besides `index.ts` |
 | `role`, `importedBy` | the one part a file slot plays that a rule reads (`entity-registry`: the `<NAME>_ENTITIES` lists); the side-relative patterns of the only files that import it by deep path |
-| `requires`, `allows`, `forbids`, `minInstances`, `requiredInstances` | what an instance must, may and must not hold |
+| `requires`, `allows`, `forbids`, `minInstances`, `requiredInstances` | what an instance must, may and must not hold. An `allows` entry prefixed by `<kind>:` belongs to that folder kind alone. The placeholder `<kebab-name>` matches lowercase letters and digits separated by single hyphens, starting with a letter. |
 | `tests`, `coverage` | `unit-beside`, `e2e` or `none`; whether the logic roles of the subtree, and the files its slots declare in `logic`, are measured |
 | `logic` | on a coverage-required `unit-beside` directory slot, the files it requires or allows that carry logic without a logic-role suffix (`passport.tokens.ts`): each is measured like a logic-role file (its coverage tier and the per-file floor, BE-TEST-13), and its `<file>.spec.ts` beside it is a legitimate unit spec the slot admits unlisted; it names files, never a role |
 | `budget` | size budgets of the slot (lines per file, files, exports, hooks); the one owner of those numbers |

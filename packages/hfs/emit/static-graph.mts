@@ -477,6 +477,10 @@ export function createGraphReader({ ts, host }: { ts: typeof TypeScript, host: G
       return methodCall(base, callee.name.text, args, node);
     }
     const target = force(thunk(callee, env));
+    // lazyProvider(token) returns a factory for a LazyRef, never a class provider. Its target may itself be a resolver.
+    if (target.t === 'ext' && target.spec === '@starci/nest-kit' && target.name === 'lazyProvider' && args.length === 1) {
+      return { t: 'obj', props: new Map([['provide', free('lazy handle token')], ['useFactory', free('lazy handle factory')], ['inject', free('module reference')]]), open: false };
+    }
     if (target.t === 'ext' && target.spec === NEST_COMMON && target.name === 'forwardRef') {
       const [forwarded] = args;
       return forwarded ? lazy(() => callFunction(force(forwarded), [])) : free('forwardRef without a value');

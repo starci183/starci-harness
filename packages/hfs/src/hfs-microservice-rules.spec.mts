@@ -171,6 +171,21 @@ test('HFS_EVENT_CONTRACT: event classes whose vendored snapshots equal what they
   assert.deepEqual(r139(), []);
 });
 
+test('HFS_EVENT_CONTRACT: generic and bracket arrays emit identical fields, including optional ones', () => {
+  const render = (fields: string) => emitted('core', { [PLACED_PATH]: PLACED.replace('readonly note?: string', fields) });
+  const generic = render('readonly labels: Array<string>; readonly counts?: Array<number>');
+  assert.equal(generic, render('readonly labels: string[]; readonly counts?: number[]'));
+  assert.match(generic, /"labels": "string\[\]"/u);
+  assert.match(generic, /"counts": "number\[\]\?"/u);
+});
+
+test('HFS_EVENT_CONTRACT: generic arrays still require one string or number element type', () => {
+  for (const type of ['Array<boolean>', 'Array<Array<string>>', 'Array<string, number>', 'Other<string>']) {
+    const invalid = PLACED.replace('readonly note?: string', 'readonly note: ' + type);
+    assert.throws(() => emitted('core', { [PLACED_PATH]: invalid }), /payload field note must be/u);
+  }
+});
+
 test('HFS_EVENT_CONTRACT: a service with event classes and no committed snapshot is refused', () => {
   assert.deepEqual(pathsOf(r139({ snapshots: false })), ['be/contracts/billing/events.json', 'be/contracts/core/events.json']);
 });

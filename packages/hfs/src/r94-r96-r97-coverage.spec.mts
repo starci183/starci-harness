@@ -50,6 +50,32 @@ test(`R94 accepts the Next metadata files of a route segment (a per-page share i
   assert.deepEqual(runArch(root).violations.filter(item => item.ruleId === 'FE_SLOT_FILE_ROLE' && item.path?.includes('/cv/') === true), []);
 });
 
+test('R94 admits the app-wide Fragment stylesheet and kebab-case sheets beside a block only', t => {
+  const block = 'apps/web/src/components/blocks/Chart/';
+  const refused = [
+    'apps/web/src/app/site.css',
+    'apps/web/src/app/other.fragment.css',
+    'apps/web/src/app/[locale]/site.fragment.css',
+    'apps/web/src/components/frames/Chart/chart.fragment.css',
+    'apps/web/src/features/pages/Chart/chart.fragment.css',
+    block + 'chart.css',
+    block + 'parts.tsx',
+    block + 'Chart.fragment.css',
+    block + 'chart--plot.fragment.css',
+    block + 'nested/chart.fragment.css',
+  ];
+  const root = architectureFixture(t, {
+    'apps/web/src/app/site.fragment.css': '.site { display: grid }',
+    [block + 'index.tsx']: 'export const Chart = () => null',
+    [block + 'chart-v2.fragment.css']: '.chart-v2 { display: grid }',
+    ...Object.fromEntries(refused.map(file => [file, ''])),
+  });
+  const found = runArch(root)
+    .violations.filter(item => item.ruleId === 'FE_SLOT_FILE_ROLE')
+    .map(item => item.path);
+  assert.deepEqual(found.sort(byCodeUnit), refused.sort(byCodeUnit));
+});
+
 test(`R94 rejects a route role in hooks and a file where a folder belongs`, t => {
   const root = architectureFixture(t, {
     ...hookFiles,
