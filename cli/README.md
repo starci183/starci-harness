@@ -120,35 +120,11 @@ plain unlink (`unlinkInstallLinks`), never a recursive delete through it.
 
 ### Heavy-command governor
 
-The local queue covers batch, gate, land and check coordinators as well as the commands they run.
-With 64 GiB of RAM, 16 GiB reserved, a 16 GiB page allowance and 4 GiB units, the ceiling is 16 units when
-commit is observable and 12 otherwise. Current RAM, commit, disk and active reservations further constrain admission.
+The local queue covers batch, gate, land, check, and the tools they launch. Memory is reserved in MiB. A new job uses the configured limit for its kind, the parent and workers for tests, or the check heap for an app check. The process heap limit stays independent of a learned reservation.
 
-The reservation is fixed before the request enters the queue. It takes all its units together or waits. The per-kind coefficients in
-`heavy.workload` and the `host.resources` overrides drive `estimateMb`. Let F be the number of indexed JS and TS files below the command
-working directory, K their indexed bytes divided by `bytesPerLine` and 1000, and L the lockfile size in MiB for installs.
-Use `ceil(max(0, ceil(safetyFactor × max(capMb, baseMb + perFileMb × F + perKlocMb × K + perLockMiB × L)) - parentCreditMb) / (gbPerSlot × 1024))`. The table shows raw floors before the safety factor and borrowing. A tsc project uses the directory of its explicit JSON project file.
-Each local command records a `heavy-memory` event in the host ledger. `starci host load --json` shows the latest 12 in `data.memory`,
-including indexed file and byte counts, lockfile bytes, worker count, estimated and reserved MiB, units, observed peak, duration, exit
-and signed error `100 × (peak - estimate) / estimate`. Each tree-rss sample sums the working sets of the root process and its descendants in one host snapshot. The peak is the maximum of these sums. samples and processesAtPeak report coverage. Shared pages may count twice, short spikes can be missed and Docker daemon workloads are external. The UAT wrapper reads cgroup v2 memory.peak for the container and reports the host Docker client separately. Missing peaks are null. Compare successful runs of the same workload and
-measurement type before changing the coefficients. A failed or partial run is unsuitable for lowering a reservation.
+The host records heavy-memory events in core.sqlite. Each local command measures the peak sum of simultaneous process-tree working sets. A coordinator accounts for its own process and reports its tree separately. A container uses its cgroup peak. Shared pages may count twice and spikes between samples can be missed. The host load view shows the last twelve observations.
 
-A missing coefficient contributes zero. `starci host load` previews the weight for the current folder. The index omits generated, untracked and unstaged content. Recalibrate these estimates against measured
-peaks. `test` uses the parent and the requested worker pool instead. The caps below are the minimum charges (4 GiB per unit, 28 cores).
-
-| kind | what runs as it | planned | units |
-|---|---|---|---|
-| `install` | `npm ci`, `npm install` (measured 0.2 to 2.3 GB) | 3 GB | 1 |
-| `build` | a package or CLI build, codegen, `build:modules`, `npm pack`, `npm publish`, `prepare` | 4 GB | 1 |
-| `uat` | a uat container | 4 GB | 1 |
-| `tsc` | a typecheck | 8 GB | 2 |
-| `eslint` | one ESLint chunk of an app check | 8 GB | 2 |
-| `appBuild` | a `build` @starci/hfs asks for: the api and web builds of `app stack` (`next build`), a compose build, pull or up, the CI-parity build of `app check`, the Sonar scan | 12 GB | 3 |
-| `test` | a test or suite run: the jest parent and its workers | 2 GB + workers x 1.5 GB | 6 at 14 workers (1 for one worker) |
-
-`appBuild`'s 12 GB is an estimate of a Next.js production build of an app the size of NIVO with its build workers, not a measurement; the CI-parity
-build of `app check` prints the measured peak of its run, the number its cap takes once read. A row another CLI copy wrote without a weight holds
-its kind's weight.
+The admission estimate is the rounded-up product of safetyFactor and the mean of the latest historySize successful peak readings of the same project and command. Defaults are in .config.example/formula/tasks.yaml. Incomplete and missing readings do not lower the estimate. A confirmed heap failure raises the demand and clears the window. A local app check on an editable lane saves budgets in heavyMemoryMiB of .starcistacks/application-stacks.yaml. Other checkouts seed their local history from this mapping. CI, staged checks, prod and release checks do not write it.
 
 Every heavy command the harness spawns (tsc, eslint, a command check, a workspace or package build, `npm ci` or `npm install`, a contract's setup, a test
 run, a uat container) runs through `withHeavySlot` of `core/resources/heavy.ts`: a row of one queue per host (`heavy_slots` in the host store, core.sqlite,
@@ -156,10 +132,9 @@ run, a uat container) runs through `withHeavySlot` of `core/resources/heavy.ts`:
 whose admissions the store's lock serialises. The row maps 1-1 to the work: `pid` and `pid_start` name the CLI process holding it, `child_pid` and
 `child_start` the heavy command once spawned, and it is deleted the moment the command ends (its exit, an error or a signal; a holder killed outright leaves a
 row whose pid is dead, dropped at the next admission or listing and logged in `slot_events`). `admission`
-checks the head of the queue against the disk floor, the host command limit and the budget of `memoryBudget`. In units of
-`heavy.gbPerSlot` GiB, let R be the free physical memory after the RAM reserve and startup promises, C the remaining commit
-after its reserve and the same promises, and P the page budget. Round each down and clamp it at zero. The free units are
-`max(0, min(physicalCapacity + P - used, R + max(0, P - borrowed), C))`. Without a commit reading P is zero and C is unbounded.
+checks the head of the queue against the disk floor, the host command limit and the budget of `memoryBudget`. In MiB, let R be the free physical memory after the RAM reserve and startup promises, C the remaining commit
+after its reserve and the same promises, and P the page budget. Round each down and clamp it at zero. The available MiB are
+`max(0, min(min(memoryLimitMb, physicalCapacity + P) - used, R + max(0, P - borrowed), C))`. P is the lesser of pageBudgetMb and pageFraction times the allocated pagefile. Without a commit reading P is zero and C is unbounded.
 A process borrows the excess of its weight over R. The transaction writes this to its row and releasing that row returns the credit.
 This limits admission. The operating system decides which pages reside on disk. A command just started counts against both
 readings for `heavy.commitRampSeconds`, before all its pages appear in the samples. CLI and project tests size workers to the
@@ -169,7 +144,7 @@ The disk floor is the machine's, set in ONE place every CLI copy reads: `host.di
 [contexts/harness/host.md](../contexts/harness/host.md) "Host settings"); `diskFloorMb` of .config.example/resources.yaml is only the default of a host
 that sets none. A waiting command reads the rules again at every admission attempt (`currentHeavyRules`), so a floor or a cap changed while it
 waits reaches it without a restart. Descendants have priority. During the backfill window a smaller request can run if the head cannot fit.
-Ancestors remain charged. Only one active child can borrow the direct parent’s unused fraction.
+Ancestors remain charged. Each child reserves its measured demand independently.
 Requests that cannot fit with their ancestors defer immediately. If all families block one another,
 the youngest blocked request defers. The nested wait bound also covers external locks.
 The CI runner skips the local queue.

@@ -24,9 +24,9 @@ interface LoadRow extends HeavySlot {
 interface LoadData {
     readonly memory: ReturnType<typeof memorySamples>
     readonly load: HostLoad
-    /** The slot units of the host. */
-    readonly slots: number
-    /** The units each kind holds on this host (`heavyWeight`), lightest first. */
+    /** Total host capacity in MiB. */
+    readonly capacityMb: number
+    /** Default MiB each kind holds on this host (`heavyWeight`), lightest first. */
     readonly weights: readonly { readonly kind: HeavyKind; readonly weight: number }[]
     readonly running: readonly LoadRow[]
     readonly queue: readonly LoadRow[]
@@ -111,7 +111,7 @@ const waited = (seconds: number): string => {
  */
 export const hostLoadVerb = defineVerb({
     path: ["host", "load"],
-    summary: "show the host's heavy-command governor: the slot units (one per heavy.gbPerSlot GB of RAM), the units in use and the weight of each kind, the disk floor when it holds, every running one with its child's pid and RSS, the queue with each wait and why, the harness worktrees left held after their reap with who holds each, who holds the memory (managed or not), and on Windows a Defender scan burning CPU with the owner's exclusion command",
+    summary: "show the host's heavy-command governor: the MiB budget, usage and initial demand of each kind, the disk floor when it holds, every running one with its child's pid and RSS, the queue with each wait and why, the harness worktrees left held after their reap with who holds each, who holds the memory (managed or not), and on Windows a Defender scan burning CPU with the owner's exclusion command",
     effect: "read",
     roles: EVERYONE,
     schema: "starci/host-load",
@@ -137,10 +137,10 @@ export const hostLoadVerb = defineVerb({
         const scanner = await scannerLoad(rules)
         const held = heldWorktrees()
         const weights = kindWeights(rules, undefined, process.cwd())
-        const data: LoadData = { memory: memorySamples(), load, slots: load.cap, weights, running: rows.filter((row) => row.state === "running"), queue: rows.filter((row) => row.state === "waiting"), holders, scanner, heldWorktrees: held }
+        const data: LoadData = { memory: memorySamples(), load, capacityMb: load.cap, weights, running: rows.filter((row) => row.state === "running"), queue: rows.filter((row) => row.state === "waiting"), holders, scanner, heldWorktrees: held }
         const heldTable = held.length === 0 ? [] : [`held worktrees (${String(held.length)}), retried by worktree gc:`, formatTable([["WORKTREE", "ATTEMPT", "RETRY", "HELD BY"], ...held.map((one) => [one.path, String(one.attempt), one.nextAt, one.holders])])]
-        const runningTable = data.running.length === 0 ? [`running (0): none`] : [`running (${String(data.running.length)}):`, formatTable([["KIND", "UNITS", "LABEL", "PID", "CHILD", "TREE MiB", "SINCE"], ...data.running.map((row) => [row.kind, String(row.weight), row.label, String(row.pid), row.childPid === null ? "-" : String(row.childPid), row.rssMb === null ? "-" : String(row.rssMb), row.at])])]
-        const queueTable = data.queue.length === 0 ? [`queue (0): none`] : [`queue (${String(data.queue.length)}):`, formatTable([["KIND", "UNITS", "LABEL", "PID", "WAITED", "WHY"], ...data.queue.map((row) => [row.kind, String(row.weight), row.label, String(row.pid), waited(row.waitedSeconds ?? 0), row.why ?? "-"])])]
+        const runningTable = data.running.length === 0 ? [`running (0): none`] : [`running (${String(data.running.length)}):`, formatTable([["KIND", "MiB", "LABEL", "PID", "CHILD", "TREE MiB", "SINCE"], ...data.running.map((row) => [row.kind, String(row.weight), row.label, String(row.pid), row.childPid === null ? "-" : String(row.childPid), row.rssMb === null ? "-" : String(row.rssMb), row.at])])]
+        const queueTable = data.queue.length === 0 ? [`queue (0): none`] : [`queue (${String(data.queue.length)}):`, formatTable([["KIND", "MiB", "LABEL", "PID", "WAITED", "WHY"], ...data.queue.map((row) => [row.kind, String(row.weight), row.label, String(row.pid), waited(row.waitedSeconds ?? 0), row.why ?? "-"])])]
         const groupsSuffix = holders.unmanagedGroups === "" ? "" : ` (${holders.unmanagedGroups})`
         const holderLines =
             holders.unreadable === null
@@ -150,11 +150,11 @@ export const hostLoadVerb = defineVerb({
                   ]
                 : [`who holds memory: unknown, the process table could not be read (${holders.unreadable})`]
         const message = [
-            `heavy commands: ${String(load.running)} running, ${load.reason}, ${String(load.free)} free now (one unit per heavy.gbPerSlot ${String(rules.gbPerSlot)} GB of RAM); free RAM ${String(load.freeMb)} MB`,
-            `estimated units for commands in this folder: ${weights.map((one) => `${one.kind} ${String(one.weight)}`).join(", ")} (its planned MB rounded up to whole units)`,
+            `heavy commands: ${String(load.running)} running, ${load.reason}, ${String(load.free)} MiB free now; free RAM ${String(load.freeMb)} MB`,
+            `default MiB for commands in this folder: ${weights.map((one) => `${one.kind} ${String(one.weight)}`).join(", ")}`,
             ...runningTable,
             ...queueTable,
-            ...(data.memory.length === 0 ? [] : ["Recent memory estimates and process tree and container peaks (MiB)", formatTable([["KIND", "FOLDER", "EST", "UNITS", "RESERVED", "PEAK", "DELTA %", "SOURCE", "SCOPE", "HOST TREE", "HOST SAMPLES", "PIDS AT HOST PEAK", "EXIT"], ...data.memory.map((row) => [row.kind, row.folder, String(row.estimateMb), String(row.units), String(row.reservedMb), String(row.peakMb ?? "-"), String(row.deltaPercent ?? "-"), row.measurement, row.scope ?? "-", String(row.hostTreeMb ?? "-"), String(row.samples ?? "-"), String(row.processesAtPeak ?? "-"), String(row.exitCode ?? "-")])])]),
+            ...(data.memory.length === 0 ? [] : ["Recent memory estimates and process tree and container peaks (MiB)", formatTable([["KIND", "FOLDER", "EST", "RESERVED", "NEXT", "PEAK", "DELTA %", "SOURCE", "SCOPE", "HOST TREE", "HOST SAMPLES", "PIDS AT HOST PEAK", "EXIT"], ...data.memory.map((row) => [row.kind, row.folder, String(row.estimateMb), String(row.reservedMb), String(row.nextMb ?? "-"), String(row.peakMb ?? "-"), String(row.deltaPercent ?? "-"), row.measurement, row.scope ?? "-", String(row.hostTreeMb ?? "-"), String(row.samples ?? "-"), String(row.processesAtPeak ?? "-"), String(row.exitCode ?? "-")])])]),
             ...heldTable,
             ...holderLines,
             ...(scanner?.ownerCommand == null

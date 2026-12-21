@@ -1,7 +1,8 @@
 /** Built into the CLI. A private file can override any subset of its fields. */
 export const resourceDefaults = {
     "resources.yaml": {
-        "gbPerSlot": 4,
+        "memoryLimitMb": 81920,
+        "pageFraction": 0.25,
         "ramReserveMb": 16384,
         "pageBudgetMb": 16384,
         "commitFloorMb": 8192,
@@ -155,7 +156,8 @@ export const resourceDefaults = {
         }
     },
     "formula/tasks.yaml": {
-        "safetyFactor": 1.15,
+        "safetyFactor": 1.2,
+        "historySize": 5,
         "nestedWaitSeconds": 180,
         "backfillSeconds": 120,
         "baseMb": {
