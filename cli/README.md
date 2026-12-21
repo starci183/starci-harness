@@ -124,6 +124,8 @@ The local queue covers batch, gate, land, check, and the tools they launch. Memo
 
 The host records heavy-memory events in core.sqlite. Each local command measures the peak sum of simultaneous process-tree working sets. A coordinator accounts for its own process and reports its tree separately. A container uses its cgroup peak. Shared pages may count twice and spikes between samples can be missed. The host load view shows the last twelve observations.
 
+A queued or running row carries project_id when the checkout is known. Its completed event uses projectId, job and runId, and parentRunId links a nested command to its coordinator. The repository id is the ledger id, shared across linked worktrees and distinct for separate clones. A failed verdict can have no exit code. Older events without an id stay unassigned because different repositories may have the same folder name.
+
 The admission estimate is the rounded-up product of safetyFactor and the mean of the latest historySize successful peak readings of the same project and command. Defaults are in .config.example/formula/tasks.yaml. Incomplete and missing readings do not lower the estimate. A confirmed heap failure raises the demand and clears the window. A local app check on an editable lane saves budgets in heavyMemoryMiB of .starcistacks/application-stacks.yaml. Other checkouts seed their local history from this mapping. CI, staged checks, prod and release checks do not write it.
 
 Every heavy command the harness spawns (tsc, eslint, a command check, a workspace or package build, `npm ci` or `npm install`, a contract's setup, a test
