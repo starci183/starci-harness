@@ -21,7 +21,8 @@
 
 import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
 import ts from "typescript"
-import { isNode } from "./lib/ast.ts"
+import { isNode, stringOf } from "./lib/ast.ts"
+import { absentValue, valueOfExpression } from "./lib/bindings.ts"
 import { hfsOf } from "./lib/hfs.ts"
 import { forbiddingConcern, packageNameOf } from "./lib/fe-stack.ts"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "./lib/rule.ts"
@@ -227,6 +228,25 @@ export const fetchOnlyInApiClient = defineRule({
 
 // -- FE-TRANSPORT-2 --------------------------------------------------------------------------------
 
+/** Read writes in order. Forwarded options may carry a signal until a later explicit value overrides it. */
+const signalWrite = (context: AnyContext, input: Node, seen = new Set<Node>()): boolean | undefined => {
+    const options = valueOfExpression(context, input)
+    if (absentValue(context, options) || seen.has(options)) return undefined
+    if (options.type !== "ObjectExpression") return true
+    seen.add(options)
+    let carries: boolean | undefined
+    for (const property of options.properties) {
+        if (property.type === "SpreadElement") {
+            carries = signalWrite(context, property.argument, seen) ?? carries
+        } else {
+            const name = !property.computed && property.key.type === "Identifier" ? property.key.name : stringOf(property.key)
+            if (name === "signal") carries = !absentValue(context, property.value)
+        }
+    }
+    seen.delete(options)
+    return carries
+}
+
 /** Every `fetch` of the API layer (a custom fetch handed to the Apollo http link, a raw call) carries an abort signal, so a hung backend cannot hang a reader. */
 export const clientFetchHasSignal = defineRule({
   meta: {
@@ -246,18 +266,7 @@ export const clientFetchHasSignal = defineRule({
         for (const { call } of transportUses(context)) {
           if (!call) continue
           const options = call.arguments[1]
-          if (!options) {
-            context.report({ node: call, messageId: "signal" })
-            continue
-          }
-          // A spread or a computed value may carry it; only a literal object that plainly lacks it is wrong.
-          if (options.type !== "ObjectExpression") continue
-          const carries = options.properties.some(
-            (property) =>
-              property.type === "SpreadElement" ||
-              (property.type === "Property" && property.key.type === "Identifier" && property.key.name === "signal"),
-          )
-          if (!carries) context.report({ node: call, messageId: "signal" })
+          if (!options || !signalWrite(context, options)) context.report({ node: call, messageId: "signal" })
         }
       },
     }

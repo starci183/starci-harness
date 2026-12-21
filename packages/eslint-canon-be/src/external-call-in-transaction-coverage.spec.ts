@@ -14,10 +14,15 @@ test(`R82 accepts calls after commit and rejects calls inside transactions`, () 
       const hfs = hfsFromDeclaration({ ...appDeclaration("be", BE_DECLARATION) }, TYPED_ROOT)
       ruleTester({ root: TYPED_ROOT, hfs }).run("no-external-call-in-transaction", noExternalCallInTransaction, {
           valid: [
+              { filename: HANDLER, code: IMPORTS + 'manager.transaction(async tx => { const later = () => fetch("/"); return later })' },
+              { filename: HANDLER, code: IMPORTS + 'manager.transaction(async tx => () => globalThis.fetch("/"))' },
               { filename: HANDLER, code: IMPORTS + 'await manager.transaction(async (tx) => { await tx.save(OrderEntity) }); await stripe.charge("1")' },
               { filename: HANDLER, code: IMPORTS + 'await manager.transaction(async (tx) => { await tx.save(OrderEntity) }); await fetch("https://example.test")' },
           ],
           invalid: [
+              { filename: HANDLER, code: IMPORTS + 'manager.transaction(async tx => { await globalThis.fetch("/") })', errors: [{ messageId: "external" }] },
+              { filename: HANDLER, code: IMPORTS + 'manager.transaction(async tx => { const send = () => fetch("/"); return send() })', errors: [{ messageId: "external" }] },
+              { filename: HANDLER, code: IMPORTS + 'manager.transaction(async tx => (() => fetch("/"))())', errors: [{ messageId: "external" }] },
               {
                   filename: HANDLER,
                   code: IMPORTS + 'await manager.transaction(async (tx) => { await tx.save(OrderEntity); await stripe.charge("1") })',

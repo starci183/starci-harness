@@ -11,11 +11,12 @@
  * A config held in a variable or returned by a helper proves its deadline through its type.
  */
 import ts from "typescript"
-import type { TSESLint, TSESTree } from "@typescript-eslint/utils"
+import type { TSESTree } from "@typescript-eslint/utils"
 import { keyName, staticText, walk } from "./lib/ast.ts"
 import { hfsOf } from "./lib/hfs.ts"
 import { isOwnedBy } from "./lib/ports.ts"
 import { isPackageType, isTypeNamed, typed, childNode } from "./lib/types.ts"
+import { resolveVariable } from "./lib/transactions.ts"
 import { isDeclarationFile } from "./lib/path.ts"
 import type { Context, Node, Recommended, RuleListener, RuleModule, Rules } from "./lib/rule.ts"
 
@@ -69,6 +70,15 @@ const hasDeadline = (context: Context, config: TSESTree.CallExpressionArgument |
   return Boolean(configNode) && typeHasDeadline(checker, checker.getTypeAtLocation(configNode), configNode, names)
 }
 
+/** A built-in accessed directly or through the global object, excluding lexical shadows of either name. */
+export const isGlobalReference = (context: Context, node: Node, name: string): boolean => {
+    if (node.type === "Identifier") return node.name === name && !resolveVariable(context.sourceCode, node)?.defs.length
+    return node.type === "MemberExpression" && node.object.type === "Identifier"
+        && (node.object.name === "globalThis" || node.object.name === "global")
+        && (node.computed ? staticText(node.property) : keyName(node.property)) === name
+        && !resolveVariable(context.sourceCode, node.object)?.defs.length
+}
+
 /** Every outbound HTTP call carries a deadline. */
 export const httpNeedsTimeout: RuleModule = {
   meta: {
@@ -90,7 +100,7 @@ export const httpNeedsTimeout: RuleModule = {
     return {
       CallExpression(node) {
         const { callee } = node
-        if (callee.type === "Identifier" && callee.name === "fetch") {
+        if (isGlobalReference(context, callee, "fetch")) {
           const init = node.arguments[1]
           if (!hasDeadline(context, init, ["signal"])) context.report({ node, messageId: "fetchNoSignal" })
           return
@@ -147,9 +157,8 @@ export const jsonParseNeedsGuard: RuleModule = {
     return {
       CallExpression(node) {
         const { callee } = node
-        if (callee.type !== "MemberExpression" || callee.computed) return
-        if (callee.object.type !== "Identifier" || callee.object.name !== "JSON") return
-        if (callee.property.type !== "Identifier" || callee.property.name !== "parse") return
+        if (callee.type !== "MemberExpression" || (callee.computed ? staticText(callee.property) : keyName(callee.property)) !== "parse") return
+        if (!isGlobalReference(context, callee.object, "JSON")) return
         if (insideTry(node)) return
         context.report({ node, messageId: "unguarded" })
       },
@@ -164,19 +173,8 @@ const LOOP_TYPES = ["ForStatement", "WhileStatement", "DoWhileStatement", "ForOf
 /** A loop of any of the five forms. */
 type LoopNode = TSESTree.ForStatement | TSESTree.WhileStatement | TSESTree.DoWhileStatement | TSESTree.ForOfStatement | TSESTree.ForInStatement
 
-/** The variable a name resolves to from `node`'s scope, or null when it is a global. */
-const variableOf = (context: Context, node: Node, name: string): TSESLint.Scope.Variable | null => {
-  let scope: TSESLint.Scope.Scope | null = context.sourceCode.getScope(node)
-  while (scope) {
-    const found = scope.set.get(name)
-    if (found) return found
-    scope = scope.upper
-  }
-  return null
-}
-
 /** Whether an identifier is the global timer function of that name, not a local one. */
-const isGlobalTimer = (context: Context, identifier: TSESTree.Identifier): boolean => identifier.name === "setTimeout" && (variableOf(context, identifier, identifier.name)?.defs.length ?? 0) === 0
+const isGlobalTimer = (context: Context, identifier: TSESTree.Identifier): boolean => identifier.name === "setTimeout" && (resolveVariable(context.sourceCode, identifier)?.defs.length ?? 0) === 0
 
 /** The module specifier of an import binding's declaration; an `import x = require()` has no `source` and throws, as reading `source.value` off it did. */
 const importSourceValue = (parent: TSESTree.ImportDeclaration | TSESTree.TSImportEqualsDeclaration): string => {
@@ -186,7 +184,7 @@ const importSourceValue = (parent: TSESTree.ImportDeclaration | TSESTree.TSImpor
 
 /** Whether an identifier is bound by an import of a timers module (`import { setTimeout as pause } from "node:timers/promises"`). */
 const isTimerImport = (context: Context, identifier: TSESTree.Identifier): boolean =>
-  variableOf(context, identifier, identifier.name)?.defs.some((def) => def.type === "ImportBinding" && TIMER_MODULES.has(importSourceValue(def.parent))) ?? false
+  resolveVariable(context.sourceCode, identifier)?.defs.some((def) => def.type === "ImportBinding" && TIMER_MODULES.has(importSourceValue(def.parent))) ?? false
 
 /** The leftmost identifier of `a.b.c`, else null. */
 const rootOf = (node: Node): TSESTree.Identifier | null => {

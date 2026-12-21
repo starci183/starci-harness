@@ -17,10 +17,10 @@
  *
  * A migration is hand-written DDL run once by the cli migrate command; its `queryRunner.query(...)` takes plain text.
  */
-import { keyName } from "./lib/ast.ts"
+import ts from "typescript"
 import { hfsOf } from "./lib/hfs.ts"
 import { baseNameOf, inDatabaseCapability, infraTypeOf, isMigrationFile } from "./lib/persistence.ts"
-import { isPackageType, typeOrigins } from "./lib/types.ts"
+import { isPackageType, typed, typeOrigins } from "./lib/types.ts"
 import type { TSESTree } from "@typescript-eslint/utils"
 import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 import type { HfsView } from "./lib/hfs.ts"
@@ -103,6 +103,20 @@ export const noInterpolatedSql: RuleModule = {
 
 // -- R69 -----------------------------------------------------------------------------------------------
 
+/** The effective options type includes spreads in write order. Every possible options object needs a numeric bound. */
+const hasTake = (context: Context, options: TSESTree.CallExpressionArgument): boolean => {
+    const { checker, toTs } = typed(context)
+    const at = toTs(options)
+    const bounded = (type: ts.Type): boolean => {
+        if (type.isUnion()) return type.types.every(bounded)
+        const take = checker.getPropertyOfType(type, "take")
+        if (!take || (take.flags & ts.SymbolFlags.Optional) !== 0) return false
+        const value = checker.getTypeOfSymbolAtLocation(take, at)
+        return (value.flags & (ts.TypeFlags.Any | ts.TypeFlags.Never)) === 0 && checker.isTypeAssignableTo(value, checker.getNumberType())
+    }
+    return bounded(checker.getTypeAtLocation(at))
+}
+
 const BOUNDED_READS = new Set(["find", "findBy", "findAndCount", "findAndCountBy"])
 
 /** A list read states its bound. */
@@ -127,11 +141,8 @@ export const queryNeedsLimit: RuleModule = {
                     context.report({ node: node.callee.property, messageId: "findBy", data: { method } })
                     return
                 }
-                const options = node.arguments[node.arguments.length - 1]
-                const hasTake =
-                    options?.type === "ObjectExpression"
-                    && options.properties.some((property) => property.type === "Property" && keyName(property.key) === "take")
-                if (!hasTake) context.report({ node: node.callee.property, messageId: "find", data: { method } })
+                const options = node.arguments[1]
+                if (!options || !hasTake(context, options)) context.report({ node: node.callee.property, messageId: "find", data: { method } })
             },
         }
     },

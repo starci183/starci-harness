@@ -17,7 +17,8 @@
 
 import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type Node, type Recommended, type Rules } from "./lib/rule.ts"
-import { attribute, attributeValue, calleeName, isFunction, mentions } from "./lib/ast.ts"
+import { attribute, attributeValue, calleeName, isFunction } from "./lib/ast.ts"
+import { absentValue, someValue, unwrap, variableOf } from "./lib/bindings.ts"
 
 /** `.map(callback)` where the callback is written inline; the call node, else null. */
 /** A function written inline as a callback. */
@@ -97,7 +98,10 @@ export const listItemHasKey = defineRule({
         if (!callback) return
         for (const element of returnedJsx(callback)) {
           if (element.type === "JSXFragment") context.report({ node: element, messageId: "fragment" })
-          else if (!attribute(element.openingElement, "key")) context.report({ node: element.openingElement, messageId: "missing" })
+          else {
+              const value = attributeValue(attribute(element.openingElement, "key"))
+              if (!value || value.type === "JSXEmptyExpression" || absentValue(context, value)) context.report({ node: element.openingElement, messageId: "missing" })
+          }
         }
       },
     }
@@ -120,22 +124,25 @@ export const noIndexKey = defineRule({
     },
   },
   create(context) {
-    const source = context.sourceCode
     return {
       CallExpression(call) {
         const callback = mapCallback(call)
         if (!callback) return
         const indexParam = callback.params[1]
-        const indexName = indexParam && indexParam.type === "Identifier" ? indexParam.name : null
+        const index = indexParam?.type === "Identifier" ? variableOf(context, indexParam) : null
         for (const element of returnedJsx(callback)) {
           if (element.type !== "JSXElement") continue
           const key = attribute(element.openingElement, "key")
           const value = attributeValue(key)
           if (!key || !value) continue
-          const text = source.getText(value)
-          if (/\b(?:Math\.random|Date\.now|randomUUID|nanoid|uuid)\b/.test(text)) {
+          const random = someValue(context, value, node => {
+              if (node.type !== "CallExpression") return false
+              const name = calleeName(unwrap(node.callee))
+              return name !== null && /(?:^|\.)(?:Math\.random|Date\.now|randomUUID|nanoid|uuid)$/.test(name)
+          })
+          if (random) {
             context.report({ node: key, messageId: "random" })
-          } else if (indexName && !isPositional(call, callback) && mentions(source, value, indexName)) {
+          } else if (index && !isPositional(call, callback) && someValue(context, value, node => node.type === "Identifier" && variableOf(context, node) === index)) {
             context.report({ node: key, messageId: "index" })
           }
         }

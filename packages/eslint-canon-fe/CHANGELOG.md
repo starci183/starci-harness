@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.22 - 2026-12-22
+
+Follow key and loading bindings, require the folded read’s loading state, and reject absent row keys and abort signals.
+
 ## 9.22.21 - 2026-12-20
 
 - `file-size-growth` (R20 `HFS_SIZE_GROWTH`) reads the 2000-line file budget of @starci/hfs 6.18.42 (was 500): `size-growth.spec.ts` asserts the shipped budget is 2000 under `hardGrowth`, and its born and grew cases are sized against it. No rule, level or option changed.

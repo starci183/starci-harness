@@ -39,7 +39,7 @@ test("R367 no-swr-default-array: a hook that folds a read to [] returns that rea
     valid: [
       { filename: HOOK, code: "export const useTeam = () => { const read = useRead(); return { members: read.data ?? [], isLoading: read.isLoading } }" },
       { filename: HOOK, code: "export const useTeam = () => { const { data, isLoading } = useRead(); return { members: data ?? [], isLoading } }" },
-      { filename: HOOK, code: "export const useTeam = () => { const read = useRead(); return { members: read.data ?? [], error: read.error } }" },
+      { filename: HOOK, code: "export const useTeam = () => { const read = useRead(); const { isLoading: waiting } = read; return { members: read.data ?? [], isLoading: waiting } }" },
       { filename: SWR_HOOK, code: "export const useTeamRead = () => { const read = useRead(); return { members: read.data ?? [] } }" },
       { filename: HOOK, code: "export const useTeam = (x) => x.name ?? 'none'" },
       { filename: HOOK, code: "import { useState } from 'react'; export const useTeam = () => { const [state] = useState(null); return { members: state?.draft.members ?? [] } }" },
@@ -50,6 +50,9 @@ test("R367 no-swr-default-array: a hook that folds a read to [] returns that rea
       { filename: HOOK, code: "import { useMemo } from 'react'; export const useTeam = () => { const read = useRead(); const members = useMemo(() => read.data?.items ?? [], [read.data]); return { members, isLoading: read.isLoading } }" },
     ],
     invalid: [
+      { filename: HOOK, code: "export const useTeam = () => { const read = useRead(); return { members: read.data ?? [], error: read.error } }", errors: [{ messageId: "fold" }] },
+      { filename: HOOK, code: "export const useTeam = () => { const read = useRead(); const busy = read.isLoading; return { members: read.data ?? [] } }", errors: [{ messageId: "fold" }] },
+      { filename: HOOK, code: "export const useTeam = () => { const {data} = useRead(); const {isLoading} = useOther(); return { members: data ?? [], isLoading } }", errors: [{ messageId: "fold" }] },
       { filename: HOOK, code: "export const useTeam = () => { const read = useRead(); return { members: read.data ?? [] } }", errors: [{ messageId: "fold" }] },
       { filename: HOOK, code: "export const useTeam = () => { const { data } = useRead(); return data?.items?.map((i) => i.id) ?? [] }", errors: [{ messageId: "fold" }] },
       { filename: HOOK, code: "export const useTeam = () => { const a = useRead(); const b = useOther(); return { x: a.data ?? [], y: b.data ?? [], isLoading: a.isLoading } }", errors: [{ messageId: "fold" }] },
@@ -112,8 +115,12 @@ test("R367 no-validating-as-loading: a refresh never drives a loading flag or a 
     valid: [
       { filename: HOOK, code: "export const useRange = () => { const r = useRead(); return { isLoading: r.isLoading, isRefreshing: r.isValidating } }" },
       { filename: BLOCK, code: "const suffix = range.isValidating ? 'loading' : ''" },
+      { filename: BLOCK, code: "const busy = read.isLoading /* isValidating */; const state = { loading: busy }" },
+      { filename: BLOCK, code: "const busy = read.isValidating; function draw(busy) { return { loading: busy } }" },
     ],
     invalid: [
+      { filename: BLOCK, code: "const busy = read.isValidating; const state = { loading: busy }", errors: [{ messageId: "validating" }] },
+      { filename: BLOCK, code: "const { isValidating: busy } = read; const state = { loading: busy }", errors: [{ messageId: "validating" }] },
       { filename: HOOK, code: "export const useRange = () => { const r = useRead(); return { isLoading: r.isLoading || r.isValidating } }", errors: [{ messageId: "validating" }] },
       { filename: HOOK, code: "export const useRange = (r) => { const isLoading = r.isValidating; return isLoading }", errors: [{ messageId: "validating" }] },
       { filename: HOOK, code: "export const useRange = (r) => ({ status: r.isValidating ? 'loading' : 'ready' })", errors: [{ messageId: "validating" }] },
