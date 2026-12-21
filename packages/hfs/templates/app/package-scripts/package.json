@@ -7,6 +7,7 @@
     "test": "{{modulesFirst}}cd be && jest --selectProjects unit --coverage",
     "test:integration": "npm run typecheck:tests && cd be && jest --selectProjects integration",
     "test:e2e": "npm run typecheck:tests && cd be && jest --selectProjects e2e",
+    "test:contract": "npm run typecheck:tests && cd be && jest --selectProjects contract",
 {{> app/package-scripts/db.json}}
 {{backingScripts}}
     "contract:emit": "{{appBinary}} emit"
