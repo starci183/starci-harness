@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { withCoordinator, type CoordinatorKind } from "./core/resources/heavy.js"
+import { prepareAppCheck } from "./core/app/hfs.js"
 import { resolve } from "node:path"
 import { Command, CommanderError } from "commander"
 import { verbsFor } from "./registry.js"
@@ -50,8 +51,14 @@ const run = async (verb: AnyVerb, options: GlobalOptions, verbs: readonly AnyVer
         }
         const context: VerbContext = { cwd, tree: location.tree, treeRoot: location.root, verbs, json: mode === "json", progress }
         const profile = profileOf(verb)
+        const label = verb.path.join(" ")
+        const check = profile === "check" && label === "app check" ? prepareAppCheck(cwd, process.argv, (text) => { if (mode === "human") process.stdout.write(text) }) : undefined
+        if (check && "exitCode" in check) {
+            process.exitCode = check.exitCode
+            return
+        }
         const perform = (): ReturnType<AnyVerb["run"]> => verb.run(context, values(context))
-        const result = await (profile ? withCoordinator(profile, verb.path.join(" "), cwd, perform) : perform())
+        const result = await (profile ? withCoordinator(profile, label, cwd, perform, undefined, check) : perform())
         printResult(mode, verb.schema, result)
         if (result.exitCode !== undefined) process.exitCode = result.exitCode
     } catch (error: unknown) {

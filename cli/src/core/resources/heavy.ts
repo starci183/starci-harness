@@ -73,7 +73,7 @@ const heavySchema = z.strictObject({
     bootProofTimeoutSeconds: z.number().int().positive(),
     scannerCpuPercent: z.number().positive(),
     plan: z.strictObject({
-        parent: z.strictObject({ baseMb: z.number().positive(), perRecordMb: z.number().positive(), minMb: z.number().int().positive(), maxMb: z.number().int().positive() }),
+        parent: z.strictObject({ baseMb: z.number().positive(), perRecordMb: z.number().positive(), perFileMb: z.number().nonnegative().optional(), perKlocMb: z.number().nonnegative().optional(), minMb: z.number().int().positive(), maxMb: z.number().int().positive() }),
         lintChunk: z.strictObject({
             files: z.number().int().positive(),
             referenceHeapMb: z.number().int().positive(),
@@ -370,10 +370,8 @@ export const heavySlots = (rules: HeavyRules = loadHeavyRules()): HeavySlot[] =>
 
 /**
  * One try for a slot, atomically (withCore runs it under BEGIN IMMEDIATE, so two processes never both take the last units). The row joins the
- * queue (keeping its place), and the queue is first come, first served (`servingOrder`): only the head may start, and it starts when `admission`
- * admits its weight against the units the commands running at this instant hold. A light command behind a heavy head waits with it, so the heavy one
- * is never starved by light ones that would fit. The rows of the caller's ancestors (`parents`) are not counted: they wait on it. The load it was
- * judged on, and the holders when it waits.
+ * queue in order. Descendants take priority, and each pays for its own cost after one exclusive parent credit.
+ * Units held by ancestors stay charged. Only the concurrent command count excludes them.
  */
 const tryAcquire = (
     slot: Pick<HeavySlot, "id" | "pid" | "pidStart" | "kind" | "label" | "cwd" | "task" | "weight">,
@@ -414,17 +412,23 @@ const tryAcquire = (
         const nested = rows.filter((row) => row.parent_id !== null)
         const order = nested.length ? [...nested, ...rows.filter((row) => row.parent_id === null)] : rows
         const head = order[0]
-        const canPass = head !== undefined && Number(head.weight) > budget.free && Date.now() - Date.parse(String(head.at)) < (rules.coordinator?.backfillSeconds ?? 0) * 1000
+        const waiting = new Set(nested.map((row) => row.parent_id))
+        const blocked = nested.length > 1 && own.every((row) => waiting.has(row.id) || own.some((child) => child.parent_id === row.id))
+        // An expired backfill window must not leave every parent waiting when a nested child fits.
+        const windowOpen = head !== undefined && Date.now() - Date.parse(String(head.at)) < (rules.coordinator?.backfillSeconds ?? 0) * 1000
+        const canPass = head !== undefined && Number(head.weight) > budget.free && (blocked || windowOpen)
         // If all runnable roots are waiting on descendants and none can fit, unwind
         // the youngest blocked family. A bounded wait also covers external lock inversions.
-        if (parent && !load.admits && nested.length > 1) {
-            const waiting = new Set(nested.map((row) => row.parent_id))
-            const blocked = own.every((row) => waiting.has(row.id) || own.some((child) => child.parent_id === row.id))
-            if (blocked && nested.every((row) => Number(row.weight) > budget.cap - used) && nested.at(-1)?.id === slot.id) {
-                throw new Refusal(HEAVY_DEFERRED, slot.label + " deferred to release a blocked parent reservation")
-            }
+        if (parent && blocked && nested.at(-1)?.id === slot.id && nested.every((row) => Number(row.weight) > budget.free)) {
+            const overCap = nested.every((row) => Number(row.weight) > budget.cap - used)
+            // A host can have spare theoretical capacity but all of its page allowance booked by idle parents.
+            // Unwind only when the other family could start after this one releases, once startup reservations settle.
+            const booked = ancestors.reduce((sum, row) => sum + Number(row.page_units), 0)
+            const after = memoryBudget(rules, freeMb, commitMb, used - held, page - booked, recent, totalMb)
+            const unblocks = !windowOpen && recent === 0 && booked > 0 && nested.some((row) => !parents.has(String(row.parent_id)) && Number(row.weight) <= after.free)
+            if (overCap || unblocks) throw new Refusal(HEAVY_DEFERRED, slot.label + " deferred to release a blocked parent reservation")
         }
-        const next = canPass ? order.find((row) => Number(row.weight) <= budget.free) : head
+        const next = canPass ? (blocked ? nested : order).find((row) => Number(row.weight) <= budget.free) : head
         if (next?.id !== slot.id || !load.admits) {
             const place = order.findIndex((row) => row.id === slot.id)
             const queued = place <= 0 ? "first in the queue" : `${String(place)} ahead of it in the queue`
@@ -689,7 +693,7 @@ interface Workload {
 }
 
 const sourceTotals = new Map<string, Workload>()
-const workloadAt = (cwd: string, lockOnly: boolean): Workload => {
+export const workloadAt = (cwd: string, lockOnly: boolean): Workload => {
     if (lockOnly) return { files: 0, bytes: 0, lockBytes: statSync(join(cwd, "package-lock.json"), { throwIfNoEntry: false })?.size ?? 0 }
     const index = captureGitSync(["rev-parse", "--git-path", "index"], cwd)
     const stamp = index.exitCode === 0 ? statSync(resolve(cwd, index.stdout.trim()), { throwIfNoEntry: false })?.mtimeMs : undefined
@@ -724,8 +728,12 @@ const requestUnits = (rules: HeavyRules, kind: HeavyKind, cwd: string, cores: nu
 
 /** Coordinators use the same SQLite queue without spawning a synthetic child. */
 export type CoordinatorKind = "gate" | "batch" | "land" | "check" | "task"
-export const withCoordinator = async <T>(profile: CoordinatorKind, label: string, cwd: string, work: () => Promise<T>, host: Governed = liveHost()): Promise<T> =>
-    governed(host, "build", label, cwd, {}, work, profile)
+interface CoordinatorPlan {
+    readonly parentMb: number
+    readonly source?: Pick<Workload, "files" | "bytes"> | undefined
+}
+export const withCoordinator = async <T>(profile: CoordinatorKind, label: string, cwd: string, work: () => Promise<T>, host: Governed = liveHost(), reservation?: CoordinatorPlan): Promise<T> =>
+    governed(host, "build", label, cwd, {}, work, profile, reservation)
 
 /** A test pool is sized to the machine once. Existing work affects admission, never the size of a queued request. */
 export const machineWorkers = (rules: HeavyRules, totalMb: number, requested?: number): number => {
@@ -734,7 +742,7 @@ export const machineWorkers = (rules: HeavyRules, totalMb: number, requested?: n
 }
 
 /** `withHeavySlot` on the given rules and free-RAM reading. */
-export const governed = async <T>(host: Governed, kind: HeavyKind, label: string, cwd: string, options: RunOptions, work: (held: Held) => Promise<T>, coordinator?: CoordinatorKind): Promise<T> => {
+export const governed = async <T>(host: Governed, kind: HeavyKind, label: string, cwd: string, options: RunOptions, work: (held: Held) => Promise<T>, coordinator?: CoordinatorKind, reservation?: CoordinatorPlan): Promise<T> => {
     const { rules } = host
     const owner = heavyOwner()
     const parents = heavyParents()
@@ -750,7 +758,9 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
     const totalMb = host.totalMb ?? Math.floor(totalmem() / 1_048_576)
     const workers = kind === "test" ? machineWorkers(rules, totalMb, options.workers) : options.workers
     const plan = rules.coordinator
-    const { mb, inputs } = coordinator && plan ? { mb: plan.baseMb[coordinator], inputs: { files: 0, bytes: 0, lockBytes: 0 } } : requestCost(rules, kind, options.workloadDir ?? cwd, availableParallelism(), workers)
+    const { mb, inputs } = coordinator && plan
+        ? { mb: Math.max(plan.baseMb[coordinator], reservation?.parentMb ?? 0), inputs: { files: 0, bytes: 0, lockBytes: 0, ...reservation?.source } }
+        : requestCost(rules, kind, options.workloadDir ?? cwd, availableParallelism(), workers)
     const estimate = Math.ceil(mb * (plan?.safetyFactor ?? 1))
     const weight = Math.ceil(estimate / (rules.gbPerSlot * 1024))
     const limits = ((): Pick<Held, "test" | "options" | "heapMb"> => {

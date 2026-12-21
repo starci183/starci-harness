@@ -1,12 +1,12 @@
-// memory-plan.ts - the memory plan of `starci app check` (RAM-SIZING): before the families run, the cache folder of the app is measured (the MB of every
-// record), and the check's own heap and the lint chunk are taken from that scope and the constants of .config/formula/heavy.yaml plan. The plan reaches
+// memory-plan.ts - the memory plan of `starci app check` (RAM-SIZING): before the families run, indexed source and cache records are measured,
+// and the check's own heap and the lint chunk are taken from that scope and the constants of .config/formula/heavy.yaml plan. The plan reaches
 // @starci/hfs through STARCI_MEMORY_PLAN. A heavy command's heap is its cap (heavy.caps, heavy.testRun) and a test run's workers come from the RAM free
 // at its admission (`testRunSizing` of heavy.ts); no earlier run is read.
 import { readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { getHeapStatistics } from "node:v8"
 import { captureGitSync } from "../../shared/git.js"
-import { testRunSizing, type HeavyRules } from "./heavy.js"
+import { testRunSizing, workloadAt, type HeavyRules } from "./heavy.js"
 
 /** The environment variable that carries the plan to @starci/hfs and to the CLI's own node runner. */
 export const MEMORY_PLAN_ENV = "STARCI_MEMORY_PLAN"
@@ -20,6 +20,8 @@ export interface Scope {
     readonly recordMb: number
     /** MB of the largest cache file. */
     readonly largestMb: number
+    /** Indexed source used by the in-process structure analysis. */
+    readonly source?: { readonly files: number; readonly bytes: number }
 }
 
 /** The plan in force for one app check. */
@@ -61,12 +63,13 @@ const bytesUnder = (dir: string): { readonly total: number; readonly largest: nu
     return { total, largest }
 }
 
-/** The scope of the cache folder under `appRoot`. */
+/** The scope of indexed source and the cache folder under `appRoot`. */
 export const measureScope = (appRoot: string): Scope => {
     const cache = join(appRoot, ".starcistacks", "cache")
     const all = bytesUnder(cache)
     const coverage = bytesUnder(join(cache, "test-coverage"))
-    return { coverageMb: coverage.total / MB, recordMb: all.total / MB, largestMb: all.largest / MB }
+    const { files, bytes } = workloadAt(appRoot, false)
+    return { source: { files, bytes }, coverageMb: coverage.total / MB, recordMb: all.total / MB, largestMb: all.largest / MB }
 }
 
 /** The root of the checkout holding `cwd` (the app an app check judges); `cwd` itself outside a git checkout. */
@@ -82,7 +85,9 @@ export const planMemory = (scope: Scope, rules: HeavyRules): MemoryPlan | null =
     const constants = rules.plan
     if (constants === undefined) return null
     const { parent, lintChunk } = constants
-    const parentMb = ceil512(clamp(parent.baseMb + parent.perRecordMb * scope.recordMb, parent.minMb, parent.maxMb))
+    const kloc = rules.bytesPerLine === undefined ? 0 : (scope.source?.bytes ?? 0) / rules.bytesPerLine / 1000
+    const structureMb = (scope.source?.files ?? 0) * (parent.perFileMb ?? 0) + kloc * (parent.perKlocMb ?? 0)
+    const parentMb = ceil512(clamp(parent.baseMb + parent.perRecordMb * scope.recordMb + structureMb, parent.minMb, parent.maxMb))
     return { scope, parentMb, lintChunk: lintChunk.files, lintReferenceHeapMb: lintChunk.referenceHeapMb, lintSourceKiBPerFile: lintChunk.sourceKiBPerFile }
 }
 
@@ -90,7 +95,7 @@ export const planMemory = (scope: Scope, rules: HeavyRules): MemoryPlan | null =
 export const formatPlan = (plan: MemoryPlan, rules: HeavyRules, cores: number): string[] => {
     const run = testRunSizing(rules, cores)
     return [
-        `memory plan: records ${plan.scope.recordMb.toFixed(1)} MB (coverage ${plan.scope.coverageMb.toFixed(1)} MB, largest file ${plan.scope.largestMb.toFixed(1)} MB); parent heap ${String(plan.parentMb)} MB; lint chunk ${String(plan.lintChunk)} files at ${String(plan.lintReferenceHeapMb)} MB, ${String(plan.lintSourceKiBPerFile)} KiB per file`,
+        `memory plan: ${String(plan.scope.source?.files ?? 0)} source files, ${String(plan.scope.source?.bytes ?? 0)} bytes, records ${plan.scope.recordMb.toFixed(1)} MB (coverage ${plan.scope.coverageMb.toFixed(1)} MB, largest file ${plan.scope.largestMb.toFixed(1)} MB); parent heap ${String(plan.parentMb)} MB; lint chunk ${String(plan.lintChunk)} files at ${String(plan.lintReferenceHeapMb)} MB, ${String(plan.lintSourceKiBPerFile)} KiB per file`,
         `memory plan: a test run: parent ${String(run.parentMb)} MB, ${String(run.workers)} workers at ${String(run.workerMb)} MB`,
     ]
 }
