@@ -74,8 +74,8 @@ Each leaves this list the day a machine checks it.
 
 ## PROJECT-LINT-1 A fact a machine can decide moves to the machine
 
-A fact of a broad recurring class that a machine can decide (CONTRIB-10) is checked by a machine (a pattern fact by lint or a check, a
-business fact by a test, PROJECT-LINT-8) and kept once: the rule moves into the package or gate that owns
+A fact of a broad recurring class that a machine can decide (CONTRIB-10) is checked once by the machine that owns it.
+PROJECT-LINT-8 assigns code patterns and front-end checks to lint and checks, and back-end behaviour to tests. A rule moves into the package or gate that owns
 its kind (the placement test of [code/fe](../code/fe/README.md#fe-rule-ownership-the-placement-test-puts-each-requirement-and-its-check-with-one-owner) decides
 which), its law is added to [hfs/rules.yaml](../hfs/rules.yaml) with the enforcer, the pattern section cites the rule
 id in its "Enforced by" line, and the fact leaves the list above in the same change. Knowledge then states the reason
@@ -194,7 +194,7 @@ lint plugin of its own (R103).
     `starciFeConfig`, `starciBePackagesConfig`) load it over the files `appliesTo` names inside their own scope, under the plugin `project-ext`,
     so the law that tool configs call only the canon factories and define no local rule still holds: a declared file of `ext/lint/` is the
     one rule file a repository may hold (`HFS_TOOL_CONFIG_LOCAL`, R16, judges the same file undeclared, and a rule file anywhere else).
-- **Project checks.** A project rule or check judges a pattern of the project's code, never its business (PROJECT-LINT-8). A check that reads the whole app as a program, where a rule over files is the wrong shape (an id no file may still
+- **Project checks.** Project rules and checks cover code patterns on both sides and reproducible front-end behaviour under PROJECT-LINT-8. A check that reads the whole app as a program, where a rule over files is the wrong shape (an id no file may still
   write, a generated list that must match its source, a generator's `--check`), is a file `ext/checks/<name>.mts` that the manifest's `checks`
   declares as `{ "id": "<kebab-id>", "run": "ext/checks/<name>.mts", "why": "<what it guards>" }`. `starci app check` runs every declared
   check as its own step, `checks`, wherever the hfs gate runs (CI's included): with this Node, from the app root, one after another; exit 0 is
@@ -316,30 +316,33 @@ Enforced by: the dry run of `starci contexts anatomy` (`cli/src/core/contexts/an
 carrying one code, an engine that does not match the enforcers, a silent `split`, an undeclared shared enforcer, catalog drift and a
 capability implemented outside its owner are each red.
 
-## PROJECT-LINT-8 Lint and checks judge code patterns; whether the app does the right thing is a test's
+## PROJECT-LINT-8 Front-end checks and back-end tests
 
-A lint rule, an hfs rule or a project check judges how code is written: its shape, where it lives, its names, its imports, how it is
-composed and which primitive it uses. It never judges whether the app does the right thing. The test is the owner's (2026-12-20): a wrong
-pattern still leaves the app doing its business right, and that is what lint and checks catch; wrong business makes the app do the wrong
-thing, and only a test that runs the app catches that.
+Choose the check by what it proves. Both sides keep typechecking, lint and structural checks. A file can be in the
+wrong folder, use the wrong import or bypass a shared primitive while the feature still works. Lint and checks enforce
+those conventions. Keep general programming diagnostics such as duplicate conditions and unhandled promises.
 
-- **Pattern, so lint or a check:** an inline disable, a default export outside its slot, a style prop in app code, a business package that
-  uses the machine clock or a hand-written retry, an entity outside its capability's `persistence/`, a file over the size budget, a Fragment
-  without an `external:` reason.
-- **Business, so a test:** an entity missing from a connection's entity list, a query that does not select the primary key, a route
-  without its guard or door annotation, a seed or catalogue row that is invalid, a migration that rewrites published content, a page whose
-  copy does not match its source, a board that reads a metric nobody emits, a schema that exposes a server-only field. Each is proved by a
-  unit, integration or e2e spec that runs the code (the app's test world, an e2e door spec), never by a rule that reads the source.
-- **A check that runs code is a test.** A project check that executes the app's code on a fixture and compares the result (a round trip,
-  a scrubber over a sample log) belongs in the test suite, not in `ext/checks`.
-- **No rule is added for a business fact,** however many times the fact went wrong. A business defect a gate missed is answered with the
-  spec that would have failed, in the app or the harness spec of the capability.
+**Front end.** The front end has no test suite (R97, [SHARED-TEST-1](../code/shared/test.md)). Keep lint and checks
+for front-end logic as well as code patterns. A rule may inspect how a client maps an HTTP failure or how a view
+uses loading state. A project check may run front-end code on tracked inputs and compare its output. For example,
+a check may round-trip documents through the editor, detect overlaps in a computed layout or trace a page's
+sections and numerical claims to their sources. Register project checks in `ext/manifest.json` as PROJECT-LINT-3
+describes. A mismatch fails the check. Keep the front end free of spec files, test scripts, runners and test dependencies.
+Verify the rendered screen and user interaction through UAT and owner review.
 
-Why: a rule that encodes business repeats the domain a second time in a form that cannot run it, so it passes while the app is broken (a
-guard annotation present on a door whose guard is not registered) and fails while the app is right, and it tells the reader that business
-was verified when no code ran.
+**Back end.** Lint and checks enforce code patterns such as dependency direction, entity placement and use of the
+shared clock or retry primitive. Prove business behaviour in a unit, integration, contract or e2e spec under
+[BE-TEST-1](../code/be/test.md). A back-end check that runs code on a fixture and compares the result belongs in
+that suite. A missing entity on a connection, a query missing its primary key, an invalid seed, a migration rewriting
+published data or an API exposing a private field needs a test that exercises the relevant behaviour.
 
-Held by review: a lane that adds or keeps a rule asserting business is refused, and the rule is replaced by its test.
+**Across the boundary.** A client can show the right message for a 403 while the server still grants access to the
+wrong caller. Keep the client check. Use a back-end request with and without permission to verify the server's decision.
+Finding a guard annotation in source cannot prove that the guard runs. A project check in `ext/` follows the same
+boundary, even when its inputs live in a shared package.
+
+Held by review. When splitting a mixed rule, retain its pattern checks and any front-end checks. Verify the replacement
+back-end spec covers the former failure before removing the business assertion. Respect the suite triggers in R12.
 
 ## Read with
 
