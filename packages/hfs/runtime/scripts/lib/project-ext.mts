@@ -2,17 +2,17 @@
 // harness's gates. One subfolder per tool, and one manifest that declares everything the folder holds:
 //   ext/manifest.json   { schema: 'starci/project-ext', api: <the extension API it targets>, rules?: [<rule>, ...], checks?: [<check>, ...],
 //                         packages?: {<folder>: <slots>}, secretTargets?: [<target>, ...] }
-//   ext/hfs/            machine rules of the hfs family: an ES module whose default export is `(context) => findings`
+//   ext/hfs/rules/      machine rules of the hfs family: an ES module whose default export is `(context) => findings`
 //   ext/lint/           ESLint rules the canon factories (eslint-canon-be, eslint-canon-fe, the packages config) load: a module whose default
 //                       export is an ESLint rule (`{ meta, create }`)
-//   ext/checks/         project checks (R402): a `.mts` program the `checks` step of `starci app check` runs from the app root; exit 0 is green
+//   ext/hfs/project/    project checks (R402): a `.mts` program the `checks` step of `starci app check` runs from the app root; exit 0 is green
 // Every rule carries an id (`APP-SHAPE-1`), a finding code (`APP_SHAPE_INCOMPLETE`), a severity (error or warning), its doc (a file below ext/ or
 // an https link), `appliesTo` (app-relative globs: the paths it judges; a rule reaches a package by naming its paths) and exactly one engine:
 //   hfs    '<file>'                                  a file of ext/hfs/; `starci app check` runs it over the tracked files `appliesTo` matches
 //   lint   { tool: 'eslint', file: '<file>' }        a file of ext/lint/; loaded for the files `appliesTo` matches in the config that owns them
 // Every secret target is { id, why, root, environments: {<env>/<stack>: <file>}, recipients, under?, depth? }: a sealed file outside the stack's members that
 // `starci app secret set|unset|list --env <env> --ext <id>` writes (PROJECT-STACKS-5, R429); the harness resolves it here and knows nothing of its content.
-// Every check is { id, run, why, reads?, refs? }: a kebab-case id, `run` a file `ext/checks/<name>.mts`, what it guards, and optionally what it reads (tracked files or folders) and the git revisions `<ref>:<path>` it compares the tree with, which scope and cache its verdict (cache/project-checks.mts runs it).
+// Every check is { id, run, why, reads?, refs? }: a kebab-case id, `run` the file `ext/hfs/project/<id>.mts` or `ext/checks/<name>.mts`, what it guards, and optionally what it reads (tracked files or folders) and the git revisions `<ref>:<path>` it compares the tree with, which scope and cache its verdict (cache/project-checks.mts runs it).
 // An extension only adds: a rule or manifest with any other key (an `off`, `overrides` or `disable`), a code the harness already reports, an id or a
 // code declared twice, a declared file that is not there and a manifest of another API version refuse the whole extension (HFS_EXT_INVALID,
 // HFS_EXT_API_MISMATCH), which then lends nothing while the check is red. Findings go through the same policy as the harness's own: an hfs rule and
@@ -58,7 +58,7 @@ export interface ExtRule {
   readonly hfs?: (context: ExtContext) => readonly ExtFinding[];
   readonly lint?: { readonly name: string; readonly rule: EslintRuleModule };
 }
-/** One project check the manifest declares: its id, the file of ext/checks/ it runs and what it guards. */
+/** One project check the manifest declares: its id, the program it runs and what it guards. */
 export interface ExtCheck { readonly id: string; readonly run: string; readonly why: string; readonly reads?: readonly string[]; readonly refs?: readonly string[] }
 /**
  * A sealed file a project keeps outside the stack's members (a package's seed standard holds its credentials in one per environment): `root` is the
@@ -77,9 +77,13 @@ const TARGET_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*\.enc\.ya?ml$/u;
 const TARGET_ENV = UNIT_ID;
 const TARGET_SEGMENT = /^[A-Za-z0-9_-]+$/u;
 const RULE_KEYS = new Set(['id', 'code', 'severity', 'doc', 'appliesTo', 'hfs', 'lint']);
-/** A project check's id (kebab-case) and its file: a `.mts` file of ext/checks/ (R402). */
+/** A project check's id (kebab-case) and its file: a project program (R402). */
 const CHECK_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
-const CHECK_RUN = /^ext\/checks\/[a-z0-9][a-z0-9._-]*\.mts$/u;
+/** The program namespace is disjoint from HFS rule modules, including during the API 1 migration. */
+export const PROJECT_CHECKS_DIR = 'ext/hfs/project/';
+/** The program roots used by the declaration and the repository hygiene check. */
+export const isProjectProgram = (file: string): boolean => file.startsWith(PROJECT_CHECKS_DIR) || file.startsWith('ext/checks/');
+const checkRun = (id: string, file: string): boolean => file === `${PROJECT_CHECKS_DIR}${id}.mts` || /^ext\/checks\/[a-z0-9][a-z0-9._-]*\.mts$/u.test(file);
 const ID = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$/u;
 const CODE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/u;
 const MODULE_FILE = /^[a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-]*)*\.mts$/u;
@@ -190,6 +194,7 @@ function judgeRule(appRoot: string, entry: unknown, at: number): { rule?: ExtRul
   const moduleOf = (folder: string, file: unknown, what: string): unknown => {
     if (typeof file !== 'string' || !MODULE_FILE.test(file)) { problems.push(`${label}: ${what} must name a .mts file of ${PROJECT_EXT_DIR}/${folder}/ in kebab-case (${String(file)})`); return undefined; }
     const relative = `${PROJECT_EXT_DIR}/${folder}/${file}`;
+    if (isProjectProgram(relative)) { problems.push(`${label}: ${relative} is a project program, declare it in checks`); return undefined; }
     if (!fs.existsSync(path.join(appRoot, relative))) { problems.push(`${label}: ${relative} is declared and is not there`); return undefined; }
     try { return loadDefault(appRoot, relative); } catch (error) { problems.push(`${label}: ${relative} cannot be loaded (${firstLine(error)})`); return undefined; }
   };
@@ -221,18 +226,17 @@ const REVISION = /^[A-Za-z0-9._\/-]+:[^*?\\\u0000]+$/u;
 /** True when `value` is absent or a non-empty list of unique strings that all match `pattern`. */
 const optionalList = (value: unknown, pattern: RegExp): boolean => value === undefined || (Array.isArray(value) && value.length > 0 && new Set(value).size === value.length && value.every((item) => typeof item === 'string' && pattern.test(item)));
 
-/** The problems of the manifest's `checks` list, and the checks when it is sound: each { id, run, why }, ids and files unique, every file there. */
-function judgeChecks(appRoot: string, declared: unknown): { checks: ExtCheck[]; problems: string[] } {
+/** The problems of the manifest's `checks` list, and the checks when it is sound: each { id, run, why }, ids and files unique. */
+export function judgeChecks(declared: unknown): { checks: ExtCheck[]; problems: string[] } {
   if (declared === undefined) return { checks: [], problems: [] };
-  const shape = 'checks is a list of { id, run, why }: a unique kebab-case id, run a unique ext/checks/<name>.mts file and what the check guards, and, optionally, reads (tracked files or folders, app-relative, no leading slash or ..) and refs (git revisions <ref>:<path>) as lists of strings, nothing else';
+  const shape = 'checks is a list of { id, run, why }: a unique kebab-case id, run a unique ext/hfs/project/<id>.mts or ext/checks/<name>.mts file and what the check guards, and, optionally, reads (tracked files or folders, app-relative, no leading slash or ..) and refs (git revisions <ref>:<path>) as lists of strings, nothing else';
   if (!Array.isArray(declared) || declared.length === 0) return { checks: [], problems: [shape] };
   const problems: string[] = [];
   const checks: ExtCheck[] = [];
   for (const [at, entry] of declared.entries()) {
-    if (!plain(entry) || Object.keys(entry).some((key) => !['id', 'run', 'why', 'reads', 'refs'].includes(key)) || !optionalList(entry['reads'], READ_PATH) || !optionalList(entry['refs'], REVISION) || (entry['refs'] !== undefined && entry['reads'] === undefined) || typeof entry['id'] !== 'string' || !CHECK_ID.test(entry['id']) || typeof entry['run'] !== 'string' || !CHECK_RUN.test(entry['run']) || text(entry['why']) === null) { problems.push(`check ${String(at)}: ${shape}`); continue; }
+    if (!plain(entry) || Object.keys(entry).some((key) => !['id', 'run', 'why', 'reads', 'refs'].includes(key)) || !optionalList(entry['reads'], READ_PATH) || !optionalList(entry['refs'], REVISION) || (entry['refs'] !== undefined && entry['reads'] === undefined) || typeof entry['id'] !== 'string' || !CHECK_ID.test(entry['id']) || typeof entry['run'] !== 'string' || !checkRun(entry['id'], entry['run']) || text(entry['why']) === null) { problems.push(`check ${String(at)}: ${shape}`); continue; }
     if (checks.some((other) => other.id === entry['id'])) problems.push(`check ${entry['id']}: the id is declared twice`);
     if (checks.some((other) => other.run === entry['run'])) problems.push(`check ${entry['id']}: ${entry['run']} is the file of another check too`);
-    if (!fs.existsSync(path.join(appRoot, entry['run']))) problems.push(`check ${entry['id']}: ${entry['run']} is declared and is not there`);
     checks.push({ id: entry['id'], run: entry['run'], why: text(entry['why']) as string, ...(entry['reads'] === undefined ? {} : { reads: entry['reads'] as string[] }), ...(entry['refs'] === undefined ? {} : { refs: entry['refs'] as string[] }) });
   }
   return problems.length > 0 ? { checks: [], problems } : { checks, problems };
@@ -309,7 +313,10 @@ export function loadProjectExt(appRoot: string, reserved: ReadonlySet<string> = 
   if (manifest['packages'] !== undefined && !plain(manifest['packages'])) return fail('packages maps a root package folder (packages/<name>) to its slots');
   if (entries.length === 0 && manifest['checks'] === undefined && manifest['packages'] === undefined && manifest['secretTargets'] === undefined) return fail('declares no rule, no check, no package and no secret target');
   const judged = entries.map((entry, at) => judgeRule(appRoot, entry, at));
-  const judgedChecks = judgeChecks(appRoot, manifest['checks']);
+  const judgedChecks = judgeChecks(manifest['checks']);
+  for (const { id, run } of judgedChecks.checks) {
+    if (!fs.statSync(path.join(appRoot, run), { throwIfNoEntry: false })?.isFile()) judgedChecks.problems.push(`check ${id}: ${run} is declared and is not there`);
+  }
   const judgedTargets = judgeSecretTargets(manifest['secretTargets']);
   const problems = [...judged.flatMap((one) => one.problems), ...judgedChecks.problems, ...judgedTargets.problems];
   const sound = judged.flatMap((one) => (one.rule === undefined ? [] : [one.rule]));
@@ -322,7 +329,7 @@ export function loadProjectExt(appRoot: string, reserved: ReadonlySet<string> = 
   for (const engine of ['hfs', 'lint'] as const) {
     const folder = PROJECT_EXT_FOLDERS[engine];
     const named = new Set(entries.flatMap((entry) => { const value = plain(entry) ? (engine === 'hfs' ? entry['hfs'] : plain(entry['lint']) ? entry['lint']['file'] : undefined) : undefined; return typeof value === 'string' ? [value] : []; }));
-    for (const file of filesBelow(path.join(appRoot, PROJECT_EXT_DIR, folder))) if (MODULE_FILE.test(file) && !named.has(file)) problems.push(`${PROJECT_EXT_DIR}/${folder}/${file} is declared by no rule of the manifest`);
+    for (const file of filesBelow(path.join(appRoot, PROJECT_EXT_DIR, folder))) if (!isProjectProgram(`${PROJECT_EXT_DIR}/${folder}/${file}`) && file.endsWith('.mts') && !named.has(file)) problems.push(`${PROJECT_EXT_DIR}/${folder}/${file} is declared by no rule of the manifest`);
   }
   if (problems.length > 0) { for (const message of problems) fail(message); return result; }
   result.rules = sound;

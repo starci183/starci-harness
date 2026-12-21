@@ -56,6 +56,19 @@ export const verify = (token: string) => jwtVerify(token, createLocalJWKSet({ ke
   assert.equal(violations.filter(item => /jwtVerify is called in the app/.test(item.message)).length, 2);
 });
 
+test('blocking JWT policy lint delegates only R260 for the covered file, preserving R329 calls and body reads', (t) => {
+  const file = 'src/modules/domain/identity/auth.guard.ts';
+  const root = fixture(t, GLUE, {
+    [file]: "import { jwtVerify } from 'jose'; export const verify = (token: string, request: { body: { role: string } }) => jwtVerify(token, {}, { issuer: request.body.role, audience: 'x', algorithms: ['HS256'] });",
+  });
+  const fallback = runArch(root, { surface: 'check' });
+  assert.equal(findings(fallback, 'BE_JWT_ALG_PINNED').length, 1);
+  const delegated = runArch(root, { surface: 'check', nativeLint: new Set([file]) });
+  assert.deepEqual(findings(delegated, 'BE_JWT_ALG_PINNED'), []);
+  assert.ok(findings(delegated, code).some(item => /jwtVerify is called in the app/.test(item.message)));
+  assert.ok(findings(delegated, code).some(item => /read from the request body/.test(item.message)));
+});
+
 test(`${code}: authorization claims read from a request body are refused`, t => {
   const report = runArch(fixture(t, GLUE, {
     'src/modules/domain/identity/auth.guard.ts': 'export const roleOf = (request: { body: { role: string } }) => request.body.role;',

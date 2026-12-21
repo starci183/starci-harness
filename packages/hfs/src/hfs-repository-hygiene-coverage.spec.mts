@@ -69,10 +69,21 @@ test(`a check under any name that says so is refused outside ext/checks, and an 
     ['HFS_REPO_LOCAL_CHECK', 'package.json'],
   ]);
   const messages = repoLocalCheckFindings(context).map((finding) => String(finding.message));
-  assert.match(messages[0] ?? '', /a project check is a file of ext\/checks\/ that ext\/manifest\.json checks declares/u);
-  assert.match(messages[6] ?? '', /ext\/checks\/orphan\.mts sits in ext\/checks\/ but ext\/manifest\.json checks does not declare it/u);
+  assert.match(messages[0] ?? '', /a project check is a file of ext\/hfs\/project\/ that ext\/manifest\.json checks declares/u);
+  assert.match(messages[6] ?? '', /ext\/checks\/orphan\.mts is a project program but ext\/manifest\.json checks does not declare it/u);
   assert.match(messages[7] ?? '', /script ids:check runs a repository-local check/u);
   assert.match(messages[8] ?? '', /script orphan runs a repository-local check/u);
+});
+
+test('R103 distinguishes program paths from HFS rules and flags a stray program and its shortcut', (t) => {
+  const context = repository(t, {
+    'ext/manifest.json': JSON.stringify({ schema: 'starci/project-ext', api: 1, checks: [{ id: 'shape', run: 'ext/hfs/project/shape.mts', why: 'shape' }] }),
+    'ext/hfs/project/shape.mts': '',
+    'ext/hfs/rules/shape.mts': '',
+    'ext/hfs/project/loose.mts': '',
+    'package.json': JSON.stringify({ scripts: { shape: 'node ext/hfs/project/shape.mts', loose: 'node ./ext/hfs/project/loose.mts' } }),
+  });
+  assert.deepEqual(repoLocalCheckFindings(context).map((finding) => finding.path), ['ext/hfs/project/loose.mts', 'package.json']);
 });
 
 test(`a declared project check, the script that runs it and names that only start with check are lawful`, (t) => {

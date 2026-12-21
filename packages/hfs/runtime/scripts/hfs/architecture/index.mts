@@ -94,6 +94,7 @@ export interface ArchitectureCheckOptions {
   fast?: boolean | undefined;
   hfs?: ArchitectureConfig['hfs'] | undefined;
   surface?: Surface | undefined;
+  nativeLint?: ReadonlySet<string> | undefined;
 }
 
 /** The coverage of the contract checks. */
@@ -365,13 +366,13 @@ function runFrontendChecks(config: ArchitectureConfig, context: TypeContext, vio
   return { frontendChecked, frontendDataLifecycle: dataLifecycle.coverage };
 }
 
-function runHfsMachine(config: ArchitectureConfig, context: TypeContext, paths: string[], injectedTypeScript: TypeScriptApi | null | undefined, base: string | undefined, fast: boolean, violations: ReportedViolation[]): HfsChecks {
+function runHfsMachine(config: ArchitectureConfig, context: TypeContext, paths: string[], injectedTypeScript: TypeScriptApi | null | undefined, base: string | undefined, fast: boolean, violations: ReportedViolation[], nativeLint: ReadonlySet<string> | undefined): HfsChecks {
   // HFS machine: the slot-driven graph checks read the whole program, also when the caller asked for one path.
   const hfsContext = paths.length ? buildTypeScriptContext(config, injectedTypeScript) : context;
   const hfsChecks: HfsChecks = { tiers: null, reachability: null, deadExports: null, requiredFiles: null, clones: null, symbols: null, docLanguage: null };
   if (!hfsContext.program) return hfsChecks;
   const graph = buildHfsGraph(config, hfsContext);
-  const input: CheckInput & { base: string | undefined } = { config, context: hfsContext, graph, base };
+  const input: CheckInput & { base: string | undefined } = { config, context: hfsContext, graph, base, nativeLint };
   const runs: Record<string, () => MachineResult> = { tiers: () => checkTiers(graph, hfsContext.ts), reachability: () => checkReachability(input), deadExports: () => checkDeadExports(input),
     requiredFiles: () => checkRequiredFiles(input), clones: () => checkClones(input), symbols: () => checkSymbols(input), docLanguage: () => checkDocLanguage(input) };
   if (graph.profile === 'be') for (const [name, [check]] of Object.entries(BACKEND_MACHINE)) runs[name] = () => check(input);
@@ -457,7 +458,7 @@ export function checkArchitecture(options: ArchitectureCheckOptions = {}): Archi
   return withTypeScriptProgramRun(() => withTreeCache(() => checkArchitectureOnce(options)));
 }
 
-function checkArchitectureOnce({ repositoryRoot, injectedTypeScript, paths = [], base, fast = false, hfs: openedHfs, surface = 'all' }: ArchitectureCheckOptions): ArchitectureCheckResult {
+function checkArchitectureOnce({ repositoryRoot, injectedTypeScript, paths = [], base, fast = false, hfs: openedHfs, surface = 'all', nativeLint }: ArchitectureCheckOptions): ArchitectureCheckResult {
   if (!['all', 'lint', 'check'].includes(surface)) throw new Error(`unknown surface ${surface}`);
   let config: ArchitectureConfig;
   try {
@@ -501,7 +502,7 @@ function checkArchitectureOnce({ repositoryRoot, injectedTypeScript, paths = [],
     frontendDataLifecycle = frontend.frontendDataLifecycle;
   }
   rulePulse();
-  const hfsChecks = runHfsMachine(config, context, paths, injectedTypeScript, base, fast, violations);
+  const hfsChecks = runHfsMachine(config, context, paths, injectedTypeScript, base, fast, violations, surface === 'check' ? nativeLint : undefined);
   const { errors, scopedViolations } = scopeFindings({ config, context, violations, paths, surface });
   const sourceFiles = new Set(context.files.map(file => canonical(file.fileName)));
   const missingOwnerEntries = config.owners?.filter(owner => !sourceFiles.has(canonical(path.resolve(config.root, ...owner.entry.split('/'))))) ?? [];

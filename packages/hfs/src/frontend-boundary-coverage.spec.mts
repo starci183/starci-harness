@@ -63,6 +63,15 @@ test(`FE_ROUTE_HANDLER_FORBIDDEN rejects application API and ready handlers in`,
   ]);
 });
 
+test('R243 delegates only the directive on the covered file and retains routes and uncovered directives', () => {
+  const route = 'apps/web/src/app/orders/route.ts';
+  const input = actionInput([source(route, "'use server'"), source('outside.ts', "'use server'")]);
+  const result = checkServerActions({ ...input, nativeLint: new Set([route]) });
+  assert.deepEqual(result.violations.map(({ ruleId, path }) => [ruleId, path]), [
+    ['FE_ROUTE_HANDLER_FORBIDDEN', route], ['FE_SERVER_ACTION_FORBIDDEN', 'outside.ts'],
+  ]);
+});
+
 test(`FE_ROUTE_HANDLER_FORBIDDEN accepts liveness in`, () => {
   const input = actionInput([
     source('apps/web/src/app/health/live/route.ts', 'export const GET = () => new Response();'),

@@ -42,6 +42,7 @@ export interface AppRunInput {
   readonly heavy?: boolean | undefined;
   /** A seam for specs: the architecture machine of the structure pass. */
   readonly machine?: MachineFn | undefined;
+  readonly nativeLint?: ReadonlyMap<string, ReadonlySet<string>> | undefined;
 }
 
 export interface AppRunResult extends RepositoryResult {
@@ -85,7 +86,7 @@ export async function runStructureStep(input: AppRunInput, parts: AppPassParts):
     if (generated.state === 'failed') unbuilt = true;
     else if (built.length > 0) unbuilt = (await buildPackages({ session: input.session, repoRoot: input.repoRoot, built, toolCacheDir: toolCacheDir(input.repoRoot, env), env, run: input.parity })).failed.length > 0;
   }
-  parts.pass = await runStructurePass(input.session, { repoRoot: input.repoRoot, harness: input.harness, presets: input.presets, tracked: input.tracked, hfs: selected.has('hfs'), secrets: selected.has('secrets'), execute: input.execute, machine: input.machine, unbuilt, heavy: input.heavy !== false });
+  parts.pass = await runStructurePass(input.session, { repoRoot: input.repoRoot, harness: input.harness, presets: input.presets, tracked: input.tracked, hfs: selected.has('hfs'), secrets: selected.has('secrets'), execute: input.execute, machine: input.machine, nativeLint: input.nativeLint, unbuilt, heavy: input.heavy !== false });
 }
 
 /** The format step. */

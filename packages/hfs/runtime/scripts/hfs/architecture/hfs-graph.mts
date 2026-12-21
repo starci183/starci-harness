@@ -54,6 +54,8 @@ export interface GraphEdge {
 
 /** What a graph-based check receives. */
 export interface CheckInput {
+  /** Side-relative files covered by the side's native blocking canon rule. */
+  nativeLint?: ReadonlySet<string> | undefined;
   config: ArchitectureConfig;
   graph: HfsGraph;
   context: CheckContext;
