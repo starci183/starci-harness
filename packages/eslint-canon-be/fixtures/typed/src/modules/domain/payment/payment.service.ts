@@ -5,5 +5,7 @@ export class PaymentService {
     /** Fixture: verifies the connection's provider secret and records the notification in the same intake. */
     async acceptVerifiedNotification(_notification: object): Promise<void> {}
 
+    async verifiedReply(_delivery: object): Promise<{ readonly status: number }> { return { status: 200 } }
+
     async refund(_id: string): Promise<void> {}
 }

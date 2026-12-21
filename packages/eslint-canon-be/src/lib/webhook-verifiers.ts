@@ -120,7 +120,8 @@ const completedVerification = (context: Context, hfs: HfsView, expression: Node 
 /** POST's first statement remains the proof itself, before the intake or acknowledgement. */
 export const firstWebhookVerification = (context: Context, hfs: HfsView, method: TSESTree.MethodDefinition): TSESTree.CallExpression | null => {
     const first = method.value.body?.body[0]
-    return completedVerification(context, hfs, first?.type === "ExpressionStatement" ? first.expression : null)
+    if (first?.type === "ExpressionStatement") return completedVerification(context, hfs, first.expression)
+    return verifiedReply(context, hfs, method)?.call ?? null
 }
 
 /** A challenge verifier must produce an echo value, rather than a void proof. */
@@ -155,4 +156,14 @@ export const isWebhookChallengeReturn = (context: Context, node: Node, challenge
     if (challenge.statements.length !== 2 || node.argument?.type !== "Identifier") return false
     const { checker, toTs } = typed(context)
     return checker.getSymbolAtLocation(toTs(node.argument)) === checker.getSymbolAtLocation(toTs(challenge.result))
+}
+
+/** A combined POST verifier returns its own typed result verbatim, with no intermediate code. */
+export const verifiedReply = (context: Context, hfs: HfsView, method: TSESTree.MethodDefinition): WebhookChallenge | null => {
+    const reply = firstWebhookChallenge(context, hfs, method)
+    if (!reply?.echo || !isModuleDeclaredVerifier(context, reply.call) || !isWebhookChallengeReturn(context, reply.echo, reply)) return null
+    const { checker, toTs } = typed(context)
+    const result = checker.getTypeAtLocation(toTs(reply.call))
+    const value = checker.getAwaitedType(result) ?? result
+    return value.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown) ? null : reply
 }
