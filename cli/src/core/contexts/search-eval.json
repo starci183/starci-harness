@@ -2,6 +2,7 @@
   "schema": "starci/contexts-search-eval",
   "threshold": { "lexical": 0.92, "hybrid": 0.95 },
   "questions": [
+    { "q": "how to prepare a clean checkout before the manual release check with codegen and build:modules", "expect": ["skills/release/SKILL.md#app"], "miss": { "on": "2026-12-21", "what": "manual release cache warm-up ran lint before generating the imported types in a fresh checkout", "cause": ["ranked-low"], "fix": ["skills/release/SKILL.md#app"] } },
     { "q": "when may a connected root Page block and its Base take children instead of a shape node record", "expect": ["FE-FUNCTION-2", "R324", "contexts/ui/components/page-header.md#choose"], "miss": { "on": "2026-11-02", "what": "the generic block children ban contradicted the documented one-level page composition while Base shape records skipped rendered-tree validation", "cause": ["no-enforcer"], "fix": ["FE-FUNCTION-2", "FE-ARCHITECTURE-3", "R324"] } },
     { "q": "which component for a destructive confirm", "expect": ["CTA-4", "contexts/ui/components/dialog-drawer.md#choose"] },
     { "q": "how is a BE error thrown", "expect": ["BE-ERROR-3", "BE-ERROR-1"] },
