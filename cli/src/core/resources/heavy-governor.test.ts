@@ -501,6 +501,8 @@ void test("an in-process coordinator records its own RSS once and its nested lan
     const [outer, inner] = memorySamples(2)
     assert.ok(inner)
     assert.ok(outer?.runId)
+    assert.equal(inner.failed, true)
+    assert.equal(outer.failed, true)
     assert.equal(inner.parentRunId, outer.runId)
     assert.notEqual(inner.runId, outer.runId)
     assert.equal(inner.scope, "nested")
@@ -617,4 +619,11 @@ void test("the page fraction uses the measured allocation and the machine cap", 
     assert.equal(budget(100 * GB).cap, 81920)
     assert.equal(budget(0).cap, 65536)
     assert.equal(budget(62 * GB).free, 65024)
+})
+
+void test("a gate refusal is a failed run even when the coordinator returns normally", async () => {
+    await withCoordinator("gate", "verdict", state, () => Promise.resolve({ ok: false }), small)
+    const sample = memorySamples(1)[0]
+    assert.equal(sample?.failed, true)
+    assert.equal(sample.exitCode, null)
 })
