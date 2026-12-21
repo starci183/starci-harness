@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.59 - 2026-12-22
+
+- Group HFS, project and ESLint modules in `ext/rules/` while reading API 1 manifests in both layouts.
+- Recognize manual CLI suites in automatic gates and give manual commits a valid process-specific slot holder.
+
 ## 6.18.58
 
 - Restore the managed test:contract script for explicit runs of the fourth Jest project after test typechecking.

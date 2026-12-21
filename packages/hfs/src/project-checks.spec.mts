@@ -59,30 +59,30 @@ test('the checks step runs every declared check from the app root: exit 0 is one
     'hfs.json': JSON.stringify(DECLARATION),
     'ext/manifest.json': manifestOf([
       { id: 'tool-names', run: 'ext/checks/tool-names.mts', why: 'no retired tool id is written anywhere' },
-      { id: 'seed-ids', run: 'ext/hfs/project/seed-ids.mts', why: 'every seed id is unique' },
+      { id: 'seed-ids', run: 'ext/rules/project/seed-ids.mts', why: 'every seed id is unique' },
       { id: 'gone', run: 'ext/checks/gone.mts', why: 'a file that was deleted' },
     ]),
     'ext/checks/tool-names.mts': "import fs from 'node:fs';\nprocess.stdout.write(fs.existsSync('hfs.json') ? 'tool-names: clean\\n' : 'not at the app root\\n');\nprocess.exit(fs.existsSync('hfs.json') ? 0 : 1);\n",
-    'ext/hfs/project/seed-ids.mts': "for (let i = 0; i < 30; i += 1) console.log(`line ${i}`);\nconsole.error('seeds/a.yaml:3 duplicate id lead-1');\nprocess.exit(3);\n",
+    'ext/rules/project/seed-ids.mts': "for (let i = 0; i < 30; i += 1) console.log(`line ${i}`);\nconsole.error('seeds/a.yaml:3 duplicate id lead-1');\nprocess.exit(3);\n",
   });
   const { run, asked } = recordingRun();
   const result = await runProjectChecks({ repoRoot: root, run, env: process.env });
   assert.deepEqual(asked.map((call) => [call.kind, call.label, call.argv.slice(1), path.resolve(call.cwd)]), [
     ['build', 'app check project check tool-names', ['ext/checks/tool-names.mts'], path.resolve(root)],
-    ['build', 'app check project check seed-ids', ['ext/hfs/project/seed-ids.mts'], path.resolve(root)],
+    ['build', 'app check project check seed-ids', ['ext/rules/project/seed-ids.mts'], path.resolve(root)],
   ], 'each declared file through the governed port, with this Node, from the app root; a missing file is never run');
   assert.equal(asked[0]?.argv[0], process.execPath);
   assert.deepEqual(result.lines, [
     '  project check tool-names (ext/checks/tool-names.mts): green (exit 0): tool-names: clean',
-    '  project check seed-ids (ext/hfs/project/seed-ids.mts): red (exit 3)',
+    '  project check seed-ids (ext/rules/project/seed-ids.mts): red (exit 3)',
     '  project check gone (ext/checks/gone.mts): red, the file is missing',
   ]);
   assert.deepEqual(result.findings.map((finding) => [finding.code, finding.level, finding.path]), [
-    [PROJECT_CHECK_FAILED, 'error', 'ext/hfs/project/seed-ids.mts'],
+    [PROJECT_CHECK_FAILED, 'error', 'ext/rules/project/seed-ids.mts'],
     [PROJECT_CHECK_FAILED, 'error', 'ext/checks/gone.mts'],
   ]);
   const red = String(result.findings[0]?.message);
-  assert.match(red, /^project check seed-ids \(ext\/hfs\/project\/seed-ids\.mts\) failed \(exit 3\); it guards: every seed id is unique\n/u);
+  assert.match(red, /^project check seed-ids \(ext\/rules\/project\/seed-ids\.mts\) failed \(exit 3\); it guards: every seed id is unique\n/u);
   assert.match(red, /seeds\/a\.yaml:3 duplicate id lead-1$/u, 'the last line it printed');
   assert.equal(red.split('\n').length, 1 + 20, 'the last 20 lines, no more');
   assert.match(String(result.findings[1]?.message), /runs ext\/checks\/gone\.mts, which the app does not hold: restore the file or remove the check from ext\/manifest\.json checks/u);
@@ -115,8 +115,8 @@ test('the manifest checks is a non-empty list of {id, run, why}: a unique kebab-
 });
 
 test('R402 refuses duplicate ids across program roots and never launches a rule or an invalid check', async (t) => {
-  const program = { id: 'shape', run: 'ext/hfs/project/shape.mts', why: 'shape' };
-  for (const checks of [[program, { ...program, run: 'ext/checks/shape.mts' }], [{ ...program, run: 'ext/hfs/rules/shape.mts' }], [{ ...program, id: 'other' }]]) {
+  const program = { id: 'shape', run: 'ext/rules/project/shape.mts', why: 'shape' };
+  for (const checks of [[program, { ...program, run: 'ext/checks/shape.mts' }], [{ ...program, run: 'ext/rules/hfs/shape.mts' }], [{ ...program, id: 'other' }]]) {
     const repoRoot = appWith(t, { 'ext/manifest.json': manifestOf(checks), [program.run]: '', 'ext/checks/shape.mts': '' });
     assert.ok(loadProjectExt(repoRoot).problems.length > 0);
     const { run, asked } = recordingRun();
@@ -126,7 +126,7 @@ test('R402 refuses duplicate ids across program roots and never launches a rule 
 });
 
 test('R402 keys reuse on the program, tracked inputs and blocking package coverage, and clears stale records', async (t) => {
-  const program = 'ext/hfs/project/shape.mts';
+  const program = 'ext/rules/project/shape.mts';
   const check = { id: 'shape', run: program, why: 'shape', reads: ['data'] };
   const files = { 'ext/manifest.json': manifestOf([check]), [program]: 'original', 'data/one': 'x' };
   const attempt = async (tree: Record<string, string>, records: readonly CacheRecord[] = [], packagesLint: string[] = [], mode: 'full' | 'diff' = 'diff') => {
@@ -159,7 +159,7 @@ test('R402 keys reuse on the program, tracked inputs and blocking package covera
   assert.deepEqual(await attempt({}, first.records), { calls: 0, records: [] });
 });
 
-test('sync names a check kept outside ext/checks with the declaration to add and the scripts to repoint, and moves nothing', (t) => {
+test('sync names a check kept outside the project program folder with the declaration to add and the scripts to repoint, and moves nothing', (t) => {
   const root = appWith(t, {
     'hfs.json': JSON.stringify(DECLARATION),
     'package.json': JSON.stringify({ scripts: { 'tool-names:check': 'node scripts/tool-names-check.mts', build: 'tsc' } }),
@@ -170,8 +170,8 @@ test('sync names a check kept outside ext/checks with the declaration to add and
   });
   const notices = looseCheckNotices(root);
   assert.equal(notices.length, 2, notices.join('\n'));
-  assert.equal(notices[0], 'notice: scripts/tool-names-check.mts is a project check outside its home (R103, PROJECT-LINT-3); sync does not move it, since a check may resolve paths from its own folder and its why is the project\'s: move it to ext/hfs/project/tool-names.mts (an .mts file), fix the paths it resolves from its folder, add {"id": "tool-names", "run": "ext/hfs/project/tool-names.mts", "why": "<what it guards>"} to ext/manifest.json checks, and point the package.json script(s) tool-names:check at ext/hfs/project/tool-names.mts; starci app check then runs it as its own checks step (R402)');
-  assert.match(notices[1] ?? '', /^notice: tools\/flow_check\.cjs is a project check outside its home .* add \{"id": "flow", "run": "ext\/hfs\/project\/flow\.mts"/u);
+  assert.equal(notices[0], 'notice: scripts/tool-names-check.mts is a project check outside its home (R103, PROJECT-LINT-3); sync does not move it, since a check may resolve paths from its own folder and its why is the project\'s: move it to ext/rules/project/tool-names.mts (an .mts file), fix the paths it resolves from its folder, add {"id": "tool-names", "run": "ext/rules/project/tool-names.mts", "why": "<what it guards>"} to ext/manifest.json checks, and point the package.json script(s) tool-names:check at ext/rules/project/tool-names.mts; starci app check then runs it as its own checks step (R402)');
+  assert.match(notices[1] ?? '', /^notice: tools\/flow_check\.cjs is a project check outside its home .* add \{"id": "flow", "run": "ext\/rules\/project\/flow\.mts"/u);
   assert.ok(fs.existsSync(path.join(root, 'scripts', 'tool-names-check.mts')), 'nothing moved');
   const declared = appWith(t, {
     'hfs.json': JSON.stringify(DECLARATION),

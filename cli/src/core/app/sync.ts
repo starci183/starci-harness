@@ -5,7 +5,7 @@ import { FORWARDED, runHfs } from "./hfs.js"
 /** `starci app sync`: compare every managed app file (and the Sonar block) with its canonical template, writing them under --execute; @starci/hfs runs it in-process in the app. */
 export const appSyncVerb = defineVerb({
     path: ["app", "sync"],
-    summary: "compare every managed app file and the Sonar block with their canonical template (exit 1 on drift); --execute writes them; suggest the ext/hfs/project/ path and manifest entry for a loose check without moving it",
+    summary: "compare every managed app file and the Sonar block with their canonical template (exit 1 on drift); --execute writes them; suggest the ext/rules/project/ path and manifest entry for a loose check without moving it",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/app-sync",

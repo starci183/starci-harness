@@ -1488,6 +1488,7 @@ slots:
     allows:
       - manifest.json
       - README.md
+      - rules/**
       - hfs/**
       - lint/**
       - checks/**

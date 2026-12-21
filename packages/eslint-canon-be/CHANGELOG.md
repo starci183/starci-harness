@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.28.25 - 2026-12-22
+
+- Distinguish numeric enum tags from secret values when a member name ends in Token.
+
 ## 3.28.24 - 2026-12-22
 
 Resolve global fetch and JSON calls, distinguish deferred transaction closures, require a numeric query bound through options and spreads, and scope synchronize to TypeORM.

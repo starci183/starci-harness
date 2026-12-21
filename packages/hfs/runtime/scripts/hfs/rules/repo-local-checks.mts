@@ -1,6 +1,6 @@
 // repo-local-checks.mts - HFS_REPO_LOCAL_CHECK (R103): a repository carries no check, lint rule or lint plugin of its own outside its extension
 // folder (PROJECT-LINT-3). Every generic check lives in the .claude runtime or in a canon package (`@starci/eslint-canon-*`); a project's own law
-// is a rule of its `ext/` folder (ext/hfs/, ext/lint/) or a project check: a file `ext/hfs/project/<id>.mts` that ext/manifest.json `checks` declares,
+// is a rule of its `ext/` folder (ext/rules/hfs/, ext/rules/eslint/) or a project check: a file `ext/rules/project/<id>.mts` that ext/manifest.json `checks` declares,
 // which `starci app check` runs as its own step (project-checks.mts, R402). This rule refuses the rest by name:
 //   - a file or folder named `eslint-local-rules*`, `eslint-plugin*` or `eslint-local-plugin*`, or one below an `eslint-rules/` or `lint-rules/` folder;
 //   - a check file in a `scripts/` or `tools/` folder (or one folder below it): a runnable file (`.js`, `.mjs`, `.cjs`,
@@ -60,7 +60,7 @@ export function repoLocalCheckFindings({ repoRoot, files }: { repoRoot: string; 
   const declared = declaredCheckFiles(repoRoot);
   for (const file of files) {
     if (file.includes('node_modules/')) continue;
-    if (LOCAL_RULE_FILE.test(file)) findings.push(found(REPO_LOCAL_CHECK, file, `${file} is a local lint rule or plugin; a repository keeps no rule of its own: a project's own lint rule is a rule of its ext/lint/ folder, declared in ext/manifest.json (PROJECT-LINT-3), a generic one is proposed to the canon (@starci/eslint-canon-*) in the .claude runtime`));
+    if (LOCAL_RULE_FILE.test(file)) findings.push(found(REPO_LOCAL_CHECK, file, `${file} is a local lint rule or plugin; a repository keeps no rule of its own: a project's own lint rule is a rule of its ext/rules/eslint/ folder, declared in ext/manifest.json (PROJECT-LINT-3), a generic one is proposed to the canon (@starci/eslint-canon-*) in the .claude runtime`));
     else if (isProjectProgram(file) && !declared.has(file)) findings.push(found(REPO_LOCAL_CHECK, file, `${file} is a project program but ext/manifest.json checks does not declare it: add {"id": "<kebab-id>", "run": "${file}", "why": "<what it guards>"} to ext/manifest.json checks, or delete it`));
     else if (looseCheck(file, declared)) findings.push(found(REPO_LOCAL_CHECK, file, `${file} is a check kept outside its home: a project check is a file of ${PROJECT_CHECKS_DIR} that ext/manifest.json checks declares, which starci app check runs (PROJECT-LINT-3, R402); move it there and declare it, or delete it when the .claude runtime already checks the same`));
     else if (file === 'package.json' || file.endsWith('/package.json')) findings.push(...scriptFindings(repoRoot, file, declared));

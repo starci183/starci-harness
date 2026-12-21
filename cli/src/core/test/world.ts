@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { existsSync, globSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -194,6 +194,10 @@ const worldVerb = (kind: WorldKind) =>
 export const testIntegrationVerb = worldVerb("integration")
 export const testE2eVerb = worldVerb("e2e")
 
+/** Empty layers must be visible even when the preset has only registered unit. */
+export const hasContractSpecs = (root: string): boolean =>
+    globSync("be/src/tests/contract/**/*.contract-spec.ts", { cwd: root, withFileTypes: true }).some((file) => file.isFile())
+
 /** A contract can reach a live sandbox. Use Jest's own result, without the world preflight or cache report. */
 export const testContractVerb = defineVerb({
     path: ["test", "contract"],
@@ -206,12 +210,19 @@ export const testContractVerb = defineVerb({
     },
     run: async (context, flags) => {
         const root = await repositoryRoot(context.cwd)
+        if (!hasContractSpecs(root)) {
+            return {
+                data: { kind: "contract", cwd: root, argv: [] as readonly string[], verdict: "empty", exitCode: 1, timedOut: false, output: "" },
+                message: "No contract specs in be/src/tests/contract/. No suite ran.",
+                exitCode: 1,
+            }
+        }
         const argv = suiteArgv("contract", flags.spec)
         const run = await heavyCommand(argv, root, {})
         const output = evidenceTail(run.stdout, run.stderr)
         const failed = run.timedOut || run.exitCode !== 0
         return {
-            data: { kind: "contract", argv, cwd: root, exitCode: run.exitCode, timedOut: run.timedOut, output },
+            data: { kind: "contract", argv, cwd: root, verdict: failed ? "failed" : "passed", exitCode: run.exitCode, timedOut: run.timedOut, output },
             message: [argv.join(" ") + (run.timedOut ? " timed out" : " exited " + String(run.exitCode)), output].join("\n"),
             exitCode: failed ? 1 : 0,
         }

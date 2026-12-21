@@ -4,8 +4,23 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { CACHE_ENV, REPORT_ENV, WORKERS_ENV, linesOf, preflightOf, reportOf, suiteArgv, testContractVerb, testE2eVerb, testIntegrationVerb, specPattern, workersOf, worldRun } from "./world.js"
+import { CACHE_ENV, REPORT_ENV, WORKERS_ENV, hasContractSpecs, linesOf, preflightOf, reportOf, suiteArgv, testContractVerb, testE2eVerb, testIntegrationVerb, specPattern, workersOf, worldRun } from "./world.js"
 import type { WorldLine } from "./world.js"
+
+void test("an empty contract tree does not claim a passed suite", () => {
+    const root = mkdtempSync(join(tmpdir(), "starci-contract-"))
+    try {
+        const scope = join(root, "be", "src", "tests", "contract", "provider")
+        assert.equal(hasContractSpecs(root), false)
+        mkdirSync(scope, { recursive: true })
+        writeFileSync(join(scope, "helper.ts"), "")
+        assert.equal(hasContractSpecs(root), false)
+        writeFileSync(join(scope, "response.contract-spec.ts"), "")
+        assert.equal(hasContractSpecs(root), true)
+    } finally {
+        rmSync(root, { recursive: true, force: true })
+    }
+})
 
 void test("the contract command selects the live project alone and exposes no world cache flags", () => {
     assert.deepEqual(testContractVerb.path, ["test", "contract"])

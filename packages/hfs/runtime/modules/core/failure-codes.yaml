@@ -4146,10 +4146,10 @@ HFS_RELEASE_TAG_MISMATCH:
 HFS_REPO_LOCAL_CHECK:
   title: "A repository keeps no check or lint rule of its own"
   title_vi: "Kho tự giữ bộ kiểm tra riêng"
-  meaning_vi: "Kho có nguồn kiểm tra hoặc luật lint cục bộ ở `<f>` nằm ngoài thư mục ext/ của dự án (PROJECT-LINT-3): tệp chạy được trong `scripts/` hay `tools/` có chữ check, checks hoặc checker trong tên (`check-x`, `x-check`, `x_check`, `x.check`), tệp trong `ext/hfs/project/` hoặc `ext/checks/` mà ext/manifest.json `checks` không khai báo, tệp `eslint-local-rules*`, plugin eslint cục bộ, hoặc script npm chạy một tệp như vậy."
+  meaning_vi: "Kho có nguồn kiểm tra hoặc luật lint cục bộ ở `<f>` nằm ngoài thư mục ext/ của dự án (PROJECT-LINT-3): tệp chạy được trong `scripts/` hay `tools/` có chữ check, checks hoặc checker trong tên (`check-x`, `x-check`, `x_check`, `x.check`), tệp trong `ext/rules/project/` mà ext/manifest.json `checks` không khai báo, tệp `eslint-local-rules*`, plugin eslint cục bộ, hoặc script npm chạy một tệp như vậy."
   causes_vi:
-    - "Vi phạm luật R103: bộ kiểm tra chung sống trong runtime `.claude` (starci app check, các canon eslint); luật riêng của dự án chỉ nằm trong thư mục ext/ của nó: luật trong ext/hfs và ext/lint, project check trong ext/hfs/project hoặc ext/checks, tất cả khai báo trong ext/manifest.json (PROJECT-LINT-3)."
-  nextStep_vi: "Nếu là luật riêng của dự án: chuyển tệp vào `ext/hfs/project/<id>.mts` (sửa đường dẫn nó tự suy từ thư mục của nó), khai báo {\"id\", \"run\", \"why\"} trong ext/manifest.json `checks` và trỏ script npm vào tệp mới; nếu runtime `.claude` đã kiểm tra điều đó thì xóa tệp và script trỏ tới nó."
+    - "Vi phạm luật R103: bộ kiểm tra chung sống trong runtime `.claude` (starci app check, các canon eslint); luật riêng của dự án chỉ nằm trong thư mục ext/ của nó: luật trong ext/rules/hfs và ext/rules/eslint, project check trong ext/rules/project, tất cả khai báo trong ext/manifest.json (PROJECT-LINT-3)."
+  nextStep_vi: "Nếu là luật riêng của dự án: chuyển tệp vào `ext/rules/project/<id>.mts` (sửa đường dẫn nó tự suy từ thư mục của nó), khai báo {\"id\", \"run\", \"why\"} trong ext/manifest.json `checks` và trỏ script npm vào tệp mới; nếu runtime `.claude` đã kiểm tra điều đó thì xóa tệp và script trỏ tới nó."
   kind: check-finding
 
 HFS_PROJECT_CHECK_FAILED:
@@ -5469,11 +5469,11 @@ STACKS_IMAGE_ENV_DIVERGES:
 HFS_EXT_INVALID:
   title: "A project's ext/ folder is refused, or one of its rules cannot judge"
   title_vi: "Thư mục ext/ của dự án bị từ chối, hoặc một luật của nó không chấm được"
-  meaning_vi: "Dự án chỉ thêm luật riêng trong thư mục ext/ ở gốc app, khai trong ext/manifest.json (starci/project-ext): mỗi luật có id, mã finding, mức độ, doc, appliesTo và đúng một engine (hfs hoặc lint); mỗi project check là {id, run, why} với run là tệp ext/hfs/project/<id>.mts hoặc ext/checks/<tên>.mts. Extension chỉ thêm luật: không tắt, không ghi đè, không dùng lại mã của harness. Extension bị từ chối không góp luật nào và app check đỏ."
+  meaning_vi: "Dự án chỉ thêm luật riêng trong thư mục ext/ ở gốc app, khai trong ext/manifest.json (starci/project-ext): mỗi luật có id, mã finding, mức độ, doc, appliesTo và đúng một engine (hfs hoặc lint); mỗi project check là {id, run, why} với run là tệp ext/rules/project/<id>.mts. Extension chỉ thêm luật: không tắt, không ghi đè, không dùng lại mã của harness. Extension bị từ chối không góp luật nào và app check đỏ."
   causes_vi:
     - "Vi phạm R381: ext/manifest.json thiếu, không phải JSON hoặc không đúng starci/project-ext."
     - "Vi phạm R381: một luật thiếu id, code, severity, doc hoặc appliesTo, có khóa khác (off, overrides), hoặc dùng lại mã của harness hay của luật khác."
-    - "Vi phạm R381: một file luật hay tệp check đã khai không tồn tại, hoặc một file trong ext/hfs, ext/lint không được luật nào khai."
+    - "Vi phạm R381: một file luật hay tệp check đã khai không tồn tại, hoặc một file trong ext/rules/hfs, ext/rules/eslint không được luật nào khai."
     - "Vi phạm R381: một luật hfs ném lỗi hoặc trả finding không có path."
   nextStep_vi: "Sửa ext/manifest.json (hoặc thêm file còn thiếu) cho đủ trường và chỉ thêm luật, rồi chạy lại starci app check."
   kind: check-finding

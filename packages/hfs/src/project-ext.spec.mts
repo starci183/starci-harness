@@ -66,6 +66,41 @@ test('a sound extension lends its rules: the machine rule judges the tracked fil
   assert.deepEqual(projectExtCheckFindings({ repoRoot: root, files: tracked, repo: repoOf(), isRoot: false }), []);
 });
 
+test('API 1 resolves rule modules from ext and project programs from the app root, keeping the ESLint rule name', (t) => {
+  const run = 'ext/rules/project/verify.mts';
+  const root = app(t, {
+    rules: [
+      { ...SHAPE, hfs: 'rules/hfs/shape.mts' },
+      { ...PROP, lint: { tool: 'eslint', file: 'rules/eslint/no-children-prop.mts' } },
+      OTHER,
+    ],
+    checks: [{ id: 'verify', run, why: 'verify links' }],
+    files: {
+      'ext/hfs/shape.mts': null, 'ext/lint/no-children-prop.mts': null, 'ext/checks/generate.mts': null,
+      'ext/rules/hfs/shape.mts': "export default () => [{ path: 'ext/manifest.json', message: 'check' }];",
+      'ext/rules/eslint/no-children-prop.mts': 'export default { create: () => ({}) };',
+      [run]: "import fs from 'node:fs'; fs.writeFileSync(new URL('ran', import.meta.url), 'yes');",
+    },
+  });
+  assert.deepEqual(problems(root), []);
+  assert.equal(loadProjectExt(root).checks[0]?.run, run);
+  assert.deepEqual(extEslintConfigs(root, 'packages')[0]?.rules, { 'project-ext/no-children-prop': 'warn' });
+  assert.deepEqual(projectExtFindings({ repoRoot: root, files: tracked, reserved: reservedCodes(), read: read(root) }).map((item) => item.code), ['ACME_SHAPE_INCOMPLETE']);
+  for (const rule of [
+    { ...SHAPE, hfs: 'rules/project/verify.mts' },
+    { ...SHAPE, hfs: 'rules/eslint/no-children-prop.mts' },
+    { ...PROP, lint: { tool: 'eslint', file: 'rules/project/verify.mts' } },
+    { ...PROP, lint: { tool: 'eslint', file: 'rules/hfs/shape.mts' } },
+  ]) {
+    fs.writeFileSync(path.join(root, 'ext/manifest.json'), JSON.stringify({ schema: 'starci/project-ext', api: 1, rules: [rule] }));
+    const errors = problems(root).join(' ');
+    assert.match(errors, /must name a .mts file/u);
+    assert.match(errors, /ext\/rules\/hfs\/shape\.mts is declared by no rule/u);
+    assert.match(errors, /ext\/rules\/eslint\/no-children-prop\.mts is declared by no rule/u);
+  }
+  assert.equal(fs.existsSync(path.join(root, 'ext/rules/project/ran')), false);
+});
+
 test('API 1 keeps project programs out of HFS and ESLint imports, even when misdeclared as rules', (t) => {
   const run = 'ext/hfs/project/shape.mts';
   const root = app(t, {

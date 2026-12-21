@@ -1,8 +1,28 @@
+import { shellCommands } from '../../lib/dockerfile.mjs';
 import { readTextFile } from '../../lib/read-text.mjs';
 
 // Integration, e2e and contract (the world layers) run only when a person asks for them, on a local machine (`npm run test:e2e`); no release gate row runs them. No hook, default typecheck,
 // coverage run or CI workflow, whatever its trigger, may include those trees or run those projects. Linting the e2e files is not running them: ESLint reads them
 // as syntax in the one repository-wide lint run (the factory's e2e block), so no `lint:e2e` command exists to judge.
+/** Only an invoked CLI can run a suite. A help argument or a quoted example is inert. */
+export function runsManualSuite(text: string): boolean {
+  return shellCommands(text.replace(/^\s*(?:-\s*)?run:\s*/gmu, ''), true).some((words) => {
+    let at = 0;
+    while (/^(?:[A-Za-z_]\w*=|(?:env|cross-env|exec|then|do|if|!)$)/u.test(words[at] ?? '')) at += 1;
+    if (/^(?:npx|pnpm|yarn|bunx)$/u.test(words[at] ?? '') || (words[at] === 'npm' && words[at + 1] === 'exec')) {
+      at += 1;
+      if (words[at] === 'exec' || words[at] === 'dlx') at += 1;
+      while (words[at]?.startsWith('-')) at += /^(?:-p|--package)$/u.test(words[at] ?? '') ? 2 : 1;
+    }
+    const node = words[at] === 'node';
+    if (node) at += 1;
+    const bin = (words[at] ?? '').replaceAll('\\', '/');
+    if (!(node ? /(?:^|\/)starci-harness\/dist\/main\.js$/u : /(?:^|\/)starci(?:\.cmd|\.exe)?$/iu).test(bin)) return false;
+    return words[at + 1] === 'test' && /^(?:integration|e2e|contract)$/u.test(words[at + 2] ?? '')
+      && !words.slice(at + 3).some((arg) => arg === '--help' || arg === '-h');
+  });
+}
+
 const E2E_COMMAND = new RegExp([
   String.raw`\btest:(?:e2e|integration|contract)\b|`,
   String.raw`\btypecheck:tests\b|`,
@@ -37,7 +57,7 @@ interface GateState {
   called: Set<string>;
 }
 
-const runsE2e = (text: unknown) => E2E_COMMAND.test(String(text).replace(/--ignore-pattern[= ]+(?:"[^"]*"|'[^']*'|\S+)/gu, ''));
+const runsE2e = (text: unknown) => runsManualSuite(String(text)) || E2E_COMMAND.test(String(text).replace(/--ignore-pattern[= ]+(?:"[^"]*"|'[^']*'|\S+)/gu, ''));
 const withoutComments = (text: string) => text.split('\n').filter(line => !/^\s*#/u.test(line)).join('\n');
 
 function inspectHooks(state: GateState) {
@@ -71,6 +91,7 @@ function inspectUnitGates(state: GateState) {
   if (state.jestConfig === null || !state.tree.hasFile(state.jestConfig)) return;
   for (const name of UNIT_RUN_SCRIPTS) {
     const command = state.scripts[name];
+    if (typeof command === 'string' && runsManualSuite(command)) state.finding(state.rule, 'package.json', `Script ${name} runs an on-demand suite through the CLI.`);
     if (typeof command === 'string' && /\bjest\b/u.test(command) && !/--selectProjects\s+unit\b/u.test(command))
       state.finding(state.rule, 'package.json', `Script ${name} runs jest without --selectProjects unit and would run the integration, e2e or contract project.`);
   }
