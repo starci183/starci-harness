@@ -1243,7 +1243,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "load": {
-          "summary": "show the host's heavy-command governor: the slot units (one per heavy.gbPerSlot GB of RAM), the units in use and the weight of each kind, the disk floor when it holds, every running one with its child's pid and RSS, the queue with each wait and why, the harness worktrees left held after their reap with who holds each, who holds the memory (managed or not), and on Windows a Defender scan burning CPU with the owner's exclusion command",
+          "summary": "show the host's heavy-command governor: the MiB budget, usage and initial demand of each kind, the disk floor when it holds, every running one with its child's pid and RSS, the queue with each wait and why, the harness worktrees left held after their reap with who holds each, who holds the memory (managed or not), and on Windows a Defender scan burning CPU with the owner's exclusion command",
           "flags": [],
           "positional": [],
           "json": "flag"

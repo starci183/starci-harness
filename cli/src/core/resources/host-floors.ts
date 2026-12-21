@@ -13,14 +13,15 @@ const COMMIT_READING_MS = 2000
 
 let commitReading: { readonly atMs: number; readonly mb: number | null } | undefined
 
+let allocatedPageMb = 0
+/** Pagefile allocation from the latest successful Windows sample. */
+export const pageFileMb = (): number => allocatedPageMb
+
 /**
  * The commit charge the host can still give, in MB, on Windows (Win32_OperatingSystem FreeVirtualMemory): a process that cannot commit its memory
  * fails to start (STATUS_COMMITMENT_LIMIT, exit 3221225773) or dies in its first fork however much RAM is free, and on a host whose processes commit
  * more than they touch the free commit runs gigabytes under the free RAM. Null elsewhere (the kernel overcommits) and when the query fails.
  */
-let allocatedPageMb = 0
-export const pageFileMb = (): number => allocatedPageMb
-
 export const freeCommitMb = (): number | null => {
     if (process.platform !== "win32") return null
     if (commitReading !== undefined && Date.now() - commitReading.atMs < COMMIT_READING_MS) return commitReading.mb

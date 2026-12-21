@@ -176,8 +176,7 @@ export const heavyTimeoutMinutes = (rules: HeavyRules, kind: HeavyKind, files?: 
 
 /**
  * The environment variable a heavy command's children inherit: the slot ids of the heavy commands they run under, comma-separated. A heavy command a child
- * starts (a `starci check run` a command check runs) is admitted on its own, and the rows of its ancestors never count against it: they wait on it, so
- * counting them could hold it forever.
+ * starts is admitted separately. All ancestors remain charged while the child runs.
  */
 export const HEAVY_PARENTS_ENV = parentKey
 
@@ -615,15 +614,16 @@ export const heavyOwner = (): number => Number(process.env[OWNER_ENV] ?? process
 export interface Governed {
     readonly rules: HeavyRules
     readonly freeMb: () => number
-    /** The host's physical RAM in MB, which sets the slot count; the live host's when absent. */
+    /** The host's physical RAM in MiB, used to calculate capacity; the live host's when absent. */
     readonly totalMb?: number
     /** The host floors held now for a command working in `cwd` under `rules` (core/resources/host-floors.ts); none when absent (a spec's host). */
     readonly floors?: (cwd: string, rules: HeavyRules) => string[]
     /** The rules as they stand now, read again at every admission attempt (`currentHeavyRules`); `rules` throughout when absent. */
     readonly reread?: (last: HeavyRules) => HeavyRules
     /** The host's free commit in MB (`freeCommitMb`), null where the host reports none; no commit floor when absent (a spec's host). */
-    readonly pageFileMb?: number
     readonly commitMb?: () => number | null
+    /** Injected pagefile size in MiB for a synthetic host. */
+    readonly pageFileMb?: number
 }
 
 /** The host floors held now for work in `cwd`: the free space of its drive under the host's disk floor (`currentHeavyRules`). */
@@ -650,7 +650,7 @@ export const waitLine = (label: string, place: number, load: Pick<HostLoad, "cap
     `starci: ${label} waits for memory (${String(load.need)} of the ${String(load.cap)} MiB on this host): ${place === 0 ? "first in the queue" : `${String(place)} ahead of it`}; ${load.reason}; running: ${holders.join("; ") || "none"}`
 
 /** The heap-exhaustion signatures of node and jest in a command's output. */
-const HEAP_EXHAUSTED = /heap out of memory|JavaScript heap|ERR_WORKER_OUT_OF_MEMORY|ran out of memory/i
+const HEAP_EXHAUSTED = /heap out of memory|ERR_WORKER_OUT_OF_MEMORY|ran out of memory/i
 
 /** The line that names the cause when a command's output shows it ran out of memory: the heap caps it ran under and the RAM free at its admission. Empty otherwise. */
 export const oomNote = (output: string, held: Pick<Held, "heapMb" | "freeMb" | "test">): string =>
@@ -757,18 +757,18 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
     const pool = kind === "test" ? testRunSizing(rules, availableParallelism(), workers).workers : undefined
     const profile = onCiRunner() ? undefined : demandFor(options.workloadDir ?? cwd, coordinator ?? kind, label, mb, pool)
     const estimate = profile?.estimateMb ?? mb
-    const weight = estimate
     const limits = ((): Pick<Held, "test" | "options" | "heapMb"> => {
         if (kind === "test") {
             const sizing = testRunSizing(rules, availableParallelism(), workers)
-            const test = { ...sizing, parentMb: Math.max(sizing.parentMb, profile?.heapMb ?? 0) }
+            const parentMb = Math.max(sizing.parentMb, profile?.heapMb ?? 0)
+            const test = { ...sizing, parentMb, holdMb: parentMb + sizing.workerMb * sizing.workers }
             return { test, heapMb: test.parentMb, options: { ...base, env: { ...env, ...testRunEnv(test, inherited) } } }
         }
         const heapMb = Math.max(heapFor(rules, kind), profile?.heapMb ?? 0)
         return { heapMb, options: { ...base, env: { ...env, NODE_OPTIONS: withHeap(inherited, heapMb) } } }
     })()
     // A command on a CI runner has no queue: its runner runs one job.
-    let charged = weight
+    let charged = estimate
     const execute = async (held: Held, local: boolean): Promise<T> => {
         const probe = peakProbe(rules.sampleIntervalMs)
         const before = Date.now()
@@ -802,6 +802,7 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
                 const oom = code !== 0 && HEAP_EXHAUSTED.test(failure + output)
                 const data: MemorySample = {
                     ...(profile ? { job: profile.key } : {}), oom,
+                    ...(!coordinator && kind !== "test" ? { sourceEstimateMb: estimateMb(rules, kind, inputs) } : {}),
                     kind: coordinator ?? kind, folder: basename(options.workloadDir ?? cwd), inputs, workers: held.test?.workers ?? null, estimateMb: estimate, reservedMb: charged,
                     peakMb: peak ?? null, deltaMb: peak === undefined ? null : peak - estimate,
                     deltaPercent: peak === undefined ? null : Math.round(1000 * (peak - estimate) / estimate) / 10,
@@ -811,7 +812,7 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
                     hostTreeMb: hostTreeMb ?? null, samples, processesAtPeak: processes,
                 }
                 withGovernor((db) => {
-                    const success = !oom && code === 0 && (container || samples >= 3) && data.scope !== "shared"
+                    const success = code === 0 && (container || samples >= 3) && data.scope !== "shared" && !(reply && typeof reply === "object" && "ok" in reply && reply.ok === false)
                     const nextMb = profile && plan ? recordDemand(db, profile, { success, oom, peakMb: data.peakMb, heapMb: coordinator ? mb : held.heapMb ?? 0 }, plan.safetyFactor, plan.historySize) : undefined
                     db.prepare("INSERT INTO host_events (at, kind, subject, data_json) VALUES (?, 'heavy-memory', ?, ?)").run(now(), data.kind, JSON.stringify({ ...data, nextMb }))
                 })
@@ -824,8 +825,8 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
     const ancestors = new Set(parents)
     // The MiB it holds: its kind's planned memory in MiB, a test run's from the workers it is sized to.
     const ceiling = memoryBudget(rules, totalMb, host.commitMb?.() == null ? null : Infinity, 0, 0, 0, totalMb, host.pageFileMb).free
-    if (weight > ceiling) throw new Refusal(HEAVY_DEFERRED, `${label} requires ${String(weight)} MiB, host capacity ${String(ceiling)}`)
-    const slot = { id: slotId, pid: process.pid, pidStart: new Date(selfStartMs()).toISOString(), kind: coordinator ?? kind, label, cwd, task, weight }
+    if (estimate > ceiling) throw new Refusal(HEAVY_DEFERRED, `${label} requires ${String(estimate)} MiB, host capacity ${String(ceiling)}`)
+    const slot = { id: slotId, pid: process.pid, pidStart: new Date(selfStartMs()).toISOString(), kind: coordinator ?? kind, label, cwd, task, weight: estimate }
     const started = Date.now()
     const holdMs = Math.min(Number(process.env[HOLD_ENV] ?? Infinity), parents.length && plan ? plan.nestedWaitSeconds * 1000 : Infinity)
     let live = rules
@@ -890,6 +891,7 @@ export const heldWhy = (rules: HeavyRules, used: number, floors: readonly string
 interface MemorySample {
     readonly job?: string
     readonly nextMb?: number
+    readonly sourceEstimateMb?: number
     readonly oom?: boolean
     readonly inputs: Workload
     readonly workers: number | null

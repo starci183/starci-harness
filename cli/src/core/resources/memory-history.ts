@@ -49,7 +49,7 @@ const taskName = (root: string, cwd: string, kind: string, label: string, worker
     const scope = relative(root, cwd).replaceAll("\\", "/") || "root"
     const suffix = workers === undefined ? "" : ".w" + String(workers)
     // Keep command arguments and paths out of the tracked declaration.
-    const name = ["eslint", "gate", "batch", "land"].includes(kind) ? "" : "." + createHash("sha256").update(label.replaceAll(root, ".")).digest("hex").slice(0, 12)
+    const name = label === "app check" || ["eslint", "gate", "batch", "land"].includes(kind) ? "" : "." + createHash("sha256").update(label.replaceAll(root, ".")).digest("hex").slice(0, 12)
     return kind + "." + scope + suffix + name
 }
 
@@ -65,10 +65,10 @@ export const demandFor = (cwd: string, kind: string, label: string, fallback: nu
     const git = join(root, ".git")
     const common = existsSync(git) && lstatSync(git).isFile() ? captureGitSync(["rev-parse", "--path-format=absolute", "--git-common-dir"], root).stdout.trim() : git
     const project = resolve(common || git)
-    const declared: unknown = existsSync(file) ? declaration(file)?.node?.get(key) : undefined
     return withCore((db) => {
         ensure(db)
         const row = db.prepare("SELECT mb, heap FROM heavy_history WHERE project = ? AND job = ?").get(project, key)
+        const declared: unknown = !row && existsSync(file) ? declaration(file)?.node?.get(key) : undefined
         const seed = typeof declared === "number" && Number.isSafeInteger(declared) && declared > 0 ? declared : fallback
         return { project, file, key, estimateMb: row ? Number(row.mb) : seed, heapMb: Number(row?.heap ?? 0) }
     })
