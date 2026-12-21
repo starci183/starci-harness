@@ -56,7 +56,7 @@ verify never refuses the release: the row runs as `app check --env prod --fresh`
 no longer means fresh). The L4 record keeps which it was (`cache: { use: diff|fresh, because, verify }`). With the cache trusted and the committed cache matching the tree, the `app-check` row does
 almost no work: it reads the records and runs only what differs. The check judges the work once, in that row:
 
-- **Reused rows.** A row `app check` already judges runs no command when the `app-check` row of the same run is green: `audit`, `format-check`, `typecheck`, `build-be`, `build-fe`, `lint`,
+- **Reused rows.** When the app declares the build gate off, the release runs its build rows, typecheck script and database drift check directly. The app check has no build verdict to reuse for those rows. A row `app check` already judges runs no command when the `app-check` row of the same run is green: `audit`, `format-check`, `typecheck`, `build-be`, `build-fe`, `lint`,
   `db-lint`, `test` (the unit specs, their merged coverage and its per-file threshold) and `db-drift`. The row carries that verdict for the same sha: its report line is
   `REUSED <row> (reused from app-check ...)`, and its L4 record entry holds `reused: true` and `reusedFrom` (the gate, the head, the `app-check` command, its log and the log's sha256). A row is reused
   only under its default command (`npm run <script>`, `npm audit`, `npx starci app db drift`); a row an app declares under the same name with another command runs. The drift row is also
