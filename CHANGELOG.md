@@ -2,6 +2,10 @@
 
 Earlier history is in git.
 
+## 1.0.4 - 2026-12-21
+
+- Track Stylelint separately from ESLint so stylesheet checks do not lower the memory budget for source files.
+
 ## 1.0.3 - 2026-12-21
 
 - Reserve memory in MiB from recent per-project process tree peaks. Seed new machines from the stack and keep the V8 heap limit independent.
