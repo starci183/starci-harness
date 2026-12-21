@@ -11,7 +11,7 @@ import { parseDocument } from "yaml"
 import { demandFor, memoryBlock, nextDemand, recordDemand, syncMemory } from "./memory-history.js"
 import { readHostSettings } from "../config/host-settings.js"
 import { commitFloorHeld } from "./host-floors.js"
-import { HEAVY_PARENTS_ENV, HOST_HELD, withCoordinator, memorySamples, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, loadHeavyRules, oomNote, physicalCapMb, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
+import { HEAVY_PARENTS_ENV, HOST_HELD, coordinatorLabel, withCoordinator, memorySamples, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, loadHeavyRules, oomNote, physicalCapMb, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
 import { runtimeConfig } from "../config/runtime-config.js"
 import { withCore } from "../state/store.js"
 import { corePath } from "../state/ledger.js"
@@ -578,6 +578,24 @@ void test("rolling demand averages the last five peaks with one 20 percent margi
     assert.equal(nextDemand([], 8192, { ...observation, success: false }, 1.2, 5), undefined)
     assert.equal(nextDemand([], 8192, { ...observation, peakMb: null }, 1.2, 5), undefined)
     assert.deepEqual(nextDemand([100], 8192, { ...observation, success: false, oom: true }, 1.2, 5), { peaks: [], mb: 9831 })
+})
+
+void test("hook commands never train the full check budget or persist arguments in its label", () => {
+    const app = mkdtempSync(join(state, "app-hook-"))
+    mkdirSync(join(app, ".starcistacks"))
+    writeFileSync(join(app, ".starcistacks", "application-stacks.yaml"), "schema: starci/application-stacks\nstacks: {}\n")
+    const check = (args: string[]) => must(demandFor(app, "check", coordinatorLabel("app check", args), 8192))
+    const keys = new Set([check([]).key])
+    for (const flag of ["--profile", "--staged", "--ratchet"]) {
+        assert.equal(coordinatorLabel("app check", [flag, "--gate", "lint"]), "app check " + flag)
+        const hook = check([flag])
+        keys.add(hook.key)
+        withCore((db) => recordDemand(db, hook, { peakMb: 150, success: true, oom: false, heapMb: 8192 }, 1.2, 5))
+        assert.equal(check([flag]).estimateMb, 180)
+    }
+    assert.equal(keys.size, 4)
+    assert.equal(check(["--env", "local"]).estimateMb, 8192)
+    assert.equal(coordinatorLabel("lane gate", ["--profile", "app"]), "lane gate")
 })
 
 void test("the same app shares a budget across runs and isolates other apps, folders, tools and pools", async () => {
