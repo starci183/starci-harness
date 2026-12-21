@@ -39,7 +39,7 @@
 //                                 service hfs.json sides.be.backing does not declare, or a declared service no dependency consumes
 //   DB_MIGRATION_SHAPE ... DB_MIGRATION_PATH, DB_PRIMARY_KEY_SHAPE, DB_FOREIGN_KEY_NAME, DB_FOREIGN_KEY_INDEX (R213-R215, R332, R431, rules/database.mts, async: passed in as extraFindings) the db/ migrations, policies, definer functions and buckets; generated types
 //   BE_SPEC_PLACEMENT             (R102, rules/spec-placement.mts) a spec or test file outside the four test layers, scripts/ and tools/ included
-//   HFS_REPO_LOCAL_CHECK          (R103, rules/repo-local-checks.mts) a local eslint rule or plugin, a check-named script outside ext/checks/, an undeclared project check
+//   HFS_REPO_LOCAL_CHECK          (R103, rules/repo-local-checks.mts) a local eslint rule or plugin, a check-named script outside the project program folders, an undeclared project check
 //   HFS_LINT_SUPPRESSION_FILE     (R104, rules/lint-suppression.mts) an eslint suppressions file, script or option
 //   HFS_BYPASS_MARKER             (R303, rules/bypass-markers.mts) an inline disable, type-check escape, skipped test or swallowed failure
 //   FE_GRAPHQL_CONTRACT           (R113, rules/fe-contract-documents.mts) a front-end GraphQL document the back end's contract snapshot does not serve
@@ -149,7 +149,7 @@ export interface Harness { version?: string }
 export interface MachineItem { ruleId: string; message: string; path?: string | null | undefined; line?: number | undefined; column?: number | undefined }
 /** A report of the architecture machine. */
 export interface MachineReport { ok?: boolean; files: number; kinds: string[]; violations: MachineItem[]; errors: MachineItem[] }
-export type MachineFn = (input: { repositoryRoot: string; base?: string | undefined; surface?: Surface | undefined; paths?: string[] | undefined; fast?: boolean | undefined }) => MachineReport;
+export type MachineFn = (input: { repositoryRoot: string; base?: string | undefined; surface?: Surface | undefined; nativeLint?: ReadonlySet<string> | undefined; paths?: string[] | undefined; fast?: boolean | undefined }) => MachineReport;
 /** The result of checkRepo. */
 export interface CheckResult { ok: boolean; repoRoot: string; manifest: string; profile: string | null; apps: readonly unknown[]; tracked: number; findings: CheckFinding[]; counts: Summary }
 /** The result of checkRepository: checkRepo's plus the machine, the fast marker and the optional proof reports. */

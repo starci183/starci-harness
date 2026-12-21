@@ -41,7 +41,7 @@ export function execForm(text: string): string[] | null {
 }
 
 /** The commands of a shell-form RUN body: the text split at `&&`, `||`, `;` and `|` outside quotes, each as its words. */
-export function shellCommands(body: string): string[][] {
+export function shellCommands(body: string, script = false): string[][] {
   const commands: string[][] = [];
   let current = '';
   let quote: string | null = null;
@@ -58,6 +58,8 @@ export function shellCommands(body: string): string[][] {
     } else if (char === '"' || char === "'") {
       quote = char;
       current += char;
+    } else if (script && (char === '\n' || char === '(' || char === ')' || char === '&' && body[i - 1] !== '>')) {
+      flush();
     } else if (isCommandSeparator(body, i, char)) {
       i += commandSeparatorAdvance(body, i, char);
       flush();

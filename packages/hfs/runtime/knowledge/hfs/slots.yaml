@@ -1073,8 +1073,8 @@ slots:
   - id: app.ext
     since: 3.38.0
     profiles: [app]
-    # R381: the project's extension folder, one subfolder per tool (hfs/, lint/, checks/); ext/manifest.json declares every rule and check it holds and the
-    # app check runs them. A file of ext/checks/ that no declaration names is HFS_REPO_LOCAL_CHECK (R103); a declared check that fails is R402.
+    # R381: ext/manifest.json declares HFS rules and programs separately from lint rules.
+    # R103 refuses undeclared programs in either program folder. R402 runs the declared ones.
     path: "ext/"
     presence: optional
     tracked: tracked

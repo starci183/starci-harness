@@ -6,6 +6,7 @@ import type { CallExpression, Expression, Node, TypeChecker } from 'typescript';
 import type { TypeScriptApi } from './config.mjs';
 import type { ArchitectureViolation, GraphFile } from './hfs-graph.mjs';
 import type { CheckResult, HfsCheckInput, MachineKit } from './context-map.mjs';
+import { nativeLintOwns } from './surface.mjs';
 import { machineKit } from './machine-ast.mjs';
 import { jwtPolicyProblems, reportAt, unwrap } from './jwt-ast.mjs';
 import { accessName } from '../../lib/ts-ast.mjs';
@@ -108,6 +109,7 @@ export function checkJwtPolicy(input: HfsCheckInput): CheckResult {
   const violations: ArchitectureViolation[] = [];
   let verifyCalls = 0;
   for (const file of input.graph.files.values()) {
+    if (nativeLintOwns(input.nativeLint, 'BE_JWT_ALG_PINNED', file.rel)) continue;
     const checker = kit.checkerOf(file.sourceFile);
     kit.walk(file.sourceFile, (node: Node) => {
       if (!kit.ts.isCallExpression(node) || !kit.isImportOf(checker, node.expression, 'jwtVerify', 'jose')) return;

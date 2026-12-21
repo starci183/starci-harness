@@ -251,10 +251,12 @@ test('--side packages lints the root packages alone, and a packages child that d
   const calls: Call[] = [];
   const out = await lint(app, 'packages', {}, calls, 'diff', failingBe(new Error('be is never asked')));
   assert.deepEqual(Object.keys(out.eslint.engine.sides), ['packages']);
+  assert.deepEqual(out.packagesLint, ['packages/sdk/src/pick.ts']);
   assert.deepEqual(out.eslint.findings.map((finding) => finding.path), ['packages/sdk/src/pick.ts']);
   const failed = await lint(app, 'packages', {}, [], 'diff', async () => { throw Object.assign(new Error('child capture did not complete (overflow)'), { code: 'CLI_TOOL_INCOMPLETE' }); });
   assert.deepEqual(failed.eslint.errors, ['eslint did not complete in packages/: child capture did not complete (overflow)']);
   assert.deepEqual(failed.eslint.engine.sides['packages'], { files: 0 });
+  assert.deepEqual(failed.packagesLint, []);
 });
 
 test('the cached lint asks the child of each side for the project graph of the installed canon and writes its graph records from the answer', async (context) => {

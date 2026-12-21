@@ -66,6 +66,28 @@ test('a sound extension lends its rules: the machine rule judges the tracked fil
   assert.deepEqual(projectExtCheckFindings({ repoRoot: root, files: tracked, repo: repoOf(), isRoot: false }), []);
 });
 
+test('API 1 keeps project programs out of HFS and ESLint imports, even when misdeclared as rules', (t) => {
+  const run = 'ext/hfs/project/shape.mts';
+  const root = app(t, {
+    rules: [...SOUND, { ...OTHER, id: 'APP-EMPTY', code: 'APP_EMPTY', hfs: 'rules/empty.mts', appliesTo: ['data/**'] }],
+    checks: [GENERATED, { id: 'shape', run, why: 'shape' }],
+    files: {
+      [run]: "import fs from 'node:fs'; fs.writeFileSync(new URL('ran', import.meta.url), 'yes');",
+      'ext/hfs/rules/empty.mts': "export default ({ files }) => files.length ? [] : [{ path: 'ext/manifest.json', message: 'missing data' }];",
+    },
+  });
+  assert.deepEqual(problems(root), []);
+  assert.equal(extEslintConfigs(path.join(root, 'fe'), 'fe').length, 1);
+  const find = (files: string[]) => projectExtFindings({ repoRoot: root, files, reserved: reservedCodes(), read: read(root) });
+  assert.deepEqual(find(['data/one.json']), []);
+  assert.deepEqual(find([]).map((finding) => finding.code), ['APP_EMPTY']);
+  fs.writeFileSync(path.join(root, 'ext/manifest.json'), JSON.stringify({ schema: 'starci/project-ext', api: 1, rules: [{ ...SHAPE, hfs: 'project/shape.mts' }] }));
+  assert.match(problems(root).join(' '), /is a project program/u);
+  assert.equal(fs.existsSync(path.join(root, 'ext/hfs/project/ran')), false);
+  assert.match(problems(root).join(' '), /rules\/empty\.mts is declared by no rule/u);
+  assert.match(problems(root).join(' '), /lint\/no-children-prop\.mts is declared by no rule/u);
+});
+
 test('an app without an ext/ folder has no extension and no finding', (t) => {
   const root = app(t);
   fs.rmSync(path.join(root, 'ext'), { recursive: true });

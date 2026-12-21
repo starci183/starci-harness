@@ -71,6 +71,7 @@ export function machineDouble(during?: (side: string) => void): { machine: Machi
 }
 
 export interface RunOptions {
+  readonly nativeLint?: ReadonlyMap<string, ReadonlySet<string>>;
   readonly hfs?: boolean;
   readonly secrets?: boolean;
   readonly during?: (side: string) => void;
@@ -84,7 +85,7 @@ export async function runPass(root: string, options: RunOptions = {}): Promise<{
   const session = createDiskSession({ root, tracked, env: {}, progress: silentProgress, journalRoot: false, fingerprint: options.fingerprint ?? PORTABLE });
   const { machine, calls } = machineDouble(options.during);
   const emit = async () => ({ status: 0, signal: null, stdout: '', stderr: '' });
-  const pass = await runStructurePass(session, { repoRoot: root, tracked, hfs: options.hfs ?? true, secrets: options.secrets ?? false, presets: bundledPresets(), machine, execute: emit, harness: { version: '0.0.0' } });
+  const pass = await runStructurePass(session, { repoRoot: root, tracked, nativeLint: options.nativeLint, hfs: options.hfs ?? true, secrets: options.secrets ?? false, presets: bundledPresets(), machine, execute: emit, harness: { version: '0.0.0' } });
   const flushed = session.flush();
   if (flushed.warnings.length > 0) throw new Error(flushed.warnings.join('; '));
   // What the run left on disk, read back by a fresh session: a record the flush refused (an edit during the run) is not there.
