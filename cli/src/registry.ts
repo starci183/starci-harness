@@ -46,7 +46,7 @@ import { checkCiVerb } from "./core/check/ci.js"
 import { worktreeGcVerb } from "./core/worktree/gc.js"
 import { uatRunVerb } from "./core/uat/run.js"
 import { testLiveVerb } from "./core/test/live.js"
-import { testE2eVerb, testIntegrationVerb } from "./core/test/world.js"
+import { testContractVerb, testE2eVerb, testIntegrationVerb } from "./core/test/world.js"
 import { contextsAnatomyVerb } from "./core/contexts/anatomy.js"
 import { contextsAnchorVerb } from "./core/contexts/anchors-verb.js"
 import { contextsSearchVerb } from "./core/contexts/search.js"
@@ -167,6 +167,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     testLiveVerb,
     testIntegrationVerb,
     testE2eVerb,
+    testContractVerb,
     contextsAnatomyVerb,
     contextsAnchorVerb,
     contextsSearchVerb,

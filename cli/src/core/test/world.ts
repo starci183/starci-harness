@@ -82,13 +82,21 @@ export const workersOf = (given: string | undefined): number | undefined => {
 /** A spec named on the command line as a jest path pattern: forward slashes (jest maps them to the platform separator) and every regex character escaped, so a path or a part of one matches literally. */
 export const specPattern = (spec: string): string => spec.replaceAll("\\", "/").replace(/[.*+?^${}()|[\]]/g, "\\$&")
 
+/** Select exactly one Jest project, even when a person's file filter follows its name. */
+export const suiteArgv = (kind: WorldKind | "contract", specs: readonly string[]): readonly string[] => [
+    "npm",
+    "run",
+    "test:" + kind,
+    ...(specs.length === 0 ? [] : ["--", "--testPathPattern=" + specs.map(specPattern).join("|")]),
+]
+
 /**
  * The command and the environment of one run: the app's script, the named specs as ONE `--testPathPattern=` flag after `--`, and the cache and
  * worker switches in the environment. The flag is joined with `=`: npm appends the arguments to the end of the script, which ends in
  * `jest --selectProjects <kind>`, and a bare path there was read as one more project name, so every spec of the kind ran.
  */
 export const worldRun = (kind: WorldKind, flags: { readonly full: boolean; readonly spec: readonly string[]; readonly workers: number | undefined }, report: string): { readonly argv: readonly string[]; readonly env: Readonly<Record<string, string>> } => ({
-    argv: ["npm", "run", `test:${kind}`, ...(flags.spec.length === 0 ? [] : ["--", `--testPathPattern=${flags.spec.map(specPattern).join("|")}`])],
+    argv: suiteArgv(kind, flags.spec),
     env: { [REPORT_ENV]: report, ...(flags.workers === undefined ? {} : { [WORKERS_ENV]: String(flags.workers) }), ...(flags.full ? { [CACHE_ENV]: "off" } : {}) },
 })
 
@@ -185,3 +193,27 @@ const worldVerb = (kind: WorldKind) =>
 
 export const testIntegrationVerb = worldVerb("integration")
 export const testE2eVerb = worldVerb("e2e")
+
+/** A contract can reach a live sandbox. Use Jest's own result, without the world preflight or cache report. */
+export const testContractVerb = defineVerb({
+    path: ["test", "contract"],
+    summary: "typecheck tests and run the contract Jest project on request, including configured provider sandboxes, without the world result cache",
+    effect: "local-write",
+    roles: EVERYONE,
+    schema: "starci/test-contract",
+    flags: {
+        spec: { kind: "list", summary: "select a contract spec by a literal path or a part of it (repeatable)" },
+    },
+    run: async (context, flags) => {
+        const root = await repositoryRoot(context.cwd)
+        const argv = suiteArgv("contract", flags.spec)
+        const run = await heavyCommand(argv, root, {})
+        const output = evidenceTail(run.stdout, run.stderr)
+        const failed = run.timedOut || run.exitCode !== 0
+        return {
+            data: { kind: "contract", argv, cwd: root, exitCode: run.exitCode, timedOut: run.timedOut, output },
+            message: [argv.join(" ") + (run.timedOut ? " timed out" : " exited " + String(run.exitCode)), output].join("\n"),
+            exitCode: failed ? 1 : 0,
+        }
+    },
+})

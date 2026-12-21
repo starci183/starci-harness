@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## 1.0.10 - 2026-12-22
 
+- Added: starci test contract runs the managed contract script on request, without the integration and e2e result cache.
+
 - Changed: app sync describes the project check path under ext/hfs/project/ and the corresponding manifest entry.
 
 ## 1.0.9 - 2026-12-21
