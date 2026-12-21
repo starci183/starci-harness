@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.57 - 2026-12-21
+
+- Run release builds, the typecheck script and database drift directly when the app check skips its build family.
+
 ## 6.18.56 - 2026-12-21
 
 - Run staged ESLint, Stylelint and prerequisite builds under the same host memory governor as app checks.

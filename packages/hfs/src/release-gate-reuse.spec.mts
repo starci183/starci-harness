@@ -23,7 +23,7 @@ interface Heavy { kind: string; label: string; cwd: string; argv: string[]; env:
 interface Row { name: string; pass: boolean; reused?: boolean; log: string; logSha256: string; seconds: number; command: string; reusedFrom?: { gate: string; head: string; log: string; logSha256: string } }
 
 /** A checkout whose git answers like a clean one at HEAD, with doubles for the spawn and the governor: every command a row runs lands in `plain` or `governed`. */
-function world(t: TestContext, options: { appCheck?: { status: number; stdout: string } } = {}) {
+function world(t: TestContext, options: { appCheck?: { status: number; stdout: string }; driftFails?: boolean } = {}) {
   const root = fs.mkdtempSync(path.join(tempRoot(), 'hfs-release-reuse-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.mkdirSync(path.join(root, 'be'));
@@ -33,6 +33,7 @@ function world(t: TestContext, options: { appCheck?: { status: number; stdout: s
   const git: Call[] = [];
   const answer = (argv: string[]) => ({ status: 0, stdout: `ran ${argv.join(' ')}\n` });
   const spawn = (command: string, args: string[], spawnOptions: { env?: NodeJS.ProcessEnv; cwd?: string } = {}) => {
+    if (options.driftFails && command === 'npx' && args.join(' ') === 'starci app db drift') return { status: 1, stdout: 'schema drift' };
     if (command === 'gh') return { status: 0, stdout: '[]' };
     if (command === 'git') {
       git.push({ command, args });
@@ -146,6 +147,37 @@ test('a red app-check row stops the gate: no covered row runs or is reused, no w
   assert.match(result.lines!.join('\n'), /gate\(s\) red: app-check\. No L4 record, no tag\./u);
   assert.equal(tagged(git), false);
   assert.equal((result.data!.results as Row[]).length, 1);
+});
+
+function disableBuild(root: string): void {
+  fs.mkdirSync(path.join(root, '.starcistacks'));
+  fs.writeFileSync(path.join(root, '.starcistacks/application-stacks.yaml'), 'schema: starci/application-stacks\ngates:\n  build: {run: off, reason: builds run only at release}\n');
+}
+
+test('a disabled build family leaves build, typecheck and migration drift to the release itself', async (t) => {
+  const { ctx, root, plain, governed } = world(t);
+  disableBuild(root);
+  const direct = ['typecheck', 'build-be', 'build-fe', 'db-drift'];
+  const result = await releaseGate(ctx(), configOf(), { execute: true, fresh: true, platform: 'linux' });
+  assert.equal(result.ok, true, result.lines!.join('\n'));
+  assert.deepEqual(result.data!.reuses, COVERED_ROWS.filter((row) => !direct.includes(row)));
+  const rows = recordOf(result).gates;
+  const commands = [...children(plain), ...governed.map((call) => call.argv.join(' '))];
+  for (const name of direct) {
+    const row = rows.find((item) => item.name === name)!;
+    assert.equal(row.reused, undefined, name);
+    assert.equal(commands.filter((command) => command === row.command).length, 1, name);
+  }
+  assert.equal(rows.find((row) => row.name === 'db-lint')!.reused, true);
+});
+
+test('a drift failure blocks the tag even when the declared build family is off', async (t) => {
+  const { ctx, root, git } = world(t, { driftFails: true });
+  disableBuild(root);
+  const result = await releaseGate(ctx(), configOf(), { execute: true, platform: 'linux' });
+  assert.equal(result.ok, false);
+  assert.match(result.lines!.join('\n'), /gate\(s\) red: db-drift\. No L4 record, no tag\./u);
+  assert.equal(tagged(git), false);
 });
 
 test('app check without a database leaves the drift row to run; every other covered row is still reused', async (t) => {

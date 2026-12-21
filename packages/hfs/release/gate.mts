@@ -26,7 +26,7 @@ import type { ProfileGate } from '../runtime/scripts/lib/stack-declaration.mjs';
 /** One gate of the release: a name, an argument array (never a shell string), an optional jest summary and extra environment. */
 export interface Gate {
   name: string; command: string[]; summary: string | null; env: Record<string, string>;
-  provider?: SonarProvider; credentialNames?: string[]; teardownOf?: string;
+  provider?: SonarProvider; credentialNames?: string[]; teardownOf?: string; runDirectly?: boolean;
 }
 // reason: the quality services come from the YAML-parsed stack declaration (ci-declaration.mts qualityServices); the gate reads only the fields it names
 type Services = any;
@@ -121,7 +121,7 @@ const sameCommand = (left: readonly string[], right: readonly string[]): boolean
 /** What `app check` judges for this row, or null when the row is not one it covers (another name, or another command under a covered name). */
 export function coveredBy(gate: Gate): { family: string; needsDatabase: boolean } | null {
   const covered = COVERED.get(gate.name);
-  if (!covered || gate.teardownOf || gate.provider) return null;
+  if (!covered || gate.teardownOf || gate.provider || gate.runDirectly) return null;
   const same = covered.script ? sameCommand(gate.command, ['npm', 'run', covered.script])
     : covered.command ? sameCommand(gate.command, covered.command)
       : (gate.command[0] === 'npm' && gate.command[1] === 'audit') || (gate.command[0] === 'npx' && gate.command.slice(1, 5).join(' ') === '--no-install starci app audit');
@@ -679,7 +679,11 @@ export async function releaseGate(ctx: VerbContext, config: ReleaseConfig, optio
 } = {}): Promise<VerbResult> {
   // The gates the app declares off (PROJECT-LINT-4) are not rows of this release, each named in the plan and in the L4 record; the build rows stay.
   const off = offRows(ctx.cwd, ctx.env as NodeJS.ProcessEnv);
-  config = { ...config, gates: config.gates.filter((gate) => !off.dropped.has(gate.name)) };
+  // The build family also owns the CI typecheck script and scratch database drift. Its absence leaves no verdict for these release rows.
+  const buildOff = off.entries.some((entry) => entry.gate === 'build');
+  const gates = config.gates.filter((gate) => !off.dropped.has(gate.name));
+  config = { ...config, gates: gates.map((gate) => buildOff && (ROW_GATE.get(gate.name) === 'build' || gate.name === 'db-drift' || gate.name === 'typecheck')
+    ? { ...gate, runDirectly: true } : gate) };
   // Sonar is a row of the managed CI, so it is a row of the local gate whenever the app declares services.sonar; a missing token is a refusal, never a skip.
   if (config.services?.sonar && !off.dropped.has('sonar')) config = { ...config, gates: [...config.gates.filter((gate) => gate.name !== 'sonar'), sonarGate(config.services, ctx, options.execute === true)] };
   const credentialNames: string[] = config.gates.find(gate => gate.provider)?.credentialNames ?? ['SONAR_TOKEN', config.services?.sonar?.token].filter(Boolean);
