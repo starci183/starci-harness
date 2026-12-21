@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.60 - 2026-12-22
+
+- Keep npm downloads local on self-hosted runners and restore the npm archive on GitHub-hosted jobs.
+
 ## 6.18.59 - 2026-12-22
 
 - Group HFS, project and ESLint modules in `ext/rules/` while reading API 1 manifests in both layouts.

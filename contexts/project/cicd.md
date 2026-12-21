@@ -325,6 +325,10 @@ does not cover the owner's urgent deploy from his machine, so the deploy verb al
 
 ## The runner
 
+Managed jobs restore the npm download archive only on GitHub-hosted runners. Self-hosted jobs use npm's on-disk cache.
+A clean runner downloads missing packages during the install. The workspace and build caches keep their own keys.
+The decision follows the actual runner so pull requests retain the hosted cache.
+
 On a self-hosted runner whose system libraries cannot run the coverage uploader, set `ci.runner.containerizedCoverage: true`.
 The coverage job uses the same digest-pinned Node image as the optional frontend compiler. The test shards still run on the
 declared runners. Coverage merges their repository-relative paths inside the job container, checks the result, and uploads it

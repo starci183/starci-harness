@@ -134,7 +134,7 @@ jobs:
         if: ${{ steps.pause.outputs.paused != 'true' }}
         with:
           node-version: {{nodeMajor}}
-          cache: npm
+          cache: {{ciNpmCache}}
       - run: npm ci --ignore-scripts
         if: ${{ steps.pause.outputs.paused != 'true' }}
       - name: install SOPS
@@ -250,7 +250,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: {{nodeMajor}}
-          cache: npm
+          cache: {{ciNpmCache}}
       - run: npm ci --ignore-scripts
       - name: install SOPS
         uses: mdgreenwald/mozilla-sops-action@bb2d96a13ef438ad122e5827a57ebd75d6ff118d # v2.1.0

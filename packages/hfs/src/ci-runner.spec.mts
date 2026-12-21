@@ -93,6 +93,21 @@ const distinct = (text: string): string[] => [...new Set(runsOnLines(text))];
 /** The jobs of a workflow that run steps (a job that calls a reusable workflow has no runner of its own). */
 const stepJobs = (text: string): [string, Doc][] => Object.entries<Doc>((parseWorkflow(text) as Doc).jobs).filter(([, job]) => job.uses === undefined);
 
+test('setup-node restores npm only on hosted jobs and the install still checks the workspace cache', () => {
+  for (const use of ['github', 'self-hosted', 'variable'] as const) {
+    const workflows = rendered({ use, labels: ['builder'] });
+    for (const name of WORKFLOWS) {
+      const steps = stepJobs(workflows[name]!).flatMap(([, job]) => job.steps as Doc[]);
+      const setup = steps.filter(step => step.uses?.startsWith('actions/setup-node@'));
+      assert.ok(setup.length > 0, name);
+      for (const step of setup) assert.equal(step.with.cache, "${{ runner.environment == 'github-hosted' && 'npm' || '' }}", name);
+    }
+    const fast = (parseWorkflow(workflows.ci!) as Doc).jobs.fast.steps;
+    assert.equal(fast.find((step: Doc) => step.id === 'deps').with.path, 'node_modules');
+    assert.match(fast.find((step: Doc) => step.run === 'npm ci --ignore-scripts').if, /steps\.deps\.outputs\.cache-hit/u);
+  }
+});
+
 test('without ci.runner every job of the four workflows runs on ubuntu-latest, and use github renders the same bytes', () => {
   const plain = rendered();
   assert.deepEqual(rendered({ use: 'github', labels: ['starci'] }), plain);
