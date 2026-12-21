@@ -193,6 +193,8 @@ test("FE-TRANSPORT-2: every fetch of the API layer carries an abort signal", () 
       { filename: CLIENT, code: "fetch(url, { method: \"GET\", signal: AbortSignal.timeout(8000) })" },
       { filename: PKG_CLIENT, code: "fetch(url, { method: \"GET\", signal: AbortSignal.timeout(8000) })" },
       { filename: CLIENT, code: "globalThis.fetch(url, { signal })" },
+      { filename: CLIENT, code: "const init = { signal: controller.signal }; fetch(url, { ...init, ...{ method: 'GET' } })" },
+      { filename: CLIENT, code: "fetch(url, { ...{ signal: undefined }, ['signal']: controller.signal })" },
       // the custom fetch handed to the Apollo http link forwards the init it receives
       { filename: CLIENT, code: "export const http = new HttpLink({ uri, fetch: (input, init) => fetch(input, { ...init }) })" },
       { filename: CLIENT, code: "fetch(url, init)" },
@@ -203,6 +205,10 @@ test("FE-TRANSPORT-2: every fetch of the API layer carries an abort signal", () 
     ],
     invalid: [
       { filename: CLIENT, code: "fetch(url)", errors: [{ messageId: "signal" }] },
+      { filename: CLIENT, code: "fetch(url, { signal: undefined })", errors: [{ messageId: "signal" }] },
+      { filename: CLIENT, code: "const signal = void 0; fetch(url, { ...init, signal })", errors: [{ messageId: "signal" }] },
+      { filename: CLIENT, code: "const init = { signal: null }; globalThis.fetch(url, init)", errors: [{ messageId: "signal" }] },
+      { filename: CLIENT, code: "fetch(url, { signal, ...{ signal: undefined } })", errors: [{ messageId: "signal" }] },
       { filename: CLIENT, code: "fetch(url, { method: \"POST\" })", errors: [{ messageId: "signal" }] },
       { filename: CLIENT, code: "globalThis.fetch(url, { method: \"POST\" })", errors: [{ messageId: "signal" }] },
       { filename: PKG_CLIENT, code: "fetch(url, { method: \"POST\" })", errors: [{ messageId: "signal" }] },

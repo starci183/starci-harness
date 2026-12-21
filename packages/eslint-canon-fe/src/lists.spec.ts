@@ -37,6 +37,8 @@ test("LISTS-1: every element a map returns carries a key", () => {
       { filename: FILE, code: "const A = () => rows.map((row) => (row.ok ? <Ok key={row.id} /> : <Bad key={row.id} />))" },
     ],
     invalid: [
+      { filename: FILE, code: "rows.map(row => <Row key={undefined} />)", errors: [{ messageId: "missing" }] },
+      { filename: FILE, code: "const k = void 0; rows.map(row => <Row key={k} />)", errors: [{ messageId: "missing" }] },
       { filename: FILE, code: "const A = () => rows.map((row) => <li>{row.name}</li>)", errors: [{ messageId: "missing" }] },
       { filename: FILE, code: "const A = () => rows.map((row) => <Row row={row} />)", errors: [{ messageId: "missing" }] },
       { filename: FILE, code: "const A = () => rows.map((row) => <><a /><b /></>)", errors: [{ messageId: "fragment" }] },
@@ -60,12 +62,18 @@ test("LISTS-2: the key is stable data, never the index or a random value", () =>
   assert.doesNotThrow(() => {
   tester.run("no-index-key", noIndexKey, {
     valid: [
+      { filename: FILE, code: "rows.map(row => <Row key={row.uuid} />)" },
+      { filename: FILE, code: "rows.map((row, i) => <Row key={row.i} />)" },
+      { filename: FILE, code: "rows.map((row, i) => { const k = row.i; return <Row key={k}/> })" },
+      { filename: FILE, code: "rows.map((row, i) => <Row key={[row.id].map(i => i).join()} />)" },
       { filename: FILE, code: "const A = () => rows.map((row, index) => <li key={row.id}>{index}</li>)" },
       { filename: FILE, code: "const A = () => [0, 1, 2].map((n, index) => <Skeleton key={index} />)" },
       { filename: FILE, code: "const A = () => SKELETON_ROWS.map((_, index) => <Skeleton key={index} />)" },
       { filename: FILE, code: "const A = () => rows.map((row) => <li key={row.id} />)" },
     ],
     invalid: [
+      { filename: FILE, code: "rows.map((row, i) => { const k = i; return <Row key={k} /> })", errors: [{ messageId: "index" }] },
+      { filename: FILE, code: "rows.map((row, i) => <Row key={row[i]} />)", errors: [{ messageId: "index" }] },
       { filename: FILE, code: "const A = () => rows.map((row, index) => <li key={index}>{row}</li>)", errors: [{ messageId: "index" }] },
       { filename: FILE, code: "const A = () => rows.map((row, i) => <li key={`row-${i}`}>{row}</li>)", errors: [{ messageId: "index" }] },
       { filename: FILE, code: "const A = () => rows.map((row, i) => <li key={row.id + i}>{row}</li>)", errors: [{ messageId: "index" }] },

@@ -39,7 +39,8 @@ import {
     isMigrationFile,
 } from "./lib/persistence.ts"
 import { isPackageType, originsOfType, typed, typeOrigins } from "./lib/types.ts"
-import type { Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
+import { isGlobalReference } from "./resilience.ts"
+import type { Context, Node, Recommended, RuleModule, Rules } from "./lib/rule.ts"
 
 /** The `typeorm` repository types no class receives. */
 const REPOSITORY_TYPES = ["Repository", "TreeRepository", "MongoRepository"]
@@ -409,6 +410,20 @@ const receiversOf = (callee: Node): Node[] => {
     return receivers
 }
 
+/** A returned closure is a value. Keep inspecting an IIFE, a callback passed to a call or a local function used in the transaction. */
+const deferredCall = (context: Context, call: TSESTree.CallExpression, callback: Node): boolean => {
+    for (let fn: Node | undefined = call.parent; fn && fn !== callback; fn = fn.parent) {
+        if (fn.type !== "ArrowFunctionExpression" && fn.type !== "FunctionExpression" && fn.type !== "FunctionDeclaration") continue
+        const parent: Node = fn.parent
+        if (parent.type === "ReturnStatement" || (parent.type === "ArrowFunctionExpression" && parent.body === fn)) return true
+        const id = fn.type === "FunctionDeclaration" ? fn.id : parent.type === "VariableDeclarator" ? parent.id : null
+        if (id?.type !== "Identifier") continue
+        const binding = resolveVariable(context.sourceCode, id)
+        if (binding && binding.references.every(ref => !ref.isRead() || ref.identifier.parent.type === "ReturnStatement")) return true
+    }
+    return false
+}
+
 /** No transaction spans an external call: commit first, then call out (or write an outbox message inside the transaction). */
 export const noExternalCallInTransaction: RuleModule = {
     meta: {
@@ -435,8 +450,8 @@ export const noExternalCallInTransaction: RuleModule = {
                 walk(callback.body, (child) => {
                     if (child.type !== "CallExpression") return
                     const { callee } = child
-                    const globalFetch = callee.type === "Identifier" && callee.name === "fetch" && !resolveVariable(sourceCode, callee)?.defs.length
-                    if (globalFetch || receiversOf(callee).some(isExternalReceiver)) {
+                    if (isGlobalReference(context, callee, "fetch") || receiversOf(callee).some(isExternalReceiver)) {
+                        if (deferredCall(context, child, callback)) return
                         context.report({ node: child, messageId: "external", data: { call: sourceCode.getText(callee).slice(0, 60) } })
                     }
                 })

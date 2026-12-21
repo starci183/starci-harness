@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.28.24 - 2026-12-22
+
+Resolve global fetch and JSON calls, distinguish deferred transaction closures, require a numeric query bound through options and spreads, and scope synchronize to TypeORM.
+
 ## 3.28.23 - 2026-12-21
 
 A declared combined webhook intake can return its typed receipt outcome directly after verification.
