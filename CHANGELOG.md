@@ -2,6 +2,10 @@
 
 Earlier history is in git.
 
+## 1.0.10 - 2026-12-22
+
+- Changed: app sync describes the project check path under ext/hfs/project/ and the corresponding manifest entry.
+
 ## 1.0.9 - 2026-12-21
 
 - Changed: the CLI requires @starci/hfs@6.18.57, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
