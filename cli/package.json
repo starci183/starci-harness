@@ -68,7 +68,7 @@
   },
   "dependencies": {
     "@starci/common": "1.0.4",
-    "@starci/hfs": "6.18.57",
+    "@starci/hfs": "6.18.58",
     "@starci/seed": "0.3.4",
     "commander": "15.0.0",
     "yaml": "2.9.1",
