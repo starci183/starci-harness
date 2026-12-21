@@ -24,7 +24,7 @@ The owner's rule, in his words:
 > "phải nhả slot khi xong việc, phải mapping 1-1 để kill process nếu cần biện pháp mạnh tay"
 
 Every slot maps 1-1 to the OS process doing the work, is released the moment that work ends, and can be killed through, its whole process tree, as a last
-resort. Every slot of the host is a row of ONE store, machine.sqlite, that every CLI copy resolves alike from any folder ([cli/README.md](../../cli/README.md)
+resort. Every slot of the host is a row of core.sqlite, that every CLI copy resolves alike from any folder ([cli/README.md](../../cli/README.md)
 "Machine-wide slots"), so `slot list` shows the same slots from a lane, the lanes folder or an app.
 
 Two layers bound the host's work. The heavy-command governor ([cli/README.md](../../cli/README.md) "Heavy-command governor")

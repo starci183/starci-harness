@@ -2,6 +2,10 @@
 
 Earlier history is in git.
 
+## 1.0.3 - 2026-12-21
+
+- Reserve memory in MiB from recent per-project process tree peaks. Seed new machines from the stack and keep the V8 heap limit independent.
+
 ## 1.0.2 - 2026-12-21
 
 - Size the app check heap using indexed source and cache records. Reserve it once after the launcher restarts.

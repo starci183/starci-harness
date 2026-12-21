@@ -12,6 +12,10 @@ additionalProperties: false
 required: [schema, components, stacks, environments, k8s]
 properties:
   schema: {type: string, const: starci/application-stacks}
+  heavyMemoryMiB:
+    description: Initial per-command process tree budgets in MiB for a machine without local history.
+    type: object
+    additionalProperties: {type: integer, minimum: 1}
   sides:
     description: >-
       The sides of the project (contexts/project/README.md PROJECT-1), each true or false; they equal the sides hfs.json declares, and no
