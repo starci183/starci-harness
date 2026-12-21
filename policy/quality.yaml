@@ -36,7 +36,8 @@ profiles:
     summary: a Next.js front end
     canon: [fe, css]
     runtime: [secrets, loosening, canon, typecheck, lint]
-    ci: [unit, build, sonar-new-code]
+    # R97 keeps FE logic in lint and project checks. Unit suites belong to the back end.
+    ci: [build, sonar-new-code]
   app:
     summary: an app with its be/ and fe/ sides in one repository
     canon: [be, fe, css]

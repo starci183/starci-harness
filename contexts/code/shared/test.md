@@ -7,14 +7,16 @@ is [be/test.md](../be/test.md); the jest projects, doubles and coverage are `@st
 
 Tests live on the back end only, in the four jest projects of `@starci/jest-preset` (`unit`, `integration`, `e2e`,
 `contract`) placed by BE-TEST-1. The front end has no spec file, test folder, runner configuration, test script or
-test dependency: a front-end change is proved by the typecheck and lint gates and, for a screen, by UAT and the owner's
-review.
+test dependency. Run typecheck, lint and project checks for front-end changes. These checks may evaluate front-end
+logic and compare actual output with expected output under [PROJECT-LINT-8](../../project/lint.md). Keep them in the
+existing lint and project check mechanisms. For screens, also run UAT and obtain the owner's review.
 
-Why: front-end behaviour that matters is drawn by the grammar and judged by its lint and by UAT walks; a unit suite
-over screens would test the framework and freeze markup.
+Automated checks can catch a broken transformation or invalid layout before review. UAT covers the rendered
+screen and interactions that those checks cannot observe.
 
-Enforced by: R97 FE_NO_TESTS, R47 BE_TEST_TOPOLOGY. Open: the `fe` profile of
-[policy/quality.yaml](../../../policy/quality.yaml) still lists `unit` in its CI tier, which contradicts R97.
+R97 FE_NO_TESTS and R47 BE_TEST_TOPOLOGY enforce placement. The standalone `fe` profile in
+[policy/quality.yaml](../../../policy/quality.yaml) keeps typechecking and lint in the runtime tier and build and Sonar in CI.
+The `be` and combined `app` profiles keep the back-end unit gate.
 
 ## SHARED-TEST-2 An author tests what it changed and runs only those tests
 
