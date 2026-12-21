@@ -64,14 +64,14 @@ test('every part names the families that read it, and nothing else is invalidate
 
 test('changing or deleting a project ESLint rule or manifest invalidates cached lint without including project programs', (t) => {
   const root = app(t, {}, {});
-  const files = ['ext/manifest.json', 'ext/lint/check.mts', 'ext/hfs/project/check.mts'];
+  const files = ['ext/manifest.json', 'ext/rules/eslint/check.mts', 'ext/rules/project/check.mts'];
   for (const file of files) {
     fs.mkdirSync(path.join(root, path.dirname(file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), 'one');
   }
   const parts = (tracked = files) => computeFingerprint({ root, tracked }).parts;
   const before = parts();
-  assert.ok(!before.some(({ name }) => name === 'file:ext/hfs/project/check.mts'));
+  assert.ok(!before.some(({ name }) => name === 'file:ext/rules/project/check.mts'));
   for (const file of files.slice(0, 2)) {
     fs.writeFileSync(path.join(root, file), 'two');
     assert.deepEqual([...differencesByFamily(fingerprintDifferences(before, parts())).keys()].sort(), ['lint', 'sonar']);

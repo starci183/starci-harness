@@ -18,7 +18,7 @@ import { CACHE_FORMAT_VERSION, FAMILIES, type FamilyId, type FingerprintPart } f
  * The tracked files (by base name) that are parts by content. `package-lock.json` is not one: each tool family reads its own toolchain from it (`lock:<family>`)
  * and a record that loaded packages keys on them itself. A `package.json` is a part by its shape alone (`shape:`).
  */
-const extensionLintInput = (file: string): boolean => file === 'ext/manifest.json' || file.startsWith('ext/lint/');
+const extensionLintInput = (file: string): boolean => file === 'ext/manifest.json' || file.startsWith('ext/rules/eslint/') || file.startsWith('ext/lint/');
 const CONFIG_NAME = /^(hfs\.json|package\.json|tsconfig[^/]*\.json|eslint\.config\.mjs|stylelint\.config\.mjs|jest\.config\.[cm]?[jt]s|jest\.config\.json|\.prettierrc[^/]*|prettier\.config\.[cm]?[jt]s|\.prettierignore|\.editorconfig|sonar-project\.properties|codecov\.yml)$/;
 
 /** The families the code of `@starci/hfs` computes: a new hfs re-runs these and no other. The CLI that runs it computes none of their records. */

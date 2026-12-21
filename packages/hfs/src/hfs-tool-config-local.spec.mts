@@ -67,15 +67,15 @@ test(`a lint rule the project's extension manifest declares is the project's law
     if (!tracked.includes(relative)) tracked.push(relative);
   };
   const manifest = (files: string[]): string => JSON.stringify({ schema: 'starci/project-ext', api: 1, rules: files.map((file, at) => ({ id: `ACME-LINT-${String(at + 1)}`, code: `ACME_LINT_${String(at + 1)}`, severity: 'error', doc: 'https://example.invalid/acme', appliesTo: ['be/src/**/*.ts'], lint: { tool: 'eslint', file } })) });
-  write('ext/lint/no-thing.mts', rule);
-  write('ext/manifest.json', manifest(['no-thing.mts']));
-  assert.deepEqual(await managedFindings({ repoRoot: root, tracked, presets: PRESETS }), [], 'a declared rule of ext/lint/ is loaded by the canon factories, so it is no local rule');
-  write('ext/lint/stray.mts', rule);
+  write('ext/rules/eslint/no-thing.mts', rule);
+  write('ext/manifest.json', manifest(['rules/eslint/no-thing.mts']));
+  assert.deepEqual(await managedFindings({ repoRoot: root, tracked, presets: PRESETS }), [], 'a declared rule of ext/rules/eslint/ is loaded by the canon factories, so it is no local rule');
+  write('ext/rules/eslint/stray.mts', rule);
   write('scripts/rules/no-thing.mts', rule);
   assert.deepEqual((await managedFindings({ repoRoot: root, tracked, presets: PRESETS })).map((finding) => [finding.code, finding.path]).sort(), [
-    ['HFS_TOOL_CONFIG_LOCAL', 'ext/lint/stray.mts'],
+    ['HFS_TOOL_CONFIG_LOCAL', 'ext/rules/eslint/stray.mts'],
     ['HFS_TOOL_CONFIG_LOCAL', 'scripts/rules/no-thing.mts'],
   ]);
   write('ext/manifest.json', '{ not json');
-  assert.ok((await managedFindings({ repoRoot: root, tracked, presets: PRESETS })).some((finding) => finding.path === 'ext/lint/no-thing.mts'), 'an unreadable manifest declares nothing');
+  assert.ok((await managedFindings({ repoRoot: root, tracked, presets: PRESETS })).some((finding) => finding.path === 'ext/rules/eslint/no-thing.mts'), 'an unreadable manifest declares nothing');
 });

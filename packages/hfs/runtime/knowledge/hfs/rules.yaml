@@ -267,7 +267,7 @@ rules:
   - id: R16
     code: "HFS_TOOL_CONFIG_LOCAL"
     docs: ["docs/managed-tooling-coverage.md#local-tool-configuration"]
-    law: "Configs only call the factories; no local rules. A project's own lint rules come only through its ext/lint/ folder, declared in ext/manifest.json, which the canon factories load (R381, PROJECT-LINT-3)."
+    law: "Configs only call the factories; no local rules. A project's own lint rules come only through its ext/rules/eslint/ folder, declared in ext/manifest.json, which the canon factories load (R381, PROJECT-LINT-3)."
     kinds: [check, codemod]
     gates: [land, ci]
     failureCodes: ["HFS_TOOL_CONFIG_LOCAL"]
@@ -1868,7 +1868,7 @@ rules:
     code: "HFS_REPO_LOCAL_CHECK"
     docs: [docs/legacy-repo-rule-coverage.md#r103]
     templateNa: "Repository-local checks and lint plugins are forbidden artifacts and have no managed scaffold; a project check is the project's own program (R402)."
-    law: "A repository keeps no check, lint rule or lint plugin of its own outside its extension folder (PROJECT-LINT-3): no `eslint-local-rules*` or local eslint plugin; no check-named runnable file in `scripts/` or `tools/` (or one folder below), a check-named file being one whose name holds the word check, checks or checker split on `-`, `_` and `.` (`check-schema.mjs`, `tool-names-check.mjs`, `flow_check.cjs`, `ids.check.mjs`, never `checkout.mjs`); no file of `ext/hfs/project/` or `ext/checks/` that ext/manifest.json `checks` does not declare; and no package script that runs such a file (one that runs a declared check stays). A generic check lives in the harness runtime and the canons."
+    law: "A repository keeps no check, lint rule or lint plugin of its own outside its extension folder (PROJECT-LINT-3): no `eslint-local-rules*` or local eslint plugin; no check-named runnable file in `scripts/` or `tools/` (or one folder below), a check-named file being one whose name holds the word check, checks or checker split on `-`, `_` and `.` (`check-schema.mjs`, `tool-names-check.mjs`, `flow_check.cjs`, `ids.check.mjs`, never `checkout.mjs`); no file of `ext/rules/project/` or an API 1 program folder that ext/manifest.json `checks` does not declare; and no package script that runs such a file (one that runs a declared check stays). A generic check lives in the harness runtime and the canons."
     kinds: [check]
     gates: [land, ci]
     failureCodes: ["HFS_REPO_LOCAL_CHECK"]
@@ -5024,7 +5024,7 @@ rules:
       - {path: packages/eslint/grammar-core/choice-controls.spec.mjs, codes: [FE_GROUPED_CHOICE_CONTROL]}
   - id: R381
     code: "HFS_EXT_INVALID"
-    law: "A project adds its own laws only in its ext/ folder at the app root, declared in ext/manifest.json (starci/project-ext, with the extension API version it targets): every rule carries an id, a finding code, a severity, its doc, the app-relative globs it applies to and exactly one engine (an HFS rule under ext/hfs/ outside project/, or an ESLint rule under ext/lint/), and project programs are declared separately (R402). The loader keeps programs out of rule imports. An extension only adds, so a rule or manifest with any other key, a code the harness reports, an id or code declared twice, a declared file that is not there, a rule file no rule declares, a rule that throws, a finding without a path or a manifest of another API version refuses the extension, which then lends nothing while the check is red; its findings go through the harness's policy (a machine rule and a project check block like hfs, an ESLint rule follows the lint gate, its branch profile and the ratchet)."
+    law: "A project adds its own laws only in its ext/ folder at the app root, declared in ext/manifest.json (starci/project-ext, with the extension API version it targets): every rule carries an id, a finding code, a severity, its doc, the app-relative globs it applies to and exactly one engine (an HFS rule under ext/rules/hfs/, or an ESLint rule under ext/rules/eslint/), and project programs are declared separately (R402). The loader keeps programs out of rule imports. An extension only adds, so a rule or manifest with any other key, a code the harness reports, an id or code declared twice, a declared file that is not there, a rule file no rule declares, a rule that throws, a finding without a path or a manifest of another API version refuses the extension, which then lends nothing while the check is red; its findings go through the harness's policy (a machine rule and a project check block like hfs, an ESLint rule follows the lint gate, its branch profile and the ratchet)."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_EXT_INVALID", "HFS_EXT_API_MISMATCH"]
@@ -5323,7 +5323,7 @@ rules:
       - {path: packages/hfs/src/hfs-di-ring.spec.mjs}
   - id: R402
     code: "HFS_PROJECT_CHECK_FAILED"
-    law: "The checks step runs the programs in ext/manifest.json checks when selected by the full HFS gate and enabled by the app. Each entry declares a unique kebab-case id, a unique run path (ext/hfs/project/<id>.mts or ext/checks/<name>.mts) and why it runs. R381 validates the declaration and file. Node runs each program from the app root through the heavy governor. A missing program or unsuccessful exit blocks with HFS_PROJECT_CHECK_FAILED. Reuse requires declared tracked reads, resolved optional refs and an unchanged verdict key (PROJECT-LINT-3)."
+    law: "The checks step runs the programs in ext/manifest.json checks when selected by the full HFS gate and enabled by the app. Each entry declares a unique kebab-case id, a unique run path (ext/rules/project/<id>.mts, with ext/hfs/project/<id>.mts and ext/checks/<name>.mts accepted for API 1) and why it runs. R381 validates the declaration and file. Node runs each program from the app root through the heavy governor. A missing program or unsuccessful exit blocks with HFS_PROJECT_CHECK_FAILED. Reuse requires declared tracked reads, resolved optional refs and an unchanged verdict key (PROJECT-LINT-3)."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["HFS_PROJECT_CHECK_FAILED"]

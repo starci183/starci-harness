@@ -1,18 +1,18 @@
 // project-ext.mts - a project's extension folder (PROJECT-LINT-3, R381): `ext/` at the app root, the one place a project adds its own laws to the
-// harness's gates. One subfolder per tool, and one manifest that declares everything the folder holds:
+// harness's gates. One rules subfolder per engine, and one manifest that declares everything the folder holds:
 //   ext/manifest.json   { schema: 'starci/project-ext', api: <the extension API it targets>, rules?: [<rule>, ...], checks?: [<check>, ...],
 //                         packages?: {<folder>: <slots>}, secretTargets?: [<target>, ...] }
-//   ext/hfs/rules/      machine rules of the hfs family: an ES module whose default export is `(context) => findings`
-//   ext/lint/           ESLint rules the canon factories (eslint-canon-be, eslint-canon-fe, the packages config) load: a module whose default
+//   ext/rules/hfs/      machine rules of the hfs family: an ES module whose default export is `(context) => findings`
+//   ext/rules/eslint/   ESLint rules the canon factories (eslint-canon-be, eslint-canon-fe, the packages config) load: a module whose default
 //                       export is an ESLint rule (`{ meta, create }`)
-//   ext/hfs/project/    project checks (R402): a `.mts` program the `checks` step of `starci app check` runs from the app root; exit 0 is green
+//   ext/rules/project/  project checks (R402): a `.mts` program the `checks` step of `starci app check` runs from the app root; exit 0 is green
 // Every rule carries an id (`APP-SHAPE-1`), a finding code (`APP_SHAPE_INCOMPLETE`), a severity (error or warning), its doc (a file below ext/ or
 // an https link), `appliesTo` (app-relative globs: the paths it judges; a rule reaches a package by naming its paths) and exactly one engine:
-//   hfs    '<file>'                                  a file of ext/hfs/; `starci app check` runs it over the tracked files `appliesTo` matches
-//   lint   { tool: 'eslint', file: '<file>' }        a file of ext/lint/; loaded for the files `appliesTo` matches in the config that owns them
+//   hfs    '<file>'                                  a file of ext/rules/hfs/; `starci app check` runs it over the tracked files `appliesTo` matches
+//   lint   { tool: 'eslint', file: '<file>' }        a file of ext/rules/eslint/; loaded for the files `appliesTo` matches in the config that owns them
 // Every secret target is { id, why, root, environments: {<env>/<stack>: <file>}, recipients, under?, depth? }: a sealed file outside the stack's members that
 // `starci app secret set|unset|list --env <env> --ext <id>` writes (PROJECT-STACKS-5, R429); the harness resolves it here and knows nothing of its content.
-// Every check is { id, run, why, reads?, refs? }: a kebab-case id, `run` the file `ext/hfs/project/<id>.mts` or `ext/checks/<name>.mts`, what it guards, and optionally what it reads (tracked files or folders) and the git revisions `<ref>:<path>` it compares the tree with, which scope and cache its verdict (cache/project-checks.mts runs it).
+// Every check is { id, run, why, reads?, refs? }: a kebab-case id, `run` the file `ext/rules/project/<id>.mts`, what it guards, and optionally what it reads (tracked files or folders) and the git revisions `<ref>:<path>` it compares the tree with, which scope and cache its verdict (cache/project-checks.mts runs it).
 // An extension only adds: a rule or manifest with any other key (an `off`, `overrides` or `disable`), a code the harness already reports, an id or a
 // code declared twice, a declared file that is not there and a manifest of another API version refuse the whole extension (HFS_EXT_INVALID,
 // HFS_EXT_API_MISMATCH), which then lends nothing while the check is red. Findings go through the same policy as the harness's own: an hfs rule and
@@ -34,7 +34,7 @@ export const PROJECT_EXT_SCHEMA = 'starci/project-ext';
  */
 export const PROJECT_EXT_API = 1;
 /** The tool subfolders of ext/, by engine. */
-export const PROJECT_EXT_FOLDERS = Object.freeze({ hfs: 'hfs', lint: 'lint', check: 'checks' } as const);
+export const PROJECT_EXT_FOLDERS = Object.freeze({ hfs: 'rules/hfs', lint: 'rules/eslint', check: 'rules/project' } as const);
 export const PROJECT_EXT_INVALID = 'HFS_EXT_INVALID';
 export const PROJECT_EXT_API_MISMATCH = 'HFS_EXT_API_MISMATCH';
 /** The scopes a canon config loads lint rules for: the two side folders and the root packages. */
@@ -80,13 +80,25 @@ const RULE_KEYS = new Set(['id', 'code', 'severity', 'doc', 'appliesTo', 'hfs', 
 /** A project check's id (kebab-case) and its file: a project program (R402). */
 const CHECK_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 /** The program namespace is disjoint from HFS rule modules, including during the API 1 migration. */
-export const PROJECT_CHECKS_DIR = 'ext/hfs/project/';
+export const PROJECT_CHECKS_DIR = `${PROJECT_EXT_DIR}/${PROJECT_EXT_FOLDERS.check}/`;
 /** The program roots used by the declaration and the repository hygiene check. */
-export const isProjectProgram = (file: string): boolean => file.startsWith(PROJECT_CHECKS_DIR) || file.startsWith('ext/checks/');
-const checkRun = (id: string, file: string): boolean => file === `${PROJECT_CHECKS_DIR}${id}.mts` || /^ext\/checks\/[a-z0-9][a-z0-9._-]*\.mts$/u.test(file);
+export const isProjectProgram = (file: string): boolean => file.startsWith(PROJECT_CHECKS_DIR) || file.startsWith('ext/hfs/project/') || file.startsWith('ext/checks/');
+const checkRun = (id: string, file: string): boolean => file === `${PROJECT_CHECKS_DIR}${id}.mts` || file === `ext/hfs/project/${id}.mts` || /^ext\/checks\/[a-z0-9][a-z0-9._-]*\.mts$/u.test(file);
 const ID = /^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$/u;
 const CODE = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+$/u;
 const MODULE_FILE = /^[a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-]*)*\.mts$/u;
+type RuleEngine = 'hfs' | 'lint';
+
+/** Resolve explicit ext-relative engine paths before considering API 1 paths relative to the engine's old folder. */
+function ruleFile(engine: RuleEngine, file: unknown): string | null {
+  if (typeof file !== 'string' || !MODULE_FILE.test(file)) return null;
+  const folder = PROJECT_EXT_FOLDERS[engine];
+  if (file.startsWith(`${folder}/`)) return `${PROJECT_EXT_DIR}/${file}`;
+  // The original HFS spelling rules/<name>.mts lives under ext/hfs/. Never reinterpret an explicit engine as a legacy path.
+  if (/^rules\/[^/]+\//u.test(file)) return null;
+  return `${PROJECT_EXT_DIR}/${engine}/${file}`;
+}
+
 const plain = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
 const text = (value: unknown): string | null => (typeof value === 'string' && value.trim() !== '' ? value.trim() : null);
 const firstLine = (error: unknown): string => String((error as Error | undefined)?.message ?? error).split('\n')[0] as string;
@@ -135,18 +147,23 @@ function projectName(appRoot: string): string {
 export const hasProjectExt = (appRoot: string): boolean => { try { return fs.statSync(path.join(appRoot, PROJECT_EXT_DIR)).isDirectory(); } catch { return false; } };
 
 /**
- * The app-relative files of ext/lint/ that the manifest's rules declare, read from the manifest's text alone (no module is loaded): the lint rules
+ * The app-relative files of ext/rules/eslint/ that the manifest's rules declare, read from the manifest's text alone (no module is loaded): the lint rules
  * the canon factories load, which are therefore the project's law and no local rule (R16). An absent or unreadable manifest declares none.
  */
 export function declaredLintFiles(appRoot: string): Set<string> {
-  const declared = new Set<string>();
   try {
     const manifest = JSON.parse(fs.readFileSync(path.join(appRoot, PROJECT_EXT_MANIFEST), 'utf8')) as { rules?: unknown };
-    for (const rule of Array.isArray(manifest.rules) ? manifest.rules : []) {
-      const file = plain(rule) && plain(rule['lint']) ? rule['lint']['file'] : undefined;
-      if (typeof file === 'string' && MODULE_FILE.test(file)) declared.add(`${PROJECT_EXT_DIR}/${PROJECT_EXT_FOLDERS.lint}/${file}`);
-    }
-  } catch { /* no manifest, or one R381 refuses: nothing is declared */ }
+    return lintFilesOf(Array.isArray(manifest.rules) ? manifest.rules : []);
+  } catch { return new Set(); }
+}
+
+function lintFilesOf(entries: unknown[]): Set<string> {
+  const declared = new Set<string>();
+  for (const rule of entries) {
+    const file = plain(rule) && plain(rule['lint']) ? rule['lint']['file'] : undefined;
+    const relative = ruleFile('lint', file);
+    if (relative !== null) declared.add(relative);
+  }
   return declared;
 }
 
@@ -191,18 +208,21 @@ function judgeRule(appRoot: string, entry: unknown, at: number): { rule?: ExtRul
   for (const glob of globs) { const bad = globProblem(glob); if (bad !== null) problems.push(`${label}: appliesTo ${bad}`); }
   const engines = (['hfs', 'lint'] as const).filter((key) => entry[key] !== undefined);
   if (engines.length !== 1) problems.push(`${label}: a rule has exactly one engine: hfs (a machine rule of ${PROJECT_EXT_DIR}/${PROJECT_EXT_FOLDERS.hfs}/) or lint (a rule of ${PROJECT_EXT_DIR}/${PROJECT_EXT_FOLDERS.lint}/); a program that checks the app is a check of the manifest's checks list`);
-  const moduleOf = (folder: string, file: unknown, what: string): unknown => {
-    if (typeof file !== 'string' || !MODULE_FILE.test(file)) { problems.push(`${label}: ${what} must name a .mts file of ${PROJECT_EXT_DIR}/${folder}/ in kebab-case (${String(file)})`); return undefined; }
-    const relative = `${PROJECT_EXT_DIR}/${folder}/${file}`;
+  const moduleOf = (engine: RuleEngine, file: unknown, what: string): unknown => {
+    const relative = ruleFile(engine, file);
+    if (relative === null) { problems.push(`${label}: ${what} must name a .mts file of ${PROJECT_EXT_DIR}/${PROJECT_EXT_FOLDERS[engine]}/ in kebab-case (${String(file)})`); return undefined; }
     if (isProjectProgram(relative)) { problems.push(`${label}: ${relative} is a project program, declare it in checks`); return undefined; }
-    if (!fs.existsSync(path.join(appRoot, relative))) { problems.push(`${label}: ${relative} is declared and is not there`); return undefined; }
+    const absolute = path.join(appRoot, relative);
+    if (!fs.existsSync(absolute)) { problems.push(`${label}: ${relative} is declared and is not there`); return undefined; }
+    const canonical = path.relative(fs.realpathSync(appRoot), fs.realpathSync(absolute)).split(path.sep).join('/');
+    if (canonical !== relative) { problems.push(`${label}: ${relative} must name the rule module directly`); return undefined; }
     try { return loadDefault(appRoot, relative); } catch (error) { problems.push(`${label}: ${relative} cannot be loaded (${firstLine(error)})`); return undefined; }
   };
   let hfs: ExtRule['hfs'], lint: ExtRule['lint'];
   if (entry['hfs'] !== undefined) {
-    const loaded = moduleOf(PROJECT_EXT_FOLDERS.hfs, entry['hfs'], 'hfs');
+    const loaded = moduleOf('hfs', entry['hfs'], 'hfs');
     if (typeof loaded === 'function') hfs = loaded as NonNullable<ExtRule['hfs']>;
-    else if (loaded !== undefined) problems.push(`${label}: ${PROJECT_EXT_DIR}/${PROJECT_EXT_FOLDERS.hfs}/${String(entry['hfs'])} must export by default a function (context) => findings`);
+    else if (loaded !== undefined) problems.push(`${label}: ${ruleFile('hfs', entry['hfs'])} must export by default a function (context) => findings`);
   }
   if (entry['lint'] !== undefined) {
     const declared = entry['lint'];
@@ -210,9 +230,9 @@ function judgeRule(appRoot: string, entry: unknown, at: number): { rule?: ExtRul
     if (!plain(declared) || unknown.length > 0) problems.push(`${label}: lint is { tool, file }`);
     else if (declared['tool'] !== 'eslint') problems.push(`${label}: lint.tool must be eslint, the one lint tool extension API ${String(PROJECT_EXT_API)} loads (${String(declared['tool'])})`);
     else {
-      const loaded = moduleOf(PROJECT_EXT_FOLDERS.lint, declared['file'], 'lint.file');
-      if (plain(loaded) && typeof loaded['create'] === 'function') lint = { name: String(declared['file']).replace(/\.mts$/u, '').replace(/\//gu, '-'), rule: loaded as unknown as EslintRuleModule };
-      else if (loaded !== undefined) problems.push(`${label}: ${PROJECT_EXT_DIR}/${PROJECT_EXT_FOLDERS.lint}/${String(declared['file'])} must export by default an ESLint rule with create()`);
+      const loaded = moduleOf('lint', declared['file'], 'lint.file');
+      if (plain(loaded) && typeof loaded['create'] === 'function') lint = { name: String(declared['file']).replace(/^rules\/eslint\//u, '').replace(/\.mts$/u, '').replace(/\//gu, '-'), rule: loaded as unknown as EslintRuleModule };
+      else if (loaded !== undefined) problems.push(`${label}: ${ruleFile('lint', declared['file'])} must export by default an ESLint rule with create()`);
     }
   }
   if (problems.length > 0) return { problems };
@@ -229,7 +249,7 @@ const optionalList = (value: unknown, pattern: RegExp): boolean => value === und
 /** The problems of the manifest's `checks` list, and the checks when it is sound: each { id, run, why }, ids and files unique. */
 export function judgeChecks(declared: unknown): { checks: ExtCheck[]; problems: string[] } {
   if (declared === undefined) return { checks: [], problems: [] };
-  const shape = 'checks is a list of { id, run, why }: a unique kebab-case id, run a unique ext/hfs/project/<id>.mts or ext/checks/<name>.mts file and what the check guards, and, optionally, reads (tracked files or folders, app-relative, no leading slash or ..) and refs (git revisions <ref>:<path>) as lists of strings, nothing else';
+  const shape = 'checks is a list of { id, run, why }: a unique kebab-case id, run a unique ext/rules/project/<id>.mts file and what the check guards, and, optionally, reads (tracked files or folders, app-relative, no leading slash or ..) and refs (git revisions <ref>:<path>) as lists of strings, nothing else';
   if (!Array.isArray(declared) || declared.length === 0) return { checks: [], problems: [shape] };
   const problems: string[] = [];
   const checks: ExtCheck[] = [];
@@ -323,13 +343,20 @@ export function loadProjectExt(appRoot: string, reserved: ReadonlySet<string> = 
   for (const [at, rule] of sound.entries()) {
     if (sound.findIndex((other) => other.id === rule.id) < at) problems.push(`${rule.id}: the id is declared twice`);
     if (sound.findIndex((other) => other.code === rule.code) < at) problems.push(`${rule.id}: ${rule.code} is the code of another rule too`);
+    if (rule.lint && sound.findIndex((other) => other.lint?.name === rule.lint?.name) < at) problems.push(`${rule.id}: lint rule name ${rule.lint.name} is declared twice`);
     if (reserved.has(rule.code)) problems.push(`${rule.id}: ${rule.code} is a code the harness reports; an extension adds its own codes and never stands in for a harness rule`);
   }
   // Every module of a tool folder is declared: a rule file nothing names would look like a law and judge nothing.
-  for (const engine of ['hfs', 'lint'] as const) {
-    const folder = PROJECT_EXT_FOLDERS[engine];
-    const named = new Set(entries.flatMap((entry) => { const value = plain(entry) ? (engine === 'hfs' ? entry['hfs'] : plain(entry['lint']) ? entry['lint']['file'] : undefined) : undefined; return typeof value === 'string' ? [value] : []; }));
-    for (const file of filesBelow(path.join(appRoot, PROJECT_EXT_DIR, folder))) if (!isProjectProgram(`${PROJECT_EXT_DIR}/${folder}/${file}`) && file.endsWith('.mts') && !named.has(file)) problems.push(`${PROJECT_EXT_DIR}/${folder}/${file} is declared by no rule of the manifest`);
+  const named = lintFilesOf(entries);
+  for (const entry of entries) {
+    const relative = ruleFile('hfs', plain(entry) ? entry['hfs'] : undefined);
+    if (relative !== null) named.add(relative);
+  }
+  for (const folder of ['rules', 'hfs', 'lint']) {
+    for (const file of filesBelow(path.join(appRoot, PROJECT_EXT_DIR, folder))) {
+      const relative = `${PROJECT_EXT_DIR}/${folder}/${file}`;
+      if (!isProjectProgram(relative) && file.endsWith('.mts') && !named.has(relative)) problems.push(`${relative} is declared by no rule of the manifest`);
+    }
   }
   if (problems.length > 0) { for (const message of problems) fail(message); return result; }
   result.rules = sound;
