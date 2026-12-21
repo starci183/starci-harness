@@ -5,7 +5,8 @@
 # values at `path`, a `*` segment mapping over a list, hold it).
 # `install` registers a service to run by itself (kind schedule: a scheduled task named StarCi ...), or nothing (kind none).
 # A check is an `argv` or an `http` URL (the declared status, default 200). `start` may add `env` (its values expand the tokens) and `secrets` (secret-loader keys, never argv);
-# `stack` names the compose project a service is a container of (`host up|status|down --stack <name>` select it).
+# `stack` groups services for `host up|status|down --stack <name>`. The group includes native services.
+# `whenInstalled` names the file that enables an optional service for bulk selection.
 # `stop` is what `host down` runs (a stop, never a removal); `waitSeconds` on a service overrides the file's for that service.
 schema: starci/host
 # How long `host up` waits for a started service's check to turn up, and how long one check may run.
@@ -194,3 +195,19 @@ services:
     install:
       kind: none
     requires: [embeddings-gate]
+  - id: monitor
+    summary: the optional native dashboard for host activity
+    platform: any
+    stack: starci
+    whenInstalled: &monitorEntry "{shared-state}/../app/src/host.mjs"
+    waitSeconds: 30
+    check:
+      argv: ["{node}", *monitorEntry, check]
+    start:
+      argv: ["{node}", *monitorEntry, run]
+      detach: true
+    stop:
+      argv: ["{node}", *monitorEntry, stop]
+    install:
+      kind: none
+    requires: []

@@ -11,7 +11,7 @@ export const hostDownVerb = defineVerb({
     schema: "starci/host-down",
     flags: {
         ids: { kind: "rest", summary: "the services to stop (at least one, or a stack), with what requires them" },
-        stack: { kind: "string", summary: "only the services of this stack of ops/host.yaml (starci: the shared SonarQube, its tunnel, the local npm registry and the embeddings gate and tunnel)" },
+        stack: { kind: "string", summary: "select a stack from ops/host.yaml (starci includes the native monitor when installed)" },
     },
     run: async (context, flags) => {
         if (flags.ids.length === 0 && flags.stack === undefined) throw new Refusal("HOST_DOWN_NEEDS_SERVICE", "name the service or the stack to stop (host down never stops every service)")
