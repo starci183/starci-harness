@@ -2,6 +2,10 @@
 
 Earlier history is in git.
 
+## 1.0.5 - 2026-12-21
+
+- Start, check and stop the optional native monitor with the host stack or by service id.
+
 ## 1.0.4 - 2026-12-21
 
 - Track Stylelint separately from ESLint so stylesheet checks do not lower the memory budget for source files.

@@ -33,7 +33,7 @@ export const hostUpVerb = defineVerb({
     schema: "starci/host-up",
     flags: {
         ids: { kind: "rest", summary: "the services to bring up, with what they require (default every service)" },
-        stack: { kind: "string", summary: "only the services of this stack of ops/host.yaml (starci: the shared SonarQube, its tunnel, the local npm registry and the embeddings gate and tunnel)" },
+        stack: { kind: "string", summary: "select a stack from ops/host.yaml (starci includes the native monitor when installed)" },
         host: { kind: "string", summary: "a machine of settings.yaml (local, or one `starci vps add` registered): bring up the services its roles turn on" },
         execute: { kind: "boolean", summary: "with --host: apply the plan (default: a dry run that observes the machine and prints the plan)" },
         "no-rollback": { kind: "boolean", summary: "with --host --execute: keep a deployed service that never turned healthy, for inspection, instead of rolling it back" },

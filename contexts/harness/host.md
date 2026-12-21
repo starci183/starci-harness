@@ -23,6 +23,10 @@ What a shell on the harness host does differently from the textbook, and the one
 
 ## The host stack
 
+- **Optional native monitor.** Install the monitor separately in the main checkout's git-ignored `app/` directory. The
+  `whenInstalled` entry in [ops/host.yaml](../../ops/host.yaml) points to its launcher beside the shared state directory.
+  `starci host up --stack starci` includes it when present. Use `starci host status monitor`, `starci host up monitor`
+  and `starci host down monitor` to manage the dashboard independently of the containers. Stop it before removing the app.
 - **One compose stack, defined in the harness.** The containers the harness itself needs on a host (the shared SonarQube, its
   database, its admin bootstrap, its public tunnel, and the local npm registry on 127.0.0.1:4873) are one Compose project,
   `starci`, whose files are [ops/host/stack/](../../ops/host/stack/) and nowhere else; [ops/host.yaml](../../ops/host.yaml)
@@ -211,7 +215,7 @@ takes a settings.yaml machine as a managed server.
   embedded on every machine serving it: equal dimensions and a cosine of at least the catalog's `minCosine` (0.999), else
   `HOST_EMBED_MISMATCH` (mixed vectors would corrupt every app's search). Config and image drift of each service are printed as
   read-only findings; `host doctor` changes nothing.
-- `starci host up --stack starci` and `starci host status --stack starci` operate directly on the `ops/host.yaml` compose stack;
+- `starci host up --stack starci` and `starci host status --stack starci` operate directly on the `ops/host.yaml` stack, including installed native services.
   `--host local` is the role-driven view of the same host services.
 
 ### What an app needs

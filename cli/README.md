@@ -308,21 +308,25 @@ installed with its evidence, and lists every other StarCi-named task (a disabled
 
 A VPS an app owns is a host file, `.starcistacks/hosts/<host>.yaml`, read by `starci host plan <host>` (read-only over SSH: the difference between the file and the host), `host apply <host> --confirm` (runs that plan; nothing undeclared on a shared host is touched, `HOST_MEMORY_FLOOR` refuses a plan that would leave the host under its floor, an owner-only input missing holds its step as `needs-seal`) and `host status <host>` (health and usage against limits per platform, addon and component, and each domain's HTTPS answer); `--dir` names the app, `--file` a host file elsewhere. Its shape, codes, providers and gaps are [contexts/harness/host-config.md](../contexts/harness/host-config.md). A host file may `use:` the addon catalog of `ops/host-config/catalog` (13 categories, one ACTIVE tool each with its aliases, the others IDLE; `starci host catalog list`), and `starci host catalog test --id <id> | --all` installs entries in a throwaway docker:dind or rancher/k3s sandbox, never a real host.
 
-The host also keeps one docker compose stack, `starci`: the shared SonarQube, its public tunnel, the local npm registry and the gate and tunnel of
+The `starci` host stack includes the native `monitor` when its `whenInstalled` file exists. Bulk commands omit missing optional services.
+With an explicit id, `host status monitor` reports a missing installation and `host up monitor` is blocked until installed.
+The monitor runs detached through Node. Its `check`, `run` and `stop` commands are independent of Docker.
+
+One Compose project supplies the shared SonarQube, its public tunnel, the local npm registry and the gate and tunnel of
 the host's embedding model. Its files are one folder, [ops/host/stack/](../ops/host/stack/) (`sonar.yaml`, `tunnel.yaml`, `registry.yaml` and the
 registry's `registry.config.yaml`, `embeddings.yaml` with its `embeddings.Caddyfile` and `embeddings-tunnel.yml`), one Compose project, and each
 container of it is a service of ops/host.yaml with `stack: starci`: `sonar-postgres`, `sonar`, `sonar-bootstrap`, `sonar-tunnel`, `local-registry`,
 `embeddings-gate` and `embeddings-tunnel` (the last two behind `embeddings`, the host's native Ollama, which no container replaces; what they
 serve, their auth and their limits are [contexts/harness/host.md](../contexts/harness/host.md) "Host services"). `starci host up --stack starci` brings the whole stack up (idempotent: what is up is left alone), `host status --stack starci`
-reports it and `host down --stack starci` stops it; a stack no service declares is `HOST_UNKNOWN_STACK`. The services are
-each behind `docker`. A check is an `argv` or an `http` URL (a status, and with `json` a body value): `sonar` is up when
+reports it and `host down --stack starci` stops it. An unknown stack gives `HOST_UNKNOWN_STACK`. The containers depend
+on `docker`. A check is an `argv` or an `http` URL (a status, and with `json` a body value): `sonar` is up when
 `GET 127.0.0.1:9010/api/system/status` says `UP`, `sonar-tunnel` when `https://sonar.starci.org/api/server/version` answers 200,
 `embeddings` when `127.0.0.1:11434/api/tags` lists `qwen3-embedding:4b` (a `json.includes` over `models.*.name`, any position), `embeddings-gate` and `embeddings-tunnel` when
 `GET /v1/models` without the token answers 401 on `127.0.0.1:11435` and on `https://embed.starci.org`, `sonar-postgres` when its container is healthy, `sonar-bootstrap` when its one-shot container exited 0, `local-registry` when
 `127.0.0.1:4873/-/ping` answers. `host up` runs `docker compose up -d --no-recreate <service>` only for a service whose check is
 down, so the running `starci` containers are adopted (same project name, container names and named volumes) and never
 recreated, and no volume is touched; the registry starts like them, `docker compose up -d --no-recreate local-registry` of ops/host/stack/registry.yaml (a file of its own, so it starts without the SonarQube secrets; its storage is the named volume `starci-local-registry-storage`, so what was published survives a removed or recreated container; its healthcheck is the same ping), and is the container `deps publish-local --execute` also ensures through `host up local-registry`; `host status` reports it by its ping. `host down <service>...` stops a
-service and what requires it, dependents first, with `docker stop` (a service with no `stop`, the bootstrap job among them, is
+service and what requires it, dependents first, with the declared command (a service with no `stop`, the bootstrap job among them, is
 left alone); it never runs `compose down` and removes no container or volume, and it refuses to run with no service named
 (`HOST_DOWN_NEEDS_SERVICE`). A service's `start.secrets` (`SONARQUBE_DB_PASSWORD`, `SONARQUBE_ADMIN_PASSWORD`,
 `CLOUDFLARE_TUNNEL_TOKEN`, `EMBEDDINGS_API_KEY`, `HOST_SERVICES_TUNNEL_TOKEN`, all in policy/security.yaml `secretKeys`) are resolved by the loader below into the environment of the

@@ -2,7 +2,7 @@
 // environment through the secret loader and a missing key is refused by name, `host down` stops dependents first, and the
 // compose stack carries no secret value and pins every image by digest. Values here are fixtures; no real secret.env is read.
 import assert from "node:assert/strict"
-import { cpSync, existsSync, readFileSync, rmSync } from "node:fs"
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { createServer } from "node:http"
 import type { AddressInfo } from "node:net"
@@ -106,11 +106,11 @@ void test("the compose stack stores no secret value and pins every image by dige
     }
 })
 
-void test("the host stack is one compose project in one folder: every file names the project starci, and every stack service starts from that folder", () => {
+void test("the host containers share one compose project and start from the same folder", () => {
     for (const file of STACK_FILES) assert.match(readFileSync(join(opsDir, "host", "stack", file), "utf8"), /^name: \$\{STARCI_HOST_PROJECT:-starci\}$/m, file)
     for (const gone of ["sonar", "registry"]) assert.ok(!existsSync(join(opsDir, "host", gone)), `ops/host/${gone} moved into ops/host/stack`)
     const config = loadHost(opsDir)
-    assert.deepEqual(config.services.filter((service) => service.stack === "starci").map((service) => service.id), STACK_SERVICES)
+    assert.deepEqual(config.services.filter((service) => service.stack === "starci").map((service) => service.id), [...STACK_SERVICES, "monitor"])
     for (const id of STACK_SERVICES) {
         const argv = serviceOf(config, id).start?.argv ?? []
         assert.deepEqual(argv.slice(0, 4), ["docker", "compose", "--project-directory", "{runtime}/ops/host/stack"], id)
@@ -120,13 +120,34 @@ void test("the host stack is one compose project in one folder: every file names
     }
 })
 
-void test("a stack selects its services, in ops/host.yaml order, and an unknown stack is refused", () => {
+void test("a stack selects its services in declaration order, including an optional native service once installed", (t) => {
+    const root = isolatedHostFixture("host-stack-")
+    const saved = process.env.STARCI_LOCAL_ROOT
+    t.after(() => {
+        if (saved === undefined) delete process.env.STARCI_LOCAL_ROOT
+        else process.env.STARCI_LOCAL_ROOT = saved
+        rmSync(root, { recursive: true, force: true })
+    })
+    process.env.STARCI_LOCAL_ROOT = join(root, ".runtime")
     const config = loadHost(opsDir)
     assert.deepEqual(selectServices(config, [], "starci").map((service) => service.id), STACK_SERVICES)
     assert.deepEqual(inRequiresOrder(config, selectServices(config, [], "starci")).map((service) => service.id), ["docker", ...STACK_SERVICES.slice(0, 5), "embeddings", ...STACK_SERVICES.slice(5)])
     assert.deepEqual(selectServices(config, ["sonar"], "starci").map((service) => service.id), ["sonar"], "an id narrows the stack")
     assert.throws(() => selectServices(config, [], "nope"), (error: unknown) => error instanceof Error && "code" in error && error.code === "HOST_UNKNOWN_STACK")
     assert.throws(() => selectServices(config, ["unknown"], "starci"), (error: unknown) => error instanceof Error && "code" in error && error.code === "HOST_UNKNOWN_SERVICE")
+    const monitor = serviceOf(config, "monitor")
+    assert.deepEqual(selectServices(config, ["monitor"]), [monitor])
+    assert.ok(!selectServices(config, []).includes(monitor))
+    const entry = "{shared-state}/../app/src/host.mjs"
+    assert.deepEqual(monitor.check?.argv, ["{node}", entry, "check"])
+    assert.deepEqual(monitor.start, { argv: ["{node}", entry, "run"], detach: true })
+    assert.deepEqual(monitor.stop?.argv, ["{node}", entry, "stop"])
+    assert.deepEqual(inRequiresOrder(config, [monitor]), [monitor])
+    assert.deepEqual(inStopOrder(config, [monitor]), [monitor])
+    mkdirSync(join(root, "app", "src"), { recursive: true })
+    writeFileSync(join(root, "app", "src", "host.mjs"), "")
+    assert.deepEqual(selectServices(config, [], "starci").map((service) => service.id), [...STACK_SERVICES, "monitor"])
+    assert.ok(selectServices(config, []).includes(monitor))
 })
 
 void test("the local registry is a service of the host stack: ping check on 4873, compose up --no-recreate, docker stop, behind docker, its storage a named volume", () => {
