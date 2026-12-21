@@ -51,7 +51,9 @@ const taskName = (root: string, cwd: string, kind: string, label: string, worker
     const suffix = workers === undefined ? "" : ".w" + String(workers)
     // Keep command arguments and paths out of the tracked declaration.
     const name = label === "app check" || ["eslint", "gate", "batch", "land"].includes(kind) ? "" : "." + createHash("sha256").update(label.replaceAll(root, ".")).digest("hex").slice(0, 12)
-    return kind + "." + scope + suffix + name
+    // HFS shares the ESLint heap cap with Stylelint. Samples follow the tool, independent of the chunk number.
+    const tool = kind === "eslint" && label.startsWith("app check lint stylelint ") ? "stylelint" : kind
+    return tool + "." + scope + suffix + name
 }
 
 /** The repository common directory is shared by its lanes. Each project, target, operation and pool has a separate window. */

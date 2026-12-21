@@ -596,6 +596,13 @@ void test("the same app shares a budget across runs and isolates other apps, fol
     assert.equal(get().estimateMb, 4881)
     assert.equal(get(other).estimateMb, 8192)
     assert.equal(get(app, "fe").estimateMb, 8192)
+    const lint = (label: string) => must(demandFor(join(app, "fe"), "eslint", "app check lint " + label, 8192))
+    const styles = lint("stylelint fe")
+    assert.equal(styles.key, "stylelint.fe")
+    withCore((db) => recordDemand(db, styles, { peakMb: 81, success: true, oom: false, heapMb: 8192 }, 1.2, 5))
+    assert.equal(lint("stylelint fe").estimateMb, 98)
+    assert.equal(lint("eslint fe chunk 1/7").estimateMb, 8192)
+    assert.equal(lint("eslint fe chunk 7/7").key, "eslint.fe")
     assert.equal(get(app, "be", "tsc").estimateMb, 8192)
     assert.notEqual(get(app, "be", "test", 2).key, get(app, "be", "test", 8).key)
     await governed(host, "eslint", "lint", join(app, "be"), {}, () => {
