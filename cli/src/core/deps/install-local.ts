@@ -353,8 +353,8 @@ export const depsInstallLocalVerb = defineVerb({
     schema: "starci/deps-install-local",
     flags: {
         packages: { kind: "rest", summary: "the packages (grammar or @starci/grammar; starci-harness for the CLI), each with an optional @<version> the registry lists; default the version published last" },
-        execute: { kind: "boolean", summary: "change the pins and install (default: print the plan only)" },
-        restore: { kind: "boolean", summary: "put the recorded npm pins back and install them from npmjs, dropping every lock entry resolved on this machine" },
+        execute: { kind: "boolean", summary: "apply a local install (without --execute a local install only prints the plan)" },
+        restore: { kind: "boolean", summary: "immediately restore the recorded npm pins and reinstall from npmjs, even without --execute, dropping local registry entries" },
     },
     run: async (context, flags) => {
         const port = PORT

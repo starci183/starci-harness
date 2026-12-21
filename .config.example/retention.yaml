@@ -1,0 +1,4 @@
+# Row limits for core.sqlite. Preview with starci slot prune and apply with --execute.
+hostEvents: 50000
+slotEvents: 10000
+memoryProfiles: 10000

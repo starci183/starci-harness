@@ -118,6 +118,10 @@ link into the cache (a junction on Windows), those workspace links re-made to th
 one is pruned, every install link it holds (a node_modules that is itself a link, and every link inside a real one) is removed with a
 plain unlink (`unlinkInstallLinks`), never a recursive delete through it.
 
+### Core history limits
+
+The shared core.sqlite bounds host_events, slot_events and heavy_history. Their row limits come from Core defaults or .config/retention.yaml (hostEvents, slotEvents and memoryProfiles). Run starci slot prune for counts, then starci slot prune --execute to apply the limits and trim history. Persistent SQLite triggers enforce them on each insert across CLI versions. Events expire in insertion order. Replacing a memory profile refreshes its position and keeps its complete sample window. Active reservations, project identities, handoffs and notifications are outside this policy. SQLite reuses freed pages without an exclusive rebuild.
+
 ### Heavy-command governor
 
 The local queue covers batch, gate, land, check, and the tools they launch. Memory is reserved in MiB. A new job uses the configured limit for its kind, the parent and workers for tests, or the check heap for an app check. The process heap limit stays independent of a learned reservation.
@@ -126,7 +130,7 @@ The host records heavy-memory events in core.sqlite. Each local command measures
 
 A queued or running row carries project_id when the checkout is known. Its completed event uses projectId, job and runId, and parentRunId links a nested command to its coordinator. The repository id is the ledger id, shared across linked worktrees and distinct for separate clones. A failed verdict can have no exit code. Older events without an id stay unassigned because different repositories may have the same folder name.
 
-The admission estimate is the rounded-up product of safetyFactor and the mean of the latest historySize successful peak readings of the same project and command. Defaults are in .config.example/formula/tasks.yaml. Incomplete and missing readings do not lower the estimate. A confirmed heap failure raises the demand and clears the window. A local app check on an editable lane saves budgets in heavyMemoryMiB of .starcistacks/application-stacks.yaml. Other checkouts seed their local history from this mapping. CI, staged checks, prod and release checks do not write it.
+The admission estimate is the rounded-up product of safetyFactor and the mean of the latest historySize successful peak readings of the same project and command. Defaults are in .config.example/formula/tasks.yaml. Incomplete and missing readings do not lower the estimate. A confirmed heap failure raises the demand and clears the window. A local app check on an editable lane saves budgets in heavyMemoryMiB of .starcistacks/application-stacks.yaml. Each tool and project scope has separate cache and no-cache estimates, such as heavyMemoryMiB.eslint.fe.cache. Worker counts and different commands keep distinct samples. A full pass counts as no-cache, a partial pass as cache and a complete cache hit creates no sample. Other checkouts seed their local history from this mapping. Unclassified HFS runs stay in local history. An older flat budget may raise the initial request until the full pass has its own estimate. CI, staged checks, prod and release checks do not write it.
 
 Every heavy command the harness spawns (tsc, eslint, a command check, a workspace or package build, `npm ci` or `npm install`, a contract's setup, a test
 run, a uat container) runs through `withHeavySlot` of `core/resources/heavy.ts`: a row of one queue per host (`heavy_slots` in the host store, core.sqlite,

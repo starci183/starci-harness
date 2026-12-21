@@ -15,7 +15,28 @@ properties:
   heavyMemoryMiB:
     description: Initial per-command process tree budgets in MiB for a machine without local history.
     type: object
-    additionalProperties: {type: integer, minimum: 1}
+    additionalProperties:
+      oneOf:
+        - {type: integer, minimum: 1}
+        - type: object
+          minProperties: 1
+          additionalProperties:
+            type: object
+            minProperties: 1
+            additionalProperties: false
+            properties:
+              cache:
+                oneOf:
+                  - {type: integer, minimum: 1}
+                  - type: object
+                    minProperties: 1
+                    additionalProperties: {type: integer, minimum: 1}
+              no-cache:
+                oneOf:
+                  - {type: integer, minimum: 1}
+                  - type: object
+                    minProperties: 1
+                    additionalProperties: {type: integer, minimum: 1}
   sides:
     description: >-
       The sides of the project (contexts/project/README.md PROJECT-1), each true or false; they equal the sides hfs.json declares, and no

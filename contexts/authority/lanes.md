@@ -42,6 +42,7 @@ and their removal commands. The warning itself deletes nothing (`cli/src/core/re
 |---|---|
 | `starci slot run <kind> -- <command...>` | holds a slot for exactly the command's life, recording this process and the command's own pid as its child; npm and npx run through the governor |
 | `starci slot take <kind> --pid <pid>` | holds a slot until released; `--pid` names the long-lived process it belongs to (in Git Bash, `$(cat /proc/$$/winpid)`) |
+| `starci slot prune [--execute]` | preview or apply the event and profile limits of [Core history](../../cli/README.md#core-history-limits), leaving live slots untouched |
 | `starci slot release <kind>` | releases the lane's own slots, each only once read and found to name the lane |
 | `starci slot list [kind\|heavy] [--events N]` | every lane slot (lane, pid, child, age, command, alive, state, reclaimable) and every heavy slot (id, units, pid, child, age, command), from any folder |
 | `starci slot release <kind\|all> --stale` | reclaims every slot whose holder is proven gone |

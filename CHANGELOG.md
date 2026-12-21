@@ -2,6 +2,12 @@
 
 Earlier history is in git.
 
+## 1.0.7 - 2026-12-21
+
+- Classify npm tool invocations by workload and keep cache and no-cache RAM history separate per scope. Save nested budgets only with a compatible stack schema.
+- Handle install-local help before any restore.
+- Bound core.sqlite telemetry and memory profiles. Preview and apply host limits with slot prune.
+
 ## 1.0.6 - 2026-12-21
 
 - Changed: the CLI requires @starci/hfs@6.18.54, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).

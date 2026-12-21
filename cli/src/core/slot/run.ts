@@ -4,20 +4,58 @@ import { Refusal } from "../../shared/errors.js"
 import { captureCommand, captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
-import { withHeavySlot } from "../resources/heavy.js"
+import { testWorkerArgs, withHeavySlot } from "../resources/heavy.js"
 import type { HeavyKind } from "../resources/heavy.js"
 import { loadSlotRules, slotKind, slotRoot, withSlot } from "../resources/slots.js"
+import { assertNotRemoving } from "../worktree/remove-lock.js"
 import { laneHolder, waitSeconds } from "./holder.js"
 
-/**
- * Runs one argv without a shell. npm and npx go through the heavy-command governor as `heavy` (the kind's, else a build), since nothing
- * else governs them; any other program (`node`, the app's own `starci app check`) runs as it is and governs its own heavy children.
- */
+/** Name the invoked tool, never a package being installed or a word in the tool's arguments. */
+const npmTool = (argv: readonly string[]): string | undefined => {
+    let at = 1
+    if (argv[0] === "npm") {
+        if (argv[at] === "--prefix") at += 2
+        const subcommand = argv[at++]
+        if (subcommand === "run" || subcommand === "run-script") return argv[at]
+        if (subcommand === "test") return "test"
+        if (subcommand !== "exec") return undefined
+    } else if (argv[0] !== "npx") return undefined
+    while (["--no-install", "--yes", "-y", "--offline", "--quiet"].includes(argv[at] ?? "")) at++
+    if (argv[at] === "--") at++
+    const tool = argv[at]
+    if ((tool === "next" || tool === "vite") && argv[at + 1] === "build") return "appBuild"
+    return tool
+}
+
+/** A slot limits concurrent launches. A known command uses its own memory budget inside that slot. */
+export const npmWorkload = (argv: readonly string[], fallback: HeavyKind = "build"): HeavyKind | "stylelint" => {
+    const tool = npmTool(argv)
+    if (tool === "eslint" || tool === "lint") return "eslint"
+    if (tool === "stylelint") return "stylelint"
+    if (tool === "tsc" || tool === "typecheck") return "tsc"
+    if (tool === "jest" || tool === "vitest" || tool === "test") return "test"
+    if (tool === "build" || tool === "appBuild") return tool
+    return fallback
+}
+
+/** Other programs govern their own heavy children. */
 export const runArgv = async (argv: readonly string[], cwd: string, label: string, heavy: HeavyKind | undefined, onSpawn?: (pid: number) => void): Promise<ToolRun> => {
     const [tool, ...args] = argv
     if (tool === undefined) throw new Refusal("CLI_USAGE", "name the command after --: starci slot run <kind> -- <command...>")
     const spawned = onSpawn === undefined ? {} : { onSpawn }
-    if (tool === "npm" || tool === "npx") return withHeavySlot(heavy ?? "build", label, cwd, spawned, (held) => captureCommand(argv, cwd, held.options))
+    if (tool === "npm" || tool === "npx") {
+        assertNotRemoving(cwd)
+        const workload = npmWorkload(argv, heavy)
+        const kind = workload === "stylelint" ? "eslint" : workload
+        const task = workload === "stylelint" ? "stylelint " + label : label
+        const direct = tool === "npx" || args[args[0] === "--prefix" ? 2 : 0] === "exec"
+        const serial = argv.includes("--runInBand") || argv.includes("-i")
+        const options = kind === "test" && serial ? { ...spawned, workers: 1 } : spawned
+        return withHeavySlot(kind, task, cwd, options, (held) => {
+            const command = kind === "test" && direct && !serial ? testWorkerArgs(argv, held) : argv
+            return captureCommand(command, cwd, held.options)
+        })
+    }
     return captureTool(tool === "node" ? process.execPath : tool, args, cwd, spawned)
 }
 

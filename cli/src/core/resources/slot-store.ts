@@ -10,7 +10,7 @@ import { withCore } from "../state/store.js"
  *   it lives as long as (`pid`, with its OS start so a reused pid is told apart), the command it runs and, once spawned, the child that does the work
  *   (`child_pid`, `child_start`). It is deleted when that process lets the slot go (normal end, error or signal) and reclaimed once the process is
  *   proven gone.
- * - slot_events: what happened to a slot (taken, released, reclaimed, killed), with who did it and the evidence, append-only.
+ * - slot_events: what happened to a slot (taken, released, reclaimed, killed), with who did it and the evidence, bounded by the host retention policy.
  * - slot_lock_folders: every lanes folder a CLI copy was named, where an older copy's foreign lock files may lie (`rememberLockFolders`).
  * The heavy-command governor's rows (`heavy_slots`) live in the same store (core/resources/heavy.ts) and log into slot_events too.
  */

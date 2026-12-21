@@ -58,7 +58,7 @@ export interface TypesFamilyOptions {
   readonly session: CheckSession;
   readonly programs: readonly TypesProgram[];
   /** Runs one program's `tsc`; `buildInfo` is where its `.tsbuildinfo` goes (the untracked tool cache). */
-  readonly run: (program: TypesProgram, buildInfo: string) => TscOutcome | Promise<TscOutcome>;
+  readonly run: (program: TypesProgram, buildInfo: string, full?: boolean) => TscOutcome | Promise<TscOutcome>;
   /** The untracked tool cache of slot `app.tool-cache` (`<STARCI_CACHE_HOME>/<repo>/app-check`). */
   readonly toolCacheDir: string;
   readonly inputsOf?: (program: TypesProgram) => ProgramInputs;
@@ -190,7 +190,7 @@ export async function runTypesFamily(options: TypesFamilyOptions): Promise<Types
     const before = previous.get(program.name);
     const held = before === undefined ? null : readsOfData(before.data);
     if (decision.mode === 'diff' && before !== undefined && held !== null && before.hash === keyWithReads(key, held, context)) return { program, before, current: before.findings, record: before as CacheRecord | undefined, state: 'reused' as const };
-    const outcome = await gate(() => run(program, tsBuildInfoPath(toolCacheDir, session.root, program)));
+    const outcome = await gate(() => run(program, tsBuildInfoPath(toolCacheDir, session.root, program), decision.mode === 'full'));
     const current = parseTscOutput(outcome.output, session.root, program.tsconfig);
     const reads = readsOfPaths(session.root, outcome.files, (file) => file === program.tsconfig || readsOf(program).some((prefix) => within(file, prefix)));
     let record: CacheRecord | undefined;
@@ -258,7 +258,7 @@ export function programArtifacts(typescriptModule: string, tsconfig: string): st
  * type-checks the same program and records the same result.
  */
 export function createTscRunner({ appRoot, typescriptFrom, execute }: { appRoot: string; typescriptFrom?: string; execute?: HeavyNodeRun | undefined }): TypesFamilyOptions['run'] {
-  return async (program, buildInfo) => {
+  return async (program, buildInfo, full = false) => {
     const folder = path.resolve(appRoot, path.posix.dirname(program.tsconfig));
     const require = createRequire(typescriptFrom ?? path.join(folder, 'package.json'));
     const tsc = path.join(path.dirname(require.resolve('typescript/package.json')), 'bin', 'tsc');
@@ -270,7 +270,7 @@ export function createTscRunner({ appRoot, typescriptFrom, execute }: { appRoot:
 `);
     const launch = hidden.length > 0 ? [TSC_LAUNCH, typescriptModule, hiddenFile] : [tsc];
     const result = completedNode(await runHeavyNode(execute, {
-      kind: 'tsc', label: `app check types tsc ${program.name}`, args: [...launch, '-p', posix(path.relative(appRoot, path.resolve(appRoot, program.tsconfig))), '--noEmit', '--incremental', '--tsBuildInfoFile', buildInfo, '--pretty', 'false', '--listFiles'],
+      kind: 'tsc', cacheMode: !full && fs.existsSync(buildInfo) ? 'cache' : 'no-cache', label: `app check types tsc ${program.name}`, args: [...launch, '-p', posix(path.relative(appRoot, path.resolve(appRoot, program.tsconfig))), '--noEmit', '--incremental', '--tsBuildInfoFile', buildInfo, '--pretty', 'false', '--listFiles'],
       cwd: appRoot, maxBuffer: 256 * 1024 * 1024,
     }), 'tsc');
     return { status: result.status ?? 1, ...splitListedFiles(`${result.stdout}${result.stderr}`) };
