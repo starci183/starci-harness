@@ -180,7 +180,7 @@ gates:
 
 A project's own laws (the shape of one of its packages, a schema its specs follow, a naming rule of its modules, a generated file that must be
 fresh) belong to the project, never to the generic harness: the harness only runs them. They live in one place, the folder `ext/` at the app
-root (slot `app.ext`), with one subfolder per tool, and the words and business rules they hold are written in the project's `.starciwork/concepts`. There is no
+root (slot `app.ext`), with rule implementations under `ext/rules/`, and the words and business rules they hold are written in the project's `.starciwork/concepts`. There is no
 extension point inside a package: a rule reaches a package by naming its paths. Outside `ext/` a repository keeps no check, lint rule or
 lint plugin of its own (R103).
 
@@ -196,24 +196,32 @@ Choose the evaluator before choosing a folder. Look for the same condition in th
 The installed loader owns the accepted paths and entry points (R381, R402). A project script that exits the process
 cannot be imported as a rule. When relocating one, update the loader, file discovery, relative paths, manifest and
 cache inputs together. Verify that reading the manifest or loading an editor config never executes the script.
-Use `ext/hfs/rules/<name>.mts` for functions and `ext/hfs/project/<name>.mts` for programs. The first path is
-relative to `ext/hfs/` in `rules[].hfs`, the second is app-relative in `checks[].run`. A rule cannot load a program.
-Upgrade the loader before moving files. Existing API 1 programs in `ext/checks/` remain readable during migration.
+Keep all implementations below `ext/rules/`. One manifest declares the evaluator of each file.
+Paths for imported modules are relative to `ext/`. A standalone program runs from the app root.
+
+| Folder | Manifest field | Example value |
+|---|---|---|
+| `ext/rules/hfs/` | `rules[].hfs` | `rules/hfs/board-index.mts` |
+| `ext/rules/project/` | `checks[].run` | `ext/rules/project/document-roundtrip.mts` |
+| `ext/rules/eslint/` | `rules[].lint.file` | `rules/eslint/no-direct-http.mts` |
+
+Use only the folders the project needs. Keep `ext/docs/` for explanations. Upgrade the loader before moving files.
+API 1 can still read existing declarations in `ext/hfs/`, `ext/checks/` and `ext/lint/` during migration.
 Move the file and change its declaration together, with a single entry per check.
 
 - **The manifest declares everything.** `ext/manifest.json` (`starci/project-ext`, `packages/hfs/runtime/scripts/lib/project-ext.mts`) holds
   `api`, the extension API version the folder targets, `rules`, `checks`, `packages` and `secretTargets` (the sealed files outside the stack that `starci app secret --ext <id>` writes, [stacks.md](stacks.md) PROJECT-STACKS-5, R429). Every rule carries an `id` (`APP-SHAPE-1`), a finding `code`, a
   `severity` (`error` or `warning`), its `doc` (a file below `ext/` or an https link), `appliesTo` (app-relative globs that start at a named
   folder: the paths the rule judges) and exactly one engine:
-  - `hfs`: a file of `ext/hfs/` whose default export is `(context) => findings`. `starci app check` runs it over the tracked files `appliesTo`
+  - `hfs`: a file of `ext/rules/hfs/` whose default export is `(context) => findings`. `starci app check` runs it over the tracked files `appliesTo`
     matches; `context` is `{ api, repoRoot, files, read }` and a finding `{ path, message, line?, column? }`.
-  - `lint`: `{ tool: "eslint", file }`, a file of `ext/lint/` whose default export is an ESLint rule. The canon factories (`starciBeConfig`,
+  - `lint`: `{ tool: "eslint", file }`, a file of `ext/rules/eslint/` whose default export is an ESLint rule. The canon factories (`starciBeConfig`,
     `starciFeConfig`, `starciBePackagesConfig`) load it over the files `appliesTo` names inside their own scope, under the plugin `project-ext`,
-    so the law that tool configs call only the canon factories and define no local rule still holds: a declared file of `ext/lint/` is the
+    so the law that tool configs call only the canon factories and define no local rule still holds: a declared file of `ext/rules/eslint/` is the
     one rule file a repository may hold (`HFS_TOOL_CONFIG_LOCAL`, R16, judges the same file undeclared, and a rule file anywhere else).
 - **Project checks.** Project rules and checks cover code patterns on both sides and reproducible front-end behaviour under PROJECT-LINT-8. A check that reads the whole app as a program, where a rule over files is the wrong shape (an id no file may still
-  write, a generated list that must match its source, a generator's `--check`), is a file `ext/hfs/project/<name>.mts` that the manifest's `checks`
-  declares as `{ "id": "<kebab-id>", "run": "ext/hfs/project/<name>.mts", "why": "<what it guards>" }`. In the `checks` step,
+  write, a generated list that must match its source, a generator's `--check`), is a file `ext/rules/project/<name>.mts` that the manifest's `checks`
+  declares as `{ "id": "<kebab-id>", "run": "ext/rules/project/<name>.mts", "why": "<what it guards>" }`. In the `checks` step,
   `starci app check` runs selected programs one at a time with Node from the app root. Exit 0 is
   green. Any other exit is `HFS_PROJECT_CHECK_FAILED` (R402) naming the check, its exit and the last lines it printed, an hfs finding that
   blocks like hfs. Its verdict is never cached by default, since a check reads what it reads; a check that declares what it reads is scoped and cached: `"reads": ["<tracked file or folder>", ...]` (app-relative, no glob) and, when it compares the tree with a published ref, `"refs": ["<ref>:<path>", ...]` (for instance `origin/dev:packages/x/seed`). Its verdict is then a record of `check/build` keyed on the content of those tracked paths and of its own file, the objects the refs name, the Node major, the harness version and the lockfile; an unchanged key reuses it (green or red), a ref git cannot name (not fetched) runs the check and stores nothing, and a check that reads anything untracked (generated code, the network) must not declare reads. A project whose own package build refuses a change the gate would otherwise let through (a published version whose content changed) puts that build behind one such check, and the gate then says what its build says. Gates the app declares off (PROJECT-LINT-4) take the checks with them: `checks` off runs no project check and no nivoos package check, `types` off runs no type-check, so a defect only they find reaches the branch green. A project program no declaration names, a
@@ -230,7 +238,7 @@ Move the file and change its declaration together, with a single entry per check
   does not prove that a program ran. The dev level omits the heavy `checks` step (`packages/hfs/cache/fast-level.mts`).
   At full level, check the gate declaration (PROJECT-LINT-4), scope and cache record before describing the result.
   Distinguish a fresh run, a reused verdict, a skipped step and a declared-off gate.
-- **What is declared must be there.** A declared rule file or check file that is not found, a rule file of `ext/hfs/` or `ext/lint/` that no rule
+- **What is declared must be there.** A declared rule file or check file that is not found, a rule file of `ext/rules/hfs/` or `ext/rules/eslint/` that no rule
   declares, an `ext/` folder without its manifest, a rule that throws and a finding without a path are red (`HFS_EXT_INVALID`, R381, a hard
   finding of the hfs family).
 - **An extension only adds.** A rule or a manifest with any other key (an `off`, an `overrides`, a `disable`), a severity other than `error` or
@@ -261,8 +269,8 @@ Move the file and change its declaration together, with a single entry per check
   its barrels and type files and each slot that opts out with `coverage: { none: "<reason>" }`; an opt-out without its reason is refused.
   A package no declaration names is measured whole but its barrels and type files.
 
-Known gap: extension API 1 loads ESLint rules only; a Stylelint rule of a project has no engine yet (`lint.tool` other than `eslint` is
-refused), so a CSS law of one project is held by a project check until the stylelint canon loads `ext/lint/`.
+Extension API 1 supports ESLint for `rules[].lint`. Stylelint uses the shared CSS canon. A project-specific
+CSS check runs as a project program until a dedicated engine is available.
 
 ## PROJECT-LINT-5 A production audit exception is time-boxed and the owner's
 

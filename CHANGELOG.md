@@ -4,6 +4,7 @@ Earlier history is in git.
 
 ## 1.0.11 - 2026-12-22
 
+- Point app sync at ext/rules/project/ under the common project rule tree.
 - Report an empty contract project without starting Jest or claiming a pass.
 
 ## 1.0.10 - 2026-12-22
