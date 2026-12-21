@@ -275,6 +275,7 @@ CREATE TABLE IF NOT EXISTS heavy_slots (
 const ensureTables = (db: DatabaseSync): void => {
     db.exec(TABLES)
     const columns = db.prepare("PRAGMA table_info(heavy_slots)").all().map((column) => column.name)
+    if (!columns.includes("project_id")) db.exec("ALTER TABLE heavy_slots ADD COLUMN project_id TEXT")
     if (!columns.includes("parent_id")) db.exec("ALTER TABLE heavy_slots ADD COLUMN parent_id TEXT")
     if (!columns.includes("task")) db.exec("ALTER TABLE heavy_slots ADD COLUMN task TEXT")
     if (!columns.includes("page_mb")) db.exec("ALTER TABLE heavy_slots ADD COLUMN page_mb INTEGER")
@@ -287,6 +288,7 @@ const ensureTables = (db: DatabaseSync): void => {
 /** A heavy_slots row as a slot. */
 const slotOf = (rules: HeavyRules, row: Record<string, unknown>): HeavySlot => ({
     id: String(row.id),
+    projectId: typeof row.project_id === "string" ? row.project_id : null,
     pid: Number(row.pid),
     pidStart: typeof row.pid_start === "string" ? row.pid_start : null,
     childPid: row.child_pid === null || row.child_pid === undefined ? null : Number(row.child_pid),
@@ -326,6 +328,7 @@ export const hostLoad = (rules: HeavyRules = loadHeavyRules()): HostLoad => {
 
 /** One row of the semaphore: a heavy command running (its child's pid once spawned) or waiting for its MiB. */
 export interface HeavySlot {
+    readonly projectId: string | null
     readonly id: string
     /** The process that holds the row (the CLI that runs the command) and its OS start; null on a row an older copy wrote. */
     readonly pid: number
@@ -367,7 +370,7 @@ export const heavySlots = (rules: HeavyRules = loadHeavyRules()): HeavySlot[] =>
  * Units held by ancestors stay charged. Only the concurrent command count excludes them.
  */
 const tryAcquire = (
-    slot: Pick<HeavySlot, "id" | "pid" | "pidStart" | "kind" | "label" | "cwd" | "task" | "weight">,
+    slot: Pick<HeavySlot, "id" | "projectId" | "pid" | "pidStart" | "kind" | "label" | "cwd" | "task" | "weight">,
     rules: HeavyRules,
     freeMb: number,
     parents: ReadonlySet<string> = new Set(),
@@ -379,7 +382,7 @@ const tryAcquire = (
     withGovernor((db) => {
         ensureTables(db)
         for (const row of db.prepare("SELECT id, pid, child_pid, label FROM heavy_slots").all()) if (!pidAlive(Number(row.pid))) dropDead(db, row, `${slot.label} (pid ${String(process.pid)})`)
-        db.prepare("INSERT INTO heavy_slots (id, pid, pid_start, kind, label, cwd, task, weight, page_mb, state, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 'waiting', ?) ON CONFLICT (id) DO NOTHING").run(slot.id, slot.pid, slot.pidStart, slot.kind, slot.label, slot.cwd, slot.task, slot.weight, now())
+        db.prepare("INSERT INTO heavy_slots (id, project_id, pid, pid_start, kind, label, cwd, task, weight, page_mb, state, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'waiting', ?) ON CONFLICT (id) DO NOTHING").run(slot.id, slot.projectId, slot.pid, slot.pidStart, slot.kind, slot.label, slot.cwd, slot.task, slot.weight, now())
         const own = db.prepare("SELECT id, label, pid, at, kind, weight, page_mb, parent_id FROM heavy_slots WHERE state = 'running'").all()
         const parent = [...parents].reverse().map((id) => own.find((row) => row.id === id)).find((row) => row !== undefined)
         const parentId = parent ? String(parent.id) : null
@@ -828,7 +831,7 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
     // The MiB it holds: its kind's planned memory in MiB, a test run's from the workers it is sized to.
     const ceiling = memoryBudget(rules, totalMb, host.commitMb?.() == null ? null : Infinity, 0, 0, 0, totalMb, host.pageFileMb).free
     if (estimate > ceiling) throw new Refusal(HEAVY_DEFERRED, `${label} requires ${String(estimate)} MiB, host capacity ${String(ceiling)}`)
-    const slot = { id: slotId, pid: process.pid, pidStart: new Date(selfStartMs()).toISOString(), kind: coordinator ?? kind, label, cwd, task, weight: estimate }
+    const slot = { id: slotId, projectId: profile?.project ?? null, pid: process.pid, pidStart: new Date(selfStartMs()).toISOString(), kind: coordinator ?? kind, label, cwd, task, weight: estimate }
     const started = Date.now()
     const holdMs = Math.min(Number(process.env[HOLD_ENV] ?? Infinity), parents.length && plan ? plan.nestedWaitSeconds * 1000 : Infinity)
     let live = rules

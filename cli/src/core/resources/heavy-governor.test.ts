@@ -598,6 +598,7 @@ void test("the same app shares a budget across runs and isolates other apps, fol
     assert.notEqual(get(app, "be", "test", 2).key, get(app, "be", "test", 8).key)
     await governed(host, "eslint", "lint", join(app, "be"), {}, () => {
         assert.equal(heavySlots().at(0)?.weight, 4881)
+        assert.equal(heavySlots().at(0)?.projectId, task.project)
         return Promise.resolve()
     })
     const sample = memorySamples(1)[0]
