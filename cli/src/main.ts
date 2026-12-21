@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { withCoordinator, type CoordinatorKind } from "./core/resources/heavy.js"
+import { coordinatorLabel, withCoordinator, type CoordinatorKind } from "./core/resources/heavy.js"
 import { prepareAppCheck } from "./core/app/hfs.js"
 import { resolve } from "node:path"
 import { Command, CommanderError } from "commander"
@@ -51,8 +51,9 @@ const run = async (verb: AnyVerb, options: GlobalOptions, verbs: readonly AnyVer
         }
         const context: VerbContext = { cwd, tree: location.tree, treeRoot: location.root, verbs, json: mode === "json", progress }
         const profile = profileOf(verb)
-        const label = verb.path.join(" ")
-        const check = profile === "check" && label === "app check" ? prepareAppCheck(cwd, process.argv, (text) => { if (mode === "human") process.stdout.write(text) }) : undefined
+        const key = verb.path.join(" ")
+        const label = coordinatorLabel(key, process.argv)
+        const check = profile === "check" && key === "app check" && label !== "app check --profile" ? prepareAppCheck(cwd, process.argv, (text) => { if (mode === "human") process.stdout.write(text) }) : undefined
         if (check && "exitCode" in check) {
             process.exitCode = check.exitCode
             return

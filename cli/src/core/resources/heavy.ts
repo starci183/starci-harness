@@ -643,9 +643,16 @@ const liveHost = (): Governed => {
 /** How often a waiting command prints its position, so a hook that waits does not look hung. */
 const WAIT_LINE_MS = 60_000
 
-/** Whether this process runs on a CI runner: one job on its own machine, so no other command shares it and no queue is kept. */
+/** Keep hook checks separate from the full check that learns and writes app budgets. Never store arbitrary arguments. */
+export const coordinatorLabel = (verb: string, args: readonly string[]): string => {
+    if (verb !== "app check") return verb
+    const hook = ["--profile", "--staged", "--ratchet"].find((flag) => args.includes(flag))
+    return hook ? verb + " " + hook : verb
+}
+
 const editableCheck = (args: readonly string[]): boolean => !args.some((arg, i) => ["--staged", "--release", "--push-refs", "--explain", "--dry-run"].includes(arg.split("=")[0] ?? "") || (arg === "--env" && args[i + 1] !== "local") || (arg.startsWith("--env=") && arg !== "--env=local"))
 
+/** Whether this process runs on a CI runner: one job on its own machine, so no other command shares it and no queue is kept. */
 const onCiRunner = (): boolean => process.env.CI === "true" || process.env.CI === "1"
 
 /** The line a waiting command prints: its place in the first come, first served queue, why it waits (the MiB or a floor) and who runs. Waiting holds nothing. */
