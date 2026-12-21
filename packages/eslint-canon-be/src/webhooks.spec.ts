@@ -113,6 +113,8 @@ const metaDoor = ({ challenge = "const echo = this.proof.challenge(query)\n     
 })
 
 const ACK_DOORS = [
+    { filename: DOOR, code: door({ imports: MODULE_IMPORT, body: "return await this.payments.verifiedReply({ body, signature })", returned: "{ readonly status: number }" }) },
+    { filename: DOOR, code: door({ imports: MODULE_IMPORT, body: "const reply = await this.payments.verifiedReply({ body, signature })\n        return reply", returned: "{ readonly status: number }" }) },
     { filename: DOOR, code: door({ imports: ACK, body: `${INTAKE}\n        return PROVIDER_ACK`, returned: "typeof PROVIDER_ACK" }) },
     { filename: DOOR, code: door({ imports: 'export const PROVIDER_ACK = "accepted" as const\n', body: `${INTAKE}\n        return PROVIDER_ACK`, returned: "typeof PROVIDER_ACK" }) },
     { filename: DOOR, code: door({ imports: "export const PROVIDER_ACK: { readonly success: true } = { success: true }\n", body: `${INTAKE}\n        return PROVIDER_ACK`, returned: "typeof PROVIDER_ACK" }) },
@@ -182,6 +184,7 @@ test("webhook-shape: a signed door with a shared or domain proof and one intake 
             // parsing in the door is another call
             { filename: DOOR, code: door({ body: `${PROVEN}\n        await this.payments.acceptNotification(JSON.parse(String(body)))` }), errors: [{ messageId: "call" }, { messageId: "call" }] },
             // the door returns domain data
+            { filename: DOOR, code: door({ imports: MODULE_IMPORT, body: "const reply = await this.payments.verifiedReply({ body, signature })\n        return reply.status", returned: "number" }), errors: [{ messageId: "returns" }] },
             { filename: DOOR, code: door({ body: `${PROVEN}\n        return await this.payments.acceptNotification(body)` }), errors: [{ messageId: "returns" }] },
             // A literal return is fixed only when declared as this feature's typed, exported provider contract.
             { filename: DOOR, code: door({ body: `${INTAKE}\n        return { success: true }` }), errors: [{ messageId: "returns" }] },

@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 3.28.23 - 2026-12-21
+
+A declared combined webhook intake can return its typed receipt outcome directly after verification.
+
 ## 3.28.22 - 2026-12-20
 
 - `file-size-growth` (R20 `HFS_SIZE_GROWTH`) reads the 2000-line file budget of @starci/hfs 6.18.42 (was 500): `size-budget.spec.ts` asserts the shipped budget is 2000 under `hardGrowth`, and its born and grew cases are sized against it (a file of 2001 lines is born over budget). No rule, level or option changed.
