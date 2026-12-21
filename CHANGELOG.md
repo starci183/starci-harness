@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## 1.0.10 - 2026-12-22
 
+- Changed: the CLI requires @starci/hfs@6.18.58, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Added: starci test contract runs the managed contract script on request, without the integration and e2e result cache.
 
 - Changed: app sync describes the project check path under ext/hfs/project/ and the corresponding manifest entry.
