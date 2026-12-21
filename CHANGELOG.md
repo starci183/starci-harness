@@ -2,6 +2,11 @@
 
 Earlier history is in git.
 
+## 1.0.2 - 2026-12-21
+
+- Size the app check heap using indexed source and cache records. Reserve it once after the launcher restarts.
+- Estimate the root ESLint run from the packages it checks. Let nested jobs release blocked reservations under pagefile pressure.
+
 ## 1.0.1 - 2026-12-21
 
 - Changed: the CLI requires @starci/hfs@6.18.51, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
