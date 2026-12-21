@@ -212,7 +212,7 @@ export const testContractVerb = defineVerb({
         const root = await repositoryRoot(context.cwd)
         if (!hasContractSpecs(root)) {
             return {
-                data: { kind: "contract", cwd: root, argv: [], verdict: "empty" },
+                data: { kind: "contract", cwd: root, argv: [] as readonly string[], verdict: "empty", exitCode: 1, timedOut: false, output: "" },
                 message: "No contract specs in be/src/tests/contract/. No suite ran.",
                 exitCode: 1,
             }
@@ -222,7 +222,7 @@ export const testContractVerb = defineVerb({
         const output = evidenceTail(run.stdout, run.stderr)
         const failed = run.timedOut || run.exitCode !== 0
         return {
-            data: { kind: "contract", argv, cwd: root, exitCode: run.exitCode, timedOut: run.timedOut, output },
+            data: { kind: "contract", argv, cwd: root, verdict: failed ? "failed" : "passed", exitCode: run.exitCode, timedOut: run.timedOut, output },
             message: [argv.join(" ") + (run.timedOut ? " timed out" : " exited " + String(run.exitCode)), output].join("\n"),
             exitCode: failed ? 1 : 0,
         }
