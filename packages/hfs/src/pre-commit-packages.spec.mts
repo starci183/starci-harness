@@ -19,6 +19,13 @@ test('the blocking lint step lints staged packages files through the root config
   assert.ok(!/\bcd (?:be|fe)\b/u.test(step), 'the packages are linted from the app root, not a side folder');
 });
 
+test('all staged linters and prerequisite builds run under the host memory governor', () => {
+  const calls = [...blocking.matchAll(/npx (eslint|stylelint|turbo) /gu)];
+  assert.deepEqual(calls.map(m => m[1]), ['eslint', 'turbo', 'eslint', 'turbo', 'eslint', 'stylelint']);
+  for (const call of calls) assert.ok(blocking.slice(0, call.index).endsWith('npx --no-install starci slot run npm -- '));
+  assert.ok(blocking.includes('export STARCI_LANE="${STARCI_LANE:-commit-$}"'));
+});
+
 test('the report profile keeps the ratchet and no packages step runs outside the blocking branch', () => {
   const rest = hook.replace(blocking, '');
   assert.match(rest, /app check --ratchet/u);
