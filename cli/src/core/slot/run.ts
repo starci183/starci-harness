@@ -51,10 +51,8 @@ export const runArgv = async (argv: readonly string[], cwd: string, label: strin
         const direct = tool === "npx" || args[args[0] === "--prefix" ? 2 : 0] === "exec"
         const serial = argv.includes("--runInBand") || argv.includes("-i")
         const options = kind === "test" && serial ? { ...spawned, workers: 1 } : spawned
-        return withHeavySlot(kind, task, cwd, options, (held) => {
-            const command = kind === "test" && direct && !serial ? testWorkerArgs(argv, held) : argv
-            return captureCommand(command, cwd, held.options)
-        })
+        const adjustWorkers = kind === "test" && direct && !serial
+        return withHeavySlot(kind, task, cwd, options, (held) => captureCommand(adjustWorkers ? testWorkerArgs(argv, held) : argv, cwd, held.options))
     }
     return captureTool(tool === "node" ? process.execPath : tool, args, cwd, spawned)
 }

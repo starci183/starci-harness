@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.56 - 2026-12-21
+
+- Run staged ESLint, Stylelint and prerequisite builds under the same host memory governor as app checks.
+
 ## 6.18.55 - 2026-12-21
 
 - Report partial and full workloads separately to the memory governor and accept scoped memory budgets in application stacks.
