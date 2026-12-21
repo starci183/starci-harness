@@ -800,8 +800,10 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
                 const output = reply !== null && typeof reply === "object" ? [("stderr" in reply ? reply.stderr : ""), ("stdout" in reply ? reply.stdout : "")].join("\n") : ""
                 const code = typeof exit === "number" ? exit : typeof reply === "number" ? reply : completed && coordinator ? 0 : null
                 const oom = code !== 0 && HEAP_EXHAUSTED.test(failure + output)
+                const parentRunId = parents.at(-1)
                 const data: MemorySample = {
-                    ...(profile ? { job: profile.key } : {}), oom,
+                    runId: slotId, ...(parentRunId ? { parentRunId } : {}),
+                    ...(profile ? { projectId: profile.project, job: profile.key } : {}), oom,
                     ...(!coordinator && kind !== "test" ? { sourceEstimateMb: estimateMb(rules, kind, inputs) } : {}),
                     kind: coordinator ?? kind, folder: basename(options.workloadDir ?? cwd), inputs, workers: held.test?.workers ?? null, estimateMb: estimate, reservedMb: charged,
                     peakMb: peak ?? null, deltaMb: peak === undefined ? null : peak - estimate,
@@ -889,6 +891,9 @@ export const heldWhy = (rules: HeavyRules, used: number, floors: readonly string
 
 /** Per-command estimates and observations. Never persist command arguments, environment or child output. */
 interface MemorySample {
+    readonly runId?: string
+    readonly parentRunId?: string
+    readonly projectId?: string
     readonly job?: string
     readonly nextMb?: number
     readonly sourceEstimateMb?: number

@@ -285,6 +285,12 @@ const nameOf = (project: Project): string => trimDashes(basename(project.root).r
 
 const mintLedgerId = (project: Project): string => `${nameOf(project)}-${createHash("sha256").update(project.key).digest("hex").slice(0, 10)}`
 
+/** Stable host identity for telemetry, even before a writing verb registers the repository. */
+export const projectIdFor = (db: DatabaseSync, root: string): string => {
+    const project = projectOf(root)
+    return registered(db, project) ?? mintLedgerId(project)
+}
+
 const ledgerFile = (id: string): string => join(projectsRoot(), id, "runtime.sqlite")
 
 /** Opens (creating it) the host store (or the store at `file`, the governor's) with its base tables, for modules that add host-wide tables of their own; the caller closes it. */

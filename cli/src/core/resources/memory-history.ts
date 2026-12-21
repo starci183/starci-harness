@@ -4,6 +4,7 @@ import { dirname, join, relative, resolve } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
 import { isMap, parseDocument, stringify } from "yaml"
 import { captureGitSync } from "../../shared/git.js"
+import { projectIdFor } from "../state/ledger.js"
 import { withCore } from "../state/store.js"
 
 /** One project-specific request and its current memory bounds. */
@@ -62,10 +63,8 @@ export const demandFor = (cwd: string, kind: string, label: string, fallback: nu
     }
     const file = join(root, ".starcistacks", "application-stacks.yaml")
     const key = taskName(root, cwd, kind, label, workers)
-    const git = join(root, ".git")
-    const common = existsSync(git) && lstatSync(git).isFile() ? captureGitSync(["rev-parse", "--path-format=absolute", "--git-common-dir"], root).stdout.trim() : git
-    const project = resolve(common || git)
     return withCore((db) => {
+        const project = projectIdFor(db, root)
         ensure(db)
         const row = db.prepare("SELECT mb, heap FROM heavy_history WHERE project = ? AND job = ?").get(project, key)
         const declared: unknown = !row && existsSync(file) ? declaration(file)?.node?.get(key) : undefined
