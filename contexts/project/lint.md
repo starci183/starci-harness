@@ -184,6 +184,21 @@ root (slot `app.ext`), with one subfolder per tool, and the words and business r
 extension point inside a package: a rule reaches a package by naming its paths. Outside `ext/` a repository keeps no check, lint rule or
 lint plugin of its own (R103).
 
+Choose the evaluator before choosing a folder. Look for the same condition in the canon and in the project's manifest
+(PROJECT-LINT-7). A project that needs no additional checks needs no extension.
+
+| Evidence needed | Manifest entry | Execution |
+|---|---|---|
+| Tracked paths, configuration or relationships between files | `rules[].hfs` | HFS calls a function returning findings |
+| A source expression, symbol or type at a particular location | `rules[].lint` | ESLint visits the matching source files |
+| One computation across the project, including reproducible front-end logic | `checks[].run` | The HFS runner starts a separate Node process for the selected check |
+
+The installed loader owns the accepted paths and entry points (R381, R402). A project script that exits the process
+cannot be imported as a rule. When relocating one, update the loader, file discovery, relative paths, manifest and
+cache inputs together. Verify that reading the manifest or loading an editor config never executes the script.
+Known gap: the API 1 loader accepts project programs under `ext/checks/` only. A program under `ext/hfs/project/`
+is outside that contract. Check the installed loader before migrating paths.
+
 - **The manifest declares everything.** `ext/manifest.json` (`starci/project-ext`, `packages/hfs/runtime/scripts/lib/project-ext.mts`) holds
   `api`, the extension API version the folder targets, `rules`, `checks`, `packages` and `secretTargets` (the sealed files outside the stack that `starci app secret --ext <id>` writes, [stacks.md](stacks.md) PROJECT-STACKS-5, R429). Every rule carries an `id` (`APP-SHAPE-1`), a finding `code`, a
   `severity` (`error` or `warning`), its `doc` (a file below `ext/` or an https link), `appliesTo` (app-relative globs that start at a named
@@ -196,16 +211,18 @@ lint plugin of its own (R103).
     one rule file a repository may hold (`HFS_TOOL_CONFIG_LOCAL`, R16, judges the same file undeclared, and a rule file anywhere else).
 - **Project checks.** Project rules and checks cover code patterns on both sides and reproducible front-end behaviour under PROJECT-LINT-8. A check that reads the whole app as a program, where a rule over files is the wrong shape (an id no file may still
   write, a generated list that must match its source, a generator's `--check`), is a file `ext/checks/<name>.mts` that the manifest's `checks`
-  declares as `{ "id": "<kebab-id>", "run": "ext/checks/<name>.mts", "why": "<what it guards>" }`. `starci app check` runs every declared
-  check as its own step, `checks`, wherever the hfs gate runs (CI's included): with this Node, from the app root, one after another; exit 0 is
-  green, any other exit is `HFS_PROJECT_CHECK_FAILED` (R402) naming the check, its exit and the last lines it printed, an hfs finding that
+  declares as `{ "id": "<kebab-id>", "run": "ext/checks/<name>.mts", "why": "<what it guards>" }`. In the `checks` step,
+  `starci app check` runs selected programs one at a time with Node from the app root. Exit 0 is
+  green. Any other exit is `HFS_PROJECT_CHECK_FAILED` (R402) naming the check, its exit and the last lines it printed, an hfs finding that
   blocks like hfs. Its verdict is never cached by default, since a check reads what it reads; a check that declares what it reads is scoped and cached: `"reads": ["<tracked file or folder>", ...]` (app-relative, no glob) and, when it compares the tree with a published ref, `"refs": ["<ref>:<path>", ...]` (for instance `origin/dev:packages/x/seed`). Its verdict is then a record of `check/build` keyed on the content of those tracked paths and of its own file, the objects the refs name, the Node major, the harness version and the lockfile; an unchanged key reuses it (green or red), a ref git cannot name (not fetched) runs the check and stores nothing, and a check that reads anything untracked (generated code, the network) must not declare reads. A project whose own package build refuses a change the gate would otherwise let through (a published version whose content changed) puts that build behind one such check, and the gate then says what its build says. Gates the app declares off (PROJECT-LINT-4) take the checks with them: `checks` off runs no project check and no nivoos package check, `types` off runs no type-check, so a defect only they find reaches the branch green. A file of `ext/checks/` no declaration names, a
   check-named file in `scripts/` or `tools/` and a package script that runs one are `HFS_REPO_LOCAL_CHECK` (R103); a package script that
   runs a declared check is the developer's shortcut to it. `starci app sync` names a loose check-named script and the declaration to add,
   and never moves it: a check may resolve paths from its own folder, and its `why` is the project's to write. A check that re-implements a
   canon or harness check is proposed to the harness instead.
-- **Always run.** `starci app check` loads the manifest and runs every hfs rule and project check on every run that selects the hfs gate, so the
-  pre-push hook and CI do; a finding of a refused extension is reported whatever paths the run is scoped to.
+- **Separate validation from execution.** A refused extension is reported regardless of path scope. Selecting HFS alone
+  does not prove that a program ran. The dev level omits the heavy `checks` step (`packages/hfs/cache/fast-level.mts`).
+  At full level, check the gate declaration (PROJECT-LINT-4), scope and cache record before describing the result.
+  Distinguish a fresh run, a reused verdict, a skipped step and a declared-off gate.
 - **What is declared must be there.** A declared rule file or check file that is not found, a rule file of `ext/hfs/` or `ext/lint/` that no rule
   declares, an `ext/` folder without its manifest, a rule that throws and a finding without a path are red (`HFS_EXT_INVALID`, R381, a hard
   finding of the hfs family).
@@ -296,8 +313,16 @@ A condition is judged by one rule and one engine, so a finding is reported once 
   engines' (`eslint-canon-be`, `eslint-canon-fe`, the Grammar lint, `stylelint-canon`), so an editor shows it where it is written. What needs
   the tree, a configuration, a declaration, a stack, a catalog or the whole import graph is `@starci/hfs`'s (enforcers `hfs` and `machine`).
   Sonar keeps only its own gate conditions; a stock or Sonar rule that duplicates a canon rule is listed as owned by it (`SONAR_WAY_OWNED`).
-- **A rule both engines judge splits the condition.** It says in its `split` what each reads, and on a TypeScript source file the lint's
-  finding wins: `starci app check` drops its own copy (`architecture/surface.mts` `LINT_ENFORCERS`).
+- **Split by condition.** A shared rule ID can cover separate facts. HFS can detect a missing file while ESLint checks
+  calls inside an existing one. Document each input in `split`. Reporting an architecture finding in the editor does
+  not require computing it twice. Only mapped findings on the lint surface are filtered by
+  `architecture/surface.mts` (`LINT_ENFORCERS`). Compare both evaluators on the same input and check the final report.
+  Before removing an overlap, verify file scope, enabled gates, severity and behaviour when a file is absent.
+- **Prove the pattern.** Resolve bindings when a local name can shadow a global. Distinguish a property read from
+  a call, a callback definition from its execution and an absent value from a defined option. Match structure where
+  spelling alone is ambiguous. Exercise the rule in the tool's own suite with a violation, a valid neighbour and an
+  equivalent spelling such as an alias or spread. Reuse the existing syntax tree and type information.
+  Known gap: catalog ownership checks declarations. Two implementations can still match the same expression.
 - **One finding code belongs to one rule**, and one check serves one rule unless the catalog's `sharedEnforcers` says why one module reports
   several rules' codes. A duplicate is resolved by keeping the better-placed check; the codes apps already name stay stable, folded into the
   kept rule as its failure codes.
@@ -342,7 +367,10 @@ Finding a guard annotation in source cannot prove that the guard runs. A project
 boundary, even when its inputs live in a shared package.
 
 Held by review. When splitting a mixed rule, retain its pattern checks and any front-end checks. Verify the replacement
-back-end spec covers the former failure before removing the business assertion. Respect the suite triggers in R12.
+back-end spec covers the former failure before removing the business assertion. Check the project's declared
+gates (PROJECT-LINT-4) and the suite triggers (R12). When tests are off, preserve that declaration and record the
+coverage gap. Keep existing protection until a replacement is verified and its execution path is agreed. Moving
+a business assertion into a project script to bypass a disabled suite is outside this boundary.
 
 ## Read with
 

@@ -212,6 +212,5 @@ specific to contexts:
 6. **Open gaps are listed.** Grammars and knowledge are under test; an open gap is listed where its concept lives, never
    papered over. A gate that cannot enforce something an app relies on is such a gap: the rule that owns the gate says, in a
    sentence opening with "Known gap", what the gate reads and what it leaves unread, so `starci contexts search "known gap"`
-   lists them all. An app that relies on the unread part covers it with a spec or a project check of its own, in its repository
-   (its `ext/checks/`, PROJECT-LINT-3). Why: a green gate is read as proof of everything near it, and the part
-   it never read breaks in production with every check green.
+   lists them all. Use [PROJECT-LINT-7 and PROJECT-LINT-8](project/lint.md) to assign the missing evidence to
+   the right engine or suite. For a project extension, follow PROJECT-LINT-3. A green gate proves only what it checked.
