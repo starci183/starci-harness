@@ -1,5 +1,5 @@
-import { statfsSync } from "node:fs"
-import { join } from "node:path"
+import { readFileSync, statfsSync } from "node:fs"
+import { join, posix } from "node:path"
 import { captureToolSync } from "../../shared/exec.js"
 
 /**
@@ -16,6 +16,35 @@ let commitReading: { readonly atMs: number; readonly mb: number | null } | undef
 let allocatedPageMb = 0
 /** Pagefile allocation from the latest successful Windows sample. */
 export const pageFileMb = (): number => allocatedPageMb
+
+/** A systemd user slice can throttle several runners together even when each service reports no limit. */
+export const cgroupRoomMb = (roomMb: number, read: (file: string) => string = (file) => readFileSync(file, "utf8")): number => {
+    const value = (file: string): string => {
+        try {
+            return read(file).trim()
+        } catch {
+            // A container may expose only part of the hierarchy. Keep checking the visible ancestors.
+            return ""
+        }
+    }
+    const group = /^0::(\/.*)$/mu.exec(value("/proc/self/cgroup"))?.[1]
+    if (!group || group.split("/").includes("..")) return roomMb
+    const root = "/sys/fs/cgroup"
+    let room = roomMb
+    for (let dir = posix.join(root, group); dir.startsWith(root) && room > 0; dir = posix.dirname(dir)) {
+        const current = value(posix.join(dir, "memory.current"))
+        if (/^\d+$/u.test(current)) {
+            for (const limit of ["memory.high", "memory.max"]) {
+                const bound = value(posix.join(dir, limit))
+                if (/^\d+$/u.test(bound)) {
+                    const remaining = Math.max(0, Number(bound) - Number(current))
+                    room = Math.min(room, Math.floor(remaining / 1_048_576))
+                }
+            }
+        }
+    }
+    return room
+}
 
 /**
  * The commit charge the host can still give, in MB, on Windows (Win32_OperatingSystem FreeVirtualMemory): a process that cannot commit its memory

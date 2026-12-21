@@ -10,7 +10,7 @@ import { treeSample, peakProbe, sampleSource } from "../../shared/peak-rss.js"
 import { parseDocument } from "yaml"
 import { demandFor, memoryBlock, nextDemand, recordDemand, syncMemory } from "./memory-history.js"
 import { readHostSettings } from "../config/host-settings.js"
-import { commitFloorHeld } from "./host-floors.js"
+import { cgroupRoomMb, commitFloorHeld } from "./host-floors.js"
 import { HEAVY_PARENTS_ENV, HOST_HELD, coordinatorLabel, withCoordinator, memorySamples, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, loadHeavyRules, oomNote, physicalCapMb, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
 import { runtimeConfig } from "../config/runtime-config.js"
 import { withCore } from "../state/store.js"
@@ -20,6 +20,39 @@ const state = mkdtempSync(join(tmpdir(), "starci-governor-"))
 process.env.STARCI_LOCAL_ROOT = state
 Reflect.deleteProperty(process.env, HEAVY_PARENTS_ENV)
 delete process.env.CI
+
+void test("CI lint and typecheck respect siblings in a shared runner slice", () => {
+    const mib = 1_048_576
+    const slice = "/sys/fs/cgroup/user.slice"
+    const files = new Map([
+        ["/proc/self/cgroup", "0::/user.slice/runner.service\n"],
+        [slice + "/runner.service/memory.current", String(4096 * mib)],
+        [slice + "/runner.service/memory.max", "max"],
+        [slice + "/memory.current", String(12000 * mib + 1)],
+        [slice + "/memory.high", String(22118 * mib)],
+        [slice + "/memory.max", String(24576 * mib)],
+    ])
+    const read = (path: string): string => files.get(path) ?? ""
+    assert.equal(cgroupRoomMb(33000, read), 10117)
+    assert.equal(cgroupRoomMb(8000, read), 8000)
+    files.set(slice + "/runner.service/memory.max", String(7168 * mib))
+    assert.equal(cgroupRoomMb(33000, read), 3072)
+    files.set(slice + "/memory.current", String(22200 * mib))
+    assert.equal(cgroupRoomMb(33000, read), 0)
+})
+
+void test("a private cgroup root works and missing or invalid readings leave other limits intact", () => {
+    const read = (path: string): string => {
+        if (path === "/proc/self/cgroup") return "0::/\n"
+        if (path === "/sys/fs/cgroup/memory.current") return "1048576"
+        if (path === "/sys/fs/cgroup/memory.max") return "4194304"
+        throw new Error("unavailable")
+    }
+    assert.equal(cgroupRoomMb(32, read), 3)
+    assert.equal(cgroupRoomMb(32, () => "1:memory:/v1"), 32)
+    assert.equal(cgroupRoomMb(32, () => "0::/../outside"), 32)
+    assert.equal(cgroupRoomMb(32, (path) => path.endsWith("current") ? "" : read(path)), 32)
+})
 
 const opsDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops")
 const defaults = loadHeavyRules(opsDir)
