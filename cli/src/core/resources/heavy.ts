@@ -11,7 +11,7 @@ import { z } from "zod"
 import { EXIT_HOST_HELD, Refusal } from "../../shared/errors.js"
 import { killPidTree, pidAlive } from "../../shared/exec.js"
 import type { RunOptions } from "../../shared/exec.js"
-import { COMMIT_FLOOR_MB, COMMIT_RAMP_SECONDS, commitFloorHeld, floorsHeld, freeCommitMb, pageFileMb, readFloors } from "./host-floors.js"
+import { COMMIT_FLOOR_MB, COMMIT_RAMP_SECONDS, cgroupRoomMb, commitFloorHeld, floorsHeld, freeCommitMb, pageFileMb, readFloors } from "./host-floors.js"
 import { captureGitSync } from "../../shared/git.js"
 import { workloadSchema } from "../services/machines.js"
 import { peakProbe } from "../../shared/peak-rss.js"
@@ -778,7 +778,7 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
         const heapMb = Math.max(heapFor(rules, kind), profile?.heapMb ?? 0)
         return { heapMb, options: { ...base, env: { ...env, NODE_OPTIONS: withHeap(inherited, heapMb) } } }
     })()
-    // A command on a CI runner has no queue: its runner runs one job.
+    // CI skips the local queue. Several runner services may still share a cgroup (heavyRoomMb).
     let charged = estimate
     const execute = async (held: Held, local: boolean): Promise<T> => {
         const probe = peakProbe(rules.sampleIntervalMs)
@@ -970,7 +970,8 @@ export const heavyRoomMb = (host: Governed = liveHost()): number => {
         ensureTables(db)
         return inUse(db, host.rules)
     })
-    return parallelRoomMb(host.rules, host.freeMb(), used, running, host.totalMb, host.commitMb?.() ?? null, page, recent)
+    const room = parallelRoomMb(host.rules, host.freeMb(), used, running, host.totalMb, host.commitMb?.() ?? null, page, recent)
+    return onCiRunner() && process.platform === "linux" ? cgroupRoomMb(room) : room
 }
 
 /** The MiB the running heavy commands hold now, from the governor's store (live rows only after `heavySlots`). */

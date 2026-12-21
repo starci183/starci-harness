@@ -673,6 +673,10 @@ and the [CLI governor](../../cli/README.md#heavy-command-governor) describe the 
   `.config/liveness.yaml` bounds worker parallelism. A preload in `NODE_OPTIONS` applies the heap limit to each fork.
 - The `caps` in `.config/formula/heavy.yaml` bound Node tools. The CLI passes `STARCI_ESLINT_HEAP_MB` and
   `STARCI_TSC_HEAP_MB` to the check. Available capacity limits parallel lint chunks and typecheck programs.
+  On Linux CI the CLI also takes the smallest remaining allowance across the visible cgroup v2 hierarchy.
+  At each level it subtracts that group's `memory.current` from each finite `memory.high` and `memory.max`.
+  Sibling runners count at their shared parent. Missing readings leave the other limits in force. The check
+  runs at least one child. This snapshot at dispatch cannot reserve RAM against another job starting later.
 - A command waits until the governor admits its workload. A command that runs out of memory reports the heap cap
   and free RAM at admission. `--explain` prints the plan and test sizing.
 

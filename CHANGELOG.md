@@ -2,6 +2,10 @@
 
 Earlier history is in git.
 
+## 1.0.13 - 2026-12-22
+
+- Fixed Linux CI lint and typecheck parallelism when runners share a parent cgroup memory limit.
+
 ## 1.0.12 - 2026-12-21
 
 - Changed: the CLI requires @starci/hfs@6.18.59, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
