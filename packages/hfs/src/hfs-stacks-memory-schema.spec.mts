@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { parse as parseYaml } from 'yaml';
 import { validateAgainstSchema } from '../runtime/scripts/lib/json-schema.mjs';
 
-const schema = parseYaml(fs.readFileSync(new URL('../runtime/modules/schemas/application-stacks.schema.yaml', import.meta.url), 'utf8'));
+const schema = parseYaml(fs.readFileSync(new URL('../runtime/modules/schemas/application-stacks.schema.yaml', import.meta.url), 'utf8'), { maxAliasCount: 0 });
 const check = (value: unknown) => validateAgainstSchema(value, schema.properties.heavyMemoryMiB);
 
 test('the stack accepts optional learned MiB budgets keyed by command, side and worker pool', () => {
