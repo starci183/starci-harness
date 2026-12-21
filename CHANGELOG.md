@@ -2,6 +2,10 @@
 
 Earlier history is in git.
 
+## 1.0.6 - 2026-12-21
+
+- Changed: the CLI requires @starci/hfs@6.18.54, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 ## 1.0.5 - 2026-12-21
 
 - Start, check and stop the optional native monitor with the host stack or by service id.
