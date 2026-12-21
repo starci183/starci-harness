@@ -1,10 +1,12 @@
 import { createHash, randomUUID } from "node:crypto"
 import { existsSync, lstatSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
+import { createRequire } from "node:module"
 import { dirname, join, relative, resolve } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
 import { isMap, parseDocument, stringify } from "yaml"
 import { captureGitSync } from "../../shared/git.js"
 import { projectIdFor } from "../state/ledger.js"
+import { profileTable } from "../state/history.js"
 import { withCore } from "../state/store.js"
 
 /** One project-specific request and its current memory bounds. */
@@ -33,7 +35,7 @@ export const nextDemand = (previous: readonly number[], current: number, observa
 }
 
 const ensure = (db: DatabaseSync): void => {
-    db.exec("CREATE TABLE IF NOT EXISTS heavy_history (project TEXT NOT NULL, job TEXT NOT NULL, peaks TEXT NOT NULL, mb INTEGER NOT NULL, heap INTEGER NOT NULL, PRIMARY KEY(project, job))")
+    db.exec(profileTable)
 }
 
 const field = "heavyMemoryMiB"
@@ -43,35 +45,43 @@ const declaration = (file: string) => {
     if (doc.errors.length || doc.get("schema") !== "starci/application-stacks") return undefined
     const node = doc.get(field, true)
     if (node !== undefined && !isMap(node)) return undefined
-    return { text, node }
+    return { text, node, doc }
 }
 
-const taskName = (root: string, cwd: string, kind: string, label: string, workers?: number): string => {
+type Mode = "cache" | "no-cache" | "unknown"
+const taskName = (root: string, cwd: string, kind: string, label: string, mode: Mode, workers?: number) => {
     const scope = relative(root, cwd).replaceAll("\\", "/") || "root"
     const suffix = workers === undefined ? "" : ".w" + String(workers)
     // Keep command arguments and paths out of the tracked declaration.
     const name = label === "app check" || ["eslint", "gate", "batch", "land"].includes(kind) ? "" : "." + createHash("sha256").update(label.replaceAll(root, ".")).digest("hex").slice(0, 12)
     // HFS shares the ESLint heap cap with Stylelint. Samples follow the tool, independent of the chunk number.
-    const tool = kind === "eslint" && label.startsWith("app check lint stylelint ") ? "stylelint" : kind
-    return tool + "." + scope + suffix + name
+    const tool = kind === "eslint" && (label.startsWith("app check lint stylelint ") || label.startsWith("stylelint slot run ")) ? "stylelint" : kind
+    const variant = (suffix + name).slice(1)
+    const path = [tool, scope, mode, ...(variant ? [variant] : [])]
+    return { path, key: path.join("."), legacy: tool + "." + scope + suffix + name }
 }
 
 /** The repository common directory is shared by its lanes. Each project, target, operation and pool has a separate window. */
-export const demandFor = (cwd: string, kind: string, label: string, fallback: number, workers?: number): Demand | undefined => {
+export const demandFor = (cwd: string, kind: string, label: string, fallback: number, workers?: number, mode: Mode = "no-cache"): Demand | undefined => {
     let root = resolve(cwd)
     while (!existsSync(join(root, ".git")) && !existsSync(join(root, ".starcistacks", "application-stacks.yaml"))) {
         if (dirname(root) === root) return undefined
         root = dirname(root)
     }
     const file = join(root, ".starcistacks", "application-stacks.yaml")
-    const key = taskName(root, cwd, kind, label, workers)
+    const { key, path, legacy } = taskName(root, cwd, kind, label, mode, workers)
     return withCore((db) => {
         const project = projectIdFor(db, root)
         ensure(db)
         const row = db.prepare("SELECT mb, heap FROM heavy_history WHERE project = ? AND job = ?").get(project, key)
-        const declared: unknown = !row && existsSync(file) ? declaration(file)?.node?.get(key) : undefined
-        const seed = typeof declared === "number" && Number.isSafeInteger(declared) && declared > 0 ? declared : fallback
-        return { project, file, key, estimateMb: row ? Number(row.mb) : seed, heapMb: Number(row?.heap ?? 0) }
+        if (row) return { project, file, key, estimateMb: Number(row.mb), heapMb: Number(row.heap) }
+        const node = existsSync(file) ? declaration(file)?.node : undefined
+        const declared: unknown = node?.getIn(path)
+        const prior: unknown = node?.get(legacy)
+        // A flat budget has no evidence of which cache state produced it. Never let it lower a cold start.
+        const initial = typeof prior === "number" && Number.isSafeInteger(prior) ? Math.max(prior, fallback) : fallback
+        const seed = typeof declared === "number" && Number.isSafeInteger(declared) && declared > 0 ? declared : initial
+        return { project, file, key, estimateMb: seed, heapMb: 0 }
     })
 }
 
@@ -87,32 +97,58 @@ export const recordDemand = (db: DatabaseSync, demand: Demand, observation: Obse
     return next.mb
 }
 
+/** Update only the budget mapping. Commands predating cache attribution remain in the local ledger. */
+export const memoryBlock = (doc: ReturnType<typeof parseDocument>, learned: readonly { job?: unknown; mb?: unknown }[]): string | undefined => {
+    let changed = false
+    for (const row of learned) {
+        const match = /^([a-zA-Z]+)\.(.+)\.(cache|no-cache)(?:\.([a-z0-9.]+))?$/u.exec(String(row.job))
+        if (!match || !Number.isSafeInteger(row.mb) || Number(row.mb) < 1) continue
+        const [, tool, scope, mode, variant] = match
+        if (!tool || !scope || !mode) continue
+        const path = [field, tool, scope, mode, ...(variant ? [variant] : [])]
+        const prior = [field, tool + "." + scope + (variant ? "." + variant : "")]
+        for (let i = 1; i < path.length; i++) {
+            const parent: unknown = doc.getIn(path.slice(0, i), true)
+            if (parent !== undefined && !isMap(parent)) return undefined
+        }
+        if (doc.getIn(path) !== row.mb) {
+            doc.setIn(path, row.mb)
+            changed = true
+        }
+        if (mode === "no-cache" && doc.deleteIn(prior)) changed = true
+    }
+    if (!changed) return undefined
+    const mapping: unknown = doc.get(field, true)
+    return stringify({ [field]: mapping }, { lineWidth: 0 })
+}
+
+// During a release the CLI can still use an HFS that accepts only scalar budgets.
+const supportsModes = (): boolean => {
+    const root = dirname(createRequire(import.meta.url).resolve("@starci/hfs/package.json"))
+    const schema = join(root, "runtime/modules/schemas/application-stacks.schema.yaml")
+    if (!existsSync(schema)) return false
+    const doc = parseDocument(readFileSync(schema, "utf8"))
+    return !doc.errors.length && doc.hasIn(["properties", field, "additionalProperties", "oneOf", 1, "additionalProperties", "properties", "cache"])
+}
+
 /** Publish learned budgets only at the end of an editable local check. Never rewrite other stack declarations. */
 export const syncMemory = (demand: Demand): void => {
     const { file, project } = demand
-    if (!existsSync(file) || !lstatSync(file).isFile() || lstatSync(dirname(file)).isSymbolicLink()) return
+    if (!existsSync(file) || !lstatSync(file).isFile() || lstatSync(dirname(file)).isSymbolicLink() || !supportsModes()) return
     const branch = captureGitSync(["branch", "--show-current"], dirname(file))
     if (branch.exitCode !== 0 || !/^(?:lane|codex)\//u.test(branch.stdout)) return
     withCore((db) => {
         const source = declaration(file)
         if (!source) return
-        const { text, node } = source
+        const { text, node, doc } = source
         const learned = db.prepare("SELECT job, mb FROM heavy_history WHERE project = ? ORDER BY job").all(project)
-        if (!learned.length) return
-        const entries = new Map<string, number>()
-        for (const item of node?.items ?? []) {
-            const key = String(item.key)
-            const value: unknown = node?.get(key)
-            if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) return
-            entries.set(key, value)
-        }
-        for (const row of learned) entries.set(String(row.job), Number(row.mb))
+        const block = memoryBlock(doc, learned)
+        if (!block) return
         const eol = text.includes("\r\n") ? "\r\n" : "\n"
-        const block = stringify({ [field]: Object.fromEntries(entries) }).replaceAll("\n", eol)
         const start = node?.range ? text.lastIndexOf("\n" + field + ":", node.range[0]) + 1 : text.length
         if (node && (!node.range || !text.startsWith(field + ":", start))) return
         const prefix = text.slice(0, start)
-        const next = prefix + (prefix.endsWith("\n") ? "" : eol) + block + text.slice(node?.range?.[1] ?? text.length)
+        const next = prefix + (prefix.endsWith("\n") ? "" : eol) + block.replaceAll("\n", eol) + text.slice(node?.range?.[1] ?? text.length)
         if (next === text || parseDocument(next).errors.length) return
         const temp = file + "." + randomUUID() + ".tmp"
         try {

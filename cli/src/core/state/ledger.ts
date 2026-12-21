@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite"
 import { fileURLToPath } from "node:url"
 import { Refusal } from "../../shared/errors.js"
 import { captureGitSync } from "../../shared/git.js"
+import { historySchema } from "./history.js"
 
 /** The ledger schema version this build writes. */
 export const LEDGER_VERSION = 9
@@ -192,6 +193,7 @@ CREATE TABLE IF NOT EXISTS host_events (
 CREATE TABLE IF NOT EXISTS slot_events (
     id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, action TEXT NOT NULL, slot TEXT NOT NULL, holder TEXT,
     pid INTEGER, child_pid INTEGER, command TEXT, by TEXT NOT NULL, evidence TEXT NOT NULL);
+${historySchema}
 `
 
 interface Project {

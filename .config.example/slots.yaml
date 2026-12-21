@@ -8,7 +8,7 @@
 #   never written, honoured as holding its number while its holder is not proven gone.
 # Each kind: `count` numbered slots (`file` with {n}: the name of a foreign lock file of slot n); `burst` more slots, numbered after them, open only while the host has
 #   `burst.minFreeMb` free; `minFreeMb` the free memory every take of the kind waits for; `pollSeconds` how often a waiting take tries
-#   again; `heavy` the heavy-command kind (.config/formula/heavy.yaml caps) an npm command run under the slot is governed as.
+#   again; `heavy` the fallback memory profile for npm. Known tools such as npx eslint and npm run typecheck use their own profile.
 # A slot is reclaimed only on evidence that its holder is gone: the host booted after it was taken, its pid is not alive, or its pid now belongs
 #   to a process started at another time. Age is never evidence: a slot older than `warnMinutes` is reported as old (`slot list`), never removed.
 #   `slot kill` kills the process tree of a slot's proven holder as a last resort. Every take, release, reclaim and kill is logged with its evidence in

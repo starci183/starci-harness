@@ -99,6 +99,7 @@ import { laneCiWatchVerb } from "./core/lane/ci-watch.js"
 import { laneGateVerb } from "./core/lane/gate.js"
 import { laneBatchVerb } from "./core/lane/batch.js"
 import { hotfixAbortVerb, hotfixLandVerb, hotfixStatusVerb } from "./core/hotfix/hotfix.js"
+import { slotPruneVerb } from "./core/slot/prune.js"
 import { slotListVerb } from "./core/slot/list.js"
 import { slotReleaseVerb } from "./core/slot/release.js"
 import { slotKillVerb } from "./core/slot/kill.js"
@@ -235,6 +236,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     slotTakeVerb,
     slotReleaseVerb,
     slotListVerb,
+    slotPruneVerb,
     slotKillVerb,
     slotRunVerb,
     appLookVerb,

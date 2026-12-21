@@ -7,7 +7,8 @@ import { dirname, join } from "node:path"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { treeSample, peakProbe, sampleSource } from "../../shared/peak-rss.js"
-import { demandFor, nextDemand, recordDemand, syncMemory } from "./memory-history.js"
+import { parseDocument } from "yaml"
+import { demandFor, memoryBlock, nextDemand, recordDemand, syncMemory } from "./memory-history.js"
 import { readHostSettings } from "../config/host-settings.js"
 import { commitFloorHeld } from "./host-floors.js"
 import { HEAVY_PARENTS_ENV, HOST_HELD, withCoordinator, memorySamples, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, loadHeavyRules, oomNote, physicalCapMb, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
@@ -598,11 +599,12 @@ void test("the same app shares a budget across runs and isolates other apps, fol
     assert.equal(get(app, "fe").estimateMb, 8192)
     const lint = (label: string) => must(demandFor(join(app, "fe"), "eslint", "app check lint " + label, 8192))
     const styles = lint("stylelint fe")
-    assert.equal(styles.key, "stylelint.fe")
+    assert.equal(styles.key, "stylelint.fe.no-cache")
+    assert.equal(must(demandFor(join(app, "fe"), "eslint", "stylelint slot run npm: npx stylelint", 8192)).key, styles.key)
     withCore((db) => recordDemand(db, styles, { peakMb: 81, success: true, oom: false, heapMb: 8192 }, 1.2, 5))
     assert.equal(lint("stylelint fe").estimateMb, 98)
     assert.equal(lint("eslint fe chunk 1/7").estimateMb, 8192)
-    assert.equal(lint("eslint fe chunk 7/7").key, "eslint.fe")
+    assert.equal(lint("eslint fe chunk 7/7").key, "eslint.fe.no-cache")
     assert.equal(get(app, "be", "tsc").estimateMb, 8192)
     assert.notEqual(get(app, "be", "test", 2).key, get(app, "be", "test", 8).key)
     await governed(host, "eslint", "lint", join(app, "be"), {}, () => {
@@ -618,6 +620,27 @@ void test("the same app shares a budget across runs and isolates other apps, fol
     assert.doesNotMatch(task.project, /[\\/]/u)
     syncMemory(task)
     assert.equal(readFileSync(task.file, "utf8"), yaml)
+})
+
+void test("a warm measurement never seeds cold work, and scoped YAML round-trips without raw labels", () => {
+    const root = mkdtempSync(join(state, "budget-"))
+    const file = join(root, ".starcistacks", "application-stacks.yaml")
+    mkdirSync(dirname(file))
+    const yaml = "schema: starci/application-stacks\nheavyMemoryMiB:\n  eslint.fe: 512\n  eslint:\n    be:\n      cache: 3100\n"
+    writeFileSync(file, yaml)
+    const demand = (mode: "cache" | "no-cache") => must(demandFor(join(root, "fe"), "eslint", "lint", 8192, undefined, mode))
+    assert.equal(demand("no-cache").estimateMb, 8192)
+    const warm = demand("cache")
+    withCore((db) => recordDemand(db, warm, { peakMb: 500, success: true, oom: false, heapMb: 8192 }, 1.2, 5))
+    assert.equal(demand("cache").estimateMb, 600)
+    assert.equal(demand("no-cache").estimateMb, 8192)
+    const doc = parseDocument(yaml)
+    const rows = [{ job: "eslint.fe.unknown", mb: 121 }, { job: "eslint.fe", mb: 123 }, { job: "eslint.fe.cache", mb: 600 }, { job: "eslint.fe.no-cache", mb: 9000 }, { job: "test.be.cache.w2.0123", mb: 4200 }]
+    const block = must(memoryBlock(doc, rows))
+    assert.deepEqual(parseDocument(block).toJS(), { heavyMemoryMiB: { eslint: { fe: { cache: 600, "no-cache": 9000 }, be: { cache: 3100 } }, test: { be: { cache: { "w2.0123": 4200 } } } } })
+    assert.equal(memoryBlock(parseDocument(block), rows), undefined)
+    writeFileSync(file, "schema: starci/application-stacks\n" + block)
+    assert.equal(demand("no-cache").estimateMb, 9000)
 })
 
 void test("the page fraction uses the measured allocation and the machine cap", () => {

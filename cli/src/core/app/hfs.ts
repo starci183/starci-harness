@@ -92,6 +92,7 @@ const parsed = (text: string): unknown => {
 
 /** What the CLI reads of a node child request beyond the shape of the installed @starci/hfs: what @starci/hfs 6.2 names. */
 type NodeRequest = HeavyNodeRequest & {
+    readonly cacheMode?: "cache" | "no-cache" | undefined
     readonly files?: number | undefined
     readonly workers?: number | undefined
     readonly onAdmit?: ((admitted: { readonly workers?: number | undefined; readonly heapMb?: number | undefined }) => void) | undefined
@@ -116,6 +117,7 @@ export const hfsNodeRunner = (admit = withHeavySlot, capture = captureCommand): 
         {
             ...(packages ? { workloadDir: resolve(request.cwd, "packages") } : {}),
             ...(project?.endsWith(".json") ? { workloadDir: dirname(resolve(request.cwd, project)) } : {}),
+            cacheMode: request.cacheMode ?? (["eslint", "tsc", "test"].includes(request.kind) ? "unknown" : "no-cache"),
             baseEnv: request.env ?? process.env,
             onPeakMb: (mb) => { peakMb = mb },
             env: { NODE_OPTIONS: request.env?.NODE_OPTIONS ?? (request.env === undefined ? process.env.NODE_OPTIONS ?? "" : "") },

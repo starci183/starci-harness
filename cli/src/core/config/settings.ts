@@ -7,6 +7,7 @@ import { dirname, join } from "node:path"
 import { isMap, isScalar, isSeq, parseDocument, stringify } from "yaml"
 import type { Document, ToStringOptions } from "yaml"
 import { Refusal, asRefusal } from "../../shared/errors.js"
+import { retentionLimits } from "../resources/retention.js"
 import { readHeavyRules } from "../resources/heavy.js"
 import { loadHost } from "../services/host.js"
 import { loadOps, locateOps } from "./ops.js"
@@ -23,6 +24,7 @@ import { loadHotfixRules } from "../hotfix/rules.js"
 const SETTINGS: Readonly<Record<string, (dir: string) => unknown>> = {
     liveness: () => ({ heavy: readHeavyRules() }),
     resources: () => readHeavyRules(),
+    retention: () => retentionLimits(),
     heavy: () => readHeavyRules(),
     tasks: () => readHeavyRules().coordinator,
     checks: (dir) => ({ presets: loadOps(dir).presets }),
@@ -86,7 +88,7 @@ export const settingsFileOf = (name: string): string => {
     return file
 }
 
-const privateFiles = new Map(["slots", "liveness", "resources", "heavy", "tasks"].map((file) =>
+const privateFiles = new Map(["slots", "liveness", "resources", "retention", "heavy", "tasks"].map((file) =>
     [file, (file === "heavy" || file === "tasks" ? "formula/" : "") + file + ".yaml"] as const))
 
 const pathOf = (dir: string, file: string): string => {

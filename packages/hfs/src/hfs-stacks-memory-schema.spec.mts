@@ -12,6 +12,10 @@ test('the stack accepts optional learned MiB budgets keyed by command, side and 
   assert.ok(!schema.required.includes('heavyMemoryMiB'));
   assert.deepEqual(check({ 'eslint.be': 4881, 'test.be.w3.0f1234567890': 6254, 'tsc.packages/shared': 4096 }), []);
   assert.deepEqual(check({}), []);
+  assert.deepEqual(check({ eslint: { fe: { cache: 4096, 'no-cache': 8192 } }, test: { be: { cache: { w3: 3250 } } } }), []);
+  for (const invalid of [{}, { cache: 0 }, { warm: 512 }, { 'no-cache': { w2: -1 } }, { cache: [] }]) {
+    assert.notDeepEqual(check({ eslint: { fe: invalid } }), []);
+  }
 });
 
 test('learned MiB values must be positive integers and the container must be a mapping', () => {

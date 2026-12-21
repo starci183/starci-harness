@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.55 - 2026-12-21
+
+- Report partial and full workloads separately to the memory governor and accept scoped memory budgets in application stacks.
+
 ## 6.18.54 - 2026-12-21
 
 - Model the lazy factory provider of @starci/nest-kit when composing a GraphQL contract. Unknown provider factories still fail the read.

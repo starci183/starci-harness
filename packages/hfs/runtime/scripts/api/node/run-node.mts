@@ -9,6 +9,8 @@ import { planClause } from './memory-plan.mjs';
 /** A concrete Node child whose admission belongs to the CLI's machine-wide governor. */
 export interface HeavyNodeRequest {
   readonly kind: 'tsc' | 'eslint' | 'test';
+  /** Describes the workload actually launched. A fully reused result launches no child. */
+  readonly cacheMode?: 'cache' | 'no-cache' | undefined;
   readonly label: string;
   readonly args: readonly string[];
   readonly cwd: string;

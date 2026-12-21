@@ -758,7 +758,8 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
         ? { mb: Math.max(plan.baseMb[coordinator], reservation?.parentMb ?? 0), inputs: { files: 0, bytes: 0, lockBytes: 0, ...reservation?.source } }
         : requestCost(rules, kind, options.workloadDir ?? cwd, availableParallelism(), workers)
     const pool = kind === "test" ? testRunSizing(rules, availableParallelism(), workers).workers : undefined
-    const profile = onCiRunner() ? undefined : demandFor(options.workloadDir ?? cwd, coordinator ?? kind, label, mb, pool)
+    const cacheMode = options.cacheMode ?? "no-cache"
+    const profile = onCiRunner() ? undefined : demandFor(options.workloadDir ?? cwd, coordinator ?? kind, label, mb, pool, cacheMode)
     const estimate = profile?.estimateMb ?? mb
     const limits = ((): Pick<Held, "test" | "options" | "heapMb"> => {
         if (kind === "test") {
@@ -807,7 +808,7 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
                 const parentRunId = parents.at(-1)
                 const data: MemorySample = {
                     runId: slotId, failed: rejected || (code !== null && code !== 0), ...(parentRunId ? { parentRunId } : {}),
-                    ...(profile ? { projectId: profile.project, job: profile.key } : {}), oom,
+                    ...(profile ? { projectId: profile.project, job: profile.key, cacheMode } : {}), oom,
                     ...(!coordinator && kind !== "test" ? { sourceEstimateMb: estimateMb(rules, kind, inputs) } : {}),
                     kind: coordinator ?? kind, folder: basename(options.workloadDir ?? cwd), inputs, workers: held.test?.workers ?? null, estimateMb: estimate, reservedMb: charged,
                     peakMb: peak ?? null, deltaMb: peak === undefined ? null : peak - estimate,
@@ -900,6 +901,7 @@ interface MemorySample {
     readonly parentRunId?: string
     readonly projectId?: string
     readonly job?: string
+    readonly cacheMode?: "cache" | "no-cache" | "unknown"
     readonly nextMb?: number
     readonly sourceEstimateMb?: number
     readonly oom?: boolean

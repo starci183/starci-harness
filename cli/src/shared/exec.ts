@@ -34,6 +34,8 @@ export interface RunOptions {
     readonly timeoutMs?: number
     /** Scope of indexed inputs when a command runs from a monorepo root. */
     readonly workloadDir?: string
+    /** Cache reuse known at the point this child was selected. */
+    readonly cacheMode?: "cache" | "no-cache" | "unknown"
     /** How many source files the command judges: the heavy-command budget of a kind that scales with its work (core/resources/heavy.ts `heavyTimeoutMinutes`) grows with it. */
     readonly files?: number
     /** The most workers a test run may take (what the caller can use); the heavy governor's room may give fewer (core/resources/heavy.ts `testRunSizing`). */

@@ -409,7 +409,7 @@ export async function createJestEnvironment({ appRoot, side, jestFrom, project =
       let output = '';
       for (const chunk of chunks) {
         const args = chunk.length > 0 ? [...base, '--runTestsByPath', ...chunk] : base;
-        const result = completedNode(await runHeavyNode(execute, { kind: 'test', label: `app check test jest ${project} coverage`, args, cwd: root, env: { ...process.env, STARCI_SPEC_COVERAGE_DIR: coverageDir }, maxBuffer: 256 * 1024 * 1024 }), 'jest coverage');
+        const result = completedNode(await runHeavyNode(execute, { kind: 'test', cacheMode: everything ? 'no-cache' : 'cache', label: `app check test jest ${project} coverage`, args, cwd: root, env: { ...process.env, STARCI_SPEC_COVERAGE_DIR: coverageDir }, maxBuffer: 256 * 1024 * 1024 }), 'jest coverage');
         status = status || (result.status ?? 1);
         output += `${result.stdout}${result.stderr}`;
       }

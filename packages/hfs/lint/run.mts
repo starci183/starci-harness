@@ -40,7 +40,7 @@ export interface LinterRun { results?: Dynamic[]; error?: string; graph?: GraphS
  * which the heavy-command budget of the ESLint kind scales with: the typed program and the project graph of a side are built whole for a named list
  * too, so a list run of a side whose scope is known names the side's count; without `files` a list names its own count.
  */
-export interface LinterSpec { cwd: string; pkg: string; bin: string; args: string[]; bound?: string | null; list?: readonly string[] | undefined; files?: number | undefined; graph?: readonly GraphCanon[] | undefined; texts?: readonly LintText[] | undefined; stream?: LintStream | undefined; part?: string | undefined }
+export interface LinterSpec { cacheMode?: 'cache' | 'no-cache' | undefined; cwd: string; pkg: string; bin: string; args: string[]; bound?: string | null; list?: readonly string[] | undefined; files?: number | undefined; graph?: readonly GraphCanon[] | undefined; texts?: readonly LintText[] | undefined; stream?: LintStream | undefined; part?: string | undefined }
 /**
  * A journal file an ESLint list run appends its results to as it goes (cache/journal.mts): the list runner judges `batch` files at a time and appends one
  * `{ key, messages }` line per file after each batch, so a run killed part way keeps what it had judged.
@@ -103,7 +103,7 @@ class EslintHeapFailure extends Error {
 }
 
 /** A linter's json results through the app's own install, run from `cwd` (a side folder): `{ results }` or `{ error }`. The child runs while the caller goes on. */
-export async function runLinter({ cwd, pkg, bin, args, bound = null, list, files, graph, texts, stream, part }: LinterSpec, execute?: HeavyNodeRun): Promise<LinterRun> {
+export async function runLinter({ cacheMode, cwd, pkg, bin, args, bound = null, list, files, graph, texts, stream, part }: LinterSpec, execute?: HeavyNodeRun): Promise<LinterRun> {
   let entry: string;
   try {
     const manifest = createRequire(path.join(cwd, 'package.json')).resolve(`${pkg}/package.json`);
@@ -127,7 +127,7 @@ export async function runLinter({ cwd, pkg, bin, args, bound = null, list, files
   let run: HeavyNodeResult;
   let handed: GraphSnapshotParts | undefined;
   try {
-    const child = await runHeavyNode(execute, { kind: 'eslint', label: `app check lint ${pkg} ${path.basename(cwd)}${part === undefined ? '' : ` ${part}`}`, args: [...heap, ...(bound ? linterBoundArgs() : []), ...childArgs], cwd, maxBuffer: 64 * 1024 * 1024, ...(count === undefined || pkg !== 'eslint' ? {} : { files: count }), ...(bound ? { env: { ...process.env, [BOUND_ENV]: bound } } : {}) });
+    const child = await runHeavyNode(execute, { kind: 'eslint', cacheMode: cacheMode ?? 'no-cache', label: `app check lint ${pkg} ${path.basename(cwd)}${part === undefined ? '' : ` ${part}`}`, args: [...heap, ...(bound ? linterBoundArgs() : []), ...childArgs], cwd, maxBuffer: 64 * 1024 * 1024, ...(count === undefined || pkg !== 'eslint' ? {} : { files: count }), ...(bound ? { env: { ...process.env, [BOUND_ENV]: bound } } : {}) });
     if (pkg === 'eslint' && child.error === undefined && (child.signal === 'SIGABRT' || (child.signal === null && child.status !== null && Math.abs(child.status) > 2)) && V8_HEAP.test(child.stderr)) {
       throw new EslintHeapFailure(`ESLint exhausted its V8 heap (${heap[0] ?? 'default heap'})`);
     }
@@ -597,6 +597,8 @@ async function chunkedEslint({ repoRoot, app, side, scope, files, journal, run, 
     const stat = fs.statSync(path.join(repoRoot, side, file), { throwIfNoEntry: false });
     return (stat?.size ?? 0) / (1024 * kib);
   } : undefined;
+  const cacheMode = files !== null && files.length < scope.length ? 'cache' : 'no-cache';
+  const scoped: LinterRunner = (spec) => (run ?? runLinter)({ ...spec, cacheMode });
   const split = eslintParts(files ?? scope, eslintChildFiles(), parallel, cost);
   const parts = split.parts.map((part) => part.map((file) => `${side}/${file}`));
   const scopes = { [side]: scope };
@@ -606,7 +608,7 @@ async function chunkedEslint({ repoRoot, app, side, scope, files, journal, run, 
     const stream = journal === undefined || whole ? {} : { stream: { file: journal.part(index), batch: STREAM_BATCH } };
     const label = index >= parts.length ? `retry ${String(paths.length)} files` : parts.length > 1 ? `chunk ${String(index + 1)}/${String(parts.length)}` : undefined;
     try {
-      return await eslintRepository({ repoRoot, app, opts: { side }, changed: whole ? null : paths, existing: whole ? [] : paths, run, scopes, handOutGraph: first, ...stream, part: label });
+      return await eslintRepository({ repoRoot, app, opts: { side }, changed: whole ? null : paths, existing: whole ? [] : paths, run: scoped, scopes, handOutGraph: first, ...stream, part: label });
     } catch (error) {
       if (!(error instanceof EslintHeapFailure)) throw error;
       if (paths.length <= 1) throw new EslintHeapFailure(`${paths[0] ?? side}: ${error.message}`, { cause: error });
@@ -657,14 +659,15 @@ export async function cachedLinters({ repoRoot, app, side: only, run, session, p
     try { scope = await sourceFiles({ repoRoot, cwd, side }); canons = await canonDeclarations({ repoRoot, cwd, side }); }
     catch (error) { return { side, styled: false, error: `eslint source scope is unavailable in ${side}/: ${String((error as Error | undefined)?.message ?? error)}` }; }
     const styled = side === STYLE_SIDE;
+    const stylesheets = styled ? stylesheetsOf(cwd) : [];
     try {
       const outcome = await lintSide({
-        session, side, sideRoot: cwd, scope, stylesheets: styled ? stylesheetsOf(cwd) : [],
+        session, side, sideRoot: cwd, scope, stylesheets,
         canons, styleCanon: styled ? await styleDeclaration({ repoRoot, cwd }) : null, typescript: () => loadAppTypeScript(cwd), extraKey: '', gitToken, full, write: true,
         relativize: appRelativeMessages(side, cwd),
         eslint: (files, journal) => chunkedEslint({ repoRoot, app, side, scope, files, journal, run, parallel }),
         stylelint: styled ? async (files): Promise<LinterOutcome<StylelintResult>> => {
-          const linted = await (run ?? runLinter)({ cwd, pkg: 'stylelint', bin: 'stylelint', args: [...(files ?? [STYLE_GLOB]), '--formatter', 'json'] });
+          const linted = await (run ?? runLinter)({ cwd, cacheMode: files !== null && files.length < stylesheets.length ? 'cache' : 'no-cache', pkg: 'stylelint', bin: 'stylelint', args: [...(files ?? [STYLE_GLOB]), '--formatter', 'json'] });
           const appRelative = appRelativeMessages(STYLE_SIDE, cwd);
           for (const result of linted.results ?? []) for (const warning of result.warnings ?? []) warning.text = appRelative(warning.text);
           return { results: (linted.results ?? []) as StylelintResult[], errors: linted.error ? [linted.error] : [] };

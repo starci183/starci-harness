@@ -123,6 +123,24 @@ test('a changed file is the only one sent to the linter, through the same launch
   assert.deepEqual(second.eslint.findings.map((finding) => finding.path), ['be/src/backend.ts']);
 });
 
+test('memory follows actual file reuse even when a cold run was not forced', async (context) => {
+  const app = fixture(context);
+  fs.writeFileSync(path.join(app.root, 'be/src/other.ts'), 'export const other = 1;');
+  const modes: (string | undefined)[] = [];
+  const run: LinterRunner = async (spec) => {
+    modes.push(spec.cacheMode);
+    return linter([])(spec);
+  };
+  const first = await lint(app, 'be', {}, [], 'diff', run);
+  const records = recordsOf(first.session);
+  await lint(app, 'be', records, [], 'diff', run);
+  assert.deepEqual(modes, ['no-cache']);
+  fs.writeFileSync(path.join(app.root, 'be/src/backend.ts'), 'export const value = 2;');
+  await lint(app, 'be', records, [], 'diff', run);
+  await lint(app, 'be', records, [], 'full', run);
+  assert.deepEqual(modes, ['no-cache', 'cache', 'no-cache']);
+});
+
 test('a diff names the whole side to the liveness budget of its child, whose typed program and project graph are those of the side', async (context) => {
   const app = fixture(context);
   for (const name of ['other', 'third']) fs.writeFileSync(path.join(app.root, `be/src/${name}.ts`), 'export const value = 1;\n');
