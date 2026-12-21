@@ -5,8 +5,7 @@
  *
  *   - `no-runtime-schema` (R34 `BE_SCHEMA_AUTHORITY`) refuses everything that lets the running process decide the
  *     schema: a DataSource / TypeORM options object (an object literal whose contextual TYPE is a `typeorm` or
- *     `@nestjs/typeorm` options type) with no literal `synchronize: false`; a `synchronize` that is anything but
- *     the literal `false`; `new DataSource(<not an object literal>)` whose options cannot be read; a
+ *     `@nestjs/typeorm` options type) with no literal `synchronize: false`; `new DataSource(<not an object literal>)` whose options cannot be read; a
  *     `dataSource.synchronize()` or `.dropDatabase()` call; the `migrationsRun` option in any form and a `runMigrations()` /
  *     `undoLastMigration()` call outside the cli (apps/cli and src/features/cli) and the test world; `dropSchema` set to anything but `false`; a schema
  *     builder (`createSchemaBuilder()`, `.build()` of typeorm's `SchemaBuilder`); a `synchronize` key in the options of typeorm's
@@ -31,6 +30,7 @@ import { isTransportSlot } from "./lib/transport-slots.ts"
 import { keyName, walk } from "./lib/ast.ts"
 import { hfsOf, inTestWorld } from "./lib/hfs.ts"
 import { baseName, isMigrationFile, packageOfFile } from "./lib/ports.ts"
+import { resolveVariable } from "./lib/transactions.ts"
 import { inCli } from "./lib/persistence.ts"
 import { isPackageType, isTsNode, typed } from "./lib/types.ts"
 import { isDeclarationFile } from "./lib/path.ts"
@@ -99,10 +99,10 @@ const stringsUnder = (node: Node | null | undefined) => {
 const leavesOf = (type: ts.Type): ts.Type[] => (type.isUnionOrIntersection() ? type.types.flatMap(leavesOf) : [type])
 
 /** The `synchronize` members that typeorm declares on the contextual type of an object literal, as TypeScript declarations. */
-const synchronizeMembers = (context: Context, node: TSESTree.ObjectExpression) => {
+const synchronizeMembers = (context: Context, node: TSESTree.ObjectExpression | TSESTree.Identifier) => {
     const { checker, toTs } = typed(context)
     const tsNode = toTs(node)
-    const expected = tsNode ? checker.getContextualType(tsNode) : undefined
+    const expected = tsNode && ts.isExpression(tsNode) ? checker.getContextualType(tsNode) : undefined
     if (!expected) return []
     return leavesOf(expected)
         .flatMap((part) => checker.getPropertyOfType(part, "synchronize")?.declarations ?? [])
@@ -115,17 +115,19 @@ const isMethod = (declaration: ts.Declaration) => ts.isMethodSignature(declarati
 /** A `synchronize` declared on typeorm's `EntityOptions` is the per-entity switch, not the connection's. */
 const isEntityOption = (declaration: ts.Declaration) => ts.isInterfaceDeclaration(declaration.parent) && declaration.parent.name.text === "EntityOptions"
 
+/** An unannotated configuration can acquire its TypeORM context at a call site. */
+const optionUses = (context: Context, node: TSESTree.ObjectExpression): ts.Declaration[] => {
+    const direct = synchronizeMembers(context, node)
+    if (direct.length || node.parent.type !== "VariableDeclarator" || node.parent.id.type !== "Identifier") return direct
+    const binding = resolveVariable(context.sourceCode, node.parent.id)
+    return binding?.references.flatMap(ref => ref.isRead() && ref.identifier.type === "Identifier" ? synchronizeMembers(context, ref.identifier) : []) ?? []
+}
+
 /** Whether an object literal is contextually a DataSource options object: its expected type has a `synchronize` option (a property, not the `synchronize()` method, not an entity's) declared by `typeorm`. */
 const isOptionsObject = (context: Context, node: TSESTree.ObjectExpression) => synchronizeMembers(context, node).some((declaration) => !isMethod(declaration) && !isEntityOption(declaration))
 
 /** Whether an object literal is the options of typeorm's `@Entity(...)`. */
-const isEntityOptions = (context: Context, node: TSESTree.ObjectExpression) => synchronizeMembers(context, node).some(isEntityOption)
-
-/** Whether an object literal is contextually a DataSource (or a partial of one) whose `synchronize` is the method: its keys are overrides of operations, not configuration. */
-const isOperationsObject = (context: Context, node: TSESTree.ObjectExpression) => {
-    const members = synchronizeMembers(context, node)
-    return members.length > 0 && members.every(isMethod)
-}
+const isEntityOptions = (members: ts.Declaration[]) => members.some(isEntityOption)
 
 /** Whether a file is the cli (the cli app or the cli feature root, whose migrate and seed commands run them) or the test world: the only places that run migrations and seed. */
 const isMigrationHost = (hfs: HfsView, filename: string) => inCli(hfs, filename) || inTestWorld(hfs, filename)
@@ -243,13 +245,12 @@ export const noRuntimeSchema: RuleModule = {
             Property(node) {
                 if (node.computed) return
                 const key = keyName(node.key)
-                if (key === "synchronize" && node.parent?.type === "ObjectExpression" && isEntityOptions(context, node.parent)) {
-                    context.report({ node, messageId: "entitySynchronize" })
+                if (key === "synchronize" && node.parent.type === "ObjectExpression") {
+                    const members = optionUses(context, node.parent)
+                    if (isEntityOptions(members)) context.report({ node, messageId: "entitySynchronize" })
+                    else if (!isFalse(node.value) && members.some(member => !isMethod(member))) context.report({ node, messageId: "synchronize" })
                 } else if (key === "dropSchema" && !isFalse(node.value)) {
                     context.report({ node, messageId: "dropSchema" })
-                } else if (key === "synchronize" && !isFalse(node.value)) {
-                    if (node.parent?.type === "ObjectExpression" && isOperationsObject(context, node.parent)) return
-                    context.report({ node, messageId: "synchronize" })
                 } else if (key === "migrationsRun") {
                     context.report({ node, messageId: "migrationsRun" })
                 } else if ((key === "entities" || key === "migrations") && stringsUnder(node.value).some((text) => text.includes("*"))) {

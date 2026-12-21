@@ -26,7 +26,7 @@ export interface StepSpec {
  * The steps of `app check` with what each needs and its priority, declared once. They run in this order, one at a time, a step starting only after every step it needs has ended:
  *   - coverage (CI's coverage step) and sonar (the baselines) read the coverage the test family merged: after test.
  *   - ratchet reads the lint records of this run: after lint.
- *   - checks runs the project checks hfs.json declares (cache/project-checks.mts) whenever the structure family runs; it reads no other step.
+ *   - the structure pass and project programs consume completed blocking lint coverage when available. Their lower priorities leave them independent when lint is absent.
  *   - build runs CI's typecheck script (build:modules, then codegen, then tsc), `build:be` and each `build fe`: codegen and build:modules rewrite the
  *     generated code and the root packages' dist that the tsc programs, the typed lint, the unit specs and the boot proof read, so build starts after them.
  *   - sonar-scan uploads the findings and the lint report of every step but the ratchet and runs only when they are green: after all of them.

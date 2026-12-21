@@ -4,8 +4,15 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
-import { CACHE_ENV, REPORT_ENV, WORKERS_ENV, linesOf, preflightOf, reportOf, testE2eVerb, testIntegrationVerb, specPattern, workersOf, worldRun } from "./world.js"
+import { CACHE_ENV, REPORT_ENV, WORKERS_ENV, linesOf, preflightOf, reportOf, suiteArgv, testContractVerb, testE2eVerb, testIntegrationVerb, specPattern, workersOf, worldRun } from "./world.js"
 import type { WorldLine } from "./world.js"
+
+void test("the contract command selects the live project alone and exposes no world cache flags", () => {
+    assert.deepEqual(testContractVerb.path, ["test", "contract"])
+    assert.deepEqual(Object.keys(testContractVerb.flags), ["spec"])
+    assert.deepEqual(suiteArgv("contract", []), ["npm", "run", "test:contract"])
+    assert.deepEqual(suiteArgv("contract", ["billing", "course"]), ["npm", "run", "test:contract", "--", "--testPathPattern=billing|course"])
+})
 
 void test("the verbs are `test integration` and `test e2e`, local-write, on request", () => {
     assert.deepEqual(testIntegrationVerb.path, ["test", "integration"])

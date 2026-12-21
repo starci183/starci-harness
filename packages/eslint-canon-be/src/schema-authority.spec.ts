@@ -15,6 +15,7 @@ const TYPEORM = 'import { DataSource } from "typeorm"\nimport type { DataSourceO
 test("the schema is decided by migrations, never by the running process", () => {
     tester.run("no-runtime-schema", noRuntimeSchema, {
         valid: [
+            { filename: SERVICE, code: `${TYPEORM}const preferences = { synchronize: true, calendarId: 42 }` },
             { filename: SERVICE, code: `${TYPEORM}const ds = new DataSource({ type: "postgres", synchronize: false })` },
             { filename: SERVICE, code: `${TYPEORM}const module = TypeOrmModule.forRoot({ type: "postgres", synchronize: false })` },
             { filename: SERVICE, code: `${TYPEORM}const module = TypeOrmModule.forRootAsync({ useFactory: () => ({ type: "postgres", synchronize: false }) })` },
@@ -52,11 +53,12 @@ const ds = mock<DataSource>({ manager: undefined })` },
             { filename: SERVICE, code: `${TYPEORM}const ds = new DataSource({ ...options })`, errors: [{ messageId: "synchronizeMissing" }] },
             // options held elsewhere cannot be read
             { filename: SERVICE, code: `${TYPEORM}const ds = new DataSource(options)`, errors: [{ messageId: "optionsNotLiteral" }] },
-            { filename: SERVICE, code: "const options = { synchronize: true }", errors: [{ messageId: "synchronize" }] },
-            { filename: SERVICE, code: "const options = { synchronize: env.DB_SYNC === 'true' }", errors: [{ messageId: "synchronize" }] },
-            { filename: SERVICE, code: "const synchronize = false; const o = { synchronize }", errors: [{ messageId: "synchronize" }] },
+            { filename: SERVICE, code: `${TYPEORM}TypeOrmModule.forRoot({ type: "postgres", synchronize: true })`, errors: [{ messageId: "synchronize" }] },
+            { filename: SERVICE, code: `${TYPEORM}const o: DataSourceOptions = { type: "postgres", synchronize: env.DB_SYNC === 'true' }`, errors: [{ messageId: "synchronize" }] },
+            { filename: SERVICE, code: `${TYPEORM}const synchronize = false; const o: DataSourceOptions = { type: "postgres", synchronize }`, errors: [{ messageId: "synchronize" }] },
             { filename: SERVICE, code: `${TYPEORM}await dataSource.synchronize()`, errors: [{ messageId: "synchronizeCall" }] },
             { filename: SERVICE, code: `${TYPEORM}await dataSource.dropDatabase()`, errors: [{ messageId: "synchronizeCall" }] },
+            { filename: SERVICE, code: `${TYPEORM}const init = { type: "postgres", synchronize: true }; TypeOrmModule.forRoot(init)`, errors: [{ messageId: "synchronize" }] },
             // a typed options object stays refused when it turns synchronize on, and a DataSource double is only exempt by its contextual type
             { filename: SERVICE, code: `${TYPEORM}declare const options: DataSourceOptions
 const o: DataSourceOptions = { type: "postgres", synchronize: true }`, errors: [{ messageId: "synchronize" }] },

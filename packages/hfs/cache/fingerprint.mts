@@ -18,6 +18,7 @@ import { CACHE_FORMAT_VERSION, FAMILIES, type FamilyId, type FingerprintPart } f
  * The tracked files (by base name) that are parts by content. `package-lock.json` is not one: each tool family reads its own toolchain from it (`lock:<family>`)
  * and a record that loaded packages keys on them itself. A `package.json` is a part by its shape alone (`shape:`).
  */
+const extensionLintInput = (file: string): boolean => file === 'ext/manifest.json' || file.startsWith('ext/lint/');
 const CONFIG_NAME = /^(hfs\.json|package\.json|tsconfig[^/]*\.json|eslint\.config\.mjs|stylelint\.config\.mjs|jest\.config\.[cm]?[jt]s|jest\.config\.json|\.prettierrc[^/]*|prettier\.config\.[cm]?[jt]s|\.prettierignore|\.editorconfig|sonar-project\.properties|codecov\.yml)$/;
 
 /** The families the code of `@starci/hfs` computes: a new hfs re-runs these and no other. The CLI that runs it computes none of their records. */
@@ -103,6 +104,7 @@ export function familiesOfPart(name: string): readonly FamilyId[] {
     return family === 'lint' || family === 'test' ? [family, 'sonar'] : (FAMILIES as readonly string[]).includes(family) ? [family as FamilyId] : [];
   }
   if (name.startsWith('shape:')) return ['hfs', 'lint', 'types', 'test', 'format', 'sonar'];
+  if (name.startsWith('file:') && extensionLintInput(name.slice('file:'.length))) return ['lint', 'sonar'];
   if (name.startsWith('file:')) return familiesOfConfig(path.posix.basename(name.slice('file:'.length)));
   return FAMILIES;
 }
@@ -267,7 +269,7 @@ export function computeFingerprint({ root, tracked, hfsDir = fileURLToPath(new U
   }
   for (const file of tracked) {
     const base = path.posix.basename(file);
-    if (!CONFIG_NAME.test(base) || file.startsWith('node_modules/')) continue;
+    if ((!CONFIG_NAME.test(base) && !extensionLintInput(file)) || file.startsWith('node_modules/')) continue;
     const absolute = path.join(root, file);
     if (base === 'package.json') parts.push({ name: `shape:${file}`, sha256: manifestShape(absolute) });
     else parts.push({ name: `file:${file}`, sha256: hashFile(absolute) ?? 'absent' });

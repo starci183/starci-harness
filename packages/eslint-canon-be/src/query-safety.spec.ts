@@ -109,6 +109,8 @@ test("R69: find, findBy and findAndCount on an EntityManager state take", () => 
     assert.doesNotThrow(() => { tester.run("query-needs-limit", queryNeedsLimit, {
         valid: [
             { filename: HANDLER, code: code("await manager.find(OrderEntity, { where: { owner }, take: 50 })") },
+            { filename: HANDLER, code: code("const options = { take: 50 }; await manager.find(OrderEntity, options)") },
+            { filename: HANDLER, code: code("await manager.find(OrderEntity, { where: { owner }, ...{ take: 5 } })") },
             { filename: HANDLER, code: code("await manager.findAndCount(OrderEntity, { take: 50, skip: 0 })") },
             // Array.prototype.find is not a query
             { filename: HANDLER, code: "declare const items: Array<{ id: string }>\nitems.find((item) => item.id === 'x')" },
@@ -120,7 +122,9 @@ test("R69: find, findBy and findAndCount on an EntityManager state take", () => 
             { filename: HANDLER, code: code("await manager.find(OrderEntity)"), errors: [{ messageId: "find" }] },
             // a bound must be written where it can be read
             { filename: HANDLER, code: code("declare const options: object\nawait manager.find(OrderEntity, options)"), errors: [{ messageId: "find" }] },
-            { filename: HANDLER, code: code("await manager.find(OrderEntity, { where: { owner }, ...{ take: 5 } })"), errors: [{ messageId: "find" }] },
+            { filename: HANDLER, code: code("await manager.find(OrderEntity, { take: undefined })"), errors: [{ messageId: "find" }] },
+            { filename: HANDLER, code: code("await manager.find(OrderEntity, { take: 5, ...{ take: undefined } })"), errors: [{ messageId: "find" }] },
+            { filename: HANDLER, code: code("declare const options: { take?: number }; await manager.find(OrderEntity, options)"), errors: [{ messageId: "find" }] },
             { filename: HANDLER, code: code("await manager.findAndCount(OrderEntity, { where: { owner } })"), errors: [{ messageId: "find" }] },
             { filename: HANDLER, code: code("await manager.findBy(OrderEntity, { owner })"), errors: [{ messageId: "findBy" }] },
             // a renamed receiver, and a spec, are the same rule

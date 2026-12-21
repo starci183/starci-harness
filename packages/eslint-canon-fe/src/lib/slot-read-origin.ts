@@ -2,17 +2,8 @@
 import path from "node:path"
 import ts from "typescript"
 import type { TSESTree } from "@typescript-eslint/utils"
-import { importOf, unwrap, variableOf } from "./bindings.ts"
+import { importOf, initializer, patternPath, someValue, unwrap, variableOf, valueOfExpression } from "./bindings.ts"
 import type { AnyContext, Node } from "./rule.ts"
-
-const initializer = (context: AnyContext, node: TSESTree.Identifier): Node | null => {
-  const definition = variableOf(context, node)?.defs.find(entry => entry.type === "Variable" && entry.parent?.kind === "const")
-  return definition?.node.type === "VariableDeclarator" && definition.node.id.type === "Identifier" ? definition.node.init : null
-}
-
-/** Property names and object keys do not read an identically named variable. */
-const reference = (node: TSESTree.Identifier): boolean => !(node.parent.type === "MemberExpression" && node.parent.property === node && !node.parent.computed)
-  && !(node.parent.type === "Property" && node.parent.key === node && !node.parent.computed && !node.parent.shorthand)
 
 const visits = (context: AnyContext, root: Node, visit: (node: Node) => void): void => {
   visit(root)
@@ -24,19 +15,8 @@ const visits = (context: AnyContext, root: Node, visit: (node: Node) => void): v
 }
 
 /** Follow const aliases by lexical binding; a similarly named variable in another callback is unrelated. */
-const dependsOn = (context: AnyContext, input: Node, target: Node, seen = new Set<Node>()): boolean => {
-  if (input === target) return true
-  if (seen.has(input)) return false
-  seen.add(input)
-  let found = false
-  visits(context, input, node => {
-    if (node === target) found = true
-    if (node.type !== "Identifier" || !reference(node)) return
-    const value = initializer(context, node)
-    if (value && dependsOn(context, value, target, seen)) found = true
-  })
-  return found
-}
+const dependsOn = (context: AnyContext, input: Node, target: Node): boolean =>
+    someValue(context, input, node => node === target)
 
 interface Access {
   readonly root: TSESTree.Identifier
@@ -76,6 +56,36 @@ const ownFunction = (node: Node): Node | null => {
     if (parent.type === "ArrowFunctionExpression" || parent.type === "FunctionDeclaration" || parent.type === "FunctionExpression") return parent
   }
   return null
+}
+
+/** A hook exposes the folded read's loading state through its return value, including destructured aliases. */
+export const returnsLoading = (context: AnyContext, fn: Node, fold: Node, reads: readonly TSESTree.Identifier[]): boolean => {
+    const outputs: Node[] = []
+    if (fn.type === "ArrowFunctionExpression" && fn.body.type !== "BlockStatement") outputs.push(fn.body)
+    else visits(context, fn, node => {
+        if (node.type === "ReturnStatement" && node.argument && ownFunction(node) === fn && dependsOn(context, node.argument, fold)) outputs.push(node.argument)
+    })
+    return outputs.length > 0 && outputs.every(output => reads.every(read => {
+        const binding = variableOf(context, read)
+        const owner = binding?.defs.find(def => def.type === "Variable")?.node
+        const sameRead = (node: Node): boolean => {
+            if (owner?.type !== "VariableDeclarator" || owner.id.type !== "Identifier") return false
+            // An alias resolves to the hook call itself. Compare the originating AST nodes, not their text.
+            return valueOfExpression(context, node) === valueOfExpression(context, read)
+        }
+        return someValue(context, output, node => {
+            if (node.type === "MemberExpression") {
+                const key = !node.computed && node.property.type === "Identifier" ? node.property.name : node.property.type === "Literal" ? node.property.value : null
+                return key === "isLoading" && sameRead(node.object)
+            }
+            if (node.type !== "Identifier") return false
+            if ((node.parent.type === "Property" || node.parent.type === "SpreadElement") && sameRead(node)) return true
+            const declaration = variableOf(context, node)?.defs.find(def => def.type === "Variable")?.node
+            if (declaration?.type !== "VariableDeclarator" || !declaration.init) return false
+            const path = patternPath(declaration.id, node.name)
+            return path?.length === 1 && path[0] === "isLoading" && (declaration === owner || sameRead(declaration.init))
+        })
+    }))
 }
 
 /** A memo is a projection, not a read: trace data accesses inside it back to their hook-result bindings. */

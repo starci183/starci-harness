@@ -16,6 +16,15 @@ const sorted = (list: readonly string[]): string[] => [...list].sort();
 /** The records a run rewrote other than the always-run rules' own findings (step `hfs`). */
 const steps = (keys: readonly string[]): string[] => keys.filter((key) => !key.endsWith(' hfs'));
 
+test('a cached architecture verdict for files delegated to lint cannot hide an HFS-only violation', async (t) => {
+  const root = appRepo(t);
+  const nativeLint = new Map([['be', new Set(['src/notes.ts'])]]);
+  await runPass(root, { nativeLint });
+  assert.deepEqual((await runPass(root, { nativeLint })).calls, []);
+  assert.deepEqual((await runPass(root)).calls, ['be']);
+  assert.deepEqual((await runPass(root, { nativeLint })).calls, ['be']);
+});
+
 test('S2 a tracked file edited during the run gets no per-file record, the files nobody touched keep theirs', async (t) => {
   const root = appRepo(t);
   const during = (side: string): void => { if (side === 'be') write(root, 'be/src/notes.ts', 'export const notes = "edited during the run";\n'); };

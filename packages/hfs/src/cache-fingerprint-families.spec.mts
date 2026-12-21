@@ -62,6 +62,24 @@ test('every part names the families that read it, and nothing else is invalidate
   assert.deepEqual(familiesOfPart('unknown-part'), FAMILIES, 'a part no family claims invalidates all of them');
 });
 
+test('changing or deleting a project ESLint rule or manifest invalidates cached lint without including project programs', (t) => {
+  const root = app(t, {}, {});
+  const files = ['ext/manifest.json', 'ext/lint/check.mts', 'ext/hfs/project/check.mts'];
+  for (const file of files) {
+    fs.mkdirSync(path.join(root, path.dirname(file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), 'one');
+  }
+  const parts = (tracked = files) => computeFingerprint({ root, tracked }).parts;
+  const before = parts();
+  assert.ok(!before.some(({ name }) => name === 'file:ext/hfs/project/check.mts'));
+  for (const file of files.slice(0, 2)) {
+    fs.writeFileSync(path.join(root, file), 'two');
+    assert.deepEqual([...differencesByFamily(fingerprintDifferences(before, parts())).keys()].sort(), ['lint', 'sonar']);
+    fs.writeFileSync(path.join(root, file), 'one');
+    assert.ok(differencesByFamily(fingerprintDifferences(before, parts(files.filter((name) => name !== file)))).has('lint'));
+  }
+});
+
 test('a cache folder belongs to the family that writes it', () => {
   assert.equal(familyOfFolder('check/hfs'), 'hfs');
   assert.equal(familyOfFolder('check/secrets'), 'secrets');

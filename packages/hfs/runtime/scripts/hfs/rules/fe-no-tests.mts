@@ -7,6 +7,7 @@
 //   - a test dependency in a package.json: a test runner, a test environment, testing-library or an axe package.
 // The check reads the tracked tree and the manifests only. One finding per path (a manifest: one per script or dependency), and it is
 // the only finding of a test file: the slot check leaves these paths to it (isFeTestPath).
+import { shellCommands } from '../../lib/dockerfile.mjs';
 import { found, readJson } from './read.mjs';
 import type { Parsed } from './rule-types.mjs';
 
@@ -15,8 +16,33 @@ const SPEC_FILE = /(?:\.(?:spec|test)|-spec)\.[cm]?[jt]sx?$/;
 const TEST_DIRECTORY = /(?:^|\/)(?:e2e|__tests__|__mocks__|test-support)\//;
 const TEST_TOOL_FILE = /(?:^|\/)(?:(?:vitest|jest|playwright)\.[^/]+|cypress\.config\.[^/]+|tsconfig\.e2e\.json|e2e\.ya?ml)$/;
 const TEST_SCRIPT_NAME = /^(?:pre|post)?test(?::|$)/;
-const TEST_RUNNER_COMMAND_SOURCE = String.raw`(?:^|[\s&|;(])(?:npx\s+)?(?:vitest|jest|playwright|cypress|mocha)(?=$|[\s&|;)])|\bnode\s+(?:--\S+\s+)*--test\b`;
-const TEST_RUNNER_COMMAND = new RegExp(TEST_RUNNER_COMMAND_SOURCE);
+const RUNNER = /^(?:vitest|jest|playwright|cypress|mocha)(?:@[^/]+)?$/u;
+const NODE_RUNNER = /(?:^|\/)node_modules\/(?:\.bin\/(?:vitest|jest|playwright|mocha|cypress)|(?:jest|jest-cli)\/bin\/jest\.js|vitest\/vitest\.mjs|(?:@playwright\/test|playwright)\/cli\.js|mocha\/bin\/(?:_?mocha|mocha\.js)|cypress\/bin\/cypress)$/u;
+const NODE_VALUE = /^(?:-r|--require|--import|--loader|--experimental-loader|--conditions|-C|--env-file)$/u;
+
+/** Only a command or Node's entry point runs a tool. Words in data, messages and script arguments are inert. */
+function runsTests(words: string[]): boolean {
+  let at = 0;
+  while (at < words.length) {
+    const word = (words[at++] ?? '').replaceAll('\\', '/');
+    const tool = word.slice(word.lastIndexOf('/') + 1).replace(/\.(?:cmd|exe)$/iu, '');
+    if (/^[A-Za-z_]\w*=/u.test(word) || /^(?:env|cross-env|exec|then|do|if|!)$/u.test(tool)) continue;
+    if (/^(?:npx|pnpm|yarn|bunx)$/u.test(tool) || (tool === 'npm' && words[at] === 'exec')) {
+      if (words[at] === 'exec' || words[at] === 'dlx') at += 1;
+      while (words[at]?.startsWith('-')) at += /^(?:-p|--package)$/u.test(words[at] ?? '') ? 2 : 1;
+      continue;
+    }
+    if (tool !== 'node') return RUNNER.test(tool) || NODE_RUNNER.test(word);
+    while (at < words.length) {
+      const arg = words[at++] ?? '';
+      if (arg === '--test') return true;
+      if (/^(?:-e|-p|--eval|--print|--check|-c)$/u.test(arg)) return false;
+      if (arg === '--' || !arg.startsWith('-')) return NODE_RUNNER.test((arg === '--' ? words[at] ?? '' : arg).replaceAll('\\', '/'));
+      if (NODE_VALUE.test(arg)) at += 1;
+    }
+  }
+  return false;
+}
 const TEST_DEPENDENCY_SOURCE = String.raw`^(?:vitest|@vitest\/.+|playwright|playwright-core|@playwright\/.+|jest|@jest\/.+|ts-jest|babel-jest|@types\/jest|jest-[\w-]+|mocha|@types\/mocha|cypress|@testing-library\/.+|jsdom|@types\/jsdom|happy-dom|axe-core|@axe-core\/.+|vitest-axe|@starci\/(?:vitest|jest|playwright)-preset)$`;
 const TEST_DEPENDENCY = new RegExp(TEST_DEPENDENCY_SOURCE);
 export const DEPENDENCY_SECTIONS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
@@ -48,7 +74,7 @@ function packageTestFindings(repoRoot: string, file: string) {
   if (!pkg || typeof pkg !== 'object') return [];
   const findings = [];
   for (const [name, command] of Object.entries<Parsed>(pkg.scripts ?? {})) {
-    if (TEST_SCRIPT_NAME.test(name) || TEST_RUNNER_COMMAND.test(String(command))) findings.push(found(FE_NO_TESTS, file, `${file} script ${name} is a test script (${String(command).slice(0, 80)}); a front-end repository has no tests: delete the script`));
+    if (TEST_SCRIPT_NAME.test(name) || shellCommands(String(command), true).some(runsTests)) findings.push(found(FE_NO_TESTS, file, `${file} script ${name} is a test script (${String(command).slice(0, 80)}); a front-end repository has no tests: delete the script`));
   }
   findings.push(...testDependencyFindings(file, pkg));
   return findings;

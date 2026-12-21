@@ -11,8 +11,8 @@
  */
 import type { TSESTree } from "@typescript-eslint/utils"
 import { defineRule, type AnyContext, type Node, type Recommended, type Rules } from "./lib/rule.ts"
-import { importOf } from "./lib/bindings.ts"
-import { projectedReads, slotProtectsFold } from "./lib/slot-read-origin.ts"
+import { importOf, patternPath, someValue, unwrap, variableOf } from "./lib/bindings.ts"
+import { projectedReads, returnsLoading, slotProtectsFold } from "./lib/slot-read-origin.ts"
 
 const pathOf = (context: AnyContext): string => context.filename.replaceAll("\\", "/")
 
@@ -23,12 +23,6 @@ const isViewHook = (context: AnyContext): boolean => {
 }
 
 const isApp = (context: AnyContext): boolean => /\/(?:components|features|hooks)\//.test(pathOf(context)) && !/\.(?:spec|test|stories)\.[cm]?tsx?$/.test(pathOf(context))
-
-const unwrap = (node: Node | null | undefined): Node | null | undefined => {
-  let current = node
-  while (current && (current.type === "ChainExpression" || current.type === "TSNonNullExpression" || current.type === "TSAsExpression")) current = current.expression
-  return current
-}
 
 /** The identifier at the root of `a.b?.c()` style access, or null. */
 const rootOf = (input: Node | null | undefined): TSESTree.Identifier | null => {
@@ -96,17 +90,9 @@ const noSwrDefaultArray = defineRule({
         if (!root || !isHookResult(context, node, root)) return
         const fn = hookFunction(node)
         if (!fn) return
-        const text = source.getText(fn)
         const projections = projectedReads(context, root)
         if (projections?.length === 0) return
-        // The read's own status is read in the same hook: `read.isLoading`, or destructured next to `data`.
-        const readsStatus = (projections ?? [root]).every(read => {
-          const escaped = read.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-          return new RegExp(`\\b${escaped}\\??\\.(?:isLoading|error|isError)\\b`).test(text)
-            || new RegExp(`\\{[^}]*\\b(?:isLoading|error)\\b[^}]*\\}\\s*=\\s*${escaped}\\b`).test(text)
-            || (read.name === "data" && /\bisLoading\b/.test(text))
-        })
-        if (readsStatus || slotProtectsFold(context, node, fn)) return
+        if (returnsLoading(context, fn, node, projections ?? [root]) || slotProtectsFold(context, node, fn)) return
         context.report({ node, messageId: "fold", data: { read: source.getText(node.left).slice(0, 40) } })
       },
     }
@@ -150,7 +136,13 @@ const noForeignSlotStatus = defineRule({
 
 const LOADING_NAME = /^(?:isLoading|loading|isPending|status)$/
 
-const mentionsValidating = (context: AnyContext, node: Node): boolean => /\bisValidating\b/.test(context.sourceCode.getText(node))
+const mentionsValidating = (context: AnyContext, input: Node): boolean => someValue(context, input, node => {
+    if (node.type === "MemberExpression") return (!node.computed || node.property.type === "Literal") && nameOfKey(node.property) === "isValidating"
+    if (node.type !== "Identifier") return false
+    const definition = variableOf(context, node)?.defs.find(def => def.type === "Variable")?.node
+    if (definition?.type === "VariableDeclarator" && definition.id.type === "ObjectPattern") return patternPath(definition.id, node.name)?.at(-1) === "isValidating"
+    return node.name === "isValidating"
+})
 
 const noValidatingAsLoading = defineRule({
   meta: {

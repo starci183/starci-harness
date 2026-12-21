@@ -33,6 +33,18 @@ export interface SurfaceFinding {
 
 const enforcer = (id: string, plugins: string[], codes: string[], description: string, extra: { via?: string; origin?: string } = {}): LintEnforcer => Object.freeze({ id, plugins: Object.freeze(plugins), codes: Object.freeze(codes), description, ...extra });
 
+/** Native canon rules that take a machine check only on files their blocking ESLint run actually covered.
+ * These never register as graph rules: the canon already owns their implementations. */
+export const NATIVE_ENFORCERS = Object.freeze([
+  enforcer('no-server-action', FE, ['FE_SERVER_ACTION_FORBIDDEN'], 'A source file carries no server directive.'),
+  enforcer('jwt-alg-pinned', BE, ['BE_JWT_ALG_PINNED'], 'A JWT verifier pins its algorithms, issuer and audience.'),
+]);
+
+/** A native rule only takes its own machine code. Route handlers and own-token verification stay on the machine. */
+export function nativeLintOwns(files: ReadonlySet<string> | undefined, code: string, file: string): boolean {
+  return files?.has(file) === true && NATIVE_ENFORCERS.some((owner) => belongsTo(owner, { code }));
+}
+
 export const LINT_ENFORCERS: readonly LintEnforcer[] = Object.freeze([
   enforcer('duplicate-code', BOTH, ['HFS_DUPLICATE_CODE'], 'A block of production code never repeats elsewhere in the owner graph.'),
   enforcer('duplicate-symbol', BOTH, ['HFS_DUPLICATE_SYMBOL'], 'A symbol name is declared once across the production source.'),

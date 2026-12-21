@@ -196,8 +196,10 @@ Choose the evaluator before choosing a folder. Look for the same condition in th
 The installed loader owns the accepted paths and entry points (R381, R402). A project script that exits the process
 cannot be imported as a rule. When relocating one, update the loader, file discovery, relative paths, manifest and
 cache inputs together. Verify that reading the manifest or loading an editor config never executes the script.
-Known gap: the API 1 loader accepts project programs under `ext/checks/` only. A program under `ext/hfs/project/`
-is outside that contract. Check the installed loader before migrating paths.
+Use `ext/hfs/rules/<name>.mts` for functions and `ext/hfs/project/<name>.mts` for programs. The first path is
+relative to `ext/hfs/` in `rules[].hfs`, the second is app-relative in `checks[].run`. A rule cannot load a program.
+Upgrade the loader before moving files. Existing API 1 programs in `ext/checks/` remain readable during migration.
+Move the file and change its declaration together, with a single entry per check.
 
 - **The manifest declares everything.** `ext/manifest.json` (`starci/project-ext`, `packages/hfs/runtime/scripts/lib/project-ext.mts`) holds
   `api`, the extension API version the folder targets, `rules`, `checks`, `packages` and `secretTargets` (the sealed files outside the stack that `starci app secret --ext <id>` writes, [stacks.md](stacks.md) PROJECT-STACKS-5, R429). Every rule carries an `id` (`APP-SHAPE-1`), a finding `code`, a
@@ -210,15 +212,20 @@ is outside that contract. Check the installed loader before migrating paths.
     so the law that tool configs call only the canon factories and define no local rule still holds: a declared file of `ext/lint/` is the
     one rule file a repository may hold (`HFS_TOOL_CONFIG_LOCAL`, R16, judges the same file undeclared, and a rule file anywhere else).
 - **Project checks.** Project rules and checks cover code patterns on both sides and reproducible front-end behaviour under PROJECT-LINT-8. A check that reads the whole app as a program, where a rule over files is the wrong shape (an id no file may still
-  write, a generated list that must match its source, a generator's `--check`), is a file `ext/checks/<name>.mts` that the manifest's `checks`
-  declares as `{ "id": "<kebab-id>", "run": "ext/checks/<name>.mts", "why": "<what it guards>" }`. In the `checks` step,
+  write, a generated list that must match its source, a generator's `--check`), is a file `ext/hfs/project/<name>.mts` that the manifest's `checks`
+  declares as `{ "id": "<kebab-id>", "run": "ext/hfs/project/<name>.mts", "why": "<what it guards>" }`. In the `checks` step,
   `starci app check` runs selected programs one at a time with Node from the app root. Exit 0 is
   green. Any other exit is `HFS_PROJECT_CHECK_FAILED` (R402) naming the check, its exit and the last lines it printed, an hfs finding that
-  blocks like hfs. Its verdict is never cached by default, since a check reads what it reads; a check that declares what it reads is scoped and cached: `"reads": ["<tracked file or folder>", ...]` (app-relative, no glob) and, when it compares the tree with a published ref, `"refs": ["<ref>:<path>", ...]` (for instance `origin/dev:packages/x/seed`). Its verdict is then a record of `check/build` keyed on the content of those tracked paths and of its own file, the objects the refs name, the Node major, the harness version and the lockfile; an unchanged key reuses it (green or red), a ref git cannot name (not fetched) runs the check and stores nothing, and a check that reads anything untracked (generated code, the network) must not declare reads. A project whose own package build refuses a change the gate would otherwise let through (a published version whose content changed) puts that build behind one such check, and the gate then says what its build says. Gates the app declares off (PROJECT-LINT-4) take the checks with them: `checks` off runs no project check and no nivoos package check, `types` off runs no type-check, so a defect only they find reaches the branch green. A file of `ext/checks/` no declaration names, a
+  blocks like hfs. Its verdict is never cached by default, since a check reads what it reads; a check that declares what it reads is scoped and cached: `"reads": ["<tracked file or folder>", ...]` (app-relative, no glob) and, when it compares the tree with a published ref, `"refs": ["<ref>:<path>", ...]` (for instance `origin/dev:packages/x/seed`). Its verdict is then a record of `check/build` keyed on the content of those tracked paths and of its own file, the objects the refs name, the Node major, the harness version and the lockfile; an unchanged key reuses it (green or red), a ref git cannot name (not fetched) runs the check and stores nothing, and a check that reads anything untracked (generated code, the network) must not declare reads. A project whose own package build refuses a change the gate would otherwise let through (a published version whose content changed) puts that build behind one such check, and the gate then says what its build says. Gates the app declares off (PROJECT-LINT-4) take the checks with them: `checks` off runs no project check and no nivoos package check, `types` off runs no type-check, so a defect only they find reaches the branch green. A project program no declaration names, a
   check-named file in `scripts/` or `tools/` and a package script that runs one are `HFS_REPO_LOCAL_CHECK` (R103); a package script that
   runs a declared check is the developer's shortcut to it. `starci app sync` names a loose check-named script and the declaration to add,
   and never moves it: a check may resolve paths from its own folder, and its `why` is the project's to write. A check that re-implements a
   canon or harness check is proposed to the harness instead.
+- **Avoid duplicate package diagnostics.** A project program may rely on package ESLint only for files covered
+  by a completed blocking lint. R402 supplies `STARCI_PROJECT_PACKAGES_LINT_BLOCKING=1` and
+  `STARCI_PROJECT_PACKAGES_LINT_FILES`, a temporary JSON list of app-relative paths. For any other file, missing
+  evidence or report-only lint, keep the blocking check. Only identical conditions may be delegated. Keep independent
+  checks such as building the package. A cached verdict must respect this distinction.
 - **Separate validation from execution.** A refused extension is reported regardless of path scope. Selecting HFS alone
   does not prove that a program ran. The dev level omits the heavy `checks` step (`packages/hfs/cache/fast-level.mts`).
   At full level, check the gate declaration (PROJECT-LINT-4), scope and cache record before describing the result.

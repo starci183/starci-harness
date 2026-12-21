@@ -1,7 +1,8 @@
-// harness-checks.mts - notices for project check scripts kept outside ext/checks/ (R103, PROJECT-LINT-3).
+// harness-checks.mts - notices for project check scripts kept outside the program folders (R103, PROJECT-LINT-3).
 import fs from 'node:fs';
 import path from 'node:path';
-import { declaredCheckFiles, namesACheck, PROJECT_CHECKS_DIR } from '../runtime/scripts/hfs/rules/repo-local-checks.mjs';
+import { PROJECT_CHECKS_DIR } from '../runtime/scripts/lib/project-ext.mjs';
+import { declaredCheckFiles, namesACheck } from '../runtime/scripts/hfs/rules/repo-local-checks.mjs';
 
 const PACKAGE_FILE = 'package.json';
 const TOOL_FOLDERS = ['scripts', 'tools'];
@@ -36,7 +37,7 @@ export function looseCheckNotices(root: string): string[] {
   let scripts: Record<string, unknown> = {};
   try { scripts = (JSON.parse(fs.readFileSync(path.join(root, PACKAGE_FILE), 'utf8')) as { scripts?: Record<string, unknown> }).scripts ?? {}; } catch { /* no root manifest: no script to repoint */ }
   const loose = TOOL_FOLDERS.flatMap((folder) => toolFiles(root, folder))
-    .filter((file) => !file.startsWith(PROJECT_CHECKS_DIR) && !declared.has(file) && namesACheck(path.posix.basename(file)));
+    .filter((file) => !declared.has(file) && namesACheck(path.posix.basename(file)));
   return loose.map((file) => {
     const id = suggestedId(file);
     const target = `${PROJECT_CHECKS_DIR}${id}.mts`;

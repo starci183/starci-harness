@@ -129,6 +129,17 @@ test(`R97 accepts production paths and a manifest without test tooling`, t => {
   ] }), []);
 });
 
+test('R97 distinguishes test commands from runner names in messages and arguments', t => {
+  const scripts = {
+    text: 'echo jest', quoted: 'echo "ready && jest"', data: 'node scripts/print.mts --test jest', inspect: 'npm ls jest',
+    run: 'node ./node_modules/jest/bin/jest.js --runInBand', chained: 'echo ok && npx --yes vitest run',
+    grouped: '(jest --ci)', parallel: 'echo ready & mocha', wrapped: 'cross-env CI=1 playwright test', direct: '"./node_modules/.bin/mocha" --exit', native: 'node --import tsx --test',
+  };
+  const repoRoot = manifestFixture(t, { scripts });
+  const violations = feNoTestsFindings({ repoRoot, files: ['package.json'] });
+  assert.deepEqual(violations.map(({ message }) => /script (\w+) is/u.exec(String(message))?.[1]), ['run', 'chained', 'grouped', 'parallel', 'wrapped', 'direct', 'native']);
+});
+
 test(`R97 rejects test paths, tooling, scripts and dependencies`, t => {
   const root = manifestFixture(t, {
     scripts: { 'test:unit': 'vitest run', quality: 'node --test scripts/' },

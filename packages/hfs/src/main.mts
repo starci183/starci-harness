@@ -646,6 +646,8 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   const session = io.checkApp === undefined ? openSession({ repoRoot, tracked, io, full, use, planned: tracked.length * Math.max(1, selected.size) }) : undefined;
   const raw: LinterRaw = { eslint: [], stylelint: [] };
   let eslint: CachedLinters['eslint'] | null = null;
+  let nativeLint: CachedLinters['nativeLint'] | undefined;
+  let packagesLint: string[] = [];
   let style: { results: Dynamic[]; errors: string[] } = { results: [], errors: [] };
   // What each step found, folded in graph order after every step ended, whatever order they ended in.
   const found = new Map<StepId, Dynamic[]>();
@@ -656,7 +658,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   let tests: Awaited<ReturnType<typeof runTestForApp>> | undefined;
   const bodies = new Map<StepId, StepBody>();
   // The fast level runs the hfs family without its heavy parts (gate-cost.mts HEAVY_HFS_PARTS), reusing their committed records where they still hold.
-  const appInput = (session_: DiskSession, execute: HeavyNodeRun | undefined, parity?: ParityRun): AppRunInput => ({ repoRoot, tracked, session: session_, selected, harness, presets, prettier, execute, parity, env: io.env, heavy: level !== 'dev' });
+  const appInput = (session_: DiskSession, execute: HeavyNodeRun | undefined, parity?: ParityRun): AppRunInput => ({ repoRoot, tracked, session: session_, selected, harness, presets, prettier, execute, parity, nativeLint, env: io.env, heavy: level !== 'dev' });
   if (io.checkApp !== undefined) {
     const seam = io.checkApp;
     bodies.set('hfs', async () => { seamResult = await seam({ repoRoot, harness, presets, prettier, io, selected, full, use, session: undefined }); });
@@ -668,7 +670,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     // The project checks ext/manifest.json declares (R402) belong to the hfs gate, as the extension's hfs rules do: they run wherever its full form runs, as their own
     // step. They run commands, so they are a heavy step (gate-cost.mts STEP_COST) and the fast level leaves them to the main cut.
     if (selected.has('hfs') && modes.checks !== 'off' && (level !== 'dev' || STEP_COST.checks?.cost === 'static')) bodies.set('checks', async (step) => {
-      const checked = await runProjectChecks({ repoRoot, run: step.parity, env: io.env, session });
+      const checked = await runProjectChecks({ repoRoot, run: step.parity, env: io.env, session, packagesLint });
       // The nivoos packages hfs.json declares (R436) are checked here too, as their own lines and their own code.
       const nivoos = await runNivoosPackageChecks({ repoRoot, run: step.parity, env: io.env, session });
       // The boot entries hfs.json declares (R448) are composed here too, so a project with the wiring gate off still has them judged.
@@ -706,6 +708,10 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
         const cap = Number(io.env[ESLINT_HEAP_ENV]);
         const parallel = (chunks: number): number => Math.min(chunks, Math.max(1, step.lanes.free()), io.heavyRoom === undefined || !(cap > 0) ? 1 : Math.max(1, Math.floor(io.heavyRoom() / cap)));
         const linted = await cachedLinters({ repoRoot, app, side, run, session, parallel });
+        if (modes.lint === 'blocking' && linted.eslint.errors.length === 0) {
+          nativeLint = linted.nativeLint;
+          packagesLint = linted.packagesLint;
+        }
         eslint = linted.eslint;
         style = linted.stylelint;
       } else eslint = await eslintRepository({ repoRoot, opts: side === undefined ? {} : { side }, changed: null, existing: [], run });

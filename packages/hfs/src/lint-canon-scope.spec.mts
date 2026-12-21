@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { canonScope } from '../lint/run.mjs';
+import { canonScope, nativeLintScope } from '../lint/run.mjs';
 import { starterDeclaration } from '../scaffold/app.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
@@ -36,6 +36,7 @@ test('the built be canon config (app and packages) is a lint scope that holds a 
   };
   for (const [scope, config] of Object.entries(configs)) {
     const lintScope = canonScope(config);
+    if (scope === 'be/') assert.equal(nativeLintScope(config, 'be')(files[scope]!.source), true);
     assert.equal(lintScope.source(files[scope]!.source), true, `${scope} source file`);
     assert.equal(lintScope.source(files[scope]!.spec), true, `${scope} spec file`);
     assert.equal(lintScope.source('README.md'), false, `${scope} non-source file`);
@@ -52,10 +53,20 @@ test('the built fe canon config (app, packages and plain source) is a lint scope
   ];
   for (const { scope, config, source, spec } of cases) {
     const lintScope = canonScope(config);
+    if (scope === 'fe/') assert.equal(nativeLintScope(config, 'fe')(source), true);
     assert.equal(lintScope.source(source), true, `${scope} source file`);
     assert.equal(lintScope.source(spec), true, `${scope} spec file`);
     assert.equal(lintScope.source('README.md'), false, `${scope} non-source file`);
   }
+});
+
+test('a missing, disabled, out-of-scope or overridden native rule gives HFS no coverage', () => {
+  const base = { files: ['src/**/*.ts'], ignores: ['src/ignored.ts'], rules: { 'starci-be/jwt-alg-pinned': 'error' } };
+  assert.equal(nativeLintScope([], 'be')('src/a.ts'), false);
+  assert.equal(nativeLintScope([base], 'fe')('src/a.ts'), false);
+  assert.equal(nativeLintScope([base], 'be')('src/ignored.ts'), false);
+  assert.equal(nativeLintScope([base], 'be')('outside.ts'), false);
+  assert.equal(nativeLintScope([base, { rules: { 'starci-be/jwt-alg-pinned': 'off' } }], 'be')('src/a.ts'), false);
 });
 
 test('canonScope refuses the negated spec selector the canons used to write', () => {

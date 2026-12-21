@@ -25,6 +25,9 @@ test("every rule this law declares is exported under its published name", () => 
 test("R70: an outbound HTTP call states how long it may take", () => {
   assert.doesNotThrow(() => { tester.run("http-needs-timeout", httpNeedsTimeout, {
     valid: [...withHfs([
+      { filename: SRC, code: "function local(fetch: (key: string) => string) { return fetch('key') }" },
+      { filename: SRC, code: "function local(globalThis: { fetch(): string }) { return globalThis.fetch() }" },
+      { filename: SRC, code: "globalThis.fetch(url, { signal: AbortSignal.timeout(5000) })" },
       { filename: SRC, code: "await fetch(url, { method: 'POST', signal: AbortSignal.timeout(TIMEOUT_MS) })" },
       { filename: SRC, code: "await fetch(url, { ['signal']: AbortSignal.timeout(1000) })" },
       { filename: SRC, code: "const init = { signal: AbortSignal.timeout(1000) }; await fetch(url, { ...init })" },
@@ -48,6 +51,8 @@ test("R70: an outbound HTTP call states how long it may take", () => {
       { filename: SRC, code: "http.get(url, callback)" },
     ])],
     invalid: [...withHfs([
+      { filename: SRC, code: "globalThis.fetch(url)", errors: [{ messageId: "fetchNoSignal" }] },
+      { filename: SRC, code: "globalThis['fetch'](url)", errors: [{ messageId: "fetchNoSignal" }] },
       { filename: SRC, code: "await fetch(url)", errors: [{ messageId: "fetchNoSignal" }] },
       { filename: SRC, code: "await fetch(url, { method: 'POST', body })", errors: [{ messageId: "fetchNoSignal" }] },
       { filename: SRC, code: "const init = { method: 'POST' }; await fetch(url, init)", errors: [{ messageId: "fetchNoSignal" }] },
@@ -96,8 +101,10 @@ test("R76: JSON.parse of outside text fails inside a guard", () => {
       { filename: SRC, code: "function read(text: string) { try { return JSON.parse(text) } catch (error) { return null } }" },
       { filename: SRC, code: "const read = (text: string) => { try { return JSON.parse(text) } catch { throw new ParseError() } }" },
       { filename: SRC, code: "const copy = JSON.stringify(value)" },
+      { filename: SRC, code: "function parse(JSON: { parse(x: string): string }) { return JSON.parse('x') }" },
     ],
     invalid: [
+      { filename: SRC, code: "globalThis.JSON.parse(text)", errors: [{ messageId: "unguarded" }] },
       { filename: SRC, code: "const body = JSON.parse(text)", errors: [{ messageId: "unguarded" }] },
       { filename: SRC, code: "function read(text: string) { return JSON.parse(text) }", errors: [{ messageId: "unguarded" }] },
       // a try in an outer function does not cover an inner one

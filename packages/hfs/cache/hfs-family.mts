@@ -19,6 +19,7 @@ import { RecordSet, hostData, portableData, scopedStep } from './records.mjs';
 import { FILE_RULES_STEP, RULE_STEP_PREFIX, UNIT_STEP_PREFIX, createStructureMemo } from './structure-memo.mjs';
 import { makeReport } from './report.mjs';
 import { SECRETS_FOLDER, SECRET_CODES, safeSecretFinding, safeSecretRecords } from './secret-records.mjs';
+import { hashText } from './hash.mjs';
 import { sideKey } from './side-key.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, Finding, JsonValue } from './types.mjs';
 
@@ -48,6 +49,7 @@ export interface PassInput {
   readonly secrets: boolean;
   /** A seam for specs. */
   readonly machine?: MachineFn | undefined;
+  readonly nativeLint?: ReadonlyMap<string, ReadonlySet<string>> | undefined;
   /**
    * False at the fast level (gate-cost.mts HEAVY_HFS_PARTS): the contract emit, the architecture machine and the unused-symbol analysis serve their committed
    * record when it still holds (the side they key on is unchanged) and are otherwise skipped, never computed; the file rules run as always. Default true.
@@ -131,13 +133,16 @@ export async function runStructurePass(session: CheckSession, input: PassInput):
     const side = path.basename(call.repositoryRoot);
     const key = keys.get(side);
     if (key === undefined || call.fast === true || call.paths !== undefined) return baseMachine(call);
-    const held = reuse ? records.matching(side, 'machine', key.key) : undefined;
+    // An HFS-only run or a nonblocking lint profile cannot reuse a machine verdict that delegated checks to the canon.
+    const nativeLint = input.nativeLint?.get(side);
+    const machineKey = nativeLint === undefined ? key.key : hashText([key.key, ...[...nativeLint].sort()].join('\0'));
+    const held = reuse ? records.matching(side, 'machine', machineKey) : undefined;
     if (held?.data !== undefined) { reasons[side] = true; reused += 1; return hostData(held.data, session.root, path.sep) as unknown as MachineReport; }
     if (!heavy) { skipped.push(`machine (${side})`); return SKIPPED_MACHINE; }
-    const report = baseMachine(call);
+    const report = baseMachine({ ...call, nativeLint });
     checked += 1;
     if (input.unbuilt !== true && session.unchanged(key.inputs, key.hashes)) {
-      records.put({ path: side, step: 'machine', hash: key.key, findings: [...report.violations, ...report.errors].map((item) => ({ path: item.path ?? side, line: item.line ?? 0, column: item.column ?? 0, rule: item.ruleId, message: item.message })), data: portableData(JSON.parse(JSON.stringify(report)) as JsonValue, session.root) });
+      records.put({ path: side, step: 'machine', hash: machineKey, findings: [...report.violations, ...report.errors].map((item) => ({ path: item.path ?? side, line: item.line ?? 0, column: item.column ?? 0, rule: item.ruleId, message: item.message })), data: portableData(JSON.parse(JSON.stringify(report)) as JsonValue, session.root) });
     }
     return report;
   };

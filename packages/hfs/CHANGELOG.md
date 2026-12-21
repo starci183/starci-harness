@@ -2,6 +2,12 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.58
+
+- Restore the managed test:contract script for explicit runs of the fourth Jest project after test typechecking.
+
+- Separate extension rules from project programs, key verdicts on their inputs, recognize FE test commands and delegate covered server directives and JWT policy to blocking lint.
+
 ## 6.18.57 - 2026-12-21
 
 - Run release builds, the typecheck script and database drift directly when the app check skips its build family.
