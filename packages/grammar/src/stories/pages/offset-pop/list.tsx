@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { EmptyNotice, Page, SearchField, Section } from '../../common/index.js';
+import { EmptyNotice, Page, SearchField, Section } from '../../../common/index.js';
 
 const lessons = [
   { id: 'greet', title: 'Chào hỏi', description: '6 phút, đã học' },

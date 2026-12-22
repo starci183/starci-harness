@@ -7,7 +7,7 @@
 # catalog READ this file through scripts/hfs/slots.mts; none of them hardcodes a path.
 # Shape: modules/schemas/hfs-slots.schema.yaml. The repository side is hfs.json: modules/schemas/hfs-repo.schema.yaml.
 schema: starci/hfs-slots
-version: 3.47.0
+version: 3.48.0
 
 versioning:
   # MAJOR.MINOR.PATCH of this manifest. A repository pins only the MAJOR in hfs.json ("hfs": 3).
@@ -896,6 +896,25 @@ slots:
     tier: none
     tests: none
     rules: [HFS_APP_GALLERY_BOARD_INVALID, HFS_APP_GALLERY_BOARD_ROUTE_MISSING, HFS_APP_GALLERY_BOARD_SECTION_UNMAPPED]
+  - id: app.gallery-shapes
+    since: 6.18.61
+    profiles: [app]
+    # The gallery by shape (contexts/project/gallery.md PROJECT-GALLERY-11): what each block, page, layout and overlay is made of, one record per thing.
+    path: "gallery/shapes/**/shape.yaml"
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    rules: [HFS_APP_GALLERY_SHAPE_INVALID, HFS_APP_GALLERY_SHAPE_MISSING]
+  - id: app.gallery-shape-shots
+    since: 6.18.61
+    profiles: [app]
+    path: "gallery/shapes/**/*.png"
+    presence: optional
+    tracked: ignored
+    tier: none
+    tests: none
+    rules: []
   - id: app.github-meta
     since: 3.1.0
     profiles: [app]

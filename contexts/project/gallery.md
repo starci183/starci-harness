@@ -15,6 +15,7 @@ gallery/
   shoot.json                       optional declarative shooter config (`@starci/gallery/shooter`, slot `app.gallery-shoot`)
   fixtures/                        optional shared JSON and binary fixtures (`{ "$fixture": "<name>" }`)
   screens/<area>/<screen>.state.json  optional per-screen state mocks, actions, and width overrides
+  shapes/<kind>s/<Name>/shape.yaml  optional: what each block, page, layout and overlay is made of, shape by shape (PROJECT-GALLERY-11)
   .session/                        git-ignored local Playwright storageState sessions (slot `app.gallery-session`)
 ```
 
@@ -462,3 +463,56 @@ A screen is approved by its look, slowly, and the brief that builds it names the
 
 **Enforced by** review (the lane brief and the owner's OK are words, not files a check reads); the content lenses are part of the audit
 block `starci audit run` writes, judged against the concept of [../ui/content.md](../ui/content.md), with no word list.
+
+## PROJECT-GALLERY-11 A block, a page, a layout and an overlay are each kept by shape
+
+A screen shows one address with one set of data. Whether a block is right in every form it takes is seen only when the block stands alone, so each
+kind of thing has its own shelf, and the shelf is cut by shape.
+
+1. **A shape is what a thing is made of.** Other parts make another shape: an order that waits (QR, account, cancel) and an order that is
+   paid (plan, set-up button) are two. The same parts with other words or numbers are one shape: expired and cancelled are both "closed", one
+   sentence and one button, and 5 rows and 500 rows are one list. Empty is a shape: the data came and the thing offers something else.
+2. **Loading is no shape, and neither is a failed read.** Loading is a flag that draws a shape as its skeleton
+   ([../ui/composition.md](../ui/composition.md)): it is written `loading: true` on the one shape it borrows, and the shelf never shows it. A
+   round that touches a skeleton shoots it with `gallery-shooter --shapes --skeletons` and compares it with that shape: it has the same parts. A failed read is a mark the page puts in the slot, the same for every thing. An id that ends in
+   `loading`, `skeleton`, `error`, `failed`, `offline` or `not-found` is refused.
+3. **Four kinds, four shelves.** `gallery/shapes/blocks/<Name>/` (a folder of `components/blocks`, cut out of its page), `pages/<Name>/` (the
+   regions of a page as a whole: what differs inside a block is told by the block, so a page usually has one to three shapes), `layouts/<Name>/`
+   (the frame round the pages, with the page masked) and `overlays/<Name>/` (a dialog, drawer, menu or picker, with what it covers left out).
+4. **The record, `shape.yaml`.** `schema: 1`, `kind`, `title`, `source` (the folder or file that draws it), `with` (other block folders that are
+   only parts of it), `screen` (the gallery screen it is seen on: its address and its data), `component` or `select` when the name of the folder does not
+   find it, and `shapes`: `id`, `title`, `parts` (the list of item 1), `covers` (the cases that share it), `loading`, `widths` (`[1440]` or `[390]` when
+   it stands at one width), and `screen`, `select` or `state` (the fields of a `*.state.json`, laid over the screen's) when it needs its own. A block or a
+   page says on one shape whether it loads: `loading: false` when it reads nothing.
+5. **The shots.** `gallery-shooter --shapes` (`@starci/gallery`) writes `<shape>.<width>.png` beside the record, git-ignored like every shot (`--skeletons` writes
+   `<shape>.loading.<width>.png`, for the check of item 2 only). The view "Shape" of the gallery shows them.
+6. **When.** A round that adds a block or gives one a new part writes its record in the same change. An app starts the shelf by writing its first
+   record; from then on every block is in one.
+
+```yaml
+schema: 1
+kind: block
+title: Đơn hàng
+source: fe/apps/web/src/components/blocks/CheckoutOrder
+screen: checkout/order
+shapes:
+  - id: waiting
+    title: Chờ chuyển khoản
+    parts: [mã QR, số tài khoản, đồng hồ, nút Huỷ đơn]
+    loading: true
+  - id: closed
+    title: Đã đóng
+    parts: [câu báo, nút Chọn gói lại]
+    covers: [hết hạn, đã huỷ]
+    state:
+      patch: { CheckoutOrder: [[data.order.status, expired]] }
+```
+
+**Enforced by** the hfs check `gallery` (R395), judged from the work tree, only where the app keeps `gallery/shapes/`:
+
+- `HFS_APP_GALLERY_SHAPE_INVALID`: a record is not its form, two of its shapes have the same parts, a shape is a loading or a failed read, or a path or
+  screen it names does not exist.
+- `HFS_APP_GALLERY_SHAPE_MISSING` (`localOnly`): a folder of `components/blocks` is in no block record, neither as `source` nor under `with`.
+
+**Known gap**: the gate reads the record, never the render: that `parts` tells the truth, that a shape is missing from a record, and that a page, a layout or an
+overlay has one at all, is held by review.

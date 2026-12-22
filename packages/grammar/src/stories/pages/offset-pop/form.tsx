@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Form, Input, Page, Stack, Text } from '../../common/index.js';
+import { Button, Form, Input, Page, Stack, Text } from '../../../common/index.js';
 
 const steps = [
   { id: 'name', title: 'Bạn tên gì?', hint: 'Tên này hiện trên bảng xếp hạng.' },

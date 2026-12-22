@@ -3133,6 +3133,27 @@ HFS_APP_GALLERY_DESIGN_PENDING:
   nextStep_vi: "Khi màn hình đã dựng, bỏ `pending` khỏi mục của nó trong design.json (cùng commit ghi built); nếu chưa dựng được, giữ lý do và nói rõ nó chờ gì."
   kind: check-finding
 
+HFS_APP_GALLERY_SHAPE_INVALID:
+  title: "A record of shapes has its form and names what exists"
+  title_vi: "Tệp shape.yaml trong gallery/shapes sai dạng, có hai shape trùng nhau, hoặc trỏ tới thứ không tồn tại"
+  meaning_vi: "Mỗi block, trang, layout, overlay có một tệp gallery/shapes/<blocks|pages|layouts|overlays>/<Tên>/shape.yaml: schema 1, kind đúng thư mục, title, source (thư mục hoặc tệp code), shapes (mỗi mục có id kebab-case, title, parts là các phần tạo nên nó). Hai shape có cùng parts là một shape. Đang tải và đọc lỗi không phải shape."
+  causes_vi:
+    - "Vi phạm R395 (PROJECT-GALLERY-11): shape là thứ một khối được tạo nên từ đó; đang tải chỉ là bộ xương của một shape có sẵn (`loading: true`), lỗi đọc là dấu báo trên trang."
+    - "source, with hoặc screen trỏ tới thư mục hay màn hình đã đổi tên hoặc đã xóa."
+  nextStep_vi: "Sửa shape.yaml theo PROJECT-GALLERY-11: gộp các shape cùng parts vào một và ghi trường hợp vào covers, bỏ mục loading/error, sửa đường dẫn."
+  kind: check-finding
+
+HFS_APP_GALLERY_SHAPE_MISSING:
+  title: "Every block is in a record of shapes once the app keeps them"
+  title_vi: "Block chưa có trong tệp shape.yaml nào"
+  meaning_vi: "App đã có gallery/shapes nhưng một thư mục của fe/apps/<app>/src/components/blocks không được tệp gallery/shapes/blocks/<Tên>/shape.yaml nào nêu ở source hoặc with."
+  causes_vi:
+    - "Vi phạm R395 (PROJECT-GALLERY-11): mỗi block được xem riêng theo từng shape; block mới phải khai shape của nó."
+    - "`--env local` chỉ liệt kê, `--env prod` (hook push, CI, phát hành) chặn."
+  nextStep_vi: "Viết shape.yaml cho block, hoặc nêu thư mục của nó ở with của block chứa nó, rồi chụp bằng gallery-shooter --shapes."
+  kind: check-finding
+  localOnly: true
+
 HFS_APP_GALLERY_BOARD_INVALID:
   title: "The design board record has its shape and every section its module"
   title_vi: "Sổ của board thiết kế (gallery/board/board.yaml) sai dạng hoặc một mục thiếu tệp vẽ"

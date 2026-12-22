@@ -250,7 +250,8 @@ const parseStateFields = (value: unknown): ScreenStateFields => {
     }
 }
 
-const parseScreenEntry = (value: unknown): ScreenStateEntry => {
+/** Reads one screen state value, its per-width overrides included; what is not well formed is dropped. */
+export const parseScreenEntry = (value: unknown): ScreenStateEntry => {
     const base = parseStateFields(value)
     if (!isRecord(value) || !isRecord(value.at)) return base
     const at: Record<string, ScreenStateFields> = {}

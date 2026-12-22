@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, DataTable, EmptyNotice, Page, PageToolbar, SearchField, Section, Select } from '../../common/index.js';
+import { Button, DataTable, EmptyNotice, Page, PageToolbar, SearchField, Section, Select } from '../../../common/index.js';
 
 const noop = (): void => undefined;
 

@@ -83,7 +83,7 @@ frame takes `children` (`tiers.grammar` of [hfs/slots.yaml](../hfs/slots.yaml), 
 | [common.md](common.md) | The shared layer's reasoning: context over props, spacing, one root, idioms, playbook shapes | composing any screen |
 | [theme-contract.md](theme-contract.md) | The closed public theme token contract (`GRAMMAR_THEME_CONTRACT`) and the two-place override rule (`theme.css` at build time, `<BrandTheme accent>` at runtime) | theming an app or tenant brand |
 | [core.md](core.md), [offset-pop.md](offset-pop.md) | How each grammar fills the contract and why: material, departures, lint | the app's grammar only |
-| [layout/core.md](layout/core.md), [layout/offset-pop.md](layout/offset-pop.md) | How each grammar lays a page out: what a place of LAYOUT-7 looks like there, its ground, width and density, and whole pages to copy, printed from the package's `src/examples/<id>` | the app's grammar only, before any page |
+| [layout/core.md](layout/core.md), [layout/offset-pop.md](layout/offset-pop.md) | How each grammar lays a page out: what a place of LAYOUT-7 looks like there, its ground, width and density, and whole pages to copy, printed from the package's `src/stories/pages/<id>` | the app's grammar only, before any page |
 
 Terms: **DNA** is a grammar's material as code (`src/<id>/dna.ts` plus its sheet) and the laws it keeps, each a
 `mustKeep` entry with its measurement; knowledge explains the values and never copies one. An **idiom** is a composition chosen at least twice; a **playbook shape** is the

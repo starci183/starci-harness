@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Dialog, Input, Page, Section } from '../../common/index.js';
+import { Button, Dialog, Input, Page, Section } from '../../../common/index.js';
 
 const noop = (): void => undefined;
 

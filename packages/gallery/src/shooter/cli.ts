@@ -4,11 +4,15 @@ import { pathToFileURL } from "node:url"
 import { DEFAULT_WIDTHS, runGalleryShooter } from "./capture.ts"
 
 export const SHOOTER_CLI_HELP = `usage: gallery-shooter [<area>/<screen> | <area> ...] [--screens <id,id>] [--local-web http://localhost:3560] [--member owner] [--base <origin>] [--widths 1440,390] [--scale 1] [--json <file>] [--help]
-  Reads gallery/shoot.json, gallery/fixtures/<name>.json, and gallery/screens/<area>/<screen>.state.json; shoots gallery/pages/<area>/<screen>/ at 1440 and 390.`
+       gallery-shooter --shapes [--skeletons] [<kind>s | <kind>s/<Name> | <kind>s/<Name>/<shape> ...] [the same flags]
+  Reads gallery/shoot.json, gallery/fixtures/<name>.json, and gallery/screens/<area>/<screen>.state.json; shoots gallery/pages/<area>/<screen>/ at 1440 and 390.
+  --shapes reads gallery/shapes/<kind>s/<Name>/shape.yaml and shoots every shape (PROJECT-GALLERY-11); --skeletons shoots the skeletons in their place, to check them: the gallery never shows one.`
 
 export interface ParsedShooterArgs {
     readonly help: boolean
     readonly filters: readonly string[]
+    readonly shapes?: boolean
+    readonly skeletons?: boolean
     readonly member?: string
     readonly base?: string
     readonly widths?: readonly number[]
@@ -31,6 +35,8 @@ export function parseShooterArgs(argv: readonly string[]): ParsedShooterArgs {
     let scale: number | undefined
     let localWeb: string | undefined
     let jsonOut: string | undefined
+    let shapes = false
+    let skeletons = false
 
     for (let i = 0; i < argv.length; i += 1) {
         const token = argv[i]
@@ -64,6 +70,14 @@ export function parseShooterArgs(argv: readonly string[]): ParsedShooterArgs {
             }
             continue
         }
+        if (token === "--skeletons") {
+            skeletons = true
+            continue
+        }
+        if (token === "--shapes") {
+            shapes = true
+            continue
+        }
         if (token.startsWith("--")) {
             throw new Error(`unknown flag ${token}`)
         }
@@ -73,6 +87,8 @@ export function parseShooterArgs(argv: readonly string[]): ParsedShooterArgs {
     return {
         help: false,
         filters,
+        ...(shapes ? { shapes } : {}),
+        ...(skeletons ? { skeletons } : {}),
         ...(member !== undefined ? { member } : {}),
         ...(base !== undefined ? { base } : {}),
         ...(widths !== undefined ? { widths } : {}),
@@ -92,6 +108,8 @@ export async function runShooterCli(argv: readonly string[], repoRoot: string = 
     const report = await runGalleryShooter({
         repoRoot,
         filters: parsed.filters,
+        ...(parsed.shapes === true ? { shapes: true } : {}),
+        ...(parsed.skeletons === true ? { skeletons: true } : {}),
         widths: parsed.widths ?? DEFAULT_WIDTHS,
         ...(parsed.member !== undefined ? { member: parsed.member } : {}),
         ...(parsed.base !== undefined ? { base: parsed.base } : {}),

@@ -1,4 +1,4 @@
-import { DescriptionList, Page, Section } from '../../common/index.js';
+import { DescriptionList, Page, Section } from '../../../common/index.js';
 
 const noop = (): void => undefined;
 
