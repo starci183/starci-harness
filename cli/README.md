@@ -126,6 +126,8 @@ The shared core.sqlite bounds host_events, slot_events and heavy_history. Their 
 
 The local queue covers batch, gate, land, check, and the tools they launch. Memory is reserved in MiB. A new job uses the configured limit for its kind, the parent and workers for tests, or the check heap for an app check. The process heap limit stays independent of a learned reservation.
 
+`starci app db bootstrap`, `adopt` and `migrate` take no row of the queue, on any host. A deployment runs them as a job on the server (a Kubernetes hook Job from the cli image, a Swarm job): they launch no heavy tool, the container's own memory limit bounds them, and a server smaller than the RAM reserve has no capacity at all (`HEAVY_DEFERRED`). So they apply no reserve, disk floor or commit floor and write no host store, which also lets them run on a read-only root filesystem. Every other `app db` verb is queued like any other command (`cli/src/main.ts` `profileOf`).
+
 The host records heavy-memory events in core.sqlite. Each local command measures the peak sum of simultaneous process-tree working sets. A coordinator accounts for its own process and reports its tree separately. A container uses its cgroup peak. Shared pages may count twice and spikes between samples can be missed. The host load view shows the last twelve observations.
 
 A queued or running row carries project_id when the checkout is known. Its completed event uses projectId, job and runId, and parentRunId links a nested command to its coordinator. The repository id is the ledger id, shared across linked worktrees and distinct for separate clones. A failed verdict can have no exit code. Older events without an id stay unassigned because different repositories may have the same folder name.

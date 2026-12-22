@@ -4,7 +4,12 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 0.64.116 - 2026-12-22
 
-- Core chat is HeroUI's conversation: the reader's own message is a soft neutral bubble with no tail or avatar, someone else's text is plain words beside the avatar at the first message of a run, and the frame fades at its edges in place of its two lines. `AiChatThread` follows, with bare copy and retry buttons and its hint under the composer. Nothing to change in an app; Offset Pop is as it was.
+- **BREAKING, Offset Pop is its own cartoon now, not Core with outlines** (`contexts/grammars/offset-pop.md`, TOON-1 to TOON-9): what is pressed stands on a wall, what is filled is carved, what is read is flat, and things move with weight. `Stepper` is `Journey`, `Select` and `ComboBox` are `PickRow`, `Slider` is `NumberField`, `MessageBubble` is `SpeechBubble`, `CardKeyboard` is `ReplyTray`: the old names no longer type-check from `@starci/grammar/offset-pop`, and the error names the new one. Core and Common keep them.
+- New in Offset Pop only: `Journey`, `PickRow`, `TokenBank`, `CheckBar`, `SpeechBubble`, `SpeakerTag`, `Narration`, `ReplyTray` (with `splitSpeech`), `Ticket`, `StickerAlbum`, `FinishScreen`. Its alerts are tapes, its toasts bubbles, its dialogs tilted sheets, its 404 a broken road sign in place of the app's picture.
+- `Alert` on Core is grey: the colour stays on its mark, never on its ground (owner, 2026-12-22). Nothing to change in an app.
+- `RadioGroup` draws the choice from the facts of its options: `preview` (picture tiles), `color` with `ownColor` (swatches), `detail` (amounts), `description` or `disabledReason` (cards), two or three short labels (a segmented switch, on Core); `appearance="plain"` keeps bare radios. `result={{ answer }}` grades a question answered once.
+- `FileDropzone image={{ ... }}` is one picture's frame: choose, drop, progress, change, retry. It needs no `react-dropzone`.
+- Core chat is HeroUI's conversation: the reader's own message is a soft neutral bubble with no tail or avatar, someone else's text is plain words beside the avatar at the first message of a run, and the frame fades at its edges in place of its two lines. `AiChatThread` follows, with bare copy and retry buttons and its hint under the composer. Nothing to change in an app.
 - `Stepper` on Core is HeroUI's chain: names beside their marks, a hairline that turns dashed after the last finished step. New `marks` and a step's `mark` (`number` or `symbol`), `state: "running"` (one ring turns round the number), and on a vertical stepper a step's `meta` and `action`. The step at `currentStepId` is the current one for a reader even when it failed or is paused.
 
 ## 0.64.115 - 2026-12-22

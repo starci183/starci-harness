@@ -17,8 +17,18 @@ interface GlobalOptions {
     readonly cwd?: string
 }
 
+/**
+ * The `app db` verbs a deployment runs on a live database (a Helm hook Job, a Swarm job). Each launches no heavy tool, and its container's own limit
+ * bounds it: a row of the queue would refuse it on any host smaller than the RAM reserve.
+ */
+const UNQUEUED_DB = new Set(["bootstrap", "adopt", "migrate"])
+
+/** The db verb of `starci app db`'s forwarded arguments: the first that is no flag of @starci/hfs nor the folder of its `--cwd`. */
+const dbVerbOf = (args: RawFlagValues[string]): string | undefined =>
+    typeof args === "object" ? args.find((arg, at) => !arg.startsWith("-") && args[at - 1] !== "--cwd") : undefined
+
 // Inspections, cleanup and recovery must stay callable when the host is full.
-const profileOf = (verb: AnyVerb): CoordinatorKind | undefined => {
+const profileOf = (verb: AnyVerb, flags: RawFlagValues): CoordinatorKind | undefined => {
     if (process.argv.includes("--help") || process.argv.includes("-h")) return undefined
     const key = verb.path.join(" ")
     if (key === "lane batch") return "batch"
@@ -28,6 +38,7 @@ const profileOf = (verb: AnyVerb): CoordinatorKind | undefined => {
     if (["test", "release", "deps", "pkg"].includes(verb.path[0]) || ["gallery shoot", "app look", "app sync", "app coverage", "app audit", "uat run", "app stack", "app release", "app auto-release", "audit run", "slot run"].includes(key)) return "task"
     if (key === "contexts search" || verb.effect === "read" || ["host", "os", "slot", "config", "vps", "connect"].includes(verb.path[0])) return undefined
     if (["lane remove", "lane prune-installs", "lane ci-watch"].includes(key)) return undefined
+    if (key === "app db" && UNQUEUED_DB.has(dbVerbOf(flags.args) ?? "")) return undefined
     return "task"
 }
 
@@ -50,7 +61,8 @@ const run = async (verb: AnyVerb, options: GlobalOptions, verbs: readonly AnyVer
             if (mode === "human") process.stdout.write(`${line}\n`)
         }
         const context: VerbContext = { cwd, tree: location.tree, treeRoot: location.root, verbs, json: mode === "json", progress }
-        const profile = profileOf(verb)
+        const flags = values(context)
+        const profile = profileOf(verb, flags)
         const key = verb.path.join(" ")
         const label = coordinatorLabel(key, process.argv)
         const check = profile === "check" && key === "app check" && label !== "app check --profile" ? prepareAppCheck(cwd, process.argv, (text) => { if (mode === "human") process.stdout.write(text) }) : undefined
@@ -58,7 +70,7 @@ const run = async (verb: AnyVerb, options: GlobalOptions, verbs: readonly AnyVer
             process.exitCode = check.exitCode
             return
         }
-        const perform = (): ReturnType<AnyVerb["run"]> => verb.run(context, values(context))
+        const perform = (): ReturnType<AnyVerb["run"]> => verb.run(context, flags)
         const result = await (profile ? withCoordinator(profile, label, cwd, perform, undefined, check) : perform())
         printResult(mode, verb.schema, result)
         if (result.exitCode !== undefined) process.exitCode = result.exitCode
