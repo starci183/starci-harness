@@ -34,6 +34,14 @@ export default defineGallery({ app: "starci-next", locale: "vi", allowedHosts: [
 - The explanation: the screen's `screen.yaml` (sections, the options considered and the UI audit table) (or the note of its canvas fragment when it has no folder yet), the overview as rows, each region with
   its `Vì sao`, `Luật` and `Grammar` lines, the flags `CHƯA RÕ` and `SAI`.
 
+## The gallery by shape
+
+An app that keeps `gallery/shapes/` ([PROJECT-GALLERY-11](../../contexts/project/gallery.md)) gets the view "Shape" (`#/shapes`): its blocks, pages, layouts and overlays, one record
+`gallery/shapes/<kind>s/<Name>/shape.yaml` each, and for the one opened every shape as a picture with the parts it is made of. Loading is no shape, so no skeleton is shown.
+`gallery-shooter --shapes [<kind>s/<Name>[/<shape>] ...]` takes the pictures from the same data as the screens: a block is cut out by the name of its component (a development
+build keeps the names) or by `select`, a layout is the window with its `main` masked, an overlay is the dialog, menu or list its `actions` open, a page is the whole page.
+`--skeletons` shoots the skeletons instead, to compare each with the shape it borrows.
+
 ## The design board
 
 An app that keeps `gallery/board/board.yaml` ([PROJECT-GALLERY-9](../../contexts/project/gallery.md)) gets the view "Board" (`#/board`): every section of the record, area by area, with its route, the

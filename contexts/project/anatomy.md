@@ -86,6 +86,7 @@ Change a slot, a rule or a pattern's front matter, then regenerate in the same c
   - `look.json` — **app.gallery-look** optional
   - `{shoot.json,fixtures/**,screens/**/*.state.json}` — **app.gallery-shoot** optional
   - `board/{board.yaml,**/*.tsx}` — **app.gallery-board** optional · R395 (hfs `gallery`)
+  - `shapes/**/shape.yaml` — **app.gallery-shapes** optional · R395 (hfs `gallery`)
 - `scripts/`
   - `codegen.mts` — **app.scripts** optional · R385 (hfs `script-one-off`), R102 (hfs `spec-placement`; eslint-be `spec-placement`), R103 (hfs `repo-local-check`)
   - `{env-sync.mts,with-secrets.mts,set-secrets.ps1,build-*.mts}` — **app.scripts.delivery** optional · R06 (hfs `plaintext-secret` `plaintext-secret-staged`), R385 (hfs `script-one-off`), R102 (hfs `spec-placement`; eslint-be `spec-placement`), R103 (hfs `repo-local-check`)
@@ -114,7 +115,7 @@ Change a slot, a rule or a pattern's front matter, then regenerate in the same c
   - `bootstrap.sql` — **app.db.bootstrap** required · R05 (hfs `managed-file-drift`)
 - `statics/` — **app.statics** optional · R438 (hfs `statics-shape`)
 
-Git-ignored: `app.dist-terraform-state`, `app.gallery-shots`, `app.gallery-session`, `app.docs-site-build`, `app.desktop-build`, `app.build-output`.
+Git-ignored: `app.dist-terraform-state`, `app.gallery-shots`, `app.gallery-session`, `app.gallery-shape-shots`, `app.docs-site-build`, `app.desktop-build`, `app.build-output`.
 Refused (forbidden or external): `app.tool-config-local`, `app.ci-e2e`, `app.ci-db`, `app.tool-cache`, `app.agent-output`, `app.worktrees`, `app.plaintext-env`.
 
 ### be/

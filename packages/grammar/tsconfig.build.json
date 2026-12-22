@@ -32,7 +32,6 @@
   "exclude": [
     "src/**/*.stories.ts",
     "src/**/*.stories.tsx",
-    "src/stories/**",
-    "src/examples/**"
+    "src/stories/**"
   ]
 }

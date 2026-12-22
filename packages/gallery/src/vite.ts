@@ -12,6 +12,7 @@ import { galleryLocale } from "./labels.ts"
 import { loadGallery, watchedPaths } from "./load.ts"
 import type { Loaded } from "./load.ts"
 import { buildModel } from "./model.ts"
+import { SHAPES_DIR, shapeShot } from "./shape.ts"
 
 export interface GalleryOptions {
     /** The app's name, shown in the title and the top bar. */
@@ -49,9 +50,9 @@ export function gallery(options: GalleryOptions): Plugin {
     const current = (): Loaded => (loaded ??= loadGallery(settings()))
     const shotPath = (id: string, width: string): string => path.resolve(root, settings().pages, ...id.split("/"), `${width}.png`)
     const data = (): string => {
-        const { raw, board } = current()
+        const { raw, board, shapes } = current()
         const model = buildModel(raw)
-        const json = JSON.stringify({ app: options.app, locale: galleryLocale(options.locale), devUrl: options.devUrl ?? null, model, board }, (key, value: unknown) => (key === "noteMarkdown" ? undefined : value))
+        const json = JSON.stringify({ app: options.app, locale: galleryLocale(options.locale), devUrl: options.devUrl ?? null, model, board, shapes }, (key, value: unknown) => (key === "noteMarkdown" ? undefined : value))
         return `export default ${json}`
     }
     // The board's module: the app's token stylesheets (app-root relative, served through /@fs/) and one lazy import per section module that exists.
@@ -75,6 +76,14 @@ export function gallery(options: GalleryOptions): Plugin {
         const shot = /^\/__shots\/([^/]+)\/([^/]+)\/(1440|390)\.png$/u.exec(url)
         if (shot?.[1] !== undefined && shot[2] !== undefined && shot[3] !== undefined) {
             const file = shotPath(`${shot[1]}/${shot[2]}`, shot[3])
+            return fs.existsSync(file) ? { body: fs.readFileSync(file), type: MIME[".png"] ?? "" } : null
+        }
+        const shape = /^\/__shapes\/([^/]+\/[^/]+)\/([^/]+\.png)$/u.exec(url)
+        const known = shape === null ? undefined : current().shapes.find((one) => one.id === shape[1])
+        const name = shape?.[2]
+        // asked of the disk each time: a picture taken while the server runs shows on the next reload
+        if (known !== undefined && name !== undefined && known.shapes.some((one) => name === shapeShot(one.id, "1440", false) || name === shapeShot(one.id, "390", false))) {
+            const file = path.resolve(root, SHAPES_DIR, ...known.id.split("/"), name)
             return fs.existsSync(file) ? { body: fs.readFileSync(file), type: MIME[".png"] ?? "" } : null
         }
         return null
@@ -129,11 +138,14 @@ export function gallery(options: GalleryOptions): Plugin {
             })
         },
         generateBundle() {
-            const { raw, frames, frameCss } = current()
+            const { raw, frames, frameCss, shapes } = current()
             this.emitFile({ type: "asset", fileName: "__frames/frames.css", source: frameCss })
             for (const frame of frames) this.emitFile({ type: "asset", fileName: `__frames/${frame.file}`, source: frame.html })
             for (const [id, screen] of Object.entries(raw.screens)) {
                 for (const width of screen.shots) this.emitFile({ type: "asset", fileName: `__shots/${id}/${width}.png`, source: fs.readFileSync(shotPath(id, width)) })
+            }
+            for (const thing of shapes) {
+                for (const shot of thing.shots) this.emitFile({ type: "asset", fileName: `__shapes/${thing.id}/${shot}`, source: fs.readFileSync(path.resolve(root, SHAPES_DIR, ...thing.id.split("/"), shot)) })
             }
         },
     }

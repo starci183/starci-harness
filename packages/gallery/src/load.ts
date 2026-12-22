@@ -9,6 +9,8 @@ import type { Board } from "./board.ts"
 import { noteToMarkdown, SHOT_WIDTHS } from "./explain.ts"
 import type { Width } from "./explain.ts"
 import { frameFile } from "./frames.ts"
+import { readShapes, SHAPE_FILE, SHAPE_KINDS, SHAPES_DIR, shapeShot } from "./shape.ts"
+import type { ShapeDoc } from "./shape.ts"
 import type { RawFrame, RawGallery, RawScreen } from "./model.ts"
 
 export interface LoadOptions {
@@ -20,6 +22,11 @@ export interface LoadOptions {
     readonly canvas: string
     /** The folder of the design board, relative to the root (PROJECT-GALLERY-9). Default `board`. */
     readonly board?: string
+}
+
+/** One thing's shapes with the pictures that exist (`<shape>.1440.png`). */
+export interface LoadedShapes extends ShapeDoc {
+    readonly shots: readonly string[]
 }
 
 /** One frame served as a page of its own: `<area>__<screen>__<width>.html`. */
@@ -35,6 +42,8 @@ export interface Loaded {
     readonly frames: readonly FrameDoc[]
     /** The design board, or null when the gallery keeps no board.yaml. */
     readonly board: Board | null
+    /** The things of gallery/shapes, kind by kind (PROJECT-GALLERY-11). */
+    readonly shapes: readonly LoadedShapes[]
 }
 
 const read = (file: string): string | null => {
@@ -203,7 +212,24 @@ export function loadGallery(options: LoadOptions): Loaded {
         html: `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="frames.css"></head><body>${sprite}${element.replace(/^(<div class=")([^"]*)"/u, (_all, head: string, classes: string) => `${head}${classes.split(/\s+/u).filter((one) => one !== "zoom").join(" ")}"`)}</body></html>`,
     }))
     const flows = readJson(path.join(options.root, "flows.json"))
-    return { raw: { screens, frames, ...(flows === undefined ? {} : { flows }), ...(design === undefined ? {} : { design }) }, frameCss, frames: frameDocs, board: loadBoard(options) }
+    return { raw: { screens, frames, ...(flows === undefined ? {} : { flows }), ...(design === undefined ? {} : { design }) }, frameCss, frames: frameDocs, board: loadBoard(options), shapes: loadShapes(options.root) }
+}
+
+/** The things of `gallery/shapes/<kind>s/<Name>/shape.yaml`, in the order of the kinds, each with the pictures on the disk. */
+export function loadShapes(root: string): LoadedShapes[] {
+    const found: LoadedShapes[] = []
+    for (const kind of SHAPE_KINDS) {
+        const folder = `${kind}s`
+        for (const name of dirs(path.join(root, SHAPES_DIR, folder))) {
+            const dir = path.join(root, SHAPES_DIR, folder, name)
+            const yaml = read(path.join(dir, SHAPE_FILE))
+            const doc = yaml === null ? null : readShapes(folder, name, parseScreenYaml(yaml))
+            if (doc === null) continue
+            const wanted = doc.shapes.flatMap((shape) => shape.widths.flatMap((width) => shapeShot(shape.id, width, false)))
+            found.push({ ...doc, shots: wanted.filter((file) => fs.existsSync(path.join(dir, file))) })
+        }
+    }
+    return found
 }
 
 /** The design board of the gallery: board.yaml read leniently, each section told whether its module exists; null when there is no board.yaml. */
@@ -214,5 +240,5 @@ export function loadBoard(options: LoadOptions): Board | null {
     return readBoard(parseScreenYaml(text), (id) => fs.existsSync(path.join(dir, ...id.split("/")) + ".tsx"))
 }
 
-/** The files the loader reads, for the watcher: the pages folder, the canvas folder, the flows file and the board record. */
-export const watchedPaths = (options: LoadOptions): string[] => [path.resolve(options.root, options.pages), path.resolve(options.root, options.canvas), path.resolve(options.root, "flows.json"), path.resolve(options.root, (options.board ?? BOARD_DIR), BOARD_FILE)]
+/** The files the loader reads, for the watcher: the pages folder, the canvas folder, the flows file, the board record and the shapes. */
+export const watchedPaths = (options: LoadOptions): string[] => [path.resolve(options.root, options.pages), path.resolve(options.root, options.canvas), path.resolve(options.root, "flows.json"), path.resolve(options.root, (options.board ?? BOARD_DIR), BOARD_FILE), path.resolve(options.root, SHAPES_DIR)]

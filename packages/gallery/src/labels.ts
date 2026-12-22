@@ -131,6 +131,13 @@ export interface Labels {
     readonly clear: string
     readonly back: string
     readonly boardView: string
+    readonly shapesView: string
+    readonly shapeKinds: Readonly<Record<"block" | "page" | "layout" | "overlay", string>>
+    readonly shapeParts: string
+    readonly shapeCovers: string
+    readonly shapeNoShot: string
+    readonly shapeWidthOnly: string
+    readonly shapeCount: string
     readonly boardRevision: string
     readonly boardApproved: string
     readonly boardUnapproved: string
@@ -274,6 +281,13 @@ export const LABELS = Object.freeze({
         clear: "Clear",
         back: "Back to screens",
         boardView: "Board",
+        shapesView: "Shapes",
+        shapeKinds: { block: "Blocks", page: "Pages", layout: "Layouts", overlay: "Overlays" },
+        shapeParts: "Made of: {parts}",
+        shapeCovers: "Also: {cases}",
+        shapeNoShot: "Not shot yet at {width}",
+        shapeWidthOnly: "Stands at {width} only",
+        shapeCount: "{n} shapes",
         boardRevision: "revision {n}",
         boardApproved: "approved {at}",
         boardUnapproved: "waiting for the owner",
@@ -415,6 +429,13 @@ export const LABELS = Object.freeze({
         clear: "Xóa",
         back: "Về danh sách màn",
         boardView: "Board",
+        shapesView: "Shape",
+        shapeKinds: { block: "Block", page: "Trang", layout: "Layout", overlay: "Overlay" },
+        shapeParts: "Gồm: {parts}",
+        shapeCovers: "Dùng chung cho: {cases}",
+        shapeNoShot: "Chưa chụp ở {width}",
+        shapeWidthOnly: "Chỉ có ở {width}",
+        shapeCount: "{n} shape",
         boardRevision: "bản {n}",
         boardApproved: "chủ duyệt {at}",
         boardUnapproved: "chờ chủ duyệt",

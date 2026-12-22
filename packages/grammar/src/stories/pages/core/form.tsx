@@ -1,4 +1,4 @@
-import { Button, Form, Input, Page, Stack, Textarea } from '../../common/index.js';
+import { Button, Form, Input, Page, Stack, Textarea } from '../../../common/index.js';
 
 const noop = (): void => undefined;
 

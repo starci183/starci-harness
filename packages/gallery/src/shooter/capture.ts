@@ -6,6 +6,8 @@ import { discoverScreens, entryAt, entryOf, loadShootConfig, pathOf, stateOf } f
 import type { DiscoveredScreen, ScreenStateEntry, ShootAction } from "./entries.ts"
 import type { PlaywrightBrowser, PlaywrightPage } from "./playwright-types.ts"
 import { collectFirstView, judgeFirstView } from "./first-view.ts"
+import { blockBox, discoverShapes, maskLayout, overlayBox, selectorOf, shapeJobs, withMargin } from "./shapes.ts"
+import type { Cut } from "./shapes.ts"
 import { DEFAULT_REFRESH_COOKIE, createGuestSession, keepSession, takeSession } from "./session.ts"
 import type { ActiveSession } from "./session.ts"
 import { DEFAULT_PLAYWRIGHT_VERSION, SHOT_HEIGHTS, fitViewportToScrollers, hideDevOverlays, loadPlaywright, scrollWakeLazyMedia, sha256File } from "./viewport.ts"
@@ -33,6 +35,10 @@ export interface GalleryShootReport {
 export interface RunGalleryShooterOptions {
     readonly repoRoot: string
     readonly filters?: readonly string[]
+    /** Shoot `gallery/shapes` in place of the screens; the filters then name kinds, things or shapes (`blocks/CheckoutOrder/paid`). */
+    readonly shapes?: boolean
+    /** With `shapes`: shoot the skeletons (`<shape>.loading.<width>.png`) in place of the shapes, to check them; the gallery never shows them. */
+    readonly skeletons?: boolean
     readonly member?: string
     readonly base?: string
     readonly widths?: readonly number[]
@@ -96,6 +102,39 @@ const runAction = async (page: PlaywrightPage, action: ShootAction, debug: boole
     if (debug) stderr(`url ${page.url()}`)
 }
 
+/** Takes the picture: the whole page, or the block, the frame or the overlay the shape names. */
+const takePicture = async (page: PlaywrightPage, opts: Pick<ShootOneOptions, "file" | "cut" | "width">, height: number): Promise<void> => {
+    const { file, cut, width } = opts
+    if (cut?.kind === "layout" || cut?.kind === "overlay") {
+        const selector = selectorOf(cut)
+        if (cut.kind === "layout") {
+            if (!(await page.evaluate(maskLayout, selector))) throw new Error(`the layout has no ${selector}`)
+            await page.screenshot({ path: file, timeout: 60000 })
+            return
+        }
+        const box = await page.evaluate(overlayBox, selector)
+        if (box === null) throw new Error("no overlay is open: its actions must open it")
+        await page.screenshot({ path: file, clip: withMargin(box, width, height), timeout: 60000 })
+        return
+    }
+    await fitViewportToScrollers(page, width, height)
+    await page.waitForTimeout(400)
+    if (cut === undefined || cut.kind === "page") {
+        await page.screenshot({ path: file, fullPage: true, timeout: 60000 })
+        return
+    }
+    const measure = (): ReturnType<typeof blockBox> | Promise<ReturnType<typeof blockBox>> => page.evaluate(blockBox, { component: cut.component, select: cut.select })
+    let box = await measure()
+    if (box === null) throw new Error(`${cut.component} is not drawn on this page: check its screen, or give \`component\` or \`select\``)
+    const needed = Math.ceil(box.y + box.height) + 40
+    if (needed > height) {
+        await page.setViewportSize({ width, height: needed })
+        await page.waitForTimeout(400)
+        box = (await measure()) ?? box
+    }
+    await page.screenshot({ path: file, clip: withMargin(box, width, Math.max(height, needed)), timeout: 60000 })
+}
+
 interface ShootOneOptions {
     readonly browser: PlaywrightBrowser
     readonly repoRoot: string
@@ -111,6 +150,10 @@ interface ShootOneOptions {
     readonly path: string
     readonly state: string
     readonly baseEntry: ScreenStateEntry
+    /** Where the picture goes. */
+    readonly file: string
+    /** What of the page is taken; the whole page when absent. */
+    readonly cut?: Cut
     readonly stderr: (line: string) => void
 }
 
@@ -204,18 +247,15 @@ const shootOne = async (opts: ShootOneOptions): Promise<OneShot> => {
         }
 
         const breaches: string[] = []
-        if (opts.width === 1440 && opts.state === "loaded") {
+        if (opts.width === 1440 && opts.state === "loaded" && (opts.cut === undefined || opts.cut.kind === "page")) {
             const found = judgeFirstView(await page.evaluate(collectFirstView), opts.screen).map((problem) => `LAYOUT-7: ${problem}`)
             ;(opts.screen.placed === true ? breaches : notes).push(...found)
         }
 
         await hideDevOverlays(page)
-        await fitViewportToScrollers(page, opts.width, height)
-        await page.waitForTimeout(400)
-
-        const file = join(opts.screen.dir, `${String(opts.width)}.png`)
+        const { file } = opts
         if (debug) opts.stderr("screenshot")
-        await page.screenshot({ path: file, fullPage: true, timeout: 60000 })
+        await takePicture(page, opts, height)
 
         if (!opts.session.guest && opts.grantKey !== undefined && entry.freshTab !== true) {
             const nextGrant = await page
@@ -231,6 +271,30 @@ const shootOne = async (opts: ShootOneOptions): Promise<OneShot> => {
         }
         await context.close()
     }
+}
+
+/** One picture family: a screen, a shape or a shape's skeleton. */
+interface Job {
+    readonly screen: DiscoveredScreen
+    readonly entry: ScreenStateEntry
+    readonly state: string
+    readonly fileOf: (width: keyof typeof SHOT_HEIGHTS) => string
+    readonly cut?: Cut
+    readonly widths?: readonly string[]
+}
+
+const wantedScreens = (repoRoot: string, filters: readonly string[]): readonly Job[] =>
+    discoverScreens(repoRoot)
+        .filter((screen) => filters.length === 0 || filters.some((filter) => screen.id === filter || screen.area === filter))
+        .map((screen) => {
+            const entry = entryOf(repoRoot, screen.id)
+            return { screen, entry, state: stateOf(screen, entry), fileOf: (width) => join(screen.dir, `${String(width)}.png`) }
+        })
+
+const wantedShapes = (repoRoot: string, filters: readonly string[], problems: string[], skeletons: boolean): readonly Job[] => {
+    const found = discoverShapes(repoRoot)
+    problems.push(...found.problems)
+    return shapeJobs(repoRoot, found.docs, filters, skeletons).map((job) => ({ ...job, fileOf: (width) => job.fileOf(width === 1440 ? "1440" : "390") }))
 }
 
 /** Runs the declarative gallery shooter against the configured app origin and writes `<width>.png` beside each screen. */
@@ -269,12 +333,10 @@ export async function runGalleryShooter(options: RunGalleryShooterOptions): Prom
     })
 
     const filters = options.filters ?? []
-    const allScreens = discoverScreens(options.repoRoot)
-    const wanted = allScreens.filter(
-        (screen) => filters.length === 0 || filters.some((filter) => screen.id === filter || screen.area === filter),
-    )
+    const problems: string[] = []
+    const wanted = options.shapes === true ? wantedShapes(options.repoRoot, filters, problems, options.skeletons === true) : wantedScreens(options.repoRoot, filters)
     if (wanted.length === 0) {
-        throw new Error(`no screen matches ${filters.length > 0 ? filters.join(", ") : "(all gallery/pages)"}`)
+        throw new Error(`no ${options.shapes === true ? "shape" : "screen"} matches ${filters.length > 0 ? filters.join(", ") : `(all gallery/${options.shapes === true ? "shapes" : "pages"})`}`)
     }
 
     const sessions = new Map<string, ActiveSession>()
@@ -289,7 +351,6 @@ export async function runGalleryShooter(options: RunGalleryShooterOptions): Prom
     }
 
     const results: GalleryShotResult[] = []
-    const problems: string[] = []
     let breached = 0
     let browser: PlaywrightBrowser | undefined
     try {
@@ -297,13 +358,12 @@ export async function runGalleryShooter(options: RunGalleryShooterOptions): Prom
         const chromePath = process.env.CHROME_PATH?.trim()
         browser = await pw.chromium.launch(chromePath !== undefined && chromePath !== "" ? { executablePath: chromePath } : {})
 
-        for (const screen of wanted) {
-            if (screen.route === undefined) {
+        for (const job of wanted) {
+            const { screen, entry, state } = job
+            if (screen.route === undefined && entry.path === undefined) {
                 problems.push(`${screen.id}: its screen.yaml (or explain.md) names no route`)
                 continue
             }
-            const entry = entryOf(options.repoRoot, screen.id)
-            const state = stateOf(screen, entry)
             const isGuest = entry.guest ?? defaultGuest
             const session = await sessionFor(entry.member ?? member, isGuest)
             let resolvedPath: string
@@ -315,7 +375,7 @@ export async function runGalleryShooter(options: RunGalleryShooterOptions): Prom
                 continue
             }
 
-            for (const width of widths) {
+            for (const width of widths.filter((one) => job.widths === undefined || job.widths.includes(String(one)))) {
                 const shootOpts: ShootOneOptions = {
                     browser,
                     repoRoot: options.repoRoot,
@@ -331,6 +391,8 @@ export async function runGalleryShooter(options: RunGalleryShooterOptions): Prom
                     path: resolvedPath,
                     state,
                     baseEntry: entry,
+                    file: job.fileOf(width),
+                    ...(job.cut === undefined ? {} : { cut: job.cut }),
                     stderr,
                 }
                 let shot: OneShot
@@ -361,6 +423,6 @@ export async function runGalleryShooter(options: RunGalleryShooterOptions): Prom
     if (options.jsonOut !== undefined && options.jsonOut !== "") {
         writeFileSync(options.jsonOut, `${JSON.stringify(results, null, 2)}\n`)
     }
-    stdout(`shot ${String(results.length)} image(s) of ${String(wanted.length)} screen(s); ${String(problems.length)} problem(s)`)
+    stdout(`shot ${String(results.length)} image(s) of ${String(wanted.length)} ${options.shapes === true ? "shape(s)" : "screen(s)"}; ${String(problems.length)} problem(s)`)
     return { results, problems, breached, screenCount: wanted.length }
 }

@@ -1,5 +1,6 @@
 import raw from "virtual:starci-gallery/data"
 import type { Board } from "../board.ts"
+import type { LoadedShapes } from "../load.ts"
 import type { Model } from "../model.ts"
 
 export interface GalleryData {
@@ -9,6 +10,8 @@ export interface GalleryData {
     readonly model: Model
     /** The design board (PROJECT-GALLERY-9), null when the gallery keeps no board.yaml. */
     readonly board: Board | null
+    /** The things of gallery/shapes (PROJECT-GALLERY-11), empty when the gallery keeps none. */
+    readonly shapes: readonly LoadedShapes[]
 }
 
 /** What the plugin's data module holds (vite.ts writes it as JSON). */
