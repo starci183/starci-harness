@@ -1,4 +1,4 @@
-import { Button, EmptyNotice, Page, Section } from '../../common/index.js';
+import { Button, EmptyNotice, Page, Section } from '../../../common/index.js';
 
 const noop = (): void => undefined;
 const crumbs = { label: 'Đường dẫn', items: [{ id: 'all', label: 'Luồng việc', href: '/workflows' }, { id: 'one', label: 'Nhắc lịch hẹn' }] };

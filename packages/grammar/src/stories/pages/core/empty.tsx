@@ -1,5 +1,5 @@
-import { TablerUser as IconUser } from '../../core/leaf/Icon/tabler.js';
-import { EmptyNotice, Page } from '../../common/index.js';
+import { TablerUser as IconUser } from '../../../core/leaf/Icon/tabler.js';
+import { EmptyNotice, Page } from '../../../common/index.js';
 
 const noop = (): void => undefined;
 

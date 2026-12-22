@@ -1,4 +1,4 @@
-import { Accordion, Badge, Page, Section, Text } from '../../common/index.js';
+import { Accordion, Badge, Page, Section, Text } from '../../../common/index.js';
 
 const noop = (): void => undefined;
 

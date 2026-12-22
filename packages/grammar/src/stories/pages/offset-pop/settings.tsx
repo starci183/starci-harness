@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Page, Section, Switch } from '../../common/index.js';
+import { Page, Section, Switch } from '../../../common/index.js';
 
 export const SettingsPage = () => {
   const [isReminding, setIsReminding] = useState(true);

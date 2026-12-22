@@ -97,7 +97,7 @@ body,
     background: var(--background);
 }
 
-.sg-main > :first-child:not(.sg-board) {
+.sg-main > :first-child:not(.sg-board, .sg-shapes) {
     background: var(--background);
     padding: 0 1rem;
     border-bottom: 1px solid var(--border);
@@ -494,4 +494,34 @@ body,
     display: block;
     border: 0;
     transform-origin: top left;
+}
+
+.sg-shapes {
+    padding: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 2.5rem 2rem;
+}
+
+.sg-shape {
+    flex: 0 1 100%;
+    min-width: 0;
+}
+
+/* a phone picture is narrow: the shapes stand side by side and are compared at a glance */
+.sg-shapes[data-width="390"] .sg-shape {
+    flex-basis: 390px;
+}
+
+.sg-shape-shot {
+    margin: 0;
+}
+
+.sg-shape-shot img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
 }

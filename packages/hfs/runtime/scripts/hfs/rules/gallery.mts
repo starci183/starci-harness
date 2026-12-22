@@ -22,6 +22,7 @@ import type { GalleryParams } from '../gallery.mjs';
 import { flowList, linkTargets, missingFrontMatter, SHOT_FILES } from '../gallery-explain.mjs';
 import { excludedKeys, feRoutes, resolveScreenRoute, routeExclusions, staleExclusions, type FeRoute } from '../gallery-routes.mjs';
 import { boardFindings } from './gallery-board.mjs';
+import { shapeFindings } from './gallery-shapes.mjs';
 import { designFindings } from './gallery-design.mjs';
 import { parseScreen, screenSource, SCREEN_FILE, SCREEN_SCHEMA } from '../screen-yaml.mjs';
 import { CROP_FILES } from '../shot-crops.mjs';
@@ -209,7 +210,7 @@ export function appGalleryFindings({ repoRoot, repo, isRoot, inScope = () => tru
   // No gallery at all is one finding (HFS_APP_GALLERY_MISSING), not one per route.
   if (missing.length < GALLERY_FILES.length) {
     const { screens } = galleryScreens(repoRoot, params);
-    findings.push(...routeFindings(repoRoot, params, screens), ...designFindings(repoRoot, params, screens), ...boardFindings(repoRoot, params));
+    findings.push(...routeFindings(repoRoot, params, screens), ...designFindings(repoRoot, params, screens), ...boardFindings(repoRoot, params), ...shapeFindings(repoRoot, params));
   }
   return findings;
 }

@@ -73,7 +73,7 @@ export interface PlaywrightPage {
     }
     addStyleTag(options: { readonly content: string }): Promise<unknown>
     setViewportSize(size: { readonly width: number; readonly height: number }): Promise<void>
-    screenshot(options: { readonly path: string; readonly fullPage?: boolean; readonly timeout?: number }): Promise<Buffer>
+    screenshot(options: { readonly path: string; readonly fullPage?: boolean; readonly clip?: { readonly x: number; readonly y: number; readonly width: number; readonly height: number }; readonly timeout?: number }): Promise<Buffer>
     on(event: "pageerror", listener: (error: Error) => void): void
     on(event: "requestfailed", listener: (request: { url(): string; failure(): { readonly errorText: string } | null }) => void): void
     on(event: "response", listener: (response: { status(): number; url(): string }) => void): void
