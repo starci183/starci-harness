@@ -70,7 +70,7 @@
     "@starci/common": "1.0.4",
     "@starci/hfs": "6.18.62",
     "@starci/seed": "0.3.4",
-    "commander": "15.0.0",
+    "commander": "15.1.0",
     "yaml": "2.9.1",
     "zod": "4.6.7"
   },
@@ -80,9 +80,9 @@
     "eslint": "10.17.0",
     "jiti": "2.7.0",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.72.0"
+    "typescript-eslint": "8.76.0"
   },
   "optionalDependencies": {
-    "@huggingface/transformers": "4.3.1"
+    "@huggingface/transformers": "4.3.2"
   }
 }
