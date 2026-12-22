@@ -20,7 +20,7 @@ Every chat (team chat, an agent's chat, an inbox customer thread, the assistant)
   replied to) is the foreground at a 16% tint with its words inheriting, so both read on the solid fill.
 - **On Core the faces are HeroUI's conversation** (owner, 2026-12-22): someone else's text is plain words beside its avatar, no fill and no edge; the
   reader's own message is the soft neutral bubble (`--default` with the page's ink), no tail and no avatar drawn; the avatar stands at the FIRST message of
-  a run; a `content="card"` keeps a soft fill. The brand colour stays on the send button. Offset Pop keeps the three faces above. The app writes the same code on both.
+  a run; a `content="card"` keeps a soft fill. The brand colour stays on the send button. Offset Pop has no `MessageBubble`: it speaks through [SpeechBubble](speech.md).
 - **every bubble carries its `avatar`**, both sides: an outgoing bubble draws it at the end side; grouped follow-ups keep the spacer by `groupPosition`.
 - **a draft** (a reply not sent yet) is an outgoing bubble whose `meta` or `status` says so ("Draft, not sent yet"); no prop marks it.
 - **the message an answer replies to** is `ReplyStrip` as the first line of the answer's body: ONE

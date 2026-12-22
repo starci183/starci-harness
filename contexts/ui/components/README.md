@@ -84,6 +84,7 @@ This table only routes a need to the page whose own Choose tables decide; it is 
 | a chat with an assistant: streaming answers, tool calls and a proposed result to approve | [ai-chat](ai-chat.md) |
 | show words taken from a source (a stored note, a chat line, a template) in a pane, a card or a drawer | [quote](quote.md) |
 | say words, or title a group of blocks | [text](text.md) |
+| say who speaks and how in an Offset Pop chat, and answer with the thumb | [speech](speech.md) |
 | show one message of a conversation | [message bubble](message-bubble.md) |
 | a region with nothing in it yet, not ready until a setup step, or failed | [empty-state](empty-state.md) |
 | a compact identity beside a name | [identity-mark](identity-mark.md) |

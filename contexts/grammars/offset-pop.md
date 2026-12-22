@@ -98,6 +98,8 @@ A name of the left column does not type-check from `@starci/grammar/offset-pop`:
 | Stepper | Not exported (Journey). Where `Wizard` draws it, the markers are ink-ringed discs and the bar is one ink tube per step, dashed ahead; a numbered `IconTile` wears the ink ring |
 | Progress | An ink tube with the fill and a light along its top; `steps` are beads, dashed ahead; an unmeasured bar is a running belt |
 | Timeline | A stamp per state (check, burst, hourglass, pause sign, skip arrow, dashed ring) and footprints for the connector; an entry that needs the reader is a speech bubble; no pawn |
+| Speech (only here) | `SpeechBubble`: the voice is the shape, the tail part of the ink outline with a small hard shadow; `end` is pink with ink, a shout yellow. `SpeakerTag` under the tail, no avatar column. `Narration` on the ground. `ReplyTray` under the thumb: ready lines as keys, answers as lettered keys, a wrong one yellow, dashed, struck and crossed |
+| Chat frame and its parts | No line under the head, one ink line over the tray; reactions are a tilted sticker, `TypingDots` three hopping balls, a failed `MessageStatus` a dashed pill, `ReplyStrip` and a `Quote` in the thread wear the ink outline |
 | Card keyboard | Common's keyboard with the family's 2px ink seam (`--grammar-seam-width`) between rows and keys; each key keeps the family's Button look squared into its cell (no radius, no outline, no offset shadow) |
 
 ## Departures

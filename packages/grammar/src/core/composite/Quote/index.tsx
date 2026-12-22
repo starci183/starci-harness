@@ -1,7 +1,8 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { useContext, type ReactNode } from "react"
 import { useNestedQuote } from "../../nestedBlockContext.js"
+import { ChatThreadContext } from "../../hostContexts.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { TablerQuote } from "../../leaf/Icon/tabler.js"
@@ -36,6 +37,8 @@ export type QuoteProps = {
 const QuoteInner = ({ children, text, source, byline, isLoading = false }: QuoteProps) => {
     const isNested = useNestedQuote()
     const { onAccent } = useOutgoingBubble()
+    // A family may draw a quote inside a thread its own way; Core does not.
+    const inChat = useContext(ChatThreadContext)
     if (isLoading) {
         return (
             <blockquote
@@ -60,6 +63,7 @@ const QuoteInner = ({ children, text, source, byline, isLoading = false }: Quote
             data-grammar-quote-nested={isNested ? "true" : undefined}
             data-tier="composite"
             {...(onAccent ? { "data-grammar-on-accent": "" } : {})}
+            {...(inChat ? { "data-grammar-in-chat": "" } : {})}
         >
             {/* Opens with the quote mark (owner 2026-11-28 "có icon quote"); decorative, the blockquote already says it is a quote. */}
             <TablerQuote className="starci-core-quote-mark" aria-hidden />
