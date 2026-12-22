@@ -66,7 +66,7 @@
     /* @grammar-owner: Accordion */
     /* An accordion head starts where a list row does (the row's 8), so two cards in a column share one start edge; its hairline is inset with its words, as a row's is. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion { --_accordion-inset: var(--grammar-nav-item-padding-inline); }
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer, .starci-core-popover) .starci-core-generic-accordion { --_accordion-inset: 0px; }
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-surface, .starci-core-pane, .starci-core-pane-section, .starci-core-dialog, .starci-core-drawer, .starci-core-popover) .starci-core-generic-accordion { --_accordion-inset: 0px; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion .starci-core-generic-accordion-trigger { padding-inline: var(--_accordion-inset) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion .starci-core-generic-accordion-body { padding-inline-end: var(--_accordion-inset) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion .starci-core-generic-accordion-item:not(:has(.starci-core-generic-accordion-title .starci-core-icon-tile)) .starci-core-generic-accordion-body { padding-inline-start: var(--_accordion-inset) !important; }
@@ -102,7 +102,9 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__column::after { display: block !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .starci-core-data-table-column[data-allows-sorting="true"]:is(:hover, [data-hovered="true"]) { color: var(--foreground) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .starci-core-data-table-footer { padding: 0.75rem var(--grammar-inset-card) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-list-row:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) { padding-inline: var(--grammar-inset-card) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-list-row:not(:is(.starci-core-surface, [data-grammar-overlay-surface], .starci-core-generic-accordion-body) *) { padding-inline: var(--grammar-inset-card) !important; }
+    /* Inside an accordion body the list has no surface of its own: its rows start and end with the body's words, only the dividers between them. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion-body .starci-core-data-table-list-row { padding-inline: 0 !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table[data-grammar-table-sticky="true"] .table__column { background-color: var(--surface-secondary) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body .table__row:not([data-ground-tone], [data-grammar-selected="true"], .starci-core-data-table-totals-row) .table__cell:not(.starci-core-data-table-group-cell) { background-color: var(--surface) !important; }
     @media (hover: hover) {
@@ -120,7 +122,7 @@
         .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__row .table__cell { border-block-end-color: color-mix(in oklab, var(--separator-tertiary, var(--separator)) 50%, transparent) !important; }
     }
     /* Phone layouts on the page: the list is one white card, stacked row cards are raised, not edged. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-list:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) {
+    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-list:not(:is(.starci-core-surface, [data-grammar-overlay-surface], .starci-core-generic-accordion-body) *) {
         border-radius: var(--grammar-radius-surface) !important;
         background-color: var(--surface) !important;
         box-shadow: var(--surface-shadow) !important;

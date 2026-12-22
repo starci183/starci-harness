@@ -1627,6 +1627,11 @@
 
     .starci-core-data-table-list-title[data-grammar-list-select-host="true"] { display: flex; align-items: center; gap: var(--grammar-row-gap); }
 
+    /* A row's order number leads its title on the phone, one inline step before it. */
+    :is(.starci-core-data-table-list-title, .starci-core-data-table-card-title):has(> .starci-core-data-table-order) { display: flex; align-items: baseline; gap: var(--grammar-inline-gap); }
+
+    .starci-core-data-table-order { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+
     .starci-core-data-table-list-select {
         position: absolute;
         inline-size: 1px;

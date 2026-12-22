@@ -442,6 +442,79 @@ const nudgeCorridors = (graph: DiagramGraph, routes: Record<string, Route>): boo
     return moved
 }
 
+/** The room kept round an edge's words, from a node and from another edge's line. */
+const WORDS_CLEAR = 4
+
+/**
+ * Words that touch a node, sit on another edge's line or lie on other words slide along their own edge to the nearest place clear of all three; where
+ * their edge has no such place they stay. The routes and the nodes are not moved.
+ */
+const clearWords = (graph: DiagramGraph, routes: Record<string, Route>, rectOf: (id: string) => { l: number; t: number; r: number; b: number }): void => {
+    type Area = { l: number; t: number; r: number; b: number }
+    const meets = (a: Area, b: Area): boolean => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t
+    const nodes = graph.nodes.filter((node) => node.shape !== "container").map((node) => rectOf(node.id))
+    // The lines as the canvas draws them: a run that shared another's corridor stands aside there.
+    const drawn = dedupeRuns(graph.edges.flatMap((edge) => {
+        const route = routes[edge.id]
+        return route === undefined ? [] : [{ id: edge.id, points: route.points, rank: edge.back === true || edge.dashed ? 2 : 3 }]
+    }), { join: false })
+    const lineOf = (id: string, route: Route): Route["points"] => drawn.get(id)?.points ?? route.points
+    for (const [id, route] of Object.entries(routes)) {
+        const label = route.label
+        if (label === undefined) continue
+        const own = lineOf(id, route)
+        const taken: Area[] = [...nodes]
+        for (const [other, theirs] of Object.entries(routes)) {
+            if (other === id) continue
+            const line = lineOf(other, theirs)
+            line.slice(1).forEach(([x, y], index) => {
+                const [px, py] = line[index] ?? [x, y]
+                taken.push({ l: Math.min(x, px), t: Math.min(y, py), r: Math.max(x, px) + 1, b: Math.max(y, py) + 1 })
+            })
+            if (theirs.label !== undefined) taken.push({ l: theirs.label.x, t: theirs.label.y, r: theirs.label.x + theirs.label.width, b: theirs.label.y + theirs.label.height })
+        }
+        const free = (x: number, y: number): boolean => {
+            const area = { l: x - WORDS_CLEAR, t: y - WORDS_CLEAR, r: x + label.width + WORDS_CLEAR, b: y + label.height + WORDS_CLEAR }
+            return !taken.some((each) => meets(area, each))
+        }
+        if (free(label.x, label.y)) continue
+        let best: { x: number; y: number; far: number } | undefined
+        own.slice(1).forEach(([x, y], index) => {
+            const [px, py] = own[index] ?? [x, y]
+            const length = Math.hypot(x - px, y - py)
+            for (let at = 0; at <= length; at += WORDS_CLEAR) {
+                const share = length === 0 ? 0 : at / length
+                const left = Math.round(px + (x - px) * share - label.width / 2)
+                const top = Math.round(py + (y - py) * share - label.height / 2)
+                const far = Math.hypot(left - label.x, top - label.y)
+                if ((best === undefined || far < best.far) && free(left, top)) best = { x: left, y: top, far }
+            }
+        })
+        if (best !== undefined) routes[id] = { ...route, label: { ...label, x: best.x, y: best.y } }
+    }
+}
+
+/**
+ * The layout routes one edge per pair of nodes, so a second call from one node to another has no route: its words would stand wherever the canvas's
+ * own line has its middle, over the first call's. It gets that line here (out along the flow, across half way, into the target) with its words on it.
+ */
+const routeTwins = (graph: DiagramGraph, routes: Record<string, Route>, rectOf: (id: string) => { l: number; t: number; r: number; b: number }, measure: Measure): void => {
+    for (const edge of graph.edges) {
+        if (routes[edge.id] !== undefined || edge.label === undefined || edge.label === "" || edge.back === true || edge.source === edge.target) continue
+        if (!graph.edges.some((other) => other.id !== edge.id && other.source === edge.source && other.target === edge.target && routes[other.id] !== undefined)) continue
+        const s = rectOf(edge.source)
+        const t = rectOf(edge.target)
+        const down = graph.direction === "TB"
+        const from: Pt = down ? [Math.round((s.l + s.r) / 2), s.b] : [s.r, Math.round((s.t + s.b) / 2)]
+        const to: Pt = down ? [Math.round((t.l + t.r) / 2), t.t] : [t.l, Math.round((t.t + t.b) / 2)]
+        const mid = Math.round(down ? (from[1] + to[1]) / 2 : (from[0] + to[0]) / 2)
+        const points: Pt[] = down ? [from, [from[0], mid], [to[0], mid], to] : [from, [mid, from[1]], [mid, to[1]], to]
+        const box = measure(edge.label)
+        const centre: Pt = down ? [(from[0] + to[0]) / 2, mid] : [mid, (from[1] + to[1]) / 2]
+        routes[edge.id] = { points, label: { x: Math.round(centre[0] - box.width / 2), y: Math.round(centre[1] - box.height / 2), width: box.width, height: box.height } }
+    }
+}
+
 /** Lays a flowchart or a state diagram out with the graph ext's ELK layout, in the graph's direction. */
 export const layoutDiagram = async (graph: DiagramGraph, textWidth: TextWidth, measure: Measure): Promise<DiagramLayout> => {
     const branches = decisionBranches(graph)
@@ -647,6 +720,8 @@ export const layoutDiagram = async (graph: DiagramGraph, textWidth: TextWidth, m
     }
 
     separateEnds(graph, routes, rectOf)
+    routeTwins(graph, routes, rectOf, measure)
+    clearWords(graph, routes, rectOf)
 
     const layout: FlowLayout = { ...laid, positions, boxes, routes }
     const placed = sizes.map((size) => {
