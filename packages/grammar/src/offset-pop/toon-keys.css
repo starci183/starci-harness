@@ -1,3 +1,1205 @@
-/* Offset Pop, what a finger touches: Button, IconButton, Switch, Checkbox, RadioGroup, Input, NumberField, Badge; PickRow, TokenBank, CheckBar. Laws: contexts/grammars/offset-pop.md, TOON-1 to TOON-9. */
-@layer starci-grammar-offset-pop {
+/*
+ * Offset Pop, what a finger touches: Button, IconButton, Switch, Checkbox, RadioGroup, ChoiceCard, GradedChoice, Input, Textarea, SearchField,
+ * NumberField, Badge; PickRow, TokenBank, CheckBar. Laws: contexts/grammars/offset-pop.md, TOON-1 to TOON-9. Three materials: what is pressed stands
+ * on a wall, what is filled is carved, what is read is flat. Everything stands in the family lock layer, over Common's and the older family rules.
+ */
+@layer starci-grammar-lock-offset-pop {
+    .grammar-common-root[data-grammar-family="offset-pop"] {
+        --offset-pop-line: var(--offset-pop-outline-width);
+        --offset-pop-line-out: calc(var(--offset-pop-outline-width) * -1);
+        --offset-pop-touch: 2.75rem;
+        --offset-pop-weight-key: 800;
+        --offset-pop-stamp-room: 4rem;
+        --offset-pop-dent: inset 0 var(--offset-pop-wall-small) 0 var(--accent-soft);
+        --offset-pop-stripes: repeating-linear-gradient(135deg, var(--foreground) 0 5px, var(--danger) 5px 11px);
+        --offset-pop-dots: -0.75rem 0 0 var(--foreground), 0.75rem 0 0 var(--foreground);
+        --offset-pop-mask-seal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 54'%3E%3Cpath d='M52 27L46.5 32.2 48.7 39.5 41.4 41.4 39.5 48.7 32.2 46.5 27 52 21.8 46.5 14.5 48.7 12.6 41.4 5.3 39.5 7.5 32.2 2 27 7.5 21.8 5.3 14.5 12.6 12.6 14.5 5.3 21.8 7.5 27 2 32.2 7.5 39.5 5.3 41.4 12.6 48.7 14.5 46.5 21.8Z'/%3E%3C/svg%3E");
+        --offset-pop-mask-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l6 6L20 6'/%3E%3C/svg%3E");
+        --offset-pop-mask-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+        --offset-pop-mask-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+        --offset-pop-mask-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v6M12 16.6v.1'/%3E%3C/svg%3E");
+        --offset-pop-mask-tear: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M0 0H16V1L8 9 0 1Z'/%3E%3C/svg%3E");
+        --offset-pop-mask-tear-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M0 1L8 8.5 16 1' fill='none' stroke='black' stroke-width='2.5'/%3E%3C/svg%3E");
+        --offset-pop-mask-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12'%3E%3Cpath d='M0 7Q8 -3 16 7T32 7V12H0Z'/%3E%3C/svg%3E");
+        --offset-pop-mask-wave-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12'%3E%3Cpath d='M0 7Q8 -3 16 7T32 7' fill='none' stroke='black' stroke-width='2.5'/%3E%3C/svg%3E");
+        --offset-pop-mask-tooth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12'%3E%3Cpath d='M0 9L8 2 16 9 24 2 32 9V12H0Z'/%3E%3C/svg%3E");
+        --offset-pop-mask-tooth-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12'%3E%3Cpath d='M0 9L8 2 16 9 24 2 32 9' fill='none' stroke='black' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+
+    /* ---------- KEY: a face over a wall. --_d is the wall (rank), --_lift how much of it still shows. ---------- */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"]:not([data-grammar-variant="link"]),
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"]:not([data-variant="link"]) {
+        --_d: var(--offset-pop-wall);
+        --_lift: var(--_d);
+        --_face: var(--surface);
+        --_wall: var(--accent-soft);
+        position: relative !important;
+        margin-block-end: var(--_d) !important;
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        background: var(--_face) !important;
+        color: var(--foreground) !important;
+        box-shadow: 0 calc(var(--_lift) - var(--offset-pop-line)) 0 var(--offset-pop-line-out) var(--_wall), 0 var(--_lift) 0 0 var(--foreground) !important;
+        translate: 0 calc(var(--_d) - var(--_lift)) !important;
+        transform: none !important;
+        opacity: 1 !important;
+        transition: translate var(--offset-pop-beat) var(--offset-pop-ease-pop), box-shadow var(--offset-pop-fast) var(--offset-pop-ease-drop), background-color var(--offset-pop-fast) var(--offset-pop-ease-drop) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"]:not([data-grammar-variant="link"]) {
+        block-size: auto !important;
+        min-block-size: var(--offset-pop-touch) !important;
+        padding-block: 0.5rem !important;
+        font-weight: var(--offset-pop-weight-key) !important;
+        white-space: normal !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"] [data-grammar-button-label] {
+        font-weight: var(--offset-pop-weight-key) !important;
+        overflow: visible !important;
+        min-inline-size: 0 !important;
+        white-space: normal !important;
+        overflow-wrap: break-word !important;
+        text-align: center !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-grammar-variant="link"] {
+        border: 0 !important;
+        box-shadow: none !important;
+        translate: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-grammar-variant="primary"] {
+        --_d: var(--offset-pop-wall-main);
+        --_face: var(--accent);
+        --_wall: color-mix(in srgb, var(--accent) 65%, var(--offset-pop-shadow-ink, var(--foreground)));
+        color: var(--accent-foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-grammar-variant="primary"][data-size="lg"] {
+        min-block-size: 3.25rem !important;
+        font-size: var(--grammar-text-lg) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"]:not([data-variant="link"]) {
+        flex: none !important;
+        min-inline-size: var(--offset-pop-touch) !important;
+        min-block-size: var(--offset-pop-touch) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"][data-variant="primary"] {
+        --_face: var(--accent);
+        --_wall: color-mix(in srgb, var(--accent) 65%, var(--offset-pop-shadow-ink, var(--foreground)));
+        color: var(--accent-foreground) !important;
+    }
+    /* a toggle that is on lies down in its wall */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"][data-active="true"]:not([data-variant="link"]) {
+        --_lift: var(--offset-pop-line);
+        --_face: var(--warning);
+        color: var(--warning-foreground) !important;
+    }
+
+    /* a destructive key stands on a hazard wall: readable without colour */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-grammar-variant="danger"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"][data-variant="danger"] {
+        --_d: var(--offset-pop-wall);
+        isolation: isolate !important;
+        overflow: visible !important;
+        border-color: transparent !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-grammar-variant="danger"]::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"][data-variant="danger"]::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-grammar-variant="danger"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"][data-variant="danger"]::after {
+        content: "" !important;
+        position: absolute !important;
+        inset: var(--offset-pop-line-out) !important;
+        z-index: -1 !important;
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        border-radius: inherit !important;
+        background: var(--surface) !important;
+        pointer-events: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-grammar-variant="danger"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"][data-variant="danger"]::after {
+        inset-block: calc(var(--_lift) - var(--offset-pop-line)) calc(var(--_lift) * -1 - var(--offset-pop-line)) !important;
+        z-index: -2 !important;
+        background: var(--offset-pop-stripes) !important;
+        transition: inset var(--offset-pop-fast) var(--offset-pop-ease-drop) !important;
+    }
+
+    /* press: down fast, back with a bounce; the command already ran */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"]:not([data-grammar-variant="link"], [data-action-pending="true"], [data-disabled="true"]):is(:active, [data-pressed="true"]),
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"]:not([data-variant="link"], [data-action-pending="true"], [data-disabled="true"]):is(:active, [data-pressed="true"]) {
+        --_lift: 0px;
+        translate: 0 var(--_d) !important;
+        scale: 1.015 0.96 !important;
+        box-shadow: 0 0 0 0 var(--foreground) !important;
+        transition-duration: var(--offset-pop-fast) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-grammar-variant="danger"]:is(:active, [data-pressed="true"]),
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"][data-variant="danger"]:is(:active, [data-pressed="true"]) {
+        box-shadow: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"]:focus-visible,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-focus-visible="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"]:focus-visible,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"][data-focus-visible="true"] {
+        outline: 3px solid var(--focus) !important;
+        outline-offset: 0.25rem !important;
+    }
+    /* disabled: the key is gone, only its dashed socket */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"]:not([data-grammar-variant="link"], [data-action-pending="true"], [data-loading="true"]):is([disabled], [data-disabled="true"], [aria-disabled="true"]),
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"]:not([data-variant="link"], [data-action-pending="true"], [data-loading="true"]):is([disabled], [data-disabled="true"], [aria-disabled="true"]) {
+        --_lift: 0px;
+        border-style: dashed !important;
+        border-color: var(--muted) !important;
+        background: var(--surface) !important;
+        color: var(--muted) !important;
+        box-shadow: none !important;
+        cursor: not-allowed !important;
+        opacity: 1 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-grammar-variant="danger"]:is([disabled], [data-disabled="true"])::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"][data-variant="danger"]:is([disabled], [data-disabled="true"])::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-grammar-variant="danger"]:is([disabled], [data-disabled="true"])::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"][data-variant="danger"]:is([disabled], [data-disabled="true"])::after {
+        content: none !important;
+    }
+    /* working: held half way down, three little keys */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-action-pending="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"][data-action-pending="true"] {
+        --_lift: calc(var(--_d) / 2);
+        cursor: progress !important;
+        opacity: 1 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-action-pending="true"] [data-slot="spinner"] {
+        display: inline-flex !important;
+        inline-size: 2.25rem !important;
+        justify-content: center !important;
+        align-items: center !important;
+        animation: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-action-pending="true"] [data-slot="spinner"] > * {
+        display: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-action-pending="true"] [data-slot="spinner"]::before {
+        content: "" !important;
+        inline-size: 0.5rem !important;
+        block-size: 0.5rem !important;
+        border-radius: var(--grammar-radius-chip) !important;
+        background: var(--foreground) !important;
+        box-shadow: var(--offset-pop-dots) !important;
+        animation: offset-pop-hop var(--offset-pop-act) infinite !important;
+    }
+    /* loading: the ready shape, dashed */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-loading="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"][data-loading="true"] {
+        --_lift: 0px;
+        translate: none !important;
+        border: var(--offset-pop-line) dashed var(--muted) !important;
+        box-shadow: none !important;
+        color: transparent !important;
+    }
+
+    /* ---------- CARVED: you put something in ---------- */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-field,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Textarea"]:not([data-grammar-in-composer]) [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="SearchField"] [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-number-field-input {
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        border-radius: var(--grammar-radius-field) !important;
+        background: linear-gradient(var(--accent), var(--accent)) no-repeat center bottom / 0% 0.3125rem, var(--surface) !important;
+        color: var(--foreground) !important;
+        box-shadow: var(--offset-pop-dent) !important;
+        transition: background-size var(--offset-pop-beat) var(--offset-pop-ease-pop) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-field:focus,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Textarea"]:not([data-grammar-in-composer]) [data-grammar-field-control="true"]:focus-within,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="SearchField"] [data-grammar-field-control="true"]:focus-within,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-number-field-input:focus {
+        background-size: 100% 0.3125rem !important;
+        outline: 3px solid var(--focus) !important;
+        outline-offset: 2px !important;
+        box-shadow: var(--offset-pop-dent) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="SearchField"] .starci-core-search-field-input {
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        outline: 0 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="SearchField"] [data-grammar-field-control="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Input"] .starci-core-input-field {
+        min-block-size: var(--offset-pop-touch) !important;
+        block-size: var(--offset-pop-touch) !important;
+    }
+    /* wrong: a torn bottom edge, an icon and the sentence that fixes it */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"])[data-invalid="true"] :is(.starci-core-input-field, .starci-core-textarea-control, .starci-core-search-field-group),
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"])[data-grammar-invalid="true"] :is(.starci-core-input-field, .starci-core-textarea-control, .starci-core-search-field-group) {
+        border-block-end-width: 0 !important;
+        border-end-start-radius: 0 !important;
+        border-end-end-radius: 0 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"]):is([data-invalid="true"], [data-grammar-invalid="true"]) :is(.starci-core-input-control, .starci-core-textarea-anchor, .starci-core-search-field-group) {
+        position: relative !important;
+        overflow: visible !important;
+        margin-block-end: 0.5rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"]):is([data-invalid="true"], [data-grammar-invalid="true"]) :is(.starci-core-input-control, .starci-core-textarea-anchor, .starci-core-search-field-group)::after {
+        content: "" !important;
+        position: absolute !important;
+        inset-inline: 0 !important;
+        inset-block-start: calc(100% - var(--offset-pop-line)) !important;
+        block-size: 0.625rem !important;
+        background: var(--foreground) !important;
+        mask: var(--offset-pop-mask-tear-line) repeat-x left top !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"]) :is(.starci-core-input-error, .starci-core-field-error)::before {
+        content: "" !important;
+        display: inline-block !important;
+        inline-size: 1.125rem !important;
+        block-size: 1.125rem !important;
+        margin-inline-end: 0.25rem !important;
+        vertical-align: text-bottom !important;
+        background: currentColor !important;
+        mask: var(--offset-pop-mask-alert) no-repeat center / contain !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"]) :is(.starci-core-input-error, .starci-core-field-error):empty::before {
+        content: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"])[data-grammar-readonly="true"] :is(.starci-core-input-field, [data-grammar-field-control="true"], .starci-core-number-field-input) {
+        border-style: dashed !important;
+        box-shadow: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Input"], [data-component="Textarea"], [data-component="SearchField"], [data-component="NumberField"]):is([data-disabled="true"], [data-grammar-disabled="true"]) :is(.starci-core-input-field, .starci-core-textarea-control, .starci-core-search-field-group, .starci-core-number-field-input) {
+        border-style: dashed !important;
+        border-color: var(--muted) !important;
+        color: var(--muted) !important;
+        box-shadow: none !important;
+    }
+
+    /* ---------- NumberField: two round keys and a window the number rolls in ---------- */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-number-field-group {
+        display: flex !important;
+        justify-content: start !important;
+        align-items: center !important;
+        gap: 0.75rem !important;
+        block-size: auto !important;
+        overflow: visible !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        outline: 0 !important;
+        padding: 0 0 var(--offset-pop-wall) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-number-field-input {
+        flex: 0 1 8rem !important;
+        min-inline-size: 0 !important;
+        inline-size: 6rem !important;
+        block-size: 3.5rem !important;
+        font-size: var(--grammar-text-2xl) !important;
+        font-weight: var(--offset-pop-weight-key) !important;
+        font-variant-numeric: tabular-nums !important;
+        text-align: center !important;
+        translate: 0 0 !important;
+        transition: translate var(--offset-pop-beat) var(--offset-pop-ease-pop), background-size var(--offset-pop-beat) var(--offset-pop-ease-pop) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-number-field-step {
+        display: inline-flex !important;
+        flex: none !important;
+        justify-content: center !important;
+        align-items: center !important;
+        inline-size: var(--offset-pop-touch) !important;
+        block-size: var(--offset-pop-touch) !important;
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+        box-shadow: 0 calc(var(--offset-pop-wall) - var(--offset-pop-line)) 0 var(--offset-pop-line-out) var(--accent-soft), 0 var(--offset-pop-wall) 0 0 var(--foreground) !important;
+        transition: translate var(--offset-pop-beat) var(--offset-pop-ease-pop), box-shadow var(--offset-pop-fast) var(--offset-pop-ease-drop) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-number-field-step:is(:active, [data-pressed="true"]) {
+        translate: 0 var(--offset-pop-wall) !important;
+        box-shadow: 0 0 0 0 var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-number-field-step:is([disabled], [data-disabled="true"]) {
+        translate: 0 var(--offset-pop-wall) !important;
+        border-style: dashed !important;
+        border-color: var(--muted) !important;
+        color: var(--muted) !important;
+        box-shadow: none !important;
+        opacity: 1 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-number-field-step:focus-visible {
+        outline: 3px solid var(--focus) !important;
+        outline-offset: 0.25rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-number-field-group:has(.starci-core-number-field-step:last-child[data-pressed="true"]) .starci-core-number-field-input {
+        translate: 0 var(--offset-pop-wall-small) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-number-field-group:has(.starci-core-number-field-step:first-child[data-pressed="true"]) .starci-core-number-field-input {
+        translate: 0 calc(var(--offset-pop-wall-small) * -1) !important;
+    }
+
+    /* a loading field is its ready shape, dashed */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-field-skeleton-bone:is([data-part="field"], [data-part="area"], [data-part="check"], [data-part="switch-toggle"], [data-part="switch-compact"]) {
+        border: var(--offset-pop-line) dashed var(--muted) !important;
+    }
+
+    /* ---------- STAMP: Checkbox ---------- */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) .starci-core-choice-content {
+        min-block-size: var(--offset-pop-touch) !important;
+        gap: 0.75rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) [data-grammar-choice-control="checkbox"] {
+        position: relative !important;
+        isolation: isolate !important;
+        flex: none !important;
+        overflow: visible !important;
+        inline-size: 2.25rem !important;
+        block-size: 2.25rem !important;
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        border-radius: var(--grammar-radius-item) !important;
+        background: var(--surface) !important;
+        box-shadow: var(--offset-pop-dent) !important;
+        transform: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) [data-grammar-choice-control="checkbox"]::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) [data-grammar-choice-control="checkbox"]::after {
+        content: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) [data-slot="checkbox-indicator"] {
+        display: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) :is([data-selected="true"], [data-indeterminate="true"]) [data-grammar-choice-control],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Checkbox"]:is([data-selected="true"], [data-indeterminate="true"]) [data-grammar-choice-control] {
+        border-color: transparent !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) :is([data-selected="true"], [data-indeterminate="true"]):focus-within [data-grammar-choice-control],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Checkbox"]:is([data-selected="true"], [data-indeterminate="true"]):focus-within [data-grammar-choice-control] {
+        animation: offset-pop-stamp var(--offset-pop-beat) var(--offset-pop-ease-drop) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) :is([data-selected="true"], [data-indeterminate="true"]) [data-grammar-choice-control]::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Checkbox"]:is([data-selected="true"], [data-indeterminate="true"]) [data-grammar-choice-control]::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) :is([data-selected="true"], [data-indeterminate="true"]) [data-grammar-choice-control]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Checkbox"]:is([data-selected="true"], [data-indeterminate="true"]) [data-grammar-choice-control]::after {
+        content: "" !important;
+        position: absolute !important;
+        inset: -0.5625rem !important;
+        z-index: -1 !important;
+        border-radius: 0 !important;
+        background: var(--foreground) !important;
+        mask: var(--offset-pop-mask-seal) no-repeat center / contain !important;
+        opacity: 1 !important;
+        scale: 1 !important;
+        rotate: -8deg !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) :is([data-selected="true"], [data-indeterminate="true"]) [data-grammar-choice-control]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Checkbox"]:is([data-selected="true"], [data-indeterminate="true"]) [data-grammar-choice-control]::after {
+        inset: -0.375rem !important;
+        background: var(--accent) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) :is([data-selected="true"], [data-indeterminate="true"]) [data-slot="checkbox-indicator"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Checkbox"]:is([data-selected="true"], [data-indeterminate="true"]) [data-slot="checkbox-indicator"] {
+        display: block !important;
+        position: absolute !important;
+        inset: 0 !important;
+        z-index: 1 !important;
+        margin: auto !important;
+        inline-size: 1.375rem !important;
+        block-size: 1.375rem !important;
+        background: var(--accent-foreground) !important;
+        mask: var(--offset-pop-mask-check) no-repeat center / contain !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) [data-indeterminate="true"] [data-slot="checkbox-indicator"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Checkbox"][data-indeterminate="true"] [data-slot="checkbox-indicator"] {
+        mask-image: var(--offset-pop-mask-dash) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) [data-slot="checkbox-indicator"] > * {
+        display: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]):is([data-grammar-disabled="true"], [data-disabled="true"]) [data-grammar-choice-control],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CheckboxGroup"] [data-grammar-option][data-disabled="true"] [data-grammar-choice-control] {
+        border: var(--offset-pop-line) dashed var(--muted) !important;
+        box-shadow: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"])[data-grammar-invalid="true"] [data-grammar-choice-control] {
+        border-color: var(--danger) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Checkbox"], [data-component="CheckboxGroup"]) [data-grammar-choice-target]:is([data-focus-visible="true"], :has(:focus-visible)) [data-grammar-choice-control] {
+        outline: 3px solid var(--focus) !important;
+        outline-offset: 0.5rem !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CheckboxGroup"] [data-grammar-option][data-disabled="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-option][data-disabled="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-option][data-disabled="true"] [data-slot="description"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-option][data-disabled="true"] [data-grammar-field-label],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CheckboxGroup"] [data-grammar-option][data-disabled="true"] [data-grammar-field-label] {
+        opacity: 1 !important;
+        color: var(--muted) !important;
+    }
+
+    /* ---------- LEVER: a single setting; calm and small as the compact switch of a settings list ---------- */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"] [data-grammar-switch-track] {
+        outline: var(--offset-pop-line) solid var(--foreground) !important;
+        outline-offset: var(--offset-pop-line-out) !important;
+        box-shadow: none !important;
+        background: var(--surface) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-selected="true"] [data-grammar-switch-track] {
+        background: var(--accent) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"] [data-grammar-switch-thumb] {
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+        background: var(--surface) !important;
+        box-shadow: none !important;
+        color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"]:not([data-grammar-row] *) [data-grammar-switch-track] {
+        position: relative !important;
+        overflow: visible !important;
+        block-size: 3.25rem !important;
+        inline-size: 4.5rem !important;
+        border-radius: var(--grammar-radius-item) !important;
+        outline: 0 !important;
+        background: transparent !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"]:not([data-grammar-row] *) [data-grammar-switch-track]::before {
+        content: "" !important;
+        position: absolute !important;
+        inset-block-end: 0 !important;
+        inset-inline: 1.125rem !important;
+        block-size: 1.125rem !important;
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        border-radius: var(--grammar-radius-pill) var(--grammar-radius-pill) 0 0 !important;
+        background: var(--accent-soft) !important;
+        z-index: 1 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"]:not([data-grammar-row] *) [data-grammar-switch-track]::after {
+        content: "" !important;
+        position: absolute !important;
+        inset-block-end: 0.5rem !important;
+        inset-inline-start: calc(50% - 0.21875rem) !important;
+        inline-size: 0.4375rem !important;
+        block-size: 1.75rem !important;
+        border-radius: var(--grammar-radius-pill) !important;
+        background: var(--foreground) !important;
+        transform-origin: 50% 100% !important;
+        rotate: -38deg !important;
+        transition: rotate var(--offset-pop-act) var(--offset-pop-ease-pop) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"][data-selected="true"]:not([data-grammar-row] *) [data-grammar-switch-track]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"]:not([data-selected="true"], [data-grammar-row] *):dir(rtl) [data-grammar-switch-track]::after {
+        rotate: 38deg !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"][data-selected="true"]:not([data-grammar-row] *):dir(rtl) [data-grammar-switch-track]::after {
+        rotate: -38deg !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"]:not([data-grammar-row] *) [data-grammar-switch-thumb] {
+        position: absolute !important;
+        z-index: 2 !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        inset-block-start: 0.625rem !important;
+        inset-inline-start: calc(50% - 1.8125rem) !important;
+        margin: 0 !important;
+        inline-size: 1.5rem !important;
+        block-size: 1.5rem !important;
+        transition: inset-inline-start var(--offset-pop-act) var(--offset-pop-ease-pop) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"][data-selected="true"]:not([data-grammar-row] *) [data-grammar-switch-thumb] {
+        inset-inline-start: calc(50% + 0.3125rem) !important;
+        margin: 0 !important;
+        background: var(--accent) !important;
+        color: var(--accent-foreground) !important;
+    }
+    /* the mark on the knob says the state with no colour: a ring when off, a tick when on */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"][data-grammar-switch-icons="none"]:not([data-grammar-row] *) [data-grammar-switch-thumb]::after {
+        content: "" !important;
+        inline-size: 0.5rem !important;
+        block-size: 0.5rem !important;
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-grammar-switch-size="control"][data-grammar-switch-icons="none"][data-selected="true"]:not([data-grammar-row] *) [data-grammar-switch-thumb]::after {
+        inline-size: 0.875rem !important;
+        block-size: 0.875rem !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: var(--accent-foreground) !important;
+        mask: var(--offset-pop-mask-check) no-repeat center / contain !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"]:is([data-grammar-disabled="true"], [data-disabled="true"]) [data-grammar-switch-thumb] {
+        border-style: dashed !important;
+        border-color: var(--muted) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"] [data-grammar-choice-target]:is([data-focus-visible="true"], :has(:focus-visible)) [data-grammar-switch-track] {
+        outline: 3px solid var(--focus) !important;
+        outline-offset: 0.25rem !important;
+    }
+
+    /* ---------- LATCH KEYS: one stays down (RadioGroup, GradedChoice, ChoiceCard) ---------- */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] > .starci-core-choice-group-options {
+        display: flex !important;
+        overflow: visible !important;
+        gap: 0.75rem !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        counter-reset: offset-pop-pick !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-orientation="vertical"] > .starci-core-choice-group-options {
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell {
+        --_lift: var(--offset-pop-wall);
+        --_face: var(--surface);
+        --_wall: var(--accent-soft);
+        position: relative !important;
+        box-sizing: border-box !important;
+        margin-block-end: var(--offset-pop-wall) !important;
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        border-radius: var(--grammar-radius-field) !important;
+        background: var(--_face) !important;
+        color: var(--foreground) !important;
+        box-shadow: 0 calc(var(--_lift) - var(--offset-pop-line)) 0 var(--offset-pop-line-out) var(--_wall), 0 var(--_lift) 0 0 var(--foreground) !important;
+        translate: 0 calc(var(--offset-pop-wall) - var(--_lift)) !important;
+        transition: translate var(--offset-pop-beat) var(--offset-pop-ease-pop), box-shadow var(--offset-pop-fast) var(--offset-pop-ease-drop), background-color var(--offset-pop-fast) var(--offset-pop-ease-drop) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row {
+        display: block !important;
+        flex: 1 1 auto !important;
+        padding: 0 !important;
+        cursor: pointer !important;
+        counter-increment: offset-pop-pick !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-radio {
+        display: block !important;
+        inline-size: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row .starci-core-choice-content {
+        display: flex !important;
+        box-sizing: border-box !important;
+        inline-size: 100% !important;
+        min-block-size: 3.5rem !important;
+        align-items: center !important;
+        gap: 0.75rem !important;
+        padding: 0.5rem 0.75rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row .starci-core-choice-content [data-grammar-field-label] {
+        flex: 1 1 auto !important;
+        min-inline-size: 0 !important;
+        overflow-wrap: break-word !important;
+        font-weight: var(--offset-pop-weight-key) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-radio > [data-slot="description"] {
+        display: block !important;
+        margin: 0 !important;
+        padding-block: 0 0.5rem !important;
+        padding-inline: 2rem 0.75rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-choice-control="radio"] {
+        display: grid !important;
+        place-items: center !important;
+        flex: none !important;
+        inline-size: 1.875rem !important;
+        block-size: 1.875rem !important;
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+        box-shadow: none !important;
+        transform: none !important;
+        translate: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-choice-control="radio"]::before {
+        content: counter(offset-pop-pick, upper-alpha) !important;
+        position: static !important;
+        inline-size: auto !important;
+        block-size: auto !important;
+        background: transparent !important;
+        font-weight: var(--offset-pop-weight-key) !important;
+        opacity: 1 !important;
+        scale: 1 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-choice-control="radio"] > * {
+        display: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] [data-grammar-choice-control="radio"]::after {
+        content: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-selected="true"] {
+        --_lift: var(--offset-pop-line);
+        --_face: var(--accent-soft);
+        box-shadow: inset 0 var(--offset-pop-wall-small) 0 color-mix(in srgb, var(--accent) 35%, var(--accent-soft)), 0 var(--_lift) 0 0 var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-selected="true"] [data-grammar-choice-control="radio"] {
+        background: var(--foreground) !important;
+        color: var(--background) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-selected="true"]:focus-within [data-grammar-choice-control="radio"] {
+        animation: offset-pop-squash var(--offset-pop-beat) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row:not([data-disabled="true"], [data-grammar-choice-result]):active,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="open"]:active,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell:not(:disabled):active {
+        --_lift: 0px;
+        box-shadow: 0 0 0 0 var(--foreground) !important;
+        scale: 1.01 0.97 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row:has([data-focus-visible="true"], input:focus-visible),
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option:focus-visible,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell:focus-visible {
+        outline: 3px solid var(--focus) !important;
+        outline-offset: 0.25rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-disabled="true"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"]:is([data-grammar-disabled="true"], [data-disabled="true"]) .starci-core-choice-row,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="spent"],
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell:disabled:not([data-chosen="true"]) {
+        --_lift: 0px;
+        border: var(--offset-pop-line) dashed var(--muted) !important;
+        color: var(--muted) !important;
+        box-shadow: none !important;
+        cursor: default !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="pending"],
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[aria-busy="true"] {
+        --_lift: calc(var(--offset-pop-wall) / 2);
+        opacity: 1 !important;
+        cursor: progress !important;
+    }
+    /* graded */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"][data-grammar-graded="true"] .starci-core-choice-row {
+        cursor: default !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="answer"] {
+        border: 0.25rem dashed var(--foreground) !important;
+        box-shadow: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-verdict[data-grammar-choice-verdict="answer"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-verdict[data-grammar-choice-verdict="right"],
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-verdict[data-grammar-choice-verdict="wrong"] {
+        position: absolute !important;
+        overflow: hidden !important;
+        inline-size: 1px !important;
+        block-size: 1px !important;
+        clip-path: inset(50%) !important;
+        white-space: nowrap !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row:is([data-grammar-choice-result="right"], [data-grammar-choice-result="wrong"]) .starci-core-choice-content,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option:is([data-grammar-graded-state="correct"], [data-grammar-graded-state="wrong"]) {
+        padding-inline-end: var(--offset-pop-stamp-room) !important;
+    }
+    /* the stamp at the end of a graded key: an ink star, its fill one line inside it, then the mark (a tick, or a cross) */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="right"] .starci-core-choice-content::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"] .starci-core-choice-content::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="correct"] .starci-core-graded-option-key::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] .starci-core-graded-option-key::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="right"] .starci-core-choice-content::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"] .starci-core-choice-content::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="correct"] .starci-core-graded-option-key::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] .starci-core-graded-option-key::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="right"] [data-grammar-choice-control="radio"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"] [data-grammar-choice-control="radio"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="correct"] .starci-core-graded-option-main::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] .starci-core-graded-option-main::after {
+        content: "" !important;
+        position: absolute !important;
+        inset-block-start: calc(50% - 1.75rem) !important;
+        inset-inline-end: 0.25rem !important;
+        z-index: 2 !important;
+        inline-size: 3.5rem !important;
+        block-size: 3.5rem !important;
+        background: var(--foreground) !important;
+        mask: var(--offset-pop-mask-seal) no-repeat center / contain !important;
+        rotate: -6deg !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="right"] .starci-core-choice-content::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"] .starci-core-choice-content::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="correct"] .starci-core-graded-option-key::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] .starci-core-graded-option-key::after {
+        inset-block-start: calc(50% - 1.5625rem) !important;
+        inset-inline-end: 0.4375rem !important;
+        inline-size: 3.125rem !important;
+        block-size: 3.125rem !important;
+        background: var(--success) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"] .starci-core-choice-content::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] .starci-core-graded-option-key::after {
+        background: var(--surface) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="right"] [data-grammar-choice-control="radio"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"] [data-grammar-choice-control="radio"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="correct"] .starci-core-graded-option-main::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] .starci-core-graded-option-main::after {
+        inset-block-start: calc(50% - 0.875rem) !important;
+        inset-inline-end: 1.125rem !important;
+        inline-size: 1.75rem !important;
+        block-size: 1.75rem !important;
+        z-index: 3 !important;
+        background: var(--success-foreground) !important;
+        mask-image: var(--offset-pop-mask-check) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"] [data-grammar-choice-control="radio"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] .starci-core-graded-option-main::after {
+        background: var(--foreground) !important;
+        mask-image: var(--offset-pop-mask-cross) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="right"]:focus-within .starci-core-choice-content::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="correct"]:focus .starci-core-graded-option-key::before {
+        animation: offset-pop-stamp var(--offset-pop-act) var(--offset-pop-ease-drop) !important;
+    }
+    /* wrong: yellow, a torn bottom edge, the words struck through */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"],
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] {
+        --_lift: 0px;
+        margin-block-end: 0.75rem !important;
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        border-block-end-width: 0 !important;
+        border-end-start-radius: 0 !important;
+        border-end-end-radius: 0 !important;
+        background: var(--warning) !important;
+        color: var(--warning-foreground) !important;
+        box-shadow: none !important;
+        translate: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"]::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"]::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"]::after {
+        content: "" !important;
+        position: absolute !important;
+        inset-inline: var(--offset-pop-line-out) !important;
+        inset-block-start: calc(100% - 1px) !important;
+        block-size: 0.625rem !important;
+        background: var(--warning) !important;
+        mask: var(--offset-pop-mask-tear) repeat-x left top !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"]::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"]::after {
+        background: var(--foreground) !important;
+        mask-image: var(--offset-pop-mask-tear-line) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result="wrong"] [data-grammar-field-label],
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] .starci-core-graded-option-label {
+        color: var(--warning-foreground) !important;
+        text-decoration: line-through !important;
+        text-decoration-thickness: 2px !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="wrong"] :is(.starci-core-graded-option-verdict, .starci-core-graded-option-explanation, .starci-core-graded-option-key) {
+        color: var(--warning-foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="correct"] {
+        --_lift: var(--offset-pop-line);
+        background: var(--success) !important;
+        color: var(--success-foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option[data-grammar-graded-state="correct"] :is(.starci-core-graded-option-verdict, .starci-core-graded-option-explanation, .starci-core-graded-option-label, .starci-core-graded-option-key) {
+        color: var(--success-foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option .starci-core-graded-option-key {
+        border: var(--offset-pop-line) solid currentColor !important;
+        border-radius: var(--grammar-radius-pill) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+        font-weight: var(--offset-pop-weight-key) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option:is([data-grammar-graded-state="correct"], [data-grammar-graded-state="wrong"]) .starci-core-graded-option-key {
+        border-color: var(--foreground) !important;
+        background: var(--foreground) !important;
+        color: var(--background) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option-label {
+        overflow-wrap: break-word !important;
+        font-weight: var(--offset-pop-weight-key) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-choice-options {
+        gap: 0.75rem !important;
+    }
+
+    /* ChoiceCard: the answers are separate keys on the card */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-grid {
+        gap: 0.75rem !important;
+        padding: 0 0.75rem 0.5rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell {
+        min-block-size: 3rem !important;
+        font-weight: var(--offset-pop-weight-key) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-col="1"] {
+        border-inline-start: var(--offset-pop-line) solid var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-other="true"] {
+        border-style: dashed !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-chosen="true"] {
+        --_lift: var(--offset-pop-line);
+        background: var(--accent-soft) !important;
+        color: var(--foreground) !important;
+        box-shadow: inset 0 var(--offset-pop-wall-small) 0 color-mix(in srgb, var(--accent) 35%, var(--accent-soft)), 0 var(--_lift) 0 0 var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-confirming="true"] {
+        background: var(--warning) !important;
+        color: var(--warning-foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-destructive="true"]:not(:disabled) {
+        --_wall: var(--danger);
+        color: var(--offset-pop-error) !important;
+        box-shadow: 0 0 0 0 var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-destructive="true"]:not(:disabled)::after {
+        content: "" !important;
+        position: absolute !important;
+        inset-inline: var(--offset-pop-line-out) !important;
+        inset-block-start: calc(100% - var(--offset-pop-line)) !important;
+        block-size: var(--offset-pop-wall) !important;
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        border-radius: 0 0 var(--grammar-radius-field) var(--grammar-radius-field) !important;
+        background: var(--offset-pop-stripes) !important;
+    }
+
+    /* ---------- TAG: only read, so flat; never a wall ---------- */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:not([data-kind="count"]) {
+        position: relative !important;
+        isolation: isolate !important;
+        overflow: visible !important;
+        min-block-size: 1.75rem !important;
+        margin-inline-start: 0.75rem !important;
+        padding-inline: 0.5rem 0.75rem !important;
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        border-inline-start-width: 0 !important;
+        border-start-start-radius: 0 !important;
+        border-end-start-radius: 0 !important;
+        border-start-end-radius: var(--grammar-radius-item) !important;
+        border-end-end-radius: var(--grammar-radius-item) !important;
+        box-shadow: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:not([data-kind="count"])::before {
+        content: "" !important;
+        position: absolute !important;
+        z-index: -1 !important;
+        inset-block-start: calc(50% - 0.625rem) !important;
+        inset-inline-start: -0.625rem !important;
+        inline-size: 1.25rem !important;
+        block-size: 1.25rem !important;
+        border: 0 !important;
+        border-inline-start: var(--offset-pop-line) solid var(--foreground) !important;
+        border-block-end: var(--offset-pop-line) solid var(--foreground) !important;
+        border-end-start-radius: var(--grammar-radius-chip) !important;
+        background: inherit !important;
+        rotate: 45deg !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:not([data-kind="count"]):dir(rtl)::before {
+        rotate: -45deg !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:not([data-kind="count"], [data-grammar-badge-dot="true"])::after {
+        content: "" !important;
+        position: absolute !important;
+        inset-block-start: calc(50% - 0.1875rem) !important;
+        inset-inline-start: -0.3125rem !important;
+        inline-size: 0.375rem !important;
+        block-size: 0.375rem !important;
+        border: 1px solid var(--foreground) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+        background: var(--background) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="neutral"]:not([data-kind="count"]) {
+        background: var(--surface) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="accent"]:not([data-kind="count"]) {
+        background: var(--accent-soft) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="success"]:not([data-kind="count"]) {
+        background: var(--success) !important;
+        color: var(--success-foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="warning"]:not([data-kind="count"]) {
+        background: var(--warning) !important;
+        color: var(--warning-foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="muted"]:not([data-kind="count"]),
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="muted"]:not([data-kind="count"])::before {
+        border-style: dashed !important;
+        background: var(--surface) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="muted"]:not([data-kind="count"]) {
+        color: var(--muted) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-loading="true"]:not([data-kind="count"]) {
+        border-style: dashed !important;
+    }
+
+    /* ---------- PickRow ---------- */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PickRow"] {
+        display: flex !important;
+        box-sizing: border-box !important;
+        inline-size: 100% !important;
+        block-size: auto !important;
+        min-block-size: 3.25rem !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 0.75rem !important;
+        margin-block-end: var(--offset-pop-wall) !important;
+        padding: 0.5rem 0.75rem !important;
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        border-radius: var(--grammar-radius-field) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+        box-shadow: 0 calc(var(--offset-pop-wall) - var(--offset-pop-line)) 0 var(--offset-pop-line-out) var(--accent-soft), 0 var(--offset-pop-wall) 0 0 var(--foreground) !important;
+        white-space: normal !important;
+        text-align: start !important;
+        transition: translate var(--offset-pop-beat) var(--offset-pop-ease-pop), box-shadow var(--offset-pop-fast) var(--offset-pop-ease-drop) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PickRow"]:is(:active, [data-pressed="true"]) {
+        translate: 0 var(--offset-pop-wall) !important;
+        box-shadow: 0 0 0 0 var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PickRow"]:is(:focus-visible, [data-focus-visible="true"]) {
+        outline: 3px solid var(--focus) !important;
+        outline-offset: 0.25rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PickRow"]:is([disabled], [data-disabled="true"]) {
+        translate: 0 var(--offset-pop-wall) !important;
+        border: var(--offset-pop-line) dashed var(--muted) !important;
+        color: var(--muted) !important;
+        box-shadow: none !important;
+        opacity: 1 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pick-row-label {
+        flex: 1 1 auto !important;
+        min-inline-size: 0 !important;
+        overflow-wrap: break-word !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pick-row-value {
+        min-inline-size: 0 !important;
+        max-inline-size: 60% !important;
+        overflow-wrap: break-word !important;
+        font-weight: var(--offset-pop-weight-key) !important;
+        text-align: end !important;
+    }
+
+    /* ---------- TokenBank ---------- */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token-bank {
+        display: flex !important;
+        min-inline-size: 0 !important;
+        flex-direction: column !important;
+        gap: 0.75rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token-line,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token-blocks {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-content: flex-start !important;
+        gap: 0.75rem 0.5rem !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        list-style: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token-line {
+        min-block-size: 7rem !important;
+        padding: 0.75rem 0.75rem 0.5rem !important;
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        border-radius: var(--grammar-radius-field) !important;
+        background: var(--surface) !important;
+        box-shadow: var(--offset-pop-dent) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token-blocks {
+        justify-content: center !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token-empty {
+        color: var(--muted) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token {
+        min-block-size: var(--offset-pop-touch) !important;
+        min-inline-size: var(--offset-pop-touch) !important;
+        max-inline-size: 100% !important;
+        margin-block-end: var(--offset-pop-wall-small) !important;
+        padding: 0.25rem 0.75rem !important;
+        border: var(--offset-pop-line) solid var(--foreground) !important;
+        border-radius: var(--grammar-radius-item) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+        box-shadow: 0 calc(var(--offset-pop-wall-small) - var(--offset-pop-line)) 0 var(--offset-pop-line-out) var(--accent-soft), 0 var(--offset-pop-wall-small) 0 0 var(--foreground) !important;
+        font-family: var(--font-mono) !important;
+        font-weight: var(--offset-pop-weight-key) !important;
+        overflow-wrap: anywhere !important;
+        cursor: pointer !important;
+        transition: translate var(--offset-pop-beat) var(--offset-pop-ease-pop), box-shadow var(--offset-pop-fast) var(--offset-pop-ease-drop) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token:not([aria-disabled="true"]):active {
+        translate: 0 var(--offset-pop-wall-small) !important;
+        box-shadow: 0 0 0 0 var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token-line .starci-offset-token:not([aria-disabled="true"]) {
+        animation: offset-pop-hop var(--offset-pop-beat) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token[data-used="true"] {
+        translate: 0 var(--offset-pop-wall-small) !important;
+        border: var(--offset-pop-line) dashed var(--muted) !important;
+        color: transparent !important;
+        box-shadow: none !important;
+        cursor: default !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token:focus-visible {
+        outline: 3px solid var(--focus) !important;
+        outline-offset: 0.25rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token-bank[data-grammar-result] .starci-offset-token {
+        cursor: default !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token-bank[data-grammar-result="right"] .starci-offset-token-line {
+        border-width: 0.25rem !important;
+        background: var(--success) !important;
+        box-shadow: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token-bank[data-grammar-result="wrong"] .starci-offset-token-line {
+        border-style: dashed !important;
+        background: var(--warning) !important;
+        box-shadow: none !important;
+        animation: offset-pop-wobble var(--offset-pop-beat) 2 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token-grade {
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.5rem !important;
+        margin: 0 !important;
+        font-weight: var(--offset-pop-weight-key) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token-grade::before {
+        content: "" !important;
+        inline-size: 1.5rem !important;
+        block-size: 1.5rem !important;
+        background: currentColor !important;
+        mask: var(--offset-pop-mask-check) no-repeat center / contain !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token-bank[data-grammar-result="wrong"] .starci-offset-token-grade::before {
+        mask-image: var(--offset-pop-mask-cross) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token-bank[data-loading="true"] :is(.starci-offset-token, .starci-offset-token-line) {
+        border-style: dashed !important;
+        border-color: var(--muted) !important;
+        color: transparent !important;
+        box-shadow: none !important;
+    }
+
+    /* ---------- CheckBar ---------- */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar {
+        position: sticky !important;
+        z-index: 2 !important;
+        inset-block-end: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.5rem !important;
+        padding: 0.75rem 0.75rem 0.75rem !important;
+        padding-block-end: max(0.75rem, env(safe-area-inset-bottom)) !important;
+        border-block-start: var(--offset-pop-line) solid var(--foreground) !important;
+        background: var(--_ground, var(--surface)) !important;
+        color: var(--_ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar[data-grammar-status="right"] {
+        --_ground: var(--success);
+        --_ink: var(--success-foreground);
+        border-block-start-width: 0 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar[data-grammar-status="wrong"] {
+        --_ground: var(--warning);
+        --_ink: var(--warning-foreground);
+        border-block-start-width: 0 !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar:is([data-grammar-status="right"], [data-grammar-status="wrong"])::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar:is([data-grammar-status="right"], [data-grammar-status="wrong"])::after {
+        content: "" !important;
+        position: absolute !important;
+        inset-inline: 0 !important;
+        inset-block-end: calc(100% - 1px) !important;
+        block-size: 0.75rem !important;
+        background: var(--_ground) !important;
+        mask: var(--offset-pop-mask-wave) repeat-x left bottom !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar:is([data-grammar-status="right"], [data-grammar-status="wrong"])::after {
+        background: var(--foreground) !important;
+        mask-image: var(--offset-pop-mask-wave-line) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar[data-grammar-status="wrong"]::before {
+        mask-image: var(--offset-pop-mask-tooth) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar[data-grammar-status="wrong"]::after {
+        mask-image: var(--offset-pop-mask-tooth-line) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar-verdict {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.25rem !important;
+        overflow-wrap: break-word !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar-verdict:empty {
+        display: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar-title {
+        font-size: var(--grammar-text-xl) !important;
+        font-weight: var(--offset-pop-weight-key) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar[data-grammar-status="right"] [data-component="Button"] {
+        --_wall: var(--success);
+    }
+
+    @media (forced-colors: active) {
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"]:not([data-grammar-variant="link"]),
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="IconButton"][data-tier="leaf"]:not([data-variant="link"]),
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="PickRow"],
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="NumberField"] .starci-core-number-field-step,
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row,
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option,
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell,
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token,
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token-line,
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar {
+            border-color: CanvasText !important;
+            background: Canvas !important;
+            color: CanvasText !important;
+            box-shadow: none !important;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"][data-grammar-variant="primary"] {
+            border-width: 0.25rem !important;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar::before {
+            background: Canvas !important;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-selected="true"],
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-chosen="true"],
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Switch"][data-selected="true"] [data-grammar-switch-thumb] {
+            outline: var(--offset-pop-line) solid Highlight !important;
+            outline-offset: var(--offset-pop-line) !important;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar::before,
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar::after,
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Checkbox"] [data-slot="checkbox-indicator"],
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CheckboxGroup"] [data-slot="checkbox-indicator"] {
+            forced-color-adjust: none !important;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar::after,
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Checkbox"] [data-slot="checkbox-indicator"],
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CheckboxGroup"] [data-slot="checkbox-indicator"] {
+            background: CanvasText !important;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Checkbox"] [data-grammar-choice-control]::before,
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CheckboxGroup"] [data-grammar-choice-control]::before,
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Checkbox"] [data-grammar-choice-control]::after,
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="CheckboxGroup"] [data-grammar-choice-control]::after {
+            forced-color-adjust: none !important;
+            background: Canvas !important;
+        }
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-choice-row[data-grammar-choice-result] [data-grammar-choice-control="radio"] {
+        position: static !important;
+    }
 }
