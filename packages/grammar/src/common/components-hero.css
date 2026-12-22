@@ -79,4 +79,9 @@
     .starci-core-hero[data-has-media="false"] .starci-core-hero-copy {
         text-align: center !important;
     }
+
+    /* The vendor's Typography sets its own start alignment; in a centred hero the title stands on the axis of its words. */
+    .starci-core-hero .starci-core-hero-copy [data-component="Heading"] {
+        text-align: inherit !important;
+    }
 }

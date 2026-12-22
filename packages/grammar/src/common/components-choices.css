@@ -253,4 +253,9 @@
     [data-grammar-dropzone-image="failed"] > .starci-core-file-dropzone-target {
         border-color: var(--danger) !important;
     }
+
+    /* A required group is marked once, on its own label; the vendor stars every option of it. */
+    .starci-core-choice .starci-core-choice-content [data-grammar-field-label]::after {
+        content: none !important;
+    }
 }
