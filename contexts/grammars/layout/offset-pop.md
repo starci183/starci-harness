@@ -14,7 +14,7 @@ Choice `offset-pop.choose.screen`: which of the two a screen is. The first row t
 | job | the reader does one thing and leaves: a question, its result, a finish, one field of a form | job | a way out, one main button at the bottom under the thumb, no navigation |
 | place | the reader comes back to it to see where they are: the path, review, me | place | the bottom navigation (`BottomNav` in the shell's compact navigation), at most one `Ticket` |
 
-## How a place of LAYOUT-7 is drawn
+## How each place is drawn
 
 | Place | On Offset Pop |
 | --- | --- |

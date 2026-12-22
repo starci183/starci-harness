@@ -2255,6 +2255,28 @@
     }
 
     .starci-core-generic-accordion-indicator { order: 3; margin-inline-start: auto !important; transform: none; }
+    /*
+     * A CLOSED ROW NEVER CUTS ITS ANSWER: the summary stands at the row's end while it fits beside the title, and takes its own line under the
+     * title when it does not (a phone, a long answer). The caret keeps its corner of the row, out of the wrapping.
+     */
+    .starci-core-generic-accordion-trigger:has(> .starci-core-generic-accordion-summary) {
+        position: relative;
+        flex-wrap: wrap;
+        row-gap: 0;
+        padding-inline-end: calc(var(--grammar-inset-card) + var(--grammar-icon-control) + var(--grammar-inline-gap)) !important;
+    }
+
+    .starci-core-generic-accordion-title:has(+ .starci-core-generic-accordion-summary) { margin-inline-end: auto; }
+    .starci-core-generic-accordion-leading ~ .starci-core-generic-accordion-title:has(+ .starci-core-generic-accordion-summary) { max-inline-size: calc(100% - var(--spacing) * 14); }
+    .starci-core-generic-accordion-summary { flex: 0 1 auto; }
+
+    .starci-core-generic-accordion-summary ~ .starci-core-generic-accordion-indicator {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: var(--grammar-inset-card);
+        margin-block: auto;
+    }
+
     /* Open reads off HeroUI's own flag on the indicator (`data-expanded`), the item's state attribute as well, whichever the vendor writes. */
     :is(.starci-core-generic-accordion-indicator[data-expanded="true"], .starci-core-generic-accordion-item[data-grammar-disclosure-state="open"] .starci-core-generic-accordion-indicator, .starci-core-generic-accordion-item[data-expanded="true"] .starci-core-generic-accordion-indicator) { transform: rotate(-180deg); }
 
@@ -3397,6 +3419,11 @@
         text-align: end !important;
         text-overflow: ellipsis !important;
         white-space: nowrap !important;
+    }
+    .starci-core-generic-accordion-summary {
+        text-align: start !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
     }
     .starci-core-disclosure[data-grammar-disclosure-kind="quiet"] .starci-core-disclosure-trigger {
         color: var(--muted) !important;
