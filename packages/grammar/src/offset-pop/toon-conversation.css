@@ -1,3 +1,562 @@
 /* Offset Pop, who speaks and how: SpeechBubble, SpeakerTag, Narration, ReplyTray, ChatFrame. Laws: contexts/grammars/offset-pop.md, TOON-1 to TOON-9. */
 @layer starci-grammar-offset-pop {
+    /* SpeechBubble. The paint of a voice is two variables: the fill of the path and the ink of the words. */
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech {
+        --_speech-fill: var(--surface);
+        --_speech-ink: var(--surface-foreground);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-inline-size: 0;
+        gap: var(--grammar-identity-gap);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-side="end"] {
+        --_speech-fill: var(--accent);
+        --_speech-ink: var(--accent-foreground);
+        align-items: flex-end;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="shout"][data-grammar-side="start"] {
+        --_speech-fill: var(--warning);
+        --_speech-ink: var(--warning-foreground);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="whisper"][data-grammar-side="start"] {
+        --_speech-ink: var(--muted);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="whisper"][data-grammar-side="end"] {
+        --_speech-fill: var(--accent-soft);
+        --_speech-ink: var(--foreground);
+    }
+
+    /* Until the path is measured (and on the server) the box itself is the outline, at the same size. */
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-bubble {
+        position: relative;
+        isolation: isolate;
+        box-sizing: border-box;
+        max-inline-size: 88%;
+        padding-block: var(--grammar-inline-gap);
+        padding-inline: var(--grammar-inset-card);
+        border: var(--offset-pop-outline-width) solid var(--foreground);
+        border-radius: var(--offset-pop-surface-radius);
+        background: var(--_speech-fill);
+        color: var(--_speech-ink);
+        box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground));
+        font-size: var(--grammar-text-lg);
+        line-height: var(--grammar-leading-normal);
+        overflow-wrap: anywhere;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-side="end"] > .starci-offset-pop-speech-bubble {
+        max-inline-size: 80%;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-bubble[data-grammar-measured] {
+        border-color: transparent;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-content {
+        position: relative;
+        z-index: 1;
+        white-space: pre-wrap;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-outline {
+        position: absolute;
+        inset-block-start: calc(-1 * var(--offset-pop-outline-width));
+        inset-inline-start: calc(-1 * var(--offset-pop-outline-width));
+        inline-size: calc(100% + 2 * var(--offset-pop-outline-width));
+        block-size: calc(100% + 2 * var(--offset-pop-outline-width));
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-outline:dir(rtl) {
+        scale: -1 1;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-shape {
+        fill: var(--_speech-fill);
+        stroke: var(--foreground);
+        stroke-width: var(--offset-pop-outline-width);
+        stroke-linejoin: round;
+        stroke-linecap: round;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-shade {
+        fill: var(--offset-pop-shadow-ink, var(--foreground));
+        stroke: var(--offset-pop-shadow-ink, var(--foreground));
+        stroke-width: var(--offset-pop-outline-width);
+        stroke-linejoin: round;
+        translate: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="whisper"] .starci-offset-pop-speech-shade {
+        display: none;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="whisper"] .starci-offset-pop-speech-shape {
+        stroke-dasharray: 3 6;
+    }
+
+    /* Room for what sticks out of the box: the tail, the spikes, the cloud's bumps. */
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-tail="true"] > .starci-offset-pop-speech-bubble {
+        margin-block-end: var(--grammar-row-gap);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="whisper"] > .starci-offset-pop-speech-bubble {
+        box-shadow: none;
+        border-style: dashed;
+        font-size: var(--grammar-text-md);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="shout"] > .starci-offset-pop-speech-bubble {
+        margin: var(--grammar-row-gap);
+        padding-block: var(--grammar-inset-card);
+        padding-inline: var(--grammar-section-gap);
+        font-size: var(--grammar-text-xl);
+        font-weight: var(--grammar-weight-black);
+        line-height: var(--grammar-leading-tight);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="think"] > .starci-offset-pop-speech-bubble {
+        margin: var(--grammar-inline-gap);
+        padding-block: var(--grammar-row-gap);
+        padding-inline: var(--grammar-section-gap);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="shout"][data-grammar-tail="true"] > .starci-offset-pop-speech-bubble {
+        margin-block-end: var(--grammar-section-gap);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="think"][data-grammar-tail="true"] > .starci-offset-pop-speech-bubble {
+        margin-block-end: var(--grammar-region-gap);
+    }
+
+    /* The burst stands tilted; the words in it stay straight (TOON-6). Only an outline ever moves. */
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="shout"] .starci-offset-pop-speech-outline {
+        rotate: -2deg;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-new] .starci-offset-pop-speech-outline {
+        animation: offset-pop-squash var(--offset-pop-beat) var(--offset-pop-ease-pop) backwards;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-new][data-grammar-side="end"] .starci-offset-pop-speech-outline {
+        animation: offset-pop-hop var(--offset-pop-act) var(--offset-pop-ease-drop) backwards;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-voice="shout"][data-grammar-new] .starci-offset-pop-speech-outline {
+        animation: offset-pop-stamp var(--offset-pop-act) var(--offset-pop-ease-pop) backwards;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-skeleton] .starci-offset-pop-speech-shade {
+        display: none;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-skeleton] .starci-offset-pop-speech-shape {
+        stroke-dasharray: 6 6;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-skeleton] > .starci-offset-pop-speech-bubble {
+        --_speech-fill: var(--surface);
+        inline-size: 16rem;
+        border-style: dashed;
+        box-shadow: none;
+    }
+
+
+    /* The sticker of reactions, slapped on the corner away from the tail. */
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-reactions {
+        position: absolute;
+        z-index: 2;
+        inset-block-end: -1.5rem;
+        inset-inline-end: -0.25rem;
+        display: flex;
+        rotate: -4deg;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech[data-grammar-side="end"] .starci-offset-pop-speech-reactions {
+        inset-inline-end: auto;
+        inset-inline-start: -0.25rem;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech:has(.starci-offset-pop-speech-reactions) > .starci-offset-pop-speech-bubble {
+        margin-block-end: var(--grammar-section-gap);
+        padding-block-end: var(--grammar-row-gap);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-reactions .starci-core-reaction-pill {
+        position: relative;
+        inset: auto;
+        block-size: 2rem;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-reactions .starci-core-reaction-pill::after {
+        content: "";
+        position: absolute;
+        inset: -0.375rem;
+    }
+
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-bubble:has(+ .starci-core-message-status) {
+        margin-block-end: var(--grammar-inset-card);
+    }
+
+    /* TypingDots: three balls with weight. */
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-typing-dots {
+        gap: var(--grammar-inline-gap);
+        padding-block: var(--grammar-inline-gap);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-typing-dot {
+        inline-size: var(--grammar-row-gap);
+        block-size: var(--grammar-row-gap);
+        animation-name: offset-pop-hop;
+    }
+
+
+    /* SpeakerTag: the face stands under the tail; there is no avatar column. */
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speaker {
+        display: flex;
+        align-items: center;
+        gap: var(--grammar-inline-gap);
+        min-block-size: var(--grammar-touch-size);
+        min-inline-size: 0;
+        font-size: var(--grammar-text-sm);
+        color: var(--muted);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speaker [data-component="Avatar"] {
+        border: var(--offset-pop-outline-width) solid var(--foreground);
+        border-radius: var(--grammar-radius-round);
+        box-sizing: content-box;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speaker[data-grammar-skeleton] [data-component="Avatar"] {
+        border-style: dashed;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speaker-name {
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+        color: var(--foreground);
+        font-weight: var(--grammar-weight-extrabold);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speaker-time {
+        flex: none;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speaker-skeleton {
+        inline-size: 8rem;
+    }
+
+
+    /* Narration: long words on the ground, the full column, no box (TOON-2, TOON-6). */
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-narration {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+        min-inline-size: 0;
+        padding-block: var(--grammar-identity-gap) var(--grammar-inline-gap);
+        font-size: var(--grammar-text-lg);
+        line-height: var(--grammar-leading-relaxed);
+        overflow-wrap: anywhere;
+        color: var(--foreground);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-narration[data-grammar-skeleton] {
+        border: var(--offset-pop-outline-width) dashed var(--foreground);
+        border-radius: var(--offset-pop-control-radius);
+        padding: var(--grammar-row-gap);
+    }
+
+
+    /* ReplyTray: the answers under the thumb. */
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-inline-gap);
+        min-inline-size: 0;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--grammar-inline-gap);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-head[data-grammar-tray-head="end"] {
+        justify-content: flex-end;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-title {
+        font-size: var(--grammar-text-sm);
+        font-weight: var(--grammar-weight-extrabold);
+        color: var(--foreground);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-replies {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--grammar-row-gap);
+        padding-block-end: var(--grammar-identity-gap);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-compose {
+        display: flex;
+        align-items: center;
+        gap: var(--grammar-row-gap);
+        padding-block-end: var(--grammar-identity-gap);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-compose > :first-child {
+        flex: 1 1 0;
+        min-inline-size: 0;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-ghost {
+        inline-size: 8rem;
+        block-size: var(--grammar-touch-size);
+        border: var(--offset-pop-outline-width) dashed var(--foreground);
+        border-radius: var(--offset-pop-control-radius);
+    }
+
+    /* A question's answers: the radio group drawn as keys, its control the letter. */
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-group-options {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+        counter-reset: offset-pop-choice;
+        padding-block-end: var(--grammar-identity-gap);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row {
+        counter-increment: offset-pop-choice;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-control {
+        position: relative;
+        display: grid;
+        flex: none;
+        place-items: center;
+        inline-size: 2rem;
+        block-size: 2rem;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-control::before {
+        content: counter(offset-pop-choice, upper-alpha);
+        font-size: var(--grammar-text-md);
+        font-weight: var(--grammar-weight-black);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-struck {
+        text-decoration: line-through;
+        overflow-wrap: anywhere;
+    }
+
+
+    /* The thread fades in under the head; the only line is the one the tray stands on. */
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-chat-frame-thread {
+        scrollbar-width: thin;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-typing-dot {
+            animation-name: starci-core-typing-still;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-shape {
+            fill: Canvas;
+            stroke: CanvasText;
+        }
+
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-shade {
+            display: none;
+        }
+
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-bubble {
+            color: CanvasText;
+        }
+    }
+}
+
+@layer starci-grammar-lock-offset-pop {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-head [data-component="TextAction"] {
+        text-decoration-line: underline !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speaker[data-grammar-skeleton] [data-component="Avatar"] {
+        border: var(--offset-pop-outline-width) dashed var(--foreground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row[data-disabled] :is(.starci-core-field-label, .starci-offset-pop-tray-struck) {
+        color: var(--foreground) !important;
+        opacity: 1 !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-chat-frame-header {
+        border-block-end-color: transparent !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-chat-frame-footer {
+        border-block-start: var(--offset-pop-outline-width) solid var(--foreground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-reaction-pill {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-x) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+        font-weight: var(--grammar-weight-extrabold) !important;
+        font-size: var(--grammar-text-md) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-message-status {
+        font-weight: var(--grammar-weight-extrabold) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-message-status[data-grammar-message-status="receipt"][data-grammar-message-status-state="seen"] .starci-core-message-status-label {
+        color: var(--accent-soft-foreground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-message-status[data-grammar-message-status="transport"]:is([data-grammar-message-status-state="failed"], [data-grammar-message-status-state="unknown"]) {
+        color: var(--offset-pop-error) !important;
+        border: var(--offset-pop-outline-width) dashed currentcolor !important;
+        border-radius: var(--offset-pop-pill-radius) !important;
+        padding-inline: var(--grammar-inline-gap) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-reply-strip {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        border-inline-start: var(--grammar-reply-edge) solid var(--foreground) !important;
+        border-radius: var(--offset-pop-radius-md) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-reply-strip[data-grammar-on-accent] {
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-quote[data-grammar-in-chat] {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        border-radius: var(--offset-pop-control-radius) !important;
+        background: var(--surface-secondary) !important;
+        color: var(--foreground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-quote[data-grammar-in-chat] .starci-core-quote-mark {
+        color: var(--foreground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] blockquote.starci-core-quote[data-grammar-in-chat] .starci-core-quote-words {
+        font-size: var(--grammar-text-lg) !important;
+        font-weight: var(--grammar-weight-extrabold) !important;
+    }
+
+    /* The ready lines point back at the reader, as their own bubble will. */
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-replies [data-component="Button"] {
+        border-end-end-radius: var(--offset-pop-radius-xs) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        border-radius: var(--offset-pop-control-radius) !important;
+        background: var(--surface) !important;
+        box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+        color: var(--surface-foreground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row:active:not([data-disabled]) {
+        translate: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) !important;
+        box-shadow: none !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row:has(:focus-visible) {
+        outline: var(--grammar-ring-width) solid var(--focus) !important;
+        outline-offset: 0.25rem !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray :is(.starci-core-choice, .starci-core-choice-content) {
+        inline-size: 100% !important;
+        margin: 0 !important;
+        opacity: 1 !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-content {
+        align-items: center !important;
+        min-block-size: var(--grammar-touch-size) !important;
+        padding: var(--grammar-inline-gap) !important;
+        gap: var(--grammar-row-gap) !important;
+        cursor: pointer !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-control {
+        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
+        border-radius: var(--grammar-radius-round) !important;
+        background: var(--warning) !important;
+        color: var(--warning-foreground) !important;
+        box-shadow: none !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-control > * {
+        display: none !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row[data-selected="true"] .starci-core-choice-control {
+        background: var(--accent) !important;
+        color: var(--accent-foreground) !important;
+    }
+
+    /* A wrong answer is yellow, its edge torn into dashes and its words struck; red stays for destroying (TOON-2). */
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row[data-disabled] {
+        border-style: dashed !important;
+        background: color-mix(in oklab, var(--warning) 35%, var(--surface)) !important;
+        box-shadow: none !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row[data-disabled] .starci-core-choice-content {
+        cursor: not-allowed !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row[data-disabled] .starci-core-choice-control {
+        background: linear-gradient(45deg, transparent 47%, currentcolor 47% 53%, transparent 53%), linear-gradient(-45deg, transparent 47%, currentcolor 47% 53%, transparent 53%), var(--surface) !important;
+        color: var(--foreground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row[data-disabled] .starci-core-choice-control::before {
+        content: none !important;
+    }
+
+    @media (forced-colors: active) {
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row {
+            border-color: CanvasText !important;
+            box-shadow: none !important;
+        }
+
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row[data-selected="true"] {
+            border-color: Highlight !important;
+        }
+    }
 }

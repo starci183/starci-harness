@@ -92,6 +92,8 @@ A name of the left column does not type-check from `@starci/grammar/offset-pop`:
 | Page header | A surface band closed by the TopBar's ink rule at the outline width, a heavy heading; page tabs stand on the rule with the pink underline over it |
 | Page | Common's frame around the offset-pop band; the body's rhythm and gutter are Common's |
 | Diagram | Common's frame; Mermaid takes the family's tokens, so nodes are the secondary surface with the ink border |
+| Speech (only here) | `SpeechBubble`: the voice is the shape, the tail part of the ink outline with a small hard shadow; `end` is pink with ink, a shout yellow. `SpeakerTag` under the tail, no avatar column. `Narration` on the ground. `ReplyTray` under the thumb: ready lines as keys, answers as lettered keys, a wrong one yellow, dashed, struck and crossed |
+| Chat frame and its parts | No line under the head, one ink line over the tray; reactions are a tilted sticker, `TypingDots` three hopping balls, a failed `MessageStatus` a dashed pill, `ReplyStrip` and a `Quote` in the thread wear the ink outline |
 | Card keyboard | Common's keyboard with the family's 2px ink seam (`--grammar-seam-width`) between rows and keys; each key keeps the family's Button look squared into its cell (no radius, no outline, no offset shadow) |
 
 ## Departures
