@@ -238,7 +238,7 @@
         --grammar-alarm-ring: 3px;
         --grammar-alarm-blur: 34px;
         --grammar-alarm-spread: 6px;
-        /* ChatFrame on Core: how far the messages fade at the edges of the thread, and the width at its end kept clear for the scrollbar. */
+        /* The chat on Core: the reading column, the gap between two turns, how far messages fade at the thread's edges, and the end strip kept clear for the scrollbar. */
         --grammar-chat-measure: 42.625rem;
         --grammar-chat-turn-gap: 2rem;
         --grammar-chat-fade: 2rem;
