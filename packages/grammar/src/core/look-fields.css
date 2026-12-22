@@ -28,7 +28,7 @@
     }
 
     /* @grammar-owner: Checkbox, RadioGroup */
-    /* A mark on a white host is HeroUI's secondary mark (`--default`), not the field fill; the grouped choice card is a white host too. */
+    /* A mark on a white host is HeroUI's secondary mark (`--default`), not the field fill. */
     .grammar-common-root[data-grammar-family="core"] :is(
         .starci-core-surface,
         .starci-core-dialog,
@@ -40,16 +40,9 @@
         .starci-core-vault-center,
         .starci-core-section-list:not(:is(.starci-core-surface, .starci-core-pane, .starci-core-pane-section, .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *),
         .starci-core-data-table-list:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *)
-    ) :is([data-grammar-choice-control="checkbox"], [data-grammar-choice-control="radio"]),
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] > .starci-core-choice-group-options :is([data-grammar-choice-control="checkbox"], [data-grammar-choice-control="radio"]) {
+    ) :is([data-grammar-choice-control="checkbox"], [data-grammar-choice-control="radio"]) {
         --field-background: var(--default);
         --field-hover: var(--default-hover);
-    }
-
-    /* The grouped choice card is a filled card without an outline; forced colors keep Common's border. */
-    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] > .starci-core-choice-group-options {
-        background: var(--field-background) !important;
-        box-shadow: var(--field-shadow) !important;
     }
 
     /* @grammar-owner: Input */
@@ -135,11 +128,5 @@
     /* A settings row has 12 above and below (Common's row padding of 4 is for navigation rows). */
     .grammar-common-root[data-grammar-family="core"] .starci-core-section-list[data-grammar-list-layout="settings"] {
         --grammar-nav-item-padding-block: 0.75rem;
-    }
-
-    @media (forced-colors: none) {
-        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] > .starci-core-choice-group-options {
-            border: 0 !important;
-        }
     }
 }

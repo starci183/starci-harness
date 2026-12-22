@@ -178,6 +178,29 @@ roles:
     grammarMayChange: [link colour and underline through the existing link treatment]
     dna: []
 
+  - id: radio-group
+    ui: ui/components/select.md
+    renderers: [RadioGroup]
+    vendorParity: [radio-group]
+    slots: ["options: value, label, description, detail, color, preview, disabledReason, isDisabled, reveal", "ownColor: label of the system colour picker swatch (colour options only)", "label, description, errorMessage (the Field contract)"]
+    variants:
+      shape: { values: [plain, rows, segments, tiles, swatches, amounts], chosenBy: "Grammar from the option facts (color, preview, detail, a sentence, two or three short labels); appearance plain or rows may force a text shape" }
+    sizes: none
+    states: [rest, chosen, focus-visible, disabled, locked with reason, invalid, isLoading]
+    grammarMayChange: [card, tile, swatch and segment paint]
+    dna: []
+
+  - id: file-dropzone
+    ui: ui/components/upload.md
+    renderers: [FileDropzone]
+    vendorParity: [skeleton, progress]
+    slots: ["prompt, accept, onFilesChange, label, description, errorMessage", "image: src, alt, progress, onRetry, labels (one picture; excludes multiple, icon and hideFileList)"]
+    variants: {}
+    sizes: none
+    states: [idle, drag-over, uploading, done, failed with retry, disabled, isLoading]
+    grammarMayChange: [frame edge and ground]
+    dna: []
+
   - id: color-swatch
     ui: ui/components/color-swatch.md
     renderers: [ColorSwatch]

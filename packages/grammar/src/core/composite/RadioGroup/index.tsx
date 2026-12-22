@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react"
+import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react"
 import { withRegionLoading } from "../../regionScope.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { Radio as HeroRadio, RadioGroup as HeroRadioGroup } from "@heroui/react"
@@ -14,13 +14,26 @@ import {
 } from "../../leaf/Field/index.js"
 import type { ChoiceOption, ChoiceOrientation } from "../CheckboxGroup/index.js"
 import type { NoChildren } from "../../tier.js"
+import { TablerCheck, TablerPlus } from "../../leaf/Icon/tabler.js"
 
 /**
- * One option of a `RadioGroup`: a `ChoiceOption` that may carry `reveal`, content shown under its description only while the option is
- * selected (a people picker under "Only the people chosen"). An unselected option stays compact: its reveal is not rendered.
+ * One option of a `RadioGroup`: a `ChoiceOption` with the facts that say WHAT is being chosen. The group draws itself from them
+ * (contributing.md: a fact in, a look out); the app never names a shape.
  */
 export type RadioOption = ChoiceOption & {
+    /** Content shown under the description only while the option is selected (a people picker under "Only the people chosen"). */
     readonly reveal?: ReactNode
+    /**
+     * A thing one can see (a theme, a layout): a small picture of it, drawn above the name, the options standing as picture tiles.
+     * Decorative and never interactive: the `label` alone names the option.
+     */
+    readonly preview?: ReactNode
+    /** The colour the option IS (any CSS colour): the options stand as round swatches, `label` naming each for assistive technology. */
+    readonly color?: string
+    /** An amount's second figure, a few characters ("400.000đ"): `label` over it, the options standing as a grid of tiles. */
+    readonly detail?: string
+    /** Why this option cannot be chosen. It disables the option and stands in place of its description. */
+    readonly disabledReason?: ReactNode
 }
 
 /** The words a graded group says beside an option. English defaults. */
@@ -70,13 +83,39 @@ export type RadioGroupProps = NoChildren & FieldControlProps & {
     readonly appearance?: RadioGroupAppearance
     /** The question is graded: see `RadioResult`. */
     readonly result?: RadioResult
+    /**
+     * Colour swatches only: one more swatch after them that opens the system colour picker, `label` naming it ("Màu riêng"). The
+     * picked colour goes to `onValueChange` as `#rrggbb`; a `value` that is no option's and starts with `#` is shown in it.
+     */
+    readonly ownColor?: { readonly label: string }
     /** Initial unresolved content (knowledge STATE-8): the same anatomy, inert, its control painted as a Skeleton. */
     readonly isLoading?: boolean
 }
 
 /** The appearance a group takes when the app names none: the grouped card as soon as one option carries a sentence or a reveal. */
 export const radioGroupAppearanceOf = (options: ReadonlyArray<RadioOption>, appearance?: RadioGroupAppearance): RadioGroupAppearance =>
-    appearance ?? (options.some((option) => option.description != null || option.reveal != null) ? "rows" : "plain")
+    appearance ?? (options.some((option) => option.description != null || option.reveal != null || option.disabledReason != null) ? "rows" : "plain")
+
+/** What a group draws as, from what is chosen. `rows` and `plain` are the text looks `appearance` may force. */
+export type RadioGroupShape = RadioGroupAppearance | "tiles" | "swatches" | "amounts" | "segments"
+
+/** The most characters a label may hold and still count as a short word of a segmented choice. */
+export const RADIO_GROUP_SEGMENT_MAX = 16
+
+/**
+ * The shape of a group, one rule: a `color` makes swatches, a `preview` picture tiles, a `detail` amount tiles; else `appearance`
+ * when the app names it; else a sentence (`description`, `reveal`, `disabledReason`) makes the cards, two or three short words the
+ * segmented control, anything else bare radios.
+ */
+export const radioGroupShapeOf = (options: ReadonlyArray<RadioOption>, appearance?: RadioGroupAppearance): RadioGroupShape => {
+    if (options.some((option) => option.color !== undefined)) return "swatches"
+    if (options.some((option) => option.preview != null)) return "tiles"
+    if (options.some((option) => option.detail !== undefined)) return "amounts"
+    const text = radioGroupAppearanceOf(options, appearance)
+    if (appearance !== undefined || text === "rows") return text
+    const isShort = options.length >= 2 && options.length <= 3 && options.every((option) => typeof option.label === "string" && option.label.length <= RADIO_GROUP_SEGMENT_MAX)
+    return isShort ? "segments" : "plain"
+}
 
 /*
  * Consumer hook: `starci-core-choice-group` names this control's root for a consumer or family
@@ -95,18 +134,19 @@ export const radioGroupAppearanceOf = (options: ReadonlyArray<RadioOption>, appe
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const RadioGroupInner = ({ isLoading = false, ...props }: RadioGroupProps) => isLoading
-    ? <FieldSkeletonScope component="RadioGroup" field={props} control={{ kind: "choices", count: props.options.length }} />
+    ? <FieldSkeletonScope component="RadioGroup" field={props} control={{ kind: "choices", count: props.options.length, shape: radioGroupShapeOf(props.options, props.appearance) }} />
     : <RadioGroupControl {...props} />
 
 /** A key pressed inside a reveal (a picker, a field) is that content's own: the group's arrow keys never take it. */
-const keepRevealKeys = (event: KeyboardEvent<HTMLDivElement>) => {
+const keepRevealKeys = (event: KeyboardEvent<HTMLElement>) => {
     event.stopPropagation()
 }
 
 /**
  * Exactly one of a few visible choices (`role="radiogroup"`). Arrow keys move and select within the
  * group, Tab leaves it - roving focus is the vendor's. In the grouped card a press anywhere on a row
- * (its description included, its reveal excluded) selects it.
+ * (its description included, its reveal excluded) selects it. Tiles, swatches, amounts, cards and segments are the same radio
+ * group: only their drawing differs, and a chosen one is marked by a shape (edge, check, raised pill), never by colour alone.
  */
 const RadioGroupControl = ({
     options,
@@ -116,10 +156,14 @@ const RadioGroupControl = ({
     orientation = "vertical",
     appearance,
     result,
+    ownColor,
     isDataLoading = false,
     ...field
 }: Omit<RadioGroupProps, "isLoading"> & { readonly isDataLoading?: boolean }) => {
-    const look = radioGroupAppearanceOf(options, appearance)
+    const look = radioGroupShapeOf(options, appearance)
+    const isTextLook = look === "rows" || look === "plain"
+    // `segments` keeps the app's orientation, so a family without that drawing shows the same plain radios as before.
+    const layout = look === "plain" || look === "segments" ? orientation : look === "rows" ? "vertical" : "horizontal"
     const isControlled = value !== undefined
     const [own, setOwn] = useState<string | null>(defaultValue ?? null)
     const current = isControlled ? value : own
@@ -132,21 +176,22 @@ const RadioGroupControl = ({
     }
     /** A press on the row outside its radio button and its reveal selects the row, and focus goes to its radio. */
     const pressRow = (option: RadioOption) => (event: MouseEvent<HTMLDivElement>) => {
-        if (isLocked || option.isDisabled === true || look !== "rows") return
+        if (isLocked || option.isDisabled === true || option.disabledReason != null || look === "plain") return
         const target = event.target as Element
         if (target.closest("[data-grammar-choice-reveal], [data-slot='radio-content']") !== null) return
         event.currentTarget.querySelector<HTMLInputElement>("input[type='radio']")?.focus()
         if (current !== option.value) choose(option.value)
     }
+    const isOwnColor = look === "swatches" && typeof current === "string" && current.startsWith("#") && !options.some((option) => option.value === current)
     return (
         <HeroRadioGroup
             data-tier="composite"
             data-component="RadioGroup"
             data-contract="A11Y-1 STATE-6 FOCUS-2"
-            data-grammar-orientation={look === "rows" ? "vertical" : orientation}
+            data-grammar-orientation={layout}
             data-grammar-radio-appearance={look}
             className="starci-core-field starci-core-choice-group"
-            orientation={look === "rows" ? "vertical" : orientation}
+            orientation={layout}
             {...vendorFieldProps(field)}
             isReadOnly={isReadOnly}
             {...(result === undefined ? {} : { "data-grammar-graded": "true" })}
@@ -159,32 +204,37 @@ const RadioGroupControl = ({
                 {options.map((option) => {
                     const isSelected = current === option.value
                     const verdict = result === undefined ? undefined : radioVerdictOf(option.value, current ?? null, result.answer)
+                    const isOff = option.isDisabled === true || option.disabledReason != null
+                    const line = option.disabledReason ?? (look === "amounts" ? option.detail : option.description)
                     return (
                         <div
                             key={option.value}
                             className="starci-core-choice-row"
                             data-grammar-choice-row="true"
                             data-selected={isSelected ? "true" : "false"}
-                            {...(option.isDisabled === true ? { "data-disabled": "true" } : {})}
+                            {...(isOff ? { "data-disabled": "true" } : {})}
                             {...(verdict === undefined ? {} : { "data-grammar-choice-result": verdict })}
                             onClick={pressRow(option)}
                         >
                             <HeroRadio
                                 value={option.value}
-                                isDisabled={option.isDisabled === true}
+                                isDisabled={isOff}
                                 className="starci-core-choice starci-core-radio"
                                 data-grammar-option="true"
                             >
                                 <HeroRadio.Content className="starci-core-choice-content" data-grammar-choice-target="true">
+                                    {option.preview == null ? null : <span className="starci-core-choice-preview" aria-hidden="true">{option.preview}</span>}
+                                    {option.color === undefined ? null : <span className="starci-core-choice-swatch" aria-hidden="true" style={{ "--_choice-color": option.color } as CSSProperties} />}
                                     <HeroRadio.Control className="starci-core-choice-control" data-grammar-choice-control="radio">
                                         <HeroRadio.Indicator />
                                     </HeroRadio.Control>
                                     <FieldLabel>{isDataLoading ? <SkeletonPlaceholder>{option.label}</SkeletonPlaceholder> : option.label}</FieldLabel>
                                     {verdict === undefined ? null : <span className="starci-core-choice-verdict" data-grammar-choice-verdict={verdict}>{words[verdict]}</span>}
+                                    {look === "plain" || look === "segments" ? null : <span className="starci-core-choice-check" aria-hidden="true"><TablerCheck /></span>}
                                 </HeroRadio.Content>
-                                <FieldDescription>{isDataLoading && option.description != null ? <SkeletonPlaceholder>{option.description}</SkeletonPlaceholder> : option.description}</FieldDescription>
+                                <FieldDescription>{isDataLoading && line != null ? <SkeletonPlaceholder>{line}</SkeletonPlaceholder> : line}</FieldDescription>
                             </HeroRadio>
-                            {isSelected && option.reveal != null && !isDataLoading ? (
+                            {isSelected && option.reveal != null && isTextLook && !isDataLoading ? (
                                 <div className="starci-core-choice-reveal" data-grammar-choice-reveal="true" onKeyDown={keepRevealKeys}>
                                     {option.reveal}
                                 </div>
@@ -192,6 +242,22 @@ const RadioGroupControl = ({
                         </div>
                     )
                 })}
+                {look === "swatches" && ownColor !== undefined ? (
+                    <label className="starci-core-choice-own" data-selected={isOwnColor ? "true" : "false"} {...(isLocked ? { "data-disabled": "true" } : {})} onKeyDown={keepRevealKeys}>
+                        <input
+                            type="color"
+                            aria-label={ownColor.label}
+                            disabled={isLocked}
+                            {...(isOwnColor ? { defaultValue: current } : {})}
+                            onChange={(event) => choose(event.currentTarget.value)}
+                        />
+                        <span className="starci-core-choice-swatch" aria-hidden="true" {...(isOwnColor ? { style: { "--_choice-color": current } as CSSProperties } : {})}>
+                            {isOwnColor ? null : <TablerPlus />}
+                        </span>
+                        {isOwnColor ? <span className="starci-core-choice-check" aria-hidden="true"><TablerCheck /></span> : null}
+                    </label>
+                ) : null}
+                {isOwnColor && field.name !== undefined ? <input type="hidden" name={field.name} value={current} /> : null}
             </div>
             <FieldErrorText>{field.errorMessage}</FieldErrorText>
         </HeroRadioGroup>
