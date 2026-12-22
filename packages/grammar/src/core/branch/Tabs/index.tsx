@@ -587,6 +587,8 @@ const TabsInner = (props: TabsProps) => {
         return () => observer.disconnect()
     }, [isClientReady, awaitsPath])
 
+    // The selected tab the reader scrolled away from, by hand or with a page control: the strip stays where they put it until the selection or the window changes.
+    const leftByReader = useRef<string | null>(null)
     // The selected tab is always in view in a scrolling strip (a phone strip is wider than its box): after the first draw and whenever the selection, the list or the box changes.
     useLayoutEffect(() => {
         const frame = frameRef.current
@@ -599,6 +601,9 @@ const TabsInner = (props: TabsProps) => {
             if (scroller === null || tab === null) return
             // The scroller narrows when a page control's gutter opens beside it (the frame keeps its width): watch the scroller too, so the tab is revealed clear of the control.
             if (watched !== scroller) { if (watched !== null) resizes?.unobserve(watched); resizes?.observe(scroller); watched = scroller }
+            // A page control's gutter opens because the reader scrolled: that resize is no reason to take them back.
+            if (leftByReader.current === tab.id) return
+            leftByReader.current = null
             // The clear box is the scroller less its fading edges: the vendor ScrollShadow masks its last `--scroll-shadow-size` px on a side where more tabs
             // wait, so a tab brought only to the scroller's bare edge lay under that fade, its label dissolving beside the next control (Next audit round 6, 390px:
             // "Khi có sự cố" faded out under the arrow). The fade shrinks to 0 as the scroll reaches its end, so a tab clear of a full fade stays clear; a tab wider
@@ -609,11 +614,14 @@ const TabsInner = (props: TabsProps) => {
             const start = box.left + inset
             const end = box.right - inset
             const at = tab.getBoundingClientRect()
+            const first = frame.querySelector<HTMLElement>("[role='tab']") === tab
+            // The first tab in view a hair past the strip's own inset: back to the very start, else a "previous" control stands there with nothing before it.
+            if (first && scroller.scrollLeft !== 0 && Math.abs(at.left - box.left) <= 1) { scroller.scrollTo({ left: 0, behavior: "instant" }); return }
             const delta = at.left < start ? at.left - start : at.right > end ? at.right - end : 0
             if (Math.abs(delta) < 1) return
             // A strip scrolled on stops at the start of a tab, so what is left of the one before is never a bare count at the edge.
             const starts = [...frame.querySelectorAll<HTMLElement>("[role='tab']")].map((other) => other.getBoundingClientRect().left - start)
-            const whole = delta > 0 ? starts.find((from) => from >= delta && from <= at.left - start) : undefined
+            const whole = delta > 0 && !first ? starts.find((from) => from >= delta && from <= at.left - start) : undefined
             scroller.scrollBy({ left: whole ?? delta, behavior: "instant" })
         }
         reveal()
@@ -629,8 +637,15 @@ const TabsInner = (props: TabsProps) => {
         mutations.observe(frame, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected"] })
         resizes?.observe(frame)
         // A viewport that changes and settles back to the strip's old width reports no resize to the observer, yet clamped the scroll: the window event does.
-        window.addEventListener("resize", reveal)
-        return () => { live = false; window.removeEventListener("resize", reveal); cancelAnimationFrame(later); mutations.disconnect(); resizes?.disconnect() }
+        const refit = () => { leftByReader.current = null; reveal() }
+        window.addEventListener("resize", refit)
+        const leave = (event: Event) => {
+            if (event.type === "click" && event.target instanceof Element && event.target.closest("[role='tab']") !== null) return
+            leftByReader.current = frame.querySelector("[role='tab'][aria-selected='true']")?.id ?? null
+        }
+        const moves = ["wheel", "touchmove", "click"] as const
+        for (const move of moves) frame.addEventListener(move, leave, { capture: true, passive: true })
+        return () => { live = false; for (const move of moves) frame.removeEventListener(move, leave, { capture: true }); window.removeEventListener("resize", refit); cancelAnimationFrame(later); mutations.disconnect(); resizes?.disconnect() }
     }, [isClientReady, awaitsPath, selectedKey, labelSignature, folds])
 
     if (!isClientReady || awaitsPath) return <div aria-hidden="true" className={tabsFrameClassName} data-contract={frameContract} {...frameData} data-grammar-tabs-client="pending" />

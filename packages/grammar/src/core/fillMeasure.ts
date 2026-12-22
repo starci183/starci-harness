@@ -21,6 +21,23 @@ export const bottomChromeHeight = (): number => {
     return Math.round(tallest)
 }
 
+/**
+ * Height of what stands under a node on its page (quick links after a 404, a search), from the node's bottom to the last block that starts below it, up to the
+ * page or the `main` that holds it. Only offsets from the node's own bottom, so the node's height never feeds back into it.
+ */
+const heightAfter = (node: HTMLElement): number => {
+    const bottom = node.getBoundingClientRect().bottom
+    let last = bottom
+    for (let at: HTMLElement | null = node; at !== null && at !== document.body && !at.matches("main, .starci-core-page, .grammar-common-root"); at = at.parentElement) {
+        for (let next = at.nextElementSibling; next !== null; next = next.nextElementSibling) {
+            const rect = next.getBoundingClientRect()
+            const position = getComputedStyle(next).position
+            if (rect.height > 0 && rect.top >= bottom && position !== "fixed" && position !== "absolute") last = Math.max(last, rect.bottom)
+        }
+    }
+    return Math.round(last - bottom)
+}
+
 /** Layout effect on the client, plain effect during server rendering (no warning, nothing to measure there). */
 const useIsoLayoutEffect = typeof window === "undefined" ? () => {} : useLayoutEffect
 
@@ -30,9 +47,10 @@ const useIsoLayoutEffect = typeof window === "undefined" ? () => {} : useLayoutE
  * `--starci-core-fill-bottom`, and re-measures on window resize, body size changes, any size change of the bands drawn above it
  * (the page header and its tabs settle after the first paint, when the web font arrives, with no change to the body) and when the
  * fonts are ready. Measuring once would leave the fill top at the height the header had before its font loaded, so two runs of
- * one screen would lay out a few pixels apart. CSS does the rest.
+ * one screen would lay out a few pixels apart. CSS does the rest. A page-level state (`isState`) also measures what stands under it, into
+ * `--starci-core-fill-after`.
  */
-export const useFillMeasure = (): RefObject<HTMLDivElement | null> => {
+export const useFillMeasure = (isState = false): RefObject<HTMLDivElement | null> => {
     const ref = useRef<HTMLDivElement>(null)
     useIsoLayoutEffect(() => {
         const node = ref.current
@@ -44,6 +62,7 @@ export const useFillMeasure = (): RefObject<HTMLDivElement | null> => {
                 const top = node.getBoundingClientRect().top + window.scrollY
                 node.style.setProperty("--starci-core-fill-top", `${Math.max(0, Math.round(top))}px`)
                 node.style.setProperty("--starci-core-fill-bottom", `${bottomChromeHeight()}px`)
+                if (isState) node.style.setProperty("--starci-core-fill-after", `${heightAfter(node)}px`)
             })
         }
         measure()
@@ -64,12 +83,12 @@ export const useFillMeasure = (): RefObject<HTMLDivElement | null> => {
 /**
  * The fill of a page-level state (`EmptyNotice scope="page"` and the page `ErrorView`, 0.64.27): the notice's own ref, measured by the
  * one measurer above, so its floor is the viewport height left below its own top, less Grammar bottom chrome and the page's bottom
- * step (components-media.css "A page-level state fills the page body"). The notice then spans the page body from under the page header
+ * step (components-media.css "A page-level state fills the page body"), and less whatever the page draws under the notice: that stays in view, never pushed under the fold. The notice then spans the page body from under the page header
  * to the viewport bottom and its centred stack sits in the body's middle on both axes, whatever the top bar, the header or the viewport
  * height. Inside a pane the pane owns the height and centres the state, and the CSS drops the floor there, except in a grid stacked on a phone,
  * whose panes grow with their content: the floor then fills the page body the same way, so the state is measured in a pane too.
  */
 export const usePageStateFill = (isPageState: boolean): RefObject<HTMLDivElement | null> | undefined => {
-    const ref = useFillMeasure()
+    const ref = useFillMeasure(isPageState)
     return isPageState ? ref : undefined
 }

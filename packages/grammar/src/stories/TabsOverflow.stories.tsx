@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import * as G from '../common/index.js';
 import { Matrix, State } from './fixtures.js';
 
@@ -116,3 +117,38 @@ const ChipsRows = () => (
 export const ChipsLight: Story = { globals: { grammarTheme: 'light' }, render: () => <ChipsRows /> };
 export const ChipsDark: Story = { globals: { grammarTheme: 'dark' }, render: () => <ChipsRows /> };
 export const TabsDark: Story = { ...DirectionalOverflow, globals: { grammarTheme: 'dark' } };
+
+const frames = (count: number) => new Promise<void>((resolve) => {
+  const step = (left: number) => { if (left === 0) resolve(); else requestAnimationFrame(() => { step(left - 1); }); };
+  step(count);
+});
+
+/**
+ * The first tab selected, the strip nudged by its own inset: the strip goes back to 0, so no "previous" control stands with nothing before it. A strip the reader
+ * scrolled on is left where they put it, the first tab still selected.
+ */
+export const FirstTabAtTheStart: Story = {
+  render: () => <div style={{ inlineSize: 320 }}><Strip variant="primary" /></div>,
+  play: async ({ canvasElement }) => {
+    const find = () => {
+      const scroller = canvasElement.querySelector<HTMLElement>('.tabs__list-container__scroller');
+      const first = canvasElement.querySelector<HTMLElement>("[role='tab']");
+      if (scroller === null || first === null) throw new Error('The strip has not drawn its tabs');
+      return { scroller, first };
+    };
+    const { scroller, first } = await waitFor(find);
+    await expect(first).toHaveAttribute('aria-selected', 'true');
+    await frames(4);
+    const inset = Math.round(first.getBoundingClientRect().left - scroller.getBoundingClientRect().left + scroller.scrollLeft);
+    await expect(inset).toBeGreaterThan(0);
+    scroller.scrollLeft = inset;
+    window.dispatchEvent(new Event('resize'));
+    await waitFor(() => expect(scroller.scrollLeft).toBe(0));
+
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Scroll tabs right' }));
+    await waitFor(() => expect(scroller.scrollLeft).toBeGreaterThan(first.offsetWidth));
+    await frames(60);
+    await expect(first).toHaveAttribute('aria-selected', 'true');
+    await expect(scroller.scrollLeft).toBeGreaterThan(first.offsetWidth);
+  },
+};

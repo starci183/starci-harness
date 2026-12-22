@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
 import { BellGlyph, BookGlyph, HomeGlyph, Matrix, State, UserGlyph, familyScope, noop } from './fixtures.js';
 
@@ -217,4 +218,24 @@ export const ReadFailedByReason: Story = {
       <State label="missing" direction="column"><G.EmptyNotice isError reason="missing" message="This lead no longer exists" secondary={{ label: 'Back to leads', href: '#leads' }} /></State>
     </Matrix>
   ),
+};
+
+/** What the page draws under a page-level state stays in view: the notice gives it its height instead of pushing it under the fold. */
+export const PageStateWithLinksBelow: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <G.Page measure="reading">
+      <G.Stack gap="region">
+        <G.EmptyNotice scope="page" message="Page not found" description="The address you opened does not exist or has moved." media={{ icon: BookGlyph }} actionLabel="Back to the home page" actionHref="/" />
+        <G.Section kind="list" title="Or go to" items={[{ id: 'home', title: 'Overview', href: '#home' }, { id: 'work', title: 'Approvals', href: '#work' }]} empty={null} />
+      </G.Stack>
+    </G.Page>
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const list = canvasElement.querySelector('.starci-core-section-list')?.getBoundingClientRect();
+      if (list === undefined) throw new Error('The links under the state are missing');
+      void expect(list.bottom).toBeLessThanOrEqual(window.innerHeight);
+    });
+  },
 };

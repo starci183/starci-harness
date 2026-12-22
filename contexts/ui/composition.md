@@ -388,6 +388,7 @@ Ask in order; the first yes decides.
 - **The page is as wide as its job.** A page of rows, facts, prose or fields (a setting, a detail, a form, something broken) takes `Page measure="reading"`: the name and its button stay in
   one glance. A table, a board, key figures or a grid of cards takes the default measure. A tabbed page keeps one measure across its tabs, a working-area tab apart.
 - **A surface never outgrows its content.** Nothing white ends in empty height; the room under the last row is the ground.
+- **An open fold is its surface.** An `Accordion` is the one surface round its rows: a list or a table in an open row is flat, its rows on the body's words, never a card in the card.
 - **Try without it first.** If the page still reads with the surface taken away, the surface goes.
 
 What refuses it: Core paints the frame of a list only when a row in it can be pressed (`look-surfaces.css`); the gallery shooter names a surface that runs more than 240 px past

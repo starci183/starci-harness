@@ -80,3 +80,19 @@ export const StackedPanesNoGap: Story = {
   parameters: { layout: 'fullscreen' },
   render: () => <StackedPage />,
 };
+
+/** A list in an open fold: the accordion is the one surface, so its rows are flat on the body's words, never a card in the card. */
+export const ListInOpenFold: Story = {
+  render: () => (
+    <G.Accordion
+      label="Documents"
+      defaultExpandedIds={['docs']}
+      items={[{
+        id: 'docs',
+        title: 'Documents',
+        summary: '2 documents',
+        content: <G.Section kind="list" ariaLabel="Documents" items={[{ id: 'a', title: 'Price list 2026', description: 'Public, 14 passages', href: '#a' }, { id: 'b', title: 'Opening hours', description: 'Internal, 3 passages', href: '#b' }]} empty={null} />,
+      }]}
+    />
+  ),
+};

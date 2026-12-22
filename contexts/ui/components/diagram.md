@@ -26,7 +26,7 @@ the bottom (under 480px along the top, where an app's sticky bottom bar cannot c
 - **Flowchart and state diagram**: Mermaid's own database (vertices, links and subgraphs; states and transitions) becomes a graph laid out by
   ELK, layered, with as few crossings as the layout finds, routed by the routing law. A node is a rounded box in the shape its source
   names: `[(db)]` a cylinder, `{x}` a decision diamond, `((x))` a circle, `([x])` a stadium; a subgraph or a composite state is a container its
-  nodes stand in; `[*]` is a start dot or an end ring; an edge's words are a pill on its line, a dotted link (`-.->`) dashed. RL draws across,
+  nodes stand in; `[*]` is a start dot or an end ring; an edge's words are a pill on its line, clear of every node and of other words (a second call between the same two nodes too), a dotted link (`-.->`) dashed. RL draws across,
   BT down. A decision with two or more edges out is entered by its entry vertex and its branches leave by its other vertices, in the order the source
   writes them (an if/else: the first straight on, the second to the side), each with its words at its own vertex; branches that lead on to one node
   each enter it by their own point. Three or more edges out make a switch (below).

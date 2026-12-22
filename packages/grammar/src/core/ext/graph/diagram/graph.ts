@@ -464,9 +464,12 @@ const clearWords = (graph: DiagramGraph, routes: Record<string, Route>, rectOf: 
         if (label === undefined) continue
         const own = lineOf(id, route)
         const taken: Area[] = [...nodes]
+        const edge = graph.edges.find((each) => each.id === id)
         for (const [other, theirs] of Object.entries(routes)) {
             if (other === id) continue
-            const line = lineOf(other, theirs)
+            // A second call between the same two nodes runs on this edge's own line: only its words are in the way.
+            const isTwin = graph.edges.some((each) => each.id === other && each.source === edge?.source && each.target === edge.target)
+            const line = isTwin ? [] : lineOf(other, theirs)
             line.slice(1).forEach(([x, y], index) => {
                 const [px, py] = line[index] ?? [x, y]
                 taken.push({ l: Math.min(x, px), t: Math.min(y, py), r: Math.max(x, px) + 1, b: Math.max(y, py) + 1 })
