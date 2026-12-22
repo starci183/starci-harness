@@ -1439,20 +1439,21 @@
     .starci-horizontal-scroll-next svg { rotate: 180deg; }
     .starci-horizontal-scroll-frame:dir(rtl) > :is(.starci-horizontal-scroll-prev, .starci-horizontal-scroll-next) svg { scale: -1 1; }
 
-    .starci-horizontal-scroll-frame:has(> :is([data-left-scroll="true"], [data-left-right-scroll="true"])) > .starci-horizontal-scroll-prev,
-    .starci-horizontal-scroll-frame:has(> :is([data-right-scroll="true"], [data-left-right-scroll="true"])) > .starci-horizontal-scroll-next {
+    .starci-horizontal-scroll-frame:not([data-scroll-fits="true"]):has(> :is([data-left-scroll="true"], [data-left-right-scroll="true"])) > .starci-horizontal-scroll-prev,
+    .starci-horizontal-scroll-frame:not([data-scroll-fits="true"]):has(> :is([data-right-scroll="true"], [data-left-right-scroll="true"])) > .starci-horizontal-scroll-next {
         display: inline-flex;
     }
 
     /*
      * A tab strip reserves the width of each page control it shows (Next v0.0.10 audit, 390px: the next control covered the edge tab's label,
      * "Patter", "Challeng"). The control (a 2rem IconButton standing 0.25rem past the frame's edge) gets a 2rem gutter on its side (the 32 step),
-     * so the scroller, its fade and the selected tab's reveal end before the control begins and no label lies under it.
+     * so the scroller, its fade and the selected tab's reveal end before the control begins and no label lies under it. Tabs that fit the room without
+     * a gutter (`data-scroll-fits`, HorizontalScrollFrame) draw no control and reserve none: a gutter must never make the overflow that keeps it.
      */
-    .starci-horizontal-scroll-frame[data-scroll-appearance="tabs"]:has(> :is([data-left-scroll="true"], [data-left-right-scroll="true"])) {
+    .starci-horizontal-scroll-frame[data-scroll-appearance="tabs"]:not([data-scroll-fits="true"]):has(> :is([data-left-scroll="true"], [data-left-right-scroll="true"])) {
         padding-inline-start: 2rem;
     }
-    .starci-horizontal-scroll-frame[data-scroll-appearance="tabs"]:has(> :is([data-right-scroll="true"], [data-left-right-scroll="true"])) {
+    .starci-horizontal-scroll-frame[data-scroll-appearance="tabs"]:not([data-scroll-fits="true"]):has(> :is([data-right-scroll="true"], [data-left-right-scroll="true"])) {
         padding-inline-end: 2rem;
     }
 

@@ -123,22 +123,25 @@ const RowAction = ({ action }: { readonly action: ItemAction }) => {
         : <Button {...look} {...arrow} isDisabled={action.isDisabled === true} isPending={action.isPending === true} href={action.href}>{action.label}</Button>
 }
 
-/** What the first line of a narrow row (a phone) holds, in characters of the 14 type, less a button's own padding; and the least a wrapping copy keeps of it. */
+/** What the first line of a narrow row (a phone) holds, in characters of the 14 type, less a button's own padding; the least a wrapping copy keeps of it, and the most lines it takes beside a button. */
 const NARROW_LINE = 38
 const NARROW_COPY = 17
+const NARROW_COPY_LINES = 3
 const NARROW_LEADING = 7
 const NARROW_MENU = 6
 
 /**
  * The one command that stands beside the copy on a narrow row (law "Rows at 390"): a control (the stylesheet sends a wide one, a select or an input, under the copy),
- * else a button while its label leaves the copy its share of the line; `none` when every command but the "..." goes under the copy.
+ * else a button while its label leaves the title and the description three lines in all at most; `none` when every command but the "..." goes under the copy.
  */
 const narrowCommandOf = (row: ListRowData, hasLeading: boolean): "action" | "control" | "none" => {
     if (row.control != null) return "control"
     if (row.action === undefined) return "none"
-    const copy = row.description === undefined ? Math.min(NARROW_COPY, textLength(row.title)) : NARROW_COPY
-    const taken = copy + textLength(row.action.label) + (hasLeading ? NARROW_LEADING : 0) + (row.menu === undefined ? 0 : NARROW_MENU)
-    return taken <= NARROW_LINE ? "action" : "none"
+    const room = NARROW_LINE - textLength(row.action.label) - (hasLeading ? NARROW_LEADING : 0) - (row.menu === undefined ? 0 : NARROW_MENU)
+    // Inline content (not a string) has no length to count: it is one line of marks and words.
+    const words = [row.title, ...(row.description === undefined ? [] : [typeof row.description === "string" ? row.description : ""])].map(textLength)
+    if (room < Math.min(NARROW_COPY, Math.max(...words))) return "none"
+    return words.reduce((lines, length) => lines + Math.max(1, Math.ceil(length / room)), 0) <= NARROW_COPY_LINES ? "action" : "none"
 }
 
 /**

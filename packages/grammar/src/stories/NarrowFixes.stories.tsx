@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
 
 /**
@@ -40,7 +41,7 @@ const NOTHING = () => undefined;
 const MENU = { label: 'More', entries: [{ id: 'remove', label: 'Remove', onAction: NOTHING }] };
 const TEXT = 'Chosen by the owner, used by two agents, checked thirty days ago';
 
-/** One rule for the commands of a phone row: a short one on the title's line, a chip under the words, a long command or a wide control under everything. */
+/** One rule for the commands of a phone row: a short one on the title's line beside three lines of words at most, a chip under the words, a long command or a wide control under everything. */
 export const RowCommandsAt390: Story = {
   name: 'Row commands at 390 (0.64.118)',
   render: () => (
@@ -58,6 +59,39 @@ export const RowCommandsAt390: Story = {
       />
     </div>
   ),
+};
+
+const COPY_ROWS = [
+  { id: 'queue', title: 'Trong hàng đợi ôn', description: 'Bỏ ra thì thẻ của bộ này ngừng đến mỗi ngày. Lịch ôn đã có vẫn được giữ, thêm lại sau là nối tiếp.', action: { label: 'Bỏ khỏi hàng đợi', press: NOTHING } },
+  { id: 'claim', title: 'Khoá phân tán với Redis', description: '5 bài Accepted, chưa nhận kinh nghiệm', action: { label: 'Nhận kinh nghiệm', press: NOTHING } },
+  { id: 'near', title: 'Lịch ôn', description: 'Mỗi sáng lúc 7 giờ', action: { label: 'Đổi giờ', press: NOTHING } },
+  { id: 'short', title: 'Tài khoản chính', description: 'Khách nhắn vào đây thì agent trả lời thay bạn', action: { label: 'Sửa', press: NOTHING } },
+  { id: 'bare', title: 'Tên hiển thị', action: { label: 'Đổi tên', press: NOTHING } },
+];
+
+/** The description counts: a button stands beside a title and a description of three lines in all, and under the text when its room would make them longer. */
+export const LongDescriptionBesideAction: Story = {
+  render: () => (
+    <div data-host style={{ inlineSize: 366, display: 'grid', gap: 24 }}>
+      <G.Section kind="list" layout="settings" title="Settings" items={COPY_ROWS} empty={null} />
+      <G.Section kind="list" title="Rows" items={COPY_ROWS} empty={null} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const rows = await waitFor(() => {
+      const found = [...canvasElement.querySelectorAll<HTMLElement>('[data-grammar-row-id]')];
+      if (found.length !== COPY_ROWS.length * 2) throw new Error('The rows have not drawn');
+      return found;
+    });
+    for (const row of rows) {
+      const copy = row.querySelector('.starci-core-list-row-copy');
+      const button = row.querySelector('.starci-core-button');
+      if (copy === null || button === null) throw new Error('A row without its parts');
+      const isUnder = button.getBoundingClientRect().top >= copy.getBoundingClientRect().bottom;
+      await expect(`${row.dataset.grammarRowId ?? ''}: ${isUnder ? 'under' : 'beside'}`).toBe(`${row.dataset.grammarRowId ?? ''}: ${['queue', 'claim'].includes(row.dataset.grammarRowId ?? '') ? 'under' : 'beside'}`);
+      if (!isUnder) await expect(copy.getBoundingClientRect().height).toBeLessThanOrEqual(72);
+    }
+  },
 };
 
 const MANY = Array.from({ length: 11 }, (_, i) => ({ id: `m${i}`, title: `Milestone ${i + 1}`, description: '0/3 items proven', href: `#m${i}` }));

@@ -104,7 +104,7 @@ above the band's closing hairline; the list follows 8 below that line. `header.s
 page body or in a pane body: lint `starci-grammar/tabs-in-well` refuses an underline `Tabs` written in the body of a
 `Page`, `Pane` or `PaneSection` outside a header row of its own or, `kind="filter"`, a `Section`'s `filter` row ([list-table.md](list-table.md) "Filter row").
 
-A strip wider than its box scrolls to bring the selected tab into view and stops at the start of a tab: what is left of the one before is never a bare count. With the first tab selected it stands at the very start. A strip the reader scrolled stays where they put it until the selection or the window changes.
+A strip wider than its box scrolls to bring the selected tab into view and stops at the start of a tab: what is left of the one before is never a bare count. With the first tab selected it stands at the very start. A strip the reader scrolled stays where they put it until the selection or the window changes. A page control stands only when the tabs are wider than the room the strip has without the control's gutter.
 
 ## Rules
 STATE-6, CTA-1, ACCENT-3, HIERARCHY-3. Lint: `starci-grammar/tabs-switch-zone`, `starci-grammar/tabs-depth`, `starci-grammar/tabs-in-well`,
