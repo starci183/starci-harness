@@ -905,7 +905,17 @@ slots:
     tracked: tracked
     tier: none
     tests: none
-    rules: [HFS_APP_GALLERY_SHAPE_INVALID, HFS_APP_GALLERY_SHAPE_MISSING]
+    rules: [HFS_APP_GALLERY_SHAPE_INVALID, HFS_APP_GALLERY_SHAPE_MISSING, HFS_APP_GALLERY_REGION_LOST, UI_REVIEW_DUE]
+  - id: app.gallery-data
+    since: 6.18.61
+    profiles: [app]
+    # The samples a shape is seen with (contexts/project/gallery.md PROJECT-GALLERY-11): one JSON file each, named by `data` of a record, and the fixtures they share.
+    path: "gallery/data/**"
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    rules: []
   - id: app.gallery-shape-shots
     since: 6.18.61
     profiles: [app]

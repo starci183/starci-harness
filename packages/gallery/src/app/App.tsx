@@ -22,6 +22,7 @@ type TabsProps = Extract<ComponentProps<typeof Tabs>, { readonly appearance: "pr
 
 const { model, devUrl, board, shapes } = data
 const labels: Labels = labelsFor(data.locale)
+const IS_ONLY_SHAPES = model.counts.total === 0 && shapes.length > 0
 
 /** "67 màn · 41 khớp · 26 chưa code": the screens, how many match and how many have no shot; the other counts only when there are some. They add up: total = khớp + lệch + cũ + đã code chưa ghi duyệt + chưa code. */
 function summary(): string {
@@ -43,6 +44,8 @@ function viewTabs(): TabsProps["items"] {
     const shapesTab = { id: "shapes", label: labels.shapesView }
     const boardTab = { id: "board", label: labels.boardView }
     if (shapes.length === 0) return board === null ? [screens, flows] : [screens, flows, boardTab]
+    // a gallery whose screens all became shapes has no view of screens (PROJECT-GALLERY-12)
+    if (IS_ONLY_SHAPES) return board === null ? [shapesTab, flows] : [shapesTab, flows, boardTab]
     return board === null ? [screens, shapesTab, flows] : [screens, shapesTab, flows, boardTab]
 }
 
@@ -68,7 +71,8 @@ export function App(): ReactElement {
             // storage is blocked: the choice lasts until the page closes
         }
     }
-    const [route, go] = useRoute()
+    const [asked, go] = useRoute()
+    const route = IS_ONLY_SHAPES && !asked.flows && !asked.board && asked.shapes === null ? { ...asked, screen: null, shapes: "" } : asked
     const narrow = useNarrow()
     const [pane, setPane] = useState<Pane>("design")
     const screen = route.screen === null ? null : (model.screens[route.screen] ?? null)

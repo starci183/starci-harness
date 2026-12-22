@@ -7,6 +7,7 @@ Versioned history starts at beta; earlier history is in git.
 - `screen.yaml` takes `schema: 2`: every region names its place, and a region the old page had cannot vanish unsaid.
 - The 404 and 500 templates name their `systemPage`; `slotOfSwr` and `slotOfReads` carry why a read failed (`@starci/next-data` 0.2.3) and `SlotView` draws its mark: offline, failed, forbidden or missing.
 - The gallery by shape: `gallery/shapes/<kind>s/<Name>/shape.yaml` has its slots and its checks, `HFS_APP_GALLERY_SHAPE_INVALID` and `HFS_APP_GALLERY_SHAPE_MISSING` (R395, PROJECT-GALLERY-11).
+- Everything the gallery keeps is a shape: `shape.yaml` `schema: 2` declares its parts once, names its address and its sample in `gallery/data/`, and carries its review. `starci shape review`, `status` and `migrate`; `UI_REVIEW_DUE` reminds and never blocks (PROJECT-GALLERY-12). Screens are still read.
 - R367 takes `no-placeholder-as-data`.
 - Pin Grammar 0.64.115, HeroUI 3.2.9 and React Aria Components 1.23.0.
 

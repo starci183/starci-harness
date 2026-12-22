@@ -46,7 +46,7 @@ A page is designed from exactly two inputs, and the drawer composes the best UX 
    [the starci skill's UI reference](../starci/references/ui-on-grammar.md).
 
 **Place before drawing.** The first thing a drawer writes is the list of LAYOUT-7 ([composition](../../contexts/ui/composition.md#layout-7-show-the-decision-fold-the-rest)): every region
-and action of the page, each with its place and its reason, in the screen's `screen.yaml` (`schema: 2`). The frame is drawn from that list, starting from the page of
+and action of the page, each with its place and its reason, in the page's `gallery/shapes/pages/<Name>/shape.yaml` (`schema: 2`). The frame is drawn from that list, starting from the page of
 the layout page of the app's grammar ([core](../../contexts/grammars/layout/core.md), [offset-pop](../../contexts/grammars/layout/offset-pop.md)) with the same job. A frame with no list behind it is components stacked in order, not a design, and it is sent back.
 
 Two gaps never stop the drawing and are never a question for the owner:

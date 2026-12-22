@@ -102,7 +102,9 @@ PROJECT-GALLERY-6).
 
 ## The UI audit: the critique above, as a gated loop until the first pass
 
-The final critique is the UI audit, recorded in the screen's `screen.yaml` and judged by the "UI Audit" gate (`starci app check --gate uiaudit`) until its first cycle passes. That pass is the screen's baseline: after it, drift and later cycles are evidence to compare against, never a finding.
+The final critique is the review of every shape: shoot every shape (`gallery-shooter --shapes`, 1440 and 390) → `starci shape review <kind>s/<Name> --builder <model> --reviewer <model>` → a reviewer subagent (not the builder) reads the brief, opens every picture and fills `findings`, each naming the law or the component it breaks → the builder settles each (`fixed`, or `kept` with why) and shoots again → the next round, until none is open (at most four). Every shape is reviewed ([PROJECT-GALLERY-12](../../../contexts/project/gallery.md#project-gallery-12-every-shape-is-reviewed-on-its-picture-by-someone-who-did-not-build-it)); it reminds and never blocks.
+
+In a gallery that still has screens it is the UI audit, recorded in the screen's `screen.yaml` and judged by the "UI Audit" gate (`starci app check --gate uiaudit`) until its first cycle passes. That pass is the screen's baseline: after it, drift and later cycles are evidence to compare against, never a finding.
 
 1. Shoot the screen at 1440 and 390.
 2. `starci audit run <area>/<screen> --builder <your agent id>`: it records the shot sha256 and writes round 1 as seven open lenses (order, layout, actionable, live, words, states, truth) into `screen.yaml`, and prints the brief.

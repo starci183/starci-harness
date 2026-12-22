@@ -1,5 +1,5 @@
 // The shapes view (`#/shapes/<kind>s/<Name>`, PROJECT-GALLERY-11): one thing at a time, every shape as its picture with what it is made of. Loading is no shape, so no skeleton is here.
-import { ListBox, SearchField, Section, Text } from "@starci/grammar/core"
+import { Badge, ListBox, SearchField, Section, Text } from "@starci/grammar/core"
 import { useMemo, useState } from "react"
 import type { ReactElement } from "react"
 import type { Width } from "../explain.ts"
@@ -64,6 +64,42 @@ function Picture({ thing, shape, width, labels }: PictureProps): ReactElement {
     )
 }
 
+const VERDICT_TONE = { open: "danger", fixed: "success", kept: "neutral" } as const
+
+interface RecordProps {
+    readonly thing: LoadedShapes
+    readonly labels: Labels
+}
+
+/** What the review of the thing found, and the options weighed. */
+function Review({ thing, labels }: RecordProps): ReactElement {
+    const { review, considered } = thing
+    const titleOf = (id: string): string => thing.shapes.find((shape) => shape.id === id)?.title ?? id
+    const by = review === null ? labels.shapeNoReview : [fill(labels.shapeReviewBy, { reviewer: review.reviewer, builder: review.builder, n: review.rounds }), ...(review.isWaiting ? [labels.shapeReviewWaits] : [])].join(" · ")
+    return (
+        <div className="sg-shape">
+            <Section title={labels.shapeReview} headingLevel={2}>
+                <Text role="caption" tone="muted">{by}</Text>
+                {review !== null && !review.isWaiting && review.findings.length === 0 ? <Text>{labels.shapeNoFinding}</Text> : null}
+                <ul className="sg-findings">
+                    {(review?.findings ?? []).map((finding, index) => (
+                        <li key={`${finding.shape}:${String(index)}`}>
+                            <Badge tone={VERDICT_TONE[finding.verdict]}>{labels.shapeVerdicts[finding.verdict]}</Badge>
+                            <Text>{`${titleOf(finding.shape)}: ${finding.says}${finding.law === null ? "" : ` [${finding.law}]`}${finding.why === null ? "" : ` (${finding.why})`}`}</Text>
+                        </li>
+                    ))}
+                    {considered.map((one) => (
+                        <li key={one.option}>
+                            <Badge tone="neutral">{one.chosen ? labels.shapeChosen : labels.shapeNotChosen}</Badge>
+                            <Text>{one.why === "" ? one.option : `${one.option}: ${one.why}`}</Text>
+                        </li>
+                    ))}
+                </ul>
+            </Section>
+        </div>
+    )
+}
+
 export interface ShapesProps {
     readonly thing: LoadedShapes
     readonly width: Width
@@ -89,6 +125,7 @@ export function Shapes({ thing, width, labels }: ShapesProps): ReactElement {
                     </Section>
                 </div>
             ))}
+            <Review thing={thing} labels={labels} />
         </div>
     )
 }

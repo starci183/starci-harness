@@ -19,6 +19,7 @@ import { appCiVerb } from "./core/app/ci.js"
 import { appStacksVerb } from "./core/app/stacks.js"
 import { appAuditVerb } from "./core/app/audit.js"
 import { auditCycleVerb, auditRunVerb, auditStatusVerb } from "./core/app/ui-audit.js"
+import { shapeMigrateVerb, shapeReviewVerb, shapeStatusVerb } from "./core/app/shape.js"
 import { appCoverageVerb } from "./core/app/coverage.js"
 import { appDataVerb } from "./core/app/data.js"
 import { dataStandardVerb } from "./core/data/standard.js"
@@ -139,6 +140,9 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     auditRunVerb,
     auditCycleVerb,
     auditStatusVerb,
+    shapeReviewVerb,
+    shapeStatusVerb,
+    shapeMigrateVerb,
     appDataVerb,
     dataStandardVerb,
     appDbVerb,

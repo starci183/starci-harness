@@ -28,6 +28,22 @@ export const HighlightedCard: Story = {
 };
 
 /** Look at: the warning streak; under reduced motion (emulate it) the streak stands still at the top-left corner on a 2px neutral edge. */
+/** Something is broken or blocked: the glow beats three times, then rests; the highlighted card on the same page keeps still. */
+export const AlarmCard: Story = {
+  render: () => (
+    <div style={{ maxInlineSize: 560 }}>
+      <G.Stack gap="section">
+        <G.SurfaceCard label="Dung lượng" tone="danger" actions={<G.Button variant="primary">Nâng cấp gói</G.Button>}>
+          <G.Text>Đã đầy. Tải tệp và thêm tài liệu đang bị chặn.</G.Text>
+        </G.SurfaceCard>
+        <G.SurfaceCard label="Chờ bạn duyệt" tone="warning" isHighlight>
+          <G.Text>Báo giá 4.500.000 ₫ gửi khách Trần Thu Hà.</G.Text>
+        </G.SurfaceCard>
+      </G.Stack>
+    </div>
+  ),
+};
+
 export const HighlightedCardWarning: Story = {
   render: () => (
     <div style={{ maxInlineSize: 560 }}>
