@@ -42,7 +42,7 @@
      * Every bar is drawn on the family's outlined track, as the Meter is: Common's empty-track tint inside a ring of ink at the
      * outline width. The ring is a spread shadow, so the track keeps Common's height and the fill keeps its whole thickness.
      */
-    /* @grammar-owner: FunnelChart, Progress, ProportionBar, SegmentBar */
+    /* @grammar-owner: FunnelChart, ProportionBar, SegmentBar */
 
     /* ---------------------------------------------------------------- GradedChoice */
     /*
@@ -136,8 +136,6 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-board-refusal {
         border-radius: var(--offset-pop-control-radius) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress .progress-bar__track:not(.starci-core-progress-steps),
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress-step,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-proportion-track,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-segment-track,
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-funnel-track {
@@ -187,7 +185,6 @@
             border-color: Highlight !important;
             box-shadow: none !important;
         }
-        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-progress .progress-bar__track:not(.starci-core-progress-steps),
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-proportion-track,
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-segment-track,
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-funnel-track {

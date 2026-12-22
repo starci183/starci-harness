@@ -4,20 +4,68 @@ import { useId, useState, type ReactNode } from "react"
 import { fieldStateAttributes, FieldSkeletonScope, StaticFieldError, isFieldInvalid, type FieldControlProps } from "../../leaf/Field/index.js"
 import { useIsLoading } from "../../regionScope.js"
 import type { NoChildren } from "../../tier.js"
+import { Button } from "../../leaf/Button/index.js"
+import { Progress } from "../../leaf/Progress/index.js"
+import { TablerPhoto, TablerUpload } from "../../leaf/Icon/tabler.js"
 
-export type FileDropzoneProps = NoChildren & FieldControlProps & {
+/** The words of a one-image frame; English by default, the app passes its own (any subset). */
+export type FileDropzoneImageLabels = {
+    /** The only words on a touch phone, where nothing is dragged. */
+    readonly choose: string
+    /** Under the frame while a file is over it. */
+    readonly drop: string
+    /** The pill on a finished picture: pressing the frame picks another. */
+    readonly change: string
+    readonly uploading: (percent: number) => string
+    readonly retry: string
+}
+
+export const DEFAULT_FILE_DROPZONE_IMAGE_LABELS: FileDropzoneImageLabels = Object.freeze({
+    choose: "Choose an image",
+    drop: "Drop it here",
+    change: "Change",
+    uploading: (percent: number) => `Uploading ${percent}%`,
+    retry: "Try again",
+})
+
+/** The one picture a `FileDropzone` holds (a logo, an avatar, a cover): the frame itself is the drop target. */
+export type FileDropzoneImage = {
+    /** The picture now: the stored one, or an object URL the app made for the file it is uploading. */
+    readonly src?: string | null
+    /** Names the picture for assistive technology. */
+    readonly alt: string
+    /** 0 to 100 while the app uploads; picking is blocked meanwhile. Leave it out when nothing is uploading. */
+    readonly progress?: number
+    /** Sends the failed upload again; the button shows while the field is invalid (`errorMessage`). */
+    readonly onRetry?: () => void
+    readonly labels?: Partial<FileDropzoneImageLabels>
+}
+
+type FileDropzoneShape =
+    | {
+        /** One image: the frame is the drop target, the picture its content. `prompt` stands under it, `accept` defaults to `image/*`. */
+        readonly image: FileDropzoneImage
+        readonly multiple?: never
+        readonly hideFileList?: never
+        readonly icon?: never
+    }
+    | {
+        readonly image?: never
+        readonly multiple?: boolean
+        /** Decorative glyph above the prompt. */
+        readonly icon?: ReactNode
+        /** Hides the list of chosen file names under the target. */
+        readonly hideFileList?: boolean
+    }
+
+export type FileDropzoneProps = NoChildren & FieldControlProps & FileDropzoneShape & {
     readonly id?: string
     /** Native `accept` list, e.g. `image/*,.pdf`. A hint to the picker, not a security check. */
     readonly accept?: string
-    readonly multiple?: boolean
     /** The files now in the input. Upload, size checks and previews are the app's. */
     readonly onFilesChange?: (files: Array<File>) => void
     /** Copy inside the drop target. The words are the app's. */
     readonly prompt: ReactNode
-    /** Decorative glyph above the prompt. */
-    readonly icon?: ReactNode
-    /** Hides the list of chosen file names under the target. */
-    readonly hideFileList?: boolean
     /**
      * Unresolved content (knowledge STATE-8): the ready anatomy at the same props inside an inert, `aria-busy` scope, the drop
      * target painted as a Skeleton, the label and description kept as real text. A region that is loading (`Section`,
@@ -31,19 +79,21 @@ export type FileDropzoneProps = NoChildren & FieldControlProps & {
  *
  * The browser owns picking, keyboard activation, the "choose file" announcement and dropping (a
  * file dropped on a file input is a native change), so the files land in the real input and submit
- * with the form. Grammar adds only the drag-over state, the field anatomy, and the chosen names.
+ * with the form. Grammar adds only the drag-over state, the field anatomy, and the chosen names; with `image`, the frame draws the
+ * picture and its states (idle, drag over, uploading, done, failed, disabled). The upload is the app's.
  */
 export const FileDropzone = ({ isLoading: own, ...props }: FileDropzoneProps) => {
     const isLoading = useIsLoading(own)
     return isLoading
-        ? <FieldSkeletonScope component="FileDropzone" field={props} control={{ kind: "zone" }} />
+        ? <FieldSkeletonScope component="FileDropzone" field={props} control={{ kind: "zone", frame: props.image !== undefined }} />
         : <FileDropzoneControl {...props} />
 }
 
 const FileDropzoneControl = ({
     id: idProp,
-    accept,
+    accept: acceptProp,
     multiple = false,
+    image,
     onFilesChange,
     prompt,
     icon,
@@ -63,10 +113,17 @@ const FileDropzoneControl = ({
     const [isDragging, setIsDragging] = useState(false)
     const [files, setFiles] = useState<Array<File>>([])
     const invalid = isFieldInvalid({ isInvalid, errorMessage })
-    const blocked = isDisabled === true || isReadOnly === true
+    const isUploading = image?.progress !== undefined && !invalid
+    const blocked = isDisabled === true || isReadOnly === true || isUploading
+    const accept = acceptProp ?? (image === undefined ? undefined : "image/*")
+    const words = { ...DEFAULT_FILE_DROPZONE_IMAGE_LABELS, ...image?.labels }
+    const percent = Math.round(Math.min(100, Math.max(0, image?.progress ?? 0)))
+    const hasPicture = typeof image?.src === "string" && image.src !== ""
+    const imageState = invalid ? "failed" : isUploading ? "uploading" : isDragging ? "over" : hasPicture ? "done" : "idle"
+    const captionId = image === undefined ? undefined : `${id}-state`
     const descriptionId = description == null ? undefined : `${id}-description`
     const errorId = invalid && errorMessage != null ? `${id}-error` : undefined
-    const describedBy = [descriptionId, errorId].filter((part) => part !== undefined).join(" ")
+    const describedBy = [captionId, descriptionId, errorId].filter((part) => part !== undefined).join(" ")
 
     return (
         <div
@@ -75,6 +132,7 @@ const FileDropzoneControl = ({
             data-contract="A11Y-1 FEEDBACK-1 STATE-1"
             className="starci-core-field starci-core-file-dropzone"
             {...fieldStateAttributes({ isInvalid: invalid, isDisabled, isReadOnly, isRequired })}
+            {...(image === undefined ? {} : { "data-grammar-dropzone-image": imageState })}
         >
             <label
                 htmlFor={id}
@@ -108,30 +166,61 @@ const FileDropzoneControl = ({
                     disabled={isDisabled === true}
                     required={isRequired === true}
                     aria-readonly={isReadOnly === true ? true : undefined}
+                    {...(isUploading ? { "aria-busy": true } : {})}
                     {...(invalid ? { "aria-invalid": true } : {})}
                     {...(describedBy === "" ? {} : { "aria-describedby": describedBy })}
-                    onClick={(event) => { if (isReadOnly === true) event.preventDefault() }}
+                    onClick={(event) => { if (isReadOnly === true || isUploading) event.preventDefault() }}
                     onChange={(event) => {
                         const next = Array.from(event.currentTarget.files ?? [])
                         setFiles(next)
                         onFilesChange?.(next)
                     }}
                 />
-                <span className="starci-core-file-dropzone-prompt">
-                    {icon == null ? null : <span aria-hidden="true" className="starci-core-file-dropzone-icon" data-contract="A11Y-2">{icon}</span>}
-                    <span>{prompt}</span>
-                </span>
+                {image === undefined ? (
+                    <span className="starci-core-file-dropzone-prompt">
+                        {icon == null ? null : <span aria-hidden="true" className="starci-core-file-dropzone-icon" data-contract="A11Y-2">{icon}</span>}
+                        <span>{prompt}</span>
+                    </span>
+                ) : (
+                    <>
+                        {hasPicture ? <img className="starci-core-file-dropzone-preview" src={image.src ?? ""} alt={image.alt} /> : null}
+                        {hasPicture && imageState !== "over" ? null : (
+                            <span aria-hidden="true" className="starci-core-file-dropzone-icon" data-contract="A11Y-2">
+                                {imageState === "over" || imageState === "uploading" ? <TablerUpload /> : <TablerPhoto />}
+                            </span>
+                        )}
+                        {isUploading ? (
+                            <span className="starci-core-file-dropzone-progress">
+                                <Progress label={words.uploading(percent)} value={percent} tone="foreground" />
+                            </span>
+                        ) : null}
+                        {imageState === "done" && !blocked ? <span aria-hidden="true" className="starci-core-file-dropzone-change">{words.change}</span> : null}
+                    </>
+                )}
             </div>
+            {captionId === undefined ? null : (
+                <span id={captionId} className="starci-core-file-dropzone-caption">
+                    {imageState === "over" ? words.drop : imageState === "uploading" ? words.uploading(percent) : isDisabled === true || isReadOnly === true ? prompt : (
+                        <>
+                            <span data-grammar-pointer="fine">{prompt}</span>
+                            <span data-grammar-pointer="coarse">{words.choose}</span>
+                        </>
+                    )}
+                </span>
+            )}
             {descriptionId === undefined ? null : (
                 <span id={descriptionId} className="starci-core-field-description" data-grammar-field-description="true">{description}</span>
             )}
-            {hideFileList || files.length === 0 ? null : (
+            {hideFileList || image !== undefined || files.length === 0 ? null : (
                 <ul className="starci-core-file-dropzone-files" data-grammar-file-list="true" aria-live="polite">
                     {files.map((file, index) => <li key={`${file.name}-${index}`}>{file.name}</li>)}
                 </ul>
             )}
             {errorId === undefined ? null : (
                 <StaticFieldError id={errorId}>{errorMessage}</StaticFieldError>
+            )}
+            {image?.onRetry === undefined || !invalid || isDisabled === true ? null : (
+                <span className="starci-core-file-dropzone-retry"><Button variant="border" onPress={image.onRetry}>{words.retry}</Button></span>
             )}
         </div>
     )

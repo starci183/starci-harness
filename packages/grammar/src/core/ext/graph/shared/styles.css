@@ -43,6 +43,17 @@
         block-size: clamp(20rem, var(--starci-graph-drawn-block-size), var(--_graph-max-block-size));
     }
 
+    /* A phone: the zoom buttons are a row along the top of the frame, where no sticky bottom bar of an app covers them (canvas.ts keeps the room). */
+    @media (width < 30rem) {
+        .starci-graph:not(.starci-knowledge-graph) .react-flow__panel.starci-graph-zoom-panel {
+            inset-block: 0 auto;
+        }
+
+        .starci-graph:not(.starci-knowledge-graph) .starci-graph-zoom-panel > .starci-graph-zoom {
+            flex-direction: row;
+        }
+    }
+
     .starci-graph .react-flow {
         --xy-background-color-default: transparent;
     }

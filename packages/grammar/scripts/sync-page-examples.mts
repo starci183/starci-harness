@@ -11,7 +11,7 @@ const read = (path: string): string => readFileSync(path, "utf8").replaceAll("\r
 
 for (const family of readdirSync(EXAMPLES)) {
     const doc = join(DOCS, `${family}.md`)
-    const pages = new Map(readdirSync(join(EXAMPLES, family)).filter((file) => file.endsWith(".tsx")).map((file) => [file.slice(0, -4), read(join(EXAMPLES, family, file)).replaceAll("'../../../common/index.js'", `'@starci/grammar/${family}'`).trimEnd()]))
+    const pages = new Map(readdirSync(join(EXAMPLES, family)).filter((file) => file.endsWith(".tsx")).map((file) => [file.slice(0, -4), read(join(EXAMPLES, family, file)).replaceAll("'../../../common/index.js'", `'@starci/grammar/${family}'`).replaceAll(`'../../../${family}/index.js'`, `'@starci/grammar/${family}'`).trimEnd()]))
     const before = read(doc)
     const used = new Set<string>()
     // an example takes its icon from the Grammar's own copy of the set; an app takes it from the icon package

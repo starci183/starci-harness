@@ -142,9 +142,48 @@
     .starci-core-breadcrumb-skeleton > .starci-core-skeleton-group { gap: 0; }
     .starci-core-breadcrumb-skeleton .starci-core-skeleton { --starci-core-skeleton-line: 0.875rem; }
 
+    /*
+     * A phone: the trail shortens from its middle and stays inside its line. It keeps the first crumb, the parent and the current page; the first crumb of the
+     * run between them is drawn as an ellipsis (still a link, still named) and the rest of the run is not drawn. A label that is still too long ends in an ellipsis.
+     */
     @media (max-width: 30rem) {
+        .starci-core-breadcrumbs-list {
+            min-inline-size: 0;
+        }
+
+        .starci-core-breadcrumb {
+            flex: 0 1 auto;
+        }
+
         .starci-core-breadcrumb-label {
-            max-width: 8rem;
+            display: inline-block;
+            max-width: 100%;
+            white-space: nowrap;
+        }
+
+        .starci-core-breadcrumb > [data-slot="link"] {
+            flex: 0 1 auto;
+            min-inline-size: 0;
+        }
+
+        .starci-core-breadcrumb:has([data-grammar-crumb="skipped"]) {
+            display: none;
+        }
+
+        .starci-core-breadcrumb:has([data-grammar-crumb="folded"]) {
+            flex: none;
+        }
+
+        .starci-core-breadcrumb-label[data-grammar-crumb="folded"] > .starci-core-breadcrumb-text {
+            position: absolute;
+            inline-size: 1px;
+            block-size: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        .starci-core-breadcrumb-label[data-grammar-crumb="folded"]::after {
+            content: "\2026";
         }
     }
 
@@ -1498,6 +1537,26 @@
 
     .starci-core-data-table-list-meta:empty { display: none; }
 
+    /* A value of the phone list and the column name before it: muted name, the value in the ink of the row. */
+    .starci-core-data-table-list-value {
+        display: inline-flex;
+        min-inline-size: 0;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    /* A status says itself: its column name stays for a screen reader and is not drawn. */
+    .starci-core-data-table-list-value:has(> :is([data-component="Badge"], [data-component="Chip"], [data-component="InlineStatus"], [data-component="StatusDot"], .starci-core-chip)) > .starci-core-data-table-list-label,
+    .starci-core-data-table-list-row[data-grammar-skeleton="true"] .starci-core-data-table-list-value:has(:is([data-component="Badge"], [data-component="Chip"], [data-component="InlineStatus"], [data-component="StatusDot"], .starci-core-chip)) > .starci-core-data-table-list-label {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
     /* The totals item of the phone list: the last row, on the secondary surface, its figures labelled by their column. */
 
     /*
@@ -2578,8 +2637,6 @@
     .starci-core-link[data-grammar-link-host="row"][data-grammar-link-stretch="true"]::after {
         border-radius: inherit !important;
     }
-    .starci-core-notice-link { font-size: var(--grammar-text-md) !important; line-height: var(--grammar-leading-md) !important;
-    }
     .starci-core-link[data-grammar-link-variant="head"] { white-space: nowrap !important;
     }
     .starci-core-link-arrow { text-decoration: none !important;
@@ -3083,6 +3140,10 @@
     .starci-core-data-table-list-totals .starci-core-data-table-list-title { font-weight: var(--grammar-weight-semibold) !important;
     }
     .starci-core-data-table-list-totals .starci-core-data-table-list-value { color: var(--default-foreground) !important; font-variant-numeric: tabular-nums !important;
+    }
+    .starci-core-data-table-list-value { color: var(--foreground) !important;
+    }
+    .starci-core-data-table-list-label { color: var(--muted) !important;
     }
     .starci-core-data-table-list-select {
         white-space: nowrap !important;

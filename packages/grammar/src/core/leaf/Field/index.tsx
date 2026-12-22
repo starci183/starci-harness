@@ -276,21 +276,21 @@ const FieldControl = ({
 /** The control part of a loading field: the box it stands for, as HeroUI Skeleton shapes. */
 export type FieldSkeletonControl =
     /** A 40px field box: an input, a select, a date, a number, a search, a combo box, a copy field, a pressable field. `rows` > 1: a text area of that many lines. */
-    | { readonly kind: "field"; readonly rows?: number }
+    | { readonly kind: "field"; readonly rows?: number; /** The words the ready box holds, laid out unseen: a box sized by its words (a picker in a toolbar) keeps its width. */ readonly words?: string }
     /** A Switch track at the end of its row: `compact` 32x18 or `toggle` 72x40. */
     | { readonly kind: "switch"; readonly size: "compact" | "toggle" }
     /** A Checkbox: its box beside its label line. */
     | { readonly kind: "check" }
     /** A list of choices (radio, checkbox group): `count` rows of a mark and a line. */
-    | { readonly kind: "choices"; readonly count: number }
+    | { readonly kind: "choices"; readonly count: number; /** How a `RadioGroup` draws them, for a family that draws the loading box to match. */ readonly shape?: string }
     /** A row of chips or buttons (TagGroup): `count` pills. */
     | { readonly kind: "pills"; readonly count: number }
     /** A row of small boxes (Rating stars, OTP cells): `count` of them. */
     | { readonly kind: "marks"; readonly count: number }
     /** A Slider track. */
     | { readonly kind: "slider" }
-    /** A drop zone's box. */
-    | { readonly kind: "zone" }
+    /** A drop zone's box; `frame`: the square of a one-image zone. */
+    | { readonly kind: "zone"; readonly frame?: boolean }
 
 /** The width bucket of a text line skeleton: about the length of the words it stands for. */
 const lengthOf = (text: unknown): "s" | "m" | "l" => {
@@ -305,7 +305,9 @@ const Bone = ({ part, length }: { readonly part: string; readonly length?: "s" |
 const controlBones = (control: FieldSkeletonControl): ReactNode => {
     switch (control.kind) {
     case "field":
-        return <Bone part={control.rows !== undefined && control.rows > 1 ? "area" : "field"} />
+        return control.words === undefined
+            ? <Bone part={control.rows !== undefined && control.rows > 1 ? "area" : "field"} />
+            : <><Bone part="field" /><span className="starci-core-field-skeleton-words">{control.words}</span></>
     case "switch":
         return <Bone part={control.size === "compact" ? "switch-compact" : "switch-toggle"} />
     case "check":
@@ -321,7 +323,7 @@ const controlBones = (control: FieldSkeletonControl): ReactNode => {
     case "slider":
         return <Bone part="slider" />
     case "zone":
-        return <Bone part="zone" />
+        return <Bone part={control.frame === true ? "image" : "zone"} />
     }
 }
 
@@ -340,7 +342,7 @@ export const FieldSkeletonScope = ({ component, field, control }: { readonly com
     const isRow = control.kind === "switch" || control.kind === "check"
     const label = hasLabel ? <span className="starci-core-field-skeleton-label" data-slot="label"><Bone part="line" length={lengthOf(field.label)} /></span> : null
     const description = hasDescription ? <span className="starci-core-field-skeleton-description" data-grammar-field-description="true"><Bone part="line" length={lengthOf(field.description)} /></span> : null
-    const box = <div className="starci-core-field-skeleton-control" data-grammar-field-control="true" data-kind={control.kind}>{controlBones(control)}</div>
+    const box = <div className="starci-core-field-skeleton-control" data-grammar-field-control="true" data-kind={control.kind} {...(control.kind === "choices" && control.shape !== undefined ? { "data-shape": control.shape } : {})}>{controlBones(control)}</div>
     return (
         <div
             className="starci-core-field starci-core-field-skeleton"

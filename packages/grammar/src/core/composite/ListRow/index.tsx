@@ -142,6 +142,9 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
     const hintId = useId()
     const inSidePanel = useInSidePanel()
     const isFoot = row.actionPlacement === "foot"
+    // A narrow row never puts its "..." on a line of its own: it stays at the end of the first line (not for a foot row, nor for commands hidden at rest).
+    const isRowMenu = row.menu !== undefined && row.actionPlacement !== "foot" && row.actionsAtRest !== "hidden"
+    const isMenuOnly = isRowMenu && row.action === undefined && row.control == null
     const skeletonActions = <span className="starci-core-list-row-actions"><span className="starci-core-list-row-skeleton-action"><Skeleton shape="rect" /></span></span>
     const actions = (
         <span className="starci-core-list-row-actions" data-contract="GAP-2" {...(row.actionsInert === true ? { "data-grammar-actions-inert": "true", inert: true } : {})}>
@@ -184,6 +187,8 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 data-grammar-actions={hasActions || chevronOnly ? "true" : "false"}
                 {...(row.actionPlacement === "end" || row.actionPlacement === "foot" ? { "data-grammar-action-placement": row.actionPlacement } : {})}
                 {...(actionCount > 1 ? { "data-grammar-actions-multi": "true" } : {})}
+                {...(isRowMenu ? { "data-grammar-row-menu": "true" } : {})}
+                {...(isMenuOnly ? { "data-grammar-menu-only": "true" } : {})}
                 {...(hasTrail ? { "data-grammar-trail": "true" } : {})}
                 {...(row.diff === undefined ? {} : { "data-grammar-diff-skeleton": row.diff })}
                 {...(row.value == null ? {} : { "data-grammar-value": "true" })}
@@ -239,6 +244,8 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 data-grammar-actions={hasActions || chevronOnly ? "true" : "false"}
                 {...(row.actionPlacement === "end" || row.actionPlacement === "foot" ? { "data-grammar-action-placement": row.actionPlacement } : {})}
                 {...(actionCount > 1 ? { "data-grammar-actions-multi": "true" } : {})}
+                {...(isRowMenu ? { "data-grammar-row-menu": "true" } : {})}
+                {...(isMenuOnly ? { "data-grammar-menu-only": "true" } : {})}
                 {...(hasActions && row.actionsAtRest === "hidden" ? { "data-grammar-actions-at-rest": "hidden" } : {})}
                 {...(hasTrail ? { "data-grammar-trail": "true" } : {})}
                 {...(row.value == null ? {} : { "data-grammar-value": "true" })}

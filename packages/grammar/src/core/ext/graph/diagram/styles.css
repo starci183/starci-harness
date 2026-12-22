@@ -323,6 +323,11 @@
     }
 
     @container starci-graph-diagram-canvas (width < 30rem) {
+        /* A phone: the controls stand along the top, where no sticky bottom bar of an app covers them (open.ts `insetsFor`). */
+        .starci-graph-diagram-controls {
+            inset-block: var(--grammar-inline-gap) auto;
+        }
+
         .starci-graph-diagram-kinds {
             flex-direction: column;
             align-items: flex-start;

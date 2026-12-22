@@ -15,7 +15,7 @@ import { STYLE_RANK, dedupeRuns } from "../shared/overlap.js"
 import { PHONE_LAYOUT_WIDTH } from "../shared/phone.js"
 import type { StepEdgeData } from "../build.js"
 import { branchesWithoutDecision, describeDiagram, edgeKind, kindsDrawn, needsKindLegend, neighbourhood, type DiagramEdge, type DiagramGraph, type DiagramNode, type EdgeKind, type MermaidTone, type ParsedDiagram, type SequenceModel, type SequenceRow } from "./model.js"
-import { INSETS, LEAST_OPEN_ZOOM, betterTopDown, canvasHeight, needsTopDown, openView, openZoom, type Box } from "./open.js"
+import { INSETS, LEAST_OPEN_ZOOM, betterTopDown, canvasHeight, insetsFor, needsTopDown, openView, openZoom, type Box, type Insets } from "./open.js"
 import { parseDiagram, renderSvg, svgNode } from "./mermaid.js"
 import { layoutDiagram, metaLines } from "./graph.js"
 import { layoutArchitecture } from "./architecture.js"
@@ -148,7 +148,7 @@ const PAN_STEP = 48
 const ROWS_LEAST_ZOOM = 0.8
 const px = (n: number): `${number}px` => `${String(n)}px` as `${number}px`
 /** The fit button: the whole drawing, clear of the controls row, down to `least` (the first view's own zoom when a very large drawing needs under 0.2). */
-const fitOptions = (least: number) => ({ padding: { top: px(INSETS.top), right: px(INSETS.right), bottom: px(INSETS.bottom), left: px(INSETS.left) }, minZoom: least, maxZoom: 1.5 }) as const
+const fitOptions = (least: number, insets: Insets) => ({ padding: { top: px(insets.top), right: px(insets.right), bottom: px(insets.bottom), left: px(insets.left) }, minZoom: least, maxZoom: 1.5 }) as const
 
 /* ---------------------------------------------------------------- sizes */
 
@@ -635,13 +635,15 @@ const useWidth = (target: RefObject<HTMLElement | null>): number | null => {
 }
 
 /** The first view: the whole drawing, contain-fitted at 100% or less and centred, clear of the controls row (open.ts, the fit rule). */
+const hasKindLegend = (drawn: Drawn): boolean => drawn.kind === "graph" && needsKindLegend(drawn.graph)
+
 const useOpenView = (drawing: Drawn) => {
     const flow = useReactFlow()
     const width = useStore((state) => state.width)
     const height = useStore((state) => state.height)
     return useCallback(() => {
         if (width === 0 || height === 0) return undefined
-        const { x, y, zoom } = openView({ width, height }, drawing)
+        const { x, y, zoom } = openView({ width, height }, drawing, hasKindLegend(drawing))
         return { x, y, zoom, set: () => void flow.setViewport({ x, y, zoom }) }
     }, [drawing, flow, height, width])
 }
@@ -770,7 +772,8 @@ const Canvas = ({ drawn, icons, own, label, words, height, scheme, themeRevision
     const flowWidth = useStore((state) => state.width)
     const flowHeight = useStore((state) => state.height)
     // The reader may zoom out as far as the first view went, so a very large drawing still opens whole.
-    const least = flowWidth === 0 ? LEAST_OPEN_ZOOM : Math.min(LEAST_OPEN_ZOOM, openZoom({ width: flowWidth, height }, drawn))
+    const insets = insetsFor(flowWidth === 0 ? Number.POSITIVE_INFINITY : flowWidth, hasKindLegend(drawn))
+    const least = flowWidth === 0 ? LEAST_OPEN_ZOOM : Math.min(LEAST_OPEN_ZOOM, openZoom({ width: flowWidth, height }, drawn, insets))
     // The colours of a logo chip and of the inverse plate in the theme in force, read from two probes: the surfaces every brand colour is judged
     // against (`logoPaint`).
     const probe = useRef<HTMLSpanElement | null>(null)
@@ -802,10 +805,12 @@ const Canvas = ({ drawn, icons, own, label, words, height, scheme, themeRevision
             const tall = node.measured.height ?? 0
             const left = x * view.zoom + view.x
             const top = y * view.zoom + view.y
-            const inside = left >= 0 && top >= 0 && left + width * view.zoom <= flowWidth && top + tall * view.zoom <= flowHeight - INSETS.bottom
+            const room = insetsFor(flowWidth, hasKindLegend(drawn))
+            // A row along the top or the bottom holds the controls or the legend: a node under either is not in view.
+            const inside = left >= 0 && top >= room.top - INSETS.top && left + width * view.zoom <= flowWidth && top + tall * view.zoom <= flowHeight - room.bottom
             if (!inside) void flow.setCenter(x + width / 2, y + tall / 2, { zoom: view.zoom })
         },
-        [flow, flowHeight, flowWidth],
+        [drawn, flow, flowHeight, flowWidth],
     )
     const focusApi = useMemo(
         (): FocusApi => ({
@@ -919,7 +924,7 @@ const Canvas = ({ drawn, icons, own, label, words, height, scheme, themeRevision
                     words={{ zoomIn: words.zoomIn, zoomOut: words.zoomOut, fit: words.fit }}
                     onZoomIn={() => void flow.zoomIn()}
                     onZoomOut={() => void flow.zoomOut()}
-                    onFit={() => void flow.fitView(fitOptions(least))}
+                    onFit={() => void flow.fitView(fitOptions(least, insets))}
                     reset={{ label: words.reset, onPress: reset }}
                 />
             </div>
@@ -1100,7 +1105,7 @@ export const MermaidDiagram = ({ source, label, height = "sm", errorTitle = "Thi
     const state = isLoading ? "loading" : drawing.status
     const reserved = RESERVED[height]
     const ready = state === "ready" && drawing.status === "ready" ? drawing.drawn : undefined
-    const canvas = ready === undefined || width === null ? reserved : canvasHeight(width, ready, reserved)
+    const canvas = ready === undefined || width === null ? reserved : canvasHeight(width, ready, reserved, hasKindLegend(ready))
     return (
         <figure
             ref={frame}

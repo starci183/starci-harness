@@ -33,7 +33,7 @@ export type BreadcrumbsProps = NoChildren & {
  * The hierarchical trail to the current page.
  *
  * The last item is the current page (`aria-current="page"`, not a link). At narrow widths the trail
- * keeps one line and scrolls instead of wrapping, and long ancestor labels truncate.
+ * keeps one line, and long labels truncate (on a phone the middle ancestors fold into "…").
  * Contract: nav LAYOUT-3 OVERFLOW-3 (owns its inline scroll), item ACTION-3 (link vs current), leading A11Y-2.
  */
 const BreadcrumbsInner = ({ label, items, separator, onAction }: BreadcrumbsProps) => (
@@ -51,6 +51,8 @@ const BreadcrumbsInner = ({ label, items, separator, onAction }: BreadcrumbsProp
         >
             {items.map((item, index) => {
                 const isCurrent = index === items.length - 1
+                // The run between the first crumb and the parent: a phone draws its first crumb as an ellipsis and leaves the others out.
+                const crumb = index === 0 || index >= items.length - 2 ? undefined : index === 1 ? "folded" : "skipped"
                 return (
                     <HeroBreadcrumbs.Item
                         key={item.id}
@@ -71,9 +73,10 @@ const BreadcrumbsInner = ({ label, items, separator, onAction }: BreadcrumbsProp
                                 className="starci-core-breadcrumb-label"
                                 data-grammar-breadcrumb="true"
                                 data-grammar-current={isCurrent ? "true" : "false"}
+                                data-grammar-crumb={crumb}
                             >
                                 {item.leading === undefined ? null : <span aria-hidden="true" className="starci-core-breadcrumb-leading" data-contract="A11Y-2">{item.leading}</span>}
-                                {item.label}
+                                {crumb === "folded" ? <span className="starci-core-breadcrumb-text">{item.label}</span> : item.label}
                             </span>
                         )}
                     </HeroBreadcrumbs.Item>
@@ -87,7 +90,7 @@ const BreadcrumbsInner = ({ label, items, separator, onAction }: BreadcrumbsProp
  * The hierarchical trail to the current page.
  *
  * The last item is the current page (`aria-current="page"`, not a link). At narrow widths the trail
- * keeps one line and scrolls instead of wrapping, and long ancestor labels truncate.
+ * keeps one line, and long labels truncate (on a phone the middle ancestors fold into "…").
  * Contract: nav LAYOUT-3 OVERFLOW-3 (owns its inline scroll), item ACTION-3 (link vs current), leading A11Y-2.
  */
 export const Breadcrumbs = withRegionInert(BreadcrumbsInner)

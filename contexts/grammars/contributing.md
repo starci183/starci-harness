@@ -21,6 +21,36 @@ Eight laws decide every addition; each names what holds it.
 | 7 One component owns its look | a component's paint, edge, corner, type and shadow are set only in its own section; a parent varies a child by context the child reads or by a fact prop, never by a rule that reaches into the child | `component-owns-look` (stylelint-canon), the lock layer |
 | 8 No interim (owner 2026-12-18: "k tạm kỉ luật để hoàn thiện cả harness lẫn 3 repo") | a gap is filled in Grammar first and the app follows; no app fills it on its own, not even "for now" | `fragment-reason-form`: a Fragment reason reads `external: <product>` only |
 
+## Something looks wrong: fix it at its root
+
+The owner, 2026-12-22, settled what an agent does when a picture is ugly, crowded or off: it does not patch the page it is on. It asks where the
+fault lives and mends it there, by itself when the fault is plain and after the owner's word when it is taste.
+
+Choice `finding.choose.root`: where a finding is fixed. The first row that applies wins.
+
+| Row | When | Fix | Written as |
+| --- | --- | --- | --- |
+| page | the Grammar draws it right elsewhere; this page took the wrong component, too many, or a wrong order | that page | `root: page` |
+| grammar | the component is used as its page says and every page that uses it looks wrong the same way | the Grammar, once; every page follows | `root: grammar` |
+| law | the rules were kept and it is still wrong, or no rule speaks of it | the rule in the harness, with the picture as its reason | `root: law` |
+
+Choice `finding.choose.authority`: who may decide the fix.
+
+| Row | When | Who |
+| --- | --- | --- |
+| plain | it breaks a written rule; it can be measured (contrast, overflow, a target too small); two or more strong colours compete in one part; a colour carries no meaning | the agent fixes it and says so |
+| taste | it changes a base colour, the typeface or the corners; it adds or removes a component; it changes what the owner settled; two agents disagree | the agent draws before and after and the owner decides |
+
+**One hand on the Grammar.** An agent on a page never opens the Grammar in the middle of its work. It writes the finding (the picture, the rule, `root`); one
+agent holds the Grammar, gathers the findings that say the same thing, and fixes the cause once. Then every shape that draws with the part is shot again; one
+that got worse stops the change. The rule goes into the harness in the same change, or the next agent repeats the fault.
+
+Five that happened: a page of raised boxes became lines on the ground (`page`); the orange notice in a dialog lost its ground (`grammar`); the red and green
+step bar was drawn in four ways and the owner took the grey one (`grammar`, taste); a failed read shown as a red alert got its own rule (`law`); Offset Pop
+looked like Core with outlines because its law forbade any other arrangement (`law`, taste).
+
+**Known gap**: nothing measures that a finding was put at the right root; the reviewer names it and the holder of the Grammar may move it.
+
 ## The question to ask first
 
 Before writing anything, answer these in order. Stop at the first that settles it.

@@ -130,6 +130,24 @@
         align-items: flex-start;
     }
 
+    /* A shape's name wraps to two lines inside the outline. */
+    .starci-step-shape-name {
+        display: flex;
+        max-inline-size: 100%;
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .starci-step-shape:not([data-shape="wait"]) .starci-step-shape-name {
+        justify-content: center;
+        text-align: center;
+    }
+
+    /* A pill's ends are round: its words keep a step further in. */
+    .starci-step-shape[data-shape="wait"] .starci-step-shape-body {
+        padding-inline: var(--grammar-inset-card);
+    }
+
     /* A shape's description: secondary text, 12/17, muted, wrapping to two lines then an ellipsis; the shape grows to hold it (`stepShapeSize`). */
     .starci-step-shape-description {
         display: flex;

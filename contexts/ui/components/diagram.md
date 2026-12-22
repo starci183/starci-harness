@@ -21,7 +21,7 @@ Choice `diagram.choose.renderer`: which component draws the structure. The first
 ## The canvas
 Authors keep writing Mermaid; Mermaid is the parser and the graph ext is the renderer. Every diagram stands in the graph's frame: its dot
 grid, pan by drag, touch or the arrow keys, zoom by pinch, the + and - keys or the zoom buttons, fit and reset (0) beside them in a row along
-the bottom, the Grammar's nodes, edges, arrowheads and fonts (`label.field`, 13 / 18).
+the bottom (under 480px along the top, where an app's sticky bottom bar cannot cover them), the Grammar's nodes, edges, arrowheads and fonts (`label.field`, 13 / 18).
 
 - **Flowchart and state diagram**: Mermaid's own database (vertices, links and subgraphs; states and transitions) becomes a graph laid out by
   ELK, layered, with as few crossings as the layout finds, routed by the routing law. A node is a rounded box in the shape its source
@@ -70,7 +70,9 @@ bottom, so no node is cut on any side and the zoom buttons never stand over the 
 width by the layout (a flowchart or state diagram is top-down under 480px, and elsewhere when across would open under the readable zoom and top-down
 opens it larger). A drawing that still opens under the **readable zoom**, `READABLE_ZOOM` 0.85 (caption-role words of 13px at 11px or more), opens whole
 and small: the reader zooms in by pinch, double tap, the buttons or + and -, pans by touch, drag or the arrow keys; fit (the button) and reset (0)
-return to the whole drawing. A first view that hides a part the reader cannot know is there is the worse failure; a small one only asks for a zoom. The
+return to the whole drawing. A first view that hides a part the reader cannot know is there is the worse failure; a small one only asks for a zoom. **A phone
+(under 480px) is the exception**: words nobody can read say nothing, so it opens at 0.85 or more, on its first node, and the reader pans;
+fit still shows the whole drawing. The
 canvas's least zoom is 0.2, or the first view's own zoom when a very large drawing needs less. There is no list fallback on a phone: the same canvas,
 the controls row kept, the text version visually hidden for assistive
 technology. The drawing follows the graph ext's routing law ([graph](graph.md) "The routing law": no handle dots, straight or one bend, a decision's main branch straight on with every branch

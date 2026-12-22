@@ -19,8 +19,25 @@ so a page without an upload never fetches it.
 | Row | When | Choose |
 | --- | --- | --- |
 | upload | the reader hands the product files or folders to keep (an attachment set, a document, a batch of photos) | `Dropzone` with `onFiles` and the app's `items` |
-| one file | a single file (an avatar, one contract) | `Dropzone multiple={false}`: one file, no folder picker |
+| one image | one picture that is shown once chosen (a logo, an avatar, a cover) | `FileDropzone` with `image` (core, no extension): the frame is the drop zone |
+| one file | a single file that is not a picture (one contract) | `Dropzone multiple={false}`: one file, no folder picker |
 | a file as one action among others | a paperclip in a composer, an upload command in a toolbar | `FileButton` (`button.choose.role:file`); the files it gives go to the same upload |
+
+## One image
+`<FileDropzone label prompt image={{ src, alt, progress, onRetry, labels }} onFilesChange />` (`@starci/grammar/common`). The square frame is a
+native file input, so pressing and dropping both work with no library; `accept` defaults to `image/*`. The app uploads: it gives `src` (its own
+object URL while the upload runs), `progress` (0..100), and on failure `errorMessage` with `image.onRetry`.
+
+| State | Drawn |
+| --- | --- |
+| idle | dashed frame, a photo glyph, `prompt` under it, `description` under that |
+| drag over | solid ink edge, grey ground, an upload glyph, `labels.drop` |
+| uploading | the picture faded under a bar, `labels.uploading(percent)`; picking is blocked |
+| done | the picture and a "change" pill (`labels.change`); pressing the frame picks again |
+| failed | danger edge, `errorMessage` and the retry button |
+| disabled | faded, not pressable; `isLoading` draws the frame's skeleton |
+
+On a touch phone (no hover, coarse pointer) the caption says only `labels.choose`. Words are English by default; the app passes its language.
 
 ## API
 - `onFiles(files)`: the accepted files of one drop or pick, each `{ file, path }` with its path relative to what was dropped
@@ -34,7 +51,7 @@ so a page without an upload never fetches it.
 - `isLoading` (or a loading region) draws the zone and its rows as Skeletons; `isDisabled` blocks drop and pick.
 
 ## States
-- **Idle**: a surface with a 1px dashed `--border` edge and no shadow; a 24px cloud-upload icon, the title, the accepted-types line
+- **Idle** (Core: a quiet field with a 2px dashed edge, the title and the pick button on one line, file rows bare under it with an extension badge, an ink bar and the percent or "done"; a title that ends in "or" reads into the button). Elsewhere: a surface with a 1px dashed `--border` edge and no shadow; a 24px cloud-upload icon, the title, the accepted-types line
   (the accepted extensions and the size limit, `caption`) and the border-look `Button` "choose files" (`intent="alternative"`), with
   "choose folder" beside it.
 - **Drag-over**: the info soft surface (`--info-soft`, `--info-border`), "drop to upload to <target>" and the dragged count.
