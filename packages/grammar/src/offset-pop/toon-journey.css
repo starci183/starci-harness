@@ -32,7 +32,9 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-pawn[data-grammar-pawn-pose="run"] .starci-op-art { transform-origin: 50% 92%; animation: offset-pop-hop var(--offset-pop-act) var(--grammar-loop-easing) infinite; }
 
     /* ---------------------------------------------------------------- Journey, the road */
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-road { --_stop-mid: 1.75rem; position: relative; margin: 0; padding: 0; padding-block-start: 2rem; list-style: none; --_marker-column: 5rem; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-road { --_stop-mid: 1.75rem; position: relative; margin: 0; padding: 0; list-style: none; --_marker-column: 5rem; }
+    /* The pawn stands taller than its stop: only a journey at its first stop needs the headroom. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-road:has(> .starci-op-journey-stop:first-child .starci-op-journey-pawn) { padding-block-start: 2rem; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-road[data-grammar-journey-long="true"] { max-block-size: min(34rem, 70vh); overflow-y: auto; overscroll-behavior: contain; padding-block-end: 0.5rem; padding-inline-end: 0.5rem; }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop { --_stop-x: 1.75rem; position: relative; min-inline-size: 0; min-block-size: 4.5rem; padding-block-end: 0.75rem; padding-inline-start: var(--_marker-column); }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-op-journey-stop[data-grammar-journey-side="far"] { --_stop-x: 3.25rem; }

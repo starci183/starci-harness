@@ -173,7 +173,6 @@
         box-shadow: none;
     }
 
-
     /* The sticker of reactions, slapped on the corner away from the tail. */
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-reactions {
@@ -207,7 +206,6 @@
         inset: -0.375rem;
     }
 
-
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-speech-bubble:has(+ .starci-core-message-status) {
         margin-block-end: var(--grammar-inset-card);
     }
@@ -224,7 +222,6 @@
         block-size: var(--grammar-row-gap);
         animation-name: offset-pop-hop;
     }
-
 
     /* SpeakerTag: the face stands under the tail; there is no avatar column. */
 
@@ -263,7 +260,6 @@
         inline-size: 8rem;
     }
 
-
     /* Narration: long words on the ground, the full column, no box (TOON-2, TOON-6). */
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-narration {
@@ -283,7 +279,6 @@
         border-radius: var(--offset-pop-control-radius);
         padding: var(--grammar-row-gap);
     }
-
 
     /* ReplyTray: the answers under the thumb. */
 
@@ -339,40 +334,12 @@
         border-radius: var(--offset-pop-control-radius);
     }
 
-    /* A question's answers: the radio group drawn as keys, its control the letter. */
-
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-group-options {
-        display: flex;
-        flex-direction: column;
-        gap: var(--grammar-row-gap);
-        counter-reset: offset-pop-choice;
-        padding-block-end: var(--grammar-identity-gap);
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row {
-        counter-increment: offset-pop-choice;
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-control {
-        position: relative;
-        display: grid;
-        flex: none;
-        place-items: center;
-        inline-size: 2rem;
-        block-size: 2rem;
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-control::before {
-        content: counter(offset-pop-choice, upper-alpha);
-        font-size: var(--grammar-text-md);
-        font-weight: var(--grammar-weight-black);
-    }
+    /* A question's answers are the family's latch keys (toon-keys.css); the tray only draws an answer already ruled out. */
 
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray-struck {
         text-decoration: line-through;
         overflow-wrap: anywhere;
     }
-
 
     /* The thread fades in under the head; the only line is the one the tray stands on. */
 
@@ -411,7 +378,7 @@
         border: var(--offset-pop-outline-width) dashed var(--foreground) !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row[data-disabled] :is(.starci-core-field-label, .starci-offset-pop-tray-struck) {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] .starci-core-choice-row[data-disabled] :is(.starci-core-field-label, .starci-offset-pop-tray-struck) {
         color: var(--foreground) !important;
         opacity: 1 !important;
     }
@@ -479,81 +446,28 @@
         border-end-end-radius: var(--offset-pop-radius-xs) !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row {
-        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
-        border-radius: var(--offset-pop-control-radius) !important;
-        background: var(--surface) !important;
-        box-shadow: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
-        color: var(--surface-foreground) !important;
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row:active:not([data-disabled]) {
-        translate: var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) !important;
-        box-shadow: none !important;
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row:has(:focus-visible) {
-        outline: var(--grammar-ring-width) solid var(--focus) !important;
-        outline-offset: 0.25rem !important;
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray :is(.starci-core-choice, .starci-core-choice-content) {
-        inline-size: 100% !important;
-        margin: 0 !important;
-        opacity: 1 !important;
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-content {
-        align-items: center !important;
-        min-block-size: var(--grammar-touch-size) !important;
-        padding: var(--grammar-inline-gap) !important;
-        gap: var(--grammar-row-gap) !important;
-        cursor: pointer !important;
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-control {
-        border: var(--offset-pop-outline-width) solid var(--foreground) !important;
-        border-radius: var(--grammar-radius-round) !important;
-        background: var(--warning) !important;
-        color: var(--warning-foreground) !important;
-        box-shadow: none !important;
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-control > * {
-        display: none !important;
-    }
-
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row[data-selected="true"] .starci-core-choice-control {
-        background: var(--accent) !important;
-        color: var(--accent-foreground) !important;
-    }
-
     /* A wrong answer is yellow, its edge torn into dashes and its words struck; red stays for destroying (TOON-2). */
 
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row[data-disabled] {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] .starci-core-choice-row[data-disabled] {
         border-style: dashed !important;
         background: color-mix(in oklab, var(--warning) 35%, var(--surface)) !important;
         box-shadow: none !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row[data-disabled] .starci-core-choice-content {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] .starci-core-choice-row[data-disabled] .starci-core-choice-content {
         cursor: not-allowed !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row[data-disabled] .starci-core-choice-control {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] .starci-core-choice-row[data-disabled] .starci-core-choice-control {
         background: linear-gradient(45deg, transparent 47%, currentcolor 47% 53%, transparent 53%), linear-gradient(-45deg, transparent 47%, currentcolor 47% 53%, transparent 53%), var(--surface) !important;
         color: var(--foreground) !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row[data-disabled] .starci-core-choice-control::before {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray [data-component="RadioGroup"] .starci-core-choice-row[data-disabled] .starci-core-choice-control::before {
         content: none !important;
     }
 
     @media (forced-colors: active) {
-        .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row {
-            border-color: CanvasText !important;
-            box-shadow: none !important;
-        }
 
         .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-tray .starci-core-choice-row[data-selected="true"] {
             border-color: Highlight !important;

@@ -299,7 +299,7 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert[data-grammar-tone="cautionary"]::before {
         height: 1rem;
         border-block: var(--offset-pop-outline-width) solid var(--border);
-        background: repeating-linear-gradient(-45deg, var(--foreground) 0 0.5rem, var(--warning) 0.5rem 1.25rem);
+        background: repeating-linear-gradient(-45deg, var(--warning-foreground) 0 0.5rem, var(--warning) 0.5rem 1.25rem);
         transform: rotate(-1deg);
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert[data-grammar-tone="negative"]::before {
