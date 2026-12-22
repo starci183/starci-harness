@@ -41,7 +41,7 @@
   "devDependencies": {
     "@starci/eslint-grammar-common": "file:../eslint-grammar-common",
     "@starci/tsconfig": "file:../tsconfig",
-    "@types/node": "24.19.2",
+    "@types/node": "26.6.12",
     "postcss": "8.5.28",
     "postcss-value-parser": "4.2.0",
     "stylelint": "17.15.0",
