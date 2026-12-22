@@ -1537,6 +1537,11 @@
 
     .starci-core-data-table-list-meta:empty { display: none; }
 
+    /* A row whose title starts with an avatar or a tile: its facts stand under the words, on their edge, not under the picture. */
+    .starci-core-data-table-list-title:has(.starci-core-cluster > :is([data-grammar-avatar-size="md"], .starci-core-icon-tile):first-child) ~ .starci-core-data-table-list-meta {
+        padding-inline-start: calc(var(--starci-core-control-min-size) + var(--grammar-row-gap));
+    }
+
     /* A value of the phone list and the column name before it: muted name, the value in the ink of the row. */
     .starci-core-data-table-list-value {
         display: inline-flex;
@@ -3134,6 +3139,8 @@
     .starci-core-data-table-list-row {
         border-block-end: var(--grammar-seam-width) solid var(--separator) !important;
     }
+    /* The last row ends at the frame of the list, which is the only line there. */
+    .starci-core-data-table-list > .starci-core-data-table-list-row:last-child:not(.starci-core-data-table-list-totals) { border-block-end: 0 !important; }
     .starci-core-data-table-list-link,
     .starci-core-data-table-list-link:is(:hover, [data-hovered="true"]) {
         color: inherit !important;

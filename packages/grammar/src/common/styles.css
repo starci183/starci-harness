@@ -421,24 +421,25 @@
     }
 
     /*
-     * A phone (390px) head: the row wraps instead of squeezing the title. The copy keeps the first line at the full width it needs, and the
-     * action slot (one command or several) drops to its own line below it, at the start, its own commands wrapping if they must.
+     * A phone (390px) head: the row wraps instead of squeezing the title. The copy keeps the width it needs; the action slot stays at the end of its line
+     * when both fit whole, and drops to its own line below it, at the start, its own commands wrapping if they must, when they do not.
      * Wider than 30rem the head stays the ONE nowrap row of a fixed height above.
      */
     @media (max-width: 29.999rem) {
         .starci-core-section-header {
             flex-wrap: wrap;
-            align-items: flex-start;
             block-size: auto;
-            min-block-size: var(--grammar-section-head-size);
         }
 
+        /* The heading alone is as tall as its words, so it stands nearer to what it names than to what is above it. */
+        .starci-core-section-header:not(:has(> .starci-core-section-action)) { min-block-size: 0; }
+
         .starci-core-section-header-copy {
-            flex: 1 1 100%;
+            flex: 1 1 auto;
         }
 
         .starci-core-section-header > .starci-core-section-action {
-            flex: 1 1 100%;
+            flex: 0 1 auto;
             flex-wrap: wrap;
             justify-content: flex-start;
             gap: var(--grammar-inline-gap);
@@ -625,7 +626,17 @@
     @media (max-width: 30rem) {
         .starci-core-page-header-lead {
             flex: 1 1 auto;
+            /* The copy often runs over several lines here: the mark stands beside the title, never halfway down the facts. */
+            align-items: flex-start;
         }
+
+        /* One icon command (the "..." menu) is no line of its own: it stays at the end of the title's line and the copy wraps beside it. */
+        .starci-core-page-header-row:has(> .starci-core-page-header-actions > .starci-core-icon-button:first-child):not(:has(> .starci-core-page-header-actions > .starci-core-icon-button ~ :is(button, a, .starci-core-cluster))) {
+            flex-wrap: nowrap;
+            align-items: flex-start;
+        }
+
+        .starci-core-page-header-actions:has(> .starci-core-icon-button:first-child) { flex: none; }
     }
 
     .starci-core-page-header-mark {
@@ -2158,6 +2169,19 @@
 
         :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"], [data-grammar-row-menu="true"])[data-grammar-leading="true"] > :is(.starci-core-list-row-trail, .starci-core-list-row-actions, .starci-core-list-row-detail) { grid-column: 2 / -1; }
         :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"], [data-grammar-row-menu="true"])[data-grammar-chevron-only="true"] > .starci-core-list-row-actions { grid-column: auto; }
+
+        /* The chevron of a row with facts under its copy stands at the row's own end, halfway down it: it belongs to the row, not to the last chip. */
+        .starci-core-list-row:not([data-grammar-list-layout="suggestions"]):has(> .starci-core-list-row-trail > .starci-core-list-row-chevron) {
+            position: relative;
+            padding-inline-end: calc(var(--grammar-nav-item-padding-inline) + var(--grammar-region-gap));
+        }
+
+        .starci-core-list-row:not([data-grammar-list-layout="suggestions"]) > .starci-core-list-row-trail > .starci-core-list-row-chevron {
+            position: absolute;
+            inset-block-start: 50%;
+            inset-inline-end: var(--grammar-nav-item-padding-inline);
+            translate: 0 -50%;
+        }
     }
 
     /* A settings list is flush with its title at the start, and its controls end at the same inset from the end as the commands and chevrons of a rows list (0.48.0). */
@@ -3204,11 +3228,8 @@
     }
 
     @container starci-core-primary-rail (max-width: 32rem) {
-        /* Collapsed to a column, the head keeps its inline gap and the command hugs its label at the start. */
-        .starci-core-section-header {
-            align-items: flex-start;
-            flex-direction: column;
-        }
+        /* Collapsed to a column, the command keeps the end of the head's line while both fit whole, and wraps under the title when they do not. */
+        .starci-core-section-header { flex-wrap: wrap; }
     }
 
     @media (max-width: 47.999rem) {

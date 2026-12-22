@@ -27,3 +27,6 @@ export const useLayoutDirection = <D extends string>(asked: D, down: D): D => {
     }, [])
     return isPhone ? down : asked
 }
+
+/** The least zoom the first view of a graph opens at on a phone: under it the words cannot be read, so the graph is panned from its focus instead. */
+export const PHONE_LEAST_OPEN = 0.85

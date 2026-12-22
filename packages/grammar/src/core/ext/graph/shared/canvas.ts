@@ -6,7 +6,7 @@ import { structureKey } from "../build.js"
 import { ISLANDS_WIDTH, estimateLabel, layoutFlow, type Bar, type Box, type FlowLayout, type LayoutSettings, type LinkEnds, type Measure, type SizedNode } from "../layout.js"
 import { GraphSkeleton } from "./skeleton.js"
 import { STYLE_RANK, dedupeRuns } from "./overlap.js"
-import { isPhoneScreen } from "./phone.js"
+import { isPhoneScreen, PHONE_LEAST_OPEN } from "./phone.js"
 import { useGraphScheme } from "./scheme.js"
 import { clearOfControls, openView, type OpenFit, type ViewRect } from "./view.js"
 import { FlowZoom, zoomWords } from "./zoom.js"
@@ -48,9 +48,8 @@ const px = (n: number): `${number}px` => `${String(n)}px` as `${number}px`
 /** The fitted view, clear of the zoom buttons on the left: the fit button's, and the first view of a still picture (`interactive: false`) only. */
 const FIT_OPTIONS = { padding: { top: px(FIT_INSET), right: px(FIT_INSET), bottom: px(FIT_INSET), left: px(CONTROLS_ROOM) }, minZoom: 0.15 } as const
 
-/** On a phone the zoom buttons are a row along the TOP (an app's sticky bottom bar cannot cover them): the room they take, and the least zoom the first view opens at. */
+/** On a phone the zoom buttons are a row along the TOP (an app's sticky bottom bar cannot cover them): the room they take. */
 const PHONE_CONTROLS_ROOM = 64
-const PHONE_LEAST_OPEN = 0.85
 const PHONE_FIT_OPTIONS = { padding: { top: px(PHONE_CONTROLS_ROOM), right: px(FIT_INSET), bottom: px(FIT_INSET), left: px(FIT_INSET) }, minZoom: 0.15 } as const
 
 /** What a graph hands the shared canvas: the sizes to lay out, its links, its drawn edges, and how its nodes are built once they have positions. */

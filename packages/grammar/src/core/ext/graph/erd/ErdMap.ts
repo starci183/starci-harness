@@ -4,6 +4,7 @@ import { Background, BaseEdge, EdgeLabelRenderer, Handle, Position, ReactFlow, R
 import { createElement as h, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactElement } from "react"
 import { Badge, Icon, IconTile, Link, Text } from "../../../index.js"
 import { GraphSkeleton, measureLabel, openView, roundedPath, type ViewRect } from "../shared/index.js"
+import { isPhoneScreen, PHONE_LEAST_OPEN } from "../shared/phone.js"
 import { FlowZoom, zoomWords } from "../shared/zoom.js"
 import { useGraphScheme } from "../shared/scheme.js"
 import { erdBounds, layoutErd, type ErdLayout, type ErdRoute, type Point } from "./layout.js"
@@ -211,7 +212,7 @@ const focusOf = (model: ErdModel, layout: ErdLayout, focusId: string | undefined
 }
 
 /**
- * The view of the map and its zoom controls. Every screen opens fitted (`openView`): the whole map, centred, at 100% or less, and
+ * The view of the map and its zoom controls. A screen opens fitted (`openView`): the whole map, centred, at 100% or less (a phone never under the readable zoom, on the focus or the first entity), and
  * the person drags it and pinches to zoom. The fit button fits `bounds` (and, when something of the graph would stand under the controls, fits again with their room added at
  * the left, a few passes at most since the zoom changes with each).
  */
@@ -239,7 +240,7 @@ const Viewport = ({ bounds, focus, shapes, token, words }: { readonly bounds: Re
     useEffect(() => {
         const frame = store.getState().domNode?.getBoundingClientRect()
         // Fitted on every screen: the whole map, centred (`openView`).
-        if (frame !== undefined) void flow.setViewport(openView(frame, bounds, focus, OPEN_INSETS))
+        if (frame !== undefined) void flow.setViewport(openView(frame, bounds, focus, OPEN_INSETS, isPhoneScreen() ? { least: PHONE_LEAST_OPEN } : undefined))
         // The view is set when a layout lands (its token changes), never while the person pans.
     }, [token])
     // The shared zoom (Grammar's 40px IconButtons); its fit is the ERD's own, clear of the buttons.
@@ -374,7 +375,7 @@ const Canvas = (props: ErdMapProps): ReactElement => {
                     ...(props.ariaLabelConfig === undefined ? {} : { ariaLabelConfig: props.ariaLabelConfig }),
                 },
                 h(Background, { gap: 22, size: 1.4, color: "var(--_graph-grid)" }),
-                h(Viewport, { bounds, focus: focusOf(model, ready, props.focusId), shapes: shapesOf(model, ready), token: key, words: zoomWords(props.ariaLabelConfig) }),
+                h(Viewport, { bounds, focus: focusOf(model, ready, props.focusId ?? (isPhoneScreen() ? model.nodes[0]?.id : undefined)), shapes: shapesOf(model, ready), token: key, words: zoomWords(props.ariaLabelConfig) }),
             ),
         ),
     )
