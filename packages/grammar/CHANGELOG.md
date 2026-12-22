@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## Unreleased
+
+- A closed `Accordion` row never cuts its `summary`: it takes its own line under the title when both do not fit.
+
 ## 0.64.116 - 2026-12-22
 
 - **BREAKING, Offset Pop is its own cartoon now, not Core with outlines** (`contexts/grammars/offset-pop.md`, TOON-1 to TOON-9): what is pressed stands on a wall, what is filled is carved, what is read is flat, and things move with weight. `Stepper` is `Journey`, `Select` and `ComboBox` are `PickRow`, `Slider` is `NumberField`, `MessageBubble` is `SpeechBubble`, `CardKeyboard` is `ReplyTray`: the old names no longer type-check from `@starci/grammar/offset-pop`, and the error names the new one. Core and Common keep them.
@@ -11,7 +15,6 @@ Versioned history starts at beta; earlier history is in git.
 - A required `RadioGroup` or `CheckboxGroup` is starred once, on its own label, not on every option.
 - `DataTable` on a phone says each column's name before its value. A graph on a phone opens at a readable scale on its first step, with its zoom buttons at the top; a view-only graph pane is as tall as its drawing, and a step's name takes two lines.
 - A row keeps its "..." at its end, and its other actions drop below only in a list narrower than 36rem. A `Divider` with a word has no grey band. `Select isLoading` draws its box. A long breadcrumb folds in the middle on a phone.
-- A closed `Accordion` row never cuts its `summary`: it takes its own line under the title when both do not fit.
 - `EmptyNotice actionHref` draws the same button as `onAction`.
 - `Hero` without media centres its title with the rest of its words (the title kept to the start).
 - `FileDropzone image={{ ... }}` is one picture's frame: choose, drop, progress, change, retry. It needs no `react-dropzone`.
