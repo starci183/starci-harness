@@ -1,6 +1,6 @@
 {
   "name": "starci-harness",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "description": "StarCi CLI for project checks, resource-aware builds, worktree management and releases.",
   "keywords": [
     "starci",
@@ -68,7 +68,7 @@
   },
   "dependencies": {
     "@starci/common": "1.0.4",
-    "@starci/hfs": "6.18.60",
+    "@starci/hfs": "6.18.61",
     "@starci/seed": "0.3.4",
     "commander": "15.0.0",
     "yaml": "2.9.1",
