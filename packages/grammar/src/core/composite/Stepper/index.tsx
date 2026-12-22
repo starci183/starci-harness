@@ -6,12 +6,16 @@ import { moveFocusBetweenPeers } from "../../navigationKeys.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { InlineStatusGlyph, type MarkState } from "../../statusMark.js"
 import { StepperBar } from "./StepperBar.js"
+import { Icon } from "../../leaf/Icon/index.js"
+import { HeroPause } from "../../leaf/Icon/heroicons.js"
 import { IconTile } from "../../leaf/IconTile/index.js"
 import { MarkerContext } from "../../markerContext.js"
 import type { NoChildren } from "../../tier.js"
 
-/** `paused` is a step that stopped for a reason outside the flow (out of credit, waiting on the owner) and resumes by itself. */
-export type StepperStepState = "complete" | "current" | "upcoming" | "error" | "paused"
+/** `current` is the reader's own step. `running` is the current step while the system works on it: its ring turns. `paused` is a step that stopped for a reason outside the flow (out of credit, waiting on the owner) and resumes by itself. */
+export type StepperStepState = "complete" | "current" | "running" | "upcoming" | "error" | "paused"
+/** What a step not finished yet wears in its circle: its `number`, or a `symbol` (the pause mark on the reader's own step, the turning ring while it runs, an empty ring ahead). */
+export type StepperMark = "number" | "symbol"
 /** `dense` is the compact step for a list row: a 20px marker and 12px type. */
 export type StepperSize = "md" | "dense"
 
@@ -22,6 +26,12 @@ export type StepperStep = {
     /** Overrides the position-derived state, e.g. `error` for a step that failed validation. */
     readonly state?: StepperStepState
     readonly isDisabled?: boolean
+    /** This step's own mark, over the Stepper's `marks`: a numbered flow may show the pause mark on the one step that waits for the reader. */
+    readonly mark?: StepperMark
+    /** When it happened or how long it took ("09:05"), muted at the end of the line. Drawn by a vertical stepper. */
+    readonly meta?: string
+    /** What the reader does at this step (a button, a short group of them), under its words. Drawn by a vertical stepper, for the step that waits or failed. */
+    readonly action?: ReactNode
 }
 
 type StepperBaseProps = NoChildren & {
@@ -45,6 +55,8 @@ type StepperBaseProps = NoChildren & {
 type MarkerStepperProps = StepperBaseProps & {
     readonly kind?: "markers"
     readonly orientation?: "horizontal" | "vertical"
+    /** The mark of every step not finished yet: its number (default) or a symbol; a step's own `mark` wins. A finished step is always the check, a failed one the x. */
+    readonly marks?: StepperMark
     /** `dense` fits the stepper inside a list row. Defaults to `md`. */
     readonly size?: StepperSize
     /** App-owned content of the CURRENT step's tile (the reader's own step); defaults to its 1-based number. The other steps carry their status glyph. */
@@ -60,6 +72,7 @@ type BarStepperProps = StepperBaseProps & {
     readonly kind: "bar"
     readonly orientation?: "horizontal"
     readonly size?: never
+    readonly marks?: never
     readonly renderMarker?: never
 }
 
@@ -87,7 +100,7 @@ const StepperInner = (props: StepperProps) => {
 }
 
 /** The mark state of a step (0.55.0, the status-mark rule, case 1): complete done, error error, paused waiting, upcoming not run. The current step is the reader's own. */
-export const stepperMarkState = (state: StepperStepState): MarkState | "current" => state === "complete" ? "done" : state === "error" ? "error" : state === "paused" ? "waiting" : state === "upcoming" ? "notRun" : "current"
+export const stepperMarkState = (state: StepperStepState): MarkState | "current" => state === "running" ? "running" : state === "complete" ? "done" : state === "error" ? "error" : state === "paused" ? "waiting" : state === "upcoming" ? "notRun" : "current"
 
 /**
  * The marker of one step: the round 20 item tile (owner 2026-12-02, a number is always 20): the current step, the reader's own, is its number (or
@@ -100,8 +113,18 @@ const markerOf = (
     state: StepperStepState,
     renderMarker: MarkerStepperProps["renderMarker"],
     size: StepperSize,
+    face: StepperMark,
 ): ReactNode => {
     const mark = stepperMarkState(state)
+    const isSymbol = face === "symbol"
+    if (mark === "running") {
+        if (size === "dense") return <InlineStatusGlyph state="running" />
+        return isSymbol ? <IconTile state="running" size="item" /> : <><IconTile step={index + 1} progress="current" /><span className="starci-core-step-ring" /></>
+    }
+    if (mark === "current" && isSymbol && renderMarker === undefined) {
+        const pause = <Icon source={HeroPause} />
+        return size === "dense" ? pause : <IconTile state="running" artwork={pause} size="item" />
+    }
     if (mark === "current") {
         if (renderMarker === undefined) return size === "dense" ? index + 1 : <IconTile step={index + 1} progress="current" />
         const content = renderMarker(step, index, state)
@@ -109,7 +132,7 @@ const markerOf = (
     }
     if (size === "dense") return <InlineStatusGlyph state={mark} />
     // A step not reached yet is its number in the outline circle (owner 2026-12-02): a number is always the 20 tile, never a ring on a grey plate.
-    if (mark === "notRun") return <IconTile step={index + 1} progress="todo" />
+    if (mark === "notRun" && !isSymbol) return <IconTile step={index + 1} progress="todo" />
     return <IconTile state={mark} size="item" />
 }
 
@@ -122,6 +145,7 @@ const StepperMarkers = ({
     onStepSelect,
     stateLabel,
     renderMarker,
+    marks = "number",
     isLoading = false,
 }: MarkerStepperProps) => isLoading ? (
     <nav
@@ -166,10 +190,13 @@ const StepperMarkers = ({
             {steps.map((step, index) => {
                 const state = stepStateFor(steps, currentStepId, index)
                 const announcement = stateLabel?.(state)
+                const face = step.mark ?? marks
+                const isHere = step.id === currentStepId || state === "current" || state === "running"
+                const isVertical = orientation === "vertical"
                 const content = <>
                     <span aria-hidden="true" className="starci-core-step-marker" data-contract="A11Y-2" data-grammar-step-marker="true">
                         <MarkerContext.Provider value="stepper">
-                            {markerOf(step, index, state, renderMarker, size)}
+                            {markerOf(step, index, state, renderMarker, size, face)}
                         </MarkerContext.Provider>
                     </span>
                     <span className="starci-core-step-copy">
@@ -177,15 +204,17 @@ const StepperMarkers = ({
                         {announcement === undefined ? null : <span className="starci-core-nav-visually-hidden">{`, ${announcement}`}</span>}
                         {step.description === undefined ? null : <span className="starci-core-step-description" data-grammar-step-description="true">{step.description}</span>}
                     </span>
+                    {step.meta === undefined || !isVertical ? null : <span className="starci-core-step-meta" data-grammar-step-meta="true">{step.meta}</span>}
                 </>
                 return (
                     <li
                         key={step.id}
-                        aria-current={state === "current" ? "step" : undefined}
+                        aria-current={isHere ? "step" : undefined}
                         className="starci-core-step"
                         data-contract="STATE-1"
                         data-grammar-step-state={state}
-                        data-grammar-current={state === "current" ? "true" : "false"}
+                        data-grammar-current={isHere ? "true" : "false"}
+                        data-grammar-step-mark={face}
                     >
                         {onStepSelect === undefined ? (
                             <span className="starci-core-step-body">{content}</span>
@@ -201,6 +230,7 @@ const StepperMarkers = ({
                                 {content}
                             </button>
                         )}
+                        {step.action === undefined || !isVertical ? null : <div className="starci-core-step-action" data-grammar-step-action="true">{step.action}</div>}
                     </li>
                 )
             })}

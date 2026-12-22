@@ -35,6 +35,7 @@ export const HeroMinusCircle = heroicon(["M15 12H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1
  * The marks a line of words carries (owner 2026-12-02: no typed arrow, check or triangle as a glyph anywhere in Grammar): Heroicons 24 outline `check`
  * (the case a run took, a boolean's yes), `arrow-up`, `arrow-down` and `minus` (a figure's trend). Same source and stroke as the run-state glyphs above.
  */
+export const HeroPause = heroicon(["M15.75 5.25v13.5m-7.5-13.5v13.5"])
 export const HeroCheck = heroicon(["m4.5 12.75 6 6 9-13.5"])
 export const HeroArrowUp = heroicon(["M4.5 10.5 12 3m0 0 7.5 7.5M12 3v18"])
 export const HeroArrowDown = heroicon(["M19.5 13.5 12 21m0 0-7.5-7.5M12 21V3"])
