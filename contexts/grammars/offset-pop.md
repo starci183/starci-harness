@@ -49,9 +49,9 @@ A name of the left column does not type-check from `@starci/grammar/offset-pop`:
 
 ## Material and why
 
-- **The sticker (O-1).** A card wears a 2px ink outline and an unblurred ink copy of itself displaced
-  down and right. The pair is the grammar's face: without the outline the shadow is a floating block, without the
-  shadow it is a line drawing. A surface never stands inside another, so there is no pocket and no second sticker.
+- **The sticker (O-1).** What is pressed or earned wears a 2px ink outline and an unblurred ink copy of itself displaced
+  down and right. Without the outline the shadow is a floating block, without the shadow it is a line drawing. What is only
+  read is flat (TOON-1): a `SurfaceCard` has the outline and no shadow. A surface never stands inside another.
   This departs from the universal reading that border and shadow are alternatives, deliberately.
 - **Press travels into the shadow.** A pressed object slides by the offset and its shadow collapses, as if pushed
   flat. No meaning rides on it, and reduced motion removes the travel.
@@ -75,7 +75,7 @@ A name of the left column does not type-check from `@starci/grammar/offset-pop`:
 
 | Role | offset-pop |
 |---|---|
-| Card | Sticker (O-1); surface radius larger than core's, smaller on narrow viewports |
+| Card | A calm object: ink outline, no shadow, no ticket holes; one that is pressed as a whole keeps a low wall; a featured one keeps its pink offset. Something to enter is a `Ticket` instead |
 | Button | A key on a wall: the face over a hard edge straight down, the height its rank (main 8, others 6); pressed it goes down into the wall and springs back, the command already run; `primary` is the one pink key, `danger` stands on a striped wall, `link` is flat; disabled is a flat dashed socket, pending is held half way with three little squares. IconButton is the round key; `isActive` lies down, yellow |
 | Switch | A single setting (`toggle`) is a lever with a tick or a ring on the knob; in a settings list (`kind="compact"`, or inside a row) it is small and flat |
 | Checkbox, CheckboxGroup | Carved square; checked is a pink star stamp with the tick |
@@ -85,11 +85,13 @@ A name of the left column does not type-check from `@starci/grammar/offset-pop`:
 | Input | Carved: an ink box with a hard shade inside its top edge; focus is the focus ring and a pink bar that grows; invalid is a torn bottom edge, an icon and the sentence that fixes it; Textarea and SearchField alike. NumberField is two round keys and a carved window that can still be typed into |
 | Select | As Input; options as List rows |
 | CopyField | As a read-only field: the ink-outlined box dashed on the secondary surface; focus on the value is the hard offset shadow; the in-field action as Input's |
-| Dialog | Every overlay is a sticker; a drawer throws its shadow away from the edge it came from; the modal backdrop is a blush tint (O-11) |
+| Dialog | A question is a tilted ink panel, the words straight (`Dialog`, `AlertDialog`; not `size="full"`); a bottom drawer is a sheet whose grab handle is an index tab; side and top drawers and popovers keep the outline and offset; the modal backdrop is a blush tint (O-11) |
 | Menu | Outlined popover at the control radius; item states as List rows |
 | List | Hover is a yellow wash, keyboard focus a pink ring on the row edge, selected a soft pink pocket with a pink leading edge and `--accent-soft-foreground` label (O-9); static rows have no hover and a 2px ink seam |
-| Alert | Alert `surface` is a sticker with the tone on indicator and title; `soft` is the tone's palette fill with ink text (O-10); stacked toasts are spaced so each shadow clears the next |
-| EmptyState | Common's notice on the sticker; the page-level artwork is Common's `Illustration` |
+| Alert | No box: a tape across and words on the ground; cautionary wears hazard stripes, negative a torn edge, the others a dashed line and a ringed mark. A toast is a speech bubble at the foot with a tail (not anchored to its cause) |
+| EmptyState | No box: the icon in a dashed ring; a failed read has no ring and wobbles once; the 404 wears the family's broken road sign in place of the app's picture |
+| Skeleton | The dashed outline of the thing to come, no shimmer on boxes; lines of words stay soft bars |
+| ListRow | A done row wears a stamp, the current one (`edgeTone="accent"`, no leading) a small ticket, a locked one (`unavailable`, no leading) a dashed lock ring |
 | Avatar | Common initials and agent badge, inherited unchanged; `IconTile` reads `MarkerContext` (`data-grammar-in-marker`) in `Stepper` markers (drops its own plate) and `StateMark` (wears the filled success sticker with 2px ink outline) in `IconTile`'s own family section |
 | Shell | The contract shell: bar, sidebar and left drawer as stickers; no bottom dock (O-4) |
 | Page header | A surface band closed by the TopBar's ink rule at the outline width, a heavy heading; page tabs stand on the rule with the pink underline over it |

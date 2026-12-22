@@ -63,18 +63,11 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Toaster"] > ol {
         gap: calc(var(--offset-pop-shadow-y) + 0.5rem);
     }
-    /* @grammar-owner: Toast */
-
-    /* ---------------------------------------------------------------- alert banner */
-    /* The Alert's one look is Common's soft pair, flat: no ink outline, no sticker shadow. Only the family radius is its own. */
-    /* @grammar-owner: Alert */
-
     /* ---------------------------------------------------------------- kbd */
     /* @grammar-owner: Kbd */
 
     /* ---------------------------------------------------------------- loading and measurement */
     /* @grammar-owner: Spinner */
-    /* @grammar-owner: Skeleton */
 
     /* MEASURE-5: unified Offset Pop bar-track outline & segmented track parity across Meter and shared BarTrack parts. */
     /* @grammar-owner: Meter */
@@ -92,7 +85,7 @@
 
     /* ---------------------------------------------------------------- motion, theme, contrast */
     @media (forced-colors: active) {
-        /* @grammar-owner: Alert, Kbd */
+        /* @grammar-owner: Kbd */
     }
 }
 @layer starci-grammar-lock-offset-pop {
@@ -167,13 +160,6 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-menu-item] + [data-grammar-menu-section] {
         border-block-start: var(--offset-pop-outline-width) solid var(--separator) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Toast"] {
-        border-inline-start-width: calc(var(--offset-pop-outline-width) * 4) !important;
-        border-inline-start-color: var(--offset-pop-tone-color) !important;
-    }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Alert"] {
-        border-radius: var(--offset-pop-control-radius) !important;
-    }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Kbd"] {
         border: var(--offset-pop-outline-width) solid var(--border) !important;
         border-radius: var(--offset-pop-radius-md) !important;
@@ -184,13 +170,6 @@
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Spinner"][data-tone="accent"] {
         color: var(--accent) !important;
-    }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Skeleton"][data-shape],
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Skeleton"] > [data-grammar-skeleton-line] {
-        background: color-mix(in srgb, var(--accent-soft) 78%, var(--surface)) !important;
-    }
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Skeleton"][data-shape="text"] {
-        background: transparent !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Meter"] [data-slot="meter-track"], .starci-core-bar-track:not([data-grammar-bar-kind="range"])) {
         border: var(--offset-pop-outline-width) solid var(--border) !important;
@@ -223,7 +202,6 @@
     }
     @media (forced-colors: active) {
         .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface],
-        .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Alert"],
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Kbd"] {
             border-color: CanvasText !important;
             color: CanvasText !important;
