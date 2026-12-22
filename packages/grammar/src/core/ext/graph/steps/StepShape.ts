@@ -37,20 +37,20 @@ export const STEP_SHAPE: Readonly<Record<StepShapeKind, { readonly width: number
 export const STEP_END = { size: 32, ring: 2, dot: 10 } as const
 
 /**
- * What a shape's height depends on (`StepShapeProps`' own fields): its name (one line), its description (`subtitle`, 12/17, up to two lines), the
+ * What a shape's height depends on (`StepShapeProps`' own fields): its name (up to two lines), its description (`subtitle`, 12/17, up to two lines), the
  * switch's count, the waiting line, the status pill on its top edge and the triggers pill on its bottom edge.
  */
 export type StepShapeText = Pick<StepShapeProps, "title" | "subtitle" | "count" | "waiting" | "status" | "tags" | "tagLabels" | "mode" | "modeLabels" | "triggers" | "triggerLabel">
 
 /** The room across a shape's description: a diamond's middle 60%, a hexagon less its points, a wait less its clock, a rectangle less its insets. */
-const SHAPE_ACROSS: Readonly<Record<StepShapeKind, number>> = { if: 117, switch: 148, parallel: 172, wait: 148, end: 160 }
+const SHAPE_ACROSS: Readonly<Record<StepShapeKind, number>> = { if: 117, switch: 148, parallel: 172, wait: 140, end: 160 }
 
 /** Whether a shape draws a triggers pill: not an end (an end is entered by a run, never by a trigger), and only when `triggers` > 0 with the app's words. */
 const shapeHasPill = (shape: StepShapeKind, text: StepShapeText | undefined): boolean => shape !== "end" && triggersWords(text) !== undefined
 
 /**
  * The frame a shape draws its outline at (owner 2026-12-02, final: a description wraps to two lines and never leaves its shape): `STEP_SHAPE[shape]`, taller
- * when its words need it. Its column is the name (20), after 4px the description's one or two 17px lines, the switch's count (4 + 20), the waiting line
+ * when its words need it. Its column is the name (one or two 20px lines), after 4px the description's one or two 17px lines, the switch's count (4 + 20), the waiting line
  * (16) and the mode badge's footer row (8 + 16; rule 3: in the body, never on the border); a shape keeps 12px over and under it (6 more under a top chip,
  * 12 more over a triggers pill: `STEP_PILL.triggersRoom`), and a diamond is tall enough that the column fits its middle 40% (its triggers pill straddles
  * its bottom vertex, under that column, so a diamond never grows for it). An end never grows.
@@ -59,7 +59,9 @@ export const stepShapeFrame = (shape: StepShapeKind, text?: StepShapeText, width
     const base = STEP_SHAPE[shape]
     if (text === undefined || shape === "end") return base
     const description = text.subtitle === undefined || text.subtitle === "" ? 0 : linesOf(text.subtitle, SHAPE_ACROSS[shape], 12, 400, 2, width)
-    const column = 20 + (description === 0 ? 0 : 4 + description * 17) + (text.count === undefined || text.count === "" ? 0 : 24) + (text.waiting === undefined || text.waiting === "" ? 0 : 16) + (hasModeBadge(text) ? 8 + 16 : 0)
+    // The name wraps to two lines before it is cut: it never leaves the shape.
+    const name = Math.max(1, linesOf(text.title, SHAPE_ACROSS[shape], 14, 500, 2, width)) * 20
+    const column = name + (description === 0 ? 0 : 4 + description * 17) + (text.count === undefined || text.count === "" ? 0 : 24) + (text.waiting === undefined || text.waiting === "" ? 0 : 16) + (hasModeBadge(text) ? 8 + 16 : 0)
     const drop = hasTopChip(text) ? 6 : 0
     const room = shape !== "if" && shapeHasPill(shape, text) ? STEP_PILL.triggersRoom : 0
     const height = shape === "if" ? Math.ceil((column + drop) / 0.4) : column + 24 + drop + room
@@ -113,7 +115,7 @@ export const stepShapePorts = (shape: StepShapeKind, text?: StepShapeText): read
 export interface StepShapeProps extends StepSetupSlots, StepTriggerSlots {
     readonly shape: StepShapeKind
     /**
-     * The step's name ("Đủ hàng?", "Chờ khách cọc"): one line, cut with an ellipsis (the whole name is its tooltip). An end's `title` is its reason
+     * The step's name ("Đủ hàng?", "Chờ khách cọc"): up to two lines, then cut with an ellipsis (the whole name is its tooltip). An end's `title` is its reason
      * ("Xong", "Bị từ chối"), the small words under its dot.
      */
     readonly title: string
@@ -232,7 +234,7 @@ export const StepShape = (props: StepShapeProps): ReactElement => {
             h(
                 "span",
                 { className: "starci-step-shape-text" },
-                h(Text, { role: "label.item", overflow: "truncate" }, title),
+                h("span", { className: "starci-step-shape-name" }, h(Text, { role: "label.item", overflow: "clamp-2" }, title)),
                 sub,
                 count === undefined || count === "" ? null : h("span", { className: "starci-step-shape-count" }, h(Badge, { tone: "neutral" }, count)),
                 waitingLine(props),

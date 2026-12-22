@@ -19,6 +19,11 @@
         block-size: max(22.5rem, calc(100dvh - 18rem));
     }
 
+    /* A read-only pane graph follows its drawing: at least 22.5rem, at most the pane (canvas.ts sets the drawing's height). */
+    .starci-graph[data-height="pane"] > .starci-graph-canvas[data-hugs] {
+        block-size: clamp(22.5rem, var(--starci-graph-drawn-block-size), max(22.5rem, calc(100dvh - 18rem)));
+    }
+
     .starci-placed-graph-nav {
         display: contents;
     }

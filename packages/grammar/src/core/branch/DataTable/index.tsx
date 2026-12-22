@@ -781,18 +781,25 @@ export const DataTable = <Row extends DataTableRow>({
                     )}
                 </div>
                 <div className="starci-core-data-table-list-meta">
-                    {otherColumns.map((column) => <span key={column.id} className="starci-core-data-table-list-value" data-grammar-table-column-id={column.id}>{renderCell(row, column.id)}</span>)}
+                    {otherColumns.map((column) => listValue(column, renderCell(row, column.id)))}
                 </div>
             </div>
         )
     }
+    // A value on the phone list says its column before it, so "12" means something; a status (a Badge, a Chip, a StatusDot) says itself, and CSS keeps its column name for a screen reader only.
+    const listValue = (column: DataTableColumn<Row>, value: ReactNode) => (
+        <span key={column.id} className="starci-core-data-table-list-value" data-grammar-table-column-id={column.id}>
+            {column.label === "" || value === null || value === undefined || value === false || value === "" ? null : <span className="starci-core-data-table-list-label starci-core-data-table-secondary-label">{column.label}</span>}
+            {value}
+        </span>
+    )
     const listBody = (
         <div ref={scrollRef} className="starci-core-data-table-list" role="list" aria-label={label} aria-busy={isLoading || undefined} data-grammar-table-state={state} {...(selectableList ? { "data-grammar-selecting": selecting ? "true" : "false" } : {})}>
             {isLoading ? skeletonRows.map((row) => <div key={row.id} role="listitem" className="starci-core-data-table-list-row" data-grammar-skeleton="true">
                 {row.source === undefined || titleColumn === undefined ? <Skeleton shape="text" /> : (
                     <>
                         <div className="starci-core-data-table-list-title">{bone(row.source, titleColumn)}</div>
-                        <div className="starci-core-data-table-list-meta">{otherColumns.map((column) => <span key={column.id} className="starci-core-data-table-list-value" data-grammar-table-column-id={column.id}>{bone(row.source, column)}</span>)}</div>
+                        <div className="starci-core-data-table-list-meta">{otherColumns.map((column) => listValue(column, bone(row.source as Row, column)))}</div>
                     </>
                 )}
             </div>) : null}

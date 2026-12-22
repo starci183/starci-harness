@@ -15,6 +15,8 @@ type SlotViewProps<T> = {
     readonly labels: SlotLabels
     /** A primary region says it is forbidden in place; a secondary one disappears. */
     readonly forbidden?: "notice" | "hide"
+    /** Set on the page's main read, the one the page cannot stand without: its failure or refusal is drawn at page size, under the page header. */
+    readonly scope?: "page"
     /** Re-runs exactly the read of this slot. */
     readonly onRetry: () => void
     /** The way back from a page-level failure: a destination drawn after the retry, so a page whose record could not load is never a dead end. */
@@ -26,13 +28,14 @@ type SlotViewProps<T> = {
 export const SlotView = <T,>(props: SlotViewProps<T>): ReactNode => {
     const { slot } = props
     if (slot.isLoading === true) return props.render(props.placeholder, true)
-    if (slot.isForbidden === true) return props.forbidden === "hide" ? null : <EmptyNotice isError reason="forbidden" message={props.labels.forbidden} />
+    const page = props.scope === undefined ? {} : { scope: props.scope }
+    if (slot.isForbidden === true) return props.forbidden === "hide" ? null : <EmptyNotice {...page} isError reason="forbidden" message={props.labels.forbidden} />
     // The record is gone: asking again gives the same answer, so it offers the way back and no retry.
     if (slot.isError === true && slot.reason === "missing") {
-        return <EmptyNotice isError reason="missing" message={props.labels.missing ?? props.labels.error} {...(props.back === undefined ? {} : { secondary: props.back })} />
+        return <EmptyNotice {...page} isError reason="missing" message={props.labels.missing ?? props.labels.error} {...(props.back === undefined ? {} : { secondary: props.back })} />
     }
     if (slot.isError === true) {
-        return <EmptyNotice isError {...(slot.reason === undefined ? {} : { reason: slot.reason })} message={props.labels.error} actionLabel={props.labels.retry} onAction={props.onRetry} {...(props.back === undefined ? {} : { secondary: props.back })} />
+        return <EmptyNotice {...page} isError {...(slot.reason === undefined ? {} : { reason: slot.reason })} message={props.labels.error} actionLabel={props.labels.retry} onAction={props.onRetry} {...(props.back === undefined ? {} : { secondary: props.back })} />
     }
     if (slot.isEmpty === true) return <EmptyNotice message={props.labels.empty} />
     // A refresh (`isValidating`) beside data keeps the content: it never draws a skeleton.

@@ -621,6 +621,13 @@
         gap: var(--grammar-row-gap);
     }
 
+    /* A phone: the heading takes the whole line; the commands stay beside it only when the heading fits whole on one line with them. */
+    @media (max-width: 30rem) {
+        .starci-core-page-header-lead {
+            flex: 1 1 auto;
+        }
+    }
+
     .starci-core-page-header-mark {
         display: flex;
         flex: none;
@@ -2134,23 +2141,23 @@
          * one wrapped, so neighbouring rows disagreed. A row that only opens (its chevron) keeps the chevron on the title line. Key-value, settings and suggestion
          * lists, a row with a value and an end-placed row keep their own rules.
          */
-        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"]) {
+        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"], [data-grammar-row-menu="true"]) {
             display: grid;
             grid-template-columns: minmax(0, 1fr);
             align-items: center;
         }
 
-        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"])[data-grammar-leading="true"] { grid-template-columns: auto minmax(0, 1fr); }
-        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"])[data-grammar-chevron-only="true"] { grid-template-columns: minmax(0, 1fr) auto; }
-        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"])[data-grammar-chevron-only="true"][data-grammar-leading="true"] { grid-template-columns: auto minmax(0, 1fr) auto; }
+        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"], [data-grammar-row-menu="true"])[data-grammar-leading="true"] { grid-template-columns: auto minmax(0, 1fr); }
+        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"], [data-grammar-row-menu="true"])[data-grammar-chevron-only="true"] { grid-template-columns: minmax(0, 1fr) auto; }
+        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"], [data-grammar-row-menu="true"])[data-grammar-chevron-only="true"][data-grammar-leading="true"] { grid-template-columns: auto minmax(0, 1fr) auto; }
 
-        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"]) > :is(.starci-core-list-row-trail, .starci-core-list-row-actions, .starci-core-list-row-detail) {
+        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"], [data-grammar-row-menu="true"]) > :is(.starci-core-list-row-trail, .starci-core-list-row-actions, .starci-core-list-row-detail) {
             grid-column: 1 / -1;
             justify-content: flex-start;
         }
 
-        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"])[data-grammar-leading="true"] > :is(.starci-core-list-row-trail, .starci-core-list-row-actions, .starci-core-list-row-detail) { grid-column: 2 / -1; }
-        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"])[data-grammar-chevron-only="true"] > .starci-core-list-row-actions { grid-column: auto; }
+        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"], [data-grammar-row-menu="true"])[data-grammar-leading="true"] > :is(.starci-core-list-row-trail, .starci-core-list-row-actions, .starci-core-list-row-detail) { grid-column: 2 / -1; }
+        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-value="true"], [data-grammar-row-menu="true"])[data-grammar-chevron-only="true"] > .starci-core-list-row-actions { grid-column: auto; }
     }
 
     /* A settings list is flush with its title at the start, and its controls end at the same inset from the end as the commands and chevrons of a rows list (0.48.0). */
@@ -2562,26 +2569,129 @@
 
     /*
      * A row with two or more end parts (a value such as its holder, its chips, a command) in a narrow list (0.64.21, the NIVO threads audit: at 390 the title
-     * collapsed to no width beside three auto tracks): under 48rem the copy takes the whole first line beside its leading mark, and the end parts stand
-     * under it, each on its own line, on the title's edge, start-aligned. From 48rem they stay on the title's line. A row with one end part keeps its rules.
+     * collapsed to no width beside three auto tracks): under 36rem the copy takes the whole first line beside its leading mark, and the end parts stand
+     * under it, each on its own line, on the title's edge, start-aligned. From 36rem (a 640px column) they stay on the title's line. A row with one end part keeps its rules.
      */
-    @container starci-core-surface (max-width: 48rem) {
-        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:is([data-grammar-value="true"][data-grammar-trail="true"], [data-grammar-value="true"][data-grammar-actions="true"], [data-grammar-trail="true"][data-grammar-actions="true"]):not([data-grammar-chevron-only="true"]) {
+    @container starci-core-surface (max-width: 36rem) {
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:is([data-grammar-value="true"][data-grammar-trail="true"], [data-grammar-value="true"][data-grammar-actions="true"], [data-grammar-trail="true"][data-grammar-actions="true"]):not([data-grammar-chevron-only="true"], [data-grammar-row-menu="true"]) {
             display: grid;
             grid-template-columns: minmax(0, 1fr);
         }
 
-        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:is([data-grammar-value="true"][data-grammar-trail="true"], [data-grammar-value="true"][data-grammar-actions="true"], [data-grammar-trail="true"][data-grammar-actions="true"]):not([data-grammar-chevron-only="true"])[data-grammar-leading="true"] {
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:is([data-grammar-value="true"][data-grammar-trail="true"], [data-grammar-value="true"][data-grammar-actions="true"], [data-grammar-trail="true"][data-grammar-actions="true"]):not([data-grammar-chevron-only="true"], [data-grammar-row-menu="true"])[data-grammar-leading="true"] {
             grid-template-columns: auto minmax(0, 1fr);
         }
 
-        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:is([data-grammar-value="true"][data-grammar-trail="true"], [data-grammar-value="true"][data-grammar-actions="true"], [data-grammar-trail="true"][data-grammar-actions="true"]):not([data-grammar-chevron-only="true"]) > :is(.starci-core-list-row-value, .starci-core-list-row-trail, .starci-core-list-row-actions, .starci-core-list-row-detail) {
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:is([data-grammar-value="true"][data-grammar-trail="true"], [data-grammar-value="true"][data-grammar-actions="true"], [data-grammar-trail="true"][data-grammar-actions="true"]):not([data-grammar-chevron-only="true"], [data-grammar-row-menu="true"]) > :is(.starci-core-list-row-value, .starci-core-list-row-trail, .starci-core-list-row-actions, .starci-core-list-row-detail) {
             grid-column: 1 / -1;
             justify-content: flex-start;
         }
 
-        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:is([data-grammar-value="true"][data-grammar-trail="true"], [data-grammar-value="true"][data-grammar-actions="true"], [data-grammar-trail="true"][data-grammar-actions="true"]):not([data-grammar-chevron-only="true"])[data-grammar-leading="true"] > :is(.starci-core-list-row-value, .starci-core-list-row-trail, .starci-core-list-row-actions, .starci-core-list-row-detail) {
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:is([data-grammar-value="true"][data-grammar-trail="true"], [data-grammar-value="true"][data-grammar-actions="true"], [data-grammar-trail="true"][data-grammar-actions="true"]):not([data-grammar-chevron-only="true"], [data-grammar-row-menu="true"])[data-grammar-leading="true"] > :is(.starci-core-list-row-value, .starci-core-list-row-trail, .starci-core-list-row-actions, .starci-core-list-row-detail) {
             grid-column: 2 / -1;
+        }
+    }
+
+    /* THE "..." NEVER TAKES A LINE OF ITS OWN: in a truly narrow list a row with a menu keeps it at the end of the first line; a text command and a control stand under the copy. */
+    @container starci-core-surface (max-width: 28rem) {
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"] {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"][data-grammar-leading="true"] {
+            grid-template-columns: auto minmax(0, 1fr) auto;
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"] > .starci-core-list-row-actions {
+            display: contents;
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"] > :is(.starci-core-list-row-value, .starci-core-list-row-trail, .starci-core-list-row-detail),
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"] > .starci-core-list-row-actions > :not(.starci-core-row-more) {
+            grid-column: 1 / -2;
+            justify-content: flex-start;
+            justify-self: start;
+            text-align: start;
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"][data-grammar-leading="true"] > :is(.starci-core-list-row-value, .starci-core-list-row-trail, .starci-core-list-row-detail),
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"][data-grammar-leading="true"] > .starci-core-list-row-actions > :not(.starci-core-row-more) {
+            grid-column: 2 / -2;
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"] > .starci-core-list-row-actions > :not(.starci-core-row-more),
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"] > .starci-core-list-row-actions > .starci-core-row-more {
+            position: relative;
+            z-index: 1;
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"] > .starci-core-list-row-actions > .starci-core-row-more {
+            grid-area: 1 / -2 / auto / -1;
+            margin-block: var(--grammar-nav-item-action-margin-block);
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"][data-grammar-menu-only="true"] > .starci-core-list-row-actions > .starci-core-list-row-skeleton-action {
+            grid-area: 1 / -2 / auto / -1;
+            inline-size: var(--starci-core-control-min-size);
+        }
+    }
+
+    /* With a value or an end fact beside the command, the same holds up to 36rem; wider, everything is on the row. */
+    @container starci-core-surface (min-width: 28.001rem) and (max-width: 36rem) {
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-trail="true"],
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-value="true"] {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-trail="true"][data-grammar-leading="true"],
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-value="true"][data-grammar-leading="true"] {
+            grid-template-columns: auto minmax(0, 1fr) auto;
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-trail="true"] > .starci-core-list-row-actions,
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-value="true"] > .starci-core-list-row-actions {
+            display: contents;
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-trail="true"] > :is(.starci-core-list-row-value, .starci-core-list-row-trail, .starci-core-list-row-detail),
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-value="true"] > :is(.starci-core-list-row-value, .starci-core-list-row-trail, .starci-core-list-row-detail),
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-trail="true"] > .starci-core-list-row-actions > :not(.starci-core-row-more),
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-value="true"] > .starci-core-list-row-actions > :not(.starci-core-row-more) {
+            grid-column: 1 / -2;
+            justify-content: flex-start;
+            justify-self: start;
+            text-align: start;
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-trail="true"][data-grammar-leading="true"] > :is(.starci-core-list-row-value, .starci-core-list-row-trail, .starci-core-list-row-detail),
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-value="true"][data-grammar-leading="true"] > :is(.starci-core-list-row-value, .starci-core-list-row-trail, .starci-core-list-row-detail),
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-trail="true"][data-grammar-leading="true"] > .starci-core-list-row-actions > :not(.starci-core-row-more),
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-value="true"][data-grammar-leading="true"] > .starci-core-list-row-actions > :not(.starci-core-row-more) {
+            grid-column: 2 / -2;
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-trail="true"] > .starci-core-list-row-actions > :not(.starci-core-row-more),
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-value="true"] > .starci-core-list-row-actions > :not(.starci-core-row-more),
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-trail="true"] > .starci-core-list-row-actions > .starci-core-row-more,
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-value="true"] > .starci-core-list-row-actions > .starci-core-row-more {
+            position: relative;
+            z-index: 1;
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-trail="true"] > .starci-core-list-row-actions > .starci-core-row-more,
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-value="true"] > .starci-core-list-row-actions > .starci-core-row-more {
+            grid-area: 1 / -2 / auto / -1;
+            margin-block: var(--grammar-nav-item-action-margin-block);
+        }
+
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-trail="true"][data-grammar-menu-only="true"] > .starci-core-list-row-actions > .starci-core-list-row-skeleton-action,
+        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"]:not([data-grammar-action-placement="end"])[data-grammar-value="true"][data-grammar-menu-only="true"] > .starci-core-list-row-actions > .starci-core-list-row-skeleton-action {
+            grid-area: 1 / -2 / auto / -1;
+            inline-size: var(--starci-core-control-min-size);
         }
     }
 
@@ -7263,7 +7373,8 @@
     }
     /* @grammar-owner: Divider */
 
-    [data-component="Divider"] {
+    /* Only the hairline is painted; a labelled divider takes the ground it stands on. */
+    [data-component="Divider"]:not(.starci-core-divider) {
         background-color: var(--separator) !important;
         border-radius: 0 !important;
         border-color: transparent !important;
@@ -7978,7 +8089,7 @@
         border-radius: var(--grammar-radius-item) !important;
     }
 
-    @container starci-core-surface (max-width: 48rem){
+    @container starci-core-surface (max-width: 36rem){
 
         [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:is([data-grammar-value="true"][data-grammar-trail="true"], [data-grammar-value="true"][data-grammar-actions="true"], [data-grammar-trail="true"][data-grammar-actions="true"]):not([data-grammar-chevron-only="true"]) > :is(.starci-core-list-row-value, .starci-core-list-row-trail, .starci-core-list-row-actions, .starci-core-list-row-detail){
             text-align: start !important;

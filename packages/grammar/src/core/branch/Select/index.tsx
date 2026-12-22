@@ -111,8 +111,14 @@ export const ListOptions = ({ options }: { readonly options: ReadonlyArray<ListO
  * `FieldSkeletonScope` (inert, `aria-busy`, control box painted as a Skeleton), so the loading field keeps the ready box.
  */
 const SelectInner = ({ isLoading = false, ...props }: SelectProps) => isLoading
-    ? <FieldSkeletonScope component="Select" field={props} control={{ kind: "field" }} />
+    ? <FieldSkeletonScope component="Select" field={props} control={{ kind: "field", words: loadingWords(props) }} />
     : <SelectControl {...props} />
+
+/** The words of the ready trigger: the prefix and the chosen value, else the placeholder, else (options still unknown) the field's name. */
+const loadingWords = ({ prefix, options, value, defaultValue, placeholder, label }: Omit<SelectProps, "isLoading">): string => {
+    const chosen = options.find((option) => option.id === (value ?? defaultValue))?.label ?? placeholder ?? (typeof label === "string" ? label : "")
+    return prefix === undefined ? chosen : `${prefix} ${chosen}`
+}
 
 /**
  * A single choice from a closed list, opened from a field-shaped trigger.
