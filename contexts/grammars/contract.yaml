@@ -712,6 +712,19 @@ roles:
     grammarMayChange: [surface edge and corner radius via Common root tokens; child Stepper and Button own their own look]
     dna: [DNA-COMMON-WIZARD-SURFACE-RADIUS, DNA-COMMON-WIZARD-STEPPER-PRESENT]
 
+  - id: journey
+    ui: ui/components/journey.md
+    renderers: [Journey]                          # offset-pop only; Core's Stepper holds the job there
+    vendorParity: []                              # no HeroUI part: Offset Pop's own composite
+    slots: ["label: required landmark name", "steps: StepperStep items (id, label, description, state, mark, meta, action, isDisabled)", "currentStepId", "onStepSelect: a finished stop becomes a button", "labels: app-owned state words, locked and position copy"]
+    variants:
+      kind: { values: [road, strip], default: road, chosenBy: "app from where the flow stands: the screen or section (road) or inside a card or above a form (strip)", applies: Journey }
+      tone: { values: [plain], chosenBy: "app on a view about money: the pawn only stands (TOON-7)", applies: Journey }
+    sizes: "owned by packages/grammar/src/offset-pop/toon-journey.css; a road of more than seven stops scrolls in its own box, a strip narrower than its stops shows the count and the current name"
+    states: [complete, current, running, upcoming, locked, error, paused, loading (the ready shape, dashed)]
+    grammarMayChange: ["nothing outside offset-pop"]
+    dna: []
+
   - id: hero
     ui: ui/composition.md
     renderers: [Hero]

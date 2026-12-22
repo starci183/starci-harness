@@ -97,6 +97,7 @@ This table only routes a need to the page whose own Choose tables decide; it is 
 | ONLY when the reader must see a structure of steps, relations or clusters (a run's flow, a data ERD, a knowledge map): the core's graph ext | [graph](graph.md) |
 | ONLY for a long authored document written as markdown: the core's markdown ext | [markdown](markdown.md) |
 | show a live Grammar screen scaled uniformly to fit a slot (`ProductFrame`), or choreograph timed demo overlays over one (`@starci/grammar/ext/demo` `DemoStage`) | [product-frame](product-frame.md) |
+| say where the reader is in a flow of stops, on an Offset Pop screen | [journey](journey.md) |
 | guide the reader through a multi-step questionnaire or assessment one prompt at a time to a settled result | [wizard](wizard.md) |
 | present numbered legal clauses, captioned non-cropping figures, or dated changelog entries | [editorial](editorial.md) |
 | arrange heterogeneous feature tiles (`BentoGrid`/`BentoCell` wrapping `SurfaceCard`), pair media with copy (`MediaRow`), or show a stepped capability ladder (`TierScale`); contrast options or pricing tiers by composing `SurfaceCard` + `CheckList`/`DescriptionList` | [data-views](data-views.md) |

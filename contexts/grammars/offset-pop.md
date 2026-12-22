@@ -92,6 +92,9 @@ A name of the left column does not type-check from `@starci/grammar/offset-pop`:
 | Page header | A surface band closed by the TopBar's ink rule at the outline width, a heavy heading; page tabs stand on the rule with the pink underline over it |
 | Page | Common's frame around the offset-pop band; the body's rhythm and gutter are Common's |
 | Diagram | Common's frame; Mermaid takes the family's tokens, so nodes are the secondary surface with the ink border |
+| Stepper | Not exported (Journey). Where `Wizard` draws it, the markers are ink-ringed discs and the bar is one ink tube per step, dashed ahead; a numbered `IconTile` wears the ink ring |
+| Progress | An ink tube with the fill and a light along its top; `steps` are beads, dashed ahead; an unmeasured bar is a running belt |
+| Timeline | A stamp per state (check, burst, hourglass, pause sign, skip arrow, dashed ring) and footprints for the connector; an entry that needs the reader is a speech bubble; no pawn |
 | Card keyboard | Common's keyboard with the family's 2px ink seam (`--grammar-seam-width`) between rows and keys; each key keeps the family's Button look squared into its cell (no radius, no outline, no offset shadow) |
 
 ## Departures
