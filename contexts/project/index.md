@@ -160,7 +160,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [grammars/layout/core.md](../grammars/layout/core.md) · 17 KB — How Core draws the places of LAYOUT-7, then its whole pages to copy from.
   - sections: How a place is drawn · Ground, width, density · The pages · List · Detail · Settings · Something broken · Form · Empty · Loading · Not read
 - [grammars/layout/offset-pop.md](../grammars/layout/offset-pop.md) · 11 KB — How Offset Pop draws the places of LAYOUT-7, then its whole pages to copy from.
-  - sections: A place or a job · How a place of LAYOUT-7 is drawn · Ground, width, density · The pages · List · Detail · Finish · Settings · Something broken · Form · Empty
+  - sections: A place or a job · How each place is drawn · Ground, width, density · The pages · List · Detail · Finish · Settings · Something broken · Form · Empty
   - ids: offset-pop
 - [grammars/offset-pop.md](../grammars/offset-pop.md) · 13 KB — `offset-pop` is the cartoon grammar for learning, play and shopping on a phone: one white ground, objects with weight (an ink outline and a hard edge under them), one pink for the ...
   - sections: The cartoon laws · Only here, and not here · Material and why · How offset-pop fills the contract · Departures · What an app must not add · Lint
