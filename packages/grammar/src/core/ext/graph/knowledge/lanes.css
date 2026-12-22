@@ -343,7 +343,7 @@
     }
     /* With nothing picked it is a hint, not a card: muted words on the ground (a raised box reads as a field, LAYOUT-8). */
     .starci-knowledge-lanes-detail[data-empty="true"] {
-        position: static;
+        position: static !important;
         padding-inline: 0 !important;
         background: none !important;
         border: 0 !important;

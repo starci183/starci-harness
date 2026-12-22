@@ -323,8 +323,8 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · API · States · Keyboard · Look · Owner split · Rules
 - [ui/components/tabs.md](../ui/components/tabs.md) · 14 KB — Contract: Tabs.
   - sections: Job · Choose · Variants · Tabs with progress · Filter presets as pills · Size · States · Owner split · The second layer · Rules
-- [ui/components/text-field.md](../ui/components/text-field.md) · 6 KB — Contract: Input, CopyField.
-  - sections: Job · Choose · Variants · Size · States · Owner split · Chat composer · Rules
+- [ui/components/text-field.md](../ui/components/text-field.md) · 7 KB — Contract: Input, CopyField.
+  - sections: Job · Choose · Variants · Size · States · Owner split · Code answer · Chat composer · Rules
 - [ui/components/text.md](../ui/components/text.md) · 10 KB — The type scale is ../presentation.md; the contract holds no role for `Text`, a leaf of that scale.
   - sections: Job · Choose · Size · States · Tone · Owner split · Link and Sublabel · Rules · Article headings are 14 (ARTICLE-HEADINGS-14) · Course content is a markdown string (`Markdown`) · A one-line command opens no header for its language (CODE-BLOCK-LANGUAGE)
 - [ui/components/toast-alert.md](../ui/components/toast-alert.md) · 11 KB — Contract: Toast and Alert.

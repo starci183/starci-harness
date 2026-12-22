@@ -890,3 +890,12 @@ export const TextareaCount: Story = {
     await userEvent.type(far, 'Hello');
   },
 };
+
+/** A code answer (`isCode`): indentation lines up in the mono face, a long line scrolls sideways, the keyboard corrects nothing. */
+export const TextareaCode: Story = {
+  render: () => (
+    <div style={{ width: 360 }}>
+      <G.Textarea isCode rows={6} label="Your solution" defaultValue={'def max_area(height: list[int]) -> int:\n    left, right = 0, len(height) - 1\n    return 0'} />
+    </div>
+  ),
+};

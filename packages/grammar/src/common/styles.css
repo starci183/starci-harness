@@ -470,6 +470,11 @@
      * `field` select each take a full line, while a `pill` or `compact` select keeps its content width and shares a wrapping line with the next
      * one, as in a card's search zone. While the section loads, the skeleton around the peers lays them out the same way.
      */
+    /* A filter over several groups stands as far from the first as the groups stand from each other: it narrows them all, not the first. */
+    .starci-core-section-filter + .starci-core-stack:is([data-grammar-gap="section"], [data-grammar-gap="region"]) {
+        margin-block-start: calc(var(--starci-core-flow-gap) - var(--grammar-row-gap));
+    }
+
     .starci-core-section-filter {
         container: starci-core-section-filter / inline-size;
         display: flex;
@@ -834,6 +839,18 @@
         min-inline-size: 8rem;
         max-inline-size: 20rem;
         flex: none;
+    }
+
+    /* In the sheet each dropdown takes the whole width under its name (the sheet is portalled, outside the toolbar's own rules). */
+    .starci-core-page-toolbar-sheet .starci-core-page-toolbar-sheet-filters { flex-direction: column; align-items: stretch; }
+    .starci-core-page-toolbar-sheet .starci-core-page-toolbar-sheet-filters > .starci-core-select { inline-size: 100%; max-inline-size: none; }
+    .starci-core-page-toolbar-sheet .starci-core-page-toolbar-sheet-filters .starci-core-form-label--screen-reader {
+        position: static;
+        width: auto;
+        height: auto;
+        margin: 0 0 var(--grammar-inline-gap);
+        overflow: visible;
+        clip: auto;
     }
 
     .starci-core-page-toolbar-sheet {
@@ -2250,6 +2267,11 @@
             translate: 0 -50%;
         }
 
+        /* A meter under the words ends where the chevron does: one end for the row, as on a wide one. */
+        .starci-core-list-row:has(> .starci-core-list-row-trail > .starci-core-list-row-chevron, > .starci-core-list-row-actions .starci-core-list-row-chevron):not([data-grammar-list-layout="suggestions"] *) > .starci-core-list-row-detail:has([data-component="Meter"], [data-component="Progress"]) {
+            margin-inline-end: calc(-1 * var(--grammar-region-gap));
+        }
+
         /* A command comes after what the row says: under the copy it stands below the detail (the person's chips), not between it and the facts. */
         :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"]:not([data-grammar-row-menu="true"]), [data-grammar-chevron-only="true"]):has(> .starci-core-list-row-detail) > .starci-core-list-row-actions,
         :not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row-menu="true"]:has(> .starci-core-list-row-detail) > .starci-core-list-row-actions > :not(.starci-core-row-more) {
@@ -2294,6 +2316,11 @@
 
     /* The copy takes the line beside the action and shrinks there, so a long value wraps next to its button and never runs under it. */
     .grammar-common-root .starci-core-section-list[data-grammar-list-layout="settings"] > .starci-core-list-row > .starci-core-list-row-copy { flex: 1 1 0 !important; min-width: 0 !important; }
+
+    /* On a narrow list the copy keeps 12rem: a command that would squeeze it goes under it (the rows-list rule). */
+    @container starci-core-surface (max-width: 30rem) {
+        .grammar-common-root .starci-core-section-list[data-grammar-list-layout="settings"] > .starci-core-list-row:has(> .starci-core-list-row-actions > [data-component="Button"]) > .starci-core-list-row-copy { flex-basis: 12rem !important; }
+    }
 
     /* The second line of a settings row is its value: it wraps and is never cut (LAYOUT-7: the closed row says the answer). */
     .grammar-common-root .starci-core-section-list[data-grammar-list-layout="settings"] .starci-core-list-row-description {
@@ -2541,6 +2568,14 @@
         -webkit-line-clamp: 2;
         line-clamp: 2;
         overflow-wrap: anywhere;
+    }
+
+    /* A phone's line is short, so the second line of a row takes a third before it is cut. */
+    @media (max-width: 47.999rem) {
+        .starci-core-list-row:not([data-grammar-skeleton="true"]) > .starci-core-list-row-copy > .starci-core-list-row-description:not([data-grammar-description-rich="true"], [data-grammar-list-layout="settings"] *) {
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+        }
     }
 
     /* A node description (inline text with 16px marks) is 12, muted, directly under the name at the identity gap, marks centred on the text line. */
@@ -6008,7 +6043,8 @@
         height: var(--grammar-icon-control);
     }
 
-    .starci-core-list-row .starci-core-inline-status .starci-core-inline-status-glyph {
+    /* A status chip keeps one glyph size wherever it stands. */
+    .starci-core-list-row .starci-core-inline-status:not([data-component="Badge"], [data-component="Badge"] *) .starci-core-inline-status-glyph {
         width: var(--grammar-icon-row);
         height: var(--grammar-icon-row);
     }
@@ -6177,6 +6213,16 @@
     /* A state said in words (`Text tone`, 0.64.28): the tone's soft foreground (hue-800), the soft tone rule's ink, no dot and no plate. */
 
     /* On an outgoing bubble's brand fill (`OutgoingBubbleContext`): inherit the bubble's ink; muted softens via opacity. */
+
+    /* A code answer (`Textarea isCode`): indentation must line up, so the mono face, and a long line scrolls sideways. */
+    /* The face is set on Grammar's box and inherited: the vendor's textarea is not restyled. */
+    .starci-core-textarea-box:has(> [data-grammar-textarea-code="true"]) { font-family: var(--font-mono); }
+
+    .starci-core-textarea-control[data-grammar-textarea-code="true"] {
+        tab-size: 4;
+        white-space: pre !important;
+        overflow-x: auto !important;
+    }
 
     .starci-core-text[data-start-content="true"] {
         display: inline-flex;
@@ -6957,7 +7003,7 @@
     }
 
     blockquote.starci-core-quote > :not(.starci-core-quote-mark) { grid-column: 2; }
-    .starci-core-quote-mark { grid-column: 1; grid-row: 1 / span 3; inline-size: 1.5rem; block-size: 1.5rem; }
+    .starci-core-quote-mark { grid-column: 1; grid-row: 1; inline-size: 1.5rem; block-size: 1.5rem; }
 
     /*
      * A nested quote speaks at the body (owner 2026-11-28 "sao size unhappy = stock?", law DNA-COMMON-TYPE-NESTED-NOT-LARGER): inside an

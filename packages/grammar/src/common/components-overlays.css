@@ -251,6 +251,14 @@
         margin-inline-start: auto;
     }
 
+    /* Beside a close button the title block is at least as tall as it, so a lone title stands on the button's middle; a title with a description is taller and starts at the top. */
+    .starci-core-overlay-header:has(> [data-component="IconButton"]) > .starci-core-overlay-heading-group {
+        display: flex;
+        min-block-size: var(--starci-core-control-min-size);
+        flex-direction: column;
+        justify-content: center;
+    }
+
     /* A leading mark (avatar, logo) sits before the title block; the title block then takes the room up to the close button. */
     .starci-core-overlay-leading {
         display: inline-flex;

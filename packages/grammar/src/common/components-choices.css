@@ -230,6 +230,13 @@
         border-radius: var(--grammar-radius-pill);
         pointer-events: none;
     }
+    /* An empty frame has its icon in the middle, so its word stands under it, not in the corner. */
+    .starci-core-file-dropzone-target:not(:has(.starci-core-file-dropzone-preview)) > .starci-core-file-dropzone-change {
+        inset-inline: 0;
+        margin-inline: auto;
+        inline-size: fit-content;
+        max-inline-size: 100%;
+    }
 
     .starci-core-file-dropzone-caption {
         display: block;

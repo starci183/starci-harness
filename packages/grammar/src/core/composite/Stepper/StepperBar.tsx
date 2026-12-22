@@ -59,16 +59,18 @@ export const StepperBar = ({ label, steps, states, currentStepId, onStepSelect, 
                     )
                 })}
             </ol>
-            <div className="starci-core-stepper-caption" data-grammar-stepper-caption="true">
-                {isLoading
-                    ? <span aria-hidden="true" className="starci-core-step-skeleton-label"><Skeleton shape="text" /></span>
-                    : current === undefined ? null : (
-                        <>
-                            <span className="starci-core-step-label" data-grammar-step-label="true">{current.label}</span>
-                            {current.description === undefined ? null : <span className="starci-core-step-description" data-grammar-step-description="true">{current.description}</span>}
-                        </>
-                    )}
-            </div>
+            {!isLoading && current === undefined ? null : (
+                <div className="starci-core-stepper-caption" data-grammar-stepper-caption="true">
+                    {isLoading
+                        ? <span aria-hidden="true" className="starci-core-step-skeleton-label"><Skeleton shape="text" /></span>
+                        : current === undefined ? null : (
+                            <>
+                                <span className="starci-core-step-label" data-grammar-step-label="true">{current.label}</span>
+                                {current.description === undefined ? null : <span className="starci-core-step-description" data-grammar-step-description="true">{current.description}</span>}
+                            </>
+                        )}
+                </div>
+            )}
         </nav>
     )
 }

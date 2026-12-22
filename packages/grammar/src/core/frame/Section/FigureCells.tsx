@@ -39,11 +39,11 @@ const MARK_ROOM = 40
 
 const longestWord = (words: string): number => Math.max(...words.split(/\s+/u).map((word) => word.length))
 
-/** Whether a figure's words stand whole in a third of a phone: its value on one line, its label on two with no word broken. */
+/** Whether a figure's words stand whole in a third of a phone: its value on one line, its label on up to three with no word broken. */
 const fitsThird = (item: Figure): boolean => {
     const value = [...String(item.value)].reduce((width, char) => width + (/\d/u.test(char) ? VALUE_CHAR : VALUE_WORD_CHAR), 0) + (item.unit === undefined ? 0 : (String(item.unit).length + 1) * LABEL_CHAR) + (item.action === undefined ? 0 : MARK_ROOM)
     const chips = [item.delta?.text, item.flag?.text].map((text) => (text === undefined ? 0 : text.length * LABEL_CHAR + CHIP_ROOM))
-    const label = Math.max(longestWord(item.term), item.term.length / 2 + 1) * LABEL_CHAR + (item.icon === undefined ? 0 : MARK_ROOM)
+    const label = Math.max(longestWord(item.term), item.term.length / 3 + 1) * LABEL_CHAR + (item.icon === undefined ? 0 : MARK_ROOM)
     return Math.max(value, label, longestWord(item.meta ?? "") * LABEL_CHAR, ...chips) <= THIRD_ROOM
 }
 

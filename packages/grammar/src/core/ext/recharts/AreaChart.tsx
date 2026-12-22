@@ -1,11 +1,11 @@
 "use client"
 
 import { useId } from "react"
-import { Area, AreaChart as RechartsAreaChart, ResponsiveContainer } from "recharts"
+import { Area, AreaChart as RechartsAreaChart, ReferenceLine, ResponsiveContainer } from "recharts"
 import { cartesianParts, type ChartAxisProps } from "./Axes.js"
-import { DEFAULT_CHART_HEIGHT, INITIAL_WIDTH } from "./BarChart.js"
-import { ChartFrame, ChartLegend, readY, type ChartBaseProps, type ChartRow } from "./shared.js"
-import { CHART_AREA_FILL_STACKED_BOTTOM, CHART_AREA_FILL_TOP, CHART_MARK_GAP_STROKE, chartCategoryTone, chartToneColor, type ChartTone } from "./tokens.js"
+import { CAPACITY_LABEL, DEFAULT_CHART_HEIGHT, INITIAL_WIDTH, type BarChartCapacity } from "./BarChart.js"
+import { ChartFrame, ChartLegend, asNumberText, readY, type ChartBaseProps, type ChartRow } from "./shared.js"
+import { CHART_AREA_FILL_STACKED_BOTTOM, CHART_AREA_FILL_TOP, CHART_MARK_GAP_STROKE, CHART_QUIET_MUTED, chartCategoryTone, chartToneColor, type ChartTone } from "./tokens.js"
 import type { NoChildren } from "../../tier.js"
 
 /** A further series of an `AreaChart`, read from the same rows: its key, its name (legend and tooltip) and its tone. */
@@ -25,6 +25,8 @@ export type AreaChartProps<Row extends ChartRow> = NoChildren & ChartBaseProps<R
     readonly stacked?: boolean
     /** The chart's height in px. Default 240; the width is the container's. */
     readonly height?: number
+    /** A dashed level line across the chart (an estimate, a target), as on `BarChart`; the scale reaches it and the chart's name ends with it. */
+    readonly capacity?: BarChartCapacity
 }
 
 /** An area's soft fill: a top-down gradient of its series token, from the faded opacity to none (to the dimmed opacity when stacked). */
@@ -52,6 +54,7 @@ export const AreaChart = <Row extends ChartRow>({
     ariaLabel,
     emptyLabel,
     isLoading,
+    capacity,
     ...axes
 }: AreaChartProps<Row>) => {
     const gradientBase = useId().replace(/[^\w-]/g, "")
@@ -67,8 +70,11 @@ export const AreaChart = <Row extends ChartRow>({
     ]
     const isMulti = drawn.length > 1
     const legend = isMulti ? <ChartLegend layout="row" items={drawn.map(({ label, color }) => ({ label, color }))} /> : undefined
+    const yValues = data.flatMap((row) => stacked ? [drawn.reduce((sum, series_) => sum + series_.read(row), 0)] : drawn.map(({ read }) => read(row)))
+    if (capacity !== undefined) yValues.push(capacity.value)
+    const name = capacity === undefined ? ariaLabel : `${ariaLabel}, ${capacity.label}: ${(axes.formatY ?? asNumberText)(capacity.value)}`
     return (
-        <ChartFrame component="AreaChart" ariaLabel={ariaLabel} emptyLabel={emptyLabel} isLoading={isLoading} isEmpty={data.length === 0} height={height} legend={legend}>
+        <ChartFrame component="AreaChart" ariaLabel={name} emptyLabel={emptyLabel} isLoading={isLoading} isEmpty={data.length === 0} height={height} legend={legend}>
             <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: INITIAL_WIDTH, height }}>
                 <RechartsAreaChart data={[...data]}>
                     <defs>
@@ -76,7 +82,8 @@ export const AreaChart = <Row extends ChartRow>({
                             <AreaFill key={key} id={`${gradientBase}-area-${index}`} color={color} stacked={stacked} />
                         ))}
                     </defs>
-                    {cartesianParts(axes, xKey, yKey, isMulti ? drawn.map(({ label }) => label) : undefined)}
+                    {cartesianParts(axes, xKey, yKey, isMulti ? drawn.map(({ label }) => label) : undefined, yValues)}
+                    {capacity === undefined ? null : <ReferenceLine y={capacity.value} stroke={CHART_QUIET_MUTED} strokeDasharray="4 4" ifOverflow="extendDomain" label={{ value: capacity.label, position: "insideTopRight", offset: 6, ...CAPACITY_LABEL }} />}
                     {drawn.map(({ key, label, color, read }, index) => (
                         <Area
                             key={key}

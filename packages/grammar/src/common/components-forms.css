@@ -1001,12 +1001,23 @@
 
         .starci-core-number-field-step,
         .starci-core-combo-box-trigger,
-        .starci-core-search-field-clear,
         .starci-core-date-trigger,
         .starci-core-calendar-nav,
         .starci-core-calendar-cell {
             min-inline-size: var(--starci-core-control-min-size);
             min-block-size: var(--starci-core-control-min-size);
+        }
+
+        /* The clear mark keeps its own small look; the finger's room is drawn round it, not as a grey block in the field. */
+        .starci-core-search-field-clear { position: relative; }
+        .starci-core-search-field-clear::before {
+            position: absolute;
+            inset-block-start: 50%;
+            inset-inline-start: 50%;
+            width: var(--starci-core-control-min-size);
+            height: var(--starci-core-control-min-size);
+            translate: -50% -50%;
+            content: "";
         }
 
         /* The thumb's `::after` is its drawn knob, so the finger's room is the `::before`. */

@@ -194,7 +194,10 @@ const FileDropzoneControl = ({
                                 <Progress label={words.uploading(percent)} value={percent} tone="foreground" />
                             </span>
                         ) : null}
-                        {imageState === "done" && !blocked ? <span aria-hidden="true" className="starci-core-file-dropzone-change">{words.change}</span> : null}
+                        {/* The frame says it can be pressed: "change" on a picture, "choose" on an empty frame. */}
+                        {(imageState === "done" || imageState === "idle" || imageState === "failed") && !blocked
+                            ? <span aria-hidden="true" className="starci-core-file-dropzone-change">{hasPicture ? words.change : words.choose}</span>
+                            : null}
                     </>
                 )}
             </div>
@@ -203,7 +206,7 @@ const FileDropzoneControl = ({
                     {imageState === "over" ? words.drop : imageState === "uploading" ? words.uploading(percent) : isDisabled === true || isReadOnly === true ? prompt : (
                         <>
                             <span data-grammar-pointer="fine">{prompt}</span>
-                            <span data-grammar-pointer="coarse">{words.choose}</span>
+                            <span data-grammar-pointer="coarse" className="starci-core-visually-hidden">{words.choose}</span>
                         </>
                     )}
                 </span>

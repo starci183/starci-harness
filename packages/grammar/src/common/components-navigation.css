@@ -76,6 +76,9 @@
             min-block-size: var(--grammar-touch-size);
             align-items: center;
         }
+
+        /* A row's title link already presses the whole row, so it keeps its line: a 44 floor would push the title off its second line. */
+        .starci-core-list-row-name .starci-core-link[data-grammar-link-content="text"] { min-block-size: 0; }
     }
 
     /* ---------- Breadcrumbs ---------- */
@@ -1624,6 +1627,11 @@
 
     .starci-core-data-table-list-title[data-grammar-list-select-host="true"] { display: flex; align-items: center; gap: var(--grammar-row-gap); }
 
+    /* A row's order number leads its title on the phone, one inline step before it. */
+    :is(.starci-core-data-table-list-title, .starci-core-data-table-card-title):has(> .starci-core-data-table-order) { display: flex; align-items: baseline; gap: var(--grammar-inline-gap); }
+
+    .starci-core-data-table-order { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+
     .starci-core-data-table-list-select {
         position: absolute;
         inline-size: 1px;
@@ -2306,6 +2314,8 @@
         transition: transform var(--starci-core-motion-duration) var(--starci-core-motion-easing);
     }
 
+    /* HeroUI turns its own indicator with `rotate`; the turn here is `transform`, and the two together point an open head down again. */
+    :is(.starci-core-disclosure-indicator, .starci-core-generic-accordion-indicator) { rotate: none !important; }
     .starci-core-disclosure-indicator { transform: none; }
     :is(.starci-core-disclosure[data-grammar-disclosure-state="open"] .starci-core-disclosure-indicator) { transform: rotate(-180deg); }
 

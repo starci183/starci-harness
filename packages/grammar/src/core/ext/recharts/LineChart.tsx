@@ -21,7 +21,7 @@ export const LineChart = <Row extends ChartRow>({ data, xKey, yKey, tone = "acce
         <ChartFrame component="LineChart" ariaLabel={ariaLabel} emptyLabel={emptyLabel} isLoading={isLoading} isEmpty={data.length === 0} height={height}>
             <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: INITIAL_WIDTH, height }}>
                 <RechartsLineChart data={[...data]}>
-                    {cartesianParts(axes, xKey, yKey)}
+                    {cartesianParts(axes, xKey, yKey, undefined, data.map((row) => readY(row, yKey)))}
                     <Line dataKey={(row: Row) => readY(row, yKey)} stroke={color} strokeWidth={2} dot={false} activeDot={{ r: 4, fill: color, stroke: "var(--surface)" }} isAnimationActive={false} type="monotone" />
                 </RechartsLineChart>
             </ResponsiveContainer>

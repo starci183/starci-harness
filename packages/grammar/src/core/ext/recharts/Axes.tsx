@@ -22,6 +22,20 @@ const Y_WIDTH = 48
 const Y_WIDTH_TITLED = 72
 
 /**
+ * Round ticks from 0 to the first round step at or over `peak`: four or five steps of 1, 2 or 5 times a power of ten (whole numbers only when every value is whole), so the axis never
+ * reads 0.55, 1.1, 1.65 off a raw maximum. Undefined when there is nothing above zero to scale, or a value below it.
+ */
+export const roundTicks = (values: readonly number[]): readonly number[] | undefined => {
+    const peak = Math.max(0, ...values)
+    if (!Number.isFinite(peak) || peak <= 0 || values.some((value) => value < 0)) return undefined
+    const rough = peak / 4
+    const power = 10 ** Math.floor(Math.log10(rough))
+    const nice = ([1, 2, 5, 10].find((factor) => factor * power >= rough) ?? 10) * power
+    const step = values.every(Number.isInteger) ? Math.max(1, nice) : nice
+    return Array.from({ length: Math.ceil(peak / step) + 1 }, (_unused, index) => Number((index * step).toPrecision(12)))
+}
+
+/**
  * The grid, the two axes and the tooltip of a cartesian chart, in tokens: keyed children for the recharts chart to read. `seriesLabels`
  * names each series of a chart with several, in the order they are drawn.
  */
@@ -30,8 +44,10 @@ export const cartesianParts = (
     xKey: string,
     yKey: string,
     seriesLabels?: readonly string[],
-    yMax?: number,
-) => [
+    yValues?: readonly number[],
+) => {
+    const ticks = yValues === undefined ? undefined : roundTicks(yValues)
+    return [
     <CartesianGrid key="grid" vertical={false} stroke={CHART_GRID_STROKE} />,
     <XAxis
         key="x"
@@ -48,7 +64,7 @@ export const cartesianParts = (
         tick={TICK}
         tickLine={false}
         axisLine={false}
-        {...(yMax === undefined ? {} : { domain: [0, yMax] as [number, number] })}
+        {...(ticks === undefined ? {} : { ticks: [...ticks], domain: [0, ticks.at(-1) ?? 0] as [number, number] })}
         tickFormatter={(value: number) => formatY(value)}
         width={yAxisLabel === undefined ? Y_WIDTH : Y_WIDTH_TITLED}
         {...(yAxisLabel === undefined ? {} : { label: { value: yAxisLabel, angle: -90, position: "insideLeft", style: { ...AXIS_LABEL_STYLE, textAnchor: "middle" } } })}
@@ -59,3 +75,4 @@ export const cartesianParts = (
         content={<ChartTooltip formatX={formatX} formatY={formatY} seriesLabel={seriesLabel ?? yKey} {...(seriesLabels === undefined ? {} : { seriesLabels })} />}
     />,
 ]
+}

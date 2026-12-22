@@ -171,7 +171,7 @@ export type DataTableProps<Row extends DataTableRow> = NoChildren & DataTableRow
      * `cards` draws each row as a card whose first column is the title and every remaining column stacks below with its column label, with no horizontal scroll; `table` keeps the table.
      * Default `list` for a table of three or more columns, `table` otherwise. A `table` that has folded its `low` columns and is still wider than the phone
      * becomes the `list` too, so its last column is never cut (not with a `scrollHint`, an editor or `resizable`, where the table is meant to scroll).
-     * In the `list` a declared `isRowHeader` column is the title, and a cell with nothing in it is left out with its column name.
+     * In the `list` a declared `isRowHeader` column is the title, a column whose label has no letters (`#`) leads it (cards too), and a cell with nothing in it is left out with its column name.
      */
     readonly phone?: "list" | "table" | "cards"
     /**
@@ -693,10 +693,13 @@ export const DataTable = <Row extends DataTableRow>({
                 </HeroTable.Content>
     )
     // Under 768 px a table of three or more columns is a list: the row header (else the first column) the title, every other column, the low ones too, a labelled value.
-    const titleColumn = available.find((column) => column.isRowHeader) ?? available[0]
-    const otherColumns = available.filter((column) => column.id !== titleColumn?.id)
-    const cardTitleColumn = available.find((column) => column.isRowHeader) ?? available[0]
-    const cardOtherColumns = available.filter((column) => column.id !== cardTitleColumn?.id)
+    // A column whose label has no letter ("#") only numbers the rows: on a phone it is no labelled value of its own ("#: 1") but leads the title.
+    const orderColumn = available.find((column) => column.isRowHeader !== true && column.label.trim() !== "" && !/\p{L}/u.test(column.label))
+    const titleColumn = available.find((column) => column.isRowHeader) ?? available.find((column) => column !== orderColumn) ?? available[0]
+    const otherColumns = available.filter((column) => column.id !== titleColumn?.id && column !== orderColumn)
+    const cardTitleColumn = titleColumn
+    const cardOtherColumns = otherColumns
+    const orderMark = (row: Row) => orderColumn === undefined || orderColumn === titleColumn ? null : <span className="starci-core-data-table-order">{renderCell(row, orderColumn.id)}</span>
     // Selection on a phone list or cards (0.46.2): a long press on a row selects it, a press toggles while anything is selected, every row holds a real checkbox for the keyboard and assistive technology.
     const selectableList = isStacked && selectionMode !== "none" && !isLoading && !failed
     const selectedCount = selection === "all" ? rows.length : selection.length
@@ -778,6 +781,7 @@ export const DataTable = <Row extends DataTableRow>({
                             </span>
                         </label>
                     ) : null}
+                    {orderMark(row)}
                     {row.href === undefined ? title : (
                         <HeroLink
                             className="starci-core-link starci-core-data-table-list-link"
@@ -859,6 +863,7 @@ export const DataTable = <Row extends DataTableRow>({
                             </span>
                         </label>
                     ) : null}
+                    {orderMark(row)}
                     {row.href === undefined ? title : (
                         <HeroLink
                             className="starci-core-link starci-core-data-table-list-link"
