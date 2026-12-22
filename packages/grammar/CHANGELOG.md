@@ -16,12 +16,12 @@ Versioned history starts at beta; earlier history is in git.
 - `FileDropzone image={{ ... }}` is one picture's frame: choose, drop, progress, change, retry. It needs no `react-dropzone`.
 - Core chat is HeroUI's conversation: the reader's own message is a soft neutral bubble with no tail or avatar, someone else's text is plain words beside the avatar at the first message of a run, and the frame fades at its edges in place of its two lines. `AiChatThread` follows, with bare copy and retry buttons and its hint under the composer. Nothing to change in an app.
 - `Stepper` on Core is HeroUI's chain: names beside their marks, a hairline that turns dashed after the last finished step. New `marks` and a step's `mark` (`number` or `symbol`), `state: "running"` (one ring turns round the number), and on a vertical stepper a step's `meta` and `action`. The step at `currentStepId` is the current one for a reader even when it failed or is paused.
+- Core: a `SurfaceCard tone="danger"` glows, three beats when it arrives and then a faint rest; while it stands, an `isHighlight` card on the page keeps its streak still. Nothing to change in an app.
+- `Stepper` on Core has one strong mark, the current step on the filled ink circle: done steps back to a check on a grey plate, what is ahead is the grey ring; only a step that failed or is paused keeps a colour (it drew green, blue and the brand at once). Offset Pop keeps its colours. A vertical step's mark stands on its label's line.
 
 ## 0.64.115 - 2026-12-22
 
-- Core: a `SurfaceCard tone="danger"` glows, three beats when it arrives and then a faint rest; while it stands, an `isHighlight` card on the page keeps its streak still. Nothing to change in an app.
 - `Accordion kind="faq"`: every title is the reader's question, so a closed row needs no `summary`; every other accordion says its answer in each closed row (LAYOUT-7, lint `starci-grammar/fold-shape`).
-- `Stepper` on Core has one strong mark, the current step on the filled ink circle: done steps back to a check on a grey plate, what is ahead is the grey ring; only a step that failed or is paused keeps a colour (it drew green, blue and the brand at once). Offset Pop keeps its colours. A vertical step's mark stands on its label's line.
 - Core frames a list in a white card only when a row in it can be pressed; a list that is only read stands on the ground (LAYOUT-8 "Words stand on the ground, a surface has a reason").
 - The value of a `Section layout="settings"` row wraps and is never cut with an ellipsis.
 - UI knowledge: LAYOUT-7 is a procedure (list, place, account, draw, look), what is wrong or waiting never stands behind a count, and each grammar has its own layout page (`contexts/grammars/layout/core.md`, `offset-pop.md`) with whole pages whose code is `src/examples/<family>` and the stories `Page examples/*` (`npm run check:examples`).
