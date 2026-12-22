@@ -151,20 +151,42 @@
     }
 
     /* @grammar-owner: Alert */
-    /* HeroUI's alert: every tone is a white raised card with a toned glyph and title and a muted description; on a white host it keeps its soft fill. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert { gap: var(--grammar-inset-card) !important; padding: 0.75rem var(--grammar-inset-card) !important; }
+    /* Core's alert: no tinted ground anywhere. The title is ink, the words muted, only the glyph keeps the tone. Outside a surface it is a white raised card; inside a surface or an overlay a neutral grey box (`--default`). */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert { gap: var(--grammar-inset-card) !important; padding: 0.75rem var(--grammar-inset-card) !important; --_alert-muted: var(--muted); }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) { --_alert-soft: var(--surface) !important; box-shadow: var(--surface-shadow) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:not([data-grammar-tone="informative"], [data-grammar-tone="accent"], [data-grammar-tone="affirmative"], [data-grammar-tone="cautionary"], [data-grammar-tone="negative"], [data-grammar-tone-custom="true"]):not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) { --_alert-ink: var(--foreground) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) .starci-core-alert-description { color: var(--muted) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:is(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) {
+        --_alert-soft: var(--default) !important;
+        /* `--muted` alone is under 4.5:1 on the grey. */
+        --_alert-muted: color-mix(in oklab, var(--muted), var(--foreground) 16%);
+        --field-background: var(--surface);
+        --field-hover: var(--surface);
+        --color-field: var(--surface);
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:not([data-grammar-tone="informative"], [data-grammar-tone="accent"], [data-grammar-tone="affirmative"], [data-grammar-tone="cautionary"], [data-grammar-tone="negative"], [data-grammar-tone-custom="true"]) { --_alert-ink: var(--foreground) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert :is(.starci-core-alert-title, .starci-core-alert-form) { color: var(--foreground) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert :is(.starci-core-alert-description, .starci-core-alert-chevron) { color: var(--_alert-muted) !important; }
+    /* The glyph is the mark, so it wears the tone's own colour, deepened enough to read on the grey. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="informative"] { --_alert-mark: var(--info); }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="accent"] { --_alert-mark: var(--accent); }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="affirmative"] { --_alert-mark: var(--success); }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="cautionary"] { --_alert-mark: var(--warning); }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="negative"] { --_alert-mark: var(--danger); }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone-custom="true"] { --_alert-mark: var(--grammar-tone); }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-indicator { color: color-mix(in oklab, var(--_alert-mark, var(--_alert-ink)), var(--_alert-ink) 40%) !important; }
+    /* On a narrow phone the words keep their place beside the glyph. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-content { min-inline-size: min(100%, 9rem) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-title { line-height: var(--grammar-leading-lg) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-indicator { inline-size: 1.5rem !important; block-size: 1.5rem !important; margin-block-start: 0 !important; padding: 0.25rem !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-glyph { inline-size: 1rem !important; block-size: 1rem !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-indicator { inline-size: 1.5rem !important; block-size: 1.5rem !important; margin-block-start: 0 !important; padding: 0 !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-glyph { inline-size: 1.25rem !important; block-size: 1.25rem !important; }
 
-    /* The way out of bad news wears the primary fill (danger means the press destroys something); every other action of a white alert is the grey `border` fill, never bare text. */
+    /* The way out of bad news wears the primary fill (danger means the press destroys something). Every other action is a grey `default` pill on the white card and a white pill on the grey box, never bare text. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) .starci-core-button[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]) { background: var(--default) !important; color: var(--default-foreground) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) .starci-core-button[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]):is(:hover, [data-hovered="true"], [data-pressed="true"]) { background: var(--default-hover) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="negative"]:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) [data-grammar-alert-main="true"] > .starci-core-button:last-of-type[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]) { background: var(--accent) !important; color: var(--accent-foreground) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="negative"]:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) [data-grammar-alert-main="true"] > .starci-core-button:last-of-type[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]):is(:hover, [data-hovered="true"], [data-pressed="true"]) { background: var(--accent-hover) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:is(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) .starci-core-button[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]) { background: var(--surface) !important; color: var(--foreground) !important; box-shadow: var(--surface-shadow) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:is(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) .starci-core-button[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]):is(:hover, [data-hovered="true"], [data-pressed="true"]) { background: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:is(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) [data-grammar-alert-actions] > .starci-core-icon-button { background: var(--surface) !important; color: var(--foreground) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="negative"] [data-grammar-alert-main="true"] > .starci-core-button:last-of-type[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]) { background: var(--accent) !important; color: var(--accent-foreground) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="negative"] [data-grammar-alert-main="true"] > .starci-core-button:last-of-type[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]):is(:hover, [data-hovered="true"], [data-pressed="true"]) { background: var(--accent-hover) !important; }
 
     /* @grammar-owner: Toast */
     /* HeroUI's toast: white, no edge, overlay shadow; the tone inks the glyph and title only. The close action keeps its end room. */

@@ -44,3 +44,26 @@ export const States: Story = {
         </Matrix>
     ),
 }
+
+const logo = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0a8f63"/><path d="M32 28h10v17h16V28h10v44H58V55H42v17H32z" fill="#fff"/></svg>')}`
+
+const words = { choose: "Chọn ảnh", drop: "Thả vào đây", change: "Đổi", uploading: (percent: number) => `Đang tải ${percent}%`, retry: "Thử lại" }
+
+/**
+ * One image: the frame is the drop zone. Idle, uploading, done (press to change), failed with a retry, disabled and loading; drag a
+ * file over a frame for the drag-over state. On a touch phone the caption only says "choose an image".
+ */
+export const OneImage: Story = {
+    render: () => (
+        <G.SurfaceCard>
+            <G.Cluster gap="row" align="start">
+                <G.FileDropzone label="Logo" isLabelHidden prompt="Thêm logo" description="PNG, SVG, tới 1 MB" image={{ alt: "Logo", labels: words }} />
+                <G.FileDropzone label="Logo đang tải" isLabelHidden prompt="Thêm logo" image={{ alt: "Logo mới", src: logo, progress: 62, labels: words }} />
+                <G.FileDropzone label="Logo đã có" isLabelHidden prompt="Bấm để đổi" image={{ alt: "Logo Hoa Mộc", src: logo, labels: words }} />
+                <G.FileDropzone label="Logo lỗi" isLabelHidden prompt="Thêm logo" errorMessage="Tệp lớn hơn 1 MB." image={{ alt: "Logo", onRetry: () => undefined, labels: words }} />
+                <G.FileDropzone label="Logo đã khoá" isLabelHidden prompt="Không đổi được" isDisabled image={{ alt: "Logo Hoa Mộc", src: logo, labels: words }} />
+                <G.FileDropzone label="Ảnh đại diện" isLabelHidden prompt="Thêm ảnh" isLoading image={{ alt: "Ảnh đại diện" }} />
+            </G.Cluster>
+        </G.SurfaceCard>
+    ),
+}

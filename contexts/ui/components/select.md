@@ -3,7 +3,7 @@
 Contract: [Select](../../grammars/contract.md#select). Vendor: [Select, ComboBox, ListBox](../../vendor/heroui.md#select).
 
 ## Job
-Pick one value (or several) of a form or a toolbar from a list: the one control for choosing a value, however few the options. A value of a form or toolbar is a `Select`; views and filters are [tabs](tabs.md).
+Pick one value (or several) of a form or a toolbar. A `Select` picks from a list; a few choices are drawn from what is chosen (`select.choose.role`). A value of a form or toolbar is a `Select`; views and filters are [tabs](tabs.md).
 
 ## Choose
 
@@ -13,11 +13,17 @@ Choice `select.choose.role`: which list control picks the value. Views, filters 
 | --- | --- | --- | --- |
 | action | the entries are actions, not values | `menu.choose.placement` | judgement |
 | switch | the value is on or off of one setting | `Switch` | judgement |
-| radio | each option needs a sentence of explanation | `RadioGroup` | judgement |
+| seen | the options are things one can see (a theme, a layout, a template) | `RadioGroup`, each option with a `preview`: picture tiles with a name | type: `preview` |
+| colour | the value is a colour | `RadioGroup`, each option with a `color`, `ownColor` for one's own: swatches | type: `color` |
+| amount | the options are amounts or plans compared by two short figures (credit and price) | `RadioGroup`, each option with a `detail`: a grid of tiles | type: `detail` |
+| words | two or three short words, nothing to explain (one after another, all at once) | `RadioGroup` with labels only: the segmented control (labels of 16 characters or fewer) | judgement |
+| radio | each option needs a sentence of explanation | `RadioGroup`, each option with a `description`: pressable cards; an option that cannot be chosen states why in `disabledReason` | judgement |
 | multi-visible | several values, and every option fits on screen | `CheckboxGroup` | judgement |
 | multi | several values from a longer list, or the values of a filter in a toolbar | a multi-selection list: `DropdownMenu` with a `multiple` selection group behind a compact trigger in a toolbar, `ListBox selectionMode="multiple"` in a form; never chips. Known gap: `Select` has no multiple selection, so a filter of several values has no field-looking trigger | judgement |
 | combo | a long or searchable list, or free entry with suggestions | `ComboBox` | judgement |
 | select | known options, one value, however few (a time, a size, a day, an answer, a tool, a plan level, an amount); a taken option is a disabled option of the list | `Select`: `appearance="field"` in a form, `"compact"` in a toolbar, a pane head or a `Section` filter row | judgement |
+
+A long list is never one of the drawn shapes: more options than a reader takes in at a glance stay a `Select` or a `ComboBox`. Every shape above is one radio group (arrow keys move and select, Tab leaves it), and the chosen one is marked by a shape (ink edge, check, ring, raised pill), never by colour alone.
 
 ## Variants
 Same layer rule as a [text field](text-field.md): the grammar resolves the treatment from context. The selection

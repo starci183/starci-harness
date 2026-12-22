@@ -433,7 +433,7 @@ it differs from the unresolved-content `isLoading` geometry.
 
 An alert is feedback in the page; a toast is the same anatomy in the one region. The tone is a settled fact and
 is drawn as its soft pair: the row is the tone's soft tint at full strength and the glyph, title and description its soft foreground,
-with no shadow and no border, in every family. A negative tone is announced assertively, everything else politely. A toast with an action, or a
+with no shadow and no border; Core draws no tint ([core.md](core.md)). A negative tone is announced assertively, everything else politely. A toast with an action, or a
 negative one, stays until dismissed. With `kind="callout"` the band is a static contextual or editorial note (`role="note"`, not a live
 announcement) and omits the default status glyph unless `leading` is supplied; paired with `tone="accent"` (`--accent-soft` /
 `--accent-soft-foreground`) it serves brand callouts and context strips while meaning notices keep their meaning tones.
@@ -673,7 +673,7 @@ A chart or a sparkline is drawn by the charts extension of the core grammar (`@s
 
 ### Upload
 
-Every upload is taken by the upload extension of the core grammar (`@starci/grammar/core/ext/dropzone`, `Dropzone` over react-dropzone, loaded lazily), never by react-dropzone or another upload library imported in an app. The library is imported only inside that extension; core never imports it; it is an optional peer dependency. The zone is a surface with a 1px dashed edge and no shadow that takes files and folders (a folder flattens into its files with their relative paths); drag-over paints the info soft surface, a refused drop the danger soft surface with the reason in words (too big, wrong type, too many). Each upload the app runs is a row: a 24px file-type icon, the name, an info Progress and an inline status of the three glyphs. Every word comes from the app's `labels`.
+Every upload is taken by the upload extension of the core grammar (`@starci/grammar/core/ext/dropzone`, `Dropzone` over react-dropzone, loaded lazily), never by react-dropzone or another upload library imported in an app. The library is imported only inside that extension; core never imports it; it is an optional peer dependency. The zone is a surface with a 1px dashed edge and no shadow that takes files and folders (a folder flattens into its files with their relative paths); drag-over paints the info soft surface, a refused drop the danger soft surface with the reason in words (too big, wrong type, too many). One picture is not the extension's: `FileDropzone` with `image` makes the frame itself the drop zone (idle, drag over, uploading, done, failed, disabled). Each upload the app runs is a row: a 24px file-type icon, the name, an info Progress and an inline status of the three glyphs. Every word comes from the app's `labels`.
 
 ### AI chat
 

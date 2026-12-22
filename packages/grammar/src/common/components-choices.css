@@ -1,0 +1,256 @@
+@layer starci-grammar-common {
+    /*
+     * --- The shapes of a choice (`RadioGroup`) and the one-image frame (`FileDropzone` `image`): structure only, both families. ---
+     * The shape is stamped from what is chosen (`data-grammar-radio-appearance`): picture tiles, colour swatches, amount tiles.
+     * A family draws the chosen mark; here each keeps its radio, so the choice is visible without any family paint.
+     */
+    /* @grammar-owner: RadioGroup */
+    .starci-core-choice-check {
+        display: none;
+    }
+
+    .starci-core-choice-preview {
+        display: block;
+        inline-size: 100%;
+        block-size: 6.5rem;
+        overflow: hidden;
+    }
+
+    .starci-core-choice-preview > * {
+        display: block;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: cover;
+    }
+
+    .starci-core-choice-swatch {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        inline-size: 2.875rem;
+        block-size: 2.875rem;
+        border-radius: var(--grammar-radius-round);
+        background: var(--_choice-color, transparent);
+        /* A swatch is the colour itself: forced colors must not repaint it. */
+        forced-color-adjust: none;
+    }
+
+    [data-grammar-radio-appearance="tiles"] > .starci-core-choice-group-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+        align-self: stretch;
+        align-content: start;
+        inline-size: 100%;
+        gap: var(--grammar-row-gap);
+    }
+
+    [data-grammar-radio-appearance="amounts"] > .starci-core-choice-group-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(max(6.5rem, calc(25% - var(--grammar-row-gap))), 1fr));
+        align-self: stretch;
+        align-content: start;
+        inline-size: 100%;
+        gap: var(--grammar-row-gap);
+    }
+
+    [data-grammar-radio-appearance="swatches"] > .starci-core-choice-group-options {
+        display: flex;
+        flex-flow: row wrap;
+        gap: var(--grammar-row-gap);
+    }
+
+    :is([data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="swatches"]) .starci-core-choice-row {
+        position: relative;
+        display: flex;
+        min-inline-size: 0;
+        flex-direction: column;
+        cursor: pointer;
+        overflow-wrap: anywhere;
+    }
+
+    :is([data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"]) .starci-core-choice-row > .starci-core-choice {
+        inline-size: 100%;
+        min-inline-size: 0;
+        align-items: center;
+        text-align: center;
+    }
+
+    :is([data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"]) .starci-core-choice-row > .starci-core-choice > [data-slot="description"] {
+        padding-inline-start: 0;
+    }
+
+    [data-grammar-radio-appearance="tiles"] .starci-core-choice-content {
+        display: flex;
+        flex-flow: row wrap;
+        justify-content: center;
+        inline-size: 100%;
+    }
+
+    /* A swatch's name is for assistive technology: it stays in the tree, out of sight. */
+    [data-grammar-radio-appearance="swatches"] .starci-core-choice-content [data-grammar-field-label] {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .starci-core-choice-own {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        cursor: pointer;
+    }
+
+    .starci-core-choice-own > input {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .starci-core-choice-own[data-disabled="true"],
+    .starci-core-choice-own[data-disabled="true"] > input {
+        cursor: default;
+    }
+
+    .starci-core-choice-own:has(> input:focus-visible) > .starci-core-choice-swatch {
+        outline: var(--grammar-ring-width) solid var(--focus);
+        outline-offset: var(--grammar-ring-width);
+    }
+
+    .starci-core-choice-own .starci-core-choice-swatch > svg {
+        inline-size: 1.25rem;
+        block-size: 1.25rem;
+    }
+
+    /* The loading box of a tile or swatch group stands in its shape. */
+    .starci-core-field-skeleton-control[data-shape="tiles"],
+    .starci-core-field-skeleton-control[data-shape="amounts"],
+    .starci-core-field-skeleton-control[data-shape="swatches"] {
+        display: flex;
+        flex-flow: row wrap;
+        gap: var(--grammar-row-gap);
+    }
+
+    :is([data-shape="tiles"], [data-shape="amounts"], [data-shape="swatches"]) > .starci-core-field-skeleton-choice > [data-part="check"] {
+        display: none;
+    }
+
+    [data-shape="tiles"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 6.5rem; block-size: 8.75rem; }
+    [data-shape="amounts"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 6.5rem; block-size: 4.5rem; }
+    [data-shape="swatches"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 2.875rem; block-size: 2.875rem; border-radius: var(--grammar-radius-round); }
+
+    /* @grammar-owner: FileDropzone */
+    .starci-core-file-dropzone[data-grammar-dropzone-image] {
+        display: flex;
+        inline-size: 9rem;
+        max-inline-size: 100%;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    [data-grammar-dropzone-image] > .starci-core-file-dropzone-target {
+        box-sizing: border-box;
+        inline-size: 100%;
+        block-size: 9rem;
+        min-height: 0;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    [data-grammar-dropzone-image] > .starci-core-file-dropzone-target > .starci-core-file-dropzone-input {
+        z-index: 1;
+    }
+
+    .starci-core-file-dropzone-preview {
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        object-fit: contain;
+    }
+
+    [data-grammar-dropzone-image] .starci-core-file-dropzone-icon {
+        position: relative;
+        pointer-events: none;
+    }
+
+    [data-grammar-dropzone-image] .starci-core-file-dropzone-icon > svg {
+        inline-size: 1.75rem;
+        block-size: 1.75rem;
+    }
+
+    .starci-core-file-dropzone-progress {
+        position: absolute;
+        inset-inline: var(--grammar-inset);
+        inset-block-end: var(--grammar-inset);
+        pointer-events: none;
+    }
+
+    .starci-core-file-dropzone-change {
+        position: absolute;
+        inset-inline-end: var(--grammar-inline-gap);
+        inset-block-end: var(--grammar-inline-gap);
+        padding: var(--grammar-identity-gap) var(--grammar-row-gap);
+        border-radius: var(--grammar-radius-pill);
+        pointer-events: none;
+    }
+
+    .starci-core-file-dropzone-caption {
+        display: block;
+        margin-block-start: var(--grammar-inline-gap);
+    }
+
+    [data-grammar-dropzone-image] > [data-grammar-field-description] {
+        margin-block-start: var(--grammar-identity-gap);
+    }
+
+    .starci-core-file-dropzone-retry {
+        display: flex;
+        margin-block-start: var(--grammar-inline-gap);
+    }
+
+    .starci-core-file-dropzone-caption > [data-grammar-pointer="coarse"] {
+        display: none;
+    }
+
+    /* A touch phone drags nothing: the frame only says "choose an image". */
+    @media (hover: none) and (pointer: coarse) {
+        .starci-core-file-dropzone-caption > [data-grammar-pointer="fine"] { display: none; }
+        .starci-core-file-dropzone-caption > [data-grammar-pointer="coarse"] { display: inline; }
+    }
+
+    .starci-core-field-skeleton-bone[data-part="image"] {
+        inline-size: 9rem;
+        max-inline-size: 100%;
+        block-size: 9rem;
+    }
+}
+@layer starci-grammar-lock {
+    .starci-core-file-dropzone-change {
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+        font-size: var(--grammar-text-sm) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+    .starci-core-file-dropzone-caption {
+        font-size: var(--grammar-text-md) !important;
+    }
+    [data-grammar-dropzone-image="done"] > .starci-core-file-dropzone-target {
+        border-style: solid !important;
+    }
+    [data-grammar-dropzone-image="uploading"] .starci-core-file-dropzone-preview,
+    [data-grammar-dropzone-image="failed"] .starci-core-file-dropzone-preview {
+        opacity: var(--grammar-opacity-faded) !important;
+    }
+    [data-grammar-dropzone-image="failed"] > .starci-core-file-dropzone-target {
+        border-color: var(--danger) !important;
+    }
+}
