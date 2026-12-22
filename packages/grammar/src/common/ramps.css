@@ -238,6 +238,11 @@
         --grammar-alarm-ring: 3px;
         --grammar-alarm-blur: 34px;
         --grammar-alarm-spread: 6px;
+        /* The chat on Core: the reading column, the gap between two turns, how far messages fade at the thread's edges, and the end strip kept clear for the scrollbar. */
+        --grammar-chat-measure: 42.625rem;
+        --grammar-chat-turn-gap: 2rem;
+        --grammar-chat-fade: 2rem;
+        --grammar-chat-fade-clear: 10px;
         /* TypingDots: one rise-and-fade cycle, the delay between two dots, how high a dot rises and how big it is. */
         --grammar-loop-typing: 1.2s;
         --grammar-typing-stagger: 0.15s;

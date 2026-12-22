@@ -2,8 +2,8 @@
 
 import { ErrorView, type ErrorData } from "../../loadingState.js"
 import { withRegionLoading } from "../../regionScope.js"
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { OutgoingBubbleContext } from "../../outgoingBubbleContext.js"
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { OutgoingBubbleContext, OwnMessageFaceContext } from "../../outgoingBubbleContext.js"
 import { AgentName } from "../../leaf/AgentName/index.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { MessageActions, type MessageActionsConfig } from "../MessageActions/index.js"
@@ -147,7 +147,9 @@ export type MessageBubbleProps = NoChildren & (MessageBubbleMessage | MessageBub
 const SKELETON_CONTRACT = "SURFACE-3 SURFACE-4 RADIUS-3 STATE-8"
 const THREAD_LINES = [2, 1, 3] as const
 
-const SkeletonBubble = ({ side, hasAvatar, lines = 2 }: { readonly side: MessageBubbleSide, readonly hasAvatar: boolean, readonly lines?: number }) => (
+const SkeletonBubble = ({ side, hasAvatar, lines = 2 }: { readonly side: MessageBubbleSide, readonly hasAvatar: boolean, readonly lines?: number }) => {
+    const ownFace = useContext(OwnMessageFaceContext)
+    return (
     <div
         aria-hidden="true"
         className="starci-core-message-bubble"
@@ -161,12 +163,13 @@ const SkeletonBubble = ({ side, hasAvatar, lines = 2 }: { readonly side: Message
     >
         {hasAvatar ? <div className="starci-core-message-bubble-avatar"><Skeleton shape="circle" size="md" /></div> : null}
         <div className="starci-core-message-bubble-stack">
-            <OutgoingBubbleContext.Provider value={{ onAccent: side === "outgoing", isPicking: false }}>
+            <OutgoingBubbleContext.Provider value={{ onAccent: side === "outgoing" && ownFace === "accent", isPicking: false }}>
                 <div className="starci-core-message-bubble-body starci-core-message-bubble-skeleton-body"><Skeleton shape="text" lines={lines} /></div>
             </OutgoingBubbleContext.Provider>
         </div>
     </div>
-)
+    )
+}
 
 /** One resolved message (the part that holds state: the long press, the reaction bursts). */
 const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
@@ -195,7 +198,8 @@ const ResolvedMessageBubble = (props: MessageBubbleMessage) => {
     const react = (emoji: string) => { burst(emoji); messageActions?.onReact(emoji); setIsPicking(false) }
     const cancelPress = () => { clearTimeout(press.current) }
     const pressable = hasTray || messageActions !== undefined
-    const bodyHost = useMemo(() => ({ onAccent: side === "outgoing", isPicking }), [side, isPicking])
+    const isOnAccent = useContext(OwnMessageFaceContext) === "accent" && side === "outgoing"
+    const bodyHost = useMemo(() => ({ onAccent: isOnAccent, isPicking }), [isOnAccent, isPicking])
     const actionsHost = useMemo(() => ({ onAccent: false, isPicking }), [isPicking])
     const bodyElement = (
         <div

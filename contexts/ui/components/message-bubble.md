@@ -18,6 +18,9 @@ Every chat (team chat, an agent's chat, an inbox customer thread, the assistant)
 - **the reader's own message** is `--accent` with `--accent-foreground`; inline links, mentions, code and muted lines inherit it. A
   `Badge` in it (a mention, a tag) is the inverse pair (`--accent-foreground` ground, `--accent` words) and a `Quote` in it (the message
   replied to) is the foreground at a 16% tint with its words inheriting, so both read on the solid fill.
+- **On Core the faces are HeroUI's conversation** (owner, 2026-12-22): someone else's text is plain words beside its avatar, no fill and no edge; the
+  reader's own message is the soft neutral bubble (`--default` with the page's ink), no tail and no avatar drawn; the avatar stands at the FIRST message of
+  a run; a `content="card"` keeps a soft fill. The brand colour stays on the send button. Offset Pop keeps the three faces above. The app writes the same code on both.
 - **every bubble carries its `avatar`**, both sides: an outgoing bubble draws it at the end side; grouped follow-ups keep the spacer by `groupPosition`.
 - **a draft** (a reply not sent yet) is an outgoing bubble whose `meta` or `status` says so ("Draft, not sent yet"); no prop marks it.
 - **the message an answer replies to** is `ReplyStrip` as the first line of the answer's body: ONE
@@ -40,7 +43,8 @@ Story `Navigation & Data/Chat surfaces`.
 
 `ChatFrame` is the ONE chat on any host (`DNA-COMMON-CHAT-FRAME`): the header zone (who the reader talks to), one 1px full-width line, the
 thread, one 1px full-width line, the footer zone. All of it is `--background` whatever surface the host stands on; the composer field keeps
-its white field ground. Nothing else in the frame draws a divider: exactly two lines, and with no `footer` one. The rest of the page keeps
+its white field ground. Nothing else in the frame draws a divider: exactly two lines, and with no `footer` one. On Core
+the frame draws no line: the thread fades out at its two edges. The rest of the page keeps
 its own rule (a room list and the page header band stay white).
 
 - **Header**: a `PaneHeader` (`mark` an Avatar, `title` the name, `status`, `description` the context line); for a customer chat the owner row
@@ -105,8 +109,8 @@ Choice `message-bubble.choose.side`: whose message it is. The first row that app
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| mine | the reader wrote it, or a draft the reader may send (marked by its `meta`) | `side="outgoing"`: the brand fill (`--accent`) with its foreground (`--accent-foreground`), at the end side | `DNA-COMMON-CHAT-OUTGOING-ACCENT` |
-| theirs | anyone else wrote it: a person, an agent, the system | `side="incoming"` (the default): the flat `--surface` with `--foreground` words (the 1px edge line, no shadow), at the start side | `DNA-COMMON-CHAT-INCOMING-FLAT` |
+| mine | the reader wrote it, or a draft the reader may send (marked by its `meta`) | `side="outgoing"`: the brand fill (`--accent`) with its foreground (`--accent-foreground`), at the end side; on Core the soft neutral bubble | `DNA-COMMON-CHAT-OUTGOING-ACCENT` |
+| theirs | anyone else wrote it: a person, an agent, the system | `side="incoming"` (the default): the flat `--surface` with `--foreground` words (the 1px edge line, no shadow), at the start side; on Core plain words, no fill | `DNA-COMMON-CHAT-INCOMING-FLAT` |
 
 Choice `message-bubble.choose.sender`: the sender line above the body of the first message of a run. `author` names the sender; for an AI agent add `isAgent`: the bubble draws the AI Chip right after the name, which [identity-mark](identity-mark.md) "The AI Chip" owns.
 

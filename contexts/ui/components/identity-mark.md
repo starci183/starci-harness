@@ -66,7 +66,10 @@ What the (B) tile carries depends on the reader's question:
 | "Which thing is which?" | DIFFERENT things side by side: a run or workflow list, notification rows, chat run cards, graph nodes | the SUBJECT icon the app passes in (the workflow, step or channel icon) on the state's plate (`IconTile source state`, a row's `leading: { icon, state }`) | the status as (A): a small glyph and a word, then the time |
 
 - A check inside the tile appears only when the mark has no subject of its own (the all-clear, a done step), and it is the bare check.
-- A person's own current step in a setup checklist is its number on the running tile (info), in a `Stepper` its number on the filled ink circle: it is in progress, nothing spins.
+- A person's own current step in a setup checklist is its number on the running tile (info), in a `Stepper` its number on the filled ink circle: it is in progress, nothing spins. The step the SYSTEM works on is `state: "running"`: its number stays and one ring turns round it.
+- **Number or symbol** (owner, 2026-12-22, "có thể có dấu hoặc số"): `Stepper marks` sets the whole flow (`number`, the default, or `symbol`: a pause mark on the reader's step, an empty ring ahead) and a step's own
+  `mark` wins, so a numbered flow may show the pause on the one step that waits for the reader. A done step is always the check, a failed one the x. What the reader must do stands in that step
+  (`action`, vertical), never in a row under the steps.
 - **Never A and B as two large circles side by side.** The pattern: B leads the row, A and the word trail it.
 - A graph node (`@starci/grammar/core/ext/graph`) follows (B): its kind icon on the state's plate, still, the status as (A) in a bordered pill seated on its top edge (owner 2026-12-02, final: the surface fill, a 1px border in the state's colour, never a notch cut in the border), the one glyph that turns while it runs; its border takes the same state colour (a step not reached is dashed grey). A node with no icon of its own shows the neutral default glyph, never the state's.
 - The **hand-composed** lens ([../../project/gallery.md](../../project/gallery.md) PROJECT-GALLERY-8) flags a hand-drawn status circle.

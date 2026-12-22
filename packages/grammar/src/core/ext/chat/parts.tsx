@@ -105,7 +105,7 @@ const CopyMessage = ({ text, label }: { readonly text: string; readonly label: s
             timer.current = setTimeout(() => setCopied(false), 2000)
         }, () => setCopied(false))
     }
-    return <IconButton source={copied ? TablerCheck : TablerCopy} label={label} onPress={copy} />
+    return <IconButton variant="link" source={copied ? TablerCheck : TablerCopy} label={label} onPress={copy} />
 }
 
 /** The actions under an assistant turn: copy its words, and on the last one, while nothing runs, retry it. */
@@ -114,7 +114,7 @@ export const AiChatMessageActions = ({ text, labels, onRetry }: { readonly text:
     return (
         <div className="starci-ai-chat-message-actions" data-grammar-ai-chat-actions="true">
             {text === "" ? null : <CopyMessage text={text} label={labels.copy} />}
-            {onRetry === undefined ? null : <IconButton source={TablerRefresh} label={labels.retry} onPress={onRetry} />}
+            {onRetry === undefined ? null : <IconButton variant="link" source={TablerRefresh} label={labels.retry} onPress={onRetry} />}
         </div>
     )
 }

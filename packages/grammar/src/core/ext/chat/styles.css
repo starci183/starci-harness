@@ -36,7 +36,7 @@
         box-sizing: border-box;
         inline-size: 100%;
         min-inline-size: 0;
-        max-inline-size: calc(var(--starci-core-reading-measure) + 2 * var(--grammar-page-inset));
+        max-inline-size: calc(var(--grammar-chat-measure) + 2 * var(--grammar-page-inset));
         flex-direction: column;
         margin-inline: auto;
         padding-inline: var(--grammar-page-inset);
@@ -44,8 +44,8 @@
 
     .starci-ai-chat-viewport > .starci-ai-chat-column {
         flex: 1 0 auto;
-        gap: var(--grammar-section-gap);
-        padding-block: var(--grammar-section-gap);
+        gap: var(--grammar-chat-turn-gap);
+        padding-block: var(--grammar-chat-turn-gap);
     }
 
     .starci-ai-chat-turn {
@@ -107,7 +107,6 @@
     /* A tool call is a quiet row with the plain 1px edge, folded; its body stands one nested step in. */
     .starci-ai-chat-tool {
         min-inline-size: 0;
-        padding-inline: var(--grammar-inset);
     }
 
     .starci-ai-chat-tool-body {
@@ -165,17 +164,8 @@
         display: flex;
         min-inline-size: 0;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-end;
         gap: var(--grammar-inline-gap);
-        padding-inline: var(--grammar-inline-gap) 0;
-    }
-
-    .starci-ai-chat-box-foot > :first-child:not(button) {
-        min-inline-size: 0;
-    }
-
-    .starci-ai-chat-box-foot > button:only-child {
-        margin-inline-start: auto;
     }
 
     .starci-ai-chat-composer {
@@ -188,8 +178,11 @@
         background: var(--background) !important;
         color: var(--foreground) !important;
     }
-    .starci-ai-chat-head {
-        border-block-end: var(--grammar-hairline) solid var(--border) !important;
+    /* No hairline in the frame: the turns fade out at both edges of the thread, the scrollbar kept clear of the fade. */
+    .starci-ai-chat-viewport {
+        --_fade: linear-gradient(transparent, currentColor var(--grammar-chat-fade), currentColor calc(100% - var(--grammar-chat-fade)), transparent);
+
+        mask: var(--_fade) no-repeat left / calc(100% - var(--grammar-chat-fade-clear)) 100%, linear-gradient(currentColor, currentColor) no-repeat right / var(--grammar-chat-fade-clear) 100%;
     }
     .starci-ai-chat-source[data-grammar-ai-chat-source="end"] {
         text-align: end !important;
@@ -200,22 +193,19 @@
         white-space: pre-wrap !important;
     }
     .starci-ai-chat-tool {
-        border: var(--grammar-hairline) solid var(--border) !important;
-        border-radius: var(--grammar-radius-surface) !important;
+        border: 0 !important;
     }
     .starci-ai-chat-box {
-        border: var(--grammar-hairline) solid var(--border) !important;
         border-radius: var(--grammar-radius-surface) !important;
         background: var(--field-background) !important;
+        box-shadow: var(--surface-shadow) !important;
     }
     .starci-ai-chat-box:focus-within {
         outline: var(--grammar-ring-width) solid var(--focus) !important;
         outline-offset: 2px !important;
     }
-    .starci-ai-chat-box-foot > :first-child:not(button) {
+    .starci-ai-chat-hint {
         overflow-wrap: anywhere !important;
-    }
-    .starci-ai-chat-composer {
-        border-block-start: var(--grammar-hairline) solid var(--border) !important;
+        text-align: center !important;
     }
 }

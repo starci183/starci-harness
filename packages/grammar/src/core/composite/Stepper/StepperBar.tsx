@@ -32,17 +32,18 @@ export const StepperBar = ({ label, steps, states, currentStepId, onStepSelect, 
             >
                 {steps.map((step, index) => {
                     const state = isLoading ? "upcoming" : states[index] ?? "upcoming"
+                    const isHere = !isLoading && (step.id === currentStepId || state === "current" || state === "running")
                     const announcement = isLoading ? undefined : stateLabel?.(state)
                     const segment = <span aria-hidden="true" className="starci-core-step-bar" data-grammar-step-bar="true">{isLoading ? <Skeleton shape="rect" /> : null}</span>
                     const name = <span className="starci-core-nav-visually-hidden">{announcement === undefined ? step.label : `${step.label}, ${announcement}`}</span>
                     return (
                         <li
                             key={step.id}
-                            {...(state === "current" ? { "aria-current": "step" as const } : {})}
+                            {...(isHere ? { "aria-current": "step" as const } : {})}
                             className="starci-core-step"
                             data-contract="STATE-1"
                             data-grammar-step-state={state}
-                            data-grammar-current={state === "current" ? "true" : "false"}
+                            data-grammar-current={isHere ? "true" : "false"}
                         >
                             {select === undefined ? <span className="starci-core-step-body">{segment}{name}</span> : (
                                 <button

@@ -50,7 +50,7 @@ export { AvatarGroup, type AvatarGroupItem, type AvatarGroupProps } from "../cor
 export type { BreadcrumbItem } from "../core/composite/Breadcrumbs/index.js"
 export { DescriptionList, type DescriptionListItem, type DescriptionListLayout, type DescriptionListLead, type DescriptionListProps } from "../core/composite/DescriptionList/index.js"
 export { Pagination, paginationTokens, type PaginationProps, type PaginationToken } from "../core/composite/Pagination/index.js"
-export { Stepper, stepStateFor, type StepperProps, type StepperSize, type StepperStep, type StepperStepState } from "../core/composite/Stepper/index.js"
+export { Stepper, stepStateFor, type StepperMark, type StepperProps, type StepperSize, type StepperStep, type StepperStepState } from "../core/composite/Stepper/index.js"
 export { TagGroup, type TagGroupItem, type TagGroupProps } from "../core/composite/TagGroup/index.js"
 export { Timeline, type TimelineItem, type TimelineProps } from "../core/composite/Timeline/index.js"
 export { Footer, type FooterBrandPlacement, type FooterColumns, type FooterLink, type FooterLinkGroup, type FooterLinkTone, type FooterProps } from "../core/composite/Footer/index.js"
