@@ -4,6 +4,8 @@ Earlier history is in git.
 
 ## 1.0.16 - 2026-12-22
 
+- Changed: the CLI requires @starci/hfs@6.18.62, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Fixed: `starci app db bootstrap`, `adopt` and `migrate` take no row of the heavy queue, so a deployment job runs them on a server smaller than the RAM reserve (it was refused `HEAVY_DEFERRED`).
 - Added: `starci shape review`, `status` and `migrate`, run by @starci/hfs 6.18.62.
 
