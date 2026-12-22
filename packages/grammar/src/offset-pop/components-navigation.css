@@ -107,8 +107,15 @@
         background: var(--danger) !important;
         color: var(--danger-foreground) !important;
     }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"][data-grammar-stepper-orientation="horizontal"] .starci-core-step[data-grammar-step-state="complete"]:not(:last-child)::after,
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] .starci-core-step:is([data-grammar-step-state="complete"], [data-grammar-step-state="current"]) .starci-core-step-bar {
+        background: var(--accent) !important;
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] [data-grammar-step-label] {
         font-weight: var(--grammar-weight-extrabold) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-label {
+        color: var(--foreground) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TopBar"] {
         border-block-end: var(--offset-pop-outline-width) solid var(--foreground) !important;

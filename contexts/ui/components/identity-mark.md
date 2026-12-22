@@ -35,7 +35,8 @@ One question picks the size: **can the reader press it?** Then one more: **is it
 - A checklist or inline procedure number defaults to `item` (20); an icon on a pressable row → `row` (40); read only → `item` (20); page head → `head` (48). `IconTile step` defaults to `item` (20) for inline checklists and Stepper/StepMark markers, and accepts the existing place ramp (`item` / `row` / `head`) or `StepHostContext` (used by `StepSequence` at `row`) with `tone="accent"` allowed for focal steps.
 - A numbered step's progress (`IconTile step progress`, the Stepper and the step mark): the current step is its number on the info soft plate, a done
   step the bare check on the success soft plate, an error the bare x on danger soft, and a step not reached yet its number inside the outline circle
-  (no plate, no ring inside). A numbered list that is no progress (the lessons of a course) leaves `progress` out: the number on its `tone`'s plate.
+  (no plate, no ring inside). Inside a `Stepper` on Core the current step is the ONE strong mark (owner 2026-12-22): its number on the filled ink
+  circle; done is the check on a grey plate with a grey line and a muted name, what is ahead the grey ring; only an error or a pause keeps its tone. A numbered list that is no progress (the lessons of a course) leaves `progress` out: the number on its `tone`'s plate.
   Story `Frames/Cards, lists and marks` `StepNumbersAre20`. An accordion whose heads lead with a 20 number indents its open body by one item tile and one row gap. A list of read-only lines is drawn as lines (the 20 mark, the words, a muted line under them), never as the list section's pressable rows (their leading tile is 40).
 - Inside one row, the parts below its 40 head are 20: the head is what is pressed, the parts are read.
 - The 20 tile is round in every form (an identity glyph, a `step` number at the caption size, a status mark); not run is the outline circle alone.
@@ -65,7 +66,7 @@ What the (B) tile carries depends on the reader's question:
 | "Which thing is which?" | DIFFERENT things side by side: a run or workflow list, notification rows, chat run cards, graph nodes | the SUBJECT icon the app passes in (the workflow, step or channel icon) on the state's plate (`IconTile source state`, a row's `leading: { icon, state }`) | the status as (A): a small glyph and a word, then the time |
 
 - A check inside the tile appears only when the mark has no subject of its own (the all-clear, a done step), and it is the bare check.
-- A person's own current step (a Stepper, a setup checklist) is its number on the running tile (info): it is in progress, nothing spins.
+- A person's own current step in a setup checklist is its number on the running tile (info), in a `Stepper` its number on the filled ink circle: it is in progress, nothing spins.
 - **Never A and B as two large circles side by side.** The pattern: B leads the row, A and the word trail it.
 - A graph node (`@starci/grammar/core/ext/graph`) follows (B): its kind icon on the state's plate, still, the status as (A) in a bordered pill seated on its top edge (owner 2026-12-02, final: the surface fill, a 1px border in the state's colour, never a notch cut in the border), the one glyph that turns while it runs; its border takes the same state colour (a step not reached is dashed grey). A node with no icon of its own shows the neutral default glyph, never the state's.
 - The **hand-composed** lens ([../../project/gallery.md](../../project/gallery.md) PROJECT-GALLERY-8) flags a hand-drawn status circle.
