@@ -81,6 +81,63 @@
     }
 
     /*
+     * THE RAIL NEVER WIDENS THE THREAD. It is only transparent while hidden, so its box counts in the thread's scroll width. From 48rem the
+     * bubble keeps the rail's room beside it (a margin on the side the rail stands on, so only a bubble that would reach into it gets narrower).
+     */
+    @media (min-width: 48rem) {
+        .starci-core-message-bubble[data-grammar-bubble-side="incoming"]:has(.starci-core-message-actions) .starci-core-message-bubble-stack {
+            margin-inline-end: var(--grammar-message-actions-room);
+        }
+
+        .starci-core-message-bubble[data-grammar-bubble-side="outgoing"]:has(.starci-core-message-actions) .starci-core-message-bubble-stack {
+            margin-inline-start: var(--grammar-message-actions-room);
+        }
+    }
+
+    /*
+     * Below 48rem there is no room beside a bubble. Hidden, the rail lies on the bubble's own edge, inside the message's column; shown (a long press, focus
+     * inside the message, an open picker or menu, a pointer that can hover) it stands in the flow above the body, as THE TRAY does.
+     */
+    @media (max-width: 47.99rem) {
+        .starci-core-message-bubble-line {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-line {
+            align-items: flex-end;
+        }
+
+        .starci-core-message-bubble-line > .starci-core-message-bubble-face,
+        .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-line > .starci-core-message-bubble-body {
+            align-self: stretch;
+        }
+
+        .starci-core-message-bubble-line > .starci-core-message-actions[data-grammar-message-actions-edge="end"] {
+            inset-inline: 0 auto;
+        }
+
+        .starci-core-message-bubble-line > .starci-core-message-actions[data-grammar-message-actions-edge="start"] {
+            inset-inline: auto 0;
+        }
+
+        .starci-core-message-bubble-line > .starci-core-message-actions:is([data-grammar-message-actions-open="true"], [data-grammar-message-actions-visible="true"], [data-grammar-picking]),
+        .starci-core-message-bubble:focus-within .starci-core-message-bubble-line > .starci-core-message-actions {
+            position: static;
+            flex-wrap: wrap;
+            order: -1;
+        }
+    }
+
+    @media (max-width: 47.99rem) and (hover: hover) {
+        .starci-core-message-bubble:hover .starci-core-message-bubble-line > .starci-core-message-actions {
+            position: static;
+            flex-wrap: wrap;
+            order: -1;
+        }
+    }
+
+    /*
      * The reaction picker: a floating popover pill. The popover's own elevation, no border, the surface ground, fully rounded; six emoji (28px) in 40px
      * cells, each growing slightly on hover or focus, then the "+" that opens the full picker. It portals into the Grammar root and opens above the react
      * button (placement from the side), over the bubble.

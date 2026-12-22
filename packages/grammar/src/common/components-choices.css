@@ -45,6 +45,11 @@
         gap: var(--grammar-row-gap);
     }
 
+    /* A price with its period ("14.990.000 ₫ / tháng") takes a wider tile, so the figure never breaks. */
+    .starci-core-choice-group[data-grammar-radio-appearance="amounts"][data-grammar-amounts-wide="true"] > .starci-core-choice-group-options {
+        grid-template-columns: repeat(auto-fill, minmax(max(8.5rem, calc(25% - var(--grammar-row-gap))), 1fr));
+    }
+
     [data-grammar-radio-appearance="amounts"] > .starci-core-choice-group-options {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(max(6.5rem, calc(25% - var(--grammar-row-gap))), 1fr));
@@ -288,6 +293,13 @@
     [data-grammar-dropzone-image="failed"] > .starci-core-file-dropzone-target {
         border-color: var(--danger) !important;
     }
+
+    /* A reader who may only read is asked for nothing: a read-only field shows no required star. */
+    [data-grammar-readonly="true"] [data-grammar-field-label]::after {
+        content: none !important;
+    }
+
+    [data-grammar-readonly="true"] .starci-core-field-required { display: none !important; }
 
     /* A required group is marked once, on its own label; the vendor stars every option of it. */
     .starci-core-choice .starci-core-choice-content [data-grammar-field-label]::after {

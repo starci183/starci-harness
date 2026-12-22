@@ -165,7 +165,14 @@
     .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-content [data-grammar-field-label] {
         color: var(--muted) !important;
         font-weight: var(--grammar-weight-medium) !important;
-        overflow-wrap: anywhere !important;
+        white-space: nowrap !important;
+    }
+    /* On a phone the bar takes the field's width and its words the room of the padding, so each stays on one line. */
+    @media (max-width: 47.999rem) {
+        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > .starci-core-choice-group-options { inline-size: 100% !important; }
+        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row { flex: 1 1 auto !important; }
+        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row > .starci-core-radio { flex: 1 1 auto !important; }
+        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-content { inline-size: 100% !important; padding-inline: var(--grammar-inline-gap) !important; }
     }
     .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row[data-selected="true"] {
         background: var(--segment) !important;

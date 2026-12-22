@@ -534,12 +534,6 @@
         font-size: var(--grammar-type-caption-size) !important;
         line-height: var(--grammar-type-caption-line) !important;
     }
-    .starci-core-toc[data-grammar-toc-kind="bar"] { border-block-end: var(--grammar-separator-edge) !important; background: var(--background) !important;
-    }
-    @container starci-core-primary-rail (max-width: 56rem) {
-        .starci-core-toc[data-grammar-toc-collapses="true"] { border-block-end: var(--grammar-separator-edge) !important; background: var(--background) !important;
-        }
-    }
     .starci-core-toc-bar {
         border: var(--grammar-border-edge) !important;
         border-radius: var(--grammar-radius-surface) !important;

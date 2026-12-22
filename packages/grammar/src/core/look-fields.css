@@ -45,6 +45,13 @@
         --field-hover: var(--default-hover);
     }
 
+    /* @grammar-owner: DataTable */
+    /* A row's checkbox stands on the white body. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-cell .starci-core-data-table-check {
+        --field-background: var(--default);
+        --field-hover: var(--default-hover);
+    }
+
     /* @grammar-owner: Input */
     /* Common locks these fills, which flattened HeroUI's hover. */
     @media (hover: hover) {

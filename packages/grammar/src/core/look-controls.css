@@ -67,6 +67,11 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-button:is([data-size="md"], [data-size="control"], [data-size="lg"]):not([data-grammar-in-key]) {
         padding-inline: var(--grammar-inset-card) !important;
     }
+    /* On a phone the bar's switcher gives a step of its padding to its name, and a card foot with three buttons or more gives one so they keep one line. */
+    @media (max-width: 47.999rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-top-bar-brand .starci-core-button:is([data-size="md"], [data-size="control"], [data-size="lg"]):not([data-grammar-in-key]) { padding-inline: var(--grammar-inline-gap) !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-surface-actions:has(.starci-core-button ~ .starci-core-cluster > .starci-core-button ~ .starci-core-button, .starci-core-button ~ .starci-core-button ~ .starci-core-button) .starci-core-button:is([data-size="md"], [data-size="control"], [data-size="lg"]):not([data-grammar-in-key]) { padding-inline: var(--grammar-row-gap) !important; }
+    }
 
     /* HeroUI's glyph is 20 under its `sm` breakpoint and 16 from it. */
     @media (max-width: 40rem) {
@@ -174,11 +179,12 @@
     }
 
     /* @grammar-owner: Checkbox, RadioGroup */
-    /* An unchosen mark is HeroUI's field: its shadow, no muted ring. Invalid keeps its ring. */
+    /* An unchosen mark is HeroUI's field with a thin muted ring, so it is seen on white and on grey alike. Invalid keeps its ring. */
     @media (forced-colors: none) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-radio:not([data-selected]) [data-grammar-choice-control="radio"]:not([data-invalid="true"] *, [aria-invalid="true"] *),
+        .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-checkbox:not([data-selected], [data-indeterminate]) .starci-core-data-table-check,
         .grammar-common-root[data-grammar-family="core"] [data-grammar-choice-control="checkbox"]:not([data-selected="true"], [data-indeterminate="true"], [data-invalid="true"] *, [aria-invalid="true"] *) {
-            box-shadow: var(--field-shadow) !important;
+            box-shadow: 0 0 0 var(--grammar-hairline) color-mix(in oklab, var(--muted) 60%, transparent), var(--field-shadow) !important;
         }
     }
 

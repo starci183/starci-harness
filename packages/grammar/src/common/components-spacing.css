@@ -23,14 +23,15 @@
         margin-block: 0;
     }
 
-    /* The body is the scroll owner: it keeps the identity step inline as focus clearance, drawn back over the inset. */
+    /* The body is the scroll owner: it keeps the identity step on every side as focus clearance, drawn back over the inset and the row gaps. */
     :is(.starci-core-dialog, .starci-core-drawer) > .starci-core-overlay-header ~ .starci-core-overlay-body {
-        margin-inline: calc(-1 * var(--grammar-identity-gap));
-        padding: 0 var(--grammar-identity-gap);
+        margin: calc(-1 * var(--grammar-identity-gap));
+        padding: var(--grammar-identity-gap);
     }
 
     /* bodyInset="none": the body runs edge to edge across the sheet; block-end too when no footer follows it. */
     .starci-core-drawer > .starci-core-overlay-body[data-grammar-body-inset="none"] {
+        margin-block: 0;
         margin-inline: calc(-1 * var(--grammar-overlay-inset));
         padding: 0;
     }

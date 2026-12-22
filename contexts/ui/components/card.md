@@ -150,4 +150,5 @@ A section has exactly ONE Label (its head, 14 / 500) and Grammar sets it 12px (`
   under reduced motion the glow is at rest from the start. It is never turned on by hand, and never loops (owner 2026-12-22). Story `Frames/Cards, lists and marks` `AlarmCard`.
 - In a cards `Grid` every card of a row is the row's height (the grid stretches) and its body grows, so each card's `actions` band stands pinned at
   its foot, on one line across the row, whatever each body holds (story `CardsGridPinnedActions`).
+- A tile whose foot would hold only its `menu` draws no foot: the "..." ends the name's line.
 - `SurfaceCard kind="tile" isAgent agentLabel?`: the AgentName Chip follows the tile's name, as on a ListRow title and a card head.

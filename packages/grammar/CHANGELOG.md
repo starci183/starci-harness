@@ -53,7 +53,7 @@ Versioned history starts at beta; earlier history is in git.
 - `Stepper size="dense"` wears the same marks and lines as the full bar; only its names are smaller (it kept the old bare glyphs).
 - Folded core `Tabs` measure their own tabs and the More menu, so the menu never covers the last tab, in any family.
 - A horizontal `Stepper` never cuts a step's name: it names every step when they fit its own width, else only the current one.
-- A list row's state and command stand at the row's end on one line from 30rem of the list's width, whatever the row carries; under 30rem they stand under its words, at the same place on every row. Nothing to change in an app.
+- A list row's state and command stand at the row's end on one line from 30rem of the list's width, whatever the row carries. Under 30rem the text takes the row's width: a short command, a switch and the "..." stand on the title's line, the state goes under the words, a wide control (a select, a field) under the text at full width. Nothing to change in an app.
 - A row's text `description` and its `meta` take two lines before they are cut, and `meta` takes the free width.
 - A `Badge tone="muted"` has no inline padding on Core, as it has no fill: its word stands on the edge of the words around it.
 - A `TextAction` beside a field's label ("Forgot password?") no longer pushes the field down: the label stands as close as on any other field.
@@ -73,6 +73,14 @@ Versioned history starts at beta; earlier history is in git.
 - A state chip in a list row draws the same glyph as elsewhere. An empty `DataTable` keeps its white body.
 - Charts take round ticks; `AreaChart` takes a `capacity` level line.
 - The caret of an open `Accordion` or `Disclosure` head points up: it was turned twice, by HeroUI and by Grammar, and stood as if closed.
+- `DataTable` on a phone: the "..." of a row stands on the title's line with no name before it, an empty cell says nothing, and a table inside an open fold draws no card of its own.
+- On a phone `Tabs` never stop on a bare count, a choice bar keeps each label on one line, and the two buttons of an alert dialog stack together.
+- An amount in a choice card never breaks from its unit; a locked choice card looks locked; an empty checkbox is visible on white; a read-only field shows no required star; the focus ring at the top of a scroll area is whole.
+- An `Alert` on a card draws no box of its own. A board's cards are as tall as their content.
+- The hidden actions of a chat message never widen the thread, so it no longer scrolls sideways on a phone.
+- Graphs: a step's edges end on its box; `ErdMap` opens fitted and centred, in one column on a phone; the controls of `KnowledgeGraph` keep their own row.
+- `Markdown`: bold and links take the size of their sentence, a section heading is never larger than the page's title, a table fills its frame, and a quote that opens with `[!warning]` is the static callout.
+- `Timeline` drops the dot before a description on its own line; `TableOfContents` on a phone draws no band and no repeated number; `FileDropzone` says its label once.
 
 ## 0.64.116 - 2026-12-22
 

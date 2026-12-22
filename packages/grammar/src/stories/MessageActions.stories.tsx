@@ -26,6 +26,40 @@ const MENU: readonly G.DropdownMenuEntry[] = [
   { id: 'recall', label: 'Thu hồi tin nhắn', tone: 'danger' },
 ];
 
+const RAIL: G.MessageActionsConfig = { labels: LABELS, onReact: noop, onReply: noop, onMore: noop, menu: MENU, onMenuAction: noop };
+
+/** The rail never widens its thread: at a phone's width and in a narrow column, for others' and own messages, short and long. */
+export const RailInsideThread: Story = {
+  render: () => (
+    <Matrix maxWidth={1040}>
+      {[390, 560, 900].map((width) => (
+        <State key={width} label={`Thread ${String(width)} wide`} direction="column">
+          <div style={{ inlineSize: width, maxInlineSize: '100%', blockSize: 420 }}>
+            <G.ChatFrame label={`Thread ${String(width)}`} header={<G.PaneHeader title="Hoa Mộc Spa" />}>
+              <G.MessageBubble side="incoming" author="Khánh Linh" avatar={<G.Avatar name="Khánh Linh" />} meta="09:03" body="Chị Lan hẹn chiều nay gọi lại về gói chăm sóc da, nhớ gửi kèm bảng giá combo trước năm giờ chiều." messageActions={RAIL} />
+              <G.MessageBubble side="incoming" author="Khánh Linh" avatar={<G.Avatar name="Khánh Linh" />} meta="09:04" body="Ok" messageActions={RAIL} />
+              <G.MessageBubble side="outgoing" meta="09:05" body="Em gửi chị bảng giá combo trước 17:00, kèm lịch trống của tuần sau để chị chọn ngày cho khách." messageActions={RAIL} />
+              <G.MessageBubble side="outgoing" meta="09:06" body="Dạ" messageActions={RAIL} />
+            </G.ChatFrame>
+          </div>
+        </State>
+      ))}
+    </Matrix>
+  ),
+  play: async ({ canvasElement }) => {
+    const threads = [...canvasElement.querySelectorAll<HTMLElement>('.starci-core-chat-frame-thread')];
+    expect(threads).toHaveLength(3);
+    for (const thread of threads) {
+      expect(thread.scrollWidth).toBe(thread.clientWidth);
+      for (const button of within(thread).getAllByRole('button', { name: LABELS.reply })) {
+        button.focus();
+        expect(thread.scrollWidth).toBe(thread.clientWidth);
+        expect(thread.scrollLeft).toBe(0);
+      }
+    }
+  },
+};
+
 /** Visible rail on incoming and outgoing sides, with active reaction, reply, and menu. */
 export const SidesAndStates: Story = {
   render: () => (

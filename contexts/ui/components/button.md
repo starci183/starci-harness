@@ -101,7 +101,7 @@ replace pending with disabled. A disabled button states why in `disabledReason` 
 disabled primary never stands in for an empty state (CTA-5). A disabled button is neutral whatever its variant:
 a neutral fill (the foreground at 6% over the surface) and neutral words (40%) at full opacity, no hover or press change; a
 `border` button keeps no fill. A disabled primary is never an accent wash and a disabled danger never a pale red; pending and
-loading keep their look.
+loading keep their look. Core dims the variant's own paint instead, as HeroUI does ([core](../../grammars/core.md)).
 
 The reason reaches every input. It is one description element the button and its trigger point at, so a screen
 reader hears it once. Where a pointer can hover it shows in the tooltip on hover and keyboard focus; where none can

@@ -45,11 +45,11 @@
 
     /* A phone: the zoom buttons are a row along the top of the frame, where no sticky bottom bar of an app covers them (canvas.ts keeps the room). */
     @media (width < 30rem) {
-        .starci-graph:not(.starci-knowledge-graph) .react-flow__panel.starci-graph-zoom-panel {
+        .starci-graph:not(:has(.starci-graph-zoom[data-compact="true"])) .react-flow__panel.starci-graph-zoom-panel {
             inset-block: 0 auto;
         }
 
-        .starci-graph:not(.starci-knowledge-graph) .starci-graph-zoom-panel > .starci-graph-zoom {
+        .starci-graph:not(:has(.starci-graph-zoom[data-compact="true"])) .starci-graph-zoom-panel > .starci-graph-zoom {
             flex-direction: row;
         }
     }

@@ -120,6 +120,8 @@ const FileDropzoneControl = ({
     const percent = Math.round(Math.min(100, Math.max(0, image?.progress ?? 0)))
     const hasPicture = typeof image?.src === "string" && image.src !== ""
     const imageState = invalid ? "failed" : isUploading ? "uploading" : isDragging ? "over" : hasPicture ? "done" : "idle"
+    // The words already stand on the frame ("choose"): the caption keeps them for a screen reader and does not print them twice.
+    const promptIsChoose = imageState === "idle" && !blocked && prompt === words.choose
     const captionId = image === undefined ? undefined : `${id}-state`
     const descriptionId = description == null ? undefined : `${id}-description`
     const errorId = invalid && errorMessage != null ? `${id}-error` : undefined
@@ -205,7 +207,7 @@ const FileDropzoneControl = ({
                 <span id={captionId} className="starci-core-file-dropzone-caption">
                     {imageState === "over" ? words.drop : imageState === "uploading" ? words.uploading(percent) : isDisabled === true || isReadOnly === true ? prompt : (
                         <>
-                            <span data-grammar-pointer="fine">{prompt}</span>
+                            <span data-grammar-pointer="fine" {...(promptIsChoose ? { className: "starci-core-visually-hidden" } : {})}>{prompt}</span>
                             <span data-grammar-pointer="coarse" className="starci-core-visually-hidden">{words.choose}</span>
                         </>
                     )}

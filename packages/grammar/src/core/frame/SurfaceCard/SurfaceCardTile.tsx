@@ -62,7 +62,7 @@ export const SurfaceCardTile = ({ data, headingId, headingLevel, isLoading, isDi
     readonly isLoading: boolean
     readonly isDisabled: boolean
 }) => (
-    <div className={tileClassName} data-grammar-tile="true" data-grammar-tile-media={data.poster === undefined ? "false" : "true"} {...(data.status === undefined ? {} : { "data-grammar-tile-status": "true" })}>
+    <div className={tileClassName} data-grammar-tile="true" data-grammar-tile-media={data.poster === undefined ? "false" : "true"} {...(data.status === undefined ? {} : { "data-grammar-tile-status": "true" })} {...(data.menu !== undefined && data.figure === undefined && data.badge === undefined && data.action === undefined ? { "data-grammar-tile-menu-only": "true" } : {})}>
         {data.poster === undefined ? null : <TilePosterView poster={data.poster} isLoading={isLoading} />}
         {data.mark === undefined || data.poster !== undefined ? null : <TileMarkView mark={data.mark} isLoading={isLoading} />}
         <div className="starci-core-tile-copy" data-contract="GAP-1" data-grammar-tile-copy-beside-mark={data.mark !== undefined && data.poster === undefined ? "true" : undefined}>

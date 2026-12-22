@@ -124,7 +124,7 @@
     /* In every list host (card, pane, page) a filled row (hover, current) has the item corner, like a rail item, and no divider touches it: neither its own line nor the next row's. The other dividers stay straight. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]):not([data-grammar-diff], [data-grammar-board-card]) { --_row-rule: transparent; border-radius: var(--grammar-radius-item) !important; border-top-color: transparent !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]) + .starci-core-list-row:not([data-grammar-diff], [data-grammar-board-card]) { --_row-rule: transparent; border-top-color: transparent !important; }
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-pane, .starci-core-vault-pane) .starci-core-list-row[data-grammar-row-pressable="true"]:not(.starci-core-surface *, [data-grammar-diff]):hover { background: var(--default) !important; }
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-pane, .starci-core-vault-pane) .starci-core-list-row[data-grammar-row-pressable="true"]:not(.starci-core-surface *, [data-grammar-diff]):hover { --_row-fill: var(--default); background: var(--default) !important; }
 
     /* @grammar-owner: ChatFrame */
     /* No line under the head or over the composer: the messages fade out at both edges of the thread (HeroUI's chat), the scrollbar kept clear of the fade. */

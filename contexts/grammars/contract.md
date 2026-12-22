@@ -708,13 +708,13 @@ for factual status lists. `CheckList` accepts no `children` (`NoChildren`), no `
 
 - **`ResizableSplitPane`** (frame): a two- or three-column workspace split (`leading?`, primary `children`, `trailing?`) with interactive pointer-capture and keyboard-accessible vertical separators (`role="separator"`, Arrow/Shift+Arrow/Home/End keys, clamped between `minWidth` and `maxWidth`).
 - **`PrimaryRailLayout` sticky aside (`isRailSticky`)**: pins the rail region at Common's sticky rail offset when laid out side by side and stacks naturally in reading order on narrow containers.
-- **`TableOfContents` anchor nav (`groups`, `count`, `footer`)**: supports flat `items` or named `groups` of anchors, an optional tabular `count` per item (such as FAQ group counts), and an optional `footer` slot (such as an article share row), with scroll-spy and `aria-current="location"` across both forms. In the rail of a `main-rail` layout the default `rail` outline is responsive (0.64.112): the rail side by side, the sticky contents bar leading the column once the layout collapses (`DNA-COMMON-TOC-COLLAPSED-BAR`, `DNA-COMMON-TOC-WIDE-RAIL`); `kind="bar"` stays for an outline that is a bar at every width.
+- **`TableOfContents` anchor nav (`groups`, `count`, `footer`)**: supports flat `items` or named `groups` of anchors, an optional tabular `count` per item (such as FAQ group counts), and an optional `footer` slot (such as an article share row), with scroll-spy and `aria-current="location"` across both forms. In the rail of a `main-rail` layout the default `rail` outline is responsive (0.64.112): the rail side by side, the sticky contents bar (its own box and nothing behind it: no band, no line; its position line drops a `meta` that is only the section's own number) leading the column once the layout collapses (`DNA-COMMON-TOC-COLLAPSED-BAR`, `DNA-COMMON-TOC-WIDE-RAIL`); `kind="bar"` stays for an outline that is a bar at every width.
 
 ### Markdown
 
 `Markdown` takes a content-kind fact prop `kind`: `"note"` (the default, for console notes, comments and
 inline documents on the 14px UI text step with 14px `h2`–`h4`) or `"article"` (for standalone long-form published articles,
-guides and help docs, which read Grammar's reading type ramp `--grammar-type-reading-body-*` and `--grammar-type-reading-title-*`
+guides and help docs, which read Grammar's reading type ramp `--grammar-type-reading-body-*`, with headings at 22, 18 and the prose size, under the page's title,
 and render paragraphs with `Text role="reading.body"` so no app overrides Markdown styles with `!` utilities).
 
 ### Step sequence

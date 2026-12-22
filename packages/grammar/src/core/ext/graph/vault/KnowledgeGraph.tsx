@@ -6,6 +6,8 @@ import { Focusable } from "react-aria-components"
 import { Icon, IconButton, IconTile, Popover, Tooltip } from "../../../index.js"
 import { TablerAdjustmentsHorizontal, TablerArrowsMaximize, TablerDatabase, TablerFile, TablerFileText, TablerMinus, TablerPlus } from "../../../leaf/Icon/tabler.js"
 import { useGraphScheme } from "../shared/scheme.js"
+import { PHONE_CONTROLS_ROOM } from "../shared/canvas.js"
+import { isPhoneScreen } from "../shared/phone.js"
 import { SettingsPanel, type GraphViewLabels } from "./GraphView.js"
 import { knowledgeEdgeLine, knowledgeNodeSize, neighbourIds, type KnowledgeGraphNode } from "./boxes.js"
 import { GRAPH_VIEW_DEFAULT_SETTINGS, groupColourOf, visibleGraph, type GraphViewBounds, type GraphViewColour, type GraphViewEdge, type GraphViewSettings } from "./model.js"
@@ -121,7 +123,7 @@ const NODE_TYPES = { knowledge: KnowledgeNode }
 const EDGE_TYPES = { floating: FloatingEdge }
 
 /**
- * The view that puts `bounds` in the middle of the pane above `foot` (the room the zoom buttons keep at the bottom), as large as fits and never
+ * The view that puts `bounds` in the middle of the pane above `foot` and under `head` (the room the zoom buttons keep: at the bottom of a compact canvas, at the top on a phone), as large as fits and never
  * above 100%.
  */
 const boundsView = (
@@ -130,15 +132,16 @@ const boundsView = (
     foot = 0,
     least = FIT_MIN_ZOOM,
     focus: { readonly x: number; readonly y: number } | null = null,
+    head = 0,
 ): { readonly x: number; readonly y: number; readonly zoom: number } => {
     const width = Math.max(bounds.width, 1)
     const height = Math.max(bounds.height, 1)
-    const room = Math.max(pane.height - foot, 1)
+    const room = Math.max(pane.height - head - foot, 1)
     const fits = Math.min((pane.width / width) * FIT_MARGIN, (room / height) * FIT_MARGIN)
     const zoom = Math.min(FIT_MAX_ZOOM, Math.max(least, fits))
     // too big for the pane at real size: the current note (else the middle) stands in the middle, the rest is panned to
     const centre = fits < least && focus !== null ? focus : { x: bounds.left + width / 2, y: bounds.top + height / 2 }
-    return { zoom, x: pane.width / 2 - centre.x * zoom, y: room / 2 - centre.y * zoom }
+    return { zoom, x: pane.width / 2 - centre.x * zoom, y: head + room / 2 - centre.y * zoom }
 }
 
 /** The room the compact canvas keeps under the graph for its row of small zoom buttons (32 + the 12 inset on both sides). */
@@ -154,7 +157,7 @@ const FitOnLoad = ({ bounds, nodeKey, foot, least, focus, onFit }: { readonly bo
     useEffect(() => {
         const fit = (): void => {
             const { width, height } = store.getState()
-            if (width > 0 && height > 0) void flow.setViewport(boundsView(bounds, { width, height }, foot, least, focus))
+            if (width > 0 && height > 0) void flow.setViewport(boundsView(bounds, { width, height }, foot, least, focus, foot === 0 && isPhoneScreen() ? PHONE_CONTROLS_ROOM : 0))
         }
         onFit(fit)
         if (!measured || done.current === key) return

@@ -53,6 +53,8 @@ Choice `field.choose.rhythm`: who sets a distance of a form. The first row that 
 | FIELD-3 | field to field | 24 (`--grammar-section-gap`), set by the `Form`, the `Grid kind="form"` rows and columns, the `Fieldset` or the field stack, never by a field (a field has no outer margin) | the form |
 | FIELD-4 | `Fieldset` legend to its fields; its fields to its actions | 8; 24 | the `Fieldset` |
 
+A read-only field shows no required star: nothing is asked of a reader who may only read.
+
 A choice (`Checkbox`, `Radio`, `Switch`) puts its label 8 from the control and its help 4 below. The field stack of
 24 inside a `Form`, `Fieldset` or a Drawer or Dialog body is the Field rule's rhythm and is exempt from the proximity law
 ([presentation](../presentation.md#space) G6): the form is the container, the fields are its peers.

@@ -1,5 +1,6 @@
 "use client"
 
+import { textLength } from "../../textMeasure.js"
 import { AlertDialog as HeroAlertDialog } from "@heroui/react"
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import type { PresentationState } from "../../../common/state.js"
@@ -37,6 +38,11 @@ export type AlertDialogProps = OverlayOpenState & {
     /** Escape cancels by default; disable only when cancelling would itself be unsafe. */
     readonly isKeyboardDismissDisabled?: boolean
 }
+
+/** The characters two buttons may hold together on the one line of a small dialog; longer pairs stand one over the other, both at the full width. */
+const FOOTER_LINE = 34
+
+const stacksFooter = (...labels: ReadonlyArray<string>) => labels.reduce((sum, label) => sum + textLength(label), 0) > FOOTER_LINE
 
 /** Holds the safe (cancel) action and takes initial focus when the dialog opens (WAI-ARIA APG). */
 const SafeAction = ({ children }: { readonly children: ReactNode }) => {
@@ -143,7 +149,7 @@ export const AlertDialog = ({
                                 {children === undefined ? null : (
                                     <HeroAlertDialog.Body className="starci-core-overlay-body">{children}</HeroAlertDialog.Body>
                                 )}
-                                <HeroAlertDialog.Footer className="starci-core-overlay-footer">
+                                <HeroAlertDialog.Footer className="starci-core-overlay-footer" {...(stacksFooter(cancelLabel, confirmLabel) ? { "data-grammar-footer-stack": "true" } : {})}>
                                     <SafeAction>
                                         <Button variant="border" isDisabled={pending} onPress={close}>{cancelLabel}</Button>
                                     </SafeAction>

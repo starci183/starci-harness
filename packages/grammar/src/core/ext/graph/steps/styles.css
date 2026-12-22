@@ -58,9 +58,22 @@
     }
     /* @grammar-owner: StepCard */
 
-    /* The frame a canvas draws round a step card (`stepCardFrame`): the 1px border in the state's colour, the neutral border in the setup view. */
+    /*
+     * The frame a canvas draws round a step card (`stepCardFrame`): the 1px border in the state's colour, the neutral border in the setup view. It fills the
+     * node's box, the box the layout measured and routed the wires to, so a wire ends on the drawn border and never short of it. Under a card with a triggers
+     * pill it stops at the pill's middle: the box counts the half that hangs under the border (`STEP_PILL.below`).
+     */
     .starci-step-frame {
         --_step-line: var(--border);
+
+        box-sizing: border-box;
+        display: flex;
+        inline-size: 100%;
+        block-size: 100%;
+    }
+
+    .starci-step-frame:has(> .starci-step-card[data-triggers="true"]) {
+        block-size: calc(100% - 1.125rem / 2);
     }
 
     .starci-step-shape[data-selected="true"],
@@ -535,6 +548,8 @@
     .starci-step-frame {
 
         border: var(--grammar-hairline) solid var(--_step-line) !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        background: var(--surface) !important;
     }
     /* The frame's facts (A21, `stepCardFrame` facts): selected, the accent line doubled by a ring outside it; dimmed, faded; placeholder, dashed. */
     .starci-step-frame[data-selected="true"] {

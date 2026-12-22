@@ -610,7 +610,11 @@ const TabsInner = (props: TabsProps) => {
             const end = box.right - inset
             const at = tab.getBoundingClientRect()
             const delta = at.left < start ? at.left - start : at.right > end ? at.right - end : 0
-            if (Math.abs(delta) >= 1) scroller.scrollBy({ left: delta, behavior: "instant" })
+            if (Math.abs(delta) < 1) return
+            // A strip scrolled on stops at the start of a tab, so what is left of the one before is never a bare count at the edge.
+            const starts = [...frame.querySelectorAll<HTMLElement>("[role='tab']")].map((other) => other.getBoundingClientRect().left - start)
+            const whole = delta > 0 ? starts.find((from) => from >= delta && from <= at.left - start) : undefined
+            scroller.scrollBy({ left: whole ?? delta, behavior: "instant" })
         }
         reveal()
         // A second pass a frame later: the selected tab's weight and the fit settle after the commit that selected it.

@@ -1,5 +1,6 @@
 "use client"
 
+import { textLength } from "../../textMeasure.js"
 import { useBoardCardRole } from "../../boardCardContext.js"
 import { withRegionLoading } from "../../regionScope.js"
 import { useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type RefObject } from "react"
@@ -122,6 +123,24 @@ const RowAction = ({ action }: { readonly action: ItemAction }) => {
         : <Button {...look} {...arrow} isDisabled={action.isDisabled === true} isPending={action.isPending === true} href={action.href}>{action.label}</Button>
 }
 
+/** What the first line of a narrow row (a phone) holds, in characters of the 14 type, less a button's own padding; and the least a wrapping copy keeps of it. */
+const NARROW_LINE = 38
+const NARROW_COPY = 17
+const NARROW_LEADING = 7
+const NARROW_MENU = 6
+
+/**
+ * The one command that stands beside the copy on a narrow row (law "Rows at 390"): a control (the stylesheet sends a wide one, a select or an input, under the copy),
+ * else a button while its label leaves the copy its share of the line; `none` when every command but the "..." goes under the copy.
+ */
+const narrowCommandOf = (row: ListRowData, hasLeading: boolean): "action" | "control" | "none" => {
+    if (row.control != null) return "control"
+    if (row.action === undefined) return "none"
+    const copy = row.description === undefined ? Math.min(NARROW_COPY, textLength(row.title)) : NARROW_COPY
+    const taken = copy + textLength(row.action.label) + (hasLeading ? NARROW_LEADING : 0) + (row.menu === undefined ? 0 : NARROW_MENU)
+    return taken <= NARROW_LINE ? "action" : "none"
+}
+
 /**
  * The one drawing of a row, inside the `Section` of rows (and a Board item card): leading mark, title with its
  * badges, one supporting line, one visible command and a menu, with an optional detail under the copy. It is an `<li>`
@@ -147,7 +166,14 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
     // A narrow row never puts its "..." on a line of its own: it stays at the end of the first line (not for a foot row, nor for commands hidden at rest).
     const isRowMenu = row.menu !== undefined && row.actionPlacement !== "foot" && row.actionsAtRest !== "hidden"
     const isMenuOnly = isRowMenu && row.action === undefined && row.control == null
-    const skeletonActions = <span className="starci-core-list-row-actions"><span className="starci-core-list-row-skeleton-action"><Skeleton shape="rect" /></span></span>
+    // Every row with commands but a foot row (they have their own line) and a Board card without a "..." takes the narrow row's command layout.
+    const rowCommands = hasActions && !isFoot && (boardRole === null || isRowMenu) ? narrowCommandOf(row, hasLeading || hasMark || row.diff !== undefined) : undefined
+    const skeletonActions = (
+        <span className="starci-core-list-row-actions">
+            {isMenuOnly ? null : <span className="starci-core-list-row-skeleton-action"><Skeleton shape="rect" /></span>}
+            {isRowMenu ? <span className="starci-core-list-row-skeleton-action" data-grammar-skeleton-more="true"><Skeleton shape="rect" /></span> : null}
+        </span>
+    )
     const actions = (
         <span className="starci-core-list-row-actions" data-contract="GAP-2" {...(row.actionsInert === true ? { "data-grammar-actions-inert": "true", inert: true } : {})}>
             {row.control == null ? null : <span className="starci-core-list-row-control" data-contract="GAP-2">{row.control}</span>}
@@ -190,6 +216,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 {...(row.actionPlacement === "end" || row.actionPlacement === "foot" ? { "data-grammar-action-placement": row.actionPlacement } : {})}
                 {...(actionCount > 1 ? { "data-grammar-actions-multi": "true" } : {})}
                 {...(isRowMenu ? { "data-grammar-row-menu": "true" } : {})}
+                {...(rowCommands === undefined ? {} : { "data-grammar-row-commands": rowCommands })}
                 {...(isMenuOnly ? { "data-grammar-menu-only": "true" } : {})}
                 {...(hasTrail ? { "data-grammar-trail": "true" } : {})}
                 {...(row.diff === undefined ? {} : { "data-grammar-diff-skeleton": row.diff })}
@@ -248,6 +275,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 {...(row.actionPlacement === "end" || row.actionPlacement === "foot" ? { "data-grammar-action-placement": row.actionPlacement } : {})}
                 {...(actionCount > 1 ? { "data-grammar-actions-multi": "true" } : {})}
                 {...(isRowMenu ? { "data-grammar-row-menu": "true" } : {})}
+                {...(rowCommands === undefined ? {} : { "data-grammar-row-commands": rowCommands })}
                 {...(isMenuOnly ? { "data-grammar-menu-only": "true" } : {})}
                 {...(hasActions && row.actionsAtRest === "hidden" ? { "data-grammar-actions-at-rest": "hidden" } : {})}
                 {...(hasTrail ? { "data-grammar-trail": "true" } : {})}
