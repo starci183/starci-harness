@@ -31,6 +31,7 @@ wrappers:
         { kind: style, target: "AlertDialog.Body:padding", reason: "dialog body keeps the identity step inline as focus clearance (components-spacing.css)" },
         { kind: style, target: "AlertDialog.Body:block-size", reason: "dialog body is the single vertical scroll owner inside the viewport cap" },
         { kind: style, target: "AlertDialog.Footer:margin", reason: "header, body and footer are spaced by the dialog row gap alone (components-spacing.css)" } ] }
+  - { file: offset-pop/composite/PickRow/index.tsx, wraps: [Button] }
   - { file: core/branch/BackToTop/index.tsx, wraps: [Button] }
   - { file: core/branch/Calendar/index.tsx, wraps: [Calendar],
       overrides: [

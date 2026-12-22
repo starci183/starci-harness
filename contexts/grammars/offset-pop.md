@@ -7,7 +7,7 @@ and moves its own way inside its scope, it has components Core does not have, an
 vendor's behaviour underneath: role, keyboard, focus order and names (`parity: custom`).
 
 Owners: values `@starci/grammar src/offset-pop/dna.ts` (`OFFSET_POP_DNA`: the contract shape plus the `offset`
-group), the default palette as HeroUI tokens `src/offset-pop/theme.css` (optional), bindings `src/offset-pop/styles.css`, component paint `src/offset-pop/components-{forms,overlays,navigation}.css`,
+group), the default palette as HeroUI tokens `src/offset-pop/theme.css` (optional), bindings `src/offset-pop/styles.css`, component paint `src/offset-pop/components-{forms,overlays,navigation}.css` and, over them, the `toon-*.css` sheets,
 root `OffsetPopGrammarRoot`. The laws `offset-pop` keeps beyond the common
 ones, with their measurements, are [contract.yaml](contract.yaml) `mustKeep.offset-pop` (`DNA-OFFSET-POP-*`);
 this file says why.
@@ -76,10 +76,13 @@ A name of the left column does not type-check from `@starci/grammar/offset-pop`:
 | Role | offset-pop |
 |---|---|
 | Card | Sticker (O-1); surface radius larger than core's, smaller on narrow viewports |
-| Button | Every variant outlined with a small offset and heavy label; press travel; commit is the view's one pink fill with ink text |
+| Button | A key on a wall: the face over a hard edge straight down, the height its rank (main 8, others 6); pressed it goes down into the wall and springs back, the command already run; `primary` is the one pink key, `danger` stands on a striped wall, `link` is flat; disabled is a flat dashed socket, pending is held half way with three little squares. IconButton is the round key; `isActive` lies down, yellow |
+| Switch | A single setting (`toggle`) is a lever with a tick or a ring on the knob; in a settings list (`kind="compact"`, or inside a row) it is small and flat |
+| Checkbox, CheckboxGroup | Carved square; checked is a pink star stamp with the tick |
+| RadioGroup, ChoiceCard, GradedChoice | Latch keys with A, B, C: the whole key is pressed, the chosen one lies down; right is a star stamp with a tick, wrong a yellow torn key, struck through, with a cross; the named answer is dashed |
 | Tabs | Underline in pink with the current label in `--accent-soft-foreground` |
-| Chip | Badge as palette tint with ink text, the `muted` Badge with a dashed edge; Badge isDot a heavy-weight pill and every dot ringed in ink so it reads on the white ground |
-| Input | Ink-outlined box on the surface at the control radius; focus is the hard offset shadow (critical when invalid) over a transparent outline that forced colours turn into a Highlight ring |
+| Chip | Badge is a flat hanging tag with a hole, never a wall; `muted` is dashed |
+| Input | Carved: an ink box with a hard shade inside its top edge; focus is the focus ring and a pink bar that grows; invalid is a torn bottom edge, an icon and the sentence that fixes it; Textarea and SearchField alike. NumberField is two round keys and a carved window that can still be typed into |
 | Select | As Input; options as List rows |
 | CopyField | As a read-only field: the ink-outlined box dashed on the secondary surface; focus on the value is the hard offset shadow; the in-field action as Input's |
 | Dialog | Every overlay is a sticker; a drawer throws its shadow away from the edge it came from; the modal backdrop is a blush tint (O-11) |

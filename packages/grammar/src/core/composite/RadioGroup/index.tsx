@@ -23,6 +23,33 @@ export type RadioOption = ChoiceOption & {
     readonly reveal?: ReactNode
 }
 
+/** The words a graded group says beside an option. English defaults. */
+export type RadioResultLabels = {
+    /** On the chosen option when it is the answer. */
+    readonly right: string
+    /** On the chosen option when it is not. */
+    readonly wrong: string
+    /** On the answer when another option was chosen. */
+    readonly answer: string
+}
+
+/**
+ * A graded group (a question answered once): `answer` is the right `value`. The group becomes read-only, the chosen option says whether it
+ * is right, and when it is not, the answer is named. The word is drawn beside the option, so the grade never lives in colour alone.
+ */
+export type RadioResult = {
+    readonly answer: string
+    readonly labels?: Partial<RadioResultLabels>
+}
+
+const RESULT_LABELS: RadioResultLabels = { right: "Correct", wrong: "Not quite", answer: "Answer" }
+
+/** What a graded group says about one option. */
+export const radioVerdictOf = (value: string, chosen: string | null, answer: string): keyof RadioResultLabels | undefined => {
+    if (value === answer) return chosen === answer ? "right" : "answer"
+    return value === chosen ? "wrong" : undefined
+}
+
 /** The look of a `RadioGroup`: `rows`, the grouped card (one bordered card, hairline seams, a row per option); `plain`, bare radios. */
 export type RadioGroupAppearance = "plain" | "rows"
 
@@ -41,6 +68,8 @@ export type RadioGroupProps = NoChildren & FieldControlProps & {
      * Default: `rows` when an option has a `description` or a `reveal`, else `plain`.
      */
     readonly appearance?: RadioGroupAppearance
+    /** The question is graded: see `RadioResult`. */
+    readonly result?: RadioResult
     /** Initial unresolved content (knowledge STATE-8): the same anatomy, inert, its control painted as a Skeleton. */
     readonly isLoading?: boolean
 }
@@ -86,6 +115,7 @@ const RadioGroupControl = ({
     onValueChange,
     orientation = "vertical",
     appearance,
+    result,
     isDataLoading = false,
     ...field
 }: Omit<RadioGroupProps, "isLoading"> & { readonly isDataLoading?: boolean }) => {
@@ -93,7 +123,9 @@ const RadioGroupControl = ({
     const isControlled = value !== undefined
     const [own, setOwn] = useState<string | null>(defaultValue ?? null)
     const current = isControlled ? value : own
-    const isLocked = field.isDisabled === true || field.isReadOnly === true
+    const isReadOnly = field.isReadOnly === true || result !== undefined
+    const isLocked = field.isDisabled === true || isReadOnly
+    const words = { ...RESULT_LABELS, ...result?.labels }
     const choose = (next: string) => {
         if (!isControlled) setOwn(next)
         onValueChange?.(next)
@@ -116,7 +148,8 @@ const RadioGroupControl = ({
             className="starci-core-field starci-core-choice-group"
             orientation={look === "rows" ? "vertical" : orientation}
             {...vendorFieldProps(field)}
-            isReadOnly={field.isReadOnly === true}
+            isReadOnly={isReadOnly}
+            {...(result === undefined ? {} : { "data-grammar-graded": "true" })}
             value={current ?? null}
             onChange={choose}
         >
@@ -125,6 +158,7 @@ const RadioGroupControl = ({
             <div className="starci-core-choice-group-options" data-grammar-field-control="true">
                 {options.map((option) => {
                     const isSelected = current === option.value
+                    const verdict = result === undefined ? undefined : radioVerdictOf(option.value, current ?? null, result.answer)
                     return (
                         <div
                             key={option.value}
@@ -132,6 +166,7 @@ const RadioGroupControl = ({
                             data-grammar-choice-row="true"
                             data-selected={isSelected ? "true" : "false"}
                             {...(option.isDisabled === true ? { "data-disabled": "true" } : {})}
+                            {...(verdict === undefined ? {} : { "data-grammar-choice-result": verdict })}
                             onClick={pressRow(option)}
                         >
                             <HeroRadio
@@ -145,6 +180,7 @@ const RadioGroupControl = ({
                                         <HeroRadio.Indicator />
                                     </HeroRadio.Control>
                                     <FieldLabel>{isDataLoading ? <SkeletonPlaceholder>{option.label}</SkeletonPlaceholder> : option.label}</FieldLabel>
+                                    {verdict === undefined ? null : <span className="starci-core-choice-verdict" data-grammar-choice-verdict={verdict}>{words[verdict]}</span>}
                                 </HeroRadio.Content>
                                 <FieldDescription>{isDataLoading && option.description != null ? <SkeletonPlaceholder>{option.description}</SkeletonPlaceholder> : option.description}</FieldDescription>
                             </HeroRadio>

@@ -214,6 +214,41 @@ roles:
     grammarMayChange: [track, indicator and label paint; current label reads accent text]
     dna: []
 
+  - id: pick-row
+    ui: ui/components/offset-pop-keys.md
+    renderers: [PickRow]
+    vendorParity: [button, drawer, radio-group]
+    slots: [label, "value (the chosen option's label)", "options: id, label, description, isDisabled, reason", "labels: question, empty, done, close"]
+    variants: none
+    sizes: none
+    states: [rest, pressed, focus-visible, disabled, skeleton]
+    grammarMayChange: [offset-pop only]
+    dna: []
+
+  - id: token-bank
+    ui: ui/components/offset-pop-keys.md
+    renderers: [TokenBank]
+    vendorParity: []
+    slots: [label, "tokens: id, label", "value: ids in order", result, labels]
+    variants:
+      result: { values: [right, wrong], chosenBy: app from a settled grade }
+    sizes: none
+    states: [rest, pressed, focus-visible, disabled, skeleton, graded]
+    grammarMayChange: [offset-pop only]
+    dna: []
+
+  - id: check-bar
+    ui: ui/components/offset-pop-keys.md
+    renderers: [CheckBar]
+    vendorParity: [button]
+    slots: [actionLabel, title, message]
+    variants:
+      status: { values: [idle, ready, checking, right, wrong], chosenBy: app from where the question stands }
+    sizes: none
+    states: [idle, ready, checking, right, wrong]
+    grammarMayChange: [offset-pop only]
+    dna: []
+
   - id: chip
     ui: ui/components/chip.md
     renderers: [Badge, StatusDot, TagGroup, InlineStatus]

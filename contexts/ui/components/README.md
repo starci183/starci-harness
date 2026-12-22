@@ -64,6 +64,7 @@ This table only routes a need to the page whose own Choose tables decide; it is 
 | name the date of a calendar region without selecting it | [calendar-day](calendar-day.md) |
 | switch which panel or area shows | [tabs](tabs.md) |
 | choose one value inside a form or toolbar | [select](select.md) |
+| answer a phone screen of Offset Pop: pick from a sheet, order blocks, check | [offset-pop-keys](offset-pop-keys.md) |
 | filter or tag by peer categories; label an outcome; mark a status with a dot | [chip](chip.md) |
 | type a value, or copy one the product holds | [text-field](text-field.md) |
 | space the label, control, help and fields of any form control | [field](field.md) |
