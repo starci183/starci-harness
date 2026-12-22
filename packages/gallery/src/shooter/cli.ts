@@ -99,7 +99,7 @@ export async function runShooterCli(argv: readonly string[], repoRoot: string = 
         ...(parsed.localWeb !== undefined ? { localWeb: parsed.localWeb } : {}),
         ...(parsed.jsonOut !== undefined ? { jsonOut: parsed.jsonOut } : {}),
     })
-    return report.problems.length > 0 && report.results.length === 0 ? 1 : 0
+    return report.breached > 0 || (report.problems.length > 0 && report.results.length === 0) ? 1 : 0
 }
 
 const isMainModule = (): boolean => {

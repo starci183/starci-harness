@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.1.61 - 2026-12-22
+
+- Pins raised: @starci/grammar 0.64.115, @heroui/react and @heroui/styles 3.2.9, react-aria-components 1.23.0.
+- The first-view check of the shooter also refuses a blank band over 240px.
+
 ## 0.1.60 - 2026-12-20
 
 - Pins raised: @starci/grammar 0.64.113.

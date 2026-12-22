@@ -18,7 +18,7 @@ export const NotFoundNotice = (props: NotFoundNoticeProps) => (
             scope="page"
             message={props.title}
             description={props.description}
-            media={{ illustration: { staticsKey: "illustrations/errors/not-found.webp" } }}
+            media={{ systemPage: "not-found", illustration: { staticsKey: "illustrations/errors/not-found.webp" } }}
             actionLabel={props.homeLabel}
             actionHref={props.homeHref}
         />

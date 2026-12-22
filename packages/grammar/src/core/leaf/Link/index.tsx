@@ -99,7 +99,7 @@ const LinkInner = ({
     return (
         <HeroLink
             {...(destinationLabel === undefined ? {} : { "aria-label": destinationLabel })}
-            aria-current={isCurrent ? "page" : undefined}
+            {...(isCurrent ? { "aria-current": "page" as const } : {})}
             className="starci-core-link"
             data-component="Link"
             {...(onAccent ? { "data-grammar-on-accent": "true" } : {})}

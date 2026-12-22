@@ -311,3 +311,19 @@ describe("arrange helpers, session guest mode, and CLI arg parsing", () => {
         })
     })
 })
+
+describe("the places of a screen (LAYOUT-7)", () => {
+    test("a schema 2 screen is placed and carries its exemptions; a schema 1 screen is not", () => {
+        const root = makeTempRepo()
+        try {
+            writeText(root, "gallery/pages/a/new/screen.yaml", 'schema: 2\nscreen: a/new\nroute: /new\nform: "Tạo mới là điền"\n')
+            writeText(root, "gallery/pages/a/old/screen.yaml", "schema: 1\nscreen: a/old\nroute: /old\n")
+            const [made, old] = discoverScreens(root)
+            assert.equal(made?.placed, true)
+            assert.equal(made.form, "Tạo mới là điền")
+            assert.equal(old?.placed, undefined)
+        } finally {
+            rmSync(root, { recursive: true, force: true })
+        }
+    })
+})

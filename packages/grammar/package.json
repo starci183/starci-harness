@@ -1,6 +1,6 @@
 {
   "name": "@starci/grammar",
-  "version": "0.64.113",
+  "version": "0.64.115",
   "description": "Reusable StarCi React components, compositions, and packaged visual DNA.",
   "keywords": [
     "starci",
@@ -114,8 +114,9 @@
     "check:libraries": "node scripts/check-libraries.mts",
     "check:page-document": "node scripts/check-page-document.mts",
     "check:landing-apis": "node scripts/check-landing-apis.mts",
+    "check:examples": "node scripts/sync-page-examples.mts --check",
     "check:parity": "node scripts/check-parity.mts",
-    "test": "npm run typecheck && npm run check:loading && npm run check:client && npm run check:directives && npm run check:tones && npm run check:type && npm run check:hooks && npm run check:brand-contract && npm run check:libraries && npm run lint && npm run build && npm run check:directives:dist && npm run check:page-document && npm run check:landing-apis && npm run check:parity",
+    "test": "npm run typecheck && npm run check:loading && npm run check:client && npm run check:directives && npm run check:tones && npm run check:type && npm run check:hooks && npm run check:brand-contract && npm run check:libraries && npm run lint && npm run build && npm run check:directives:dist && npm run check:page-document && npm run check:landing-apis && npm run check:examples && npm run check:parity",
     "pack:check": "npm run build && npm pack --dry-run",
     "prepack": "npm run typecheck && npm run build",
     "storybook": "storybook dev -p 6006",
@@ -138,7 +139,7 @@
   },
   "peerDependencies": {
     "@assistant-ui/react": "0.15.38",
-    "@heroui/react": ">=3.2.0",
+    "@heroui/react": ">=3.2.9",
     "@remotion/player": "^4.0.540",
     "@xyflow/react": "^12.11.6",
     "beautiful-mermaid": "^1.1.3",
@@ -146,7 +147,7 @@
     "elkjs": "^0.12.0",
     "mdast-util-directive": "^3.2.0",
     "react": ">=19",
-    "react-aria-components": "^1.21.1",
+    "react-aria-components": "^1.23.0",
     "react-dropzone": "15.0.0",
     "recharts": "^3.8.1",
     "remark-directive": "^4.0.0",

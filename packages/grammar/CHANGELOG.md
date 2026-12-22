@@ -2,6 +2,31 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.115 - 2026-12-22
+
+- `Accordion kind="faq"`: every title is the reader's question, so a closed row needs no `summary`; every other accordion says its answer in each closed row (LAYOUT-7, lint `starci-grammar/fold-shape`).
+- Core frames a list in a white card only when a row in it can be pressed; a list that is only read stands on the ground (LAYOUT-8 "Words stand on the ground, a surface has a reason").
+- The value of a `Section layout="settings"` row wraps and is never cut with an ellipsis.
+- UI knowledge: LAYOUT-7 is a procedure (list, place, account, draw, look), what is wrong or waiting never stands behind a count, and each grammar has its own layout page (`contexts/grammars/layout/core.md`, `offset-pop.md`) with whole pages whose code is `src/examples/<family>` and the stories `Page examples/*` (`npm run check:examples`).
+- Core: a status `Badge isDot` draws its words on its tone with no dot; `StatusDot` is the only dot.
+- Loading: a loading `Section`, `Form` or pane band keeps the page ground (it painted a white box behind itself); a loading row's button has the ready button's height and corner; a loading field is as tall as the ready one; a loading `DataTable` given placeholder rows draws each cell's own box in the table, the phone list and the cards.
+- BREAKING `EmptyNotice`: an `illustration` needs `systemPage: "not-found" | "server-error"`; every other state takes an icon (owner, 2026-12-22). `EmptyNotice isError` and `ErrorData` take `reason` (`failed`, `offline`, `forbidden`, `missing`), and Grammar draws its icon in place of the cross; offline is read from the browser.
+- A read that failed has one drawing for each size (page, region, value) and is never an `Alert`: `contexts/ui/components/empty-state.md`, pages `failed` and `loading` in `src/examples/core`.
+- `Switch`: an on switch keeps its thumb inside the track under HeroUI 3.2.9, which moves the thumb with an inset.
+- `Alert`: its buttons take the banner's tint again (they read a variable nobody set, so they were bare text); on Core they are the grey fill, and the way out of a negative alert is the filled primary button.
+- `Section kind="list" layout="settings"`: a long value wraps beside its button on a phone and never runs under it.
+
+## 0.64.114 - 2026-12-22
+
+- Core draws HeroUI's own look: a soft neutral ground under raised white surfaces (cards, lists, accordions, figure strips, tables, alerts, the main pane) with a 1px ring and a 1px drop instead of a border; the segmented `--fill` tab track, grey secondary buttons, the 24 / 16 / 12 corners and Inter's type steps. Offset Pop keeps its look. The rules stand in five sheets, `src/core/look-{controls,surfaces,navigation,fields,conversation}.css`, in the layer `starci-grammar-lock-core`.
+- **Breaking peers:** `@heroui/react` and `@heroui/styles` 3.2.9 (`>=3.2.9`), `react-aria-components` `^1.23.0`.
+- Dialogs, alert dialogs and drawers play HeroUI's own motion in both families; Common's backdrop, dialog and drawer keyframes are gone.
+- New corner role `--grammar-radius-field` for a single-line field, a textarea and a select trigger, and the token `--fill`.
+- A Core `Popover` has no scroll-fade mask, which clipped its shadow, and an `Input` error reads in `--danger-soft-foreground`, as a `Field`'s does.
+- `EmptyNotice` stands on the ground it is given: the rule that painted a white card round every notice on a page overrode `frame="frameless"` and is gone; a `page` notice never draws a card, and the icon tile is neutral instead of the accent.
+- UI knowledge: `card.md` "Size": a card is as tall as its content, never fills the view, and a working area is a `Pane`.
+- UI knowledge: LAYOUT-7 "Show the decision, fold the rest" says what stands open, what is a settings row, an accordion, a dialog, a drawer or a page.
+
 ## 0.64.113 - 2026-12-20
 
 - Offset Pop draws the `LayerStack` halo as a hard accent disc and the beam without a glow, so the family keeps `DNA-OFFSET-POP-HARD-SHADOWS` (the LayerStack stories broke it under that law's known follow-up). Contract: `DNA-COMMON-LAYER-STACK-OTHERS-FADED` reads the faded opacity token itself now that a unitless token resolves to its number, and the motion role lists the DemoStage laws it owns (A21).

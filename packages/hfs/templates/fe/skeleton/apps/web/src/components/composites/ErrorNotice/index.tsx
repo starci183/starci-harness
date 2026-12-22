@@ -20,7 +20,10 @@ export const ErrorNotice = (props: ErrorNoticeProps) => (
             scope="page"
             message={props.title}
             description={props.description}
-            media={{ illustration: { staticsKey: "illustrations/errors/server-error.webp" } }}
+            media={{
+                systemPage: "server-error",
+                illustration: { staticsKey: "illustrations/errors/server-error.webp" },
+            }}
             actionLabel={props.homeLabel}
             actionHref={props.homeHref}
             secondary={{ label: props.retryLabel, onPress: props.onRetry }}

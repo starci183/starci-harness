@@ -5,6 +5,7 @@ import { arrangeContext } from "./arrange.ts"
 import { discoverScreens, entryAt, entryOf, loadShootConfig, pathOf, stateOf } from "./entries.ts"
 import type { DiscoveredScreen, ScreenStateEntry, ShootAction } from "./entries.ts"
 import type { PlaywrightBrowser, PlaywrightPage } from "./playwright-types.ts"
+import { collectFirstView, judgeFirstView } from "./first-view.ts"
 import { DEFAULT_REFRESH_COOKIE, createGuestSession, keepSession, takeSession } from "./session.ts"
 import type { ActiveSession } from "./session.ts"
 import { DEFAULT_PLAYWRIGHT_VERSION, SHOT_HEIGHTS, fitViewportToScrollers, hideDevOverlays, loadPlaywright, scrollWakeLazyMedia, sha256File } from "./viewport.ts"
@@ -24,6 +25,8 @@ export interface GalleryShotResult {
 export interface GalleryShootReport {
     readonly results: readonly GalleryShotResult[]
     readonly problems: readonly string[]
+    /** How many screens with recorded places break LAYOUT-7 as drawn; their shots are taken all the same. */
+    readonly breached: number
     readonly screenCount: number
 }
 
@@ -111,7 +114,14 @@ interface ShootOneOptions {
     readonly stderr: (line: string) => void
 }
 
-const shootOne = async (opts: ShootOneOptions): Promise<{ readonly digest: string; readonly notes: readonly string[] }> => {
+interface OneShot {
+    readonly digest: string
+    readonly notes: readonly string[]
+    /** What the first view breaks of LAYOUT-7, on a screen that records its places. */
+    readonly breaches: readonly string[]
+}
+
+const shootOne = async (opts: ShootOneOptions): Promise<OneShot> => {
     const entry = entryAt(opts.baseEntry, opts.width)
     const height = SHOT_HEIGHTS[opts.width]
     const reducedMotion = opts.screen.area === "site" ? "reduce" : "no-preference"
@@ -193,6 +203,12 @@ const shootOne = async (opts: ShootOneOptions): Promise<{ readonly digest: strin
             notes.push(`redirected to ${here}: the session is not accepted`)
         }
 
+        const breaches: string[] = []
+        if (opts.width === 1440 && opts.state === "loaded") {
+            const found = judgeFirstView(await page.evaluate(collectFirstView), opts.screen).map((problem) => `LAYOUT-7: ${problem}`)
+            ;(opts.screen.placed === true ? breaches : notes).push(...found)
+        }
+
         await hideDevOverlays(page)
         await fitViewportToScrollers(page, opts.width, height)
         await page.waitForTimeout(400)
@@ -208,7 +224,7 @@ const shootOne = async (opts: ShootOneOptions): Promise<{ readonly digest: strin
             if (nextGrant !== null) opts.session.grant = nextGrant
         }
 
-        return { digest: sha256File(file), notes }
+        return { digest: sha256File(file), notes, breaches }
     } finally {
         if (!opts.session.guest) {
             opts.session.state = await context.storageState().catch(() => opts.session.state)
@@ -274,6 +290,7 @@ export async function runGalleryShooter(options: RunGalleryShooterOptions): Prom
 
     const results: GalleryShotResult[] = []
     const problems: string[] = []
+    let breached = 0
     let browser: PlaywrightBrowser | undefined
     try {
         const pw = loadPlaywright(options.repoRoot, playwrightVersion)
@@ -316,7 +333,7 @@ export async function runGalleryShooter(options: RunGalleryShooterOptions): Prom
                     baseEntry: entry,
                     stderr,
                 }
-                let shot: { readonly digest: string; readonly notes: readonly string[] }
+                let shot: OneShot
                 try {
                     shot = await shootOne(shootOpts).catch(() => shootOne(shootOpts))
                     if (shot.notes.some((note) => note.startsWith("redirected"))) {
@@ -328,6 +345,8 @@ export async function runGalleryShooter(options: RunGalleryShooterOptions): Prom
                     problems.push(`${screen.id}/${String(width)}: ${message.slice(0, 160)}`)
                     continue
                 }
+                if (shot.breaches.length > 0) breached += 1
+                problems.push(...shot.breaches.map((breach) => `${screen.id}/${String(width)}: ${breach}`))
                 keepSession(session, refreshCookie)
                 results.push({ id: screen.id, width, state, sha256: shot.digest, notes: shot.notes })
                 stdout(`sha256 ${screen.id}/${String(width)} ${shot.digest}${shot.notes.length > 0 ? `  ! ${shot.notes.join("; ")}` : ""}`)
@@ -342,6 +361,6 @@ export async function runGalleryShooter(options: RunGalleryShooterOptions): Prom
     if (options.jsonOut !== undefined && options.jsonOut !== "") {
         writeFileSync(options.jsonOut, `${JSON.stringify(results, null, 2)}\n`)
     }
-    stdout(`shot ${String(results.length)} image(s) of ${String(wanted.length)} screen(s); ${String(problems.length)} skipped`)
-    return { results, problems, screenCount: wanted.length }
+    stdout(`shot ${String(results.length)} image(s) of ${String(wanted.length)} screen(s); ${String(problems.length)} problem(s)`)
+    return { results, problems, breached, screenCount: wanted.length }
 }

@@ -27,13 +27,14 @@ Choice `pane-grid.choose.page`: where a pane grid is mounted.
 | --- | --- | --- | --- |
 | page | a tabbed app page (an instance's setup, a dossier browser, a chat) whose body is panes | `Page chrome="panes"` with the page header band or the trail, the tabs in `header.tabs`, and exactly one `PaneGrid` element written as its child (a component that renders the grid is not one; Page throws at run time): the grid attaches flush under the tab line, full width and to the viewport bottom, with no card, radius or gap, never a card around the panes | lint `starci-grammar/pane-grid-page`; `DNA-COMMON-PAGE-PANES-FLUSH` |
 | nested | one pane of a grid is itself several panes (a routed tab's own list, thread and side) | a `PaneGrid` as the one child of a `Pane` with `inset="flush"` | lint `starci-grammar/pane-grid-page` |
+| single | the page or this tab has one column and is no working area (settings, versions, a run list) | none: a `Page` with its content on the ground (LAYOUT-8); a tabbed page takes `chrome="panes"` only while a canvas, thread or editor tab is open | gallery shooter `judgeFirstView` (empty slab) |
 | region | a grid inside a page of cards | none: a card page does not host a pane grid; use `SurfaceCard`s or a `Grid kind="main-rail"` | lint `starci-grammar/pane-grid-page` |
 
 A tabbed route body that is panes is not a filled box or a card around a grid: `Page chrome="panes"` measures the
 fill height itself and the tab line is the only line between the tabs and the grid.
 
-What a pane stands on is not a choice: every pane, a side pane and a main pane alike, stands on the one white ground
-([presentation](../presentation.md) "One white ground"), told from its neighbours by the dividers. A side pane (a list
+What a pane stands on is not a choice: every pane, a side pane and a main pane alike, stands on the page ground
+([presentation](../presentation.md) "The ground is the family's"), told from its neighbours by the family (dividers in Offset Pop, a raised main pane in Core). A side pane (a list
 column, a header, a footer, an info rail) states `content="full"`; a main reading area of cards keeps the default `cards`.
 `Pane surface` is deprecated: it paints nothing, and its only kept effect is the legacy `content` default `full`.
 
@@ -81,7 +82,7 @@ the same inset, and the drawer header's inline padding is the pane inset, so the
 
 ## Owner split
 - **Grammar owns:** the grid and its flush cells, the divider on every touching edge (n-1 lines, never doubled, none on
-  an outer edge, at every breakpoint, one colour and weight), the one white ground (no pane paints a ground of its own; `Pane surface` is deprecated and paints nothing), the scroll owner, the drawer and
+  an outer edge, at every breakpoint, one colour and weight), the page ground (no pane paints a ground of its own; `Pane surface` is deprecated and paints nothing), the scroll owner, the drawer and
   its trigger; the content inset of every pane and the sections that apply it (the clearance per side by contact, the
   gap between a pane's sections, the full-bleed scroller with the inset inside it); a `ListBox` in a pane resolving the
   panel inset and an unpainted secondary tab track dropping its track padding, so a box starts at the pane content edge
@@ -95,7 +96,7 @@ the same inset, and the drawer header's inline padding is the pane inset, so the
 ## Pane content cap (MEASURE-9, the workspace form of MEASURE-8)
 In a workspace page (`Page layout="workspace"`) the grid and its side panes ALWAYS span the full width: the aside is flush to the end edge. Only the CONTENT of a main pane that holds cards (a pink well with cards,
 `Pane content="cards"`, the default for a pane on the canvas) is capped at `--grammar-content-max` (80rem) and centred INSIDE that pane; the pane and its pink ground fill the whole track. A pane that holds an editor is `content="full"`: never capped, full-bleed (a surface pane is full by default).
-A pane that IS one chat is `content="chat"` and holds one `ChatFrame`: full-bleed, and the whole frame stands on the one white ground wherever it stands, with no `surface` ([message-bubble.md](message-bubble.md) "The chat frame").
+A pane that IS one chat is `content="chat"` and holds one `ChatFrame`: full-bleed, and the whole frame stands on the page ground wherever it stands, with no `surface` ([message-bubble.md](message-bubble.md) "The chat frame").
 A list in the white aside is a flat `Section kind="list"` (BOUNDARY-7), a table the flat `DataTable` of `list-table.choose.role:table` and figures the flat figures, never a floating card; the Section head rules apply there.
 
 ## Scroll law

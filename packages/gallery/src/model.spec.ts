@@ -10,6 +10,7 @@ import { capitalize } from "./labels.ts"
 import { loadGallery } from "./load.ts"
 import { effectiveView } from "./views.ts"
 import { buildModel, devPath, splitState, statusOf } from "./model.ts"
+import { PLACES, readScreen } from "./screen.ts"
 
 const SCREEN = (id: string, route: string, area: string): string =>
     `schema: 1\nscreen: ${id}\ntitle: ${id}\nroute: ${route}\narea: ${area}\nsummary: Xem khách.\ncode:\n  - features/pages/Page\nsections:\n  - id: header\n    title: Đầu trang\n    shows: Tên trang\n    why: Tên trang\nconsidered:\n  - option: Gộp vào dải đầu\n    chosen: false\n    why: Quá dày\naudit: null\n`
@@ -186,4 +187,33 @@ test("a screen design.json marks pending shows with its reason instead of being 
     assert.equal(model.screens["premium/qr-payment"]?.pending, "waits on the QR payment API")
     assert.equal(model.screens["premium/plans"]?.pending, null)
     assert.equal(model.counts.notCoded, 2, "a pending screen is not coded, and it is counted")
+})
+
+test("a schema 2 screen.yaml carries the place of each region; a schema 1 one has none", () => {
+    const doc = readScreen({
+        schema: 2,
+        workspace: "Bảng việc",
+        form: "Trang điền",
+        sections: [
+            { id: "failure", why: "x", place: "open", urgent: true },
+            { id: "history", why: "x", place: "accordion", answer: "5 mốc", was: ["timeline"] },
+            { id: "orders", why: "x", place: "page", to: "/orders" },
+            { id: "odd", why: "x", place: "sidebar" },
+        ],
+    })
+    assert.deepEqual(doc?.sections.map((section) => [section.place, section.urgent, section.answer, section.to, section.was]), [
+        ["open", true, "", "", []],
+        ["accordion", false, "5 mốc", "", ["timeline"]],
+        ["page", false, "", "/orders", []],
+        [null, false, "", "", []],
+    ])
+    assert.deepEqual([doc.workspace, doc.form], ["Bảng việc", "Trang điền"])
+    const old = readScreen({ schema: 1, sections: [{ id: "header", why: "x" }] })
+    assert.deepEqual([old?.sections[0]?.place, old?.workspace, old?.form], [null, "", ""])
+})
+
+test("the places are the gate's own list (packages/hfs/runtime/scripts/hfs/screen-yaml.mts)", () => {
+    const gate = fs.readFileSync(new URL("../../hfs/runtime/scripts/hfs/screen-yaml.mts", import.meta.url), "utf8")
+    const listed = /export const PLACES = \[(?<list>[^\]]+)\]/u.exec(gate)?.groups?.list ?? ""
+    assert.deepEqual([...listed.matchAll(/'(?<place>[a-z]+)'/gu)].map((match) => match.groups?.place), [...PLACES])
 })

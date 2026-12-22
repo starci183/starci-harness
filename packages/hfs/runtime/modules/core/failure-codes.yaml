@@ -3170,8 +3170,18 @@ HFS_APP_GALLERY_SCREEN_INVALID:
   meaning_vi: "screen.yaml của màn hình sai khuôn (thiếu khóa bắt buộc, sai id, ảnh, section hoặc considered)."
   causes_vi:
     - "Vi phạm PROJECT-GALLERY-8: screen.yaml thay explain.md và audit.json, phải đủ schema, screen, title, route, area, summary, code, shots, sections, considered, audit."
+    - "Bản schema 2 sai chỗ đứng của vùng (LAYOUT-7): thiếu place, setting hoặc accordion thiếu answer, page thiếu to, vùng urgent mà không open, vùng omitted còn actions, quá 4 vùng open khi không có workspace, hoặc section có khóa lạ."
     - "Khối audit sai khuôn: mỗi vòng đủ mười lens (bảy lens lõi order, layout, actionable, live, words, states, truth và ba lens nội dung business, hand-composed, tech-leak; vòng ghi trước khi có lens nội dung chỉ cần bảy lens lõi), verdict pass, fixed hoặc open, fixed/open có notes, n liên tiếp, at là ISO có múi giờ, baseline (nếu có) là { at, rounds }."
   nextStep_vi: "Mở tệp, sửa theo danh sách lỗi của finding; `starci audit run <màn>` ghi lại khung chuẩn, `starci audit cycle <màn> --reason <lý do>` mở chu kỳ mới."
+  kind: check-finding
+
+HFS_APP_GALLERY_REGION_LOST:
+  title: "A changed screen.yaml drops a region without saying where it went"
+  title_vi: "screen.yaml bỏ mất một vùng của trang mà không nói vùng đó đi đâu"
+  meaning_vi: "screen.yaml (schema 2) đã đổi so với nhánh gốc và không còn nhắc tới một vùng mà bản gốc có: không section nào mang id đó, cũng không section nào ghi id đó trong was."
+  causes_vi:
+    - "Vi phạm PROJECT-GALLERY-8 và LAYOUT-7: gấp hay dời một vùng không phải là xóa nó; mỗi vùng cũ phải còn id, hoặc được section mới nhận trong was. Vùng đã omitted ở bản gốc thì được bỏ hẳn."
+  nextStep_vi: "Giữ id với place mới, ghi id cũ vào was của section thay nó, hoặc giữ section với place: omitted và why; thao tác của vùng cũ ghi vào section đang giữ nó."
   kind: check-finding
 
 UI_AUDIT_MISSING:
@@ -3247,6 +3257,17 @@ UI_AUDIT_CONSIDERED_EMPTY:
   causes_vi:
     - "Vi phạm PROJECT-GALLERY-8: considered phải liệt kê từng phương án đã cân nhắc, được chọn hay bị loại và vì sao."
   nextStep_vi: "Điền considered trong screen.yaml."
+  kind: check-finding
+  localOnly: true
+  tracker: true
+
+UI_PLACE_MISSING:
+  title: "A touched screen gives its regions no place"
+  title_vi: "màn hình có mã đổi mà screen.yaml còn schema 1, chưa ghi chỗ đứng của từng vùng"
+  meaning_vi: "màn hình có mã đổi mà screen.yaml còn schema 1, chưa ghi chỗ đứng của từng vùng."
+  causes_vi:
+    - "PROJECT-GALLERY-8 và LAYOUT-7: trước khi viết mã, liệt kê mọi vùng của trang và cho mỗi vùng một chỗ kèm lý do; schema 1 chưa có place."
+  nextStep_vi: "Đặt schema: 2 và ghi place cho từng section (frame, open, setting, accordion, dialog, drawer, page, omitted), why nói vì sao ở chỗ đó."
   kind: check-finding
   localOnly: true
   tracker: true

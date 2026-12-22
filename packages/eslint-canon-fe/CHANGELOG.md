@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 9.22.23 - 2026-12-22
+
+- Added `starci-fe/no-placeholder-as-data` at error level (R367 `FE_PLACEHOLDER_AS_DATA`): a Grammar `Text` or `Heading` that prints a value inside a loading region takes the region's `isLoading`, so a placeholder is never read as data.
+
 ## 9.22.22 - 2026-12-22
 
 Follow key and loading bindings, require the folded read’s loading state, and reject absent row keys and abort signals.

@@ -2157,6 +2157,17 @@
         --_row-inset: var(--grammar-nav-item-padding-block) var(--grammar-nav-item-padding-inline) var(--grammar-nav-item-padding-block) 0;
     }
 
+    /* The copy takes the line beside the action and shrinks there, so a long value wraps next to its button and never runs under it. */
+    .grammar-common-root .starci-core-section-list[data-grammar-list-layout="settings"] > .starci-core-list-row > .starci-core-list-row-copy { flex: 1 1 0 !important; min-width: 0 !important; }
+
+    /* The second line of a settings row is its value: it wraps and is never cut (LAYOUT-7: the closed row says the answer). */
+    .grammar-common-root .starci-core-section-list[data-grammar-list-layout="settings"] .starci-core-list-row-description {
+        overflow: visible !important;
+        white-space: normal !important;
+        text-overflow: clip !important;
+        overflow-wrap: anywhere;
+    }
+
     /*
      * THE PLAIN LINE (0.48.0, `mark="none"`): a no-match, an empty panel, a palette with no result, an empty sub-section.
      * No tile, no picture, no card: one muted 14 / 400 line and its hint at the region's start edge, the small action after it, the row step above and below (the illustration rule).
@@ -2410,8 +2421,9 @@
     .starci-core-list-row-control { display: inline-flex; min-width: 0; align-items: center; }
     /* A Progress in a row control (0.37.21): an intrinsic bar of 7rem that still shrinks in a narrow row, never a collapsed dot. */
     .starci-core-list-row-control > [data-component="Progress"] { flex: 0 1 var(--grammar-row-progress-width); inline-size: var(--grammar-row-progress-width); min-inline-size: 3rem; max-inline-size: 100%; }
-    .starci-core-list-row-skeleton-action { display: block; inline-size: 4.5rem; block-size: 2rem; }
-    .starci-core-list-row-skeleton-action > .starci-core-skeleton { block-size: 100%; aspect-ratio: auto; }
+    /* The box and the corner of the 40 button it stands for. */
+    .starci-core-list-row-skeleton-action { display: block; inline-size: 4rem; block-size: var(--starci-core-control-min-size); }
+    .starci-core-list-row-skeleton-action > .starci-core-skeleton { block-size: 100%; aspect-ratio: auto; border-radius: var(--grammar-radius-pill) !important; }
 
     .starci-core-list-row-detail {
         display: flex;
@@ -4991,7 +5003,7 @@
     /* frame="frameless": words on the page ground or the pane, no card. */
     /* @grammar-owner: EmptyNotice */
 
-    /* An empty notice on the page itself (not inside a surface) is content: one --surface card at the surface radius, never bare text on the tinted page. */
+    /* Nothing there means nothing drawn round it: a notice stands on the page's own ground. Only `frame="card"` on a region draws one surface card. */
 
     /* Inside a thread (a chat scroll band, a stack of messages) the notice is words on the thread's own ground: no card surface. */
 
@@ -7547,7 +7559,7 @@
 
     .starci-core-pressable-field{
         border: var(--field-border-width) solid var(--field-border) !important;
-        border-radius: var(--grammar-radius-surface) !important;
+        border-radius: var(--grammar-radius-field) !important;
         background: var(--field-background) !important;
         color: var(--field-foreground) !important;
         box-shadow: var(--field-shadow) !important;
@@ -7936,6 +7948,10 @@
         color: var(--muted) !important;
         font-size: var(--grammar-text-sm) !important;
         line-height: var(--grammar-leading-sm) !important;
+    }
+
+    /* One line and an ellipsis, except the value of a settings row, which wraps (LAYOUT-7). */
+    .starci-core-list-row-description:not([data-grammar-list-layout="settings"] *){
         text-overflow: ellipsis !important;
         white-space: nowrap !important;
     }
@@ -8833,10 +8849,10 @@
         font-weight: var(--grammar-weight-semibold) !important;
     }
 
-    .starci-core-select[data-grammar-select-appearance="pill"] .starci-core-select-trigger{ border-radius: var(--grammar-radius-surface) !important; background: var(--starci-core-plate, var(--surface-secondary)) !important; box-shadow: none !important;
+    .starci-core-select[data-grammar-select-appearance="pill"] .starci-core-select-trigger{ border-radius: var(--grammar-radius-field) !important; background: var(--starci-core-plate, var(--surface-secondary)) !important; box-shadow: none !important;
     }
 
-    .starci-core-select[data-grammar-select-appearance="compact"] .starci-core-select-trigger{ border-radius: var(--grammar-radius-surface) !important; background: var(--starci-core-plate, var(--surface-secondary)) !important; box-shadow: none !important;
+    .starci-core-select[data-grammar-select-appearance="compact"] .starci-core-select-trigger{ border-radius: var(--grammar-radius-field) !important; background: var(--starci-core-plate, var(--surface-secondary)) !important; box-shadow: none !important;
     }
 
     .starci-core-select[data-grammar-in-section-filter="true"] :is(.starci-core-select-trigger, .select__value){ white-space: nowrap !important;
@@ -8860,7 +8876,7 @@
         box-shadow: none !important;
     }
 
-    .starci-core-empty-notice:not([data-grammar-error-layout]):not(.starci-core-surface .starci-core-empty-notice){
+    .starci-core-empty-notice:not([data-grammar-empty-frame="none"], [data-grammar-error-layout]):not(.starci-core-surface .starci-core-empty-notice){
         border: 0 !important;
         border-radius: var(--grammar-radius-surface) !important;
         background: var(--surface) !important;
@@ -9608,14 +9624,14 @@
 
     .starci-core-button[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-grammar-button-ground], [data-loading="true"]){
         border-color: transparent !important;
-        background: var(--starci-core-alert-action) !important;
+        background: var(--_alert-action) !important;
         box-shadow: none !important;
-        color: var(--starci-core-alert-ink) !important;
+        color: var(--_alert-ink) !important;
         font-weight: var(--grammar-type-label-item-weight) !important;
     }
 
     .starci-core-button[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-grammar-button-ground], [data-loading="true"]):is(:hover, [data-hovered="true"], [data-pressed="true"]){
-        background: var(--starci-core-alert-action-hover) !important;
+        background: var(--_alert-action-hover) !important;
     }
 
     .starci-core-button[data-grammar-in-key]{

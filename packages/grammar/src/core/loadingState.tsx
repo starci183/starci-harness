@@ -1,10 +1,13 @@
 "use client"
 
+import { useSyncExternalStore } from "react"
 import { usePaneContext } from "./paneContext.js"
 import { useSurfaceHost } from "./surfaceContext.js"
 import { usePageStateFill } from "./fillMeasure.js"
 import { Button } from "./leaf/Button/index.js"
 import { IconTile } from "./leaf/IconTile/index.js"
+import type { IconSource } from "./leaf/Icon/index.js"
+import { TablerCloudOff, TablerFileUnknown, TablerLock, TablerWifiOff } from "./leaf/Icon/tabler.js"
 import { Text } from "./leaf/Text/index.js"
 
 /**
@@ -19,6 +22,33 @@ import { Text } from "./leaf/Text/index.js"
  * An app passes the status (`isLoading`, `error`) and never draws a skeleton or a row count. Precedence: loading, then
  * error, then empty, then ready.
  */
+
+/**
+ * Why there is nothing to show, and so which mark stands there. The set is closed: an app names the reason and never picks an error icon.
+ *
+ * - `failed` (default): the server did not answer, or answered with a failure. While the browser says it is offline this reads as `offline`.
+ * - `offline`: the reader's own connection is gone.
+ * - `forbidden`: the reader has no right to see it. No retry: asking again gives the same answer.
+ * - `missing`: the record was deleted or never existed. No retry.
+ */
+export type ErrorReason = "failed" | "offline" | "forbidden" | "missing"
+
+const REASON_MARKS: Readonly<Record<ErrorReason, { readonly source: IconSource; readonly isFailure: boolean }>> = {
+    failed: { source: TablerCloudOff, isFailure: true },
+    offline: { source: TablerWifiOff, isFailure: true },
+    forbidden: { source: TablerLock, isFailure: false },
+    missing: { source: TablerFileUnknown, isFailure: false },
+}
+
+const watchConnection = (notify: () => void): (() => void) => {
+    window.addEventListener("online", notify)
+    window.addEventListener("offline", notify)
+    return () => {
+        window.removeEventListener("online", notify)
+        window.removeEventListener("offline", notify)
+    }
+}
+const useIsOffline = (): boolean => useSyncExternalStore(watchConnection, () => !navigator.onLine, () => false)
 
 /** What a failed read shows: the words, and the one next step (usually a retry). Drawn by the component, not the app. */
 export type ErrorData = {
@@ -39,6 +69,8 @@ export type ErrorData = {
      * is never a dead end. A region's failure rarely needs it: the page around it is the way back.
      */
     readonly back?: { readonly label: string; readonly href: string }
+    /** Which mark stands there (`ErrorReason`); `failed` when left out. */
+    readonly reason?: ErrorReason
     /** `page` (0.48.0): the failure is the whole page's (its record could not load); its buttons take the md step. Default: a region. */
     readonly scope?: "region" | "page"
 }
@@ -70,6 +102,11 @@ export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
     const host = useSurfaceHost()
     const layout = error.isInline === true ? "row" : error.scope === "page" ? "notice" : inPane && host !== "card" && host !== "overlay" ? "band" : "notice"
     // A page-level failure fills the page body like the page empty state, so it sits in the body's middle too (0.64.27).
+    const isOffline = useIsOffline()
+    const reason = error.reason === undefined || error.reason === "failed" ? (isOffline ? "offline" : "failed") : error.reason
+    const mark = REASON_MARKS[reason]
+    // the centred notice is drawn at the empty notice's own sizes: the same place, another reason
+    const isNotice = layout === "notice"
     const fillRef = usePageStateFill(error.scope === "page" && error.isInline !== true)
     return (
         <div
@@ -79,12 +116,15 @@ export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
             data-contract="GAP-3 PADDING-4"
             data-grammar-error="true"
             data-grammar-error-layout={layout}
+            data-grammar-error-reason={reason}
             data-grammar-empty-mark="glyph"
             {...(error.scope === "page" ? { "data-grammar-empty-scope": "page" } : {})}
         >
-            <IconTile state="error" />
+            {mark.isFailure
+                ? <IconTile state="error" source={mark.source} size={isNotice ? "head" : "row"} />
+                : <IconTile source={mark.source} tone="neutral" size={isNotice ? "head" : "row"} />}
             <div className="starci-core-notice-copy" data-contract="GAP-1">
-                <Text role="label.item">{error.message}</Text>
+                <Text role={!isNotice ? "label.item" : error.scope === "page" ? "title.page" : "title.section"}>{error.message}</Text>
                 {error.description === undefined ? null : <Text role="body" tone="muted">{error.description}</Text>}
             </div>
             {error.actionLabel === undefined && error.back === undefined ? null : (

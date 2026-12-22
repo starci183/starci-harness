@@ -4862,24 +4862,25 @@ rules:
       - {path: packages/eslint-grammar-core/src/surface-card.spec.ts, codes: [FE_LABEL_IN_GRID]}
   - id: R367
     code: "FE_SWR_DEFAULT_ARRAY"
-    law: "A loading state is drawn from the page's own reads: a hook folds a read to [] only while it also returns that read's isLoading, a slot takes its loading and error from the reads it draws and never from another slot, a key change reloads only the region keyed by it, a background refresh (isValidating) keeps the content and never drives a loading flag or a status, a placeholder is not the ready data with its lists emptied, and an app draws no skeleton by hand (`no-hand-skeleton`): the Grammar components draw their loading structure from `isLoading`."
+    law: "A loading state is drawn from the page's own reads: a hook folds a read to [] only while it also returns that read's isLoading, a slot takes its loading and error from the reads it draws and never from another slot, a key change reloads only the region keyed by it, a background refresh (isValidating) keeps the content and never drives a loading flag or a status, a placeholder is not the ready data with its lists emptied, and an app draws no skeleton by hand (`no-hand-skeleton`): the Grammar components draw their loading structure from `isLoading`; a value printed by a Text or Heading in a loading region takes that `isLoading` (`no-placeholder-as-data`)."
     kinds: [lint]
     gates: [pre-commit, settle, land, ci]
-    failureCodes: ["FE_SWR_DEFAULT_ARRAY", "FE_FOREIGN_SLOT_STATUS", "FE_VALIDATING_AS_LOADING", "FE_PLACEHOLDER_OBJECT", "FE_HAND_SKELETON"]
+    failureCodes: ["FE_SWR_DEFAULT_ARRAY", "FE_FOREIGN_SLOT_STATUS", "FE_VALIDATING_AS_LOADING", "FE_PLACEHOLDER_OBJECT", "FE_HAND_SKELETON", "FE_PLACEHOLDER_AS_DATA"]
     enforcers:
       - {kind: eslint-fe, id: no-swr-default-array}
       - {kind: eslint-fe, id: no-foreign-slot-status}
       - {kind: eslint-fe, id: no-validating-as-loading}
       - {kind: eslint-fe, id: no-placeholder-object}
       - {kind: eslint-fe, id: no-hand-skeleton}
+      - {kind: eslint-fe, id: no-placeholder-as-data}
     docs: [contexts/ui/loading.md]
     templateNa: "A template draws no loading state of its own."
     proves:
-      - {path: packages/eslint-canon-fe/src/skeleton-states.spec.ts, codes: [FE_SWR_DEFAULT_ARRAY, FE_FOREIGN_SLOT_STATUS, FE_VALIDATING_AS_LOADING, FE_PLACEHOLDER_OBJECT, FE_HAND_SKELETON]}
+      - {path: packages/eslint-canon-fe/src/skeleton-states.spec.ts, codes: [FE_SWR_DEFAULT_ARRAY, FE_FOREIGN_SLOT_STATUS, FE_VALIDATING_AS_LOADING, FE_PLACEHOLDER_OBJECT, FE_HAND_SKELETON, FE_PLACEHOLDER_AS_DATA]}
     exemplifiedBy:
-      - {path: packages/eslint-canon-fe/src/skeleton-states.spec.ts, codes: [FE_SWR_DEFAULT_ARRAY, FE_FOREIGN_SLOT_STATUS, FE_VALIDATING_AS_LOADING, FE_PLACEHOLDER_OBJECT, FE_HAND_SKELETON]}
+      - {path: packages/eslint-canon-fe/src/skeleton-states.spec.ts, codes: [FE_SWR_DEFAULT_ARRAY, FE_FOREIGN_SLOT_STATUS, FE_VALIDATING_AS_LOADING, FE_PLACEHOLDER_OBJECT, FE_HAND_SKELETON, FE_PLACEHOLDER_AS_DATA]}
     witness:
-      - {path: packages/eslint-canon-fe/src/skeleton-states.spec.ts, codes: [FE_SWR_DEFAULT_ARRAY, FE_FOREIGN_SLOT_STATUS, FE_VALIDATING_AS_LOADING, FE_PLACEHOLDER_OBJECT, FE_HAND_SKELETON]}
+      - {path: packages/eslint-canon-fe/src/skeleton-states.spec.ts, codes: [FE_SWR_DEFAULT_ARRAY, FE_FOREIGN_SLOT_STATUS, FE_VALIDATING_AS_LOADING, FE_PLACEHOLDER_OBJECT, FE_HAND_SKELETON, FE_PLACEHOLDER_AS_DATA]}
 
   - id: R368
     code: "HFS_EXPLICIT_EXPORT_SURFACE"
@@ -5224,7 +5225,7 @@ rules:
     law: "Every app source repository carries the screenshot gallery at `gallery/` (a Vite app rendered by `starci app sync`) that serves on the app's base port + `ruleParams.gallery.portOffset`; every UI fix round saves its shots in `gallery/pages/<area>/<screen>/` (one folder is one screen: one agent, one state; only `1440.png`, `390.png`, `explain.md` and an optional `links.json`; no `before/`) beside an `explain.md` (front matter `title`, `route`, `area`; one `## <region name>` per visible region with the lines `Vì sao:`, `Luật:` and `Grammar:`): a screen folder with shots and no `explain.md`, any other file name in a screen folder, a `links.json` or `flows.json` that names a screen folder that does not exist, a `page.tsx` route of the front end (`fe/apps/<app>/src/app`, a dynamic segment is one screen) with no screen folder whose `explain.md` front matter `route` matches it and no reasoned exclusion in `gallery/routes.json` (a warning in `--env local`), and, where the app keeps `.starcistacks/canvas/design.json` (the design pass drawn before code, PROJECT-GALLERY-6), a manifest that is not its shape, a built page with no screen folder, a built page that records no sha256 of its 1440 or 390 shot or whose shot in the work tree is not the recorded one, and a shot record on a page not yet built (all but the first are warnings in `--env local`; the design needs no owner approval before code, owner decision 2026-11-25), and, where the app keeps `gallery/board/board.yaml` (the design board, PROJECT-GALLERY-9), a record that is not its shape or a section without its module, a `page.tsx` route with no board section, and a board section whose route is neither coded nor marked `planned`, or marked `planned` while coded (both the last two are warnings in `--env local`) fail."
     kinds: [check]
     gates: [settle, land, ci]
-    failureCodes: ["HFS_APP_GALLERY_MISSING", "HFS_APP_GALLERY_EXPLAIN_MISSING", "HFS_APP_GALLERY_FRONT_MATTER", "HFS_APP_GALLERY_SCREEN_FILE", "HFS_APP_GALLERY_LINKS", "HFS_APP_GALLERY_ROUTE_MISSING", "HFS_APP_GALLERY_ROUTE_AMBIGUOUS", "HFS_APP_GALLERY_SCREEN_INVALID", "UI_AUDIT_MISSING", "UI_AUDIT_STALE", "UI_AUDIT_SELF_REVIEW", "UI_AUDIT_ROUNDS_FEW", "UI_AUDIT_OPEN", "UI_AUDIT_NEEDS_OWNER", "UI_AUDIT_CONSIDERED_EMPTY", "HFS_APP_GALLERY_DESIGN_MANIFEST", "HFS_APP_GALLERY_DESIGN_PAGE_MISSING", "HFS_APP_GALLERY_DESIGN_SHOT_MISSING", "HFS_APP_GALLERY_DESIGN_SHOT_STALE", "HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING", "HFS_APP_GALLERY_DESIGN_PENDING", "HFS_APP_GALLERY_BOARD_INVALID", "HFS_APP_GALLERY_BOARD_ROUTE_MISSING", "HFS_APP_GALLERY_BOARD_SECTION_UNMAPPED"]
+    failureCodes: ["HFS_APP_GALLERY_MISSING", "HFS_APP_GALLERY_EXPLAIN_MISSING", "HFS_APP_GALLERY_FRONT_MATTER", "HFS_APP_GALLERY_SCREEN_FILE", "HFS_APP_GALLERY_LINKS", "HFS_APP_GALLERY_ROUTE_MISSING", "HFS_APP_GALLERY_ROUTE_AMBIGUOUS", "HFS_APP_GALLERY_SCREEN_INVALID", "HFS_APP_GALLERY_REGION_LOST", "UI_AUDIT_MISSING", "UI_AUDIT_STALE", "UI_AUDIT_SELF_REVIEW", "UI_AUDIT_ROUNDS_FEW", "UI_AUDIT_OPEN", "UI_AUDIT_NEEDS_OWNER", "UI_AUDIT_CONSIDERED_EMPTY", "UI_PLACE_MISSING", "HFS_APP_GALLERY_DESIGN_MANIFEST", "HFS_APP_GALLERY_DESIGN_PAGE_MISSING", "HFS_APP_GALLERY_DESIGN_SHOT_MISSING", "HFS_APP_GALLERY_DESIGN_SHOT_STALE", "HFS_APP_GALLERY_DESIGN_CRITIQUE_MISSING", "HFS_APP_GALLERY_DESIGN_PENDING", "HFS_APP_GALLERY_BOARD_INVALID", "HFS_APP_GALLERY_BOARD_ROUTE_MISSING", "HFS_APP_GALLERY_BOARD_SECTION_UNMAPPED"]
     enforcers:
       - {kind: hfs, id: gallery, at: runtime/scripts/hfs/rules/gallery.mjs}
     docs:
@@ -5232,6 +5233,7 @@ rules:
     proves:
       - packages/hfs/src/app-gallery.spec.mjs
       - packages/hfs/src/app-gallery-design.spec.mjs
+      - packages/hfs/src/screen-places.spec.mjs
     witness:
       - {path: packages/hfs/src/app-gallery.spec.mjs}
   - id: R396
@@ -5875,3 +5877,20 @@ rules:
     witness:
       - {path: packages/eslint-canon-be/src/imports-first.spec.ts, codes: [HFS_IMPORTS_FIRST]}
       - {path: packages/eslint-canon-fe/src/imports-first.spec.ts, codes: [HFS_IMPORTS_FIRST]}
+
+  - id: R463
+    code: "FE_FOLD_SHAPE"
+    law: "A fold shows the decision (LAYOUT-7): every item of a Grammar Accordion states its summary unless the accordion is kind=\"faq\" and every static title is a question; folding stops at two levels and one Disclosure; a negative or cautionary Alert is never folded unless it answers a form of the same fold; and a trigger names the thing."
+    kinds: [lint]
+    gates: [pre-commit, settle, land, ci]
+    failureCodes: ["FE_FOLD_SHAPE"]
+    enforcers:
+      - {kind: eslint-grammar-core, id: fold-shape}
+    docs: [contexts/ui/composition.md#layout-7-show-the-decision-fold-the-rest]
+    templateNa: "A template folds nothing; the app decides what its page shows."
+    proves:
+      - packages/eslint-grammar-common/src/fold-shape.spec.ts
+    exemplifiedBy:
+      - {path: packages/eslint-grammar-common/src/fold-shape.spec.ts, codes: [FE_FOLD_SHAPE]}
+    witness:
+      - {path: packages/eslint-grammar-common/src/fold-shape.spec.ts, codes: [FE_FOLD_SHAPE]}

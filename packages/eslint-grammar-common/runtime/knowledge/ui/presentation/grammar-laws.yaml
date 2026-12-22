@@ -227,6 +227,32 @@ rules:
           They are refused.
           A row of people, providers or channels is `<AvatarGroup items max>`: it overlaps the items, shows `max - 1` and a "+N" tile, rings a broken account
           (`tone: "danger"`) and lists every name on hover (`memberNames`); a person is `name` and `seed`, a provider or channel is a `mark`.
+  - id: FOLD-SHAPE
+    title: A fold states its answer, stops at two levels and hides nothing that is wrong
+    governs: Grammar Accordion, Disclosure, Dialog and Drawer, and what they hold (contexts/ui/composition.md LAYOUT-7).
+    cases:
+      - id: case-1
+        when: An Accordion item is closed
+        assert: |-
+          Its `summary` is the answer ("5 mốc, mới nhất 10:12"). An item with no summary, or an empty one, is refused. A FAQ says so
+          (`Accordion kind="faq"`) and needs none; each of its titles is a question ending in "?".
+      - id: case-2
+        when: A fold holds another fold or surface
+        assert: |-
+          Two levels, never three: page, then one accordion, dialog or drawer, and inside it one Disclosure. An Accordion inside an
+          Accordion item, an Accordion, Dialog or Drawer inside a Dialog, a Disclosure inside a Disclosure and a second Disclosure in one
+          item, Dialog or Drawer are refused. A detail
+          Drawer stands for a page and may hold one Accordion; an AlertDialog is a confirmation and no level.
+      - id: case-3
+        when: A danger or warning Alert stands in an Accordion item or a Disclosure
+        assert: |-
+          It is refused: what is wrong is never folded. The one exception answers an action of that content: the alert is drawn under a
+          condition and the same folded content holds a form control or a Form.
+      - id: case-4
+        when: A trigger is named
+        assert: |-
+          It names the thing. "Xem thêm", "Chi tiết", "Khác", "Thêm", "More", "Details", "Other", "See more" and "Show more" alone
+          are refused.
   - id: SECTION-HEAD-ACTION
     title: A section head is one row with at most one thing at its end
     governs: The head of a Grammar Section.

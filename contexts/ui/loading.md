@@ -30,15 +30,23 @@ nothing else. The component derives its skeleton from the rows and fields it was
 default of three rows when it was given none. `PaneSection` and `Section` tell every Grammar component inside them, so one flag
 covers the band.
 
+## The code
+
+The loading and the ready page are one tree. `LoadingPage` in [../grammars/layout/core.md](../grammars/layout/core.md#loading) is the whole of it.
+
 ## The region carries it
 
 Loading is published by the region and read by every component inside it. `Section`, `PaneSection`, `SurfaceCard`,
 `Form` and a `Dialog` or `Drawer` body take the first-load flag and tell everything inside; an app never passes `isLoading` to each field or
 button. A component draws the box it has when ready, inert (not focusable) and under the region's one `aria-busy`:
 
-- static chrome keeps its real words and only goes inert: titles, tab labels, "Cancel", field labels, links and icon buttons;
+- static chrome keeps its real words and only goes inert: titles, tab labels, "Cancel", links and icon buttons. A form control is the exception (owner 2026-11-21): it loads as one shape, its label a line too;
 - data becomes geometry: values, counts, rows, chips with data, avatars, a button labelled with a count (that button says so with its own
   `isLoading`, which overrides the region for one control, as does a `Select` waiting for its options);
+- a table given placeholder rows draws each cell's own box, so its columns and row height hold; without rows it draws three plain lines;
+- `Text` and `Heading` keep their words in a loading region, because most of them are copy. One that prints a value takes the flag itself, `<Text isLoading={isLoading}>`; without it the placeholder reads as real
+  data (R367 `no-placeholder-as-data`);
+- `Page isContentLoading` is the wider form: the whole content zone waits for one read, so section titles and copy become lines too. Use the flag of each region when the titles are known;
 - loading is not pending: `isPending` keeps its spinner inside the control and never becomes a skeleton;
 - only a first load counts: a refresh keeps the old data, with no skeleton flash;
 - a `Dialog`, `Drawer` or `Popover` starts a fresh region (the context crosses the portal, so the boundary resets it), and a nested region
@@ -97,7 +105,7 @@ A skeleton equals the ready box: the shape comes from the same fields the ready 
 ## Rules
 R367: `starci-fe/no-swr-default-array` (a hook that folds a read to `[]` returns that read's `isLoading`),
 `no-foreign-slot-status` (a slot never copies another slot's loading or error; build it from every read it draws with the one
-`slotOfReads` helper of hooks/slot), `no-validating-as-loading`, `no-placeholder-object` and `no-hand-skeleton` (an app draws no
+`slotOfReads` helper of hooks/slot), `no-validating-as-loading`, `no-placeholder-object`, `no-placeholder-as-data` and `no-hand-skeleton` (an app draws no
 `Skeleton` or a hand-drawn bubble skeleton; the plugin requests every published rule at error). The
 LOADING-1 to LOADING-5 laws (`no-resting-twin-component`, `no-placeholder-prop`, `no-resting-branch-at-call-site`) stand beside
 them.

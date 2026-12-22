@@ -42,6 +42,11 @@ export const why: Record<string, WhyEntry> = {
     en: "A `Section` or `SurfaceCard` in `<file>` has its own Label inside a labelled `Section` or `SurfaceCard`.",
     fix: "A section has ONE Label. A group inside it is named by a Sublabel: use `sublabel=\"...\"` instead of `title` / `label` (Grammar draws it 12 / 500 muted, 8px above the card, groups 24px apart).",
   },
+  "fold-shape": {
+    code: "FE_FOLD_SHAPE",
+    en: "A fold in `<file>` breaks LAYOUT-7: an Accordion item with no `summary`, a third level, a danger or warning `Alert` folded away, or a trigger that only says \"more\" or \"details\".",
+    fix: "State the answer in the item's `summary` (a FAQ says `kind=\"faq\"` and titles every item with a question); keep two levels (page, one accordion, dialog or drawer, one `Disclosure` inside) and give a third its own page; stand what is wrong open at the top with its one action; name the trigger after the thing it opens.",
+  },
   "section-head-action": {
     code: "FE_SECTION_HEAD_ACTION",
     en: "The `Section` head `action` in `<file>` holds a Button that is not a border small text Button, or more than one command.",

@@ -1,10 +1,11 @@
-schema: 1
+schema: 2
 screen: auth/signup
 title: Sign up
 route: /auth/signup
 area: auth
 summary: The sign-up door of the starter. One Grammar Page; replace the copy and the form with the
   product's own and keep this explanation current (PROJECT-GALLERY-5).
+form: The page is the sign-up form.
 code:
   - features/pages/AppSignupPage
   - components/blocks/EmailDoorForm
@@ -18,6 +19,7 @@ shots:
 sections:
   - id: page-band
     title: Page band
+    place: frame
     why: The title heads the page and tells the reader which door of the sign-in this is, so the band
       carries the title and nothing else.
     law: R325, every screen is one Grammar Page; the title is the only band content of a door.
@@ -25,6 +27,7 @@ sections:
       `features/pages/AppSignupPage/`."
   - id: form
     title: Form
+    place: open
     why: The door asks for an optional full name, the email and a password, the three things an account
       needs, and links on to sign-in.
     law: R325, the body of the Page holds the interactive block; the copy comes from the locale catalog

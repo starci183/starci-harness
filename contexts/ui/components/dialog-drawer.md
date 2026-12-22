@@ -17,8 +17,8 @@ Choice `dialog-drawer.choose.role`: what holds the task above the page. The firs
 | inform | information that does not block | an inline region, a popover or `toast-alert.choose.owner`, not a modal | judgement |
 | nav | compact navigation | the shell's navigation drawer from the leading edge (FE-APP-SHELL-4); for a few daily places, a [bottom-nav](bottom-nav.md) whose "more" place opens a bottom `Drawer` | judgement |
 | search | one search of the whole app that groups its results | [command-palette](command-palette.md): a `Dialog` standing at the top of the page, the screen at 390 | judgement |
-| long | a longer secondary task that keeps page context (add documents, edit details, filters) | `Drawer` from the trailing edge | judgement |
-| short | a short focused task that blocks the page (rename, invite) | `Dialog` | judgement |
+| long | a longer secondary task that keeps page context (add documents, edit details, filters, more than five fields) | `Drawer` from the trailing edge; a large form is a page (LAYOUT-7) | judgement |
+| short | a short focused task that blocks the page (rename, invite, one setting of up to five fields, LAYOUT-7) | `Dialog` | judgement |
 
 ## Variants
 The backdrop and the size are the contract's; the app picks a size only by content measure. Nested fields and tabs
@@ -64,6 +64,6 @@ when the body holds a form: the form carries an `id` and the footer's commit is 
 - **App author decides:** the trigger, title, body content, the actions' facts, open state when coordinated.
 
 ## Rules
-CTA-1, CTA-4, CTA-5, LAYOUT-1, RESPONSIVE-1, FIELD-3, BOUNDARY-7. Lint:
+CTA-1, CTA-4, CTA-5, LAYOUT-1, LAYOUT-7, RESPONSIVE-1, FIELD-3, BOUNDARY-7. Lint:
 `starci-grammar/surface-in-surface`. Proof: FOCUS-3,
 UX-2, UX-6.

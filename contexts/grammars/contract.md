@@ -488,10 +488,10 @@ corners). A text bubble refuses both props.
 
 An empty state is the one answer for a region or a page with nothing to show, a no-match, or a failure: a centred stack of media, a
 title, a description and actions, in the place of what is missing inside the unchanged surface. Its title composes `Text` directly (`title.page` on `scope="page"`, `title.section` on a region, `body` muted on `mark="none"`), so no parent rule reaches into `Text`. The actions are one primary and at most one
-secondary, and only when a real next step exists. The media follows the scope of the state. A state inside a page (`scope="region"`, the
-default) takes an icon on a soft brand-tone circle (the accent soft pair). A state of the whole page (`scope="page"`: a first visit, an empty
-page, a paywall, a 404, a 500) takes an `illustration`, drawn by Illustration at the state step (160px, 120px below 48rem), decorative and
-tied to its asset slot; the type refuses an illustration on a region, so a working page carries no art. The loading of its illustration never
+secondary, and only when a real next step exists. The media is an icon on a neutral circle: the
+subject's own, or the tray. A failed read takes the icon of its reason, from a closed set the Grammar owns: the server did not answer, the reader is offline, the reader has no right, the record is gone.
+Only the not-found page (404) and the server failure (500) take an `illustration`, drawn by Illustration at the state step (160px, 120px below 48rem), decorative and
+tied to its asset slot; the type refuses an illustration without its `systemPage`. The loading of its illustration never
 changes the stack's size, and a failed file keeps the stack and its actions.
 
 ### Image

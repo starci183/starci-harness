@@ -162,6 +162,11 @@
         gap: var(--grammar-row-gap);
     }
 
+    /* The bones stand on the ready label's line and step, so the field is the same height before and after (STATE-8). */
+    .starci-core-field-skeleton-label { font-size: var(--grammar-text-sm); line-height: var(--grammar-leading-sm); }
+    .starci-core-field-skeleton-description { font-size: var(--grammar-text-xs); line-height: var(--grammar-leading-xs); }
+    .starci-core-field-skeleton > .starci-core-field-skeleton-label { margin-block-end: var(--grammar-inline-gap); }
+
     .starci-core-field-skeleton-text {
         display: flex;
         min-width: 0;
@@ -719,7 +724,9 @@
         --tw-ring-color: var(--starci-core-field-ring, var(--focus)) !important;
     }
 
+    /* HeroUI 3.2.9 moves the thumb with an inset; Grammar moves it with the margin of its own size, so the inset stays 0 or an on switch pushes the thumb out of its track. */
     [data-component="Switch"] [data-grammar-switch-thumb] {
+        inset-inline-start: 0 !important;
         transition: margin var(--grammar-switch-travel) var(--starci-core-motion-easing), background-color var(--grammar-switch-travel) var(--starci-core-motion-easing) !important;
     }
 
@@ -1066,7 +1073,7 @@
     }
     .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
         border: var(--field-border-width) solid var(--field-border) !important;
-        border-radius: var(--grammar-radius-surface) !important;
+        border-radius: var(--grammar-radius-field) !important;
         background: var(--field-background) !important;
         color: var(--field-foreground) !important;
         box-shadow: var(--field-shadow) !important;
@@ -1097,9 +1104,9 @@
     .starci-core-field-skeleton-bone[data-part="line"] {
         border-radius: var(--grammar-radius-item) !important;
     }
-    .starci-core-field-skeleton-bone[data-part="field"] { border-radius: var(--grammar-radius-surface) !important;
+    .starci-core-field-skeleton-bone[data-part="field"] { border-radius: var(--grammar-radius-field) !important;
     }
-    .starci-core-field-skeleton-bone[data-part="area"] { border-radius: var(--grammar-radius-surface) !important;
+    .starci-core-field-skeleton-bone[data-part="area"] { border-radius: var(--grammar-radius-field) !important;
     }
     .starci-core-field-skeleton-bone[data-part="slider"] { border-radius: var(--grammar-radius-pill) !important;
     }
@@ -1126,7 +1133,7 @@
     .starci-core-date-group,
     .starci-core-copy-field-group,
     .starci-core-select-trigger {
-        border-radius: var(--grammar-radius-surface) !important;
+        border-radius: var(--grammar-radius-field) !important;
     }
     .starci-core-copy-field-value {
         font-family: var(--font-mono) !important;
@@ -1305,7 +1312,7 @@
         overflow-wrap: anywhere !important;
     }
     .starci-core-color-group {
-        border-radius: var(--grammar-radius-surface) !important;
+        border-radius: var(--grammar-radius-field) !important;
     }
     .starci-core-color-trigger {
         border-radius: var(--grammar-radius-item) !important;

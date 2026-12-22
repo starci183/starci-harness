@@ -33,9 +33,9 @@ export const GRAMMAR_THEME_CONTRACT: readonly GrammarThemeToken[] = [
     {
         name: "--background",
         kind: "surface",
-        lightDefault: "var(--surface)",
-        darkDefault: "var(--surface)",
-        means: "Page canvas ground; equals --surface in Core and Offset Pop.",
+        lightDefault: "oklch(97.02% 0 0)",
+        darkDefault: "oklch(12% 0.005 285.823)",
+        means: "Page canvas ground; a soft neutral under the raised surfaces in Core, equal to --surface in Offset Pop.",
     },
     {
         name: "--surface",

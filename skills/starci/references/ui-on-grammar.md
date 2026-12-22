@@ -10,6 +10,13 @@ Before a `draw` contract, an `audit` contract or any `code` contract changes wha
 (`design.json` page `drafted`; no owner approval is awaited, owner decision 2026-11-25), by `/claude-design`. Code follows the drawn frames, then the gallery is shot
 and the page moves `built` to `matches`. [PROJECT-GALLERY-7](../../../contexts/project/gallery.md#project-gallery-7-a-ui-change-goes-board-first-then-code-then-the-gallery-then-one-review) owns the order. A contract with no page to draw from stops and asks for the drawing; it never codes first.
 
+## Step 1: place every region, then write
+
+Before any code of a page, follow the procedure of [LAYOUT-7](../../../contexts/ui/composition.md#layout-7-show-the-decision-fold-the-rest): list every region and action the page has,
+give each its place with the reason in the screen's `screen.yaml` (`schema: 2`), and account for everything the old page could do. Then copy the page of
+the layout page of the app's grammar ([core](../../../contexts/grammars/layout/core.md), [offset-pop](../../../contexts/grammars/layout/offset-pop.md)) that has the same job. Neither everything on one page nor everything in accordions: a different job is a different tab or page,
+and what is wrong or waiting on the reader stands open at the top. Then its ground ([LAYOUT-8](../../../contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason)): words on the page, a surface only round what is pressed or is an object. A brief for a page names its `screen.yaml`; a builder with no placed list writes it first.
+
 ## Resolve the grammar
 
 Read the app's `hfs.json` `sides.fe.grammar`; there is no default grammar, and an unknown one stops you.

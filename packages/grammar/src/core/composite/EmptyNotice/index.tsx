@@ -9,7 +9,7 @@ import { glyphSource } from "../../leaf/Icon/glyphs.js"
 import { Illustration, type IllustrationCompact } from "../../leaf/Illustration/index.js"
 import type { AssetSlotProps, MediaSourceRef } from "../../leaf/Image/index.js"
 import { Text } from "../../leaf/Text/index.js"
-import { ErrorView } from "../../loadingState.js"
+import { ErrorView, type ErrorReason } from "../../loadingState.js"
 import { StepMark } from "../../StepMark.js"
 import { useSurfaceHost } from "../../surfaceContext.js"
 import { useInChatThread } from "../../hostContexts.js"
@@ -18,7 +18,7 @@ import { usePageStateFill } from "../../fillMeasure.js"
 import type { NoChildren } from "../../tier.js"
 
 /**
- * The picture of a page-level state (a first visit, an empty page, a paywall, a 404, a 500): decorative art the app delivers
+ * The picture of the two system pages, the 404 and the 500 (owner, 2026-12-22): decorative art the app delivers
  * as a statics key (or a resolved `src`), drawn by `Illustration` at the state step: 160px, 120px below 48rem. It is
  * decorative (`aria-hidden`): the title says the state.
  */
@@ -28,14 +28,14 @@ export type EmptyNoticeIllustration = MediaSourceRef & AssetSlotProps & {
     readonly loading?: "lazy" | "eager"
 }
 
-/** The icon of an in-page state: a glyph in a soft brand-tone circle. */
+/** The icon of an in-page state: a glyph in a neutral circle, since a brand or status tone would read as an alert. */
 type EmptyNoticeIcon = { readonly icon: IconSource; readonly illustration?: never }
 
 /**
  * The notice's one mark, by the scope of the state. A `region` (the default) is a state inside a page (an empty Section, a list or a
- * table, a no-match after a filter, a panel): its mark is an `icon` and never art, so a working page carries no picture (DISCIPLINE-3). A
- * `page` is the whole page's state: its mark is an `illustration`, or an `icon` when the app has no art. The type refuses
- * `illustration` on a region, so the rule is held by the compiler.
+ * table, a no-match after a filter, a panel); a `page` is the whole page's state. Both wear an `icon`. Art stands on two pages only, the
+ * not-found (404) and the server error (500), and the caller says which one it draws: the type refuses an `illustration` without `systemPage`,
+ * and on a region, so the rule is held by the compiler.
  */
 type EmptyNoticeMedia =
     | {
@@ -50,7 +50,7 @@ type EmptyNoticeMedia =
         readonly scope: "page"
         /** A page-level state always wears its mark: the plain line is a region's. */
         readonly mark?: "icon"
-        readonly media?: EmptyNoticeIcon | { readonly illustration: EmptyNoticeIllustration; readonly icon?: never }
+        readonly media?: EmptyNoticeIcon | { readonly systemPage: "not-found" | "server-error"; readonly illustration: EmptyNoticeIllustration; readonly icon?: never }
     }
 
 /**
@@ -104,7 +104,7 @@ type EmptyNoticeBase = NoChildren & {
     readonly description?: string
     /**
      * `frameless` (default since 0.37.4): no border, background or shadow, a notice that is words on the ground of the pane or well it stands on
-     * (`data-grammar-empty-frame="none"`). `card` is opt-in: one surface card, for a notice that is itself the content of a page.
+     * (`data-grammar-empty-frame="none"`). `card` is opt-in: one surface card, for a region's notice among cards. A `page` notice never draws one: an empty page has no card to be.
      */
     readonly frame?: "card" | "frameless"
 }
@@ -128,6 +128,7 @@ type EmptyNoticeAllClear = {
     readonly secondary?: never
     readonly steps?: never
     readonly isError?: never
+    readonly reason?: never
 }
 
 type EmptyNoticeRegular = EmptyNoticeMedia & EmptyNoticeAction & {
@@ -152,6 +153,8 @@ type EmptyNoticeRegular = EmptyNoticeMedia & EmptyNoticeAction & {
     readonly secondary?: EmptyNoticeSecondary
     /** The read failed: the notice is a live alert with a warning mark, so a failure never reads as empty. The mark props are ignored. */
     readonly isError?: boolean
+    /** Why the read gave nothing, with `isError`: it picks the mark (`failed` by default, `offline`, `forbidden`, `missing`). */
+    readonly reason?: ErrorReason
 }
 
 export type EmptyNoticeProps = EmptyNoticeBase & (EmptyNoticeRegular | EmptyNoticeAllClear)
@@ -159,7 +162,7 @@ export type EmptyNoticeProps = EmptyNoticeBase & (EmptyNoticeRegular | EmptyNoti
 /**
  * The one empty state of the Grammar: a centred stack of media, title, description and actions (one primary and at most one
  * secondary). Settled answer for a region with nothing, a page that has never held content, a no-match, or a page-level
- * failure. `scope="page"` takes an illustration; every in-page state takes an icon.
+ * failure. Every state takes an icon; only the 404 and the 500 take an illustration.
  */
 export const EmptyNotice = ({
     message,
@@ -176,6 +179,7 @@ export const EmptyNotice = ({
     isActionPending = false,
     onAction,
     isError = false,
+    reason,
     frame = "frameless",
     steps,
     isAllClear = false,
@@ -190,7 +194,7 @@ export const EmptyNotice = ({
     const inSection = usePaneHost() === "section"
     // A page-level state fills the page body below its own top (measured), so its stack sits in the body's middle (0.64.27).
     const fillRef = usePageStateFill(scope === "page" && !isError)
-    const framed = frame === "card" && !inCard
+    const framed = frame === "card" && !inCard && scope !== "page"
     const primary = actionLabel === undefined ? null : actionHref !== undefined && scope === "page" ? (
         <Button size="md" variant={actionVariant} href={actionHref}>{actionLabel}</Button>
     ) : actionHref !== undefined ? (
@@ -208,7 +212,7 @@ export const EmptyNotice = ({
     const primaryInStep = steps !== undefined && openIndex >= 0
     const isLine = mark === "none" && !isAllClear && scope === "region"
     return isError ? (
-    <ErrorView error={{ message, ...(description === undefined ? {} : { description }), ...(actionLabel === undefined ? {} : { actionLabel }), ...(onAction === undefined ? {} : { onAction }), ...(secondary?.href === undefined ? {} : { back: { label: secondary.label, href: secondary.href } }), ...(scope === "page" ? { scope: "page" as const } : {}) }} />
+    <ErrorView error={{ message, ...(reason === undefined ? {} : { reason }), ...(description === undefined ? {} : { description }), ...(actionLabel === undefined ? {} : { actionLabel }), ...(onAction === undefined ? {} : { onAction }), ...(secondary?.href === undefined ? {} : { back: { label: secondary.label, href: secondary.href } }), ...(scope === "page" ? { scope: "page" as const } : {}) }} />
 ) : (
     <div
         ref={fillRef}
@@ -223,7 +227,7 @@ export const EmptyNotice = ({
         {...(inSection ? { "data-grammar-in-section": "true" } : {})}
         className="starci-core-empty-notice"
     >
-        {isLine ? null : isAllClear ? <IconTile state="done" size="head" /> : media?.illustration === undefined ? <IconTile source={media?.icon ?? glyphSource("empty")} tone="accent" size="head" /> : <span className="starci-core-notice-art" data-grammar-notice-art="true"><Illustration {...media.illustration} ratio="1:1" fit="contain" /></span>}
+        {isLine ? null : isAllClear ? <IconTile state="done" size="head" /> : media?.illustration === undefined ? <IconTile source={media?.icon ?? glyphSource("empty")} tone="neutral" size="head" /> : <span className="starci-core-notice-art" data-grammar-notice-art="true"><Illustration {...media.illustration} ratio="1:1" fit="contain" /></span>}
         <div className="starci-core-notice-copy" data-contract="GAP-1">
             <Text {...(isLine ? { role: "body" as const, tone: "muted" as const } : scope === "page" ? { role: "title.page" as const } : { role: "title.section" as const })}>{message}</Text>
             {description === undefined ? null : <Text role="body" tone="muted">{description}</Text>}

@@ -45,6 +45,10 @@ A page is designed from exactly two inputs, and the drawer composes the best UX 
    `@starci/grammar`, the app's `hfs.json` (`sides.fe.grammar`) and its brand.css theme hooks, in the reading order of
    [the starci skill's UI reference](../starci/references/ui-on-grammar.md).
 
+**Place before drawing.** The first thing a drawer writes is the list of LAYOUT-7 ([composition](../../contexts/ui/composition.md#layout-7-show-the-decision-fold-the-rest)): every region
+and action of the page, each with its place and its reason, in the screen's `screen.yaml` (`schema: 2`). The frame is drawn from that list, starting from the page of
+the layout page of the app's grammar ([core](../../contexts/grammars/layout/core.md), [offset-pop](../../contexts/grammars/layout/offset-pop.md)) with the same job. A frame with no list behind it is components stacked in order, not a design, and it is sent back.
+
 Two gaps never stop the drawing and are never a question for the owner:
 
 - **A Grammar element the UX needs and the Grammar lacks** is drawn anyway, marked `cần Grammar: <what>` in the frame and on
@@ -60,11 +64,12 @@ screen uses and the Grammar elements that draw it.
 
 The frames carry the app's current Grammar look, never a free style:
 
-- A white theme is #fff with 1px hairlines; lists and tables lie flat on the surface with hairline rows; a card only for
-  a real object (a customer, an agent, a provider, a dialog), never as a section frame.
+- What stands on what is [LAYOUT-8](../../contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason): words, facts and a list that is only read stand on
+  the page ground; a group the reader presses or changes takes one surface as tall as its rows; a card is a real object (a customer, an agent, a provider), never a section frame; a
+  full-height pane is a working area only. The ground and the edges are the family's ([presentation](../../contexts/ui/presentation.md)): Core a soft grey ground, Offset Pop one white with hairlines.
 - A page head band with the title, a facts line and the **one** primary action; one red pill primary per view, every
   other button neutral.
-- Tabs: the selected one in the brand colour (text and underline), counts on tabs, overflow in "+n".
+- Tabs: drawn as the family draws them (Core a segmented track with a white pill, Offset Pop an underline), counts on tabs, overflow in "+n".
 - Badges carry meaning: waiting amber soft, done or verified green soft, neutral gray soft, danger red soft.
 - Inline links underlined; a checked checkbox in the brand colour; a visible off track on a switch; a disabled button
   says why.

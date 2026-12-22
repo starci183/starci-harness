@@ -38,7 +38,7 @@ type ParityFinding = {
 const walk = (dir: string, predicate: (name: string) => boolean): string[] =>
     readdirSync(dir).flatMap((name) => {
         const full = join(dir, name)
-        if (statSync(full).isDirectory()) return name === "stories" ? [] : walk(full, predicate)
+        if (statSync(full).isDirectory()) return name === "stories" || name === "examples" ? [] : walk(full, predicate)
         return predicate(name) ? [full] : []
     })
 

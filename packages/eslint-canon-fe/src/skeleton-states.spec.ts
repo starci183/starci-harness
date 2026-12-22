@@ -31,7 +31,7 @@ test("R367: the rules carry their finding codes and all five are published at er
   assert.equal(why["no-validating-as-loading"].code, "FE_VALIDATING_AS_LOADING")
   assert.equal(why["no-placeholder-object"].code, "FE_PLACEHOLDER_OBJECT")
   assert.equal(why["no-hand-skeleton"].code, "FE_HAND_SKELETON")
-  assert.deepEqual(Object.keys(recommended).sort(), ["no-foreign-slot-status", "no-hand-skeleton", "no-placeholder-object", "no-swr-default-array", "no-validating-as-loading"].map((name) => `starci-fe/${name}`))
+  assert.deepEqual(Object.keys(recommended).sort(), ["no-foreign-slot-status", "no-hand-skeleton", "no-placeholder-as-data", "no-placeholder-object", "no-swr-default-array", "no-validating-as-loading"].map((name) => `starci-fe/${name}`))
 })
 
 test("R367 no-swr-default-array: a hook that folds a read to [] returns that read's status", () => {
@@ -155,6 +155,30 @@ test("R367 no-hand-skeleton: an app draws no skeleton by hand", () => {
     invalid: [
       { filename: BLOCK, code: "const a = () => <Skeleton className='h-4' />", errors: [{ messageId: "hand" }] },
       { filename: BLOCK, code: "const a = () => <ChatBubbleSkeletons count={3} />", errors: [{ messageId: "hand" }] },
+    ],
+  }))
+})
+
+test("R367 no-placeholder-as-data: a value in a loading region hides itself", () => {
+  const G = "import { Section, SurfaceCard, Text, Heading } from '@starci/grammar/core'; const a = ({ lead, copy, isLoading, props }) => "
+  assert.doesNotThrow(() => tester.run("no-placeholder-as-data", rule("no-placeholder-as-data"), {
+    valid: [
+      { filename: BLOCK, code: G + "<SurfaceCard isLoading={isLoading}><Text isLoading={isLoading}>{lead.name}</Text></SurfaceCard>" },
+      // copy is known before any read
+      { filename: BLOCK, code: G + "<SurfaceCard isLoading={isLoading}><Text>{copy.help}</Text><Text>{props.copy.help}</Text><Text>Ghi chú</Text></SurfaceCard>" },
+      // no loading region, or one that never loads
+      { filename: BLOCK, code: G + "<SurfaceCard><Text>{lead.name}</Text></SurfaceCard>" },
+      { filename: BLOCK, code: G + "<SurfaceCard isLoading={false}><Text>{lead.name}</Text></SurfaceCard>" },
+      // the region draws its own slots
+      { filename: BLOCK, code: G + "<Section isLoading={isLoading} items={[{ id: 'a', meta: <Text>{lead.name}</Text> }]} />" },
+      { filename: BLOCK, code: G + "<SurfaceCard isLoading={isLoading}>{isLoading ? null : <Text>{lead.name}</Text>}</SurfaceCard>" },
+      { filename: BLOCK, code: "import { Text } from './Text'; import { Section } from '@starci/grammar/core'; const a = ({ lead, isLoading }) => <Section isLoading={isLoading}><Text>{lead.name}</Text></Section>" },
+    ],
+    invalid: [
+      { filename: BLOCK, code: G + "<SurfaceCard isLoading={isLoading}><Text>{lead.name}</Text></SurfaceCard>", errors: [{ messageId: "value" }] },
+      { filename: BLOCK, code: G + "<Section isLoading><div>{lead.items.map((item) => <Text key={item.id}>{item.label}</Text>)}</div></Section>", errors: [{ messageId: "value" }] },
+      { filename: BLOCK, code: G + "<Section isLoading={isLoading}><Heading level={3}>{`Khách ${lead.name}`}</Heading></Section>", errors: [{ messageId: "value" }] },
+      { filename: BLOCK, code: G + "<Section isLoading={isLoading}><Text>{lead.note ?? copy.none}</Text></Section>", errors: [{ messageId: "value" }] },
     ],
   }))
 })

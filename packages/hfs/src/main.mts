@@ -137,7 +137,7 @@ import { SideRefusal, addNounSides, requireSides } from '../runtime/scripts/hfs/
 import { newImages } from '../scaffold/image.mjs';
 import { ESLINT_HEAP_ENV, PACKAGES, cachedLinters, eslintRepository, runLinter as nativeLinter, type CachedLinters } from '../lint/run.mjs';
 import { devBranchFinding } from '../runtime/scripts/hfs/dev-branch.mjs';
-import { changedSince } from '../runtime/scripts/hfs/rules/gallery-coupling.mjs';
+import { changedSince, regionLostFindings } from '../runtime/scripts/hfs/rules/gallery-coupling.mjs';
 import { liveStateFindings } from '../stack/local-live-checks.mjs';
 import { stackContext } from '../stack/context.mjs';
 import { COVERAGE_NEW_CODE, LINT_NEW_CODE, newCodeCoverageFindings, newCodeLintFinding, onChangedLine } from '../cache/new-code.mjs';
@@ -593,7 +593,7 @@ const STAGED_REFUSES = ['--json', '--fix', '--fresh', '--coverage-from', '--shar
 /** The family a finding belongs to, for naming it when a verified run disagrees with the cache. */
 function familyOf(finding: { code?: string | null; engine?: string }): FamilyId {
   const code = finding.code ?? '';
-  if (/^UI_AUDIT_/u.test(code)) return 'uiaudit';
+  if (/^UI_(?:AUDIT|PLACE)_/u.test(code)) return 'uiaudit';
   if (finding.engine === 'build' || finding.engine === 'audit' || finding.engine === 'sonar') return finding.engine;
   if (finding.engine === 'eslint' || finding.engine === 'stylelint') return 'lint';
   if (code === 'HFS_FORMAT') return 'format';
@@ -825,13 +825,15 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     const skippedParts = parts.pass?.heavySkipped ?? [];
     lines.push(skippedParts.length === 0 ? '  hfs heavy parts: every committed record held, nothing left to the main cut' : `  hfs heavy parts: ${skippedParts.join(', ')} left to the main cut (their side changed since the committed record)`);
   }
-  // The commits since the base, the index and the work tree of a whole run are the judged set of the gallery coupling.
-  if (session !== undefined && ((whole && selected.has('hfs')) || level === 'dev')) {
+  // The commits since the base, the index and the work tree are the judged set of the gallery coupling: a screen.yaml that drops a region of its base version is refused wherever hfs runs.
+  if (session !== undefined && (selected.has('hfs') || level === 'dev')) {
     const landing = landingBase(repoRoot, io.env, profile.branch);
     const galleryBase = landing.base;
     const galleryChanged = level === 'dev' ? laneChanged : changedSince(repoRoot, galleryBase);
+    const lost = selected.has('hfs') ? regionLostFindings({ repoRoot, changed: galleryChanged, base: galleryBase }) : [];
+    if (lost.length > 0) extra.push(...withWhy(lost as Dynamic[], readWhy(skillRoot, [...new Set(lost.map((finding) => String(finding.code)))])));
     // the base is stated, so the lane gate (a merge of the lane into origin/dev) and the push gate can be compared: both judge the diff from the merge-base with origin/dev
-    lines.push(`  gallery coupling: judged ${galleryChanged.length} file(s) changed since ${galleryBase === null ? 'no base (a root commit)' : galleryBase.slice(0, 10)}, ${landing.source}`);
+    if (whole || level === 'dev') lines.push(`  gallery coupling: judged ${galleryChanged.length} file(s) changed since ${galleryBase === null ? 'no base (a root commit)' : galleryBase.slice(0, 10)}, ${landing.source}`);
   }
   // An environment declared `cutover: {state: pending}` (PROJECT-STACKS-20): its declaration is judged on every run that selects hfs, uncached, since its expiry reads the clock.
   const today = todayOf();

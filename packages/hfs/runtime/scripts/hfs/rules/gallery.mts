@@ -6,6 +6,8 @@
 //   HFS_APP_GALLERY_FRONT_MATTER       the explain.md front matter lacks `title`, `route` or `area`, or names another area than its folder (a warning);
 //   HFS_APP_GALLERY_SCREEN_FILE        a screen folder holds a file or folder other than 1440.png, 390.png, explain.md and links.json (a state or an agent is its own folder);
 //   HFS_APP_GALLERY_LINKS              a links.json, the flows.json or the routes.json is malformed or names a screen folder or a route that does not exist;
+//   HFS_APP_GALLERY_SCREEN_INVALID     a screen.yaml is not the schema of PROJECT-GALLERY-8 (schema 1, or schema 2 with the place of each region, LAYOUT-7);
+//   HFS_APP_GALLERY_REGION_LOST        a changed schema 2 screen.yaml drops a region its base version had (rules/gallery-coupling.mts, which has the base);
 // and the coverage of the front end (PROJECT-GALLERY-4), judged from the explain.md files alone (the shots are local evidence):
 //   HFS_APP_GALLERY_ROUTE_MISSING      a `page.tsx` route of the front end has no screen folder whose explain.md `route` matches it and is not excluded in gallery/routes.json:
 //                                       blocks in `--env prod`, reported in `--env local` (the code is localOnly);
@@ -21,7 +23,7 @@ import { flowList, linkTargets, missingFrontMatter, SHOT_FILES } from '../galler
 import { excludedKeys, feRoutes, resolveScreenRoute, routeExclusions, staleExclusions, type FeRoute } from '../gallery-routes.mjs';
 import { boardFindings } from './gallery-board.mjs';
 import { designFindings } from './gallery-design.mjs';
-import { parseScreen, screenSource, SCREEN_FILE } from '../screen-yaml.mjs';
+import { parseScreen, screenSource, SCREEN_FILE, SCREEN_SCHEMA } from '../screen-yaml.mjs';
 import { CROP_FILES } from '../shot-crops.mjs';
 import { parseYaml } from '../../../engine/yaml.mjs';
 import { found, readText } from './read.mjs';
@@ -160,7 +162,7 @@ function explainFindings(repoRoot: string, params: GalleryParams, inScope: (file
     }
     const source = screenSource(folder, (rel) => readText(repoRoot, rel));
     if (source === null) {
-      if (shots > 0) findings.push(found('HFS_APP_GALLERY_EXPLAIN_MISSING', `${folder}/${SCREEN_FILE}`, `the screen ${area}/${screen} has ${shots} shot${shots === 1 ? '' : 's'} and no ${SCREEN_FILE}: write ${folder}/${SCREEN_FILE} (title, route, area, summary, code, shots, sections, considered, audit); `+'`starci gallery migrate-explain`'+` turns an explain.md into it (PROJECT-GALLERY-8)`));
+      if (shots > 0) findings.push(found('HFS_APP_GALLERY_EXPLAIN_MISSING', `${folder}/${SCREEN_FILE}`, `the screen ${area}/${screen} has ${shots} shot${shots === 1 ? '' : 's'} and no ${SCREEN_FILE}: write ${folder}/${SCREEN_FILE} (title, route, area, summary, code, shots, sections, considered, audit); schema: ${SCREEN_SCHEMA}, each section with its place (PROJECT-GALLERY-8, LAYOUT-7)`));
       continue;
     }
     if (source.kind === 'yaml') {

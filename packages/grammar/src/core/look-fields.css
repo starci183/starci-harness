@@ -1,0 +1,145 @@
+/* The HeroUI look of Core: fields. Only the Core family; Offset Pop keeps Common's paints. */
+@layer starci-grammar-lock-core {
+    /* @grammar-owner: Input, Textarea, Select, ComboBox, SearchField, NumberField, DatePicker, OtpInput, CopyField, ColorPicker, PressableField */
+    /* On a white host (card, overlay, raised pane) a field is HeroUI's secondary input: the `--fill` ground, no shadow. */
+    /* The placeholder is a little darker there: `--muted` alone is under 4.5:1 on the fill. */
+    .grammar-common-root[data-grammar-family="core"] :is(
+        .starci-core-surface,
+        .starci-core-dialog,
+        .starci-core-drawer,
+        .starci-core-popover,
+        .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"]),
+        .starci-core-chat-frame:not(.starci-core-pane *, [data-grammar-overlay-surface] *, .starci-core-surface *, .starci-core-split-pane *, .starci-core-vault-frame *),
+        .starci-core-split-pane:not(.starci-core-pane *, .starci-core-surface *) > .starci-core-split-region[data-grammar-split-region="primary"]:not(:has(.starci-core-pane-grid)),
+        .starci-core-vault-center,
+        .starci-core-section-list:not(:is(.starci-core-surface, .starci-core-pane, .starci-core-pane-section, .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *),
+        .starci-core-data-table-list:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *)
+    ) {
+        --field-background: var(--fill);
+        --field-hover: var(--fill-hover);
+        --field-focus: var(--fill);
+        --field-shadow: 0 0 0 0 transparent;
+        --field-placeholder: color-mix(in oklab, var(--muted), var(--foreground) 10%);
+        --color-field: var(--fill);
+        --color-field-hover: var(--fill-hover);
+        --input-autofill-base: var(--surface);
+        --textarea-autofill-base: var(--surface);
+        --search-field-group-autofill-base: var(--surface);
+    }
+
+    /* @grammar-owner: Checkbox, RadioGroup */
+    /* A mark on a white host is HeroUI's secondary mark (`--default`), not the field fill; the grouped choice card is a white host too. */
+    .grammar-common-root[data-grammar-family="core"] :is(
+        .starci-core-surface,
+        .starci-core-dialog,
+        .starci-core-drawer,
+        .starci-core-popover,
+        .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"]),
+        .starci-core-chat-frame:not(.starci-core-pane *, [data-grammar-overlay-surface] *, .starci-core-surface *, .starci-core-split-pane *, .starci-core-vault-frame *),
+        .starci-core-split-pane:not(.starci-core-pane *, .starci-core-surface *) > .starci-core-split-region[data-grammar-split-region="primary"]:not(:has(.starci-core-pane-grid)),
+        .starci-core-vault-center,
+        .starci-core-section-list:not(:is(.starci-core-surface, .starci-core-pane, .starci-core-pane-section, .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *),
+        .starci-core-data-table-list:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *)
+    ) :is([data-grammar-choice-control="checkbox"], [data-grammar-choice-control="radio"]),
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] > .starci-core-choice-group-options :is([data-grammar-choice-control="checkbox"], [data-grammar-choice-control="radio"]) {
+        --field-background: var(--default);
+        --field-hover: var(--default-hover);
+    }
+
+    /* The grouped choice card is a filled card without an outline; forced colors keep Common's border. */
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] > .starci-core-choice-group-options {
+        background: var(--field-background) !important;
+        box-shadow: var(--field-shadow) !important;
+    }
+
+    /* @grammar-owner: Input */
+    /* Common locks these fills, which flattened HeroUI's hover. */
+    @media (hover: hover) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-input-control .input-group:hover:not(:focus-within, [data-invalid="true"]),
+        .grammar-common-root[data-grammar-family="core"] .starci-core-search-field-group:hover:not(:focus-within, [data-invalid="true"]),
+        .grammar-common-root[data-grammar-family="core"] .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):hover:not(:focus) {
+            background-color: var(--field-hover) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-select:is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger:hover {
+            background: var(--starci-core-plate, var(--field-hover)) !important;
+        }
+    }
+
+    /* A native control in `Field`: HeroUI's ring sits on the box, and the invalid line is an outline since the field has no border. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):focus-visible {
+        outline-offset: 0 !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field[data-grammar-invalid="true"] > .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
+        outline: var(--grammar-hairline) solid var(--danger) !important;
+        outline-offset: 0 !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field[data-grammar-invalid="true"] > .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):focus-visible {
+        outline-width: var(--grammar-ring-width) !important;
+    }
+    /* HeroUI's phone size for typed text (16), which also stops the zoom on focus. */
+    @media (max-width: 39.9375rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
+            font-size: var(--grammar-text-lg) !important;
+        }
+    }
+
+    /* @grammar-owner: SearchField */
+    /* The field corner, and the focus ring and invalid line that Common's lock on shadow and outline removes. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-search-field-group {
+        border-radius: var(--grammar-radius-field) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-search-field-group:focus-within {
+        box-shadow: 0 0 0 var(--grammar-ring-width) var(--focus), var(--field-shadow) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-search-field[data-invalid="true"] .starci-core-search-field-group, .starci-core-search-field-group[data-invalid="true"]) {
+        outline: var(--grammar-hairline) solid var(--danger) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-search-field[data-invalid="true"] .starci-core-search-field-group, .starci-core-search-field-group[data-invalid="true"]):focus-within {
+        box-shadow: 0 0 0 var(--grammar-ring-width) var(--danger), var(--field-shadow) !important;
+    }
+
+    /* @grammar-owner: Select */
+    /* A pill or compact filter trigger is the same field frame as the rest; its offset focus ring is restated because the shadow is locked. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-select:is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger {
+        background: var(--starci-core-plate, var(--field-background)) !important;
+        box-shadow: var(--field-shadow) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-select:is([data-grammar-select-appearance="pill"], [data-grammar-select-appearance="compact"]) .starci-core-select-trigger:is(:focus-visible, [data-focus-visible="true"]) {
+        box-shadow: 0 0 0 var(--grammar-ring-width) var(--background), 0 0 0 calc(var(--grammar-ring-width) * 2) var(--focus) !important;
+    }
+
+    /* @grammar-owner: ColorPicker */
+    /* The swatch button sits inside a 12 frame, so its corner is the small one. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-color-trigger {
+        border-radius: var(--grammar-radius-chip) !important;
+    }
+
+    /* @grammar-owner: Field */
+    /* HeroUI's label is medium and turns danger with its field; its error text is regular. The danger ink is the text-safe one. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-label {
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-invalid="true"], [data-invalid="true"], [aria-invalid="true"]) > .starci-core-field-label {
+        color: var(--danger-soft-foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-error {
+        color: var(--danger-soft-foreground) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-input-error {
+        color: var(--danger-soft-foreground) !important;
+    }
+
+    /* @grammar-owner: Section */
+    /* A settings row has 12 above and below (Common's row padding of 4 is for navigation rows). */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-section-list[data-grammar-list-layout="settings"] {
+        --grammar-nav-item-padding-block: 0.75rem;
+    }
+
+    @media (forced-colors: none) {
+        .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] > .starci-core-choice-group-options {
+            border: 0 !important;
+        }
+    }
+}

@@ -1,0 +1,201 @@
+/* The HeroUI look of Core: conversation. Only the Core family; Offset Pop keeps Common's paints. */
+@layer starci-grammar-lock-core {
+    /* @grammar-owner: MessageBubble */
+    /* The item corner; the squared tail corners keep Common's rules. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble { --grammar-bubble-radius: var(--grammar-radius-item) !important; }
+
+    /* The other party's message and a card bubble are one soft fill; the hairlines inside are mixed from the ink so they show on it. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble:is([data-grammar-bubble-side="incoming"], [data-grammar-bubble-content="card"]) :is(.starci-core-message-bubble-body, .starci-core-card-keyboard) {
+        --separator: color-mix(in oklab, var(--foreground) 10%, transparent);
+        --muted: color-mix(in oklab, var(--foreground) 65%, var(--surface));
+
+        background-color: var(--default) !important;
+    }
+
+    /* Parts that stood out on a white face by a grey fill are white on the grey one. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble:is([data-grammar-bubble-side="incoming"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body :is(code, kbd, .starci-core-inset, .starci-core-quote:not([data-grammar-on-accent]), .starci-core-reply-strip:not([data-grammar-on-accent])) {
+        background: var(--surface) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble:is([data-grammar-bubble-side="incoming"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body button.starci-core-reply-strip:not([data-grammar-on-accent]):hover {
+        background: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important;
+    }
+
+    /* A loading line must still read on the soft fill. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-skeleton="true"][data-grammar-bubble-side="incoming"] .starci-core-skeleton {
+        background-color: color-mix(in oklab, var(--foreground) 8%, transparent) !important;
+    }
+
+    @media (forced-colors: none) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble:is([data-grammar-bubble-side="incoming"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body {
+            border: 0 !important;
+        }
+
+        .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble .starci-core-card-keyboard[data-grammar-keyboard-placement="attached"] {
+            border: 0 !important;
+            border-block-start: var(--grammar-hairline) solid var(--separator) !important;
+        }
+
+        /* The reader's own reaction keeps its accent edge. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-reaction-pill:not([data-grammar-reaction-mine="true"]) { border: 0 !important; }
+
+        /* The floating toolbar and the phone tray: the surface shadow is their edge. */
+        .grammar-common-root[data-grammar-family="core"] :is(.starci-core-message-bubble-actions, .starci-core-message-bubble-tray) { border: 0 !important; }
+    }
+
+    /* @grammar-owner: Textarea */
+    /* The composer is a soft field with no outline; the focus ring and the invalid edge stay. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-textarea:not([data-grammar-in-composer]) .starci-core-textarea-control[data-grammar-composer="true"] {
+        background-color: var(--fill) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-textarea:not([data-grammar-in-composer]) .starci-core-textarea-control[data-grammar-composer="true"]:not(:disabled, :focus, [data-focused="true"]):hover {
+        background-color: var(--fill-hover) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-textarea:not([data-grammar-in-composer], [data-grammar-invalid="true"]) .starci-core-textarea-control[data-grammar-composer="true"]:not([aria-invalid="true"], [data-invalid="true"]) {
+        border-color: transparent !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-textarea:not([data-grammar-in-composer]) .starci-core-textarea-control[data-grammar-composer="true"]:not(:focus, [data-focused="true"], [data-focus-visible="true"], [aria-invalid="true"]) {
+        box-shadow: none !important;
+    }
+
+    /* @grammar-owner: ReplyStrip */
+    /* The same soft fill; its tone bar stays. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-reply-strip:not([data-grammar-on-accent]) { background: var(--fill) !important; }
+    .grammar-common-root[data-grammar-family="core"] button.starci-core-reply-strip:not([data-grammar-on-accent]):hover { background: var(--fill-hover) !important; }
+
+    /* @grammar-owner: ListBox */
+    /* A row has the item corner; the selected one is the neutral fill. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-box-item { border-radius: var(--grammar-radius-item) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-box-item:is([aria-selected="true"], [data-selected="true"]) {
+        /* The muted ink reads under 4.5:1 on the neutral fill. */
+        --muted: color-mix(in oklab, var(--foreground) 65%, var(--surface));
+
+        background: var(--default) !important;
+        color: var(--foreground) !important;
+    }
+
+    /* @grammar-owner: ListRow */
+    /* A pressable row of a pane list (a conversation) hovers as a list item. */
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-pane, .starci-core-vault-pane) .starci-core-list-row[data-grammar-row-pressable="true"]:not(.starci-core-surface *, [data-grammar-diff]) { border-radius: var(--grammar-radius-item) !important; }
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-pane, .starci-core-vault-pane) .starci-core-list-row[data-grammar-row-pressable="true"]:not(.starci-core-surface *, [data-grammar-diff]):hover { background: var(--default) !important; }
+
+    /* @grammar-owner: ChatFrame */
+    /* The frame takes the ground of its host; standing alone it is the raised surface itself. */
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-chat-frame, .starci-core-chat-frame-header, .starci-core-chat-frame-thread, .starci-core-chat-frame-footer) { background: transparent !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-chat-frame:not(.starci-core-pane *, [data-grammar-overlay-surface] *, .starci-core-surface *, .starci-core-split-pane *, .starci-core-vault-frame *) {
+        background: var(--surface) !important;
+    }
+
+    @media (min-width: 48rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-chat-frame:not(.starci-core-pane *, [data-grammar-overlay-surface] *, .starci-core-surface *, .starci-core-split-pane *, .starci-core-vault-frame *) {
+            border-radius: var(--grammar-radius-surface) !important;
+            box-shadow: var(--surface-shadow) !important;
+        }
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-drawer[data-grammar-drawer-chat] { background: var(--surface) !important; }
+
+    /* @grammar-owner: PaneGrid, Pane, PaneSection */
+    /* The main pane is the white surface; every other pane, its head and its foot, stands on the ground. A declared well of cards stays on the ground. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pane {
+        --_look-ground: var(--background);
+
+        background-color: var(--_look-ground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"]) {
+        --_look-ground: var(--surface);
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pane :is(.starci-core-pane-section[data-grammar-pane-head], .starci-core-pane-section[data-grammar-pane-host^="pane-head-slot"], .starci-core-pane-section[data-grammar-in-panes-page="true"]:is(header, :has(> .starci-core-pane-header)):first-child, .starci-core-pane-footer) {
+        background: var(--_look-ground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pane .starci-core-pane-stack[data-grammar-head-spacer="true"] {
+        background: linear-gradient(var(--_look-ground) 0 0) top / 100% var(--_pane-head-size) no-repeat !important;
+    }
+
+    /* The shared head line would cross the raised pane. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pane-grid-tracks::after { background: transparent !important; }
+
+    @media (forced-colors: none) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-pane { border-inline-start: 0 !important; }
+    }
+
+    /* From 48rem the main pane stands off the ground; every pane of its grid takes the same block margin so the heads stay level. */
+    @container starci-core-pane-grid (min-width: 48rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-pane-grid-tracks:not(.starci-core-surface *):has(> :is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) > .starci-core-pane {
+            margin-block: .5rem !important;
+        }
+
+        .grammar-common-root[data-grammar-family="core"] .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"], .starci-core-surface *) {
+            margin-inline: .5rem !important;
+            border-radius: var(--grammar-radius-surface) !important;
+            box-shadow: var(--surface-shadow) !important;
+        }
+    }
+
+    /* The surface shadow is the raised pane's edge; forced colors keep Common's lines. */
+    @media (forced-colors: none) {
+        @container starci-core-pane-grid (min-width: 48rem) {
+            .grammar-common-root[data-grammar-family="core"] .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid), [data-grammar-pane-content="cards"][data-grammar-pane-content-explicit="true"], .starci-core-surface *) { border: 0 !important; }
+        }
+    }
+
+    /* @grammar-owner: ResizableSplitPane */
+    /* The primary region is the raised surface; the resize line shows only when pointed at, dragged or focused. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-split-pane:not(.starci-core-pane *, .starci-core-surface *) > .starci-core-split-region[data-grammar-split-region="primary"]:not(:has(.starci-core-pane-grid)) {
+        background: var(--surface) !important;
+    }
+
+    @media (min-width: 48rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-split-pane:not(.starci-core-pane *, .starci-core-surface *) > .starci-core-split-region[data-grammar-split-region="primary"]:not(:has(.starci-core-pane-grid)) {
+            margin: .5rem !important;
+            border-radius: var(--grammar-radius-surface) !important;
+            box-shadow: var(--surface-shadow) !important;
+        }
+    }
+
+    @media (forced-colors: none) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-split-handle:not(:hover, :focus-visible, [data-dragging="true"])::after { background: transparent !important; }
+    }
+
+    /* @grammar-owner: VaultFrame */
+    /* The editor column is the raised surface; the ribbon, the side panes and the status stand on the ground with no dividers. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-vault-center { background: var(--surface) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-vault-frame > .starci-core-vault-ribbon .starci-core-ribbon { background: transparent !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-vault-frame[data-phone="false"] > .starci-core-vault-center {
+        margin: .5rem !important;
+        overflow: hidden !important;
+        border-radius: var(--grammar-radius-surface) !important;
+        box-shadow: var(--surface-shadow) !important;
+    }
+
+    @media (forced-colors: none) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-vault-frame > .starci-core-vault-ribbon { border-inline-end: 0 !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-vault-status { border-block-start: 0 !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-vault-handle:not(:hover, :focus-visible) { background: transparent !important; }
+
+        /* @grammar-owner: DocsFrame */
+        /* No divider beside the article. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-docs-frame-aside { border-inline-start: 0 !important; }
+    }
+
+    /* @grammar-owner: TableOfContents */
+    /* The collapsed contents button is a white raised control, not a ground-coloured outline. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-toc-bar {
+        background: var(--surface) !important;
+        box-shadow: var(--surface-shadow) !important;
+    }
+
+    @media (forced-colors: none) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-toc-bar { border: 0 !important; }
+    }
+
+    /* @grammar-owner: SpecimenCard */
+    /* Dark ink is shown on the white face. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-specimen-card[data-grammar-specimen-ink="dark"] { background: var(--surface) !important; }
+}

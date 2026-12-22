@@ -5,7 +5,7 @@ import { fill } from "../labels.ts"
 import type { Labels } from "../labels.ts"
 import type { Screen } from "../model.ts"
 import { LENSES } from "../screen.ts"
-import type { AuditFlag, Lens, ScreenAudit, ScreenDoc, ScreenSection, Verdict } from "../screen.ts"
+import type { AuditFlag, Lens, Place, ScreenAudit, ScreenDoc, ScreenSection, Verdict } from "../screen.ts"
 import { cap } from "./cap.ts"
 import { Inline } from "./inline.tsx"
 
@@ -13,6 +13,15 @@ const VERDICT_TONE: Readonly<Record<Verdict, "success" | "accent" | "danger">> =
 const verdictLabel = (labels: Labels, verdict: Verdict): string => ({ pass: labels.verdictPass, fixed: labels.verdictFixed, open: labels.verdictOpen })[verdict]
 const lensLabel = (labels: Labels, lens: Lens): string =>
     ({ order: labels.lensOrder, layout: labels.lensLayout, actionable: labels.lensActionable, live: labels.lensLive, words: labels.lensWords, states: labels.lensStates, truth: labels.lensTruth })[lens]
+
+const placeLabel = (labels: Labels, place: Place): string =>
+    ({ frame: labels.placeFrame, open: labels.placeOpen, setting: labels.placeSetting, accordion: labels.placeAccordion, dialog: labels.placeDialog, drawer: labels.placeDrawer, page: labels.placePage, omitted: labels.placeOmitted })[place]
+
+/** The words beside a section's title: its place (LAYOUT-7), then what needs a look. */
+function sectionSummary(section: ScreenSection, labels: Labels): string {
+    const needs = whyProblem(section) !== null ? fill(labels.problems, { n: 1 }) : section.needsApi.length > 0 ? labels.needsApi : ""
+    return [section.place === null ? "" : placeLabel(labels, section.place), section.urgent ? labels.urgent : "", needs].filter((words) => words !== "").join(" · ")
+}
 
 /** The words of an audit flag: no audit, fewer than two rounds, an open lens in the latest round, needs owner. */
 export const flagLabel = (labels: Labels, flag: AuditFlag): string => ({ none: labels.flagNone, few: labels.flagFew, open: labels.flagOpen, owner: labels.flagOwner })[flag.kind]
@@ -47,6 +56,16 @@ function SectionRows({ section, labels }: { readonly section: ScreenSection; rea
                     <Badge tone="danger">{fill(problem === "missing" ? labels.problemMissing : labels.problemUnclear, { field: labels.sectionWhy })}</Badge>
                 </div>
             )}
+            {section.place === null ? null : (
+                <Row term={labels.sectionPlace}>
+                    <div className="sg-chips">
+                        <Badge tone={section.place === "omitted" ? "muted" : "accent"}>{placeLabel(labels, section.place)}</Badge>
+                        {section.urgent ? <Badge tone="danger">{labels.urgent}</Badge> : null}
+                    </div>
+                </Row>
+            )}
+            {section.answer === "" ? null : <Row term={labels.sectionAnswer}>{text(section.answer)}</Row>}
+            {section.to === "" ? null : <Row term={labels.sectionTo}>{text(section.to)}</Row>}
             {section.shows === "" ? null : <Row term={labels.sectionShows}>{text(section.shows)}</Row>}
             {section.why === "" ? null : <Row term={labels.sectionWhy}>{text(section.why)}</Row>}
             {section.actions.length === 0 ? null : (
@@ -164,6 +183,15 @@ export function ScreenDocView({ doc, screen, labels }: { readonly doc: ScreenDoc
                     </Text>
                 </Section>
             )}
+            {([["workspace", labels.workspace], ["form", labels.form]] as const).map(([key, title]) =>
+                doc[key] === "" ? null : (
+                    <Section key={key} title={title}>
+                        <Text role="body">
+                            <Inline text={doc[key]} />
+                        </Text>
+                    </Section>
+                ),
+            )}
             {doc.code.length === 0 ? null : (
                 <Section title={labels.codeFiles}>
                     <ul className="sg-code">
@@ -187,7 +215,7 @@ export function ScreenDocView({ doc, screen, labels }: { readonly doc: ScreenDoc
                         items={doc.sections.map((section) => ({
                             id: section.id || section.title,
                             title: cap(section.title),
-                            ...(whyProblem(section) !== null ? { summary: fill(labels.problems, { n: 1 }) } : section.needsApi.length > 0 ? { summary: labels.needsApi } : {}),
+                            ...(sectionSummary(section, labels) === "" ? {} : { summary: sectionSummary(section, labels) }),
                             content: <SectionRows section={section} labels={labels} />,
                         }))}
                     />

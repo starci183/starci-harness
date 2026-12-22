@@ -8,6 +8,9 @@ import type { Explain, Region } from "./explain.ts"
 export const LENSES = ["order", "layout", "actionable", "live", "words", "states", "truth"] as const
 export type Lens = (typeof LENSES)[number]
 export type Verdict = "pass" | "fixed" | "open"
+/** Where a region of the page stands (schema 2, LAYOUT-7). */
+export const PLACES = ["frame", "open", "setting", "accordion", "dialog", "drawer", "page", "omitted"] as const
+export type Place = (typeof PLACES)[number]
 export const MIN_ROUNDS = 2
 export const MAX_ROUNDS = 4
 
@@ -22,6 +25,14 @@ export interface ScreenSection {
     readonly needsApi: readonly string[]
     readonly law: string
     readonly grammar: string
+    /** null: a schema 1 file, or a place that is none of PLACES. */
+    readonly place: Place | null
+    /** What the closed row shows (setting, accordion). */
+    readonly answer: string
+    /** Where the region lives now (page, omitted). */
+    readonly to: string
+    readonly urgent: boolean
+    readonly was: readonly string[]
 }
 export interface ScreenConsidered {
     readonly option: string
@@ -43,6 +54,10 @@ export interface ScreenDoc {
     readonly title: string
     readonly route: string
     readonly summary: string
+    /** Why the page is a working surface; empty when it is not one. */
+    readonly workspace: string
+    /** Why the page's job is to be filled in; empty when it is not. */
+    readonly form: string
     readonly code: readonly string[]
     readonly sections: readonly ScreenSection[]
     readonly considered: readonly ScreenConsidered[]
@@ -86,9 +101,14 @@ export function readScreen(value: unknown): ScreenDoc | null {
         needsApi: strs(section.needsApi),
         law: str(section.law),
         grammar: str(section.grammar),
+        place: PLACES.find((place) => place === section.place) ?? null,
+        answer: str(section.answer),
+        to: str(section.to),
+        urgent: section.urgent === true,
+        was: strs(section.was),
     }))
     const considered: ScreenConsidered[] = (Array.isArray(value.considered) ? value.considered : []).filter(plain).map((entry) => ({ option: str(entry.option), chosen: entry.chosen === true, why: str(entry.why) }))
-    return { title: str(value.title), route: str(value.route), summary: str(value.summary), code: strs(value.code), sections, considered, audit: readAudit(value.audit) }
+    return { title: str(value.title), route: str(value.route), summary: str(value.summary), workspace: str(value.workspace), form: str(value.form), code: strs(value.code), sections, considered, audit: readAudit(value.audit) }
 }
 
 /** The explanation the older flags know (a region lacking Vì sao, or saying CHƯA RÕ / SAI) built from a document: one region per section. */

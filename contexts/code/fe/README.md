@@ -31,13 +31,19 @@ What the app decides, and that it makes no visual choice, is FE-UI-1 in [ui.md](
 FE-ERROR-1: the slot axis of [function.md](function.md) FE-FUNCTION-2. A region that reads data shows its status
 through the one status view, in its own place, by one recipe in every app and grammar. A read is folded into a
 `DataSlot<T>`, a union over flags built only by `slotOfSwr`, `mapSlot`, `loadingSlot` and `slotOfReads` (`{ isLoading: true }`, `{ isForbidden: true }`,
-`{ isError: true }`, `{ isEmpty: true, isValidating? }` or `{ items, isValidating? }`; `items` only on a ready slot and empty is explicit), and `mapSlot`
+`{ isError: true, reason? }`, `{ isEmpty: true, isValidating? }` or `{ items, isValidating? }`; `items` only on a ready slot and empty is explicit), and `mapSlot`
 carries the status over to the view made of its items. The pure half renders the region through
 `components/composites/SlotView` in the region's place, inside the unchanged surface: on error the failure notice with a
 retry that re-runs exactly that read; on forbidden the notice for a primary region (`forbidden="notice"`) or nothing
 for a secondary one (`"hide"`); empty shows the region's empty sentence. The copy comes from the shared status
 namespace through `useSlotLabels`. A signed-out viewer never reaches a region: the proxy and the session gate send them
 to sign-in. A missing resource behind a route is `notFound()` in the page owner, never a region status.
+
+The reason of a failure comes from `@starci/next-data`, never from a check written in the app. `slotOfSwr` reads it at once with
+`readFailureOf`: `forbidden` and `missing` from the API's own answer, `offline` while the browser says it is offline, else `failed`.
+`navigator.onLine` proves nothing when it says online (a Wi-Fi with no internet is online), so the hook of a page's main read passes
+`slotOfSwr(read, useReadFailure(read.error ?? read.data))`, which asks the site once when the API is silent. `SlotView` hands the reason
+to `EmptyNotice`, which draws the mark; `missing` offers the way back and no retry.
 
 Loading is skeleton parity, end to end: a first load with no data (`slot.isLoading`) makes `SlotView` call `render(placeholder, true)`,
 so the loading tree is the ready tree drawn with the same boxes, and `isLoading` is passed down to every frame, composite, branch and leaf, which

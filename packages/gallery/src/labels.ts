@@ -73,6 +73,20 @@ export interface Labels {
     readonly sectionShows: string
     readonly sectionWhy: string
     readonly sectionActions: string
+    readonly sectionPlace: string
+    readonly sectionAnswer: string
+    readonly sectionTo: string
+    readonly urgent: string
+    readonly workspace: string
+    readonly form: string
+    readonly placeFrame: string
+    readonly placeOpen: string
+    readonly placeSetting: string
+    readonly placeAccordion: string
+    readonly placeDialog: string
+    readonly placeDrawer: string
+    readonly placePage: string
+    readonly placeOmitted: string
     readonly sectionStates: string
     readonly needsApi: string
     readonly considered: string
@@ -202,6 +216,20 @@ export const LABELS = Object.freeze({
         sectionShows: "Shows",
         sectionWhy: "Why",
         sectionActions: "Actions",
+        sectionPlace: "Place",
+        sectionAnswer: "Closed row shows",
+        sectionTo: "Now at",
+        urgent: "urgent",
+        workspace: "Working surface",
+        form: "A page to fill in",
+        placeFrame: "page frame",
+        placeOpen: "open",
+        placeSetting: "setting row",
+        placeAccordion: "accordion",
+        placeDialog: "dialog",
+        placeDrawer: "drawer",
+        placePage: "own page",
+        placeOmitted: "not drawn",
         sectionStates: "States",
         needsApi: "needs API",
         considered: "Options considered",
@@ -329,6 +357,20 @@ export const LABELS = Object.freeze({
         sectionShows: "Hiển thị",
         sectionWhy: "Vì sao",
         sectionActions: "Thao tác",
+        sectionPlace: "Chỗ đứng",
+        sectionAnswer: "Dòng đóng ghi",
+        sectionTo: "Nay ở",
+        urgent: "cần xử lý ngay",
+        workspace: "Trang làm việc",
+        form: "Trang để điền",
+        placeFrame: "khung trang",
+        placeOpen: "mở sẵn",
+        placeSetting: "dòng cài đặt",
+        placeAccordion: "mục gập",
+        placeDialog: "hộp thoại",
+        placeDrawer: "ngăn kéo",
+        placePage: "trang riêng",
+        placeOmitted: "không vẽ",
         sectionStates: "Trạng thái",
         needsApi: "cần API",
         considered: "Phương án đã cân nhắc",

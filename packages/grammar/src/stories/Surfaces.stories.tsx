@@ -466,10 +466,10 @@ export const EmptyNotice: Story = {
         <div data-story-empty="first-run">
           <G.EmptyNotice
             scope="page"
-            message="Your workspace is ready."
-            description="Add your first channel to start receiving conversations."
-            media={{ illustration: { src: turtleUrl, loading: 'eager', assetSlot: 'story.first-run-art' } }}
-            actionLabel="Add a channel"
+            message="This page does not exist."
+            description="The address may be old."
+            media={{ systemPage: 'not-found', illustration: { src: turtleUrl, loading: 'eager', assetSlot: 'story.first-run-art' } }}
+            actionLabel="Back to the home page"
             onAction={noop}
           />
         </div>

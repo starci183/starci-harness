@@ -218,7 +218,7 @@ const AlertInner = (props: AlertProps) => {
                 {form === undefined ? null : <div className="starci-core-alert-form" data-grammar-alert-form-slot="true">{unseen(form)}</div>}
             </HeroAlert.Content>
             {action === undefined && secondaryAction === undefined && (actions === undefined || actions.length === 0) && props.dismissLabel === undefined ? null : (
-                <span className="starci-core-alert-actions" data-grammar-alert-actions="true" data-contract="FEEDBACK-2">
+                <span className="starci-core-alert-actions" data-grammar-alert-actions="true" {...(action === undefined ? {} : { "data-grammar-alert-main": "true" })} data-contract="FEEDBACK-2">
                     {secondaryAction === undefined ? null : (
                         <Button isLoading={isLoading} width="fill-narrow" variant="border" {...pressOf(secondaryAction)}>{secondaryAction.label}</Button>
                     )}

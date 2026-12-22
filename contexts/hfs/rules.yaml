@@ -2630,19 +2630,21 @@ rules:
 
   - id: R367
     code: FE_SWR_DEFAULT_ARRAY
-    law: "A loading state is drawn from the page's own reads: a read folded to [] also returns its isLoading, a slot never takes another slot's loading or error, a background refresh never drives a loading flag, a placeholder is not the ready data emptied, and an app draws no skeleton by hand: the Grammar components draw their loading structure from `isLoading`."
+    law: "A loading state is drawn from the page's own reads: a read folded to [] also returns its isLoading, a slot never takes another slot's loading or error, a background refresh never drives a loading flag, a placeholder is not the ready data emptied, and an app draws no skeleton by hand: the Grammar components draw their loading structure from `isLoading`; a value printed by a Text or Heading in a loading region takes that `isLoading`, so a placeholder is never read as data."
     failureCodes:
       - FE_SWR_DEFAULT_ARRAY
       - FE_FOREIGN_SLOT_STATUS
       - FE_VALIDATING_AS_LOADING
       - FE_PLACEHOLDER_OBJECT
       - FE_HAND_SKELETON
+      - FE_PLACEHOLDER_AS_DATA
     enforcers:
       - {kind: eslint-fe, id: no-swr-default-array}
       - {kind: eslint-fe, id: no-foreign-slot-status}
       - {kind: eslint-fe, id: no-validating-as-loading}
       - {kind: eslint-fe, id: no-placeholder-object}
       - {kind: eslint-fe, id: no-hand-skeleton}
+      - {kind: eslint-fe, id: no-placeholder-as-data}
     covers: code/fe-swr-default-array
   - id: R368
     code: HFS_EXPLICIT_EXPORT_SURFACE
@@ -2875,6 +2877,7 @@ rules:
       - HFS_APP_GALLERY_ROUTE_MISSING
       - HFS_APP_GALLERY_ROUTE_AMBIGUOUS
       - HFS_APP_GALLERY_SCREEN_INVALID
+      - HFS_APP_GALLERY_REGION_LOST
       - UI_AUDIT_MISSING
       - UI_AUDIT_STALE
       - UI_AUDIT_SELF_REVIEW
@@ -2882,6 +2885,7 @@ rules:
       - UI_AUDIT_OPEN
       - UI_AUDIT_NEEDS_OWNER
       - UI_AUDIT_CONSIDERED_EMPTY
+      - UI_PLACE_MISSING
       - HFS_APP_GALLERY_DESIGN_MANIFEST
       - HFS_APP_GALLERY_DESIGN_PAGE_MISSING
       - HFS_APP_GALLERY_DESIGN_SHOT_MISSING
@@ -3294,3 +3298,11 @@ rules:
       - {kind: eslint-be, id: imports-first}
       - {kind: eslint-fe, id: imports-first}
     covers: code/hfs-imports-first
+  - id: R463
+    code: FE_FOLD_SHAPE
+    law: "A fold shows the decision (LAYOUT-7): every item of a Grammar Accordion states its summary unless the accordion is kind=\"faq\" and every static title is a question; folding stops at two levels and one Disclosure; a negative or cautionary Alert is never folded unless it answers a form of the same fold; and a trigger names the thing."
+    failureCodes:
+      - FE_FOLD_SHAPE
+    enforcers:
+      - {kind: eslint-grammar-core, id: fold-shape}
+    covers: code/fe-fold-shape
