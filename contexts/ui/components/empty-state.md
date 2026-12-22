@@ -51,7 +51,7 @@ While the region is empty, its notice owns the region's command as the view's co
 `{ illustration }`, never both; a failed, filtered or drawing notice never carries art (DISCIPLINE-3).
 
 ## Size
-Its media is the grammar's: the icon is the tile `md` on the accent soft pair (the soft brand-tone circle); the illustration is 160px square at 1440
+Its media is the grammar's: the icon is the neutral head tile (never the brand's or a status tone: in an app whose accent is red, an empty region would read as an alert); the illustration is 160px square at 1440
 and 120px below 48rem (`--grammar-illustration-state`). A page-scope notice fills the page body, from its own top under the page header down to the viewport bottom (less a phone's bottom navigation and the page's bottom step), and centres its stack there on both axes, on every page and at every viewport height; taller content grows it and the page scrolls. Inside a pane (a workspace page) the pane owns the height and centres it (owner: `@starci/grammar` src/common/components-media.css, `usePageStateFill`; story `Media/Empty state` PageEmptyStateCentred). Its primary
 action takes `md` on a page-level state and `sm` inside a page; an action that leads somewhere (a page, a setup step) takes `actionEndArrow`,
 one that does something stays plain (`button.choose.glyph`); in a secondary place (a rail, a side card) `actionIntent="neutral"` keeps it from
@@ -75,7 +75,10 @@ A failed read (`EmptyNotice isError`, an `ErrorView`) takes a way back: `seconda
 - **App author decides:** the copy, the actions and their handlers, the illustration's statics key and its asset slot.
 
 ## Frame
-`frame="frameless"` (the default) draws the notice as words on the ground of the pane or well: no border, background or shadow. `frame="card"` is opt-in: one surface card, for a notice that is itself the content of a page. Inside a card it is always words only.
+Nothing there means nothing drawn round it. A notice stands on the ground it is given, the page's or its section's, with no fill, border or
+shadow (`frame="frameless"`, the default), and it always carries its mark: the illustration on a page, the icon in a region; only the plain
+line has none. A white card says "this is an object"; round an empty page it is a large blank object, the loudest thing on the screen and
+the one with nothing in it. `frame="card"` is for one region among peer cards, so the row keeps its shape; a page-scope notice ignores it.
 
 ## Page-level states every web app carries
 The not-found (404), the server failure (500) and the last-resort failure are `EmptyNotice scope="page"` with an `illustration`, a title, a

@@ -9,6 +9,8 @@ Versioned history starts at beta; earlier history is in git.
 - Dialogs, alert dialogs and drawers play HeroUI's own motion in both families; Common's backdrop, dialog and drawer keyframes are gone.
 - New corner role `--grammar-radius-field` for a single-line field, a textarea and a select trigger, and the token `--fill`.
 - A Core `Popover` has no scroll-fade mask, which clipped its shadow, and an `Input` error reads in `--danger-soft-foreground`, as a `Field`'s does.
+- `EmptyNotice` stands on the ground it is given: the rule that painted a white card round every notice on a page overrode `frame="frameless"` and is gone; a `page` notice never draws a card, and the icon tile is neutral instead of the accent.
+- UI knowledge: `card.md` "Size": a card is as tall as its content, never fills the view, and a working area is a `Pane`.
 - UI knowledge: LAYOUT-7 "Show the decision, fold the rest" says what stands open, what is a settings row, an accordion, a dialog, a drawer or a page.
 
 ## 0.64.113 - 2026-12-20

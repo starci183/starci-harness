@@ -48,8 +48,22 @@ links; a `Tabs`, `SearchField` or `Divider` in it throws in development (`useRef
 `packages/grammar/src/core/zoneContext.tsx`). A card has no other band: what it says is its body, a filter or a pager belongs to a
 collection's `Section` (COLLECTION-4).
 
+## Size
+A card is as big as what it says.
+
+- **Height comes from the content.** No card stretches to fill the viewport or the column, takes a `min-height`, or stays open with nothing in it: with no content there
+  is no card ([empty-state](empty-state.md)). Peers in one row share the row's height, and that is the only stretch.
+- **One subject, about one look.** A card that outgrows half of the first view (about 450 at 900 high) holds more than one subject: split it, move its support into an
+  `Accordion`, or let the collection stand flat with "Xem cả N" to its page (LAYOUT-7).
+- **Width follows reading.** A card of prose, facts or fields keeps the form or reading measure (MEASURE-4); only a table, a board, a chart or a grid of peers
+  uses the page's full width. A label at one edge and its value 1000 away is a row the eye loses.
+- **A working area is not a card.** A thread, a canvas, an editor, a mail list or a file explorer is a `Pane`: it fills the height because the reader works in it.
+
+Why: SAP Fiori caps a card's width so it holds no large blank, and refuses a card used only as decoration; Material calls a card an entry point to more detail; Nielsen
+Norman Group keeps cards out of lists people search. The 450 is this harness's own, from the first view of LAYOUT-7.
+
 ## Look
-Every card, on every ground, is white at the card radius with a 1px `--border` edge and no shadow (BOUNDARY-6,
+Every card, on every ground, is white at the card radius with its family's edge (BOUNDARY-6,
 `DNA-CORE-EDGE-TOP`); a whole-action card fills `--surface-secondary` on hover and `--default` on press, with the 2px `--focus`
 ring inside its edge. The card radius is the surface role (`--grammar-radius-surface`, 1.5 x `--radius`: 12 at 8, RADIUS-3 of
 [presentation](../presentation.md#radius)), the same for every card kind and a Board column (key figures are flat and have no corner); an app moves it only through

@@ -28,7 +28,7 @@ export type EmptyNoticeIllustration = MediaSourceRef & AssetSlotProps & {
     readonly loading?: "lazy" | "eager"
 }
 
-/** The icon of an in-page state: a glyph in a soft brand-tone circle. */
+/** The icon of an in-page state: a glyph in a neutral circle, since a brand or status tone would read as an alert. */
 type EmptyNoticeIcon = { readonly icon: IconSource; readonly illustration?: never }
 
 /**
@@ -104,7 +104,7 @@ type EmptyNoticeBase = NoChildren & {
     readonly description?: string
     /**
      * `frameless` (default since 0.37.4): no border, background or shadow, a notice that is words on the ground of the pane or well it stands on
-     * (`data-grammar-empty-frame="none"`). `card` is opt-in: one surface card, for a notice that is itself the content of a page.
+     * (`data-grammar-empty-frame="none"`). `card` is opt-in: one surface card, for a region's notice among cards. A `page` notice never draws one: an empty page has no card to be.
      */
     readonly frame?: "card" | "frameless"
 }
@@ -190,7 +190,7 @@ export const EmptyNotice = ({
     const inSection = usePaneHost() === "section"
     // A page-level state fills the page body below its own top (measured), so its stack sits in the body's middle (0.64.27).
     const fillRef = usePageStateFill(scope === "page" && !isError)
-    const framed = frame === "card" && !inCard
+    const framed = frame === "card" && !inCard && scope !== "page"
     const primary = actionLabel === undefined ? null : actionHref !== undefined && scope === "page" ? (
         <Button size="md" variant={actionVariant} href={actionHref}>{actionLabel}</Button>
     ) : actionHref !== undefined ? (
@@ -223,7 +223,7 @@ export const EmptyNotice = ({
         {...(inSection ? { "data-grammar-in-section": "true" } : {})}
         className="starci-core-empty-notice"
     >
-        {isLine ? null : isAllClear ? <IconTile state="done" size="head" /> : media?.illustration === undefined ? <IconTile source={media?.icon ?? glyphSource("empty")} tone="accent" size="head" /> : <span className="starci-core-notice-art" data-grammar-notice-art="true"><Illustration {...media.illustration} ratio="1:1" fit="contain" /></span>}
+        {isLine ? null : isAllClear ? <IconTile state="done" size="head" /> : media?.illustration === undefined ? <IconTile source={media?.icon ?? glyphSource("empty")} tone="neutral" size="head" /> : <span className="starci-core-notice-art" data-grammar-notice-art="true"><Illustration {...media.illustration} ratio="1:1" fit="contain" /></span>}
         <div className="starci-core-notice-copy" data-contract="GAP-1">
             <Text {...(isLine ? { role: "body" as const, tone: "muted" as const } : scope === "page" ? { role: "title.page" as const } : { role: "title.section" as const })}>{message}</Text>
             {description === undefined ? null : <Text role="body" tone="muted">{description}</Text>}

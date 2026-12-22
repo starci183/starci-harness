@@ -4991,7 +4991,7 @@
     /* frame="frameless": words on the page ground or the pane, no card. */
     /* @grammar-owner: EmptyNotice */
 
-    /* An empty notice on the page itself (not inside a surface) is content: one --surface card at the surface radius, never bare text on the tinted page. */
+    /* Nothing there means nothing drawn round it: a notice stands on the page's own ground. Only `frame="card"` on a region draws one surface card. */
 
     /* Inside a thread (a chat scroll band, a stack of messages) the notice is words on the thread's own ground: no card surface. */
 
@@ -8860,7 +8860,7 @@
         box-shadow: none !important;
     }
 
-    .starci-core-empty-notice:not([data-grammar-error-layout]):not(.starci-core-surface .starci-core-empty-notice){
+    .starci-core-empty-notice:not([data-grammar-empty-frame="none"], [data-grammar-error-layout]):not(.starci-core-surface .starci-core-empty-notice){
         border: 0 !important;
         border-radius: var(--grammar-radius-surface) !important;
         background: var(--surface) !important;
