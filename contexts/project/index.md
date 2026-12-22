@@ -211,7 +211,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: PROJECT-DOCS-1 An app declares each docs site in hfs.json and keeps it under docs · PROJECT-DOCS-2 A site is built with Nextra or Docusaurus and holds the files its stack needs · PROJECT-DOCS-3 Every site carries Vietnamese and English page for page · PROJECT-DOCS-4 A site is its own npm project outside the app's workspaces · PROJECT-DOCS-5 A site is written from the app's own sources and changes with them · PROJECT-DOCS-6 A site holds no harness context and no build output
 - [project/edition.md](../project/edition.md) · 43 KB — What the one app edition runs beyond the shared project model (README.md): the code structure, the front-end standard, the queue (BullMQ on Redis) and the three realtime doors are ...
   - sections: Shape of production · Backing services · Patterns · Infrastructure the project runs · Deploy targets · What CI runs · Work and custody · Squashing a chain on an empty production database · Resetting the chain to one baseline · Read with
-- [project/gallery.md](../project/gallery.md) · 63 KB — Every app source repository carries a screenshot gallery at `gallery/`: the one place where the shots of every screen and the explanation of why each region is drawn that way are ...
+- [project/gallery.md](../project/gallery.md) · 64 KB — Every app source repository carries a screenshot gallery at `gallery/`: the one place where the shots of every screen and the explanation of why each region is drawn that way are ...
   - sections: PROJECT-GALLERY-1 Every app carries a gallery, and every UI fix round saves shots to it · PROJECT-GALLERY-2 Every screen is explained, region by region; a region that cannot be explained is a bug · PROJECT-GALLERY-3 Screens link into flows · PROJECT-GALLERY-4 Every route of the front end has a screen · PROJECT-GALLERY-5 A screen's explanation changes with its source · PROJECT-GALLERY-6 An area can be drawn before code: the design canvas mirrors the gallery and records each screen's design status · PROJECT-GALLERY-7 A UI change goes board first, then code, then the gallery, then one review · PROJECT-GALLERY-8 One file per screen, `screen.yaml`, audited until it first passes · PROJECT-GALLERY-9 One design board per app, drawn once from the Grammar · PROJECT-GALLERY-10 A screen's lane brief maps it to the Grammar first, and its screen.yaml waits for the owner's OK · PROJECT-GALLERY-11 A block, a page, a layout and an overlay are each kept by shape · PROJECT-GALLERY-12 Every shape is reviewed on its picture, by someone who did not build it
   - ids: customers/import, customers/list
 - [project/lint.md](../project/lint.md) · 42 KB — Which machine judges which kind of fact in a project, where it runs, and which standard facts no machine judges yet.
@@ -256,13 +256,13 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - ids: CHOICE-ROW-CONTROL, LABEL-SUBLABEL-HIERARCHY, LIST-ROW-NAVIGATION, ROW-TITLES-NOUNS
 - [ui/components/charts.md](../ui/components/charts.md) · 6 KB — Contract: Charts.
   - sections: Job · Where it lives · Choose · API · Look
-- [ui/components/chip.md](../ui/components/chip.md) · 8 KB — Contract: Chip.
+- [ui/components/chip.md](../ui/components/chip.md) · 10 KB — Contract: Chip.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/components/color-swatch.md](../ui/components/color-swatch.md) · 4 KB — Contract: ColorSwatch, ColorPicker (role `color-picker` of contract.yaml).
   - sections: Job · Choose · Anatomy and states · Owner split · The brand accent
 - [ui/components/command-palette.md](../ui/components/command-palette.md) · 5 KB — Contract: dialog.
   - sections: Job · Choose · Variants · Keyboard · Size · States · Owner split · Rules
-- [ui/components/data-views.md](../ui/components/data-views.md) · 12 KB — Contract: data-views.
+- [ui/components/data-views.md](../ui/components/data-views.md) · 13 KB — Contract: data-views.
   - sections: Meter reading voice · Bars follow HeroUI ProgressBar sizes · Job · Board handles · Choose
 - [ui/components/diagram.md](../ui/components/diagram.md) · 17 KB — Contract: Diagram.
   - sections: Job · Choose · The canvas · Variants · Size · States · Accessibility · Owner split · Rules
@@ -270,7 +270,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · Variants · Popover width · Popover size · Popover edge and the phone sheet · Scrolling · Size · States · Owner split · Rules
 - [ui/components/editorial.md](../ui/components/editorial.md) · 2 KB — Contract: contract.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
-- [ui/components/empty-state.md](../ui/components/empty-state.md) · 12 KB — Contract: EmptyState.
+- [ui/components/empty-state.md](../ui/components/empty-state.md) · 13 KB — Contract: EmptyState.
   - sections: Job · Choose · First-run steps and the all-clear state · Variants · Size · States · The plain line, the page title and the way back · Owner split · Frame · Page-level states every web app carries · Rules
 - [ui/components/entry-frame.md](../ui/components/entry-frame.md) · 3 KB — Hold one bounded entry task beside its contextual identity.
   - sections: Job · Choose · Anatomy · Capability questions · Variants · Size · States · Owner split · Rules
@@ -281,7 +281,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [ui/components/graph.md](../ui/components/graph.md) · 86 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model ...
   - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · The workflow node anatomy (owner-locked 2026-12-08; rule 7 2026-12-18) · StepCard: the inside of a workflow step card · Step shapes and the loop node · SchemaMap · ErdMap · KnowledgeMap · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo · GraphView · KnowledgeGraph
   - ids: string;
-- [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 26 KB — Contract: Avatar and IconTile.
+- [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 27 KB — Contract: Avatar and IconTile.
   - sections: Job · Choose · IconTile sizes: 48, 40, 20 (owner 2026-11-28, chốt) · Status marks: (A) inline and (B) the round 40px tile · (C) The subject tile of a workflow · Variants · Plates of an initials mark · Size · States · Owner split · Initials, marks and the AI Chip · Rules
 - [ui/components/illustration.md](../ui/components/illustration.md) · 3 KB — Contract: Illustration.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
@@ -291,10 +291,10 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · API · States · Keyboard · Look
 - [ui/components/lesson.md](../ui/components/lesson.md) · 8 KB — No contract role yet: these are the parts of a lesson page, each a Grammar component an app places; their look is the Grammar's (`src/common/components-lesson.css`), their words ...
   - sections: Job · Choose · Variants · Code palette · Size · States · Owner split · Accessibility · Rules
-- [ui/components/list-table.md](../ui/components/list-table.md) · 29 KB — Contract: List and Table.
+- [ui/components/list-table.md](../ui/components/list-table.md) · 31 KB — Contract: List and Table.
   - sections: Job · Choose · Filter row · Inert actions · Row edge tone · Unread row · Table totals, row ground, phone selection · Expandable row · Section head · Version diff rows · Variants · Size · States · Owner split · Row description · Rules · Key-value rows · Phone fixes for rows, figures, tables and timelines
 - [ui/components/markdown.md](../ui/components/markdown.md) · 6 KB — `@starci/grammar/core/ext/markdown` is part of Grammar core, used ONLY for long authored documents (an article, a lesson, a report written as markdown).
-  - sections: Minimal use · Entries · `<Markdown>` props · Highlights · What a text may hold · Built on Grammar core
+  - sections: Minimal use · Entries · `<Markdown>` props · A note being edited · Highlights · What a text may hold · Built on Grammar core
 - [ui/components/menu.md](../ui/components/menu.md) · 4 KB — Contract: Menu.
   - sections: Job · Choose · Variants · Size · States · Owner split · The header menu (TopBar fit) · Rules
 - [ui/components/message-bubble.md](../ui/components/message-bubble.md) · 19 KB — Contract: MessageBubble.
@@ -306,7 +306,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [ui/components/offset-pop-objects.md](../ui/components/offset-pop-objects.md) · 3 KB — Say, by its shape, what stands on the ground and what answers the reader, in `offset-pop` only (the family, TOON-2).
   - sections: Job · Choose · Variants · Size · States · Keyboard · Look · API · Owner split · Rules
 - [ui/components/page-header.md](../ui/components/page-header.md) · 16 KB — Contract: Page, Section.
-  - sections: Job · Choose · The sticky header and its tiers · Variants · Size · States · Owner split · One start edge: band and body share the cap (MEASURE-8) · Rules
+  - sections: Job · The trail on a phone · Choose · The sticky header and its tiers · Variants · Size · States · Owner split · One start edge: band and body share the cap (MEASURE-8) · Rules
 - [ui/components/pane-grid.md](../ui/components/pane-grid.md) · 18 KB — Contract: PaneGrid.
   - sections: Job · Choose · Variants · Size · States · Owner split · Pane content cap (MEASURE-9, the workspace form of MEASURE-8) · Scroll law · The grid owns scroll and height · The shared head row (layout B) · Pane footer · Drawer opener · Rules · Pane head slot · Stacked panes grow with their content (PANE-GRID-STACKED) · A pane grid from a server component
 - [ui/components/product-frame.md](../ui/components/product-frame.md) · 3 KB — Contract: ProductFrame.
@@ -326,7 +326,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [ui/components/text-field.md](../ui/components/text-field.md) · 6 KB — Contract: Input, CopyField.
   - sections: Job · Choose · Variants · Size · States · Owner split · Chat composer · Rules
 - [ui/components/text.md](../ui/components/text.md) · 10 KB — The type scale is ../presentation.md; the contract holds no role for `Text`, a leaf of that scale.
-  - sections: Job · Choose · Size · States · Tone · Owner split · Link and Sublabel · Rules · Article headings are 14 (ARTICLE-HEADINGS-14) · Course content is a markdown string (`Markdown`) · A one-line command has no language label (CODE-BLOCK-LANGUAGE)
+  - sections: Job · Choose · Size · States · Tone · Owner split · Link and Sublabel · Rules · Article headings are 14 (ARTICLE-HEADINGS-14) · Course content is a markdown string (`Markdown`) · A one-line command opens no header for its language (CODE-BLOCK-LANGUAGE)
 - [ui/components/toast-alert.md](../ui/components/toast-alert.md) · 11 KB — Contract: Toast and Alert.
   - sections: Job · Choose · Alert form slot · Variants · Size · States · Owner split · Rules · Buttons in a banner · Toast
 - [ui/components/upload.md](../ui/components/upload.md) · 6 KB — Contract: Upload.
