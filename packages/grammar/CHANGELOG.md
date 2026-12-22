@@ -31,6 +31,10 @@ Versioned history starts at beta; earlier history is in git.
 - `PageToolbar`: on a phone a lone folded filter stands on the line of the tabs or the title, not on a row of its own.
 - `GrammarRoot`: its ground fills the window on a short page.
 - `EmptyNotice` as a page's whole state leaves room for the content that follows it.
+- `Tabs`: the scroll arrows stand only when the tabs are wider than the room without them; two short tabs no longer keep an arrow with nothing behind it.
+- `TopBar` on a phone: a text button and an avatar keep their step in the end cluster; only icon buttons with no ground stand side by side.
+- On a phone a row's button goes under the text when the title and the description beside it would take more than three lines.
+- Core `Alert`: no box on any white card (a list, an accordion or a table card too, not only `SurfaceCard`), and a list in a row's detail draws no card in the card.
 - A list in an open `Accordion` lies flat: no card in a card.
 - `PaneGrid`: a chat pane's head no longer makes the other heads as tall.
 

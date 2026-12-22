@@ -152,3 +152,57 @@ export const FirstTabAtTheStart: Story = {
     await expect(scroller.scrollLeft).toBeGreaterThan(first.offsetWidth);
   },
 };
+
+const pair: ReadonlyArray<G.TabItem> = [
+  { id: 'lessons', label: 'Bài học' },
+  { id: 'map', label: 'Bản đồ' },
+];
+const counted: ReadonlyArray<G.TabItem> = [
+  { id: 'all', label: 'Tất cả', count: 4 },
+  { id: 'verified', label: 'Đã xác minh', count: 1 },
+  { id: 'waiting', label: 'Chờ duyệt', count: 1 },
+];
+const ROOMS = [120, 168, 184, 200, 216, 240, 320, 360, 400, 440, 480, 720];
+
+/** The room the strip has with no page control: what its host gives it. The tabs and the list's own padding are what must fit there. */
+const facts = (strip: Element) => {
+  const frame = strip.querySelector<HTMLElement>('.starci-horizontal-scroll-frame');
+  const list = strip.querySelector<HTMLElement>("[role='tablist']");
+  const scroller = frame?.firstElementChild;
+  const host = frame?.parentElement;
+  if (frame == null || list === null || !(scroller instanceof HTMLElement) || host == null) throw new Error('The strip has not drawn its tabs');
+  const controls = ['prev', 'next'].filter((side) => getComputedStyle(frame.querySelector(`:scope > .starci-horizontal-scroll-${side}`) ?? frame).display !== 'none');
+  return { controls: controls.length, overflows: scroller.scrollWidth > host.clientWidth + 1, wide: scroller.scrollWidth, host: host.clientWidth, left: scroller.scrollLeft };
+};
+
+/** A page control stands only when the tabs pass the room they have without its gutter: two short tabs draw none at any width, whichever is selected, and none is left after the labels change. */
+const Rooms = ({ grown = false }: { readonly grown?: boolean }) => (
+  <div style={{ display: 'grid', gap: 12 }}>
+    {ROOMS.flatMap((room) => [pair, counted].flatMap((items) => items.map((item) => (
+      <div key={`${room}-${item.id}`} data-room={room} style={{ inlineSize: room }}>
+        <G.Tabs label={`${item.label} ${room}`} labelVisibility="always" selectedKey={item.id} onSelect={() => undefined} items={items.map((tab) => (grown ? { ...tab, label: `${tab.label} mở rộng` } : tab))} />
+      </div>
+    ))))}
+  </div>
+);
+const Settling = () => {
+  const [grown, setGrown] = useState(false);
+  return <div><G.Button variant="border" onPress={() => { setGrown((was) => !was); }}>Change labels</G.Button><Rooms grown={grown} /></div>;
+};
+
+export const ControlsOnlyWhenTabsOverflow: Story = {
+  render: () => <Settling />,
+  play: async ({ canvasElement }) => {
+    const wrong = () => [...canvasElement.querySelectorAll<HTMLElement>('[data-room]')].flatMap((room) => {
+      const now = facts(room);
+      return (now.controls > 0) === now.overflows ? [] : [`${room.querySelector('[role=tablist]')?.getAttribute('aria-label') ?? ''}: ${JSON.stringify(now)}`];
+    });
+    const settled = async () => { await waitFor(() => expect(wrong()).toEqual([])); await frames(30); await expect(wrong()).toEqual([]); };
+    await settled();
+    const change = within(canvasElement).getByRole('button', { name: 'Change labels' });
+    await userEvent.click(change);
+    await settled();
+    await userEvent.click(change);
+    await settled();
+  },
+};
