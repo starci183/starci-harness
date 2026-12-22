@@ -285,9 +285,9 @@
     }
 
     /*
-     * The marker (the status-mark rule, case 1 "how far along is it?"; owner 2026-12-02, a number is always 20): the round 20 item tile, in ONE ink
-     * (owner 2026-12-22, green marks on a brand line read as three signals): complete is the check on the filled circle and its line in the same ink; the
-     * current step, the reader's own, its number in the ink ring; error the bare x on danger soft; paused the empty outline circle; upcoming its number inside the outline circle, no plate. The step's label names the step.
+     * The marker (the status-mark rule, case 1 "how far along is it?"; owner 2026-12-02, a number is always 20): the round 20 item tile, grey but for
+     * the current step (owner 2026-12-22, green marks on a brand line read as three signals): complete is the check on a grey plate and its line grey; the
+     * current step, the reader's own, its number on the filled ink circle; error the bare x on danger soft; paused the empty outline circle; upcoming its number inside the outline circle, no plate. The step's label names the step.
      */
     .starci-core-step-marker {
         display: inline-flex;
@@ -325,7 +325,7 @@
     .starci-core-stepper-caption .starci-core-step-skeleton-label { display: block; inline-size: 8rem; }
 
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-body { padding: 0; gap: var(--grammar-identity-gap); }
-    /* Dense is inline (A): the bare 20px status glyph (the icon size before 12px text) in the step's ink; the current step's number in a 20px ink ring. */
+    /* Dense is inline (A): the bare 20px status glyph (the icon size before 12px text) in the step's ink; the current step's number on a 20px filled ink circle. */
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-marker { width: 1.25rem; height: 1.25rem; }
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-marker > .starci-core-inline-status-glyph { width: var(--grammar-icon-control); height: var(--grammar-icon-control); }
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-copy { gap: 0; }
@@ -2615,7 +2615,7 @@
         background: var(--border) !important;
     }
     .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step[data-grammar-step-state="complete"]:not(:last-child)::after {
-        background: var(--foreground) !important;
+        background: color-mix(in oklab, var(--foreground) 38%, var(--background)) !important;
     }
     .starci-core-step-body {
         border: 0 !important;
@@ -2644,7 +2644,8 @@
     }
     .starci-core-step-bar > .starci-core-skeleton { border-radius: inherit !important;
     }
-    .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-bar,
+    .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-bar { background: color-mix(in oklab, var(--foreground) 38%, var(--background)) !important;
+    }
     .starci-core-step[data-grammar-step-state="current"] .starci-core-step-bar { background: var(--foreground) !important;
     }
     .starci-core-step[data-grammar-step-state="error"] .starci-core-step-bar { background: var(--danger) !important;
@@ -2655,7 +2656,7 @@
     }
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-marker { font-size: var(--grammar-text-xs) !important;
     }
-    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-marker { color: var(--foreground) !important;
+    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-marker { color: var(--muted) !important;
     }
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step[data-grammar-step-state="error"] .starci-core-step-marker { color: var(--starci-core-mark-danger, var(--danger)) !important;
     }
@@ -2663,7 +2664,7 @@
     }
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step[data-grammar-step-state="upcoming"] .starci-core-step-marker { color: var(--muted) !important;
     }
-    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step[data-grammar-step-state="current"] .starci-core-step-marker { border: var(--grammar-ring-width) solid var(--foreground) !important; color: var(--foreground) !important;
+    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step[data-grammar-step-state="current"] .starci-core-step-marker { background: var(--foreground) !important; color: var(--background) !important;
     }
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-label { font-size: var(--grammar-text-xs) !important;
     }
@@ -2680,7 +2681,7 @@
         font-size: var(--grammar-text-md) !important;
         font-weight: var(--grammar-weight-semibold) !important;
     }
-    .starci-core-step[data-grammar-step-state="upcoming"] .starci-core-step-label {
+    .starci-core-step:is([data-grammar-step-state="complete"], [data-grammar-step-state="upcoming"]) .starci-core-step-label {
         color: var(--muted) !important;
         font-weight: var(--grammar-weight-medium) !important;
     }
