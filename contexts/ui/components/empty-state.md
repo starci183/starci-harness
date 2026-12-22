@@ -12,10 +12,10 @@ applies wins.
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| failed | the region's read failed | `EmptyNotice` naming what could not load, with a retry when it is safe (FEEDBACK-2) | judgement |
+| failed | the region's read failed | `EmptyNotice isError` naming what could not load, its `reason`, and a retry when it is safe (FEEDBACK-2) | judgement |
 | filtered | a filter left no results | `EmptyNotice` offering to clear the filter | judgement |
 | drawing | a chart, map or graph has no data | the drawing still renders what is known; the notice stands under it in its region | judgement |
-| first-run | the whole page has never held content | `EmptyNotice scope="page"` with an `illustration` (the page's signature moment, DISCIPLINE-3, so no other art band shares the page) | judgement |
+| first-run | the whole page has never held content | `EmptyNotice scope="page"` with the subject's icon, one sentence and one way to start | judgement |
 | not-ready | the region cannot work until a setup step is done (a connection not made, a key not set) | `EmptyNotice` stating the state in plain words with the one next step as its action; on an item, the state is a `Badge` and the item's one action | `DNA-COMMON-EMPTY-ACTIONS`; judgement |
 | empty | a collection has no items | `EmptyNotice` in the collection's place: title, one line, the action that ends the emptiness | `DNA-COMMON-EMPTY-ACTIONS` |
 
@@ -23,13 +23,30 @@ Choice `empty-state.choose.scope`: how large the state is, which decides its med
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| page | the state is the whole page: a first visit, a page with nothing yet, a paywall, a not-found (404), a server failure (500) | `scope="page"`, and its `media` is an `illustration` (a statics key) | type: an `illustration` only on `scope="page"` |
+| page | the state is the whole page: a first visit, a page with nothing yet, a paywall, a not-found (404), a server failure (500) | `scope="page"`, and its mark is an icon; only the 404 and the 500 take an `illustration`, and say so with `systemPage` | type: an `illustration` only with `systemPage`, on `scope="page"` |
 | line | a no-match after a filter or a search, an empty panel, a palette with no result, an empty sub-section | `mark="none"`: the plain line, one muted 14 / 400 line at the region's start edge, no tile, no picture, no card; its action, if any, a small button after it | `DNA-COMMON-EMPTY-LINE-PLAIN`, `DNA-COMMON-EMPTY-LINE-NO-MARK`; type: `media` is refused with it |
 | region | the state is inside a page: an empty Section, list or table that the reader can fill | `scope="region"` (the default), and its `media` is an `icon` | type: `illustration` is refused on a region |
 
-Why the scope decides: art belongs to the moment a page has no other content to carry it; inside a working page the same picture competes
-with the data around it and repeats on every empty panel, so only the icon stands there (DISCIPLINE-3). The scope is a fact about the state, not a
-look, and the type holds the rule so no lint is needed. A page-level state with no art takes an `icon` too.
+Why icons: a picture on every empty page is a picture the reader meets on every new screen, and each one has to be drawn, checked and kept in one style. The 404 and the 500 are the two pages with no
+content of their own to show, so only they carry art (owner, 2026-12-22).
+
+Choice `empty-state.choose.mark`: which icon stands there. The set is closed: an app names the situation and never picks an error icon.
+
+| Row | Situation | Icon | Offer | Measure |
+| --- | --- | --- | --- | --- |
+| offline | the reader's own connection is gone | `wifi-off` | "Thử lại" | `reason="offline"`; drawn by itself while the browser is offline |
+| failed | the server did not answer, or failed | `cloud-off` | "Thử lại" | `isError` alone |
+| forbidden | the reader has no right to see it | `lock` | who can give access; never a retry | `reason="forbidden"` |
+| missing | the record was deleted or never existed | `file-unknown` | the way back to its list; never a retry | `reason="missing"` |
+| subject | nothing yet, and the subject has an icon in the menu | that same icon | the way to make the first one | `media={{ icon }}` |
+| empty | nothing yet, and the subject has no icon | `inbox` | the way to make the first one | no `media` |
+| all-clear | nothing waits on the reader | `check` | nothing | `isAllClear` |
+| no-match | a filter or a search found nothing | none, the plain line | clear the filter | `mark="none"` |
+
+The app reads the reason with `useReadFailure(error)` of `@starci/next-data`, never by hand: an answer from the API (`extensions.kind`, else the HTTP status) names `forbidden` and `missing`; with no answer, the site itself is asked once
+to tell the reader's network from the API.
+
+`offline` and `failed` stand on the soft danger plate, because something broke. `forbidden`, `missing` and every empty state are neutral, because nothing did.
 
 Choice `empty-state.choose.actions`: what the notice offers.
 
@@ -47,8 +64,8 @@ Choice `empty-state.choose.actions`: what the notice offers.
 ## Variants
 Inside a chat thread (the `ChatFrame` thread or a stack of `MessageBubble`s) an `EmptyNotice` draws no card surface: no fill, border, radius or shadow, detected by context ([message-bubble](message-bubble.md)).
 While the region is empty, its notice owns the region's command as the view's commit and the header omits it
-(CTA-1). A notice that only explains is a dead end (UX-6). Its one mark is the `media`: `{ icon }` or, on a page-scope notice,
-`{ illustration }`, never both; a failed, filtered or drawing notice never carries art (DISCIPLINE-3).
+(CTA-1). A notice that only explains is a dead end (UX-6). Its one mark is the `media`: `{ icon }`, or on the 404 and the 500
+`{ systemPage, illustration }`, never both (DISCIPLINE-3).
 
 ## Size
 Its media is the grammar's: the icon is the neutral head tile (never the brand's or a status tone: in an app whose accent is red, an empty region would read as an alert); the illustration is 160px square at 1440
@@ -62,7 +79,20 @@ Recovery pending is forwarded through the notice (CTA-3). The empty state keeps 
 the layout does not jump (TASTE-10). Its illustration loads under a shimmer in its own box and keeps the stack when the file fails.
 
 ## The plain line, the page title and the way back
-The illustration rule: a picture only for an empty main region, onboarding or a page error. A no-match, a panel, a palette and a sub-section take `EmptyNotice mark="none"`, the plain line: no icon tile, no art, no card, the muted line on the region's start edge (`DNA-COMMON-EMPTY-LINE-PLAIN`, `-EMPTY-LINE-NO-MARK`). A page-level state is titled at the page-title tier, 18 / 26 / 500 (`DNA-COMMON-EMPTY-PAGE-TITLE-18`); a region's title stays 16 / 500.
+The illustration rule: a picture only on the 404 and the 500. A no-match, a panel, a palette and a sub-section take `EmptyNotice mark="none"`, the plain line: no icon tile, no art, no card, the muted line on the region's start edge (`DNA-COMMON-EMPTY-LINE-PLAIN`, `-EMPTY-LINE-NO-MARK`). A page-level state is titled at the page-title tier, 18 / 26 / 500 (`DNA-COMMON-EMPTY-PAGE-TITLE-18`); a region's title stays 16 / 500.
+
+### A read that failed
+Size the failure to what is missing. It stands in the place of the content, says once what could not be read, and holds the retry of exactly that read.
+
+| Missing | Draw |
+| --- | --- |
+| the whole page | the page title stays; `EmptyNotice scope="page" isError` in the middle: the icon of its reason, one sentence, "Thử lại" |
+| one region (a list, a chart, a tab) | the region's title stays; `EmptyNotice isError` inside it; the rest of the page works |
+| one value in a list of rows | the row stays: "Chưa tải được" as its value and "Thử lại" as its button |
+| fresh data, the old still on screen | the content stays; one cautionary `Alert` says how old it is |
+
+Two values that failed are two rows, never two banners, and a failure said on its row is not said again anywhere. An `Alert` is for content that was read and tells bad news.
+
 
 A failed read (`EmptyNotice isError`, an `ErrorView`) takes a way back: `secondary={{ label, href }}` on the notice (`ErrorData.back` on a component's `error`) draws a neutral button after the retry ("Về danh sách"), and both take the md step, the 40px control height, at every scope (`DNA-COMMON-RETRY-CONTROL-HEIGHT`, story `Chat surfaces / Failed thread`). The app's `SlotView` passes it as `back` (template `fe/units/slot/SlotView.tsx.tpl`).
 
@@ -76,15 +106,15 @@ A failed read (`EmptyNotice isError`, an `ErrorView`) takes a way back: `seconda
 
 ## Frame
 Nothing there means nothing drawn round it. A notice stands on the ground it is given, the page's or its section's, with no fill, border or
-shadow (`frame="frameless"`, the default), and it always carries its mark: the illustration on a page, the icon in a region; only the plain
+shadow (`frame="frameless"`, the default), and it always carries its icon; only the plain
 line has none. A white card says "this is an object"; round an empty page it is a large blank object, the loudest thing on the screen and
 the one with nothing in it. `frame="card"` is for one region among peer cards, so the row keeps its shape; a page-scope notice ignores it.
 
 ## Page-level states every web app carries
-The not-found (404), the server failure (500) and the last-resort failure are `EmptyNotice scope="page"` with an `illustration`, a title, a
+The not-found (404), the server failure (500) and the last-resort failure are `EmptyNotice scope="page"` with an `illustration` and its `systemPage`, a title, a
 description and actions: "Back to the home page" on all of them, and "Try again" (the boundary's reset) as the `secondary` of the 500. The
 harness template ships them as the `not-found`, `error` and `global-error` files of the web app, composed only from `EmptyNotice`: R53
-`FE_ERROR_BOUNDARY_MISSING` (the required-files check) refuses an app that lacks one; an app edits their words and art, never drops them. Each kind is ONE shared component (`NotFoundNotice`, `ErrorNotice`, and `GlobalErrorNotice`, which wraps `ErrorNotice` in the document the last-resort boundary draws; an offline page, where the app has one, is the third kind), every `not-found.tsx`, `error.tsx`, `global-error.tsx` and offline page of the front end renders it, and every route group carries its own `error.tsx` and `not-found.tsx` wired to it, so the site and the console never show another look: R447 `FE_STATE_PAGE_NOT_SHARED` and `FE_STATE_PAGE_GROUP_MISSING` ([FE-STATE-1](../../code/fe/ui.md#fe-state-pages-one-page-per-system-state)). They are the gallery
+`FE_ERROR_BOUNDARY_MISSING` (the required-files check) refuses an app that lacks one; an app edits their words and art, never drops them. Each kind is ONE shared component (`NotFoundNotice`, `ErrorNotice`, and `GlobalErrorNotice`, which wraps `ErrorNotice` in the document the last-resort boundary draws; an offline page, where the app has one, is the third kind and takes `isError reason="offline"`, with no art), every `not-found.tsx`, `error.tsx`, `global-error.tsx` and offline page of the front end renders it, and every route group carries its own `error.tsx` and `not-found.tsx` wired to it, so the site and the console never show another look: R447 `FE_STATE_PAGE_NOT_SHARED` and `FE_STATE_PAGE_GROUP_MISSING` ([FE-STATE-1](../../code/fe/ui.md#fe-state-pages-one-page-per-system-state)). They are the gallery
 screens `errors/not-found` and `errors/server-error`.
 
 ## Rules

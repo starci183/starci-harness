@@ -1,3 +1,4 @@
+import { readFailureOf, type ReadFailure } from "@starci/next-data"
 import type { DataSlot } from "@/modules/types"
 
 /**
@@ -20,16 +21,21 @@ export interface SwrRead<T> {
     readonly isValidating?: boolean
 }
 
+/** The slot of a failure: a refusal is its own status, every other one an error with its reason. */
+const failedSlot = (reason: ReadFailure): { readonly isForbidden: true } | { readonly isError: true; readonly reason: Exclude<ReadFailure, "forbidden"> } =>
+    reason === "forbidden" ? { isForbidden: true } : { isError: true, reason }
+
 /**
  * Folds one SWR read into its slot: a first load with no data is `isLoading` (a refresh keeps the data), a refusal of kind `forbidden`
- * is its own status, every other failure is an error. A refresh beside data is `isValidating`.
+ * is its own status, every other failure is an error with its reason. `reason` is read from the failure at once; a hook that wants the
+ * network told from the API passes `useReadFailure(read.error ?? read.data)`, which asks the site when the API is silent. A refresh beside data is `isValidating`.
  */
-export const slotOfSwr = <T>(read: SwrRead<T>): DataSlot<T> => {
+export const slotOfSwr = <T>(read: SwrRead<T>, reason: ReadFailure = readFailureOf(read.error ?? read.data)): DataSlot<T> => {
     if (read.isLoading) return { isLoading: true }
-    if (read.data === undefined) return read.error !== undefined ? { isError: true } : { isEmpty: true }
+    if (read.data === undefined) return read.error !== undefined ? failedSlot(reason) : { isEmpty: true }
     if (read.data.success && read.data.data !== undefined) return read.isValidating === true ? { items: read.data.data, isValidating: true } : { items: read.data.data }
     if (read.data.success) return { isEmpty: true }
-    return read.data.kind === "forbidden" ? { isForbidden: true } : { isError: true }
+    return read.data.kind === "forbidden" ? { isForbidden: true } : failedSlot(reason)
 }
 
 /** Carries a slot's status over to the view made of its items. */
@@ -49,7 +55,7 @@ export interface FrameRead<T> {
 
 const slotOfFrameRead = <T>(read: FrameRead<T>): DataSlot<T> => {
     if (read.data !== undefined) return read.isValidating === true ? { items: read.data, isValidating: true } : { items: read.data }
-    if (read.error !== undefined) return { isError: true }
+    if (read.error !== undefined) return failedSlot(readFailureOf(read.error))
     return read.isLoading ? { isLoading: true } : { isEmpty: true }
 }
 
@@ -68,7 +74,8 @@ export const slotOfReads = <Reads extends Readonly<Record<string, FrameRead<unkn
     hasDrawn = false,
 ): DataSlot<V> => {
     const slots = Object.values(reads).map((read) => slotOfFrameRead(read))
-    if (slots.some((slot) => slot.isError === true)) return { isError: true }
+    const failed = slots.find((slot) => slot.isError === true || slot.isForbidden === true)
+    if (failed !== undefined) return failed.isForbidden === true ? { isForbidden: true } : failedSlot(failed.reason ?? "failed")
     if (slots.some((slot) => slot.isLoading === true) && !hasDrawn) return { isLoading: true }
     if (slots.every((slot) => slot.isEmpty === true)) return { isEmpty: true }
     const items = view(reads)

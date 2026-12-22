@@ -14,7 +14,7 @@ const filesOf = (folder: URL, extension: string): string[] =>
 
 test("every family folder of @starci/grammar is in the registry, and the registry names no other", () => {
   if (!existsSync(GRAMMAR_SRC)) return
-  const folders = readdirSync(GRAMMAR_SRC).filter((name) => statSync(new URL(`${name}/`, GRAMMAR_SRC)).isDirectory() && name !== "stories" && name !== "common")
+  const folders = readdirSync(GRAMMAR_SRC).filter((name) => statSync(new URL(`${name}/`, GRAMMAR_SRC)).isDirectory() && name !== "stories" && name !== "examples" && name !== "common")
   assert.deepEqual([...GRAMMAR_FAMILIES].sort(), folders.sort())
   assert.deepEqual(GRAMMAR_NAMESPACES.map(({ id }) => id), ["common", ...GRAMMAR_FAMILIES])
 })

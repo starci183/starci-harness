@@ -27,6 +27,11 @@ export type AccordionProps = NoChildren & {
     /** Names the group of sections for assistive technology. */
     readonly label: string
     readonly items: ReadonlyArray<AccordionItem>
+    /**
+     * `faq`: every title is the question a reader arrives with, so a closed row needs no `summary`. Every other accordion says its answer in each
+     * closed row (LAYOUT-7, lint `fold-shape`).
+     */
+    readonly kind?: "faq"
     /** Controlled open sections. Omit for uncontrolled use with `defaultExpandedIds`. */
     readonly expandedIds?: ReadonlyArray<string>
     readonly defaultExpandedIds?: ReadonlyArray<string>
@@ -52,6 +57,7 @@ export type AccordionProps = NoChildren & {
 const AccordionInner = ({
     label,
     items,
+    kind,
     expandedIds,
     defaultExpandedIds = [],
     onExpandedChange,
@@ -70,6 +76,7 @@ const AccordionInner = ({
             data-component="Accordion"
             data-tier="branch"
             data-contract="FOCUS-2"
+            data-grammar-accordion-kind={kind}
             onKeyDown={(event) => { moveFocusBetweenPeers(event, "[data-grammar-accordion-trigger]", "vertical") }}
             role="group"
         >

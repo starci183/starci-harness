@@ -26,9 +26,13 @@ type SlotViewProps<T> = {
 export const SlotView = <T,>(props: SlotViewProps<T>): ReactNode => {
     const { slot } = props
     if (slot.isLoading === true) return props.render(props.placeholder, true)
-    if (slot.isForbidden === true) return props.forbidden === "hide" ? null : <EmptyNotice message={props.labels.forbidden} />
+    if (slot.isForbidden === true) return props.forbidden === "hide" ? null : <EmptyNotice isError reason="forbidden" message={props.labels.forbidden} />
+    // The record is gone: asking again gives the same answer, so it offers the way back and no retry.
+    if (slot.isError === true && slot.reason === "missing") {
+        return <EmptyNotice isError reason="missing" message={props.labels.missing ?? props.labels.error} {...(props.back === undefined ? {} : { secondary: props.back })} />
+    }
     if (slot.isError === true) {
-        return <EmptyNotice isError message={props.labels.error} actionLabel={props.labels.retry} onAction={props.onRetry} {...(props.back === undefined ? {} : { secondary: props.back })} />
+        return <EmptyNotice isError {...(slot.reason === undefined ? {} : { reason: slot.reason })} message={props.labels.error} actionLabel={props.labels.retry} onAction={props.onRetry} {...(props.back === undefined ? {} : { secondary: props.back })} />
     }
     if (slot.isEmpty === true) return <EmptyNotice message={props.labels.empty} />
     // A refresh (`isValidating`) beside data keeps the content: it never draws a skeleton.

@@ -85,14 +85,14 @@ An owner that publishes no pending prop is a grammar gap, not an app substitute.
 ### CTA-6 Four looks
 A Button has four looks, one prop: `variant` is `primary`
 (solid, the one main action of the card or region), `border` (an outline, every other action; the default), `danger` (a destructive action) or
-`link` (paints nothing; 0.64.51). `link` is ONLY for a button in a TIGHT spot (owner 2026-12-03): a per-row or per-cell action repeated down a
-list or table, an action in a narrow frame head (explorer head, side panel tab strip, pane head), an action inside another control (attach, mic in
+`link` (paints nothing; 0.64.51). `link` is ONLY for a button in a TIGHT spot (owner 2026-12-03): a per-cell action repeated down a
+`DataTable`, an action in a narrow frame head (explorer head, side panel tab strip, pane head), an action inside another control (attach, mic in
 an input or the composer), one of several same-kind icon actions side by side. Page header actions, dialog and form footers, an empty state's call
-to action and a single row action a person must take now ("Sửa" on a broken account) are `border` or `primary`. At most one primary per view,
+to action and the command of a settings row or of a decision that waits ("Đổi", "Duyệt báo giá") are `border` or `primary`. At most one primary per view,
 text navigation stays a `Link`, every button is 40 tall with the hand cursor on hover (lint `starci-grammar/link-placement` warns on a misplaced `link`).
 The app picks the look from the spec's facts by the decision table `button.choose.variant`
 ([components/button.md](components/button.md#choose)): the press destroys something, it is `danger`; it is the region's one next step, it is
-`primary`; a button in a tight spot (a repeated row or cell action, a narrow frame head, inside another control, one of several same-kind icon actions) is `link`; anything else is `border`. There is no intent, step, placement, tertiary, secondary or soft-danger look, and the look never
+`primary`; a button in a tight spot (a repeated table cell action, a narrow frame head, inside another control, one of several same-kind icon actions) is `link`; anything else is `border`. There is no intent, step, placement, tertiary, secondary or soft-danger look, and the look never
 depends on where the Button sits ([../grammars/contract.md](../grammars/contract.md#button-variant)).
 
 ### CTA-1 One primary per view
@@ -102,6 +102,7 @@ lead item a set of peers recommends (the lead path, the popular plan, wrapped in
 its guard picks ONE item (its `key` or index equal to a value chosen outside the items, never a flag each item carries; lint
 `no-commit-in-collection-item`, CTA-6b). While a collection is empty, its
 `EmptyNotice` owns the command as the primary and the header omits it; once content exists the header owns it.
+Who takes it, first claim wins: the way out of what is broken (the filled `action` of its negative `Alert`, so the header then has none), the one decision that waits, the page's create command.
 Equal-consequence peers get no commit at all: no paint breaks a tie. A landing may repeat its one conversion
 command once, never in the same viewport (`budgets.commitPerView`).
 Peer choices are not buttons and there is one component for each meaning: `Tabs` switches a view or filters a list that stays in place
@@ -326,28 +327,75 @@ workflows rail, the run detail, the settings page with a chat, the graph editor.
 
 ### LAYOUT-7 Show the decision, fold the rest
 A first view answers three questions and no more: what state is this in, what should I do now, who or what is it about.
-Everything else is one press away, behind a trigger that already says its answer. Before a region is drawn, ask of it, in order;
-the first yes places it.
+Everything else is one press away, behind a trigger that already says its answer.
 
-| Ask | Then it is | Measure |
+**The procedure, before any code.** A page is placed first and written second.
+
+1. **List.** Write down every region and every action the page has today, or will have; a page being redrawn starts from its old screen, not from memory.
+2. **Place.** Ask of each, in order, the questions below; the first yes is its place. Write the place and the reason into the screen's `screen.yaml`
+   (`sections[].place`, [PROJECT-GALLERY-8](../project/gallery.md#project-gallery-8-one-file-per-screen-screenyaml-audited-until-it-first-passes)).
+3. **Account.** Every old region and action has a new home, or a reason to be gone. An action that loses its region moves to another; it never vanishes.
+4. **Draw.** Open the layout page of the app's grammar ([core](../grammars/layout/core.md), [offset-pop](../grammars/layout/offset-pop.md)): it says how each place looks there and holds a whole
+   page with the same job to start from. The place is the same question in every grammar; how many places a screen holds and what they look like is the family's.
+5. **Look.** Shoot 1440 and 390, read the first view against the three questions, and go back to step 2 for what does not fit.
+
+| Ask | Then it is | `place` |
 | --- | --- | --- |
-| Is it wrong now, or waiting on the reader? | open, at the top: one `Alert` or one next step, with its one action. Never folded, and a closed trigger never hides it: its count or state stands in the summary | judgement |
-| Is it read or used on most visits? | open, in the page | judgement |
-| Is it a value that is read often and changed rarely (a setting, an owner, a limit)? | one settings row, its value in words; "Đổi" opens the editor: a `Dialog` up to five fields, a `Drawer` for more, a page for a large form | no field stands open on a page whose job is not to fill it |
-| Is it support for this same thing (history, source, configuration, technical detail)? | an `Accordion` item below the task, closed, its `summary` the answer ("5 mốc, mới nhất 10:12") | every closed item has a `summary` |
-| Is it another thing with its own life? | a link to its page | judgement |
-| None of these? | not drawn | judgement |
+| Is it wrong now, or waiting on the reader? | open, at the top, with its action and everything it costs. A count or a state in a closed row does not stand in for it | `open`, `urgent: true` |
+| Is it read or used on most visits? | open, in the page | `open` |
+| Is it a value that is read often and changed rarely (a setting, an owner, a limit)? | one settings row, its value in words; "Đổi" opens the editor: a `Dialog` up to five fields, a `Drawer` for more, a page for a large form | `setting` |
+| Is it a different job, or a thing with its own life? | its own tab or page, behind a link | `page` |
+| Is it support for this same thing (history, source, configuration, technical detail)? | an `Accordion` item below the task, closed, its `summary` the answer ("5 mốc, mới nhất 10:12") | `accordion` |
+| Is it the page's title, its status, its commands or its "…" menu? | the header; a rare command goes in the menu | `frame` |
+| None of these? | not drawn; its actions moved | `omitted` |
 
-- **Budget.** At 1440 by 900 the first view shows at most four open regions and one primary. A fifth is folded, linked or removed.
+- **No shortcut either way.** Everything on one page and everything thrown into accordions are the same mistake: nobody chose. Two jobs are two tabs or pages, not one page with ten rows.
+- **Budget.** At 1440 by 900 the first view shows at most four open regions and one primary. An overview may hold more, ordered broken, waiting, today, the rest: the rest starts below the first view, and nothing urgent does. A working surface (an editor, a board, a chat) records `workspace: <reason>`.
+- **Fields.** On a page whose job is not to be filled in, at most two fields stand open (a quick note, one inline value). A page to fill in records `form: <reason>`.
 - **Two levels, never three.** Page, then one accordion, dialog or drawer. Inside that one, a single "nâng cao" `Disclosure` may stand; nothing opens
-  from it. What needs a third level is a page.
+  from it. A detail drawer stands for a page and may hold one accordion. What needs a third level is a page.
 - **The trigger names the thing and its answer**, never "Xem thêm", "Chi tiết" or "Khác" alone.
-- **Never folded:** an error, a cost, an irreversible consequence, a required field, the only way to do the task, and rows the reader compares.
+- **What waits may stand twice.** Two or three records that wait on the reader stand open on top even when the table below also lists them: the list on top is a claim, the row is a record. More than three become one line that filters the table.
+- **Never folded:** an error or any of its consequences, what waits on the reader, a cost, an irreversible consequence, a required field, the only way to do the task, and rows the reader compares.
 - **Folding is not deleting.** A read-only paragraph that explains why something cannot be changed here becomes the row's link to where it can.
+
+| What refuses it | Judges |
+| --- | --- |
+| lint `starci-grammar/fold-shape` (R463, `FE_FOLD_SHAPE`) | an accordion row with no answer, a third level, a warning inside a closed row, a trigger that names nothing |
+| `HFS_APP_GALLERY_SCREEN_INVALID` | a region with no place, an urgent one that is not open, more than four open, an omitted region that names actions with no new home |
+| `HFS_APP_GALLERY_REGION_LOST` | an old region no new one accounts for |
+| the gallery shooter (`@starci/gallery/shooter`, `judgeFirstView`) | the drawn first view: open regions, primaries, loose fields, silent rows |
+| the reader | whether something IS wrong or waiting, whether an answer answers, whether two jobs share a page. No check pretends to know |
 
 Why: a reader who must decide pays for every region that does not help, and one who gets lost between levels pays more. The large products agree on the shape: two
 levels at most (Nielsen Norman Group), the likeliest controls visible and the advanced ones closed (Apple), a modal sparingly and a page for a large form (Shopify
-Polaris), a focus view only for a longer task (Stripe), disclosure in moderation (GitHub Primer). The budget and the field limit are this harness's own.
+Polaris), a focus view only for a longer task (Stripe), disclosure in moderation (GitHub Primer). The budgets and the field limits are this harness's own.
+
+### LAYOUT-8 Words stand on the ground, a surface has a reason
+The page ground is where reading happens. A white surface (a card, a list's frame, a pane) says "this is one thing you can act on"; drawn round everything, it says nothing.
+Ask in order; the first yes decides.
+
+| Ask | Then | Owner |
+| --- | --- | --- |
+| Is it only read: a title, a paragraph, facts, a rule, a note? | on the ground, no surface, told apart by space and at most a hairline | `Text`, `DescriptionList`, a `Section` whose rows have no action |
+| Is it a group of rows the reader presses or changes? | one surface round the group, as tall as its rows | `Section kind="list"`, `Accordion` |
+| Is it an object with its own life, or one of several peers to pick? | one card each | `SurfaceCard`, `Grid kind="cards"` |
+| Is it a table, or key figures? | the one surface its component draws | `DataTable`, `Section kind="figures"` |
+| Is it a place to work in: a canvas, a thread, an editor, a list beside its detail? | a pane that fills the height | `Pane` in `PaneGrid` |
+
+- **Split a mixed group.** What is only read goes above, on the ground; what can be changed goes below, in one surface. Rows with no button between rows with one are the sign.
+- **One region is no pane grid.** A page or a tab of one column is a `Page` with its content on the ground. In a tabbed page only the tab that is a working area takes `chrome="panes"`.
+- **The page is as wide as its job.** A page of rows, facts, prose or fields (a setting, a detail, a form, something broken) takes `Page measure="reading"`: the name and its button stay in
+  one glance. A table, a board, key figures or a grid of cards takes the default measure. A tabbed page keeps one measure across its tabs, a working-area tab apart.
+- **A surface never outgrows its content.** Nothing white ends in empty height; the room under the last row is the ground.
+- **Try without it first.** If the page still reads with the surface taken away, the surface goes.
+
+What refuses it: Core paints the frame of a list only when a row in it can be pressed (`look-surfaces.css`); the gallery shooter names a surface that runs more than 240 px past
+its content at 1440 by 900 (`judgeFirstView`), a `workspace: <reason>` lifts it; lint `starci-grammar/card-is-object` and `surface-in-surface` hold the rest. Whether a group reads better
+without its surface is judgement.
+
+Why: Material tells implicit containment (space) from explicit containment (a drawn edge); Apple groups with space, shapes or lines, and warns that nested boxes make a view feel busy;
+Nielsen Norman Group rests grouping on proximity first; Refactoring UI separates with space before a border. The 240 is this harness's own.
 
 ### LAYOUT-2 Every region's owner is a published composition
 Tracks, slots and bounds belong to a published composition (`WorkspaceShell`, `Page`, `Grid kind="main-rail"`, `PaneGrid`); the spec
@@ -410,7 +458,7 @@ to 1279, phone below 768. Type keeps its roles at every tier (the ten type roles
 | Report page (A): tab strips | one line | one line | scroll horizontally |
 | Workspace (B): panes | selection pane, main pane and right aside all visible | the aside becomes a Drawer opened by a header button | one pane at a time: choosing in the list opens the detail full screen with a back button; chat is the thread full screen with the composer pinned to the bottom; the aside is a bottom sheet |
 | App sidebar | collapses to icons | icons | a menu button (the drawer) |
-| A page-level primary action | in the header | in the header | pinned to the bottom (`PinnedActionBar`) |
+| A page-level primary action | in the header | in the header | wraps under the title; pinned to the bottom (`PinnedActionBar`) only on a page to fill in or a detail whose one job is that action |
 
 ### RESPONSIVE-4 Pressure that is not width
 Zoom, text scaling, translation growth, the virtual keyboard and safe areas recompose the layout; no fixed text

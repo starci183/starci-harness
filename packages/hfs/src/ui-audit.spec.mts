@@ -77,7 +77,8 @@ function app(t: TestContext, yaml: string | null): { root: string; base: string 
 /** An audit whose first cycle has not passed (round 2 still has a lens open): the gate still judges its shots and code. */
 const unpassed = { builder: { agent: 'lane-a' }, auditor: { agent: 'lane-b' }, rounds: [round(1, { order: 'open' }), round(2, { states: 'open' })], escalate: null };
 const touchSource = (root: string): void => write(root, FEATURE, 'export const CustomersPage = () => 1\n');
-const codes = (root: string, base: string): string[] => uiAuditFindings({ repoRoot: root, changed: changedSince(root, base), base }).findings.map((finding) => String(finding.code));
+/** The audit codes; these fixtures are schema 1, so each touched one is UI_PLACE_MISSING too (screen-places.spec.mts). */
+const codes = (root: string, base: string): string[] => uiAuditFindings({ repoRoot: root, changed: changedSince(root, base), base }).findings.map((finding) => String(finding.code)).filter((code) => code !== 'UI_PLACE_MISSING');
 const io = (cwd: string) => { const out: string[] = []; const err: string[] = []; return { out, err, io: { cwd, stdout: (text: string) => out.push(text), stderr: (text: string) => err.push(text) } }; };
 
 test(`an unchanged screen is grandfathered, even with no audit`, (t) => {

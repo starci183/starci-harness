@@ -261,3 +261,15 @@ export const TablerListCheck = tabler(["M3.5 5.5l1.5 1.5l2.5 -2.5","M3.5 11.5l1.
 
 /** Tabler `separator-horizontal`: a divider between two parts of a note. */
 export const TablerSeparatorHorizontal = tabler(["M4 12l16 0","M8 8l4 -4l4 4","M16 16l-4 4l-4 -4"])
+
+/** Tabler `wifi-off`: the reader's own connection is gone. */
+export const TablerWifiOff = tabler(["M12 18l.01 0","M9.172 15.172a4 4 0 0 1 5.656 0","M6.343 12.343a7.963 7.963 0 0 1 3.864 -2.14m4.163 .155a7.965 7.965 0 0 1 3.287 2","M3.515 9.515a12 12 0 0 1 3.544 -2.455m3.101 -.92a12 12 0 0 1 10.325 3.374","M3 3l18 18"])
+
+/** Tabler `cloud-off`: the server did not answer. */
+export const TablerCloudOff = tabler(["M9.58 5.548c.24 -.11 .492 -.207 .752 -.286c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486c0 .957 -.383 1.824 -1.003 2.454m-2.997 1.033h-11.343c-2.572 -.004 -4.657 -2.011 -4.657 -4.487c0 -2.475 2.085 -4.482 4.657 -4.482c.13 -.582 .37 -1.128 .7 -1.62","M3 3l18 18"])
+
+/** Tabler `lock`: the reader has no right to see this. */
+export const TablerLock = tabler(["M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6","M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0","M8 11v-4a4 4 0 1 1 8 0v4"])
+
+/** Tabler `file-unknown`: the record is gone. */
+export const TablerFileUnknown = tabler(["M14 3v4a1 1 0 0 0 1 1h4","M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2","M12 17v.01","M12 14a1.5 1.5 0 1 0 -1.14 -2.474"])

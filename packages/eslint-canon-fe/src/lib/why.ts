@@ -84,6 +84,11 @@ export const why = {
     en: "`<file>` draws a skeleton by hand.",
     fix: "Pass isLoading to the Grammar component and let it draw its loading structure; the block hands it the same-shape placeholder (FE-ERROR-1).",
   },
+  "no-placeholder-as-data": {
+    code: "FE_PLACEHOLDER_AS_DATA",
+    en: "`<file>` prints a placeholder as if it were data while its region loads.",
+    fix: "Pass the region's isLoading to that Text or Heading, or give the value to a component that hides it (DescriptionList, a list row, a figure).",
+  },
   "renderer-presentation-only": {
     code: "FE_RENDERER_LOGIC",
     en: "`<file>` is a client renderer of a root package that holds `<what>`.",

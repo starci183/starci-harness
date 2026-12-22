@@ -1,8 +1,12 @@
+/** Why a read failed: the `ReadFailure` of @starci/next-data less `forbidden`, which has its own flag. */
+export type SlotFailure = "failed" | "offline" | "missing"
+
 /** The flags no member of `DataSlot` sets: reading one is allowed and gives `undefined`. */
 interface Unset {
     readonly isLoading?: undefined
     readonly isError?: undefined
     readonly isForbidden?: undefined
+    readonly reason?: undefined
     readonly isEmpty?: undefined
     readonly isValidating?: undefined
 }
@@ -17,7 +21,7 @@ interface Unset {
 export type DataSlot<T> =
     | (Omit<Unset, "isLoading"> & { readonly isLoading: true })
     | (Omit<Unset, "isForbidden"> & { readonly isForbidden: true })
-    | (Omit<Unset, "isError"> & { readonly isError: true })
+    | (Omit<Unset, "isError" | "reason"> & { readonly isError: true; readonly reason?: SlotFailure })
     | (Omit<Unset, "isEmpty" | "isValidating"> & { readonly isEmpty: true; readonly isValidating?: boolean })
     | (Omit<Unset, "isValidating"> & { readonly items: T; readonly isValidating?: boolean })
 
@@ -26,5 +30,7 @@ export interface SlotLabels {
     readonly empty: string
     readonly forbidden: string
     readonly error: string
+    /** The record is gone; the error sentence stands in when a region gives none. */
+    readonly missing?: string
     readonly retry: string
 }

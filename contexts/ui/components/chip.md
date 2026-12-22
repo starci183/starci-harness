@@ -3,6 +3,9 @@
 Contract: [Chip](../../grammars/contract.md#chip). Vendor: [Chip, Badge, Tag](../../vendor/heroui.md#chip).
 
 ## Job
+On Core a chip never draws a dot before its words (owner 2026-12-22): the words and the tone already say it, and `isDot` only marks the state as live for a reader and for Offset Pop. A dot stands
+alone, as `StatusDot`, where there is no room for words.
+
 Different jobs share the pill shape, and a status may shrink to its dot:
 
 | Role | Job | Interactive |
@@ -25,6 +28,7 @@ Choice `chip.choose.role`: what carries the label or the pick. The first row tha
 | dot | a status with no room or need for words beside it (a row marker, presence, a live process) | `StatusDot`, named by `aria-label`; never a `Badge` without text | `DNA-COMMON-DOT-NAMED` |
 | live status | the label changes by itself while nobody (no user, no workflow) touches the record: the live state of a system process that runs (an agent, a connection, a workflow run or job, a sync, presence: "Running", "Paused", "Error", "Online") | `Badge tone isDot`: the dot says the process is live, the tone says how it is; a record with a running workflow shows the run as its own dotted badge only when the record carries no other dotted badge, otherwise beside the record, never a second dot on it | `DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY`; candidate: toned labels per entity at most `budgets.badgesPerEntity` |
 | result | a label that changes only when a person or a workflow changes the record: its business status (a shop's stock "In stock", "Low", "Out"; an order "Awaiting payment", "Delivered", "Cancelled"; a table "Free", "In use", "Booked"), a settled result ("Passed", "Half", "None yet") or a qualifier (a mode "Do", "Read"; a default "Default for receiving") | `Badge tone` without `isDot`, the tone read from the status or the result; no new variant and no size prop. A removable active filter value is a `TagGroup` tag, never a dotted badge. A dot with no words is the `dot` row | review: a dotted `Badge` whose tone is mapped from a field of the record is a business status (no lint, the tone source is not statically told apart from a process state); `DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY` |
+| business status, its tone | which colour the status takes | done or in good standing: `success`; waits on us: `warning`; lost, failed or overdue: `danger`; under way, booked, or merely a kind: `neutral`; quiet or old: `muted`. Never `accent`: on a red or pink brand it reads as an error | judgement |
 | category | a category or peer marker | plain `Text`, or a `neutral` or `muted` `Badge`; never a status tone | candidate: a status tone appears only on a fixture-declared reported state |
 | fact | a plain fact (version, region, owner, count) | plain `Text`, never a badge; a state said in words with no chip ("Đang bật") is `Text tone="success"` (or `warning`, `danger`) | judgement |
 | add | one more item can be added to a set of chips or items the reader sees (a door's ways to start, a start's automatic triggers) | `TagGroup` with `onAdd` and `addLabel` (renders the dashed trailing add control at the single `40px` control size, `DNA-COMMON-ONE-CONTROL-SIZE`); never a `Badge`, a plain tag or a border `Button` with a typed "+" | judgement |

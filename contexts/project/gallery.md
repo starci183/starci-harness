@@ -321,17 +321,38 @@ exists to TRACK screens). `--env local` lists every touched screen without a pas
 shots as info findings, a to-do list for later UX/UI work; nothing about an audit, a missing `screen.yaml` or a missing shot ever refuses a commit, a push,
 a tag or a release. Concept rules (canon, the Grammar laws, package boundaries, a malformed `screen.yaml`) still block.
 
-1. **`screen.yaml` is the screen's one file.** `gallery/pages/<area>/<screen>/screen.yaml` holds, in this order: `schema: 1`, `screen` (`<area>/<screen>`, the folder), `title`, `route`, `app` (optional: the front-end app, needed only when two apps serve the route),
-   `area`, `summary` (one to three sentences), `code` (the source paths the screen is built from, relative to the front-end app's `src/`), `shots` (`"1440"` and `"390"`, each `{ file, sha256 }`,
+1. **`screen.yaml` is the screen's one file.** `gallery/pages/<area>/<screen>/screen.yaml` holds, in this order: `schema: 2` (`1` is a file from before the places and stays valid), `screen` (`<area>/<screen>`, the folder), `title`, `route`, `app` (optional: the front-end app, needed only when two apps serve the route),
+   `area`, `summary` (one to three sentences), `workspace` and `form` (optional, below), `code` (the source paths the screen is built from, relative to the front-end app's `src/`), `shots` (`"1440"` and `"390"`, each `{ file, sha256 }`,
    `sha256` null before the first shot; a state shot `<state>-<width>`, such as `empty-1440`, is a further key and a further PNG), `sections` (top to bottom as the user reads:
-   `id` in kebab case, `title`, `why` required; `shows`, `actions`, `states` mapping a state to its text or null, `needsApi` listing the "cần API" items, and the optional `law` and `grammar` lines), `considered` (`option`, `chosen`, `why` of each option weighed) and `audit` (item 2; `null` for a screen not audited yet). The values are Vietnamese prose, the keys English.
+   `id` in kebab case, `title`, `why` required; `shows`, `actions`, `states` mapping a state to its text or null, `needsApi` listing the "cần API" items, the place keys below, and the optional `law` and `grammar` lines), `considered` (`option`, `chosen`, `why` of each option weighed) and `audit` (item 2; `null` for a screen not audited yet). The values are Vietnamese prose, the keys English.
    The folder holds `screen.yaml`, the shots and `links.json`.
+   **The places (schema 2).** Before code, list every region of the page and give each a place by the questions of LAYOUT-7 ([../ui/composition.md](../ui/composition.md)). Each section also has:
+   - `place`, required: `frame` (the shell and the page's title block), `open`, `setting` (a row with its value; "Đổi" opens the editor), `accordion`, `dialog`, `drawer`,
+     `page` (its own page or tab) or `omitted` (no longer drawn). `why` says why the region stands there;
+   - `answer`, required for `setting` and `accordion`: the value or answer the closed row shows;
+   - `to`, required for `page`, allowed for `omitted`: a route starting with `/`, or a gallery screen `<area>/<screen>`;
+   - `urgent: true`, optional: the region shows something wrong now or waiting on the reader; its place is then `open`;
+   - `was`, optional: the ids of the older sections this one replaces.
+
+   An `omitted` section holds no `actions`: each action moves to the section that now holds it. At most 4 sections are `open`, unless the document has `workspace: <reason>`
+   (an editor, a board, a chat, a canvas). `form: <reason>` says the page's job is to be filled in (sign-up, checkout, create); without it the shooter reports a page
+   with more than two fields standing open (LAYOUT-7). A section takes no other key.
+
+   ```yaml
+   sections:
+     - { id: next-step, title: Việc cần làm, place: open, urgent: true, why: Khách đang chờ gọi lại, actions: [Gọi ngay] }
+     - { id: owner, title: Người phụ trách, place: setting, answer: Trần Minh, why: Đọc nhiều và ít khi đổi, actions: [Đổi] }
+     - { id: history, title: Lịch sử, place: accordion, answer: "5 mốc, mới nhất 10:12", why: Chỉ cần khi tra lại, was: [timeline, notes] }
+   ```
+
+   When a changed `screen.yaml` is schema 2, every section id of its base version is still there, as an `id` or in a `was`; a section the base already had as `omitted` may be
+   dropped. A region that is not accounted for is `HFS_APP_GALLERY_REGION_LOST`, which names the actions it held and blocks like a malformed file; with no base nothing is judged.
    Design status is not here: it stays in `design.json` (PROJECT-GALLERY-6). A screen.yaml that is not this shape is `HFS_APP_GALLERY_SCREEN_INVALID`
-   (R395: sections without a `why`, a screen or area that is not the folder's, a shot that is no width, a sha that is not a lowercase sha256). The gallery app renders the file: summary, code, sections,
+   (R395: sections without a `why`, a screen or area that is not the folder's, a shot that is no width, a sha that is not a lowercase sha256, a schema 2 place rule above). The gallery app renders the file: summary, code, sections with their places,
    the options considered and the audit table (rounds by lenses).
 2. **The UI audit (optional, local).** When the owner or a lane wants a screen judged, an agent other than its builder audits it until its first cycle passes (item 3). A screen is touched when the source of its route changed (the PROJECT-GALLERY-5 mapping), when a file its route's `page.tsx` reaches through value imports changed (`packages/hfs/cache/screen-reach.mts`, `symbol-diff.mts`, `catalog-reach.mts`: a shared composite, a hook, a module, a workspace package, the i18n keys its sources read; a barrel is transparent, a `renders: false` slot marks nothing), or when its audited screen.yaml changed. The audit holds
    `builder.agent`, `auditor.agent` (a different agent), `rounds` (each `n`, `at`, and the ten `lenses`: the seven core `order`, `layout`, `actionable`, `live`, `words`, `states`, `truth` and the three content lenses `business`, `hand-composed`, `tech-leak` (a round written before the content lenses holds the seven core ones and stays valid), each
-   `{ verdict: pass | fixed | open, notes }`, notes required unless `pass`, `at` an ISO timestamp with its zone), `escalate`, and `baseline` (`{ at, rounds }`: the first pass, written by `starci audit run`, kept by every later cycle). The lenses ask: **order** what the user needs first comes first; **layout** grouping, hierarchy and the Grammar
+   `{ verdict: pass | fixed | open, notes }`, notes required unless `pass`, `at` an ISO timestamp with its zone), `escalate`, and `baseline` (`{ at, rounds }`: the first pass, written by `starci audit run`, kept by every later cycle). The lenses ask: **order** what the user needs first comes first; **layout** grouping, hierarchy, the place of each region (`starci audit run` lists them in the brief) and the Grammar
    rules, with an explicit checklist read on the full-resolution crops of the first viewport and the header at 390 and 1440 (never on the shrunk full-page shot): control height 40 everywhere (one control size, `DNA-COMMON-ONE-CONTROL-SIZE`: no `sm` control anywhere), no wrapped label, overflow goes to the menu (`TopBar fit`; ui/presentation.md PHONE-1..4; `DNA-COMMON-CONTROLS-PHONE-40`, `DNA-COMMON-HEADER-CONTROLS-40`, `DNA-COMMON-BUTTON-ONE-LINE`, `DNA-COMMON-HEADER-FIT-ONE-LINE`, `DNA-COMMON-HEADER-NO-OVERFLOW`); **actionable** every value shows how to change it; **live** running, done, waiting and failed are visible with an icon and motion; **words** no mixed English or raw ids, one term per concept; **states** empty,
    loading, error and no-permission at 1440 and 390; **truth** the data is real or marked "cần API"; **business** which of the 2-3 owner questions the screen's screen.yaml states each region answers, with no run counts, trigger kinds, provider keys, raw codes or step chains on a summary; **hand-composed** a known situation ([../ui/situations.md](../ui/situations.md)) built from primitives instead of its Grammar component (a summary card from Text and Stack, a hand-drawn status circle); **tech-leak** the audience rule of [../ui/content.md](../ui/content.md) (a business app renders no raw code, English engine text, internal id or jargon outside a collapsed "Chi tiết kỹ thuật"). The audit loops, each round running all ten lenses, until every lens of the last round is `pass` or `fixed`:
    at least 2 rounds, at most 4 a cycle. Still `open` after round 4 is written to `escalate` ("needs owner: <why>"). A screen looked at again after its round 4 (a fix, a reshoot)
@@ -348,7 +369,8 @@ a tag or a release. Concept rules (canon, the Grammar laws, package boundaries, 
    - `UI_AUDIT_ROUNDS_FEW`: fewer than 2 rounds;
    - `UI_AUDIT_OPEN`: a lens is open in the last round (before round 4);
    - `UI_AUDIT_NEEDS_OWNER`: a lens is still open in round 4 of the first cycle: fix and open the next cycle with `starci audit cycle`, or the owner decides;
-   - `UI_AUDIT_CONSIDERED_EMPTY`: `considered` is empty.
+   - `UI_AUDIT_CONSIDERED_EMPTY`: `considered` is empty;
+   - `UI_PLACE_MISSING`: a touched screen's screen.yaml is still schema 1, whatever its audit says: write the place of each region.
 
    `HFS_APP_GALLERY_ROUTE_MISSING` (a route with no screen), `HFS_APP_GALLERY_DESIGN_PAGE_MISSING` and `HFS_APP_GALLERY_DESIGN_SHOT_MISSING` are tracker
    codes too. A malformed audit block (a lens missing from a round, a verdict outside the three, notes missing, rounds not numbered 1.., an `at` that is not ISO with its zone, a bad `baseline`) is
@@ -363,7 +385,7 @@ a tag or a release. Concept rules (canon, the Grammar laws, package boundaries, 
    screen (1440 and 390) → `starci audit run` on each → the reviewer fills the round of all of them → the builder fixes → shoot → the next round, until
    round 2 or later has no open lens. Its record of options is `considered`.
 
-**Enforced by** `packages/hfs/cache/uiaudit-family.mts` and `runtime/scripts/hfs/screen-yaml.mts` (the local UI audit list, never blocking: `check-env.mts` `trackedForEnv`; the schema, the round skeleton, the baseline and the new cycle), `rules/gallery.mts` (`HFS_APP_GALLERY_SCREEN_INVALID`), `uiaudit/cli.mts` (`starci audit run|cycle|status`, `starci gallery`).
+**Enforced by** `packages/hfs/cache/uiaudit-family.mts` and `runtime/scripts/hfs/screen-yaml.mts` (the local UI audit list, never blocking: `check-env.mts` `trackedForEnv`; the schema, the round skeleton, the baseline and the new cycle), `rules/gallery.mts` (`HFS_APP_GALLERY_SCREEN_INVALID`), `rules/gallery-coupling.mts` (`HFS_APP_GALLERY_REGION_LOST`), `uiaudit/cli.mts` (`starci audit run|cycle|status`, `starci gallery`).
 
 ## PROJECT-GALLERY-9 One design board per app, drawn once from the Grammar
 

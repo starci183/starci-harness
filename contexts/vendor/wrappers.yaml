@@ -343,6 +343,7 @@ wrappers:
         { kind: style, target: "Switch.Thumb:block-size", rule: R320, reason: "the control-size switch thumb fills that track" },
         { kind: style, target: "Switch.Thumb:radius", reason: "switch thumb uses Grammar --grammar-radius-round corner role" },
         { kind: style, target: "Switch.Thumb:margin", rule: R320, reason: "control and compact switch thumb travel matches track width" },
+        { kind: style, target: "Switch.Thumb:inset-inline-start", rule: R320, reason: "HeroUI 3.2.9 moves the thumb by an inset; Grammar moves it by its margin, so the inset stays 0" },
         { kind: style, target: "Switch.Thumb:background", reason: "switch thumb uses Grammar surface token" },
         { kind: style, target: "Switch.Thumb:color", reason: "switch thumb glyph uses Grammar foreground token" },
         { kind: style, target: "Switch.Thumb:shadow", reason: "switch thumb uses Grammar subtle elevation token" },

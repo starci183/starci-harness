@@ -1,4 +1,4 @@
-schema: 1
+schema: 2
 screen: home/front-door
 title: Front door
 route: /
@@ -6,6 +6,7 @@ area: home
 summary: "The first page of the starter: the sign-in form, the two ways around it, and sign-out once
   signed in. Replace it with the product's own front door and keep this explanation current
   (PROJECT-GALLERY-5)."
+form: The front door is the sign-in form.
 code:
   - features/pages/AppHomePage/component.tsx
   - components/blocks/SignInForm
@@ -20,6 +21,7 @@ shots:
 sections:
   - id: page-band
     title: Page band
+    place: frame
     why: The title heads the page; a signed-out reader meets the product name first, so the band carries
       the title and nothing else.
     law: R325, every screen is one Grammar Page.
@@ -27,6 +29,7 @@ sections:
       `features/pages/AppHomePage/component.tsx`."
   - id: sign-in-form
     title: Sign-in form
+    place: open
     why: A signed-out reader's one task is to sign in, so the form is the first thing in the body; once
       signed in the same place shows the reader and sign-out.
     law: R325, the body of the Page holds the interactive blocks; the copy comes from the locale catalog
@@ -35,6 +38,7 @@ sections:
       `components/blocks/SignOutButton`."
   - id: sign-up-and-forgot-links
     title: Sign-up and forgot links
+    place: open
     why: A reader without an account or without a password leaves the form by a link, not a second
       button, so the primary action stays the sign-in.
     law: R325, a way out of the screen is a link, an action is a button.

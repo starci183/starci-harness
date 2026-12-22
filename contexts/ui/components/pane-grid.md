@@ -27,6 +27,7 @@ Choice `pane-grid.choose.page`: where a pane grid is mounted.
 | --- | --- | --- | --- |
 | page | a tabbed app page (an instance's setup, a dossier browser, a chat) whose body is panes | `Page chrome="panes"` with the page header band or the trail, the tabs in `header.tabs`, and exactly one `PaneGrid` element written as its child (a component that renders the grid is not one; Page throws at run time): the grid attaches flush under the tab line, full width and to the viewport bottom, with no card, radius or gap, never a card around the panes | lint `starci-grammar/pane-grid-page`; `DNA-COMMON-PAGE-PANES-FLUSH` |
 | nested | one pane of a grid is itself several panes (a routed tab's own list, thread and side) | a `PaneGrid` as the one child of a `Pane` with `inset="flush"` | lint `starci-grammar/pane-grid-page` |
+| single | the page or this tab has one column and is no working area (settings, versions, a run list) | none: a `Page` with its content on the ground (LAYOUT-8); a tabbed page takes `chrome="panes"` only while a canvas, thread or editor tab is open | gallery shooter `judgeFirstView` (empty slab) |
 | region | a grid inside a page of cards | none: a card page does not host a pane grid; use `SurfaceCard`s or a `Grid kind="main-rail"` | lint `starci-grammar/pane-grid-page` |
 
 A tabbed route body that is panes is not a filled box or a card around a grid: `Page chrome="panes"` measures the

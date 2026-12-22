@@ -65,6 +65,11 @@ export interface DiscoveredScreen {
     readonly dir: string
     readonly route?: string
     readonly app?: string
+    /** Whether its screen.yaml records the place of every region (`schema: 2`): only then is a breach of LAYOUT-7 a problem, else it is a note. */
+    readonly placed?: boolean
+    /** Why the page is a working surface, or a form (LAYOUT-7's two exemptions, screen.yaml). */
+    readonly workspace?: string
+    readonly form?: string
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value)
@@ -296,14 +301,23 @@ const readYamlScalar = (text: string, key: string): string | undefined => {
 }
 
 /** Extracts `route` and optional `app` from a screen folder's `screen.yaml` or `explain.md` front matter. */
-export function screenMetaOf(dir: string): { readonly found: boolean; readonly route?: string; readonly app?: string } {
+export function screenMetaOf(dir: string): { readonly found: boolean } & Pick<DiscoveredScreen, "route" | "app" | "placed" | "workspace" | "form"> {
     const yamlPath = join(dir, "screen.yaml")
     if (existsSync(yamlPath)) {
         const text = readFileSync(yamlPath, "utf8")
         const route = readYamlScalar(text, "route")
         const app = readYamlScalar(text, "app")
         if (route !== undefined) {
-            return { found: true, route, ...(app !== undefined ? { app } : {}) }
+            const workspace = readYamlScalar(text, "workspace")
+            const form = readYamlScalar(text, "form")
+            return {
+                found: true,
+                route,
+                ...(app !== undefined ? { app } : {}),
+                ...(readYamlScalar(text, "schema") === "2" ? { placed: true } : {}),
+                ...(workspace !== undefined ? { workspace } : {}),
+                ...(form !== undefined ? { form } : {}),
+            }
         }
     }
     const explainPath = join(dir, "explain.md")
@@ -330,16 +344,9 @@ export function discoverScreens(repoRoot: string): readonly DiscoveredScreen[] {
         for (const screen of readdirSync(areaDir).sort()) {
             const dir = join(areaDir, screen)
             if (!statSync(dir).isDirectory()) continue
-            const meta = screenMetaOf(dir)
-            if (!meta.found) continue
-            found.push({
-                id: `${area}/${screen}`,
-                area,
-                screen,
-                dir,
-                ...(meta.route !== undefined ? { route: meta.route } : {}),
-                ...(meta.app !== undefined ? { app: meta.app } : {}),
-            })
+            const { found: isScreen, ...meta } = screenMetaOf(dir)
+            if (!isScreen) continue
+            found.push({ id: `${area}/${screen}`, area, screen, dir, ...meta })
         }
     }
     return found

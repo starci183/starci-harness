@@ -14,13 +14,14 @@ Choice `toast-alert.choose.owner`: who reports the outcome. The first row that a
 | --- | --- | --- | --- |
 | field | a field's validation failure | the field's error, not an alert (FEEDBACK-1) | `DNA-COMMON-FIELD-ERROR-DESCRIBES` |
 | progress | running work | the initiator's pending, never a toast (UX-4) | judgement |
-| region | a region failed or is empty | that region's `empty-state.choose.cause`, or a soft negative `Alert` inside it | judgement |
-| route | the whole route failed | one negative `Alert` where the first region would be, chrome kept (STATE-8) | judgement |
+| not read | something could not be loaded: a page, a region, a value | never an alert: the failure stands where the content would stand, at its size ([empty-state.md](empty-state.md#a-read-that-failed)) | judgement |
+| wrong | the content is here and tells that a thing is broken, unpaid, blocked or stale, with a cost or a way out | one negative or cautionary `Alert` at the top of what it concerns; two that share one cause are one alert | judgement |
+| route | the whole route failed to load | `EmptyNotice scope="page" isError`, chrome and page title kept (STATE-8) | judgement |
 | durable | a result that matters later | a durable owner on the page, not only a toast (FEEDBACK-3) | judgement |
 | toast | a transient confirmation of a settled result | a toast, announced once, pausing on hover and focus | `DNA-COMMON-TOASTER-LIVE` |
 | page | something on the page needs the reader's attention | an `Alert` on the canvas, before the collection (HIERARCHY-3) | judgement |
 
-An `Alert` has one look in every grammar: its tone's soft pair on the row (`x-soft` ground; glyph, title and description
+An `Alert` has one look in Common and Offset Pop (Core draws HeroUI's white raised card with a toned glyph and title, [../../grammars/core.md](../../grammars/core.md)): its tone's soft pair on the row (`x-soft` ground; glyph, title and description
 `x-soft-foreground`, in every tone), flat, with no shadow or border, like a big chip (`DNA-COMMON-ALERT-TONE-PAIR-*`). Corner `--grammar-radius-surface` (12 at `--radius: 8px`), a 12 by 16
 inset, a 12 gap; the mark is the original Heroicons 24 outline glyph at its native size and stroke, in `--<tone>-soft-foreground` on the `--<tone>-soft` box, with no tile and no plate; pending's spinner is 24 too, pulled up 2px onto the 20px title line; the title is 14/20 at 500 and the description 14/20 at 400 (the label.item role). Its meaning picks the tone: informative
 the built-in info tone (blue; never the accent pair: pink/red reads as an error; an app may write its own `--informative-soft` pair), affirmative success, cautionary warning, negative danger, and
@@ -53,7 +54,7 @@ A button inside a tinted `Alert` (info, warning, danger, success, and the accent
 takes the banner's tone. Its fill is one step stronger than the banner's soft background (`--_alert-action`: a film of the banner's ink,
 `--<tone>-soft-foreground`, at 10% over the soft box; 16% on hover and press), its label is that ink, the tone's strong text colour, at the button label
 weight 500 (the label.item role), and its shape is Grammar's button pill (`--grammar-radius-pill`). Tokens only, so the light and dark pairs both hold. Never a white or
-neutral outline on the tint, never a solid primary.
+neutral outline on the tint, never a solid primary. On Core an alert is a white card, so its buttons are the grey `border` fill and the `action` of a negative alert is the filled primary button: the way out is the loudest thing on the page. It is never the danger fill, which means the press destroys something.
 
 | prop | for | look |
 | --- | --- | --- |

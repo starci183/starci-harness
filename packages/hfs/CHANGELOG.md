@@ -4,7 +4,10 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 6.18.61 - 2026-12-22
 
-- Pin Grammar 0.64.114, HeroUI 3.2.9 and React Aria Components 1.23.0.
+- `screen.yaml` takes `schema: 2`: every region names its place, and a region the old page had cannot vanish unsaid.
+- The 404 and 500 templates name their `systemPage`; `slotOfSwr` and `slotOfReads` carry why a read failed (`@starci/next-data` 0.2.3) and `SlotView` draws its mark: offline, failed, forbidden or missing.
+- R367 takes `no-placeholder-as-data`.
+- Pin Grammar 0.64.115, HeroUI 3.2.9 and React Aria Components 1.23.0.
 
 ## 6.18.60 - 2026-12-22
 

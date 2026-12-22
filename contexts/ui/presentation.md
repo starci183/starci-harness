@@ -407,8 +407,8 @@ soft ramps carry a hue (the neutral one is warm), while an app's palette neutral
 off the palette. Enforced by `starci-grammar/soft-ground` (`@starci/grammar scripts/lint/stylelint-plugin.mts`) on the Grammar's own sheets.
 
 **The ground is the family's: Core looks exactly like HeroUI.**
-In **Core** the page stands on a soft neutral ground (`--background`) and content stands on it in raised white surfaces (`--surface`): a card, a list, a
-figure strip, a table, a neutral or toned alert, the main pane of a workspace. The sidebar, the top bar, the page header and the side panes stand on the ground itself with no
+In **Core** the page stands on a soft neutral ground (`--background`). Words, facts and a list that is only read stand on that ground ([composition](composition.md) LAYOUT-8);
+what the reader presses or changes stands on it in raised white surfaces (`--surface`): a card, a list with commands, a figure strip, a table, a neutral or toned alert, the main pane of a workspace. The sidebar, the top bar, the page header and the side panes stand on the ground itself with no
 hairline between them and the page. In dark mode the surface is lighter than the ground. In **Offset Pop** every region stands on one
 white ground, `--background` is `--surface`, and regions are told apart by hairline dividers (BOUNDARY-1). In both, the family paints the ground and the
 surfaces (`owner: @starci/grammar src/core/theme.css` and `src/core/look-*.css`; `src/offset-pop/theme.css`), so no app asks for a tinted page, a tinted well or a white pane.

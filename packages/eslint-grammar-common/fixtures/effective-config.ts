@@ -34,6 +34,7 @@ export const ADDED: Readonly<Record<string, Level>> = Object.freeze({
   "starci-grammar/fragment-reason-form": 2,
   "starci-grammar/illustration-asset-slot-required": 2,
   "starci-grammar/brand-theme-props": 2,
+  "starci-grammar/fold-shape": 2,
 })
 
 /** Rules retired or renamed after the split (dropped from the before-split baseline). */

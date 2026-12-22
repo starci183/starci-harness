@@ -2,7 +2,7 @@
 
 import { Checkbox as HeroCheckbox, Link as HeroLink, Table as HeroTable, type Selection, type SortDescriptor } from "@heroui/react"
 import { useEffect, useRef, useState, type CSSProperties, type DragEventHandler, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react"
-import { Skeleton } from "../../leaf/Skeleton/index.js"
+import { Skeleton, SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { ErrorView, LOADING_ROWS, type ErrorData } from "../../loadingState.js"
 import { useIsLoading } from "../../regionScope.js"
 import { PaneHostContext } from "../../paneContext.js"
@@ -483,7 +483,11 @@ export const DataTable = <Row extends DataTableRow>({
     const selection = selectedIds ?? uncontrolledSelection
     const isRowSelected = (id: string) => selection === "all" || selection.includes(id)
     const isLoading = useIsLoading(ownLoading)
-    const skeletonRows = isLoading ? Array.from({ length: rows.length > 0 ? Math.min(12, rows.length) : LOADING_ROWS }, (_, index) => ({ id: `starci-skeleton-${index}` })) : []
+    const skeletonRows = isLoading ? Array.from({ length: rows.length > 0 ? Math.min(12, rows.length) : LOADING_ROWS }, (_, index) => ({ id: `starci-skeleton-${index}`, source: rows[index] })) : []
+    // A loading cell is the ready cell's own box under a shimmer when the caller gives placeholder rows (STATE-8), else a line of text.
+    const bone = (source: Row | undefined, column: DataTableColumn<Row>) => source === undefined || column.editor !== undefined
+        ? <Skeleton shape="text" />
+        : <SkeletonPlaceholder shape="block">{renderCell(source, column.id)}</SkeletonPlaceholder>
     const failed = !isLoading && error !== undefined
     const visibleRows = isLoading || failed ? [] : rows
     // Rows in order, a group's heading row before its rows (a group with no rows draws no heading).
@@ -574,7 +578,7 @@ export const DataTable = <Row extends DataTableRow>({
                             <HeroTable.Row key={row.id} id={row.id} ref={hideFromAssistiveTechnology} className="starci-core-data-table-row" data-grammar-table-row="true" data-grammar-skeleton="true" data-grammar-selected="false">
                                 {multiple ? <HeroTable.Cell className="starci-core-data-table-cell" data-grammar-table-selection="true">{null}</HeroTable.Cell> : null}
                                 {shown.map((column) => (
-                                    <HeroTable.Cell key={column.id} className="starci-core-data-table-cell" data-grammar-table-align={column.align ?? "start"}><Skeleton shape="text" /></HeroTable.Cell>
+                                    <HeroTable.Cell key={column.id} className="starci-core-data-table-cell" data-grammar-table-align={column.align ?? (column.isNumeric === true ? "end" : "start")} {...widthAttrs(widthOf(column, shown), column)}>{bone(row.source, column)}</HeroTable.Cell>
                                 ))}
                             </HeroTable.Row>
                         ))}
@@ -784,7 +788,14 @@ export const DataTable = <Row extends DataTableRow>({
     }
     const listBody = (
         <div ref={scrollRef} className="starci-core-data-table-list" role="list" aria-label={label} aria-busy={isLoading || undefined} data-grammar-table-state={state} {...(selectableList ? { "data-grammar-selecting": selecting ? "true" : "false" } : {})}>
-            {isLoading ? skeletonRows.map((row) => <div key={row.id} role="listitem" className="starci-core-data-table-list-row" data-grammar-skeleton="true"><Skeleton shape="text" /></div>) : null}
+            {isLoading ? skeletonRows.map((row) => <div key={row.id} role="listitem" className="starci-core-data-table-list-row" data-grammar-skeleton="true">
+                {row.source === undefined || titleColumn === undefined ? <Skeleton shape="text" /> : (
+                    <>
+                        <div className="starci-core-data-table-list-title">{bone(row.source, titleColumn)}</div>
+                        <div className="starci-core-data-table-list-meta">{otherColumns.map((column) => <span key={column.id} className="starci-core-data-table-list-value" data-grammar-table-column-id={column.id}>{bone(row.source, column)}</span>)}</div>
+                    </>
+                )}
+            </div>) : null}
             {failed ? <div className="starci-core-data-table-placeholder" data-grammar-table-error="true"><ErrorView error={error} /></div> : null}
             {!isLoading && !failed && rows.length === 0 ? <div className="starci-core-data-table-placeholder" data-contract="STATE-3" data-grammar-table-empty="true">{emptyContent}</div> : null}
             {entries.map(({ group, row }) => group !== undefined
@@ -858,7 +869,23 @@ export const DataTable = <Row extends DataTableRow>({
     }
     const cardsBody = (
         <div ref={scrollRef} className="starci-core-data-table-cards" role="list" aria-label={label} aria-busy={isLoading || undefined} data-grammar-table-state={state} {...(selectableList ? { "data-grammar-selecting": selecting ? "true" : "false" } : {})}>
-            {isLoading ? skeletonRows.map((row) => <div key={row.id} role="listitem" className="starci-core-data-table-card" data-grammar-table-card="true" data-grammar-skeleton="true"><Skeleton shape="text" /><Skeleton shape="text" /></div>) : null}
+            {isLoading ? skeletonRows.map((row) => <div key={row.id} role="listitem" className="starci-core-data-table-card" data-grammar-table-card="true" data-grammar-skeleton="true">
+                {row.source === undefined || cardTitleColumn === undefined ? <><Skeleton shape="text" /><Skeleton shape="text" /></> : (
+                    <>
+                        <div className="starci-core-data-table-card-title">{bone(row.source, cardTitleColumn)}</div>
+                        {cardOtherColumns.length === 0 ? null : (
+                            <dl className="starci-core-data-table-card-fields">
+                                {cardOtherColumns.map((column) => (
+                                    <div key={column.id} className="starci-core-data-table-card-field" data-grammar-table-column-id={column.id}>
+                                        <dt className={column.isLabelHidden === true ? "starci-core-visually-hidden" : "starci-core-data-table-card-label"}>{column.label}</dt>
+                                        <dd className="starci-core-data-table-card-value">{bone(row.source, column)}</dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        )}
+                    </>
+                )}
+            </div>) : null}
             {failed ? <div className="starci-core-data-table-placeholder" data-grammar-table-error="true"><ErrorView error={error} /></div> : null}
             {!isLoading && !failed && rows.length === 0 ? <div className="starci-core-data-table-placeholder" data-contract="STATE-3" data-grammar-table-empty="true">{emptyContent}</div> : null}
             {entries.map(({ group, row }) => group !== undefined

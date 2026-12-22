@@ -34,7 +34,7 @@ export const PageState: Story = {
         scope="page"
         message="Welcome. Nothing here yet"
         description="Create your first project to start."
-        media={{ illustration: { staticsKey: 'art-square.svg', assetSlot: 'empty.first-visit' } }}
+        media={{ icon: BookGlyph }}
         actionLabel="Create a project"
         onAction={noop}
         secondary={{ label: 'Read the guide', href: '#guide' }}
@@ -52,7 +52,7 @@ export const PageStateWithoutArt: Story = {
         <G.EmptyNotice scope="page" message="This page could not be found" description="Check the address, or go back." media={{ icon: BookGlyph }} actionLabel="Back to the home page" actionHref="/" />
       </State>
       <State label="scope page, illustration that fails to load" direction="column">
-        <G.EmptyNotice scope="page" message="Something went wrong" description="Try again in a moment." media={{ illustration: { src: '/media/missing.svg' } }} actionLabel="Back to the home page" actionHref="/" secondary={{ label: 'Try again', onPress: noop }} />
+        <G.EmptyNotice scope="page" message="Something went wrong" description="Try again in a moment." media={{ systemPage: 'server-error', illustration: { src: '/media/missing.svg' } }} actionLabel="Back to the home page" actionHref="/" secondary={{ label: 'Try again', onPress: noop }} />
       </State>
     </Matrix>
   ),
@@ -63,7 +63,7 @@ export const NotFoundPage: Story = {
   parameters: { layout: 'fullscreen' },
   render: () => (
     <G.StaticsProvider baseUrl="/media">
-      <G.EmptyNotice scope="page" message="Page not found" description="The address you opened does not exist or has moved." media={{ illustration: { staticsKey: 'art-square.svg' } }} actionLabel="Back to the home page" actionHref="/" />
+      <G.EmptyNotice scope="page" message="Page not found" description="The address you opened does not exist or has moved." media={{ systemPage: 'not-found', illustration: { staticsKey: 'art-square.svg' } }} actionLabel="Back to the home page" actionHref="/" />
     </G.StaticsProvider>
   ),
 };
@@ -73,7 +73,7 @@ export const ServerErrorPage: Story = {
   parameters: { layout: 'fullscreen' },
   render: () => (
     <G.StaticsProvider baseUrl="/media">
-      <G.EmptyNotice scope="page" message="Something went wrong" description="We could not show this page. You can try again or go back to the home page." media={{ illustration: { staticsKey: 'art-square.svg' } }} actionLabel="Back to the home page" actionHref="/" secondary={{ label: 'Try again', onPress: noop }} />
+      <G.EmptyNotice scope="page" message="Something went wrong" description="We could not show this page. You can try again or go back to the home page." media={{ systemPage: 'server-error', illustration: { staticsKey: 'art-square.svg' } }} actionLabel="Back to the home page" actionHref="/" secondary={{ label: 'Try again', onPress: noop }} />
     </G.StaticsProvider>
   ),
 };
@@ -159,7 +159,7 @@ export const PageEmptyStateCentred: Story = {
             scope="page"
             message="No leads yet"
             description="Connect a messaging channel so leads come in on their own, or add the first one by hand."
-            media={{ illustration: { staticsKey: 'art-square.svg' } }}
+            media={{ icon: BookGlyph }}
             actionLabel="Add lead"
             onAction={noop}
             secondary={{ label: 'Connect a channel', href: '#connect' }}
@@ -192,7 +192,7 @@ export const PageEmptyStateCentredInPane: Story = {
                   scope="page"
                   message="Connect an AI first"
                   description="Pair your computer, or paste an API key."
-                  media={{ illustration: { staticsKey: 'art-square.svg' } }}
+                  media={{ icon: BookGlyph }}
                   actionLabel="Pair your computer"
                   onAction={noop}
                   secondary={{ label: 'Use an API key', onPress: noop }}
@@ -203,5 +203,18 @@ export const PageEmptyStateCentredInPane: Story = {
         </G.Page>
       )}
     />
+  ),
+};
+
+/** Why there is nothing to show: one mark per reason, chosen by Grammar (`ErrorReason`). While the browser is offline, `failed` draws the offline mark. */
+export const ReadFailedByReason: Story = {
+  parameters: { grammar: { catalog: true } },
+  render: () => (
+    <Matrix maxWidth={560}>
+      <State label="failed (default)" direction="column"><G.EmptyNotice isError message="The list did not load" actionLabel="Try again" onAction={noop} /></State>
+      <State label="offline" direction="column"><G.EmptyNotice isError reason="offline" message="You are offline" description="Check your connection, then try again." actionLabel="Try again" onAction={noop} /></State>
+      <State label="forbidden" direction="column"><G.EmptyNotice isError reason="forbidden" message="You cannot see this list" description="Ask the workspace owner for access." /></State>
+      <State label="missing" direction="column"><G.EmptyNotice isError reason="missing" message="This lead no longer exists" secondary={{ label: 'Back to leads', href: '#leads' }} /></State>
+    </Matrix>
   ),
 };

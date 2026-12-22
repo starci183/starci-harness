@@ -1382,7 +1382,8 @@
     }
     .starci-core-skeleton[data-radius="full"] { border-radius: var(--grammar-radius-pill) !important;
     }
-    :is([data-grammar-loading-region="true"], .starci-core-alert[data-loading="true"]) {
+    /* Only what is a surface when ready is one while loading: a section, a form or a pane band on the page keeps the page ground. */
+    :is(.starci-core-surface[data-grammar-loading-region="true"], .starci-core-alert[data-loading="true"]) {
         border-color: var(--border) !important;
         background-color: var(--surface) !important;
         box-shadow: none !important;
