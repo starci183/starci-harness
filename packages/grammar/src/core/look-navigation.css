@@ -154,6 +154,75 @@
         .grammar-common-root[data-grammar-family="core"] .starci-core-product-frame-footer {
             border-top: 0 !important;
         }
+
+        /* @grammar-owner: Stepper */
+        /* HeroUI's chain: a check on a faint plate, the reader's step on ink, what is ahead a dashed ring; the line is a hairline, dashed after the last finished step. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step-marker .starci-core-icon-tile:is([data-grammar-mark-state="done"], [data-grammar-step-progress="done"]) {
+            background: var(--default) !important;
+            color: var(--muted) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step-marker .starci-core-icon-tile:is([data-grammar-step-progress="todo"], [data-grammar-mark-state="notRun"]) {
+            border: var(--grammar-hairline) dashed var(--muted) !important;
+            box-shadow: none !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step[data-grammar-step-mark="symbol"][data-grammar-step-state="current"] .starci-core-step-marker .starci-core-icon-tile {
+            background: var(--default) !important;
+            color: var(--foreground) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step[data-grammar-step-state="running"] .starci-core-step-marker .starci-core-icon-tile[data-grammar-step-progress="current"] {
+            background: var(--default) !important;
+            color: var(--foreground) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step[data-grammar-step-state="running"] .starci-core-step-marker .starci-core-icon-tile[data-grammar-mark-state="running"] {
+            border-color: var(--foreground) var(--foreground) var(--border) var(--border) !important;
+            background: transparent !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper:not([data-grammar-stepper-size="dense"]) .starci-core-step-label {
+            font-weight: var(--grammar-weight-medium) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper:not([data-grammar-stepper-size="dense"]) .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-label {
+            color: var(--foreground) !important;
+            font-weight: var(--grammar-weight-regular) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper:not([data-grammar-stepper-size="dense"]) .starci-core-step[data-grammar-step-state="upcoming"] .starci-core-step-label {
+            font-weight: var(--grammar-weight-regular) !important;
+        }
+        /* In a row the name stands beside its mark and the line fills what is left between two steps. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-size="dense"]) .starci-core-stepper-list { gap: var(--grammar-inline-gap) !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-size="dense"]) .starci-core-step {
+            flex: 0 1 auto !important;
+            align-items: flex-start !important;
+            gap: var(--grammar-inline-gap) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-size="dense"]) .starci-core-step:not(:last-child) { flex: 1 1 auto !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-size="dense"]) .starci-core-step-body {
+            inline-size: auto !important;
+            flex-direction: row !important;
+            align-items: flex-start !important;
+            text-align: start !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-size="dense"]) .starci-core-step-copy { align-items: flex-start !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-size="dense"]) .starci-core-step-marker { margin-block-start: calc((var(--grammar-leading-md) - var(--grammar-tile-item-size)) / 2) !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-size="dense"]) .starci-core-step:not(:last-child)::after {
+            position: static !important;
+            block-size: 0 !important;
+            min-inline-size: var(--grammar-inset) !important;
+            flex: 1 1 0% !important;
+            margin-block-start: calc(var(--grammar-identity-gap) + var(--grammar-leading-md) / 2) !important;
+            border-block-start: var(--grammar-hairline) dashed color-mix(in oklab, var(--foreground) 24%, transparent) !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-size="dense"]) .starci-core-step[data-grammar-step-state="complete"]:not(:last-child)::after { border-block-start-style: solid !important; }
+        /* In a column the line runs from one mark to the next. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="vertical"]:not([data-grammar-stepper-size="dense"]) .starci-core-step:not(:last-child)::after {
+            position: absolute !important;
+            inset-block: calc(var(--grammar-identity-gap) * 2 + (var(--grammar-leading-md) + var(--grammar-tile-item-size)) / 2) calc(0px - var(--grammar-row-gap) - (var(--grammar-leading-md) - var(--grammar-tile-item-size)) / 2) !important;
+            inset-inline-start: calc(var(--grammar-identity-gap) + var(--grammar-tile-item-size) / 2) !important;
+            border-inline-start: var(--grammar-hairline) dashed color-mix(in oklab, var(--foreground) 24%, transparent) !important;
+            content: "" !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="vertical"]:not([data-grammar-stepper-size="dense"]) .starci-core-step[data-grammar-step-state="complete"]:not(:last-child)::after { border-inline-start-style: solid !important; }
     }
     /* @grammar-owner: Tabs */
     /* A 32 tab keeps a 40 touch target: the hit area reaches into the track's padding. */
@@ -216,5 +285,6 @@
             gap: 0.5rem !important;
             padding-inline: 0.75rem !important;
         }
+
     }
 }

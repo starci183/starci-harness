@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.116 - 2026-12-22
+
+- Core chat is HeroUI's conversation: the reader's own message is a soft neutral bubble with no tail or avatar, someone else's text is plain words beside the avatar at the first message of a run, and the frame fades at its edges in place of its two lines. `AiChatThread` follows, with bare copy and retry buttons and its hint under the composer. Nothing to change in an app; Offset Pop is as it was.
+- `Stepper` on Core is HeroUI's chain: names beside their marks, a hairline that turns dashed after the last finished step. New `marks` and a step's `mark` (`number` or `symbol`), `state: "running"` (one ring turns round the number), and on a vertical stepper a step's `meta` and `action`. The step at `currentStepId` is the current one for a reader even when it failed or is paused.
+
 ## 0.64.115 - 2026-12-22
 
 - Core: a `SurfaceCard tone="danger"` glows, three beats when it arrives and then a faint rest; while it stands, an `isHighlight` card on the page keeps its streak still. Nothing to change in an app.

@@ -298,6 +298,25 @@
         justify-content: center;
     }
 
+    /* The step the system works on: a ring turning round its mark. */
+    .starci-core-step-marker { position: relative; }
+    .starci-core-step-ring {
+        position: absolute;
+        inset: 0;
+        animation: starci-core-spin var(--grammar-loop-spin) var(--grammar-loop-easing) infinite;
+    }
+    @media (prefers-reduced-motion: reduce) { .starci-core-step-ring { animation: none; } }
+
+    /* A vertical step: its words take the line, its time ends it, and what the reader does there stands under the words. */
+    .starci-core-stepper[data-grammar-stepper-orientation="vertical"] .starci-core-step { flex: none; flex-direction: column; }
+    .starci-core-stepper[data-grammar-stepper-orientation="vertical"] .starci-core-step-body { inline-size: 100%; }
+    .starci-core-stepper[data-grammar-stepper-orientation="vertical"] .starci-core-step-copy { flex: 1 1 0%; }
+    .starci-core-step-meta { flex: none; }
+    .starci-core-step-action {
+        padding-block: var(--grammar-inline-gap);
+        padding-inline-start: calc(var(--grammar-identity-gap) + var(--grammar-tile-item-size) + var(--grammar-inline-gap));
+    }
+
     /* The 20 marker meets the centre of the copy's first line (the 24 label line). */
     .starci-core-stepper[data-grammar-stepper-orientation="vertical"]:not([data-grammar-stepper-size="dense"]) .starci-core-step-marker { margin-block-start: calc((var(--grammar-leading-md) - var(--grammar-tile-item-size)) / 2); }
 
@@ -2646,7 +2665,7 @@
     }
     .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-bar { background: color-mix(in oklab, var(--foreground) 38%, var(--background)) !important;
     }
-    .starci-core-step[data-grammar-step-state="current"] .starci-core-step-bar { background: var(--foreground) !important;
+    .starci-core-step[data-grammar-current="true"]:not([data-grammar-step-state="error"], [data-grammar-step-state="paused"]) .starci-core-step-bar { background: var(--foreground) !important;
     }
     .starci-core-step[data-grammar-step-state="error"] .starci-core-step-bar { background: var(--danger) !important;
     }
@@ -2684,6 +2703,18 @@
     .starci-core-step:is([data-grammar-step-state="complete"], [data-grammar-step-state="upcoming"]) .starci-core-step-label {
         color: var(--muted) !important;
         font-weight: var(--grammar-weight-medium) !important;
+    }
+    .starci-core-step-meta {
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-sm) !important;
+        font-variant-numeric: tabular-nums !important;
+        line-height: var(--grammar-leading-md) !important;
+    }
+    .starci-core-step-ring {
+        border: var(--grammar-ring-width) solid transparent !important;
+        border-block-start-color: var(--foreground) !important;
+        border-inline-end-color: var(--foreground) !important;
+        border-radius: var(--grammar-radius-round) !important;
     }
     .starci-core-step-description {
         color: var(--muted) !important;

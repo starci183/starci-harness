@@ -33,14 +33,14 @@ assistant-ui styled package, no shadcn styles.
 
 ## Look
 - **The frame** follows the chat frame ([message bubble](message-bubble.md) "The chat frame"): head, thread and composer foot on the page ground,
-  hairlines between them, only the thread scrolls. Turns and the composer stand in one centred reading column with the page gutter, so 390
+  no hairline between them (the thread fades out at its edges), only the thread scrolls. The composer is one white box, its hint centred under it. Turns and the composer stand in one centred reading column with the page gutter, so 390
   has no horizontal scroll.
-- **The reader's turn** is the outgoing `MessageBubble` (the accent fill) at the end side, its text as typed. **An assistant turn** is no bubble: plain markdown
-  across the column (the core `Markdown`, fences in the code palette with their Copy), then its actions, the `sm` border icon buttons copy and,
+- **The reader's turn** is the outgoing `MessageBubble` (the soft neutral bubble) at the end side, its text as typed. **An assistant turn** is no bubble: plain markdown
+  across the column (the core `Markdown`, fences in the code palette with their Copy), then its actions, the bare icon buttons (`variant="link"`) copy and,
   on the last turn, retry. With `assistantAvatar` each assistant turn starts with its `sm` (24px) decorative Avatar, the answer beside it at the
   row gap.
 - **Thinking**: while a run has nothing to show yet, the running `InlineStatus` with `labels.thinking`.
-- **A tool call** is one folded `Disclosure` row in a 1px `--border` edge: the app's title, then its status as an `InlineStatus` (glyph and
+- **A tool call** is one folded `Disclosure` row with no edge: the app's title, then its status as an `InlineStatus` (glyph and
   words); open, the arguments as stacked facts and the result (a string as text, anything else as JSON in the code palette).
 - **The proposed result** is a `SurfaceCard` labelled by its title with the warning edge while it waits on the reader (success once approved),
   its rows a stacked `DescriptionList` (a long value keeps its line breaks), and its actions band: approve is the region's ONE primary, revise

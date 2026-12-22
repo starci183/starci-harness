@@ -11,6 +11,9 @@ export type BubbleHostState = {
 
 const DEFAULT_BUBBLE: BubbleHostState = { onAccent: false, isPicking: false }
 
+/** How the family paints the reader's own message: `soft` (Core: the neutral fill, so its content keeps its own colours) or `accent` (the brand fill, its content on it). */
+export const OwnMessageFaceContext = createContext<"soft" | "accent">("accent")
+
 /** Internal context provided by `MessageBubble` so children own their on-accent and picking looks. */
 export const OutgoingBubbleContext = createContext<BubbleHostState>(DEFAULT_BUBBLE)
 

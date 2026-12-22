@@ -1,11 +1,53 @@
 /* The HeroUI look of Core: conversation. Only the Core family; Offset Pop keeps Common's paints. */
 @layer starci-grammar-lock-core {
     /* @grammar-owner: MessageBubble */
-    /* The item corner; the squared tail corners keep Common's rules. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble { --grammar-bubble-radius: var(--grammar-radius-item) !important; }
+    /*
+     * THE CONVERSATION OF CORE (owner 2026-12-22, HeroUI's chat): the reader's own message is the one bubble, a soft neutral fill at the end side, one corner on every side and no
+     * avatar; everyone else's message is plain words beside their avatar, no fill, no edge, as wide as the thread. Colour is left for what needs the reader.
+     */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-skeleton="true"][data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body {
+            background: var(--default) !important;
+            color: var(--foreground) !important;
+        }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble {
+        --grammar-bubble-radius: var(--grammar-radius-item) !important;
+        --grammar-bubble-tail: var(--grammar-radius-item) !important;
 
-    /* The other party's message and a card bubble are one soft fill; the hairlines inside are mixed from the ink so they show on it. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble:is([data-grammar-bubble-side="incoming"], [data-grammar-bubble-content="card"]) :is(.starci-core-message-bubble-body, .starci-core-card-keyboard) {
+        gap: var(--grammar-row-gap) !important;
+        align-items: flex-start !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-body {
+        padding: .5rem var(--grammar-inset-card) !important;
+        background: var(--default) !important;
+        color: var(--foreground) !important;
+        line-height: var(--grammar-leading-relaxed) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] .starci-core-message-bubble-body :is(code, kbd, [data-component="Badge"][data-tone="neutral"]) { background: var(--surface) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="outgoing"] > .starci-core-message-bubble-avatar { display: none !important; }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="incoming"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-body {
+        padding: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        line-height: var(--grammar-leading-relaxed) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="incoming"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-stack { max-width: 100% !important; }
+
+    /* Words with no name line above them meet the middle of the avatar. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-side="incoming"][data-grammar-bubble-avatar="true"]:not([data-grammar-bubble-content="card"]) .starci-core-message-bubble-stack:not(:has(> .starci-core-message-bubble-head)) { padding-block-start: var(--grammar-identity-gap) !important; }
+
+    /* The avatar stands at the first line a sender writes, not at the last. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-group="first"] > .starci-core-message-bubble-avatar { visibility: visible !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-group="last"] > .starci-core-message-bubble-avatar { visibility: hidden !important; }
+
+    /* One sender's messages stand together; a new sender starts further off. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-chat-frame-thread-content > .starci-core-message-bubble:is([data-grammar-bubble-group="single"], [data-grammar-bubble-group="first"]):not(:first-child) { margin-block-start: var(--grammar-section-gap) !important; }
+
+    /* A card in the conversation is one soft fill; the hairlines inside are mixed from the ink so they show on it. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-content="card"] :is(.starci-core-message-bubble-body, .starci-core-card-keyboard) {
         --separator: color-mix(in oklab, var(--foreground) 10%, transparent);
         --muted: color-mix(in oklab, var(--foreground) 65%, var(--surface));
 
@@ -83,6 +125,16 @@
     .grammar-common-root[data-grammar-family="core"] :is(.starci-core-pane, .starci-core-vault-pane) .starci-core-list-row[data-grammar-row-pressable="true"]:not(.starci-core-surface *, [data-grammar-diff]):hover { background: var(--default) !important; }
 
     /* @grammar-owner: ChatFrame */
+    /* No line under the head or over the composer: the messages fade out at both edges of the thread (HeroUI's chat), the scrollbar kept clear of the fade. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-chat-frame-header { border-block-end-color: transparent !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-chat-frame-footer { border-block-start-color: transparent !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-chat-frame-thread {
+        --_fade: linear-gradient(transparent, currentColor var(--grammar-chat-fade), currentColor calc(100% - var(--grammar-chat-fade)), transparent);
+
+        mask: var(--_fade) no-repeat left / calc(100% - var(--grammar-chat-fade-clear)) 100%, linear-gradient(currentColor, currentColor) no-repeat right / var(--grammar-chat-fade-clear) 100%;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-chat-frame-thread-content { padding-block: var(--grammar-chat-fade) !important; }
+
     /* The frame takes the ground of its host; standing alone it is the raised surface itself. */
     .grammar-common-root[data-grammar-family="core"] :is(.starci-core-chat-frame, .starci-core-chat-frame-header, .starci-core-chat-frame-thread, .starci-core-chat-frame-footer) { background: transparent !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-chat-frame:not(.starci-core-pane *, [data-grammar-overlay-surface] *, .starci-core-surface *, .starci-core-split-pane *, .starci-core-vault-frame *) {
