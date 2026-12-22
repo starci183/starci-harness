@@ -78,7 +78,7 @@ Versioned history starts at beta; earlier history is in git.
 - An amount in a choice card never breaks from its unit; a locked choice card looks locked; an empty checkbox is visible on white; a read-only field shows no required star; the focus ring at the top of a scroll area is whole.
 - An `Alert` on a card draws no box of its own. A board's cards are as tall as their content.
 - The hidden actions of a chat message never widen the thread, so it no longer scrolls sideways on a phone.
-- Graphs: a step's edges end on its box; `ErdMap` opens fitted and centred, in one column on a phone; the controls of `VaultGraph` keep their own row.
+- Graphs: a step's edges end on its box; `ErdMap` opens fitted and centred, in one column on a phone; the controls of `KnowledgeGraph` keep their own row.
 - `Markdown`: bold and links take the size of their sentence, a section heading is never larger than the page's title, a table fills its frame, and a quote that opens with `[!warning]` is the static callout.
 - `Timeline` drops the dot before a description on its own line; `TableOfContents` on a phone draws no band and no repeated number; `FileDropzone` says its label once.
 
