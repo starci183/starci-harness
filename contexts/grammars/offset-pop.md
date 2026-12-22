@@ -1,15 +1,51 @@
 # offset-pop
 
-`offset-pop` is the playful, mobile-first grammar for consumer and learning apps: one white ground, objects drawn
-like stickers (an ink outline and a hard offset shadow), one pink for the decision. It re-skins HeroUI's paint
-inside its scope (`parity: custom`) and keeps every vendor anatomy, role and behaviour, and every Common size,
-spacing and arrangement: it changes how things look, never where they are or how big.
+`offset-pop` is the cartoon grammar for learning, play and shopping on a phone: one white ground, objects with weight (an ink outline and a
+hard edge under them), one pink for the decision, and motion that answers the finger. It is **another way of seeing, not Core repainted**
+(owner, 2026-12-22: "đổi cách nhìn nhé, đổi cả bố cục nếu cần. 1 component có thể nằm ở core nhma k ở offset và ngược lại"): it arranges, sizes
+and moves its own way inside its scope, it has components Core does not have, and it does not have some of Core's. What it never changes is the
+vendor's behaviour underneath: role, keyboard, focus order and names (`parity: custom`).
 
 Owners: values `@starci/grammar src/offset-pop/dna.ts` (`OFFSET_POP_DNA`: the contract shape plus the `offset`
 group), the default palette as HeroUI tokens `src/offset-pop/theme.css` (optional), bindings `src/offset-pop/styles.css`, component paint `src/offset-pop/components-{forms,overlays,navigation}.css`,
 root `OffsetPopGrammarRoot`. The laws `offset-pop` keeps beyond the common
 ones, with their measurements, are [contract.yaml](contract.yaml) `mustKeep.offset-pop` (`DNA-OFFSET-POP-*`);
 this file says why.
+
+## The cartoon laws
+
+The owner approved these on 2026-12-22. Each can be checked on the picture or in the code; colour removed, every one still reads.
+
+- **TOON-1 Three materials.** What is pressed stands up on a wall; what is filled in is carved into the ground; what is only read is flat.
+  A Badge never has a wall, a button is never carved. The wall's height is the rank: the one main button highest, small keys lowest.
+- **TOON-2 One shape, one job.** A ticket is something to enter, a sticker something earned, a speech bubble an answer, a tilted panel a
+  question, a tabbed sheet more to see, a dashed outline what does not exist yet. A list row, a notice, an empty and a failed state have no box.
+- **TOON-3 One star at a time.** On a screen one thing moves by itself, and only because the reader just did something or work is really
+  running. Two beats follow one another, never overlap. Opening a screen moves nothing.
+- **TOON-4 One vocabulary of motion**: `squash`, `hop`, `stamp`, `wobble` (`src/offset-pop/motion.css`), with the durations `--offset-pop-fast`, `-beat`
+  and `-act`. The answer to a press comes within 140 ms, the next button stands still within 500 ms, a finish lasts at most 1.8 s, and nothing
+  waits for a motion to end. Only `running` and an unmeasured progress loop.
+- **TOON-5 Reduced motion shows the last frame at once**, and no fact lives in the motion alone.
+- **TOON-6 Words stand straight.** A question, code or an explanation never turns, stretches or bounces; only objects do. The one exception is
+  the word on a stamp, which is also said elsewhere.
+- **TOON-7 One character.** The family has one drawn figure, the pawn of `Journey`. No smiling faces on keys, cards or notices. In a view about
+  money (`tone="plain"`) the pawn only stands: it does not run, sleep or fall.
+- **TOON-8 No points and no coins.** What the reader earned is the measure of the progress itself.
+- **TOON-9 A place or a job.** A place (the path, review, me) carries the bottom navigation; a job (a question, its result, a finish) has only a
+  way out and one main button at the bottom, under the thumb. This overrules O-4 for a phone.
+
+## Only here, and not here
+
+| Core has | Offset Pop has instead | Why |
+| --- | --- | --- |
+| `Stepper` | `Journey` (`kind="road"` or `"strip"`) | on a phone the reader asks where I am and what I do now, not for a row of circles |
+| `Select`, `ComboBox` | `PickRow` | a small popover hides the choices; keys as wide as the column show them |
+| `Slider` | `NumberField`, or keys with ready levels | the thumb covers the handle |
+| `MessageBubble` | `SpeechBubble`, `SpeakerTag`, `Narration` | the tail and the shape say who speaks and how; long words leave the bubble |
+| `AiChatThread`, `CardKeyboard` | `SpeechBubble` and `ReplyTray`, steps as a `Journey` | the answers stand under the thumb |
+
+Only in Offset Pop: `Journey`, `PickRow`, `TokenBank`, `CheckBar`, `Ticket`, `StickerAlbum`, `FinishScreen`, `SpeechBubble`, `SpeakerTag`, `Narration`, `ReplyTray`.
+A name of the left column does not type-check from `@starci/grammar/offset-pop`: `src/offset-pop/absent.ts` names what to use.
 
 ## Material and why
 
@@ -65,7 +101,7 @@ this file says why.
 | Border and shadow are alternatives | Both | decided O-1; family evidence in `src/offset-pop/conformance.ts` |
 | Selection, destination, command and focus are distinguishable | One pink, distinguished by geometry and state | decided O-2; check every screen where focus, selection and the commit meet with colour removed |
 
-Everything else is inherited: it does not re-space, resize, re-arrange or add a hue.
+Arrangement, size and motion are its own (TOON-1 to TOON-9). It adds no hue.
 
 ## What an app must not add
 

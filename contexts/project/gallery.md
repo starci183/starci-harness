@@ -534,7 +534,7 @@ overlay has one at all, is held by review.
 The gate reads that code is well formed; only a reader of the picture sees that it is right. So every shape of every block, page, layout and overlay is reviewed, not
 only the ones someone doubts.
 
-1. **Seven principles.**
+1. **Eight principles.**
    - **The builder never reviews.** A separate agent does, given the brief and nothing of the builder's account.
    - **The picture is judged, not the report.** The reviewer opens every picture, 1440 and 390, at full size.
    - **Three things are compared**: the picture, the `parts` the record declares, and the code. A mismatch between any two is a finding: a part drawn and not declared, an
@@ -543,10 +543,12 @@ only the ones someone doubts.
      and is not written; what a reviewer sees often and no law says is a proposal for a law.
    - **Lint first, eyes after.** A second control size, a colour or a gap by hand, a wrong prop: types and lint refuse those before a picture exists. The reviewer looks at what they cannot see:
      a right-looking screen built with the wrong component, a wrong order, an ugly whole.
+   - **Every finding is fixed at its root.** `root` says where: `page`, `grammar` or `law`
+     ([something looks wrong](../grammars/contributing.md#something-looks-wrong-fix-it-at-its-root)). A plain fault is fixed without asking; taste is drawn before and after for the owner.
    - **Every finding is answered**: `fixed`, or `kept` with why. The builder settles, the reviewer looks again; the reviewer never fixes.
    - **A review holds for the pictures it saw.** Each round records their sha256; a new picture, or a shape the last round never saw, makes it stale.
 2. **The record.** `review` names the two models (`builder`, `reviewer`: the model, not the agent) and its `rounds`: `n`, `at`, `shots` (`<shape>.<width>`: sha256) and `findings`: `null` while the
-   round waits, `[]` when nothing was found, else one `{ shape, law, says, verdict: open | fixed | kept, why }` per defect. One round with nothing left open is enough; there are at
+   round waits, `[]` when nothing was found, else one `{ shape, law, says, root, verdict: open | fixed | kept, why }` per defect (`root` may be left out: it is `page`). One round with nothing left open is enough; there are at
    most four, and one still open after that is written to `escalate`, the question for the owner.
 3. **How a reviewer thinks: nine questions, in this order.** A wrong answer high up is settled before a lower one is discussed: straight edges do not save a page with the wrong job. Each can be
    pointed at on the picture, so taste is not one reader's mood.

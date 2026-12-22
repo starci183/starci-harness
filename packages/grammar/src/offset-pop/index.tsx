@@ -13,6 +13,15 @@ import { createElement } from "react"
 // renderers from this entry or from @starci/grammar/common; both name the same Common components.
 export * from "../common/index.js"
 
+// What this family does not have (contexts/grammars/offset-pop.md): a local name wins over the same name above.
+export { CardKeyboard, ComboBox, MessageBubble, Select, Slider, Stepper, type NotInOffsetPop } from "./absent.js"
+
+// What only this family has.
+export * from "./parts-keys.js"
+export * from "./parts-journey.js"
+export * from "./parts-objects.js"
+export * from "./parts-conversation.js"
+
 export {
     OFFSET_POP_BAND_TOKEN_NAMES,
     OFFSET_POP_DNA,
