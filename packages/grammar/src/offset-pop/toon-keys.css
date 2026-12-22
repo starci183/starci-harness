@@ -8,7 +8,6 @@
         --offset-pop-line: var(--offset-pop-outline-width);
         --offset-pop-line-out: calc(var(--offset-pop-outline-width) * -1);
         --offset-pop-touch: 2.75rem;
-        --offset-pop-weight-key: 800;
         --offset-pop-stamp-room: 4rem;
         --offset-pop-dent: inset 0 var(--offset-pop-wall-small) 0 var(--accent-soft);
         --offset-pop-stripes: repeating-linear-gradient(135deg, var(--foreground) 0 5px, var(--danger) 5px 11px);
@@ -48,11 +47,11 @@
         block-size: auto !important;
         min-block-size: var(--offset-pop-touch) !important;
         padding-block: 0.5rem !important;
-        font-weight: var(--offset-pop-weight-key) !important;
+        font-weight: var(--grammar-weight-black) !important;
         white-space: normal !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Button"][data-tier="leaf"] [data-grammar-button-label] {
-        font-weight: var(--offset-pop-weight-key) !important;
+        font-weight: var(--grammar-weight-black) !important;
         overflow: visible !important;
         min-inline-size: 0 !important;
         white-space: normal !important;
@@ -295,7 +294,7 @@
         inline-size: 6rem !important;
         block-size: 3.5rem !important;
         font-size: var(--grammar-text-2xl) !important;
-        font-weight: var(--offset-pop-weight-key) !important;
+        font-weight: var(--grammar-weight-black) !important;
         font-variant-numeric: tabular-nums !important;
         text-align: center !important;
         translate: 0 0 !important;
@@ -598,7 +597,7 @@
         flex: 1 1 auto !important;
         min-inline-size: 0 !important;
         overflow-wrap: break-word !important;
-        font-weight: var(--offset-pop-weight-key) !important;
+        font-weight: var(--grammar-weight-black) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="RadioGroup"] .starci-core-radio > [data-slot="description"] {
         display: block !important;
@@ -626,7 +625,7 @@
         inline-size: auto !important;
         block-size: auto !important;
         background: transparent !important;
-        font-weight: var(--offset-pop-weight-key) !important;
+        font-weight: var(--grammar-weight-black) !important;
         opacity: 1 !important;
         scale: 1 !important;
     }
@@ -811,7 +810,7 @@
         border-radius: var(--grammar-radius-pill) !important;
         background: var(--surface) !important;
         color: var(--foreground) !important;
-        font-weight: var(--offset-pop-weight-key) !important;
+        font-weight: var(--grammar-weight-black) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option:is([data-grammar-graded-state="correct"], [data-grammar-graded-state="wrong"]) .starci-core-graded-option-key {
         border-color: var(--foreground) !important;
@@ -820,7 +819,7 @@
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option-label {
         overflow-wrap: break-word !important;
-        font-weight: var(--offset-pop-weight-key) !important;
+        font-weight: var(--grammar-weight-black) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-choice-options {
         gap: 0.75rem !important;
@@ -833,7 +832,7 @@
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell {
         min-block-size: 3rem !important;
-        font-weight: var(--offset-pop-weight-key) !important;
+        font-weight: var(--grammar-weight-black) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-choice-card .starci-core-choice-card-cell[data-col="1"] {
         border-inline-start: var(--offset-pop-line) solid var(--foreground) !important;
@@ -983,7 +982,7 @@
         min-inline-size: 0 !important;
         max-inline-size: 60% !important;
         overflow-wrap: break-word !important;
-        font-weight: var(--offset-pop-weight-key) !important;
+        font-weight: var(--grammar-weight-black) !important;
         text-align: end !important;
     }
 
@@ -1030,7 +1029,7 @@
         color: var(--foreground) !important;
         box-shadow: 0 calc(var(--offset-pop-wall-small) - var(--offset-pop-line)) 0 var(--offset-pop-line-out) var(--accent-soft), 0 var(--offset-pop-wall-small) 0 0 var(--foreground) !important;
         font-family: var(--font-mono) !important;
-        font-weight: var(--offset-pop-weight-key) !important;
+        font-weight: var(--grammar-weight-black) !important;
         overflow-wrap: anywhere !important;
         cursor: pointer !important;
         transition: translate var(--offset-pop-beat) var(--offset-pop-ease-pop), box-shadow var(--offset-pop-fast) var(--offset-pop-ease-drop) !important;
@@ -1072,7 +1071,7 @@
         align-items: center !important;
         gap: 0.5rem !important;
         margin: 0 !important;
-        font-weight: var(--offset-pop-weight-key) !important;
+        font-weight: var(--grammar-weight-black) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-token-grade::before {
         content: "" !important;
@@ -1146,7 +1145,7 @@
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar-title {
         font-size: var(--grammar-text-xl) !important;
-        font-weight: var(--offset-pop-weight-key) !important;
+        font-weight: var(--grammar-weight-black) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar[data-grammar-status="right"] [data-component="Button"] {
         --_wall: var(--success);

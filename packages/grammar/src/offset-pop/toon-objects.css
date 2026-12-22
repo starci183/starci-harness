@@ -5,7 +5,6 @@
 @layer starci-grammar-offset-pop {
     .grammar-common-root[data-grammar-family="offset-pop"] {
         /* Common's ramp stops at 500; the words on an object of this family are heavier. */
-        --offset-pop-weight-strong: 800;
         --offset-pop-weight-heavy: 900;
     }
 
@@ -515,7 +514,7 @@
         background: var(--surface) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast[data-component="Toast"] .starci-core-toast-title {
-        font-weight: var(--offset-pop-weight-strong) !important;
+        font-weight: var(--grammar-weight-black) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast[data-component="Toast"] .starci-core-toast-description {
         color: var(--muted) !important;
