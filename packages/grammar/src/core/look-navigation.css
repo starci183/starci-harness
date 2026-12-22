@@ -1,0 +1,220 @@
+/* The HeroUI look of Core: navigation. Only the Core family; Offset Pop keeps Common's paints. */
+@layer starci-grammar-lock-core {
+    @media (forced-colors: none) {
+        /* @grammar-owner: Tabs */
+        /* The underline strip is HeroUI's segmented pill: a --fill track hugging its tabs; no strip line, whoever hosts it. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame {
+            border-block-end: 0 !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs :is(.starci-horizontal-scroll-frame, [data-grammar-tabs-track]),
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs > .tabs__list {
+            box-sizing: border-box;
+            width: fit-content !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            border: 0 !important;
+            border-radius: var(--grammar-radius-pill) !important;
+        }
+        /* The ground is HeroUI's translucent --fill, on the secondary strip and the pill switch alike. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs :is(.starci-horizontal-scroll-frame, [data-grammar-tabs-track]),
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs > .tabs__list {
+            background: var(--fill) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__list {
+            align-items: center !important;
+            padding: 0.25rem !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .starci-horizontal-scroll-frame > :first-child {
+            border-radius: var(--grammar-radius-pill);
+            margin-block-end: 0 !important;
+            padding-block-end: 0 !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-horizontal-scroll-frame > .starci-horizontal-scroll-prev {
+            inset-inline-start: 0 !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-horizontal-scroll-frame > .starci-horizontal-scroll-next {
+            inset-inline-end: 0 !important;
+        }
+        /* Every tab 32 high with 16 each side, the first one too (the track, not the label, stands on the content edge). */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__tab {
+            --_tab-padding-start: var(--grammar-inset-card) !important;
+            block-size: 2rem !important;
+            min-height: 2rem !important;
+            padding-block: 0 !important;
+            padding-inline: var(--grammar-inset-card) !important;
+            border-radius: var(--grammar-radius-pill) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__tab[aria-selected="true"] {
+            color: var(--segment-foreground) !important;
+        }
+        /* The vendor indicator fills the selected tab as the segment pill (Common had made it a 2px bar). */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__indicator {
+            top: 0 !important;
+            bottom: 0 !important;
+            height: 100% !important;
+            border-radius: var(--grammar-radius-pill) !important;
+            background: var(--segment) !important;
+            box-shadow: var(--surface-shadow) !important;
+        }
+        /* A progress strip keeps the pill and draws its line inside it. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"][data-grammar-tabs-progress="true"]:not([data-grammar-tabs-none="true"]) .starci-core-tabs .tabs__indicator {
+            display: block !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tab-progress {
+            inset-block-end: 0 !important;
+            inset-inline: 1rem !important;
+        }
+        /* A neutral count would vanish on the track: unselected tabs give it the white ground. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs .tabs__tab:not([aria-selected="true"]) [data-component="Badge"][data-tone="neutral"]:not([data-loading="true"]) {
+            background-color: var(--surface) !important;
+        }
+        /* The fold menu is its own small track after the strip; holding the selected tab it shows the same pill. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"][data-grammar-tabs-folds="true"] .starci-core-tabs {
+            width: auto;
+            flex: 0 1 auto;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs-more {
+            align-self: center;
+            padding: 0.25rem;
+            border-radius: var(--grammar-radius-pill) !important;
+            background: var(--fill) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs-more-label {
+            min-height: 2rem;
+            padding-inline: 0.5rem;
+            border-radius: var(--grammar-radius-pill);
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs-more[data-grammar-tabs-more-selected="true"] {
+            color: var(--segment-foreground) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs-more[data-grammar-tabs-more-selected="true"] .starci-core-tabs-more-label {
+            background: var(--segment) !important;
+            box-shadow: var(--surface-shadow) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs-more[data-grammar-tabs-more-selected="true"]::after {
+            content: none !important;
+        }
+        /* @grammar-owner: PaneSection */
+        /* A band that ends in a strip draws no line under the pill (a header band keeps its own). */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-pane-section:not(header):not(:has(> .starci-core-pane-header)):has(> .starci-core-tabs-frame:last-child:not([data-grammar-tabs-variant="primary"])) {
+            border-block-end: 0 !important;
+            padding-block-end: var(--grammar-inline-gap);
+        }
+        /* @grammar-owner: TopBar */
+        /* The shell bars stand on the grey page with no hairline. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-top-bar,
+        .grammar-common-root[data-grammar-family="core"] .starci-core-workspace-shell-header[data-grammar-workspace-header-landmark="shell"],
+        .grammar-common-root[data-grammar-family="core"] .starci-core-workspace-shell-opener {
+            border-block-end: 0 !important;
+            background: var(--background) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-top-bar-custom-dot {
+            box-shadow: 0 0 0 var(--grammar-ring-width) var(--background) !important;
+        }
+        /* @grammar-owner: SiteHeader */
+        /* The public header too; its open panel keeps its own edges. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-site-header {
+            border-block-end: 0 !important;
+        }
+        /* @grammar-owner: Sidebar */
+        /* The rail stands on the grey page with no divider; the drawer keeps its overlay ground. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar[data-presentation="rail"] {
+            border-inline-end: 0 !important;
+            background: var(--background) !important;
+        }
+        /* @grammar-owner: DocsFrame */
+        /* The side column has no rule either. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-docs-frame-aside {
+            border-inline-start: 0 !important;
+        }
+        /* @grammar-owner: PageHeader */
+        /* The band is the page ground (opaque, it sticks) with no hairline under it or under its tabs. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-page-header:not([data-grammar-page-header-chrome="document"]) {
+            border-block-end: 0 !important;
+            background: var(--background) !important;
+            color: var(--foreground) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-page-header-tabrow {
+            border-block-end: 0 !important;
+        }
+        /* A band that ends in the tab track keeps a step under it, so scrolled content is not cut against the pill. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-page-header[data-grammar-page-header-tabs="true"][data-grammar-page-header-toolbar="false"] .starci-core-page-header-body {
+            padding-block-end: var(--grammar-inline-gap);
+        }
+        /* @grammar-owner: ProductFrame */
+        /* A white card without borders, its bar on the grey ground. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-product-frame {
+            border: 0 !important;
+            box-shadow: var(--surface-shadow) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-product-frame-bar {
+            border-bottom: 0 !important;
+            background: var(--background) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-product-frame-footer {
+            border-top: 0 !important;
+        }
+    }
+    /* @grammar-owner: Tabs */
+    /* A 32 tab keeps a 40 touch target: the hit area reaches into the track's padding. */
+    @media (pointer: coarse) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__tab::after {
+            content: "";
+            position: absolute;
+            inset-block: -0.25rem;
+            inset-inline: 0;
+        }
+    }
+    /* @grammar-owner: PageHeader */
+    /* The page title is 24 / 32, tight. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-page-header-title,
+    .grammar-common-root[data-grammar-family="core"] .starci-core-page-header-title[data-grammar-title-scale="title"] {
+        font-size: var(--grammar-text-3xl) !important;
+        font-weight: var(--grammar-weight-semibold) !important;
+        line-height: calc(var(--grammar-leading-lg) + var(--grammar-inline-gap)) !important;
+        letter-spacing: var(--grammar-tracking-tight) !important;
+    }
+    /* @grammar-owner: Sidebar */
+    /* Selected is the neutral --default fill with page ink (the app's selected variables still win); no accent. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar-item:is([data-selected="true"], [data-grammar-current="true"]),
+    .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar-more .starci-core-sidebar-item:is([data-selected="true"], [data-grammar-current="true"]),
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-menu-rows="nav"] [data-grammar-menu-item][data-grammar-current="true"] {
+        background: var(--starci-core-sidebar-selected, var(--default)) !important;
+        color: var(--starci-core-sidebar-selected-foreground, var(--foreground)) !important;
+    }
+    /* A neutral count would vanish on that fill. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-sidebar-item:is([data-selected="true"], [data-grammar-current="true"]) [data-component="Badge"][data-tone="neutral"]:not([data-loading="true"]),
+    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item[data-grammar-current="true"] [data-component="Badge"][data-tone="neutral"]:not([data-loading="true"]) {
+        background-color: var(--surface) !important;
+    }
+    /* @grammar-owner: Breadcrumbs */
+    /* HeroUI breadcrumbs: 14 / 20 medium muted, current in link ink, 12 separator, gap 6 and 4. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-breadcrumbs-list,
+    .grammar-common-root[data-grammar-family="core"] .starci-core-breadcrumbs-list :is(.starci-core-breadcrumb, .starci-core-breadcrumb-label, a, span) {
+        font-size: var(--grammar-text-sm) !important;
+        line-height: var(--grammar-leading-sm) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-breadcrumbs-list {
+        gap: 0.5rem !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-breadcrumbs-list .starci-core-breadcrumb {
+        gap: 0.25rem !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-breadcrumbs-list .starci-core-breadcrumb-label[data-grammar-current="true"] {
+        color: var(--link, var(--foreground)) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-breadcrumbs-list [data-slot="breadcrumbs-separator"] {
+        inline-size: 0.75rem !important;
+        block-size: 0.75rem !important;
+        font-size: var(--grammar-text-xs) !important;
+    }
+    /* @grammar-owner: Pagination */
+    @media (min-width: 30.0625rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-pagination-step {
+            gap: 0.5rem !important;
+            padding-inline: 0.75rem !important;
+        }
+    }
+}

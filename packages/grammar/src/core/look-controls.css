@@ -1,0 +1,260 @@
+/* The HeroUI 3.2.9 look of Core: controls. Only the Core family; Offset Pop keeps Common's paints. */
+@layer starci-grammar-lock-core {
+    /* @grammar-owner: Button */
+    /* `border` is HeroUI's tertiary: a `--default` fill, no edge. Band, alert and card-key buttons keep their own paints. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-variant="border"]:not([data-grammar-button-ground], [data-grammar-in-key], [data-grammar-host-ground="alert"]) {
+        background-color: var(--default) !important;
+        color: var(--default-foreground) !important;
+    }
+
+    @media (forced-colors: none) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-variant="border"]:not([data-grammar-button-ground], [data-grammar-in-key], [data-grammar-host-ground="alert"]),
+        .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button[data-variant="border"] {
+            border-color: transparent !important;
+        }
+    }
+
+    /* Hover and press, which Common's locked rest paint would otherwise flatten. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-variant="border"]:not([data-grammar-button-ground], [data-grammar-in-key], [data-grammar-host-ground="alert"]):is(:hover, [data-hovered="true"], :active, [data-pressed="true"]) {
+        background-color: var(--default-hover) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-variant="primary"]:is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not([data-grammar-button-ground], [data-grammar-button-tone], [data-grammar-in-key], [data-grammar-host-ground]) {
+        background-color: var(--accent-hover) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-button[data-grammar-variant="danger"]:is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not([data-grammar-button-ground], [data-grammar-in-key], [data-grammar-host-ground]) {
+        background-color: var(--danger-hover) !important;
+    }
+
+    /* Disabled keeps its variant paint and dims, as HeroUI does. Link keeps its own dim; pending and loading keep their look. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-button:not([data-grammar-variant="link"]):is(:disabled, [aria-disabled="true"], [data-disabled="true"]):not([data-loading="true"], [data-action-pending="true"]),
+    .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button:not([data-variant="link"]):is(:disabled, [aria-disabled="true"], [data-disabled="true"]):not([data-loading="true"], [data-action-pending="true"]) {
+        opacity: var(--disabled-opacity) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button[data-variant="primary"]:is(:disabled, [aria-disabled="true"], [data-disabled="true"]):not([data-loading="true"], [data-action-pending="true"]):not([data-floating="true"], [data-grammar-host-ground="band"]) {
+        --button-bg: var(--accent) !important;
+        --button-bg-hover: var(--accent) !important;
+        --button-bg-pressed: var(--accent) !important;
+        --button-fg: var(--accent-foreground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button[data-variant="danger"]:is(:disabled, [aria-disabled="true"], [data-disabled="true"]):not([data-loading="true"], [data-action-pending="true"]):not([data-floating="true"], [data-grammar-host-ground="band"]) {
+        --button-bg: var(--danger) !important;
+        --button-bg-hover: var(--danger) !important;
+        --button-bg-pressed: var(--danger) !important;
+        --button-fg: var(--danger-foreground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button[data-variant="border"]:is(:disabled, [aria-disabled="true"], [data-disabled="true"]):not([data-loading="true"], [data-action-pending="true"]):not([data-floating="true"], [data-grammar-host-ground="band"]) {
+        --button-bg: var(--default) !important;
+        --button-bg-hover: var(--default) !important;
+        --button-bg-pressed: var(--default) !important;
+        --button-fg: var(--default-foreground) !important;
+    }
+
+    /* @grammar-owner: IconButton */
+    /* The bordered circle is the same tertiary fill; a floating one stays white, a band one stays clear. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button[data-variant="border"]:not([data-floating="true"], [data-grammar-host-ground="band"]) {
+        --button-bg: var(--default) !important;
+        --button-bg-hover: var(--default-hover) !important;
+        --button-bg-pressed: var(--default-hover) !important;
+    }
+
+    /* @grammar-owner: Button */
+    /* HeroUI's `px-4`. The height stays 40 everywhere (DNA-COMMON-ONE-CONTROL-SIZE). */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-button:is([data-size="md"], [data-size="control"], [data-size="lg"]):not([data-grammar-in-key]) {
+        padding-inline: var(--grammar-inset-card) !important;
+    }
+
+    /* HeroUI's glyph is 20 under its `sm` breakpoint and 16 from it. */
+    @media (max-width: 40rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-button .starci-core-icon {
+            width: calc(var(--spacing) * 5) !important;
+            height: calc(var(--spacing) * 5) !important;
+        }
+    }
+
+    @media (min-width: 40rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-icon-button .starci-core-icon {
+            width: var(--grammar-icon-control) !important;
+            height: var(--grammar-icon-control) !important;
+        }
+    }
+
+    /* @grammar-owner: Badge */
+    /* HeroUI's chip: 24 tall, corner 16, 14/20 line box, 12/500, default-soft when neutral. The small hosted chips keep their box. */
+    .grammar-common-root[data-grammar-family="core"] [data-component="Badge"]:not([data-kind="count"], [data-grammar-badge-host]):not([data-grammar-on-edge="true"]) {
+        border-radius: var(--grammar-radius-item) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] [data-component="Badge"]:not([data-kind="count"], [data-grammar-badge-host]) {
+        min-block-size: calc(var(--spacing) * 6) !important;
+        line-height: var(--grammar-leading-md) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] [data-component="Badge"][data-tone="neutral"]:not([data-kind="count"], [data-loading="true"], [data-grammar-on-edge="true"], [data-grammar-on-accent]) {
+        background-color: var(--default-soft) !important;
+        color: var(--default-soft-foreground) !important;
+    }
+
+    /* A count is HeroUI's badge: a full pill, medium weight, a 1px page-colour edge when it sits on an icon. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-badge-count:not([data-grammar-count-host="avatar-overflow"]) {
+        border-radius: var(--grammar-radius-pill) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-badge-count:not([data-grammar-count-host="avatar-overflow"])[data-grammar-overlay-count="true"] {
+        box-shadow: 0 0 0 var(--grammar-hairline) var(--background) !important;
+    }
+
+    /* @grammar-owner: Kbd */
+    /* HeroUI's key cap: 24 tall, corner `--radius`, px 8, 14/500 muted, no edge. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-kbd {
+        --grammar-radius-chip: var(--radius);
+        min-width: 0 !important;
+        gap: 0 !important;
+    }
+
+    @media (forced-colors: none) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-kbd {
+            border-color: transparent !important;
+        }
+    }
+
+    /* @grammar-owner: Avatar */
+    /* HeroUI's sizes 32 / 40 / 48 and letters 12 / 14 / 16. */
+    .grammar-common-root[data-grammar-family="core"] {
+        --grammar-avatar-lg-size: 3rem !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-avatar[data-grammar-avatar-size="sm"]:not([data-grammar-in-avatar-group="grid"]) {
+        --_avatar-letters-size: var(--grammar-text-xs) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-avatar[data-grammar-avatar-size="md"]:not([data-grammar-in-avatar-group="grid"]) {
+        --_avatar-letters-size: var(--grammar-text-md) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-avatar[data-grammar-avatar-size="lg"]:not([data-grammar-in-avatar-group="grid"]) {
+        --_avatar-letters-size: var(--grammar-text-lg) !important;
+    }
+
+    /* @grammar-owner: AvatarGroup */
+    /* A cluster's seam ring is the colour of the ground it stands on: white inside a card or overlay, the page grey elsewhere. */
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, [data-component="AlertDialog"], [data-component="Drawer"]) :is(.starci-core-avatar[data-grammar-in-avatar-group="grid"], .starci-core-avatar-group-count[data-grammar-cluster-slot]) {
+        box-shadow: 0 0 0 var(--grammar-hairline) var(--surface) !important;
+    }
+
+    /* @grammar-owner: Checkbox, RadioGroup */
+    /* An unchosen mark is HeroUI's field: its shadow, no muted ring. Invalid keeps its ring. */
+    @media (forced-colors: none) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-radio:not([data-selected]) [data-grammar-choice-control="radio"]:not([data-invalid="true"] *, [aria-invalid="true"] *),
+        .grammar-common-root[data-grammar-family="core"] [data-grammar-choice-control="checkbox"]:not([data-selected="true"], [data-indeterminate="true"], [data-invalid="true"] *, [aria-invalid="true"] *) {
+            box-shadow: var(--field-shadow) !important;
+        }
+    }
+
+    /* @grammar-owner: Switch */
+    /* HeroUI's off track is `--default`, eased on hover; an app's track hook still wins. */
+    .grammar-common-root[data-grammar-family="core"] [data-component="Switch"]:not([data-selected="true"]) [data-grammar-switch-track] {
+        background: var(--starci-core-switch-track-off, var(--default)) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] [data-component="Switch"]:not([data-selected="true"]):not([data-disabled="true"]):is(:hover, [data-hovered="true"]) [data-grammar-switch-track],
+    .grammar-common-root[data-grammar-family="core"] [data-component="Switch"]:not([data-selected="true"]):not([data-disabled="true"]) [data-hovered="true"] [data-grammar-switch-track] {
+        background: var(--starci-core-switch-track-off, color-mix(in oklab, var(--default), transparent 20%)) !important;
+    }
+
+    /* HeroUI's thumb is white. The default switch is its `md` (40x20, thumb 22x16), compact its `sm` (32x16, thumb 16.5x12). A thumb with glyphs keeps the large track. */
+    .grammar-common-root[data-grammar-family="core"] [data-component="Switch"][data-grammar-switch-icons="none"] [data-grammar-switch-thumb] {
+        background: var(--accent-foreground) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] [data-component="Switch"][data-grammar-switch-size="control"][data-grammar-switch-icons="none"] {
+        --_switch-width: calc(var(--spacing) * 10) !important;
+        --_switch-height: calc(var(--spacing) * 5) !important;
+        --_switch-thumb: calc(var(--spacing) * 5.5) !important;
+        --_switch-inset: calc(var(--grammar-hairline) * 2) !important;
+        min-block-size: var(--starci-core-control-min-size) !important;
+        justify-content: center !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] [data-component="Switch"][data-grammar-switch-size="control"][data-grammar-switch-icons="none"] [data-grammar-switch-track] {
+        inline-size: var(--_switch-width) !important;
+        block-size: var(--_switch-height) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] [data-component="Switch"][data-grammar-switch-size="control"][data-grammar-switch-icons="none"] [data-grammar-switch-thumb] {
+        inline-size: var(--_switch-thumb) !important;
+        block-size: calc(var(--spacing) * 4) !important;
+        inset-inline-start: 0 !important;
+        margin-inline-start: var(--_switch-inset) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] [data-component="Switch"][data-grammar-switch-size="control"][data-grammar-switch-icons="none"][data-selected="true"] [data-grammar-switch-thumb] {
+        margin-inline-start: calc(var(--_switch-width) - var(--_switch-thumb) - var(--_switch-inset)) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] [data-component="Switch"][data-grammar-switch-kind="compact"][data-grammar-switch-icons="none"] {
+        --_switch-width: calc(var(--spacing) * 8) !important;
+        --_switch-height: calc(var(--spacing) * 4) !important;
+        --_switch-thumb: calc(var(--spacing) * 4.125) !important;
+        --_switch-inset: calc(var(--grammar-hairline) * 2) !important;
+        min-block-size: var(--starci-core-control-min-size) !important;
+        justify-content: center !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] [data-component="Switch"][data-grammar-switch-kind="compact"][data-grammar-switch-icons="none"] [data-grammar-switch-track] {
+        inline-size: var(--_switch-width) !important;
+        block-size: var(--_switch-height) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] [data-component="Switch"][data-grammar-switch-kind="compact"][data-grammar-switch-icons="none"] [data-grammar-switch-thumb] {
+        inline-size: var(--_switch-thumb) !important;
+        block-size: calc(var(--spacing) * 3) !important;
+        inset-inline-start: 0 !important;
+        margin-inline-start: var(--_switch-inset) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] [data-component="Switch"][data-grammar-switch-kind="compact"][data-grammar-switch-icons="none"][data-selected="true"] [data-grammar-switch-thumb] {
+        margin-inline-start: calc(var(--_switch-width) - var(--_switch-thumb) - var(--_switch-inset)) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-bone[data-part="switch-toggle"] {
+        inline-size: calc(var(--spacing) * 10) !important;
+        block-size: calc(var(--spacing) * 5) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-bone[data-part="switch-compact"] {
+        inline-size: calc(var(--spacing) * 8) !important;
+        block-size: calc(var(--spacing) * 4) !important;
+    }
+
+    /* Disabled: HeroUI's dim, a faint thumb when off, a see-through one when on. */
+    .grammar-common-root[data-grammar-family="core"] [data-component="Switch"][data-disabled="true"] {
+        opacity: var(--disabled-opacity) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] [data-component="Switch"][data-disabled="true"] [data-grammar-switch-thumb] {
+        background: color-mix(in oklab, var(--default-foreground) 20%, transparent) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] [data-component="Switch"][data-disabled="true"][data-selected="true"] [data-grammar-switch-thumb] {
+        background: var(--accent-foreground) !important;
+    }
+
+    /* @grammar-owner: Meter, Progress, SegmentBar */
+    /* The empty track is HeroUI's `--default` (`--starci-core-track` still overrides); the meter's value reads like its label. */
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-meter, .starci-core-progress, .starci-core-segment-bar) {
+        --grammar-bar-track: var(--starci-core-track, var(--default));
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-meter:not([data-grammar-label-tone="muted"]) .starci-core-meter-output {
+        color: var(--foreground) !important;
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+}

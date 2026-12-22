@@ -123,7 +123,7 @@
         --grammar-tracking-wider: 0.08em;
 
         /*
-         * CORNERS: six roles and one knob. An app tunes only HeroUI's `--radius` (its brand.css); every corner of the Grammar is one of these roles,
+         * CORNERS: seven roles and one knob. An app tunes only HeroUI's `--radius` (its brand.css); every corner of the Grammar is one of these roles,
          * and a component rule names the role, never a step, a literal or `--radius` itself (`starci-grammar/no-literal`, `starci/radius-role`).
          * At `--radius` 8px: round 50%, pill 999, surface 12, item 8, overlay 16, chip 6.
          *   round    a circle: Avatar, IconTile, IconButton (the row "..." included), the number tiles, the status dots.
@@ -131,6 +131,7 @@
          *   surface  a value input or choice (Input, SearchField, Select and every filter trigger, ComboBox, the date fields and pickers, Textarea,
          *            CopyField, NumberField) and every surface (Card of every kind, a Board column, Popover, Menu and dropdown
          *            panels, Alert and Banner, Toast, a code block, Image and media, Dropzone).
+         *   field    a value input or choice; equal to `surface` unless a family separates the two (Core: 12 inside a 24 card).
          *   item     a row INSIDE a surface: a sidebar nav item, a menu, list box or select option, a row's hover or selected fill, a skeleton line.
          *   overlay  the Dialog, the Drawer and the phone bottom sheet (its inner corners), the command palette.
          *   chip     Chip and Badge, Kbd, inline code, Checkbox: 6px in every theme, never a pill.
@@ -140,11 +141,12 @@
         --grammar-radius-round: 50%;
         --grammar-radius-pill: 999px;
         --grammar-radius-surface: calc(var(--radius) * 1.5);
+        --grammar-radius-field: var(--grammar-radius-surface);
         --grammar-radius-item: var(--radius);
         --grammar-radius-overlay: calc(var(--radius) * 2);
         --grammar-radius-chip: 0.375rem;
         /* HeroUI's field corner (Input, Textarea, Select, SearchField, the date groups) is the surface role, set on the root so a theme cannot split it. */
-        --field-radius: var(--grammar-radius-surface);
+        --field-radius: var(--grammar-radius-field);
         --grammar-link-arrow-travel: 0.1875rem;
 
         /*

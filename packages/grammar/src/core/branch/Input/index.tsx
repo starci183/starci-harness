@@ -265,7 +265,7 @@ const InputControl = ({
                 )}
             </div>
             <FieldDescription>{description}</FieldDescription>
-            {errorMessage == null ? null : <HeroErrorMessage>{errorMessage}</HeroErrorMessage>}
+            {errorMessage == null ? null : <HeroErrorMessage className="starci-core-input-error">{errorMessage}</HeroErrorMessage>}
         </HeroTextField>
     )
 }

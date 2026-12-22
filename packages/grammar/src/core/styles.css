@@ -1,4 +1,9 @@
 @import "../common/styles.css";
+@import "./look-controls.css";
+@import "./look-surfaces.css";
+@import "./look-navigation.css";
+@import "./look-fields.css";
+@import "./look-conversation.css";
 
 @layer starci-grammar-core {
     /*
@@ -11,5 +16,10 @@
         background: var(--background);
         color: var(--foreground);
         font-family: var(--font-sans);
+        /* HeroUI's own steps of `--radius` (8px): card and overlay 24, field 12, row 16. The chip role stays 6 (Checkbox, Kbd, inline code); a Badge takes the row step. */
+        --grammar-radius-surface: calc(var(--radius) * 3);
+        --grammar-radius-field: calc(var(--radius) * 1.5);
+        --grammar-radius-item: calc(var(--radius) * 2);
+        --grammar-radius-overlay: calc(var(--radius) * 3);
     }
 }

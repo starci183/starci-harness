@@ -19,6 +19,7 @@ wrappers:
         { kind: style, target: "Accordion.Trigger:padding", reason: "accordion trigger uses Grammar spacing scale" } ] }
   - { file: core/frame/AlertDialog/index.tsx, wraps: [AlertDialog], delegates: { AlertDialog: [CloseTrigger, Trigger] },
       overrides: [
+        { kind: style, target: "AlertDialog.Heading:font", reason: "Core restores HeroUI's own 16px heading, which Common's shared 14px title lock flattens" },
         { kind: style, target: "AlertDialog.Container:padding", reason: "the backdrop holds the page gutter; the container adds no off-scale inset (components-spacing.css)" },
         { kind: style, target: "AlertDialog.Container:block-size", reason: "overlay container fills the viewport to centre or anchor the dialog" },
         { kind: style, target: "AlertDialog.Dialog:padding", reason: "an overlay holds its content at the Grammar overlay inset on every side (components-spacing.css)" },
@@ -69,6 +70,7 @@ wrappers:
         { kind: slot, target: ".date-range-picker__popover", reason: "date-range-picker popover binds Grammar overlay corner role and surface elevation" } ] }
   - { file: core/frame/Dialog/index.tsx, wraps: [Modal], delegates: { Modal: [CloseTrigger, Trigger] },
       overrides: [
+        { kind: style, target: "Modal.Heading:font", reason: "Core restores HeroUI's own 16px heading, which Common's shared 14px title lock flattens" },
         { kind: slot, target: ".modal__dialog", reason: "dialog surface binds Grammar overlay inset, radius and scroll ownership" },
         { kind: slot, target: ".modal__dialog--full", reason: "full-size dialog fills the viewport cleanly" },
         { kind: style, target: "Modal.Container:padding", reason: "the backdrop holds the page gutter; the container adds no off-scale inset of its own" },
@@ -88,6 +90,7 @@ wrappers:
         { kind: style, target: "Disclosure.Indicator:margin", reason: "disclosure chevron aligns at the end of the trigger row" } ] }
   - { file: core/frame/Drawer/index.tsx, wraps: [Drawer], delegates: { Drawer: [CloseTrigger, Trigger] },
       overrides: [
+        { kind: style, target: "Drawer.Heading:font", reason: "Core restores HeroUI's own 16px heading, which Common's shared 14px title lock flattens" },
         { kind: slot, target: ".drawer__dialog", reason: "drawer surface binds Grammar overlay inset and scroll ownership" },
         { kind: slot, target: "drawer-handle-bar", reason: "bottom drawer drag handle bar uses Grammar muted token" },
         { kind: style, target: "Drawer.Content:block-size", reason: "drawer sheet spans full viewport height on desktop and capped height on phone" },
@@ -107,10 +110,12 @@ wrappers:
         { kind: slot, target: ".list-box-item", reason: "list-box option aligns with Grammar nested inset and 40px row height" } ] }
   - { file: core/PopoverPart.tsx, wraps: [Popover], delegates: { Popover: [Trigger] },
       overrides: [
+        { kind: style, target: "Popover.Heading:font", reason: "shares the title class; Core's 16px heading rule selects only a dialog or drawer, a popover title keeps 14px" },
         { kind: slot, target: ".popover", reason: "popover surface binds Grammar overlay corner role and surface elevation" },
         { kind: style, target: "Popover.Dialog:padding", reason: "reaction picker popover hugs its emoji cells on the identity step" } ] }
   - { file: core/branch/Select/index.tsx, wraps: [Description, Label, ListBox, Select, Spinner],
       overrides: [
+        { kind: style, target: "Select.Trigger:shadow", reason: "Core restores HeroUI's focus ring on the pill and compact triggers, which Common's shadow lock removes" },
         { kind: slot, target: ".select", reason: "select root fills its form column track cleanly" },
         { kind: slot, target: ".select__trigger", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "select trigger aligns to Grammar 40px control height" },
         { kind: slot, target: ".select__value", reason: "select value truncates cleanly without widening its form column" },
@@ -193,6 +198,7 @@ wrappers:
         { kind: style, target: "Avatar.Root:background", reason: "an avatar in the current navigation item takes the item's exclusive mark" } ] }
   - { file: core/leaf/Badge/index.tsx, wraps: [Chip],
       overrides: [
+        { kind: style, target: "Chip.Root:color", reason: "Core restores HeroUI's neutral chip ink on --default, which Common's warm neutral soft pair replaces" },
         { kind: slot, target: ".chip", reason: "Grammar Badge uses --grammar-radius-pill and sentence-case caption scale (check:type)" },
         { kind: style, target: "Chip.Root:background", reason: "EdgeSlotContext Badge straddling a graph node border paints opaque --surface mask (A14-02 / Q03)" },
         { kind: style, target: "Chip.Root:radius", reason: "EdgeSlotContext Badge straddling a graph node border uses --grammar-radius-pill (A14-02 / Q03)" } ] }
@@ -226,6 +232,7 @@ wrappers:
   - { file: core/leaf/Divider/index.tsx, wraps: [Separator] }
   - { file: core/leaf/Field/index.tsx, wraps: [Description, FieldError, Label, Skeleton],
       overrides: [
+        { kind: style, target: "FieldError.Root:color", status: proposed, reason: "error text takes --danger-soft-foreground: HeroUI's --danger on white is about 3.6:1, under the 4.5:1 text floor" },
         { kind: slot, target: "label", reason: "field label aligns to Grammar 12px small-name scale and identity gap" },
         { kind: slot, target: "field-error", reason: "field error sits on Grammar spacing scale under the control" },
         { kind: slot, target: "error-message", reason: "field error message sits on Grammar spacing scale under the control" },
@@ -248,6 +255,7 @@ wrappers:
   - { file: core/leaf/StatusDot/index.tsx, wraps: [Tooltip] }
   - { file: core/branch/Input/index.tsx, wraps: [ErrorMessage, Input, InputGroup, Label, TextField], delegates: { InputGroup: [TextArea] },
       overrides: [
+        { kind: style, target: "ErrorMessage.Root:color", status: proposed, reason: "error text takes --danger-soft-foreground, as Field's does: --danger as text is under the 4.5:1 floor on the dark surface" },
         { kind: slot, target: ".input-group", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "input group holds the 40px single-line field box and field corner role" },
         { kind: slot, target: ".input", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "bare input holds the 40px single-line field box and field corner role" },
         { kind: style, target: "InputGroup.Root:block-size", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "single-line field group stands at the 40px control height" },
@@ -294,6 +302,7 @@ wrappers:
         { kind: role, target: "core/branch/Rating/index.tsx:radiogroup", status: proposed, reason: "HeroUI ships no rating; the stars are one radio group, the platform pattern for one value from a closed set" } ] }
   - { file: core/leaf/SearchField/index.tsx, wraps: [SearchField, Spinner],
       overrides: [
+        { kind: style, target: "SearchField.Group:shadow", reason: "Core restores HeroUI's focus ring over --field-shadow, which Common's shadow lock removes" },
         { kind: slot, target: ".search-field__group", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "search field group holds Grammar 40px control height and field corner role" },
         { kind: style, target: "SearchField.Group:block-size", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "search field stands at the 40px control height" },
         { kind: style, target: "SearchField.Group:radius", reason: "search field takes Grammar --grammar-radius-item corner role" },

@@ -2,6 +2,15 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.114 - 2026-12-22
+
+- Core draws HeroUI's own look: a soft neutral ground under raised white surfaces (cards, lists, accordions, figure strips, tables, alerts, the main pane) with a 1px ring and a 1px drop instead of a border; the segmented `--fill` tab track, grey secondary buttons, the 24 / 16 / 12 corners and Inter's type steps. Offset Pop keeps its look. The rules stand in five sheets, `src/core/look-{controls,surfaces,navigation,fields,conversation}.css`, in the layer `starci-grammar-lock-core`.
+- **Breaking peers:** `@heroui/react` and `@heroui/styles` 3.2.9 (`>=3.2.9`), `react-aria-components` `^1.23.0`.
+- Dialogs, alert dialogs and drawers play HeroUI's own motion in both families; Common's backdrop, dialog and drawer keyframes are gone.
+- New corner role `--grammar-radius-field` for a single-line field, a textarea and a select trigger, and the token `--fill`.
+- A Core `Popover` has no scroll-fade mask, which clipped its shadow, and an `Input` error reads in `--danger-soft-foreground`, as a `Field`'s does.
+- UI knowledge: LAYOUT-7 "Show the decision, fold the rest" says what stands open, what is a settings row, an accordion, a dialog, a drawer or a page.
+
 ## 0.64.113 - 2026-12-20
 
 - Offset Pop draws the `LayerStack` halo as a hard accent disc and the beam without a glow, so the family keeps `DNA-OFFSET-POP-HARD-SHADOWS` (the LayerStack stories broke it under that law's known follow-up). Contract: `DNA-COMMON-LAYER-STACK-OTHERS-FADED` reads the faded opacity token itself now that a unitless token resolves to its number, and the motion role lists the DemoStage laws it owns (A21).

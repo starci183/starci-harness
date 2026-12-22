@@ -402,22 +402,22 @@ Soft faces are translucent, so contrast is measured on the composed pixels, neve
 **Soft ramps are for marks.** The `--grammar-soft-<hue>-<step>` ramps (the tone-soft pairs) paint chips, badges, tone dots and tone marks
 only, never a ground: a surface, card, tile, figure, pane, panel or any large area takes the app palette's semantic surface tokens
 (SURFACE-1 to SURFACE-3: `--surface`, `--surface-secondary`, `--default`) with their foreground pair, the label `--muted`, a figure's value
-`--foreground`. A tone never tints a figure's digits; a figure that signals carries a soft flag chip under its value (no dot), and its change a soft delta chip after its value; the figures themselves stand on no ground (flat, `DNA-COMMON-FIGURES-FLAT`). Why: the
+`--foreground`. A tone never tints a figure's digits; a figure that signals carries a soft flag chip under its value (no dot), and its change a soft delta chip after its value; the figures themselves stand on no ground of their own (`DNA-COMMON-FIGURES-FLAT`; Core stands the whole strip in one white surface). Why: the
 soft ramps carry a hue (the neutral one is warm), while an app's palette neutrals may carry none, so a soft ground tints a whole region
 off the palette. Enforced by `starci-grammar/soft-ground` (`@starci/grammar scripts/lint/stylelint-plugin.mts`) on the Grammar's own sheets.
 
-**One white ground (full white).** Every page, pane, rail, card well and chat thread stands on one white ground:
-the page token `--background` is the surface token `--surface` (`owner: @starci/grammar src/core/theme.css`,
-`src/offset-pop/theme.css`), and dark mode keeps one dark ground the same way. Regions are told apart by hairline dividers
-(BOUNDARY-1) and the spacing ladder, never by a tinted ground with white surfaces on it, so no rule, component or app asks for
-a tinted page, a tinted well or a white pane on a tinted page. The one exception is a `Board` column. A card keeps its 1px edge (BOUNDARY-6) and an illustration paints
-no plate. Why: two near-white tones read as dirt and double every edge; one ground leaves the dividers and the cards' own edges
-to carry the structure.
+**The ground is the family's: Core looks exactly like HeroUI.**
+In **Core** the page stands on a soft neutral ground (`--background`) and content stands on it in raised white surfaces (`--surface`): a card, a list, a
+figure strip, a table, a neutral or toned alert, the main pane of a workspace. The sidebar, the top bar, the page header and the side panes stand on the ground itself with no
+hairline between them and the page. In dark mode the surface is lighter than the ground. In **Offset Pop** every region stands on one
+white ground, `--background` is `--surface`, and regions are told apart by hairline dividers (BOUNDARY-1). In both, the family paints the ground and the
+surfaces (`owner: @starci/grammar src/core/theme.css` and `src/core/look-*.css`; `src/offset-pop/theme.css`), so no app asks for a tinted page, a tinted well or a white pane.
+Why: on HeroUI's ground a surface needs no line to be seen, so the lines between regions go.
 
 **The board column lane (owner 2026-12-02).** Every column of a `Board`, in every grammar, stands on SURFACE-3, the neutral recessed ground
 `--surface-secondary` (Core: its soft gray; Offset Pop: the surface eased toward the ink, never its pink), at the card radius of the
 surface role (`--grammar-radius-surface`, RADIUS-3), inset by the inline step (8), with its title and count chip (white, so it stays visible on
-the gray) above its cards. The cards stand on it white with their own 1px edge (BOUNDARY-6), so each stage reads as one lane and the
+the gray) above its cards. The cards stand on it white with their own edge (BOUNDARY-6), so each stage reads as one lane and the
 columns are told apart by the ground and by the section-step gap (`DNA-COMMON-BOARD-ONE-WIDTH` keeps them one width). Why the lane is
 not a card: the ground is recessed, with no edge and no shadow, so it is not a raised surface and a card on it breaks neither
 BOUNDARY-6 nor `DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE` (that law counts `data-grammar-surface-card`, which a column is not); it is
@@ -439,27 +439,29 @@ the background alike; the app never passes a field variant (the prop types have 
 | BOUNDARY-3 | one parent declaration for a uniform set | no row can miss or add a line |
 | BOUNDARY-4 | inline-axis seams | exist only at the width where the columns exist |
 | BOUNDARY-5 | an outline | belongs to a grammar object (media frame, code block, a quote's ground) |
-| BOUNDARY-6 | a card | every card, on every ground (the page, a pane, an overlay: one white ground), is white at the card radius with a 1px `border` edge and no shadow; a whole-action card fills `surface-secondary` on hover and `default` on press. One depth: a surface never stands in a surface, so no edge is doubled. The overlay (a `Dialog`, `Drawer`, `Popover`) is the one layer with a shadow (`--overlay-shadow`). `DNA-CORE-EDGE-TOP` |
-| BOUNDARY-7 | a list of rows, wherever it stands (the page canvas, a card body, a Drawer or Dialog body, a `PaneSection`, a rail) | one look: plain rows on the surface, divided by hairlines (n-1), the rows indented under the section title (list body only), each a band with px-4 and p-4 where it touches the list's edge (the first row's top, the last row's bottom) or p-3 where it touches a divider, the divider and the hover fill running from the title's edge to the list's end (so longer than the text), no border around the list, no frame, fill, radius or shadow, by default and with no theme hook; `Section kind="list"` draws it by itself (`layout="settings"` keeps the rows flush with the title, with a control at the end). A row of a list or a table hovers `surface-secondary` (the original hover, never a scale or a transform); a selected row is `default` grey with a 2px accent bar on its start edge, as the sidebar's current item. A list is never a card, and a hand-made list (blocks divided by `Divider`) is refused. Lint: `starci-grammar/surface-in-surface`; `DNA-COMMON-LIST-ONE-LOOK` |
+| BOUNDARY-6 | a card | every card is white at the card radius. In Core its edge is `--surface-shadow` (a hairline ring and a 1px drop) and it has no border; in Offset Pop, and in bare Common, it has a 1px `border` edge and no shadow. A card never has both; a whole-action card fills `surface-secondary` on hover and `default` on press. One depth: a surface never stands in a surface, so no edge is doubled. The overlay (a `Dialog`, `Drawer`, `Popover`) is the one floating layer (`--overlay-shadow`). `DNA-CORE-EDGE-TOP` |
+| BOUNDARY-7 | a list of rows, wherever it stands (the page canvas, a card body, a Drawer or Dialog body, a `PaneSection`, a rail) | one look: plain rows on the surface, divided by hairlines (n-1), the rows indented under the section title (list body only), each a band with px-4 and p-4 where it touches the list's edge (the first row's top, the last row's bottom) or p-3 where it touches a divider, the divider and the hover fill running from the title's edge to the list's end (so longer than the text), no border around the list, no frame, fill, radius or shadow, by default and with no theme hook, except that Core stands a `Section` list on the page in one raised white surface; `Section kind="list"` draws it by itself (`layout="settings"` keeps the rows flush with the title, with a control at the end). A row of a list or a table hovers `surface-secondary` (the original hover, never a scale or a transform); a selected row is `default` grey with a 2px accent bar on its start edge, as the sidebar's current item. A list is never a card, and a hand-made list (blocks divided by `Divider`) is refused. Lint: `starci-grammar/surface-in-surface`; `DNA-COMMON-LIST-ONE-LOOK` |
 
 Elevation is the family's (contract: the card's edge).
 
 ### Radius
-Six corner roles and one knob. An app tunes only HeroUI's `--radius` in its brand.css; every corner of the Grammar is one of six
-roles, derived from it (owner: `@starci/grammar src/common/ramps.css` "CORNERS"). The values below are at `--radius` 8px.
+Seven corner roles and one knob. An app tunes only HeroUI's `--radius` in its brand.css; every corner of the Grammar is one of seven
+roles, derived from it (owner: `@starci/grammar src/common/ramps.css` "CORNERS"). The values below are at `--radius` 8px. Core takes HeroUI's
+multipliers of the same `--radius`: surface 3 x = 24, field 1.5 x = 12, item 2 x = 16, overlay 3 x = 24, and its Badge takes the item corner.
 
 | Id | Role | Token | At 8 | Box |
 | --- | --- | --- | --- | --- |
 | RADIUS-1 | round | `--grammar-radius-round` | 50% | Avatar, IconTile, IconButton (the row "..." ghost button included), the number tiles, status dots |
 | RADIUS-2 | pill | `--grammar-radius-pill` | 999px | an action: every Button variant and size, the Switch track and thumb, a suggestion pill, the Button skeleton |
-| RADIUS-3 | surface | `--grammar-radius-surface` | 1.5 x radius = 12 | every value input or choice (Input, SearchField, Select trigger, ComboBox, the date fields and pickers, Textarea, CopyField, NumberField, every filter dropdown trigger) and every surface (Card of every kind, a Board column, Popover, Menu and dropdown panels, Alert and Banner, Toast, a code block, Image and media, Dropzone) |
+| RADIUS-3 | surface | `--grammar-radius-surface` | 1.5 x radius = 12 | every surface (Card of every kind, a Board column, Popover, Menu and dropdown panels, Alert and Banner, Toast, a code block, Image and media, Dropzone) |
 | RADIUS-4 | item | `--grammar-radius-item` | 1 x radius = 8 | a row inside a surface: a sidebar nav item, a menu, list box or select option, a row's hover or selected fill, a skeleton line |
 | RADIUS-5 | overlay | `--grammar-radius-overlay` | 2 x radius = 16 | the Dialog, the Drawer and the phone bottom sheet (its inner corners), the command palette |
 | RADIUS-6 | chip | `--grammar-radius-chip` | 6px, fixed | Chip and Badge, Kbd, inline code, Checkbox |
 | RADIUS-7 | nesting | | | an inner corner is the outer corner less the padding between them, and never larger than the outer one: a 12 panel with 4 padding holds 8 options |
+| RADIUS-9 | field | `--grammar-radius-field` | the surface corner = 12 | every value input or choice (Input, SearchField, Select trigger, ComboBox, the date fields and pickers, Textarea, CopyField, NumberField, every filter dropdown trigger) |
 | RADIUS-8 | kept | | | the data bars (Meter, Progress, Funnel, Donut) keep HeroUI ProgressBar's bar radii; a table has no radius; the Offset Pop family keeps its own control and sticker corners and binds the surface role to its card radius |
 
-- **A filter is a choice, never a button:** a filter dropdown trigger beside a search field is a Select at the surface role, not a pill.
+- **A filter is a choice, never a button:** a filter dropdown trigger beside a search field is a Select at the field role, not a pill.
 - **One knob:** an app writes `--radius` and nothing else about corners: no literal `border-radius` in px or rem, no Grammar radius token and no
   `--field-radius` (`@starci/stylelint-canon` `starci/radius-role`). In the Grammar a corner names a role
   (`starci-grammar/no-literal`, which also refuses a step, `--radius` itself or a deleted radius token).

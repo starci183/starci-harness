@@ -7547,7 +7547,7 @@
 
     .starci-core-pressable-field{
         border: var(--field-border-width) solid var(--field-border) !important;
-        border-radius: var(--grammar-radius-surface) !important;
+        border-radius: var(--grammar-radius-field) !important;
         background: var(--field-background) !important;
         color: var(--field-foreground) !important;
         box-shadow: var(--field-shadow) !important;
@@ -8833,10 +8833,10 @@
         font-weight: var(--grammar-weight-semibold) !important;
     }
 
-    .starci-core-select[data-grammar-select-appearance="pill"] .starci-core-select-trigger{ border-radius: var(--grammar-radius-surface) !important; background: var(--starci-core-plate, var(--surface-secondary)) !important; box-shadow: none !important;
+    .starci-core-select[data-grammar-select-appearance="pill"] .starci-core-select-trigger{ border-radius: var(--grammar-radius-field) !important; background: var(--starci-core-plate, var(--surface-secondary)) !important; box-shadow: none !important;
     }
 
-    .starci-core-select[data-grammar-select-appearance="compact"] .starci-core-select-trigger{ border-radius: var(--grammar-radius-surface) !important; background: var(--starci-core-plate, var(--surface-secondary)) !important; box-shadow: none !important;
+    .starci-core-select[data-grammar-select-appearance="compact"] .starci-core-select-trigger{ border-radius: var(--grammar-radius-field) !important; background: var(--starci-core-plate, var(--surface-secondary)) !important; box-shadow: none !important;
     }
 
     .starci-core-select[data-grammar-in-section-filter="true"] :is(.starci-core-select-trigger, .select__value){ white-space: nowrap !important;

@@ -32,8 +32,8 @@ Choice `pane-grid.choose.page`: where a pane grid is mounted.
 A tabbed route body that is panes is not a filled box or a card around a grid: `Page chrome="panes"` measures the
 fill height itself and the tab line is the only line between the tabs and the grid.
 
-What a pane stands on is not a choice: every pane, a side pane and a main pane alike, stands on the one white ground
-([presentation](../presentation.md) "One white ground"), told from its neighbours by the dividers. A side pane (a list
+What a pane stands on is not a choice: every pane, a side pane and a main pane alike, stands on the page ground
+([presentation](../presentation.md) "The ground is the family's"), told from its neighbours by the family (dividers in Offset Pop, a raised main pane in Core). A side pane (a list
 column, a header, a footer, an info rail) states `content="full"`; a main reading area of cards keeps the default `cards`.
 `Pane surface` is deprecated: it paints nothing, and its only kept effect is the legacy `content` default `full`.
 
@@ -81,7 +81,7 @@ the same inset, and the drawer header's inline padding is the pane inset, so the
 
 ## Owner split
 - **Grammar owns:** the grid and its flush cells, the divider on every touching edge (n-1 lines, never doubled, none on
-  an outer edge, at every breakpoint, one colour and weight), the one white ground (no pane paints a ground of its own; `Pane surface` is deprecated and paints nothing), the scroll owner, the drawer and
+  an outer edge, at every breakpoint, one colour and weight), the page ground (no pane paints a ground of its own; `Pane surface` is deprecated and paints nothing), the scroll owner, the drawer and
   its trigger; the content inset of every pane and the sections that apply it (the clearance per side by contact, the
   gap between a pane's sections, the full-bleed scroller with the inset inside it); a `ListBox` in a pane resolving the
   panel inset and an unpainted secondary tab track dropping its track padding, so a box starts at the pane content edge
@@ -95,7 +95,7 @@ the same inset, and the drawer header's inline padding is the pane inset, so the
 ## Pane content cap (MEASURE-9, the workspace form of MEASURE-8)
 In a workspace page (`Page layout="workspace"`) the grid and its side panes ALWAYS span the full width: the aside is flush to the end edge. Only the CONTENT of a main pane that holds cards (a pink well with cards,
 `Pane content="cards"`, the default for a pane on the canvas) is capped at `--grammar-content-max` (80rem) and centred INSIDE that pane; the pane and its pink ground fill the whole track. A pane that holds an editor is `content="full"`: never capped, full-bleed (a surface pane is full by default).
-A pane that IS one chat is `content="chat"` and holds one `ChatFrame`: full-bleed, and the whole frame stands on the one white ground wherever it stands, with no `surface` ([message-bubble.md](message-bubble.md) "The chat frame").
+A pane that IS one chat is `content="chat"` and holds one `ChatFrame`: full-bleed, and the whole frame stands on the page ground wherever it stands, with no `surface` ([message-bubble.md](message-bubble.md) "The chat frame").
 A list in the white aside is a flat `Section kind="list"` (BOUNDARY-7), a table the flat `DataTable` of `list-table.choose.role:table` and figures the flat figures, never a floating card; the Section head rules apply there.
 
 ## Scroll law

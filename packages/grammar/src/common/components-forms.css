@@ -1066,7 +1066,7 @@
     }
     .starci-core-field-control > :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
         border: var(--field-border-width) solid var(--field-border) !important;
-        border-radius: var(--grammar-radius-surface) !important;
+        border-radius: var(--grammar-radius-field) !important;
         background: var(--field-background) !important;
         color: var(--field-foreground) !important;
         box-shadow: var(--field-shadow) !important;
@@ -1097,9 +1097,9 @@
     .starci-core-field-skeleton-bone[data-part="line"] {
         border-radius: var(--grammar-radius-item) !important;
     }
-    .starci-core-field-skeleton-bone[data-part="field"] { border-radius: var(--grammar-radius-surface) !important;
+    .starci-core-field-skeleton-bone[data-part="field"] { border-radius: var(--grammar-radius-field) !important;
     }
-    .starci-core-field-skeleton-bone[data-part="area"] { border-radius: var(--grammar-radius-surface) !important;
+    .starci-core-field-skeleton-bone[data-part="area"] { border-radius: var(--grammar-radius-field) !important;
     }
     .starci-core-field-skeleton-bone[data-part="slider"] { border-radius: var(--grammar-radius-pill) !important;
     }
@@ -1126,7 +1126,7 @@
     .starci-core-date-group,
     .starci-core-copy-field-group,
     .starci-core-select-trigger {
-        border-radius: var(--grammar-radius-surface) !important;
+        border-radius: var(--grammar-radius-field) !important;
     }
     .starci-core-copy-field-value {
         font-family: var(--font-mono) !important;
@@ -1305,7 +1305,7 @@
         overflow-wrap: anywhere !important;
     }
     .starci-core-color-group {
-        border-radius: var(--grammar-radius-surface) !important;
+        border-radius: var(--grammar-radius-field) !important;
     }
     .starci-core-color-trigger {
         border-radius: var(--grammar-radius-item) !important;

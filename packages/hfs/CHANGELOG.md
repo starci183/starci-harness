@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.61 - 2026-12-22
+
+- Pin Grammar 0.64.114, HeroUI 3.2.9 and React Aria Components 1.23.0.
+
 ## 6.18.60 - 2026-12-22
 
 - Keep npm downloads local on self-hosted runners and restore the npm archive on GitHub-hosted jobs.

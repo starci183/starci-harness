@@ -315,14 +315,39 @@ the drop zone, links a list of inputs with an "add" command), with no separate s
 A page is one of two frame types, or a document, declared by `Page layout="report" | "workspace" | "document"` (which `chrome` carries: `standard` is a report, `panes` and `bleed` are workspaces, `document` is a scrolling site page of full-width sections, outside the report-or-workspace choice; a `layout` that disagrees with its `chrome` throws `PAGE_LAYOUT_CHROME_MISMATCH`), and never a mix. Ask: is there a persistent selection column or a
 full-height chat or editor? Then B, else A.
 
-- **A, report page** (`chrome="standard"`): its sections and object cards stack on the one white ground ([presentation](presentation.md) "One white ground") in ONE direction, a vertical column 24 apart.
+- **A, report page** (`chrome="standard"`): its sections and object cards stack on the page ground ([presentation](presentation.md) "The ground is the family's") in ONE direction, a vertical column 24 apart.
   Side by side only for sibling cards of the same role and height (figure cells, short equal cards). A card beside a column of
   other cards is two axes and is refused, and so are cards of different kinds in one row. Lint `starci-grammar/layout-two-axis`.
-- **B, workspace page** (`chrome="panes"`, or `"bleed"` for a full-height chat or editor): a grid of panes split by dividers. Side
-  panes run at full height on the same white ground, told apart by the dividers, never cards. The main pane may hold cards that follow A inside it.
+- **B, workspace page** (`chrome="panes"`, or `"bleed"` for a full-height chat or editor): a grid of panes. Side
+  panes run at full height on the page ground, never cards; the family tells them apart (Offset Pop by dividers, Core by raising the main pane). The main pane may hold cards that follow A inside it.
 
 Examples. Report: Tổng quan, Bàn làm việc, Kết nối, Tri thức, the runs list. Workspace: /chat, Đầu vào, Lượt chạy with the
 workflows rail, the run detail, the settings page with a chat, the graph editor.
+
+### LAYOUT-7 Show the decision, fold the rest
+A first view answers three questions and no more: what state is this in, what should I do now, who or what is it about.
+Everything else is one press away, behind a trigger that already says its answer. Before a region is drawn, ask of it, in order;
+the first yes places it.
+
+| Ask | Then it is | Measure |
+| --- | --- | --- |
+| Is it wrong now, or waiting on the reader? | open, at the top: one `Alert` or one next step, with its one action. Never folded, and a closed trigger never hides it: its count or state stands in the summary | judgement |
+| Is it read or used on most visits? | open, in the page | judgement |
+| Is it a value that is read often and changed rarely (a setting, an owner, a limit)? | one settings row, its value in words; "Đổi" opens the editor: a `Dialog` up to five fields, a `Drawer` for more, a page for a large form | no field stands open on a page whose job is not to fill it |
+| Is it support for this same thing (history, source, configuration, technical detail)? | an `Accordion` item below the task, closed, its `summary` the answer ("5 mốc, mới nhất 10:12") | every closed item has a `summary` |
+| Is it another thing with its own life? | a link to its page | judgement |
+| None of these? | not drawn | judgement |
+
+- **Budget.** At 1440 by 900 the first view shows at most four open regions and one primary. A fifth is folded, linked or removed.
+- **Two levels, never three.** Page, then one accordion, dialog or drawer. Inside that one, a single "nâng cao" `Disclosure` may stand; nothing opens
+  from it. What needs a third level is a page.
+- **The trigger names the thing and its answer**, never "Xem thêm", "Chi tiết" or "Khác" alone.
+- **Never folded:** an error, a cost, an irreversible consequence, a required field, the only way to do the task, and rows the reader compares.
+- **Folding is not deleting.** A read-only paragraph that explains why something cannot be changed here becomes the row's link to where it can.
+
+Why: a reader who must decide pays for every region that does not help, and one who gets lost between levels pays more. The large products agree on the shape: two
+levels at most (Nielsen Norman Group), the likeliest controls visible and the advanced ones closed (Apple), a modal sparingly and a page for a large form (Shopify
+Polaris), a focus view only for a longer task (Stripe), disclosure in moderation (GitHub Primer). The budget and the field limit are this harness's own.
 
 ### LAYOUT-2 Every region's owner is a published composition
 Tracks, slots and bounds belong to a published composition (`WorkspaceShell`, `Page`, `Grid kind="main-rail"`, `PaneGrid`); the spec

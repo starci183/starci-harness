@@ -45,8 +45,8 @@ pins:
     source: packages/next-data/package.json
     why: 'the SWR data helpers of every front end (fe-stack data): pollingRestart, the viewer and tenant key helpers, viewerSwrConfig and the viewer cache; each operation hook stays in the app and the package holds no component.'
   '@starci/grammar':
-    version: 0.64.113
-    range: '~0.64.113'
+    version: 0.64.114
+    range: '~0.64.114'
     group: starci
     install: registry
     side: fe
@@ -452,17 +452,17 @@ pins:
     side: fe
     why: 'An optional peer of the Grammar''s core markdown ext: mermaid drawn to SVG in Node at import time; apps never import it.'
   react-aria-components:
-    version: 1.21.1
+    version: 1.23.0
     group: ui
     side: fe
     why: 'Grammar imports React Aria Components directly (Sidebar, Field); every Grammar consumer declares this required peer at the version HeroUI resolves.'
   '@heroui/react':
-    version: 3.2.6
+    version: 3.2.9
     group: ui
     side: fe
     why: one product front end resolves 3.2.4, the others 3.2.6.
   '@heroui/styles':
-    version: 3.2.6
+    version: 3.2.9
     group: ui
     side: fe
     why: one product front end resolves 3.2.4, the others 3.2.6.

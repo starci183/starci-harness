@@ -47,7 +47,8 @@ the whole file and reads a section when it needs it: `starci contexts anchor <an
     - COLLECTION-5 One toolbar per collection · `COLLECTION-5` · 1 KB — A collection has exactly one toolbar, in the `Section` that owns it, and it carries the whole way the reader narrows and acts on that collection, in this order: the view picker, ...
   - 6. Layout · `contexts/ui/composition.md#6-layout` · 3 KB — Choice `grid.choose.content`: which track owner carries the content.
     - LAYOUT-1 Which regions exist · `LAYOUT-1` · 1 KB — One task with no support is one region.
-    - LAYOUT-5 One axis in a report, panes in a workspace · `LAYOUT-5` · 1 KB — A page is one of two frame types, or a document, declared by `Page layout="report" | "workspace" | "document"` (which `chrome` carries: `standard` is a report, `panes` and `bleed` ...
+    - LAYOUT-5 One axis in a report, panes in a workspace · `LAYOUT-5` · 2 KB — A page is one of two frame types, or a document, declared by `Page layout="report" | "workspace" | "document"` (which `chrome` carries: `standard` is a report, `panes` and `bleed` ...
+    - LAYOUT-7 Show the decision, fold the rest · `LAYOUT-7` · 2 KB — A first view answers three questions and no more: what state is this in, what should I do now, who or what is it about.
     - LAYOUT-2 Every region's owner is a published composition · `LAYOUT-2` · 1 KB — Tracks, slots and bounds belong to a published composition (`WorkspaceShell`, `Page`, `Grid kind="main-rail"`, `PaneGrid`); the spec names only its props.
     - LAYOUT-3 One owner per region and per scroll axis · `LAYOUT-3` · 1 KB — Each region has one composition owner.
     - LAYOUT-4 Regions that leave normal flow · `LAYOUT-4` · 1 KB — Sticky, fixed, drawer and floating regions use their composition's contract and return to flow below its narrow width.

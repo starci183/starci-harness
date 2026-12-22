@@ -95,14 +95,6 @@
         overscroll-behavior: contain;
     }
 
-    .starci-core-overlay-backdrop[data-entering] {
-        animation: starci-core-overlay-fade var(--starci-core-motion-duration) var(--starci-core-motion-easing);
-    }
-
-    .starci-core-overlay-backdrop[data-exiting] {
-        animation: starci-core-overlay-fade var(--starci-core-motion-duration) var(--starci-core-motion-easing) reverse;
-    }
-
     @keyframes starci-core-overlay-fade {
         from {
             opacity: 0;
@@ -227,9 +219,6 @@
         padding: var(--grammar-ring-width);
     }
 
-    .starci-core-dialog-container[data-entering] {
-        animation: starci-core-overlay-rise var(--starci-core-motion-duration) var(--starci-core-motion-easing);
-    }
     /* @grammar-owner: Dialog, Drawer */
 
     .starci-core-dialog,
@@ -410,46 +399,6 @@
     .starci-core-drawer-handle > [data-slot="drawer-handle-bar"] {
         width: 2.5rem;
         height: 0.3125rem;
-    }
-
-    .starci-core-drawer-content[data-entering][data-placement="right"] {
-        animation: starci-core-drawer-from-end var(--starci-core-motion-duration) var(--starci-core-motion-easing);
-    }
-
-    .starci-core-drawer-content[data-entering][data-placement="left"] {
-        animation: starci-core-drawer-from-start var(--starci-core-motion-duration) var(--starci-core-motion-easing);
-    }
-
-    .starci-core-drawer-content[data-entering][data-placement="bottom"] {
-        animation: starci-core-drawer-from-bottom var(--starci-core-motion-duration) var(--starci-core-motion-easing);
-    }
-
-    .starci-core-drawer-content[data-entering][data-placement="top"] {
-        animation: starci-core-drawer-from-top var(--starci-core-motion-duration) var(--starci-core-motion-easing);
-    }
-
-    @keyframes starci-core-drawer-from-end {
-        from {
-            transform: translateX(100%);
-        }
-    }
-
-    @keyframes starci-core-drawer-from-start {
-        from {
-            transform: translateX(-100%);
-        }
-    }
-
-    @keyframes starci-core-drawer-from-bottom {
-        from {
-            transform: translateY(100%);
-        }
-    }
-
-    @keyframes starci-core-drawer-from-top {
-        from {
-            transform: translateY(-100%);
-        }
     }
 
     /* ---------------------------------------------------------------- popover */
@@ -1162,9 +1111,6 @@
 
     /* ---------------------------------------------------------------- reduced motion */
     @media (prefers-reduced-motion: reduce) {
-        .starci-core-overlay-backdrop,
-        .starci-core-dialog-container,
-        .starci-core-drawer-content,
         .starci-core-popover,
         .starci-core-toast,
         .starci-core-skeleton,

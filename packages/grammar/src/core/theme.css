@@ -5,9 +5,9 @@
  * restates every token a theme changes, because this layer outranks HeroUI's `.dark` block.
  * `@starci/grammar/core/theme.css`, with `.dark` on `html` for the dark mode.
  *
- * FULL WHITE (0.64.18): the page ground `--background` IS the surface `--surface` in both modes. Every page, pane, rail, well and chat thread stands on
- * that one ground; regions are told apart by hairline dividers and spacing, never by a tinted ground under a white surface. `--surface-secondary`
- * stays the neutral hover and pressed fill and the fill of small marks (a count, a code chip), never the ground of a region but a Board column's lane (2026-12-02).
+ * RAISED SURFACES (owner 2026-12-22, the HeroUI look): the page ground is a soft neutral and every card, field and panel is a white surface on it that
+ * stands off by `--surface-shadow`, with no edge. The neutrals, the status hues, the shadows and the font are HeroUI 3.2.9's own values: a surface's
+ * edge is a hairline ring inside `--surface-shadow`, light in dark mode, and `--fill` is the translucent ground of a tab track and of a field in a surface. Offset Pop keeps its one white ground.
  */
 @layer starci-grammar-theme, starci-grammar-common, starci-ai-chat, starci-markdown, starci-grammar-ext, starci-grammar-core, starci-grammar-offset-pop;
 
@@ -15,28 +15,30 @@
     :root,
     .light,
     [data-theme="light"] {
-        --background: var(--surface);
-        --foreground: oklch(21.03% 0.0015 354.13);
-        --surface: oklch(100% 0.0008 354.13);
-        --surface-secondary: oklch(95.24% 0.0012 354.13);
-        --surface-tertiary: oklch(93.73% 0.0012 354.13);
+        --background: oklch(97.02% 0 0);
+        --foreground: oklch(21.03% 0.0059 285.89);
+        --surface: oklch(100% 0 0);
+        --surface-secondary: oklch(95.24% 0.0013 286.37);
+        --surface-tertiary: oklch(93.73% 0.0013 286.37);
         --overlay: var(--surface);
-        --muted: oklch(52% 0.003 354.13);
-        --border: oklch(90% 0.0015 354.13);
-        --separator: oklch(92% 0.0015 354.13);
+        --muted: oklch(54.5% 0.0138 285.94);
+        --border: oklch(90% 0.004 286.32);
+        --separator: oklch(92% 0.004 286.32);
         --accent: #7547ff;
         --accent-foreground: oklch(100% 0 0);
         --focus: #7248ff;
         /* A link is the foreground (owner 2026-11-23: HeroUI v3's link, never the accent). */
         --link: var(--foreground);
-        --success: oklch(62.8% 0.1941 162.85);
-        --success-foreground: oklch(21.03% 0.0059 162.85);
-        --warning: oklch(67% 0.159 84.37);
-        --warning-foreground: oklch(21.03% 0.0059 84.37);
-        --danger: oklch(55% 0.2 37.78);
+        --success: oklch(73.29% 0.1935 150.81);
+        --success-foreground: oklch(21.03% 0.0059 285.89);
+        --warning: oklch(78.19% 0.1585 72.33);
+        --warning-foreground: oklch(21.03% 0.0059 285.89);
+        --danger: oklch(65.32% 0.2328 25.74);
         --danger-foreground: oklch(99.11% 0 0);
-        --default: color-mix(in oklab, var(--surface-secondary) 98%, var(--foreground));
+        --default: oklch(94% 0.001 286.375);
         --default-foreground: var(--foreground);
+        --fill: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+        --fill-hover: color-mix(in oklab, var(--foreground) 7%, transparent);
         --segment: var(--surface);
         --segment-foreground: var(--foreground);
         --field-background: var(--surface);
@@ -44,7 +46,11 @@
         --field-placeholder: var(--muted);
         --field-border: transparent;
         --radius: 0.5rem;
-        --surface-shadow: 0 8px 28px oklch(21.03% 0.0059 354.13 / 0.07);
+        /* The family's face: the app loads the Inter file (`next/font` or a stylesheet); without it the system face stands in. */
+        --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
+        --field-shadow: var(--surface-shadow);
+        --overlay-shadow: 0 2px 8px 0 oklch(0% 0 0 / 0.06), 0 -6px 12px 0 oklch(0% 0 0 / 0.03), 0 14px 28px 0 oklch(0% 0 0 / 0.08);
+        --surface-shadow: 0 0 0 1px oklch(0% 0 0 / 0.04), 0 1px 2px 0 oklch(0% 0 0 / 0.04);
         /* The Terminal console: dark in both themes. */
         --terminal-background: oklch(20% 0.01 286);
         --terminal-foreground: oklch(92% 0.005 286);
@@ -53,20 +59,25 @@
 
     .dark,
     [data-theme="dark"] {
-        --background: var(--surface);
-        --foreground: oklch(99.11% 0.0015 354.13);
-        --surface: oklch(21.03% 0.003 354.13);
-        --surface-secondary: oklch(25.7% 0.0023 354.13);
-        --surface-tertiary: oklch(27.21% 0.0023 354.13);
-        --muted: oklch(70.5% 0.003 354.13);
-        --border: oklch(28% 0.0015 354.13);
-        --separator: oklch(25% 0.0015 354.13);
-        --success: oklch(73.29% 0.1941 162.85);
-        --warning: oklch(82.03% 0.1392 88.38);
-        --warning-foreground: oklch(21.03% 0.0059 88.38);
-        --danger: oklch(70% 0.17 36.67);
-        --danger-foreground: oklch(21.03% 0.0059 36.67);
-        --segment: color-mix(in oklab, var(--surface) 76%, var(--foreground));
-        --surface-shadow: 0 8px 28px oklch(21.03% 0.0059 354.13 / 0.07);
+        --background: oklch(12% 0.005 285.823);
+        --foreground: oklch(99.11% 0 0);
+        --surface: oklch(21.03% 0.0059 285.89);
+        --surface-secondary: oklch(25.7% 0.0037 286.14);
+        --surface-tertiary: oklch(27.21% 0.0024 247.91);
+        --muted: oklch(70.5% 0.015 286.067);
+        --default: oklch(27.4% 0.006 286.033);
+        --border: oklch(28% 0.006 286.033);
+        --separator: oklch(25% 0.006 286.033);
+        --success: oklch(73.29% 0.1935 150.81);
+        --warning: oklch(82.03% 0.1388 76.34);
+        --warning-foreground: oklch(21.03% 0.0059 285.89);
+        --danger: oklch(59.4% 0.1967 24.63);
+        --danger-foreground: oklch(99.11% 0 0);
+        --segment: oklch(39.64% 0.01 285.93);
+        --surface-shadow: 0 0 0 1px oklch(100% 0 0 / 0.14), 0 1px 2px 0 oklch(0% 0 0 / 0.4);
+        --overlay-shadow: inset 0 0 1px 0 oklch(100% 0 0 / 0.3);
+        --fill: color-mix(in oklab, var(--foreground) 9%, transparent);
+        --fill-hover: color-mix(in oklab, var(--foreground) 12%, transparent);
+        --field-shadow: var(--surface-shadow);
     }
 }
