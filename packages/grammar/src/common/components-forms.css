@@ -210,6 +210,19 @@
 
     .starci-core-field-skeleton-bone:is([data-part="field"], [data-part="area"], [data-part="slider"], [data-part="zone"]) { inline-size: 100%; }
     .starci-core-field-skeleton-bone[data-part="field"] { block-size: var(--starci-core-field-min-height); }
+
+    /* The words of the ready trigger, unseen, share one cell with the box: where a field is as wide as its words (a toolbar picker), the box keeps that width. */
+    .starci-core-field-skeleton-control:has(> .starci-core-field-skeleton-words) { display: grid; }
+    .starci-core-field-skeleton-control:has(> .starci-core-field-skeleton-words) > * { grid-area: 1 / 1; }
+
+    .starci-core-field-skeleton-words {
+        visibility: hidden;
+        overflow: hidden;
+        /* The trigger's side padding and its chevron. */
+        padding-inline: 0.75rem 2rem;
+        font-size: var(--grammar-text-sm);
+        white-space: nowrap;
+    }
     .starci-core-field-skeleton-bone[data-part="area"] { block-size: var(--grammar-skeleton-area-height); }
     .starci-core-field-skeleton-bone[data-part="slider"] { block-size: var(--grammar-skeleton-track-height); }
     .starci-core-field-skeleton-bone[data-part="zone"] { block-size: var(--grammar-skeleton-zone-height); }

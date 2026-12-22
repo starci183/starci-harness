@@ -35,7 +35,9 @@ through the one status view, in its own place, by one recipe in every app and gr
 carries the status over to the view made of its items. The pure half renders the region through
 `components/composites/SlotView` in the region's place, inside the unchanged surface: on error the failure notice with a
 retry that re-runs exactly that read; on forbidden the notice for a primary region (`forbidden="notice"`) or nothing
-for a secondary one (`"hide"`); empty shows the region's empty sentence. The copy comes from the shared status
+for a secondary one (`"hide"`); empty shows the region's empty sentence. The page's main read, the one the page cannot
+stand without, passes `scope="page"`, so its failure or refusal is the whole page's state under the page header, not a
+small notice in one region. The copy comes from the shared status
 namespace through `useSlotLabels`. A signed-out viewer never reaches a region: the proxy and the session gate send them
 to sign-in. A missing resource behind a route is `notFound()` in the page owner, never a region status.
 

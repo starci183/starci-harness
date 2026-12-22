@@ -2,6 +2,9 @@
  * The first view of every graph mode, on every screen alike (owner: "Chốt", the routing law, rule 4): fitted. The whole graph is visible, centred in the frame
  * inside the insets (the zoom buttons' room), at 100% or less, never enlarged. Only a graph that would need less than `LEAST_FIT` is shown at that zoom, centred on
  * its focus (the running step, the heaviest bubble or the app's `focusId`; none: its start), its start never further in than the inset.
+ *
+ * A phone screen is the exception (canvas.ts): words nobody can read say nothing, so it never opens under 85%, opens on the focus and is panned, and its zoom
+ * buttons stand along the top; the fit button still shows the whole graph.
  */
 
 /** The least zoom the first view fits to (xyflow's own least zoom of the graphs). */

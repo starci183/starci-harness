@@ -6,6 +6,7 @@ import { structureKey } from "../build.js"
 import { ISLANDS_WIDTH, estimateLabel, layoutFlow, type Bar, type Box, type FlowLayout, type LayoutSettings, type LinkEnds, type Measure, type SizedNode } from "../layout.js"
 import { GraphSkeleton } from "./skeleton.js"
 import { STYLE_RANK, dedupeRuns } from "./overlap.js"
+import { isPhoneScreen } from "./phone.js"
 import { useGraphScheme } from "./scheme.js"
 import { clearOfControls, openView, type OpenFit, type ViewRect } from "./view.js"
 import { FlowZoom, zoomWords } from "./zoom.js"
@@ -46,6 +47,11 @@ const CONTROLS_ROOM = 72
 const px = (n: number): `${number}px` => `${String(n)}px` as `${number}px`
 /** The fitted view, clear of the zoom buttons on the left: the fit button's, and the first view of a still picture (`interactive: false`) only. */
 const FIT_OPTIONS = { padding: { top: px(FIT_INSET), right: px(FIT_INSET), bottom: px(FIT_INSET), left: px(CONTROLS_ROOM) }, minZoom: 0.15 } as const
+
+/** On a phone the zoom buttons are a row along the TOP (an app's sticky bottom bar cannot cover them): the room they take, and the least zoom the first view opens at. */
+const PHONE_CONTROLS_ROOM = 64
+const PHONE_LEAST_OPEN = 0.85
+const PHONE_FIT_OPTIONS = { padding: { top: px(PHONE_CONTROLS_ROOM), right: px(FIT_INSET), bottom: px(FIT_INSET), left: px(FIT_INSET) }, minZoom: 0.15 } as const
 
 /** What a graph hands the shared canvas: the sizes to lay out, its links, its drawn edges, and how its nodes are built once they have positions. */
 export interface CanvasInput extends GraphCanvasProps {
@@ -182,7 +188,7 @@ const contentHeight = (layout: FlowLayout, sizes: readonly SizedNode[]): number 
 /** The first view's room round the graph: the zoom buttons on the left. */
 const OPEN_INSETS = { top: FIT_INSET, right: FIT_INSET, bottom: FIT_INSET, left: CONTROLS_ROOM } as const
 
-/** The first view, on every screen alike: the whole graph fitted (100% or less), centred (`openView`). */
+/** The first view: the whole graph fitted (100% or less), centred (`openView`); on a phone never under the readable zoom, a larger graph opening on its focus. */
 const FocusStep = ({ id, fit }: { readonly id: string | undefined; readonly fit: OpenFit }): null => {
     const flow = useReactFlow()
     const store = useStoreApi()
@@ -207,7 +213,9 @@ const FocusStep = ({ id, fit }: { readonly id: string | undefined; readonly fit:
         opened.current = true
         const { x, y } = internal.internals.positionAbsolute
         const focus = { x, y, width: internal.measured.width ?? 0, height: internal.measured.height ?? 0 }
-        const centred = openView({ width, height }, flow.getNodesBounds(nodes.filter((each) => each.parentId === undefined)), focus, OPEN_INSETS, fit)
+        const phone = isPhoneScreen()
+        const insets = phone ? { top: PHONE_CONTROLS_ROOM, right: FIT_INSET, bottom: FIT_INSET, left: FIT_INSET } : OPEN_INSETS
+        const centred = openView({ width, height }, flow.getNodesBounds(nodes.filter((each) => each.parentId === undefined)), focus, insets, phone ? { ...fit, least: Math.max(PHONE_LEAST_OPEN, fit.least ?? 0) } : fit)
         // The zoom buttons cover no step at the first view: a step under them is moved off the start edge or below the bottom, the focus kept in view.
         const dom = store.getState().domNode
         const buttons = dom?.querySelector(".starci-graph-zoom")?.getBoundingClientRect()
@@ -340,11 +348,12 @@ const Canvas = (props: CanvasInput): ReactElement => {
     const frame = { className: "starci-graph", role: "region", "aria-label": label, "data-height": heightAttr, ref: anchor }
     const ready = placed?.key === key ? placed.layout : undefined
     // `height="content"`: the frame hugs the drawing at 100% (the fit insets round it), capped by the theme's most; the CSS keeps its 20rem least.
-    const hugs = props.height === "content"
+    // A still or read-only `pane` hugs too, up to the pane: a flow of two or three steps does not stand in a tall empty frame. An editable one keeps the whole pane to drag in.
+    const hugs = props.height === "content" || (props.height === "pane" && !editable)
     const drawnHeight = ready === undefined ? undefined : contentHeight(ready, sizes)
     // The canvas takes that height (a legend under it adds its own); the frame grows round both. The CSS clamps it (`[data-hugs]`, shared/styles.css).
     const frameHeight = hugs ? { style: { blockSize: "auto" } } : {}
-    const canvasHeight = hugs && drawnHeight !== undefined ? { "data-hugs": true, style: { "--starci-graph-drawn-block-size": `${String(drawnHeight + 2 * FIT_INSET)}px` } as CSSProperties } : {}
+    const canvasHeight = hugs && drawnHeight !== undefined ? { "data-hugs": true, style: { "--starci-graph-drawn-block-size": `${String(drawnHeight + FIT_INSET + (isPhoneScreen() && interactive ? PHONE_CONTROLS_ROOM : FIT_INSET))}px` } as CSSProperties } : {}
 
     if (isLoading) return h("div", { ...frame, "aria-busy": true }, h(GraphSkeleton))
     if (sizes.length === 0) return h("div", { ...frame, "data-empty": true }, emptyLabel === undefined ? null : h("p", { className: "starci-graph-empty" }, emptyLabel))
@@ -360,7 +369,7 @@ const Canvas = (props: CanvasInput): ReactElement => {
             ? null
             : h(FlowZoom, {
                   words: zoomWords(props.ariaLabelConfig as Readonly<Record<string, string>> | undefined),
-                  fitOptions: props.leastZoom === undefined ? FIT_OPTIONS : { ...FIT_OPTIONS, minZoom: props.leastZoom },
+                  fitOptions: { ...(isPhoneScreen() ? PHONE_FIT_OPTIONS : FIT_OPTIONS), ...(props.leastZoom === undefined ? {} : { minZoom: props.leastZoom }) },
                   ...(editable && props.resetLabel !== undefined ? { reset: { label: props.resetLabel, onPress: () => { commit(NO_POSITIONS) } } } : {}),
               })
 

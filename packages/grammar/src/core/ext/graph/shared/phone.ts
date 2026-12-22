@@ -7,6 +7,9 @@ export const PHONE_LAYOUT_WIDTH = 480
 
 const QUERY = `(max-width: ${String(PHONE_LAYOUT_WIDTH - 0.02)}px)`
 
+/** Whether the screen is narrower than `PHONE_LAYOUT_WIDTH` now (false with no `matchMedia`). */
+export const isPhoneScreen = (): boolean => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(QUERY).matches
+
 /** The direction a graph is laid out in on this screen: top-down under `PHONE_LAYOUT_WIDTH`, else the one the app asked for. */
 export const useLayoutDirection = <D extends string>(asked: D, down: D): D => {
     const [isPhone, setPhone] = useState(false)
