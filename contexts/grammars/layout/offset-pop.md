@@ -3,68 +3,90 @@
 How Offset Pop draws the places of [LAYOUT-7](../../ui/composition.md#layout-7-show-the-decision-fold-the-rest), then its whole pages to copy from. Offset Pop is for people who learn, play or
 shop on a phone, a few minutes at a time. It is simpler than Core on purpose: **one screen asks one thing**. A Core page is never carried over; it is cut into screens.
 
-## How a place is drawn
+## A place or a job
+
+Every screen is one of two (TOON-9). Decide which before arranging anything.
+
+Choice `offset-pop.choose.screen`: which of the two a screen is. The first row that applies wins.
+
+| Row | When | Screen | It carries |
+| --- | --- | --- | --- |
+| job | the reader does one thing and leaves: a question, its result, a finish, one field of a form | job | a way out, one main button at the bottom under the thumb, no navigation |
+| place | the reader comes back to it to see where they are: the path, review, me | place | the bottom navigation (`BottomNav` in the shell's compact navigation), at most one `Ticket` |
+
+## How a place of LAYOUT-7 is drawn
 
 | Place | On Offset Pop |
 | --- | --- |
-| `open` | one thing: a sentence and its big button, or one list. Never a second region of the same weight |
+| `open` | one thing: a ticket, a sentence and its big button, or one list. Never a second region of the same weight |
 | `open`, urgent | the whole screen says it: what happened as the title, what is safe, one button |
 | `open`, many records | rows of a name and one line, the whole row pressed. No table, no column, no filter bar; a search field when the list is long |
 | `setting` | a row that opens its own screen, or a `Switch` on the row |
 | `accordion` | not used: what is not worth a row is another screen, or is left out |
 | `dialog` | a yes or no, never a form |
+| `drawer` | a bottom sheet with its index tab, for more about one thing; a side drawer is another screen on a phone |
 | a form | one question a screen, "Tiếp tục", and the step it is on |
 
 ## Ground, width, density
 
-- **Ground.** One white ground. Rows are told apart by the ink line and stand on the ground; the sticker (outline and shadow) belongs to a button, a field and a real object such as a course card.
+- **Ground.** One white ground. A list row, a notice, an empty and a failed state have no box (TOON-2); only a real object has one: a `Ticket` to enter, a sticker earned, a button, a field. A `SurfaceCard` is a calm object to read, flat.
 - **Width.** `measure="reading"` everywhere, `narrow` for a question. A desk shows the same single column, with room at its sides.
-- **Density.** One pink button and at most about five rows in a phone's first view. On a phone the button is as wide as the column (`size="lg" width="fill-narrow"`).
+- **Density.** One pink button, one ticket and at most about five rows in a phone's first view. On a phone the button is as wide as the column (`size="lg" width="fill-narrow"`).
 - **Words.** A title of a few words, one sentence under it. A second sentence is a sign of a second screen.
 
 ## The pages
 
-| The page's job | Copy |
-| --- | --- |
-| choose what to do next | [List](#list) |
-| do one thing | [Detail](#detail) |
-| change a value | [Settings](#settings) |
-| something is wrong | [Something broken](#something-broken) |
-| ask for information | [Form](#form) |
-| nothing yet | [Empty](#empty) |
+| The page's job | Screen | Copy |
+| --- | --- | --- |
+| choose what to do next | place | [List](#list) |
+| do one thing | job | [Detail](#detail) |
+| end a lesson | job | [Finish](#finish) |
+| change a value | place | [Settings](#settings) |
+| something is wrong | job | [Something broken](#something-broken) |
+| ask for information | job | [Form](#form) |
+| nothing yet | place | [Empty](#empty) |
+
+A page that does not exist is `EmptyNotice scope="page"` with `media.systemPage="not-found"`: the family draws the broken road sign.
 
 ## List
 
+A place: the app puts it in `WorkspaceShell` with `BottomNav` as the compact navigation. When the chapter is a path the reader walks, the list
+gives way to `Journey`.
+
 | Region | Place | Why |
 | --- | --- | --- |
-| the lessons | `open` | the one thing on the screen; a row says what it is and how long |
-| search | `open` | one field; no filter beside it |
+| the chapter's album | `open` | what is earned and what is left, at a glance; at most six, a longer chapter is a `Progress` |
+| the ticket of the current lesson | `open` | the one way in and the one pink button |
+| the other lessons | `open` | rows; the mark's shape says done (stamp), now (small ticket) or locked (dashed ring) |
 
 <!-- example:list -->
 ```tsx
-import { useState } from 'react';
-import { EmptyNotice, Page, SearchField, Section } from '@starci/grammar/offset-pop';
+import { Page, Section, StickerAlbum, Ticket, type Sticker } from '@starci/grammar/offset-pop';
 
-const lessons = [
-  { id: 'greet', title: 'Chào hỏi', description: '6 phút, đã học' },
-  { id: 'order', title: 'Gọi món', description: '8 phút, đang học dở' },
-  { id: 'way', title: 'Hỏi đường', description: '7 phút' },
+const noop = (): void => undefined;
+
+const stickers: readonly Sticker[] = [
+  { id: 'greet', label: 'Chào hỏi', glyph: 'Chào', shape: 'hexagon', tone: 'success' },
+  { id: 'order', label: 'Gọi món', glyph: 'Món', shape: 'diamond', tone: 'warning' },
+  { id: 'way', label: 'Hỏi đường', glyph: 'Phố', shape: 'circle', tone: 'accent' },
 ];
-export const ListPage = () => {
-  const [query, setQuery] = useState('');
-  const rows = lessons.filter((lesson) => lesson.title.toLowerCase().includes(query.toLowerCase()));
-  return (
-    <Page measure="reading" header={{ title: 'Bài học' }}>
-      <SearchField label="Tìm bài học" isLabelHidden placeholder="Tìm bài học" value={query} onValueChange={setQuery} />
-      <Section
-        kind="list"
-        ariaLabel="Bài học"
-        items={rows.map((lesson) => ({ ...lesson, href: `/lessons/${lesson.id}` }))}
-        empty={<EmptyNotice mark="none" message="Không có bài nào khớp." actionLabel="Xoá ô tìm" actionVariant="border" onAction={() => { setQuery(''); }} />}
-      />
-    </Page>
-  );
-};
+
+export const ListPage = () => (
+  <Page measure="reading" header={{ title: 'Bài học' }}>
+    <StickerAlbum items={stickers} earned={['greet']} label="Sổ dán: 1 trong 3 bài" labels={{ earned: 'đã dán', missing: 'chưa dán' }} />
+    <Ticket kicker="Đang học" title="Gọi món" meta="Còn 3 câu, khoảng 4 phút" number={2} action={{ label: 'Học tiếp', onAction: noop }} />
+    <Section
+      kind="list"
+      ariaLabel="Bài học"
+      empty={null}
+      items={[
+        { id: 'greet', title: 'Chào hỏi', description: 'Đã xong', state: 'affirmative', href: '/lessons/greet' },
+        { id: 'order', title: 'Gọi món', description: 'Đang học', edgeTone: 'accent', href: '/lessons/order' },
+        { id: 'way', title: 'Hỏi đường', description: 'Mở khi xong bài 2', state: 'unavailable' },
+      ]}
+    />
+  </Page>
+);
 ```
 
 ## Detail
@@ -96,6 +118,41 @@ export const DetailPage = () => (
       ]}
     />
   </Page>
+);
+```
+
+## Finish
+
+A job: no navigation. The stamp, the tear and the sticker follow one another within 1.8 s and the buttons answer from the first frame.
+
+| Region | Place | Why |
+| --- | --- | --- |
+| the ticket, stamped, and the album | `open` | what was finished and what it earned; no points and no coins |
+| the way on, the way out | `open` | at the bottom, under the thumb |
+
+<!-- example:finish -->
+```tsx
+import { FinishScreen, type Sticker } from '@starci/grammar/offset-pop';
+
+const noop = (): void => undefined;
+
+const stickers: readonly Sticker[] = [
+  { id: 'greet', label: 'Chào hỏi', glyph: 'Chào', shape: 'hexagon', tone: 'success' },
+  { id: 'order', label: 'Gọi món', glyph: 'Món', shape: 'diamond', tone: 'warning' },
+  { id: 'way', label: 'Hỏi đường', glyph: 'Phố', shape: 'circle', tone: 'accent' },
+];
+
+export const FinishPage = () => (
+  <FinishScreen
+    title="Xong bài Gọi món!"
+    ticket={{ kicker: 'Đã học', title: 'Gọi món', meta: 'Đúng 7 trên 8 câu' }}
+    album={{ items: stickers, earned: ['greet'], label: 'Sổ dán: 2 trong 3 bài', labels: { earned: 'đã dán', missing: 'chưa dán' } }}
+    earnedId="order"
+    note="Chuỗi 13 ngày. Hẹn gặp lại ngày mai."
+    primaryAction={{ label: 'Học bài 3', onAction: noop }}
+    secondaryAction={{ label: 'Để mai', href: '/lessons' }}
+    labels={{ used: 'Xong' }}
+  />
 );
 ```
 

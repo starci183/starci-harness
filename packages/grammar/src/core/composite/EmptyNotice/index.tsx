@@ -222,6 +222,7 @@ export const EmptyNotice = ({
         data-grammar-empty-scope={scope}
         data-grammar-empty-mark={isAllClear ? "success" : isLine ? "none" : media?.illustration === undefined ? "icon" : "illustration"}
         {...(isAllClear ? { "data-grammar-empty-kind": "all-clear" } : steps === undefined ? {} : { "data-grammar-empty-kind": "steps" })}
+        {...(media?.illustration === undefined ? {} : { "data-grammar-system-page": media.systemPage })}
         {...(framed ? {} : { "data-grammar-empty-frame": "none" })}
         {...(inThread ? { "data-grammar-in-thread": "true" } : {})}
         {...(inSection ? { "data-grammar-in-section": "true" } : {})}

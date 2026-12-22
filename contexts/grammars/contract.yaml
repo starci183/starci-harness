@@ -123,6 +123,31 @@ roles:
     dna: [DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE, DNA-COMMON-CONTENT-BUSINESS-FIRST, DNA-COMMON-SCREEN-OWNER-REVIEWED, DNA-COMMON-ONE-HIGHLIGHT-CARD]
     lint: [starci-grammar/no-raised-surface-in-surface, starci-grammar/card-is-object]
 
+  - id: ticket
+    ui: ui/components/offset-pop-objects.md
+    renderers: [Ticket, FinishScreen]
+    vendorParity: [button]
+    slots: [title, meta, number, kicker, "action: label with onAction or href", "FinishScreen: title, ticket, album, earnedId, note, primaryAction, secondaryAction", "labels.used"]
+    variants:
+      isUsed: { values: [false, true], chosenBy: "app from the fact that it was entered", applies: Ticket }
+    sizes: none
+    states: [ready, used, loading]
+    grammarMayChange: ["offset-pop only; Core has no ticket"]
+    dna: []
+
+  - id: sticker-album
+    ui: ui/components/offset-pop-objects.md
+    renderers: [StickerAlbum]
+    vendorParity: []
+    slots: ["items: id, label, glyph, shape, tone (at most six)", earned, label, "labels: earned, missing"]
+    variants:
+      shape: { values: [hexagon, diamond, circle, shield, burst], chosenBy: "app: the sticker's identity in its chapter" }
+      tone: { values: [accent, success, warning], chosenBy: "app: the sticker's identity in its chapter" }
+    sizes: none
+    states: [none earned, some, all, loading]
+    grammarMayChange: ["offset-pop only; Core has no album"]
+    dna: []
+
   - id: button
     ui: ui/components/button.md
     renderers: [Button, IconButton, FileButton, TextAction, BrandMark, SocialSignIn]

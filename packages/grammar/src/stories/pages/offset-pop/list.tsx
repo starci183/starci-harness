@@ -1,23 +1,26 @@
-import { useState } from 'react';
-import { EmptyNotice, Page, SearchField, Section } from '../../../common/index.js';
+import { Page, Section, StickerAlbum, Ticket, type Sticker } from '../../../offset-pop/index.js';
 
-const lessons = [
-  { id: 'greet', title: 'Chào hỏi', description: '6 phút, đã học' },
-  { id: 'order', title: 'Gọi món', description: '8 phút, đang học dở' },
-  { id: 'way', title: 'Hỏi đường', description: '7 phút' },
+const noop = (): void => undefined;
+
+const stickers: readonly Sticker[] = [
+  { id: 'greet', label: 'Chào hỏi', glyph: 'Chào', shape: 'hexagon', tone: 'success' },
+  { id: 'order', label: 'Gọi món', glyph: 'Món', shape: 'diamond', tone: 'warning' },
+  { id: 'way', label: 'Hỏi đường', glyph: 'Phố', shape: 'circle', tone: 'accent' },
 ];
-export const ListPage = () => {
-  const [query, setQuery] = useState('');
-  const rows = lessons.filter((lesson) => lesson.title.toLowerCase().includes(query.toLowerCase()));
-  return (
-    <Page measure="reading" header={{ title: 'Bài học' }}>
-      <SearchField label="Tìm bài học" isLabelHidden placeholder="Tìm bài học" value={query} onValueChange={setQuery} />
-      <Section
-        kind="list"
-        ariaLabel="Bài học"
-        items={rows.map((lesson) => ({ ...lesson, href: `/lessons/${lesson.id}` }))}
-        empty={<EmptyNotice mark="none" message="Không có bài nào khớp." actionLabel="Xoá ô tìm" actionVariant="border" onAction={() => { setQuery(''); }} />}
-      />
-    </Page>
-  );
-};
+
+export const ListPage = () => (
+  <Page measure="reading" header={{ title: 'Bài học' }}>
+    <StickerAlbum items={stickers} earned={['greet']} label="Sổ dán: 1 trong 3 bài" labels={{ earned: 'đã dán', missing: 'chưa dán' }} />
+    <Ticket kicker="Đang học" title="Gọi món" meta="Còn 3 câu, khoảng 4 phút" number={2} action={{ label: 'Học tiếp', onAction: noop }} />
+    <Section
+      kind="list"
+      ariaLabel="Bài học"
+      empty={null}
+      items={[
+        { id: 'greet', title: 'Chào hỏi', description: 'Đã xong', state: 'affirmative', href: '/lessons/greet' },
+        { id: 'order', title: 'Gọi món', description: 'Đang học', edgeTone: 'accent', href: '/lessons/order' },
+        { id: 'way', title: 'Hỏi đường', description: 'Mở khi xong bài 2', state: 'unavailable' },
+      ]}
+    />
+  </Page>
+);
