@@ -60,6 +60,20 @@
     /* Layouts whose rows have no inline inset take it from the card. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-section-list[data-grammar-list-layout]:has(:is(a, button, input, select, textarea, [role="switch"], [tabindex="0"], [data-grammar-skeleton="true"])):not(:is(.starci-core-surface, .starci-core-pane, .starci-core-pane-section, .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *) { padding-inline: var(--grammar-inset-card) !important; }
 
+    /* A settings row has no inline inset in a card, at its end too: its control ends where the hairlines and the other lists' commands end. */
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-section-list:has(:is(a, button, input, select, textarea, [role="switch"], [tabindex="0"], [data-grammar-skeleton="true"])), .starci-core-surface .starci-core-section-list)[data-grammar-list-layout="settings"]:not(:is(.starci-core-pane, .starci-core-pane-section, .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface]) *) { --_row-inset: var(--grammar-nav-item-padding-block) 0 !important; }
+
+    /* @grammar-owner: Accordion */
+    /* An accordion head starts where a list row does (the row's 8), so two cards in a column share one start edge; its hairline is inset with its words, as a row's is. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion { --_accordion-inset: var(--grammar-nav-item-padding-inline); }
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer, .starci-core-popover) .starci-core-generic-accordion { --_accordion-inset: 0px; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion .starci-core-generic-accordion-trigger { padding-inline: var(--_accordion-inset) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion .starci-core-generic-accordion-body { padding-inline-end: var(--_accordion-inset) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion .starci-core-generic-accordion-item:not(:has(.starci-core-generic-accordion-title .starci-core-icon-tile)) .starci-core-generic-accordion-body { padding-inline-start: var(--_accordion-inset) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion .starci-core-generic-accordion-trigger:has(> .starci-core-generic-accordion-summary) { padding-inline-end: calc(var(--_accordion-inset) + var(--grammar-icon-control) + var(--grammar-inline-gap)) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion .starci-core-generic-accordion-summary ~ .starci-core-generic-accordion-indicator { inset-inline-end: var(--_accordion-inset) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion .starci-core-generic-accordion-item::after { inset-inline: var(--_accordion-inset) !important; width: auto !important; }
+
     /* Rows in the card: 12 above and below; the divider is painted inset to the row's text instead of the full-width border. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:has(:is(a, button, input, select, textarea, [role="switch"], [tabindex="0"], [data-grammar-skeleton="true"])):not(:is(.starci-core-surface, .starci-core-pane, .starci-core-pane-section, .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *) > .starci-core-list-row { padding-block: 0.75rem !important; }
     @media (forced-colors: none) {
@@ -95,6 +109,8 @@
         .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body .table__row[data-grammar-table-row-pressable="true"]:not([data-ground-tone], [data-grammar-selected="true"], .starci-core-data-table-totals-row):hover .table__cell:not(.starci-core-data-table-group-cell) { background-color: color-mix(in oklab, var(--surface) 40%, transparent) !important; }
     }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body .table__row.starci-core-data-table-totals-row .table__cell { background-color: var(--surface) !important; }
+    /* An empty or failed table keeps its white body. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body td:has(.starci-core-data-table-placeholder) { background-color: var(--surface) !important; border-radius: var(--grammar-radius-item) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body tr:first-child > :first-child { border-start-start-radius: var(--grammar-radius-item) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body tr:first-child > :last-child { border-start-end-radius: var(--grammar-radius-item) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body tr:last-child > :first-child { border-end-start-radius: var(--grammar-radius-item) !important; }

@@ -103,6 +103,11 @@ export type TextareaProps = NoChildren & FieldControlProps & {
     /** The `count / max` shows at every length, for a field whose budget is part of the task (a bio, a headline). Needs `maxLength`. */
     readonly isCountShown?: boolean
     readonly minLength?: number
+    /**
+     * The value is source code: the mono face with tab stops of four, lines that keep their length and scroll sideways, and no spell check,
+     * capitals or correction from the keyboard. For a code answer or a snippet the reader writes; a highlighted read-only block is `CodeBlock`.
+     */
+    readonly isCode?: boolean
     readonly onValueChange?: (value: string) => void
     /**
      * Chat composer shortcut: Enter (without Shift, outside an IME composition and with no suggestion list open) calls this
@@ -162,6 +167,7 @@ const TextareaInner = ({ isLoading = false, ...props }: TextareaProps) => isLoad
 
 /** Multi-line text with the shared field anatomy, an optional Enter-to-submit shortcut and optional mention suggestions. */
 const TextareaControl = ({
+    isCode = false,
     id,
     placeholder,
     value,
@@ -311,6 +317,7 @@ const TextareaControl = ({
                         {...(placeholder === undefined ? {} : { placeholder })}
                         className="starci-core-textarea-control"
                         data-grammar-field-control="true"
+                        {...(isCode ? { "data-grammar-textarea-code": "true", wrap: "off", spellCheck: false, autoCapitalize: "off", autoCorrect: "off" } : {})}
                         onKeyDown={onKeyDown}
                         {...(autoFocus ? { autoFocus: true } : {})}
                         {...(onPaste === undefined ? {} : { onPaste })}

@@ -31,7 +31,7 @@ commands stand in one start-aligned column beside it, under it on a phone; a com
 
 | State | Drawn |
 | --- | --- |
-| idle | dashed frame, a photo glyph, `prompt` under it, `description` under that |
+| idle | dashed frame, a photo glyph and a `labels.choose` pill (the frame says it can be pressed), `prompt` under it (not on a touch screen, which drags nothing), `description` under that |
 | drag over | solid ink edge, grey ground, an upload glyph, `labels.drop` |
 | uploading | the picture faded under a bar, `labels.uploading(percent)`; picking is blocked |
 | done | the picture and a "change" pill (`labels.change`); pressing the frame picks again |

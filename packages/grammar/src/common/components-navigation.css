@@ -76,6 +76,9 @@
             min-block-size: var(--grammar-touch-size);
             align-items: center;
         }
+
+        /* A row's title link already presses the whole row, so it keeps its line: a 44 floor would push the title off its second line. */
+        .starci-core-list-row-name .starci-core-link[data-grammar-link-content="text"] { min-block-size: 0; }
     }
 
     /* ---------- Breadcrumbs ---------- */

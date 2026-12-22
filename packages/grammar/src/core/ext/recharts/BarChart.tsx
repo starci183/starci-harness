@@ -76,7 +76,7 @@ export const barMarkFills = <Row extends ChartRow>(
 /** The width a chart assumes before its container is measured (the server render and the first paint): the drawing then fills the container. */
 export const INITIAL_WIDTH = 320
 
-const CAPACITY_LABEL = { fill: CHART_TEXT_FILL, ...CHART_TEXT_STYLE } as const
+export const CAPACITY_LABEL = { fill: CHART_TEXT_FILL, ...CHART_TEXT_STYLE } as const
 
 /**
  * EXT (`@starci/grammar/core/ext/recharts`) - `BarChart`: one series of bars over a category or date axis. Responsive to its
@@ -109,13 +109,12 @@ export const BarChart = <Row extends ChartRow>({
     const last = highlightLast && highlight === undefined ? data.at(-1) : undefined
     const lastName = last === undefined ? ariaLabel : `${ariaLabel}, ${formatX(readX(last, xKey))}: ${formatY(readY(last, yKey))}`
     const name = capacity === undefined ? lastName : `${lastName}, ${capacity.label}: ${formatY(capacity.value)}`
-    const peak = Math.max(0, ...data.map((row) => readY(row, yKey)))
-    const yMax = capacity === undefined ? undefined : Math.max(peak, capacity.value)
+    const yValues = [...data.map((row) => readY(row, yKey)), ...(capacity === undefined ? [] : [capacity.value])]
     return (
         <ChartFrame component="BarChart" ariaLabel={name} emptyLabel={emptyLabel} isLoading={isLoading} isEmpty={data.length === 0} height={height}>
             <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: INITIAL_WIDTH, height }}>
                 <RechartsBarChart data={[...data]} margin={{ top: showValues || capacity !== undefined ? 24 : 8, right: 8, bottom: 0, left: 0 }}>
-                    {cartesianParts(axes, xKey, yKey, undefined, yMax)}
+                    {cartesianParts(axes, xKey, yKey, undefined, yValues)}
                     {capacity === undefined ? null : (
                         <ReferenceLine
                             y={capacity.value}

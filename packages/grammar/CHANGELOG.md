@@ -2,6 +2,16 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.118 - 2026-12-23
+
+- `Textarea isCode`: a code answer in the mono face, tab stops of four, lines that scroll sideways, no spell check or keyboard correction.
+- One edge for a column: an accordion head starts where a list row does; a settings control and a detail meter end where the other rows end.
+- On a phone: a settings command drops under a long line, a row's second line takes three lines, a row title link no longer stands 44 tall, the search clear mark is small again (its 40 room unseen), and the filter sheet's dropdowns take the width under their names.
+- Three short figures keep one row with a longer label. A filter over several groups stands a group step from the first.
+- `FileDropzone` with `image` says `choose` in the empty frame. A `Quote` has even room above and under its words. A `Stepper kind="bar"` with no current step draws no empty caption.
+- A state chip in a list row draws the same glyph as elsewhere. An empty `DataTable` keeps its white body.
+- Charts take round ticks; `AreaChart` takes a `capacity` level line.
+
 ## 0.64.117 - 2026-12-23
 
 - Core: the second layer of `TopBar` (`subnavigation`) is the underline on one full-width line, not the pill: it goes from page to page. New `TopBar measure="page"` sets the bar in the column of the `Page`, so the mark, the tabs and the title share one edge.

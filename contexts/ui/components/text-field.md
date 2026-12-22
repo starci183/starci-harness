@@ -58,6 +58,10 @@ politely) and failed (the field's error). Known field types declare autofill and
 - **App author decides:** label, description, error and copy-action copy, validation facts, autofill hints, the
   reveal behind a masked `onCopy`.
 
+## Code answer
+`Textarea isCode` is a field the reader writes source code in: the mono face with tab stops of four, a long line scrolls sideways instead of wrapping, and no
+spell check, automatic capitals or correction. Highlighted code that is only read is `CodeBlock`; no app restyles the textarea for it. Story `Forms / Textarea code`.
+
 ## Chat composer
 A `Textarea` with `onSubmitShortcut` is a chat composer, and every chat uses it (`DNA-COMMON-COMPOSER-ONE-LINE`): it starts at one line, the 40px control height, grows with its text up to 6 lines, then scrolls (no
 scrollbar), and shrinks back when the text is cleared. `send={{ label, onPress, isDisabled, isPending }}` draws the send action as its own
