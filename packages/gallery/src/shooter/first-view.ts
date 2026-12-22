@@ -89,7 +89,7 @@ export function collectFirstView(): FirstViewFacts {
             name: words(element),
             chips: Array.from(element.querySelectorAll(`[data-component="Badge"]:not([data-kind="count"]):not([data-grammar-badge-host])`))
                 .filter(shown)
-                .map((chip) => ({ words: (chip.textContent ?? "").trim(), tone: chip.querySelector('[data-component="InlineStatus"]') === null ? chip.getAttribute("data-tone") ?? "neutral" : "state" })),
+                .map((chip) => ({ words: chip.textContent.trim(), tone: chip.querySelector('[data-component="InlineStatus"]') === null ? chip.getAttribute("data-tone") ?? "neutral" : "state" })),
         }))
     return { regions, primaries, fields, silentRows, blanks, chipRows }
 }
