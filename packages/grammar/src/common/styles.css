@@ -9139,6 +9139,18 @@
         }
     }
 
+    /* On a `Stepper` the marks are one ink, never a colour per state: done is the filled circle, the reader's step the ink ring, what is ahead the grey ring. Only a step that failed or waits keeps its tone. */
+    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="stepper"]:is([data-grammar-mark-state="done"], [data-grammar-step-progress="done"]){
+        background: var(--foreground) !important;
+        color: var(--background) !important;
+    }
+
+    .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="stepper"]:is([data-grammar-step-progress="current"], [data-grammar-mark-state="running"]){
+        background: transparent !important;
+        box-shadow: inset 0 0 0 var(--grammar-ring-width) var(--foreground) !important;
+        color: var(--foreground) !important;
+    }
+
     .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="state"]{
         background: transparent !important;
         color: var(--success) !important;

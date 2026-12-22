@@ -78,7 +78,7 @@ export const stepStateFor = (steps: ReadonlyArray<StepperStep>, currentStepId: s
  * A multi-step flow's progress. The current step carries `aria-current="step"`; each step exposes
  * `data-grammar-step-state`. With `onStepSelect` the steps are buttons and the arrow keys move
  * between them. A horizontal stepper centres each marker over its label and joins the markers with a connector line
- * (accent after a completed step); below 30rem it keeps only the current step's label in the paint.
+ * (the same ink after a completed step); below 30rem it keeps only the current step's label in the paint.
  * Contract: list HIERARCHY-3 (+FOCUS-2 when interactive), step STATE-1, marker A11Y-2, control FOCUS-1.
  */
 const StepperInner = (props: StepperProps) => {
@@ -91,7 +91,7 @@ export const stepperMarkState = (state: StepperStepState): MarkState | "current"
 
 /**
  * The marker of one step: the round 20 item tile (owner 2026-12-02, a number is always 20): the current step, the reader's own, is its number (or
- * `renderMarker`) on the running plate (info soft); a complete step the bare check on the success soft plate; an error the bare x on the danger soft plate;
+ * `renderMarker`) in the ink ring; a complete step the check on the filled ink circle (one ink for the whole bar, owner 2026-12-22); an error the bare x on the danger soft plate;
  * a paused step the empty outline circle; a step not reached yet its number in the outline circle, no plate, no ring inside. A dense stepper (a list row) is inline: the bare 20px glyph (its 12px labels), no plate.
  */
 const markerOf = (
@@ -212,7 +212,7 @@ const StepperMarkers = ({
  * A multi-step flow's progress. The current step carries `aria-current="step"`; each step exposes
  * `data-grammar-step-state`. With `onStepSelect` the steps are buttons and the arrow keys move
  * between them. A horizontal stepper centres each marker over its label and joins the markers with a connector line
- * (accent after a completed step); below 30rem it keeps only the current step's label in the paint.
+ * (the same ink after a completed step); below 30rem it keeps only the current step's label in the paint.
  * Contract: list HIERARCHY-3 (+FOCUS-2 when interactive), step STATE-1, marker A11Y-2, control FOCUS-1.
  */
 export const Stepper = withRegionInert(StepperInner)

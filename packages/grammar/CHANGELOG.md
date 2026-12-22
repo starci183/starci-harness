@@ -5,6 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 0.64.115 - 2026-12-22
 
 - `Accordion kind="faq"`: every title is the reader's question, so a closed row needs no `summary`; every other accordion says its answer in each closed row (LAYOUT-7, lint `starci-grammar/fold-shape`).
+- `Stepper` on Core is one ink: done is the check on the filled circle and its line, the current step the ink ring, what is ahead grey; only a step that failed or is paused keeps a colour (it drew green, blue and the brand at once). Offset Pop keeps its colours. A vertical step's mark stands on its label's line.
 - Core frames a list in a white card only when a row in it can be pressed; a list that is only read stands on the ground (LAYOUT-8 "Words stand on the ground, a surface has a reason").
 - The value of a `Section layout="settings"` row wraps and is never cut with an ellipsis.
 - UI knowledge: LAYOUT-7 is a procedure (list, place, account, draw, look), what is wrong or waiting never stands behind a count, and each grammar has its own layout page (`contexts/grammars/layout/core.md`, `offset-pop.md`) with whole pages whose code is `src/examples/<family>` and the stories `Page examples/*` (`npm run check:examples`).
