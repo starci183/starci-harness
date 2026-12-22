@@ -5,7 +5,7 @@ Versioned history starts at beta; earlier history is in git.
 ## 6.18.62 - 2026-12-22
 
 - Everything the gallery keeps is a shape: `shape.yaml` `schema: 2` declares its parts once, names its address and its sample in `gallery/data/`, and carries its review. `starci shape review`, `status` and `migrate`; `UI_REVIEW_DUE` reminds and never blocks (PROJECT-GALLERY-12). Screens are still read.
-- New slot `app.gallery-data` (`gallery/data/**`); a record of `schema: 2` is also judged for a lost region (`HFS_APP_GALLERY_REGION_LOST`).
+- New slot `app.gallery-data` (`gallery/data/**`); a changed `shape.yaml` of `schema: 2` may not drop a part its base version had (`HFS_APP_GALLERY_REGION_LOST`).
 - Pin Grammar 0.64.116 and `@starci/gallery` 0.1.62.
 
 ## 6.18.61 - 2026-12-22
