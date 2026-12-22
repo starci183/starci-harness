@@ -144,6 +144,10 @@ A section has exactly ONE Label (its head, 14 / 500) and Grammar sets it 12px (`
   rest of the edge, and the fill stays the surface. Under reduced motion the streak stands still at the top-left corner on a 2px neutral edge. A
   page holds at most one highlighted card (`DNA-COMMON-ONE-HIGHLIGHT-CARD`); every other waiting card is `tone` alone. The reason is said in words.
   Story `Frames/Cards, lists and marks` `HighlightedCard`, `HighlightedCardWarning`.
+- **The alarm.** On Core a `body` or `spotlight` card with `tone="danger"` glows in `--danger`: three beats of 2.4 s when it arrives (`--grammar-alarm-duration`), then a faint rest that
+  stays. It says something is BROKEN or BLOCKED now (storage full, a payment refused, a connection lost); a card that only waits for an answer is `warning` or `isHighlight`. The glow beats and the
+  streak runs, so the two stay apart where the brand is red. One thing on a page moves: while a danger card stands, a highlighted card keeps its streak still. A loading card does not glow, and
+  under reduced motion the glow is at rest from the start. It is never turned on by hand, and never loops (owner 2026-12-22). Story `Frames/Cards, lists and marks` `AlarmCard`.
 - In a cards `Grid` every card of a row is the row's height (the grid stretches) and its body grows, so each card's `actions` band stands pinned at
   its foot, on one line across the row, whatever each body holds (story `CardsGridPinnedActions`).
 - `SurfaceCard kind="tile" isAgent agentLabel?`: the AgentName Chip follows the tile's name, as on a ListRow title and a card head.

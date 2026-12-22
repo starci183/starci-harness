@@ -8,13 +8,13 @@ import path from 'node:path';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { parseYaml } from '../../../engine/yaml.mjs';
 import type { GalleryParams } from '../gallery.mjs';
+import { DATA_DIR, recordOf, recordProblems, SHAPE_FILE, SHAPE_KINDS, SHAPE_SCHEMA, type RecordWorld, type ShapeKind } from '../shape-yaml.mjs';
 import { found, readText } from './read.mjs';
 
-/** The folder of the shapes inside the gallery folder, and the record of one thing. */
+export { SHAPE_FILE, SHAPE_KINDS, type ShapeKind };
+
+/** The folder of the shapes inside the gallery folder. */
 export const SHAPES_DIR = 'shapes';
-export const SHAPE_FILE = 'shape.yaml';
-export const SHAPE_KINDS = Object.freeze(['block', 'page', 'layout', 'overlay'] as const);
-export type ShapeKind = (typeof SHAPE_KINDS)[number];
 
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const NO_SHAPE = /(?:^|-)(?:loading|skeleton|error|failed|offline|not-found)$/u;
@@ -25,9 +25,8 @@ const text = (value: unknown): value is string => typeof value === 'string' && v
 const texts = (value: unknown): value is string[] => Array.isArray(value) && value.length > 0 && value.every(text);
 const partsKey = (parts: readonly string[]): string => parts.map((part) => part.trim().toLowerCase()).sort().join('|');
 
-/** What a record is checked against: whether a repository path and a gallery screen exist. */
-export interface ShapeWorld {
-  exists: (rel: string) => boolean;
+/** What a record is checked against: whether a repository path, a sample and (schema 1) a gallery screen exist. */
+export interface ShapeWorld extends RecordWorld {
   screen: (id: string) => boolean;
 }
 
@@ -70,10 +69,11 @@ export function shapeRecordProblems(source: string, kind: ShapeKind, world: Shap
   try { doc = parseYaml(source); } catch (error) { return [`is not YAML: ${error instanceof Error ? error.message : String(error)}`]; }
   if (!plain(doc)) return ['is not a map'];
   const record = doc as Record<string, unknown>;
+  if (record['schema'] === SHAPE_SCHEMA) return recordProblems(record, kind, world);
   const problems: string[] = [];
   const extra = Object.keys(record).filter((key) => !RECORD_KEYS.has(key));
   if (extra.length > 0) problems.push(`has unknown keys ${extra.join(', ')}`);
-  if (record['schema'] !== 1) problems.push('needs schema: 1');
+  if (record['schema'] !== 1) problems.push(`needs schema: ${String(SHAPE_SCHEMA)}`);
   if (record['kind'] !== kind) problems.push(`needs kind: ${kind}, the kind of its folder`);
   if (!text(record['title'])) problems.push('needs a title');
   if (!text(record['source']) || !world.exists(record['source'])) problems.push(`needs source, the folder or file that draws it${text(record['source']) ? ` (${record['source']} does not exist)` : ''}`);
@@ -100,6 +100,24 @@ export function blockFolders(repoRoot: string): string[] {
   });
 }
 
+/** One record of `gallery/shapes`: its id `<kind>s/<Name>`, its file and the map it holds (null when it is missing or no YAML). */
+export interface ShapeRecord { id: string; kind: ShapeKind; file: string; doc: Record<string, unknown> | null }
+
+/** Every record of the gallery, kind by kind. */
+export function shapeRecords(repoRoot: string, params: GalleryParams): ShapeRecord[] {
+  const base = `${params.dir}/${SHAPES_DIR}`;
+  return SHAPE_KINDS.flatMap((kind) => folders(path.join(repoRoot, ...base.split('/'), `${kind}s`)).map((name) => {
+    const file = `${base}/${kind}s/${name}/${SHAPE_FILE}`;
+    return { id: `${kind}s/${name}`, kind, file, doc: recordOf(readText(repoRoot, file)) };
+  }));
+}
+
+/** The repository a record is checked against. */
+export function shapeWorld(repoRoot: string, params: GalleryParams): ShapeWorld {
+  const exists = (rel: string): boolean => !path.isAbsolute(rel) && !rel.split('/').includes('..') && fs.existsSync(path.join(repoRoot, ...rel.split('/')));
+  return { exists, screen: (id) => exists(`${params.pages}/${id}`) || exists(`${params.dir}/screens/${id}.state.json`), data: (name) => exists(`${params.dir}/${DATA_DIR}/${name}.json`) };
+}
+
 /** The first six of `items` quoted, then how many more. */
 const named = (items: readonly string[]): string => `${items.slice(0, 6).map((item) => `"${item}"`).join(', ')}${items.length > 6 ? `, and ${items.length - 6} more` : ''}`;
 
@@ -109,8 +127,7 @@ export function shapeFindings(repoRoot: string, params: GalleryParams) {
   const root = path.join(repoRoot, ...base.split('/'));
   const tops = folders(root);
   if (tops.length === 0) return [];
-  const exists = (rel: string): boolean => !path.isAbsolute(rel) && !rel.split('/').includes('..') && fs.existsSync(path.join(repoRoot, ...rel.split('/')));
-  const world: ShapeWorld = { exists, screen: (id) => exists(`${params.pages}/${id}`) || exists(`${params.dir}/screens/${id}.state.json`) };
+  const world = shapeWorld(repoRoot, params);
   const findings = [];
   const drawn = new Set<string>();
   for (const top of tops) {

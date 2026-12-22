@@ -4,6 +4,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 0.64.115 - 2026-12-22
 
+- Core: a `SurfaceCard tone="danger"` glows, three beats when it arrives and then a faint rest; while it stands, an `isHighlight` card on the page keeps its streak still. Nothing to change in an app.
 - `Accordion kind="faq"`: every title is the reader's question, so a closed row needs no `summary`; every other accordion says its answer in each closed row (LAYOUT-7, lint `starci-grammar/fold-shape`).
 - `Stepper` on Core has one strong mark, the current step on the filled ink circle: done steps back to a check on a grey plate, what is ahead is the grey ring; only a step that failed or is paused keeps a colour (it drew green, blue and the brand at once). Offset Pop keeps its colours. A vertical step's mark stands on its label's line.
 - Core frames a list in a white card only when a row in it can be pressed; a list that is only read stands on the ground (LAYOUT-8 "Words stand on the ground, a surface has a reason").

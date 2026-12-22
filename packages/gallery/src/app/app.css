@@ -525,3 +525,17 @@ body,
     border: 1px solid var(--border);
     border-radius: var(--radius);
 }
+
+.sg-findings {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sg-findings li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+}

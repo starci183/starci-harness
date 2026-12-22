@@ -5,19 +5,21 @@ explanation of why each region is drawn that way are kept and looked at. This fi
 
 ```
 gallery/
-  board/board.yaml                 optional: the design board of the app, one module per section beside it (PROJECT-GALLERY-9)
-  pages/<area>/<screen>/     one folder = one screen (one agent, one state)
-    1440.png  390.png    the shots; only these two width names
-    explain.md                     required when any png exists
-    links.json                     optional navigation hotspots
-  flows.json                       optional named flows (ordered screen ids)
-  routes.json                      optional route exclusions, each with its reason (PROJECT-GALLERY-4)
-  shoot.json                       optional declarative shooter config (`@starci/gallery/shooter`, slot `app.gallery-shoot`)
-  fixtures/                        optional shared JSON and binary fixtures (`{ "$fixture": "<name>" }`)
-  screens/<area>/<screen>.state.json  optional per-screen state mocks, actions, and width overrides
-  shapes/<kind>s/<Name>/shape.yaml  optional: what each block, page, layout and overlay is made of, shape by shape (PROJECT-GALLERY-11)
-  .session/                        git-ignored local Playwright storageState sessions (slot `app.gallery-session`)
+  shapes/<kind>s/<Name>/     one folder = one block, page, layout or overlay (PROJECT-GALLERY-11)
+    shape.yaml               its one record: what it is made of, its shapes, what was weighed, its review
+    <shape>.1440.png  <shape>.390.png   its pictures, git-ignored
+  data/<area>/<name>.json    the samples a shape is seen with (mocks, params, actions), named by `data`
+  data/fixtures/             shared JSON and binary fixtures (`{ "$fixture": "<name>" }`)
+  flows.json                 optional named flows (ordered page ids)
+  routes.json                optional route exclusions, each with its reason (PROJECT-GALLERY-4)
+  shoot.json                 optional declarative shooter config (`@starci/gallery/shooter`, slot `app.gallery-shoot`)
+  board/board.yaml           optional: the design board of the app, one module per section beside it (PROJECT-GALLERY-9)
+  .session/                  git-ignored local Playwright storageState sessions (slot `app.gallery-session`)
 ```
+
+**Everything the gallery keeps is a shape** (owner, 2026-12-22). A gallery written before that has screens: `pages/<area>/<screen>/` (`1440.png`, `390.png`,
+`screen.yaml` or `explain.md`, `links.json`), `screens/<area>/<screen>.state.json` and `fixtures/`. They are still read, PROJECT-GALLERY-1 to -10 say how, and
+`starci shape migrate` turns them into shapes (PROJECT-GALLERY-12). A gallery with no screens left writes none again.
 
 ## PROJECT-GALLERY-1 Every app carries a gallery, and every UI fix round saves shots to it
 
@@ -316,6 +318,8 @@ same order until it adopts a board.
 
 ## PROJECT-GALLERY-8 One file per screen, `screen.yaml`, audited until it first passes
 
+**Only for a gallery that still has screens.** A gallery of shapes keeps a page in its `shape.yaml` and has it reviewed by PROJECT-GALLERY-12; the places below hold there too.
+
 A screen is described by one structured file. The UI audit of a screen (an agent other than its builder judging its shots through ten lenses) is an
 optional **local UX/UI helper**, never a gate (owner 2026-11-27: "chạy nhưng mà chỉ check local và dùng cái đó để sửa ux ui sau này ở local"; the gallery
 exists to TRACK screens). `--env local` lists every touched screen without a passed audit, every route without a screen and every built page without its
@@ -479,40 +483,96 @@ kind of thing has its own shelf, and the shelf is cut by shape.
 3. **Four kinds, four shelves.** `gallery/shapes/blocks/<Name>/` (a folder of `components/blocks`, cut out of its page), `pages/<Name>/` (the
    regions of a page as a whole: what differs inside a block is told by the block, so a page usually has one to three shapes), `layouts/<Name>/`
    (the frame round the pages, with the page masked) and `overlays/<Name>/` (a dialog, drawer, menu or picker, with what it covers left out).
-4. **The record, `shape.yaml`.** `schema: 1`, `kind`, `title`, `source` (the folder or file that draws it), `with` (other block folders that are
-   only parts of it), `screen` (the gallery screen it is seen on: its address and its data), `component` or `select` when the name of the folder does not
-   find it, and `shapes`: `id`, `title`, `parts` (the list of item 1), `covers` (the cases that share it), `loading`, `widths` (`[1440]` or `[390]` when
-   it stands at one width), and `screen`, `select` or `state` (the fields of a `*.state.json`, laid over the screen's) when it needs its own. A block or a
-   page says on one shape whether it loads: `loading: false` when it reads nothing.
+4. **The record, `shape.yaml`, `schema: 2`.** `kind`, `title`, `area` (its group in the gallery), `source` (the folder or file that draws it), `with` (other
+   block folders that are only parts of it), `at` (the address it is seen at), `app` (when two apps serve that address), `data` (the sample in `gallery/data/` it is seen
+   with), `component` or `select` when the name of the folder does not find it, and then:
+   - `parts`: each part once, by an id in kebab case: `title`, and `shows`, `actions` (everything a reader can press there), `why`. A part of a **page** also has
+     `place` and `why`, by the places of PROJECT-GALLERY-8 item 1 (`answer`, `to`, `urgent` and `was` too; at most 4 stand `open` unless the page has `workspace: <reason>`);
+   - `shapes`: by id: `title`, `has` (the ids of its parts), `covers` (the cases that share it), `loading`, `widths` (`[1440]` or `[390]` when it stands at one width),
+     and its own `at`, `data` (`null` for none) or `select` when they differ. A block or a page says on one shape whether it loads: `loading: false` when it reads nothing;
+   - `considered`: what was weighed: `option`, `chosen`, `why`;
+   - `review`: PROJECT-GALLERY-12, `null` until the first.
+
+   A changed record accounts for every part of its base version, as an id or in a `was`: a part that is gone is `HFS_APP_GALLERY_REGION_LOST`, which names the actions it held.
+   A record of `schema: 1` (`screen`, and `parts` as words on each shape) is still read until it is migrated.
 5. **The shots.** `gallery-shooter --shapes` (`@starci/gallery`) writes `<shape>.<width>.png` beside the record, git-ignored like every shot (`--skeletons` writes
-   `<shape>.loading.<width>.png`, for the check of item 2 only). The view "Shape" of the gallery shows them.
-6. **When.** A round that adds a block or gives one a new part writes its record in the same change. An app starts the shelf by writing its first
-   record; from then on every block is in one.
+   `<shape>.loading.<width>.png`, for the check of item 2 only). The view "Shape" of the gallery shows them with the review and what was weighed.
+6. **When.** A round that adds a thing or gives one a new part writes its record in the same change, before the code. An app starts the shelf by writing its first
+   record; from then on every block is in one, and a page record's `at` covers its route (PROJECT-GALLERY-4).
 
 ```yaml
-schema: 1
+schema: 2
 kind: block
 title: Đơn hàng
+area: checkout
 source: fe/apps/web/src/components/blocks/CheckoutOrder
-screen: checkout/order
+at: /checkout/orders/[code]
+data: checkout/order
+parts:
+  transfer: { title: Mã QR và số tài khoản, actions: [Chép số tài khoản] }
+  clock: { title: Đồng hồ giữ chỗ }
+  cancel: { title: Nút huỷ, actions: [Huỷ đơn] }
+  closed: { title: Câu báo đơn đã đóng, actions: [Chọn gói lại] }
 shapes:
-  - id: waiting
-    title: Chờ chuyển khoản
-    parts: [mã QR, số tài khoản, đồng hồ, nút Huỷ đơn]
-    loading: true
-  - id: closed
-    title: Đã đóng
-    parts: [câu báo, nút Chọn gói lại]
-    covers: [hết hạn, đã huỷ]
-    state:
-      patch: { CheckoutOrder: [[data.order.status, expired]] }
+  waiting: { title: Chờ chuyển khoản, has: [transfer, clock, cancel], loading: true }
+  closed: { title: Đã đóng, has: [closed], covers: [hết hạn, đã huỷ], data: checkout/order-expired }
+considered: []
+review: null
 ```
 
 **Enforced by** the hfs check `gallery` (R395), judged from the work tree, only where the app keeps `gallery/shapes/`:
 
-- `HFS_APP_GALLERY_SHAPE_INVALID`: a record is not its form, two of its shapes have the same parts, a shape is a loading or a failed read, or a path or
-  screen it names does not exist.
+- `HFS_APP_GALLERY_SHAPE_INVALID`: a record is not its form, two of its shapes have the same parts, a shape is a loading or a failed read, or a path,
+  a sample or a screen it names does not exist.
 - `HFS_APP_GALLERY_SHAPE_MISSING` (`localOnly`): a folder of `components/blocks` is in no block record, neither as `source` nor under `with`.
 
 **Known gap**: the gate reads the record, never the render: that `parts` tells the truth, that a shape is missing from a record, and that a page, a layout or an
 overlay has one at all, is held by review.
+
+## PROJECT-GALLERY-12 Every shape is reviewed on its picture, by someone who did not build it
+
+The gate reads that code is well formed; only a reader of the picture sees that it is right. So every shape of every block, page, layout and overlay is reviewed, not
+only the ones someone doubts.
+
+1. **Seven principles.**
+   - **The builder never reviews.** A separate agent does, given the brief and nothing of the builder's account.
+   - **The picture is judged, not the report.** The reviewer opens every picture, 1440 and 390, at full size.
+   - **Three things are compared**: the picture, the `parts` the record declares, and the code. A mismatch between any two is a finding: a part drawn and not declared, an
+     action declared and lost, a picture of another shape than its name.
+   - **Every finding names the law it breaks**: `law` is a rule (LAYOUT-7, DISCIPLINE-1), a page of `contexts/ui` or the Grammar component that should have been used. What breaks nothing is an opinion
+     and is not written; what a reviewer sees often and no law says is a proposal for a law.
+   - **Lint first, eyes after.** A second control size, a colour or a gap by hand, a wrong prop: types and lint refuse those before a picture exists. The reviewer looks at what they cannot see:
+     a right-looking screen built with the wrong component, a wrong order, an ugly whole.
+   - **Every finding is answered**: `fixed`, or `kept` with why. The builder settles, the reviewer looks again; the reviewer never fixes.
+   - **A review holds for the pictures it saw.** Each round records their sha256; a new picture, or a shape the last round never saw, makes it stale.
+2. **The record.** `review` names the two models (`builder`, `reviewer`: the model, not the agent) and its `rounds`: `n`, `at`, `shots` (`<shape>.<width>`: sha256) and `findings`: `null` while the
+   round waits, `[]` when nothing was found, else one `{ shape, law, says, verdict: open | fixed | kept, why }` per defect. One round with nothing left open is enough; there are at
+   most four, and one still open after that is written to `escalate`, the question for the owner.
+3. **How a reviewer thinks: nine questions, in this order.** A wrong answer high up is settled before a lower one is discussed: straight edges do not save a page with the wrong job. Each can be
+   pointed at on the picture, so taste is not one reader's mood.
+
+   | | Ask | Look for | Law |
+   |---|---|---|---|
+   | 1 | What did the reader come here to do? | one sentence; none means the page is wrong at its root | CONTENT-1 |
+   | 2 | Half close your eyes: what is seen first? | the answer to 1, and the only loud thing; one filled button | [composition](../ui/composition.md) Hierarchy, Action |
+   | 3 | Which parts earn standing open? | at most 4; nothing told twice; the rest folds, opens or moves | LAYOUT-7 |
+   | 4 | Does this part need a surface? | words on the ground; a surface round what is pressed or is an object | LAYOUT-8 |
+   | 5 | Which situation is it, and what does the Grammar say to use? | the row of [situations](../ui/situations.md) against what the code imports | that row's component |
+   | 6 | Has each colour and motion a reason? | a status hue reports a state, never a category; one moving card a page | ACCENT-5, ACCENT-6 |
+   | 7 | Are the words and numbers true? | no raw code; numbers that agree | [content](../ui/content.md) |
+   | 8 | What can go, and which edge breaks? | an element with no job, a second button for one thing, a broken edge | DISCIPLINE-1, [Space](../ui/presentation.md#space) |
+   | 9 | And the other shapes? | empty, full, locked, 390; the same product beside two reviewed neighbours | PROJECT-GALLERY-11 |
+
+   The brief lists them, with what each kind adds (a layout whole at both widths, an overlay worth leaving the page for), what the code draws with, read from its imports (the Grammar's components, the
+   app's, every plain element written by hand), and the pictures of the neighbours. The last word on taste is the owner's ([../ui/proof.md](../ui/proof.md)); the review removes what is wrong before the owner looks.
+4. **The commands.** `starci shape review <kind>s/<Name> --builder <model> --reviewer <model> [--out <brief.md>]` records the pictures, opens the next round and prints the brief.
+   `starci shape review --all --out <folder>` does it for every record without a settled review, one brief each. `starci shape status` says where each stands. **The harness never calls a
+   model**: the coordinator hands each brief to a reviewer agent.
+5. **It reminds, it never blocks** (owner, 2026-11-27). `--env local` lists a record whose code or file changed and whose review is not settled as `UI_REVIEW_DUE`, level `info`. A malformed
+   `review` is a broken file (`HFS_APP_GALLERY_SHAPE_INVALID`) and does block.
+6. **From screens to shapes.** `starci shape migrate` prints what it would do and `--execute` does it: the records become schema 2, a page takes its parts from the regions of its screens, the samples and
+   fixtures move to `gallery/data/`, and a screen a record is seen on goes. A screen no record is seen on stays and is named; so is what a program cannot decide. The old audit stays in git history.
+
+**Enforced by** `packages/hfs/runtime/scripts/hfs/shape-yaml.mts` (the form, the rounds, the brief), `packages/hfs/cache/uiaudit-family.mts` (`UI_REVIEW_DUE`, never blocking) and `packages/hfs/uiaudit/shape-cli.mts`.
+
+**Known gap**: that a finding was looked for, and that the reviewer was another agent, is the coordinator's word: the record names models only.

@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { parse as parseYaml } from "yaml"
 import { SHAPE_FILE, SHAPE_KINDS, SHAPES_DIR, readShapes, shapeShot } from "../shape.ts"
 import type { ShapeDoc, ShapeKind } from "../shape.ts"
-import { entryOf, expandFixtures, parseScreenEntry, screenMetaOf } from "./entries.ts"
+import { dataOf, entryOf, expandFixtures, parseScreenEntry, screenMetaOf } from "./entries.ts"
 import type { DiscoveredScreen, ScreenStateEntry } from "./entries.ts"
 
 /** The room left round a block or an overlay, in pixels. */
@@ -76,9 +76,14 @@ export function shapeJobs(repoRoot: string, docs: readonly ShapeDoc[], filters: 
             if (filters.length > 0 && !filters.some((filter) => id === filter || id.startsWith(`${filter}/`))) continue
             const seen = shape.screen ?? doc.screen
             const meta: ReturnType<typeof screenMetaOf> = seen === null ? { found: false } : screenMetaOf(join(repoRoot, "gallery", "pages", ...seen.split("/")))
-            const entry = overlayState(seen === null ? {} : entryOf(repoRoot, seen), parseScreenEntry(expandFixtures(repoRoot, shape.state)))
+            const sample = shape.data === undefined ? doc.data : shape.data
+            const at = shape.at ?? doc.at
+            const base = seen !== null ? entryOf(repoRoot, seen) : sample === null ? {} : dataOf(repoRoot, sample)
+            // the address of the record leads; the one of a sample stands in when the record gives the thing's own
+            const address = shape.at === null ? {} : { path: shape.at }
+            const entry = overlayState(base, { ...parseScreenEntry(expandFixtures(repoRoot, shape.state)), ...address })
             const dir = join(repoRoot, "gallery", SHAPES_DIR, ...doc.id.split("/"))
-            const screen: DiscoveredScreen = { id, area: doc.id, screen: shape.id, dir, ...(meta.route === undefined ? {} : { route: meta.route }), ...(meta.app === undefined ? {} : { app: meta.app }) }
+            const screen: DiscoveredScreen = { id, area: doc.id, screen: shape.id, dir, ...(meta.route === undefined ? (at === null ? {} : { route: at }) : { route: meta.route }), ...(meta.app === undefined ? (doc.app === null ? {} : { app: doc.app }) : { app: meta.app }) }
             const cut: Cut = { kind: doc.kind, component: doc.component, select: shape.select ?? doc.select }
             const own = { screen, cut, widths: shape.widths }
             if (!skeletons) {
@@ -119,7 +124,8 @@ export function overlayBox(selector: string): Box | null {
 
 /**
  * Runs in the page: the box round what a component draws, found by its name on React's own tree (a development build keeps the names), or by a selector. A portal is not
- * followed, and an element that only spans the page without drawing anything is not counted, so the box is as tight as the block.
+ * followed, an element that only spans the page without drawing anything is not counted, and what a closed disclosure folds away is not either (it keeps its size while nothing of
+ * it shows), so the box is as tight as the block.
  */
 export function blockBox(ask: { readonly component: string; readonly select: string | null }): Box | null {
     interface Fiber {
@@ -151,11 +157,17 @@ export function blockBox(ask: { readonly component: string; readonly select: str
     let right = -Infinity
     let bottom = -Infinity
     const PORTAL = 4
+    const isFolded = (element: Element): boolean => {
+        const style = getComputedStyle(element)
+        if (style.display === "contents") return false
+        return !element.checkVisibility() || (style.overflowY !== "visible" && element.getBoundingClientRect().height < 1)
+    }
     const walk = (from: Fiber | null): void => {
         for (let at = from; at !== null; at = at.sibling) {
             if (at.tag === PORTAL) continue
             if (at.stateNode instanceof Element) {
                 const element = at.stateNode
+                if (isFolded(element)) continue
                 const rect = element.getBoundingClientRect()
                 const isDrawn = element.firstElementChild === null || getComputedStyle(element).boxShadow !== "none" || Array.from(element.childNodes).some((node) => node.nodeType === 3 && (node.textContent ?? "").trim() !== "")
                 if (isDrawn && rect.width > 0 && rect.height > 0) {

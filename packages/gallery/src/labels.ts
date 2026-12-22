@@ -138,6 +138,15 @@ export interface Labels {
     readonly shapeNoShot: string
     readonly shapeWidthOnly: string
     readonly shapeCount: string
+    readonly shapeReview: string
+    readonly shapeReviewBy: string
+    readonly shapeReviewWaits: string
+    readonly shapeNoReview: string
+    readonly shapeNoFinding: string
+    readonly shapeVerdicts: Readonly<Record<"open" | "fixed" | "kept", string>>
+    readonly shapeConsidered: string
+    readonly shapeChosen: string
+    readonly shapeNotChosen: string
     readonly boardRevision: string
     readonly boardApproved: string
     readonly boardUnapproved: string
@@ -288,6 +297,15 @@ export const LABELS = Object.freeze({
         shapeNoShot: "Not shot yet at {width}",
         shapeWidthOnly: "Stands at {width} only",
         shapeCount: "{n} shapes",
+        shapeReview: "Review",
+        shapeReviewBy: "{reviewer} reviewed what {builder} built, {n} rounds",
+        shapeReviewWaits: "The last round waits for its reviewer",
+        shapeNoReview: "Not reviewed yet",
+        shapeNoFinding: "Nothing found",
+        shapeVerdicts: { open: "Open", fixed: "Fixed", kept: "Kept" },
+        shapeConsidered: "Weighed",
+        shapeChosen: "Chosen",
+        shapeNotChosen: "Not chosen",
         boardRevision: "revision {n}",
         boardApproved: "approved {at}",
         boardUnapproved: "waiting for the owner",
@@ -436,6 +454,15 @@ export const LABELS = Object.freeze({
         shapeNoShot: "Chưa chụp ở {width}",
         shapeWidthOnly: "Chỉ có ở {width}",
         shapeCount: "{n} shape",
+        shapeReview: "Phản biện",
+        shapeReviewBy: "{reviewer} duyệt bản {builder} làm, {n} vòng",
+        shapeReviewWaits: "Vòng cuối đang chờ duyệt",
+        shapeNoReview: "Chưa duyệt",
+        shapeNoFinding: "Không thấy lỗi nào",
+        shapeVerdicts: { open: "Còn lỗi", fixed: "Đã sửa", kept: "Giữ nguyên" },
+        shapeConsidered: "Đã cân nhắc",
+        shapeChosen: "Chọn",
+        shapeNotChosen: "Không chọn",
         boardRevision: "bản {n}",
         boardApproved: "chủ duyệt {at}",
         boardUnapproved: "chờ chủ duyệt",

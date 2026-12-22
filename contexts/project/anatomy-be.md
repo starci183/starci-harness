@@ -48,6 +48,7 @@ lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`
   - `{shoot.json,fixtures/**,screens/**/*.state.json}` — **app.gallery-shoot** optional
   - `board/{board.yaml,**/*.tsx}` — **app.gallery-board** optional · R395
   - `shapes/**/shape.yaml` — **app.gallery-shapes** optional · R395
+  - `data/**` — **app.gallery-data** optional
 - `scripts/`
   - `codegen.mts` — **app.scripts** optional · R385, R102, R103
   - `{env-sync.mts,with-secrets.mts,set-secrets.ps1,build-*.mts}` — **app.scripts.delivery** optional · R06, R385, R102, R103

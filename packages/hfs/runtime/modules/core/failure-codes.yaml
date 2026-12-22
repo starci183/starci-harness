@@ -3136,7 +3136,7 @@ HFS_APP_GALLERY_DESIGN_PENDING:
 HFS_APP_GALLERY_SHAPE_INVALID:
   title: "A record of shapes has its form and names what exists"
   title_vi: "Tệp shape.yaml trong gallery/shapes sai dạng, có hai shape trùng nhau, hoặc trỏ tới thứ không tồn tại"
-  meaning_vi: "Mỗi block, trang, layout, overlay có một tệp gallery/shapes/<blocks|pages|layouts|overlays>/<Tên>/shape.yaml: schema 1, kind đúng thư mục, title, source (thư mục hoặc tệp code), shapes (mỗi mục có id kebab-case, title, parts là các phần tạo nên nó). Hai shape có cùng parts là một shape. Đang tải và đọc lỗi không phải shape."
+  meaning_vi: "Mỗi block, trang, layout, overlay có một tệp gallery/shapes/<blocks|pages|layouts|overlays>/<Tên>/shape.yaml: schema 2, kind đúng thư mục, title, area, source (thư mục hoặc tệp code), at, parts (mỗi phần khai một lần; trang ghi thêm place và why), shapes (mỗi mục có title và has là các phần tạo nên nó), review. Hai shape có cùng phần là một shape. Dữ liệu mẫu nằm ở gallery/data, nêu tên ở data. Đang tải và đọc lỗi không phải shape."
   causes_vi:
     - "Vi phạm R395 (PROJECT-GALLERY-11): shape là thứ một khối được tạo nên từ đó; đang tải chỉ là bộ xương của một shape có sẵn (`loading: true`), lỗi đọc là dấu báo trên trang."
     - "source, with hoặc screen trỏ tới thư mục hay màn hình đã đổi tên hoặc đã xóa."
@@ -3289,6 +3289,17 @@ UI_PLACE_MISSING:
   causes_vi:
     - "PROJECT-GALLERY-8 và LAYOUT-7: trước khi viết mã, liệt kê mọi vùng của trang và cho mỗi vùng một chỗ kèm lý do; schema 1 chưa có place."
   nextStep_vi: "Đặt schema: 2 và ghi place cho từng section (frame, open, setting, accordion, dialog, drawer, page, omitted), why nói vì sao ở chỗ đó."
+  kind: check-finding
+  localOnly: true
+  tracker: true
+
+UI_REVIEW_DUE:
+  title: "A changed block, page, layout or overlay waits for its review"
+  title_vi: "khối đã đổi mã mà chưa có vòng duyệt nào khớp ảnh hiện tại"
+  meaning_vi: "block, trang, layout hoặc overlay có mã hoặc shape.yaml đổi so với nhánh gốc, còn review của nó chưa có, đang chờ người duyệt, còn lỗi open, hoặc duyệt ảnh cũ."
+  causes_vi:
+    - "PROJECT-GALLERY-12: sau khi viết mã và chụp, một agent không phải người làm mở từng ảnh, so với parts và mã, rồi ghi lỗi vào review của shape.yaml."
+  nextStep_vi: "Chụp lại, chạy `starci shape review <kind>s/<Tên>`, để agent khác điền findings; người làm sửa (fixed) hoặc giữ kèm lý do (kept). Chỉ nhắc, không chặn."
   kind: check-finding
   localOnly: true
   tracker: true

@@ -6,7 +6,7 @@ import { trackedForEnv, trackerCodes } from '../runtime/scripts/hfs/check-env.mj
 
 test('the catalog marks the missing audit, the missing screen.yaml and the missing shots as tracker codes, and no concept rule', () => {
   const codes = trackerCodes();
-  for (const code of ['UI_AUDIT_MISSING', 'UI_AUDIT_STALE', 'UI_AUDIT_SELF_REVIEW', 'UI_AUDIT_ROUNDS_FEW', 'UI_AUDIT_OPEN', 'UI_AUDIT_NEEDS_OWNER', 'UI_AUDIT_CONSIDERED_EMPTY', 'UI_PLACE_MISSING', 'HFS_APP_GALLERY_ROUTE_MISSING', 'HFS_APP_GALLERY_DESIGN_PAGE_MISSING', 'HFS_APP_GALLERY_DESIGN_SHOT_MISSING']) {
+  for (const code of ['UI_AUDIT_MISSING', 'UI_AUDIT_STALE', 'UI_AUDIT_SELF_REVIEW', 'UI_AUDIT_ROUNDS_FEW', 'UI_AUDIT_OPEN', 'UI_AUDIT_NEEDS_OWNER', 'UI_AUDIT_CONSIDERED_EMPTY', 'UI_PLACE_MISSING', 'UI_REVIEW_DUE', 'HFS_APP_GALLERY_ROUTE_MISSING', 'HFS_APP_GALLERY_DESIGN_PAGE_MISSING', 'HFS_APP_GALLERY_DESIGN_SHOT_MISSING']) {
     assert.ok(codes.has(code), code);
   }
   for (const code of ['HFS_APP_GALLERY_SCREEN_INVALID', 'HFS_APP_GALLERY_REGION_LOST', 'HFS_APP_GALLERY_DESIGN_MANIFEST', 'FE_I18N_LOCALE_MISSING']) assert.ok(!codes.has(code), `${code} still blocks`);

@@ -87,6 +87,7 @@ Change a slot, a rule or a pattern's front matter, then regenerate in the same c
   - `{shoot.json,fixtures/**,screens/**/*.state.json}` — **app.gallery-shoot** optional
   - `board/{board.yaml,**/*.tsx}` — **app.gallery-board** optional · R395 (hfs `gallery`)
   - `shapes/**/shape.yaml` — **app.gallery-shapes** optional · R395 (hfs `gallery`)
+  - `data/**` — **app.gallery-data** optional
 - `scripts/`
   - `codegen.mts` — **app.scripts** optional · R385 (hfs `script-one-off`), R102 (hfs `spec-placement`; eslint-be `spec-placement`), R103 (hfs `repo-local-check`)
   - `{env-sync.mts,with-secrets.mts,set-secrets.ps1,build-*.mts}` — **app.scripts.delivery** optional · R06 (hfs `plaintext-secret` `plaintext-secret-staged`), R385 (hfs `script-one-off`), R102 (hfs `spec-placement`; eslint-be `spec-placement`), R103 (hfs `repo-local-check`)

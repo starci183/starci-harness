@@ -7,6 +7,38 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-surface:not([data-grammar-surface-featured]) { box-shadow: var(--surface-shadow) !important; }
     /* The shadow draws a 1px ring: a surface that keeps its own edge takes no shadow. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-surface:is([data-grammar-surface-highlight], [data-grammar-tone-edge], [data-grammar-in-bento-featured]):not([data-grammar-surface-featured]) { box-shadow: none !important; }
+    /*
+     * THE ALARM (SurfaceCard tone="danger", owner 2026-12-22): a card that reports something broken or blocked glows in --danger, beats three times when it arrives, then rests
+     * on a faint glow. It beats, the highlight's streak runs: the two stay apart where the brand's accent is red too. While one stands, a highlight on the page keeps still.
+     * --_alarm (0 to 1) is how far the glow is out; under reduced motion it stays at rest. A loading card does not know yet, so it does not glow.
+     */
+    @property --_alarm { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-surface[data-grammar-tone-edge="danger"]:not([data-grammar-loading-region]) {
+        --_alarm: 0.35;
+
+        box-shadow:
+            0 0 0 calc(var(--grammar-alarm-ring) * var(--_alarm)) color-mix(in oklab, var(--danger) 16%, transparent),
+            0 0 calc(var(--grammar-alarm-blur) * var(--_alarm)) calc(var(--grammar-alarm-spread) * var(--_alarm)) color-mix(in oklab, var(--danger) calc(5% + 40% * var(--_alarm)), transparent) !important;
+        animation: starci-core-alarm var(--grammar-alarm-duration) var(--grammar-loop-pulse-easing) 1 !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"]:has(.starci-core-surface[data-grammar-tone-edge="danger"]:not([data-grammar-loading-region])) .starci-core-surface[data-grammar-surface-highlight] {
+        --_highlight-angle: 300deg !important;
+
+        animation: none !important;
+    }
+
+    @keyframes starci-core-alarm {
+        0%, 33.3%, 66.6% { --_alarm: 0; }
+        16.6%, 50%, 83.3% { --_alarm: 1; }
+        100% { --_alarm: 0.35; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-surface[data-grammar-tone-edge="danger"]:not([data-grammar-loading-region]) { animation: none !important; }
+    }
+
     @media (forced-colors: none) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-tone-edge], [data-grammar-surface-featured], [data-grammar-in-bento-featured]) { border-width: 0 !important; }
     }

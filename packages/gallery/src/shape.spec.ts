@@ -79,3 +79,34 @@ test("a shape's mock replaces the screen's by operation, and the rest stays", ()
 test("the margin never leaves the page", () => {
     assert.deepEqual(withMargin({ x: 10, y: 100, width: 380, height: 50 }, 390, 844), { x: 0, y: 76, width: 390, height: 98 })
 })
+
+test("a schema 2 record is read by its parts and shot with its samples, and its review is kept", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "starci-shapes-"))
+    const write = (file: string, text: string): void => {
+        fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true })
+        fs.writeFileSync(path.join(root, file), text)
+    }
+    write("gallery/shapes/blocks/Order/shape.yaml", `schema: 2
+kind: block
+title: Đơn hàng
+area: checkout
+source: fe/apps/web/src/components/blocks/Order
+at: /orders/[code]
+data: checkout/order
+parts: { qr: { title: mã QR }, closed: { title: câu báo } }
+shapes:
+  waiting: { title: Chờ, has: [qr], loading: true }
+  closed: { title: Đóng, has: [closed], at: /orders/DH2, data: null }
+considered: [{ option: Thẻ, chosen: false, why: khó so }]
+review: { builder: m1, reviewer: m2, rounds: [{ n: 1, at: x, shots: {}, findings: [{ shape: waiting, law: LAYOUT-7, says: mất nút, verdict: kept, why: đủ }] }] }
+`)
+    write("gallery/data/checkout/order.json", JSON.stringify({ params: { code: "DH1" }, mock: { $fixture: "order" } }))
+    write("gallery/data/fixtures/order.json", JSON.stringify({ Order: 1 }))
+    const { docs } = discoverShapes(root)
+    const doc = docs[0]
+    assert.ok(doc)
+    assert.deepEqual(doc.shapes.map((shape) => [shape.id, shape.parts]), [["waiting", ["mã QR"]], ["closed", ["câu báo"]]])
+    assert.deepEqual([doc.review?.rounds, doc.review?.isWaiting, doc.review?.findings[0]?.why, doc.considered[0]?.option], [1, false, "đủ", "Thẻ"])
+    const jobs = shapeJobs(root, docs, [])
+    assert.deepEqual(jobs.map((job) => [job.screen.route, job.entry.path, job.entry.params, job.entry.mock]), [["/orders/[code]", undefined, { code: "DH1" }, { Order: 1 }], ["/orders/DH2", "/orders/DH2", undefined, undefined]])
+})

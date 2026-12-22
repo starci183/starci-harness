@@ -13,7 +13,7 @@ and the page moves `built` to `matches`. [PROJECT-GALLERY-7](../../../contexts/p
 ## Step 1: place every region, then write
 
 Before any code of a page, follow the procedure of [LAYOUT-7](../../../contexts/ui/composition.md#layout-7-show-the-decision-fold-the-rest): list every region and action the page has,
-give each its place with the reason in the screen's `screen.yaml` (`schema: 2`), and account for everything the old page could do. Then copy the page of
+give each its place with the reason in the page's `gallery/shapes/pages/<Name>/shape.yaml` (`schema: 2`), and account for everything the old page could do. Then copy the page of
 the layout page of the app's grammar ([core](../../../contexts/grammars/layout/core.md), [offset-pop](../../../contexts/grammars/layout/offset-pop.md)) that has the same job. Neither everything on one page nor everything in accordions: a different job is a different tab or page,
 and what is wrong or waiting on the reader stands open at the top. Then its ground ([LAYOUT-8](../../../contexts/ui/composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason)): words on the page, a surface only round what is pressed or is an object. A brief for a page names its `screen.yaml`; a builder with no placed list writes it first.
 
@@ -65,4 +65,4 @@ and UX are the owner's review after the checks, never a contract check.
 
 ## The end of a UI lane
 
-shoot (1440 and 390) → `starci audit run <area>/<screen> --builder <agent>` → an auditor subagent (not the builder) fills the round of seven lenses in `screen.yaml` → fix → shoot → `starci audit run` again until round 2 or later has no open lens (at most 4 rounds, then the owner) → sync the canvas → land. The screen is described by `screen.yaml` alone.
+shoot every shape (`gallery-shooter --shapes`, 1440 and 390) → `starci shape review <kind>s/<Name> --builder <model> --reviewer <model>` → a reviewer subagent (not the builder) reads the brief, opens every picture and fills `findings`, each naming the law or the component it breaks → the builder settles each (`fixed`, or `kept` with why) and shoots again → the next round, until none is open (at most four). Every shape is reviewed ([PROJECT-GALLERY-12](../../../contexts/project/gallery.md#project-gallery-12-every-shape-is-reviewed-on-its-picture-by-someone-who-did-not-build-it)); it reminds and never blocks. A gallery that still has screens: shoot (1440 and 390) → `starci audit run <area>/<screen> --builder <agent>` → an auditor subagent (not the builder) fills the round of seven lenses in `screen.yaml` → fix → shoot → `starci audit run` again until round 2 or later has no open lens (at most 4 rounds, then the owner) → sync the canvas → land. The screen is described by `screen.yaml` alone.

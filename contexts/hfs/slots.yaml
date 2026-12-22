@@ -1314,6 +1314,17 @@ slots:
     rules:
       - HFS_APP_GALLERY_SHAPE_INVALID
       - HFS_APP_GALLERY_SHAPE_MISSING
+      - HFS_APP_GALLERY_REGION_LOST
+      - UI_REVIEW_DUE
+  - id: app.gallery-data
+    profiles:
+      - app
+    path: gallery/data/**
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    rules: []
   - id: app.gallery-shape-shots
     profiles:
       - app

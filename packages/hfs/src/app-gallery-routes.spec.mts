@@ -100,7 +100,7 @@ test('a route with no screen is HFS_APP_GALLERY_ROUTE_MISSING (report-only in lo
   const missing = findings(root);
   assert.deepEqual(codes(missing), ['HFS_APP_GALLERY_ROUTE_MISSING', 'HFS_APP_GALLERY_ROUTE_MISSING']);
   assert.deepEqual(missing.map((finding) => finding.path).sort(), [`${AGENTS}/page.tsx`, DETAIL].sort());
-  assert.match(missing.find((finding) => finding.path === DETAIL)?.message ?? '', /the route \/workspaces\/\[workspaceId\]\/agents\/\[agentKey\] of web has no screen in gallery\/pages\//u);
+  assert.match(missing.find((finding) => finding.path === DETAIL)?.message ?? '', /the route \/workspaces\/\[workspaceId\]\/agents\/\[agentKey\] of web is in no record of the gallery: write gallery\/shapes\/pages\//u);
   assert.equal(missing[0]?.level, 'error');
   assert.equal(missing[0]?.['local'], true);
   assert.equal(judgedForEnv(missing, 'local')[0]?.report, true, 'local: reported, not blocking');

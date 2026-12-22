@@ -232,6 +232,12 @@
         --grammar-loop-pulse: 1.6s;
         /* SurfaceCard isHighlight: one lap of the streak round the card's edge. */
         --grammar-loop-highlight: 2.6s;
+        /* SurfaceCard tone="danger" on Core: three beats of the glow, 2.4s each, before it rests. */
+        --grammar-alarm-duration: 7.2s;
+        /* The glow at its widest: the ring at the edge, the blur and the spread behind it. */
+        --grammar-alarm-ring: 3px;
+        --grammar-alarm-blur: 34px;
+        --grammar-alarm-spread: 6px;
         /* TypingDots: one rise-and-fade cycle, the delay between two dots, how high a dot rises and how big it is. */
         --grammar-loop-typing: 1.2s;
         --grammar-typing-stagger: 0.15s;

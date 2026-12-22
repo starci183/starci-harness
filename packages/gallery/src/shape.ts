@@ -14,7 +14,7 @@ export type ShapeKind = (typeof SHAPE_KINDS)[number]
 export interface Shape {
     readonly id: string
     readonly title: string
-    /** What it is made of; two shapes of one thing never have the same parts. */
+    /** What it is made of, in the words a reader sees; two shapes of one thing never have the same parts. */
     readonly parts: readonly string[]
     /** The cases that share the shape. */
     readonly covers: readonly string[]
@@ -25,8 +25,32 @@ export interface Shape {
     /** The gallery screen it is seen on, when it differs from the thing's. */
     readonly screen: string | null
     readonly select: string | null
-    /** The state laid over the screen's `*.state.json` (the fields of a screen state). */
+    /** The address it is seen at, when it differs from the thing's (schema 2). */
+    readonly at: string | null
+    /** The sample of `gallery/data` it is seen with: undefined for the thing's own, null for none (schema 2). */
+    readonly data: string | null | undefined
+    /** The state laid over the screen's `*.state.json` (schema 1; a schema 2 record names a sample instead). */
     readonly state: Readonly<Record<string, unknown>>
+}
+
+/** One finding of a review (PROJECT-GALLERY-12). */
+export interface ShapeFinding {
+    readonly shape: string
+    /** The rule or the component it breaks. */
+    readonly law: string | null
+    readonly says: string
+    readonly verdict: "open" | "fixed" | "kept"
+    readonly why: string | null
+}
+
+/** The review of a thing: the models, how many rounds, and every finding, the last round first. */
+export interface ShapeReview {
+    readonly builder: string
+    readonly reviewer: string
+    readonly rounds: number
+    /** Whether the last round still waits for its reviewer. */
+    readonly isWaiting: boolean
+    readonly findings: readonly ShapeFinding[]
 }
 
 export interface ShapeDoc {
@@ -42,7 +66,14 @@ export interface ShapeDoc {
     readonly component: string
     readonly select: string | null
     readonly screen: string | null
+    readonly area: string | null
+    readonly app: string | null
+    readonly at: string | null
+    readonly data: string | null
     readonly shapes: readonly Shape[]
+    /** The options weighed. */
+    readonly considered: readonly { readonly option: string; readonly chosen: boolean; readonly why: string }[]
+    readonly review: ShapeReview | null
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value)
@@ -55,12 +86,43 @@ export const kindOfFolder = (folder: string): ShapeKind | null => SHAPE_KINDS.fi
 /** The file name of one picture: `<shape>.<width>.png`, `<shape>.loading.<width>.png` for its skeleton. */
 export const shapeShot = (shape: string, width: Width, isLoading: boolean): string => `${shape}${isLoading ? ".loading" : ""}.${width}.png`
 
-/** Reads one shape.yaml value; null when it is no record of a known kind with at least one shape. */
+const VERDICTS = ["open", "fixed", "kept"] as const
+
+function readReview(value: unknown): ShapeReview | null {
+    if (!isRecord(value) || !Array.isArray(value.rounds) || value.rounds.length === 0) return null
+    const rounds = (value.rounds as unknown[]).filter(isRecord)
+    const findings = [...rounds].reverse().flatMap((round) => (Array.isArray(round.findings) ? (round.findings as unknown[]).filter(isRecord) : []))
+    return {
+        builder: text(value.builder) ?? "",
+        reviewer: text(value.reviewer) ?? "",
+        rounds: rounds.length,
+        isWaiting: rounds.at(-1)?.findings === null,
+        findings: findings.flatMap((finding) => {
+            const verdict = VERDICTS.find((one) => one === finding.verdict)
+            const says = text(finding.says)
+            return verdict === undefined || says === null ? [] : [{ shape: text(finding.shape) ?? "", law: text(finding.law), says, verdict, why: text(finding.why) }]
+        }),
+    }
+}
+
+/** The shapes of a record as a list: schema 1 lists them, schema 2 maps an id to each. */
+function entriesOf(shapes: unknown): readonly unknown[] {
+    if (Array.isArray(shapes)) return shapes as unknown[]
+    return isRecord(shapes) ? Object.entries(shapes).map(([id, shape]) => (isRecord(shape) ? { ...shape, id } : null)) : []
+}
+
+/** Reads one shape.yaml value, schema 1 or 2; null when it is no record of a known kind with at least one shape. */
 export function readShapes(folder: string, name: string, value: unknown): ShapeDoc | null {
     const kind = kindOfFolder(folder)
-    if (kind === null || !isRecord(value) || !Array.isArray(value.shapes)) return null
+    if (kind === null || !isRecord(value)) return null
+    const parts = isRecord(value.parts) ? value.parts : {}
+    /** The words of a part named by id. */
+    const partTitle = (id: string): string => {
+        const part = parts[id]
+        return (isRecord(part) ? text(part.title) : null) ?? id
+    }
     const shapes: Shape[] = []
-    for (const one of value.shapes as unknown[]) {
+    for (const one of entriesOf(value.shapes)) {
         if (!isRecord(one)) continue
         const id = text(one.id)
         if (id === null || shapes.some((known) => known.id === id)) continue
@@ -68,12 +130,14 @@ export function readShapes(folder: string, name: string, value: unknown): ShapeD
         shapes.push({
             id,
             title: text(one.title) ?? id,
-            parts: list(one.parts),
+            parts: Array.isArray(one.has) ? list(one.has).map(partTitle) : list(one.parts),
             covers: list(one.covers),
             loading: one.loading === true,
             widths,
             screen: text(one.screen),
             select: text(one.select),
+            at: text(one.at),
+            data: one.data === null ? null : (text(one.data) ?? undefined),
             state: isRecord(one.state) ? one.state : {},
         })
     }
@@ -88,6 +152,15 @@ export function readShapes(folder: string, name: string, value: unknown): ShapeD
         component: text(value.component) ?? name,
         select: text(value.select),
         screen: text(value.screen),
+        area: text(value.area),
+        app: text(value.app),
+        at: text(value.at),
+        data: text(value.data),
         shapes,
+        considered: (Array.isArray(value.considered) ? (value.considered as unknown[]) : []).filter(isRecord).flatMap((one) => {
+            const option = text(one.option)
+            return option === null ? [] : [{ option, chosen: one.chosen === true, why: text(one.why) ?? "" }]
+        }),
+        review: readReview(value.review),
     }
 }

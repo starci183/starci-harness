@@ -137,9 +137,10 @@ export function loadShootConfig(repoRoot: string): ShootConfig | null {
     }
 }
 
-/** Reads one raw fixture JSON from `gallery/fixtures/<name>.json`. */
+/** Reads one raw fixture JSON from `gallery/data/fixtures/<name>.json`, or `gallery/fixtures/` of a gallery that still has screens. */
 export function fixtureOf(repoRoot: string, name: string): unknown {
-    const filePath = join(repoRoot, "gallery", "fixtures", `${name}.json`)
+    const moved = join(repoRoot, "gallery", "data", "fixtures", `${name}.json`)
+    const filePath = existsSync(moved) ? moved : join(repoRoot, "gallery", "fixtures", `${name}.json`)
     if (!existsSync(filePath)) throw new Error(`fixture ${name} has no file ${filePath}`)
     return parseJsonFile(filePath)
 }
@@ -267,6 +268,13 @@ export function entryOf(repoRoot: string, id: string): ScreenStateEntry {
     if (!existsSync(filePath)) return {}
     const expanded = expandFixtures(repoRoot, parseJsonFile(filePath))
     return parseScreenEntry(expanded)
+}
+
+/** Reads the sample `gallery/data/<name>.json` a shape names; throws when there is none. */
+export function dataOf(repoRoot: string, name: string): ScreenStateEntry {
+    const filePath = join(repoRoot, "gallery", "data", ...name.split("/")) + ".json"
+    if (!existsSync(filePath)) throw new Error(`the sample ${name} has no file ${filePath}`)
+    return parseScreenEntry(expandFixtures(repoRoot, parseJsonFile(filePath)))
 }
 
 /** Lists all screen ids (`<area>/<screen>`) that have a `.state.json` file under `gallery/screens/`, sorted. */

@@ -22,7 +22,7 @@ import type { GalleryParams } from '../gallery.mjs';
 import { flowList, linkTargets, missingFrontMatter, SHOT_FILES } from '../gallery-explain.mjs';
 import { excludedKeys, feRoutes, resolveScreenRoute, routeExclusions, staleExclusions, type FeRoute } from '../gallery-routes.mjs';
 import { boardFindings } from './gallery-board.mjs';
-import { shapeFindings } from './gallery-shapes.mjs';
+import { shapeFindings, shapeRecords } from './gallery-shapes.mjs';
 import { designFindings } from './gallery-design.mjs';
 import { parseScreen, screenSource, SCREEN_FILE, SCREEN_SCHEMA } from '../screen-yaml.mjs';
 import { CROP_FILES } from '../shot-crops.mjs';
@@ -129,10 +129,17 @@ function routeFindings(repoRoot: string, params: GalleryParams, screens: readonl
   if (stale.length > 0) findings.push(found('HFS_APP_GALLERY_LINKS', file, `${file} excludes ${named(stale.map((entry) => entry.route))}, which ${stale.length === 1 ? 'is' : 'are'} no route of the front end: drop the entr${stale.length === 1 ? 'y' : 'ies'} (PROJECT-GALLERY-4)`));
   const excluded = excludedKeys(exclusions, routes);
   const { keys: covered, ambiguous } = screenRouteKeys(repoRoot, params, screens, routes);
-  for (const entry of ambiguous) findings.push(found('HFS_APP_GALLERY_ROUTE_AMBIGUOUS', entry.file, `the screen ${entry.id} shows ${entry.route}, which the apps ${entry.apps.join(' and ')} both serve: set \`app\` in its screen.yaml to the one it shows (PROJECT-GALLERY-4)`, { local: true }));
+  // a page record of schema 2 covers the route its `at` names (PROJECT-GALLERY-12)
+  for (const { id, kind, file: record, doc } of shapeRecords(repoRoot, params)) {
+    if (kind !== 'page' || doc === null || typeof doc['at'] !== 'string') continue;
+    const resolved = resolveScreenRoute(routes, { route: doc['at'], ...(typeof doc['app'] === 'string' ? { app: doc['app'] } : {}) });
+    if (resolved.key !== null) covered.add(resolved.key);
+    if (resolved.ambiguous.length > 0) ambiguous.push({ id, file: record, apps: resolved.ambiguous, route: doc['at'] });
+  }
+  for (const entry of ambiguous) findings.push(found('HFS_APP_GALLERY_ROUTE_AMBIGUOUS', entry.file, `the screen ${entry.id} shows ${entry.route}, which the apps ${entry.apps.join(' and ')} both serve: set \`app\` in its record to the one it shows (PROJECT-GALLERY-4)`, { local: true }));
   for (const route of routes) {
     if (covered.has(route.key) || excluded.has(route.key)) continue;
-    findings.push(found('HFS_APP_GALLERY_ROUTE_MISSING', route.file, `the route ${route.route} of ${route.app} has no screen in ${params.pages}/: add ${params.pages}/<area>/<screen>/explain.md whose front matter \`route\` is ${route.route}, or declare the route in ${file} with a reason (a developer-only route); a warning in --env local, an error in --env prod (PROJECT-GALLERY-4)`, { local: true }));
+    findings.push(found('HFS_APP_GALLERY_ROUTE_MISSING', route.file, `the route ${route.route} of ${route.app} is in no record of the gallery: write ${params.dir}/shapes/pages/<Name>/shape.yaml whose \`at\` is ${route.route}, or declare the route in ${file} with a reason (a developer-only route); a warning in --env local, an error in --env prod (PROJECT-GALLERY-4)`, { local: true }));
   }
   return findings;
 }
@@ -143,7 +150,7 @@ function routeFindings(repoRoot: string, params: GalleryParams, screens: readonl
 function explainFindings(repoRoot: string, params: GalleryParams, inScope: (file: string) => boolean) {
   const findings = [];
   const { screens, loose } = galleryScreens(repoRoot, params);
-  const known = new Set(screens.map((entry) => `${entry.area}/${entry.screen}`));
+  const known = new Set([...screens.map((entry) => `${entry.area}/${entry.screen}`), ...shapeRecords(repoRoot, params).map((record) => record.id)]);
   const missingScreens = (list: string[]): string => `${named(list)}, which ${list.length === 1 ? 'is not a screen folder' : 'are not screen folders'} of ${params.pages}/`;
   for (const name of loose) {
     const file = `${params.pages}/${name}`;

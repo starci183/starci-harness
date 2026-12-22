@@ -68,6 +68,7 @@ type Shell = {
      * Status tone of the card: on `body`/`spotlight` it draws the 1px edge in the tone's standard border token (`--<tone>-border`,
      * 0.55.0: "card chờ duyệt có viền vàng" is `tone="warning"`) while the fill stays the surface; on `tile` a non-neutral status
      * tone (`accent`, `success`, `info`, `warning`, `danger`) paints the tile's soft ground pair (`--<tone>-soft` / `--<tone>-soft-foreground`).
+     * On Core a `danger` card also glows: three beats when it arrives, then a faint rest (owner 2026-12-22); it says something is broken or blocked, never that it is important.
      * Always state the status in words too (a badge, a status, a needs-you line).
      */
     readonly tone?: SurfaceCardTone
