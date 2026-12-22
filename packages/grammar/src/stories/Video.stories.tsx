@@ -194,3 +194,12 @@ export const InsideSurfaceAndNarrow: Story = {
     </Matrix>
   ),
 };
+
+/** A portrait video in a sheet: the seek track takes its own row, so play, the time and the sound stay on one line. */
+export const NarrowPortrait: Story = {
+  render: () => (
+    <div style={{ maxWidth: '11rem' }}>
+      <G.Video title="Portrait recording" sources={SOURCES} poster={POSTER} ratio="9:16" loading="eager" />
+    </div>
+  ),
+};

@@ -35,3 +35,17 @@ export const CoreLight: Story = { globals: { grammarFamily: 'core', grammarTheme
 export const CoreDark: Story = { globals: { grammarFamily: 'core', grammarTheme: 'dark' }, render: () => <Scene /> };
 export const OffsetPopLight: Story = { globals: { grammarFamily: 'offset-pop', grammarTheme: 'light' }, render: () => <Scene /> };
 export const OffsetPopDark: Story = { globals: { grammarFamily: 'offset-pop', grammarTheme: 'dark' }, render: () => <Scene /> };
+
+/** A narrow diff: the file name stays whole and the change count goes under it; the words are the app's. */
+export const NarrowDiff: Story = {
+  render: () => (
+    <div style={{ maxWidth: '20rem' }}>
+      <G.CodeBlock
+        language="typescript"
+        path="src/rules/pricing.ts"
+        labels={{ copy: 'Sao chép', copied: 'Đã sao chép', copyError: 'Không sao chép được', lines: (first, last) => `dòng ${String(first)}–${String(last)}`, marked: (count) => `${String(count)} dòng được đánh dấu`, changes: (added, removed) => `thêm ${String(added)} · bỏ ${String(removed)}`, added: 'Thêm', removed: 'Bỏ' }}
+        diff={[{ kind: 'add', text: SAMPLE_CODE }]}
+      />
+    </div>
+  ),
+};

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
+  ErdMap,
   FlowLegend,
   StepWire,
   type ErdMapProps,
@@ -116,5 +117,18 @@ export const Proof: Story = {
         />
       </svg>
     </div>
+  ),
+};
+
+/** `ErdMap phoneHeight="content"`: on a phone the frame takes the height of the whole one-column drawing, so the page scrolls and no entity is cut. */
+export const ErdPhoneContent: Story = {
+  globals: { viewport: { value: 'phone375', isRotated: false } },
+  render: () => (
+    <ErdMap
+      label="Data map"
+      phoneHeight="content"
+      entities={['Customer', 'Order', 'Product'].map((label) => ({ id: label, label, fields: [{ id: 'name', label: 'Name', type: 'Text' }, { id: 'ref', label: 'Customer', type: 'Text' }] }))}
+      relations={[{ source: 'Order', field: 'ref', target: 'Customer' }]}
+    />
   ),
 };

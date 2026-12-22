@@ -657,7 +657,8 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: var(--grammar-row-gap) var(--grammar-region-gap);
+        /* One row step between the heading and its commands, so a title that fits beside them is not wrapped by the gap. */
+        gap: var(--grammar-row-gap);
     }
 
     .starci-core-page-header-lead {
@@ -683,6 +684,13 @@
         }
 
         .starci-core-page-header-actions:has(.starci-core-icon-button) { flex: none; }
+
+        /* A lone command beside a bare heading: it shares the title's line whenever both fit, and the description and the facts take the whole width under them. */
+        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions > .starci-core-button:not(.starci-core-icon-button):only-child) { row-gap: var(--grammar-inline-gap); }
+        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions > .starci-core-button:not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead,
+        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions > .starci-core-button:not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead > .starci-core-page-header-copy { display: contents; }
+        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions > .starci-core-button:not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead > .starci-core-page-header-copy > .starci-core-page-header-title-line { flex: 1 1 auto; }
+        .starci-core-page-header-row:not(:has(.starci-core-page-header-mark, .starci-core-page-header-status, .starci-core-page-header-eyebrow)):has(> .starci-core-page-header-actions > .starci-core-button:not(.starci-core-icon-button):only-child) > .starci-core-page-header-lead > .starci-core-page-header-copy > :is(.starci-core-page-header-description, .starci-core-page-header-meta) { order: 1; flex: 1 0 100%; }
     }
 
     .starci-core-page-header-mark {
@@ -2326,6 +2334,20 @@
         }
     }
 
+    /* A settings row with a mark and a state (an account that needs you): the state stands under the words, on their edge, never under the mark. */
+    @container starci-core-surface (max-width: 30rem) {
+        .starci-core-section-list[data-grammar-list-layout="settings"] > .starci-core-list-row[data-grammar-leading="true"][data-grammar-trail="true"]:not([data-grammar-row-commands]) {
+            --_row-track-value: ;
+            --_row-track-trail: ;
+            --_row-track-actions: var(--_row-track-chevron);
+
+            display: grid;
+        }
+
+        .starci-core-section-list[data-grammar-list-layout="settings"] > .starci-core-list-row[data-grammar-leading="true"][data-grammar-trail="true"]:not([data-grammar-row-commands]) > :is(.starci-core-list-row-value, .starci-core-list-row-trail) { grid-column: var(--_row-copy-line) / -1; }
+        .starci-core-section-list[data-grammar-list-layout="settings"] > .starci-core-list-row[data-grammar-leading="true"][data-grammar-trail="true"]:not([data-grammar-row-commands]) > .starci-core-list-row-leading { grid-row: span 2; align-self: start; }
+    }
+
     /* A settings list is flush with its title at the start, and its controls end at the same inset from the end as the commands and chevrons of a rows list (0.48.0). */
     .starci-core-section-list[data-grammar-list-layout="settings"] {
         --_row-inset: var(--grammar-nav-item-padding-block) var(--grammar-nav-item-padding-inline) var(--grammar-nav-item-padding-block) 0;
@@ -2776,11 +2798,14 @@
         [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > .starci-core-list-row-actions > .starci-core-list-row-control:has(:is([data-component="Select"], [data-component="ComboBox"], [data-component="NumberField"], [data-component="SearchField"], [data-component="Slider"], [data-component="Button"] ~ [data-component="Button"], input:not([type="checkbox"], [type="radio"]), textarea)) > :not([data-component="Button"], [data-component="IconButton"]) { flex: 1 1 auto; min-inline-size: 0; max-inline-size: 100%; }
     }
 
-    /* A list narrower than 18rem (a rail) has no room for a button beside its words. */
-    @container starci-core-surface (min-width: 18.001rem) and (max-width: 30rem) {
-        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="action"] { --_row-track-command: [command] auto; }
+    /*
+     * A list narrower than 17rem (a rail) has no room for a button beside its words; a drawer at 390 (17.7rem) has. One list, one place: when one row's button must go
+     * under its words, every row's button does.
+     */
+    @container starci-core-surface (min-width: 17.001rem) and (max-width: 30rem) {
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"], :has(> .starci-core-list-row[data-grammar-row-commands="none"] > .starci-core-list-row-actions > .starci-core-button:not(.starci-core-row-more))) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="action"] { --_row-track-command: [command] auto; }
 
-        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="action"] > .starci-core-list-row-actions > :not(.starci-core-row-more, [data-grammar-skeleton-more]) {
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"], :has(> .starci-core-list-row[data-grammar-row-commands="none"] > .starci-core-list-row-actions > .starci-core-button:not(.starci-core-row-more))) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="action"] > .starci-core-list-row-actions > :not(.starci-core-row-more, [data-grammar-skeleton-more]) {
             grid-row: 1;
             grid-column: command;
             justify-self: end;
@@ -2788,7 +2813,7 @@
             margin-block: var(--grammar-nav-item-action-margin-block);
         }
 
-        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="action"]:has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-actions > * { align-self: start; margin-block: 0; }
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"], :has(> .starci-core-list-row[data-grammar-row-commands="none"] > .starci-core-list-row-actions > .starci-core-button:not(.starci-core-row-more))) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="action"]:has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-actions > * { align-self: start; margin-block: 0; }
     }
 
     /* The step mark (the status-mark rule; a number is always 20, owner 2026-12-02): a box for the round 20 item tile it holds; a loading mark keeps the box. */

@@ -32,4 +32,5 @@ nul
 .starci/
 # The screenshot gallery's shots and local dev sessions are local evidence/state, never source (contexts/project/gallery.md PROJECT-GALLERY-1).
 gallery/pages/**/*.png
+gallery/shapes/**/*.png
 gallery/.session/

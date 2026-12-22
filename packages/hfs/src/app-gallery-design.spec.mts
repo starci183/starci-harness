@@ -42,7 +42,7 @@ function app(t: TestContext, screens: string[], design: unknown): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-gallery-design-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   for (const file of GALLERY_FILES) write(root, `gallery/${file}`, file === 'package.json' ? '{"scripts":{"dev":"vite --port 3150 --strictPort"},"devDependencies":{"vite":"6.3.5"}}\n' : '\n');
-  write(root, '.gitignore', 'gallery/pages/**/*.png\n');
+  write(root, '.gitignore', 'gallery/pages/**/*.png\ngallery/shapes/**/*.png\n');
   for (const id of screens) write(root, `gallery/pages/${id}/explain.md`, EXPLAIN(id.split('/')[0] as string));
   if (design !== undefined) write(root, '.starcistacks/canvas/design.json', typeof design === 'string' ? design : JSON.stringify(design));
   return root;

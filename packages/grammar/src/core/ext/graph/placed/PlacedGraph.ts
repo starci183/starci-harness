@@ -128,15 +128,13 @@ const CameraBridge = ({ onCamera }: { readonly onCamera: (camera: GraphCamera) =
 const CameraFocus = ({ id }: { readonly id: string | null }): null => {
     const flow = useReactFlow()
     const isReady = useStore((state) => state.nodeLookup.size > 0 && [...state.nodeLookup.values()].every((node) => (node.measured.width ?? 0) > 0))
-    const centred = useRef<string | null>(null)
+    // The step the camera stands on; undefined until the steps are measured, when the first view (fitted) is the canvas's own.
+    const centred = useRef<string | null | undefined>(undefined)
     useEffect(() => {
-        if (id === null) {
-            centred.current = null
-            return
-        }
         if (!isReady || centred.current === id) return
+        const isFirst = centred.current === undefined
         centred.current = id
-        cameraOf(flow).center(id)
+        if (!isFirst && id !== null) cameraOf(flow).center(id)
     }, [id, isReady, flow])
     return null
 }
@@ -206,11 +204,13 @@ const toRfEdge = (edge: PlacedGraphEdge): Edge<PlacedEdgeData> => ({
     },
 })
 
-const sizedOf = (node: PlacedGraphNode): SizedNode => ({ id: node.id, width: 1, height: 1 })
+/** The real box, so a step measured again is laid out, and fitted, again. */
+const sizedOf = (node: PlacedGraphNode): SizedNode => ({ id: node.id, width: node.width, height: node.height })
 
 const floorPropsOf = (props: PlacedGraphProps): Pick<GraphCanvasProps, "floorZoom" | "focusId"> => {
     const focusId = props.followId ?? props.focusId
-    if (props.floorZoom === undefined) return props.focusId === undefined ? {} : { focusId: props.focusId }
+    // A graph too large to fit opens on the step it follows, else on the app's focus.
+    if (props.floorZoom === undefined) return focusId === undefined ? {} : { focusId }
     return { floorZoom: props.floorZoom, ...(focusId === undefined ? {} : { focusId }) }
 }
 

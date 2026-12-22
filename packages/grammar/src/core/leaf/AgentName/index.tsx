@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react"
 import { Badge } from "../Badge/index.js"
+import { Text } from "../Text/index.js"
 import { BadgeHostContext } from "../../badgeHostContext.js"
 import type { NoChildren } from "../../tier.js"
 
@@ -12,6 +13,8 @@ export type AgentNameProps = NoChildren & {
     readonly isAgent?: boolean
     /** The Chip's word, in the app's language; "AI" when omitted. */
     readonly agentLabel?: string
+    /** Where the word is a trait repeated down a list (a sender line in a thread): the same word as quiet text, no Chip. */
+    readonly isPlain?: boolean
 }
 
 /**
@@ -19,11 +22,13 @@ export type AgentNameProps = NoChildren & {
  * Chip is placed: a slot that names someone takes `isAgent` and draws this, so an app never places the Chip by hand.
  * Contract: TRUTH-1 (the Chip states the fact in words, neutral tone).
  */
-export const AgentName = ({ name, isAgent = false, agentLabel = "AI" }: AgentNameProps) => isAgent ? (
+export const AgentName = ({ name, isAgent = false, agentLabel = "AI", isPlain = false }: AgentNameProps) => isAgent ? (
     <span className="starci-core-agent-name" data-component="AgentName" data-tier="leaf" data-grammar-agent="true">
         {name}
-        <BadgeHostContext.Provider value="agent-name">
-            <Badge>{agentLabel}</Badge>
-        </BadgeHostContext.Provider>
+        {isPlain ? <Text as="span" role="caption" tone="muted">{agentLabel}</Text> : (
+            <BadgeHostContext.Provider value="agent-name">
+                <Badge>{agentLabel}</Badge>
+            </BadgeHostContext.Provider>
+        )}
     </span>
 ) : <>{name}</>

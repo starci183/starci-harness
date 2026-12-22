@@ -66,7 +66,7 @@ gallery/
    the tunnel serves are the one declaration. `STACK_LOCAL_TUNNEL_GALLERY` refuses the route of an app with no gallery.
    - The shared declarative shooter lives in `@starci/gallery/shooter` (and `@starci/gallery/shooter-cli`): an app declares `gallery/shoot.json` (`schema: "starci/gallery-shoot-config"`, `base`, optional `workspaceId`, `grantKey`, `refreshCookie`, `keepOperations`, `playwrightVersion`, `locale`, `guest`), optional shared fixtures under `gallery/fixtures/`, and per-screen overrides under `gallery/screens/<area>/<screen>.state.json` (slot `app.gallery-shoot`). Local seeded Playwright sessions live under git-ignored `gallery/.session/` (slot `app.gallery-session`). `starci gallery shoot` invokes `@starci/gallery/shooter-cli` automatically when `gallery/shoot.json` exists and no `-- <command...>` is passed; apps with custom interactive capture flows can also import the low-level viewport and Playwright helpers from `@starci/gallery/shooter`.
 5. **The PNGs are never committed.** They are local evidence of a round, ignored by the managed `.gitignore` block
-   (`gallery/pages/**/*.png`); the gallery app, every `explain.md`, every `links.json` and `flows.json` are source and are committed.
+   (`gallery/pages/**/*.png`, `gallery/shapes/**/*.png`); the gallery app, every `explain.md`, every `links.json` and `flows.json` are source and are committed.
 6. **A new app and an existing one.** A new app has the gallery from its scaffold. An existing app gets it from `starci app sync --execute`,
    then installs once (`npm install` in `gallery/`, or
    `starci app stack up`) and commits `gallery/` with its lockfile. An app that declares no `local.basePort` declares one first
