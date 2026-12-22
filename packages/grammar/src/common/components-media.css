@@ -361,7 +361,9 @@
     .starci-core-empty-notice[data-grammar-empty-scope="page"] {
         --starci-core-fill-top: 12rem;
         --starci-core-fill-bottom: 0px;
-        min-block-size: calc(100dvh - var(--starci-core-fill-top) - var(--starci-core-fill-bottom) - var(--grammar-region-gap));
+        /* What the page draws under the state (quick links after a 404): it stays in view, so the floor gives it its height. */
+        --starci-core-fill-after: 0px;
+        min-block-size: calc(100dvh - var(--starci-core-fill-top) - var(--starci-core-fill-bottom) - var(--starci-core-fill-after) - var(--grammar-region-gap));
         justify-content: center;
     }
 

@@ -614,3 +614,35 @@ export const LoadingAndError: Story = {
     </Both>
   ),
 };
+
+/** Two calls between the same two services, a queue beside their line: each call's words stand on the line, clear of the queue and of the other's words. */
+export const TwinCallsBesideANode: Story = {
+  render: () => (
+    <Both>
+      <MermaidDiagram
+        label="An order service calls payment twice, beside its queue"
+        source={`flowchart TB
+  F(["Frontend"])
+  subgraph D["Docker"]
+    O("Order Service")
+    OD[("PostgreSQL")]
+    Q@{ shape: h-cyl, label: "RabbitMQ" }
+    P("Payment Service")
+    S("Stock Service")
+    PD[("PostgreSQL")]
+    R[("Redis")]
+    SD[("PostgreSQL")]
+    O -.-> OD
+    O -.-> Q
+    O -->|"1 POST /charge"| P
+    O -->|"3 POST /refund"| P
+    O -->|"2 POST /reserve"| S
+    P -.-> PD
+    P -.-> R
+    S -.-> SD
+  end
+  F --> O`}
+      />
+    </Both>
+  ),
+};

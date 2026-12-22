@@ -56,7 +56,8 @@ sticky under the app bar on the solid surface while only the body scrolls under 
   (the tier under 30rem) `end`, the chips and the clear fold behind one `collapse` button ("Lọc") carrying the count, which opens them in a bottom
   sheet (`Drawer placement="bottom"`). The tier is closed by ONE hairline, the band's bottom border. A label before row 2 (`lead`) sits on the SAME
   row, left of the tabs, split by a short vertical divider, never stacked above them; a label that repeats the active view's name is dropped, it
-  stays only when it adds information ("Phiên bản 3").
+  stays only when it adds information ("Phiên bản 3"). A toolbar that folds to nothing but its "Lọc" button takes no line on a phone: the button stands at the end
+  of row 1's line, or without tabs at the end of the title's. So a page's own filters go in `header.toolbar`, never in a `PageToolbar` that opens the body.
 - **The divider.** A band with no tab row and no toolbar closes on the same bottom hairline, always drawn (owner 2026-12-11, "page header phải có
   divider"): the title, description and commands are parted from the content by one line that runs to the region's end edge.
 - **No level 3.** A third choice is a dropdown in row 2's `end`. Two full-width underline rows are never stacked.

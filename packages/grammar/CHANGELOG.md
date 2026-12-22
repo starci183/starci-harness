@@ -2,6 +2,38 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.118 - 2026-12-23
+
+- A list row's state and command stand at the row's end on one line from 30rem of the list's width, whatever the row carries. Under 30rem the text takes the row's width: a short command, a switch and the "..." stand on the title's line, the state goes under the words, a wide control (a select, a field) under the text at full width. Nothing to change in an app.
+- `Textarea isCode`: a code answer in the mono face, tab stops of four, lines that scroll sideways, no spell check or keyboard correction.
+- One edge for a column: an accordion head starts where a list row does; a settings control and a detail meter end where the other rows end.
+- On a phone: a settings command drops under a long line, a row's second line takes three lines, a row title link no longer stands 44 tall, the search clear mark is small again (its 40 room unseen), and the filter sheet's dropdowns take the width under their names.
+- Three short figures keep one row with a longer label. A filter over several groups stands a group step from the first.
+- `FileDropzone` with `image` says `choose` in the empty frame. A `Quote` has even room above and under its words. A `Stepper kind="bar"` with no current step draws no empty caption.
+- The `KnowledgeLanes` hint stands under the map instead of over its last card.
+- On a phone, a `DataTable` column whose label has no letters (`#`) leads the row title instead of its own "#: 1" line.
+- A `DataTable` phone list inside an accordion body draws only its row dividers. A flat accordion in a pane starts with the text around it.
+- In a dialog or drawer, a title with no description stands on the middle of the close button.
+- `MermaidDiagram`: a second call between the same two nodes keeps its words on its own line, and words slide along their edge off a node, another edge or other words.
+- A state chip in a list row draws the same glyph as elsewhere. An empty `DataTable` keeps its white body.
+- Charts take round ticks; `AreaChart` takes a `capacity` level line.
+- The caret of an open `Accordion` or `Disclosure` head points up: it was turned twice, by HeroUI and by Grammar, and stood as if closed.
+- `DataTable` on a phone: the "..." of a row stands on the title's line with no name before it, an empty cell says nothing, and a table inside an open fold draws no card of its own.
+- On a phone `Tabs` never stop on a bare count, a choice bar keeps each label on one line, and the two buttons of an alert dialog stack together.
+- An amount in a choice card never breaks from its unit; a locked choice card looks locked; an empty checkbox is visible on white; a read-only field shows no required star; the focus ring at the top of a scroll area is whole.
+- An `Alert` on a card draws no box of its own. A board's cards are as tall as their content.
+- The hidden actions of a chat message never widen the thread, so it no longer scrolls sideways on a phone.
+- Graphs: a step's edges end on its box; `ErdMap` opens fitted and centred, in one column on a phone; the controls of `KnowledgeGraph` keep their own row.
+- `Markdown`: bold and links take the size of their sentence, a section heading is never larger than the page's title, a table fills its frame, and a quote that opens with `[!warning]` is the static callout.
+- `Timeline` drops the dot before a description on its own line; `TableOfContents` on a phone draws no band and no repeated number; `FileDropzone` says its label once.
+- Core `Tabs`: the first tab in view rests at the very start, with no back arrow; a strip the reader scrolled stays where it is.
+- `MermaidDiagram`: the labels of two calls between the same boxes stand clear of the boxes.
+- `PageToolbar`: on a phone a lone folded filter stands on the line of the tabs or the title, not on a row of its own.
+- `GrammarRoot`: its ground fills the window on a short page.
+- `EmptyNotice` as a page's whole state leaves room for the content that follows it.
+- A list in an open `Accordion` lies flat: no card in a card.
+- `PaneGrid`: a chat pane's head no longer makes the other heads as tall.
+
 ## 0.64.117 - 2026-12-23
 
 - Core: the second layer of `TopBar` (`subnavigation`) is the underline on one full-width line, not the pill: it goes from page to page. New `TopBar measure="page"` sets the bar in the column of the `Page`, so the mark, the tabs and the title share one edge.
@@ -53,34 +85,13 @@ Versioned history starts at beta; earlier history is in git.
 - `Stepper size="dense"` wears the same marks and lines as the full bar; only its names are smaller (it kept the old bare glyphs).
 - Folded core `Tabs` measure their own tabs and the More menu, so the menu never covers the last tab, in any family.
 - A horizontal `Stepper` never cuts a step's name: it names every step when they fit its own width, else only the current one.
-- A list row's state and command stand at the row's end on one line from 30rem of the list's width, whatever the row carries. Under 30rem the text takes the row's width: a short command, a switch and the "..." stand on the title's line, the state goes under the words, a wide control (a select, a field) under the text at full width. Nothing to change in an app.
+- A list row's state and command stand at the row's end on one line from 30rem of the list's width, whatever the row carries; under 30rem they stand under its words, at the same place on every row. Nothing to change in an app.
 - A row's text `description` and its `meta` take two lines before they are cut, and `meta` takes the free width.
 - A `Badge tone="muted"` has no inline padding on Core, as it has no fill: its word stands on the edge of the words around it.
 - A `TextAction` beside a field's label ("Forgot password?") no longer pushes the field down: the label stands as close as on any other field.
 - A horizontal `CheckboxGroup` (or plain `RadioGroup`) that wraps on a phone keeps its lines about as close as its options.
 - `FileDropzone image` puts the picture at the start and its label, words and commands in one column beside it (under it on a phone); a command in the same `Cluster` joins that column.
 - A page head's one "..." command stays at the end of the title's line on a phone also while loading or inside a `Cluster`.
-- `Textarea isCode`: a code answer in the mono face, tab stops of four, lines that scroll sideways, no spell check or keyboard correction.
-- One edge for a column: an accordion head starts where a list row does; a settings control and a detail meter end where the other rows end.
-- On a phone: a settings command drops under a long line, a row's second line takes three lines, a row title link no longer stands 44 tall, the search clear mark is small again (its 40 room unseen), and the filter sheet's dropdowns take the width under their names.
-- Three short figures keep one row with a longer label. A filter over several groups stands a group step from the first.
-- `FileDropzone` with `image` says `choose` in the empty frame. A `Quote` has even room above and under its words. A `Stepper kind="bar"` with no current step draws no empty caption.
-- The `KnowledgeLanes` hint stands under the map instead of over its last card.
-- On a phone, a `DataTable` column whose label has no letters (`#`) leads the row title instead of its own "#: 1" line.
-- A `DataTable` phone list inside an accordion body draws only its row dividers. A flat accordion in a pane starts with the text around it.
-- In a dialog or drawer, a title with no description stands on the middle of the close button.
-- `MermaidDiagram`: a second call between the same two nodes keeps its words on its own line, and words slide along their edge off a node, another edge or other words.
-- A state chip in a list row draws the same glyph as elsewhere. An empty `DataTable` keeps its white body.
-- Charts take round ticks; `AreaChart` takes a `capacity` level line.
-- The caret of an open `Accordion` or `Disclosure` head points up: it was turned twice, by HeroUI and by Grammar, and stood as if closed.
-- `DataTable` on a phone: the "..." of a row stands on the title's line with no name before it, an empty cell says nothing, and a table inside an open fold draws no card of its own.
-- On a phone `Tabs` never stop on a bare count, a choice bar keeps each label on one line, and the two buttons of an alert dialog stack together.
-- An amount in a choice card never breaks from its unit; a locked choice card looks locked; an empty checkbox is visible on white; a read-only field shows no required star; the focus ring at the top of a scroll area is whole.
-- An `Alert` on a card draws no box of its own. A board's cards are as tall as their content.
-- The hidden actions of a chat message never widen the thread, so it no longer scrolls sideways on a phone.
-- Graphs: a step's edges end on its box; `ErdMap` opens fitted and centred, in one column on a phone; the controls of `KnowledgeGraph` keep their own row.
-- `Markdown`: bold and links take the size of their sentence, a section heading is never larger than the page's title, a table fills its frame, and a quote that opens with `[!warning]` is the static callout.
-- `Timeline` drops the dot before a description on its own line; `TableOfContents` on a phone draws no band and no repeated number; `FileDropzone` says its label once.
 
 ## 0.64.116 - 2026-12-22
 

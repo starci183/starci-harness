@@ -211,6 +211,13 @@
         }
     }
 
+    /*
+     * THE GROUND REACHES THE WINDOW'S END: a family paints `--background` on its root, which is only as tall as its content; where that root is the
+     * document's own (a child of `body`, or of the one mount node in it), `body` wears the same ground, and the browser carries it over the whole window.
+     */
+    /* @grammar-owner: GrammarRoot */
+    body:has(> .grammar-common-root[data-grammar-family], > * > .grammar-common-root[data-grammar-family]) { background-color: var(--background); }
+
     .grammar-common-root,
     .grammar-common-root::before,
     .grammar-common-root::after,
@@ -619,6 +626,28 @@
     /* With no level-1 tabs above it, the toolbar keeps the body's row step (12) from the description. */
     .starci-core-page-header[data-grammar-page-header-tabs="false"] .starci-core-page-header-toolbar {
         padding-block-start: var(--grammar-row-gap);
+    }
+
+    /*
+     * THE FOLDED FILTER NEVER STANDS ALONE (a phone): a toolbar tier that holds nothing but the "Lọc" button has no line of its own. It stands at the end of the
+     * level-1 tabs' line (the strip scrolls in what is left), or without tabs at the end of the title's line. The tier is then as wide as its button, so it is
+     * no size container here and folds by the window's width.
+     */
+    @media (max-width: 30rem) {
+        .starci-core-page-header:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: row dense; align-items: center; }
+        .starci-core-page-header:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) > .starci-core-page-header-toolbar { grid-column: 2; inline-size: auto; margin-inline: 0; padding-block: 0; padding-inline-start: 0; }
+        .starci-core-page-header:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) .starci-core-page-toolbar { container-type: normal; }
+        .starci-core-page-header:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) :is(.starci-core-page-toolbar-filters, .starci-core-page-toolbar-chips) { display: none; }
+        .starci-core-page-header:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) .starci-core-page-toolbar-collapse { display: inline-flex; }
+        .starci-core-page-header[data-grammar-page-header-tabs="true"]:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) { padding-block-end: var(--grammar-inline-gap); }
+        .starci-core-page-header[data-grammar-page-header-tabs="true"]:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) > .starci-core-page-header-body { grid-column: 1 / -1; }
+        .starci-core-page-header[data-grammar-page-header-tabs="true"]:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) > .starci-core-page-header-tabrow > .starci-core-page-container { padding-inline-end: var(--grammar-inline-gap); }
+        /* Without tabs the body's own rows are the grid's: the trail takes the whole line, the title shares its line with the button. */
+        .starci-core-page-header[data-grammar-page-header-tabs="false"]:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) { gap: var(--grammar-row-gap); padding-block: var(--grammar-inset-card) var(--grammar-row-gap); padding-inline: var(--grammar-page-inset); }
+        .starci-core-page-header[data-grammar-page-header-tabs="false"]:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) > .starci-core-page-header-body { display: contents; }
+        .starci-core-page-header[data-grammar-page-header-tabs="false"]:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) > .starci-core-page-header-body > * { grid-column: 1 / -1; min-inline-size: 0; }
+        .starci-core-page-header[data-grammar-page-header-tabs="false"]:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) > .starci-core-page-header-body > .starci-core-page-header-row { grid-column: 1; }
+        .starci-core-page-header[data-grammar-page-header-tabs="false"]:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) > .starci-core-page-header-toolbar { align-self: start; padding-inline: 0; }
     }
 
     /* The copy keeps a readable basis: the page's one command stays on the title row at phone width while it fits, and wraps under the heading only when the heading would be crushed. */
@@ -7703,6 +7732,11 @@
 
     .starci-core-page-header-tabrow{
         border-block-end: var(--starci-core-tabs-line-width) solid var(--separator) !important;
+    }
+
+    /* A folded filter ends the tabs' line on a phone (THE FOLDED FILTER NEVER STANDS ALONE): the band's own line is the one line, never a second short one. */
+    @media (max-width: 30rem) {
+        .starci-core-page-header:has(> .starci-core-page-header-toolbar > [data-grammar-toolbar-lone="true"]) > .starci-core-page-header-tabrow { border-block-end-color: transparent !important; }
     }
 
     .starci-core-page-header-eyebrow-pill{

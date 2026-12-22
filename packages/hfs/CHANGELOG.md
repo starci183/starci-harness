@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.64 - 2026-12-23
+
+- The canon pins take `@starci/grammar` 0.64.118 and `@starci/gallery` 0.1.64.
+
 ## 6.18.63 - 2026-12-23
 
 - `starci shape review`: question 6 of the brief also asks what each chip is for (`chip.choose.repeat`).

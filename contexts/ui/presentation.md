@@ -411,7 +411,7 @@ In **Core** the page stands on a soft neutral ground (`--background`). Words, fa
 what the reader presses or changes stands on it in raised white surfaces (`--surface`): a card, a list with commands, a table, a neutral or toned alert, the main pane of a workspace. The sidebar, the top bar, the page header and the side panes stand on the ground itself with no
 hairline between them and the page. In dark mode the surface is lighter than the ground. In **Offset Pop** every region stands on one
 white ground, `--background` is `--surface`, and regions are told apart by hairline dividers (BOUNDARY-1). In both, the family paints the ground and the
-surfaces (`owner: @starci/grammar src/core/theme.css` and `src/core/look-*.css`; `src/offset-pop/theme.css`), so no app asks for a tinted page, a tinted well or a white pane.
+surfaces (`owner: @starci/grammar src/core/theme.css` and `src/core/look-*.css`; `src/offset-pop/theme.css`), so no app asks for a tinted page, a tinted well or a white pane. A page shorter than the window stands on the same ground to the window's end.
 Why: on HeroUI's ground a surface needs no line to be seen, so the lines between regions go.
 
 **The board column lane (owner 2026-12-02).** Every column of a `Board`, in every grammar, stands on SURFACE-3, the neutral recessed ground

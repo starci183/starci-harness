@@ -135,6 +135,8 @@ export const PageToolbar = ({ label, lead, tabs, search, filters, actions, chips
     const count = collapse?.count
     const countChip = count === undefined || count === 0 ? undefined : <span className="starci-core-tab-count" data-grammar-tab-count="true"><Badge kind="count" tone="neutral">{String(count)}</Badge></span>
     const folds = collapse !== undefined && (filters !== undefined || hasChips)
+    // Folded, this toolbar is one button: the page header then gives it the end of the tabs' or the title's line, never a line of its own.
+    const isLone = folds && lead === undefined && tabs === undefined && search === undefined && actions === undefined
     return (
         <div
             role="group"
@@ -144,6 +146,7 @@ export const PageToolbar = ({ label, lead, tabs, search, filters, actions, chips
             data-tier="frame"
             data-contract="GAP-2"
             data-grammar-toolbar-collapse={collapse === undefined ? "none" : "narrow"}
+            {...(isLone ? { "data-grammar-toolbar-lone": "true" } : {})}
             {...(isLoading ? { "aria-busy": true, "data-loading": "true" } : {})}
         >
             <div className="starci-core-page-toolbar-row" data-contract="GAP-2">

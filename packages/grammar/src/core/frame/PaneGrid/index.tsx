@@ -420,10 +420,13 @@ const useHeadRowMode = () => {
         const GROW = "--_pane-head-size"
         const grow = () => {
             let tallest: { readonly band: HTMLElement; readonly extra: number } | null = null
+            // A chat frame's header is as tall as what it holds: it never lends that height to the heads beside it unless its PaneHeader is all it holds.
             for (const header of tracks.querySelectorAll<HTMLElement>(".starci-core-pane-header")) {
                 const band = header.parentElement
                 // only a head: the first band of a pane's stack, holding the PaneHeader as its first element
                 if (band === null || band.parentElement?.firstElementChild !== band || band.firstElementChild !== header) continue
+                const isChat = band.classList.contains("starci-core-chat-frame-header")
+                if (isChat ? header.nextElementSibling !== null : !band.classList.contains("starci-core-pane-section")) continue
                 const extra = header.offsetHeight - (Number.parseFloat(getComputedStyle(header).minHeight) || 0)
                 if (extra > 0.5 && (tallest === null || extra > tallest.extra)) tallest = { band, extra }
             }
@@ -434,7 +437,9 @@ const useHeadRowMode = () => {
             // the base size is read with the override lifted, so the size never compounds on its own growth
             tracks.style.removeProperty(GROW)
             const baseSize = tallest.band.getBoundingClientRect().height
-            if (baseSize > 0) tracks.style.setProperty(GROW, `${Math.ceil(baseSize + tallest.extra)}px`)
+            // a chat header has grown by itself already; a pane's head is held at the one size and lacks the extra
+            const lacking = tallest.band.classList.contains("starci-core-chat-frame-header") ? 0 : tallest.extra
+            if (baseSize > 0) tracks.style.setProperty(GROW, `${Math.ceil(baseSize + lacking)}px`)
         }
         const resizes = new ResizeObserver(grow)
         const observeHeaders = () => {

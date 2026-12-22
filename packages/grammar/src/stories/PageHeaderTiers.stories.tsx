@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ReactNode } from 'react';
+import { expect, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
 
 /**
@@ -212,5 +213,57 @@ export const SplitPanes: Story = {
       );
     };
     return <Demo />;
+  },
+};
+
+const LoneFilterPage = ({ views }: { readonly views: boolean }) => {
+  const [page, setPage] = useState('graph');
+  const [owner, setOwner] = useState<string | null>('trang');
+  const toolbar = (
+    <G.PageToolbar
+      label="Bộ lọc"
+      filters={<G.Select label="Người phụ trách" isLabelHidden appearance="compact" options={OWNERS} value={owner} onValueChange={setOwner} />}
+      collapse={{ label: 'Lọc', count: 1, closeLabel: 'Đóng' }}
+    />
+  );
+  const common = { breadcrumbs: { label: 'Đường dẫn', items: [{ id: 'flows', label: 'Tự động hoá', href: '#' }, { id: 'flow', label: 'Chờ duyệt' }] }, title: 'Chờ duyệt', description: 'Mọi việc đang chờ một người.', toolbar };
+  return (
+    <G.Page header={views ? { ...common, tabs: [{ label: 'Các mục', items: PAGE_TABS, selectedKey: page, onSelect: setPage }] } : common}>
+      <Rows label="Chờ duyệt" />
+    </G.Page>
+  );
+};
+
+/** On a phone a toolbar that folds to one "Lọc" button has no line of its own: it ends the tabs' line, or without tabs the title's. */
+export const LoneFilterPhone: Story = {
+  parameters: { layout: 'fullscreen' },
+  globals: { viewport: { value: 'phone375', isRotated: false } },
+  render: () => <div data-lone="tabs"><LoneFilterPage views /></div>,
+  play: async ({ canvasElement }) => {
+    if (!window.matchMedia('(max-width: 30rem)').matches) return;
+    await waitFor(() => {
+      const fold = canvasElement.querySelector('.starci-core-page-toolbar-collapse')?.getBoundingClientRect();
+      const strip = canvasElement.querySelector('.starci-core-page-header-tabrow')?.getBoundingClientRect();
+      if (fold === undefined || strip === undefined) throw new Error('The header has not drawn its tabs and its filter');
+      void expect(fold.width).toBeGreaterThan(0);
+      void expect(fold.top).toBeLessThan(strip.bottom);
+      void expect(fold.left).toBeGreaterThanOrEqual(strip.right - 1);
+      void expect(fold.right).toBeLessThanOrEqual(window.innerWidth);
+    });
+  },
+};
+
+/** The same without tabs: the button shares the title's line, the trail keeps the whole line above. */
+export const LoneFilterPhoneNoTabs: Story = {
+  parameters: { layout: 'fullscreen' },
+  globals: { viewport: { value: 'phone375', isRotated: false } },
+  render: () => <LoneFilterPage views={false} />,
+  play: async ({ canvasElement }) => {
+    if (!window.matchMedia('(max-width: 30rem)').matches) return;
+    const fold = canvasElement.querySelector('.starci-core-page-toolbar-collapse')?.getBoundingClientRect();
+    const title = canvasElement.querySelector('h1')?.getBoundingClientRect();
+    if (fold === undefined || title === undefined) throw new Error('The header has not drawn its title and its filter');
+    await expect(fold.top).toBeLessThan(title.bottom);
+    await expect(fold.left).toBeGreaterThanOrEqual(title.right);
   },
 };
