@@ -2309,6 +2309,8 @@
         transition: transform var(--starci-core-motion-duration) var(--starci-core-motion-easing);
     }
 
+    /* HeroUI turns its own indicator with `rotate`; the turn here is `transform`, and the two together point an open head down again. */
+    :is(.starci-core-disclosure-indicator, .starci-core-generic-accordion-indicator) { rotate: none !important; }
     .starci-core-disclosure-indicator { transform: none; }
     :is(.starci-core-disclosure[data-grammar-disclosure-state="open"] .starci-core-disclosure-indicator) { transform: rotate(-180deg); }
 

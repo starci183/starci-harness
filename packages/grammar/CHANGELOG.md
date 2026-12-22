@@ -11,6 +11,7 @@ Versioned history starts at beta; earlier history is in git.
 - `FileDropzone` with `image` says `choose` in the empty frame. A `Quote` has even room above and under its words. A `Stepper kind="bar"` with no current step draws no empty caption.
 - A state chip in a list row draws the same glyph as elsewhere. An empty `DataTable` keeps its white body.
 - Charts take round ticks; `AreaChart` takes a `capacity` level line.
+- The caret of an open `Accordion` or `Disclosure` head points up: it was turned twice, by HeroUI and by Grammar, and stood as if closed.
 
 ## 0.64.117 - 2026-12-23
 

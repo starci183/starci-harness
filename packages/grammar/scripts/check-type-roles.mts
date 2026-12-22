@@ -14,6 +14,7 @@ const sheets = ["styles.css", "components-navigation.css", "components-forms.css
 
 /** Each pin: the exact selector of one rule and the declarations it must hold. */
 const PINS: readonly { readonly selector: string; readonly holds: readonly string[] }[] = [
+    { selector: ":is(.starci-core-disclosure-indicator, .starci-core-generic-accordion-indicator)", holds: ["rotate: none !important"] },
     { selector: ".starci-core-tabs .tabs__tab", holds: ["font-size: var(--grammar-text-sm) !important", "line-height: var(--grammar-leading-sm) !important"] },
     { selector: ".starci-core-text", holds: ["font-size: var(--grammar-text-md)", "font-weight: var(--grammar-weight-regular)"] },
     { selector: '.starci-core-text[data-strong="true"]', holds: ["font-weight: var(--grammar-weight-medium)"] },
