@@ -1,0 +1,646 @@
+/*
+ * Offset Pop, what stands on the ground and what answers: Ticket, StickerAlbum, FinishScreen, Alert, Toast, Dialog, Drawer, EmptyNotice,
+ * Skeleton, the list row's mark and the calm SurfaceCard. Laws: contexts/grammars/offset-pop.md, TOON-1 to TOON-9.
+ */
+@layer starci-grammar-offset-pop {
+    .grammar-common-root[data-grammar-family="offset-pop"] {
+        /* Common's ramp stops at 500; the words on an object of this family are heavier. */
+        --offset-pop-weight-heavy: 900;
+    }
+
+    /* ---------------------------------------------------------------- ticket: two pieces of one paper, bitten where they join */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket {
+        --_bite: 1.5rem;
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        padding-inline-end: var(--offset-pop-shadow-x);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-offset-pop-ticket-face, .starci-offset-pop-ticket-stub) {
+        position: relative;
+        border: var(--offset-pop-outline-width) solid var(--border);
+        color: var(--surface-foreground);
+        background: var(--surface);
+        box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-shadow-ink, var(--foreground));
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket-face {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: var(--grammar-row-gap);
+        padding: var(--grammar-inset-card);
+        border-block-end-width: 0;
+        border-start-start-radius: var(--offset-pop-surface-radius);
+        border-start-end-radius: var(--offset-pop-surface-radius);
+        box-shadow: var(--offset-pop-shadow-x) 0 0 var(--offset-pop-shadow-ink, var(--foreground));
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket-copy {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: var(--grammar-identity-gap);
+        overflow-wrap: anywhere;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket-number {
+        flex: none;
+        min-width: 1ch;
+        color: var(--foreground);
+        font-size: var(--grammar-text-5xl);
+        font-weight: var(--offset-pop-weight-heavy);
+        line-height: var(--grammar-leading-display);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket-stub {
+        display: flex;
+        min-height: 3rem;
+        padding: var(--grammar-inset-card);
+        border-block-start: var(--offset-pop-outline-width) dashed var(--border);
+        border-end-start-radius: var(--offset-pop-surface-radius);
+        border-end-end-radius: var(--offset-pop-surface-radius);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket-stub > * {
+        flex: 1;
+    }
+    /* The two bites: half a disc of ground on each side of the perforation, ringed in ink. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket:not([data-grammar-ticket="used"]) .starci-offset-pop-ticket-stub::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket:not([data-grammar-ticket="used"]) .starci-offset-pop-ticket-stub::after {
+        content: "";
+        position: absolute;
+        inset-block-start: calc(var(--_bite) / -2 - var(--offset-pop-outline-width));
+        width: var(--_bite);
+        height: var(--_bite);
+        border: var(--offset-pop-outline-width) solid var(--border);
+        border-radius: var(--offset-pop-pill-radius);
+        background: var(--background);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket:not([data-grammar-ticket="used"]) .starci-offset-pop-ticket-stub::before {
+        left: calc(var(--_bite) / -2 - var(--offset-pop-outline-width));
+        clip-path: inset(0 0 0 50%);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket:not([data-grammar-ticket="used"]) .starci-offset-pop-ticket-stub::after {
+        right: calc(var(--_bite) / -2 - var(--offset-pop-outline-width));
+        clip-path: inset(0 50% 0 0);
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket:not([data-grammar-ticket="used"]) .starci-offset-pop-ticket-face::after {
+        content: "";
+        position: absolute;
+        inset-block-end: calc(var(--_bite) / -2);
+        inset-inline-start: calc(100% + var(--offset-pop-outline-width));
+        width: var(--offset-pop-shadow-x);
+        height: var(--_bite);
+        background: var(--background);
+        z-index: 1;
+    }
+
+    /* Used: the stub has come off and hangs below, both edges toothed. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket-torn {
+        position: absolute;
+        inset-inline: 0;
+        width: 100%;
+        height: 0.5rem;
+        fill: var(--surface);
+        stroke: var(--border);
+        stroke-width: var(--offset-pop-outline-width);
+        overflow: visible;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket-face > .starci-offset-pop-ticket-torn {
+        inset-block-start: 100%;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket-stub > .starci-offset-pop-ticket-torn {
+        inset-block-end: 100%;
+        transform: scaleY(-1);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket[data-grammar-ticket="used"] .starci-offset-pop-ticket-stub {
+        margin-block-start: var(--grammar-section-gap);
+        border-block-start-width: 0;
+        translate: 0 var(--offset-pop-shadow-y);
+        rotate: 2deg;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket-stamp {
+        display: grid;
+        flex: none;
+        width: 6rem;
+        height: 6rem;
+        place-items: center;
+        padding: var(--grammar-identity-gap);
+        border: var(--offset-pop-outline-width) solid var(--border);
+        border-radius: var(--offset-pop-pill-radius);
+        outline: var(--offset-pop-outline-width) dashed var(--success-foreground);
+        outline-offset: calc(var(--offset-pop-outline-width) * -4);
+        color: var(--success-foreground);
+        background: var(--success);
+        font-size: var(--grammar-text-xl);
+        font-weight: var(--offset-pop-weight-heavy);
+        text-align: center;
+        text-transform: uppercase;
+        overflow-wrap: anywhere;
+        transform: rotate(-4deg);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket[data-grammar-ticket="loading"] :is(.starci-offset-pop-ticket-face, .starci-offset-pop-ticket-stub) {
+        border-style: dashed;
+        box-shadow: none;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket[data-grammar-ticket="loading"] .starci-offset-pop-ticket-face {
+        border-block-end-style: none;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket[data-grammar-ticket="loading"] .starci-offset-pop-ticket-number {
+        width: 2rem;
+        height: 3rem;
+        border: var(--offset-pop-outline-width) dashed var(--muted);
+        border-radius: var(--offset-pop-radius-md);
+    }
+
+    /* ---------------------------------------------------------------- sticker album */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-album {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: var(--grammar-inline-gap);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-album-row {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 4rem));
+        justify-content: space-between;
+        gap: var(--grammar-identity-gap);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-sticker {
+        position: relative;
+        aspect-ratio: 1;
+        min-width: 0;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-sticker-art {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+        transform: rotate(-4deg);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-sticker:nth-child(even) .starci-offset-pop-sticker-art {
+        transform: rotate(4deg);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-sticker-art svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+        stroke-linejoin: round;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-sticker-glyph {
+        position: relative;
+        font-size: var(--grammar-text-sm);
+        font-weight: var(--offset-pop-weight-heavy);
+    }
+    /* Widths of a stroke are SVG user units of the 60 by 60 sticker, so they grow with it. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-sticker-shadow {
+        fill: var(--offset-pop-shadow-ink, var(--foreground));
+        stroke: var(--offset-pop-shadow-ink, var(--foreground));
+        stroke-width: 7;
+        transform: translate(5%, 5%);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-sticker-rim {
+        fill: var(--surface);
+        stroke: var(--border);
+        stroke-width: 7;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-sticker-fill {
+        fill: var(--success);
+        stroke: var(--surface);
+        stroke-width: 3;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-sticker-tone="warning"] .starci-offset-pop-sticker-fill {
+        fill: var(--warning);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-sticker-tone="accent"] .starci-offset-pop-sticker-fill {
+        fill: var(--accent);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-sticker-art="stuck"] {
+        color: var(--success-foreground);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-sticker-art="stuck"][data-grammar-sticker-tone="warning"] {
+        color: var(--warning-foreground);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-sticker-art="stuck"][data-grammar-sticker-tone="accent"] {
+        color: var(--accent-foreground);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-sticker-hole {
+        fill: none;
+        stroke: var(--muted);
+        stroke-width: 2;
+        stroke-dasharray: 5 5;
+    }
+
+    /* ---------------------------------------------------------------- finish screen: stamp, tear, sticker, one after the other */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish {
+        display: flex;
+        width: 100%;
+        max-width: 28rem;
+        min-height: 100%;
+        flex-direction: column;
+        gap: var(--grammar-section-gap);
+        margin-inline: auto;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-offset-pop-finish-title, .starci-offset-pop-finish-note) {
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish-actions {
+        display: flex;
+        flex-direction: column;
+        gap: var(--grammar-row-gap);
+        margin-block-start: auto;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish .starci-offset-pop-ticket-stub {
+        min-height: 4rem;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish .starci-offset-pop-ticket-stamp {
+        pointer-events: none;
+        animation: offset-pop-stamp var(--offset-pop-act) var(--offset-pop-ease-drop) both;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish .starci-offset-pop-ticket[data-grammar-ticket="used"] .starci-offset-pop-ticket-stub {
+        transition:
+            margin var(--offset-pop-beat) var(--offset-pop-ease-pop) var(--offset-pop-act),
+            translate var(--offset-pop-beat) var(--offset-pop-ease-pop) var(--offset-pop-act),
+            rotate var(--offset-pop-beat) var(--offset-pop-ease-pop) var(--offset-pop-act);
+    }
+    @starting-style {
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish .starci-offset-pop-ticket[data-grammar-ticket="used"] .starci-offset-pop-ticket-stub {
+            margin-block-start: 0;
+            translate: 0 0;
+            rotate: 0deg;
+        }
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-sticker="landing"] [data-grammar-sticker-art="stuck"] {
+        z-index: 1;
+        animation: offset-pop-stamp var(--offset-pop-act) var(--offset-pop-ease-drop) calc(var(--offset-pop-act) + var(--offset-pop-beat)) both;
+    }
+
+    /* ---------------------------------------------------------------- alert: a tape across, words on the ground */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert {
+        align-content: flex-start;
+        padding-inline: 0;
+        padding-block: 0 var(--grammar-inline-gap);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert[data-component="Alert"] {
+        --_alert-soft: var(--surface);
+        --_alert-ink: var(--foreground);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert::before {
+        content: "";
+        order: -1;
+        flex: 0 0 100%;
+        height: 0.25rem;
+        border-block-end: var(--offset-pop-outline-width) dashed var(--muted);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert[data-grammar-tone="cautionary"]::before {
+        height: 1rem;
+        border-block: var(--offset-pop-outline-width) solid var(--border);
+        background: repeating-linear-gradient(-45deg, var(--warning-foreground) 0 0.5rem, var(--warning) 0.5rem 1.25rem);
+        transform: rotate(-1deg);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert[data-grammar-tone="negative"]::before {
+        height: 1rem;
+        border-block-end: 0;
+        border-block-start: 0.5rem solid var(--danger);
+        background: conic-gradient(from -45deg at 50% 100%, var(--danger) 90deg, transparent 0) 50% 0 / 1rem 0.5rem repeat-x;
+        filter: drop-shadow(0 var(--offset-pop-outline-width) 0 var(--foreground));
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert:is([data-grammar-tone="cautionary"], [data-grammar-tone="negative"]) .starci-core-alert-indicator {
+        display: none;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert .starci-core-alert-indicator {
+        width: 2rem;
+        height: 2rem;
+        margin-block-start: 0;
+        border: var(--offset-pop-outline-width) solid var(--border);
+        border-radius: var(--offset-pop-pill-radius);
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* ---------------------------------------------------------------- toast: a speech bubble whose tail points to where it came from */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast {
+        position: relative;
+        margin-block-end: var(--grammar-row-gap);
+        transform-origin: 85% 100%;
+        animation: offset-pop-squash var(--offset-pop-beat) var(--offset-pop-ease-pop);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast::after {
+        content: "";
+        position: absolute;
+        inset-inline-end: 2rem;
+        inset-block-start: 100%;
+        width: 1rem;
+        height: 1rem;
+        border-inline-end: var(--offset-pop-outline-width) solid var(--border);
+        border-block-end: var(--offset-pop-outline-width) solid var(--border);
+        background: var(--surface);
+        transform: translateY(-50%) rotate(45deg);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toaster:is([data-placement="top-start"], [data-placement="top"], [data-placement="top-end"]) .starci-core-toast {
+        margin-block: var(--grammar-row-gap) 0;
+        transform-origin: 85% 0;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toaster:is([data-placement="top-start"], [data-placement="top"], [data-placement="top-end"]) .starci-core-toast::after {
+        inset-block-start: 0;
+        transform: translateY(-50%) rotate(-135deg);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast-indicator {
+        width: 2rem;
+        height: 2rem;
+        align-items: center;
+        justify-content: center;
+        border: var(--offset-pop-outline-width) solid var(--border);
+        border-radius: var(--offset-pop-pill-radius);
+    }
+
+    /* ---------------------------------------------------------------- dialog: a tilted ink panel behind straight words */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Dialog"]:not([data-size="full"]), [data-component="AlertDialog"]) {
+        position: relative;
+        isolation: isolate;
+        overflow: visible;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Dialog"]:not([data-size="full"]), [data-component="AlertDialog"])::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Dialog"]:not([data-size="full"]), [data-component="AlertDialog"])::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border: var(--offset-pop-outline-width) solid var(--border);
+        border-radius: var(--offset-pop-radius-md);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Dialog"]:not([data-size="full"]), [data-component="AlertDialog"])::before {
+        background: var(--offset-pop-shadow-ink, var(--foreground));
+        transform: translate(var(--offset-pop-shadow-x), var(--offset-pop-shadow-x)) rotate(1.5deg);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Dialog"]:not([data-size="full"]), [data-component="AlertDialog"])::after {
+        background: var(--surface);
+        transform: rotate(-1deg);
+    }
+
+    /* ---------------------------------------------------------------- bottom sheet: pulled up by its index tab, which is the grab handle */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-drawer[data-placement="bottom"] {
+        position: relative;
+        overflow: visible;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-drawer[data-placement="bottom"] > .starci-core-drawer-handle {
+        position: absolute;
+        inset-block-end: 100%;
+        inset-inline-start: 1.5rem;
+        width: 6rem;
+        height: 2rem;
+        align-items: center;
+        margin: 0;
+        border: var(--offset-pop-outline-width) solid var(--border);
+        border-block-end: 0;
+        border-start-start-radius: var(--offset-pop-control-radius);
+        border-start-end-radius: var(--offset-pop-surface-radius);
+        background: var(--surface);
+    }
+
+    /* ---------------------------------------------------------------- nothing there: a dashed ring; a failed read: no ring, one wobble */
+    /* The 404: the broken road and the leaning sign, in the family's two layers; it stands in place of the app's picture. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-empty-notice[data-grammar-system-page="not-found"] > .starci-core-notice-art {
+        position: relative;
+        display: block;
+        width: min(100%, 22rem);
+        height: auto;
+        aspect-ratio: 360 / 290;
+        transform-origin: 50% 80%;
+        animation: offset-pop-wobble var(--offset-pop-act) var(--offset-pop-ease-pop) 1;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-empty-notice[data-grammar-system-page="not-found"] > .starci-core-notice-art > * {
+        display: none;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-empty-notice[data-grammar-system-page="not-found"] > .starci-core-notice-art::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-empty-notice[data-grammar-system-page="not-found"] > .starci-core-notice-art::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 290'%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M-4 258C60 258 74 224 148 228' stroke-width='34'/%3E%3Cpath d='M262 236C302 242 314 216 362 214' stroke-width='4' stroke-dasharray='2 13'/%3E%3Cpath d='M146 210L166 219L153 228L170 238L149 247' stroke-width='5'/%3E%3Cpath d='M192 252l15 5-6 15-16-4zM224 268l12-3 4 11-13 5z' stroke-width='4'/%3E%3Cg transform='rotate(8 178 214)'%3E%3Cpath d='M106 214V128' stroke-width='12'/%3E%3Cpath d='M50 46h116l34 34-34 34H50z' stroke-width='6'/%3E%3Cpath d='M59 122h109l39-39' stroke-width='7'/%3E%3C/g%3E%3Cpath d='M282 216l18-50 18 50z' stroke-width='5'/%3E%3Cpath d='M272 220h56' stroke-width='7'/%3E%3Cpath d='M292 189h16' stroke-width='7'/%3E%3C/g%3E%3Cg transform='rotate(8 178 214)'%3E%3Ctext x='114' y='99' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='52' fill='%23000'%3E404%3C/text%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+        background: var(--foreground);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-empty-notice[data-grammar-system-page="not-found"] > .starci-core-notice-art::after {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 290'%3E%3Cpath d='M-4 258C60 258 74 224 148 228' fill='none' stroke='%23000' stroke-width='26' stroke-linecap='round'/%3E%3Cpath d='M287 213l5-15h16l5 15zM295 183l5-13 5 13z' fill='%23000'/%3E%3Cpath d='M195 256l8 3-3 8-9-2z' fill='%23000'/%3E%3C/svg%3E");
+        background: var(--warning);
+    }
+
+    /* ---------------------------------------------------------------- loading: the outline of the thing to come */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-core-skeleton, .starci-core-skeleton-group > .starci-core-skeleton, .starci-core-skeleton-placeholder)::before,
+    .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-core-skeleton, .starci-core-skeleton-group > .starci-core-skeleton, .starci-core-skeleton-placeholder)::after {
+        display: none;
+    }
+    /* ---------------------------------------------------------------- list rows: the shape of the mark is the state */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-state-mark {
+        position: relative;
+        transform: rotate(-8deg);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-state-mark::after {
+        content: "";
+        position: absolute;
+        inset: calc(var(--offset-pop-outline-width) * 2);
+        border: 1px dashed var(--success-foreground);
+        border-radius: var(--offset-pop-pill-radius);
+        pointer-events: none;
+    }
+    /* Current (an accent edge) wears a small ticket, unavailable a dashed lock ring; both only where the row has no leading of its own. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row:is([data-edge-tone="accent"], [data-grammar-state="unavailable"])[data-grammar-leading="false"] {
+        --offset-pop-mark-lane: calc(2.5rem + var(--grammar-nav-item-gap));
+        position: relative;
+        padding-inline-start: var(--offset-pop-mark-lane);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row:is([data-edge-tone="accent"], [data-grammar-state="unavailable"])[data-grammar-leading="false"]::before {
+        content: "";
+        position: absolute;
+        inset-inline-start: 0;
+        inset-block-start: 50%;
+        width: 2.5rem;
+        transform: translateY(-50%);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-edge-tone="accent"][data-grammar-leading="false"]::before {
+        height: 1.5rem;
+        border: var(--offset-pop-outline-width) solid var(--border);
+        border-radius: var(--offset-pop-radius-xs);
+        background:
+            radial-gradient(circle at 0 50%, var(--foreground) 0 0.375rem, transparent 0),
+            radial-gradient(circle at 100% 50%, var(--foreground) 0 0.375rem, transparent 0),
+            var(--warning);
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-state="unavailable"][data-grammar-leading="false"]::before {
+        height: 2.5rem;
+        border: var(--offset-pop-outline-width) dashed var(--muted);
+        border-radius: var(--offset-pop-pill-radius);
+        background:
+            linear-gradient(var(--muted), var(--muted)) 50% 68% / 45% 30% no-repeat,
+            linear-gradient(var(--muted), var(--muted)) 38% 34% / 10% 30% no-repeat,
+            linear-gradient(var(--muted), var(--muted)) 62% 34% / 10% 30% no-repeat,
+            linear-gradient(var(--muted), var(--muted)) 50% 26% / 30% 8% no-repeat;
+    }
+}
+@layer starci-grammar-lock-offset-pop {
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket [data-component="Heading"],
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish-title [data-component="Heading"] {
+        font-weight: var(--offset-pop-weight-heavy) !important;
+    }
+
+    /* A SurfaceCard is read, so it is flat (TOON-1); one that is pressed as a whole keeps a low wall. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"]:not([data-grammar-surface-featured], :has([data-grammar-whole-action])) {
+        box-shadow: none !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-surface-card][data-slot="card"] [data-grammar-frame="bounded"][data-slot="card-content"][aria-busy="true"] {
+        border-style: dashed !important;
+        box-shadow: none !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert[data-component="Alert"] {
+        border-radius: 0 !important;
+        background: transparent !important;
+        color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert :is(.starci-core-alert-indicator, .starci-core-alert-title, .starci-core-alert-description, .starci-core-alert-chevron) {
+        color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert .starci-core-alert-title {
+        font-weight: var(--offset-pop-weight-heavy) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast[data-component="Toast"] {
+        border-color: var(--border) !important;
+        color: var(--surface-foreground) !important;
+        background: var(--surface) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast[data-component="Toast"] .starci-core-toast-title {
+        font-weight: var(--grammar-weight-black) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast[data-component="Toast"] .starci-core-toast-description {
+        color: var(--muted) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast[data-component="Toast"] .starci-core-toast-indicator {
+        color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast[data-grammar-tone="affirmative"] .starci-core-toast-indicator {
+        color: var(--success-foreground) !important;
+        background: var(--success) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast[data-grammar-tone="cautionary"] .starci-core-toast-indicator {
+        color: var(--warning-foreground) !important;
+        background: var(--warning) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-toast[data-grammar-tone="negative"] .starci-core-toast-indicator {
+        color: var(--danger-foreground) !important;
+        background: var(--danger) !important;
+    }
+
+    /* The panel is drawn by the two tilted pieces behind the words, so the box itself is bare. */
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Dialog"]:not([data-size="full"]), [data-component="AlertDialog"])[data-grammar-overlay-surface="dialog"] {
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-empty-notice:not([data-grammar-empty-kind="all-clear"]) > .starci-core-icon-tile {
+        width: 6rem !important;
+        height: 6rem !important;
+        border: var(--offset-pop-outline-width) dashed var(--muted) !important;
+        border-radius: var(--offset-pop-pill-radius) !important;
+        color: var(--foreground) !important;
+        background: transparent !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-empty-notice[data-grammar-error] > .starci-core-icon-tile {
+        border: 0 !important;
+        animation: offset-pop-wobble var(--offset-pop-act) var(--offset-pop-ease-pop) 1;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-empty-notice > .starci-core-icon-tile svg {
+        width: 3rem !important;
+        height: 3rem !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-state-mark > .starci-core-icon-tile {
+        width: 2.5rem !important;
+        height: 2.5rem !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-component="ListRow"][data-grammar-row]:is([data-grammar-state="affirmative"], [data-grammar-state="unavailable"], [data-edge-tone="accent"]) {
+        box-shadow: none !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Dialog"], [data-component="AlertDialog"], [data-component="Drawer"]) .starci-core-overlay-title,
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish-title [data-component="Heading"][data-scale="display"] {
+        font-weight: var(--offset-pop-weight-heavy) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-finish-title [data-component="Heading"] {
+        text-align: center !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket[data-grammar-ticket="loading"] [data-component="Text"] * {
+        color: transparent !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-ticket[data-grammar-ticket="loading"] [data-component="Button"] {
+        border: var(--offset-pop-outline-width) dashed var(--muted) !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Skeleton"][data-shape]:not([data-shape="text"]), .starci-core-skeleton-placeholder:not([data-shape="text"])) {
+        outline: var(--offset-pop-outline-width) dashed var(--muted) !important;
+        outline-offset: calc(var(--offset-pop-outline-width) * -1) !important;
+        background: transparent !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Skeleton"] > [data-grammar-skeleton-line],
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-skeleton-placeholder[data-shape="text"] {
+        background: var(--accent-soft) !important;
+    }
+
+    @media (forced-colors: active) {
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-sticker-shadow {
+            display: none;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-offset-pop-sticker-rim, .starci-offset-pop-sticker-fill) {
+            fill: Canvas !important;
+            stroke: CanvasText !important;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-pop-sticker-fill {
+            stroke: Canvas !important;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-sticker-art="stuck"] .starci-offset-pop-sticker-glyph {
+            color: CanvasText !important;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-list-row[data-grammar-state="unavailable"][data-grammar-leading="false"]::before {
+            forced-color-adjust: none;
+            border-color: CanvasText !important;
+            background:
+                linear-gradient(CanvasText, CanvasText) 50% 68% / 45% 30% no-repeat,
+                linear-gradient(CanvasText, CanvasText) 38% 34% / 10% 30% no-repeat,
+                linear-gradient(CanvasText, CanvasText) 62% 34% / 10% 30% no-repeat,
+                linear-gradient(CanvasText, CanvasText) 50% 26% / 30% 8% no-repeat !important;
+        }
+    }
+    @media (forced-colors: active) {
+        .grammar-common-root[data-grammar-family="offset-pop"] :is(.starci-offset-pop-ticket-face, .starci-offset-pop-ticket-stub, .starci-offset-pop-ticket-stamp) {
+            border-color: CanvasText !important;
+            color: CanvasText !important;
+            background: Canvas !important;
+            box-shadow: none !important;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert::before {
+            forced-color-adjust: none;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-alert[data-grammar-tone="cautionary"]::before {
+            border-color: CanvasText !important;
+            background: repeating-linear-gradient(-45deg, CanvasText 0 0.5rem, Canvas 0.5rem 1.25rem) !important;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-empty-notice[data-grammar-system-page="not-found"] > .starci-core-notice-art::before {
+            forced-color-adjust: none;
+            background: CanvasText !important;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-empty-notice[data-grammar-system-page="not-found"] > .starci-core-notice-art::after {
+            display: none;
+        }
+        .grammar-common-root[data-grammar-family="offset-pop"] :is([data-component="Dialog"], [data-component="AlertDialog"])[data-grammar-overlay-surface="dialog"] {
+            border: 1px solid CanvasText !important;
+            background: Canvas !important;
+        }
+    }
+}

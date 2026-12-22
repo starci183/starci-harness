@@ -45,7 +45,9 @@ scoped rules `src/core/styles.css`, root `CoreGrammarRoot` (`src/core/index.ts`)
 | Dialog | Surface material with the soft shadow; vendor backdrop; overlays keep the grammar through the root |
 | Menu | Selection mark at the start (submenu mark at the end), 20px glyphs beside the words, a text-sized submenu caret (the icon size table), separators between sections (Common arrangement) |
 | List | A white surface as tall as its rows when a row can be pressed, else flat on the ground; vendor rows; selection as a fill without a check where the list is navigation-like; unread rows at the Common unread weight |
-| Alert | The vendor Alert: the white surface, its glyph and title in the tone's soft foreground; toasts keep the vendor surface |
+| Alert | No tinted ground: in the open the white raised card, inside a surface or an overlay a `--default` grey box. The title is ink, the words muted, only the glyph keeps the tone; buttons are grey on white and white on grey, the way out of a negative alert stays filled; toasts keep the vendor surface |
+| Choice | `RadioGroup` draws no dot but in the bare list: sentences are separate cards (2px ink edge and a check, a locked one states its reason), pictures and amounts are tiles with the ink edge, colours are swatches with an ink ring, two or three short words are the Tabs segmented track |
+| Upload | The one-image frame and the wide `Dropzone` are a quiet field with a 2px dashed edge; drag over is a solid ink edge on `--default`; a file row is bare, an extension badge, an ink bar |
 | EmptyState | Common's notice on the region's surface; the page-level artwork is Common's `Illustration` |
 | Avatar | Common initials coloured by seed; members ringed in the surface colour; the agent badge hidden below the `sm` step |
 | Shell | Common shell on the ground itself, no separator; the main pane of a workspace is the raised surface |

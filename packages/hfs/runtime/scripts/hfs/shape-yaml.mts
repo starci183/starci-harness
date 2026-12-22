@@ -18,6 +18,8 @@ export const SHAPE_SCHEMA = 2;
 export const DATA_DIR = 'data';
 /** A finding is open until the builder settled it: `fixed`, or `kept` with the reason. */
 export const REVIEW_VERDICTS = Object.freeze(['open', 'fixed', 'kept'] as const);
+/** Where a finding is fixed: on the page, in the Grammar, or in the rule (contexts/grammars/contributing.md, finding.choose.root). */
+export const FINDING_ROOTS = Object.freeze(['page', 'grammar', 'law'] as const);
 export const MAX_REVIEW_ROUNDS = 4;
 
 /** What a reviewer asks of each kind, on top of the parts. */
@@ -82,7 +84,7 @@ export interface RecordWorld {
   data: (name: string) => boolean;
 }
 
-export interface Finding { shape: string; law: string; says: string; verdict: (typeof REVIEW_VERDICTS)[number]; why?: string }
+export interface Finding { shape: string; law: string; says: string; /** Where it is fixed; left out, on the page. */ root?: (typeof FINDING_ROOTS)[number]; verdict: (typeof REVIEW_VERDICTS)[number]; why?: string }
 export interface ReviewRound { n: number; at: string; shots: Record<string, string>; /** null while the round waits for its reviewer. */ findings: Finding[] | null }
 export interface Review { builder: string; reviewer: string; rounds: ReviewRound[]; escalate?: string }
 
@@ -183,6 +185,8 @@ export function reviewProblems(review: unknown, shapes: Readonly<Record<string, 
       if (!plain(finding) || !text(finding['shape']) || !text(finding['says'])) { problems.push(`${here} needs shape and says`); continue; }
       if (!text(finding['law'])) problems.push(`${here} has no law: name what it breaks (LAYOUT-7, contexts/ui/situations.md, a Grammar component); a finding that breaks nothing is an opinion`);
       if (!(finding['shape'] in shapes) && index === rounds.length - 1) problems.push(`${here}.shape is ${finding['shape']}, which the record does not have`);
+      const root = finding['root'];
+      if (root !== undefined && !(FINDING_ROOTS as readonly unknown[]).includes(root)) problems.push(`${here}.root is ${JSON.stringify(root)}, not ${FINDING_ROOTS.join(', ')}: where the fault is fixed`);
       const verdict = finding['verdict'];
       if (typeof verdict !== 'string' || !(REVIEW_VERDICTS as readonly string[]).includes(verdict)) problems.push(`${here}.verdict is ${JSON.stringify(verdict)}, not ${REVIEW_VERDICTS.join(', ')}`);
       else if (verdict === 'kept' && !text(finding['why'])) problems.push(`${here} is kept with no why: say why it stays`);
@@ -331,7 +335,7 @@ export function reviewBrief({ id, file, doc, pictures, drawn, beside = [] }: {
     ...(before.length === 0 ? [] : ['', '## What the round before found: check each again on the new pictures', ...before.map((finding) => `- ${finding.shape} [${finding.law}]: ${finding.says} (${finding.verdict}${finding.why === undefined ? '' : `, ${finding.why}`})`)]),
     '',
     '## Write',
-    `In ${file}, fill \`findings\` of round ${String(n)}: one \`{ shape, law, says, verdict: open }\` per defect, worst first: \`law\` is the rule or component it breaks, \`says\` what is wrong and where; \`[]\` when you found nothing.`,
+    `In ${file}, fill \`findings\` of round ${String(n)}: one \`{ shape, law, says, root, verdict: open }\` per defect, worst first: \`law\` is the rule or component it breaks, \`says\` what is wrong and where, \`root\` where it is fixed: \`page\` (this page took the wrong part), \`grammar\` (every page that uses the part looks wrong the same way) or \`law\` (the rules were kept and it is still wrong); \`[]\` when you found nothing.`,
     'The builder then settles each: `fixed`, or `kept` with `why`; shoots again; and the next round is prepared with the same command. '
       + `Open after round ${String(MAX_REVIEW_ROUNDS)}: write \`review.escalate\`, the question for the owner.`,
     '',

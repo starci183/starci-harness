@@ -30,7 +30,7 @@ Choice `page-header.choose.slot`: which slot carries a fact about the page. Each
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| trail | every page of an app console | `breadcrumbs` (the last item is this page), or `breadcrumbs: "root"` on the console's root page, which has no trail by design and draws nothing | lint `starci-grammar/page-breadcrumbs` |
+| trail | every page of an app console | `breadcrumbs` (the last item is this page; on a phone the trail stays one line, its middle ancestors folded into "…" and long names cut with an ellipsis), or `breadcrumbs: "root"` on the console's root page, which has no trail by design and draws nothing | lint `starci-grammar/page-breadcrumbs` |
 | identity | the page is one subject with an identity mark (a provider, a person, an agent) | `mark`: a decorative `Avatar`, `IconTile` or provider mark | judgement |
 | status | an outcome authority settled about the subject (connected, test mode) | `status`: `Badge` or `StatusDot` chips beside the heading (`chip.choose.role`) | `DNA-COMMON-BADGE-BELOW-RAMP` |
 | summary | short neutral facts that identify the subject (provider, account, count) | `meta`, one line; labelled facts are `DescriptionList items` (placed in `PageHeader` or `PaneHeader`'s `meta` slot, where `HeaderMetaContext` lays them out inline as `lead · term · description`), and a fact that names a person or an agent (the agent, who answers for it) leads with their `avatar` (24), never a generic glyph | judgement |

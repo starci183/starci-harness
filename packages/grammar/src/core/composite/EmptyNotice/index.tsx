@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react"
 import { Button } from "../../leaf/Button/index.js"
-import { Link } from "../../leaf/Link/index.js"
 import { IconTile } from "../../leaf/IconTile/index.js"
 import type { IconSource } from "../../leaf/Icon/index.js"
 import { glyphSource } from "../../leaf/Icon/glyphs.js"
@@ -141,8 +140,8 @@ type EmptyNoticeRegular = EmptyNoticeMedia & EmptyNoticeAction & {
     readonly steps?: ReadonlyArray<EmptyNoticeStep>
     readonly actionLabel?: string
     /**
-     * A navigation action (0.36.2): the notice ends in a `Link variant="head"` ("Back to overview" then an arrow that slides on hover) to this destination instead of a Button.
-     * Navigation is a link; a command (`onAction`) stays a Button. Takes `actionLabel` as its label; not with `onAction`.
+     * A navigation action: the same main action as a link element (a `Button` with an `href`), so it looks exactly as `onAction`'s button does; `actionEndArrow` adds the arrow.
+     * Takes `actionLabel` as its label; not with `onAction`.
      */
     readonly actionHref?: string
     /** The action leads somewhere (opens the place where the first item is made): the button ends with Grammar's arrow. */
@@ -195,15 +194,12 @@ export const EmptyNotice = ({
     // A page-level state fills the page body below its own top (measured), so its stack sits in the body's middle (0.64.27).
     const fillRef = usePageStateFill(scope === "page" && !isError)
     const framed = frame === "card" && !inCard && scope !== "page"
-    const primary = actionLabel === undefined ? null : actionHref !== undefined && scope === "page" ? (
-        <Button size="md" variant={actionVariant} href={actionHref}>{actionLabel}</Button>
-    ) : actionHref !== undefined ? (
-        <span className="starci-core-notice-link" data-grammar-notice-link="true"><Link variant="head" href={actionHref}>{actionLabel}</Link></span>
-    ) : (
+    // The main action is one look: with `actionHref` it is a link element, with `onAction` a button element.
+    const primary = actionLabel === undefined ? null : (
         <Button
             {...(actionEndArrow ? { size: "md" as const, variant: actionVariant, endArrow: true as const } : actionVariant === "primary" && actionStartContent !== undefined ? { size: "md" as const, variant: actionVariant, startContent: actionStartContent } : { size: "md" as const, variant: actionVariant })}
             isPending={isActionPending}
-            {...(onAction === undefined ? {} : { onPress: onAction })}
+            {...(actionHref !== undefined ? { href: actionHref } : onAction === undefined ? {} : { onPress: onAction })}
         >
             {actionLabel}
         </Button>
@@ -222,6 +218,7 @@ export const EmptyNotice = ({
         data-grammar-empty-scope={scope}
         data-grammar-empty-mark={isAllClear ? "success" : isLine ? "none" : media?.illustration === undefined ? "icon" : "illustration"}
         {...(isAllClear ? { "data-grammar-empty-kind": "all-clear" } : steps === undefined ? {} : { "data-grammar-empty-kind": "steps" })}
+        {...(media?.illustration === undefined ? {} : { "data-grammar-system-page": media.systemPage })}
         {...(framed ? {} : { "data-grammar-empty-frame": "none" })}
         {...(inThread ? { "data-grammar-in-thread": "true" } : {})}
         {...(inSection ? { "data-grammar-in-section": "true" } : {})}

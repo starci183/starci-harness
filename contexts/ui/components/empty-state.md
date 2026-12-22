@@ -94,7 +94,7 @@ Size the failure to what is missing. It stands in the place of the content, says
 Two values that failed are two rows, never two banners, and a failure said on its row is not said again anywhere. An `Alert` is for content that was read and tells bad news.
 
 
-A failed read (`EmptyNotice isError`, an `ErrorView`) takes a way back: `secondary={{ label, href }}` on the notice (`ErrorData.back` on a component's `error`) draws a neutral button after the retry ("Về danh sách"), and both take the md step, the 40px control height, at every scope (`DNA-COMMON-RETRY-CONTROL-HEIGHT`, story `Chat surfaces / Failed thread`). The app's `SlotView` passes it as `back` (template `fe/units/slot/SlotView.tsx.tpl`).
+A failed read (`EmptyNotice isError`, an `ErrorView`) takes a way back: `secondary={{ label, href }}` on the notice (`ErrorData.back` on a component's `error`) draws a neutral button after the retry ("Về danh sách"), and both take the md step, the 40px control height, at every scope (`DNA-COMMON-RETRY-CONTROL-HEIGHT`, story `Chat surfaces / Failed thread`). The app's `SlotView` passes it as `back`, and draws a failed or refused main read at page scope with `scope="page"` (template `fe/units/slot/SlotView.tsx.tpl`).
 
 "Thử lại" has ONE look wherever a read failed: the outlined `border` button (`RETRY_VARIANT`) in an `ErrorView`, an `EmptyNotice isError` and a negative `Alert` alike; a retry destroys nothing, so it never wears the destructive fill (`DNA-COMMON-RETRY-ONE-LOOK`). Stories `Media/Empty notice line, page title and the retry (0.48.0)`.
 

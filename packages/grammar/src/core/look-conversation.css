@@ -63,6 +63,15 @@
         background: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important;
     }
 
+    /* A grey button on the grey card would be bare words: it is the white one here. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-body :is([data-component="Button"][data-grammar-variant="border"], [data-component="IconButton"][data-variant="border"]):not(:disabled, [aria-disabled="true"], [data-disabled="true"]) {
+        background: var(--surface) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-body :is([data-component="Button"][data-grammar-variant="border"], [data-component="IconButton"][data-variant="border"]):not(:disabled, [aria-disabled="true"], [data-disabled="true"]):is(:hover, [data-hovered="true"]) {
+        background: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important;
+    }
+
     /* A loading line must still read on the soft fill. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-skeleton="true"][data-grammar-bubble-side="incoming"] .starci-core-skeleton {
         background-color: color-mix(in oklab, var(--foreground) 8%, transparent) !important;

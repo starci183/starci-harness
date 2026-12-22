@@ -21,7 +21,7 @@ Choice `toast-alert.choose.owner`: who reports the outcome. The first row that a
 | toast | a transient confirmation of a settled result | a toast, announced once, pausing on hover and focus | `DNA-COMMON-TOASTER-LIVE` |
 | page | something on the page needs the reader's attention | an `Alert` on the canvas, before the collection (HIERARCHY-3) | judgement |
 
-An `Alert` has one look in Common and Offset Pop (Core draws HeroUI's white raised card with a toned glyph and title, [../../grammars/core.md](../../grammars/core.md)): its tone's soft pair on the row (`x-soft` ground; glyph, title and description
+An `Alert` has one look in Common and Offset Pop. Core has no tinted ground: a white raised card in the open, a `--default` grey box inside a surface or an overlay, ink title, muted words, and only the glyph in the tone's colour ([../../grammars/core.md](../../grammars/core.md)). Common's look: its tone's soft pair on the row (`x-soft` ground; glyph, title and description
 `x-soft-foreground`, in every tone), flat, with no shadow or border, like a big chip (`DNA-COMMON-ALERT-TONE-PAIR-*`). Corner `--grammar-radius-surface` (12 at `--radius: 8px`), a 12 by 16
 inset, a 12 gap; the mark is the original Heroicons 24 outline glyph at its native size and stroke, in `--<tone>-soft-foreground` on the `--<tone>-soft` box, with no tile and no plate; pending's spinner is 24 too, pulled up 2px onto the 20px title line; the title is 14/20 at 500 and the description 14/20 at 400 (the label.item role). Its meaning picks the tone: informative
 the built-in info tone (blue; never the accent pair: pink/red reads as an error; an app may write its own `--informative-soft` pair), affirmative success, cautionary warning, negative danger, and
@@ -54,7 +54,7 @@ A button inside a tinted `Alert` (info, warning, danger, success, and the accent
 takes the banner's tone. Its fill is one step stronger than the banner's soft background (`--_alert-action`: a film of the banner's ink,
 `--<tone>-soft-foreground`, at 10% over the soft box; 16% on hover and press), its label is that ink, the tone's strong text colour, at the button label
 weight 500 (the label.item role), and its shape is Grammar's button pill (`--grammar-radius-pill`). Tokens only, so the light and dark pairs both hold. Never a white or
-neutral outline on the tint, never a solid primary. On Core an alert is a white card, so its buttons are the grey `border` fill and the `action` of a negative alert is the filled primary button: the way out is the loudest thing on the page. It is never the danger fill, which means the press destroys something.
+neutral outline on the tint, never a solid primary. On Core there is no tint: on the white card the buttons are the grey `--default` fill, on the grey box the white `--surface` fill, and the `action` of a negative alert is the filled primary button on both: the way out is the loudest thing on the page. It is never the danger fill, which means the press destroys something.
 
 | prop | for | look |
 | --- | --- | --- |

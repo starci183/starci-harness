@@ -64,6 +64,7 @@ This table only routes a need to the page whose own Choose tables decide; it is 
 | name the date of a calendar region without selecting it | [calendar-day](calendar-day.md) |
 | switch which panel or area shows | [tabs](tabs.md) |
 | choose one value inside a form or toolbar | [select](select.md) |
+| answer a phone screen of Offset Pop: pick from a sheet, order blocks, check | [offset-pop-keys](offset-pop-keys.md) |
 | filter or tag by peer categories; label an outcome; mark a status with a dot | [chip](chip.md) |
 | type a value, or copy one the product holds | [text-field](text-field.md) |
 | space the label, control, help and fields of any form control | [field](field.md) |
@@ -76,6 +77,7 @@ This table only routes a need to the page whose own Choose tables decide; it is 
 | commands that do not deserve a visible button | [menu](menu.md) |
 | several of one kind of thing; a list that searches, filters or pages (a section); the stages of one process | [list-table](list-table.md) |
 | report an outcome or a notice | [toast-alert](toast-alert.md) |
+| enter something, show what was earned, end a lesson in Offset Pop | [offset-pop-objects](offset-pop-objects.md) |
 | show items as stages, as entries on two axes, or as a few amounts to compare | [data-views](data-views.md) |
 | fill a form the schema describes, filled by the person and an agent together; approve one request on a card with its facts and a quick edit; the first tab of an agent; what an agent remembers and two notes that disagree | [schema-form](schema-form.md) |
 | draw a chart or a sparkline (a measure over a category or a date) | [charts](charts.md) |
@@ -83,6 +85,7 @@ This table only routes a need to the page whose own Choose tables decide; it is 
 | a chat with an assistant: streaming answers, tool calls and a proposed result to approve | [ai-chat](ai-chat.md) |
 | show words taken from a source (a stored note, a chat line, a template) in a pane, a card or a drawer | [quote](quote.md) |
 | say words, or title a group of blocks | [text](text.md) |
+| say who speaks and how in an Offset Pop chat, and answer with the thumb | [speech](speech.md) |
 | show one message of a conversation | [message bubble](message-bubble.md) |
 | a region with nothing in it yet, not ready until a setup step, or failed | [empty-state](empty-state.md) |
 | a compact identity beside a name | [identity-mark](identity-mark.md) |
@@ -97,6 +100,7 @@ This table only routes a need to the page whose own Choose tables decide; it is 
 | ONLY when the reader must see a structure of steps, relations or clusters (a run's flow, a data ERD, a knowledge map): the core's graph ext | [graph](graph.md) |
 | ONLY for a long authored document written as markdown: the core's markdown ext | [markdown](markdown.md) |
 | show a live Grammar screen scaled uniformly to fit a slot (`ProductFrame`), or choreograph timed demo overlays over one (`@starci/grammar/ext/demo` `DemoStage`) | [product-frame](product-frame.md) |
+| say where the reader is in a flow of stops, on an Offset Pop screen | [journey](journey.md) |
 | guide the reader through a multi-step questionnaire or assessment one prompt at a time to a settled result | [wizard](wizard.md) |
 | present numbered legal clauses, captioned non-cropping figures, or dated changelog entries | [editorial](editorial.md) |
 | arrange heterogeneous feature tiles (`BentoGrid`/`BentoCell` wrapping `SurfaceCard`), pair media with copy (`MediaRow`), or show a stepped capability ladder (`TierScale`); contrast options or pricing tiers by composing `SurfaceCard` + `CheckList`/`DescriptionList` | [data-views](data-views.md) |

@@ -239,7 +239,7 @@ export type GraphLinkComponent = ComponentType<{ readonly href: string; readonly
  * - `inline`: compact inline preview (`16rem`).
  * - `panel`: standard embedded panel (`24rem`).
  * - `stage`: tall showcase or editor stage (`32rem`).
- * - `pane`: fills the remaining viewport height under a page header (`max(22.5rem, calc(100dvh - 18rem))`).
+ * - `pane`: fills the remaining viewport height under a page header (`max(22.5rem, calc(100dvh - 18rem))`); a graph that is not editable takes only its drawing's height, between 22.5rem and that.
  */
 export type GraphHeight = "frame" | "content" | "inline" | "panel" | "stage" | "pane"
 

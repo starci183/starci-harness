@@ -67,9 +67,15 @@ export const announcementOf = (state: { readonly phase: DropzonePhase; readonly 
     return state.items.length === 0 ? "" : labels.summary(countStatuses(state.items))
 }
 
+/** The extension a row's badge may show (PDF, XLSX): up to four characters, else none and the file-type glyph stands. */
+const extensionOf = (name: string): string | undefined => {
+    const found = /\.([a-z0-9]{1,4})$/i.exec(name)
+    return found === null ? undefined : found[1]?.toUpperCase()
+}
+
 const DropzoneRow = ({ item, labels, onRetry }: { readonly item: DropzoneItem; readonly labels: DropzoneLabels; readonly onRetry: ((id: string) => void) | undefined }) => (
     <li className="starci-core-dropzone-row" data-grammar-upload-status={item.status}>
-        <span className="starci-core-dropzone-row-icon" aria-hidden="true">
+        <span className="starci-core-dropzone-row-icon" aria-hidden="true" data-grammar-file-ext={extensionOf(item.name)}>
             <Icon source={KIND_ICON[fileKindOf(item.name, item.type)]} usage="control" />
         </span>
         <div className="starci-core-dropzone-row-main">

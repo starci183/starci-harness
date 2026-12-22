@@ -3,6 +3,11 @@
 @import "./components-overlays.css";
 @import "./components-navigation.css";
 @import "./components-content.css";
+@import "./motion.css";
+@import "./toon-keys.css";
+@import "./toon-journey.css";
+@import "./toon-objects.css";
+@import "./toon-conversation.css";
 
 @layer starci-grammar-offset-pop {
     /*
@@ -197,7 +202,7 @@
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Heading"][data-scale="display"]{
         font-weight: var(--grammar-weight-black) !important;
-        letter-spacing: var(--grammar-tracking-display) !important;
+        letter-spacing: var(--grammar-tracking-snug) !important;
         line-height: var(--grammar-leading-display) !important;
         text-wrap: balance !important;
     }

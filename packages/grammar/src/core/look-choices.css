@@ -1,0 +1,313 @@
+/* Core's choices and uploads: cards, tiles, swatches, the segmented control, the image frame and the wide drop zone. Offset Pop keeps Common's paints. */
+@layer starci-grammar-lock-core {
+    /* @grammar-owner: RadioGroup */
+    /* The chosen one is told by a shape (ink edge, check, raised pill), so Core draws no dot. */
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"], [data-grammar-radio-appearance="swatches"], [data-grammar-radio-appearance="segments"]) .starci-core-choice-control {
+        display: none !important;
+    }
+    /* A locked choice stays readable: its reason is the point. */
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"]) :is(.starci-core-radio, .starci-core-radio *) {
+        opacity: 1 !important;
+    }
+
+    /* Cards, tiles and amounts: separate pressable boxes, the chosen one with a 2px ink edge. */
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] > .starci-core-choice-group-options {
+        gap: var(--grammar-row-gap) !important;
+        overflow: visible !important;
+        border: 0 !important;
+        background: transparent !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"]) .starci-core-choice-row {
+        position: relative !important;
+        border: var(--grammar-hairline) solid var(--border) !important;
+        border-radius: var(--grammar-radius-item) !important;
+        background: var(--surface) !important;
+        color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"]) .starci-core-choice-row[data-selected="true"] {
+        border-color: var(--foreground) !important;
+        box-shadow: 0 0 0 var(--grammar-hairline) var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"]) .starci-core-choice-row[data-disabled="true"] {
+        background: color-mix(in oklab, var(--default) 50%, var(--surface)) !important;
+        cursor: default !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"]) .starci-core-choice-row:has([data-focus-visible="true"]) {
+        outline: var(--grammar-ring-width) solid var(--focus) !important;
+        outline-offset: var(--grammar-ring-width) !important;
+        box-shadow: none !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"]) .starci-core-choice-row[data-selected="true"]:has([data-focus-visible="true"]) {
+        box-shadow: 0 0 0 var(--grammar-hairline) var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"]) .starci-core-choice-content [data-grammar-field-label] {
+        color: var(--foreground) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"], [data-grammar-radio-appearance="amounts"]) .starci-core-choice-row[data-disabled="true"] [data-grammar-field-label] {
+        color: var(--muted) !important;
+    }
+
+    /* The whole box is the target, so its label line keeps no touch height of its own: the second line stays under it. */
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="amounts"]) .starci-core-choice-content {
+        min-block-size: 0 !important;
+    }
+
+    /* A card that needs a sentence. */
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] .starci-core-choice-row {
+        padding: var(--grammar-inset-card) !important;
+        padding-inline-end: calc(var(--grammar-inset-card) * 3) !important;
+        --_choice-indent: 0px;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="rows"] .starci-core-radio > [data-slot="description"] {
+        padding-inline-start: 0 !important;
+        font-size: var(--grammar-text-sm) !important;
+        line-height: var(--grammar-leading-sm) !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    /* The check of a card or a picture tile stands on the box's corner, so the radio and its row are not its containing block. */
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"]) :is(.starci-core-radio, .starci-core-choice-content) {
+        position: static !important;
+    }
+
+    /* The check of a card or a picture tile. */
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-radio-appearance="rows"], [data-grammar-radio-appearance="tiles"]) .starci-core-choice-row[data-selected="true"] .starci-core-choice-check {
+        position: absolute !important;
+        z-index: 1 !important;
+        inset-block-start: var(--grammar-row-gap) !important;
+        inset-inline-end: var(--grammar-row-gap) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        inline-size: 1.375rem !important;
+        block-size: 1.375rem !important;
+        border-radius: var(--grammar-radius-round) !important;
+        background: var(--foreground) !important;
+        color: var(--surface) !important;
+        box-shadow: 0 0 0 var(--grammar-ring-width) var(--surface) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-choice-check > svg {
+        inline-size: 0.875rem !important;
+        block-size: 0.875rem !important;
+    }
+
+    /* Picture tiles. */
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="tiles"] .starci-core-choice-row {
+        padding: var(--grammar-inline-gap) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-choice-preview {
+        border-radius: var(--grammar-radius-field) !important;
+    }
+
+    /* Amounts. */
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] .starci-core-choice-row {
+        padding: var(--grammar-row-gap) var(--grammar-inline-gap) !important;
+        text-align: center !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] .starci-core-choice-content {
+        justify-content: center !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] .starci-core-choice-content [data-grammar-field-label] {
+        font-size: var(--grammar-text-lg) !important;
+        font-weight: var(--grammar-weight-semibold) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="amounts"] .starci-core-radio > [data-slot="description"] {
+        font-size: var(--grammar-text-sm) !important;
+        font-variant-numeric: tabular-nums !important;
+    }
+
+    /* Swatches: the chosen one wears an ink ring around a gap. An outline, so forced colors keep it. */
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="swatches"] .starci-core-choice-row[data-selected="true"] .starci-core-choice-swatch,
+    .grammar-common-root[data-grammar-family="core"] .starci-core-choice-own[data-selected="true"] > .starci-core-choice-swatch {
+        outline: var(--grammar-ring-width) solid var(--foreground) !important;
+        outline-offset: 3px !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="swatches"] .starci-core-choice-row:has([data-focus-visible="true"]) .starci-core-choice-swatch {
+        outline: var(--grammar-ring-width) solid var(--focus) !important;
+        outline-offset: 3px !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-choice-own[data-selected="false"] > .starci-core-choice-swatch {
+        border: var(--grammar-hairline) dashed color-mix(in oklab, var(--foreground) 40%, var(--surface)) !important;
+        color: var(--muted) !important;
+    }
+    /* A hairline on the colour itself, so black on a dark ground (or white on a light one) still has a shape. */
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="swatches"] .starci-core-choice-row .starci-core-choice-swatch {
+        box-shadow: inset 0 0 0 var(--grammar-hairline) color-mix(in oklab, var(--foreground) 24%, transparent) !important;
+    }
+    /* The gap around the ring. */
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="swatches"] > .starci-core-choice-group-options {
+        padding: var(--grammar-identity-gap) !important;
+    }
+
+    /* Two or three short words: the segmented control, as Tabs draws it (a `--fill` track, the chosen one a raised pill). */
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] > .starci-core-choice-group-options {
+        display: inline-flex !important;
+        flex-flow: row nowrap !important;
+        align-self: flex-start !important;
+        max-inline-size: 100% !important;
+        gap: var(--grammar-identity-gap) !important;
+        padding: var(--grammar-identity-gap) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+        background: var(--fill) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row {
+        display: flex !important;
+        min-inline-size: 0 !important;
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-content {
+        justify-content: center !important;
+        min-block-size: 2.75rem !important;
+        padding-inline: var(--grammar-inset-open) !important;
+        cursor: pointer !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-content [data-grammar-field-label] {
+        color: var(--muted) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+        overflow-wrap: anywhere !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row[data-selected="true"] {
+        background: var(--segment) !important;
+        box-shadow: var(--surface-shadow) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row[data-selected="true"] [data-grammar-field-label] {
+        color: var(--segment-foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-radio-appearance="segments"] .starci-core-choice-row:has([data-focus-visible="true"]) {
+        outline: var(--grammar-ring-width) solid var(--focus) !important;
+    }
+
+    /* The loading box of cards and segments. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="rows"] .starci-core-field-skeleton-choice > [data-part="check"],
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="segments"] .starci-core-field-skeleton-choice > [data-part="check"] {
+        display: none !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="rows"] .starci-core-field-skeleton-choice > [data-part="line"] {
+        inline-size: 100% !important;
+        block-size: 4.5rem !important;
+        border-radius: var(--grammar-radius-item) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="rows"] .starci-core-field-skeleton-choice {
+        inline-size: 100% !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="segments"] {
+        display: flex !important;
+        flex-direction: row !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-field-skeleton-control[data-shape="segments"] .starci-core-field-skeleton-choice > [data-part="line"] {
+        inline-size: 6rem !important;
+        block-size: 2.75rem !important;
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+
+    /* @grammar-owner: FileDropzone */
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-dropzone-image] > .starci-core-file-dropzone-target {
+        border: var(--grammar-ring-width) dashed color-mix(in oklab, var(--foreground) 28%, var(--surface)) !important;
+        background: color-mix(in oklab, var(--surface), var(--foreground) 2%) !important;
+        color: var(--muted) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-dropzone-image] .starci-core-file-dropzone-icon {
+        color: var(--muted) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-dropzone-image="over"] > .starci-core-file-dropzone-target {
+        border-style: solid !important;
+        border-color: var(--foreground) !important;
+        background: var(--default) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-dropzone-image="over"] .starci-core-file-dropzone-icon {
+        color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] :is([data-grammar-dropzone-image="done"], [data-grammar-dropzone-image="uploading"]) > .starci-core-file-dropzone-target:has(.starci-core-file-dropzone-preview) {
+        border: var(--grammar-hairline) solid var(--border) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] [data-grammar-dropzone-image="failed"] > .starci-core-file-dropzone-target {
+        border-color: var(--danger) !important;
+    }
+    /* @grammar-owner: Dropzone */
+    /* The wide zone for many files: a quiet dashed field, the title and the pick button on one line, the rows bare under it. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-zone {
+        flex-flow: row wrap !important;
+        align-content: center !important;
+        border: var(--grammar-ring-width) dashed color-mix(in oklab, var(--foreground) 28%, var(--surface)) !important;
+        background: color-mix(in oklab, var(--surface), var(--foreground) 2%) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-zone > :not(input, [data-component="Text"], .starci-core-dropzone-detail, .starci-core-dropzone-actions) {
+        flex: 0 0 100% !important;
+        display: inline-flex !important;
+        justify-content: center !important;
+        color: var(--muted) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-actions {
+        margin-block-start: 0 !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-actions > .starci-core-button {
+        border-color: transparent !important;
+        background: var(--default) !important;
+        color: var(--default-foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-detail {
+        order: 1 !important;
+        flex: 0 0 100% !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-zone[data-grammar-dropzone-state="over"] {
+        border-style: solid !important;
+        border-color: var(--foreground) !important;
+        background: var(--default) !important;
+        color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-zone[data-grammar-dropzone-state="over"] * {
+        color: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-zone[data-grammar-dropzone-state="rejected"] {
+        border-color: var(--danger) !important;
+        background: color-mix(in oklab, var(--surface), var(--danger) 8%) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-list {
+        border: 0 !important;
+        background: transparent !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-row {
+        padding-inline: var(--grammar-identity-gap) !important;
+        border: 0 !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-row-icon {
+        align-items: center !important;
+        justify-content: center !important;
+        inline-size: 2.5rem !important;
+        block-size: 2.5rem !important;
+        border-radius: var(--grammar-radius-field) !important;
+        background: var(--default) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-row-icon[data-grammar-file-ext]::before {
+        content: attr(data-grammar-file-ext);
+        font-size: var(--grammar-text-xs) !important;
+        font-weight: var(--grammar-weight-semibold) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-row-icon[data-grammar-file-ext] > * {
+        display: none !important;
+    }
+    /* A long file name wraps; nothing of it is cut. Where the row is narrow the status takes its own line. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-row {
+        flex-wrap: wrap !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-row-main {
+        flex-basis: 9rem !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-row-status {
+        margin-inline-start: auto !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-row-main > [data-component="Text"] {
+        overflow: visible !important;
+        text-overflow: clip !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-row .starci-core-progress {
+        --progress-bar-fill: var(--foreground) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-row[data-grammar-upload-status="done"] .starci-core-progress,
+    .grammar-common-root[data-grammar-family="core"] .starci-core-dropzone-row:is([data-grammar-upload-status="done"], [data-grammar-upload-status="uploading"]) .starci-core-dropzone-row-status svg {
+        display: none !important;
+    }
+}
