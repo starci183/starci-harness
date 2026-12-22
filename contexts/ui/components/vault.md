@@ -54,7 +54,7 @@ Choice `vault.choose.page`: which page holds linked notes. The first row that ap
   imports no editor library (`DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY`): an app that writes notes builds its editor (on Tiptap or any other
   engine it chooses) from public Grammar parts (`ListBox` for its pickers and menus, `IconButton variant="link"` for a format toolbar, `Input`
   for a link field) inside a `Fragment` region, paints it with the Grammar tokens, and proves its own markdown round trip in its repository.
-  The editor fills its pane and scrolls inside itself; the page never scrolls.
+  The editor fills its pane and scrolls inside itself; the page never scrolls. A rich editor stands in `RichNoteSurface` ([markdown](markdown.md) "A note being edited").
 - **`KnowledgeGraph`** (`@starci/grammar/core/ext/graph`, 0.64.46): THE vault graph, on the step graphs' xyflow canvas; see [graph](graph.md)
   "KnowledgeGraph" and "The box rule" below. `GraphView` (the 0.64.43 SVG view) stays exported for apps that still draw it.
 

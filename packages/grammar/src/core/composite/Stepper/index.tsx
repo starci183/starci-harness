@@ -1,10 +1,10 @@
 "use client"
 
 import { withRegionInert } from "../../regionScope.js"
-import type { ReactNode } from "react"
+import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react"
 import { moveFocusBetweenPeers } from "../../navigationKeys.js"
 import { Skeleton } from "../../leaf/Skeleton/index.js"
-import { InlineStatusGlyph, type MarkState } from "../../statusMark.js"
+import { type MarkState } from "../../statusMark.js"
 import { StepperBar } from "./StepperBar.js"
 import { Icon } from "../../leaf/Icon/index.js"
 import { HeroPause } from "../../leaf/Icon/heroicons.js"
@@ -91,7 +91,7 @@ export const stepStateFor = (steps: ReadonlyArray<StepperStep>, currentStepId: s
  * A multi-step flow's progress. The current step carries `aria-current="step"`; each step exposes
  * `data-grammar-step-state`. With `onStepSelect` the steps are buttons and the arrow keys move
  * between them. A horizontal stepper centres each marker over its label and joins the markers with a connector line
- * (darker grey after a completed step); below 30rem it keeps only the current step's label in the paint.
+ * (darker grey after a completed step); when they do not all fit whole it names only the current step.
  * Contract: list HIERARCHY-3 (+FOCUS-2 when interactive), step STATE-1, marker A11Y-2, control FOCUS-1.
  */
 const StepperInner = (props: StepperProps) => {
@@ -105,35 +105,68 @@ export const stepperMarkState = (state: StepperStepState): MarkState | "current"
 /**
  * The marker of one step: the round 20 item tile (owner 2026-12-02, a number is always 20): the current step, the reader's own, is its number (or
  * `renderMarker`) on the filled ink circle, the one strong mark of the bar; a complete step the check on a grey plate (owner 2026-12-22); an error the bare x on the danger soft plate;
- * a paused step the empty outline circle; a step not reached yet its number in the outline circle, no plate, no ring inside. A dense stepper (a list row) is inline: the bare 20px glyph (its 12px labels), no plate.
+ * a paused step the empty outline circle; a step not reached yet its number in the outline circle, no plate, no ring inside. A dense stepper (a list row) wears the same marks (owner 2026-12-23), only its names are 12px.
  */
 const markerOf = (
     step: StepperStep,
     index: number,
     state: StepperStepState,
     renderMarker: MarkerStepperProps["renderMarker"],
-    size: StepperSize,
     face: StepperMark,
 ): ReactNode => {
     const mark = stepperMarkState(state)
     const isSymbol = face === "symbol"
     if (mark === "running") {
-        if (size === "dense") return <InlineStatusGlyph state="running" />
         return isSymbol ? <IconTile state="running" size="item" /> : <><IconTile step={index + 1} progress="current" /><span className="starci-core-step-ring" /></>
     }
     if (mark === "current" && isSymbol && renderMarker === undefined) {
         const pause = <Icon source={HeroPause} />
-        return size === "dense" ? pause : <IconTile state="running" artwork={pause} size="item" />
+        return <IconTile state="running" artwork={pause} size="item" />
     }
     if (mark === "current") {
-        if (renderMarker === undefined) return size === "dense" ? index + 1 : <IconTile step={index + 1} progress="current" />
+        if (renderMarker === undefined) return <IconTile step={index + 1} progress="current" />
         const content = renderMarker(step, index, state)
-        return size === "dense" ? content : <IconTile state="running" artwork={content} size="item" />
+        return <IconTile state="running" artwork={content} size="item" />
     }
-    if (size === "dense") return <InlineStatusGlyph state={mark} />
     // A step not reached yet is its number in the outline circle (owner 2026-12-02): a number is always the 20 tile, never a ring on a grey plate.
     if (mark === "notRun" && !isSymbol) return <IconTile step={index + 1} progress="todo" />
     return <IconTile state={mark} size="item" />
+}
+
+/**
+ * How a horizontal stepper names its steps, decided by the room it has, never by the viewport: `all` names while every one fits whole on one line, else
+ * `current`, the reader's step alone (the others stay for a screen reader), or `wrap` when no step is current. Written on the element before the first
+ * paint and again when its width, its words or the font change; until then (the server's page) a phone shows the current name alone.
+ */
+const useStepNames = (steps: ReadonlyArray<StepperStep>, isMeasured: boolean, isLoading: boolean): RefObject<HTMLElement | null> => {
+    const ref = useRef<HTMLElement>(null)
+    const words = steps.map((step) => step.label).join("\n")
+    useLayoutEffect(() => {
+        const nav = ref.current
+        if (nav === null || !isMeasured) return
+        const measure = () => {
+            if (nav.clientWidth === 0) return
+            nav.dataset.grammarStepperNames = "all"
+            const range = document.createRange()
+            const fits = [...nav.querySelectorAll<HTMLElement>("[data-grammar-step-label]")].every((label) => {
+                range.selectNodeContents(label)
+                return range.getBoundingClientRect().width <= label.getBoundingClientRect().width + 0.5
+            })
+            const hasCurrent = isLoading || nav.querySelector("[data-grammar-current='true']") !== null
+            if (!fits) nav.dataset.grammarStepperNames = hasCurrent ? "current" : "wrap"
+        }
+        measure()
+        const observer = new ResizeObserver(measure)
+        observer.observe(nav)
+        let isLive = true
+        void document.fonts?.ready.then(() => { if (isLive) measure() })
+        return () => {
+            isLive = false
+            observer.disconnect()
+            delete nav.dataset.grammarStepperNames
+        }
+    }, [words, isMeasured, isLoading])
+    return ref
 }
 
 const StepperMarkers = ({
@@ -147,8 +180,11 @@ const StepperMarkers = ({
     renderMarker,
     marks = "number",
     isLoading = false,
-}: MarkerStepperProps) => isLoading ? (
+}: MarkerStepperProps) => {
+    const nav = useStepNames(steps, orientation === "horizontal", isLoading)
+    return isLoading ? (
     <nav
+        ref={nav}
         aria-label={label}
         aria-busy="true"
         className="starci-core-stepper"
@@ -174,6 +210,7 @@ const StepperMarkers = ({
     </nav>
 ) : (
     <nav
+        ref={nav}
         aria-label={label}
         className="starci-core-stepper"
         data-component="Stepper"
@@ -196,7 +233,7 @@ const StepperMarkers = ({
                 const content = <>
                     <span aria-hidden="true" className="starci-core-step-marker" data-contract="A11Y-2" data-grammar-step-marker="true">
                         <MarkerContext.Provider value="stepper">
-                            {markerOf(step, index, state, renderMarker, size, face)}
+                            {markerOf(step, index, state, renderMarker, face)}
                         </MarkerContext.Provider>
                     </span>
                     <span className="starci-core-step-copy">
@@ -236,13 +273,14 @@ const StepperMarkers = ({
             })}
         </ol>
     </nav>
-)
+    )
+}
 
 /**
  * A multi-step flow's progress. The current step carries `aria-current="step"`; each step exposes
  * `data-grammar-step-state`. With `onStepSelect` the steps are buttons and the arrow keys move
  * between them. A horizontal stepper centres each marker over its label and joins the markers with a connector line
- * (darker grey after a completed step); below 30rem it keeps only the current step's label in the paint.
+ * (darker grey after a completed step); when they do not all fit whole it names only the current step.
  * Contract: list HIERARCHY-3 (+FOCUS-2 when interactive), step STATE-1, marker A11Y-2, control FOCUS-1.
  */
 export const Stepper = withRegionInert(StepperInner)

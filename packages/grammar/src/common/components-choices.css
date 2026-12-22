@@ -146,19 +146,47 @@
     [data-shape="swatches"] > .starci-core-field-skeleton-choice > [data-part="line"] { inline-size: 2.875rem; block-size: 2.875rem; border-radius: var(--grammar-radius-round); }
 
     /* @grammar-owner: FileDropzone */
-    .starci-core-file-dropzone[data-grammar-dropzone-image] {
-        display: flex;
-        inline-size: 9rem;
+    /*
+     * The picture at the start; its label, words and commands in one column beside it, all on that column's start edge (stacked under it on a phone). A `Cluster` that holds
+     * the frame and a command of its own ("Remove") is the same one figure: the command joins the column.
+     */
+    :is(.starci-core-file-dropzone[data-grammar-dropzone-image], .starci-core-field-skeleton:has(> .starci-core-field-skeleton-control > [data-part="image"]), .starci-core-cluster:has(> .starci-core-file-dropzone[data-grammar-dropzone-image])) {
+        display: grid !important;
+        min-inline-size: 0;
         max-inline-size: 100%;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+        justify-items: start;
         overflow-wrap: anywhere;
+    }
+
+    .starci-core-cluster > .starci-core-file-dropzone[data-grammar-dropzone-image] { display: contents !important; }
+    .starci-core-cluster > [data-grammar-dropzone-image] > .starci-core-file-dropzone-target + .starci-core-file-dropzone-caption { margin-block-start: 0; }
+
+    @media (min-width: 30.001rem) {
+        :is(.starci-core-file-dropzone[data-grammar-dropzone-image], .starci-core-field-skeleton:has(> .starci-core-field-skeleton-control > [data-part="image"]), .starci-core-cluster:has(> .starci-core-file-dropzone[data-grammar-dropzone-image])) {
+            grid-template-rows: repeat(7, auto) 1fr;
+            grid-template-columns: 9rem minmax(0, 1fr);
+            row-gap: 0 !important;
+            column-gap: var(--grammar-inset-card) !important;
+        }
+
+        :is(.starci-core-file-dropzone[data-grammar-dropzone-image], .starci-core-field-skeleton:has(> .starci-core-field-skeleton-control > [data-part="image"]), .starci-core-cluster:has(> .starci-core-file-dropzone[data-grammar-dropzone-image])) > * { grid-column: 2; }
+
+        .starci-core-cluster:has(> .starci-core-file-dropzone[data-grammar-dropzone-image]) > :not(.starci-core-file-dropzone) { margin-block-start: var(--grammar-inline-gap); }
+
+        :is([data-grammar-dropzone-image] > .starci-core-file-dropzone-target, .starci-core-field-skeleton > .starci-core-field-skeleton-control:has(> [data-part="image"])) {
+            grid-row: 1 / -1;
+            grid-column: 1;
+        }
+
+        [data-grammar-dropzone-image] > .starci-core-file-dropzone-caption { margin-block-start: 0; }
     }
 
     [data-grammar-dropzone-image] > .starci-core-file-dropzone-target {
         box-sizing: border-box;
-        inline-size: 100%;
+        inline-size: 9rem;
+        max-inline-size: 100%;
         block-size: 9rem;
         min-height: 0;
         padding: 0;

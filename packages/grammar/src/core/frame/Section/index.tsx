@@ -62,7 +62,7 @@ type ListSection = {
     /**
      * `aligned` (owner 2026-12-02, a rows list whose rows end in a time, a status chip and a command: threads, runs): the ends of every row stand in the same
      * columns down the list, one track each for the `meta` (time), the `badges` (status chip) and the commands (`action`, `menu`, the chevron), each track
-     * as wide as its widest row, so the list reads as columns and never ragged. Below 28rem of the list's width the rows keep the phone layout.
+     * as wide as its widest row, so the list reads as columns and never ragged. Below 30rem of the list's width the rows keep the phone layout.
      */
     readonly trail?: "aligned"
     readonly items: readonly SectionRow[]
@@ -117,6 +117,7 @@ type SectionCaption = {
     /**
      * One muted 12 line under the section's body: what a lone table, list or chart shows, its source or its period. The table, list
      * or chart is the surface and the section is its head and caption, never a card around it (lint `card-is-object`).
+     * A caption is read after the body, so an instruction is never one: it stands above what it explains (a first `Text`, a field's description).
      */
     readonly caption?: string
 }

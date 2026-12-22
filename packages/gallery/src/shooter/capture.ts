@@ -248,7 +248,7 @@ const shootOne = async (opts: ShootOneOptions): Promise<OneShot> => {
 
         const breaches: string[] = []
         if (opts.width === 1440 && opts.state === "loaded" && (opts.cut === undefined || opts.cut.kind === "page")) {
-            const found = judgeFirstView(await page.evaluate(collectFirstView), opts.screen).map((problem) => `LAYOUT-7: ${problem}`)
+            const found = judgeFirstView(await page.evaluate(collectFirstView), opts.screen).map((problem) => problem.startsWith("CHIP") ? problem : `LAYOUT-7: ${problem}`)
             ;(opts.screen.placed === true ? breaches : notes).push(...found)
         }
 

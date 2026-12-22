@@ -38,6 +38,7 @@ const Page = () => (
         title="Backend foundations"
         count={4}
         action={<G.Link variant="head" href="#all">View all</G.Link>}
+        // A caption says what is above it (a source, a period) and stands under the body; an instruction stands above what it explains, never here.
         caption="Updated at 10:00."
         items={ROWS}
         empty={<G.EmptyNotice message="Nothing yet." />}

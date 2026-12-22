@@ -4,6 +4,8 @@
  * (common/tones-code.css), the compare two-column grid, reader highlight marks/notes, and the mermaid figure. Every colour is a Grammar token.
  * Import it after the Grammar's styles.
  */
+@import "./rich-note.css";
+
 @layer starci-markdown {
     .starci-md {
         --shiki-foreground: var(--grammar-code-fg);

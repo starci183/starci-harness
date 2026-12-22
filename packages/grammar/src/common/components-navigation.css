@@ -143,8 +143,8 @@
     .starci-core-breadcrumb-skeleton .starci-core-skeleton { --starci-core-skeleton-line: 0.875rem; }
 
     /*
-     * A phone: the trail shortens from its middle and stays inside its line. It keeps the first crumb, the parent and the current page; the first crumb of the
-     * run between them is drawn as an ellipsis (still a link, still named) and the rest of the run is not drawn. A label that is still too long ends in an ellipsis.
+     * A phone: the trail stays inside its line. In a long one the ancestor before the parent is drawn as an ellipsis (still a link, still named) and the ones
+     * before it are not drawn. The parent, the way back, stays whole; the current page takes what is left and ends in an ellipsis.
      */
     @media (max-width: 30rem) {
         .starci-core-breadcrumbs-list {
@@ -172,6 +172,12 @@
 
         .starci-core-breadcrumb:has([data-grammar-crumb="folded"]) {
             flex: none;
+        }
+
+        /* Whole, up to most of the line, so an extreme name still leaves room for the current page. */
+        .starci-core-breadcrumb:has([data-grammar-crumb="parent"]) {
+            flex: none;
+            max-inline-size: 75%;
         }
 
         .starci-core-breadcrumb-label[data-grammar-crumb="folded"] > .starci-core-breadcrumb-text {
@@ -281,6 +287,7 @@
     }
 
     .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step-copy {
+        max-inline-size: 100%;
         align-items: center;
     }
 
@@ -359,7 +366,10 @@
     /* The 20 marker meets the centre of the copy's first line (the 24 label line). */
     .starci-core-stepper[data-grammar-stepper-orientation="vertical"]:not([data-grammar-stepper-size="dense"]) .starci-core-step-marker { margin-block-start: calc((var(--grammar-leading-md) - var(--grammar-tile-item-size)) / 2); }
 
-    /* Dense (a list row): a 20px marker, 12px type, no copy padding, and the connector re-aimed at the smaller circle. */
+    /* Dense (a list row): the same marks and lines as the full bar, 12px names on a 20px line, no padding of its own. */
+    .starci-core-stepper { --_step-line: var(--grammar-leading-md); --_step-pad: var(--grammar-identity-gap); }
+    .starci-core-stepper[data-grammar-stepper-size="dense"] { --_step-line: var(--grammar-tile-item-size); --_step-pad: 0rem; }
+    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-label { line-height: var(--_step-line); }
     /*
      * kind="bar": equal segments in one row, filled up to and including the current step; the current step's words stand under them. A
      * segment is a thin bar, its button a touch-height hit area around it.
@@ -379,13 +389,12 @@
     /* @grammar-owner: Skeleton */
 
     .starci-core-step-bar > .starci-core-skeleton { block-size: 100%; aspect-ratio: auto; }
+    /* A dialog's or drawer's body is a plain block: the step's name under the bar must not touch the first field. */
+    .starci-core-overlay-body > .starci-core-stepper[data-grammar-stepper-kind="bar"]:not(:last-child) { margin-block-end: var(--grammar-row-gap); }
     .starci-core-stepper-caption { display: flex; min-width: 0; min-block-size: var(--grammar-leading-md); flex-direction: column; gap: 0; }
     .starci-core-stepper-caption .starci-core-step-skeleton-label { display: block; inline-size: 8rem; }
 
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-body { padding: 0; gap: var(--grammar-identity-gap); }
-    /* Dense is inline (A): the bare 20px status glyph (the icon size before 12px text) in the step's ink; the current step's number on a 20px filled ink circle. */
-    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-marker { width: 1.25rem; height: 1.25rem; }
-    .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-marker > .starci-core-inline-status-glyph { width: var(--grammar-icon-control); height: var(--grammar-icon-control); }
     .starci-core-stepper[data-grammar-stepper-size="dense"] .starci-core-step-copy { gap: 0; }
     .starci-core-stepper[data-grammar-stepper-size="dense"][data-grammar-stepper-orientation="horizontal"] .starci-core-step:not(:last-child)::after {
         inset-block-start: calc(0.625rem - 1px);
@@ -406,14 +415,25 @@
         gap: var(--grammar-identity-gap);
     }
 
-    /* A horizontal track in a narrow pane: a label stays on one line and is cut with an ellipsis rather than wrapping the track taller. */
+    /*
+     * A horizontal track names every step or only the current one: a name is never cut. The Stepper measures its own width and says which on
+     * `data-grammar-stepper-names`; before that (the server's page) a phone names the current step alone. The current name alone may wrap.
+     */
     .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step-label {
         overflow: hidden;
         max-inline-size: 100%;
     }
 
+    .starci-core-stepper[data-grammar-stepper-orientation="horizontal"][data-grammar-stepper-names="current"] .starci-core-step:not([data-grammar-current="true"]) .starci-core-step-copy {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+    }
+
     @media (max-width: 30rem) {
-        .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step:not([data-grammar-current="true"]) .starci-core-step-copy {
+        .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-names]) .starci-core-step:not([data-grammar-current="true"]) .starci-core-step-copy {
             position: absolute;
             width: 1px;
             height: 1px;
@@ -461,6 +481,13 @@
     .starci-core-top-bar-subnavigation {
         min-width: 0;
         padding-inline: var(--grammar-page-inset);
+    }
+
+    /* `measure="page"`: the bar's content stands in the page's own column, so the mark, the tabs, the title and the body share one start edge. */
+    .starci-core-top-bar[data-grammar-top-bar-measure="page"] > :is(.starci-core-top-bar-main, .starci-core-top-bar-subnavigation) {
+        --starci-core-top-bar-column: calc((100% - var(--starci-core-page-measure)) / 2 + var(--grammar-page-inset));
+        padding-inline-start: max(var(--grammar-page-inset), env(safe-area-inset-left), var(--starci-core-top-bar-column));
+        padding-inline-end: max(var(--grammar-page-inset), env(safe-area-inset-right), var(--starci-core-top-bar-column));
     }
 
     .starci-core-top-bar-subnavigation .starci-core-tabs .tabs__indicator {
@@ -1473,6 +1500,13 @@
         overflow: hidden;
     }
 
+    /* On a phone there is no pointer to read a cut name by its tooltip: a truncating cell wraps. */
+    @media (max-width: 47.999rem) {
+        .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-truncate="true"] .starci-core-data-table-truncate {
+            overflow-wrap: anywhere;
+        }
+    }
+
     /* The drag handle of a resizable column: a thin line at the end edge of the heading. */
     .starci-core-data-table-resizer {
         position: absolute;
@@ -1551,9 +1585,20 @@
         gap: 0.25rem;
     }
 
-    /* A status says itself: its column name stays for a screen reader and is not drawn. */
-    .starci-core-data-table-list-value:has(> :is([data-component="Badge"], [data-component="Chip"], [data-component="InlineStatus"], [data-component="StatusDot"], .starci-core-chip)) > .starci-core-data-table-list-label,
-    .starci-core-data-table-list-row[data-grammar-skeleton="true"] .starci-core-data-table-list-value:has(:is([data-component="Badge"], [data-component="Chip"], [data-component="InlineStatus"], [data-component="StatusDot"], .starci-core-chip)) > .starci-core-data-table-list-label {
+    .starci-core-data-table-list-content { display: contents; }
+
+    /* A column whose name is hidden (a row's menu or command) says no name here either, and stands at the row's end. */
+    .starci-core-data-table-list-value[data-grammar-table-label-hidden="true"] { margin-inline-start: auto; }
+
+    /* A cell with nothing in it: neither it nor its column name is drawn, in the list, folded under the first column or on a card. */
+    :is(.starci-core-data-table-list-value, .starci-core-data-table-secondary-item, .starci-core-data-table-card-field):is(
+        :has(> :is(.starci-core-data-table-list-content, .starci-core-data-table-secondary-value, .starci-core-data-table-card-value):empty),
+        :has(> :is(.starci-core-data-table-list-content, .starci-core-data-table-secondary-value, .starci-core-data-table-card-value) > [data-component="Text"]:only-child:empty)
+    ) { display: none; }
+
+    /* A status on its plate says itself: its column name stays for a screen reader and is not drawn. Quiet words with no plate (a muted Badge) keep it. */
+    .starci-core-data-table-list-value:has(> .starci-core-data-table-list-content > :is([data-component="Badge"]:not([data-tone="muted"]), [data-component="Chip"], [data-component="InlineStatus"], [data-component="StatusDot"], .starci-core-chip)) > .starci-core-data-table-list-label,
+    .starci-core-data-table-list-row[data-grammar-skeleton="true"] .starci-core-data-table-list-value:has(:is([data-component="Badge"]:not([data-tone="muted"]), [data-component="Chip"], [data-component="InlineStatus"], [data-component="StatusDot"], .starci-core-chip)) > .starci-core-data-table-list-label {
         position: absolute;
         inline-size: 1px;
         block-size: 1px;
@@ -1857,7 +1902,7 @@
      * small `--muted` label over a large `--foreground` value in tabular numerals, an optional soft delta chip right after the value; there is NO
      * tile, no ground, no border, no shadow and no line, on a figure or on the strip: the figures are parted by whitespace only (the column gap,
      * twice the card inset, 32; the row gap the card inset, 16). The strip is its own container and answers its own width: one row from 40rem,
-     * 2 x 2 from 18rem (a phone), one column below; a last odd figure keeps its column, it never grows across its row. Five figures take one row
+     * 2 x 2 from 18rem (a phone), one column below. Three figures take one row from 30rem, and on a phone when their words fit, else one column. Five figures take one row
      * from 52rem, 3 + 2 from 30rem, 2 + 2 + 1 below. The strip is a grid whose figures share their rows (a subgrid, below), so the values of one row stand on one line even when a label wraps. The label is the label.group role (FONT-2, muted, beside an optional neutral IconTile), the
      * value FONT-5 (tabular) with its unit muted on the same baseline, the meta FONT-2 muted. Loading keeps the same figures (STATE-8).
      */
@@ -1877,6 +1922,9 @@
     .starci-core-figure-strip {
         container: starci-core-description-strip / inline-size;
     }
+
+    /* A line is as tall as the figures' words: it never runs on into the padding the strip took back, up to the heading. A figure that is a link keeps the whole cell of its focus ring. */
+    .starci-core-figure-strip:not(:has(.starci-core-figure-link)) { overflow-y: clip; }
 
     /*
      * ONE LINE FOR THE VALUES OF A ROW (0.64.72). A figure spans five rows of the strip (label, value, flag, meta, trend) and takes them as a SUBGRID,
@@ -1919,14 +1967,31 @@
     .starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair { padding-inline: 0; }
     .starci-core-description-list[data-grammar-description-layout="stat-strip"] .starci-core-description-pair:nth-child(n+2) { --_figure-line-top: inset 0 1px 0 0 var(--border); }
 
-    /* Two columns (a phone, from 18rem): one vertical line in the middle, one horizontal between the rows. */
+    /* Two columns (a phone, from 18rem; one, two or four figures): one vertical line in the middle, one horizontal between the rows. */
     @container starci-core-description-strip (min-width: 18rem) and (max-width: 39.999rem) {
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair { padding-inline: var(--_figure-pad-inline); }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(odd) { padding-inline-start: 0; }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(even) { padding-inline-end: 0; --_figure-line-start: inset 1px 0 0 0 var(--border); }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(-n+2) { --_figure-line-top: 0 0 transparent; }
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(n+3) { --_figure-line-top: inset 0 1px 0 0 var(--border); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="3"], [data-grammar-figure-count="5"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="3"], [data-grammar-figure-count="5"]) .starci-core-description-pair { padding-inline: var(--_figure-pad-inline); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="3"], [data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(odd) { padding-inline-start: 0; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="3"], [data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(even) { padding-inline-end: 0; --_figure-line-start: inset 1px 0 0 0 var(--border); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="3"], [data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(-n+2) { --_figure-line-top: 0 0 transparent; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="3"], [data-grammar-figure-count="5"]) .starci-core-description-pair:nth-child(n+3) { --_figure-line-top: inset 0 1px 0 0 var(--border); }
+    }
+
+    /* Three figures are one row or one column, never 2 + 1 with an empty cell: a row from 30rem, and on a phone when every label and value fits a third of it (`data-grammar-figure-fit`, FigureCells). */
+    @container starci-core-description-strip (min-width: 20rem) and (max-width: 29.999rem) {
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="3"][data-grammar-figure-fit="row"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="3"][data-grammar-figure-fit="row"] .starci-core-description-pair { padding-inline: var(--grammar-row-gap); --_figure-line-top: 0 0 transparent; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="3"][data-grammar-figure-fit="row"] .starci-core-description-pair:first-child { padding-inline-start: 0; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="3"][data-grammar-figure-fit="row"] .starci-core-description-pair:last-child { padding-inline-end: 0; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="3"][data-grammar-figure-fit="row"] .starci-core-description-pair:not(:first-child) { --_figure-line-start: inset 1px 0 0 0 var(--border); }
+    }
+
+    @container starci-core-description-strip (min-width: 30rem) and (max-width: 39.999rem) {
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="3"] .starci-core-description-pair { padding-inline: var(--_figure-pad-inline); --_figure-line-top: 0 0 transparent; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="3"] .starci-core-description-pair:first-child { padding-inline-start: 0; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="3"] .starci-core-description-pair:last-child { padding-inline-end: 0; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"][data-grammar-figure-count="3"] .starci-core-description-pair:not(:first-child) { --_figure-line-start: inset 1px 0 0 0 var(--border); }
     }
 
     @container starci-core-description-strip (min-width: 18rem) and (max-width: 29.999rem) {
@@ -1978,7 +2043,7 @@
     }
 
     @container starci-core-description-strip (min-width: 18rem) and (max-width: 39.999rem) {
-        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="5"]) .starci-core-description-pair:last-child:nth-child(odd)::after { content: ""; inline-size: 100%; }
+        .starci-core-description-list[data-grammar-description-layout="stat-strip"]:not([data-grammar-figure-count="3"], [data-grammar-figure-count="5"]) .starci-core-description-pair:last-child:nth-child(odd)::after { content: ""; inline-size: 100%; }
     }
 
     @container starci-core-description-strip (min-width: 18rem) and (max-width: 29.999rem) {
@@ -2005,6 +2070,11 @@
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
         line-clamp: 2;
+    }
+
+    /* A phone cell is narrow: the label wraps to its last word rather than being cut. */
+    @media (max-width: 47.999rem) {
+        .starci-core-description-stat-term > span { -webkit-line-clamp: none; line-clamp: none; }
     }
 
     .starci-core-description-figure {
@@ -2282,6 +2352,25 @@
         margin-block: auto;
     }
 
+    /* A lone `Disclosure` row keeps the same rule: its summary wraps under the title, the caret keeps its corner. */
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-trigger:has(> .starci-core-disclosure-summary) {
+        position: relative;
+        flex-wrap: wrap;
+        row-gap: 0;
+        padding-inline-end: calc(var(--grammar-icon-control) + var(--grammar-inline-gap)) !important;
+    }
+
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-title:has(+ .starci-core-disclosure-summary) { margin-inline-end: auto; }
+
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-summary { flex: 0 1 auto; }
+
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-summary ~ .starci-core-disclosure-indicator {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        margin-block: auto;
+    }
+
     /* Open reads off HeroUI's own flag on the indicator (`data-expanded`), the item's state attribute as well, whichever the vendor writes. */
     :is(.starci-core-generic-accordion-indicator[data-expanded="true"], .starci-core-generic-accordion-item[data-grammar-disclosure-state="open"] .starci-core-generic-accordion-indicator, .starci-core-generic-accordion-item[data-expanded="true"] .starci-core-generic-accordion-indicator) { transform: rotate(-180deg); }
 
@@ -2314,6 +2403,11 @@
 
     /* ---------- Image ---------- */
     /* @grammar-owner: Image */
+    /* A given `width` caps the frame: the picture is never drawn wider than the size its caller states (a cut-in card face excepted). */
+    :is(.starci-core-image, .starci-core-image-figure)[style*="--_starci-image-width"]:not([data-grammar-in-framed-ground], .starci-core-link[data-grammar-link-media-size] > *) {
+        inline-size: min(100%, var(--_starci-image-width));
+    }
+
     .starci-core-image {
         position: relative;
         display: block;
@@ -2776,9 +2870,9 @@
     .starci-core-step-skeleton-marker { border: 0 !important; background: transparent !important;
     }
     .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step-label {
-        text-overflow: ellipsis !important;
         white-space: nowrap !important;
     }
+    .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:is([data-grammar-stepper-names="current"], [data-grammar-stepper-names="wrap"]) .starci-core-step-label { white-space: normal !important; }
     .starci-core-step-label {
         overflow-wrap: anywhere !important;
         font-size: var(--grammar-text-md) !important;
@@ -2804,8 +2898,9 @@
         color: var(--muted) !important;
         font-size: var(--grammar-text-sm) !important;
     }
+    .starci-core-stepper[data-grammar-stepper-orientation="horizontal"][data-grammar-stepper-names="current"] .starci-core-step:not([data-grammar-current="true"]) .starci-core-step-copy { white-space: nowrap !important; }
     @media (max-width: 30rem) {
-        .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step:not([data-grammar-current="true"]) .starci-core-step-copy {
+        .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-names]) .starci-core-step:not([data-grammar-current="true"]) .starci-core-step-copy {
             white-space: nowrap !important;
         }
     }
@@ -3127,6 +3222,13 @@
         text-overflow: ellipsis !important;
         white-space: nowrap !important;
     }
+    @media (max-width: 47.999rem) {
+        .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-truncate="true"],
+        .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-truncate="true"] .starci-core-data-table-truncate {
+            text-overflow: clip !important;
+            white-space: normal !important;
+        }
+    }
     .starci-core-data-table-resizer::after {
         background: var(--separator) !important;
     }
@@ -3427,7 +3529,8 @@
         text-overflow: ellipsis !important;
         white-space: nowrap !important;
     }
-    .starci-core-generic-accordion-summary {
+    .starci-core-generic-accordion-summary,
+    .starci-core-disclosure[data-grammar-disclosure-kind="row"] .starci-core-disclosure-summary {
         text-align: start !important;
         white-space: normal !important;
         overflow-wrap: anywhere !important;
@@ -3503,12 +3606,13 @@
     .starci-core-timeline[data-loading="true"] .starci-core-timeline-item:not(:last-child)::before { background: color-mix(in srgb, var(--foreground) 9%, transparent) !important;
     }
     .starci-core-timeline-title {
+        color: var(--foreground) !important;
         overflow-wrap: anywhere !important;
         font-size: var(--grammar-type-label-item-size) !important;
         font-weight: var(--grammar-type-label-item-weight) !important;
         line-height: var(--grammar-type-label-item-line) !important;
     }
-    .starci-core-timeline-item:is([data-grammar-mark-state="waiting"], [data-grammar-mark-state="skipped"], [data-grammar-mark-state="notRun"]) .starci-core-timeline-title {
+    .starci-core-timeline-item:is([data-grammar-mark-state="waiting"], [data-grammar-mark-state="skipped"], [data-grammar-mark-state="notRun"]):not([data-grammar-timeline-plain="true"]) .starci-core-timeline-title {
         color: var(--muted) !important;
         font-weight: var(--grammar-weight-regular) !important;
     }

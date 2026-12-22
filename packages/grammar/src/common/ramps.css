@@ -369,7 +369,7 @@
         --starci-core-rail-collapsed: 4rem;
         /* 0.37.5: the aside track is clamp(320px, 26%, 420px) of its grid, a list pane track clamp(280px, 24%, 360px). */
         --starci-core-pane-aside-track: clamp(20rem, 26%, 26.25rem);
-        --starci-core-pane-list-track: clamp(17.5rem, 24%, 22.5rem);
+        --starci-core-pane-list-track: clamp(17.5rem, 28%, 22.5rem);
         --starci-core-sidebar-width: 16rem;
         --starci-core-sidebar-collapsed-width: 4rem;
         --starci-core-workspace-navigation-width: 18rem;

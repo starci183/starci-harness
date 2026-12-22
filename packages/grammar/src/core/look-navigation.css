@@ -2,12 +2,13 @@
 @layer starci-grammar-lock-core {
     @media (forced-colors: none) {
         /* @grammar-owner: Tabs */
-        /* The underline strip is HeroUI's segmented pill: a --fill track hugging its tabs; no strip line, whoever hosts it. */
+        /* The underline strip is HeroUI's segmented pill: a --fill track hugging its tabs; no strip line, whoever hosts it.
+           The application bar's second layer is out of it (`:not(...subnavigation *)`): it goes from page to page, so it is the underline on one full-width line. */
         .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame {
             border-block-end: 0 !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs :is(.starci-horizontal-scroll-frame, [data-grammar-tabs-track]),
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs > .tabs__list {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs :is(.starci-horizontal-scroll-frame, [data-grammar-tabs-track]),
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs > .tabs__list {
             box-sizing: border-box;
             width: fit-content !important;
             min-width: 0 !important;
@@ -16,27 +17,27 @@
             border-radius: var(--grammar-radius-pill) !important;
         }
         /* The ground is HeroUI's translucent --fill, on the secondary strip and the pill switch alike. */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs :is(.starci-horizontal-scroll-frame, [data-grammar-tabs-track]),
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs > .tabs__list {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs:not(.starci-core-top-bar-subnavigation *) :is(.starci-horizontal-scroll-frame, [data-grammar-tabs-track]),
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs > .tabs__list {
             background: var(--fill) !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__list {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs .tabs__list {
             align-items: center !important;
             padding: 0.25rem !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .starci-horizontal-scroll-frame > :first-child {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs .starci-horizontal-scroll-frame > :first-child {
             border-radius: var(--grammar-radius-pill);
             margin-block-end: 0 !important;
             padding-block-end: 0 !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-horizontal-scroll-frame > .starci-horizontal-scroll-prev {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-horizontal-scroll-frame > .starci-horizontal-scroll-prev {
             inset-inline-start: 0 !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-horizontal-scroll-frame > .starci-horizontal-scroll-next {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-horizontal-scroll-frame > .starci-horizontal-scroll-next {
             inset-inline-end: 0 !important;
         }
         /* Every tab 32 high with 16 each side, the first one too (the track, not the label, stands on the content edge). */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__tab {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs .tabs__tab {
             --_tab-padding-start: var(--grammar-inset-card) !important;
             block-size: 2rem !important;
             min-height: 2rem !important;
@@ -44,11 +45,11 @@
             padding-inline: var(--grammar-inset-card) !important;
             border-radius: var(--grammar-radius-pill) !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__tab[aria-selected="true"] {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs .tabs__tab[aria-selected="true"] {
             color: var(--segment-foreground) !important;
         }
         /* The vendor indicator fills the selected tab as the segment pill (Common had made it a 2px bar). */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__indicator {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs .tabs__indicator {
             top: 0 !important;
             bottom: 0 !important;
             height: 100% !important;
@@ -57,41 +58,54 @@
             box-shadow: var(--surface-shadow) !important;
         }
         /* A progress strip keeps the pill and draws its line inside it. */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"][data-grammar-tabs-progress="true"]:not([data-grammar-tabs-none="true"]) .starci-core-tabs .tabs__indicator {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *)[data-grammar-tabs-progress="true"]:not([data-grammar-tabs-none="true"]) .starci-core-tabs .tabs__indicator {
             display: block !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tab-progress {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tab-progress {
             inset-block-end: 0 !important;
             inset-inline: 1rem !important;
         }
         /* A neutral count would vanish on the track: unselected tabs give it the white ground. */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs .tabs__tab:not([aria-selected="true"]) [data-component="Badge"][data-tone="neutral"]:not([data-loading="true"]) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs:not(.starci-core-top-bar-subnavigation *) .tabs__tab:not([aria-selected="true"]) [data-component="Badge"][data-tone="neutral"]:not([data-loading="true"]) {
             background-color: var(--surface) !important;
         }
         /* The fold menu is its own small track after the strip; holding the selected tab it shows the same pill. */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"][data-grammar-tabs-folds="true"] .starci-core-tabs {
-            width: auto;
-            flex: 0 1 auto;
+        /* The fit counts the tabs and a 64 menu, not the two tracks' own padding nor the gap between them: the frame is that much narrower and its last part takes it back. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *)[data-grammar-tabs-folds="true"] {
+            --_tabs-fold-room: calc(var(--grammar-inline-gap) * 5);
+
+            inline-size: calc(100% - var(--_tabs-fold-room)) !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs-more {
-            align-self: center;
-            padding: 0.25rem;
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *)[data-grammar-tabs-folds="true"] > :is(.starci-core-tabs-more, .starci-core-tabs-end):last-child {
+            margin-inline-end: calc(-1 * var(--_tabs-fold-room)) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *)[data-grammar-tabs-folds="true"] > .starci-core-tabs-end {
+            margin-inline-start: auto !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *)[data-grammar-tabs-folds="true"] .starci-core-tabs {
+            width: auto !important;
+            flex: 0 1 auto !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs-more {
+            align-self: center !important;
+            margin-inline-start: var(--grammar-identity-gap) !important;
+            padding: 0.25rem !important;
             border-radius: var(--grammar-radius-pill) !important;
             background: var(--fill) !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs-more-label {
-            min-height: 2rem;
-            padding-inline: 0.5rem;
-            border-radius: var(--grammar-radius-pill);
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs-more-label {
+            min-height: 2rem !important;
+            padding-inline: 0.5rem !important;
+            border-radius: var(--grammar-radius-pill) !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs-more[data-grammar-tabs-more-selected="true"] {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs-more[data-grammar-tabs-more-selected="true"] {
             color: var(--segment-foreground) !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs-more[data-grammar-tabs-more-selected="true"] .starci-core-tabs-more-label {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs-more[data-grammar-tabs-more-selected="true"] .starci-core-tabs-more-label {
             background: var(--segment) !important;
             box-shadow: var(--surface-shadow) !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs-more[data-grammar-tabs-more-selected="true"]::after {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"]:not(.starci-core-top-bar-subnavigation *) .starci-core-tabs-more[data-grammar-tabs-more-selected="true"]::after {
             content: none !important;
         }
         /* @grammar-owner: PaneSection */
@@ -107,6 +121,26 @@
         .grammar-common-root[data-grammar-family="core"] .starci-core-workspace-shell-opener {
             border-block-end: 0 !important;
             background: var(--background) !important;
+        }
+        /* With a second layer the bar ends in one line, edge to edge: the frame above it, the page below; the selected tab's ink bar lies on it. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-top-bar[data-grammar-top-bar-subnavigation="true"] {
+            border-block-end: var(--grammar-hairline) solid var(--separator) !important;
+        }
+        /* The strip draws no line of its own there, and each tab is as wide as its words, so the ink bar ends where they end. */
+        .grammar-common-root[data-grammar-family="core"] .starci-core-top-bar-subnavigation .starci-core-tabs :is(.starci-horizontal-scroll-frame, [data-grammar-tabs-track], .tabs__list) {
+            border: 0 !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-top-bar-subnavigation .starci-core-tabs .tabs__list {
+            gap: var(--grammar-section-gap) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-top-bar-subnavigation .starci-core-tabs .tabs__tab {
+            padding-inline: 0 !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-top-bar-subnavigation .starci-core-tabs .tabs__tab[aria-selected="true"] {
+            color: var(--foreground) !important;
+        }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-top-bar-subnavigation .starci-core-tabs .tabs__indicator {
+            background: var(--foreground) !important;
         }
         .grammar-common-root[data-grammar-family="core"] .starci-core-top-bar-custom-dot {
             box-shadow: 0 0 0 var(--grammar-ring-width) var(--background) !important;
@@ -177,52 +211,53 @@
             border-color: var(--foreground) var(--foreground) var(--border) var(--border) !important;
             background: transparent !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper:not([data-grammar-stepper-size="dense"]) .starci-core-step-label {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step-label {
             font-weight: var(--grammar-weight-medium) !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper:not([data-grammar-stepper-size="dense"]) .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-label {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step[data-grammar-current="true"] .starci-core-step-label { color: var(--foreground) !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step[data-grammar-step-state="complete"] .starci-core-step-label {
             color: var(--foreground) !important;
             font-weight: var(--grammar-weight-regular) !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper:not([data-grammar-stepper-size="dense"]) .starci-core-step[data-grammar-step-state="upcoming"] .starci-core-step-label {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper .starci-core-step[data-grammar-step-state="upcoming"] .starci-core-step-label {
             font-weight: var(--grammar-weight-regular) !important;
         }
         /* In a row the name stands beside its mark and the line fills what is left between two steps. */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-size="dense"]) .starci-core-stepper-list { gap: var(--grammar-inline-gap) !important; }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-size="dense"]) .starci-core-step {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-stepper-list { gap: var(--grammar-inline-gap) !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step {
             flex: 0 1 auto !important;
             align-items: flex-start !important;
             gap: var(--grammar-inline-gap) !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-size="dense"]) .starci-core-step:not(:last-child) { flex: 1 1 auto !important; }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-size="dense"]) .starci-core-step-body {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step:not(:last-child) { flex: 1 1 auto !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step-body {
             inline-size: auto !important;
             flex-direction: row !important;
             align-items: flex-start !important;
             text-align: start !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-size="dense"]) .starci-core-step-copy { align-items: flex-start !important; }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-size="dense"]) .starci-core-step-marker { margin-block-start: calc((var(--grammar-leading-md) - var(--grammar-tile-item-size)) / 2) !important; }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-size="dense"]) .starci-core-step:not(:last-child)::after {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step-copy { align-items: flex-start !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step-marker { margin-block-start: calc((var(--_step-line) - var(--grammar-tile-item-size)) / 2) !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step:not(:last-child)::after {
             position: static !important;
             block-size: 0 !important;
             min-inline-size: var(--grammar-inset) !important;
             flex: 1 1 0% !important;
-            margin-block-start: calc(var(--grammar-identity-gap) + var(--grammar-leading-md) / 2) !important;
+            margin-block-start: calc(var(--_step-pad) + var(--_step-line) / 2) !important;
             border-block-start: var(--grammar-hairline) dashed color-mix(in oklab, var(--foreground) 24%, transparent) !important;
             border-radius: 0 !important;
             background: transparent !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"]:not([data-grammar-stepper-size="dense"]) .starci-core-step[data-grammar-step-state="complete"]:not(:last-child)::after { border-block-start-style: solid !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="horizontal"] .starci-core-step[data-grammar-step-state="complete"]:not(:last-child)::after { border-block-start-style: solid !important; }
         /* In a column the line runs from one mark to the next. */
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="vertical"]:not([data-grammar-stepper-size="dense"]) .starci-core-step:not(:last-child)::after {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="vertical"] .starci-core-step:not(:last-child)::after {
             position: absolute !important;
-            inset-block: calc(var(--grammar-identity-gap) * 2 + (var(--grammar-leading-md) + var(--grammar-tile-item-size)) / 2) calc(0px - var(--grammar-row-gap) - (var(--grammar-leading-md) - var(--grammar-tile-item-size)) / 2) !important;
-            inset-inline-start: calc(var(--grammar-identity-gap) + var(--grammar-tile-item-size) / 2) !important;
+            inset-block: calc(var(--_step-pad) + var(--grammar-identity-gap) + (var(--_step-line) + var(--grammar-tile-item-size)) / 2) calc(0px - var(--grammar-row-gap) - (var(--_step-line) - var(--grammar-tile-item-size)) / 2) !important;
+            inset-inline-start: calc(var(--_step-pad) + var(--grammar-tile-item-size) / 2) !important;
             border-inline-start: var(--grammar-hairline) dashed color-mix(in oklab, var(--foreground) 24%, transparent) !important;
             content: "" !important;
         }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="vertical"]:not([data-grammar-stepper-size="dense"]) .starci-core-step[data-grammar-step-state="complete"]:not(:last-child)::after { border-inline-start-style: solid !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-stepper[data-grammar-stepper-orientation="vertical"] .starci-core-step[data-grammar-step-state="complete"]:not(:last-child)::after { border-inline-start-style: solid !important; }
     }
     /* @grammar-owner: Tabs */
     /* A 32 tab keeps a 40 touch target: the hit area reaches into the track's padding. */

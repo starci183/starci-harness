@@ -17,7 +17,7 @@ export type DisclosureProps = NoChildren & {
     /** A step mark at the start of the trigger row (a check, the current number, a warning triangle, a grey number); decorative, the words carry the state. */
     readonly leading?: StepLeading
     /**
-     * Muted one-line text at the trailing end of the trigger row (truncated with an ellipsis), visible closed and open: a
+     * Muted text at the trailing end of the trigger row, on its own line under the title when both do not fit (never cut on a `row`), visible closed and open: a
      * count, a current value, a status. It is the trigger's accessible DESCRIPTION (`aria-describedby`), not part of its name.
      */
     readonly summary?: ReactNode

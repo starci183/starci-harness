@@ -26,7 +26,8 @@ so a page without an upload never fetches it.
 ## One image
 `<FileDropzone label prompt image={{ src, alt, progress, onRetry, labels }} onFilesChange />` (`@starci/grammar/common`). The square frame is a
 native file input, so pressing and dropping both work with no library; `accept` defaults to `image/*`. The app uploads: it gives `src` (its own
-object URL while the upload runs), `progress` (0..100), and on failure `errorMessage` with `image.onRetry`.
+object URL while the upload runs), `progress` (0..100), and on failure `errorMessage` with `image.onRetry`. The picture stands at the start and its label, words and
+commands stand in one start-aligned column beside it, under it on a phone; a command of the app ("Remove") goes in the same `Cluster` and joins that column.
 
 | State | Drawn |
 | --- | --- |

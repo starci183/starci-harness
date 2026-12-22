@@ -107,9 +107,11 @@ const RowChevron = () => (
 )
 
 const RowBadge = ({ badge }: { readonly badge: BadgeData }) => (
-    badge.isDot === true
-        ? <Badge isDot tone={badge.tone ?? "neutral"}>{badge.label}</Badge>
-        : <Badge tone={badge.tone ?? "neutral"}>{badge.label}</Badge>
+    badge.state !== undefined
+        ? <Badge state={badge.state} {...(badge.tone === undefined ? {} : { tone: badge.tone })}>{badge.label}</Badge>
+        : badge.isDot === true
+            ? <Badge isDot tone={badge.tone ?? "neutral"}>{badge.label}</Badge>
+            : <Badge tone={badge.tone ?? "neutral"}>{badge.label}</Badge>
 )
 
 const RowAction = ({ action }: { readonly action: ItemAction }) => {
@@ -239,6 +241,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                 data-tier="composite"
                 {...(boardRole === null ? {} : { "data-grammar-board-card": boardRole })}
                 data-grammar-state={state}
+                {...(row.isCurrent === true ? { "data-grammar-current": "true" } : {})}
                 data-grammar-treatment={treatment.tone}
                 data-grammar-leading={hasLeading || hasMark || row.diff !== undefined ? "true" : "false"}
                 data-grammar-actions={hasActions || chevronOnly ? "true" : "false"}
@@ -283,7 +286,7 @@ const ListRowView = ({ row, isLoading = false, isCarried = false, dragDom }: Lis
                                     {row.href !== undefined
                                         ? (
                                             <LinkHostContext.Provider value={{ kind: "row", isPressable: true }}>
-                                                <Link variant="plain" href={row.href} {...(row.onFollow === undefined ? {} : { onFollow: row.onFollow })}>{row.title}</Link>
+                                                <Link variant="plain" href={row.href} {...(row.isCurrent === true ? { isCurrent: true } : {})} {...(row.onFollow === undefined ? {} : { onFollow: row.onFollow })}>{row.title}</Link>
                                             </LinkHostContext.Provider>
                                         )
                                         : row.onPress === undefined

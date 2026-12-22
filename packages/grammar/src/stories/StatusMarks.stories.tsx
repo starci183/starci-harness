@@ -106,12 +106,12 @@ export const WhichIsWhich: Story = {
 
 /** The words of each run state in the owner's table (2026-11-30), and of the subject at rest. */
 const ACTIVITY_WORDS: Readonly<Record<G.TileActivity, string>> = {
-  running: 'Đang chạy', needsYou: 'Chờ bạn', ask: 'Hỏi bạn', pending: 'Đang đợi', done: 'Xong', error: 'Lỗi', expired: 'Hết hạn', stopped: 'Đã dừng', idle: 'Chưa chạy',
+  running: 'Đang chạy', inProgress: 'Đang làm', needsYou: 'Chờ bạn', ask: 'Hỏi bạn', pending: 'Đang đợi', done: 'Xong', error: 'Lỗi', expired: 'Hết hạn', stopped: 'Đã dừng', idle: 'Chưa chạy',
 };
 
 /** The Badge tone that trails each run state (the chip of the table): `ask` is the pink Badge (0.64.21). */
 const ACTIVITY_BADGE: Readonly<Partial<Record<G.TileActivity, 'info' | 'warning' | 'neutral' | 'success' | 'danger' | 'pink'>>> = {
-  ask: 'pink', running: 'info', needsYou: 'warning', pending: 'neutral', done: 'success', error: 'danger', expired: 'neutral', stopped: 'neutral', idle: 'neutral',
+  ask: 'pink', running: 'info', inProgress: 'info', needsYou: 'warning', pending: 'neutral', done: 'success', error: 'danger', expired: 'neutral', stopped: 'neutral', idle: 'neutral',
 };
 
 /**
@@ -139,7 +139,7 @@ export const SubjectTile: Story = {
                 const badge = ACTIVITY_BADGE[activity];
                 return {
                   id: activity,
-                  title: { running: 'Bắt khách từ tin nhắn', needsYou: 'Duyệt giảm giá 15%', ask: 'Chọn mẫu báo giá', pending: 'Đợi tiền về đơn #1042', done: 'Gửi báo giá', error: 'Đăng đa kênh theo giờ', expired: 'Duyệt hoàn tiền', stopped: 'Nhắc lịch hẹn', idle: 'Báo cáo ngày' }[activity],
+                  title: { running: 'Bắt khách từ tin nhắn', inProgress: 'Soạn mẫu báo giá', needsYou: 'Duyệt giảm giá 15%', ask: 'Chọn mẫu báo giá', pending: 'Đợi tiền về đơn #1042', done: 'Gửi báo giá', error: 'Đăng đa kênh theo giờ', expired: 'Duyệt hoàn tiền', stopped: 'Nhắc lịch hẹn', idle: 'Báo cáo ngày' }[activity],
                   description: 'Sales AI',
                   leading: { icon: activity === 'ask' ? TablerSparkles : TablerMessages, activity },
                   value: badge === undefined ? <G.Text tone="muted">{ACTIVITY_WORDS[activity]}</G.Text> : <G.Badge tone={badge}>{ACTIVITY_WORDS[activity]}</G.Badge>,

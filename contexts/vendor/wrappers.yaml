@@ -225,7 +225,8 @@ wrappers:
   - { file: core/leaf/Checkbox/index.tsx, wraps: [Checkbox],
       overrides: [
         { kind: slot, target: ".checkbox__control", reason: "checkbox indicator aligns with Grammar corner role and focus ring" },
-        { kind: style, target: "Checkbox.Control:shadow", reason: "unselected checkbox indicator keeps Grammar border ring" } ] }
+        { kind: style, target: "Checkbox.Control:shadow", reason: "unselected checkbox indicator keeps Grammar border ring" },
+        { kind: style, target: "Checkbox.Control:opacity", reason: "a disabled checkbox dims its control only, so its label and reason stay readable" } ] }
   - { file: core/leaf/ColorSwatch/index.tsx, wraps: [ColorSwatch] }
   - { file: core/leaf/DateField/index.tsx, wraps: [DateField],
       overrides: [

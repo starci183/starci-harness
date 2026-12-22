@@ -187,6 +187,12 @@ export type PrimaryTabsProps = TabsCommon & {
 
 export type TabsProps = SecondaryTabsProps | PrimaryTabsProps
 
+/** The room a box's own padding and border take on its line, in px. */
+const inlineEdges = (box: Element): number => {
+    const style = getComputedStyle(box)
+    return [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth].reduce((sum, value) => sum + (Number.parseFloat(value) || 0), 0)
+}
+
 /** A path without its trailing slash, the root kept as `/`. */
 const trimPath = (path: string): string => (path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path)
 
@@ -503,11 +509,20 @@ const TabsInner = (props: TabsProps) => {
     const fitSignature = folds ? items.map((item) => `${item.id}|${item.label}|${item.count ?? ""}`).join("\u0000") : ""
     const renderAll = folds && fittedFor !== fitSignature
     const selectedIndex = items.findIndex((item) => item.id === currentKey)
-    const MORE_WIDTH = 64
+    // The fold trigger's width before it is first drawn; then its own measured width, the widest seen so a changing count never flips the fit back and forth.
+    const moreWidth = useRef(64)
+    const edges = useRef(0)
     const fit = () => {
         const frame = frameRef.current
         if (frame === null || widths.current.length !== items.length) return
-        const shown = visibleOptionIndexes(widths.current, selectedIndex, Math.floor(frame.getBoundingClientRect().width - (endRef.current?.getBoundingClientRect().width ?? 0)), MORE_WIDTH, gap.current)
+        // The tabs on the line tell their true width: one read before the web font arrived is the fallback font's.
+        const drawn = Array.from(frame.querySelectorAll<HTMLElement>("[role='tab']"))
+        const drawnAt = items.flatMap((item, index) => hiddenIds.has(item.id) ? [] : [index])
+        if (drawn.length === drawnAt.length) widths.current = widths.current.map((width, index) => drawnAt.includes(index) ? Math.ceil(drawn[drawnAt.indexOf(index)]?.getBoundingClientRect().width ?? width) : width)
+        const trigger = frame.querySelector(".starci-core-tabs-more")
+        if (trigger !== null) moreWidth.current = Math.max(moreWidth.current, Math.ceil(trigger.getBoundingClientRect().width))
+        const room = Math.floor(frame.getBoundingClientRect().width - edges.current - (endRef.current?.getBoundingClientRect().width ?? 0))
+        const shown = visibleOptionIndexes(widths.current, selectedIndex, room, moreWidth.current, gap.current)
         const next = new Set(items.filter((_, index) => !shown.includes(index)).map((item) => item.id))
         setHiddenIds((previous) => previous.size === next.size && [...next].every((id) => previous.has(id)) ? previous : next)
     }
@@ -525,16 +540,19 @@ const TabsInner = (props: TabsProps) => {
         const list = tabs[0]?.parentElement
         gap.current = list == null ? 0 : Number.parseFloat(getComputedStyle(list).columnGap) || 0
         widths.current = tabs.map((tab) => Math.ceil(tab.getBoundingClientRect().width))
+        // The frame's and the list's own padding and border take room the tabs cannot have.
+        edges.current = Math.ceil([frame, list].reduce((sum, box) => sum + (box == null ? 0 : inlineEdges(box)), 0))
         setFittedFor(fitSignature)
         fit()
         return undefined
     })
-    useLayoutEffect(() => { if (folds && !renderAll) fit() }, [selectedIndex, fittedFor])
+    useLayoutEffect(() => { if (folds && !renderAll) fit() }, [selectedIndex, fittedFor, hiddenIds])
     useEffect(() => {
         const frame = frameRef.current
         if (!folds || frame === null || typeof ResizeObserver === "undefined") return
         const observer = new ResizeObserver(() => { if (!renderAll) fit() })
         observer.observe(frame)
+        for (const tab of frame.querySelectorAll("[role='tab']")) observer.observe(tab)
         if (endRef.current !== null) observer.observe(endRef.current)
         return () => observer.disconnect()
     })

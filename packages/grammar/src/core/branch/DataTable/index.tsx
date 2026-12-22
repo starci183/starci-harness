@@ -169,7 +169,9 @@ export type DataTableProps<Row extends DataTableRow> = NoChildren & DataTableRow
     /**
      * Under 768 px (or when a `cards` table sits in a narrower container): `list` draws each row as a list item (the first column its title, the other columns one muted line of values),
      * `cards` draws each row as a card whose first column is the title and every remaining column stacks below with its column label, with no horizontal scroll; `table` keeps the table.
-     * Default `list` for a table of three or more columns, `table` otherwise.
+     * Default `list` for a table of three or more columns, `table` otherwise. A `table` that has folded its `low` columns and is still wider than the phone
+     * becomes the `list` too, so its last column is never cut (not with a `scrollHint`, an editor or `resizable`, where the table is meant to scroll).
+     * In the `list` a declared `isRowHeader` column is the title, and a cell with nothing in it is left out with its column name.
      */
     readonly phone?: "list" | "table" | "cards"
     /**
@@ -356,7 +358,7 @@ const CellBody = <Row extends DataTableRow>({ row, column, renderBody, collapsed
             <div className="starci-core-data-table-secondary" data-grammar-table-secondary="true">
                 {collapsed.map((hidden) => (
                     <div key={hidden.id} className="starci-core-data-table-secondary-item" data-grammar-table-secondary-column={hidden.id}>
-                        <span className="starci-core-data-table-secondary-label">{hidden.label}</span>
+                        <span className={hidden.isLabelHidden === true ? "starci-core-visually-hidden" : "starci-core-data-table-secondary-label"}>{hidden.label}</span>
                         <span className="starci-core-data-table-secondary-value">{hidden.editor === undefined ? renderCell(row, hidden.id) : <EditorHost>{hidden.editor(row)}</EditorHost>}</span>
                     </div>
                 ))}
@@ -438,7 +440,9 @@ export const DataTable = <Row extends DataTableRow>({
     const available = columns.filter((column) => !((column.hideBelow === "tablet" && belowTablet) || (column.hideBelow === "desktop" && belowDesktop)))
     const hasEditors = columns.some((column) => column.editor !== undefined)
     const phoneMode = phone ?? (available.length >= 3 ? "list" : "table")
-    const isList = belowTablet && phoneMode === "list" && !hasEditors
+    // `phone="table"` that folded its low columns and still does not fit: kept until the viewport leaves the phone, since a list cannot say how wide its table was.
+    const [isCramped, setIsCramped] = useState(false)
+    const isList = belowTablet && (phoneMode === "list" || (phoneMode === "table" && isCramped)) && !hasEditors
     const isCards = (belowTablet || (width !== null && width < BELOW_PX.phone)) && phoneMode === "cards" && !hasEditors
     const isStacked = isList || isCards
     useEffect(() => {
@@ -459,6 +463,11 @@ export const DataTable = <Row extends DataTableRow>({
     const narrow = hasHigh && width !== null && width < collapseBelow
     const collapsed = narrow ? available.filter((column) => column.priority === "low") : []
     const shown = narrow ? available.filter((column) => column.priority !== "low") : available
+    const foldedOverflow = belowTablet && phoneMode === "table" && collapsed.length > 0 && overflows && !isStacked && !hasEditors && !resizable && scrollHint === undefined
+    useEffect(() => {
+        if (!belowTablet) setIsCramped(false)
+        else if (foldedOverflow) setIsCramped(true)
+    }, [belowTablet, foldedOverflow])
     const hasSizes = shown.some((column) => widthOf(column, shown) !== undefined)
     // Remembered widths of a resizable table: read after mount (the store is the browser's), then the columns start from them.
     const memoryId = tableId ?? label
@@ -683,8 +692,9 @@ export const DataTable = <Row extends DataTableRow>({
                     </HeroTable.Body>
                 </HeroTable.Content>
     )
-    // Under 768 px a table of three or more columns is a list: the first column the title, the others one muted line of values.
-    const [titleColumn, ...otherColumns] = shown
+    // Under 768 px a table of three or more columns is a list: the row header (else the first column) the title, every other column, the low ones too, a labelled value.
+    const titleColumn = available.find((column) => column.isRowHeader) ?? available[0]
+    const otherColumns = available.filter((column) => column.id !== titleColumn?.id)
     const cardTitleColumn = available.find((column) => column.isRowHeader) ?? available[0]
     const cardOtherColumns = available.filter((column) => column.id !== cardTitleColumn?.id)
     // Selection on a phone list or cards (0.46.2): a long press on a row selects it, a press toggles while anything is selected, every row holds a real checkbox for the keyboard and assistive technology.
@@ -786,11 +796,11 @@ export const DataTable = <Row extends DataTableRow>({
             </div>
         )
     }
-    // A value on the phone list says its column before it, so "12" means something; a status (a Badge, a Chip, a StatusDot) says itself, and CSS keeps its column name for a screen reader only.
+    // A value on the phone list says its column before it, so "12" means something (an empty one is not drawn at all, by CSS: only the page knows what a cell's component drew); a status (a Badge, a Chip, a StatusDot) says itself, and CSS keeps its column name for a screen reader only.
     const listValue = (column: DataTableColumn<Row>, value: ReactNode) => (
-        <span key={column.id} className="starci-core-data-table-list-value" data-grammar-table-column-id={column.id}>
-            {column.label === "" || value === null || value === undefined || value === false || value === "" ? null : <span className="starci-core-data-table-list-label starci-core-data-table-secondary-label">{column.label}</span>}
-            {value}
+        <span key={column.id} className="starci-core-data-table-list-value" data-grammar-table-column-id={column.id} {...(column.isLabelHidden === true ? { "data-grammar-table-label-hidden": "true" } : {})}>
+            {column.label === "" || value === null || value === undefined || value === false || value === "" ? null : <span className={column.isLabelHidden === true ? "starci-core-visually-hidden" : "starci-core-data-table-list-label starci-core-data-table-secondary-label"}>{column.label}</span>}
+            <span className="starci-core-data-table-list-content">{value}</span>
         </span>
     )
     const listBody = (

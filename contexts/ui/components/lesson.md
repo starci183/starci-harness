@@ -16,6 +16,7 @@ Choice `lesson.choose.code`: how code stands on the page. The first row that app
 | --- | --- | --- | --- |
 | article | the code is a fence inside a markdown body | `Markdown` (its `CodeBlock`), see [text](text.md) | judgement |
 | excerpt | the code stands on its own: an excerpt of a file the lesson points at | `CodeBlock` with `path`, `start` (the file's own number of the first line), `highlightLines` by those numbers and a `note` saying what to notice | judgement |
+| titled | the code is a part of the page the app names in words (an example's input, the expected output, what a program printed) | `CodeBlock` with `title` (the words' own face) and `lineNumbers={false}`; `path` is only ever a file's name, drawn in the code face | judgement |
 | folded | the excerpt is reference the reader may skip (the lesson already said what it shows) | `CodeBlock` with `defaultCollapsed`: one row with the file, `lines 64–71 · 2 marked lines` and the badge | judgement |
 
 Choice `lesson.choose.question`: how a lesson asks. The first row that applies wins.
@@ -47,7 +48,8 @@ Choice `lesson.choose.outline-form`: which form the outline takes. The first row
 - `CodeBlock`: `scheme` (`page` follows the page; `dark` or `light` sets the block in that theme whatever the page's, from the same tokens:
   the code palette's dark or light set);
   `lineNumbers` (default on); `copyable` (default on); `tokens` (Shiki's tokens per line from the server's `highlightCode`, plain without them);
-  `maxLines` (the code scrolls inside past N lines). The fold is controlled (`isCollapsed`, `onCollapsedChange`) or uncontrolled
+  `maxLines` (the code scrolls inside past N lines). The header is drawn only when it holds something: a `title`, a `path`, the language, a diff's
+  count or the fold. With none of them the block is its code, and Copy stands at the code's end; the line range is said only of numbered lines. The fold is controlled (`isCollapsed`, `onCollapsedChange`) or uncontrolled
   (`defaultCollapsed`); without either the block has no fold.
 - `GradedChoice`: `keys` (default A, B, C ...); `picks` with `onPicksChange` (controlled, e.g. a learner's saved answers) or `defaultPicks`.
 - `Sidenotes`: the margin column from a 52rem frame; under it the fold `foldLabel(n)` ("Terms (3)") under the prose.

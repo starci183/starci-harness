@@ -3,6 +3,8 @@
 import { withRegionLoading } from "../../regionScope.js"
 import { Chip, skeletonVariants } from "@heroui/react"
 import type { ReactNode } from "react"
+import { InlineStatus, inlineActivityOf, type InlineStatusState } from "../InlineStatus/index.js"
+import { TILE_ACTIVITY_LOOK } from "../IconTile/index.js"
 import { StatusDotMark } from "../StatusDot/index.js"
 import type { CustomTone } from "../../../common/tones.js"
 import { useBadgeHost } from "../../badgeHostContext.js"
@@ -26,6 +28,11 @@ type BadgeBase = {
     /** `muted` is the quiet tone: no fill, muted ink. */
     readonly tone?: BadgeTone
     readonly isLoading?: boolean
+    /**
+     * The run state this chip says (`running`, `done`, `waiting`, `error`, ...): its glyph stands before the words, turning while it runs, and it
+     * picks the tone. The way to state a status; a chip without it is a label. Not with `isDot` or `startContent`.
+     */
+    readonly state?: InlineStatusState
     /** Semantic kind: `"status"` (default) draws a status chip; `"count"` draws the compact tabular-numeral count pill. */
     readonly kind?: BadgeKind
 }
@@ -86,7 +93,13 @@ const capitaliseFirst = (children: ReactNode): ReactNode => {
  * inferred, and defaults to neutral).
  */
 const BadgeInner = (props: BadgeProps) => {
-    const { children, startContent, tone = "neutral", isLoading = false, kind = "status" } = props
+    const { children: words, isLoading = false, kind = "status" } = props
+    // A stated run state draws its own glyph before the words and picks the tone, so a chip, a tile and a mark of one state always agree.
+    const state = props.state
+    const activity = state === undefined ? undefined : inlineActivityOf(state)
+    const tone = props.tone ?? (activity === undefined ? "neutral" : TILE_ACTIVITY_LOOK[activity].tone)
+    const startContent = state === undefined ? props.startContent : <InlineStatus state={state} label={words ?? ""} />
+    const children = state === undefined ? words : ""
     const badgeHost = useBadgeHost()
     const { onAccent } = useOutgoingBubble()
     const custom = useCustomTone(tone, BUILT_IN_TONES)

@@ -12,6 +12,7 @@ import {
     HeroArrowPath,
     HeroCheckCircle,
     HeroClock,
+    HeroEllipsisHorizontalCircle,
     HeroMinusCircle,
     HeroNoSymbol,
     HeroPauseCircle,
@@ -23,12 +24,12 @@ import {
 
 /**
  * What an inline status may say: a step-mark state (`done`, `running`, `waiting`, `error`, `skipped`, `notRun`, kept for every caller written
- * before 0.64.19) or a run state of the subject tile (`TileActivity`: `needsYou`, `ask`, `pending`, `expired`, `stopped`, `idle` and the shared three).
+ * before 0.64.19) or a run state of the subject tile (`TileActivity`: `inProgress`, `needsYou`, `ask`, `pending`, `expired`, `stopped`, `idle` and the shared three).
  */
 export type InlineStatusState = MarkState | TileActivity
 
 /** The run state an inline status draws: a step-mark state maps through `MARK_STATE_ACTIVITY`, so a tile, its chip and its mark always agree. */
-const activityOf = (state: InlineStatusState): TileActivity => (state in MARK_STATE_ACTIVITY ? MARK_STATE_ACTIVITY[state as MarkState] : (state as TileActivity))
+export const inlineActivityOf = (state: InlineStatusState): TileActivity => (state in MARK_STATE_ACTIVITY ? MARK_STATE_ACTIVITY[state as MarkState] : (state as TileActivity))
 
 /**
  * The glyph of each run state (owner 2026-11-30, Heroicons outline): the same states as the subject tile, so tile, chip and mark agree. Running
@@ -38,6 +39,7 @@ export const RUN_STATE_GLYPH: Readonly<Record<TileActivity, HeroGlyph>> = {
     error: HeroXCircle,
     done: HeroCheckCircle,
     running: HeroArrowPath,
+    inProgress: HeroEllipsisHorizontalCircle,
     needsYou: HeroClock,
     pending: HeroPauseCircle,
     expired: HeroNoSymbol,
@@ -59,7 +61,7 @@ export type InlineStatusProps = NoChildren & {
 /**
  * LEAF - `InlineStatus`: (A) of the status-mark rule. A Heroicons outline glyph (0.64.19, owner 2026-11-30: the 1em circles read far too small):
  * 16px beside its words, 20px inside a list row; never a hand-drawn dot. Glyph and words are the run state's 800 ink (`TILE_ACTIVITY_LOOK`
- * tone, the soft foreground) on NO plate: x-circle error, check-circle done, arrow-path turning while running, clock needs you, pause-circle
+ * tone, the soft foreground) on NO plate: x-circle error, check-circle done, arrow-path turning while running, ellipsis-circle for a person under way, clock needs you, pause-circle
  * pending, no-symbol expired, stop-circle stopped, question-mark-circle ask, minus-circle at rest (neutral grey). For a status word in a row or a
  * cell, a legend, a graph edge label, and the status that trails a (B) or (C) tile in a row: glyph, then words, then time.
  * Contract: TRUTH-1 (the words state the fact), A11Y-2 (the glyph is decorative).
@@ -71,7 +73,7 @@ export const InlineStatus = ({ state, label, meta, isLoading: ownLoading }: Inli
     if (isLoading) {
         return <span className="starci-core-inline-status" data-component="InlineStatus" data-tier="leaf" data-loading="true" data-grammar-in-chip={chipHost ?? undefined} aria-hidden="true"><Skeleton shape="text" /></span>
     }
-    const activity = activityOf(state)
+    const activity = inlineActivityOf(state)
     const tone: TileActivityTone = TILE_ACTIVITY_LOOK[activity].tone
     const Glyph = RUN_STATE_GLYPH[activity]
     return (

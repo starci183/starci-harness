@@ -181,6 +181,7 @@ export const DropdownMenu = ({
                 textValue={item.label}
                 variant={tone === "danger" ? "danger" : "default"}
                 isDisabled={item.isDisabled ?? false}
+                {...(item.isDisabled === true && item.description !== undefined && item.iconSource === undefined && item.onAction === undefined && item.href === undefined && item.submenu === undefined && onAction === undefined ? { "data-grammar-menu-static": "true" } : {})}
                 {...(item.href === undefined ? {} : { href: item.href })}
                 data-grammar-menu-item="true"
                 data-contract="FOCUS-1 CTA-2"
@@ -265,7 +266,7 @@ export const DropdownMenu = ({
         return (
             <HeroDropdown.Section
                 key={entry.id}
-                id={entry.id}
+                id={`${entry.id}-section`}
                 {...(entry.label === undefined ? {} : { "aria-label": entry.label })}
                 {...(selection === undefined ? {} : {
                     selectionMode: selection.mode,

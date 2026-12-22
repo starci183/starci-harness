@@ -27,11 +27,31 @@ const PLACEHOLDER_FIGURES: readonly Figure[] = [1, 2, 3].map((n) => ({ id: `load
 export const figureItems = (items: readonly Figure[], isLoading: boolean): readonly Figure[] =>
     isLoading && items.length === 0 ? PLACEHOLDER_FIGURES : items
 
+/** The room of the narrowest of three cells on a phone, in px, and the width of a character of a value (24), of a label or a chip (12). */
+const THIRD_ROOM = 87
+const VALUE_CHAR = 14
+/** A character of a value that is not a digit (a space, a letter of the count's word) is narrower. */
+const VALUE_WORD_CHAR = 11
+const LABEL_CHAR = 6.5
+/** The room round a delta chip's words, and an `IconTile` or a command with its gap. */
+const CHIP_ROOM = 24
+const MARK_ROOM = 40
+
+const longestWord = (words: string): number => Math.max(...words.split(/\s+/u).map((word) => word.length))
+
+/** Whether a figure's words stand whole in a third of a phone: its value on one line, its label on two with no word broken. */
+const fitsThird = (item: Figure): boolean => {
+    const value = [...String(item.value)].reduce((width, char) => width + (/\d/u.test(char) ? VALUE_CHAR : VALUE_WORD_CHAR), 0) + (item.unit === undefined ? 0 : (String(item.unit).length + 1) * LABEL_CHAR) + (item.action === undefined ? 0 : MARK_ROOM)
+    const chips = [item.delta?.text, item.flag?.text].map((text) => (text === undefined ? 0 : text.length * LABEL_CHAR + CHIP_ROOM))
+    const label = Math.max(longestWord(item.term), item.term.length / 2 + 1) * LABEL_CHAR + (item.icon === undefined ? 0 : MARK_ROOM)
+    return Math.max(value, label, longestWord(item.meta ?? "") * LABEL_CHAR, ...chips) <= THIRD_ROOM
+}
+
 /**
  * The strip a `Section kind="figures"` holds, FLAT wherever it stands (the page, a pane, a drawer; owner 2026-12-11, "A đi"): two to five key
- * figures, each a muted label over a large foreground value, with no tile, no ground, no border, no shadow and no line: the figures are parted
- * by whitespace only. It answers its own width, not the viewport's: one row from 40rem, 2 x 2 from 18rem (a last odd figure keeps its column),
- * one column below. A figure's `delta` is a soft chip right after the value (0.64.71).
+ * figures, each a muted label over a large foreground value, with no tile, no ground, no outer border and no shadow: only a thin hairline parts two
+ * figures. It answers its own width, not the viewport's: one row from 40rem, 2 x 2 from 18rem, one column below. Three figures are one row or one
+ * column, never 2 + 1: a row from 30rem, and on a phone when their words fit (`fitsThird`). A figure's `delta` is a soft chip right after the value (0.64.71).
  * A real `<dl>`: the term, then the figure and its unit, then its meta as a second `<dd>` of the same term.
  * A figure's `flag` is a soft chip on its foot line, under the value (0.64.72); its `action` is a round 32 `IconButton` at the end of the value line (0.64.28).
  */
@@ -44,6 +64,7 @@ export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly
             data-contract="HIERARCHY-3 TRUTH-1"
             data-grammar-description-layout="stat-strip"
             data-grammar-figure-count={items.length}
+            data-grammar-figure-fit={items.length === 3 && items.every(fitsThird) ? "row" : undefined}
             style={{ "--starci-core-figure-count": items.length } as CSSProperties}
             {...(isLoading ? { "aria-busy": true, "data-loading": "true" } : {})}
         >

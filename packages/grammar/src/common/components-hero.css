@@ -68,6 +68,11 @@
         align-items: center;
     }
 
+    /* A list in a centred hero keeps its ticks in one column beside its words: centred as one block, read from the start. */
+    .starci-core-hero[data-has-media="false"] .starci-core-hero-supporting [data-component="CheckList"] {
+        text-align: start;
+    }
+
     /* With media: side-by-side split from 64rem. */
     @media (min-width: 64rem) {
         .starci-core-hero[data-has-media="true"] {

@@ -652,8 +652,9 @@ a figure's `flag` (`{ text, tone }`, tone warning, danger, info or success; the 
 and a stated tone: `success`, `danger` or `neutral`) is a soft chip right after the value, the Grammar `Badge`: chips are the only place
 a soft ramp paints ([ui/presentation](../ui/presentation.md) "Soft ramps are for marks"). A figure's type is
 [ui/presentation](../ui/presentation.md) FONT-5, and a figure may be a native destination.
-The strip answers its own width (container query, no script): one row from 40rem, 2 x 2 from 18rem (a phone), one column below; a last
-odd figure keeps its column; five figures take one row from 52rem, 3 + 2 from 30rem and 2 + 2 + 1 below. The strip stands in its own
+The strip answers its own width (container query, no script): one row from 40rem, 2 x 2 from 18rem (a phone), one column below; **three
+figures never leave a hole**: one row from 30rem, and on a phone too when every value fits a third of it (`FigureCells` counts the characters, `data-grammar-figure-fit`), else one
+column; five figures take one row from 52rem, 3 + 2 from 30rem and 2 + 2 + 1 below. The strip stands in its own
 `Section`, above the section it summarises. Loading uses the same known cells or the shared default three-cell shape; error
 replaces the strip. A strip that owns its visible heading supplies `title`. An already-headed strip supplies required
 `ariaLabel` and adds no heading; the compiler rejects mixing the forms or supplying head controls to a headless strip.

@@ -32,7 +32,7 @@ export {
     scrollWakeLazyMedia,
     sha256File,
 } from "./viewport.ts"
-export { MAX_LOOSE_FIELDS, MAX_OPEN_REGIONS, MAX_PRIMARIES, collectFirstView, judgeFirstView } from "./first-view.ts"
+export { MAX_LOOSE_FIELDS, MAX_OPEN_REGIONS, MAX_PRIMARIES, collectFirstView, judgeChips, judgeFirstView } from "./first-view.ts"
 export type { FirstViewExemptions, FirstViewFacts } from "./first-view.ts"
 export { blockBox, discoverShapes, overlayState, shapeJobs, withMargin } from "./shapes.ts"
 export type { Box, Cut, ShapeJob } from "./shapes.ts"

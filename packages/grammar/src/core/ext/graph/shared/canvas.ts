@@ -49,7 +49,7 @@ const px = (n: number): `${number}px` => `${String(n)}px` as `${number}px`
 const FIT_OPTIONS = { padding: { top: px(FIT_INSET), right: px(FIT_INSET), bottom: px(FIT_INSET), left: px(CONTROLS_ROOM) }, minZoom: 0.15 } as const
 
 /** On a phone the zoom buttons are a row along the TOP (an app's sticky bottom bar cannot cover them): the room they take. */
-const PHONE_CONTROLS_ROOM = 64
+export const PHONE_CONTROLS_ROOM = 64
 const PHONE_FIT_OPTIONS = { padding: { top: px(PHONE_CONTROLS_ROOM), right: px(FIT_INSET), bottom: px(FIT_INSET), left: px(FIT_INSET) }, minZoom: 0.15 } as const
 
 /** What a graph hands the shared canvas: the sizes to lay out, its links, its drawn edges, and how its nodes are built once they have positions. */
@@ -421,11 +421,19 @@ const Canvas = (props: CanvasInput): ReactElement => {
                 interactive ? h(FocusStep, { id: props.focusId, fit: openFit }) : props.floorZoom === undefined ? null : h(StillFloor, { id: props.focusId, floor: props.floorZoom }),
                 props.portOf === undefined || !arranged ? null : h(PortProbe, { sizes, portOf: props.portOf, onMeasured: (ports: MeasuredPorts) => { setMeasuredPorts((current) => (current?.base === base && current.ports === ports ? current : { base, ports })) } }),
                 controls,
-                props.minimap === true && interactive ? h(MiniMap, { pannable: true, zoomable: true, className: "starci-graph-minimap", ...(props.minimapLabel === undefined ? {} : { ariaLabel: props.minimapLabel }) }) : null,
+                props.minimap === true && interactive ? h(OverviewMap, { label: props.minimapLabel }) : null,
             ),
         ),
         props.footer ?? null,
     )
+}
+
+/** The narrowest canvas (screen px) that carries the overview map: under it (a drawer, a side pane) the map would stand on the steps. */
+const MINIMAP_LEAST_WIDTH = 640
+
+const OverviewMap = ({ label }: { readonly label: string | undefined }): ReactElement | null => {
+    const wide = useStore((state) => state.width >= MINIMAP_LEAST_WIDTH)
+    return wide ? h(MiniMap, { pannable: true, zoomable: true, className: "starci-graph-minimap", ...(label === undefined ? {} : { ariaLabel: label }) }) : null
 }
 
 /** The canvas both graphs share: laid out by ELK, panned and zoomed, fitted when it opens, selectable, draggable when `editable`, a skeleton while loading. */

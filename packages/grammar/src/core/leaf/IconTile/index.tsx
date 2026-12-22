@@ -86,6 +86,7 @@ type IconTileStep = IconTileShared & {
  * subject the app runs) wherever it stands, a page head, a run head, a list row, a chip inside a sentence, always on the ROUND plate (owner
  * 2026-11-27 "tất cả ô logo đều tròn") and always a SOFT pair (the soft tone rule: solid hue-50 ground, hue-800 glyph):
  * - `running` (Đang chạy) info, blue, still (the status beside it turns);
+ * - `inProgress` (Đang làm: a person is on it, over hours or days) info, blue, still;
  * - `needsYou` (Chờ bạn: approve, choose or fill in) warning, amber, pulsing gently;
  * - `ask` (Hỏi bạn: the agent asks back in the chat) pink, Grammar's own pink pair; the app's glyph may be its own mark (a star);
  * - `pending` (Đang đợi: a customer, a time, a payment) neutral, still;
@@ -97,7 +98,7 @@ type IconTileStep = IconTileShared & {
  * Motion is for `needsYou` alone (a running tile is still: its status beside it turns), and it stands still under reduced motion. Never the brand's accent, never
  * a solid plate. The neutral states look alike on purpose: the status words beside the tile tell them apart.
  */
-export const TILE_ACTIVITIES = ["idle", "running", "needsYou", "ask", "pending", "done", "error", "expired", "stopped"] as const
+export const TILE_ACTIVITIES = ["idle", "running", "inProgress", "needsYou", "ask", "pending", "done", "error", "expired", "stopped"] as const
 export type TileActivity = (typeof TILE_ACTIVITIES)[number]
 
 /** The plate tone of a subject tile: a built-in tone's soft pair, or `pink`, Grammar's own pair for a question (common/tones-soft.css). */
@@ -112,6 +113,7 @@ export type TileActivityMotion = "pulse" | "none"
 export const TILE_ACTIVITY_LOOK: Readonly<Record<TileActivity, { readonly tone: TileActivityTone; readonly emphasis: "soft"; readonly motion: TileActivityMotion; readonly isDimmed: boolean }>> = {
     idle: { tone: "neutral", emphasis: "soft", motion: "none", isDimmed: false },
     running: { tone: "info", emphasis: "soft", motion: "none", isDimmed: false },
+    inProgress: { tone: "info", emphasis: "soft", motion: "none", isDimmed: false },
     needsYou: { tone: "warning", emphasis: "soft", motion: "pulse", isDimmed: false },
     ask: { tone: "pink", emphasis: "soft", motion: "none", isDimmed: false },
     pending: { tone: "neutral", emphasis: "soft", motion: "none", isDimmed: false },

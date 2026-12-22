@@ -46,6 +46,8 @@ Choice `empty-state.choose.mark`: which icon stands there. The set is closed: an
 The app reads the reason with `useReadFailure(error)` of `@starci/next-data`, never by hand: an answer from the API (`extensions.kind`, else the HTTP status) names `forbidden` and `missing`; with no answer, the site itself is asked once
 to tell the reader's network from the API.
 
+A whole page the reader may not see (`reason="forbidden"`, `scope="page"`) has one thing to do, the way in (sign in, ask for the right): that action is the filled one. A retry stays quiet.
+
 `offline` and `failed` stand on the soft danger plate, because something broke. `forbidden`, `missing` and every empty state are neutral, because nothing did.
 
 Choice `empty-state.choose.actions`: what the notice offers.

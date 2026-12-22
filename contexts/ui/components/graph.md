@@ -485,7 +485,7 @@ export const Library = () => (
 )
 ```
 
-The line runs from the field's own port to the head of the other entity, with a crow's foot where many stand and two bars where one stands (a ring beyond either when the end may be empty). Hovering a relation or an entity lights both ends. A link is drawn with an icon, never a typed arrow. The map opens fitted (the routing law, rule 4): the whole map, centred, at 100% or less; on a phone never under 0.85, on its focus, and panned. A finger drags it, two fingers zoom it, and the 40px controls fit it (the words of the controls are `ariaLabelConfig`); on a phone give the panel about 70vh.
+The line runs from the field's own port to the head of the other entity, with a crow's foot where many stand and two bars where one stands (a ring beyond either when the end may be empty). Hovering a relation or an entity lights both ends. A link is drawn with an icon, never a typed arrow. The map opens fitted (the routing law, rule 4): the whole map, centred, at 100% or less; on a phone never under 0.85, on its focus (`focusId`, else the selected entity, else the first), clear of the controls along the top, and panned. A finger drags it, two fingers zoom it, and the 40px controls fit it (the words of the controls are `ariaLabelConfig`); on a phone give the panel about 70vh.
 ## KnowledgeMap
 
 A map of what an app knows, for any app: topic clusters with names, a bubble for each item sized by its weight, a line from an item to the item it came from, and a line for each `links` pair of related items (`{ from, to, directed? }`; every pair drawn once, whichever way or however often it is given). It is not tied to one product: the data is neutral (clusters, items with a weight, links) and every word is the app's. The same map draws a learning roadmap: the clusters are a course's parts, the items its lessons, and a `directed` link a `requires` edge.
@@ -571,7 +571,7 @@ Owner decisions (rules 1 to 6), for every graph of the ext (`FlowGraph`, `Schema
    A lesson `MermaidDiagram` gives every `{…}` decision with two or more edges out these vertex ports (`decisionBranches` in `diagram/graph.ts`), in the order the
    source writes its edges, and enters it by its entry vertex.
 4. **Fitted, nothing clipped.** The first view is the whole graph, centred, with padding (`openView`); under 480px a directional graph is laid out top-down. A lesson
-   `MermaidDiagram` always opens whole, contain-fitted and clear of its controls row, its canvas grown first; under zoom 0.85 the reader zooms in (`diagram/open.ts`, [diagram](diagram.md) "Variants").
+   `MermaidDiagram` opens whole, contain-fitted and clear of its controls row, its canvas grown first (on a phone fitted to the width); under zoom 0.85 the reader zooms in (`diagram/open.ts`, [diagram](diagram.md) "Variants").
 5. **Dashed means something; one arrowhead.** A dashed line is a reply, an untaken or fallback branch, a back edge or an author's dotted link, never decoration. Every
    edge ends in one open arrowhead (10 by 10) at its target, nowhere else. An untaken branch is dotted in the muted tone, never faded out of sight. In a lesson
    `MermaidDiagram` flowchart the dash says what an edge carries: a call is solid in the accent, data (`-.->`) dashed in the muted neutral, with a legend chip in the

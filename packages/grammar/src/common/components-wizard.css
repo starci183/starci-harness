@@ -19,6 +19,9 @@
         min-width: 0;
     }
 
+    /* The step's name is the heading right under the bar: it is said once. The bar keeps every name for assistive technology. */
+    .starci-core-wizard-progress[data-grammar-wizard-name="heading"] .starci-core-stepper-caption { display: none; }
+
     .starci-core-wizard-body {
         display: flex;
         flex-direction: column;

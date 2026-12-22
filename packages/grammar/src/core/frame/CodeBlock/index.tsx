@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useState, type CSSProperties, type ReactNode } from "react"
-import { Badge } from "../../leaf/Badge/index.js"
+import { Text } from "../../leaf/Text/index.js"
 import { Icon } from "../../leaf/Icon/index.js"
 import { glyphSource } from "../../leaf/Icon/glyphs.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
@@ -51,9 +51,11 @@ export type CodeBlockSource =
       }
 
 export type CodeBlockProps = NoChildren & CodeBlockSource & {
-    /** The language, a small badge in the header (`ts`). */
+    /** The language, a quiet word in the header (`ts`); it leads the header when the block has no `title` and no `path`. */
     readonly language?: string
-    /** The file the code comes from (`bugs/source/src/products.ts`), named first in the header. */
+    /** What the code is, in the app's words (`Input`, `Expected output`), first in the header in the words' own face. A file's name is `path`. */
+    readonly title?: string
+    /** The file the code comes from (`bugs/source/src/products.ts`), in the header in the code face: never a phrase, which is `title`. */
     readonly path?: string
     /** The number of the first line: an excerpt of a file numbers its lines as the file does. Default 1. */
     readonly start?: number
@@ -63,7 +65,7 @@ export type CodeBlockProps = NoChildren & CodeBlockSource & {
     readonly highlightLines?: readonly CodeLineRange[]
     /** One short note under the code: what to notice. */
     readonly note?: ReactNode
-    /** Accessible name of the scrolling code. Default: `path`, else `language`. */
+    /** Accessible name of the scrolling code. Default: `title`, else `path`, else `language`. */
     readonly label?: string
     /**
      * The block folds to one row (its file, `lines 64–71 · 2 marked lines`, the badge) that a press opens. Controlled by `isCollapsed`
@@ -125,7 +127,8 @@ const lineCount = (code: string): number => code.replace(/\n$/, "").split("\n").
 /**
  * FRAME - `CodeBlock`: a lesson's code on its own, outside an article (owner 2026-11-23). One bordered block: a header naming the file
  * and its language with the Copy command; the code numbered from `start`, the marked ranges in the code palette's highlight-line tint; a note under it.
- * It may fold to one row that says which lines it holds and how many are marked, so a page can keep a long excerpt one press away.
+ * The header is drawn only when it has something to hold; a Copy with nothing beside it stands at the end of the code. A line range is said only
+ * of numbered lines. It may fold to one row that says which lines it holds and how many are marked, so a page can keep a long excerpt one press away.
  * `scheme` sets the block in the dark or the light theme whatever the page's, from the same tokens. With `diff` in place of `code` it draws one
  * change: added rows on the code palette's inserted tint, removed rows on its `deleted` tint, a `+`/`−` gutter, each changed row's kind in words
  * for a screen reader, the header counting the rows added and removed. `tokens` colour either through the code palette.
@@ -135,6 +138,7 @@ export const CodeBlock = ({
     code,
     diff,
     language,
+    title,
     path,
     start = 1,
     lineNumbers = true,
@@ -166,20 +170,28 @@ export const CodeBlock = ({
     const count = rows === undefined ? lineCount(text) : rows.length
     const last = start + count - 1
     const marked = rows === undefined ? Array.from({ length: count }, (_, index) => start + index).filter((line) => isHighlighted(highlightLines, line)).length : 0
+    const isNamed = title !== undefined || path !== undefined
+    // A range counts lines the reader can see numbered; a folded block nothing else names still says how much it holds.
+    const saysRange = lineNumbers || (collapsed && !isNamed && language === undefined && marked === 0)
     const summary = rows === undefined
-        ? `${words.lines(start, last)}${marked > 0 ? ` · ${words.marked(marked)}` : ""}`
+        ? [...(saysRange ? [words.lines(start, last)] : []), ...(marked > 0 ? [words.marked(marked)] : [])].join(" · ")
         : words.changes(rows.filter((row) => row.kind === "add").length, rows.filter((row) => row.kind === "del").length)
-    const name = label ?? path ?? language ?? words.lines(start, last)
+    const name = label ?? title ?? path ?? language ?? words.lines(start, last)
 
-    const isSingleLineCommand = rows === undefined && !text.trim().includes("\n") && path === undefined
-    const showLanguageBadge = language !== undefined && !isSingleLineCommand
-    const title = (
+    // One unnamed line is a command that says itself: its language never opens a header, and it leads the header that Copy or the fold opens.
+    const isSingleLineCommand = rows === undefined && !text.trim().includes("\n") && !isNamed
+    const languageWord = language !== undefined && (!isSingleLineCommand || copyable || isFoldable) ? <Text role="caption">{language}</Text> : null
+    const hasHead = isFoldable || isNamed || rows !== undefined || languageWord !== null
+    const heading = (
         <>
+            {isNamed ? null : languageWord}
+            {title === undefined ? null : <span className="starci-core-code-block-name" data-grammar-code-title="true">{title}</span>}
             {path === undefined ? null : <span className="starci-core-code-block-path" data-grammar-code-path="true">{path}</span>}
-            {collapsed || path === undefined || rows !== undefined ? <span className="starci-core-code-block-summary">{summary}</span> : null}
+            {summary !== "" && (collapsed || !isNamed || rows !== undefined) ? <span className="starci-core-code-block-summary">{summary}</span> : null}
         </>
     )
-    const copy = copyable ? <CopyAction code={text}copyLabel={words.copy} copiedLabel={words.copied} copyErrorLabel={words.copyError} /> : null
+    const copy = copyable ? <CopyAction code={text} copyLabel={words.copy} copiedLabel={words.copied} copyErrorLabel={words.copyError} /> : null
+    const action = collapsed || copy === null ? null : isLoading ? <SkeletonPlaceholder shape="block">{copy}</SkeletonPlaceholder> : copy
     const body = (
         <pre
             className="starci-core-code-block-code"
@@ -193,6 +205,7 @@ export const CodeBlock = ({
                 : <DiffLines rows={rows} tokens={tokens} words={words} />}
         </pre>
     )
+    const shownBody = isLoading ? <SkeletonPlaceholder shape="region">{body}</SkeletonPlaceholder> : body
     return (
         <div
             className={scheme === "page" ? "starci-core-code-block" : `starci-core-code-block ${scheme}`}
@@ -203,19 +216,19 @@ export const CodeBlock = ({
             {...(scheme === "page" ? {} : { "data-theme": scheme })}
             {...(isLoading ? { "data-loading": "true", "aria-busy": true } : {})}
         >
-            <div className="starci-core-code-block-head">
+            {hasHead ? <div className="starci-core-code-block-head">
                 {isFoldable ? (
                     <button type="button" className="starci-core-code-block-fold" aria-expanded={!collapsed} aria-controls={bodyId} onClick={toggle} disabled={isLoading}>
-                        {title}
+                        {heading}
                         <span className="starci-core-code-block-caret" aria-hidden="true"><Icon source={glyphSource("chevron-down")} usage="text" /></span>
                     </button>
-                ) : <span className="starci-core-code-block-title">{title}</span>}
-                {showLanguageBadge ? <Badge>{language}</Badge> : null}
-                {collapsed || copy === null ? null : isLoading ? <SkeletonPlaceholder shape="block">{copy}</SkeletonPlaceholder> : copy}
-            </div>
+                ) : <span className="starci-core-code-block-title">{heading}</span>}
+                {isNamed ? languageWord : null}
+                {action}
+            </div> : null}
             {collapsed ? null : (
                 <div id={bodyId} className="starci-core-code-block-body">
-                    {isLoading ? <SkeletonPlaceholder shape="region">{body}</SkeletonPlaceholder> : body}
+                    {hasHead || action === null ? shownBody : <div className="starci-core-code-block-bare">{shownBody}<div className="starci-core-code-block-action">{action}</div></div>}
                     {note === undefined ? null : <div className="starci-core-code-block-note" data-grammar-code-note="true">{note}</div>}
                 </div>
             )}

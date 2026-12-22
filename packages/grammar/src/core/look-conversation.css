@@ -63,15 +63,6 @@
         background: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important;
     }
 
-    /* A grey button on the grey card would be bare words: it is the white one here. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-body :is([data-component="Button"][data-grammar-variant="border"], [data-component="IconButton"][data-variant="border"]):not(:disabled, [aria-disabled="true"], [data-disabled="true"]) {
-        background: var(--surface) !important;
-    }
-
-    .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-bubble-content="card"] .starci-core-message-bubble-body :is([data-component="Button"][data-grammar-variant="border"], [data-component="IconButton"][data-variant="border"]):not(:disabled, [aria-disabled="true"], [data-disabled="true"]):is(:hover, [data-hovered="true"]) {
-        background: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important;
-    }
-
     /* A loading line must still read on the soft fill. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-message-bubble[data-grammar-skeleton="true"][data-grammar-bubble-side="incoming"] .starci-core-skeleton {
         background-color: color-mix(in oklab, var(--foreground) 8%, transparent) !important;
@@ -130,7 +121,9 @@
 
     /* @grammar-owner: ListRow */
     /* A pressable row of a pane list (a conversation) hovers as a list item. */
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-pane, .starci-core-vault-pane) .starci-core-list-row[data-grammar-row-pressable="true"]:not(.starci-core-surface *, [data-grammar-diff]) { border-radius: var(--grammar-radius-item) !important; }
+    /* In every list host (card, pane, page) a filled row (hover, current) has the item corner, like a rail item, and no divider touches it: neither its own line nor the next row's. The other dividers stay straight. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]):not([data-grammar-diff], [data-grammar-board-card]) { --_row-rule: transparent; border-radius: var(--grammar-radius-item) !important; border-top-color: transparent !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]) + .starci-core-list-row:not([data-grammar-diff], [data-grammar-board-card]) { --_row-rule: transparent; border-top-color: transparent !important; }
     .grammar-common-root[data-grammar-family="core"] :is(.starci-core-pane, .starci-core-vault-pane) .starci-core-list-row[data-grammar-row-pressable="true"]:not(.starci-core-surface *, [data-grammar-diff]):hover { background: var(--default) !important; }
 
     /* @grammar-owner: ChatFrame */

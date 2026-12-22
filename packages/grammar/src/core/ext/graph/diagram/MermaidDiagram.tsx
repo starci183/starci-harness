@@ -15,7 +15,7 @@ import { STYLE_RANK, dedupeRuns } from "../shared/overlap.js"
 import { PHONE_LAYOUT_WIDTH } from "../shared/phone.js"
 import type { StepEdgeData } from "../build.js"
 import { branchesWithoutDecision, describeDiagram, edgeKind, kindsDrawn, needsKindLegend, neighbourhood, type DiagramEdge, type DiagramGraph, type DiagramNode, type EdgeKind, type MermaidTone, type ParsedDiagram, type SequenceModel, type SequenceRow } from "./model.js"
-import { INSETS, LEAST_OPEN_ZOOM, betterTopDown, canvasHeight, insetsFor, needsTopDown, openView, openZoom, type Box, type Insets } from "./open.js"
+import { INSETS, LEAST_OPEN_ZOOM, betterTopDown, canvasHeight, insetsFor, isPhoneFrame, needsTopDown, openView, openZoom, type Box, type Insets } from "./open.js"
 import { parseDiagram, renderSvg, svgNode } from "./mermaid.js"
 import { layoutDiagram, metaLines } from "./graph.js"
 import { layoutArchitecture } from "./architecture.js"
@@ -201,7 +201,10 @@ const hasBrief = (node: DiagramNode): boolean => node.kind !== undefined || node
 type Drawn =
     | { readonly kind: "graph"; readonly graph: DiagramGraph; readonly layout: FlowLayout; readonly sizes: readonly SizedNode[]; readonly entry?: Box; readonly width: number; readonly height: number; readonly merged?: ReadonlySet<string> }
     | { readonly kind: "sequence"; readonly model: SequenceModel; readonly layout: SequenceLayout; readonly width: number; readonly height: number }
-    | { readonly kind: "other"; readonly type: string; readonly svg: string; readonly width: number; readonly height: number }
+    | { readonly kind: "other"; readonly type: string; readonly svg: string; readonly width: number; readonly height: number; readonly isRead?: boolean }
+
+/** Mermaid's names of the diagrams made of tables of words (entities, classes): a phone opens them at the readable zoom and pans. */
+const TABLE_KINDS: ReadonlySet<string> = new Set(["er", "erDiagram", "class", "classDiagram"])
 
 type Drawing = { readonly status: "loading" } | { readonly status: "ready"; readonly drawn: Drawn } | { readonly status: "error"; readonly message: string }
 
@@ -635,15 +638,13 @@ const useWidth = (target: RefObject<HTMLElement | null>): number | null => {
 }
 
 /** The first view: the whole drawing, contain-fitted at 100% or less and centred, clear of the controls row (open.ts, the fit rule). */
-const hasKindLegend = (drawn: Drawn): boolean => drawn.kind === "graph" && needsKindLegend(drawn.graph)
-
 const useOpenView = (drawing: Drawn) => {
     const flow = useReactFlow()
     const width = useStore((state) => state.width)
     const height = useStore((state) => state.height)
     return useCallback(() => {
         if (width === 0 || height === 0) return undefined
-        const { x, y, zoom } = openView({ width, height }, drawing, hasKindLegend(drawing))
+        const { x, y, zoom } = openView({ width, height }, drawing)
         return { x, y, zoom, set: () => void flow.setViewport({ x, y, zoom }) }
     }, [drawing, flow, height, width])
 }
@@ -694,13 +695,22 @@ const paintedColor = (css: string): Rgb | null => {
 /** The legend word of each edge kind. */
 const legendWord = (kind: EdgeKind, words: MermaidDiagramLabels): string => (kind === "call" ? words.calls : kind === "message" ? words.messages : words.data)
 
+/** Whether the drawing marks a node the learner edits, the legend's last mark. */
+const hasEditMark = (graph: DiagramGraph): boolean => graph.nodes.some((node) => node.edit === true)
+
+/** The most marks the legend's chip holds: a line each, they stand in the controls row the first view keeps clear. */
+const CHIP_MARKS = 2
+
+/** Whether the legend stands under the canvas: on a phone, and wherever its marks are taller than the controls row. */
+const isLegendUnder = (graph: DiagramGraph, width: number): boolean => isPhoneFrame(width) || kindsDrawn(graph).length + (hasEditMark(graph) ? 1 : 0) > CHIP_MARKS
+
 /**
- * The edge-kind legend chip of a flowchart that draws two or more kinds (calls, messages, data), in the canvas's bottom right corner, clear of the
- * drawing: each kind its line and its head, as the drawing draws them.
+ * The edge-kind legend of a flowchart that draws two or more kinds (calls, messages, data): a chip in the canvas's bottom right corner, clear of the drawing,
+ * or a row under the canvas where the chip would cover the drawing (`isLegendUnder`). Each kind is its line and its head, as the drawing draws them.
  */
-const KindLegend = ({ kinds, words, edit }: { readonly kinds: readonly EdgeKind[]; readonly words: MermaidDiagramLabels; readonly edit: boolean }): ReactElement => (
-    <ul className="starci-graph-diagram-kinds" data-grammar-mermaid-kinds="true">
-        {kinds.map((kind) => (
+const KindLegend = ({ graph, words, isUnder = false }: { readonly graph: DiagramGraph; readonly words: MermaidDiagramLabels; readonly isUnder?: boolean }): ReactElement => (
+    <ul className="starci-graph-diagram-kinds" data-grammar-mermaid-kinds="true" {...(isUnder ? { "data-under": "true" } : {})}>
+        {kindsDrawn(graph).map((kind) => (
             <li key={kind} className="starci-graph-diagram-kind" data-kind={kind}>
                 <svg width={24} height={10} viewBox="0 0 24 10" aria-hidden="true">
                     <path d="M1 5H20" />
@@ -710,7 +720,7 @@ const KindLegend = ({ kinds, words, edit }: { readonly kinds: readonly EdgeKind[
             </li>
         ))}
         {/* The node the learner edits (`class O edit`), the third thing the drawing marks: its accent frame. */}
-        {edit ? (
+        {hasEditMark(graph) ? (
             <li className="starci-graph-diagram-kind" data-kind="edit">
                 <span className="starci-graph-diagram-kind-edit" aria-hidden="true" />
                 {words.edit}
@@ -772,7 +782,7 @@ const Canvas = ({ drawn, icons, own, label, words, height, scheme, themeRevision
     const flowWidth = useStore((state) => state.width)
     const flowHeight = useStore((state) => state.height)
     // The reader may zoom out as far as the first view went, so a very large drawing still opens whole.
-    const insets = insetsFor(flowWidth === 0 ? Number.POSITIVE_INFINITY : flowWidth, hasKindLegend(drawn))
+    const insets = insetsFor(flowWidth === 0 ? Number.POSITIVE_INFINITY : flowWidth)
     const least = flowWidth === 0 ? LEAST_OPEN_ZOOM : Math.min(LEAST_OPEN_ZOOM, openZoom({ width: flowWidth, height }, drawn, insets))
     // The colours of a logo chip and of the inverse plate in the theme in force, read from two probes: the surfaces every brand colour is judged
     // against (`logoPaint`).
@@ -805,7 +815,7 @@ const Canvas = ({ drawn, icons, own, label, words, height, scheme, themeRevision
             const tall = node.measured.height ?? 0
             const left = x * view.zoom + view.x
             const top = y * view.zoom + view.y
-            const room = insetsFor(flowWidth, hasKindLegend(drawn))
+            const room = insetsFor(flowWidth)
             // A row along the top or the bottom holds the controls or the legend: a node under either is not in view.
             const inside = left >= 0 && top >= room.top - INSETS.top && left + width * view.zoom <= flowWidth && top + tall * view.zoom <= flowHeight - room.bottom
             if (!inside) void flow.setCenter(x + width / 2, y + tall / 2, { zoom: view.zoom })
@@ -928,7 +938,7 @@ const Canvas = ({ drawn, icons, own, label, words, height, scheme, themeRevision
                     reset={{ label: words.reset, onPress: reset }}
                 />
             </div>
-            {graph !== null && needsKindLegend(graph) ? <KindLegend kinds={kindsDrawn(graph)} words={words} edit={graph.nodes.some((node) => node.edit === true)} /> : null}
+            {graph !== null && needsKindLegend(graph) && !isLegendUnder(graph, flowWidth) ? <KindLegend graph={graph} words={words} /> : null}
         </div>
     )
 }
@@ -1023,7 +1033,8 @@ const draw = async (given: ParsedDiagram, source: string, id: string, anchor: HT
     const svg = await renderSvg(id, source, resolveMermaidTheme(anchor))
     const placed = svgNode(svg)
     if (placed === null) throw new Error("not an svg")
-    return { kind: "other", type: "type" in parsed ? parsed.type : "diagram", svg, width: placed.width, height: placed.height }
+    const type = "type" in parsed ? parsed.type : "diagram"
+    return { kind: "other", type, svg, width: placed.width, height: placed.height, isRead: TABLE_KINDS.has(type) }
 }
 
 /**
@@ -1105,7 +1116,7 @@ export const MermaidDiagram = ({ source, label, height = "sm", errorTitle = "Thi
     const state = isLoading ? "loading" : drawing.status
     const reserved = RESERVED[height]
     const ready = state === "ready" && drawing.status === "ready" ? drawing.drawn : undefined
-    const canvas = ready === undefined || width === null ? reserved : canvasHeight(width, ready, reserved, hasKindLegend(ready))
+    const canvas = ready === undefined || width === null ? reserved : canvasHeight(width, ready, reserved)
     return (
         <figure
             ref={frame}
@@ -1133,6 +1144,7 @@ export const MermaidDiagram = ({ source, label, height = "sm", errorTitle = "Thi
                 </ReactFlowProvider>
             )}
             {ready === undefined ? null : <TextVersion drawn={ready} words={words} />}
+            {ready?.kind === "graph" && width !== null && needsKindLegend(ready.graph) && isLegendUnder(ready.graph, width) ? <KindLegend graph={ready.graph} words={words} isUnder /> : null}
             {legend === undefined || legend.length === 0 ? null : <DiagramLegend items={legend} />}
             {caption === undefined ? null : <figcaption className="starci-graph-diagram-caption">{caption}</figcaption>}
         </figure>

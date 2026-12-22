@@ -1,5 +1,7 @@
 // The words the gallery shows, by locale (PROJECT-GALLERY-1 item 7): `vi` and `en` have a table, any other locale reads `en`. The field names of a screen's note
 // (`Vì sao`, `Luật`, `Grammar`) are the owner's and stay as written in both.
+import type { ShapeStatus } from "./shape.ts"
+
 export interface Labels {
     readonly title: string
     readonly counts: string
@@ -147,6 +149,29 @@ export interface Labels {
     readonly shapeConsidered: string
     readonly shapeChosen: string
     readonly shapeNotChosen: string
+    /** What the page of the shapes is, one line under its title. */
+    readonly shapeIntro: string
+    readonly shapesOf: string
+    readonly shapeStatuses: Readonly<Record<ShapeStatus, string>>
+    readonly shapeOpenCount: string
+    readonly shapeAnyStatus: string
+    readonly shapeAnyArea: string
+    readonly shapeStatusFilter: string
+    readonly shapeAreaFilter: string
+    readonly shapeNoMatch: string
+    readonly shapeClear: string
+    readonly shapeEnlarge: string
+    readonly shapeShrink: string
+    readonly shapeDesktop: string
+    readonly shapePhone: string
+    readonly shapePrevious: string
+    readonly shapeNext: string
+    readonly shapeRecord: string
+    readonly shapeLayout: string
+    readonly shapeLayoutSummary: string
+    readonly shapePlaces: Readonly<Record<string, string>>
+    readonly shapeFindings: string
+    readonly shapeFindingsSummary: string
     readonly boardRevision: string
     readonly boardApproved: string
     readonly boardUnapproved: string
@@ -306,6 +331,28 @@ export const LABELS = Object.freeze({
         shapeConsidered: "Weighed",
         shapeChosen: "Chosen",
         shapeNotChosen: "Not chosen",
+        shapesOf: "Shapes of {app}",
+        shapeIntro: "Every picture is a real shape of the app, shot from its code.",
+        shapeStatuses: { none: "Not reviewed", waiting: "Waiting for its reviewer", open: "Faults open", stale: "Changed since its review", reviewed: "Reviewed" },
+        shapeOpenCount: "{n} faults open",
+        shapeAnyStatus: "Any status",
+        shapeAnyArea: "Every area",
+        shapeStatusFilter: "Status",
+        shapeAreaFilter: "Area",
+        shapeNoMatch: "Nothing matches",
+        shapeClear: "Clear the filters",
+        shapeEnlarge: "Enlarge the picture",
+        shapeShrink: "Close",
+        shapeDesktop: "Desktop, 1440",
+        shapePhone: "Phone, 390",
+        shapePrevious: "Previous",
+        shapeNext: "Next",
+        shapeRecord: "How it was decided",
+        shapeLayout: "Layout",
+        shapeLayoutSummary: "{total} parts, {open} open",
+        shapePlaces: { frame: "Frame", open: "Open", setting: "A row with its value", accordion: "Folded", dialog: "In a dialog", drawer: "In a drawer", page: "Its own page", omitted: "Left out" },
+        shapeFindings: "Review",
+        shapeFindingsSummary: "{n} findings, {rounds} rounds",
         boardRevision: "revision {n}",
         boardApproved: "approved {at}",
         boardUnapproved: "waiting for the owner",
@@ -463,6 +510,28 @@ export const LABELS = Object.freeze({
         shapeConsidered: "Đã cân nhắc",
         shapeChosen: "Chọn",
         shapeNotChosen: "Không chọn",
+        shapesOf: "Shape của {app}",
+        shapeIntro: "Mỗi ảnh là một shape thật của app, chụp từ code.",
+        shapeStatuses: { none: "Chưa duyệt", waiting: "Đang chờ duyệt", open: "Còn lỗi", stale: "Đã đổi sau khi duyệt", reviewed: "Đã duyệt" },
+        shapeOpenCount: "Còn {n} lỗi",
+        shapeAnyStatus: "Mọi trạng thái",
+        shapeAnyArea: "Mọi khu",
+        shapeStatusFilter: "Trạng thái",
+        shapeAreaFilter: "Khu",
+        shapeNoMatch: "Không có mục nào khớp",
+        shapeClear: "Bỏ lọc",
+        shapeEnlarge: "Phóng to ảnh",
+        shapeShrink: "Đóng",
+        shapeDesktop: "Máy tính, 1440",
+        shapePhone: "Điện thoại, 390",
+        shapePrevious: "Trước",
+        shapeNext: "Sau",
+        shapeRecord: "Vì sao làm thế này",
+        shapeLayout: "Bố cục",
+        shapeLayoutSummary: "{total} phần, {open} phần mở",
+        shapePlaces: { frame: "Khung trang", open: "Mở sẵn", setting: "Một dòng kèm giá trị", accordion: "Gấp lại", dialog: "Trong hộp thoại", drawer: "Trong ngăn kéo", page: "Trang riêng", omitted: "Đã bỏ" },
+        shapeFindings: "Phản biện",
+        shapeFindingsSummary: "{n} điều tìm thấy, {rounds} vòng",
         boardRevision: "bản {n}",
         boardApproved: "chủ duyệt {at}",
         boardUnapproved: "chờ chủ duyệt",

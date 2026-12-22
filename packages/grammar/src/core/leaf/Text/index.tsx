@@ -162,6 +162,12 @@ export const Text = ({
     const resolvedTone: TextTone = tone !== undefined && STATUS_TONES.has(tone) ? tone : role !== undefined && MUTED_ROLES.has(role) ? "muted" : tone ?? "default"
     const showsStartContent = startContent != null
     const font = FONT_RULE_BY_ROLE[role ?? "body"]
+    const body = (
+        <>
+            {isLoading ? <span className={SKELETON_BAR_CLASS_NAME} data-empty={children == null ? "true" : undefined}>{children ?? "\u00a0"}</span> : children}
+            {unit == null ? null : <span className={UNIT_CLASS_NAME} data-grammar-text-unit="true">{unit}</span>}
+        </>
+    )
 
     return (
         <Element
@@ -187,9 +193,8 @@ export const Text = ({
             aria-hidden={isLoading || undefined}
             className={role === undefined ? TEXT_CLASS_NAME : `${TEXT_CLASS_NAME} ${typeRoleClassName(role)}`}
         >
-            {showsStartContent ? startContent : null}
-            {isLoading ? <span className={SKELETON_BAR_CLASS_NAME} data-empty={children == null ? "true" : undefined}>{children ?? "\u00a0"}</span> : children}
-            {unit == null ? null : <span className={UNIT_CLASS_NAME} data-grammar-text-unit="true">{unit}</span>}
+            {/* A mark and the words are two boxes: a string mark beside string copy would otherwise join it in one box, with no gap. */}
+            {showsStartContent ? <><span className="starci-core-text-start">{startContent}</span><span className="starci-core-text-body">{body}</span></> : body}
         </Element>
     )
 }

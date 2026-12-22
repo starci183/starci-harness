@@ -53,11 +53,15 @@ gallery/
    table of the ports around it). `starci app stack up --env dev` starts it next to the other native processes, installs its
    dependencies once, waits for it to answer and records it with them; `stack down` stops it. An environment that declares its own
    process named `gallery` keeps it.
+   **What an address serves is the built gallery** (owner 2026-12-23): `npm run dev` of `gallery/` is `vite build && vite preview`, a folder of pictures and
+   their names. The build leaves out the routes, source paths, samples, reviews, reasons, design canvas and board (`publicCut` of `@starci/gallery`), since anyone with the
+   address can open it; `vite build --mode full` keeps them, for a copy only its owner opens. `npm run live` is the live server of a developer (it reads files off the
+   disk, `/@fs/`), so it answers localhost only; the board (PROJECT-GALLERY-9) is seen there. After a new shot, start the gallery again to build it in.
    The dev server binds the IPv4 loopback (`server.host` `127.0.0.1` of the managed `vite.config.js`), the address the dev tunnel's ingress
    rule reaches (an IPv6-only bind answers 502 there; `localhost` in a browser still works). A public host for the gallery is declared once,
    as a route of the environment's `local.tunnel` named `gallery` with `port: gallery` (the derived port, not a `local.ports` entry; it needs
    `local.basePort`): `{name: gallery, host: <project>-gallery-dev.example.org, port: gallery}`. `starci app sync` renders those hosts into
-   `server.allowedHosts` of `gallery/vite.config.js` (Vite answers 403 to any other `Host`; the managed file is drift until sync writes the host),
+   `allowedHosts` of `gallery/vite.config.js` (Vite answers 403 to any other `Host`; the managed file is drift until sync writes the host),
    and `stack up --execute` adds the ingress rule and DNS record like any other route of the tunnel, so the host the config admits and the one
    the tunnel serves are the one declaration. `STACK_LOCAL_TUNNEL_GALLERY` refuses the route of an app with no gallery.
    - The shared declarative shooter lives in `@starci/gallery/shooter` (and `@starci/gallery/shooter-cli`): an app declares `gallery/shoot.json` (`schema: "starci/gallery-shoot-config"`, `base`, optional `workspaceId`, `grantKey`, `refreshCookie`, `keepOperations`, `playwrightVersion`, `locale`, `guest`), optional shared fixtures under `gallery/fixtures/`, and per-screen overrides under `gallery/screens/<area>/<screen>.state.json` (slot `app.gallery-shoot`). Local seeded Playwright sessions live under git-ignored `gallery/.session/` (slot `app.gallery-session`). `starci gallery shoot` invokes `@starci/gallery/shooter-cli` automatically when `gallery/shoot.json` exists and no `-- <command...>` is passed; apps with custom interactive capture flows can also import the low-level viewport and Playwright helpers from `@starci/gallery/shooter`.
@@ -560,7 +564,7 @@ only the ones someone doubts.
    | 3 | Which parts earn standing open? | at most 4; nothing told twice; the rest folds, opens or moves | LAYOUT-7 |
    | 4 | Does this part need a surface? | words on the ground; a surface round what is pressed or is an object | LAYOUT-8 |
    | 5 | Which situation is it, and what does the Grammar say to use? | the row of [situations](../ui/situations.md) against what the code imports | that row's component |
-   | 6 | Has each colour and motion a reason? | a status hue reports a state, never a category; one moving card a page | ACCENT-5, ACCENT-6 |
+   | 6 | Has each chip, colour and motion a reason? | a chip says how far the work is, one on a row; a kind, a level, a word as normal or one the filter says already is no chip; a status hue reports a state, never a category; one moving card a page | `chip.choose.repeat`, ACCENT-5, ACCENT-6 |
    | 7 | Are the words and numbers true? | no raw code; numbers that agree | [content](../ui/content.md) |
    | 8 | What can go, and which edge breaks? | an element with no job, a second button for one thing, a broken edge | DISCIPLINE-1, [Space](../ui/presentation.md#space) |
    | 9 | And the other shapes? | empty, full, locked, 390; the same product beside two reviewed neighbours | PROJECT-GALLERY-11 |

@@ -46,3 +46,22 @@ export const LinkArrowOnlyWhenExternal: Story = {
     </div>
   ),
 };
+
+/** The row of the page on screen (`isCurrent`): its fill has the item corner in every list host and no divider touches it; a hovered row is the same. */
+export const CurrentRow: Story = {
+  render: () => (
+    <div style={{ width: 360 }}>
+      <G.Section
+        kind="list"
+        title="Guides"
+        count={3}
+        items={[
+          { id: 'a', title: 'Install and first run', href: '#a' },
+          { id: 'b', title: 'Block shortcuts with a hook', href: '#b', isCurrent: true },
+          { id: 'c', title: 'Write CLAUDE.md', href: '#c' },
+        ]}
+        empty={<G.EmptyNotice message="Empty" />}
+      />
+    </div>
+  ),
+};

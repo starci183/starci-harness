@@ -36,7 +36,7 @@ scoped rules `src/core/styles.css`, root `CoreGrammarRoot` (`src/core/index.ts`)
 |---|---|
 | Card | White material with `--surface-shadow` (BOUNDARY-6); surface radius; a card that heads a section carries its label outside the material, above it; a tile carries its name inside with its mark; the `actions` hairline runs full-bleed |
 | Button | Vendor variants through the tokens: commit is the violet fill with white text, alternative the neutral `--fill` with the foreground text; pill corner; vendor press |
-| Tabs | A segmented track on `--fill`, the current one a white pill |
+| Tabs | A segmented track on `--fill`, the current one a white pill; in the second layer of `TopBar` the underline in ink on one full-width line (page to page) |
 | Chip | Badge as the vendor soft chip: its words in the soft foreground on the tone tint, never a dot before them; a dot stands alone only (`StatusDot`) |
 | Figure unit | `Text unit` (0.64.79): the unit after a `figure` value in the `--muted` ink at the body step, on the value's line, as a figure cell's unit |
 | Input | The primary field on the ground (white, `--field-shadow`), the secondary one inside a white host (`--fill`, no shadow); `--grammar-radius-field` |

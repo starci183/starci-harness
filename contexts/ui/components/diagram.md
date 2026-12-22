@@ -71,7 +71,8 @@ width by the layout (a flowchart or state diagram is top-down under 480px, and e
 opens it larger). A drawing that still opens under the **readable zoom**, `READABLE_ZOOM` 0.85 (caption-role words of 13px at 11px or more), opens whole
 and small: the reader zooms in by pinch, double tap, the buttons or + and -, pans by touch, drag or the arrow keys; fit (the button) and reset (0)
 return to the whole drawing. A first view that hides a part the reader cannot know is there is the worse failure; a small one only asks for a zoom. **A phone
-(under 480px) is the exception**: words nobody can read say nothing, so it opens at 0.85 or more, on its first node, and the reader pans;
+(under 480px) fits the WIDTH**: no side is cut, and a drawing taller than the canvas opens at its top and is panned down. Two drawings open at 0.85 on
+their first node and are panned both ways instead: one made of tables or classes, which is there to be read, and one whose width fit would be under 0.4;
 fit still shows the whole drawing. The
 canvas's least zoom is 0.2, or the first view's own zoom when a very large drawing needs less. There is no list fallback on a phone: the same canvas,
 the controls row kept, the text version visually hidden for assistive
@@ -109,7 +110,7 @@ a name neither has draws nothing and takes no room. A subgraph takes an icon the
 - **Calls and data.** A flowchart's plain or thick link is a **call**, solid in the accent with its arrowhead; a dotted link (`-.->`) carries **data**, dashed in
   the muted neutral (`edgeKind`); a loop's back edge returns along the calls. A tone (`edgeTones`, `class e1 info`) wins over both. When a flowchart has
   both kinds, a legend chip (`labels.calls`, `labels.data`) stands in the canvas's bottom right corner, in the controls row the fit rule keeps clear, so it
-  never covers a node (`needsKindLegend`). A state diagram's transitions keep the quiet line.
+  never covers a node (`needsKindLegend`); on a phone, and with more than two marks, it is a plain row under the canvas. A state diagram's transitions keep the quiet line.
 - **Hover focus.** Every step and store of a flowchart or a state diagram is a Tab stop (a button named by its words, port and edit mark). Pointing at it or
   focusing it lights it, its neighbours and the edges between them, and dims everything else (`neighbourhood`); a container keeps its frame. Pressing it
   (click, Enter or Space) opens its **description line**, Mermaid's own tooltip (`click O call note() "Takes the order"`), at the top of the canvas as a

@@ -30,8 +30,9 @@
         gap: var(--grammar-row-gap);
     }
 
-    .starci-core-docs-frame-aside {
-        padding-inline-start: var(--grammar-inset);
+    /* Below 64rem the outline would follow the text it leads through: it says nothing there. */
+    @container grammar-docs (max-width: 63.99rem) {
+        .starci-core-docs-frame-aside:has(> [data-component="TableOfContents"]:only-child) { display: none; }
     }
 
     @container grammar-docs (min-width: 64rem) {
@@ -53,10 +54,14 @@
             inset-block-start: var(--grammar-section-gap);
             align-self: start;
         }
+
+        .starci-core-docs-frame-aside { padding-inline-start: var(--grammar-inset); }
     }
 }
 @layer starci-grammar-lock {
-    .starci-core-docs-frame-aside {
-        border-inline-start: var(--grammar-hairline) solid var(--separator) !important;
+    @container grammar-docs (min-width: 64rem) {
+        .starci-core-docs-frame-aside {
+            border-inline-start: var(--grammar-hairline) solid var(--separator) !important;
+        }
     }
 }

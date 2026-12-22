@@ -145,6 +145,28 @@
         --_avatar-letters-size: var(--grammar-text-lg) !important;
     }
 
+    /* @grammar-owner: Button, IconButton, Checkbox, RadioGroup, Switch */
+    /*
+     * CONTROLS ON A GREY GROUND: a soft bubble, a card inside a white surface, an inset. The grey fill of a quiet button, of an unchosen mark and of a switch that is off is the
+     * ground's own grey there, so they lost their shape: the button and the mark are white, the track is mixed from the ink.
+     */
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-message-bubble:is([data-grammar-bubble-side="outgoing"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body, :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover) .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-surface-ground], [data-grammar-surface-featured]), .starci-core-inset:not(.starci-core-message-bubble-body *)) :is(.starci-core-button[data-grammar-variant="border"], .starci-core-icon-button[data-variant="border"]):not([data-grammar-button-ground], [data-grammar-host-ground]):not(.starci-core-message-bubble-body .starci-core-inset *) {
+        background: var(--surface) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-message-bubble:is([data-grammar-bubble-side="outgoing"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body, :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover) .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-surface-ground], [data-grammar-surface-featured]), .starci-core-inset:not(.starci-core-message-bubble-body *)) :is(.starci-core-button[data-grammar-variant="border"], .starci-core-icon-button[data-variant="border"]):not([data-grammar-button-ground], [data-grammar-host-ground]):not(.starci-core-message-bubble-body .starci-core-inset *):is(:hover, [data-hovered="true"], :active, [data-pressed="true"]):not(:disabled, [aria-disabled="true"], [data-disabled="true"]) {
+        background: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-message-bubble:is([data-grammar-bubble-side="outgoing"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body, :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover) .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-surface-ground], [data-grammar-surface-featured]), .starci-core-inset:not(.starci-core-message-bubble-body *)) :is([data-grammar-choice-control="checkbox"], [data-grammar-choice-control="radio"]):not(.starci-core-message-bubble-body .starci-core-inset *) {
+        --field-background: var(--surface) !important;
+        --field-hover: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important;
+    }
+
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-message-bubble:is([data-grammar-bubble-side="outgoing"], [data-grammar-bubble-content="card"]) .starci-core-message-bubble-body, :is(.starci-core-surface, .starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover) .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-surface-ground], [data-grammar-surface-featured]), .starci-core-inset:not(.starci-core-message-bubble-body *)) [data-component="Switch"]:not([data-selected="true"]) [data-grammar-switch-track]:not(.starci-core-message-bubble-body .starci-core-inset *) {
+        background: var(--starci-core-switch-track-off, color-mix(in oklab, var(--default), var(--foreground) 12%)) !important;
+    }
+
     /* @grammar-owner: AvatarGroup */
     /* A cluster's seam ring is the colour of the ground it stands on: white inside a card or overlay, the page grey elsewhere. */
     .grammar-common-root[data-grammar-family="core"] :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, [data-component="AlertDialog"], [data-component="Drawer"]) :is(.starci-core-avatar[data-grammar-in-avatar-group="grid"], .starci-core-avatar-group-count[data-grammar-cluster-slot]) {
@@ -236,11 +258,7 @@
         block-size: calc(var(--spacing) * 4) !important;
     }
 
-    /* Disabled: HeroUI's dim, a faint thumb when off, a see-through one when on. */
-    .grammar-common-root[data-grammar-family="core"] [data-component="Switch"][data-disabled="true"] {
-        opacity: var(--disabled-opacity) !important;
-    }
-
+    /* Disabled: a faint thumb when off, a see-through one when on; the control alone is dimmed (common), never the words. */
     .grammar-common-root[data-grammar-family="core"] [data-component="Switch"][data-disabled="true"] [data-grammar-switch-thumb] {
         background: color-mix(in oklab, var(--default-foreground) 20%, transparent) !important;
     }

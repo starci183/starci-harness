@@ -2,7 +2,7 @@
 
 import { withRegionGeometry } from "../../regionScope.js"
 import { useFramedGround } from "../../framedGroundContext.js"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { Skeleton as HeroSkeleton } from "@heroui/react"
 import { assetSlotAttributes, type AssetSlotProps } from "./assetSlot.js"
 import { reportUnresolvedStatics, useMediaUrl, type MediaSourceRef } from "./mediaSource.js"
@@ -144,6 +144,7 @@ const ImageInner = ({
     const failed = state === "error"
     const effectiveLoading = isDataUri ? "eager" : loading
     const measureAttr = measure === "full" ? {} : { "data-grammar-image-measure": measure }
+    const widthCap = width === undefined || framedGround !== null ? {} : { style: { "--_starci-image-width": `${String(width)}px` } as CSSProperties }
     const box = (
         <span
             className="starci-core-image"
@@ -155,7 +156,7 @@ const ImageInner = ({
             {...(framedGround === null ? {} : { "data-grammar-in-framed-ground": framedGround })}
             data-grammar-image-load={effectiveLoading}
             data-grammar-image-source={isDataUri ? "data" : "url"}
-            {...(caption === undefined ? assetSlotAttributes(assetSlot) : {})}
+            {...(caption === undefined ? { ...assetSlotAttributes(assetSlot), ...widthCap } : {})}
         >
             {failed ? (
                 <span
@@ -194,7 +195,7 @@ const ImageInner = ({
     )
     if (caption === undefined) return box
     return (
-        <figure className="starci-core-image-figure" data-component="Image" data-tier="leaf" {...measureAttr} {...assetSlotAttributes(assetSlot)}>
+        <figure className="starci-core-image-figure" data-component="Image" data-tier="leaf" {...measureAttr} {...assetSlotAttributes(assetSlot)} {...widthCap}>
             {box}
             <figcaption className="starci-core-media-caption" data-contract="FLOW-3">{caption}</figcaption>
         </figure>

@@ -59,20 +59,32 @@
     .starci-core-code-block-caret { display: inline-flex; flex: none; margin-inline-start: auto; transition: transform var(--grammar-motion-duration-base) var(--grammar-motion-ease-out); }
     .starci-core-code-block-fold[aria-expanded="true"] .starci-core-code-block-caret { transform: rotate(-180deg); }
 
+    .starci-core-code-block-name { min-width: 0; }
+
     .starci-core-code-block-path {
         min-width: 0;
         overflow: hidden;
     }
+
+    /* Copy with nothing beside it opens no header: it stands at the end of the code, on the code's ground. */
+    .starci-core-code-block-bare { display: flex; min-width: 0; align-items: flex-start; }
+    .starci-core-code-block-bare > :first-child { min-width: 0; flex: 1 1 0%; }
+    .starci-core-code-block [data-grammar-fenced-code-highlight="true"] pre { padding: var(--grammar-row-gap) var(--grammar-inset-card); }
+    .starci-core-code-block-action { flex: none; padding: var(--grammar-identity-gap) var(--grammar-inline-gap); }
 
     .starci-core-code-block-summary {
         flex: none;
         margin-inline-start: auto;
     }
 
+    /* Folded, the summary and the caret end the row together. */
+    .starci-core-code-block-summary + .starci-core-code-block-caret { margin-inline-start: 0; }
+
     .starci-core-code-block-body { display: flex; min-width: 0; flex-direction: column; }
 
-    .starci-core-code-block-code {
+    .starci-core-code-block .starci-core-code-block-code {
         margin: 0;
+        padding-inline: 0;
         padding-block: var(--grammar-row-gap);
         overflow-x: auto;
         overscroll-behavior-inline: contain;
@@ -318,6 +330,20 @@
     }
     .starci-core-code-block-caret { color: var(--muted) !important;
     }
+    .starci-core-code-block-name {
+        color: var(--foreground) !important;
+        font-size: var(--grammar-type-label-item-size) !important;
+        font-weight: var(--grammar-type-label-item-weight) !important;
+        line-height: var(--grammar-type-label-item-line) !important;
+        overflow-wrap: anywhere !important;
+    }
+    .starci-core-code-block-name + .starci-core-code-block-path { color: var(--muted) !important; }
+    .starci-core-code-block-bare { background: var(--grammar-code-bg) !important; }
+    /* One frame: the block's own. Its code, a markdown fence's and a highlighter's included, keeps no edge or corner of its own. */
+    .starci-core-code-block :is(.starci-core-code-block-code, [data-grammar-fenced-code-highlight="true"]) {
+        border: 0 !important;
+        border-radius: 0 !important;
+    }
     .starci-core-code-block-path {
         color: var(--foreground) !important;
         font-family: var(--font-mono) !important;
@@ -339,7 +365,7 @@
     }
     .starci-core-code-block-code:focus-visible { outline: var(--grammar-ring-width) solid var(--focus) !important; outline-offset: calc(-1 * var(--grammar-ring-width)) !important;
     }
-    .starci-core-code-block-code code {
+    .starci-core-code-block .starci-core-code-block-code code {
         font-family: var(--font-mono) !important;
         font-size: var(--grammar-type-label-field-size) !important;
         line-height: var(--grammar-type-body-line) !important;

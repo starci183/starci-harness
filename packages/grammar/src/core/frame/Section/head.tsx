@@ -5,7 +5,7 @@ import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 export type SectionHeadingLevel = 2 | 3 | 4 | 5 | 6
 
 /**
- * The head every `Section` draws (0.36.0): ONE row. At the start the label (14, weight 500) and an optional count chip (12); at the end at most ONE
+ * The head every `Section` draws (0.36.0): ONE row. At the start the label (14, weight 500) and an optional count (12, muted words); at the end at most ONE
  * thing: a navigation `Link variant="head"` (label then an arrow that slides on hover), an info `IconButton`, or a neutral small text `Button` (0.37.25). There is no description under the
  * label: `description` is drawn as a caption below the section's body.
  */
@@ -20,14 +20,14 @@ export type SectionHeadProps = {
      */
     readonly description?: string
     /**
-     * How many items the section holds, drawn after the title as a count chip (12, muted, on the default tone), e.g. "Installations" then a chip (a 0 is drawn as a grey "0" chip, 0.37.8: only PAGE tabs hide 0)
+     * How many items the section holds, drawn after the title as muted 12 words with no chip (a count is a trait, chip.choose.repeat), e.g. "Installations 3" (a 0 is drawn too, 0.37.8: only PAGE tabs hide 0)
      * "2". It is part of the heading's accessible name.
      */
     readonly count?: number
-    /** The count is work waiting for the owner (to handle, to approve, an error): the chip is pink (the accent soft pair). Default grey. */
+    /** The count is work waiting for the owner (to handle, to approve, an error): it is then a chip in the accent soft pair. Default muted words. */
     readonly isAttention?: boolean
     /**
-     * One short fact on the title line, right after it, drawn as the same 12px grey chip as `count` (0.36.2; it was "Label \u00b7 fact" text, which is banned);
+     * One short fact on the title line, right after it, drawn as the same muted 12 words as `count` (0.36.2; it was "Label \u00b7 fact" text, which is banned);
      * part of the heading's accessible name and, like `count`, not drawn while the section loads. Use `count` for a number.
      */
     readonly fact?: string

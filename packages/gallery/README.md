@@ -15,7 +15,7 @@ export default defineGallery({ app: "starci-next", locale: "vi", allowedHosts: [
 |---|---|
 | `app` | the app's name (title and top bar) |
 | `locale` | the app's default locale; `vi` and `en` have a table, any other reads `en` |
-| `allowedHosts` | the hosts the dev server answers besides localhost (the dev tunnel's gallery host) |
+| `allowedHosts` | the public hosts that get the built gallery from `vite preview`: pictures and names only (`vite build --mode full` keeps the reviews). The live server answers localhost only |
 | `devUrl` | the base URL of the dev app: a screen with a static route gets "Mở trên dev" |
 | `pages` | the pages folder, default `pages` |
 | `canvas` | the canvas folder, default `../.starcistacks/canvas` |

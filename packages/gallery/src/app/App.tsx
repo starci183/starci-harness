@@ -1,4 +1,4 @@
-import { Badge, CoreGrammarRoot, Heading, IconButton, Tabs, Text, Tooltip } from "@starci/grammar/core"
+import { Badge, CoreGrammarRoot, Heading, IconButton, Tabs, Text, Tooltip, TopBar } from "@starci/grammar/core"
 import { useState } from "react"
 import type { ComponentProps, ReactElement } from "react"
 import { Board } from "./Board.tsx"
@@ -9,10 +9,10 @@ import { ExplainPanel } from "./ExplainPanel.tsx"
 import { FlowMap } from "./FlowMap.tsx"
 import { useNarrow } from "./media.ts"
 import { statusLabel, TONE } from "./status.ts"
-import { useRoute } from "./route.ts"
+import { hashOf, useRoute } from "./route.ts"
 import type { Pane } from "./route.ts"
 import { COMPARE_VIEWS, effectiveView } from "../views.ts"
-import { Shapes, ShapeTree } from "./Shapes.tsx"
+import { ShapeFlows, ShapeThing, ShapeWall, wallStart, wallThings } from "./Shapes.tsx"
 import { States } from "./States.tsx"
 import { Legend } from "./Legend.tsx"
 import { Tree } from "./Tree.tsx"
@@ -82,10 +82,40 @@ export function App(): ReactElement {
     const open = (id: string): void => {
         go({ screen: id, flows: false, board: false, shapes: null })
     }
-    const thing = route.shapes === null ? null : (shapes.find((one) => one.id === route.shapes) ?? shapes[0] ?? null)
+    const [filter, setFilter] = useState(() => wallStart(shapes))
+    const thing = route.shapes === null ? null : (shapes.find((one) => one.id === route.shapes) ?? null)
+    if (route.shapes !== null || (IS_ONLY_SHAPES && route.flows)) {
+        const openThing = (id: string): void => {
+            go({ screen: null, flows: false, board: false, shapes: id })
+            window.scrollTo(0, 0)
+        }
+        return (
+            <CoreGrammarRoot>
+                <TopBar
+                    position="sticky"
+                    brand={<Text role="label.item">{fill(labels.title, { app: data.app })}</Text>}
+                    subnavigationLabel={labels.view}
+                    subnavigation={
+                        <Tabs
+                            label={labels.view}
+                            labelVisibility="always"
+                            selectedKey={route.flows ? "flows" : "shapes"}
+                            onSelect={(key) => { go({ flows: key === "flows", board: key === "board", shapes: key === "shapes" ? "" : null, screen: null }) }}
+                            items={viewTabs()}
+                        />
+                    }
+                />
+                <main>
+                    {route.flows ? <ShapeFlows flows={model.flows} things={shapes} labels={labels} onOpen={openThing} /> : null}
+                    {!route.flows && thing === null ? <ShapeWall things={shapes} labels={labels} title={fill(labels.shapesOf, { app: data.app })} filter={filter} onFilter={setFilter} onOpen={openThing} /> : null}
+                    {!route.flows && thing !== null ? <ShapeThing thing={thing} things={wallThings(shapes, { ...filter, kind: thing.kind })} labels={labels} hrefOf={(id) => hashOf({ ...route, shapes: id })} /> : null}
+                </main>
+            </CoreGrammarRoot>
+        )
+    }
     return (
         <CoreGrammarRoot>
-            <div className="sg-shell" data-explain={explainOpen && thing === null ? "open" : "closed"}>
+            <div className="sg-shell" data-explain={explainOpen ? "open" : "closed"}>
                 <header className="sg-top">
                     <div className="sg-brand">
                         <div className="sg-title">
@@ -99,13 +129,12 @@ export function App(): ReactElement {
                     <Tabs
                         appearance="primary"
                         label={labels.view}
-                        selectedKey={route.shapes !== null ? "shapes" : route.board ? "board" : route.flows ? "flows" : "screens"}
+                        selectedKey={route.board ? "board" : route.flows ? "flows" : "screens"}
                         onSelect={(key) => {
                             go({ flows: key === "flows", board: key === "board", shapes: key === "shapes" ? "" : null, screen: key === "screens" ? route.screen : null })
                         }}
                         items={viewTabs()}
                     />
-                    {thing !== null ? <ViewSwitches labels={labels} width={route.width} view={view} hasDesign={false} hasShot={false} showView={false} onChange={go} /> : null}
                     {screen !== null && !route.flows ? <ViewSwitches labels={labels} width={route.width} view={view} hasDesign={hasDesign} hasShot={hasShot} showView={!narrow} onChange={go} /> : null}
                     {screen !== null && !route.flows && !narrow ? (
                         <Tooltip
@@ -114,11 +143,10 @@ export function App(): ReactElement {
                         />
                     ) : null}
                 </header>
-                <nav className="sg-tree" aria-label={thing === null ? labels.screens : labels.shapesView}>
-                    {thing === null ? <Tree model={model} labels={labels} selected={route.screen} onSelect={open} /> : <ShapeTree things={shapes} labels={labels} selected={thing.id} onSelect={(id) => { go({ shapes: id }) }} />}
+                <nav className="sg-tree" aria-label={labels.screens}>
+                    <Tree model={model} labels={labels} selected={route.screen} onSelect={open} />
                 </nav>
                 <main className="sg-main">
-                    {thing === null ? null : <Shapes thing={thing} width={route.width} labels={labels} />}
                     {route.flows ? <FlowMap model={model} labels={labels} onOpen={open} /> : null}
                     {route.board && board !== null ? <Board board={board} model={model} labels={labels} onOpen={open} /> : null}
                     {!route.flows && screen !== null ? (
@@ -172,7 +200,7 @@ export function App(): ReactElement {
                             )}
                         </>
                     ) : null}
-                    {!route.flows && !route.board && thing === null && screen === null ? <Text tone="muted">{model.counts.total === 0 ? labels.empty : labels.screens}</Text> : null}
+                    {!route.flows && !route.board && screen === null ? <Text tone="muted">{model.counts.total === 0 ? labels.empty : labels.screens}</Text> : null}
                 </main>
                 {!route.flows && screen !== null && explainOpen && !narrow ? (
                     <aside className="sg-explain" aria-label={labels.explain}>

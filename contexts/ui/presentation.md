@@ -102,7 +102,7 @@ Gap (row and column chosen apart):
   its siblings: the gap roles rise strictly (identity 4, inline 8, row 12, section 24, region 32), so a nested layout takes a role
   below its parent's, and a reader never sees a group whose inside is as loose as its outside. The grammar's defaults already
   hold it: a `Section` spaces its head, filter and body by the row step (12, GAP-3) because the page body stands its
-  sections a region step (32) apart; a `PaneSection` defaults to `gap="inline"` (8) because bands stand 12 apart (a band alone
+  sections a region step (32) apart (a heading with no action is as tall as its words, so the 12 is seen as 12); a `PaneSection` defaults to `gap="inline"` (8) because bands stand 12 apart (a band alone
   in its pane may take `row` or `section`); a `SurfaceCard` label stands 8 above its surface (4 in a cards `Grid`); `Grid`
   kinds `cards`, `week` and `week-summary` 8, `sections`, `pair`, `featured` 24, `main-rail` 32; a `Board` column's cards 8; the
   `Footer` 32 (main and legal), 24 (brand and directory), 12 (groups), 8 (links; the links are `Link variant="plain"`, foreground colour, never the accent: red budget; `linkTone="muted"` draws them in the muted ink and brings the foreground back on hover, `columns` (2 to 6) sets the directory's columns at the full width, stepping down to 3 from 48rem and to 2 on a phone, and `brandPlacement="last"` stands the brand block under the directory after a hairline, the source order unchanged: 0.64.80). The author's `Stack`/`Cluster` `gap` follows
@@ -407,8 +407,8 @@ soft ramps carry a hue (the neutral one is warm), while an app's palette neutral
 off the palette. Enforced by `starci-grammar/soft-ground` (`@starci/grammar scripts/lint/stylelint-plugin.mts`) on the Grammar's own sheets.
 
 **The ground is the family's: Core looks exactly like HeroUI.**
-In **Core** the page stands on a soft neutral ground (`--background`). Words, facts and a list that is only read stand on that ground ([composition](composition.md) LAYOUT-8);
-what the reader presses or changes stands on it in raised white surfaces (`--surface`): a card, a list with commands, a figure strip, a table, a neutral or toned alert, the main pane of a workspace. The sidebar, the top bar, the page header and the side panes stand on the ground itself with no
+In **Core** the page stands on a soft neutral ground (`--background`). Words, facts, key figures and a list that is only read stand on that ground ([composition](composition.md) LAYOUT-8);
+what the reader presses or changes stands on it in raised white surfaces (`--surface`): a card, a list with commands, a table, a neutral or toned alert, the main pane of a workspace. The sidebar, the top bar, the page header and the side panes stand on the ground itself with no
 hairline between them and the page. In dark mode the surface is lighter than the ground. In **Offset Pop** every region stands on one
 white ground, `--background` is `--surface`, and regions are told apart by hairline dividers (BOUNDARY-1). In both, the family paints the ground and the
 surfaces (`owner: @starci/grammar src/core/theme.css` and `src/core/look-*.css`; `src/offset-pop/theme.css`), so no app asks for a tinted page, a tinted well or a white pane.

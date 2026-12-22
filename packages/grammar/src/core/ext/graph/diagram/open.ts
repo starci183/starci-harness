@@ -9,13 +9,20 @@
  * 3. Width is bought by the layout: a flowchart or state diagram is laid out top-down on a phone, and elsewhere when that opens it larger than across
  *    (`betterTopDown`).
  * 4. A drawing that needs a zoom under `READABLE_ZOOM` (0.85, caption words under 11px) opens whole and small in a wide frame: the reader zooms in with +,
- *    pinch or a double tap. A phone frame never goes under it: words nobody can read say nothing, so the drawing opens at that zoom on its start step and
- *    is panned; the fit button shows it whole. Reset (0) returns to the first view. A phone also stands the controls along the top (`insetsFor`).
+ *    pinch or a double tap. Reset (0) returns to the first view.
+ * 5. A phone opens the drawing fitted to its WIDTH, so nothing is cut on the left or the right; a tall one runs on below. Only a drawing that would need less
+ *    than `LEAST_WIDTH_FIT`, or one that is read table by table (`isRead`, an entity diagram), opens at the readable zoom on its start step and is panned. The
+ *    controls stand along the top (`insetsFor`) and the legend of kinds stands under the canvas.
  */
 
 export interface Size {
     readonly width: number
     readonly height: number
+}
+
+/** A drawing to open: its size, and whether it is read box by box (an entity diagram), so a phone never shrinks it under the readable zoom. */
+export interface Drawing extends Size {
+    readonly isRead?: boolean
 }
 
 export interface Box extends Size {
@@ -29,12 +36,14 @@ export const INSETS = { top: 16, right: 16, bottom: 64, left: 16 } as const
 /** The frame width under which the canvas keeps to the phone's tallest and its phone first view. */
 const PHONE_FRAME = 480
 
+/** Whether a frame of that width is a phone's. */
+export const isPhoneFrame = (frameWidth: number): boolean => frameWidth < PHONE_FRAME
+
 /**
- * The room round the drawing in a frame of that width. Under the phone width the controls stand along the TOP (an app's sticky bottom bar cannot cover them),
- * and the bottom keeps a row only for the legend of kinds (`hasLegend`).
+ * The room round the drawing in a frame of that width. Under the phone width the controls stand along the TOP (an app's sticky bottom bar cannot cover them)
+ * and the legend of kinds stands under the canvas, so the bottom keeps no row.
  */
-export const insetsFor = (frameWidth: number, hasLegend = false): Insets =>
-    frameWidth < PHONE_FRAME ? { ...INSETS, top: INSETS.bottom, bottom: hasLegend ? INSETS.bottom : INSETS.top } : INSETS
+export const insetsFor = (frameWidth: number): Insets => (isPhoneFrame(frameWidth) ? { ...INSETS, top: INSETS.bottom, bottom: INSETS.top } : INSETS)
 
 export interface Insets {
     readonly top: number
@@ -48,6 +57,9 @@ export const LEAST_OPEN_ZOOM = 0.2
 
 /** The zoom under which caption-role words (13px) fall under 11px: the readable zoom a layout aims for (a flowchart turned top-down to reach it). */
 export const READABLE_ZOOM = 0.85
+
+/** The least zoom a phone fits a drawing's width at; under it even the shapes are lost, so the drawing opens at the readable zoom and is panned. */
+const LEAST_WIDTH_FIT = 0.4
 
 /** The tallest the canvas grows to fit a drawing (45rem), and on a phone (35rem: a finger on it pans, so the page must stay in reach past it). */
 export const TALLEST = 720
@@ -64,13 +76,18 @@ export const openZoom = (frame: Size, drawing: Size, insets: Insets = INSETS): n
     return Math.max(0.01, Math.min(1, room.width / Math.max(1, drawing.width), room.height / Math.max(1, drawing.height)))
 }
 
+/** The zoom a phone opens a drawing at (rule 5). */
+const phoneZoom = (frameWidth: number, drawing: Drawing): number => {
+    const fit = widthFit(frameWidth, drawing)
+    return fit < LEAST_WIDTH_FIT || drawing.isRead === true ? Math.max(READABLE_ZOOM, fit) : fit
+}
+
 /** The canvas height for a frame width: the drawing at its width fit plus the insets, between the reserved box and the tallest (rule 2). */
-export const canvasHeight = (frameWidth: number, drawing: Size, reserved: number, hasLegend = false): number => {
-    const isPhone = frameWidth < PHONE_FRAME
+export const canvasHeight = (frameWidth: number, drawing: Drawing, reserved: number): number => {
+    const isPhone = isPhoneFrame(frameWidth)
     const tallest = isPhone ? TALLEST_ON_PHONE : TALLEST
-    const insets = insetsFor(frameWidth, hasLegend)
-    // A phone does not shrink a drawing under the readable zoom (rule 4), so it needs the height of that zoom.
-    const zoom = isPhone ? Math.max(READABLE_ZOOM, widthFit(frameWidth, drawing)) : widthFit(frameWidth, drawing)
+    const insets = insetsFor(frameWidth)
+    const zoom = isPhone ? phoneZoom(frameWidth, drawing) : widthFit(frameWidth, drawing)
     // Rounded up: a canvas rounded down would leave the height fit a hair under the width fit.
     return Math.ceil(Math.max(reserved, Math.min(Math.max(reserved, tallest), drawing.height * zoom + insets.top + insets.bottom)))
 }
@@ -99,13 +116,12 @@ const place = (start: number, room: number, drawn: number, anchor: number): numb
     drawn <= room ? start + (room - drawn) / 2 : Math.min(start, Math.max(start + room - drawn, start + room / 2 - anchor))
 
 /**
- * The first view in a frame: the contain-fit zoom, the drawing centred in the room on both axes. On a phone the zoom never goes under the readable one
- * (rule 4): a larger drawing opens on its start step (`entry`, else its top left) and the reader pans.
+ * The first view in a frame: the contain-fit zoom, the drawing centred in the room on both axes. A phone fits the width (rule 5); what is still larger than
+ * the frame opens on its start step (`entry`, else its top left) and the reader pans.
  */
-export const openView = (frame: Size, drawing: Size & { readonly entry?: Box }, hasLegend = false): { readonly x: number; readonly y: number; readonly zoom: number } => {
-    const insets = insetsFor(frame.width, hasLegend)
-    const fit = openZoom(frame, drawing, insets)
-    const zoom = frame.width < PHONE_FRAME ? Math.max(READABLE_ZOOM, fit) : fit
+export const openView = (frame: Size, drawing: Drawing & { readonly entry?: Box }): { readonly x: number; readonly y: number; readonly zoom: number } => {
+    const insets = insetsFor(frame.width)
+    const zoom = isPhoneFrame(frame.width) ? phoneZoom(frame.width, drawing) : openZoom(frame, drawing, insets)
     const room = roomOf(frame, insets)
     const { entry } = drawing
     return {

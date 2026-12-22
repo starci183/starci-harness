@@ -41,9 +41,11 @@ const TilePosterView = ({ poster, isLoading }: { readonly poster: TilePoster; re
 )
 
 const TileBadge = ({ badge, isLoading }: { readonly badge: BadgeData; readonly isLoading: boolean }) => (
-    badge.isDot === true
-        ? <Badge isDot tone={badge.tone ?? "neutral"} isLoading={isLoading}>{badge.label}</Badge>
-        : <Badge tone={badge.tone ?? "neutral"} isLoading={isLoading}>{badge.label}</Badge>
+    badge.state !== undefined
+        ? <Badge state={badge.state} {...(badge.tone === undefined ? {} : { tone: badge.tone })} isLoading={isLoading}>{badge.label}</Badge>
+        : badge.isDot === true
+            ? <Badge isDot tone={badge.tone ?? "neutral"} isLoading={isLoading}>{badge.label}</Badge>
+            : <Badge tone={badge.tone ?? "neutral"} isLoading={isLoading}>{badge.label}</Badge>
 )
 
 const TileAction = ({ action, isLoading, isDisabled }: { readonly action: ItemAction; readonly isLoading: boolean; readonly isDisabled: boolean }) => (
@@ -89,7 +91,7 @@ export const SurfaceCardTile = ({ data, headingId, headingLevel, isLoading, isDi
                 <span key={line} className="starci-core-tile-description" data-grammar-tile-facts="true" data-contract="TONE-2 FONT-2">{isLoading ? <SkeletonPlaceholder>{line}</SkeletonPlaceholder> : line}</span>
             ))}
         </div>
-        {data.status !== undefined && data.figure === undefined && data.badge === undefined && data.action === undefined && data.menu === undefined ? null : (
+        {data.figure === undefined && data.badge === undefined && data.action === undefined && data.menu === undefined ? null : (
             <div className="starci-core-tile-foot" data-contract="GAP-2" {...(data.figure === undefined ? {} : { "data-grammar-tile-figure": "true" })}>
                 {data.figure !== undefined
                     ? <span className="starci-core-tile-figure" data-grammar-tile-figure-value="true" data-contract="FONT-2">{isLoading ? <SkeletonPlaceholder>{data.figure}</SkeletonPlaceholder> : data.figure}</span>

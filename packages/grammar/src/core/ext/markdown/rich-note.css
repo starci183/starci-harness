@@ -1,0 +1,432 @@
+/*
+ * RichNoteSurface: a note being edited, drawn like the same note rendered (MarkdownArticle's type and rhythm, the code palette, the table
+ * frame). The editor is the app's; its nodes carry RICH_NOTE_CLASS (richNoteParts.ts). Every value is a Grammar or HeroUI token, so each
+ * family repaints it. Callouts stand on a neutral ground: the tone stays on the edge and the head line.
+ */
+@layer starci-markdown {
+    .starci-rich-note {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        block-size: 100%;
+        min-block-size: 0;
+        min-inline-size: 0;
+        color: var(--foreground);
+    }
+
+    .starci-rich-note-scroller {
+        flex: 1 1 auto;
+        min-block-size: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        scroll-padding-block-start: var(--grammar-section-gap);
+    }
+
+    .starci-rich-note-body,
+    .starci-rich-note-body > * {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-block-size: 100%;
+        min-inline-size: 0;
+    }
+
+    .starci-rich-note-float {
+        z-index: var(--starci-core-workspace-floating-z);
+    }
+
+    .starci-rich-note-content {
+        display: block;
+        flex: 1 1 auto;
+        box-sizing: border-box;
+        inline-size: 100%;
+        max-inline-size: var(--grammar-content-max);
+        margin-inline: auto;
+        padding: var(--grammar-section-gap) var(--grammar-section-gap) var(--grammar-region-gap);
+        outline: none;
+        caret-color: var(--accent);
+        font-family: var(--font-sans);
+        font-size: var(--grammar-text-md);
+        font-variant-ligatures: none;
+        line-height: var(--grammar-leading-relaxed);
+        overflow-wrap: break-word;
+        white-space: pre-wrap;
+    }
+
+    /* The engine's mechanics (ProseMirror's class names), for an editor that injects no sheet of its own. */
+    .starci-rich-note-content [contenteditable="false"] {
+        white-space: normal;
+    }
+
+    .starci-rich-note-content.ProseMirror-hideselection {
+        caret-color: transparent;
+    }
+
+    .starci-rich-note-content.ProseMirror-hideselection *::selection {
+        background: transparent;
+    }
+
+    .starci-rich-note-content img.ProseMirror-separator {
+        display: inline;
+        margin: 0;
+        border: 0;
+    }
+
+    .starci-rich-note-content .ProseMirror-gapcursor {
+        position: absolute;
+        display: none;
+        pointer-events: none;
+    }
+
+    .starci-rich-note-content.ProseMirror-focused .ProseMirror-gapcursor {
+        display: block;
+    }
+
+    .starci-rich-note-content .ProseMirror-gapcursor::after {
+        position: absolute;
+        display: block;
+        inline-size: var(--grammar-content-max);
+        max-inline-size: 100%;
+        border-block-start: var(--grammar-hairline) solid var(--foreground);
+        content: "";
+    }
+
+    .starci-rich-note-content ::selection {
+        background: var(--accent-soft);
+    }
+
+    .starci-rich-note-content.ProseMirror-focused .ProseMirror-selectednode {
+        outline: var(--grammar-ring-width) solid var(--focus);
+        outline-offset: var(--grammar-hairline);
+    }
+
+    /* The placeholder of an empty note. */
+    .starci-rich-note-content p.is-editor-empty:first-child::before {
+        float: inline-start;
+        block-size: 0;
+        color: var(--muted);
+        content: attr(data-placeholder);
+        pointer-events: none;
+    }
+
+    /* Rhythm: a row between blocks, more above a heading (the rendered article's margins plus its gap). */
+    .starci-rich-note-content :where(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre, table, hr, img) {
+        margin: 0;
+    }
+
+    .starci-rich-note-content > * + * {
+        margin-block-start: var(--grammar-row-gap);
+    }
+
+    .starci-rich-note-content > :where(h1, h2, h3, h4, h5, h6) + * {
+        margin-block-start: calc(var(--grammar-row-gap) + var(--grammar-inline-gap));
+    }
+
+    .starci-rich-note-content > * + :where(h1, h2) {
+        margin-block-start: calc(var(--grammar-section-gap) + var(--grammar-row-gap));
+    }
+
+    .starci-rich-note-content > * + h3 {
+        margin-block-start: calc(var(--grammar-row-gap) + var(--grammar-row-gap));
+    }
+
+    .starci-rich-note-content > * + :where(h4, h5, h6) {
+        margin-block-start: calc(var(--grammar-row-gap) + var(--grammar-inline-gap));
+    }
+
+    .starci-rich-note-content :where(h1, h2, h3, h4, h5, h6) {
+        font-size: var(--grammar-text-md);
+        font-weight: var(--grammar-weight-semibold);
+        line-height: var(--grammar-leading-tight);
+    }
+
+    .starci-rich-note-content h1 {
+        font-size: var(--grammar-text-3xl);
+    }
+
+    .starci-rich-note-content h2 {
+        font-weight: var(--grammar-weight-bold);
+    }
+
+    .starci-rich-note-content :where(h4, h5, h6) {
+        color: var(--muted);
+    }
+
+    .starci-rich-note-content strong {
+        font-weight: var(--grammar-weight-semibold);
+    }
+
+    .starci-rich-note-content a {
+        color: var(--link);
+        text-decoration: underline;
+        text-underline-offset: var(--grammar-ring-width);
+    }
+
+    .starci-rich-note-content img:not(.ProseMirror-separator) {
+        max-inline-size: 100%;
+        block-size: auto;
+        border-radius: var(--grammar-radius-item);
+    }
+
+    /* Code: the code palette, inline and fenced. */
+    .starci-rich-note-content :where(code, pre) {
+        border: var(--grammar-hairline) solid var(--grammar-code-border);
+        background: var(--grammar-code-bg);
+        color: var(--grammar-code-fg);
+        font-family: var(--font-mono);
+    }
+
+    .starci-rich-note-content code {
+        padding-inline: var(--grammar-identity-gap);
+        border-radius: var(--grammar-radius-chip);
+    }
+
+    .starci-rich-note-content pre {
+        padding: var(--grammar-inset);
+        border-radius: var(--grammar-radius-surface);
+        white-space: pre-wrap;
+    }
+
+    .starci-rich-note-content pre code {
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    /* Lists and task lists. */
+    .starci-rich-note-content :where(ul, ol) {
+        padding-inline-start: var(--grammar-section-gap);
+    }
+
+    .starci-rich-note-content ul {
+        list-style: disc;
+    }
+
+    .starci-rich-note-content ol {
+        list-style: decimal;
+    }
+
+    .starci-rich-note-content li + li,
+    .starci-rich-note-content li > * + :where(p, ul, ol) {
+        margin-block-start: var(--grammar-identity-gap);
+    }
+
+    .starci-rich-note-content ul[data-type="taskList"] {
+        padding-inline-start: 0;
+        list-style: none;
+    }
+
+    .starci-rich-note-content ul[data-type="taskList"] li {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--grammar-inline-gap);
+    }
+
+    .starci-rich-note-content ul[data-type="taskList"] li > label {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        block-size: 1lh;
+        user-select: none;
+    }
+
+    .starci-rich-note-content ul[data-type="taskList"] li > div {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+    }
+
+    .starci-rich-note-content ul[data-type="taskList"] input[type="checkbox"] {
+        margin: 0;
+        accent-color: var(--accent);
+        cursor: pointer;
+    }
+
+    .starci-rich-note-content ul[data-type="taskList"] li[data-checked="true"] > div {
+        color: var(--muted);
+        text-decoration: line-through;
+    }
+
+    /* Quotes and callouts. */
+    .starci-rich-note-content blockquote {
+        padding-inline-start: var(--grammar-inset);
+        border-inline-start: var(--grammar-ring-width) solid var(--border);
+        color: var(--muted);
+    }
+
+    .starci-rich-note-content blockquote > * + * {
+        margin-block-start: var(--grammar-inline-gap);
+    }
+
+    .starci-rich-note-content blockquote[data-callout] {
+        --_callout-edge: var(--info);
+        --_callout-ink: var(--info-soft-foreground);
+        padding: var(--grammar-inline-gap) var(--grammar-inset);
+        border-inline-start-color: var(--_callout-edge);
+        border-start-end-radius: var(--grammar-radius-item);
+        border-end-end-radius: var(--grammar-radius-item);
+        background: var(--surface-secondary);
+        color: var(--foreground);
+    }
+
+    .starci-rich-note-content blockquote[data-tone="success"] {
+        --_callout-edge: var(--success);
+        --_callout-ink: var(--success-soft-foreground);
+    }
+
+    .starci-rich-note-content blockquote[data-tone="warning"] {
+        --_callout-edge: var(--warning);
+        --_callout-ink: var(--warning-soft-foreground);
+    }
+
+    .starci-rich-note-content blockquote[data-tone="danger"] {
+        --_callout-edge: var(--danger);
+        --_callout-ink: var(--danger-soft-foreground);
+    }
+
+    .starci-rich-note-content blockquote[data-tone="neutral"] {
+        --_callout-edge: var(--border);
+        --_callout-ink: var(--foreground);
+    }
+
+    .starci-rich-note-content .starci-rich-note-callout-mark {
+        color: var(--_callout-ink);
+        font-family: var(--font-mono);
+        font-size: var(--grammar-text-xs);
+        opacity: var(--grammar-opacity-secondary);
+    }
+
+    .starci-rich-note-content .starci-rich-note-callout-title {
+        color: var(--_callout-ink);
+        font-weight: var(--grammar-weight-semibold);
+    }
+
+    .starci-rich-note-content hr {
+        border: 0;
+        border-block-start: var(--grammar-hairline) solid var(--separator);
+    }
+
+    /* Tables: one hairline frame, a hairline under each row. A wide table scrolls inside its frame. */
+    .starci-rich-note-content :where(.tableWrapper) {
+        overflow-x: auto;
+        border: var(--grammar-border-edge);
+        border-radius: var(--grammar-radius-surface);
+    }
+
+    .starci-rich-note-content table {
+        inline-size: 100%;
+        border-collapse: collapse;
+    }
+
+    .starci-rich-note-content :where(th, td) {
+        position: relative;
+        min-inline-size: calc(var(--grammar-region-gap) + var(--grammar-region-gap) + var(--grammar-region-gap));
+        padding: var(--grammar-inset-nested) var(--grammar-inset);
+        border-block-end: var(--grammar-hairline) solid var(--separator);
+        text-align: start;
+        vertical-align: top;
+    }
+
+    .starci-rich-note-content tr:last-child > :where(th, td) {
+        border-block-end: 0;
+    }
+
+    .starci-rich-note-content th {
+        background: var(--surface-secondary);
+        font-weight: var(--grammar-weight-semibold);
+    }
+
+    .starci-rich-note-content .selectedCell::after {
+        position: absolute;
+        inset: 0;
+        background: var(--accent-soft);
+        content: "";
+        pointer-events: none;
+    }
+
+    /* Chips: a note on the accent soft pair, a record on the success soft pair, a title no note has dashed and neutral. */
+    .starci-rich-note-chip {
+        display: inline-flex;
+        box-sizing: border-box;
+        max-inline-size: 100%;
+        align-items: center;
+        gap: var(--grammar-identity-gap);
+        padding: 0 var(--grammar-inline-gap);
+        border: var(--grammar-hairline) solid transparent;
+        border-radius: var(--grammar-radius-chip);
+        background: var(--accent-soft);
+        color: var(--accent-soft-foreground);
+        font-weight: var(--grammar-weight-regular);
+        line-height: var(--grammar-leading-sm);
+        vertical-align: baseline;
+        cursor: pointer;
+    }
+
+    .starci-rich-note-chip[data-kind="record"] {
+        background: var(--success-soft);
+        color: var(--success-soft-foreground);
+    }
+
+    .starci-rich-note-chip[data-missing="true"] {
+        border-color: var(--border);
+        border-style: dashed;
+        background: transparent;
+        color: var(--muted);
+    }
+
+    .starci-rich-note-chip:hover {
+        text-decoration: underline;
+    }
+
+    .starci-rich-note-chip-glyph {
+        flex: none;
+        inline-size: 1em;
+        block-size: 1em;
+        stroke-width: 1.5;
+    }
+
+    .starci-rich-note-chip-label {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .starci-rich-note-tag {
+        padding: 0 var(--grammar-identity-gap);
+        border-radius: var(--grammar-radius-chip);
+        background: var(--default);
+    }
+
+    .starci-rich-note-query {
+        border-radius: var(--grammar-radius-chip);
+        background: var(--default);
+    }
+
+    /* The properties of the front matter: a key column and a value column, a hairline under each pair. */
+    .starci-rich-note-properties {
+        display: grid;
+        grid-template-columns: minmax(calc(var(--grammar-region-gap) + var(--grammar-region-gap) + var(--grammar-region-gap)), max-content) minmax(0, 1fr);
+        border-block-start: var(--grammar-hairline) solid var(--separator);
+    }
+
+    .starci-rich-note-property-key,
+    .starci-rich-note-property-value {
+        padding: var(--grammar-inset-nested) var(--grammar-row-gap) var(--grammar-inset-nested) 0;
+        border-block-end: var(--grammar-hairline) solid var(--separator);
+    }
+
+    .starci-rich-note-property-key {
+        color: var(--muted);
+    }
+
+    .starci-rich-note-property-value {
+        min-inline-size: 0;
+        overflow-wrap: anywhere;
+    }
+
+    @media (forced-colors: active) {
+        .starci-rich-note-chip {
+            border-color: CanvasText;
+        }
+    }
+}
