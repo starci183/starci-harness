@@ -21,6 +21,8 @@ Choice `wizard.choose.role`: which flow carries a multi-step prompt. The first r
 ## Size
 Steps keep the single `40px` control size (`scale.one-control-size`); progress bar, prompt, and actions stand at the section gap (24).
 
+When a step's heading is its own label, the bar does not print the label a second time.
+
 ## States
 Active step, disabled commit until the step has a valid answer, transitioning/loading with skeleton parity, and settled `result` panel.
 

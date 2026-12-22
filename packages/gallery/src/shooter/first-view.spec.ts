@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
-import { judgeFirstView, type FirstViewFacts } from "./first-view.ts"
+import { judgeChips, judgeFirstView, type FirstViewFacts } from "./first-view.ts"
 
 const view = (facts: Partial<FirstViewFacts>): FirstViewFacts => ({ regions: [], primaries: [], fields: [], silentRows: [], blanks: [], ...facts })
 
@@ -54,5 +54,25 @@ describe("judgeFirstView: its limits and exemptions", () => {
     })
     test("a working area may be empty under its content: a new thread, a bare canvas", () => {
         assert.deepEqual(judgeFirstView(view({ blanks: [{ name: "Chat", px: 500 }] }), { workspace: "Chat với agent" }), [])
+    })
+})
+
+describe("judgeChips: a chip says how far the work is, and nothing else", () => {
+    const row = (name: string, ...chips: readonly (readonly [string, string])[]) => ({ name, chips: chips.map(([words, tone]) => ({ words, tone })) })
+    test("runs in different states keep their chips", () => {
+        assert.deepEqual(judgeChips([row("Báo giá", ["Đang chạy", "state"]), row("Đối soát", ["Chờ bạn", "state"]), row("Chăm sóc", ["Xong", "state"])]), [])
+    })
+    test("a level beside the result is a second chip on the row", () => {
+        const problems = judgeChips([row("Hai số", ["Dễ", "success"], ["Accepted", "state"]), row("Gửi lại")])
+        assert.equal(problems.length, 1)
+        assert.match(problems[0] ?? "", /Dễ \+ Accepted/u)
+    })
+    test("one word on every row says nothing, only from three rows on", () => {
+        assert.match(judgeChips([row("a", ["Lỗi", "danger"]), row("b", ["Lỗi", "danger"]), row("c", ["Lỗi", "danger"])])[0] ?? "", /every row wears "Lỗi"/u)
+        assert.deepEqual(judgeChips([row("a", ["Lỗi", "danger"]), row("b", ["Lỗi", "danger"])]), [])
+    })
+    test("a kind in a grey chip is a trait, a paused state is not", () => {
+        assert.match(judgeChips([row("booking-api", ["Ứng dụng", "neutral"])])[0] ?? "", /states no progress: "Ứng dụng"/u)
+        assert.deepEqual(judgeChips([row("Nhắc lịch", ["Tạm dừng", "state"])]), [])
     })
 })

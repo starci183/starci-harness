@@ -9,8 +9,8 @@ import type { Board } from "./board.ts"
 import { noteToMarkdown, SHOT_WIDTHS } from "./explain.ts"
 import type { Width } from "./explain.ts"
 import { frameFile } from "./frames.ts"
-import { readShapes, SHAPE_FILE, SHAPE_KINDS, SHAPES_DIR, shapeShot } from "./shape.ts"
-import type { ShapeDoc } from "./shape.ts"
+import { readShapes, SHAPE_FILE, SHAPE_KINDS, SHAPES_DIR, shapeShot, shapeStatus } from "./shape.ts"
+import type { ShapeDoc, ShapeStatus } from "./shape.ts"
 import type { RawFrame, RawGallery, RawScreen } from "./model.ts"
 
 export interface LoadOptions {
@@ -27,6 +27,7 @@ export interface LoadOptions {
 /** One thing's shapes with the pictures that exist (`<shape>.1440.png`). */
 export interface LoadedShapes extends ShapeDoc {
     readonly shots: readonly string[]
+    readonly status: ShapeStatus
 }
 
 /** One frame served as a page of its own: `<area>__<screen>__<width>.html`. */
@@ -226,7 +227,9 @@ export function loadShapes(root: string): LoadedShapes[] {
             const doc = yaml === null ? null : readShapes(folder, name, parseScreenYaml(yaml))
             if (doc === null) continue
             const wanted = doc.shapes.flatMap((shape) => shape.widths.flatMap((width) => shapeShot(shape.id, width, false)))
-            found.push({ ...doc, shots: wanted.filter((file) => fs.existsSync(path.join(dir, file))) })
+            const shots = wanted.filter((file) => fs.existsSync(path.join(dir, file)))
+            const status = shapeStatus(doc.review, doc.review === null ? {} : Object.fromEntries(shots.map((file) => [file.replace(/\.png$/u, ""), sha256(path.join(dir, file))])))
+            found.push({ ...doc, shots, status })
         }
     }
     return found

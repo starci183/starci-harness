@@ -7,7 +7,7 @@ import { Code } from "../../leaf/Code/index.js"
 import { Image } from "../../leaf/Image/index.js"
 import { Link } from "../../leaf/Link/index.js"
 import { Text } from "../../leaf/Text/index.js"
-import { CodeBlock } from "../CodeBlock/index.js"
+import { CodeBlock, type CodeBlockLabels } from "../CodeBlock/index.js"
 import { MarkdownArticle, MarkdownTableFrame, type MarkdownArticleKind } from "../MarkdownArticle/index.js"
 import { SidenoteTerm } from "../Sidenotes/index.js"
 import type { NoChildren } from "../../tier.js"
@@ -23,6 +23,8 @@ export type MarkdownLabels = {
     readonly copied?: string
     /** Announced when the clipboard refused. */
     readonly copyError?: string
+    /** Names the scrolling code of a fence with no language, for a screen reader, by its lines (`CodeBlock labels.lines`). */
+    readonly lines?: CodeBlockLabels["lines"]
     /** Names a Mermaid diagram; a body with several diagrams numbers them ("Diagram 1"). */
     readonly diagram?: string
     /** The error title of a diagram that cannot be drawn. */
@@ -100,6 +102,7 @@ const DEFAULT_LABELS: Required<MarkdownLabels> = {
     copy: "Copy",
     copied: "Copied",
     copyError: "Could not copy. Select the code and copy it by hand.",
+    lines: (first, last) => (first === last ? `line ${String(first)}` : `lines ${String(first)}–${String(last)}`),
     diagram: "Diagram",
     diagramError: "This diagram could not be drawn.",
     table: "Table",
@@ -181,20 +184,22 @@ const FenceOf = (props: { readonly node: CodeNode; readonly context: Context }) 
                 code={node.value}
                 {...(language === undefined ? {} : { language })}
                 lineNumbers={false}
-                labels={{ copy: context.labels.copy, copied: context.labels.copied, copyError: context.labels.copyError }}
+                labels={{ copy: context.labels.copy, copied: context.labels.copied, copyError: context.labels.copyError, lines: context.labels.lines }}
             />
         )
     }
-    const isOneLine = !node.value.trim().includes("\n")
     const action = <CopyAction code={node.value} copyLabel={context.labels.copy} copiedLabel={context.labels.copied} copyErrorLabel={context.labels.copyError} />
     return (
         <div className="starci-core-code-block" data-component="CodeBlock" data-tier="frame" data-contract="OVERFLOW-4" data-grammar-code-collapsed="false">
-            <div className="starci-core-code-block-head">
-                <span className="starci-core-code-block-title" />
-                {language !== undefined && !isOneLine ? <Badge>{language}</Badge> : null}
-                {action}
+            {language === undefined ? null : (
+                <div className="starci-core-code-block-head">
+                    <span className="starci-core-code-block-title"><Badge>{language}</Badge></span>
+                    {action}
+                </div>
+            )}
+            <div className="starci-core-code-block-body">
+                {language === undefined ? <div className="starci-core-code-block-bare">{rendered}<div className="starci-core-code-block-action">{action}</div></div> : rendered}
             </div>
-            <div className="starci-core-code-block-body">{rendered}</div>
         </div>
     )
 }
@@ -384,14 +389,14 @@ const Block = (props: { readonly node: RootContent; readonly context: Context; r
  */
 export const Markdown = ({ source, measure, kind = "note", ariaLabel, labels, isExternal = isExternalUrl, renderCode, renderDiagram, terms = NO_TERMS }: MarkdownProps) => {
     const tree = useMemo(() => parse(source), [source])
-    const { copy, copied, copyError, diagram, diagramError, table, taskDone, taskOpen, externalHint } = { ...DEFAULT_LABELS, ...stripUndefined(labels) }
+    const { copy, copied, copyError, lines, diagram, diagramError, table, taskDone, taskOpen, externalHint } = { ...DEFAULT_LABELS, ...stripUndefined(labels) }
     const context = useMemo<Context>(() => {
         const definitions: Definition[] = []
         const diagrams: CodeNode[] = []
         collect(tree, definitions, diagrams)
         return {
             kind,
-            labels: { copy, copied, copyError, diagram, diagramError, table, taskDone, taskOpen, externalHint },
+            labels: { copy, copied, copyError, lines, diagram, diagramError, table, taskDone, taskOpen, externalHint },
             isExternal,
             renderCode,
             renderDiagram,
@@ -399,7 +404,7 @@ export const Markdown = ({ source, measure, kind = "note", ariaLabel, labels, is
             diagramLabels: new Map(diagrams.map((node, index) => [node, diagrams.length > 1 ? `${diagram} ${index + 1}` : diagram])),
             termMarks: termMarksOf(tree, terms),
         }
-    }, [tree, kind, terms, isExternal, renderCode, renderDiagram, copy, copied, copyError, diagram, diagramError, table, taskDone, taskOpen, externalHint])
+    }, [tree, kind, terms, isExternal, renderCode, renderDiagram, copy, copied, copyError, lines, diagram, diagramError, table, taskDone, taskOpen, externalHint])
     return (
         <MarkdownArticle {...(measure === undefined ? {} : { measure })} kind={kind} {...(ariaLabel === undefined ? {} : { ariaLabel })}>
             <Blocks nodes={tree.children} context={context} />

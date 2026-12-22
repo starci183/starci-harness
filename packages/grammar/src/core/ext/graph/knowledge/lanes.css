@@ -341,6 +341,15 @@
         border-radius: var(--grammar-radius-surface) !important;
         box-shadow: var(--grammar-shadow-popover) !important;
     }
+    /* With nothing picked it is a hint, not a card: muted words on the ground (a raised box reads as a field, LAYOUT-8). */
+    .starci-knowledge-lanes-detail[data-empty="true"] {
+        position: static;
+        padding-inline: 0 !important;
+        background: none !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
     .starci-knowledge-lanes-related {
         color: var(--info-soft-foreground) !important;
         background: var(--info-soft) !important;

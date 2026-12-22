@@ -33,6 +33,21 @@ Choice `chip.choose.role`: what carries the label or the pick. The first row tha
 | fact | a plain fact (version, region, owner, count) | plain `Text`, never a badge; a state said in words with no chip ("Đang bật") is `Text tone="success"` (or `warning`, `danger`) | judgement |
 | add | one more item can be added to a set of chips or items the reader sees (a door's ways to start, a start's automatic triggers) | `TagGroup` with `onAdd` and `addLabel` (renders the dashed trailing add control at the single `40px` control size, `DNA-COMMON-ONE-CONTROL-SIZE`); never a `Badge`, a plain tag or a border `Button` with a typed "+" | judgement |
 
+Choice `chip.choose.repeat`: which label is a chip, above all where it repeats (a table column, a list, a board, a page head). A chip says one thing: how
+far this piece of work is (owner 2026-12-23: fewer chips, each with its meaning; running and done stay chips). The first row that applies wins.
+
+| Row | When | Choose | Measure |
+| --- | --- | --- | --- |
+| already said | the chosen filter, the step bar or the group's heading says the same word for every row | no chip: the place says what the reader still lacks (the reason, the time) | the picture check `CHIP` |
+| progress | the work's own state, different from row to row: running, waiting, done, failed, paused | `Badge state` (or `badges: [{ state, label }]`): the state's glyph, turning while it runs, its words and its colour. `running` is a machine at work now and turns; a person under way over hours or days (a lesson, a milestone, a skill) is `inProgress`, still | one chip on a row, the picture check `CHIP` |
+| as normal | nothing happened and nobody has to look: the newest version, verified, on, connected, valid for months | nothing, or a word in the supporting line; only the exception speaks (`Badge tone="warning"` "Có bản mới") | judgement |
+| a trait | what the thing is, not how far it is: a kind, a level, a version, an owner, a channel, a plan, a source, a count, a date | plain `Text` in the supporting line; never a chip, never a colour | the picture check `CHIP` |
+
+- Never hide a chip by greying it: when a label should not be loud it is not a chip, so the code does not call one. Every chip that is drawn keeps its full colour.
+- "Not started" is the absence of a state: muted `Text`, not a chip.
+- A page head carries at most one chip: the state of the thing the page is about. Its traits go to the description line.
+- Marketing on a card ("Phổ biến" on one plan of three) is one label on one card and stays.
+
 Choice `chip.choose.dot`: how a `StatusDot` draws its state.
 
 | Row | When | Choose | Measure |

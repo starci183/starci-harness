@@ -5,13 +5,13 @@ import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import tailwind from "@tailwindcss/postcss"
-import { searchForWorkspaceRoot } from "vite"
 import type { Plugin, UserConfig } from "vite"
 import { BOARD_DIR } from "./board.ts"
 import { galleryLocale } from "./labels.ts"
 import { loadGallery, watchedPaths } from "./load.ts"
 import type { Loaded } from "./load.ts"
 import { buildModel } from "./model.ts"
+import { publicCut } from "./public.ts"
 import { SHAPES_DIR, shapeShot } from "./shape.ts"
 
 export interface GalleryOptions {
@@ -27,7 +27,7 @@ export interface GalleryOptions {
     readonly board?: string
     /** The base URL of the dev app: a screen with a static route gets an "open on dev" link to `<devUrl><route>`. Omit when the app declares none. */
     readonly devUrl?: string
-    /** The hosts the dev server answers besides localhost (the dev tunnel's gallery host). Default none. */
+    /** The public hosts (the dev tunnel's gallery host) that get the BUILT gallery, by `vite preview`. The live server answers localhost only. Default none. */
     readonly allowedHosts?: readonly string[]
 }
 
@@ -46,19 +46,22 @@ const slashes = (file: string): string => file.split(path.sep).join("/")
 export function gallery(options: GalleryOptions): Plugin {
     let root = process.cwd()
     let loaded: Loaded | null = null
+    // a build is what an address serves: pictures and names. `vite build --mode full` keeps the reviews, for a copy that only its owner opens.
+    let isPublic = false
     const settings = () => ({ root, pages: options.pages ?? "pages", canvas: options.canvas ?? "../.starcistacks/canvas", board: options.board ?? BOARD_DIR })
     const current = (): Loaded => (loaded ??= loadGallery(settings()))
     const shotPath = (id: string, width: string): string => path.resolve(root, settings().pages, ...id.split("/"), `${width}.png`)
     const data = (): string => {
         const { raw, board, shapes } = current()
         const model = buildModel(raw)
-        const json = JSON.stringify({ app: options.app, locale: galleryLocale(options.locale), devUrl: options.devUrl ?? null, model, board, shapes }, (key, value: unknown) => (key === "noteMarkdown" ? undefined : value))
+        const shown = isPublic ? { devUrl: null, board: null, ...publicCut(model, current()) } : { devUrl: options.devUrl ?? null, board, model, shapes }
+        const json = JSON.stringify({ app: options.app, locale: galleryLocale(options.locale), isPublic, ...shown }, (key, value: unknown) => (key === "noteMarkdown" ? undefined : value))
         return `export default ${json}`
     }
     // The board's module: the app's token stylesheets (app-root relative, served through /@fs/) and one lazy import per section module that exists.
     const boardModule = (): string => {
         const { board } = current()
-        if (board === null) return "export const sections = {}"
+        if (board === null || isPublic) return "export const sections = {}"
         const appRoot = path.resolve(root, "..")
         const boardRoot = path.resolve(root, settings().board)
         const tokens = board.tokens.map((file) => `import ${JSON.stringify(`/@fs/${slashes(path.resolve(appRoot, file)).replace(/^\//u, "")}`)}`)
@@ -92,6 +95,7 @@ export function gallery(options: GalleryOptions): Plugin {
         name: "starci-gallery",
         configResolved(config) {
             root = config.root
+            isPublic = config.command === "build" && config.mode !== "full"
         },
         resolveId(id) {
             if (id === VIRTUAL_DATA) return `\0${VIRTUAL_DATA}`
@@ -139,9 +143,11 @@ export function gallery(options: GalleryOptions): Plugin {
         },
         generateBundle() {
             const { raw, frames, frameCss, shapes } = current()
-            this.emitFile({ type: "asset", fileName: "__frames/frames.css", source: frameCss })
-            for (const frame of frames) this.emitFile({ type: "asset", fileName: `__frames/${frame.file}`, source: frame.html })
-            for (const [id, screen] of Object.entries(raw.screens)) {
+            if (!isPublic) {
+                this.emitFile({ type: "asset", fileName: "__frames/frames.css", source: frameCss })
+                for (const frame of frames) this.emitFile({ type: "asset", fileName: `__frames/${frame.file}`, source: frame.html })
+            }
+            for (const [id, screen] of isPublic && shapes.length > 0 ? [] : Object.entries(raw.screens)) {
                 for (const width of screen.shots) this.emitFile({ type: "asset", fileName: `__shots/${id}/${width}.png`, source: fs.readFileSync(shotPath(id, width)) })
             }
             for (const thing of shapes) {
@@ -154,7 +160,8 @@ export function gallery(options: GalleryOptions): Plugin {
 /**
  * The whole Vite config of an app's gallery: the plugin, Tailwind for the Grammar's stylesheet, and the dev server the stack expects (the IPv4 loopback, PROJECT-GALLERY-1 item 4;
  * the shots are many and copied in bulk, so the PNGs are not watched: reload the page after adding some). A board section is a `.tsx` module of the app's gallery compiled with
- * the automatic JSX runtime, and the board reads the app's token stylesheets from the app root, one folder above the gallery root, so the server may serve that folder.
+ * the automatic JSX runtime. The live server reads files off the disk, so it answers localhost only (and `/@fs/` serves the gallery folder and this package, never the app's
+ * source); a public host gets the built gallery from `vite preview`, a folder of pictures.
  */
 export function defineGallery(options: GalleryOptions): UserConfig {
     return {
@@ -164,9 +171,10 @@ export function defineGallery(options: GalleryOptions): UserConfig {
         esbuild: { jsx: "automatic" },
         server: {
             host: "127.0.0.1",
-            allowedHosts: [...(options.allowedHosts ?? [])],
-            fs: { allow: [searchForWorkspaceRoot(process.cwd()), ".."] },
+            allowedHosts: [],
+            fs: { allow: [process.cwd(), path.join(here, "..")] },
             watch: { ignored: ["**/*.png", "**/node_modules/**"], awaitWriteFinish: { stabilityThreshold: 200, pollInterval: 50 } },
         },
+        preview: { host: "127.0.0.1", allowedHosts: [...(options.allowedHosts ?? [])] },
     }
 }

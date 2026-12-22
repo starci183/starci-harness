@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.63 - 2026-12-23
+
+- `starci shape review`: question 6 of the brief also asks what each chip is for (`chip.choose.repeat`).
+- `npm run dev` of an app's `gallery/` builds the pictures and serves that folder; `npm run live` is the live server, localhost only. Run `starci app sync --execute` to take it.
+
 ## 6.18.62 - 2026-12-22
 
 - Everything the gallery keeps is a shape: `shape.yaml` `schema: 2` declares its parts once, names its address and its sample in `gallery/data/`, and carries its review. `starci shape review`, `status` and `migrate`; `UI_REVIEW_DUE` reminds and never blocks (PROJECT-GALLERY-12). Screens are still read.

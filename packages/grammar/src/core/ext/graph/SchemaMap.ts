@@ -57,6 +57,8 @@ const EDGE_TYPES = { step: StepEdge }
  */
 export const SchemaMap = (props: SchemaMapProps): ReactElement => {
     const { entities, relations, moreLabel } = props
+    // The first view is centred on the entity the app names, else on the selected one.
+    const focusId = props.focusId ?? props.selectedId ?? undefined
     const direction = useLayoutDirection(props.direction ?? "LR", "TB")
     const sizes = useMemo(() => schemaSizes(entities), [entities])
     const rfEdges = useMemo(() => buildSchemaEdges(new Set(entities.map((entity) => entity.id)), relations), [entities, relations])
@@ -65,5 +67,5 @@ export const SchemaMap = (props: SchemaMapProps): ReactElement => {
         () => (placement: Placement, selectedId: string | null) => buildEntityNodes(entities, placement.positions, direction, selectedId),
         [entities, direction],
     )
-    return h(GraphCanvas, { ...props, direction, sizes, links: rfEdges.map((edge) => ({ id: edge.id, source: edge.source, target: edge.target, ...(typeof edge.data?.pill === "string" ? { label: edge.data.pill } : {}) })), rfEdges, makeNodes, nodeTypes, edgeTypes: EDGE_TYPES })
+    return h(GraphCanvas, { ...props, ...(focusId === undefined ? {} : { focusId }), direction, sizes, links: rfEdges.map((edge) => ({ id: edge.id, source: edge.source, target: edge.target, ...(typeof edge.data?.pill === "string" ? { label: edge.data.pill } : {}) })), rfEdges, makeNodes, nodeTypes, edgeTypes: EDGE_TYPES })
 }

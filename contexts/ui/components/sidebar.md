@@ -38,7 +38,7 @@ The current item is the accent soft pair (`--accent-soft` fill, `--accent-soft-f
 An item is 40 high with a leading 20 glyph; the count is a pill of the badge step (12 text). The rail is 3.5rem wide, a drawer is the sheet's width.
 
 ## States
-Expanded, collapsed (icon rail with tooltip names), drawer; an item is current (`aria-current="page"`), hovered, focused, disabled. A disabled item keeps its count.
+Expanded, collapsed (icon rail with tooltip names), drawer; an item is current (`aria-current="page"`), hovered, focused, disabled. A disabled item keeps its count. The icon rail keeps an item's `trailing` mark (a lock) small in the item's end corner.
 
 ## Owner split
 - **Grammar owns:** the groups, the current mark, the rail, the count's pill and tint, the tooltips of the rail.

@@ -33,6 +33,16 @@ export interface Shape {
     readonly state: Readonly<Record<string, unknown>>
 }
 
+/** Where a part of a page stands and why (LAYOUT-7, schema 2). */
+export interface ShapePart {
+    readonly id: string
+    readonly title: string
+    readonly place: string | null
+    readonly why: string | null
+    /** What the closed row of a folded part says. */
+    readonly answer: string | null
+}
+
 /** One finding of a review (PROJECT-GALLERY-12). */
 export interface ShapeFinding {
     readonly shape: string
@@ -51,6 +61,19 @@ export interface ShapeReview {
     /** Whether the last round still waits for its reviewer. */
     readonly isWaiting: boolean
     readonly findings: readonly ShapeFinding[]
+    /** The sha256 of each picture the last round saw, by `<shape>.<width>`. */
+    readonly shots: Readonly<Record<string, string>>
+}
+
+/** Where a thing stands: never reviewed, a round waiting for its reviewer, a finding still open, a picture changed since the last round, or reviewed. */
+export type ShapeStatus = "none" | "waiting" | "open" | "stale" | "reviewed"
+
+/** The status of a thing from its review and the sha256 of the pictures on the disk; the worst answer wins. */
+export function shapeStatus(review: ShapeReview | null, shas: Readonly<Record<string, string>>): ShapeStatus {
+    if (review === null) return "none"
+    if (review.isWaiting) return "waiting"
+    if (review.findings.some((finding) => finding.verdict === "open")) return "open"
+    return Object.entries(shas).every(([shot, sha]) => review.shots[shot] === sha) ? "reviewed" : "stale"
 }
 
 export interface ShapeDoc {
@@ -70,6 +93,8 @@ export interface ShapeDoc {
     readonly app: string | null
     readonly at: string | null
     readonly data: string | null
+    /** The parts with their places; empty for a record that gives none (schema 1). */
+    readonly layout: readonly ShapePart[]
     readonly shapes: readonly Shape[]
     /** The options weighed. */
     readonly considered: readonly { readonly option: string; readonly chosen: boolean; readonly why: string }[]
@@ -97,6 +122,7 @@ function readReview(value: unknown): ShapeReview | null {
         reviewer: text(value.reviewer) ?? "",
         rounds: rounds.length,
         isWaiting: rounds.at(-1)?.findings === null,
+        shots: Object.fromEntries(Object.entries(isRecord(rounds.at(-1)?.shots) ? (rounds.at(-1)?.shots as Record<string, unknown>) : {}).flatMap(([shot, sha]) => (typeof sha === "string" ? [[shot, sha]] : []))),
         findings: findings.flatMap((finding) => {
             const verdict = VERDICTS.find((one) => one === finding.verdict)
             const says = text(finding.says)
@@ -156,6 +182,7 @@ export function readShapes(folder: string, name: string, value: unknown): ShapeD
         app: text(value.app),
         at: text(value.at),
         data: text(value.data),
+        layout: Object.entries(parts).flatMap(([id, part]) => (isRecord(part) ? [{ id, title: text(part.title) ?? id, place: text(part.place), why: text(part.why), answer: text(part.answer) }] : [])),
         shapes,
         considered: (Array.isArray(value.considered) ? (value.considered as unknown[]) : []).filter(isRecord).flatMap((one) => {
             const option = text(one.option)

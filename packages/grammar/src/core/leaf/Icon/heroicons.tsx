@@ -23,6 +23,7 @@ export const HeroCheckCircle = heroicon(["M9 12.75 11.25 15 15 9.75M21 12a9 9 0 
 export const HeroArrowPath = heroicon(["M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"])
 export const HeroClock = heroicon(["M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"])
 export const HeroPauseCircle = heroicon(["M14.25 9v6m-4.5 0V9M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"])
+export const HeroEllipsisHorizontalCircle = heroicon(["M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"])
 export const HeroNoSymbol = heroicon(["M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636"])
 export const HeroStopCircle = heroicon([
     "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",

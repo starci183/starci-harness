@@ -19,6 +19,8 @@ Choice `tabs.choose.role`: what the peer choice changes. Four roles switch or ch
 
 **The look rule** (owner 2026-12-02): the underline (`appearance="secondary"`) is for views and for filters with counts; the pill (`appearance="primary"`) is ONLY a period or mode toggle of two to four options with no count and no navigation.
 
+**Core draws two looks** (owner 2026-12-23): between the pages of an app, the second layer of `TopBar` (`subnavigation`) is the underline on one line across the whole bar; inside a page (`Page header.tabs`, a region, a filter) the strip is the segmented track. An app with no sidebar gives the bar `measure="page"`, so the mark, the tabs and the page title start on one edge.
+
 **Views are secondary**: anything that navigates (changes the route or URL) or switches a block's views ("Board / Calendar / List / Figures") is the underline, `appearance="secondary"` (the default) with `kind="views"`, and a list's status filter ("In progress / Done") is the same underline with `kind="filter"`, its count in the tab's `count` slot; the pill (`appearance="primary"`) is ONLY the period or mode toggle of the same data that does not navigate. Neither is ever drawn as a row of chips, and a value of a form or toolbar is a [select](select.md), never a tablist. A primary item never takes `href` (the type refuses it, and a development throw catches what the type cannot see).
 
 Choice `tabs.choose.placement`: where a tab bar stands, decided by what the tabs switch (owner 2026-12-02). The first row that applies wins. Two full-width

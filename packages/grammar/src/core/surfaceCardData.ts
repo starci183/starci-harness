@@ -6,6 +6,7 @@ import type { AvatarKind, AvatarShape } from "./leaf/Avatar/index.js"
 import type { ToneSlot } from "./toneSlot.js"
 import type { BadgeTone } from "./leaf/Badge/index.js"
 import type { IconSource } from "./leaf/Icon/index.js"
+import type { InlineStatusState } from "./leaf/InlineStatus/index.js"
 import type { TileActivity, TileImage } from "./leaf/IconTile/index.js"
 import type { SurfaceHeadingLevel } from "./leaf/Label/index.js"
 import type { LinkProps } from "./leaf/Link/index.js"
@@ -14,6 +15,8 @@ import type { ImageFacts, ImageProps, MediaSourceRef } from "./leaf/Image/index.
 
 /** A status mark as data: the words, the tone, and whether it leads with a status dot. */
 export type BadgeData = {
+    /** The run state the chip says: it draws the state's glyph before the words and picks the tone (`Badge state`). */
+    readonly state?: InlineStatusState
     readonly label: string
     readonly tone?: BadgeTone
     /** A status with its words: draws the leading dot. */
@@ -139,6 +142,8 @@ export type ListRowData = {
     readonly leading?: ItemLeading
     /** At most two: the operational state, then one exception. */
     readonly badges?: readonly [BadgeData] | readonly [BadgeData, BadgeData]
+    /** The row's destination is the page on screen (a docs or guide list): the row takes the selected fill and its link `aria-current="page"`. Not a status: `state` says how the row is doing. */
+    readonly isCurrent?: boolean
     /** How the row itself is doing. The row paints its state mark and tone; nothing else changes. */
     readonly state?: PresentationState
     /** In a collection that reports outcomes: the direction of what this row reports (its leading edge). `edgeTone` draws the same edge for any other reason and wins when both are set. */
@@ -154,9 +159,9 @@ export type ListRowData = {
     readonly unreadLabel?: string
     readonly action?: ItemAction
     /**
-     * Where the command and the menu stand. `below` (default) lets them wrap under the copy when the row is narrow (below 28rem of its
+     * Where the command and the menu stand. `below` (default) stands them under the copy when the row is narrow (below 30rem of its
      * container); `end` keeps them at the END of the row, vertically centred against the copy, at every width (a two-line row whose
-     * one short command must not take a line of its own). The copy truncates instead of the commands wrapping. `foot` (0.55.1) stands them on a row of their
+     * one short command must not take a line of its own), unless a sibling row of a narrow list stacks a state over its command: then the whole list does. `foot` (0.55.1) stands them on a row of their
      * own at the FOOT of the row, after its `detail`, on the copy's start edge, at every width: a Board card whose facts (a phone to call, a booking) are read
      * before its one command, and whose line under the name keeps the card's whole width.
      */
@@ -194,7 +199,7 @@ export type ListRowData = {
      */
     readonly control?: ReactNode
     /**
-     * One short fact at the END of the row, before the commands (a due date, "8 min ago"): one line, truncating. `tone="danger"`
+     * One short fact at the END of the row, before the commands (a due date, "8 min ago"): it takes the free width, then two lines, then an ellipsis. `tone="danger"`
      * for a fact that is a problem (overdue). Drawn as a Skeleton of its width while the row loads.
      */
     readonly meta?: { readonly text: string; readonly tone?: "muted" | "danger" }

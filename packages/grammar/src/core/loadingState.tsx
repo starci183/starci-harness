@@ -59,6 +59,8 @@ export type ErrorData = {
     /** The retry command's label. Give it with `onAction`. */
     readonly actionLabel?: string
     readonly onAction?: () => void
+    /** The next step is a page to go to (`forbidden`: the place where the right is given), not a retry: the same button as a link. Not with `onAction`. */
+    readonly actionHref?: string
     /**
      * The failure sits in a row of content (a form card, a booking step) and reads as one line: the warning mark, the title with its
      * line, and the retry at the end, with no tinted ground. Default: a band in a pane, the centred notice elsewhere.
@@ -130,7 +132,7 @@ export const ErrorView = ({ error }: { readonly error: ErrorData }) => {
             {error.actionLabel === undefined && error.back === undefined ? null : (
                 <div className="starci-core-notice-actions" data-grammar-notice-actions="true">
                     {error.actionLabel === undefined ? null : (
-                        <Button variant={RETRY_VARIANT} size="md" {...(error.onAction === undefined ? {} : { onPress: error.onAction })}>{error.actionLabel}</Button>
+                        <Button variant={reason === "forbidden" && error.scope === "page" ? "primary" : RETRY_VARIANT} size="md" {...(error.actionHref !== undefined ? { href: error.actionHref } : error.onAction === undefined ? {} : { onPress: error.onAction })}>{error.actionLabel}</Button>
                     )}
                     {error.back === undefined ? null : <Button variant="border" size="md" href={error.back.href}>{error.back.label}</Button>}
                 </div>

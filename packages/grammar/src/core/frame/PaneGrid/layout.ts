@@ -7,7 +7,7 @@
 /**
  * A track size by role. `fill`, `fill-2` and `fill-3` share the free space in proportion 1, 2 and 3 (1fr, 2fr, 3fr);
  * `compact`, `standard` and `wide` are the grammar's rail widths; `auto` is the content's size. 0.37.5: `standard` (the aside) is clamp(320px, 26%, 420px) of the grid and
- * `list` (a list pane beside a thread) is clamp(280px, 24%, 360px); the main pane is `fill`.
+ * `list` (a list pane beside a thread) is clamp(280px, 28%, 360px); the main pane is `fill`.
  */
 export type PaneTrack = "auto" | "fill" | "fill-2" | "fill-3" | "compact" | "standard" | "wide" | "list"
 

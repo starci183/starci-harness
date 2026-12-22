@@ -65,6 +65,13 @@ const { diagrams } = await prerender(text) // store beside the text, pass as <Ma
 | `ref` | `{ scrollToHighlight(id): boolean }` |
 | `isLoading`, `measure`, `ariaLabel`, `renderPreview(code, lang)` | |
 
+## A note being edited
+
+`RichNoteSurface` (`.../markdown/react`) is the page of a note in the app's own editor: it fills its pane, scrolls inside itself and draws the
+editor's content with the rendered note's type and rhythm. `children` is the editor's content host, `overlays` its floating menus, `isReadOnly`
+marks the scroller. The editor names what it draws with `RICH_NOTE_CLASS` (`.../markdown`): the content element, chips, tag, callout head,
+properties, picker query and the floating box. Pickers are `CaretMenu` and the format bar is `SelectionToolbar`, both hosted (no `anchor`).
+
 ## Highlights
 
 `start` and `end` are character offsets into `source` (end exclusive), the offsets `parse` records on every text. Each range is drawn
@@ -84,7 +91,7 @@ marked in each block. `note` is drawn as a caption line under the block where th
 ## Built on Grammar core
 
 The package draws headings as `Heading`, paragraphs and list items as `Text` in the body role, and inline code as `Code`. Code blocks and diffs
-are `CodeBlock`, with Grammar's header, a language `Badge` (hidden automatically for single-line commands without `path`) and a `Button` for Copy; their lines use the code role. A terminal is
+are `CodeBlock`, with Grammar's header, a language `Badge` (hidden for a single-line command whose header would hold nothing else) and a `Button` for Copy; their lines use the code role. A terminal is
 `Terminal`, a callout is `Alert`, an accordion is `Disclosure`, tabs are `Tabs`, a table is `MarkdownTableFrame`, a rule is `Divider`,
 and links and images are `Link` and `Image`. The only markup of its own is the mermaid figure, inside a Grammar `Fragment`.
 `@starci/grammar` is a peer (`~0.55.0`).

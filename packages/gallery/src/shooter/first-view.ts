@@ -23,6 +23,8 @@ export interface FirstViewFacts {
     readonly silentRows: readonly string[]
     /** The painted surfaces (a card, a pane, a list) whose content ends long before they do, and the empty height under it. */
     readonly blanks: readonly { readonly name: string; readonly px: number }[]
+    /** The chips of every repeated row in view (a list row, a table row, a list box item): the row's name and each chip's words and tone (`state` when it draws a run state). */
+    readonly chipRows?: readonly { readonly name: string; readonly chips: readonly { readonly words: string; readonly tone: string }[] }[]
 }
 
 export interface FirstViewExemptions {
@@ -81,7 +83,15 @@ export function collectFirstView(): FirstViewFacts {
                 .map((part) => part.getBoundingClientRect().bottom)
             return { name: words(element), px: Math.round(Math.min(box.bottom, window.innerHeight) - Math.max(box.top, ...ends)) }
         })
-    return { regions, primaries, fields, silentRows, blanks }
+    const chipRows = Array.from(root.querySelectorAll(`[data-grammar-row="true"],[data-component="DataTable"] tbody tr,[data-grammar-table-card="true"],[data-component="ListBox"] [role="option"]`))
+        .filter((element) => shown(element) && element.closest('[data-loading="true"]') === null)
+        .map((element) => ({
+            name: words(element),
+            chips: Array.from(element.querySelectorAll(`[data-component="Badge"]:not([data-kind="count"]):not([data-grammar-badge-host])`))
+                .filter(shown)
+                .map((chip) => ({ words: chip.textContent.trim(), tone: chip.querySelector('[data-component="InlineStatus"]') === null ? chip.getAttribute("data-tone") ?? "neutral" : "state" })),
+        }))
+    return { regions, primaries, fields, silentRows, blanks, chipRows }
 }
 
 const quoted = (names: readonly string[]): string => names.map((name) => `"${name}"`).join(", ")
@@ -104,6 +114,31 @@ export function judgeFirstView(facts: FirstViewFacts, exemptions: FirstViewExemp
     const slabs = facts.blanks.filter((blank) => blank.px > MAX_BLANK)
     if (exemptions.workspace === undefined && slabs.length > 0) {
         problems.push(`empty white slabs: ${slabs.map((blank) => `"${blank.name}" ends ${String(blank.px)}px before its surface does`).join(", ")}. A surface is as tall as its content, and what is only read stands on the ground (LAYOUT-8); a \`Pane\` is for a working area or regions side by side`)
+    }
+    problems.push(...judgeChips(facts.chipRows ?? []))
+    return problems
+}
+
+/** At most this many chips stand on one repeated row. */
+export const MAX_ROW_CHIPS = 1
+/** From this many rows on, one chip repeated on every row says nothing. */
+export const MIN_SAME_ROWS = 3
+
+/** The breaches of `chip.choose.repeat` in the rows of a drawn view: two chips on a row, one word on every row, a chip in no state's colour. */
+export function judgeChips(rows: NonNullable<FirstViewFacts["chipRows"]>): readonly string[] {
+    const problems: string[] = []
+    const crowded = rows.filter((row) => row.chips.length > MAX_ROW_CHIPS)
+    if (crowded.length > 0) {
+        problems.push(`CHIP: more than one chip on a row: ${quoted(crowded.map((row) => row.chips.map((chip) => chip.words).join(" + ")))}. Keep the state of the work, say the rest as text (chip.choose.repeat)`)
+    }
+    const worn = rows.flatMap((row) => row.chips)
+    const [first] = worn
+    if (first !== undefined && rows.length >= MIN_SAME_ROWS && worn.length >= rows.length && worn.every((chip) => chip.words === first.words)) {
+        problems.push(`CHIP: every row wears "${first.words}". Say it once above the rows, or say only the exception (chip.choose.repeat)`)
+    }
+    const traits = [...new Set(worn.filter((chip) => chip.tone === "neutral" || chip.tone === "accent").map((chip) => chip.words))]
+    if (traits.length > 0) {
+        problems.push(`CHIP: a chip that states no progress: ${quoted(traits)}. A kind, a level or a plan is plain text; a paused or stopped state takes \`Badge state\` (chip.choose.repeat)`)
     }
     return problems
 }

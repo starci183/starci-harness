@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Screenshot gallery of every page of {{project}}, a thin config over @starci/gallery.",
   "scripts": {
-    "dev": "vite --port {{galleryPort}} --strictPort",
+    "dev": "vite build && vite preview --port {{galleryPort}} --strictPort",
+    "live": "vite --port {{galleryPort}} --strictPort",
     "build": "vite build"
   },
   "devDependencies": {

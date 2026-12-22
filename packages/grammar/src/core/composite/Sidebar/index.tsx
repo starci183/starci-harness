@@ -235,7 +235,7 @@ export const Sidebar = ({
                             const badgeText = iconButtonBadgeText(item.badge, item.badgeMax)
                             const accessibleLabel = badgeText === null ? item.label : `${item.label}, ${item.badgeLabel ?? badgeText}`
                             // aria-label replaces the item's content as its name, so the trailing status is its description.
-                            const trailingId = collapsed || item.trailing == null ? undefined : `${tooltipId}-trailing-${item.id.replaceAll(/\s/gu, "-")}`
+                            const trailingId = item.trailing == null ? undefined : `${tooltipId}-trailing-${item.id.replaceAll(/\s/gu, "-")}`
                             return (
                             <ListBox.Item
                                 key={item.id}

@@ -58,6 +58,8 @@ Batch options live in one closed disclosure below the main task (LAYOUT-1). The 
 when the body holds a form: the form carries an `id` and the footer's commit is a `Button` with `type="submit"` and
 `form` naming it, so the decision stays in the footer and never moves into the body.
 
+A footer with a command at its far start is one `Cluster justify="between"`: it takes the footer's width. An `Alert` too narrow for its words beside its button puts the button under them.
+
 ## Owner split
 - **Grammar owns:** anatomy (heading, body, footer, close), backdrop, focus trap, portal into the grammar root, sizes.
 - **Knowledge decides:** dialog vs alert dialog vs drawer vs inline; footer order; one commit; initial focus.

@@ -171,7 +171,7 @@ const WizardInner = ({
                 </div>
             ) : activeStep === undefined ? null : (
                 <>
-                    <div className="starci-core-wizard-progress" data-grammar-wizard-progress="true">
+                    <div className="starci-core-wizard-progress" data-grammar-wizard-progress="true" {...(!allowStepSelect && (activeStep.title ?? activeStep.label) === activeStep.label ? { "data-grammar-wizard-name": "heading" } : {})}>
                         {stepCounter === undefined ? null : (
                             <Text role="caption" tone="muted">{stepCounter}</Text>
                         )}

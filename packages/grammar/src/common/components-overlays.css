@@ -291,6 +291,9 @@
         gap: var(--grammar-inline-gap);
     }
 
+    /* A `Cluster justify="between"` in a footer takes the footer's width, so its first command stands at the far start. */
+    .starci-core-overlay-footer > .starci-core-cluster[data-grammar-justify="between"] { flex: 1 1 auto; }
+
     [data-grammar-overlay-action] {
         display: contents;
     }
@@ -320,6 +323,20 @@
 
         .starci-core-overlay-footer > [data-component="Button"],
         .starci-core-overlay-footer > [data-grammar-overlay-action] > [data-component="Button"] {
+            width: 100%;
+        }
+
+        /* A disabled button with its reason stands in a wrapper: it fills the row like the plain button. */
+        .starci-core-overlay-footer > .starci-core-tooltip-disabled-trigger:has(> [data-component="Button"]),
+        .starci-core-overlay-footer > [data-grammar-overlay-action] > .starci-core-tooltip-disabled-trigger:has(> [data-component="Button"]) {
+            display: flex;
+            flex-direction: column;
+            align-self: stretch;
+            align-items: stretch;
+        }
+
+        .starci-core-overlay-footer > .starci-core-tooltip-disabled-trigger > [data-component="Button"],
+        .starci-core-overlay-footer > [data-grammar-overlay-action] > .starci-core-tooltip-disabled-trigger > [data-component="Button"] {
             width: 100%;
         }
     }
@@ -717,6 +734,11 @@
 
     .starci-core-alert-indicator {
         flex: none;
+    }
+
+    /* A banner too narrow to give its words 16rem beside the button puts the button under them (a dialog, a drawer, a side card). */
+    .starci-core-alert:has(> .starci-core-alert-actions > [data-component="Button"]) > .starci-core-alert-content {
+        flex-basis: min(16rem, calc(100% - var(--spacing) * 10));
     }
 
     /* A loading Alert (skeleton parity): the glyph keeps its place as a round Skeleton tint. */

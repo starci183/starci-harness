@@ -150,6 +150,8 @@ export type TopBarProps = NoChildren & AriaAttributes & (WithSubnavigation | Wit
      * under it stand on one vertical line in a `WorkspaceShell` with a sidebar. Below 48rem, where the sidebar leaves, both start at the page inset.
      */
     readonly startInset?: "page" | "sidebar"
+    /** How wide the bar's content runs (0.64.116). `full` (default): edge to edge, over a sidebar. `page`: in the centred column of a `Page`, for an app with no sidebar. */
+    readonly measure?: "full" | "page"
     readonly position?: "static" | "sticky"
     /** `compact`: a 56px bar (a public page under the brand); `default`: 64px, the app's bar; `adaptive` (0.46.0): 64px from 48rem and 52px below it, the app bar of a phone-first product. */
     readonly density?: "default" | "compact" | "adaptive"
@@ -164,7 +166,7 @@ export type TopBarProps = NoChildren & AriaAttributes & (WithSubnavigation | Wit
  * `header` slot, the shell yields (its wrapper becomes a plain `div`) so the banner is never nested.
  * Contract: menu trigger A11Y-2 STATE-7 (named glyph button, app-owned aria-expanded).
  */
-export const TopBar = ({ brand, navigation, actions, customButtons, menu, search, startInset = "page", subnavigation, subnavigationLabel, fit, position = "sticky", density = "default", ...headerProps }: TopBarProps) => (
+export const TopBar = ({ brand, navigation, actions, customButtons, menu, search, startInset = "page", measure = "full", subnavigation, subnavigationLabel, fit, position = "sticky", density = "default", ...headerProps }: TopBarProps) => (
     <>
     <TopBarOverflowContext.Provider value={customButtons ?? []}>
     <SurfaceNesting>
@@ -176,6 +178,7 @@ export const TopBar = ({ brand, navigation, actions, customButtons, menu, search
         data-grammar-top-bar-position={position}
         data-grammar-top-bar-density={density}
         data-grammar-top-bar-start={startInset}
+        data-grammar-top-bar-measure={measure}
         data-grammar-top-bar-menu={menu === undefined ? "none" : menu.visibility ?? "compact"}
         data-grammar-top-bar-subnavigation={subnavigation === undefined ? "false" : "true"}
     >

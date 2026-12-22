@@ -208,7 +208,7 @@ export const EmptyNotice = ({
     const primaryInStep = steps !== undefined && openIndex >= 0
     const isLine = mark === "none" && !isAllClear && scope === "region"
     return isError ? (
-    <ErrorView error={{ message, ...(reason === undefined ? {} : { reason }), ...(description === undefined ? {} : { description }), ...(actionLabel === undefined ? {} : { actionLabel }), ...(onAction === undefined ? {} : { onAction }), ...(secondary?.href === undefined ? {} : { back: { label: secondary.label, href: secondary.href } }), ...(scope === "page" ? { scope: "page" as const } : {}) }} />
+    <ErrorView error={{ message, ...(reason === undefined ? {} : { reason }), ...(description === undefined ? {} : { description }), ...(actionLabel === undefined ? {} : { actionLabel }), ...(onAction === undefined ? {} : { onAction }), ...(actionHref === undefined ? {} : { actionHref }), ...(secondary?.href === undefined ? {} : { back: { label: secondary.label, href: secondary.href } }), ...(scope === "page" ? { scope: "page" as const } : {}) }} />
 ) : (
     <div
         ref={fillRef}

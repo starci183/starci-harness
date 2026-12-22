@@ -2,6 +2,65 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.117 - 2026-12-23
+
+- Core: the second layer of `TopBar` (`subnavigation`) is the underline on one full-width line, not the pill: it goes from page to page. New `TopBar measure="page"` sets the bar in the column of the `Page`, so the mark, the tabs and the title share one edge.
+- A filled list row (current or hovered) has the item corner in every list host, and no divider touches it.
+- The count and fact beside a `Section` title are muted words, not a grey chip; a count that is work waiting (`isAttention`) keeps its chip.
+- `Text startContent`: a gap between the mark and the words, which wrap beside it.
+- A `CheckList` under a centred `Hero` is centred as one block, its ticks in one column.
+- On a phone a key figure's label wraps to its end, and a list with no marks also puts a text command under a description.
+- `Video`: no stray "0" over the seek bar; on a touch screen every `Slider` keeps its small thumb (the 40px finger room is no longer drawn).
+- `DocsFrame` on a phone: the aside starts on the text's own edge with no line, and an outline alone (`TableOfContents`) is left out.
+- The action of a whole page the reader may not see (`reason="forbidden"`, `scope="page"`) is the filled button: signing in is the one thing to do there.
+- `ListRow` rows take `isCurrent`: the row of the page on screen has the selected fill and its link `aria-current="page"`.
+- On a phone a section title wraps and a pane title takes two lines; a `Disclosure` row's summary wraps under its title instead of being cut.
+- A `Wizard` whose step heading is its label no longer prints it twice; in a dialog or drawer the step bar stands a row step above the fields.
+- A `Cluster justify="between"` in a dialog or drawer footer takes the footer's width; a narrow `Alert` puts its button under its words.
+- The collapsed `Sidebar` keeps an item's `trailing` mark (a lock). A menu line that is only said (who is signed in) is no longer faded.
+- A flat group under a `Sublabel` stands closer to its rows than to the next group. The `list` pane track is 28% (280px to 360px).
+- A row that only opens keeps its chevron at the row's end with a `detail` under it too. A row divider in a pane list is straight: only a hovered or current row's fill is rounded.
+- A `ListRow` on a phone: its command stands after its `detail`; a `value` and the meta or chips share one line; `actionPlacement="end"` drops under the text where a text command would squeeze a description beside a mark. In a reading column (30 to 40rem) the state goes under the text and the commands keep one line.
+- `DataTable` on a phone: an `isLabelHidden` column says no name and stands at the row's end; a truncating cell wraps.
+- A tile with no figure, badge, command or menu draws no empty foot. A stack with a field in a `SurfaceCard`'s `actions` takes the band's width.
+- A figure's `unit` stands a step from its value; three short key figures keep one row on a phone more often; `KnowledgeLanes` with nothing picked shows its hint as muted words, not a card.
+- A disabled `Switch`, `Checkbox` or `CheckboxGroup` dims its control only: its label and reason stay muted and readable.
+- `Switch kind="compact"` takes the sizes of a choice row (label 14, hint 12).
+- A read-only `Input` or `Textarea` stands without the field box, and the area is as tall as its words (with reveal or copy buttons it keeps its box; Offset Pop keeps its dashed box).
+- `Form layout="inline"` fills its column in a centred `Stack`; on a narrow column the button drops under the field at full width.
+- On a phone a dialog or drawer footer's disabled button with a reason fills the row like the others.
+- `Image width` caps the drawn frame.
+- `Terminal` keeps each line whole and scrolls sideways.
+- A graph's overview map (`minimap`) is drawn only on a canvas at least 640px wide, so it no longer covers steps in a drawer.
+- `Badge state`, `InlineStatus` and `IconTile activity` gain `inProgress`: a person under way, info blue and still. `CodeBlock` says its language in quiet words, no longer a chip.
+- `@starci/grammar/core/ext/markdown/react` draws `RichNoteSurface`, the page of a note being edited, with the type and rhythm of the same note rendered; the app brings the editor and names its nodes with `RICH_NOTE_CLASS` (`@starci/grammar/core/ext/markdown`). Its sheet comes with `core/ext/markdown.css`. Pickers and format bars stay `CaretMenu` and `SelectionToolbar`.
+- `Badge` and the `badges` of a `ListRow` or a tile take `state` (`running`, `done`, `waiting`, `error`, ...): the chip draws the state's glyph before its words, turning while it runs, and picks the tone (`chip.choose.repeat`, owner 2026-12-23). A chip is a status; a kind, a version, a source or a count is plain `Text`.
+- On a phone: a page head's mark stands beside its title and its one "..." command at the end of that line; a section's command keeps the heading's line while both fit, and the heading stands close to its card; a row's chevron stands at the row's end; the facts of a `DataTable` row stand under its words, not under its avatar.
+- A `DropdownMenu` section may carry the id of one of its items (it nested in itself and froze the page).
+- Three figures of a `Section kind="figures"` stand in one row, on a phone too when they fit, else in one column: never two and one with an empty cell. On Core figures stand flat on the ground, not in a white card.
+- A `MermaidDiagram` on a phone opens fitted to its width with its legend under the canvas (on a wide screen too when the legend has more than two marks); a diagram of tables or classes opens at a readable scale and is panned.
+- `ErdMap` and `SchemaMap` on a phone open at a readable scale on the selected table, else the first, clear of the zoom buttons.
+- A long breadcrumb on a phone keeps its parent whole; only the page's own name may be cut.
+- Core: buttons, radios, checkboxes and switches on a grey bubble, a grey card or an `Inset` keep a visible shape.
+- A section's or a card's heading with no action is as tall as its words, so it stands clearly closer to its content than to what is above.
+- Core: the "More" menu of folded `Tabs` no longer touches or covers the end of the strip.
+- `EmptyNotice actionHref` draws the same button as `onAction`, with `isError` too (its button did nothing there).
+- `CodeBlock` draws a header only when it holds something, and says a line range only of numbered lines; a Copy with nothing beside it stands at the end of the code.
+- New `CodeBlock title`: what the code is, in words, in the words' own face. `path` stays for a file's name.
+- A `Markdown` fence shows its language, has one frame, and takes the new `labels.lines`.
+- `DataTable` on a phone leaves out a cell with nothing in it together with its column name, titles each row by its `isRowHeader` column, and keeps the `low` columns as labelled values (they were lost in the list). A `phone="table"` that still does not fit after folding its `low` columns becomes the list.
+- A `Timeline` entry with no `status` and no `state` is the grey dot, not a green done check; the grey and running marks have no second ring.
+- `Stepper size="dense"` wears the same marks and lines as the full bar; only its names are smaller (it kept the old bare glyphs).
+- Folded core `Tabs` measure their own tabs and the More menu, so the menu never covers the last tab, in any family.
+- A horizontal `Stepper` never cuts a step's name: it names every step when they fit its own width, else only the current one.
+- A list row's state and command stand at the row's end on one line from 30rem of the list's width, whatever the row carries; under 30rem they stand under its words, at the same place on every row. Nothing to change in an app.
+- A row's text `description` and its `meta` take two lines before they are cut, and `meta` takes the free width.
+- A `Badge tone="muted"` has no inline padding on Core, as it has no fill: its word stands on the edge of the words around it.
+- A `TextAction` beside a field's label ("Forgot password?") no longer pushes the field down: the label stands as close as on any other field.
+- A horizontal `CheckboxGroup` (or plain `RadioGroup`) that wraps on a phone keeps its lines about as close as its options.
+- `FileDropzone image` puts the picture at the start and its label, words and commands in one column beside it (under it on a phone); a command in the same `Cluster` joins that column.
+- A page head's one "..." command stays at the end of the title's line on a phone also while loading or inside a `Cluster`.
+
 ## 0.64.116 - 2026-12-22
 
 - **BREAKING, Offset Pop is its own cartoon now, not Core with outlines** (`contexts/grammars/offset-pop.md`, TOON-1 to TOON-9): what is pressed stands on a wall, what is filled is carved, what is read is flat, and things move with weight. `Stepper` is `Journey`, `Select` and `ComboBox` are `PickRow`, `Slider` is `NumberField`, `MessageBubble` is `SpeechBubble`, `CardKeyboard` is `ReplyTray`: the old names no longer type-check from `@starci/grammar/offset-pop`, and the error names the new one. Core and Common keep them.

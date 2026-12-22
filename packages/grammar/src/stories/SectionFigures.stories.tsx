@@ -112,7 +112,7 @@ const longLabelFigures: readonly G.Figure[] = [
   { id: 'silent', term: 'License connection lost for over 24 hours', value: 1, flag: { text: 'Check now', tone: 'danger' } },
 ];
 
-/** On a phone (375): 2 x 2 split by one vertical and one horizontal hairline (a plus sign), no cards; three figures keep two columns and the last odd one keeps its column. */
+/** On a phone (375): 2 x 2 split by one vertical and one horizontal hairline (a plus sign), no cards; three figures stand in one row when their values fit, else in one column. */
 export const DeltaChipPhone: Story = {
   name: 'Flat on a phone, 2 x 2 (0.64.72)',
   render: () => (

@@ -66,7 +66,8 @@ test(`a scaffold writes the gallery on base + 50, pinned, with its shots ignored
   const base = scaffoldBasePort('demo');
   const pkg = JSON.parse(read(root, 'gallery/package.json'));
   assert.equal(pkg.name, 'demo-gallery');
-  assert.equal(pkg.scripts.dev, `vite --port ${base + 50} --strictPort`);
+  assert.equal(pkg.scripts.dev, `vite build && vite preview --port ${base + 50} --strictPort`);
+  assert.equal(pkg.scripts.live, `vite --port ${base + 50} --strictPort`);
   assert.equal(pkg.devDependencies.vite, PARAMS.vite);
   assert.match(read(root, 'gallery/index.html'), /<title>Th\u01b0 vi\u1ec7n \u1ea3nh demo<\/title>/u, 'the starter default locale is vi');
   assert.match(read(root, 'gallery/README.md'), new RegExp(`http://localhost:${base + 50}`, 'u'));

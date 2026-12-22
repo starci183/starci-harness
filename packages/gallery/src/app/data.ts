@@ -7,6 +7,8 @@ export interface GalleryData {
     readonly app: string
     readonly locale: string
     readonly devUrl: string | null
+    /** A built gallery behind an address: pictures and names, no review (public.ts). */
+    readonly isPublic: boolean
     readonly model: Model
     /** The design board (PROJECT-GALLERY-9), null when the gallery keeps no board.yaml. */
     readonly board: Board | null

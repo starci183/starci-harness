@@ -42,7 +42,7 @@ Choice `pane-grid.choose.band`: which `PaneSection` a band of a pane is.
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| head | a title or identity row centred in a shared grid row | `PaneSection align="center"` holding a `PaneHeader` (`back` where a phone shows the pane alone, `headingLevel={1}` on the pane that holds the page's subject). A head holds ONE primary `Button` in `actions`; more text commands are `secondary` (Buttons from 36rem of the head's own width, one "..." menu below), never a second `Button`. Below 36rem the primary `Button` takes a line of its own under the title row, start-aligned, and the title and the description are one line each, ended in an ellipsis | `DNA-COMMON-PANE-HEADER-TOUCH-HEIGHT` |
+| head | a title or identity row centred in a shared grid row | `PaneSection align="center"` holding a `PaneHeader` (`back` where a phone shows the pane alone, `headingLevel={1}` on the pane that holds the page's subject). A head holds ONE primary `Button` in `actions`; more text commands are `secondary` (Buttons from 36rem of the head's own width, one "..." menu below), never a second `Button`. Below 36rem the primary `Button` takes a line of its own under the title row, start-aligned, and the title and the description are one line each, ended in an ellipsis (on a phone the title takes up to two lines) | `DNA-COMMON-PANE-HEADER-TOUCH-HEIGHT` |
 | fixed | a search field, a filter row, a meter, a composer, a hint line | `PaneSection`, one per band; its own children are spaced by `gap` | lint `starci-grammar/no-pane-section-padding` |
 | list | a list or table that takes the rest of the height and scrolls | `PaneSection grow` holding the `ListBox`, or `scroll` when the band is its own scroll owner |
 | chat | the pane is one conversation: who the reader talks to, the thread, the composer or decision actions | no section: `Pane content="chat"` holding one `ChatFrame` ([message-bubble.md](message-bubble.md) "The chat frame"); the pane takes no `footer`, `head`, `surface` or `inset` | `DNA-COMMON-CHAT-FRAME` |
@@ -57,7 +57,7 @@ a padded wrapper is never the outermost element of a band.
 - **Areas:** `areas` rows of names (`["a b c", "d d d"]`, `.` is empty); an object keyed by `base`, `medium` (from 48rem)
   and `wide` (from 70rem) rearranges at each breakpoint, mobile first. A pane missing at a breakpoint is hidden there, or
   becomes a drawer when it has `collapse="drawer"`. A single `areas` collapses its drawer panes below 48rem.
-- **Tracks:** `auto`, `fill` (1fr), `fill-2` (2fr), `fill-3` (3fr), and the rail widths `compact`, `standard`, `wide`. `standard` (the aside) is clamp(320px, 26%, 420px) of the grid, flush to the end edge; `list` (a list pane beside a thread) is clamp(280px, 24%, 360px); the main pane is `fill`.
+- **Tracks:** `auto`, `fill` (1fr), `fill-2` (2fr), `fill-3` (3fr), and the rail widths `compact`, `standard`, `wide`. `standard` (the aside) is clamp(320px, 26%, 420px) of the grid, flush to the end edge; `list` (a list pane beside a thread) is clamp(280px, 28%, 360px); the main pane is `fill`.
   No arbitrary lengths.
 - **Pane:** `content` (`cards`, `full`, `chat`), `scroll` (its own vertical scroll owner; needs a `label`), `collapse="drawer"`, and `inset`:
   `content` (the default: the pane publishes its inset to its sections) or `flush` (no inset, for a pane that holds a

@@ -9,6 +9,9 @@ reader can do to it (the page's commands) and which of its views shows (the page
 content (HIERARCHY-3: header first). A route page is one `Page`: that band full width, then the page body in the
 page measure and gutter, the band and the body's sections a region step apart.
 
+## The trail on a phone
+A trail too long for one line folds its middle into "...": the parent stays whole, the way back, and only the page's own name may end in an ellipsis. The app passes the whole trail.
+
 ## Choose
 
 Choice `page-header.choose.head`: what heads the content. The first row that applies wins.

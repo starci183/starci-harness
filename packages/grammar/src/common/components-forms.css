@@ -677,6 +677,11 @@
         gap: var(--grammar-row-gap);
     }
 
+    /* Where a finger presses, each option is 40 tall around its 20 line: that room is the space between two wrapped lines, and the options stand as far apart along the line. */
+    @media (pointer: coarse), (max-width: 40rem) {
+        :is([data-component="CheckboxGroup"], [data-grammar-radio-appearance="plain"])[data-grammar-orientation="horizontal"] > .starci-core-choice-group-options { gap: 0 var(--grammar-inset-card); }
+    }
+
     /*
      * --- Switch size "control" ---
      * HeroUI's `lg` switch scaled to the shared control height (2.5rem, 40px) so a theme switch lines up with the IconButtons and the avatar of a
@@ -896,6 +901,31 @@
         gap: var(--grammar-inline-gap);
     }
 
+    /* An inline form takes its column's full width, so a centred Stack cannot shrink it: the field takes what the button leaves, and on a narrow
+       column the button drops under it at the full width. */
+    .starci-core-form[data-grammar-form-layout="inline"] {
+        align-self: stretch;
+    }
+
+    .starci-core-form[data-grammar-form-layout="inline"] > :is(.starci-core-field, .starci-core-input, .starci-core-select) {
+        flex: 999 1 calc(var(--starci-core-form-compact-measure) / 2);
+        inline-size: auto;
+        min-inline-size: 0;
+    }
+
+    .starci-core-form[data-grammar-form-layout="inline"] > :is([data-component="Button"], .starci-core-tooltip-disabled-trigger) {
+        flex: 1 0 auto;
+    }
+
+    .starci-core-form[data-grammar-form-layout="inline"] > .starci-core-tooltip-disabled-trigger {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .starci-core-form[data-grammar-form-layout="inline"] > .starci-core-tooltip-disabled-trigger > [data-component="Button"] {
+        inline-size: 100%;
+    }
+
     .starci-core-form-fieldset {
         display: contents;
         min-inline-size: 0;
@@ -979,7 +1009,8 @@
             min-block-size: var(--starci-core-control-min-size);
         }
 
-        .starci-core-slider-thumb::after {
+        /* The thumb's `::after` is its drawn knob, so the finger's room is the `::before`. */
+        .starci-core-slider-thumb::before {
             position: absolute;
             inset-block-start: 50%;
             inset-inline-start: 50%;
@@ -1206,6 +1237,16 @@
         font-weight: var(--grammar-weight-regular) !important;
         line-height: var(--grammar-leading-md) !important;
     }
+    /* The compact switch is a row among rows: its title and hint take the sizes of a choice row (14 and 12), not the settings row's 16 and 14. */
+    [data-component="Switch"][data-grammar-switch-kind="compact"] .starci-core-switch-text > [data-grammar-field-label] {
+        font-size: var(--grammar-text-md) !important;
+        font-weight: var(--grammar-weight-medium) !important;
+        line-height: var(--grammar-leading-md) !important;
+    }
+    [data-component="Switch"][data-grammar-switch-kind="compact"] .starci-core-switch-text > [data-grammar-field-description] {
+        font-size: var(--grammar-text-xs) !important;
+        line-height: var(--grammar-leading-xs) !important;
+    }
     :is(.starci-core-button, .starci-core-icon-button):is(:disabled, [aria-disabled="true"], [data-disabled="true"]):not([data-action-pending="true"], [data-loading="true"]) {
         opacity: 1 !important;
     }
@@ -1256,8 +1297,20 @@
         font-size: var(--grammar-text-xs) !important;
         line-height: var(--grammar-leading-xs) !important;
     }
-    [data-component="Switch"][data-disabled="true"] {
-        opacity: var(--grammar-opacity-faded) !important;
+    /* A disabled Switch or Checkbox fades its control only: its words are a value the reader still reads, so they stay muted at full strength
+       (the vendor dims the root and then the label and description inside it, which multiplied to words nobody could read). */
+    .starci-core-choice:is(.starci-core-switch, .starci-core-checkbox):is([data-disabled="true"], [data-disabled="true"]:hover),
+    .starci-core-choice:is(.starci-core-switch, .starci-core-checkbox)[data-disabled="true"] :is([data-grammar-field-label], [data-grammar-field-description], [data-slot="description"], [data-slot="field-error"]) {
+        opacity: 1 !important;
+    }
+    .starci-core-choice:is(.starci-core-switch, .starci-core-checkbox)[data-disabled="true"] [data-grammar-field-label] {
+        color: var(--muted) !important;
+    }
+    [data-component="CheckboxGroup"]:is([data-disabled="true"], [data-grammar-disabled="true"]) > :is([data-grammar-field-label], [data-grammar-field-description]) {
+        opacity: 1 !important;
+    }
+    .starci-core-choice:is(.starci-core-switch, .starci-core-checkbox)[data-disabled="true"] [data-grammar-choice-control] {
+        opacity: var(--disabled-opacity) !important;
     }
     [data-component="Switch"] [data-grammar-switch-track],
     [data-component="Switch"] [data-grammar-switch-thumb] {
@@ -1282,6 +1335,26 @@
     }
     .starci-core-slider-output {
         color: var(--muted) !important;
+    }
+    .starci-core-textarea:not([data-grammar-in-composer], [data-grammar-family="offset-pop"] *) textarea.starci-core-textarea-control:read-only:not(:disabled) {
+        resize: none !important;
+    }
+    /* A read-only value stands without the field surface: no box, fill or shadow, its words on the label's edge. It stays focusable (the ring stays). Offset Pop keeps its own dashed box.
+       A field with its own buttons (reveal, copy), a composer and a field an agent is writing keep their box. */
+    .starci-core-input:not([data-grammar-family="offset-pop"] *) > .starci-core-input-control > input.starci-core-input-field:read-only:not(:disabled, [data-grammar-schema-state="writing"]),
+    .starci-core-textarea:not([data-grammar-in-composer], [data-grammar-family="offset-pop"] *) textarea.starci-core-textarea-control:read-only:not(:disabled, [data-grammar-composer], [data-grammar-schema-state="writing"]) {
+        border-color: transparent !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding-inline: 0 !important;
+        /* A read-only area is as tall as its words, not as its empty rows. */
+        field-sizing: content;
+        min-block-size: 0 !important;
+        block-size: auto !important;
+    }
+    .starci-core-input:not([data-grammar-family="offset-pop"] *) > .starci-core-input-control > input.starci-core-input-field:read-only:not(:disabled, [data-grammar-schema-state="writing"]):focus-visible,
+    .starci-core-textarea:not([data-grammar-in-composer], [data-grammar-family="offset-pop"] *) textarea.starci-core-textarea-control:read-only:not(:disabled, [data-grammar-composer], [data-grammar-schema-state="writing"]):focus-visible {
+        outline: var(--starci-core-field-ring-width, var(--grammar-ring-width)) solid var(--starci-core-field-ring, var(--focus)) !important;
     }
     .starci-core-fieldset {
         border: 0 !important;

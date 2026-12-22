@@ -19,7 +19,8 @@ export type TimelineItem = {
     readonly description?: ReactNode
     /**
      * The entry's outcome as a presentation state. Without `status` it gives the mark (`timelineMarkState`): affirmative done, negative error,
-     * cautionary waiting, pending running, unavailable skipped, neutral and informative done (running when `isCurrent`).
+     * cautionary waiting, pending running, unavailable skipped, neutral and informative done (running when `isCurrent`). An entry that gives neither
+     * claims nothing: the small grey dot and the grey line, its title in full ink (an ordinary ordered list, a history of events).
      */
     readonly state?: PresentationState
     /**
@@ -52,9 +53,13 @@ export type TimelineProps = NoChildren & {
     readonly error?: ErrorData
 }
 
-/** The mark state of an entry: its `status`, else what its presentation state says (`isCurrent` makes a neutral or informative entry running). */
+/** An entry that says no outcome: no `status`, no `state`, and not the one the reader is at. */
+const isPlainEntry = (item: Pick<TimelineItem, "state" | "status" | "isCurrent">): boolean => item.status === undefined && item.state === undefined && item.isCurrent !== true
+
+/** The mark state of an entry: its `status`, else what its presentation state says (`isCurrent` makes a neutral or informative entry running); with neither, the grey dot. */
 export const timelineMarkState = (item: Pick<TimelineItem, "state" | "status" | "isCurrent">): MarkState => {
     if (item.status !== undefined) return item.status
+    if (isPlainEntry(item)) return "notRun"
     switch (item.state ?? "neutral") {
         case "affirmative": return "done"
         case "negative": return "error"
@@ -115,6 +120,7 @@ export const Timeline = ({ label, items, isLoading: ownLoading, error }: Timelin
                     data-grammar-current={item.isCurrent ? "true" : "false"}
                     data-grammar-attention={item.isAttention ? "true" : undefined}
                     data-grammar-mark-state={mark}
+                    {...(isPlainEntry(item) ? { "data-grammar-timeline-plain": "true" } : {})}
                 >
                     <span aria-hidden="true" className="starci-core-timeline-marker" data-contract="A11Y-2" data-grammar-timeline-marker="true">
                         <MarkerContext.Provider value="timeline">

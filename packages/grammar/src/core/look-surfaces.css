@@ -50,14 +50,6 @@
     .grammar-common-root[data-grammar-family="core"] :is(.starci-core-dialog, .starci-core-drawer:not([data-grammar-drawer-chat]), .starci-core-popover) .starci-core-surface:not([data-grammar-surface-highlight], [data-grammar-surface-ground]):has([data-grammar-whole-action]:active) { background-color: color-mix(in oklab, var(--default) 92%, var(--foreground)) !important; }
 
     /* @grammar-owner: Section */
-    /* Figures: the whole strip is one white card, so the subgrid and inner hairlines between figures stay as they are. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-figure-strip:not(:is(.starci-core-surface, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *) {
-        padding: var(--grammar-inset-card) !important;
-        border-radius: var(--grammar-radius-surface) !important;
-        background-color: var(--surface) !important;
-        color: var(--surface-foreground) !important;
-        box-shadow: var(--surface-shadow) !important;
-    }
     /* A list the reader can press stands on the grey page in a white card as tall as its rows; one that is only read stays on the ground (LAYOUT-8), and inside a card, pane, rail or overlay every list is flat. */
     .grammar-common-root[data-grammar-family="core"] :is(.starci-core-section-list:has(:is(a, button, input, select, textarea, [role="switch"], [tabindex="0"], [data-grammar-skeleton="true"])), .starci-core-generic-accordion):not(:is(.starci-core-surface, .starci-core-pane, .starci-core-pane-section, .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *) {
         padding: 0.5rem !important;
@@ -73,33 +65,13 @@
     @media (forced-colors: none) {
         .grammar-common-root[data-grammar-family="core"] .starci-core-section-list:has(:is(a, button, input, select, textarea, [role="switch"], [tabindex="0"], [data-grammar-skeleton="true"])):not(:is(.starci-core-surface, .starci-core-pane, .starci-core-pane-section, .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *) > .starci-core-list-row + .starci-core-list-row:not([data-grammar-diff], [data-grammar-diff-skeleton]) {
             border-top-color: transparent !important;
-            background-image: linear-gradient(var(--separator), var(--separator)) !important;
+            background-image: linear-gradient(var(--_row-rule, var(--separator)), var(--_row-rule, var(--separator))) !important;
             background-repeat: no-repeat !important;
             background-position: center top !important;
             background-size: calc(100% - 2 * var(--grammar-nav-item-padding-inline)) var(--grammar-seam-width) !important;
         }
         .grammar-common-root[data-grammar-family="core"] .starci-core-section-list[data-grammar-list-layout]:has(:is(a, button, input, select, textarea, [role="switch"], [tabindex="0"], [data-grammar-skeleton="true"])):not(:is(.starci-core-surface, .starci-core-pane, .starci-core-pane-section, .starci-core-side-panel, .starci-core-sidebar, [data-grammar-overlay-surface], [data-grammar-section-role="callout"], [data-grammar-section-role="brand"]) *) > .starci-core-list-row + .starci-core-list-row { background-size: 100% var(--grammar-seam-width) !important; }
     }
-    /* The strip's padding is the card padding, so the dividers between figures stop that far from the edges. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-figure-strip > .starci-core-description-list { margin-block: 0 !important; }
-    /* The first and last rows add no padding of their own, so the figures also sit that far in. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-figure-strip > .starci-core-description-list > .starci-core-description-pair:first-child { padding-block-start: 0 !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-figure-strip > .starci-core-description-list > .starci-core-description-pair:last-child { padding-block-end: 0 !important; }
-    @container starci-core-description-strip (min-width: 18rem) {
-        .grammar-common-root[data-grammar-family="core"] .starci-core-figure-strip > .starci-core-description-list:not([data-grammar-figure-count="5"]) > .starci-core-description-pair:nth-child(2), .grammar-common-root[data-grammar-family="core"] .starci-core-figure-strip > .starci-core-description-list[data-grammar-figure-count="5"] > .starci-core-description-pair:nth-child(2) { padding-block-start: 0 !important; }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-figure-strip > .starci-core-description-list:not([data-grammar-figure-count="5"]) > .starci-core-description-pair:nth-child(odd):nth-last-child(2) { padding-block-end: 0 !important; }
-    }
-    @container starci-core-description-strip (min-width: 30rem) {
-        .grammar-common-root[data-grammar-family="core"] .starci-core-figure-strip > .starci-core-description-list[data-grammar-figure-count="5"] > .starci-core-description-pair:nth-child(-n+3) { padding-block-start: 0 !important; }
-        .grammar-common-root[data-grammar-family="core"] .starci-core-figure-strip > .starci-core-description-list[data-grammar-figure-count="5"] > .starci-core-description-pair:nth-child(4) { padding-block-end: 0 !important; }
-    }
-    @container starci-core-description-strip (min-width: 40rem) {
-        .grammar-common-root[data-grammar-family="core"] .starci-core-figure-strip > .starci-core-description-list:not([data-grammar-figure-count="5"]) > .starci-core-description-pair { padding-block: 0 !important; }
-    }
-    @container starci-core-description-strip (min-width: 52rem) {
-        .grammar-common-root[data-grammar-family="core"] .starci-core-figure-strip > .starci-core-description-list[data-grammar-figure-count="5"] > .starci-core-description-pair { padding-block: 0 !important; }
-    }
-
     /* @grammar-owner: DataTable */
     /* HeroUI's table: a secondary tray (radius 24) holding a white body with 16 corners. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table {
@@ -246,8 +218,8 @@
 
     /* @grammar-owner: Avatar, AvatarGroup, Badge */
     /* On a white host the cut-out rings and the strong avatar's ink are the surface, not the grey page. */
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-surface, .starci-core-section-list, .starci-core-figure-strip, .starci-core-data-table, .starci-core-list-row[data-grammar-board-card], [data-grammar-overlay-surface]) :is(.starci-core-avatar[data-grammar-in-avatar-group="grid"], .starci-core-avatar-group-count[data-grammar-cluster-slot]) { box-shadow: 0 0 0 var(--grammar-hairline) var(--surface) !important; }
-    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-surface, .starci-core-section-list, .starci-core-figure-strip, .starci-core-data-table, .starci-core-list-row[data-grammar-board-card], [data-grammar-overlay-surface]) .starci-core-badge-count[data-grammar-overlay-count="true"] { box-shadow: 0 0 0 var(--grammar-ring-width) var(--surface) !important; }
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-surface, .starci-core-section-list, .starci-core-data-table, .starci-core-list-row[data-grammar-board-card], [data-grammar-overlay-surface]) :is(.starci-core-avatar[data-grammar-in-avatar-group="grid"], .starci-core-avatar-group-count[data-grammar-cluster-slot]) { box-shadow: 0 0 0 var(--grammar-hairline) var(--surface) !important; }
+    .grammar-common-root[data-grammar-family="core"] :is(.starci-core-surface, .starci-core-section-list, .starci-core-data-table, .starci-core-list-row[data-grammar-board-card], [data-grammar-overlay-surface]) .starci-core-badge-count[data-grammar-overlay-count="true"] { box-shadow: 0 0 0 var(--grammar-ring-width) var(--surface) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-avatar[data-grammar-avatar-tone="strong"] [data-grammar-avatar-fallback="true"] { color: var(--surface) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-avatar [data-grammar-avatar-mark="strong"] { --_avatar-mark-ink: var(--surface) !important; }
 

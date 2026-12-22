@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.1.63 - 2026-12-23
+
+- The first-view check also reads the chips of repeated rows: more than one on a row, the same word on every row, or a chip that states no progress is reported as `CHIP` (`chip.choose.repeat`). It reminds, it never blocks.
+- The shapes open on a wall of pictures with where each review stands, narrowed by kind, status and area; one of them shows 1440 with 390 beside it, its open findings first, and why it is built so in closed rows.
+- Security: a public host gets the built gallery (`vite preview`), pictures and names only; the live server answers localhost only and serves the gallery folder and this package. `/@fs/` gave the whole repository to whoever had the tunnel address. `vite build --mode full` keeps the reviews.
+- Fixed: Grammar's layers load first, so Core's look is whole.
+
 ## 0.1.62 - 2026-12-22
 
 - Added: a record of `schema: 2` (parts by id, `at`, samples in `gallery/data/`); the view "Shape" shows the review and what was weighed, and a gallery with no screens opens on it.

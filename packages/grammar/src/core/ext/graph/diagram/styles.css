@@ -297,7 +297,7 @@
 
     /*
      * The calls-and-data legend chip (a flowchart with both kinds of edge): in the canvas's bottom right corner, in the controls row the fit rule keeps clear
-     * of the drawing, so it never stands over a node.
+     * of the drawing, so it never stands over a node. On a phone it is a plain row under the canvas (`data-under`).
      */
     .starci-graph-diagram-kinds {
         position: absolute;
@@ -317,7 +317,16 @@
         list-style: none;
     }
 
-    /* The canvas is the container the legend chip reads: on a narrow canvas (a phone) its two kinds stack, so it stays clear of the zoom buttons. */
+    .starci-graph-diagram-kinds[data-under="true"] {
+        position: static;
+        justify-content: flex-start;
+        gap: var(--grammar-identity-gap) var(--grammar-row-gap);
+        max-inline-size: 100%;
+        min-block-size: 0;
+        padding: 0;
+    }
+
+    /* The canvas is the container the controls read. */
     .starci-graph-diagram-canvas {
         container: starci-graph-diagram-canvas / inline-size;
     }
@@ -326,12 +335,6 @@
         /* A phone: the controls stand along the top, where no sticky bottom bar of an app covers them (open.ts `insetsFor`). */
         .starci-graph-diagram-controls {
             inset-block: var(--grammar-inline-gap) auto;
-        }
-
-        .starci-graph-diagram-kinds {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 0;
         }
     }
 
@@ -764,6 +767,11 @@
         background: var(--surface) !important;
         border: var(--grammar-hairline) solid var(--separator) !important;
         border-radius: var(--grammar-radius-surface) !important;
+    }
+    .starci-graph-diagram-kinds[data-under="true"] {
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: 0 !important;
     }
     .starci-graph-diagram-kind {
         white-space: nowrap !important;

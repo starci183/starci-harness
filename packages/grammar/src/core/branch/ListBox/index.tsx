@@ -221,7 +221,7 @@ export const ListBox = ({
             : emptyContent === undefined ? {} : { renderEmptyState: () => <div className="starci-core-list-box-empty" data-contract="STATE-3" data-grammar-list-empty="true">{emptyContent}</div> })}
     >
         {isLoading ? [] : error !== undefined ? [] : sections === undefined ? items.map(renderItem) : sections.flatMap((section, index) => {
-            const sectionElement = <HeroListBox.Section key={section.id} id={section.id} aria-label={section.label}>
+            const sectionElement = <HeroListBox.Section key={section.id} id={`${section.id}-section`} aria-label={section.label}>
                 <HeroHeader data-grammar-list-section-header="true">{section.label}</HeroHeader>
                 {section.items.map(renderItem)}
             </HeroListBox.Section>

@@ -191,6 +191,11 @@
         flex: 1 1 0;
     }
 
+    /* The player says its time beside the track, so the slider draws no head (its hidden label still names the thumb). */
+    .starci-core-video-seek .starci-core-slider-header {
+        display: none;
+    }
+
     .starci-core-video-rates {
         display: inline-flex;
         align-items: center;
