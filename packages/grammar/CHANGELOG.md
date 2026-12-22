@@ -9,6 +9,9 @@ Versioned history starts at beta; earlier history is in git.
 - `Alert` on Core is grey: the colour stays on its mark, never on its ground (owner, 2026-12-22). Nothing to change in an app.
 - `RadioGroup` draws the choice from the facts of its options: `preview` (picture tiles), `color` with `ownColor` (swatches), `detail` (amounts), `description` or `disabledReason` (cards), two or three short labels (a segmented switch, on Core); `appearance="plain"` keeps bare radios. `result={{ answer }}` grades a question answered once.
 - A required `RadioGroup` or `CheckboxGroup` is starred once, on its own label, not on every option.
+- `DataTable` on a phone says each column's name before its value. A graph on a phone opens at a readable scale on its first step, with its zoom buttons at the top; a view-only graph pane is as tall as its drawing, and a step's name takes two lines.
+- A row keeps its "..." at its end, and its other actions drop below only in a list narrower than 36rem. A `Divider` with a word has no grey band. `Select isLoading` draws its box. A long breadcrumb folds in the middle on a phone.
+- `EmptyNotice actionHref` draws the same button as `onAction`.
 - `Hero` without media centres its title with the rest of its words (the title kept to the start).
 - `FileDropzone image={{ ... }}` is one picture's frame: choose, drop, progress, change, retry. It needs no `react-dropzone`.
 - Core chat is HeroUI's conversation: the reader's own message is a soft neutral bubble with no tail or avatar, someone else's text is plain words beside the avatar at the first message of a run, and the frame fades at its edges in place of its two lines. `AiChatThread` follows, with bare copy and retry buttons and its hint under the composer. Nothing to change in an app.
