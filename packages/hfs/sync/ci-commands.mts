@@ -6,7 +6,7 @@ import { ENTITY_LIST } from '../db/entity-list.mjs';
 import { idleJobs, isBranchPattern, readBranchProfiles, readGateDeclarations, type BranchProfiles, type ProfileGate } from '../runtime/scripts/lib/stack-declaration.mjs';
 import { sideDeclared } from '../runtime/scripts/hfs/project-sides.mjs';
 import { qualityServices } from '../runtime/scripts/hfs/ci-declaration.mjs';
-import { GITHUB_RUNNER, runnerVariables, type CiRunner } from './ci-runner.mjs';
+import { GITHUB_RUNNER, NPM_CACHE, runnerVariables, type CiRunner } from './ci-runner.mjs';
 import { levelOf } from '../runtime/scripts/lib/stack-units.mjs';
 
 // reason: the stack declaration and its quality services are YAML parsed from disk; each field is read where the CI text needs it
@@ -123,6 +123,7 @@ function sonarJob(sonar: Declaration, lcovReport: string, lcovArtifact: string, 
   return read('sonar-steps.yml')
     .replace('{{> app/ci-workflows/install-steps.yml}}', () => read('install-steps.yml').trimEnd())
     .replaceAll('{{nodeMajor}}', nodeMajor)
+    .replaceAll('{{ciNpmCache}}', () => NPM_CACHE)
     .replace('{{sonarJobHeader}}', () => header)
     .replace('{{sonarJobSteps}}', () => steps)
     .trimEnd() + '\n';

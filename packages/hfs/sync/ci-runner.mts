@@ -61,5 +61,8 @@ export function runsOn(runner: CiRunner, { pullRequests = false }: { pullRequest
   return `\${{ ${conditions.join(' && ')} && fromJSON('${JSON.stringify(labels)}') || '${HOSTED_RUNNER}' }}`;
 }
 
+/** Select the npm archive on the actual runner. A pull request can run on GitHub even in a self-hosted repository. */
+export const NPM_CACHE = "${{ runner.environment == 'github-hosted' && 'npm' || '' }}";
+
 /** The template variables of the managed workflows: `ciRunsOn` for a workflow a pull request can start, `ciRunsOnTrusted` for one it cannot. */
-export const runnerVariables = (runner: CiRunner): Record<string, string> => ({ ciRunsOn: runsOn(runner, { pullRequests: true }), ciRunsOnTrusted: runsOn(runner) });
+export const runnerVariables = (runner: CiRunner): Record<string, string> => ({ ciNpmCache: NPM_CACHE, ciRunsOn: runsOn(runner, { pullRequests: true }), ciRunsOnTrusted: runsOn(runner) });

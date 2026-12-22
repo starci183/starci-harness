@@ -15,7 +15,7 @@ import { byCodeUnit } from '../report/order.mjs';
 import { declaredBasePort, declaredGalleryHosts } from '../runtime/scripts/hfs/gallery.mjs';
 import { REMOTE_BUILDER, RUNNER_FALLBACK } from '../stack/remote-builder.mjs';
 import { DEFAULT_REGISTRY_HOST, imageChartsBlock, imagePrefix, imagesRegistryBlock, normalizeImageCharts, normalizeImagesRegistry, type ChartPublish, type ImagesRegistry } from '../runtime/scripts/hfs/stack-images-registry.mjs';
-import { declaredRunner, GITHUB_RUNNER, runsOn as runnerRunsOn, type CiRunner } from './ci-runner.mjs';
+import { declaredRunner, GITHUB_RUNNER, NPM_CACHE, runsOn as runnerRunsOn, type CiRunner } from './ci-runner.mjs';
 import { isUnitId, levelOf, parseUnit, unitSlug, type StackUnit } from '../runtime/scripts/lib/stack-units.mjs';
 
 const NAME = /^[a-z][a-z0-9-]*$/u;
@@ -619,7 +619,7 @@ function imageJob(id: 'image' | 'image-sealed', plans: readonly ImagePlan[], opt
     ...(mirror ? [`- uses: ${DOCKER_LOGIN}`, '  if: ${{ inputs.push }}', '  with:', ...loginLines(null).map(line => `    ${line}`)] : []),
     // The key is derived by the app's own CLI, so every image installs the app (the build values of a front end need it anyway).
     `- uses: ${SETUP_NODE}`,
-    '  with:', `    node-version: ${nodeMajor}`, '    cache: npm',
+    '  with:', `    node-version: ${nodeMajor}`, `    cache: ${NPM_CACHE}`,
     // A transient network failure of the install is retried (generated bash, no third-party action); a real one fails at once.
     '- name: install the app',
     '  shell: bash',
@@ -746,7 +746,7 @@ function imageVerifyJob(plans: readonly ImagePlan[], options: ImageJobOptions): 
     `    - uses: ${DOCKER_LOGIN}`,
     '      with:', ...loginLines(registry).map(line => `        ${line}`),
     `    - uses: ${SETUP_NODE}`,
-    '      with:', `        node-version: ${nodeMajor}`, '        cache: npm',
+    '      with:', `        node-version: ${nodeMajor}`, `        cache: ${NPM_CACHE}`,
     '    - run: npm ci --ignore-scripts',
     '    - name: pick one image at random',
     '      id: pick',
