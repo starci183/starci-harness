@@ -22,7 +22,7 @@ export interface SwrRead<T> {
 }
 
 /** The slot of a failure: a refusal is its own status, every other one an error with its reason. */
-const failedSlot = (reason: ReadFailure): { readonly isForbidden: true } | { readonly isError: true; readonly reason: Exclude<ReadFailure, "forbidden"> } =>
+const failedSlot = (reason: ReadFailure): DataSlot<never> =>
     reason === "forbidden" ? { isForbidden: true } : { isError: true, reason }
 
 /**
