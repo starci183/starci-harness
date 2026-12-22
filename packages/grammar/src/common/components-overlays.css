@@ -306,6 +306,14 @@
         display: contents;
     }
 
+    /* Two labels too long for one line: both buttons at the full width, the deciding one first, never one alone on a line of its own. */
+    .starci-core-overlay-footer[data-grammar-footer-stack="true"] {
+        flex-flow: column-reverse nowrap;
+        align-items: stretch;
+    }
+
+    .starci-core-overlay-footer[data-grammar-footer-stack="true"] [data-component="Button"] { inline-size: 100%; }
+
     /* A destructive confirm paints the Common danger pair, never the decision accent. */
     /* @grammar-owner: Button */
     /* @grammar-owner: AlertDialog */

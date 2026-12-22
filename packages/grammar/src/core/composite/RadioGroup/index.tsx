@@ -1,5 +1,6 @@
 "use client"
 
+import { keepUnit, textLength } from "../../textMeasure.js"
 import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react"
 import { withRegionLoading } from "../../regionScope.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
@@ -99,6 +100,9 @@ export const radioGroupAppearanceOf = (options: ReadonlyArray<RadioOption>, appe
 /** What a group draws as, from what is chosen. `rows` and `plain` are the text looks `appearance` may force. */
 export type RadioGroupShape = RadioGroupAppearance | "tiles" | "swatches" | "amounts" | "segments"
 
+/** The characters a detail holds on the one line of a narrow amount tile; a longer one takes the wider tile. */
+const AMOUNT_TILE_LINE = 12
+
 /** The most characters a label may hold and still count as a short word of a segmented choice. */
 export const RADIO_GROUP_SEGMENT_MAX = 16
 
@@ -190,6 +194,7 @@ const RadioGroupControl = ({
             data-contract="A11Y-1 STATE-6 FOCUS-2"
             data-grammar-orientation={layout}
             data-grammar-radio-appearance={look}
+            {...(look === "amounts" && options.some((option) => typeof option.detail === "string" && textLength(option.detail) > AMOUNT_TILE_LINE) ? { "data-grammar-amounts-wide": "true" } : {})}
             className="starci-core-field starci-core-choice-group"
             orientation={layout}
             {...vendorFieldProps(field)}
@@ -205,14 +210,15 @@ const RadioGroupControl = ({
                     const isSelected = current === option.value
                     const verdict = result === undefined ? undefined : radioVerdictOf(option.value, current ?? null, result.answer)
                     const isOff = option.isDisabled === true || option.disabledReason != null
-                    const line = option.disabledReason ?? (look === "amounts" ? option.detail : option.description)
+                    const line = keepUnit(option.disabledReason ?? (look === "amounts" ? option.detail : option.description))
+                    const label = keepUnit(option.label)
                     return (
                         <div
                             key={option.value}
                             className="starci-core-choice-row"
                             data-grammar-choice-row="true"
                             data-selected={isSelected ? "true" : "false"}
-                            {...(isOff ? { "data-disabled": "true" } : {})}
+                            {...(isOff || field.isDisabled === true ? { "data-disabled": "true" } : {})}
                             {...(verdict === undefined ? {} : { "data-grammar-choice-result": verdict })}
                             onClick={pressRow(option)}
                         >
@@ -228,7 +234,7 @@ const RadioGroupControl = ({
                                     <HeroRadio.Control className="starci-core-choice-control" data-grammar-choice-control="radio">
                                         <HeroRadio.Indicator />
                                     </HeroRadio.Control>
-                                    <FieldLabel>{isDataLoading ? <SkeletonPlaceholder>{option.label}</SkeletonPlaceholder> : option.label}</FieldLabel>
+                                    <FieldLabel>{isDataLoading ? <SkeletonPlaceholder>{label}</SkeletonPlaceholder> : label}</FieldLabel>
                                     {verdict === undefined ? null : <span className="starci-core-choice-verdict" data-grammar-choice-verdict={verdict}>{words[verdict]}</span>}
                                     {look === "plain" || look === "segments" ? null : <span className="starci-core-choice-check" aria-hidden="true"><TablerCheck /></span>}
                                 </HeroRadio.Content>

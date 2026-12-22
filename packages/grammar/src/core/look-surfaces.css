@@ -105,6 +105,7 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table-list-row:not(:is(.starci-core-surface, [data-grammar-overlay-surface], .starci-core-generic-accordion-body) *) { padding-inline: var(--grammar-inset-card) !important; }
     /* Inside an accordion body the list has no surface of its own: its rows start and end with the body's words, only the dividers between them. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion-body .starci-core-data-table-list-row { padding-inline: 0 !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-generic-accordion-body .starci-core-data-table[data-grammar-table-list="true"] { padding: 0 !important; border-radius: 0 !important; background-color: transparent !important; overflow: visible !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table[data-grammar-table-sticky="true"] .table__column { background-color: var(--surface-secondary) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-data-table .table__body .table__row:not([data-ground-tone], [data-grammar-selected="true"], .starci-core-data-table-totals-row) .table__cell:not(.starci-core-data-table-group-cell) { background-color: var(--surface) !important; }
     @media (hover: hover) {
@@ -141,10 +142,11 @@
     }
 
     /* @grammar-owner: Alert */
-    /* Core's alert: no tinted ground anywhere. The title is ink, the words muted, only the glyph keeps the tone. Outside a surface it is a white raised card; inside a surface or an overlay a neutral grey box (`--default`). */
+    /* Core's alert: no tinted ground anywhere. The title is ink, the words muted, only the glyph keeps the tone. Outside a surface it is a white raised card; on a card it has no box at all, only the glyph and the words; inside an overlay it is a neutral grey box (`--default`). */
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert { gap: var(--grammar-inset-card) !important; padding: 0.75rem var(--grammar-inset-card) !important; --_alert-muted: var(--muted); }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) { --_alert-soft: var(--surface) !important; box-shadow: var(--surface-shadow) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:is(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) {
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:is(.starci-core-surface *):not([data-grammar-overlay-surface] *) { --_alert-soft: transparent !important; padding: 0 !important; border-radius: 0 !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:is([data-grammar-overlay-surface] *) {
         --_alert-soft: var(--default) !important;
         /* `--muted` alone is under 4.5:1 on the grey. */
         --_alert-muted: color-mix(in oklab, var(--muted), var(--foreground) 16%);
@@ -169,12 +171,12 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-indicator { inline-size: 1.5rem !important; block-size: 1.5rem !important; margin-block-start: 0 !important; padding: 0 !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert .starci-core-alert-glyph { inline-size: 1.25rem !important; block-size: 1.25rem !important; }
 
-    /* The way out of bad news wears the primary fill (danger means the press destroys something). Every other action is a grey `default` pill on the white card and a white pill on the grey box, never bare text. */
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) .starci-core-button[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]) { background: var(--default) !important; color: var(--default-foreground) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:not(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) .starci-core-button[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]):is(:hover, [data-hovered="true"], [data-pressed="true"]) { background: var(--default-hover) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:is(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) .starci-core-button[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]) { background: var(--surface) !important; color: var(--foreground) !important; box-shadow: var(--surface-shadow) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:is(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) .starci-core-button[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]):is(:hover, [data-hovered="true"], [data-pressed="true"]) { background: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important; }
-    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:is(:is(.starci-core-surface, [data-grammar-overlay-surface]) *) [data-grammar-alert-actions] > .starci-core-icon-button { background: var(--surface) !important; color: var(--foreground) !important; }
+    /* The way out of bad news wears the primary fill (danger means the press destroys something). Every other action is a grey `default` pill on white and a white pill on the grey box, never bare text. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:not([data-grammar-overlay-surface] *) .starci-core-button[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]) { background: var(--default) !important; color: var(--default-foreground) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:not([data-grammar-overlay-surface] *) .starci-core-button[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]):is(:hover, [data-hovered="true"], [data-pressed="true"]) { background: var(--default-hover) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:is([data-grammar-overlay-surface] *) .starci-core-button[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]) { background: var(--surface) !important; color: var(--foreground) !important; box-shadow: var(--surface-shadow) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:is([data-grammar-overlay-surface] *) .starci-core-button[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]):is(:hover, [data-hovered="true"], [data-pressed="true"]) { background: color-mix(in oklab, var(--surface), var(--foreground) 6%) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-alert:is([data-grammar-overlay-surface] *) [data-grammar-alert-actions] > .starci-core-icon-button { background: var(--surface) !important; color: var(--foreground) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="negative"] [data-grammar-alert-main="true"] > .starci-core-button:last-of-type[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]) { background: var(--accent) !important; color: var(--accent-foreground) !important; }
     .grammar-common-root[data-grammar-family="core"] .starci-core-alert[data-grammar-tone="negative"] [data-grammar-alert-main="true"] > .starci-core-button:last-of-type[data-grammar-host-ground="alert"]:not([data-grammar-variant="danger"], [data-loading="true"]):is(:hover, [data-hovered="true"], [data-pressed="true"]) { background: var(--accent-hover) !important; }
 

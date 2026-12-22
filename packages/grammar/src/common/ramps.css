@@ -408,6 +408,8 @@
         --grammar-avatar-tile-mark-ratio: 0.45;
         /* The message hover rail (owner 2026-11-21): the opacity fade, and the reaction picker's emoji (28px) in their cells (the 40px control step) with the small hover grow. */
         --grammar-message-actions-fade: 120ms;
+        /* The room of the whole rail beside a bubble: its three controls, the gaps between them and the gap to the bubble. */
+        --grammar-message-actions-room: calc(3 * (var(--starci-core-control-min-size) + var(--grammar-inline-gap)));
         --grammar-message-emoji-size: 1.75rem;
         --grammar-message-emoji-cell: var(--starci-core-control-min-size);
         --grammar-message-emoji-grow: 1.15;

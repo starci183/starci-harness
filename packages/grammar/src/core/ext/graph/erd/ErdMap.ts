@@ -4,7 +4,7 @@ import { Background, BaseEdge, EdgeLabelRenderer, Handle, Position, ReactFlow, R
 import { createElement as h, useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactElement } from "react"
 import { Badge, Icon, IconTile, Link, Text } from "../../../index.js"
 import { GraphSkeleton, measureLabel, openView, roundedPath, type ViewRect } from "../shared/index.js"
-import { isPhoneScreen, PHONE_LEAST_OPEN } from "../shared/phone.js"
+import { isPhoneScreen, PHONE_LEAST_OPEN, useLayoutDirection } from "../shared/phone.js"
 import { PHONE_CONTROLS_ROOM } from "../shared/canvas.js"
 import { FlowZoom, zoomWords } from "../shared/zoom.js"
 import { useGraphScheme } from "../shared/scheme.js"
@@ -17,9 +17,11 @@ import { TablerLink } from "../../../leaf/Icon/tabler.js"
 import { FILE_GLYPHS } from "../../../fileGlyph.js"
 
 const CORNER = 12
-/** The first view's room round the map: on the left the 40px zoom controls and their gap. */
-const OPEN_INSETS = { top: 16, right: 16, bottom: 16, left: 72 } as const
-/** On a phone the controls stand along the top, so the room is above the map and the box in focus is centred across. */
+/** The first view's room round the map: even, so the map stands in the middle of its frame. */
+const OPEN_INSETS = { top: 16, right: 16, bottom: 16, left: 16 } as const
+/** The room when something of the map would stand under the 40px zoom controls at the bottom left: theirs is added at the left. */
+const CONTROLS_INSETS = { ...OPEN_INSETS, left: 72 } as const
+/** On a phone the controls stand along the top, so the room is above the map. */
 const PHONE_OPEN_INSETS = { top: PHONE_CONTROLS_ROOM, right: 16, bottom: 16, left: 16 } as const
 
 interface Lit {
@@ -215,36 +217,48 @@ const focusOf = (model: ErdModel, layout: ErdLayout, focusId: string | undefined
 }
 
 /**
- * The view of the map and its zoom controls. A screen opens fitted (`openView`): the whole map, centred, at 100% or less (a phone never under the readable zoom, on the focus, the selected or the first entity), and
+ * The view of the map and its zoom controls. A screen opens fitted (`openView`): the whole map, centred, at 100% or less (a phone: its one column fits the width, never under the readable zoom, on the focus or the selected entity, else from the top), and
  * the person drags it and pinches to zoom. The fit button fits `bounds` (and, when something of the graph would stand under the controls, fits again with their room added at
  * the left, or above on a phone, a few passes at most since the zoom changes with each).
  */
 const Viewport = ({ bounds, focus, shapes, token, words }: { readonly bounds: Rect; readonly focus: ViewRect | undefined; readonly shapes: readonly Rect[]; readonly token: string; readonly words: ReturnType<typeof zoomWords> }): ReactElement => {
     const flow = useReactFlow()
     const store = useStoreApi()
+    const parts = (): { readonly controls: DOMRect | undefined; readonly frame: DOMRect | undefined } => {
+        const dom = store.getState().domNode
+        return { controls: dom?.querySelector(".starci-graph-zoom")?.getBoundingClientRect(), frame: dom?.getBoundingClientRect() }
+    }
+    /** Whether anything of the map stands under the zoom buttons (or within their gap) at this view. */
+    const meetsControls = (view: { readonly x: number; readonly y: number; readonly zoom: number }): boolean => {
+        const { controls, frame } = parts()
+        if (controls === undefined || frame === undefined) return false
+        return shapes.some((r) => {
+            const left = frame.left + r.x * view.zoom + view.x
+            const top = frame.top + r.y * view.zoom + view.y
+            return left < controls.right + CONTROLS_GAP && left + r.width * view.zoom > controls.left - CONTROLS_GAP && top < controls.bottom + CONTROLS_GAP && top + r.height * view.zoom > controls.top - CONTROLS_GAP
+        })
+    }
     const fit = async (): Promise<void> => {
         const isPhone = isPhoneScreen()
         let extra = 0
         for (let pass = 0; pass < 4; pass += 1) {
             await flow.fitBounds(isPhone ? { ...bounds, y: bounds.y - extra, height: bounds.height + extra } : { ...bounds, x: bounds.x - extra, width: bounds.width + extra }, { padding: 0.06, duration: 0 })
-            const dom = store.getState().domNode
-            const controls = dom?.querySelector(".starci-graph-zoom")?.getBoundingClientRect()
-            const frame = dom?.getBoundingClientRect()
-            if (controls === undefined || frame === undefined) return
             const view = flow.getViewport()
-            const hit = shapes.some((r) => {
-                const left = frame.left + r.x * view.zoom + view.x
-                const top = frame.top + r.y * view.zoom + view.y
-                return left < controls.right + CONTROLS_GAP && left + r.width * view.zoom > controls.left - CONTROLS_GAP && top < controls.bottom + CONTROLS_GAP && top + r.height * view.zoom > controls.top - CONTROLS_GAP
-            })
-            if (!hit) return
+            const { controls, frame } = parts()
+            if (controls === undefined || frame === undefined || !meetsControls(view)) return
             extra = ((isPhone ? controls.bottom - frame.top : controls.right - frame.left) + CONTROLS_GAP * 2) / view.zoom
         }
     }
     useEffect(() => {
-        const frame = store.getState().domNode?.getBoundingClientRect()
-        // Fitted on every screen: the whole map, centred (`openView`).
-        if (frame !== undefined) void flow.setViewport(isPhoneScreen() ? openView(frame, bounds, focus, PHONE_OPEN_INSETS, { least: PHONE_LEAST_OPEN }) : openView(frame, bounds, focus, OPEN_INSETS))
+        const { frame } = parts()
+        if (frame === undefined) return
+        // Fitted on every screen, centred (`openView`): the whole map, or on a phone the whole width of its one column, read from the top.
+        if (isPhoneScreen()) {
+            void flow.setViewport(openView(frame, bounds, focus, PHONE_OPEN_INSETS, { least: PHONE_LEAST_OPEN, widthOnly: true }))
+            return
+        }
+        const even = openView(frame, bounds, focus, OPEN_INSETS)
+        void flow.setViewport(meetsControls(even) ? openView(frame, bounds, focus, CONTROLS_INSETS) : even)
         // The view is set when a layout lands (its token changes), never while the person pans.
     }, [token])
     // The shared zoom (Grammar's 40px IconButtons); its fit is the ERD's own, clear of the buttons.
@@ -258,11 +272,12 @@ const Canvas = (props: ErdMapProps): ReactElement => {
     const [placed, setPlaced] = useState<Placed | undefined>(undefined)
     const [lit, setLit] = useState<Lit>({ edge: undefined, node: undefined })
     const model = useMemo(() => resolveErd(entities, relations, maxFields), [entities, relations, maxFields])
-    const key = erdStructureKey(model)
+    const direction = useLayoutDirection<"RIGHT" | "DOWN">("RIGHT", "DOWN")
+    const key = `${direction}|${erdStructureKey(model)}`
 
     useEffect(() => {
         let current = true
-        void layoutErd(model, { measure: measureLabel }).then((layout) => {
+        void layoutErd(model, { measure: measureLabel, direction }).then((layout) => {
             if (current) setPlaced({ key, layout })
         })
         return () => {
@@ -379,7 +394,7 @@ const Canvas = (props: ErdMapProps): ReactElement => {
                     ...(props.ariaLabelConfig === undefined ? {} : { ariaLabelConfig: props.ariaLabelConfig }),
                 },
                 h(Background, { gap: 22, size: 1.4, color: "var(--_graph-grid)" }),
-                h(Viewport, { bounds, focus: focusOf(model, ready, props.focusId ?? (isPhoneScreen() ? (selectedId ?? model.nodes[0]?.id) : undefined)), shapes: shapesOf(model, ready), token: key, words: zoomWords(props.ariaLabelConfig) }),
+                h(Viewport, { bounds, focus: focusOf(model, ready, props.focusId ?? (isPhoneScreen() ? selectedId : undefined)), shapes: shapesOf(model, ready), token: key, words: zoomWords(props.ariaLabelConfig) }),
             ),
         ),
     )
@@ -389,7 +404,7 @@ const NODE_TYPES: NodeTypes = { erd: EntityView }
 
 /**
  * The map of the records of an app: a box per entity (a round tile, its name and record count, a row per field with its plain type, a port on each side of every row)
- * and a line per relation, from the field that points to the head of the entity it points at, laid out by ELK (left to right) at every width, with a crow's foot
+ * and a line per relation, from the field that points to the head of the entity it points at, laid out by ELK (left to right) and, on a phone, in one column with the relations in lanes at its right, with a crow's foot
  * where many stand and two bars where one stands. Pressing an entity calls `onOpen`; hovering a relation or an entity lights both ends. Render it inside a Grammar `Fragment`.
  */
 export const ErdMap = (props: ErdMapProps): ReactElement => h(ReactFlowProvider, null, h(Canvas, props))

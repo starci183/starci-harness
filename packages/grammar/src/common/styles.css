@@ -1936,6 +1936,9 @@
     }
 
     /* The selected underline hangs its line width below the strip, so the strip's one scroll axis (x) holds it in its own box: padded down by that width and pulled back by the same margin, the strip lays out as before and no second (y) axis scrolls (DNA-COMMON-ONE-SCROLL-OWNER). */
+    /* The edge fades over a tab's own padding, no further: a tab scrolled to the start leaves nothing of the one before it. */
+    .starci-horizontal-scroll-frame[data-scroll-appearance="tabs"] > :first-child { --scroll-shadow-size: 1rem !important; }
+
     .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .scroll-shadow {
         padding-block-end: var(--starci-core-tabs-line-width);
         margin-block-end: calc(-1 * var(--starci-core-tabs-line-width));
@@ -2171,6 +2174,8 @@
         container: starci-core-surface / inline-size;
         /* 0.64.48 (owner 2026-12-02, one row size): each row has the nav item's padding (4 block, 8 inline), so a list row is the Sidebar entry's box; the text stands 8 in from the title's edge while the hairline and the hover fill run from it to the list's end. No border around the list. */
         --_row-inset: var(--grammar-nav-item-padding-block) var(--grammar-nav-item-padding-inline);
+        /* How far a filled row's ground reaches past the row: nothing here, the row has its own inline padding. */
+        --_row-fill-reach: 0px;
         min-width: 0;
     }
 
@@ -2186,14 +2191,14 @@
     :is(.starci-core-surface, .starci-core-popover, .starci-core-dialog, .starci-core-drawer) .starci-core-section-list,
     .starci-core-section-list[data-grammar-list-layout] {
         --_row-inset: var(--grammar-nav-item-padding-block) 0;
+        --_row-fill-reach: var(--grammar-inline-gap);
     }
 
     /*
      * THE NARROW ROW (the list under 30rem wide: a phone, a rail; the wide row is the grid under `.starci-core-list-row`). One layout for every rows list, whatever a
-     * row carries: the copy takes the first line beside its leading mark, and the value, the end group (meta, status chips) and the commands stand under it, each on its
-     * own line, on the title's edge. A row that only opens keeps its chevron at the row's end, a row with a menu its "..." (below). `actionPlacement="end"` keeps a
-     * command beside the copy only while every row of the list can: once one row stacks a state over its command, they all do. Key-value, settings and suggestion lists
-     * and a row whose one end part is a value keep their own rules.
+     * row carries: the copy takes the first line beside its leading mark, and the value and the end group (meta, status chips) stand under it, each on its own line, on
+     * the title's edge. A row that only opens keeps its chevron at the row's end. A row with commands has its own block (THE COMMANDS OF A NARROW ROW, below). Key-value,
+     * settings and suggestion lists and a row whose one end part is a value keep their own rules.
      */
     @container starci-core-surface (max-width: 30rem) {
         .starci-core-list-row:not([data-grammar-list-layout="suggestions"] *) > .starci-core-list-row-trail {
@@ -2204,8 +2209,7 @@
 
         .starci-core-list-row > .starci-core-list-row-trail > .starci-core-list-row-meta { max-inline-size: 100%; }
 
-        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-row-menu="true"], [data-grammar-value="true"]:not([data-grammar-trail="true"], [data-grammar-actions="true"]:not([data-grammar-chevron-only="true"]))):is(:not([data-grammar-action-placement="end"]), [data-grammar-trail="true"], [data-grammar-actions-multi="true"], [data-grammar-value="true"]),
-        [data-grammar-list]:not([data-grammar-list-layout]):has(> .starci-core-list-row[data-grammar-trail="true"][data-grammar-actions="true"]:not([data-grammar-row-menu="true"])) > .starci-core-list-row:not([data-grammar-value="true"]:not([data-grammar-trail="true"], [data-grammar-actions="true"]:not([data-grammar-chevron-only="true"])), [data-grammar-row-menu="true"]) {
+        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-row-commands], [data-grammar-value="true"]:not([data-grammar-trail="true"], [data-grammar-actions="true"]:not([data-grammar-chevron-only="true"]))):is(:not([data-grammar-action-placement="end"]), [data-grammar-trail="true"], [data-grammar-actions-multi="true"], [data-grammar-value="true"]) {
             --_row-track-value: ;
             --_row-track-trail: ;
             --_row-track-actions: var(--_row-track-chevron);
@@ -2213,25 +2217,22 @@
             display: grid;
         }
 
-        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-row-menu="true"], [data-grammar-value="true"]:not([data-grammar-trail="true"], [data-grammar-actions="true"]:not([data-grammar-chevron-only="true"]))):is(:not([data-grammar-action-placement="end"]), [data-grammar-trail="true"], [data-grammar-actions-multi="true"], [data-grammar-value="true"]) > :is(.starci-core-list-row-value, .starci-core-list-row-trail),
-        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-row-menu="true"], [data-grammar-value="true"]:not([data-grammar-trail="true"], [data-grammar-actions="true"]:not([data-grammar-chevron-only="true"]))):is(:not([data-grammar-action-placement="end"]), [data-grammar-trail="true"], [data-grammar-actions-multi="true"], [data-grammar-value="true"]):not([data-grammar-chevron-only="true"]) > .starci-core-list-row-actions,
-        [data-grammar-list]:not([data-grammar-list-layout]):has(> .starci-core-list-row[data-grammar-trail="true"][data-grammar-actions="true"]:not([data-grammar-row-menu="true"])) > .starci-core-list-row:not([data-grammar-value="true"]:not([data-grammar-trail="true"], [data-grammar-actions="true"]:not([data-grammar-chevron-only="true"])), [data-grammar-row-menu="true"]) > :is(.starci-core-list-row-value, .starci-core-list-row-trail),
-        [data-grammar-list]:not([data-grammar-list-layout]):has(> .starci-core-list-row[data-grammar-trail="true"][data-grammar-actions="true"]:not([data-grammar-row-menu="true"])) > .starci-core-list-row:not([data-grammar-value="true"]:not([data-grammar-trail="true"], [data-grammar-actions="true"]:not([data-grammar-chevron-only="true"])), [data-grammar-row-menu="true"]):not([data-grammar-chevron-only="true"]) > .starci-core-list-row-actions {
+        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-row-commands], [data-grammar-value="true"]:not([data-grammar-trail="true"], [data-grammar-actions="true"]:not([data-grammar-chevron-only="true"]))):is(:not([data-grammar-action-placement="end"]), [data-grammar-trail="true"], [data-grammar-actions-multi="true"], [data-grammar-value="true"]) > :is(.starci-core-list-row-value, .starci-core-list-row-trail),
+        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-row-commands], [data-grammar-value="true"]:not([data-grammar-trail="true"], [data-grammar-actions="true"]:not([data-grammar-chevron-only="true"]))):is(:not([data-grammar-action-placement="end"]), [data-grammar-trail="true"], [data-grammar-actions-multi="true"], [data-grammar-value="true"]):not([data-grammar-chevron-only="true"]) > .starci-core-list-row-actions {
             grid-column: var(--_row-copy-line) / -1;
             flex-wrap: wrap;
             justify-content: flex-start;
         }
 
         /* A row whose one fact is its value stays one line: words, value, chevron; a long value wraps in its own place. */
-        :not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-value="true"]:not([data-grammar-trail="true"], [data-grammar-actions="true"]:not([data-grammar-chevron-only="true"])):not([data-grammar-row-menu="true"]) {
+        :not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-value="true"]:not([data-grammar-trail="true"], [data-grammar-actions="true"]:not([data-grammar-chevron-only="true"])):not([data-grammar-row-commands]) {
             --_row-copy-min: 8rem;
 
             display: grid;
         }
 
         /* A command on its own line is centred against nothing: it keeps the row's step from the line above and from the divider. */
-        :not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:not([data-grammar-action-placement="end"], [data-grammar-chevron-only="true"], [data-grammar-row-menu="true"]) > .starci-core-list-row-actions,
-        [data-grammar-list]:not([data-grammar-list-layout]):has(> .starci-core-list-row[data-grammar-trail="true"][data-grammar-actions="true"]:not([data-grammar-row-menu="true"])) > .starci-core-list-row:not([data-grammar-value="true"]:not([data-grammar-trail="true"], [data-grammar-actions="true"]:not([data-grammar-chevron-only="true"])), [data-grammar-chevron-only="true"], [data-grammar-row-menu="true"]) > .starci-core-list-row-actions { margin-block: 0; }
+        :not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row]:not([data-grammar-action-placement="end"], [data-grammar-chevron-only="true"], [data-grammar-row-commands]) > .starci-core-list-row-actions { margin-block: 0; }
 
         /* A mark beside words with facts under them spans both lines, so the facts stand close under the words and not under the mark's foot. */
         :not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-trail="true"] > .starci-core-list-row-leading {
@@ -2273,39 +2274,25 @@
         }
 
         /* A command comes after what the row says: under the copy it stands below the detail (the person's chips), not between it and the facts. */
-        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"]:not([data-grammar-row-menu="true"]), [data-grammar-chevron-only="true"]):has(> .starci-core-list-row-detail) > .starci-core-list-row-actions,
-        :not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row-menu="true"]:has(> .starci-core-list-row-detail) > .starci-core-list-row-actions > :not(.starci-core-row-more) {
+        :not([data-grammar-list-layout]) > .starci-core-list-row:not([data-grammar-action-placement="end"], [data-grammar-chevron-only="true"]):has(> .starci-core-list-row-detail) > .starci-core-list-row-actions {
             order: 1;
         }
 
         /* A value and the end group (meta, chips) are two short facts: they share one line under the copy while they fit. */
-        :not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row][data-grammar-value="true"][data-grammar-trail="true"]:not([data-grammar-row-menu="true"]) {
+        :not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row][data-grammar-value="true"][data-grammar-trail="true"]:not([data-grammar-row-commands]) {
             grid-template-columns: var(--_row-track-leading) fit-content(60%) minmax(0, 1fr) var(--_row-track-chevron);
         }
 
-        :not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row][data-grammar-value="true"][data-grammar-trail="true"]:not([data-grammar-row-menu="true"]) > :is(.starci-core-list-row-copy, .starci-core-list-row-actions, .starci-core-list-row-detail) {
+        :not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row][data-grammar-value="true"][data-grammar-trail="true"]:not([data-grammar-row-commands]) > :is(.starci-core-list-row-copy, .starci-core-list-row-actions, .starci-core-list-row-detail) {
             grid-column: var(--_row-copy-line) / -1;
         }
 
-        :not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row][data-grammar-value="true"][data-grammar-trail="true"]:not([data-grammar-row-menu="true"]) > .starci-core-list-row-value {
+        :not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row][data-grammar-value="true"][data-grammar-trail="true"]:not([data-grammar-row-commands]) > .starci-core-list-row-value {
             grid-column: var(--_row-copy-line) !important;
         }
 
-        :not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row][data-grammar-value="true"][data-grammar-trail="true"]:not([data-grammar-row-menu="true"]) > .starci-core-list-row-trail {
+        :not([data-grammar-list-layout]) > .starci-core-list-row.starci-core-list-row[data-grammar-row][data-grammar-value="true"][data-grammar-trail="true"]:not([data-grammar-row-commands]) > .starci-core-list-row-trail {
             grid-column: calc(var(--_row-copy-line) + 1) / -1 !important;
-        }
-    }
-
-    /* `actionPlacement="end"` keeps a command beside the copy only while it can: beside a description (and its mark, if it has one) a text command leaves a few words a line, so every command of that list stands under its text. */
-    @container starci-core-surface (max-width: 24rem) {
-        [data-grammar-list]:not([data-grammar-list-layout]):has(> .starci-core-list-row[data-grammar-action-placement="end"]:not([data-grammar-row-menu="true"]) > .starci-core-list-row-copy > .starci-core-list-row-description):has(> .starci-core-list-row > .starci-core-list-row-actions > [data-component="Button"]) > .starci-core-list-row[data-grammar-action-placement="end"]:not([data-grammar-row-menu="true"]) {
-            grid-template-columns: var(--_row-track-leading) minmax(0, 1fr);
-        }
-
-        [data-grammar-list]:not([data-grammar-list-layout]):has(> .starci-core-list-row[data-grammar-action-placement="end"]:not([data-grammar-row-menu="true"]) > .starci-core-list-row-copy > .starci-core-list-row-description):has(> .starci-core-list-row > .starci-core-list-row-actions > [data-component="Button"]) > .starci-core-list-row[data-grammar-action-placement="end"]:not([data-grammar-row-menu="true"]) > .starci-core-list-row-actions {
-            grid-column: var(--_row-copy-line) / -1;
-            justify-content: flex-start;
-            margin-block: 0;
         }
     }
 
@@ -2316,11 +2303,6 @@
 
     /* The copy takes the line beside the action and shrinks there, so a long value wraps next to its button and never runs under it. */
     .grammar-common-root .starci-core-section-list[data-grammar-list-layout="settings"] > .starci-core-list-row > .starci-core-list-row-copy { flex: 1 1 0 !important; min-width: 0 !important; }
-
-    /* On a narrow list the copy keeps 12rem: a command that would squeeze it goes under it (the rows-list rule). */
-    @container starci-core-surface (max-width: 30rem) {
-        .grammar-common-root .starci-core-section-list[data-grammar-list-layout="settings"] > .starci-core-list-row:has(> .starci-core-list-row-actions > [data-component="Button"]) > .starci-core-list-row-copy { flex-basis: 12rem !important; }
-    }
 
     /* The second line of a settings row is its value: it wraps and is never cut (LAYOUT-7: the closed row says the answer). */
     .grammar-common-root .starci-core-section-list[data-grammar-list-layout="settings"] .starci-core-list-row-description {
@@ -2619,6 +2601,7 @@
     .starci-core-list-row-control > [data-component="Progress"] { flex: 0 1 var(--grammar-row-progress-width); inline-size: var(--grammar-row-progress-width); min-inline-size: 3rem; max-inline-size: 100%; }
     /* The box and the corner of the 40 button it stands for. */
     .starci-core-list-row-skeleton-action { display: block; inline-size: 4rem; block-size: var(--starci-core-control-min-size); }
+    .starci-core-list-row-skeleton-action[data-grammar-skeleton-more] { inline-size: var(--starci-core-control-min-size); }
     .starci-core-list-row-skeleton-action > .starci-core-skeleton { block-size: 100%; aspect-ratio: auto; border-radius: var(--grammar-radius-pill) !important; }
 
     .starci-core-list-row-detail {
@@ -2693,50 +2676,89 @@
         :not([data-grammar-list-trail="aligned"]) > .starci-core-list-row[data-grammar-trail="true"]:is([data-grammar-actions-multi="true"], [data-grammar-value="true"][data-grammar-actions="true"]):not([data-grammar-row-menu="true"], [data-grammar-action-placement="foot"], [data-grammar-chevron-only="true"]) > .starci-core-list-row-actions { grid-column: -2 / -1; grid-row: 1; flex-wrap: nowrap; }
     }
 
-    /* THE "..." NEVER TAKES A LINE OF ITS OWN: in a truly narrow list a row with a menu keeps it at the end of the first line; a text command and a control stand under the copy. */
+    /*
+     * A list where some rows carry a "..." beside their command and some do not: the commands stand in one column, the menu's place kept at the end of a row without one.
+     */
+    @container starci-core-surface (min-width: 30.001rem) {
+        [data-grammar-list]:not([data-grammar-list-trail="aligned"]):has(> .starci-core-list-row[data-grammar-actions-multi="true"][data-grammar-row-menu="true"]) > .starci-core-list-row[data-grammar-row-commands]:not([data-grammar-row-menu="true"]) > .starci-core-list-row-actions {
+            margin-inline-end: calc(var(--starci-core-control-min-size) + var(--grammar-inline-gap));
+        }
+    }
+
+    /*
+     * THE COMMANDS OF A NARROW ROW (0.64.118). The copy never shares its line with more than one short command and the "...", so it is never a column of one or two words, and
+     * a command never takes a line of its own while there is room beside the title. `data-grammar-row-commands` (ListRow) names the part that stands beside the copy:
+     * `action` (a button short enough), `control` (a switch, a check) or `none`; the "..." always ends the first line. Every other command, and a control that is wide by
+     * nature (a select, an input, a slider, two buttons), stands under all the row says, on the copy's edge; a wide control takes the copy's whole width. The value, the
+     * chips and the detail stand under the copy, to the row's end.
+     */
     @container starci-core-surface (max-width: 30rem) {
-        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"] {
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] {
+            --_row-track-command: ;
+            --_row-track-more: ;
+
             display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
-            align-items: center;
+            grid-template-columns: var(--_row-track-leading) minmax(0, 1fr) var(--_row-track-command) var(--_row-track-more);
         }
 
-        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"][data-grammar-leading="true"] {
-            grid-template-columns: auto minmax(0, 1fr) auto;
-        }
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="control"] { --_row-track-command: [command] auto; }
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-menu="true"] { --_row-track-more: [more] auto; }
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands]:has(> .starci-core-list-row-actions > .starci-core-list-row-control :is([data-component="Select"], [data-component="ComboBox"], [data-component="NumberField"], [data-component="SearchField"], [data-component="Slider"], [data-component="Button"] ~ [data-component="Button"], input:not([type="checkbox"], [type="radio"]), textarea)) { --_row-track-command: ; }
 
-        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"] > .starci-core-list-row-actions {
-            display: contents;
-        }
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > :is(.starci-core-list-row-leading, .starci-core-list-row-copy) { grid-row: 1; }
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands]:is([data-grammar-trail="true"], [data-grammar-value="true"]) > .starci-core-list-row-leading { grid-row: 1 / span 2; align-self: start; }
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands]:has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-leading { align-self: start; }
 
-        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"] > :is(.starci-core-list-row-value, .starci-core-list-row-trail, .starci-core-list-row-detail),
-        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"] > .starci-core-list-row-actions > :not(.starci-core-row-more) {
-            grid-column: 1 / -2;
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > :is(.starci-core-list-row-value, .starci-core-list-row-trail) {
+            grid-column: var(--_row-copy-line) / -1;
             justify-content: flex-start;
-            justify-self: start;
             text-align: start;
         }
 
-        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"][data-grammar-leading="true"] > :is(.starci-core-list-row-value, .starci-core-list-row-trail, .starci-core-list-row-detail),
-        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"][data-grammar-leading="true"] > .starci-core-list-row-actions > :not(.starci-core-row-more) {
-            grid-column: 2 / -2;
-        }
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > .starci-core-list-row-actions { display: contents; }
 
-        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"] > .starci-core-list-row-actions > :not(.starci-core-row-more),
-        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"] > .starci-core-list-row-actions > .starci-core-row-more {
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > .starci-core-list-row-actions > * {
             position: relative;
             z-index: 1;
+            grid-column: var(--_row-copy-line) / -1;
+            justify-self: start;
+            order: 1;
         }
 
-        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"] > .starci-core-list-row-actions > .starci-core-row-more {
-            grid-area: 1 / -2 / auto / -1;
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > .starci-core-list-row-actions > .starci-core-list-row-control { min-block-size: var(--starci-core-control-min-size); max-inline-size: 100%; }
+
+        /* On the first line: centred on a title alone, at the top beside a title with a description. */
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > .starci-core-list-row-actions > :is(.starci-core-row-more, [data-grammar-skeleton-more]),
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="control"] > .starci-core-list-row-actions > .starci-core-list-row-control:not(:has(:is([data-component="Select"], [data-component="ComboBox"], [data-component="NumberField"], [data-component="SearchField"], [data-component="Slider"], [data-component="Button"] ~ [data-component="Button"], input:not([type="checkbox"], [type="radio"]), textarea))) {
+            grid-row: 1;
+            grid-column: command;
+            justify-self: end;
+            order: 0;
             margin-block: var(--grammar-nav-item-action-margin-block);
         }
 
-        [data-grammar-list]:not([data-grammar-list-layout]) > .starci-core-list-row[data-grammar-row][data-grammar-row-menu="true"][data-grammar-menu-only="true"] > .starci-core-list-row-actions > .starci-core-list-row-skeleton-action {
-            grid-area: 1 / -2 / auto / -1;
-            inline-size: var(--starci-core-control-min-size);
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > .starci-core-list-row-actions > :is(.starci-core-row-more, [data-grammar-skeleton-more]) { grid-column: more; }
+
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands]:has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-actions > * { align-self: start; margin-block: 0; }
+
+        /* A control that is wide by nature takes the copy's whole width. */
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > .starci-core-list-row-actions > .starci-core-list-row-control:has(:is([data-component="Select"], [data-component="ComboBox"], [data-component="NumberField"], [data-component="SearchField"], [data-component="Slider"], [data-component="Button"] ~ [data-component="Button"], input:not([type="checkbox"], [type="radio"]), textarea)) { justify-self: stretch; }
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands] > .starci-core-list-row-actions > .starci-core-list-row-control:has(:is([data-component="Select"], [data-component="ComboBox"], [data-component="NumberField"], [data-component="SearchField"], [data-component="Slider"], [data-component="Button"] ~ [data-component="Button"], input:not([type="checkbox"], [type="radio"]), textarea)) > :not([data-component="Button"], [data-component="IconButton"]) { flex: 1 1 auto; min-inline-size: 0; max-inline-size: 100%; }
+    }
+
+    /* A list narrower than 18rem (a rail) has no room for a button beside its words. */
+    @container starci-core-surface (min-width: 18.001rem) and (max-width: 30rem) {
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="action"] { --_row-track-command: [command] auto; }
+
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="action"] > .starci-core-list-row-actions > :not(.starci-core-row-more, [data-grammar-skeleton-more]) {
+            grid-row: 1;
+            grid-column: command;
+            justify-self: end;
+            order: 0;
+            margin-block: var(--grammar-nav-item-action-margin-block);
         }
+
+        [data-grammar-list]:not([data-grammar-list-layout="keyValue"], [data-grammar-list-layout="suggestions"]) > .starci-core-list-row[data-grammar-row][data-grammar-row-commands][data-grammar-row-commands="action"]:has(> .starci-core-list-row-copy > .starci-core-list-row-description) > .starci-core-list-row-actions > * { align-self: start; margin-block: 0; }
     }
 
     /* The step mark (the status-mark rule; a number is always 20, owner 2026-12-02): a box for the round 20 item tile it holds; a loading mark keeps the box. */
@@ -2849,6 +2871,9 @@
     .starci-core-tile[data-grammar-tile-media="false"]:has(> .starci-core-tile-mark) > .starci-core-tile-copy > .starci-core-tile-badges { grid-column: 2; grid-row: 2; align-self: start; }
     .starci-core-tile[data-grammar-tile-media="false"]:has(> .starci-core-tile-mark) > .starci-core-tile-copy > .starci-core-tile-description { grid-column: 1 / -1; margin-block-start: var(--grammar-inline-gap); }
     .starci-core-tile[data-grammar-tile-media="false"]:has(> .starci-core-tile-mark) > .starci-core-tile-foot { grid-column: 1 / -1; margin-block-start: var(--grammar-inline-gap); }
+    /* A "..." with nothing beside it is no foot: it ends the name's line. */
+    .starci-core-tile[data-grammar-tile-media="false"][data-grammar-tile-menu-only="true"]:has(> .starci-core-tile-mark) { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .starci-core-tile[data-grammar-tile-media="false"][data-grammar-tile-menu-only="true"]:has(> .starci-core-tile-mark) > .starci-core-tile-foot { grid-area: 1 / 3 / span 2; inline-size: auto; margin-block: 0; }
 
     /*
      * 0.64.53: a tile's `status` stands on its OWN line under the name (owner 2026-12-02: the chip beside the name cut "Meta (..." and "Zalo O..."): a tone dot and muted words,
@@ -2947,7 +2972,7 @@
         margin: var(--grammar-section-gap) 0 var(--grammar-inline-gap);
     }
     /*
-     * 0.37.14 (ARTICLE-HEADINGS-14, type law 14/12): h2 to h4 are 14 like every UI text, ranked by weight and tone (bold, semibold, semibold muted) and by the space above them
+     * ARTICLE-HEADINGS (type law 14/12): h2 to h4 of a note are 14 like every UI text, ranked by weight and tone (bold, semibold, semibold muted) and by the space above them
      * (a section step, a row step, an inline step); the heading elements and their outline stay. h1 is the article's own title.
      */
     .starci-core-markdown-article h3 { margin-block-start: var(--grammar-row-gap); }
@@ -3104,6 +3129,13 @@
     .starci-core-markdown-article table {
         border-collapse: collapse;
     }
+
+    /* The frame scrolls, so its table is a real table: its rows fill the frame and its columns share the width by their content. */
+    .starci-core-markdown-article .starci-core-markdown-table-frame > table {
+        display: table;
+        max-width: none;
+        overflow: visible;
+    }
     /* @grammar-owner: MarkdownArticle */
 
     .starci-core-markdown-table-frame {
@@ -3116,6 +3148,7 @@
      */
     @media (max-width: 40rem) {
         .starci-core-markdown-table-frame { overflow: visible; mask-image: none; animation: none; }
+        .starci-core-markdown-article .starci-core-markdown-table-frame > table,
         .starci-core-markdown-table-frame :is(table, tbody, tr, td) { display: block; width: 100%; }
         .starci-core-markdown-table-frame thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
         .starci-core-markdown-table-frame td { min-width: 0; padding-block: var(--grammar-identity-gap); }
@@ -4142,7 +4175,8 @@
         min-height: 0;
         flex: 1 1 0%;
         flex-direction: column;
-        overflow-y: auto;
+        /* A thread scrolls up and down only: nothing inside a message may move it sideways. */
+        overflow: hidden auto;
         overscroll-behavior: contain;
     }
 
@@ -4903,9 +4937,22 @@
     }
     /*
      * SECONDARY COMMANDS AT REST (0.64.16, `ListRowData.actionsAtRest: "hidden"`): a Board card's "take it" button and its menu are drawn only while the pointer is
-     * over the card or focus is inside it, and always where nothing can hover (a touch screen). Their box is kept (opacity, never display), so the card never jumps,
-     * and a keyboard still reaches them by Tab: focus inside the row draws them.
+     * over the card or focus is inside it, and always where nothing can hover (a touch screen). They fade (opacity, never display), so a keyboard still reaches them by
+     * Tab: focus inside the row draws them. At the foot of a Board card they take no room of their own: they stand over the card's top end corner on its ground, so a card is
+     * as tall as its facts and never jumps.
      */
+    @media (hover: hover) {
+        .starci-core-list-row[data-grammar-row][data-grammar-board-card][data-grammar-actions-at-rest="hidden"] { position: relative; }
+        .starci-core-list-row[data-grammar-row][data-grammar-board-card][data-grammar-actions-at-rest="hidden"] > .starci-core-list-row-actions {
+            position: absolute;
+            z-index: 1;
+            inset-block-start: var(--grammar-identity-gap);
+            inset-inline-end: var(--grammar-identity-gap);
+            margin: 0;
+            border-radius: var(--grammar-radius-pill);
+            background: var(--surface);
+        }
+    }
     .starci-core-list-row[data-grammar-actions-at-rest="hidden"] > .starci-core-list-row-actions {
         transition: opacity var(--grammar-motion-duration-base) var(--grammar-motion-ease-out);
     }
@@ -5276,6 +5323,11 @@
     .starci-core-stack[data-grammar-measure="form"] {
         width: min(100%, var(--starci-core-form-measure));
         margin-inline: auto;
+    }
+
+    /* Start-aligned copy starts at its host's start edge, in line with what follows it: the measure only caps its width. */
+    .starci-core-stack[data-grammar-align="start"]:is([data-grammar-measure="reading"], [data-grammar-measure="form"]) {
+        margin-inline: 0 auto;
     }
 
     /* A settings field: stacked label over control, left-aligned in its column and never wider than 20rem (320px); no centring. */
@@ -8131,6 +8183,20 @@
         color: var(--starci-core-sidebar-selected-foreground, var(--default-foreground)) !important;
     }
 
+    /*
+     * The filled ground of a row (hover, current) reaches `--_row-fill-reach` past the row on both sides: 0 where the row has its own inline padding, one inline gap
+     * in a flush list. It is the same ground painted outside the box (no blur, no elevation), so the words stay on the title's edge and nothing moves.
+     */
+    .starci-core-list-row:is([data-grammar-row-pressable="true"]:hover, [data-grammar-current="true"]):not([data-grammar-diff], [data-grammar-board-card]){
+        --_row-fill: var(--surface-secondary);
+
+        box-shadow: calc(-1 * var(--_row-fill-reach)) 0 0 var(--_row-fill), var(--_row-fill-reach) 0 0 var(--_row-fill) !important;
+    }
+
+    .starci-core-list-row[data-grammar-current="true"]:not([data-grammar-diff], [data-grammar-board-card]){
+        --_row-fill: var(--starci-core-sidebar-selected, var(--default));
+    }
+
     /* A line a menu only says (who is signed in): it is no unavailable command, so its words keep their ink. */
     [data-grammar-menu-item][data-grammar-menu-static="true"]{
         opacity: 1 !important;
@@ -8290,11 +8356,11 @@
         line-height: var(--grammar-type-reading-body-line) !important;
     }
 
+    /* A section's heading ranks under the page's own title (24): 22, 18, then the prose size at the heading weight. Never the lesson's 28 headline. */
     .starci-core-markdown-article[data-grammar-markdown-kind="article"] h2{
-        font-size: var(--grammar-type-reading-title-size) !important;
-        font-weight: var(--grammar-type-reading-title-weight) !important;
-        line-height: var(--grammar-type-reading-title-line) !important;
-        letter-spacing: var(--grammar-type-reading-title-tracking) !important;
+        font-size: var(--grammar-type-title-page-size) !important;
+        font-weight: var(--grammar-type-title-page-weight) !important;
+        line-height: var(--grammar-type-title-page-line) !important;
     }
 
     .starci-core-markdown-article[data-grammar-markdown-kind="article"] h3{
@@ -8304,12 +8370,16 @@
     }
 
     .starci-core-markdown-article[data-grammar-markdown-kind="article"] h4{
-        font-size: var(--grammar-type-title-section-size) !important;
+        font-size: var(--grammar-type-reading-body-size) !important;
         font-weight: var(--grammar-type-title-section-weight) !important;
-        line-height: var(--grammar-type-title-section-line) !important;
+        line-height: var(--grammar-type-reading-body-line) !important;
     }
 
-    .starci-core-markdown-article strong{ font-weight: var(--grammar-weight-semibold) !important;
+    /* Marked words are the sentence's own: bold and links take the size and the line of the text around them. */
+    .starci-core-markdown-article strong{
+        font-size: inherit !important;
+        font-weight: var(--grammar-weight-semibold) !important;
+        line-height: inherit !important;
     }
 
     .starci-core-markdown-article em{ font-style: italic !important;
@@ -8450,6 +8520,8 @@
 
     .starci-core-markdown-article a{
         color: var(--link) !important;
+        font-size: inherit !important;
+        line-height: inherit !important;
         text-decoration: underline !important;
         text-underline-offset: 0.15em !important;
     }

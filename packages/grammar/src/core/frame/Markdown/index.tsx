@@ -1,16 +1,18 @@
 "use client"
 
-import type { Code as CodeNode, Definition, PhrasingContent, Root, RootContent, Text as TextNode } from "mdast"
+import type { Blockquote, Code as CodeNode, Definition, PhrasingContent, Root, RootContent, Text as TextNode } from "mdast"
 import { useMemo, type ReactNode } from "react"
 import { Badge } from "../../leaf/Badge/index.js"
 import { Code } from "../../leaf/Code/index.js"
 import { Image } from "../../leaf/Image/index.js"
 import { Link } from "../../leaf/Link/index.js"
 import { Text } from "../../leaf/Text/index.js"
+import { Alert } from "../../composite/Alert/index.js"
 import { CodeBlock, type CodeBlockLabels } from "../CodeBlock/index.js"
 import { MarkdownArticle, MarkdownTableFrame, type MarkdownArticleKind } from "../MarkdownArticle/index.js"
 import { SidenoteTerm } from "../Sidenotes/index.js"
 import type { NoChildren } from "../../tier.js"
+import type { PresentationState } from "../../../common/state.js"
 import { CopyAction } from "./CopyAction.js"
 import { parseMdast } from "./parseMdast.js"
 import { isExternalUrl, isSafeImage, isSafeLink } from "../../safeUrls.js"
@@ -251,7 +253,7 @@ const InlineNode = (props: { readonly node: PhrasingContent; readonly context: C
         case "text":
             return <TextOf node={node} context={context} />
         case "strong":
-            return <Text as="span" isStrong><Inline nodes={node.children} context={context} /></Text>
+            return <strong><Inline nodes={node.children} context={context} /></strong>
         case "emphasis":
             return <em><Inline nodes={node.children} context={context} /></em>
         case "delete":
@@ -294,6 +296,60 @@ const Figure = (props: { readonly node: PhrasingContent; readonly context: Conte
     return <Image src={src} alt={alt} ratio="auto" fit="contain" {...(alt === "" ? {} : { caption: alt })} />
 }
 
+/** The tone of each callout kind (`> [!warning] Title`); a kind not listed reads as a note. */
+const CALLOUT_TONES: Readonly<Record<string, PresentationState>> = {
+    tip: "affirmative", hint: "affirmative", success: "affirmative", check: "affirmative", done: "affirmative",
+    warning: "cautionary", caution: "cautionary", attention: "cautionary", question: "cautionary", help: "cautionary",
+    danger: "negative", error: "negative", failure: "negative", bug: "negative",
+    quote: "neutral", cite: "neutral", example: "neutral",
+}
+
+type Callout = { readonly title: string; readonly tone: PresentationState; readonly body: ReadonlyArray<RootContent> }
+
+/** The callout a quote opens with `[!kind] Title` on its first line; `null` for a plain quote. With no title the kind names it. */
+const calloutOf = (node: Blockquote): Callout | null => {
+    const first = node.children[0]
+    const lead = first?.type === "paragraph" ? first.children[0] : undefined
+    if (first?.type !== "paragraph" || lead?.type !== "text") return null
+    const head = /^\[!([\p{L}][\p{L}\p{N}_-]*)\][+-]?[ \t]*/u.exec(lead.value)
+    const kind = head?.[1]?.toLowerCase()
+    if (head === null || kind === undefined) return null
+    // The title runs to the first line break of the paragraph, across its marks; the rest of the paragraph opens the body.
+    const title: PhrasingContent[] = []
+    const rest: PhrasingContent[] = []
+    let isBody = false
+    first.children.forEach((child, index) => {
+        const value = child.type === "text" ? (index === 0 ? child.value.slice(head[0].length) : child.value) : null
+        if (isBody) rest.push(child)
+        else if (child.type === "break") isBody = true
+        else if (value === null) title.push(child)
+        else {
+            const cut = value.indexOf("\n")
+            title.push({ type: "text", value: cut === -1 ? value : value.slice(0, cut) })
+            if (cut !== -1) {
+                isBody = true
+                rest.push({ type: "text", value: value.slice(cut + 1) })
+            }
+        }
+    })
+    const words = wordsOf(title).trim()
+    return {
+        title: words === "" ? kind.charAt(0).toUpperCase() + kind.slice(1) : words,
+        tone: CALLOUT_TONES[kind] ?? "informative",
+        body: [...(rest.length === 0 ? [] : [{ type: "paragraph" as const, children: rest }]), ...node.children.slice(1)],
+    }
+}
+
+/** A callout is the static `Alert`: its title, then what the quote holds. */
+const CalloutOf = (props: { readonly callout: Callout; readonly context: Context }) => (
+    <Alert
+        kind="callout"
+        tone={props.callout.tone}
+        title={props.callout.title}
+        {...(props.callout.body.length === 0 ? {} : { description: <Blocks nodes={props.callout.body} context={props.context} isTight={props.callout.body.length === 1} /> })}
+    />
+)
+
 const Blocks = (props: { readonly nodes: ReadonlyArray<RootContent>; readonly context: Context; readonly isTight?: boolean }) =>
     props.nodes.map((node, index) => <Block key={index} node={node} context={props.context} isTight={props.isTight === true} />)
 
@@ -311,8 +367,11 @@ const Block = (props: { readonly node: RootContent; readonly context: Context; r
             return props.isTight
                 ? <Inline nodes={node.children} context={context} />
                 : <Text as="p" {...(context.kind === "article" ? { role: "reading.body" as const } : {})}><Inline nodes={node.children} context={context} /></Text>
-        case "blockquote":
+        case "blockquote": {
+            const callout = calloutOf(node)
+            if (callout !== null) return <CalloutOf callout={callout} context={context} />
             return <blockquote><Blocks nodes={node.children} context={context} /></blockquote>
+        }
         case "thematicBreak":
             return <hr />
         case "list": {
@@ -379,7 +438,7 @@ const Block = (props: { readonly node: RootContent; readonly context: Context; r
  * A document body: a markdown string drawn with the grammar's own parts inside the reading frame (`MarkdownArticle`).
  * Headings are `h2` to `h4` (an `h1` is demoted to `h2`), a paragraph is `Text`, inline code is `Code`, a link is `Link` (an external
  * one opens in its own context and ends in the arrow), a table sits in `MarkdownTableFrame`, a fence is a `CodeBlock` with a Copy
- * action, a `mermaid` fence is what `renderDiagram` draws (the graph ext's `MermaidDiagram`; without it, the fence), an image is an `Image` captioned with its alt.
+ * action, a quote that opens with `[!warning] Title` is the static callout (`Alert kind="callout"`), a `mermaid` fence is what `renderDiagram` draws (the graph ext's `MermaidDiagram`; without it, the fence), an image is an `Image` captioned with its alt.
  *
  * The text is parsed to a syntax tree (mdast) and mapped node by node to elements: no HTML string is built or injected. Raw HTML is
  * shown as text (a comment is dropped); a link or image whose scheme is not http(s), mailto, tel or relative is shown as its words.

@@ -279,7 +279,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [ui/components/fragment.md](../ui/components/fragment.md) · 9 KB — Contract: Fragment; the law, the stylesheet and its pattern are Common's: common.
   - sections: Job · The app's own plain region · The Fragment's own CSS · Choose · Variants · Size and states · Name clash with React's Fragment · Owner split · What lint does inside and outside · Rules · Inventory (audit, never a failure)
 - [ui/components/graph.md](../ui/components/graph.md) · 86 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model ...
-  - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · The workflow node anatomy (owner-locked 2026-12-08; rule 7 2026-12-18) · StepCard: the inside of a workflow step card · Step shapes and the loop node · SchemaMap · ErdMap · KnowledgeMap · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo · GraphView · KnowledgeGraph
+  - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · The workflow node anatomy (owner-locked 2026-12-08; rule 7 2026-12-18) · StepCard: the inside of a workflow step card · Step shapes and the loop node · The step frame · SchemaMap · ErdMap · KnowledgeMap · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo · GraphView · KnowledgeGraph
   - ids: string;
 - [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 27 KB — Contract: Avatar and IconTile.
   - sections: Job · Choose · IconTile sizes: 48, 40, 20 (owner 2026-11-28, chốt) · Status marks: (A) inline and (B) the round 40px tile · (C) The subject tile of a workflow · Variants · Plates of an initials mark · Size · States · Owner split · Initials, marks and the AI Chip · Rules
@@ -326,7 +326,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [ui/components/text-field.md](../ui/components/text-field.md) · 7 KB — Contract: Input, CopyField.
   - sections: Job · Choose · Variants · Size · States · Owner split · Code answer · Chat composer · Rules
 - [ui/components/text.md](../ui/components/text.md) · 10 KB — The type scale is ../presentation.md; the contract holds no role for `Text`, a leaf of that scale.
-  - sections: Job · Choose · Size · States · Tone · Owner split · Link and Sublabel · Rules · Article headings are 14 (ARTICLE-HEADINGS-14) · Course content is a markdown string (`Markdown`) · A one-line command opens no header for its language (CODE-BLOCK-LANGUAGE)
+  - sections: Job · Choose · Size · States · Tone · Owner split · Link and Sublabel · Rules · Headings inside a document (ARTICLE-HEADINGS) · Course content is a markdown string (`Markdown`) · A one-line command opens no header for its language (CODE-BLOCK-LANGUAGE)
 - [ui/components/toast-alert.md](../ui/components/toast-alert.md) · 11 KB — Contract: Toast and Alert.
   - sections: Job · Choose · Alert form slot · Variants · Size · States · Owner split · Rules · Buttons in a banner · Toast
 - [ui/components/upload.md](../ui/components/upload.md) · 6 KB — Contract: Upload.

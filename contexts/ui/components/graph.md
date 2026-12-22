@@ -460,6 +460,10 @@ Known gap: `FlowGraph`'s own card graph (every node a `FlowStepCard`) still draw
 given; an app that needs the shapes draws its step canvas with these parts, and a bar's drops stand `STEP_BAR.pitch` apart while ELK may place a case's
 target off that column, so its drop takes one bend.
 
+## The step frame
+
+`stepCardFrame` spreads the frame of a step on the element the canvas gives the node. The frame fills that node's box, the box the layout measured and routed the wires to, so every wire ends on the drawn border; it carries its own surface ground and corner, and a caller sets no size, ground or corner on it.
+
 ## SchemaMap
 
 `SchemaMap` takes `entities` (`{ id, label, description?, count?, icon?, fields?: { id, label, type? }[] }`), `relations` (`{ id?, source, target, label? }`, the `source` entity holds the field that points at the `target`), `moreLabel(n)` for the "+N" row of an entity with more than six fields, and the `GraphCanvasProps`. Its edges never flow.
@@ -485,7 +489,7 @@ export const Library = () => (
 )
 ```
 
-The line runs from the field's own port to the head of the other entity, with a crow's foot where many stand and two bars where one stands (a ring beyond either when the end may be empty). Hovering a relation or an entity lights both ends. A link is drawn with an icon, never a typed arrow. The map opens fitted (the routing law, rule 4): the whole map, centred, at 100% or less; on a phone never under 0.85, on its focus (`focusId`, else the selected entity, else the first), clear of the controls along the top, and panned. A finger drags it, two fingers zoom it, and the 40px controls fit it (the words of the controls are `ariaLabelConfig`); on a phone give the panel about 70vh.
+The line runs from the field's own port to the head of the other entity, with a crow's foot where many stand and two bars where one stands (a ring beyond either when the end may be empty). Hovering a relation or an entity lights both ends. A link is drawn with an icon, never a typed arrow. The map opens fitted (the routing law, rule 4): the whole map, in the middle of its frame, at 100% or less; it moves aside only when a box, a line or a word would stand under the zoom controls. On a phone the entities stand in ONE column, what is pointed at first, the relations in lanes at its right (relations to one entity share a lane, the words stand on the relation's own line); the column fits the width, never under 0.85, and opens from its top, or on `focusId` or the selected entity, clear of the controls along the top. A finger drags it, two fingers zoom it, and the 40px controls fit it (the words of the controls are `ariaLabelConfig`); on a phone give the panel about 70vh.
 ## KnowledgeMap
 
 A map of what an app knows, for any app: topic clusters with names, a bubble for each item sized by its weight, a line from an item to the item it came from, and a line for each `links` pair of related items (`{ from, to, directed? }`; every pair drawn once, whichever way or however often it is given). It is not tied to one product: the data is neutral (clusters, items with a weight, links) and every word is the app's. The same map draws a learning roadmap: the clusters are a course's parts, the items its lessons, and a `directed` link a `requires` edge.
@@ -632,6 +636,6 @@ Tooltip), a record a soft success chip, a file a neutral soft chip; the open not
 group its soft pair. Edges are floating 1.5px lines in `--separator-tertiary` from border to border (`knowledgeEdgeLine`), no label, an arrow
 only with `showArrows`; hovering a node dims every node and edge that is not it or a direct neighbour. Pan and zoom, the zoom buttons
 (bottom start), the overview map (bottom end, hidden below 48rem), a fit of `bounds` on load and on a new layout (never above 100%); nodes
-are never draggable. The settings (GraphView's panel: filters, colour groups, display, forces) open in a Popover from the settings button
+are never draggable. On a phone the zoom buttons are a row along the top and the fit keeps their room, so they cover no node. The settings (GraphView's panel: filters, colour groups, display, forces) open in a Popover from the settings button
 at the top end; node size and forces are only reported through `onSettingsChange`. `onOpen(node)` on a click or Enter. `compact`: the side
 panel's local graph, 14rem tall, no settings and no map, a row of small zoom buttons. Words: `labels` (`GraphViewLabels` plus `minimap`).

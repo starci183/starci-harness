@@ -295,6 +295,11 @@
         opacity: var(--grammar-opacity-secondary);
     }
 
+    /* The raw marker is an editing aid: a reader sees the callout and its title, the marker returns while the note is being edited. */
+    .starci-rich-note-content:not(:focus-within) .starci-rich-note-callout-mark:has(+ .starci-rich-note-callout-title) {
+        display: none;
+    }
+
     .starci-rich-note-content .starci-rich-note-callout-title {
         color: var(--_callout-ink);
         font-weight: var(--grammar-weight-semibold);

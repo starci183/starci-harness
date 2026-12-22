@@ -35,7 +35,7 @@ scoped rules `src/core/styles.css`, root `CoreGrammarRoot` (`src/core/index.ts`)
 | Role | core |
 |---|---|
 | Card | White material with `--surface-shadow` (BOUNDARY-6); surface radius; a card that heads a section carries its label outside the material, above it; a tile carries its name inside with its mark; the `actions` hairline runs full-bleed |
-| Button | Vendor variants through the tokens: commit is the violet fill with white text, alternative the neutral `--fill` with the foreground text; pill corner; vendor press |
+| Button | Vendor variants through the tokens: commit is the violet fill with white text, alternative the neutral `--fill` with the foreground text; pill corner; vendor press; a disabled button keeps its variant's paint and dims to `--disabled-opacity`, as HeroUI's does (a dimmed primary is not an accent wash) |
 | Tabs | A segmented track on `--fill`, the current one a white pill; in the second layer of `TopBar` the underline in ink on one full-width line (page to page) |
 | Chip | Badge as the vendor soft chip: its words in the soft foreground on the tone tint, never a dot before them; a dot stands alone only (`StatusDot`) |
 | Figure unit | `Text unit` (0.64.79): the unit after a `figure` value in the `--muted` ink at the body step, on the value's line, as a figure cell's unit |
@@ -45,7 +45,7 @@ scoped rules `src/core/styles.css`, root `CoreGrammarRoot` (`src/core/index.ts`)
 | Dialog | Surface material with the soft shadow; vendor backdrop; overlays keep the grammar through the root |
 | Menu | Selection mark at the start (submenu mark at the end), 20px glyphs beside the words, a text-sized submenu caret (the icon size table), separators between sections (Common arrangement) |
 | List | A white surface as tall as its rows when a row can be pressed, else flat on the ground; vendor rows; selection as a fill without a check where the list is navigation-like; unread rows at the Common unread weight |
-| Alert | No tinted ground: in the open the white raised card, inside a surface or an overlay a `--default` grey box. The title is ink, the words muted, only the glyph keeps the tone; buttons are grey on white and white on grey, the way out of a negative alert stays filled; toasts keep the vendor surface |
+| Alert | No tinted ground: in the open the white raised card, on a card no box at all, inside an overlay a `--default` grey box. The title is ink, the words muted, only the glyph keeps the tone; buttons are grey on white and white on the grey box, the way out of a negative alert stays filled; toasts keep the vendor surface |
 | Choice | `RadioGroup` draws no dot but in the bare list: sentences are separate cards (2px ink edge and a check, a locked one states its reason), pictures and amounts are tiles with the ink edge, colours are swatches with an ink ring, two or three short words are the Tabs segmented track |
 | Upload | The one-image frame and the wide `Dropzone` are a quiet field with a 2px dashed edge; drag over is a solid ink edge on `--default`; a file row is bare, an extension badge, an ink bar |
 | EmptyState | Common's notice on the region's surface; the page-level artwork is Common's `Illustration` |

@@ -26,7 +26,14 @@ export interface ErdLayout {
 
 export interface ErdLayoutSettings {
     readonly measure?: ErdMeasure
+    /** `RIGHT` (default): ELK's layers, left to right. `DOWN` (a phone): one column of entities, the relations in lanes at its right. */
+    readonly direction?: "RIGHT" | "DOWN"
 }
+
+/** The one column of a phone: the gap between two entities, between a box and the words on its line, and between two lanes. */
+const COLUMN_GAP = 40
+const COLUMN_LABEL_GAP = 16
+const COLUMN_LANE = 16
 
 /** How far a relation to the entity itself runs beside its box, and the gap between that line and its words. */
 const SELF_LANE = 40
@@ -69,13 +76,78 @@ interface Used {
     readonly side: ErdSide
 }
 
+/** The entities in reading order: what is pointed at stands before what points at it, else the app's own order (a cycle is cut at its first entity). */
+const readingOrder = (model: ErdModel): ErdModel["nodes"] => {
+    const placed = new Set<string>()
+    const rest = [...model.nodes]
+    const order: ErdModel["nodes"][number][] = []
+    while (rest.length > 0) {
+        const free = rest.findIndex((node) => model.edges.every((edge) => edge.source !== node.id || edge.target === node.id || placed.has(edge.target)))
+        const [next] = rest.splice(Math.max(0, free), 1)
+        if (next === undefined) break
+        placed.add(next.id)
+        order.push(next)
+    }
+    return order
+}
+
+/**
+ * One column of entities, for a phone: no layer stands beside another, so the map fits the screen's width. Every relation leaves its field at the right, runs in
+ * a lane beside the column and enters the head of the entity it points at; relations to one entity share its lane, two lanes that would overlap stand side by
+ * side (the shortest nearest the boxes), and the words stand on the relation's own line, between the box and the first lane.
+ */
+const layoutColumn = (model: ErdModel, measure: ErdMeasure): ErdLayout => {
+    const positions: Record<string, { x: number; y: number }> = {}
+    let top = 0
+    for (const node of readingOrder(model)) {
+        positions[node.id] = { x: 0, y: top }
+        top += node.height + COLUMN_GAP
+    }
+    const nodeOf = new Map(model.nodes.map((node) => [node.id, node]))
+    const drawn = model.edges.flatMap((edge) => {
+        const source = positions[edge.source]
+        const target = positions[edge.target]
+        if (source === undefined || target === undefined) return []
+        const row = edge.sourcePort === HEAD_PORT ? HEAD_PORT : (nodeOf.get(edge.source)?.rows.findIndex((each) => each.field.id === edge.sourcePort) ?? -1)
+        return [{ edge, from: source.y + erdPortY(row === -1 ? HEAD_PORT : row), to: target.y + erdPortY(HEAD_PORT), box: edge.label === undefined ? undefined : measure(edge.label) }]
+    })
+    const words = Math.max(0, ...drawn.map((line) => line.box?.width ?? 0))
+    const first = ERD_WIDTH + COLUMN_LABEL_GAP + (words === 0 ? COLUMN_LANE : words + COLUMN_LABEL_GAP)
+    const trunks = [...new Set(drawn.map((line) => line.edge.target))]
+        .map((target) => {
+            const ends = drawn.filter((line) => line.edge.target === target).flatMap((line) => [line.from, line.to])
+            return { target, start: Math.min(...ends), end: Math.max(...ends) }
+        })
+        .sort((a, b) => a.end - a.start - (b.end - b.start))
+    const lanes: (typeof trunks)[] = []
+    const laneOf = new Map<string, number>()
+    for (const trunk of trunks) {
+        const open = lanes.findIndex((lane) => lane.every((other) => trunk.end < other.start || trunk.start > other.end))
+        const lane = open === -1 ? lanes.length : open
+        lanes[lane] = [...(lanes[lane] ?? []), trunk]
+        laneOf.set(trunk.target, lane)
+    }
+    const routes: Record<string, ErdRoute> = {}
+    for (const { edge, from, to, box } of drawn) {
+        const x = Math.round(first + (laneOf.get(edge.target) ?? 0) * COLUMN_LANE)
+        routes[edge.id] = {
+            points: [[ERD_WIDTH, from], [x, from], [x, to], [ERD_WIDTH, to]],
+            fromSide: "R",
+            toSide: "R",
+            ...(box === undefined ? {} : { label: { x: ERD_WIDTH + COLUMN_LABEL_GAP, y: Math.round(from - box.height), width: box.width, height: box.height } }),
+        }
+    }
+    return { positions, routes }
+}
+
 /**
  * Places the entities with ELK's layered algorithm and routes every relation, orthogonally, from the port of its field to the head port of the entity it points at.
  * ELK is given each relation the other way round (from the entity pointed at to the field that points), so what is pointed at stands first; the route is turned back after.
  * The same input always gives the same coordinates, rounded to whole pixels.
  */
 export const layoutErd = async (model: ErdModel, settings: ErdLayoutSettings = {}): Promise<ErdLayout> => {
-    const { measure = estimateErdLabel } = settings
+    const { measure = estimateErdLabel, direction = "RIGHT" } = settings
+    if (direction === "DOWN") return layoutColumn(model, measure)
     engine ??= new Elk()
     const rowIndex = new Map<string, number>()
     for (const node of model.nodes) node.rows.forEach((row, index) => rowIndex.set(`${node.id}::${row.field.id}`, index))

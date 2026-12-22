@@ -172,7 +172,9 @@ const TableOfContentsInner = ({ title, items, groups, offset = 0, activeId, onAc
 
     const index = Math.max(0, flatItems.findIndex((item) => item.id === active))
     const current = flatItems[index]
-    const lead = [position(index + 1, flatItems.length), current?.meta ?? ""].filter((part) => part !== "").join(" · ")
+    // A lead that is only the section's own place ("1") is already said by the position ("1/14").
+    const ownMeta = current?.meta === undefined || current.meta.trim().replace(/\.$/, "") === String(index + 1) ? "" : current.meta
+    const lead = [position(index + 1, flatItems.length), ownMeta].filter((part) => part !== "").join(" · ")
     const barButton = (
         <button type="button" className="starci-core-toc-bar" aria-expanded={isOpen} aria-controls={listId} onClick={() => setOpen((open) => !open)}>
             <span className="starci-core-toc-bar-words">

@@ -12,7 +12,7 @@ export const GAP_CONTRACT: Readonly<Record<GapRole, string>> = Object.freeze({
 
 /** Where the children stand across the stack. Default `stretch`. */
 export type StackAlign = "stretch" | "start" | "center" | "end"
-/** A width cap: the reading or form measure (centred in the host) or the field measure (20rem, left-aligned: a settings field stacks label over control). Default `full` (the host's width). */
+/** A width cap: the reading or form measure (centred in the host; with `align="start"` at its start edge) or the field measure (20rem, left-aligned: a settings field stacks label over control). Default `full` (the host's width). */
 export type StackMeasure = "full" | "reading" | "form" | "field"
 
 export type StackProps = {

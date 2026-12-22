@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import * as G from '../common/index.js';
 
-/** ARTICLE-HEADINGS-14 (0.37.14): h2 to h4 of a console Markdown note are 14 (type law 14/12), ranked by weight and tone; the heading elements stay. */
+/** ARTICLE-HEADINGS: h2 to h4 of a console Markdown note are 14 (type law 14/12), ranked by weight and tone; the heading elements stay. */
 const meta: Meta = { title: 'Surfaces/Markdown headings' };
 export default meta;
 type Story = StoryObj;

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { userEvent, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import * as G from '../common/index.js';
 import { MermaidDiagram } from '../core/ext/graph/index.js';
 import '../core/ext/graph/styles.css';
@@ -178,6 +178,19 @@ export const HighlightedCodeSlot: Story = {
     const buttons = await within(canvasElement).findAllByRole('button', { name: 'Copy' });
     // Copy writes the original value, not the token markup.
     await userEvent.click(buttons[0]!);
+  },
+};
+
+/** A quote that opens with `[!kind] Title` is the static callout; the raw marker is never shown, and a plain quote stays a quote. */
+export const Callouts: Story = {
+  render: () => <div style={frame}><G.Markdown kind="article" source={'> [!warning] Weekend price\n> Saturday and Sunday add **10%**.\n\n> [!tip]\n> Book in the morning.\n\n> A plain quote with a [link](/x).'} /></div>,
+  play: async ({ canvasElement }) => {
+    const notes = within(canvasElement).getAllByRole('note');
+    expect(notes).toHaveLength(2);
+    expect(notes[0]?.textContent).toContain('Weekend price');
+    expect(notes[1]?.textContent).toContain('Tip');
+    expect(canvasElement.textContent).not.toContain('[!');
+    expect(canvasElement.querySelectorAll('blockquote')).toHaveLength(1);
   },
 };
 

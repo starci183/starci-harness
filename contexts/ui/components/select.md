@@ -15,7 +15,7 @@ Choice `select.choose.role`: which list control picks the value. Views, filters 
 | switch | the value is on or off of one setting | `Switch` | judgement |
 | seen | the options are things one can see (a theme, a layout, a template) | `RadioGroup`, each option with a `preview`: picture tiles with a name | type: `preview` |
 | colour | the value is a colour | `RadioGroup`, each option with a `color`, `ownColor` for one's own: swatches | type: `color` |
-| amount | the options are amounts or plans compared by two short figures (credit and price) | `RadioGroup`, each option with a `detail`: a grid of tiles | type: `detail` |
+| amount | the options are amounts or plans compared by two short figures (credit and price) | `RadioGroup`, each option with a `detail`: a grid of tiles, wider when a detail is a price with its period; a figure never breaks from its unit | type: `detail` |
 | words | two or three short words, nothing to explain (one after another, all at once) | `RadioGroup` with labels only: the segmented control (labels of 16 characters or fewer) | judgement |
 | radio | each option needs a sentence of explanation | `RadioGroup`, each option with a `description`: pressable cards; an option that cannot be chosen states why in `disabledReason` | judgement |
 | multi-visible | several values, and every option fits on screen | `CheckboxGroup` | judgement |

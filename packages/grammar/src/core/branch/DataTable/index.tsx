@@ -376,7 +376,7 @@ const toSelection = (ids: ReadonlyArray<string> | "all"): Selection => ids === "
 const SelectionCheckbox = ({ label }: { readonly label: string | undefined }) => (
     <HeroCheckbox className="starci-core-data-table-checkbox" slot="selection" {...(label === undefined ? {} : { "aria-label": label })}>
         <HeroCheckbox.Content>
-            <HeroCheckbox.Control>
+            <HeroCheckbox.Control className="starci-core-data-table-check">
                 <HeroCheckbox.Indicator />
             </HeroCheckbox.Control>
         </HeroCheckbox.Content>
@@ -698,7 +698,16 @@ export const DataTable = <Row extends DataTableRow>({
     const titleColumn = available.find((column) => column.isRowHeader) ?? available.find((column) => column !== orderColumn) ?? available[0]
     const otherColumns = available.filter((column) => column.id !== titleColumn?.id && column !== orderColumn)
     const cardTitleColumn = titleColumn
-    const cardOtherColumns = otherColumns
+    // A column whose name is hidden (a row's menu or command) is no fact: it stands at the end of the title's line, never under a printed name.
+    const endColumns = otherColumns.filter((column) => column.isLabelHidden === true)
+    const factColumns = otherColumns.filter((column) => column.isLabelHidden !== true)
+    const cardOtherColumns = factColumns
+    const stackedHead = (title: ReactNode, valueOf: (column: DataTableColumn<Row>) => ReactNode) => endColumns.length === 0 ? title : (
+        <div className="starci-core-data-table-stacked-head">
+            {title}
+            <div className="starci-core-data-table-stacked-end">{endColumns.map((column) => listValue(column, valueOf(column)))}</div>
+        </div>
+    )
     const orderMark = (row: Row) => orderColumn === undefined || orderColumn === titleColumn ? null : <span className="starci-core-data-table-order">{renderCell(row, orderColumn.id)}</span>
     // Selection on a phone list or cards (0.46.2): a long press on a row selects it, a press toggles while anything is selected, every row holds a real checkbox for the keyboard and assistive technology.
     const selectableList = isStacked && selectionMode !== "none" && !isLoading && !failed
@@ -772,30 +781,32 @@ export const DataTable = <Row extends DataTableRow>({
                 {...(onRowAction === undefined ? {} : { onClick: () => onRowAction(row.id), ...pressKeys })}
                 {...selectionHandlers(row)}
             >
-                <div className="starci-core-data-table-list-title" {...(selectableList ? { "data-grammar-list-select-host": "true" } : {})}>
-                    {selectableList ? (
-                        <label className="starci-core-data-table-list-select" data-grammar-list-select="true" onClick={(event) => event.stopPropagation()}>
-                            <input type="checkbox" checked={isRowSelected(row.id)} onChange={() => toggleRow(row.id)} aria-label={selectRowLabel?.(row) ?? row.id} />
-                            <span className="starci-core-data-table-list-mark" aria-hidden="true">
-                                <svg viewBox="0 0 20 20" focusable="false"><path d="M5 10.5 8.25 14 15 6.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></svg>
-                            </span>
-                        </label>
-                    ) : null}
-                    {orderMark(row)}
-                    {row.href === undefined ? title : (
-                        <HeroLink
-                            className="starci-core-link starci-core-data-table-list-link"
-                            data-grammar-link-content="text"
-                            data-grammar-link-variant="plain"
-                            data-grammar-table-row-anchor="true"
-                            href={row.href}
-                        >
-                            {title}
-                        </HeroLink>
-                    )}
-                </div>
+                {stackedHead((
+                    <div className="starci-core-data-table-list-title" {...(selectableList ? { "data-grammar-list-select-host": "true" } : {})}>
+                        {selectableList ? (
+                            <label className="starci-core-data-table-list-select" data-grammar-list-select="true" onClick={(event) => event.stopPropagation()}>
+                                <input type="checkbox" checked={isRowSelected(row.id)} onChange={() => toggleRow(row.id)} aria-label={selectRowLabel?.(row) ?? row.id} />
+                                <span className="starci-core-data-table-list-mark" aria-hidden="true">
+                                    <svg viewBox="0 0 20 20" focusable="false"><path d="M5 10.5 8.25 14 15 6.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></svg>
+                                </span>
+                            </label>
+                        ) : null}
+                        {orderMark(row)}
+                        {row.href === undefined ? title : (
+                            <HeroLink
+                                className="starci-core-link starci-core-data-table-list-link"
+                                data-grammar-link-content="text"
+                                data-grammar-link-variant="plain"
+                                data-grammar-table-row-anchor="true"
+                                href={row.href}
+                            >
+                                {title}
+                            </HeroLink>
+                        )}
+                    </div>
+                ), (column) => renderCell(row, column.id))}
                 <div className="starci-core-data-table-list-meta">
-                    {otherColumns.map((column) => listValue(column, renderCell(row, column.id)))}
+                    {factColumns.map((column) => listValue(column, renderCell(row, column.id)))}
                 </div>
             </div>
         )
@@ -812,8 +823,8 @@ export const DataTable = <Row extends DataTableRow>({
             {isLoading ? skeletonRows.map((row) => <div key={row.id} role="listitem" className="starci-core-data-table-list-row" data-grammar-skeleton="true">
                 {row.source === undefined || titleColumn === undefined ? <Skeleton shape="text" /> : (
                     <>
-                        <div className="starci-core-data-table-list-title">{bone(row.source, titleColumn)}</div>
-                        <div className="starci-core-data-table-list-meta">{otherColumns.map((column) => listValue(column, bone(row.source as Row, column)))}</div>
+                        {stackedHead(<div className="starci-core-data-table-list-title">{bone(row.source, titleColumn)}</div>, (column) => bone(row.source as Row, column))}
+                        <div className="starci-core-data-table-list-meta">{factColumns.map((column) => listValue(column, bone(row.source as Row, column)))}</div>
                     </>
                 )}
             </div>) : null}
@@ -854,33 +865,35 @@ export const DataTable = <Row extends DataTableRow>({
                 {...(onRowAction === undefined ? {} : { onClick: () => onRowAction(row.id), ...pressKeys })}
                 {...selectionHandlers(row)}
             >
-                <div className="starci-core-data-table-card-title" {...(selectableList ? { "data-grammar-list-select-host": "true" } : {})}>
-                    {selectableList ? (
-                        <label className="starci-core-data-table-list-select" data-grammar-list-select="true" onClick={(event) => event.stopPropagation()}>
-                            <input type="checkbox" checked={isRowSelected(row.id)} onChange={() => toggleRow(row.id)} aria-label={selectRowLabel?.(row) ?? row.id} />
-                            <span className="starci-core-data-table-list-mark" aria-hidden="true">
-                                <svg viewBox="0 0 20 20" focusable="false"><path d="M5 10.5 8.25 14 15 6.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></svg>
-                            </span>
-                        </label>
-                    ) : null}
-                    {orderMark(row)}
-                    {row.href === undefined ? title : (
-                        <HeroLink
-                            className="starci-core-link starci-core-data-table-list-link"
-                            data-grammar-link-content="text"
-                            data-grammar-link-variant="plain"
-                            data-grammar-table-row-anchor="true"
-                            href={row.href}
-                        >
-                            {title}
-                        </HeroLink>
-                    )}
-                </div>
+                {stackedHead((
+                    <div className="starci-core-data-table-card-title" {...(selectableList ? { "data-grammar-list-select-host": "true" } : {})}>
+                        {selectableList ? (
+                            <label className="starci-core-data-table-list-select" data-grammar-list-select="true" onClick={(event) => event.stopPropagation()}>
+                                <input type="checkbox" checked={isRowSelected(row.id)} onChange={() => toggleRow(row.id)} aria-label={selectRowLabel?.(row) ?? row.id} />
+                                <span className="starci-core-data-table-list-mark" aria-hidden="true">
+                                    <svg viewBox="0 0 20 20" focusable="false"><path d="M5 10.5 8.25 14 15 6.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" /></svg>
+                                </span>
+                            </label>
+                        ) : null}
+                        {orderMark(row)}
+                        {row.href === undefined ? title : (
+                            <HeroLink
+                                className="starci-core-link starci-core-data-table-list-link"
+                                data-grammar-link-content="text"
+                                data-grammar-link-variant="plain"
+                                data-grammar-table-row-anchor="true"
+                                href={row.href}
+                            >
+                                {title}
+                            </HeroLink>
+                        )}
+                    </div>
+                ), (column) => renderCell(row, column.id))}
                 {cardOtherColumns.length === 0 ? null : (
                     <dl className="starci-core-data-table-card-fields">
                         {cardOtherColumns.map((column) => (
                             <div key={column.id} className="starci-core-data-table-card-field" data-grammar-table-column-id={column.id}>
-                                <dt className={column.isLabelHidden === true ? "starci-core-visually-hidden" : "starci-core-data-table-card-label"}>{column.label}</dt>
+                                <dt className="starci-core-data-table-card-label">{column.label}</dt>
                                 <dd className="starci-core-data-table-card-value" {...(column.isNumeric === true ? { "data-grammar-table-numeric": "true" } : {})}>{renderCell(row, column.id)}</dd>
                             </div>
                         ))}
@@ -894,12 +907,12 @@ export const DataTable = <Row extends DataTableRow>({
             {isLoading ? skeletonRows.map((row) => <div key={row.id} role="listitem" className="starci-core-data-table-card" data-grammar-table-card="true" data-grammar-skeleton="true">
                 {row.source === undefined || cardTitleColumn === undefined ? <><Skeleton shape="text" /><Skeleton shape="text" /></> : (
                     <>
-                        <div className="starci-core-data-table-card-title">{bone(row.source, cardTitleColumn)}</div>
+                        {stackedHead(<div className="starci-core-data-table-card-title">{bone(row.source, cardTitleColumn)}</div>, (column) => bone(row.source as Row, column))}
                         {cardOtherColumns.length === 0 ? null : (
                             <dl className="starci-core-data-table-card-fields">
                                 {cardOtherColumns.map((column) => (
                                     <div key={column.id} className="starci-core-data-table-card-field" data-grammar-table-column-id={column.id}>
-                                        <dt className={column.isLabelHidden === true ? "starci-core-visually-hidden" : "starci-core-data-table-card-label"}>{column.label}</dt>
+                                        <dt className="starci-core-data-table-card-label">{column.label}</dt>
                                         <dd className="starci-core-data-table-card-value">{bone(row.source, column)}</dd>
                                     </div>
                                 ))}
@@ -919,7 +932,7 @@ export const DataTable = <Row extends DataTableRow>({
                     <dl className="starci-core-data-table-card-fields">
                         {cardOtherColumns.filter((column) => totals.values[column.id] !== undefined).map((column) => (
                             <div key={column.id} className="starci-core-data-table-card-field" data-grammar-table-column-id={column.id}>
-                                <dt className={column.isLabelHidden === true ? "starci-core-visually-hidden" : "starci-core-data-table-card-label"}>{column.label}</dt>
+                                <dt className="starci-core-data-table-card-label">{column.label}</dt>
                                 <dd className="starci-core-data-table-card-value" data-grammar-table-numeric="true">{totals.values[column.id]}</dd>
                             </div>
                         ))}

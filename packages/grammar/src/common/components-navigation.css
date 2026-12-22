@@ -582,6 +582,10 @@
         .starci-core-top-bar-brand {
             flex: 1 1 auto;
         }
+
+        /* The icon commands draw no ground here, so their 40 boxes stand side by side: the workspace name keeps the room. */
+        .starci-core-top-bar-actions,
+        .starci-core-top-bar-actions .starci-core-cluster { gap: 0 !important; }
     }
 
     @media (max-width: 30rem) {
@@ -1492,6 +1496,13 @@
 
     .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-truncate="true"] { max-inline-size: 0; }
 
+    /* Words cut by the column end in an ellipsis, a `Text` in the cell too. */
+    .starci-core-data-table .starci-core-data-table-truncate > [data-component="Text"] { overflow: hidden; text-overflow: ellipsis; }
+
+    /* A chip is never cut: a truncating column that holds one is at least as wide as it. */
+    .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-truncate="true"]:has(.starci-core-data-table-truncate > :is([data-component="Badge"], [data-component="Chip"], .starci-core-chip)) { max-inline-size: none; }
+    .starci-core-data-table .starci-core-data-table-truncate:has(> :is([data-component="Badge"], [data-component="Chip"], .starci-core-chip)) { min-inline-size: max-content; overflow: visible; }
+
     /* Multiline prose columns wrap naturally inside their column and align to the top. */
     .starci-core-data-table .starci-core-data-table-cell[data-grammar-table-multiline="true"] {
         vertical-align: top;
@@ -1575,7 +1586,7 @@
     .starci-core-data-table-list-meta:empty { display: none; }
 
     /* A row whose title starts with an avatar or a tile: its facts stand under the words, on their edge, not under the picture. */
-    .starci-core-data-table-list-title:has(.starci-core-cluster > :is([data-grammar-avatar-size="md"], .starci-core-icon-tile):first-child) ~ .starci-core-data-table-list-meta {
+    :is(.starci-core-data-table-list-title, .starci-core-data-table-stacked-head):has(.starci-core-cluster > :is([data-grammar-avatar-size="md"], .starci-core-icon-tile):first-child) ~ .starci-core-data-table-list-meta {
         padding-inline-start: calc(var(--starci-core-control-min-size) + var(--grammar-row-gap));
     }
 
@@ -1590,13 +1601,69 @@
 
     .starci-core-data-table-list-content { display: contents; }
 
-    /* A column whose name is hidden (a row's menu or command) says no name here either, and stands at the row's end. */
-    .starci-core-data-table-list-value[data-grammar-table-label-hidden="true"] { margin-inline-start: auto; }
+    /*
+     * A column whose name is hidden (a row's menu or command) says no name here either: it stands at the end of the title's line, in the list and on a card. The title
+     * keeps 8rem; commands that leave it less stand under it, still at the row's end.
+     */
+    .starci-core-data-table-stacked-head {
+        display: flex;
+        min-inline-size: 0;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: var(--grammar-row-gap);
+    }
+
+    .starci-core-data-table-stacked-head > :first-child { flex: 1 1 8rem; }
+
+    .starci-core-data-table-stacked-end {
+        display: flex;
+        flex: 0 1 auto;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--grammar-inline-gap);
+        margin-inline-start: auto;
+    }
+
+    /* A 40 command is centred on the title's 20 line, so it does not push the facts under the title away. */
+    .starci-core-data-table-stacked-end:has(:is([data-component="Button"], [data-component="IconButton"])) {
+        margin-block-start: calc((var(--grammar-leading-md) - var(--starci-core-control-min-size)) / 2);
+        margin-block-end: calc(-1 * var(--grammar-identity-gap));
+    }
+
+    .starci-core-data-table-stacked-head:has(> :first-child .starci-core-cluster > :is([data-grammar-avatar-size="md"], .starci-core-icon-tile):first-child) { align-items: center; }
+    .starci-core-data-table-stacked-head:has(> :first-child .starci-core-cluster > :is([data-grammar-avatar-size="md"], .starci-core-icon-tile):first-child) > .starci-core-data-table-stacked-end { margin-block: 0; }
+
+    /* A named column that holds the row's "..." or one icon command and nothing else is the same end part: its name stays for a screen reader. */
+    :is(.starci-core-data-table-list-row, .starci-core-data-table-card):has(> :is(.starci-core-data-table-list-meta, .starci-core-data-table-card-fields) > * > :is(.starci-core-data-table-list-content, .starci-core-data-table-card-value) > [data-component="IconButton"]:first-child:nth-last-child(-n+2)) {
+        position: relative;
+    }
+
+    :is(.starci-core-data-table-list-row, .starci-core-data-table-card):has(> :is(.starci-core-data-table-list-meta, .starci-core-data-table-card-fields) > * > :is(.starci-core-data-table-list-content, .starci-core-data-table-card-value) > [data-component="IconButton"]:first-child:nth-last-child(-n+2)) > :first-child {
+        padding-inline-end: calc(var(--starci-core-control-min-size) + var(--grammar-inline-gap));
+    }
+
+    :is(.starci-core-data-table-list-meta, .starci-core-data-table-card-fields) > :has(> :is(.starci-core-data-table-list-content, .starci-core-data-table-card-value) > [data-component="IconButton"]:first-child:nth-last-child(-n+2)) {
+        position: absolute;
+        z-index: 1;
+        padding: 0;
+        inset-block-start: calc(var(--grammar-row-gap) + (var(--grammar-leading-md) - var(--starci-core-control-min-size)) / 2);
+        inset-inline-end: var(--grammar-inset-card);
+    }
+
+    :is(.starci-core-data-table-list-meta, .starci-core-data-table-card-fields) > :has(> :is(.starci-core-data-table-list-content, .starci-core-data-table-card-value) > [data-component="IconButton"]:first-child:nth-last-child(-n+2)) > :is(.starci-core-data-table-list-label, .starci-core-data-table-card-label) {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
 
     /* A cell with nothing in it: neither it nor its column name is drawn, in the list, folded under the first column or on a card. */
     :is(.starci-core-data-table-list-value, .starci-core-data-table-secondary-item, .starci-core-data-table-card-field):is(
         :has(> :is(.starci-core-data-table-list-content, .starci-core-data-table-secondary-value, .starci-core-data-table-card-value):empty),
-        :has(> :is(.starci-core-data-table-list-content, .starci-core-data-table-secondary-value, .starci-core-data-table-card-value) > [data-component="Text"]:only-child:empty)
+        :has(> :is(.starci-core-data-table-list-content, .starci-core-data-table-secondary-value, .starci-core-data-table-card-value) > :is([data-component="Text"], .starci-core-cluster, .starci-core-stack):only-child:empty)
     ) { display: none; }
 
     /* A status on its plate says itself: its column name stays for a screen reader and is not drawn. Quiet words with no plate (a muted Badge) keep it. */
@@ -1901,6 +1968,16 @@
         align-items: center;
         gap: var(--grammar-identity-gap);
         padding-block: 0;
+    }
+
+    /* The term is one unbroken label ("Account ·"); when the line is short the value wraps beside it, never the term with its dot alone on a line. */
+    .starci-core-description-list[data-grammar-in-header-meta="true"] .starci-core-description-term {
+        flex: none;
+        white-space: nowrap;
+    }
+
+    .starci-core-description-list[data-grammar-in-header-meta="true"] .starci-core-description-value {
+        min-width: 0;
     }
     /* @grammar-owner: DescriptionList */
 
@@ -2601,15 +2678,34 @@
 
     /* A step not reached yet: the title in the muted ink at the regular weight. */
 
-    /* The one meta line: time, then the detail, apart by the inline gap and a middle dot drawn by the sheet; it wraps on a phone. */
+    /*
+     * The one meta line: time, then the detail, apart by a middle dot drawn by the sheet; it wraps on a phone. Every part keeps the dot's room at its start and
+     * the line gives the first one back, outside its clip: a detail that wraps onto its own line therefore starts at the edge with no orphan dot.
+     */
     .starci-core-timeline-meta {
+        --_timeline-dot-room: var(--grammar-row-gap);
+
         display: flex;
         min-width: 0;
         flex-wrap: wrap;
+        margin-inline-start: calc(-1 * var(--_timeline-dot-room));
+        clip-path: inset(calc(-1 * var(--grammar-inline-gap)) calc(-1 * var(--grammar-inline-gap)) calc(-1 * var(--grammar-inline-gap)) var(--_timeline-dot-room));
+    }
+
+    .starci-core-timeline-meta:dir(rtl) {
+        clip-path: inset(calc(-1 * var(--grammar-inline-gap)) var(--_timeline-dot-room) calc(-1 * var(--grammar-inline-gap)) calc(-1 * var(--grammar-inline-gap)));
+    }
+
+    .starci-core-timeline-meta > :is(.starci-core-timeline-time, .starci-core-timeline-description) {
+        position: relative;
+        padding-inline-start: var(--_timeline-dot-room);
     }
 
     .starci-core-timeline-meta > .starci-core-timeline-time + .starci-core-timeline-description::before {
-        margin-inline: var(--grammar-identity-gap);
+        position: absolute;
+        inset-inline-start: 0;
+        inline-size: var(--_timeline-dot-room);
+        text-align: center;
         content: "\00B7";
     }
 
