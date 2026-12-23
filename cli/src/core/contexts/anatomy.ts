@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join, relative, resolve } from "node:path"
-import { runtimeRoot } from "../state/ledger.js"
+import { runtimeRoot } from "../../shared/state/ledger.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import type { VerbResult } from "../../shared/verb.js"

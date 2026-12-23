@@ -1,6 +1,6 @@
 import { resolve } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
-import { now, openExistingLedger } from "../state/ledger.js"
+import { now, openExistingLedger } from "../../shared/state/ledger.js"
 import { trimEndChars } from "../../shared/trim.js"
 
 /** Worktree custody events share the project ledger with the busy retry records. */

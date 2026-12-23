@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from "node:timers/promises"
 import { registeredRepositories } from "../state/registry.js"
 import { asRefusal } from "../../shared/errors.js"
-import { now } from "../state/ledger.js"
+import { now } from "../../shared/state/ledger.js"
 import { inOrder } from "../../shared/sequential.js"
 import { chatName, connectedChannel, processAlive, readChannel, sendMessage, withChannelStore } from "./telegram.js"
 import type { Channel, TelegramBot, TelegramConfig, TelegramUpdate } from "./telegram.js"

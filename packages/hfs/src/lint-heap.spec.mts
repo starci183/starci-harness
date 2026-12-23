@@ -1,5 +1,5 @@
-// The ESLint child of `starci app check` runs on the heap the starci CLI hands it (STARCI_ESLINT_HEAP_MB, from the eslint
-// memory of ops/liveness.yaml): a typed lint of a large back end outgrew node's default 4 GB heap. Unset, ESLint runs on node's default.
+// The ESLint child of `starci app check` runs on the heap the starci CLI hands it (STARCI_ESLINT_HEAP_MB, from the eslint cap
+// of .config/heavy.yaml): a typed lint of a large back end outgrew node's default 4 GB heap. Unset, ESLint runs on node's default.
 import test from 'node:test';
 import { nativeTestNode } from './fixtures/heavy-node.mts';
 import type { TestContext } from 'node:test';

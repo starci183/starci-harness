@@ -1,6 +1,6 @@
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
-import { withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { isOutOfMemory } from "./lane-state.js"
 import { cacheLaneInstall, followsBase, sharedInstall } from "../dependencies/shared-install.js"
 import { withSlot } from "../resources/slots.js"
@@ -36,7 +36,7 @@ export interface InstallWorktree {
 export const installWorktree = async (given: InstallWorktree): Promise<InstallSource> => {
     const { root, holder, slots, rules, wait, say } = given
     const source = await withSlot(slots, rules, "npm", holder, { waitSeconds: wait, say }, async (taken) => {
-        const runScript = async (script: string): Promise<boolean> => (await withHeavySlot("install", `${holder}: npm run ${script}`, root, {}, (held) => captureNpm(["run", script, "--ignore-scripts", "--silent"], root, held.options))).exitCode === 0
+        const runScript = async (script: string): Promise<boolean> => (await runHeavy({ kind: "install", label: `${holder}: npm run ${script}`, cwd: root, argv: ["npm", "run", script, "--ignore-scripts", "--silent"] })).state === "passed"
         if (given.force) say("--install: npm ci, no shared install")
         else {
             const shared = await sharedInstall(root, { lanes: slots, say, runScript, devSyncCheckout: given.devSyncCheckout })
@@ -47,7 +47,7 @@ export const installWorktree = async (given: InstallWorktree): Promise<InstallSo
             say(`shared install not used (${shared.reason}); npm ci`)
         }
         say(`npm ci (npm slot ${String(taken.n)})`)
-        const run = await withHeavySlot("install", `${holder}: npm ci`, root, { onSpawn: taken.spawned }, (held) => captureNpm(["ci", "--no-audit", "--no-fund"], root, held.options))
+        const run = asToolRun(await runHeavy({ kind: "install", label: `${holder}: npm ci`, cwd: root, argv: ["npm", "ci", "--no-audit", "--no-fund"], onSpawn: taken.spawned }))
         if (run.exitCode !== 0) throw new Refusal("LANE_GATE_INSTALL", `npm ci exited ${String(run.exitCode)}${isOutOfMemory(run.exitCode, run.stderr) ? " (out of memory: run it again once the host has RAM)" : ""}: ${run.stderr.split("\n").slice(-3).join(" ")}`)
         // A tree whose lockfiles equal the line's holds the install every next worktree wants: cache it once.
         if (!given.force && followsBase(root, given.ref)) say(await cacheLaneInstall(root, slots))

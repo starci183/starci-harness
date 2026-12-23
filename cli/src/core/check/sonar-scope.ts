@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { dirname, join, resolve } from "node:path"
 import { parse } from "yaml"
-import { runtimeRoot } from "../state/ledger.js"
+import { runtimeRoot } from "../../shared/state/ledger.js"
 import { Refusal } from "../../shared/errors.js"
 
 /** The first line of the generated Sonar block of an app's sonar-project.properties. */

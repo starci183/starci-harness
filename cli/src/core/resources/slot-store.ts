@@ -1,7 +1,8 @@
 import { existsSync } from "node:fs"
 import type { DatabaseSync } from "node:sqlite"
-import { now } from "../state/ledger.js"
-import { withCore } from "../state/store.js"
+import { now } from "../../shared/state/ledger.js"
+import { withCore } from "../../shared/state/store.js"
+import type { SlotEvent } from "../../shared/state/slot-events.js"
 
 /**
  * The slot tables of the host store (core.sqlite, ledger.ts `corePath`: one file per host, whatever checkout, installed CLI or working folder
@@ -12,7 +13,7 @@ import { withCore } from "../state/store.js"
  *   proven gone.
  * - slot_events: what happened to a slot (taken, released, reclaimed, killed), with who did it and the evidence, bounded by the host retention policy.
  * - slot_lock_folders: every lanes folder a CLI copy was named, where an older copy's foreign lock files may lie (`rememberLockFolders`).
- * The heavy-command governor's rows (`heavy_slots`) live in the same store (core/resources/heavy.ts) and log into slot_events too.
+ * The heavy-command governor's rows (`heavy_slots`) live in the same store (shared/heavy/pool.ts) and log into slot_events too.
  */
 const TABLES = `
 CREATE TABLE IF NOT EXISTS lane_slots (
@@ -83,46 +84,6 @@ export const insertRow = (db: DatabaseSync, row: SlotRow): boolean =>
 export const deleteRow = (db: DatabaseSync, row: Pick<SlotRow, "kind" | "n" | "lane" | "pid" | "takenAt">): boolean =>
     Number(db.prepare("DELETE FROM lane_slots WHERE kind = ? AND n = ? AND lane = ? AND pid = ? AND taken_at = ?").run(row.kind, row.n, row.lane, row.pid, row.takenAt).changes) === 1
 
-/** One event of a slot. */
-export interface SlotEvent {
-    readonly action: "taken" | "released" | "reclaimed" | "killed"
-    /** The slot: `<kind> <n>` of a lane slot, `heavy <id>` of a heavy one, or a foreign lock file's path. */
-    readonly slot: string
-    readonly holder?: string | null
-    readonly pid?: number | null
-    readonly childPid?: number | null
-    readonly command?: string | null
-    readonly by: string
-    readonly evidence: string
-}
-
-/** Appends one event inside an open store. */
-export const logEvent = (db: DatabaseSync, event: SlotEvent): void => {
-    db.exec(TABLES)
-    db.prepare("INSERT INTO slot_events (at, action, slot, holder, pid, child_pid, command, by, evidence) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
-        now(),
-        event.action,
-        event.slot,
-        event.holder ?? null,
-        event.pid ?? null,
-        event.childPid ?? null,
-        event.command ?? null,
-        event.by,
-        event.evidence,
-    )
-}
-
-/** Appends one event on its own; never fails the caller (the log is a record, the slot change already stands). */
-export const recordEvent = (event: SlotEvent): void => {
-    try {
-        withSlotStore((db) => {
-            logEvent(db, event)
-        })
-    } catch {
-        // a busy or unreadable store loses one log line, never a release
-    }
-}
-
 /** The newest `limit` events, newest last. */
 export const recentEvents = (limit: number): (SlotEvent & { readonly at: string })[] =>
     withSlotStore((db) =>
@@ -142,9 +103,6 @@ export const recentEvents = (limit: number): (SlotEvent & { readonly at: string 
                 evidence: String(row.evidence),
             })),
     )
-
-/** When this process started, as the OS would report it (epoch ms): now less its uptime. Free, unlike asking the OS for another pid's start. */
-export const selfStartMs = (): number => Math.round(Date.now() - process.uptime() * 1000)
 
 /**
  * Records the lanes folders a CLI copy was named (`--dir`, STARCI_LANES_DIR, `slots.root`) in `slot_lock_folders`, and returns every folder recorded that

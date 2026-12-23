@@ -534,7 +534,7 @@ that key.
 ESLint divides each side's dirty files into batches before scheduling workers ([Orchestration](#orchestration)). At the standard heap size, a batch
 has a budget of `plan.lintChunk.files` units at `referenceHeapMb` (600 at 8192 MiB). A smaller heap reduces that limit proportionally.
 Each file costs at least one unit, growing in proportion to its bytes above `sourceKiBPerFile` (8 KiB). A file over budget runs alone.
-Set all three under `plan.lintChunk` in `.config/formula/heavy.yaml`. Available memory and CPU lanes determine how many workers run concurrently.
+Set all three under `plan.lintChunk` in `.config/heavy.yaml`. The pool decides how many chunks run at once.
 When a worker finishes, the next batch can start. This keeps the file limit intact even when other sides compete for memory.
 Each worker receives file paths through a job file to avoid the Windows command line length limit,
 where a small runner (`lint/eslint-list.cts`) lints them once with the ESLint API of the side's own install and prints the results as the CLI's
@@ -672,20 +672,20 @@ report lines and family reports are folded in graph and family order.
 
 ## The memory plan
 
-Before its families run, `app check` measures the cache records and the indexed JavaScript and TypeScript sources. The plan sizes the check's own process and nothing else: its children are the pool's. The `plan` in `.config/formula/heavy.yaml`
-([defaults](../../.config.example/formula/heavy.yaml)) sets the check's heap and the number of files in a lint chunk
+Before its families run, `app check` measures the cache records and the indexed JavaScript and TypeScript sources. The plan sizes the check's own process and nothing else: its children are the pool's. The `plan` in `.config/heavy.yaml`
+([defaults](../../.config.example/heavy.yaml)) sets the check's heap and the number of files in a lint chunk
 (`cli/src/core/resources/memory-plan.ts`). The check restarts with that heap when Node's limit is lower. Only the process running the check requests its own memory once. The planned heap supplies the cold reservation.
 
 The parent budget in MiB is the configured base plus the cache MiB times `perRecordMb`, indexed source file count times `perFileMb`, and estimated thousands of lines times `perKlocMb`. Clamp this sum to the configured minimum and maximum and round up to 512 MiB. Source terms cover the in-process architecture scan even with an empty cache. The coefficients are estimates.
 
 The governor stores peak samples per project and job in core.sqlite. A local check on a lane writes the estimates in MiB to the app declaration under heavyMemoryMiB. A new host seeds its estimates from that mapping.
 The hook invocations with `--profile`, `--staged` and `--ratchet` have separate memory histories. They leave the app declaration untouched. A profile query still enters the queue and skips the source scan and heap sizing.
-The host sets its capacity and memory reserves in `.config/resources.yaml`. The [host settings](../harness/host.md#host-settings)
+The host sets the pool and its floors in `.config/heavy.yaml`. The [host settings](../harness/host.md#host-settings)
 and the [CLI governor](../../cli/README.md#heavy-command-governor) describe the limits and admission rules.
 
-- The `testRun` formula budgets memory for the Jest parent and each worker. The `heavy.testWorkers` setting in
-  `.config/liveness.yaml` bounds worker parallelism. A preload in `NODE_OPTIONS` applies the heap limit to each fork.
-- The `caps` in `.config/formula/heavy.yaml` bound Node tools. The CLI passes `STARCI_ESLINT_HEAP_MB` to
+- The `testRun` formula budgets memory for the Jest parent and each worker. The `testWorkers` setting in
+  `.config/heavy.yaml` bounds worker parallelism. A preload in `NODE_OPTIONS` applies the heap limit to each fork.
+- The `caps` in `.config/heavy.yaml` bound Node tools. The CLI passes `STARCI_ESLINT_HEAP_MB` to
   the check, which sizes an ESLint chunk by it: a file count per heap, never the memory free now. How many chunks and programs run together is the pool's decision.
   On Linux CI the CLI also takes the smallest remaining allowance across the visible cgroup v2 hierarchy.
   At each level it subtracts that group's `memory.current` from each finite `memory.high` and `memory.max`.

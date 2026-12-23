@@ -5,7 +5,8 @@ import { join } from "node:path"
 import { pidAlive } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { captureGit } from "../../shared/git.js"
-import { processStartMs, readHolder, takeLiveLock } from "../resources/slots.js"
+import { readHolder, takeLiveLock } from "../resources/slots.js"
+import { processStartMs } from "../../shared/process-start.js"
 
 /**
  * The one way the CLI runs `git worktree add`, `remove` and `prune`: one at a time per repository, whatever process or checkout asks. Git reads and

@@ -6,8 +6,8 @@ The harness stores policy, configuration and runtime state in separate directori
 
 - **`ops/`** (git-tracked) holds shared policy, catalogs, and templates (`ops/*.yaml`, `ops/vps/server.example.yaml`,
   `ops/host/stack/`, `ops/vps/{monitor,ci,services}/`). No installation-private setting or sealed envelope lives here.
-- **[`.config.example/`](../../.config.example/)** shows examples of the built-in defaults in `cli/src/core/config/defaults.ts` for `liveness.yaml`, `slots.yaml`,
-  `resources.yaml`, `formula/heavy.yaml` and `formula/tasks.yaml`. The CLI loads each default and then applies the matching
+- **[`.config.example/`](../../.config.example/)** shows examples of the built-in defaults in `cli/src/core/config/defaults.ts` for `heavy.yaml`, `slots.yaml`
+  and `retention.yaml`. The CLI loads each default and then applies the matching
   private file when present. Nested mappings merge by key. A local list replaces the entire default list
   ([runtime-config.ts](../../cli/src/core/config/runtime-config.ts)).
 - **`.config/`** (git-ignored) holds all installation-private configuration and sealed envelopes ([host.md](host.md#host-settings)):
@@ -33,7 +33,7 @@ The harness stores policy, configuration and runtime state in separate directori
   `npm ci` never deletes a running stack's data, and never under `%LOCALAPPDATA%`: an MSIX-packaged app (the Claude desktop app
   and every agent it starts) writes each new file under AppData into its own `Packages/<package>/LocalCache`, so its processes
   and the host's (a terminal, Docker) would see two different bases.
-  `cli/src/core/state/ledger.ts` owns the state paths.
+  `cli/src/shared/state/ledger.ts` owns the state paths.
 - **Product Work** lives in the app repository's `.starciwork/` (the product's concepts, the brand, `workspace.yaml`;
   [project/work.md](../project/work.md)), committed with the app. The harness never writes its state there, never ignores it and never
   strips it from a candidate.

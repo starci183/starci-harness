@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs"
 import { Refusal } from "../../shared/errors.js"
-import { runtimeRoot } from "../state/ledger.js"
+import { runtimeRoot } from "../../shared/state/ledger.js"
 import { hostAgeIdentity } from "../config/secret-env.js"
 
 /**

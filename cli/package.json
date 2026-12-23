@@ -36,7 +36,6 @@
     "!dist/**/*.test.js",
     "!dist/**/*.test.js.map",
     ".config.example/*.yaml",
-    ".config.example/formula/*.yaml",
     "ops",
     "!ops/vps/servers",
     "!ops/vps/*.enc.yaml",

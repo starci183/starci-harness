@@ -1,5 +1,8 @@
 #!/usr/bin/env node
-import { coordinatorLabel, withCoordinator, type CoordinatorKind } from "./core/resources/heavy.js"
+import { coordinate, type CoordinatorKind } from "./shared/heavy/index.js"
+import { syncBudgets } from "./shared/heavy/figure.js"
+import { heavyRules } from "./shared/heavy/host.js"
+import { connectHeavyWork } from "./core/resources/heavy-config.js"
 import { prepareAppCheck } from "./core/app/hfs.js"
 import { resolve } from "node:path"
 import { Command, CommanderError } from "commander"
@@ -18,21 +21,11 @@ interface GlobalOptions {
     readonly cwd?: string
 }
 
-/**
- * The `app db` verbs a deployment runs on a live database (a Helm hook Job, a Swarm job). Each launches no heavy tool, and its container's own limit
- * bounds it: a row of the queue would refuse it on any host smaller than the RAM reserve.
- */
-const UNQUEUED_DB = new Set(["bootstrap", "adopt", "migrate"])
-
-/** The db verb of `starci app db`'s forwarded arguments: the first that is no flag of @starci/hfs nor the folder of its `--cwd`. */
-const dbVerbOf = (args: RawFlagValues[string]): string | undefined =>
-    typeof args === "object" ? args.find((arg, at) => !arg.startsWith("-") && args[at - 1] !== "--cwd") : undefined
-
 /** The commands a lane's work starts with: each says in one line when the commits of its checkout are not judged. */
 const HOOKS_REMINDED = new Set(["slot run", "app check", "lane gate"])
 
-// Inspections, cleanup and recovery must stay callable when the host is full.
-const profileOf = (verb: AnyVerb, flags: RawFlagValues): CoordinatorKind | undefined => {
+/** What kind of coordinator a verb is: the row its runs hang from. A verb that only reads, or that has nothing to start, has none. */
+const profileOf = (verb: AnyVerb): CoordinatorKind | undefined => {
     if (process.argv.includes("--help") || process.argv.includes("-h")) return undefined
     const key = verb.path.join(" ")
     if (key === "lane batch") return "batch"
@@ -42,9 +35,17 @@ const profileOf = (verb: AnyVerb, flags: RawFlagValues): CoordinatorKind | undef
     if (["test", "release", "deps", "pkg"].includes(verb.path[0]) || ["gallery shoot", "app look", "app sync", "app coverage", "app audit", "uat run", "app stack", "app release", "app auto-release", "audit run", "slot run"].includes(key)) return "task"
     if (key === "contexts search" || verb.effect === "read" || ["host", "os", "slot", "config", "vps", "connect"].includes(verb.path[0])) return undefined
     if (["lane hooks", "lane remove", "lane prune-installs", "lane ci-watch"].includes(key)) return undefined
-    if (key === "app db" && UNQUEUED_DB.has(dbVerbOf(flags.args) ?? "")) return undefined
     return "task"
 }
+
+/** Hook checks are kept apart from the full check that learns and writes the app's budgets. Never an argument beyond these. */
+const coordinatorLabel = (key: string, args: readonly string[]): string => {
+    const hook = key === "app check" ? ["--profile", "--staged", "--ratchet"].find((flag) => args.includes(flag)) : undefined
+    return hook === undefined ? key : `${key} ${hook}`
+}
+
+/** Whether an `app check` judges the editable tree of a developer: only that one writes learned budgets into the app's own declarations. */
+const editableCheck = (args: readonly string[]): boolean => !args.some((arg, i) => ["--staged", "--release", "--push-refs", "--explain", "--dry-run"].includes(arg.split("=")[0] ?? "") || (arg === "--env" && args[i + 1] !== "local") || (arg.startsWith("--env=") && arg !== "--env=local"))
 
 const globalsOf = (command: Command): GlobalOptions => command.optsWithGlobals<GlobalOptions>()
 
@@ -64,9 +65,10 @@ const run = async (verb: AnyVerb, options: GlobalOptions, verbs: readonly AnyVer
         const progress = (line: string): void => {
             if (mode === "human") process.stdout.write(`${line}\n`)
         }
+        connectHeavyWork(mode === "json")
         const context: VerbContext = { cwd, tree: location.tree, treeRoot: location.root, verbs, json: mode === "json", progress }
         const flags = values(context)
-        const profile = profileOf(verb, flags)
+        const profile = profileOf(verb)
         const key = verb.path.join(" ")
         const label = coordinatorLabel(key, process.argv)
         const reminder = HOOKS_REMINDED.has(key) ? await hooksReminder(cwd) : undefined
@@ -77,7 +79,10 @@ const run = async (verb: AnyVerb, options: GlobalOptions, verbs: readonly AnyVer
             return
         }
         const perform = (): ReturnType<AnyVerb["run"]> => verb.run(context, flags)
-        const result = await (profile ? withCoordinator(profile, label, cwd, perform, undefined, check) : perform())
+        // `app check` still judges inside its own process, so it books that. Once its work runs in children of its own: `ownMb = undefined`.
+        const ownMb = key === "app check" ? Math.max(heavyRules().checkMb, check?.parentMb ?? 0) : undefined
+        const result = await (profile ? coordinate({ kind: profile, label, cwd, ownMb }, perform) : perform())
+        if (label === "app check" && editableCheck(process.argv)) syncBudgets(cwd)
         printResult(mode, verb.schema, result)
         if (result.exitCode !== undefined) process.exitCode = result.exitCode
     } catch (error: unknown) {

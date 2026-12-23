@@ -2,8 +2,8 @@
 // Dynamic roots need public fixture options: src/tests/fixtures/builders/<app>.builder.ts may export
 // buildWiringProof(AppModule) => { options, overrides: [{ token, value }], request? }. The runner always chooses
 // the real root; a fixture cannot substitute an empty module. No environment parser or main.ts runs.
-// The proof worker has its own budget, counted from its spawn: STARCI_BOOT_PROOF_TIMEOUT_MS, which the starci CLI sets from ops/liveness.yaml
-// (heavy.bootProofTimeoutSeconds). A worker that runs out of it reached no verdict: it is retried once, and a second timeout is reported as
+// The proof worker has its own budget, counted from its spawn: STARCI_BOOT_PROOF_TIMEOUT_MS, which the starci CLI sets from .config/heavy.yaml
+// (bootProofTimeoutSeconds). A worker that runs out of it reached no verdict: it is retried once, and a second timeout is reported as
 // BOOT_PROOF_TIMEOUT (a warning: the host was too loaded to judge), never as the proof failing (BE_APP_BOOT_PROOF_MISSING).
 // The worker reports what the boot loaded (its CommonJS module cache: the root folder of each installed package, every other file, absolute), which the check
 // cache keys the proof on (cache/wiring-family.mts); a worker that reports no list leaves the run's `loaded` null.

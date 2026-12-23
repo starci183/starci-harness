@@ -4,8 +4,8 @@ import { homedir } from "node:os"
 import { basename, dirname, join, resolve } from "node:path"
 import { DatabaseSync } from "node:sqlite"
 import { fileURLToPath } from "node:url"
-import { Refusal } from "../../shared/errors.js"
-import { captureGitSync } from "../../shared/git.js"
+import { Refusal } from "../errors.js"
+import { captureGitSync } from "../git.js"
 import { historySchema } from "./history.js"
 
 /** The ledger schema version this build writes. */

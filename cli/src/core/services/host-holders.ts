@@ -1,6 +1,6 @@
 import { redactSecrets } from "../../shared/secrets.js"
-import type { HeavySlot } from "../resources/heavy.js"
-import { stateBase } from "../state/ledger.js"
+import type { HeavySlot } from "../../shared/heavy/pool.js"
+import { stateBase } from "../../shared/state/ledger.js"
 import { listProcesses } from "../../shared/process-table.js"
 import type { HostProcess } from "../../shared/process-table.js"
 

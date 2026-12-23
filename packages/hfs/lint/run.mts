@@ -74,7 +74,7 @@ const posix = (file: unknown): string => String(file).replace(/\\/g, '/').replac
 const BOUND_ENV = 'STARCI_LINT_BOUND';
 const linterBoundArgs = () => ['--require', fileURLToPath(new URL('./bound-sys.cjs', import.meta.url))];
 /**
- * The heap of the ESLint child in MiB: the starci CLI sets it from its one owner, the eslint memory of ops/liveness.yaml `heavy` (a typed whole-side
+ * The heap of the ESLint child in MiB: the starci CLI sets it from its one owner, the eslint cap of .config/heavy.yaml (a typed whole-side
  * lint of a large app outgrows node's default heap). Unset, ESLint runs on node's default.
  */
 export const ESLINT_HEAP_ENV = 'STARCI_ESLINT_HEAP_MB';

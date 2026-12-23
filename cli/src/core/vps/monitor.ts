@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto"
 import { existsSync, mkdirSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
-import { stateBase } from "../state/ledger.js"
+import { stateBase } from "../../shared/state/ledger.js"
 import { configDir } from "../services/machines.js"
 import { heldLine, registeredRoots, routableAlerts, serverAlerts, serverRecipientOf } from "../infra/alerts.js"
 import type { ServerAlerts } from "../infra/alerts.js"

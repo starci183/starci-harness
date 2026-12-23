@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { inOrder } from "../../shared/sequential.js"
-import { withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
 import { branchBase, changedFiles, repositoryRoot } from "../../shared/git.js"
@@ -139,7 +139,7 @@ export const pinRows = async (rows: readonly Planned[], all: readonly WorkspaceP
  */
 export const publishLocalTarball = async (given: { readonly tarball: string; readonly dir: string; readonly name: string; readonly version: string; readonly port: number; readonly npmrc: string; readonly scratch: string }): Promise<void> => {
     const { tarball, dir, name, version, port, npmrc, scratch } = given
-    const published = await withHeavySlot("build", `npm publish ${name}@${version}`, dir, {}, (held) => captureNpm(["publish", tarball, "--tag", LOCAL_TAG, "--provenance=false", "--userconfig", npmrc, ...registryFlags(port)], scratch, held.options))
+    const published = asToolRun(await runHeavy({ kind: "build", label: `npm publish ${name}@${version}`, cwd: scratch, workloadDir: dir, argv: ["npm", "publish", tarball, "--tag", LOCAL_TAG, "--provenance=false", "--userconfig", npmrc, ...registryFlags(port)], restartable: false }))
     if (published.exitCode !== 0) throw stepFailed(`npm publish of ${name}@${version} to ${registryUrl(port)}`, published)
     const view = await captureNpm(["view", `${name}@${version}`, "version", ...registryFlags(port)], scratch)
     if (view.exitCode !== 0 || view.stdout.trim() !== version) throw new Refusal("PUBLISH_NOT_CONFIRMED", `${name}@${version} is not readable from ${registryUrl(port)} after publishing`)
@@ -170,7 +170,7 @@ const publishOne = async (given: { readonly pkg: WorkspacePackage; readonly root
 const buildAppPackage = async (root: string, pkg: WorkspacePackage): Promise<void> => {
     if (pkg.scripts.build === undefined) return
     if (!existsSync(join(root, "node_modules"))) throw new Refusal("PUBLISH_LOCAL_NOT_INSTALLED", `${root} has no node_modules: run npm ci at the app root before publishing ${pkg.name}`)
-    const build = await withHeavySlot("build", `npm run build ${pkg.name}`, pkg.dir, {}, (held) => captureNpm(["run", "build"], pkg.dir, held.options))
+    const build = asToolRun(await runHeavy({ kind: "build", label: `npm run build ${pkg.name}`, cwd: pkg.dir, argv: ["npm", "run", "build"] }))
     if (build.exitCode !== 0) throw stepFailed(`npm run build in ${pkg.dir}`, build)
 }
 

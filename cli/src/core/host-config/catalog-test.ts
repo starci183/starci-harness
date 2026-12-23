@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto"
 import { stringify } from "yaml"
 import { captureTool } from "../../shared/exec.js"
-import { withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { Refusal } from "../../shared/errors.js"
 import { entryLimits, servicesOf } from "./catalog.js"
 import type { Catalog, CatalogEntry } from "./catalog.js"
@@ -126,8 +126,8 @@ export interface CatalogTestResult {
 }
 
 const docker = async (args: readonly string[], cwd: string, input?: string, timeoutMs = 15 * 60_000): Promise<{ readonly exitCode: number; readonly out: string }> => {
-    // A sandbox run or exec is a container's work: it takes a uat slot of the host governor (core/resources/heavy.ts), as uat.ts does.
-    const run = await withHeavySlot("uat", `docker ${args[0] ?? ""} (catalog test sandbox)`, cwd, { timeoutMs, ...(input === undefined ? {} : { input }) }, (held) => captureTool("docker", args, cwd, held.options))
+    // A sandbox run or exec is a container's work: it goes through the one door for heavy work (shared/heavy), as uat.ts does.
+    const run = asToolRun(await runHeavy({ kind: "uat", label: `docker ${args[0] ?? ""} (catalog test sandbox)`, cwd, argv: ["docker", ...args], timeoutMs, input }))
     return { exitCode: run.exitCode, out: `${run.stdout}\n${run.stderr}`.trim() }
 }
 

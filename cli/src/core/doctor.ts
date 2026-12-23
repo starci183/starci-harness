@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs"
 import { join } from "node:path"
-import { LOCAL_ROOT_ENV, ledgerCount, corePath, runtimeRoot, stateBase } from "./state/ledger.js"
+import { LOCAL_ROOT_ENV, ledgerCount, corePath, runtimeRoot, stateBase } from "../shared/state/ledger.js"
 import { loadPolicy, resolveProfile } from "./config/policy.js"
 import { asRefusal, Refusal } from "../shared/errors.js"
 import { probeTool, runNpm } from "../shared/exec.js"
