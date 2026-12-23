@@ -5,7 +5,7 @@ trap: switch
 reader: Any user, once.
 leads: The one in use now.
 parts:
-  - { id: theme, must: "One of three, all in sight, takes effect at once", use: [RadioGroup] }
+  - { id: theme, must: "One of three, all in sight, takes effect at once", use: [RadioGroup, Tabs] }
   - { id: name, must: "Say what is chosen", use: [RadioGroup, Label, Fieldset] }
 wrong:
   - Switch, which has two states and cannot hold three (fails theme)
