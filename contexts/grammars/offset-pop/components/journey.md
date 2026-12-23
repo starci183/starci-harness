@@ -1,6 +1,6 @@
 # Journey
 
-Contract: [Journey](../../grammars/contract.md). Offset Pop only (`@starci/grammar/offset-pop`); Vendor: none. Laws: [offset-pop](../../grammars/offset-pop.md) TOON-3 to TOON-8.
+Contract: [Journey](../../contract.md). Offset Pop only (`@starci/grammar/offset-pop`); Vendor: none. Laws: [offset-pop](../README.md) TOON-3 to TOON-8.
 
 ## Job
 Say where the reader is in a flow of stops.

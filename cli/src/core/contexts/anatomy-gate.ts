@@ -5,7 +5,7 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { slotRuleGaps } from "./anatomy-render.js"
 import { CAPABILITIES_FILE, capabilityGaps } from "./capability-owners.js"
-import { judgeRuleDocs } from "./knowledge-gates.js"
+import { judgeFamilyLooks, judgeRuleDocs, judgeUiFamilies } from "./knowledge-gates.js"
 import type { KnowledgeFinding } from "./knowledge-gates.js"
 
 /** The finding code of each gap. */
@@ -14,6 +14,8 @@ export const GAP_CODES = {
     "enforcer-kind-unknown": "ANATOMY_ENFORCER_KIND_UNKNOWN",
     "law-path-unresolved": "ANATOMY_LAW_PATH_UNRESOLVED",
     "rule-no-doc": "ANATOMY_RULE_NO_DOC",
+    "ui-names-family": "ANATOMY_UI_NAMES_FAMILY",
+    "family-look-headings": "ANATOMY_FAMILY_LOOK_HEADINGS",
     "rule-covers-missing": "ANATOMY_RULE_COVERS_MISSING",
     "rule-covers-duplicate": "ANATOMY_RULE_COVERS_DUPLICATE",
     "rule-engine-mismatch": "ANATOMY_RULE_ENGINE_MISMATCH",
@@ -233,7 +235,7 @@ export const judgeAnatomy = (knowledge: string): GateVerdict => {
     const runtimeFile = join(knowledge, "..", RUNTIME_CATALOG)
     if (existsSync(runtimeFile)) red.push(...catalogDrift(catalog, readParsed(runtimeFile, runtimeCatalogSchema)))
     red.push(...capabilityGaps(join(knowledge, ".."), join(knowledge, CAPABILITIES_FILE)).map((found) => gap(found.kind, found.subject, found.detail)))
-    const knowledgeFindings: KnowledgeFinding[] = judgeRuleDocs(knowledge)
+    const knowledgeFindings: KnowledgeFinding[] = [...judgeRuleDocs(knowledge), ...judgeUiFamilies(knowledge), ...judgeFamilyLooks(knowledge)]
     red.push(...knowledgeFindings.map((finding) => gap(finding.kind, finding.subject, finding.detail)))
     return { red, planned }
 }

@@ -5,33 +5,32 @@ Contract: [MessageBubble](../../grammars/contract.md#messagebubble).
 ## Job
 Show one message of a conversation. Every conversation is `MessageBubble` messages in a thread the app keeps; no screen draws its own bubble.
 
+A grammar without `MessageBubble` says in its README what it speaks through instead ([offset-pop](../../grammars/offset-pop/README.md#only-here-and-not-here)).
+
 ## The chat surfaces
 
 Every chat (team chat, an agent's chat, an inbox customer thread, the assistant) draws the same three faces (`DNA-COMMON-CHAT-SURFACES`,
 `DNA-COMMON-CHAT-INCOMING-FLAT`, `DNA-COMMON-CHAT-OUTGOING-ACCENT`):
 
-- **the thread** stands on the page ground (in Core, inside a raised surface; [presentation](../presentation.md) "The ground is the family's"): the `ChatFrame` thread paints it and meets the header line above and the
-  footer line below edge to edge;
+- **the thread** stands on the page ground of its host ([presentation](../presentation.md) "The ground is the family's"): the `ChatFrame` thread paints it and meets the header above and the
+  footer below edge to edge;
 - **a message of someone else** (`MessageBubble` incoming, text or `content="card"`) has ONE look on every host, in every measure and content kind
-  (text, card): the `--surface` fill, `--foreground` words, the 1px edge line, no shadow; a message is never a card, and no surface (a thread, a drawer
-  of pinned messages, a white pane) changes it;
-- **the reader's own message** is `--accent` with `--accent-foreground`; inline links, mentions, code and muted lines inherit it. A
-  `Badge` in it (a mention, a tag) is the inverse pair (`--accent-foreground` ground, `--accent` words) and a `Quote` in it (the message
-  replied to) is the foreground at a 16% tint with its words inheriting, so both read on the solid fill.
-- **On Core the faces are HeroUI's conversation** (owner, 2026-12-22): someone else's text is plain words beside its avatar, no fill and no edge; the
-  reader's own message is the soft neutral bubble (`--default` with the page's ink), no tail and no avatar drawn; the avatar stands at the FIRST message of
-  a run; a `content="card"` keeps a soft fill. A control on either grey (and in a grey card or an `Inset`) takes the white ground, so a button, an empty radio or checkbox and a switch that is off keep their shape. The brand colour stays on the send button. Offset Pop has no `MessageBubble`: it speaks through [SpeechBubble](speech.md).
-- **every bubble carries its `avatar`**, both sides: an outgoing bubble draws it at the end side; grouped follow-ups keep the spacer by `groupPosition`.
+  (text, card); a message is never a card, and no surface (a thread, a drawer
+  of pinned messages, a pane) changes it;
+- **the reader's own message** is told from the others by its side and by its face, one look too; inline links, mentions, code and muted lines inherit its foreground, and a
+  `Badge`, a `Quote` or a control in it takes a ground that parts from the face, so each keeps its shape and reads.
+- **How the two faces are drawn** is the family's: [core](../../grammars/core/look.md#conversation), [offset-pop](../../grammars/offset-pop/look.md#conversation).
+- **every bubble carries its `avatar`**, both sides; the family decides at which message of a run it is drawn; grouped follow-ups keep the spacer by `groupPosition`.
 - **a draft** (a reply not sent yet) is an outgoing bubble whose `meta` or `status` says so ("Draft, not sent yet"); no prop marks it.
 - **the message an answer replies to** is `ReplyStrip` as the first line of the answer's body: ONE
-  compact line on the secondary surface, a 3px bar on its start edge in the replied author's tone (an agent's colour from the app's palette by `tone={{ soft, ink }}`, its ink on the bar; a person's muted ink),
+  compact line on the secondary surface, a 3px bar on its start edge in the replied author's tone (an agent's colour from the app's palette by `tone={{ soft, ink }}`, its ink on the bar; a person's muted colour),
   the reply glyph at 1em, the author in the medium weight, then the words muted and ellipsized; no "Reply to X:" label, no quotation marks, no box in a
   box. With `onPress` it is a button that scrolls the thread to the original and rings it (`isHighlight`). The thread draws NO strip when the answer
   follows the message it replies to with nothing between them: the reader sees that message right above. Story `Navigation & Data/Chat parts` `ReplyStrips`.
 - **a question with answers** is ONE `ChoiceCard` as the body of `MessageBubble content="card"`: the short question
   on top (it never lists the answers again nor asks for a number), the answers as cells separated by hairlines, a long one on its own row and two short
   ones to a row, each naming the thing with a muted hint, and `other` as the last cell, which focuses the composer. A chosen answer fills its cell (accent
-  soft, check) and closes the card, and the app posts the choice as the reader's own message. A destructive answer is the danger ink only (a cell is not
+  soft, check) and closes the card, and the app posts the choice as the reader's own message. A destructive answer is the danger colour only (a cell is not
   a Button, so the danger Button rule does not apply to it) and asks once more. Never a row of Buttons under a text bubble for a question.
   Story `Navigation & Data/Chat parts` `ChoiceCards`.
 
@@ -41,11 +40,10 @@ Story `Navigation & Data/Chat surfaces`.
 
 ## The chat frame
 
-`ChatFrame` is the ONE chat on any host (`DNA-COMMON-CHAT-FRAME`): the header zone (who the reader talks to), one 1px full-width line, the
-thread, one 1px full-width line, the footer zone. All of it is `--background` whatever surface the host stands on; the composer field keeps
-its white field ground. Nothing else in the frame draws a divider: exactly two lines, and with no `footer` one. On Core
-the frame draws no line: the thread fades out at its two edges. The rest of the page keeps
-its own rule (a room list and the page header band stay white).
+`ChatFrame` is the ONE chat on any host (`DNA-COMMON-CHAT-FRAME`): the header zone (who the reader talks to), the
+thread, the footer zone. The three stand on one ground whatever surface the host stands on; the composer field parts from it as every field does.
+How the zones part from each other is the family's, by a line or by a fade ([core](../../grammars/core/look.md#conversation), [offset-pop](../../grammars/offset-pop/look.md#conversation)); nothing else in the frame draws a divider. The rest of the page keeps
+its own rule (a room list, the page header band).
 
 - **Header**: a `PaneHeader` (`mark` an Avatar, `title` the name, `status`, `description` the context line); for a customer chat the owner row
   stands beneath it in the same zone, with no inner divider.
@@ -109,8 +107,8 @@ Choice `message-bubble.choose.side`: whose message it is. The first row that app
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| mine | the reader wrote it, or a draft the reader may send (marked by its `meta`) | `side="outgoing"`: the brand fill (`--accent`) with its foreground (`--accent-foreground`), at the end side; on Core the soft neutral bubble | `DNA-COMMON-CHAT-OUTGOING-ACCENT` |
-| theirs | anyone else wrote it: a person, an agent, the system | `side="incoming"` (the default): the flat `--surface` with `--foreground` words (the 1px edge line, no shadow), at the start side; on Core plain words, no fill | `DNA-COMMON-CHAT-INCOMING-FLAT` |
+| mine | the reader wrote it, or a draft the reader may send (marked by its `meta`) | `side="outgoing"`, at the end side ([core](../../grammars/core/look.md#conversation), [offset-pop](../../grammars/offset-pop/look.md#conversation)) | `DNA-COMMON-CHAT-OUTGOING-ACCENT` |
+| theirs | anyone else wrote it: a person, an agent, the system | `side="incoming"` (the default), at the start side ([core](../../grammars/core/look.md#conversation), [offset-pop](../../grammars/offset-pop/look.md#conversation)) | `DNA-COMMON-CHAT-INCOMING-FLAT` |
 
 Choice `message-bubble.choose.sender`: the sender line above the body of the first message of a run. `author` names the sender; for an AI agent add `isAgent`: the bubble draws the AI Chip right after the name, which [identity-mark](identity-mark.md) "The AI Chip" owns.
 
@@ -122,7 +120,7 @@ Choice `message-bubble.choose.suggestions`: how a message offers replies the rea
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| in a card | a `MessageBubble content="card"` (an agent's stop card, a question) offers replies to its own question | ONE flat list in the card `body`: `Section kind="list" layout="suggestions" ariaLabel empty={null} items` with one row per reply, `{ id, title: text, onPress: send(text) }` and nothing else: the plain text (14, regular, wrapping, never truncated), the whole row the one button, a trailing chevron that stays at the end of the row at every width (390 included), vertically centred, the text wrapping beside it; flat in the card (BOUNDARY-7), never a nested card, a grey box or a row of pills | `DNA-COMMON-CARD-SUGGESTIONS`; stories `Chat surfaces` `ChatPane`, `Flow graph selected (0.37.35)` `SuggestionsChevron390` |
+| in a card | a `MessageBubble content="card"` (an agent's stop card, a question) offers replies to its own question | ONE flat list in the card `body`: `Section kind="list" layout="suggestions" ariaLabel empty={null} items` with one row per reply, `{ id, title: text, onPress: send(text) }` and nothing else: the plain text (14, regular, wrapping, never truncated), the whole row the one button, a trailing chevron that stays at the end of the row at every width (390 included), vertically centred, the text wrapping beside it; flat in the card (BOUNDARY-7), never a nested card, a filled box or a row of pills | `DNA-COMMON-CARD-SUGGESTIONS`; stories `Chat surfaces` `ChatPane`, `Flow graph selected (0.37.35)` `SuggestionsChevron390` |
 | by the composer | the thread offers things to ask next, above the composer | a `Cluster gap="inline"` of border `Button` pills ([button](button.md) `button.choose.role:suggest`) |
 
 Choice `message-status.choose.fact`: which authority-owned message fact the footer reports.
@@ -144,13 +142,11 @@ Choice `message-bubble.choose.content`: what the bubble body is. The first row t
 
 Chat surroundings: an `EmptyNotice` inside a thread (the `ChatFrame` thread, or a stack holding
 `MessageBubble`s) draws no card surface (no fill, border, radius or shadow; detected by context, no prop), and the header of a
-chat frame ends in one full-width separator. Stories `EmptyNoticeInThread`, `ChatPaneHeadLine`.
+chat frame parts from the thread as the family draws it. Stories `EmptyNoticeInThread`, `ChatPaneHeadLine`.
 
 Grouping and reactions: `groupPosition` (`single` default, `first`, `middle`, `last`; the app computes it from the sender
-and the time gap) shapes the bubble like Messenger: a lone bubble is rounded 18, only the corners where two bubbles of one sender touch are 4
-(first: bottom on the sender's side; middle: both; last: top), logical corners so RTL mirrors; the avatar sits beside the last bubble and the
-earlier ones keep a spacer; the author line shows on single and first. An incoming bubble (text or `content="card"`) is the flat surface on the
-thread; an outgoing bubble is the brand fill. Reactions are presentation only: `reactions` (`{ emoji, count, mine }`) draws the pill on the bottom
+and the time gap) tells the family where a bubble stands in its sender's run, so a run reads as one group ([core](../../grammars/core/look.md#conversation), [offset-pop](../../grammars/offset-pop/look.md#conversation)); one avatar stands for the run and the
+other messages keep a spacer; the author line shows on single and first. Reactions are presentation only: `reactions` (`{ emoji, count, mine }`) draws the pill on the bottom
 corner (up to three emoji and the total; pressing adds the viewer's top reaction via `messageActions.onReact` and bursts floating emoji, none under reduced
 motion), and `messageActions` mounts the `MessageActions` hover/long-press rail beside the bubble. Stories `BubbleGrouping`, `Reactions`.
 
@@ -178,10 +174,10 @@ It takes no step; the words use the body step (14) and the author line and meta 
 
 ## States
 `isHighlight` draws the focus ring round the bubble (a link jumped here); a render highlights one thing (lint `one-highlight-per-render`, R359). Loading draws the face with two skeleton lines
-(`isLoading`, STATE-8): incoming the flat surface, outgoing the brand's SOFT pair (`--accent-soft`, its lines in `--accent-soft-foreground` at a tint), never the solid fill a real message wears (`DNA-COMMON-CHAT-SKELETON-SOFT`, story `Chat surfaces / Loading thread`); a whole loading thread is the thread's own bubbles with `isLoading`. While a party writes its answer, its bubble (its avatar, name and meta line) holds `TypingDots` as its body, and the answer replaces that body in place. Actions show on hover and focus as the grammar's floating toolbar beside the bubble: icon commands named by tooltips that never overlap its text.
+(`isLoading`, STATE-8): each side in its soft face, never the solid fill a real message may wear (`DNA-COMMON-CHAT-SKELETON-SOFT`, story `Chat surfaces / Loading thread`); a whole loading thread is the thread's own bubbles with `isLoading`. While a party writes its answer, its bubble (its avatar, name and meta line) holds `TypingDots` as its body, and the answer replaces that body in place. Actions show on hover and focus as the grammar's floating toolbar beside the bubble: icon commands named by tooltips that never overlap its text.
 
 ## Owner split
-- **Grammar owns:** the chat frame and its thread ground, the faces (flat surface, accent), the corner that points at the avatar, the inline colours on each face, the actions toolbar, the skeleton, the card's suggestion list.
+- **Grammar owns:** the chat frame and its thread ground, the two faces and their shape, the inline colours on each face, the actions toolbar, the skeleton, the card's suggestion list.
 - **Knowledge decides:** which side a message takes.
 - **App author decides:** the thread (order, grouping, day dividers, scroll), the words, the author and the time.
 

@@ -22,8 +22,8 @@ Choice `button.choose.role`: which element carries the action. The first row tha
 | suggest | the user is offered a few things to say or ask next (quick replies, suggested questions, empty-state shortcuts) | the ONLY pattern: a `Cluster gap="inline"` (with a `label`) of border `Button`s (the single `40px` control size, with `width="wrap"` when a label may outgrow its container, `button.choose.width`), which every Button size draws as a pill; never `TagGroup`, `Badge`, a `Chip` or a row of `Link`s ([chip](chip.md) `chip.choose.role:suggest`) |
 | text | any other command or destination, and always the view's primary | `Button` with a visible text label | candidate: every accent-filled button has visible text |
 
-Choice `button.choose.variant`: which of the FOUR looks the action takes. A Button and an IconButton take one prop, `variant`: `primary`, `border` (the default), `danger` or `link` (0.64.51, corrected 0.64.53: it paints nothing in any state, its content clear at rest and 0.6 on hover and press, the accent ink when selected, 0.3 when disabled, the focus ring and the hand cursor kept; the one 40 box). There is no intent, step,
-solid-ink or neutral, tertiary, secondary, flat or soft-danger look, and one primary per view still holds. Text NAVIGATION stays a `Link`. The first row that applies wins; the label word never decides ("Cancel offer" is
+Choice `button.choose.variant`: which of the FOUR looks the action takes. A Button and an IconButton take one prop, `variant`: `primary`, `border` (the default), `danger` or `link` (0.64.51, corrected 0.64.53: it paints nothing in any state, its content clear at rest and 0.6 on hover and press, the accent colour when selected, 0.3 when disabled, the focus ring and the hand cursor kept; the one 40 box). There is no intent, step,
+solid neutral, tertiary, secondary, flat or soft-danger look, and one primary per view still holds. Text NAVIGATION stays a `Link`. The first row that applies wins; the label word never decides ("Cancel offer" is
 destructive, a "Cancel" that changes nothing is `border`).
 
 | Row | When | Choose | Measure |
@@ -39,7 +39,7 @@ The gate is law `DNA-COMMON-ONE-PRIMARY-PER-REGION` ([contract.yaml](../../gramm
 `primary` Button of its own; a nested region counts its own, `border` and `danger` never count. Its finding names the region; the fix is to keep
 one primary and turn the others to `border` ("giữ 1 nút chính, nút còn lại đổi sang border").
 
-The view (a page, or the open modal) has one primary (CTA-1; the red budget, [composition.md](../composition.md) ACCENT-6: one accent CTA per
+The view (a page, or the open modal) has one primary (CTA-1; the accent budget, [composition.md](../composition.md) ACCENT-6: one accent CTA per
 view, every other call to action `border` or a `Link variant="plain"`; lint `single-commit-per-render` refuses a second `variant="primary"`, so a
 form never holds two): a second candidate falls to `border`, and peers of equal consequence get no primary at all. A text link is a `Link`,
 never a Button. Grammar maps the looks onto the vendor internally: primary is HeroUI `primary`, border is `outline`, danger is `danger`; the
@@ -83,7 +83,7 @@ Choice `button.choose.link`: how a destination written inside text looks. The fi
 | external | the destination leaves the product | `Link` with its external `href`: the grammar adds the trailing external glyph | judgement |
 
 ## Variants
-Four, from `button.choose.variant`: `primary` (solid crimson, one per view), `border` (outline, the default), `danger` and `link` (no plate; 0.64.51). There is no solid-ink `neutral` (the owner removed it on 2026-12-02: "có border thôi"): a second command beside the view's one crimson `primary`, a Studio card's "Chạy" included, is `border`; `link` only in a tight spot (owner 2026-12-03, `button.choose.variant` row `link`). `tone` is not a fourth look: it is the colour of a
+Four, from `button.choose.variant`: `primary` (the solid accent, one per view), `border` (the quiet second rank, the default), `danger` and `link` (no plate; 0.64.51); how each is drawn: [core](../../grammars/core/look.md#button), [offset-pop](../../grammars/offset-pop/look.md#button). There is no solid `neutral` (the owner removed it on 2026-12-02: "có border thôi"): a second command beside the view's one `primary`, a Studio card's "Chạy" included, is `border`; `link` only in a tight spot (owner 2026-12-03, `button.choose.variant` row `link`). `tone` is not a fourth look: it is the colour of a
 `primary` (below). `IconButton` takes the same four; with neither `source` nor `glyph` it draws the close glyph.
 
 ## Size
@@ -98,17 +98,15 @@ A Button label is one line (`white-space: nowrap`): a content-width button never
 ## States
 Disabled, pending and skeleton per CTA-3: pending keeps the label and box and refuses a second press; never
 replace pending with disabled. A disabled button states why in `disabledReason` (`DNA-COMMON-DISABLED-REASON`). A
-disabled primary never stands in for an empty state (CTA-5). A disabled button is neutral whatever its variant:
-a neutral fill (the foreground at 6% over the surface) and neutral words (40%) at full opacity, no hover or press change; a
-`border` button keeps no fill. A disabled primary is never an accent wash and a disabled danger never a pale red; pending and
-loading keep their look. Core dims the variant's own paint instead, as HeroUI does ([core](../../grammars/core.md)).
+disabled primary never stands in for an empty state (CTA-5). A disabled button
+does not answer hover or press and reads as out of use in every variant; pending and loading keep their own look. How it is drawn is the
+family's ([core](../../grammars/core/look.md#button), [offset-pop](../../grammars/offset-pop/look.md#button)).
 
 The reason reaches every input. It is one description element the button and its trigger point at, so a screen
 reader hears it once. Where a pointer can hover it shows in the tooltip on hover and keyboard focus; where none can
 (`(hover: none)` or `(pointer: coarse)`, a touch phone), the tooltip never opens, so the same words stand as a muted helper
 line under the button (the field-description style, xs), and a row of buttons keeps its peers on one top edge. The input
-decides, never a prop. The line is not drawn for a pointer, whatever the look: a disabled button has one
-look (it is neutral whatever its variant), and a page whose reader must see why its primary waits before pointing at it says
+decides, never a prop. The line is not drawn for a pointer, whatever the look: a page whose reader must see why its primary waits before pointing at it says
 so in its own content (the field's error or description, an `Alert`), not through the button. Story
 `Controls/Button disabled reason on touch (0.43.1)`.
 
@@ -141,15 +139,15 @@ Every mark Grammar draws itself is stroked, never filled: the search icon, the S
 A Button with a start icon or an end arrow uses HeroUI v3's padding: 12 (sm) or 16 (md, lg) on both sides, gap 8, a -2px inline margin on the icon. Its icon follows its height (the icon size table, `packages/grammar/src/common/ramps.css`): 20 in a 40 (md) or 48 (lg) button at every width, 16 in a 32 (sm) one; an IconButton the same (20 at md, 16 at sm). Enforcer: story `Controls/Button icon sizes`.
 
 ## App bar custom buttons (TOPBAR-CUSTOM-BUTTONS)
-`TopBar customButtons` (`{ id, glyph, label, badge?, onPress | href }`) are the app's own icon buttons (a bell, a help) in the end cluster BEFORE the fixed cluster (language dropdown, light/dark switch, account avatar), whose order never changes. An icon action in a header bar (the TopBar's actions and custom buttons, an EntryFrame's tools) is a GHOST, never a bordered circle (owner 2026-12-10): the Grammar draws a `border` IconButton there with no ring and no ground at rest, the neutral soft ground on hover and press, the 40 box and the keyboard ring kept, so an app writes no variant for it. They are `IconButton`s like the language button, `label` is the accessible name, `badge` draws the attention dot only when work is waiting. At phone width (under 48rem) only the first stays in the bar; the others are the entries `useTopBarOverflowEntries()` returns (glyph + label) for the account menu to append to its own entries. Never a hand-built button beside the bar's cluster. A `WorkspaceShell` takes the bar through its `header` slot, so the prop passes through with the `TopBar` the app composes. Story `Surfaces/Top bar custom buttons`.
+`TopBar customButtons` (`{ id, glyph, label, badge?, onPress | href }`) are the app's own icon buttons (a bell, a help) in the end cluster BEFORE the fixed cluster (language dropdown, light/dark switch, account avatar), whose order never changes. An icon action in a header bar (the TopBar's actions and custom buttons, an EntryFrame's tools) is a GHOST (owner 2026-12-10): the Grammar draws a `border` IconButton there with no ring and no ground at rest, a soft ground on hover and press, the 40 box and the keyboard ring kept, so an app writes no variant for it. They are `IconButton`s like the language button, `label` is the accessible name, `badge` draws the attention dot only when work is waiting. At phone width (under 48rem) only the first stays in the bar; the others are the entries `useTopBarOverflowEntries()` returns (glyph + label) for the account menu to append to its own entries. Never a hand-built button beside the bar's cluster. A `WorkspaceShell` takes the bar through its `header` slot, so the prop passes through with the `TopBar` the app composes. Story `Surfaces/Top bar custom buttons`.
 
 ## A Button on a band, and the head link's hit area
-`Button ground="accent" | "inverse"` is a Button on a band that is not the page's ground: an `accent` band (the brand colour, a site's call-to-action band) or an `inverse` one (the foreground as the ground). The looks keep their rank and take the band's contrast: `primary` is filled with the band's foreground and inked in the band's colour, `border` and `danger` are the band's foreground as an outline and its ink, transparent inside. An app writes no class for it (`DNA-COMMON-BUTTON-GROUND-CONTRAST`: at least 4.5:1).
+`Button ground="accent" | "inverse"` is a Button on a band that is not the page's ground: an `accent` band (the brand colour, a site's call-to-action band) or an `inverse` one (the foreground as the ground). The looks keep their rank and take the band's contrast: `primary` is filled with the band's foreground and its words take the band's colour, `border` and `danger` are the band's foreground as an outline and as words, transparent inside. An app writes no class for it (`DNA-COMMON-BUTTON-GROUND-CONTRAST`: at least 4.5:1).
 
 `Button variant="primary" tone="accent" | "info" | "success" | "warning"` is the primary SOLID in the tone's own colour, `--<tone>` with
 `--<tone>-foreground`, on the vendor's `primary` painted (HeroUI ships no success, warning or info variant); never an outline. `tone` is only the colour of a primary, never a fourth look: the types refuse it on `border` and `danger`, and a
 destruction is `variant="danger"`. It keeps the primary's rules (the icon rule, the one-primary count). An `Alert`'s buttons do not use it: they take the
-banner's tint, the `border` rank painted one step over the banner's soft fill in its ink at 500 ([toast-alert](toast-alert.md) "Buttons in a banner"). Not with `ground`.
+look the banner gives them ([toast-alert](toast-alert.md) "Buttons in a banner"). Not with `ground`.
 
 Every Button label is the label.item weight, 500: Grammar states it on `.starci-core-button` rather than leaning on the vendor's `--font-weight-medium`.
 

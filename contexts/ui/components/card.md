@@ -34,7 +34,7 @@ Choice `card.choose.emphasis`: whether a card stands out from its peers (provide
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| featured | the one card a set of peers recommends or the reader has chosen (the popular plan, the chosen path) | `FeaturedSurfaceContext` (`<FeaturedSurface>` or `Grid kind="featured"`): `SurfaceCard` stamps `data-grammar-surface-featured="true"` for a 1px accent edge and accent ring (`--grammar-ring-width`, the accent at 22%); the reason stays in words beside it (a badge) | judgement |
+| featured | the one card a set of peers recommends or the reader has chosen (the popular plan, the chosen path) | `FeaturedSurfaceContext` (`<FeaturedSurface>` or `Grid kind="featured"`): `SurfaceCard` stamps `data-grammar-surface-featured="true"` and the family marks it with the one accent ([core](../../grammars/core/look.md#edge-and-shadow), [offset-pop](../../grammars/offset-pop/look.md#card)); the reason stays in words beside it (a badge) | judgement |
 | plain | every other card | no featured context | judgement |
 
 A card carries its own title, fact, action and note: the title is its `label`, the fact its `fact`, the action its `labelEnd`
@@ -63,9 +63,9 @@ Why: SAP Fiori caps a card's width so it holds no large blank, and refuses a car
 Norman Group keeps cards out of lists people search. The 450 is this harness's own, from the first view of LAYOUT-7.
 
 ## Look
-Every card, on every ground, is white at the card radius with its family's edge (BOUNDARY-6,
-`DNA-CORE-EDGE-TOP`); a whole-action card fills `--surface-secondary` on hover and `--default` on press, with the 2px `--focus`
-ring inside its edge. The card radius is the surface role (`--grammar-radius-surface`, 1.5 x `--radius`: 12 at 8, RADIUS-3 of
+Every card, on every ground, is the `--surface` fill at the card radius with its family's edge (BOUNDARY-6,
+`DNA-CORE-EDGE-TOP`, [core](../../grammars/core/look.md#edge-and-shadow), [offset-pop](../../grammars/offset-pop/look.md#edge-and-shadow)); a whole-action card answers hover and press as its family draws it
+([core](../../grammars/core/look.md#card), [offset-pop](../../grammars/offset-pop/look.md#card)), with a 2px `--focus` ring. The card radius is the surface role (`--grammar-radius-surface`, RADIUS-3 of
 [presentation](../presentation.md#radius)), the same for every card kind and a Board column (key figures are flat and have no corner); an app moves it only through
 `--radius`, and an inset, a row or a fill inside the card takes a smaller corner (RADIUS-7). Captions and
 titles stay outside the card. A card never stands inside another card: a development throw (`src/core/surfaceContext.tsx`) and
@@ -134,7 +134,9 @@ A section has exactly ONE Label (its head, 14 / 500) and Grammar sets it 12px (`
 
 ## A card that waits on the reader, and an agent's tile
 
-- `SurfaceCard tone` (`neutral`, `accent`, `info`, `success`, `warning`, `danger`): only the 1px edge takes the tone's standard border token
+A family may draw less of `tone` and `isHighlight` than the bullets below say ([core](../../grammars/core/look.md#card), [offset-pop](../../grammars/offset-pop/look.md#card)), so the words always carry the reason.
+
+- `SurfaceCard tone` (`neutral`, `accent`, `info`, `success`, `warning`, `danger`): only the edge takes the tone's standard border token
   `--<tone>-border` ("card chờ duyệt có viền vàng" is `tone="warning"`); the fill stays the surface, and the reason is said in words (a status,
   a needs-you line). Law `DNA-COMMON-CARD-TONE-BORDER`. A card in a chat bubble is `MessageBubble content="card"` and has no tone edge; never wrap a SurfaceCard in the bubble
   (the layout collapses and the edges double).
@@ -144,10 +146,9 @@ A section has exactly ONE Label (its head, 14 / 500) and Grammar sets it 12px (`
   rest of the edge, and the fill stays the surface. Under reduced motion the streak stands still at the top-left corner on a 2px neutral edge. A
   page holds at most one highlighted card (`DNA-COMMON-ONE-HIGHLIGHT-CARD`); every other waiting card is `tone` alone. The reason is said in words.
   Story `Frames/Cards, lists and marks` `HighlightedCard`, `HighlightedCardWarning`.
-- **The alarm.** On Core a `body` or `spotlight` card with `tone="danger"` glows in `--danger`: three beats of 2.4 s when it arrives (`--grammar-alarm-duration`), then a faint rest that
-  stays. It says something is BROKEN or BLOCKED now (storage full, a payment refused, a connection lost); a card that only waits for an answer is `warning` or `isHighlight`. The glow beats and the
-  streak runs, so the two stay apart where the brand is red. One thing on a page moves: while a danger card stands, a highlighted card keeps its streak still. A loading card does not glow, and
-  under reduced motion the glow is at rest from the start. It is never turned on by hand, and never loops (owner 2026-12-22). Story `Frames/Cards, lists and marks` `AlarmCard`.
+- **The alarm.** A `body` or `spotlight` card with `tone="danger"` says something is BROKEN or BLOCKED now (storage full, a payment refused, a connection lost); a card that only waits for an
+  answer is `warning` or `isHighlight`. A family may let it move to be noticed ([core](../../grammars/core/look.md#card), [offset-pop](../../grammars/offset-pop/look.md#card)): briefly when it arrives, then at rest, never in a loop. One thing on a page moves: while a danger
+  card stands, a highlighted card keeps its streak still. A loading card raises no alarm, and under reduced motion it is at rest from the start. It is never turned on by hand (owner 2026-12-22). Story `Frames/Cards, lists and marks` `AlarmCard`.
 - In a cards `Grid` every card of a row is the row's height (the grid stretches) and its body grows, so each card's `actions` band stands pinned at
   its foot, on one line across the row, whatever each body holds (story `CardsGridPinnedActions`).
 - A tile whose foot would hold only its `menu` draws no foot: the "..." ends the name's line.

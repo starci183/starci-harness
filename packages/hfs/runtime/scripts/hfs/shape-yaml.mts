@@ -7,7 +7,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isPlainObject as plain } from '../../engine/plain-object.mjs';
 import { parseYaml, stringifyYaml } from '../../engine/yaml.mjs';
+import { grammarFamilyFor } from '../lib/grammar-lint.mjs';
 import { isoInstant, MAX_OPEN, PLACES } from './screen-yaml.mjs';
+import { openHfs } from './slots.mjs';
 
 export const SHAPE_FILE = 'shape.yaml';
 export const SHAPE_KINDS = Object.freeze(['block', 'page', 'layout', 'overlay'] as const);
@@ -54,13 +56,27 @@ export const REVIEW_STEPS: readonly { ask: string; look: string; law: string }[]
   { ask: 'What did the reader come here to do?', look: 'Say it in one sentence. When you cannot, stop there: that is the finding.', law: 'CONTENT-1' },
   { ask: 'Half close your eyes: what do you see first?', look: 'It is the answer to 1, and the only loud thing. One filled button in a view.', law: 'contexts/ui/composition.md Hierarchy, Action and CTA' },
   { ask: 'Which parts earn standing open?', look: `At most ${String(MAX_OPEN)}. A figure said above is not told again below. The rest is a row, an accordion, a dialog or its own page.`, law: 'LAYOUT-7' },
-  { ask: 'Does this part need a surface?', look: 'Words stand on the ground; a surface is round what is pressed or is an object, and not much bigger than what it holds. A field parts from what it stands on, never white on white. An empty or failed notice alone in a big pane stands in its middle, never under its top edge.', law: 'LAYOUT-8, empty-state.choose.place' },
+  { ask: 'Does this part need a surface?', look: 'Words stand on the ground; a surface is round what is pressed or is an object, and not much bigger than what it holds. A field parts from the ground it stands on. An empty or failed notice alone in a big pane stands in its middle, never under its top edge.', law: 'LAYOUT-8, empty-state.choose.place' },
   { ask: 'Which situation is this, and what does the Grammar say to use?', look: 'Find the row in situations.md and compare it with what the code draws with. Another component is a finding however good it looks; so is one drawn by hand that exists, or the right one in the wrong kind.', law: 'contexts/ui/situations.md' },
   { ask: 'Has each chip, each colour and each motion a reason?', look: 'A chip says how far the work is, one on a row: a kind, a level, a word as normal or one the filter already says is no chip. Success, warning and danger report a state and never name a category. At most one card on a page moves.', law: 'chip.choose.repeat, ACCENT-5, ACCENT-6' },
   { ask: 'Are the words and the numbers true?', look: 'The language of the app, no raw code, id or engine text; the numbers on one picture agree with each other.', law: 'contexts/ui/content.md' },
-  { ask: 'What can go, and which edge breaks?', look: 'Name the job of each element: one with none goes, and so does a second button or a second title for the same thing. Edges line up, near things belong together; every control 40 high, every label on one line, no hole and no crowded corner.', law: 'DISCIPLINE-1, HIERARCHY-2, contexts/ui/presentation.md Space' },
+  { ask: 'What can go, and which edge breaks?', look: 'Name the job of each element: one with none goes, and so does a second button or a second title for the same thing. Edges line up, near things belong together; the controls of one line have one height, every label is on one line, no hole and no crowded corner.', law: 'DISCIPLINE-1, HIERARCHY-2, contexts/ui/presentation.md Space' },
   { ask: 'And the other shapes?', look: 'Empty, full, locked, 390. Beside the reviewed neighbours, does it look like the same product: the same head, the same rows, the same empty state?', law: 'PROJECT-GALLERY-11' },
 ]);
+/** What a reviewer asks on top of the shared questions, by the Grammar family the app declares: how that family draws things (contexts/grammars/<family>/look.md owns each answer). */
+export const FAMILY_ASKS: Readonly<Record<string, readonly string[]>> = Object.freeze({
+  core: [
+    'Is every field white on the grey ground, and grey inside a white surface? White on white, or grey on grey, is a finding.',
+    'Is every control 40 high?',
+  ],
+  'offset-pop': [
+    'Has every field its ink line all round, on whatever ground it stands?',
+    'Does a wall (the hard edge under a thing) stand only under what is pressed? What is only read is flat.',
+  ],
+});
+/** The pages of one family a reviewer reads after the shared laws; never another family's. */
+const familyLaws = (family: string): string[] => ['README.md', 'look.md', 'layout.md'].map((page) => `contexts/grammars/${family}/${page}`);
+
 /** The laws a reviewer reads before the pictures. */
 export const REVIEW_LAWS: readonly string[] = Object.freeze(['contexts/ui/situations.md', 'contexts/ui/composition.md', 'contexts/ui/presentation.md', 'contexts/ui/content.md']);
 
@@ -302,6 +318,20 @@ export function nextReview(doc: Record<string, unknown>, { disk, builder, review
   return { value, note: `round ${String(n)} prepared` };
 }
 
+/**
+ * The Grammar family the app declares (hfs.json `sides.fe.grammar`), or why it is not known. The app is the folder the record `file` is relative to, read from a picture beside it.
+ * A review never refuses, so an undeclared or unknown family leaves the shared questions and says so.
+ */
+function declaredFamily(file: string, pictures: readonly string[]): { family: string } | { unknown: string } {
+  const beside = `/${path.posix.dirname(file)}/`;
+  const at = pictures[0]?.lastIndexOf(beside) ?? -1;
+  if (at === -1) return { unknown: 'no picture stands beside the record' };
+  try {
+    const { repo } = openHfs({ repoRoot: (pictures[0] as string).slice(0, at) });
+    return { family: grammarFamilyFor(repo.grammar ?? repo.sides?.fe?.grammar).id };
+  } catch (error) { return { unknown: (error as Error).message }; }
+}
+
 /** The brief a reviewer reads. */
 export function reviewBrief({ id, file, doc, pictures, drawn, beside = [] }: {
   id: string; file: string; doc: Record<string, unknown>; pictures: readonly string[];
@@ -312,13 +342,17 @@ export function reviewBrief({ id, file, doc, pictures, drawn, beside = [] }: {
   const review = doc['review'] as unknown as Review;
   const before = review.rounds.at(-2)?.findings ?? [];
   const n = review.rounds.at(-1)?.n ?? 1;
+  const declared = declaredFamily(file, pictures);
+  const family = 'family' in declared ? declared.family : null;
+  const asks = family === null ? [] : FAMILY_ASKS[family] ?? [];
   return [
     `# Review of ${id}, round ${String(n)}`,
     '',
     'You did not build this. Open every picture at full size, read the code under `source`, and compare both with `parts` and `shapes`. You find; you do not fix.',
     '',
     '## Read first',
-    ...REVIEW_LAWS.map((law) => `- ${law}`),
+    ...[...REVIEW_LAWS, ...(family === null ? [] : familyLaws(family))].map((law) => `- ${law}`),
+    'family' in declared ? `The app is drawn in \`${declared.family}\`: read no other family's pages.` : `The app's Grammar is not known (${declared.unknown}), so this brief asks only what is true in every Grammar.`,
     '`starci contexts search <words>` finds a rule. What lint and the types already refuse is not yours to repeat; you look at what they cannot see.',
     '',
     '## Pictures',
@@ -332,6 +366,7 @@ export function reviewBrief({ id, file, doc, pictures, drawn, beside = [] }: {
     '',
     `## And of this ${kind}`,
     ...REVIEW_ASKS[kind].map((ask) => `- ${ask}`),
+    ...(family === null || asks.length === 0 ? [] : ['', `## And of \`${family}\` [contexts/grammars/${family}/look.md]`, ...asks.map((ask) => `- ${ask}`)]),
     ...(before.length === 0 ? [] : ['', '## What the round before found: check each again on the new pictures', ...before.map((finding) => `- ${finding.shape} [${finding.law}]: ${finding.says} (${finding.verdict}${finding.why === undefined ? '' : `, ${finding.why}`})`)]),
     '',
     '## Write',

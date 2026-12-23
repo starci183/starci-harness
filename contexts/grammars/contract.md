@@ -3,7 +3,7 @@
 Every grammar implements one contract, so a new grammar can be added without touching the others and two apps on
 the same grammar come out the same. The data a gate checks is [contract.yaml](contract.yaml); this file is the
 reasoning behind each entry. It says what a role IS in every grammar; [ui/components](../ui/README.md) says
-WHEN to use it; a grammar file ([core](core.md), [offset-pop](offset-pop.md)) says how that grammar fills it.
+WHEN to use it; a grammar file ([core](core/README.md), [offset-pop](offset-pop/README.md)) says how that grammar fills it.
 
 ## What a grammar provides
 
@@ -276,13 +276,12 @@ commands stay separate presses. A list has one look wherever it stands, flat row
 BOUNDARY-7; lint `surface-in-surface`). Loading shows the same rows at rest and
 removes the title link.
 
-**Selected and hover.** A navigation item (a `Sidebar` item, the current one) and a selectable list row (a `ListBox` option, a selected table row and its phone list row) mark the selected state with the accent soft pair: the `--accent-soft` fill, `--accent-soft-foreground` words and glyph, rounded like the item, and NO bar on any one edge. Hover is the neutral soft fill (`--default`; a table row `--surface-secondary`) with the words unchanged, and a selected item under the pointer keeps its accent soft fill. Keyboard focus keeps its ring. A status `edgeTone` bar is not a selected mark and stays.
+**Selected and hover.** A navigation item (a `Sidebar` item, the current one) and a selectable list row (a `ListBox` option, a selected table row and its phone list row) mark the selected state with the accent soft pair: the `--accent-soft` fill, `--accent-soft-foreground` words and glyph, rounded like the item, and NO bar on any one edge. Hover is the neutral soft fill (`--default`; a table row `--surface-secondary`) with the words unchanged, and a selected item under the pointer keeps its accent soft fill. Keyboard focus keeps its ring. A status `edgeTone` bar is not a selected mark and stays. This is Common's paint; a family may fill it another way ([core](core/look.md#tabs-and-navigation), [offset-pop](offset-pop/look.md#tabs-and-navigation)).
 
 ### Link
 
 `Link` is a native destination carried by text or one image. An inline text link takes the size of the text around it
-(`size` defaults to `inherit`) and the exact primary colour; the external glyph `↗` ends an EXTERNAL destination (`kind="external"`) only: an internal text link has none and keeps the accent
-colour, and `variant="plain"` (a navigation row's title, a shell brand) has no colour, underline or glyph because the component around it is the affordance. Its text form takes string `children`; its media form
+(`size` defaults to `inherit`) and the foreground colour with an underline; the external glyph `↗` ends an EXTERNAL destination (`kind="external"`) only: an internal text link has none, and `variant="plain"` (a navigation row's title, a shell brand) has no colour, underline or glyph because the component around it is the affordance. Its text form takes string `children`; its media form
 takes `media` as the existing `ImageProps` data and a required accessible destination `label`, with no children.
 The compiler rejects mixing the forms. Image owns aspect, fit, dimensions, provenance, load state and fallback;
 In a media destination, `plate="none"` preserves a cut-out mark's transparent, unclipped shape. Navigation, disabled state, external-tab safety,
@@ -433,7 +432,7 @@ it differs from the unresolved-content `isLoading` geometry.
 
 An alert is feedback in the page; a toast is the same anatomy in the one region. The tone is a settled fact and
 is drawn as its soft pair: the row is the tone's soft tint at full strength and the glyph, title and description its soft foreground,
-with no shadow and no border; Core draws no tint ([core.md](core.md)). A negative tone is announced assertively, everything else politely. A toast with an action, or a
+with no shadow and no border; the families draw no tint ([core](core/look.md#notice), [offset-pop](offset-pop/look.md#notice)). A negative tone is announced assertively, everything else politely. A toast with an action, or a
 negative one, stays until dismissed. With `kind="callout"` the band is a static contextual or editorial note (`role="note"`, not a live
 announcement) and omits the default status glyph unless `leading` is supplied; paired with `tone="accent"` (`--accent-soft` /
 `--accent-soft-foreground`) it serves brand callouts and context strips while meaning notices keep their meaning tones.

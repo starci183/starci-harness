@@ -31,8 +31,8 @@ commands stand in one start-aligned column beside it, under it on a phone; a com
 
 | State | Drawn |
 | --- | --- |
-| idle | dashed frame, a photo glyph and a `labels.choose` pill (the frame says it can be pressed), `prompt` under it (not on a touch screen, which drags nothing, and not when it says the pill's own words), `description` under that |
-| drag over | solid ink edge, grey ground, an upload glyph, `labels.drop` |
+| idle | a frame that says it is empty ([core](../../grammars/core/look.md#choice), [offset-pop](../../grammars/offset-pop/look.md#marks-and-media)), a photo glyph and a `labels.choose` pill (the frame says it can be pressed), `prompt` under it (not on a touch screen, which drags nothing, and not when it says the pill's own words), `description` under that |
+| drag over | the frame marked as the target, an upload glyph, `labels.drop` |
 | uploading | the picture faded under a bar, `labels.uploading(percent)`; picking is blocked |
 | done | the picture and a "change" pill (`labels.change`); pressing the frame picks again |
 | failed | danger edge, `errorMessage` and the retry button |
@@ -52,10 +52,10 @@ On a touch phone (no hover, coarse pointer) the caption says only `labels.choose
 - `isLoading` (or a loading region) draws the zone and its rows as Skeletons; `isDisabled` blocks drop and pick.
 
 ## States
-- **Idle** (Core: a quiet field with a 2px dashed edge, the title and the pick button on one line, file rows bare under it with an extension badge, an ink bar and the percent or "done"; a title that ends in "or" reads into the button). Elsewhere: a surface with a 1px dashed `--border` edge and no shadow; a 24px cloud-upload icon, the title, the accepted-types line
+- **Idle** (drawn as [core](../../grammars/core/look.md#choice), [offset-pop](../../grammars/offset-pop/look.md#marks-and-media) say; a title that ends in "or" may read into the button): a 24px cloud-upload icon, the title, the accepted-types line
   (the accepted extensions and the size limit, `caption`) and the border-look `Button` "choose files" (`intent="alternative"`), with
   "choose folder" beside it.
-- **Drag-over**: the info soft surface (`--info-soft`, `--info-border`), "drop to upload to <target>" and the dragged count.
+- **Drag-over**: the zone marked as the target, "drop to upload to <target>" and the dragged count.
 - **Rejected**: the danger soft surface (`--danger-soft`, `--danger-border`) with each reason in words: too big (with the limit), a
   type it does not accept, too many (more than `maxFiles`, which refuses the whole drop). The accepted files of the same drop still
   reach `onFiles`. The next drag or pick clears it.

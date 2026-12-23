@@ -29,7 +29,7 @@ Choice `offset-pop.choose.screen`: which of the two a screen is. The first row t
 
 ## Ground, width, density
 
-- **Ground.** One white ground. A list row, a notice, an empty and a failed state have no box (TOON-2); only a real object has one: a `Ticket` to enter, a sticker earned, a button, a field. A `SurfaceCard` is a calm object to read, flat.
+- **Ground.** One ground, and only a real object on it has a box: a `Ticket` to enter, a sticker earned, a button, a field, a flat `SurfaceCard` to read ([look](look.md#ground-and-surfaces)).
 - **Width.** `measure="reading"` everywhere, `narrow` for a question. A desk shows the same single column, with room at its sides.
 - **Density.** One pink button, one ticket and at most about five rows in a phone's first view. On a phone the button is as wide as the column (`size="lg" width="fill-narrow"`).
 - **Words.** A title of a few words, one sentence under it. A second sentence is a sign of a second screen.

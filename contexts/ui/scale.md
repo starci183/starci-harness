@@ -146,7 +146,7 @@ Three icon sizes, 16, 20 and 24, each drawn at its native size (no scaling, no o
 - **One set: Tabler outline.** Grammar draws its own glyphs from it (`src/core/leaf/Icon/tabler.tsx`); an app takes the rest from
   `@tabler/icons-react`.
 - **Logos and people are Avatars**, sized by `size` only (`sm` 24, `md` 40): a row of channel logos is an `AvatarGroup` of `kind: "logo"`
-  items, a lone logo an `Avatar kind="logo"` of the same `size` (a white surface in both themes, the logo fitted inside, a hairline edge).
+  items, a lone logo an `Avatar kind="logo"` of the same `size` (the full image fitted in its box, no plate and no edge: [identity-mark](components/identity-mark.md)).
 - **Manual composition is allowed**: `<Text><Icon usage="control" source={…} /> 16 hours ago</Text>` in a 14px role is laid out as the pair
   (a flex row, centred, gap 8, the glyph 16, the text regular); no other role styles a leading icon.
 
