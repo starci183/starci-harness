@@ -493,12 +493,12 @@ kind of thing has its own shelf, and the shelf is cut by shape.
 4. **The record, `shape.yaml`, `schema: 2`.** `kind`, `title`, `area` (its group in the gallery), `source` (the folder or file that draws it), `with` (other
    block folders that are only parts of it), `at` (the address it is seen at), `app` (when two apps serve that address), `data` (the sample in `gallery/data/` it is seen
    with), `component` or `select` when the name of the folder does not find it, then what was [thought](../ui/think.md) of its reader, `purpose` (one sentence) and `questions` (one to three), and:
-   - `parts`: each part once, by an id in kebab case: `title`, and `shows`, `actions` (everything a reader can press there), `why`. A part of a **page** also has
+   - `parts`: each part once, by an id in kebab case: `title`, and `shows`, `actions` (everything a reader can press there, left out when there is nothing), `why`. A part of a **page** also has
      `place` and `why`, by the places of PROJECT-GALLERY-8 item 1 (`answer`, `to`, `urgent` and `was` too; at most 4 stand `open` unless the page has `workspace: <reason>`).
      `component` names what draws it, `pick` the row of the family's `pick.md` it answers (`<id>:<row>`, such as `select.choose.role:words`), each a text or a list, and `not` the near component that was
      left with what the reader would have lost by it. A part drawn otherwise than its row suggests says `why` in one sentence (on a page, where `why` also tells the place, it names that component). On a page
      write the first two for every part that is drawn. A record without them is still valid, and nothing compares them with the code: they tell the next reader what was thought;
-   - `shapes`: by id: `title`, `has` (the ids of its parts), `leads` (the one part to be seen first), `covers` (the cases that share it), `loading`, `widths` (`[1440]` or `[390]` when it stands at one width),
+   - `shapes`: by id: `title`, `has` (the ids of its parts, in the order they are met; what opens from them, a dialog or a drawer, last), `leads` (the one part to be seen first), `covers` (the cases that share it), `loading`, `widths` (`[1440]` or `[390]` when it stands at one width),
      and its own `at`, `data` (`null` for none) or `select` when they differ. A block or a page says on one shape whether it loads: `loading: false` when it reads nothing;
    - `considered`: what was weighed: `option`, `chosen`, `why`;
    - `review`: PROJECT-GALLERY-12, `null` until the first.

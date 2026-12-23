@@ -187,7 +187,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Ground and surfaces · Edge and shadow · Radius · Type · Button · Field · Choice · Chip and status · Tabs and navigation · List and table · Card · Notice · Layers · Conversation · Data views · Progress · Marks and media · Motion · For the auditor
   - ids: offset-pop
 - [grammars/offset-pop/pick/act/button.role.yaml](../grammars/offset-pop/pick/act/button.role.yaml) · 1 KB — data
-- [grammars/offset-pop/pick/choose/offset-pop-keys.role.yaml](../grammars/offset-pop/pick/choose/offset-pop-keys.role.yaml) · 2 KB — data
+- [grammars/offset-pop/pick/choose/offset-pop-keys.role.yaml](../grammars/offset-pop/pick/choose/offset-pop-keys.role.yaml) · 2 KB — What is asked stands above its answer, on the same screen: a piece cannot be weighed without it.
   - ids: offset-pop-keys.choose.role
 - [grammars/offset-pop/pick/choose/select.role.yaml](../grammars/offset-pop/pick/choose/select.role.yaml) · 1 KB — data
 - [grammars/offset-pop/pick/choose/text-field.date.yaml](../grammars/offset-pop/pick/choose/text-field.date.yaml) · 1 KB — data
@@ -458,7 +458,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - ids: video.choose.player
 - [ui/pick/recognise/color-swatch.specimen.yaml](../ui/pick/recognise/color-swatch.specimen.yaml) · 1 KB — data
   - ids: color-swatch.choose.specimen
-- [ui/pick/recognise/identity-mark.logo.yaml](../ui/pick/recognise/identity-mark.logo.yaml) · 4 KB — A product is known by its mark before its name is read.
+- [ui/pick/recognise/identity-mark.logo.yaml](../ui/pick/recognise/identity-mark.logo.yaml) · 4 KB — A product or a channel is known by its mark before its name is read, in a table as much as in a list.
   - ids: identity-mark.choose.logo
 - [ui/pick/recognise/identity-mark.role.yaml](../ui/pick/recognise/identity-mark.role.yaml) · 3 KB — data
   - ids: identity-mark.choose.role

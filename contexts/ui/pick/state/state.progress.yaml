@@ -1,14 +1,21 @@
 id: state.choose.progress
 ask: How far along is it, or which steps does it have?
 vi: "thanh phần trăm tải lên, đang ở bước nào, các giai đoạn xử lý, đã dùng bao nhiêu hạn mức, dung lượng còn lại, các bước thực hiện từ 1 đến 4"
-look: [whether anyone stands at a step now, whether a share is known, whether it is work or a limit]
+look: [whether anyone stands at a step now, whether its pieces can be counted at a glance, whether a share is known, whether it is work or a limit]
 rows:
   - row: process
     when: named stages of one process, and the reader follows which one it is at (read, index, extract, review)
     use: by-grammar
     see: wizard.choose.role
+  - row: count
+    when: a few pieces, counted at a glance, and some are done (3 of 5 papers handed in); which ones is not the question
+    use: Progress
+    how: "`steps={{ total, completed }}` draws one place for each piece, so what is left is seen, not worked out; the count in words beside it"
+    not: { StepSequence: "it names every stage where only how many is asked" }
+    story: leaves--progress-steps
+    check: "type: `label` is required"
   - row: share
-    when: a known part of the whole is done (percent, 56 of 120), with no named stages
+    when: a known part of a whole nobody counts piece by piece (a percent, 56 of 120), with no named stages
     use: Progress
     how: "`value` 0 to 100, `valueText` for the spoken reading; `tone` from what it measures (paused `warning`, failed `danger`)"
     not: { Meter: "a level that goes up and down; it never says finished" }

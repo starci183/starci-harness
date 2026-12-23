@@ -1,8 +1,9 @@
 # Width is not the app's to set: inside a page, a tab track fills a phone in equal shares, scrolls when the words do not fit, and hugs its labels on a wide screen.
+# Ask what the press changes on the screen, not what is stored: a view that remembers the last pick is still a view.
 id: tabs.choose.role
 ask: The reader picks one among peers on a page. What does the pick change?
 vi: "tab chuyển giữa các phần của trang, lọc danh sách theo trạng thái, đổi 7 ngày hay 30 ngày, chuyển chế độ xem, mục lục nhảy tới phần dưới"
-look: [is a view swapped, a list narrowed, the same data redrawn, or a value kept]
+look: ["is a view swapped, a list narrowed, one thing shown another way, or a question of the app answered"]
 rows:
   - row: panels
     when: the pick swaps one view for another (overview, orders, settings), with or without its own address
@@ -13,22 +14,22 @@ rows:
     story: navigation-data-tabs-fill-a-phone--equal-tabs
     check: lint `starci-grammar/page-tabs-in-header`
   - row: filter
-    when: the pick narrows a list that stays in place, by a few states (all, in progress, done)
+    when: the pick narrows a list that stays in place to the reader's own part of it, or to one state (all, mine, in progress, done)
     use: Tabs
-    how: "`kind=\"filter\"` in the list's `Section filter`; under page tabs it is row 2 of `header.tabs`. It earns its place when the list is long"
+    how: "`kind=\"filter\"` in the list's `Section filter`; under page tabs it is row 2 of `header.tabs`. One tab is always the whole list. It earns its place when the list is long"
     not: { TagGroup: "chips select nothing", CheckboxGroup: "one state at a time needs no boxes" }
     see: tabs.choose.placement
     story: navigation-data-phone-fixes-0-48-0--filter-tabs-scroll
     check: R353 (no selection on `TagGroup`)
   - row: switch
-    when: the same data is redrawn for another period or mode (7 or 30 days), or one row changes its mode
+    when: one thing is shown another way (a period, a unit, a format), remembered or not; or one row changes its mode
     use: Tabs
     how: "`appearance=\"primary\"`, 2 to 4 short options, no count, no address; the `action` of the `Section` it redraws, or a row's `control`"
     not: { Button: "joined buttons are commands; none says which one is on" }
     story: surfaces-tab-lines-and-layout-measures--tabs-appearances-1920
     check: "type: 2 to 4 items; lint `starci-grammar/tabs-switch-zone`"
   - row: value
-    when: the pick is a value that is kept (an audience, an environment, the tool one uses); no view opens
+    when: the pick is an answer the app works with from then on (an audience, an environment, the tool installed), not another look at one thing
     see: select.choose.role
   - row: nav-item
     when: the pick is one item of a vertical list, and the item opens beside that list

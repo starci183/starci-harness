@@ -14,8 +14,9 @@ rows:
   - row: table
     when: a fact is read down a column against the other rows, sorted by, or many rows are ticked for one command
     use: DataTable
-    how: "flat in a `Section`, search and filters above it, the pager in `footer`; a row opens by `href`, or `onRowAction` for a drawer"
+    how: "flat in a `Section`, search and filters above it, the pager in `footer`; a row opens by `href`, or `onRowAction` for a drawer. A person, a product or a channel stands with its mark"
     not: { Section: "facts in a list row do not line up, so nothing can be compared" }
+    see: identity-mark.choose.role
     story: page-examples-core--list
     check: "lint `starci-grammar/card-is-object`, `starci-grammar/row-title-link`, `starci-grammar/table-cell-type`"
   - row: timeline

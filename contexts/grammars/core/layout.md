@@ -10,7 +10,7 @@ grammar; this file decides what it looks like there in a Core app. Core is for w
 | `open`, urgent | an `Alert` on top; what broke, what it costs, and one filled way out |
 | `open`, waiting for a decision | first section of the page: one row per decision, its button at the end; one decision with facts to weigh is a `SurfaceCard` with its buttons in `actions` |
 | `open`, only read | on the grey ground: `Text`, `DescriptionList`, rows without an action |
-| `open`, many records | `DataTable`, with search and filters above it; on a phone each value keeps its column name |
+| `open`, many records to compare | `DataTable`, with search and filters above it; on a phone each value keeps its column name |
 | `setting` | a row in one white surface: name, value, one command at the end; a long value wraps |
 | `accordion` | closed rows in one white surface at the end of the page, each with its answer on the row |
 | `dialog`, `drawer` | the editor of one value; the peek at one record of a list |
@@ -89,7 +89,7 @@ Finds one of many. The table is the page.
 | Region | Place | Why |
 | --- | --- | --- |
 | title and "Thêm khách" | `frame` | the one primary of the page |
-| search, one filter, table | `open` | finding and comparing is the whole job; four columns, each used to choose a row |
+| search, a filter by doctor, table | `open` | finding and comparing is the whole job; the filter starts at everyone, so nobody is lost behind it; each name stands with its face; four columns, each used to choose a row |
 | no match after a filter | the table's own line | the data is there, so no picture: one line and "Xoá bộ lọc" |
 
 Code: [list.tsx](../../../packages/grammar/src/stories/pages/core/list.tsx)
@@ -125,15 +125,17 @@ Code: [inbox.tsx](../../../packages/grammar/src/stories/pages/core/inbox.tsx)
 
 ## Settings
 
-Shows values and changes one at a time.
+Shows values and changes one at a time. Nothing on the page waits for a save, so what stands there already holds.
 
 ![Settings at 1440 and 390](pages/settings.webp)
 
 | Region | Place | Why |
 | --- | --- | --- |
 | name, address, hours, people | `setting` | the row says the value; no field stands open |
-| messages that send themselves | `setting` | a switch, and what it sends and when |
+| messages that send themselves | `setting` | a switch that holds when pressed, because nothing else hangs on it; the row says what is sent and when |
 | the name's editor | `dialog` | one field, one save, whose button names what it saves |
+
+Where the reader may change the words or the hour as well, the row takes a command instead of the switch. Its editor holds them together with on and off, under one save: nothing goes out before it is right.
 
 Code: [settings.tsx](../../../packages/grammar/src/stories/pages/core/settings.tsx)
 
@@ -184,7 +186,7 @@ One page from choice to payment, so the total never leaves the eye.
 
 | Region | Place | Why |
 | --- | --- | --- |
-| period, plan, way to pay | `open` | three choices, each with its default already picked; a plan says what it adds, not a list of ticks |
+| period, plan, way to pay | `open` | three choices, each with its default already picked; what a plan adds is one sentence inside it, so no list stands before the choice |
 | the order | rail, sticky | the sum to pay today, until when, tax; it holds the page's one filled button, whose words follow the way to pay |
 
 Code: [checkout.tsx](../../../packages/grammar/src/stories/pages/core/checkout.tsx)

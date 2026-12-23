@@ -2,7 +2,7 @@
 id: select.choose.role
 ask: How does the reader pick one or several known values?
 vi: "chọn một hay nhiều giá trị có sẵn: một trong hai công cụ, khung giờ, kích cỡ, tỉnh thành, mức nạp tiền, màu nhãn, bật tắt, ô tích, bộ lọc nhiều nhãn"
-look: [does a press act or keep a value, one or several, can all options be seen at once, what tells them apart]
+look: ["does a press act, show something else or answer a question", one or several, can all options be seen at once, what tells them apart]
 rows:
   - row: action
     when: pressing an entry does something at once (rename, export, delete) and leaves no value behind
@@ -11,21 +11,21 @@ rows:
     see: menu.choose.placement
     story: overlays--dropdown-menu
   - row: view
-    when: the choice opens another view, narrows a list by a few states, or switches the period of the same data
+    when: the choice opens another view, narrows a list, or shows one thing another way (a period, a unit, a format), remembered or not
     use: Tabs
     how: "a filter with many values (an owner, a branch), or one more beside such tabs, is `select` or `combo` below"
     not: { Select: "the other views are hidden, so nobody knows they exist", RadioGroup: "it sets a value, the reader expects nothing to move" }
     see: tabs.choose.role
     story: navigation-data-tabs-fill-a-phone--equal-tabs
   - row: switch
-    when: one setting that is on or off and takes effect when pressed
+    when: one setting that stands alone, is on or off, and takes effect when pressed
     use: Switch
-    how: "in a settings list, the row's `control` with `kind=\"compact\"`"
+    how: "the `control` of a settings row, `kind=\"compact\"`. Where words, an hour or a number are changed with it, on and off is `agree` below, in their editor, under one save"
     not: { Checkbox: "it waits for the form to be sent", RadioGroup: "on and off are one setting, not two options" }
     story: controls-switch-row--compact-settings-rows
     check: "type: `description` is required beside a visible label"
   - row: agree
-    when: one yes or no that counts only when the form is sent (agree to the terms, remember me)
+    when: one yes or no that counts only when what it belongs to is sent or saved (the terms of a form, a reminder and its time)
     use: Checkbox
     not: { Switch: "it says the change has already happened" }
     story: forms-checkbox--states
@@ -58,7 +58,7 @@ rows:
     when: "one value, a few short names, all seen at once (two tools, three sizes)"
     use: RadioGroup
     how: "labels only; products and services also carry their `logo` and become tiles (`identity-mark.choose.logo:option`)"
-    not: { Select: "it hides half the answer behind a press", Tabs: "a tab opens a view, this keeps a value" }
+    not: { Select: "it hides half the answer behind a press", Tabs: "a tab shows another view, this answers a question of the app" }
     see: identity-mark.choose.logo:option
     story: forms-option-logos--radio-tiles
   - row: combo

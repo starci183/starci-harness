@@ -28,9 +28,10 @@ rows:
   - row: long
     when: the progress of a longer chapter or a whole course
     use: Progress
+    how: "while its lessons are counted at a glance, `steps`: one bead for each; a long course is one tube, `value`"
     not: { StickerAlbum: "it has six places" }
     story: offset-pop-journey--progress-bars
-    see: state.choose.progress:share
+    see: state.choose.progress
   - row: read
     when: an object that is only read
     use: SurfaceCard

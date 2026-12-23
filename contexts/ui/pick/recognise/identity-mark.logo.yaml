@@ -1,4 +1,4 @@
-# A product is known by its mark before its name is read. The name always stays beside it.
+# A product or a channel is known by its mark before its name is read, in a table as much as in a list. The name always stays beside it.
 id: identity-mark.choose.logo
 ask: Does this product or service carry its logo, and which component draws it?
 vi: "logo sản phẩm hiện ở đâu: logo Zalo, Claude, GitHub trong lựa chọn, cạnh tên, trong thẻ, dải logo khách hàng, kênh khách nhắn tới, không có logo"
@@ -15,7 +15,7 @@ rows:
     how: "the name alone; never a drawn, traced or generated logo"
     not: { Avatar: "with no `src` it falls to initials, which read as a person" }
   - row: option
-    when: the product is an option the reader picks (a tool, a provider, a channel)
+    when: the product is an answer the reader picks (a tool, a provider, a channel), not a view they switch to
     use: RadioGroup
     how: "`logo` by name for `google`, `github`, `claude`, `openai`, `messenger`, `zalo`; any other by its constant: `logo: redisLogo`. `Select` options take it too"
     not: { Avatar: "`logo` is data the option draws; a node in the label loses its size and its place" }
@@ -68,8 +68,8 @@ rows:
     story: surfaces-media-tiles--provider-status-tiles
     check: "type: a tile's `mark` is one of `logo`, `icon`, `avatar`"
   - row: one
-    when: the product is the name of one row, one card head or one page title
+    when: the product or channel is the name of one row, one table cell, one card head or one page title
     use: Avatar
-    how: "`kind=\"logo\"` with its `src`, before the name: a row's `leading: { avatar }`, a page header's `mark`"
+    how: "`kind=\"logo\"` with its `src`, before the name: a row's `leading: { avatar }`, a page header's `mark`, in a table cell beside the name"
     not: { BrandMark: "an option or a sign-in button draws it, it is never placed by hand", IconTile: "a logo takes no plate" }
     story: frames-cards-lists-and-marks-0-64-33--plain-logos

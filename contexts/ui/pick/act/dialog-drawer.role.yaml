@@ -43,6 +43,6 @@ rows:
   - row: short
     when: one short task that needs nothing from the page behind it (rename, invite, one setting)
     use: Dialog
-    how: "all its fields seen without scrolling; `footer` holds the way out and one `primary` that names what it does"
+    how: "all its fields seen without scrolling; `footer` holds the way out and one `primary` that names what it does. What must be true together (a message, and whether it is sent) is one editor, one save"
     not: { Drawer: "a whole side for one field", AlertDialog: "it takes a yes or a no, not fields" }
     story: page-examples-core--settings
