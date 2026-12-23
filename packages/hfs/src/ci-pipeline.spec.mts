@@ -95,7 +95,7 @@ test(`the pipeline renders plan, checks, images, verdict and a deploy call per a
     assert.equal(call.concurrency['cancel-in-progress'], false);
     // A switched-off gate is skipped, and a skipped need would skip the deploy: the deploy checks the results it needs itself.
     const before = name === 'deploy-prod-app' ? " && needs.deploy-staging-app.result == 'success'" : '';
-    assert.equal(call.if, `\${{ !cancelled() && needs.plan.outputs.release == 'true' && needs.verdict.result == 'success' && needs.images.result == 'success'${before} }}`);
+    assert.equal(call.if, `\${{ !cancelled() && needs.plan.outputs.release == 'true' && !contains(needs.plan.outputs.cutover, '"${name.slice('deploy-'.length, -'-app'.length)}/app":') && needs.verdict.result == 'success' && needs.images.result == 'success'${before} }}`);
   }
   // The checks never run on a plan that left them out; sonar and the Codecov upload run on every full run and on a push the plan reports them for,
   // and only a full run judges the Sonar quality gate.

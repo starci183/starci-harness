@@ -5698,6 +5698,7 @@ rules:
       - contexts/project/stacks.md#project-stacks-20-an-environment-pending-its-cutover-reported-never-deployed
     proves:
       - packages/hfs/src/stack-cutover.spec.mjs
+      - packages/hfs/src/stack-cutover-release.spec.mjs
     witness:
       - {path: packages/hfs/src/stack-cutover.spec.mjs}
   - id: R451

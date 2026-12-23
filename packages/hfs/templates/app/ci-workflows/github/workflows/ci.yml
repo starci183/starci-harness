@@ -9,7 +9,8 @@ name: ci
 #                 and no run of this workflow executes a pull request's code with a token that can write
 #   main          a push is refused unless its commit is on origin/dev (the pre-push hook's rule, held again here for a push that bypassed the hook); judged only when no release tag points at the pushed commit (the release push sends main and its tag together; the tag run is the release run)
 #   candidate     release/candidate-<version>: the run of a release the tag run then reuses
-#   tag v*        the release run: {{ciReleaseRun}}
+#   tag v*        the release run: {{ciReleaseRun}}; a unit that declares a pending cutover is not contacted (no preflight, no
+#                 deploy) and the run names it; an expired or unsound declaration fails the plan (contexts/project/stacks.md PROJECT-STACKS-20)
 on:
   push:
     branches:
@@ -62,7 +63,7 @@ jobs:
       sonar: ${{ steps.plan.outputs.sonar }}
       codecov: ${{ steps.plan.outputs.codecov }}
       release: ${{ steps.plan.outputs.release }}
-      ci_run: ${{ steps.plan.outputs.ci_run }}
+      ci_run: ${{ steps.plan.outputs.ci_run }}{{planCutoverOutput}}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -100,7 +101,7 @@ jobs:
             git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/dev || { echo "::error::main moves only to a commit on dev (contexts/project/branches.md PROJECT-BRANCH-1)"; exit 1; }
           fi{{planBranchProfiles}}
           { echo "checks=$checks"; echo "images=$images"; echo "push=$push"; echo "full=$full"; echo "release=$release"; echo "ci_run=$ci_run"; echo "sonar=$sonar"; echo "codecov=$codecov"; } >> "$GITHUB_OUTPUT"
-          echo "plan: $note" >> "$GITHUB_STEP_SUMMARY"{{planGatesOff}}
+          echo "plan: $note" >> "$GITHUB_STEP_SUMMARY"{{planGatesOff}}{{planCutoverSteps}}
 
   fast:
     needs: plan
@@ -233,7 +234,7 @@ jobs:
           IMAGES: ${{ needs.plan.outputs.images }}
           FULL: ${{ needs.plan.outputs.full }}
           SONAR: ${{ needs.plan.outputs.sonar }}
-          RELEASE: ${{ needs.plan.outputs.release }}
+          RELEASE: ${{ needs.plan.outputs.release }}{{verdictCutoverEnv}}
         run: |
           set -euo pipefail
           fail=0
@@ -244,7 +245,7 @@ jobs:
               idle) [[ "$got" != success && "$got" != failure && "$got" != cancelled ]] || { echo "::error::job $1 ran ($got) where the plan left it out"; fail=1; } ;;
             esac
           }
-          expect plan success
+          expect plan success{{verdictCutover}}
           if [[ "$CHECKS" == true ]]; then want=success; else want=idle; fi
           for job in {{verdictJobs}}; do expect "$job" "$want"; done{{verdictIdle}}
           if [[ "$IMAGES" == true ]]; then expect images success; else expect images idle; fi{{verdictSonarCheck}}{{verdictPreflightCheck}}
