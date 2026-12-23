@@ -46,7 +46,7 @@ const registry = async (t: TestContext): Promise<Fake> => {
         const [kind, what = ""] = (match?.[2] ?? "").split("/")
         if (fake.spoil === "down") { send(503); return }
         const user = (match?.[1] ?? "").split("/")[0] ?? ""
-        if (request.headers.authorization !== `Basic ${Buffer.from(`${user}-backup:${PASSWORD}`).toString("base64")}`) { send(401); return }
+        if (request.headers.authorization !== `Basic ${Buffer.from(`${user}-backup-read:${PASSWORD}`).toString("base64")}`) { send(401); return }
         if (held === undefined) { send(404); return }
         if (kind === "tags") { send(200, JSON.stringify({ tags: ["latest", ...held.keys()] })); return }
         const file = kind === "manifests" ? held.get(what) : [...held.values()].find((one) => sha(one) === what)
@@ -67,7 +67,7 @@ const folder = (t: TestContext): string => {
     return dir
 }
 
-const settingsFor = (fake: Fake, to: string, from: string[], keep = 8): BackupSettings => backupSettings({ from, to, keep, registry: fake.host, login: "{app}-backup" })
+const settingsFor = (fake: Fake, to: string, from: string[], keep = 8): BackupSettings => backupSettings({ from, to, keep, registry: fake.host, login: "{app}-backup-read" })
 const put = (fake: Fake, app: string, tag: string, data: Buffer = sealedDump(tag)): void => {
     const repository = `${app}/db-backup`
     fake.dumps.set(repository, (fake.dumps.get(repository) ?? new Map<string, Buffer>()).set(tag, data))
@@ -131,9 +131,9 @@ void test("a missing or refused password fails that app alone, and no password r
     assert.deepEqual(copies(to, "shop"), [])
     assert.deepEqual(copies(to, "desk"), ["20261226T190000Z.tar.age"])
     const refused = await runPull(settings, { dueOnly: false, now: SUNDAY }, { password: () => Promise.resolve("wrong-secret-value"), notify: () => Promise.resolve() })
-    assert.match(refused.outcomes[0]?.detail ?? "", /refused the login shop-backup \(401\)/u)
+    assert.match(refused.outcomes[0]?.detail ?? "", /refused the login shop-backup-read \(401\)/u)
     const written = `${logOf(to).join("\n")}${readFileSync(join(to, "state.json"), "utf8")}${JSON.stringify([missing, refused])}`
-    for (const secret of [PASSWORD, "wrong-secret-value", Buffer.from(`shop-backup:wrong-secret-value`).toString("base64")]) assert.ok(!written.includes(secret))
+    for (const secret of [PASSWORD, "wrong-secret-value", Buffer.from(`shop-backup-read:wrong-secret-value`).toString("base64")]) assert.ok(!written.includes(secret))
     assert.equal(credentialKey("my-shop"), "BACKUP_PULL_MY_SHOP")
 })
 
@@ -185,10 +185,10 @@ void test("ten days without a good pull, or a newest dump ten days old, warn onc
 })
 
 void test("the settings name apps by name or by repository; a wrong one is refused", () => {
-    const base = { to: tmpdir(), keep: 8, registry: "registry.example.org", login: "{app}-backup" }
+    const base = { to: tmpdir(), keep: 8, registry: "registry.example.org", login: "{app}-backup-read" }
     assert.deepEqual(backupSettings({ ...base, from: ["shop", "desk=other.example.org/a/dumps"] }).apps, [
-        { name: "shop", registry: "registry.example.org", repository: "shop/db-backup", login: "shop-backup" },
-        { name: "desk", registry: "other.example.org", repository: "a/dumps", login: "desk-backup" },
+        { name: "shop", registry: "registry.example.org", repository: "shop/db-backup", login: "shop-backup-read" },
+        { name: "desk", registry: "other.example.org", repository: "a/dumps", login: "desk-backup-read" },
     ])
     for (const wrong of [{ from: [] }, { from: ["shop"], to: "relative" }, { from: ["shop"], keep: 0 }, { from: ["../shop"] }, { from: ["shop", "shop"] }]) assert.throws(() => backupSettings({ ...base, ...wrong }), { code: "BACKUP_SETTINGS_INVALID" })
 })
@@ -218,7 +218,7 @@ void test("the job runs this Node and main.js by full path, carries no password,
 void test("the role turns the job on, a second app is one more name, and the role taken away plans the job's removal, never the copies'", async () => {
     const on = applyRoles(catalog, { roles: ["starci", "dev"], services: {} }, "+backup")
     assert.ok(machineServices(catalog, on).includes("backup.pull"))
-    assert.deepEqual(serviceSettings(catalog, { settings: { "backup.pull": { from: ["shop", "desk"], to: "/copies" } } }, "backup.pull"), { from: ["shop", "desk"], to: "/copies", keep: 8, registry: "registry.starci.org", login: "{app}-backup" })
+    assert.deepEqual(serviceSettings(catalog, { settings: { "backup.pull": { from: ["shop", "desk"], to: "/copies" } } }, "backup.pull"), { from: ["shop", "desk"], to: "/copies", keep: 8, registry: "registry.starci.org", login: "{app}-backup-read" })
     const scopeOf = (roles: readonly string[]): MachineScope => {
         const machine = { roles: [...roles], services: {}, settings: {}, adopted: {} }
         return { name: "local", machine, site: "local", catalog, opsDir: "", services: machineServices(catalog, machine), read: { file: "", exists: false, doc: { schema: "starci/machines", machines: {} } }, machines: { local: machine } }

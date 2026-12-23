@@ -360,7 +360,7 @@ The settings, `machines.local.settings` in settings.yaml (defaults in [ops/host-
 | `from` | the apps. `<app>` is the repository `<registry>/<app>/db-backup`; `<app>=<registry>/<repository>` names another. One more app is one more name |
 | `to` | the folder: `<to>/<app>/<time>.tar.age`, the time being the dump's own tag (`20261223T183000Z`, UTC) |
 | `keep` | the newest copies kept per app |
-| `registry`, `login` | the registry of a plain name, and the account that reads an app's repository (`{app}` is its name) |
+| `registry`, `login` | the registry of a plain name, and the account that may only read an app's repository (`{app}` is its name; `{app}-backup-read` by default), never the one its VM pushes with |
 
 - **What it pulls.** The greatest tag of the form above: an artifact `application/vnd.starci.db-backup` with exactly one layer `application/age`. The
   manifest is held to the registry's digest, the file on disk to the layer's size and digest, and it must begin as an age file. A tag held here under

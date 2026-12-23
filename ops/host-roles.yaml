@@ -364,8 +364,8 @@ roles:
         summary: a weekly copy of each app's newest age-encrypted database dump from its registry repository, verified by digest; the machine never holds the key that opens one (contexts/harness/managed-vps.md "Backup copies")
         default: true
         # from: the apps, each <name> (its repository is <registry>/<name>/db-backup) or <name>=<registry>/<repository>; to: the folder of the copies
-        # (<to>/<app>/<time>.tar.age); keep: the newest copies kept per app; login: the registry account that reads an app's repository.
-        settings: {from: [], to: "", keep: 8, registry: registry.starci.org, login: "{app}-backup"}
+        # (<to>/<app>/<time>.tar.age); keep: the newest copies kept per app; login: the registry account that may only read an app's repository ({app} is its name).
+        settings: {from: [], to: "", keep: 8, registry: registry.starci.org, login: "{app}-backup-read"}
         on:
           local:
             kind: host-schedule
