@@ -2,6 +2,12 @@
 
 Earlier history is in git.
 
+## 1.0.26 - 2026-12-23
+
+- Added: `starci contexts pick` leads from what a screen needs to its component, for the Grammar family of the app you stand in: with no id the index of every choice, with an id when each answer is right and what not to take in its place. Its pages are `contexts/ui/pick`, and each family's `pick.md` is generated from them.
+
+- Changed: `starci contexts search` finds those choices too, and the knowledge gates refuse a choice that names a component or a page that does not exist, and a page that cites a `DNA-*` id the contract does not declare.
+
 ## 1.0.25 - 2026-12-23
 
 - Added: `starci check --level dev`, the gate of a harness lane, runs CI's light gates first, on the tree's own built CLI, and a red one refuses the landing before any package is built. Both levels read the list from the `gates` job of `.github/workflows/ci.yml`, so it is no longer copied; `check esm-dist`, which that job does not hold, stays at the full level.
