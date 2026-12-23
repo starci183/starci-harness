@@ -9,6 +9,7 @@ import { PageToolbar, toolbarOfRow, type PageToolbarProps, type TabRows } from "
 import { TabsLineHost } from "../../zoneContext.js"
 import { PageContainerPart, type PageContainerProps } from "../PageContainer/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
+import { isTabTuple } from "./tabTuple.js"
 import { useCommandUnderFacts } from "./useCommandUnderFacts.js"
 
 /** The trail above the page heading: the `Breadcrumbs` the header draws in its first row. */
@@ -56,9 +57,6 @@ export const headerTabRows = (tabs: PageHeaderTabs | TabRows | undefined, subTab
     if (filter !== undefined && subTabs !== undefined && process.env.NODE_ENV !== "production") throw new Error("PAGE_HEADER_TWO_ROW_2: `subTabs` is the deprecated spelling of `tabs[1]`; give row 2 once.")
     return { views, filter: filter !== undefined ? toolbarOfRow(filter) : subTabs === undefined ? undefined : { label: subTabs.label, tabs: subTabs } }
 }
-
-/** Whether `tabs` is the tuple (an array) rather than the one-row object. */
-export const isTabTuple = (tabs: PageHeaderTabs | TabRows): tabs is TabRows => Array.isArray(tabs)
 
 export type PageHeaderProps = PageHeaderTabRows & {
     /** The page heading, the document's one `h1` (FONT-4). */

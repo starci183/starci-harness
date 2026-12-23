@@ -4,7 +4,7 @@ import { createElement as h, type ReactElement, type ReactNode } from "react"
 import { Text } from "../../../index.js"
 import { LAYERED_STEP_SPACING } from "../layered.js"
 import type { LayoutPort } from "../layout.js"
-import { STEP_CARD } from "../StepCard.js"
+import { STEP_CARD } from "../stepCardSize.js"
 
 /**
  * The bars of a step graph (owner 2026-12-02): `split` the thin hollow bar a switch's one exit drops into, each case leaving it on its own; `fork` the solid

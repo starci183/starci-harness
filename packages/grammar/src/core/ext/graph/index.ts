@@ -3,7 +3,6 @@ export { DEFAULT_FOLD_ABOVE, FOLD_PREFIX, foldFlow, type FlowCollapse, type Fold
 export { FLOW_STEP_PARTS, FlowStepDrawer, type FlowStepDrawerProps, type FlowStepPart, type FlowStepSection } from "./FlowStepDrawer.js"
 export { BAR_PREFIX, COLUMN_PITCH, SPINE, layoutSpine } from "./spine.js"
 export {
-    STEP_CARD,
     STEP_CARD_DASH,
     STEP_CARD_EDGE,
     STEP_CARD_GLYPHS,
@@ -12,26 +11,20 @@ export {
     STEP_CARD_LINE,
     STEP_CARD_ROW_TONES,
     STEP_FLASH_MS,
-    STEP_PILL,
     StepCard,
-    stepCardBox,
     stepCardFrame,
-    stepCardHeight,
-    stepCardLines,
-    stepCardPorts,
     type StepCardAction,
     type StepCardActivity,
     type StepCardFrameFacts,
     type StepCardKind,
-    type StepCardLines,
     type StepCardMode,
     type StepCardModeLabels,
     type StepCardProps,
     type StepCardRow,
     type StepCardRowState,
     type StepCardRowTone,
-    type StepCardText,
 } from "./StepCard.js"
+export { STEP_CARD, STEP_PILL, stepCardBox, stepCardHeight, stepCardLines, stepCardPorts, type StepCardLines, type StepCardText } from "./stepCardSize.js"
 export { STEP_END, STEP_SHAPE, STEP_SHAPES, STEP_SHAPE_PORT, StepShape, stepShapeBody, stepShapeFrame, stepShapePorts, stepShapeSize, type StepShapeKind, type StepShapeText, type StepShapePort, type StepShapePortId, type StepShapeProps } from "./steps/StepShape.js"
 export { STEP_BAR, StepBar, stepBarPorts, stepBarSize, type StepBarLook, type StepBarPort, type StepBarProps } from "./steps/StepBar.js"
 export { LOOP_GLYPHS, LOOP_NODE, LOOP_NODE_FOOT, LoopNode, loopNodeBox, loopNodeFrame, loopNodePorts, type LoopExit, type LoopNodeProps, type LoopNodeText, type LoopVariant } from "./steps/LoopNode.js"
@@ -51,7 +44,8 @@ export {
 } from "./placed/PlacedGraph.js"
 export { CornerUpLeft, TRIGGER_KIND_ICONS, type TriggerKind } from "./steps/glyphs.js"
 export { ROUND_STRIP_MAX, RoundStrip, roundStripItems, type LoopRound, type RoundStripProps, type RoundStripWords } from "./steps/RoundStrip.js"
-export { STEP_EDIT_TAGS, hasTopChip, stepEditTag, stepSlotOf, stepStateTone, type StepEditTag, type StepEditTagLabels, type StepRunStatus, type StepSetupSlots, type StepSlotSlots } from "./steps/state.js"
+export { STEP_EDIT_TAGS, hasTopChip, stepEditTag, stepSlotOf, type StepEditTag, type StepEditTagLabels, type StepSlotSlots } from "./steps/slots.js"
+export { stepStateTone, type StepRunStatus, type StepSetupSlots } from "./steps/state.js"
 export { STEP_CHIP_RISE, stepChipRise, straightenSteps } from "./steps/straighten.js"
 export { schemeOf, useGraphScheme, type GraphScheme } from "./shared/scheme.js"
 export { LAYERED_SPACING, LAYERED_STEP_SPACING, findOverlaps, layoutLayered, type Overlap, type OverlapKind } from "./layered.js"

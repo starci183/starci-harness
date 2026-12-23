@@ -5,8 +5,10 @@ import { Icon, IconTile, Text, type IconSource } from "../../../index.js"
 import { glyphSource } from "../../../leaf/Icon/glyphs.js"
 import type { LayoutPort } from "../layout.js"
 import { HeroCheck } from "../../../leaf/Icon/heroicons.js"
-import { STEP_CARD, STEP_CARD_GLYPHS, STEP_PILL, type StepCardActivity } from "../StepCard.js"
-import { hasModeBadge, hasTopChip, modeBadge, stepStateTone, topSlot, waitingLine, type StepEditTag, type StepEditTagLabels, type StepRunStatus, type StepSetupSlots } from "./state.js"
+import { STEP_CARD_GLYPHS, type StepCardActivity } from "../StepCard.js"
+import { STEP_CARD, STEP_PILL } from "../stepCardSize.js"
+import { hasTopChip, type StepEditTag, type StepEditTagLabels } from "./slots.js"
+import { hasModeBadge, modeBadge, stepStateTone, topSlot, waitingLine, type StepRunStatus, type StepSetupSlots } from "./state.js"
 import { triggersSlot, triggersWords, type StepTriggerSlots } from "./triggers.js"
 
 /**

@@ -3,8 +3,10 @@
 import { createElement as h, type ReactElement, type ReactNode } from "react"
 import { Badge, Icon, Text, type IconSource } from "../../../index.js"
 import type { LayoutPort } from "../layout.js"
-import { STEP_CARD_GLYPHS, STEP_PILL, linesOf, stepTextWidth, type TextWidth } from "../StepCard.js"
-import { hasModeBadge, hasTopChip, modeBadge, stepStateTone, topSlot, waitingLine, type StepEditTag, type StepEditTagLabels, type StepRunStatus, type StepSetupSlots } from "./state.js"
+import { STEP_CARD_GLYPHS } from "../StepCard.js"
+import { STEP_PILL, linesOf, stepTextWidth, type TextWidth } from "../stepCardSize.js"
+import { hasTopChip, type StepEditTag, type StepEditTagLabels } from "./slots.js"
+import { hasModeBadge, modeBadge, stepStateTone, topSlot, waitingLine, type StepRunStatus, type StepSetupSlots } from "./state.js"
 import { triggersSlot, triggersWords, type StepTriggerSlots } from "./triggers.js"
 
 /**

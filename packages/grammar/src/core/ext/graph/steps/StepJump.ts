@@ -5,7 +5,7 @@ import { Icon, IconTile, Text, type IconSource } from "../../../index.js"
 import { layoutLayered } from "../layered.js"
 import { estimateLabel, portKey, type FlowLayout, type LayoutPort, type LinkEnds, type Measure, type SizedNode } from "../layout.js"
 import type { GraphPosition } from "../types.js"
-import { STEP_CARD } from "../StepCard.js"
+import { STEP_CARD } from "../stepCardSize.js"
 import { CornerUpLeft } from "./glyphs.js"
 import { straightenSteps } from "./straighten.js"
 

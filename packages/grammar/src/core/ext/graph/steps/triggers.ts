@@ -1,7 +1,8 @@
 "use client"
 
 import type { ReactElement } from "react"
-import { hasTriggersPill, triggersPill } from "../StepCard.js"
+import { triggersPill } from "../StepCard.js"
+import { hasTriggersPill } from "../stepCardSize.js"
 
 /**
  * The triggers pill every step shape and loop node shares with `StepCard` (owner 2026-12-02, final: every step is a door a run may enter): how many
