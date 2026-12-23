@@ -1,5 +1,4 @@
 import { randomBytes } from "node:crypto"
-import { availableParallelism } from "node:os"
 import { basename } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
 import { allocation, parentKey } from "../allocation.js"
@@ -121,15 +120,29 @@ const prepare = (machine: Machine, request: RunRequest, stored: boolean): Prepar
     const { kind, label, cwd, workloadDir, cacheMode } = request
     const capMb = poolCapOf(rules, machine)
     const program = programOf(request.argv)
-    const cores = availableParallelism()
+    const { cores } = machine
     const workers = kind === "test" ? machineWorkers(rules, capMb, request.workers) : undefined
     const sizing = kind === "test" ? testRunSizing(rules, cores, workers) : undefined
-    const fallback = toolMb(rules, program) ?? plannedMb(rules, kind, cores, workers)
-    const demand = stored ? demandFor({ cwd: workloadDir ?? cwd, kind, label, fallback, workers: sizing?.workers, mode: cacheMode, program, measuredOutside: request.containerPeakMb !== undefined }, rules.cold) : undefined
+    const own = toolMb(rules, program)
+    const fallback = own ?? plannedMb(rules, kind, cores, workers)
+    const demand = stored ? demandFor({ cwd: workloadDir ?? cwd, kind, label, fallback, workers: sizing?.workers, mode: cacheMode, program, own: own !== undefined, measuredOutside: request.containerPeakMb !== undefined }, rules.cold) : undefined
     const parentMb = Math.max(sizing?.parentMb ?? 0, demand?.heapMb ?? 0)
     const test = sizing === undefined ? undefined : { ...sizing, parentMb, holdMb: parentMb + sizing.workerMb * sizing.workers }
     const heapMb = kind === "test" ? parentMb : Math.max(heapFor(rules, kind), demand?.heapMb ?? 0)
     return { request, rules, program, demand, limits: { heapMb, test }, figure: { mb: demand?.estimateMb ?? fallback, source: demand?.source ?? "cap" }, capMb }
+}
+
+/** The same run with the workers it was given in place of those it was planned with, and the figure it teaches: that of a run of that many. */
+const withWorkers = (prepared: Prepared, workers: number): Prepared => {
+    const { request, rules, demand, limits } = prepared
+    if (limits.test === undefined || limits.test.workers === workers) return prepared
+    const { parentMb, workerMb } = limits.test
+    const { kind, label, cwd, workloadDir, cacheMode } = request
+    return {
+        ...prepared,
+        limits: { ...limits, test: { parentMb, workerMb, workers, holdMb: parentMb + workerMb * workers } },
+        demand: demand === undefined ? undefined : demandFor({ cwd: workloadDir ?? cwd, kind, label, fallback: parentMb + workerMb * workers, workers, mode: cacheMode }, rules.cold),
+    }
 }
 
 /** What one child came to. */
@@ -226,8 +239,8 @@ export const runOn = async (host: DoorHost, asked: RunRequest, stored: () => boo
     const prepared = prepare(machine, request, shared)
     const { rules, demand, limits, capMb } = prepared
     const queuedAt = new Date().toISOString()
-    const answer = (id: string, startedAt: string | null, { output, end }: Pick<Ended, "output" | "end">): RunResult => ({
-        id, ...output, state: end.state, exitCode: end.exitCode, peakMb: end.peakMb, reason: end.reason, queuedAt, startedAt, endedAt: new Date().toISOString(), workers: limits.test?.workers,
+    const answer = (id: string, startedAt: string | null, { output, end }: Pick<Ended, "output" | "end">, workers = limits.test?.workers): RunResult => ({
+        id, ...output, state: end.state, exitCode: end.exitCode, peakMb: end.peakMb, reason: end.reason, queuedAt, startedAt, endedAt: new Date().toISOString(), workers,
     })
     const bar = request.smokeOnly === true ? (machine.ci ? "a CI job has nothing to measure for" : smokeBar(request, rules)) : undefined
     if (bar !== undefined) throw new Refusal("RUN_SMOKE_REFUSED", `${request.label} cannot be smoked: ${bar}`)
@@ -255,7 +268,7 @@ export const runOn = async (host: DoorHost, asked: RunRequest, stored: () => boo
                 log.event("error", `${request.label}: its end was not recorded: ${error instanceof Error ? error.message : String(error)}`)
             }
         }
-        const booking: Booking = { id, projectId: demand?.project ?? null, kind: request.kind, label: request.label, cwd: request.cwd, mb: figure.mb, parents, priority: request.priority }
+        const booking: Booking = { id, projectId: demand?.project ?? null, kind: request.kind, label: request.label, cwd: request.cwd, mb: figure.mb, cores: limits.test?.workers ?? 1, parents, priority: request.priority }
         let admitted: Admitted
         try {
             admitted = await acquire(machine, booking, thisProcess(), { ...(smoke ? { smokeAtMb: smokeFreeMb(rules, machine.totalMb) } : {}), say: (line) => { log.event("info", line) } })
@@ -267,13 +280,16 @@ export const runOn = async (host: DoorHost, asked: RunRequest, stored: () => boo
         const smoking = admitted.smoke || request.smokeOnly === true
         const startedAt = new Date().toISOString()
         const { reservedMb, freeMb } = admitted
+        // A test run is given the cores that were free: fewer workers than it was planned with, and its peak is then that of the smaller run.
+        const workers = limits.test === undefined ? undefined : admitted.cores
+        const given = limits.test === undefined || workers === undefined ? prepared : withWorkers(prepared, workers)
         log.event("info", smoking ? `${request.label}: smoke, at most ${String(rules.smoke.maxSeconds)} s` : `${request.label}: started`, { reservedMb, figure: figure.source })
         let unfollow = (): void => undefined
         let ran: Awaited<ReturnType<typeof runChild>>
         try {
-            request.onStart?.({ startedAt, reservedMb, workers: limits.test?.workers })
+            request.onStart?.({ startedAt, reservedMb, workers })
             ran = await runChild({
-                host, prepared, parents: [...parents, id], smoking, freeMb, log,
+                host, prepared: given, parents: [...parents, id], smoking, freeMb, log,
                 killed: () => !holds(id),
                 spawned: (pid) => {
                     recordChild(id, pid)
@@ -301,19 +317,19 @@ export const runOn = async (host: DoorHost, asked: RunRequest, stored: () => boo
         const inputs = inputsOf(rules, request.kind, request.workloadDir ?? request.cwd)
         const delta = measured.peakMb === null ? null : measured.peakMb - figure.mb
         const sample: MemorySample = {
-            runId: id, ...(request.parentId === undefined ? {} : { parentRunId: request.parentId }), ...(demand === undefined ? {} : { projectId: demand.project, job: demand.key }),
-            kind: request.kind, folder: basename(request.workloadDir ?? request.cwd), cacheMode: request.cacheMode ?? "no-cache", inputs, workers: limits.test?.workers ?? null,
+            runId: id, ...(request.parentId === undefined ? {} : { parentRunId: request.parentId }), ...(given.demand === undefined ? {} : { projectId: given.demand.project, job: given.demand.key }),
+            kind: request.kind, folder: basename(request.workloadDir ?? request.cwd), cacheMode: request.cacheMode ?? "no-cache", inputs, workers: workers ?? null,
             source: figure.source, ...(request.kind === "test" ? {} : { sourceEstimateMb: estimateMb(rules, request.kind, inputs) }), estimateMb: figure.mb, reservedMb,
             peakMb: measured.peakMb, deltaMb: delta, deltaPercent: delta === null ? null : Math.round((1000 * delta) / figure.mb) / 10,
             elapsedMs, exitCode: end.exitCode, failed, oom, samples: measured.samples, processesAtPeak: measured.processes, hostTreeMb: measured.treeMb, scope: "command",
             measurement: measured.peakMb === null ? "unmeasured" : outside ? "cgroup-peak" : "tree-rss", ...(smoking ? { smoke: stop ?? "finished" } : {}),
         }
         const measurable = outside ? measured.peakMb !== null : !asksDaemon(prepared.program)
-        finish({ end }, ended.failedToStart === undefined ? (db) => { recordSample(db, rules, demand, sample, { success: end.exitCode === 0, heapMb: limits.heapMb, partialMb, measurable, outside }) } : undefined)
+        finish({ end }, ended.failedToStart === undefined ? (db) => { recordSample(db, rules, given.demand, sample, { success: end.exitCode === 0, heapMb: limits.heapMb, partialMb, measurable, outside }) } : undefined)
         const said = `${request.label}: ${end.state}${end.reason === undefined ? "" : ` (${end.reason})`}`
         log.event(end.state === "passed" || end.state === "measured" ? "info" : "error", said, { peakMb: end.peakMb, seconds: Math.round(elapsedMs / 1000) })
         if (ended.failedToStart !== undefined) throw ended.failedToStart
-        if (stop === undefined || request.smokeOnly === true) return answer(id, startedAt, { output, end })
+        if (stop === undefined || request.smokeOnly === true) return answer(id, startedAt, { output, end }, workers)
         // Stopped part way: it goes back to the queue and runs for real, booked at its peak so far with the margin.
         return pass(partialMb === undefined ? figure : { mb: partialMb, source: "partial" }, false, id)
     }
@@ -393,7 +409,7 @@ export const coordinateOn = async <T>(host: DoorHost, { ownMb, ...asked }: Coord
     const log = host.log(id, asked.kind)
     let admitted: Admitted
     try {
-        admitted = await acquire(machine, { id, projectId: demand?.project ?? null, kind: asked.kind, label: asked.label, cwd: asked.cwd, mb: figure.mb, parents }, thisProcess(), { say: (line) => { log.event("info", line) } })
+        admitted = await acquire(machine, { id, projectId: demand?.project ?? null, kind: asked.kind, label: asked.label, cwd: asked.cwd, mb: figure.mb, cores: 1, parents }, thisProcess(), { say: (line) => { log.event("info", line) } })
     } catch (error: unknown) {
         log.close()
         recorded(() => ledger.finish(id, { state: "stopped", exitCode: null, peakMb: null, reason: error instanceof Error ? error.message : String(error) }))

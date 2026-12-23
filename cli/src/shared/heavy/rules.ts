@@ -91,7 +91,7 @@ export const heavyDefaults = {
     server: { upSeconds: 60, measureSeconds: 60, margin: 1.25, idleMinutes: 20, idleCpuPercent: 3 },
     checkMb: 1024,
     caps: { tsc: { capMb: 8192 }, eslint: { capMb: 8192 }, build: { capMb: 4096 }, appBuild: { capMb: 12288 }, install: { capMb: 3072 }, uat: { capMb: 4096 } },
-    tools: { helm: 256, terraform: 1024, kubeconform: 512, shellcheck: 512, "docker-compose-up": 4096, "docker-build": 4096 },
+    tools: { helm: 1024, terraform: 1024, kubeconform: 1024, shellcheck: 1024, "docker-compose-up": 4096, "docker-build": 4096 },
     testWorkers: "50%",
     testRun: { parentMb: 2048, workerMb: 1536 },
     timeoutMinutes: { install: 15, tsc: 10, eslint: 10 },

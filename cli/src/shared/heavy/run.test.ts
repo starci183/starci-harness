@@ -6,7 +6,7 @@ import { join } from "node:path"
 import test from "node:test"
 import { pathToFileURL } from "node:url"
 import { parentKey } from "../allocation.js"
-import { captureCommand } from "../exec.js"
+import { captureTool } from "../exec.js"
 import { withCore } from "../state/store.js"
 import { memorySamples } from "./figure.js"
 import { TIMED_OUT, asToolRun, coordinateOn, runOn } from "./index.js"
@@ -81,7 +81,7 @@ void test("a child runs under its heap cap, a test run with its workers, and eac
     const calls: { readonly argv: readonly string[]; readonly env: Readonly<Record<string, string>> }[] = []
     const seen = doorOn(machine, (argv, cwd, options) => {
         calls.push({ argv, env: options?.env ?? {} })
-        return captureCommand(node(""), cwd, options)
+        return captureTool(process.execPath, ["-e", ""], cwd, options)
     })
     await runOn(seen, { kind: "tsc", label: "spec heap", cwd: store.dir, argv: ["tsc"], env: { NODE_OPTIONS: "--trace-warnings" } })
     const jest = await runOn(seen, { kind: "test", label: "spec jest", cwd: store.dir, argv: ["node", "jest"], workers: 2 })
@@ -92,10 +92,29 @@ void test("a child runs under its heap cap, a test run with its workers, and eac
     assert.equal(must(calls[1]).env.STARCI_WORKER_HEAP_MB, "1536")
 })
 
+void test("a test run hears the workers it was given at its start, runs with them, and teaches the figure of a run of that size", async () => {
+    const cwd = mkdtempSync(join(store.dir, "workers-"))
+    spawnSync("git", ["init", "-q"], { cwd })
+    const three = steadyMachine({ testWorkers: "100%", shortRun: { maxMs: 60_000, mb: 512 } }, { cores: 4 })
+    const argvs: (readonly string[])[] = []
+    const seen = doorOn(three, (argv, at, options) => {
+        argvs.push(argv)
+        return captureTool(process.execPath, ["-e", "setTimeout(() => {}, 1500)"], at, options)
+    })
+    const heard: (number | undefined)[] = []
+    const jest = (label: string): Promise<RunResult> => runOn(seen, { kind: "test", label, cwd, argv: ["node", "jest"], workers: 2, restartable: false, onStart: ({ workers }) => { heard.push(workers) } })
+    const both = await Promise.all([jest("first"), jest("second")])
+    assert.deepEqual(heard, [2, 1])
+    assert.deepEqual(both.map((one) => one.workers).toSorted(), [1, 2])
+    assert.deepEqual(argvs.map((argv) => argv.find((part) => part.startsWith("--maxWorkers"))), ["--maxWorkers=2", "--maxWorkers=1"])
+    const jobs = withCore((db) => db.prepare("SELECT job FROM heavy_history WHERE job LIKE 'test.%'").all().map((row) => String(row.job).split(".")[3])).toSorted()
+    assert.deepEqual(jobs, ["w1", "w2"])
+})
+
 void test("the peak of a docker client is never its figure, and one read from outside is", async () => {
     const cwd = mkdtempSync(join(store.dir, "docker-"))
     spawnSync("git", ["init", "-q"], { cwd })
-    const client = doorOn(machine, (_argv, at, options) => captureCommand(node("setTimeout(() => {}, 100)"), at, options))
+    const client = doorOn(machine, (_argv, at, options) => captureTool(process.execPath, ["-e", "setTimeout(() => {}, 100)"], at, options))
     const plain = await runOn(client, { kind: "uat", label: "spec up", cwd, argv: ["docker", "compose", "up"] })
     assert.equal(plain.peakMb, null)
     const read = await runOn(client, { kind: "uat", label: "spec up", cwd, argv: ["docker", "compose", "up"], containerPeakMb: () => Promise.resolve(1000) })
@@ -156,7 +175,7 @@ void test("the processes of one CI job share one pool: none is refused, no two o
 const machine = steadyMachine({}, { ci: true, totalMb: 65536, cgroup: () => ({ limitMb: 6144, roomMb: 6000 }) })
 const ran = await runOn(doorOn(machine), { kind: "build", label: "ci build", cwd: ${JSON.stringify(store.dir)}, argv: [process.execPath, "-e", ${JSON.stringify(child)}] })
 console.log(ran.state)`
-    const job = await Promise.all(Array.from({ length: 3 }, () => captureCommand([process.execPath, "--input-type=module", "-e", script], store.dir, { env: { CI: "true", STARCI_LOCAL_ROOT: store.dir } })))
+    const job = await Promise.all(Array.from({ length: 3 }, () => captureTool(process.execPath, ["--input-type=module", "-e", script], store.dir, { env: { CI: "true", STARCI_LOCAL_ROOT: store.dir } })))
     assert.deepEqual(job.map((one) => [one.exitCode, one.stdout, one.stderr.includes("HEAVY_DEFERRED")]), Array.from({ length: 3 }, () => [0, "passed", false]))
     assert.equal(readFileSync(spans, "utf8"), "start\nend\n".repeat(3))
 })

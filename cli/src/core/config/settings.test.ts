@@ -3,10 +3,13 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
+import { fileURLToPath } from "node:url"
+import { parse } from "yaml"
 import { getSetting, listSettings, setSetting } from "./settings.js"
 import { readHeavyRules } from "../resources/heavy-config.js"
 import { loadSlotRules } from "../resources/slots.js"
 import { locateOps } from "./ops.js"
+import { heavyDefaults } from "../../shared/heavy/rules.js"
 
 void test("config reads shipped settings, writes sparse private overrides and rejects invalid changes atomically", () => {
     const root = mkdtempSync(join(tmpdir(), "private-settings-"))
@@ -43,4 +46,9 @@ void test("config reads shipped settings, writes sparse private overrides and re
         else process.env.STARCI_LOCAL_ROOT = saved
         rmSync(root, { recursive: true, force: true })
     }
+})
+
+void test("the tracked example of heavy.yaml says every default, and nothing else", () => {
+    const example = fileURLToPath(new URL("../../../../.config.example/heavy.yaml", import.meta.url))
+    assert.deepEqual(parse(readFileSync(example, "utf8")), heavyDefaults)
 })

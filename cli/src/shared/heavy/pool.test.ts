@@ -30,9 +30,9 @@ const hostOf = (rules: Partial<HeavyRules> = {}, over: Partial<Machine> = {}): V
 const rowsOn = (host: VirtualHost): ReturnType<typeof heavySlots> => heavySlots(host.machine.rules(), host.machine)
 
 /** Writes a row as a CLI copy older than this pool did: with the columns it knew and no other. */
-const olderRow = (row: { readonly id: string; readonly state: "running" | "waiting"; readonly weight: number | null; readonly pageMb: number | null; readonly parent?: string; readonly pid?: number }): void => {
+const olderRow = (row: { readonly id: string; readonly state: "running" | "waiting"; readonly weight: number | null; readonly pageMb: number | null; readonly parent?: string; readonly pid?: number; readonly kind?: string }): void => {
     heavySlots()
-    withCore((db) => db.prepare("INSERT INTO heavy_slots (id, pid, kind, label, cwd, weight, page_mb, parent_id, state, at) VALUES (?, ?, 'tsc', ?, '/older', ?, ?, ?, ?, ?)").run(row.id, row.pid ?? process.pid, row.id, row.weight, row.pageMb, row.parent ?? null, row.state, "2026-12-24T00:00:00.000Z"))
+    withCore((db) => db.prepare("INSERT INTO heavy_slots (id, pid, kind, label, cwd, weight, page_mb, parent_id, state, at) VALUES (?, ?, ?, ?, '/older', ?, ?, ?, ?, ?)").run(row.id, row.pid ?? process.pid, row.kind ?? "tsc", row.id, row.weight, row.pageMb, row.parent ?? null, row.state, "2026-12-24T00:00:00.000Z"))
 }
 
 void test("the pool is the least of the limit, the machine and its cgroup, and the page file only where the host reports its commit", () => {
@@ -65,6 +65,7 @@ void test("one missing MiB holds a command, a floor holds even a lone one, and t
     const floored = admission({}, { room, used: 0, running: 0, need: 1, floors: ["free disk 4 GB is under diskFloorMb"], alone: true })
     assert.deepEqual([floored.admits, floored.free], [false, 0])
     assert.match(floored.reason, /diskFloorMb/u)
+    assert.match(admission({}, { room, used: 0, running: 2, need: 1, cores: { used: 27, cap: 27 } }).reason, /27 of 27 cores in use/u)
     assert.match(admission({ maxHeavyCommands: 2 }, { room, used: 0, running: 2, need: 1 }).reason, /heavy command limit 2 reached/u)
 })
 
@@ -82,7 +83,7 @@ void test("four builds of 4 GiB run at once in 16 GiB and the fifth waits, sayin
     await Promise.all(["A", "B", "C", "D", "E"].map((name) => host.job(name, { mb: 4 * GB })))
     assert.equal(host.mostMb(), 16 * GB)
     assert.deepEqual(host.started, ["A", "B", "C", "D", "E"])
-    assert.match(must(host.said[0]), /^E waits for memory \(4096 of the 16384 MiB of the pool\): first in the queue; 16384 of 16384 MiB in use, 0 free now; E needs 4096 MiB.*running: A \(4096 MiB, pid/u)
+    assert.match(must(host.said[0]), /^E waits for memory \(4096 of the 16384 MiB of the pool\): first in the queue; 16384 of 16384 MiB in use; E needs 4096 MiB; running: A \(4096 MiB, pid/u)
     assert.match(waitLine("x", 2, { cap: 16, need: 3, reason: "full" }, []), /2 ahead of it; full; running: none$/u)
 })
 
@@ -106,9 +107,10 @@ void test("of parents that hold the pool while each waits for a child that canno
             await host.job(`${name} child`, { mb: 4 * GB, parents: [name] })
         },
     })
-    const [first, second] = await Promise.allSettled([family("A"), family("B")])
-    assert.equal(first.status, "fulfilled")
-    assert.ok(second.status === "rejected" && /HEAVY_DEFERRED|can never start/u.test(String(second.reason)))
+    const ended = await Promise.allSettled([family("A"), family("B")])
+    // B found both up and asked for its child at once; A saw it a second later, so its child is the youngest.
+    assert.deepEqual(ended.map((one) => one.status), ["rejected", "fulfilled"])
+    assert.match(String(ended.flatMap((one) => (one.status === "rejected" ? [one.reason] : []))), /A child needs 4096 MiB and can never start: .*It gives way, being the youngest/u)
     assert.equal(rowsOn(host).length, 0)
 })
 
@@ -137,7 +139,7 @@ void test("a head that running commands will make room for is passed for the bac
     await host.sleep(50)
     all.push(host.job("in the window", { mb: 2 * GB, seconds: 10 }))
     await host.sleep(100)
-    all.push(host.job("after it", { mb: 2 * GB, seconds: 10 }))
+    all.push(host.job("after it", { mb: 5 * GB, seconds: 10 }))
     await Promise.all(all)
     assert.deepEqual(host.started, ["runs", "in the window", "large", "after it"])
 })
@@ -158,6 +160,20 @@ void test("a head that waits for memory outside the pool holds nobody, its own f
     assert.equal(host.started.at(-1), "three")
     free = 40 * GB
     await check
+})
+
+void test("with nothing at work a head too large for the memory there is holds nobody back, not even in its drain window", async () => {
+    // 2026-12-24 05:08 to 05:29: nothing ran, a head of 14 GiB could not fit in the 7.7 there were, and 13 commands that fit waited 21 minutes.
+    let free = 7700
+    const host = hostOf({ backfillSeconds: 0, outside: { passSeconds: 1, drainSeconds: 3000 } }, { totalMb: 64 * GB, freeMb: () => free })
+    const big = host.job("big", { mb: 14 * GB })
+    const check = host.job("check", { mb: 100, inside: () => host.job("big child", { mb: 14 * GB, parents: ["check"] }) })
+    await host.sleep(100)
+    for (const name of ["one", "two", "three"]) await host.job(name, { mb: 3 * GB, seconds: 5 })
+    assert.ok(host.seconds() < 140, `all three were through after ${String(host.seconds())} s`)
+    assert.deepEqual(host.started, ["check", "one", "two", "three"])
+    free = 40 * GB
+    await Promise.all([big, check])
 })
 
 void test("small commands that take more than they book cannot keep a large one out for good", async () => {
@@ -221,7 +237,7 @@ void test("a floor holds a start until it is over, the rules are read again at e
     await host.sleep(10)
     assert.deepEqual(host.started, [])
     assert.match(must(host.said[0]), /diskFloorMb 999999/u)
-    await acquire(host.machine, { id: "elsewhere", projectId: null, kind: "build", label: "elsewhere", cwd: "/another/drive", mb: GB, parents: [] }, thisProcess(), { say: () => assert.fail("it has its own disk") })
+    await acquire(host.machine, { id: "elsewhere", projectId: null, kind: "build", label: "elsewhere", cwd: "/another/drive", mb: GB, cores: 1, parents: [] }, thisProcess(), { say: () => assert.fail("it has its own disk") })
     release("elsewhere")
     floorMb = 0
     await held
@@ -243,6 +259,46 @@ void test("one smoke runs at a time, ahead of the queue and past the sum, at the
     assert.deepEqual(host.started, ["full", "alpha", "beta"])
 })
 
+// Cores.
+
+void test("two checks of single-thread children share the cores less one, however much memory is free", async () => {
+    const host = hostOf({}, { cores: 28, totalMb: 512 * GB })
+    let most = 0
+    const both = ["a", "b"].flatMap((root) => Array.from({ length: 27 }, (_, at) => host.job(`${root}${String(at)}`, { mb: 100, parents: [root], inside: async () => { most = Math.max(most, host.running.size); await host.sleep(60) } })))
+    await host.sleep(30)
+    assert.equal(host.running.size, 27)
+    assert.match(must(host.said.at(-1)), /27 of 27 cores in use/u)
+    await Promise.all(both)
+    assert.equal(most, 27)
+})
+
+void test("a test run is given the cores that are free, one at least, and a command that only waits for its child holds none", async () => {
+    const host = hostOf({}, { cores: 8 })
+    const check = host.job("check", { mb: 100, inside: () => Promise.all([
+        host.job("wide", { mb: 100, cores: 5, parents: ["check"], seconds: 100 }),
+        host.sleep(1).then(() => host.job("rest", { mb: 100, cores: 5, parents: ["check"], seconds: 50 })),
+        host.sleep(2).then(() => host.job("late", { mb: 100, cores: 5, parents: ["check"], seconds: 10 })),
+    ]) })
+    await host.sleep(20)
+    assert.deepEqual([...host.cored], [["check", 1], ["wide", 5], ["rest", 2]])
+    await check
+    assert.equal(host.cored.get("late"), 2, "it waited until a core was free")
+    const tiny = hostOf({}, { cores: 1 })
+    await tiny.job("one core", { mb: 100, cores: 4 })
+    assert.equal(tiny.cored.get("one core"), 1)
+})
+
+void test("a row of an older copy books the workers its test run can have, none for a verb that calls others, else one core", async () => {
+    const host = hostOf({ testWorkers: "3" }, { cores: 6 })
+    olderRow({ id: "older test", state: "running", weight: 100, pageMb: 0, kind: "test" })
+    olderRow({ id: "older tsc", state: "running", weight: 100, pageMb: 0 })
+    olderRow({ id: "older slot run", state: "running", weight: 100, pageMb: 0, kind: "task" })
+    assert.deepEqual(rowsOn(host).map((row) => row.cores), [3, 1, 0])
+    await host.job("ours", { mb: 100, cores: 9 })
+    assert.equal(host.cored.get("ours"), 1)
+    withCore((db) => db.prepare("DELETE FROM heavy_slots WHERE id LIKE 'older%'").run())
+})
+
 // The queue between families: a run and everything it starts, however deep.
 
 /** A verb that only calls other runs books nothing: its children name it, and it has no row. */
@@ -260,7 +316,7 @@ void test("two checks started together share the pool about evenly", async () =>
 })
 
 void test("a small command of another lane passes twenty-seven waiting children, however long they waited", async () => {
-    const host = hostOf()
+    const host = hostOf({ pollSeconds: 20 })
     const check = children(host, "check", 30, 5 * GB, 400)
     await host.sleep(1000)
     const before = host.started.length
@@ -287,7 +343,7 @@ void test("a priority orders the rows of one family and never crosses to another
     await host.sleep(1)
     all.push(host.job("a low", { mb: 9 * GB, parents: ["a"] }), host.job("b plain", { mb: 9 * GB, parents: ["b"] }), host.job("a high", { mb: 9 * GB, parents: ["a"], priority: 5 }))
     await Promise.all(all)
-    assert.deepEqual(host.started, ["whole", "a high", "b plain", "a low"], "first of its family, whose first row came before b's; then b, which held nothing")
+    assert.deepEqual(host.started, ["whole", "b plain", "a high", "a low"], "it came after b and does not pass it; in its own family it goes first")
 })
 
 void test("a row an older copy wrote counts as its own family, and a turn is not given to one that waits behind this copy's rows", async () => {

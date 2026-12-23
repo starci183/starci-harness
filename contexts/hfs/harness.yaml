@@ -168,11 +168,9 @@ slots:
       - .config.example/secret.env.example
       - .config.example/settings.example.yaml
       - .config.example/slots.yaml
-      - .config.example/resources.yaml
-      - .config.example/liveness.yaml
-      - .config.example/formula/heavy.yaml
-      - .config.example/formula/tasks.yaml
-    holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, a placeholder settings.yaml, and the default resources, scheduling formulas, liveness and slot limits
+      - .config.example/heavy.yaml
+      - .config.example/retention.yaml
+    holds: what goes where in the private, git-ignored .config/, namely the keys of the host's .config/secret.env, each empty with what it is and where to get it, a placeholder settings.yaml, and the default limits of heavy work, of the lane slots and of the kept history
     rule: policy/security.yaml secretKeys; contexts/harness/host.md "Host settings"
   - id: root.sonar
     path: sonar-project.properties

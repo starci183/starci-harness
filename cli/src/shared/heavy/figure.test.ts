@@ -114,6 +114,17 @@ void test("what a docker client asks its daemon for names it, and its own tree i
     assert.equal(figureOf(app, "uat", "demo compose up", 4096, { program: "docker-compose-up" }).source, "cap")
 })
 
+void test("a light tool books its own weight, whatever the app's build beside it took, until it is measured itself", () => {
+    const root = repository("tools")
+    learn(figureOf(root, "appBuild", "npm run build:be", 12_288), 9600)
+    assert.equal(figureOf(root, "appBuild", "npm run build:fe", 12_288).estimateMb, 12_288)
+    const lint = (chart: string): Demand => figureOf(root, "appBuild", `app check distribution helm lint ${chart}`, 1024, { program: "helm", own: true })
+    assert.deepEqual([lint("charts/app").estimateMb, lint("charts/app").source], [1024, "cap"])
+    learn(lint("charts/app"), 600)
+    assert.equal(lint("charts/app").estimateMb, 720)
+    assert.deepEqual([lint("charts/other").estimateMb, lint("charts/other").source], [1024, "family"])
+})
+
 void test("the same app shares a figure across runs and keeps apart other apps, folders, tools and worker counts", () => {
     const yaml = "schema: starci/application-stacks\n# keep the stack intact\nstacks: {}\n"
     const [app, other] = [appWith(yaml), appWith(yaml)]

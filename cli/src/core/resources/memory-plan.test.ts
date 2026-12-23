@@ -17,31 +17,25 @@ const rules: HeavyRules = parseHeavyRules(heavyDefaults)
 
 const REFERENCE: Scope = { coverageMb: 494, recordMb: 520, largestMb: 31 }
 
-/** The value, asserted present. */
-const must = <T>(value: T | null | undefined): T => {
-    assert.ok(value !== null && value !== undefined)
-    return value
-}
-
 void test("the plan holds the check's own heap from the cache records, and the lint chunk", () => {
-    const plan = must(planMemory(REFERENCE, rules))
+    const plan = planMemory(REFERENCE, rules)
     assert.equal(plan.parentMb, 3072, "1024 + 3 x 520 MB of records, streamed, rounded up")
     assert.equal(plan.lintChunk, 600)
     assert.equal(plan.lintReferenceHeapMb, 8192)
     assert.equal(plan.lintSourceKiBPerFile, 8)
-    assert.equal(must(planMemory({ coverageMb: 0.5, recordMb: 1, largestMb: 0.2 }, rules)).parentMb, 2048, "the floor")
-    assert.equal(must(planMemory({ coverageMb: 9000, recordMb: 9000, largestMb: 31 }, rules)).parentMb, 16384, "the ceiling")
+    assert.equal(planMemory({ coverageMb: 0.5, recordMb: 1, largestMb: 0.2 }, rules).parentMb, 2048, "the floor")
+    assert.equal(planMemory({ coverageMb: 9000, recordMb: 9000, largestMb: 31 }, rules).parentMb, 16384, "the ceiling")
 })
 
 void test("indexed source raises the check heap even when the cache is cold", () => {
     const scope = { coverageMb: 0, recordMb: 28.5, largestMb: 7.7, source: { files: 14_037, bytes: 45_339_347 } }
     const defaults = { ...rules, plan: { ...rules.plan, parent: { ...rules.plan.parent, minMb: 2048 } } }
-    const plan = must(planMemory(scope, defaults))
+    const plan = planMemory(scope, defaults)
     assert.equal(plan.parentMb, 8192)
     assert.equal(needsReexec(plan, {}, 4288), true)
     assert.equal(needsReexec(plan, {}, 8390), false)
-    assert.equal(must(planMemory({ ...scope, source: { files: 0, bytes: 0 } }, defaults)).parentMb, 2048)
-    assert.equal(must(planMemory({ ...scope, source: { files: 100_000, bytes: 0 } }, defaults)).parentMb, 16384)
+    assert.equal(planMemory({ ...scope, source: { files: 0, bytes: 0 } }, defaults).parentMb, 2048)
+    assert.equal(planMemory({ ...scope, source: { files: 100_000, bytes: 0 } }, defaults).parentMb, 16384)
 })
 
 void test("private lint overrides retain the other built-in fields and reject a zero byte budget", () => {
@@ -49,7 +43,7 @@ void test("private lint overrides retain the other built-in fields and reject a 
         name: "heavy.yaml",
         data: { plan: { lintChunk: { referenceHeapMb: 4096, sourceKiBPerFile } } },
     }, readHeavyRules)
-    const custom = must(planMemory(REFERENCE, configured(12)))
+    const custom = planMemory(REFERENCE, configured(12))
     assert.equal(custom.lintChunk, 600)
     assert.equal(custom.lintReferenceHeapMb, 4096)
     assert.equal(custom.lintSourceKiBPerFile, 12)
@@ -74,7 +68,7 @@ void test("the preload gives each forked worker the worker heap in place of the 
 })
 
 void test("the check re-executes itself only when node's heap is under the plan, and never twice", () => {
-    const plan = must(planMemory(REFERENCE, rules))
+    const plan = planMemory(REFERENCE, rules)
     assert.equal(needsReexec(plan, {}, 4144), false, "4 GB holds the streamed parent of 3 GB")
     assert.equal(needsReexec({ ...plan, parentMb: 5632 }, {}, 4144), true)
     const replacement = { [MEMORY_REEXEC_ENV]: String(process.ppid) }
@@ -85,7 +79,7 @@ void test("the check re-executes itself only when node's heap is under the plan,
 })
 
 void test("--explain prints the test run's sizing", () => {
-    const lines = formatPlan(must(planMemory(REFERENCE, rules)), rules, 28)
+    const lines = formatPlan(planMemory(REFERENCE, rules), rules, 28)
     assert.ok(lines.some((line) => line.includes("a test run: parent") && line.includes("14 workers at 1536 MB")), lines.join("\n"))
 })
 

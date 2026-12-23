@@ -1,99 +1,70 @@
-// The governed command runner @starci/hfs gets (`stackIo.heavy`): a release gate row of the `test` kind is sized with the workers its slot was admitted with,
-// whether it names jest or is an npm script (also behind cmd.exe on Windows); any other kind runs its argv as it was asked.
+// The two runners @starci/hfs gets of the CLI: each hands one request to the one door (shared/heavy) and reads its result back as the spawn seam's, with how the
+// run ended, when it ran and what it took.
 import assert from "node:assert/strict"
-import { dirname, join } from "node:path"
+import { resolve } from "node:path"
 import test from "node:test"
-import { fileURLToPath } from "node:url"
-import { mkdtempSync, rmSync } from "node:fs"
-import { tmpdir } from "node:os"
-import { HEAVY_PARENTS_ENV, governed, loadHeavyRules, testRunSizing, testWorkerCap, type Held, type HeavyKind, type withHeavySlot } from "../resources/heavy.js"
-import type { captureCommand, RunOptions } from "../../shared/exec.js"
-import { hfsCommandRunner, hfsNodeRunner, sizedTestArgv } from "./hfs.js"
+import { TIMED_OUT, type RunRequest, type RunResult } from "../../shared/heavy/index.js"
+import { hfsCommandRunner, hfsNodeRunner } from "./hfs.js"
 
-const state = mkdtempSync(join(tmpdir(), "starci-runner-"))
-process.env.STARCI_LOCAL_ROOT = state
-Reflect.deleteProperty(process.env, HEAVY_PARENTS_ENV)
-delete process.env.CI
-test.after(() => {
-    rmSync(state, { recursive: true, force: true })
-})
+const cwd = resolve("app")
+const ran: RunResult = { id: "run-1", state: "passed", exitCode: 0, stdout: "out", stderr: "err", peakMb: 321, queuedAt: "2026-01-01T00:00:00.000Z", startedAt: "2026-01-01T00:01:00.000Z", endedAt: "2026-01-01T00:02:30.000Z" }
 
-const GB = 1024
-const rules = loadHeavyRules(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "ops"))
-const pace = { ...rules, pollSeconds: 0.05, testWorkers: "50%" }
-const sizing = testRunSizing(rules, 12)
-const held: Held = { options: { env: { NODE_OPTIONS: "--max-old-space-size=1234" } }, rules, test: sizing, heapMb: sizing.parentMb }
-const flags = [`--maxWorkers=${String(sizing.workers)}`, `--workerIdleMemoryLimit=${String(sizing.workerMb)}MB`]
-
-void test("a test row that is an npm script gets the workers and the worker heap after --", () => {
-    assert.deepEqual(sizedTestArgv(["npm", "run", "test:integration"], held), ["npm", "run", "test:integration", "--", ...flags])
-    assert.deepEqual(sizedTestArgv(["cmd.exe", "/d", "/s", "/c", "npm", "run", "test:e2e"], held), ["cmd.exe", "/d", "/s", "/c", "npm", "run", "test:e2e", "--", ...flags])
-})
-
-void test("a script that already passes -- or the flags keeps what it set", () => {
-    assert.deepEqual(sizedTestArgv(["npm", "run", "test", "--", "--ci"], held), ["npm", "run", "test", "--", "--ci", ...flags])
-    assert.deepEqual(sizedTestArgv(["npm", "run", "test", "--", "--maxWorkers=2"], held), ["npm", "run", "test", "--", "--maxWorkers=2", flags[1]])
-})
-
-void test("a jest argv gets the same flags without --, and an unrelated argv is returned as it is", () => {
-    assert.deepEqual(sizedTestArgv(["node", "jest", "--coverage"], held), ["node", "jest", "--coverage", ...flags])
-    assert.deepEqual(sizedTestArgv(["docker", "compose", "up"], held), ["docker", "compose", "up"])
-})
-
-void test("through the real governor, a test request runs under the parent's heap, the worker heap and the workers its room holds, and a build under its heap cap", async () => {
-    const calls: { readonly argv: readonly string[]; readonly env: Readonly<Record<string, string>> | undefined }[] = []
-    const kinds: HeavyKind[] = []
-    const admit: typeof withHeavySlot = <T,>(kind: HeavyKind, label: string, cwd: string, options: RunOptions, work: (held: Held) => Promise<T>): Promise<T> => {
-        kinds.push(kind)
-        return governed({ rules: pace, totalMb: 64 * GB, freeMb: () => 64 * GB }, kind, label, cwd, options, work)
+/** A door that answers `result` and keeps what it was asked. */
+const door = (result: Partial<RunResult> = {}): { readonly asked: RunRequest[]; readonly run: (request: RunRequest) => Promise<RunResult> } => {
+    const asked: RunRequest[] = []
+    return {
+        asked,
+        run: (request) => {
+            asked.push(request)
+            return Promise.resolve({ ...ran, ...result })
+        },
     }
-    const capture: typeof captureCommand = (argv, _cwd, options) => {
-        calls.push({ argv, env: options?.env })
-        return Promise.resolve({ exitCode: 0, stdout: "", stderr: "", timedOut: false })
-    }
-    const run = hfsCommandRunner(admit, capture)
-    await run({ kind: "test", label: "release gate test:e2e", cwd: state, argv: ["npm", "run", "test:e2e"], env: {} })
-    await run({ kind: "build", label: "release gate build-be", cwd: state, argv: ["npm", "run", "build:be"], env: {} })
-    const [tested, built] = [calls[0], calls[1]]
-    assert.ok(tested && built)
-    const workers = testWorkerCap(pace)
-    assert.deepEqual(tested.argv, ["npm", "run", "test:e2e", "--", `--maxWorkers=${String(workers)}`, `--workerIdleMemoryLimit=${String(pace.testRun.workerMb)}MB`])
-    assert.match(tested.env?.NODE_OPTIONS ?? "", new RegExp(`--max-old-space-size=${String(pace.testRun.parentMb)} --require=.*starci-jest-worker-heap`, "u"))
-    assert.equal(tested.env?.STARCI_WORKER_HEAP_MB, String(pace.testRun.workerMb))
-    assert.deepEqual(built.argv, ["npm", "run", "build:be"])
-    assert.deepEqual(kinds, ["test", "appBuild"], "a build @starci/hfs asks for is an app's own build")
-    assert.match(built.env?.NODE_OPTIONS ?? "", new RegExp(`--max-old-space-size=${String(pace.caps.appBuild.capMb)}`, "u"), "an app build runs under the appBuild heap cap")
+}
+
+void test("a node child is one run of its kind with its own deadline and output limit, and the environment it names is the whole of it", async () => {
+    const { asked, run } = door()
+    const fixing = { kind: "eslint", label: "lint be", cwd, args: ["eslint", "--fix"], env: { PATH: "p" }, maxBuffer: 1024, timeoutMs: 5000, workers: 2, restartable: false } as const
+    await hfsNodeRunner(run)(fixing)
+    const [request] = asked
+    assert.ok(request)
+    assert.deepEqual([request.kind, request.label, request.cwd, request.argv], ["eslint", "lint be", cwd, [process.execPath, "eslint", "--fix"]])
+    assert.deepEqual([request.maxOutputBytes, request.timeoutMs, request.workers, request.restartable], [1024, 5000, 2, false])
+    assert.deepEqual([request.baseEnv, request.env], [{ PATH: "p" }, { NODE_OPTIONS: "" }], "an environment without NODE_OPTIONS gets none of this process's")
 })
 
-void test("the packages lint estimates packages only and side lint keeps its whole program", async () => {
-    const scopes: (string | undefined)[] = []
-    const runner = hfsNodeRunner((_kind, _label, cwd, opts) => {
-        assert.equal(cwd, state)
-        scopes.push(opts.workloadDir)
-        return Promise.reject(new Error("stop before launch"))
-    })
-    for (const target of ["packages", "."]) {
-        await assert.rejects(runner({ kind: "eslint", label: "lint", cwd: state, args: ["eslint", "--max-warnings=0", target], maxBuffer: 1024 }), /stop before launch/)
-    }
-    assert.deepEqual(scopes, [join(state, "packages"), undefined])
+void test("the packages lint and a tsc of a tsconfig name the folder whose sources they judge, a side lint none", async () => {
+    const { asked, run } = door()
+    const runner = hfsNodeRunner(run)
+    for (const target of ["packages", "."]) await runner({ kind: "eslint", label: "lint", cwd, args: ["eslint", "--max-warnings=0", target], maxBuffer: 1024 })
+    await runner({ kind: "tsc", label: "types", cwd, args: ["tsc", "-p", "fe/apps/web/tsconfig.json"], maxBuffer: 1024 })
+    assert.deepEqual(asked.map((request) => request.workloadDir), [resolve(cwd, "packages"), undefined, resolve(cwd, "fe/apps/web")])
 })
 
-void test("the app's own commands and a fixing lint are never probed; a check's lint, typecheck and unit tests may be", async () => {
-    const asked: (boolean | undefined)[] = []
-    const record = (_kind: HeavyKind, _label: string, _cwd: string, options: RunOptions): Promise<never> => {
-        asked.push(options.restartable)
-        return Promise.reject(new Error("stop before launch"))
-    }
-    const node = hfsNodeRunner(record)
-    await assert.rejects(node({ kind: "eslint", label: "app check lint eslint be", cwd: state, args: ["eslint-list.cjs", "job.json"], maxBuffer: 1024 }), /stop before launch/)
-    await assert.rejects(node({ kind: "eslint", label: "app check lint stylelint fe", cwd: state, args: ["stylelint", "--fix"], maxBuffer: 1024 }), /stop before launch/)
-    const argv = process.argv
-    process.argv = [...argv, "--fix"]
-    try {
-        await assert.rejects(node({ kind: "eslint", label: "app check lint eslint be", cwd: state, args: ["eslint-list.cjs", "job.json"], maxBuffer: 1024 }), /stop before launch/)
-    } finally {
-        process.argv = argv
-    }
-    await assert.rejects(hfsCommandRunner(record)({ kind: "test", label: "release gate test:integration", cwd: state, argv: ["npm", "run", "test:integration"], env: {} }), /stop before launch/)
-    assert.deepEqual(asked, [undefined, false, false, false])
+void test("a result says how the run ended, when it ran (its admission, never its queueing) and what it took", async () => {
+    const request = { kind: "test", label: "jest", cwd, args: ["jest"], maxBuffer: 1024 } as const
+    const result = await hfsNodeRunner(door({ workers: 6 }).run)(request)
+    assert.deepEqual(result, { status: 0, signal: null, stdout: "out", stderr: "err", state: "passed", peakMb: 321, workers: 6, startedAt: Date.parse("2026-01-01T00:01:00.000Z"), endedAt: Date.parse("2026-01-01T00:02:30.000Z") })
+    const measured = await hfsNodeRunner(door({ state: "measured" }).run)(request)
+    assert.equal(Reflect.get(measured, "state"), "measured", "a run that only took its figure says so, whatever it exited with")
+    const unstarted = await hfsNodeRunner(door({ state: "stopped", exitCode: null, startedAt: null, peakMb: null }).run)(request)
+    assert.deepEqual([Reflect.has(unstarted, "startedAt"), Reflect.has(unstarted, "peakMb")], [false, false])
+})
+
+void test("a run that did not exit by itself is an error that names why, a red exit is none", async () => {
+    const request = { kind: "tsc", label: "tsc", cwd, args: ["tsc"], maxBuffer: 1024 } as const
+    const codeOf = async (result: Partial<RunResult>): Promise<string | undefined> => (await hfsNodeRunner(door(result).run)(request)).error?.code
+    assert.equal(await codeOf({ state: "failed", exitCode: null, reason: TIMED_OUT }), "ETIMEDOUT")
+    assert.equal(await codeOf({ state: "failed", exitCode: null, reason: "child capture did not complete (overflow)" }), "CLI_TOOL_INCOMPLETE")
+    assert.equal(await codeOf({ state: "failed", exitCode: 2, reason: "exit 2" }), undefined)
+})
+
+void test("a command of the app is never one a smoke may stop, its build is an app's own build, and an npm script gets the workers after --", async () => {
+    const { asked, run } = door()
+    const runner = hfsCommandRunner(run)
+    await runner({ kind: "build", label: "build be", cwd, argv: ["npm", "run", "build:be"], env: {} })
+    await runner({ kind: "test", label: "test e2e", cwd, argv: ["npm", "run", "test:e2e"], env: {} })
+    assert.deepEqual(asked.map((request) => [request.kind, request.argv.join(" "), request.workerFlags, request.restartable]), [
+        ["appBuild", "npm run build:be", "script", false],
+        ["test", "npm run test:e2e", "script", false],
+    ])
 })

@@ -28,6 +28,7 @@ export const ownStore = (prefix: string): { readonly dir: string; readonly remov
 /** One command of a virtual host: what it books, how long it runs, and what it starts and waits for in between. */
 export interface Job {
     readonly mb: number
+    readonly cores?: number
     readonly seconds?: number
     readonly parents?: readonly string[]
     readonly priority?: number
@@ -42,6 +43,8 @@ export interface VirtualHost {
     readonly started: string[]
     /** What runs now, by name. */
     readonly running: ReadonlyMap<string, number>
+    /** The cores each command was given, by name. */
+    readonly cored: ReadonlyMap<string, number>
     /** The most MiB that ran at once. */
     readonly mostMb: () => number
     /** Every line a waiting command printed. */
@@ -76,16 +79,18 @@ export const virtualHost = (over: Partial<Machine> = {}): VirtualHost => {
     })
     const rules = rulesOf({ commitRampSeconds: 0 })
     const machine: Machine = {
-        rules: () => rules, totalMb: 16_384, freeMb: () => machine.totalMb, commitMb: () => null, watchCommitMb: () => Promise.resolve(null), pageFileMb: () => 0, cgroup: () => null, floors: () => [], ci: false,
+        rules: () => rules, totalMb: 16_384, cores: 64, freeMb: () => machine.totalMb, commitMb: () => null, watchCommitMb: () => Promise.resolve(null), pageFileMb: () => 0, cgroup: () => null, floors: () => [], ci: false,
         nowMs: () => nowMs, sleep, ...over,
     }
     const started: string[] = []
     const said: string[] = []
     const running = new Map<string, number>()
+    const cored = new Map<string, number>()
     let most = 0
-    const job = async (name: string, { mb, seconds = 60, parents = [], priority, smokeAtMb, inside }: Job): Promise<void> => {
-        await acquire(machine, { id: name, projectId: null, kind: "build", label: name, cwd: process.cwd(), mb, parents, priority }, thisProcess(), { smokeAtMb, say: (line) => { said.push(line) } })
+    const job = async (name: string, { mb, cores = 1, seconds = 60, parents = [], priority, smokeAtMb, inside }: Job): Promise<void> => {
+        const given = await acquire(machine, { id: name, projectId: null, kind: "build", label: name, cwd: process.cwd(), mb, cores, parents, priority }, thisProcess(), { smokeAtMb, say: (line) => { said.push(line) } })
         started.push(name)
+        cored.set(name, given.cores)
         running.set(name, mb)
         most = Math.max(most, [...running.values()].reduce((sum, one) => sum + one, 0))
         try {
@@ -95,14 +100,14 @@ export const virtualHost = (over: Partial<Machine> = {}): VirtualHost => {
             release(name)
         }
     }
-    return { machine, started, running, mostMb: () => most, said, seconds: () => (nowMs - from) / 1000, job, sleep: (seconds) => sleep(seconds * 1000) }
+    return { machine, started, running, cored, mostMb: () => most, said, seconds: () => (nowMs - from) / 1000, job, sleep: (seconds) => sleep(seconds * 1000) }
 }
 
 /** A host of `totalMb` with the real clock, for the specs whose children are real processes. */
 export const steadyMachine = (rules: Partial<HeavyRules> = {}, over: Partial<Machine> = {}): Machine => {
     const merged = rulesOf({ commitRampSeconds: 0, pollSeconds: 0.05, ...rules })
     const machine: Machine = {
-        rules: () => merged, totalMb: 32_768, freeMb: () => machine.totalMb, commitMb: () => null, watchCommitMb: () => Promise.resolve(null), pageFileMb: () => 0, cgroup: () => null, floors: () => [], ci: false,
+        rules: () => merged, totalMb: 32_768, cores: 64, freeMb: () => machine.totalMb, commitMb: () => null, watchCommitMb: () => Promise.resolve(null), pageFileMb: () => 0, cgroup: () => null, floors: () => [], ci: false,
         nowMs: Date.now, sleep: (ms) => sleepReal(ms), ...over,
     }
     return machine
