@@ -2,6 +2,7 @@
 //   starci app stack <action> --env <env>/<stack> [the action's FLAGS]     (only the READ_ONLY actions default --env to the one prod unit, resolveUnit 'prod')
 // Each action takes only its own flags: a flag of another action is a refusal, never ignored.
 // An environment declared `cutover: {state: pending}` refuses every deploy and an executed prepare (STACK_CUTOVER_PENDING, cutover.mts; PROJECT-STACKS-20).
+// `cutover` (no --env) lists the units that declare one, for the plan job of a release run; red when a declaration is expired or not sound.
 // An environment of runtime k3s (deploy.kind k3s) takes render, deploy, verify, status, rollback, rotate-login, run-command, preflight, connect and disconnect, handled by k3s.mts, rotate-login.mts and run-command.mts (contexts/project/edition.md "Deploy targets"); every other action refuses it.
 // Moving a stack to new runtime names (PROJECT-STACKS-18): `standby` / `resume` (standby.mts), `volume copy` / `volume verify` (volume.mts), `deploy --adopt` (adopt.mts).
 // A database login's password rotated on the server of a k3s environment, seen by no one: `rotate-login` (rotate-login.mts).
@@ -22,7 +23,7 @@ import { parseTargetBinding, bindStackTarget, nativeToolEnvironment } from './ta
 import type { TargetBinding } from './target-binding.mjs';
 import { oneCommand, prepareUrgentRelease } from './urgent-release.mjs';
 import { isLocalEnvironment, isLocalOnly, isLocalShared, runLocal } from './local-cli.mjs';
-import { refuseCutoverPending } from './cutover.mjs';
+import { refuseCutoverPending, reportCutovers } from './cutover.mjs';
 import type { UrgentReleaseOptions, UrgentReleaseResult } from './urgent-release.mjs';
 
 /** The parsed flags of one action: boolean flags, value flags and the repeatable ones as lists. */
@@ -315,7 +316,8 @@ export async function stackMain(argv: string[], io: StackIo = {}): Promise<numbe
     // An environment pending its cutover (PROJECT-STACKS-20) takes no deploy and no executed prepare, in any form, before anything else is read.
     refuseCutoverPending(ctx.cwd, action, argv.slice(1));
     if (isLocalOnly(action)) return await runLocal(ctx, action as string, argv.slice(1), io.localDeps);
-    if (!isAction(action)) throw refusal('STACK_USAGE', `starci app stack takes ${[...ACTIONS, 'doctor', 'up', 'restart', 'down', 'logs'].join(', ')}`);
+    if (action === 'cutover') return await reportCutovers(ctx, argv.slice(1));
+    if (!isAction(action)) throw refusal('STACK_USAGE', `starci app stack takes ${[...ACTIONS, 'cutover', 'doctor', 'up', 'restart', 'down', 'logs'].join(', ')}`);
     if (isLocalShared(action) && argv.includes('--env') && isLocalEnvironment(ctx.cwd, String(argv[argv.indexOf('--env') + 1]))) return await runLocal(ctx, action, argv.slice(1), io.localDeps);
     const { flags, positional } = parseFlags(action, argv.slice(1));
     if (flags.env === undefined && !READ_ONLY.includes(action)) throw refusal('STACK_USAGE', `stack ${action} has an effect: name its environment with --env <env> (only ${READ_ONLY.join(', ')} default to the one prod unit)`);

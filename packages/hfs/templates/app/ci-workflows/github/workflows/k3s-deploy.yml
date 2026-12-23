@@ -3,7 +3,8 @@
 # assembles arguments: the logic lives in the verbs connect, preflight, deploy, rollback, rotate-login, run-command and disconnect of "starci app stack". It has two callers:
 #   ci.yml       calls it (workflow_call) on a release tag: first with operation preflight once per k3s unit it deploys (deploy.auto) or its actors deploy by
 #                hand (deploy.dispatch), and the images job waits for every preflight; then once per unit with deploy.auto, after a green verdict and the images
-#                job (the images tagged with the release tag and the charts of images.charts published at its version).
+#                job (the images tagged with the release tag and the charts of images.charts published at its version). It calls neither for a unit
+#                pending its cutover (PROJECT-STACKS-20); a deploy by hand of such a unit is refused STACK_CUTOVER_PENDING.
 #   by hand      Actions > deploy k3s > Run workflow, from a release tag v* whose version is the package.json version.
 # operation preflight proves the cluster can take the release before anything is built, and fails with a named reason: the chart renders with the value files
 #                     (helm template on the server), every Secret and key the rendered manifests reference (optional ones included, a hook Job's too) is

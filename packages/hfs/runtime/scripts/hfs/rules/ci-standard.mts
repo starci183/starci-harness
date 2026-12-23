@@ -79,7 +79,7 @@ function jobShape(doc: Parsed, standard: Parsed, say: Parsed, off: GatesOff) {
   if (upload.length && upload.join() !== 'coverage') out.push(say('job-shape', `the Codecov upload must be a step of the coverage job alone, not of ${upload.join(', ')}`));
   const oidc = jobsOf(doc).filter(([, job]) => job.permissions?.['id-token'] === 'write').map(([id]) => id);
   if (upload.length && oidc.join() !== 'coverage') out.push(say('job-shape', `only the coverage job holds the OIDC id-token (id-token: write), not ${oidc.join(', ') || 'no job'}`));
-  out.push(...pipelineShape(doc, ids, deployIds, say), ...preflightShape(doc, preflightIds, say));
+  out.push(...pipelineShape(doc, ids, deployIds, say), ...preflightShape(doc, preflightIds, say), ...cutoverShape(doc, [...preflightIds, ...deployIds], say));
   return out;
 }
 
@@ -117,7 +117,30 @@ function preflightShape(doc: Parsed, preflightIds: readonly string[], say: Parse
     if (!needsOf(job).includes('plan')) out.push(say('job-shape', `job ${id} preflights a release, so it must need the plan job`));
     if (String(job.uses) !== './.github/workflows/k3s-deploy.yml' || job.with?.operation !== 'preflight') out.push(say('job-shape', `job ${id} preflights through the reusable ./.github/workflows/k3s-deploy.yml with operation: preflight, never with steps of its own`));
     if (record(doc.jobs?.images) && !images.includes(id)) out.push(say('job-shape', `the images job must need ${id}: nothing is built before the cluster is proved able to take the release`));
+    const condition = `\${{ needs.plan.outputs.release == 'true' && ${notPending(job)} }}`;
+    if (String(job.if ?? '').trim() !== condition) out.push(say('job-shape', `job ${id} runs on every release tag unless the plan found its own unit pending its cutover (PROJECT-STACKS-20): its condition is ${condition}`));
   }
+  return out;
+}
+
+/** The unit `<env>/<stack>` a preflight or deploy job calls its reusable workflow for. */
+const unitOf = (job: Parsed) => `${String(job.with?.environment)}/${String(job.with?.stack)}`;
+/** The condition that leaves such a job out: its unit is a key of the plan's JSON map of pending units (sync/stack-images.mts cutoverVariables). */
+const notPending = (job: Parsed) => `!contains(needs.plan.outputs.cutover, '"${unitOf(job)}":')`;
+const READS_CUTOVER = /needs\.plan\.outputs\.cutover\b/u;
+const CUTOVER_VERB = /^npx --no-install starci app stack cutover$/u;
+
+/** The cutovers of a release (PROJECT-STACKS-20): a job is left out only for its own unit, and the plan job alone answers, at run time and on every release. */
+function cutoverShape(doc: Parsed, unitJobs: readonly string[], say: Parsed) {
+  const out = [];
+  const readers = jobsOf(doc).filter(([, job]) => READS_CUTOVER.test(String(job.if ?? '')));
+  for (const [id, job] of readers) {
+    const own = unitJobs.includes(id) && String(job.if).split('needs.plan.outputs.cutover').length === 2 && String(job.if).includes(notPending(job));
+    if (!own) out.push(say('job-shape', `job ${id} may be left out only while its own unit is pending its cutover, never for another one`));
+  }
+  const plan = record(doc.jobs?.plan) ? doc.jobs.plan : {};
+  const asks = stepsOf(plan).some((step: Parsed) => step.id === 'cutover' && CUTOVER_VERB.test(runOf(step).trim()) && String(step.if ?? '').trim() === "${{ steps.plan.outputs.release == 'true' }}");
+  if (readers.length && (!asks || plan.outputs?.cutover !== "${{ steps.cutover.outputs.cutover || '{}' }}")) out.push(say('job-shape', 'the plan job asks starci app stack cutover on every release (step id cutover) and hands on its output: a pending cutover is judged at run time, since it expires'));
   return out;
 }
 

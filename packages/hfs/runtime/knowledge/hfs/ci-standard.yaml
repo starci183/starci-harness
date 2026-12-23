@@ -24,7 +24,8 @@ deployJobPrefix: deploy-
 
 # One job per k3s unit a release deploys (deploy.auto, or deploy.dispatch actors) precedes the images on a release tag: its id starts with this prefix, it needs
 # the plan and calls the reusable k3s-deploy.yml with operation preflight, the images job needs it, and the verdict judges it (contexts/project/edition.md
-# "Deploy targets": a cluster that cannot take the release fails the run before anything is built).
+# "Deploy targets": a cluster that cannot take the release fails the run before anything is built). A preflight or deploy job is left out for one reason only: the
+# plan job of this run asked `starci app stack cutover` and found the job's own unit pending its cutover (contexts/project/stacks.md PROJECT-STACKS-20).
 preflightJobPrefix: preflight-
 
 # The per-job settings the managed CI renders when .starcistacks/application-stacks.yaml ci.jobs leaves them out (ci.jobs.<job>.timeoutMinutes,
@@ -57,7 +58,7 @@ items:
     by: [R251 HFS_APP_WORKFLOW_TRIGGER]
   - id: job-shape
     title: the job shape plan / fast / lint / test / coverage / build / images / verdict / sonar and the deploy jobs
-    requires: "the managed CI holds exactly the jobs of `jobs` and one `deploy-<env>` job per environment with deploy.auto; the unit run is a step of `test`; the merge, the coverage proof and the Codecov upload are steps of `coverage`, which alone holds the OIDC id-token; the verdict needs every other job and runs always; a deploy job needs the verdict and calls the reusable stack-deploy.yml (a Swarm environment) or k3s-deploy.yml (a k3s environment), and no other job deploys"
+    requires: "the managed CI holds exactly the jobs of `jobs` and one `deploy-<env>` job per environment with deploy.auto; the unit run is a step of `test`; the merge, the coverage proof and the Codecov upload are steps of `coverage`, which alone holds the OIDC id-token; the verdict needs every other job and runs always; a deploy job needs the verdict and calls the reusable stack-deploy.yml (a Swarm environment) or k3s-deploy.yml (a k3s environment), and no other job deploys; a preflight job runs on every release tag, and a preflight or deploy job is left out only while the plan of the same run finds its own unit pending a sound, unexpired cutover (`starci app stack cutover`)"
     covers: [app-ci]
     check: ci-standard
   - id: pull-request-ci

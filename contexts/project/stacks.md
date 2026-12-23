@@ -1277,6 +1277,13 @@ unsound declaration tolerates nothing.
   managed `stack-deploy.yml`, the one-command `--urgent`, `--adopt`) and `stack prepare --execute` refuse the environment with `STACK_CUTOVER_PENDING`
   before any action reads the server, so nothing half-migrated reaches it. `stack rollback`, which redeploys a release the environment already
   accepted, and the read-only verbs stay open.
+- **A release goes on without it.** The plan job of `ci.yml` runs `starci app stack cutover` on every release tag. It judges the declarations of the
+  checked-out release against today's date, at run time and not at the sync, because a declaration can expire or be removed between the sync and the tag.
+  A unit under a sound, unexpired declaration is not contacted: its `preflight-<env>-<stack>` and `deploy-<env>-<stack>` jobs do not run, so no
+  connection is opened and no secret of it is read. The run names the unit with its reason and its until (a notice and the job summary), the images still
+  build, and the verdict accepts that one skipped preflight. The preflight of every other unit must be green, and a unit with `deploy.auto` declared
+  after a pending one is not deployed either, since the declared order is the order of promotion. One expired (`HFS_CUTOVER_EXPIRED`) or unsound
+  (`HFS_CUTOVER_DECLARATION_INVALID`) declaration fails the plan before any unit is contacted and before any image is built.
 - **The cutover runbook removes it last.** The runbook seals the new members, moves the data (PROJECT-STACKS-18 when the runtime names change),
   retires the kept members, and as its last step deletes the `cutover` block and commits; only that commit deploys.
 
@@ -1285,4 +1292,5 @@ hide the findings that are real. Naming the environment, the reason and the date
 deploy refusal keeps the new code from reaching an environment whose custody is the old one.
 
 Enforced by: R450 (`cutover`: `HFS_CUTOVER_DECLARATION_INVALID`, `HFS_CUTOVER_EXPIRED`, the tolerance in `scripts/hfs/check-cutover.mjs`), the deploy
-guard `STACK_CUTOVER_PENDING` (stack/cutover.mts), `HFS_STACKS_SHAPE` for the schema; proved by `packages/hfs/src/stack-cutover.spec.mts`.
+guard `STACK_CUTOVER_PENDING` and `stack cutover` (stack/cutover.mts), R301 `CI_STANDARD` for the shape of the release run, `HFS_STACKS_SHAPE` for the
+schema; proved by `packages/hfs/src/stack-cutover.spec.mts` and `packages/hfs/src/stack-cutover-release.spec.mts`.
