@@ -64,7 +64,7 @@ export { VisuallyHidden, type VisuallyHiddenAs, type VisuallyHiddenLive, type Vi
 export { PrimaryRailLayout, type PrimaryRailLayoutProps } from "../core/frame/PrimaryRailLayout/index.js"
 export { ResizableSplitPane, type ResizablePaneConfig, type ResizableSplitPaneProps } from "../core/frame/ResizableSplitPane/index.js"
 export { ScheduleGrid, SCHEDULE_DRAG_TYPE, startScheduleDrag, type ScheduleColumn, type ScheduleRow, type ScheduleItem, type ScheduleCellLabel, type ScheduleDropSource, type ScheduleResize, type ScheduleTone, type ScheduleGridProps } from "../core/frame/ScheduleGrid/index.js"
-export { ProportionBar, type ProportionBarPart, type ProportionBarProps, type ProportionBarSize, type ProportionBarTone } from "../core/composite/ProportionBar/index.js"
+export { ProportionBar, type ProportionBarPart, type ProportionBarProps, type ProportionBarRest, type ProportionBarSize, type ProportionBarTone } from "../core/composite/ProportionBar/index.js"
 export { Legend, type LegendItem, type LegendProps, type LegendTone } from "../core/composite/Legend/index.js"
 export { IntervalChart, type IntervalChartProps, type IntervalChartRow, type IntervalChartTone } from "../core/composite/IntervalChart/index.js"
 export { SegmentBar, type SegmentBarProps, type SegmentBarRow, type SegmentBarSeries, type SegmentBarTone } from "../core/composite/SegmentBar/index.js"

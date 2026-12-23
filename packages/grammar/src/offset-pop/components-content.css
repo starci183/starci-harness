@@ -141,6 +141,10 @@
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-funnel-track {
         box-shadow: 0 0 0 var(--offset-pop-outline-width) var(--border) !important;
     }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-proportion-dot[data-grammar-proportion-rest="true"] {
+        background: var(--surface) !important;
+        box-shadow: inset 0 0 0 var(--grammar-hairline) var(--border) !important;
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-graded-option {
         border-radius: var(--offset-pop-control-radius) !important;
     }

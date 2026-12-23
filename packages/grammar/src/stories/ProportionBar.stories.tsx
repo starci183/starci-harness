@@ -60,3 +60,44 @@ export const Loading: Story = {
         </Matrix>
     ),
 }
+
+const used: ReadonlyArray<G.ProportionBarPart> = [
+    { id: "files", label: "Tệp", value: 30, valueLabel: "3 GB", tone: "accent" },
+    { id: "runs", label: "Lịch sử chạy", value: 10, valueLabel: "1 GB", tone: "info" },
+]
+
+/** Parts of a known whole (`total`): they fill their share, what is left stays the empty track and `rest` names it. A total under the sum, or none, is a full bar. */
+export const OfATotal: Story = {
+    render: () => (
+        <Matrix maxWidth={640}>
+            <State label="40 of 100" direction="column">
+                <G.ProportionBar label="Dung lượng" parts={used} total={100} rest={{ label: "Còn trống", valueLabel: "6 GB" }} empty="Trống" />
+            </State>
+            <State label="Over the total" direction="column">
+                <G.ProportionBar label="Vượt dung lượng" parts={used} total={20} rest={{ label: "Còn trống" }} empty="Trống" />
+            </State>
+            <State label="No total" direction="column">
+                <G.ProportionBar label="Không có tổng" parts={used} empty="Trống" />
+            </State>
+            <State label="Nothing used" direction="column">
+                <G.ProportionBar label="Chưa dùng" parts={[]} total={100} rest={{ label: "Còn trống", valueLabel: "10 GB" }} empty="Trống" />
+            </State>
+        </Matrix>
+    ),
+    play: async ({ canvasElement }) => {
+        const bars = [...canvasElement.querySelectorAll<HTMLElement>('[data-component="ProportionBar"]')]
+        const wanted = [{ share: 0.4, rows: 3 }, { share: 1, rows: 2 }, { share: 1, rows: 2 }, { share: 0, rows: 1 }]
+        if (bars.length !== wanted.length) throw new Error(`Expected ${String(wanted.length)} bars, got ${String(bars.length)}`)
+        wanted.forEach(({ share, rows }, index) => {
+            const bar = bars[index]
+            const track = bar?.querySelector<HTMLElement>(".starci-core-proportion-track")
+            if (bar === undefined || track == null) throw new Error(`Bar ${String(index)} has no track`)
+            const filled = [...track.children].reduce((width, segment) => width + segment.getBoundingClientRect().width, 0) / track.clientWidth
+            if (Math.abs(filled - share) > 0.01) throw new Error(`Bar ${String(index)} fills ${filled.toFixed(2)}, expected ${String(share)}`)
+            if (bar.querySelectorAll("li").length !== rows) throw new Error(`Bar ${String(index)} has ${String(bar.querySelectorAll("li").length)} legend rows, expected ${String(rows)}`)
+        })
+        const rest = canvasElement.querySelector<HTMLElement>('[data-grammar-proportion-rest="true"]')
+        const track = bars[0]?.querySelector<HTMLElement>(".starci-core-proportion-track")
+        if (rest === null || track == null || getComputedStyle(rest).backgroundColor !== getComputedStyle(track).backgroundColor) throw new Error("The rest's dot is not in the track's colour")
+    },
+}

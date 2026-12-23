@@ -2,6 +2,7 @@
 @layer starci-grammar-theme, starci-grammar-common, starci-ai-chat, starci-markdown, starci-grammar-ext, starci-grammar-core, starci-grammar-offset-pop;
 @import "./ramps.css";
 @import "./tones-info.css";
+@import "./tones-group.css";
 @import "./tones-soft.css";
 @import "./tones-code.css";
 @import "./tones-border.css";
@@ -1959,10 +1960,16 @@
     }
 
     .starci-core-tabs-frame[data-grammar-tabs-host="pane-head-slot-filter"] {
+        --_tabs-bleed-start: var(--starci-core-pane-inset-inline-start);
+        --_tabs-bleed-end: var(--starci-core-pane-inset-inline-end);
         width: auto;
-        margin-inline: calc(-1 * var(--starci-core-pane-inset-inline-start)) calc(-1 * var(--starci-core-pane-inset-inline-end));
-        padding-inline: var(--starci-core-pane-inset-inline-start) var(--starci-core-pane-inset-inline-end);
+        margin-inline: calc(-1 * var(--_tabs-bleed-start)) calc(-1 * var(--_tabs-bleed-end));
+        padding-inline: var(--_tabs-bleed-start) var(--_tabs-bleed-end);
     }
+
+    /* Beside a lead or the row's end controls the strip stops at them: it bleeds only over an edge of the pane. */
+    .starci-core-page-toolbar-tabs:not(:first-child) > .starci-core-tabs-frame[data-grammar-tabs-host="pane-head-slot-filter"] { --_tabs-bleed-start: 0px; }
+    .starci-core-page-toolbar-tabs:not(:last-child) > .starci-core-tabs-frame[data-grammar-tabs-host="pane-head-slot-filter"] { --_tabs-bleed-end: 0px; }
 
     /* The underline's colour is the accent by default; `--starci-core-tabs-indicator` (0.40.0) takes it (the vendor paints it, so `!important`). */
     .starci-core-tabs-frame[data-grammar-tabs-variant="secondary"] .starci-core-tabs .tabs__indicator {
@@ -2145,6 +2152,8 @@
      * fading edges and page controls, the pills in a fading scroller), so every group stays one swipe away at 390 and the page never scrolls sideways.
      */
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] { min-width: 0; max-width: 100%; }
+    /* A strip that bleeds over a pane's insets counts them in its limit: at 100% it lost both and scrolled in a head with room to spare. */
+    .starci-core-tabs-frame[data-grammar-tabs-host="pane-head-slot-filter"] { max-width: calc(100% + var(--_tabs-bleed-start) + var(--_tabs-bleed-end)); }
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] .starci-core-tabs { min-width: 0; }
     .starci-core-tabs-frame[data-grammar-tabs-kind="filter"] .starci-core-tabs-pill-scroller {
         min-width: 0;
@@ -8155,6 +8164,10 @@
     }
 
     .starci-core-proportion-dot[data-grammar-tone="neutral"]{ background: var(--muted) !important;
+    }
+
+    /* What is left of the total: the colour of the empty track it names, with a hairline so it is seen on any ground. */
+    .starci-core-proportion-dot[data-grammar-proportion-rest="true"]{ background: var(--grammar-bar-track) !important; box-shadow: inset 0 0 0 var(--grammar-hairline) var(--muted) !important;
     }
 
     .starci-core-tabs-frame:is([data-grammar-tabs-kind="views"], [data-grammar-tabs-kind="filter"]:not([data-grammar-tabs-shape="pill"])) .starci-core-tabs .tabs__tab[aria-selected="true"]{

@@ -17,7 +17,7 @@ The palette is HeroUI's, as tokens in `src/core/theme.css`; an app may replace i
 | a card inside a white host (card, dialog, drawer, popover) | the soft secondary fill, no shadow | `--surface-secondary` |
 | `Inset`, `Quote` | the soft secondary fill, item corner; white inside a card message | `--surface-secondary` |
 | `Section` `callout`, `brand` | the ink band, the accent band | `--foreground`, `--accent` |
-| main pane of a `PaneGrid` (`main`, `room`, `thread`, `chat`) | the raised surface, half a rem off its neighbours from 48rem; under a page head it stands on the head's inline edges. A pane declared `content="cards"` stays on the ground | `--surface` |
+| main pane of a `PaneGrid` (`main`, `room`, `thread`, `chat`) | the raised surface, half a rem off its neighbours from 48rem; under a page head it stands on the head's inline edges. Beside another pane its content takes the container inset on both sides. A pane declared `content="cards"` stays on the ground | `--surface` |
 | `ResizableSplitPane` primary region, `VaultFrame` editor column | as the main pane | `--surface` |
 
 The Grammar paints all of these. A white box painted by hand is not known as a surface, so a field in it stays white on white.
