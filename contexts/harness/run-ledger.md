@@ -58,7 +58,11 @@ the same host decides for itself, with the CLI's own rule (`provenGone`), and ne
 1. A process is gone when its pid is not alive.
 2. It is gone when the process that now has the pid started more than 2 seconds after the recorded start. An earlier start is the same process: the
    record is written at or just after the start. When the start and the host's boot time moved by the same amount, the clock was set, and nothing is proven.
-3. When the host does not tell the start, it is gone only if the host has booted since (`boot` differs by more than 5 minutes).
+3. When the host does not tell the start, it is gone only if the host's boot time now reads more than 5 minutes after `boot`: two readings of one boot
+   drift apart, and an earlier one is a clock set back. When the question itself failed, nothing is proven; ask again.
+
+Ask for the starts of all rows in one call (`processStarts` of `cli/src/shared/process-table.ts`): on Windows each call starts a PowerShell, about 0.6 seconds for one pid or
+forty. Asking once a minute for a pid already proven is enough; whether a pid is alive costs nothing and is read every time.
 
 | holder | child | show |
 |---|---|---|

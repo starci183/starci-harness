@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto"
 import type { DatabaseSync } from "node:sqlite"
 import { pidAlive } from "../exec.js"
+import { processStarts } from "../process-table.js"
 import { cleanText, runLogPath } from "./log.js"
 import type { Ledger, RunProcess } from "./types.js"
 
@@ -49,12 +50,14 @@ export interface LedgerHost {
     readonly projectOf: (db: DatabaseSync, cwd: string) => string
     /** This process: the holder of the rows it opens. */
     readonly self: () => RunProcess
-    /** When the host booted, epoch ms. */
+    /** When the host booted, epoch ms: the one reading `lane_slots.boot` is written from too (`bootMs`), so a row never reads as of another boot by a second source. */
     readonly bootMs: () => number
-    /** When the process now running as `pid` started, epoch ms, as the OS says; null when it does not say. */
-    readonly startMs: (pid: number) => number | null
+    /** When the processes now running as `pids` started, epoch ms; absent for a pid whose start is not told, undefined when nothing could be asked. The host's own answer when absent. */
+    readonly startsOf?: (pids: readonly number[]) => ReadonlyMap<number, number> | undefined
     /** Whether a process runs as `pid`; the host's own answer when absent. */
     readonly alive?: (pid: number) => boolean
+    /** The process that started this one. */
+    readonly parentPid?: number
 }
 
 /** How far a process start may lie after the recorded one and still be the same process (rounding). */
@@ -70,21 +73,27 @@ const PATH_CHARS = 1000
 
 const isoOf = (ms: number): string => new Date(ms).toISOString()
 
-/** The readings a judgement is made on. */
-export type ProcessProbe = Required<Pick<LedgerHost, "bootMs" | "startMs" | "alive">>
+/** The readings a judgement is made on; a start is null when the host does not tell it, undefined when it could not be asked. */
+export interface ProcessProbe {
+    readonly bootMs: () => number
+    readonly startMs: (pid: number) => number | null | undefined
+    readonly alive: (pid: number) => boolean
+}
 
 /**
  * Why a recorded process is proven gone, or undefined when it is not. A pid that is not alive is gone. A pid whose process started after the recorded start
  * is another one: the record is written by or right after the process it names, so the true start never lies later. A start that moved exactly as the boot
- * reading did is a step of the clock and proves nothing. With no start to compare, only another boot is proof.
+ * reading did is a step of the clock and proves nothing. With no start to compare, only a boot well after the recorded one is proof: two readings of one boot
+ * drift apart. A question that failed proves nothing.
  */
 export const provenGone = (recorded: RunProcess, probe: ProcessProbe): string | undefined => {
     const name = `pid ${String(recorded.pid)}`
     if (!probe.alive(recorded.pid)) return `${name} is not alive`
+    const started = probe.startMs(recorded.pid)
+    if (started === undefined) return undefined
     const booted = probe.bootMs()
     const bootMoved = booted - Date.parse(recorded.bootedAt)
-    const started = probe.startMs(recorded.pid)
-    if (started === null) return Math.abs(bootMoved) > BOOT_TOLERANCE_MS ? `${name} is of the boot of ${recorded.bootedAt}; this host booted ${isoOf(booted)}` : undefined
+    if (started === null) return bootMoved > BOOT_TOLERANCE_MS ? `${name} is of the boot of ${recorded.bootedAt}; this host booted ${isoOf(booted)}` : undefined
     const later = started - Date.parse(recorded.startedAt)
     if (later <= START_TOLERANCE_MS || Math.abs(later - bootMoved) <= START_TOLERANCE_MS) return undefined
     return `${name} now runs a process started ${isoOf(started)}, not the one of ${recorded.startedAt}`
@@ -117,16 +126,34 @@ const wholeMb = (mb: number | null): number | null => (mb === null ? null : Math
 /** The ledger on `host`. */
 export const ledgerOn = (host: LedgerHost): Ledger => {
     const alive = host.alive ?? pidAlive
+    const startsOf = host.startsOf ?? processStarts
+    const parentPid = host.parentPid ?? process.ppid
     const proven = new Map<string, number>()
-    const judge = (recorded: RunProcess): string | undefined => {
-        const key = `${String(recorded.pid)} ${recorded.startedAt}`
-        // A pid that died is seen at once whatever was proven before; only the costly question who runs under it is spared.
-        const known = Date.now() - (proven.get(key) ?? -Infinity) < PROOF_MS && alive(recorded.pid)
-        if (known) return undefined
-        const gone = provenGone(recorded, { alive, bootMs: host.bootMs, startMs: host.startMs })
-        if (gone === undefined) proven.set(key, Date.now())
-        else proven.delete(key)
-        return gone
+    const keyOf = (recorded: RunProcess): string => `${String(recorded.pid)} ${recorded.startedAt}`
+    // Proven a moment ago. A pid that died is seen at once whatever was proven before; only the costly question who runs under it is spared.
+    const known = (recorded: RunProcess): boolean => Date.now() - (proven.get(keyOf(recorded)) ?? -Infinity) < PROOF_MS && alive(recorded.pid)
+    /** The holders that need no question: this process, and the one that waits for it. */
+    const near = (holder: RunProcess, self: RunProcess): boolean =>
+        (holder.pid === self.pid && Math.abs(Date.parse(holder.startedAt) - Date.parse(self.startedAt)) <= START_TOLERANCE_MS) || (holder.pid === parentPid && alive(parentPid))
+    /** The rows whose processes are all proven gone, with the proof. The OS is asked once for all of them, and not at all when every pid is dead or known. */
+    const goneOf = (rows: readonly Unfinished[]): { readonly row: Unfinished; readonly reason: string }[] => {
+        const self = host.self()
+        const others = rows.filter((row) => !near(row.holder, self) && !known(row.holder))
+        const asked = new Set(others.flatMap((row) => (row.child === undefined ? [row.holder] : [row.holder, row.child])).filter((one) => !known(one) && alive(one.pid)).map((one) => one.pid))
+        const starts = asked.size === 0 ? new Map<number, number>() : startsOf([...asked])
+        const judge = (recorded: RunProcess): string | undefined => {
+            if (known(recorded)) return undefined
+            const startMs = (pid: number): number | null | undefined => (starts === undefined || !asked.has(pid) ? undefined : (starts.get(pid) ?? null))
+            const gone = provenGone(recorded, { alive, bootMs: host.bootMs, startMs })
+            if (gone === undefined && starts?.has(recorded.pid) === true) proven.set(keyOf(recorded), Date.now())
+            return gone
+        }
+        return others.flatMap((row) => {
+            const holder = judge(row.holder)
+            if (holder === undefined) return []
+            const child = row.child === undefined ? "" : judge(row.child)
+            return child === undefined ? [] : [{ row, reason: `holder ${holder}${child === "" ? "" : `; child ${child}`}` }]
+        })
     }
     return {
         open: (request, figure, mode) => {
@@ -185,17 +212,11 @@ export const ledgerOn = (host: LedgerHost): Ledger => {
         },
         sweep: () => {
             // Judged outside the transaction: asking the OS about a process is slow, and the store's one write lock is everybody's.
-            const lost = host.transact(unfinishedRows).flatMap((row) => {
-                const holder = judge(row.holder)
-                if (holder === undefined) return []
-                const child = row.child === undefined ? "" : judge(row.child)
-                if (child === undefined) return []
-                return [{ ...row, reason: `holder ${holder}${child === "" ? "" : `; child ${child}`}` }]
-            })
+            const lost = goneOf(host.transact(unfinishedRows))
             if (lost.length === 0) return 0
             return host.transact((db) => {
                 const mark = db.prepare("UPDATE runs SET state = 'lost', reason = ?, ended_at = ? WHERE id = ? AND state = ? AND child_pid IS ?")
-                return lost.reduce((count, row) => count + Number(mark.run(cleanText(row.reason, REASON_CHARS), isoOf(Date.now()), row.id, row.state, row.child?.pid ?? null).changes), 0)
+                return lost.reduce((count, { row, reason }) => count + Number(mark.run(cleanText(reason, REASON_CHARS), isoOf(Date.now()), row.id, row.state, row.child?.pid ?? null).changes), 0)
             })
         },
     }
