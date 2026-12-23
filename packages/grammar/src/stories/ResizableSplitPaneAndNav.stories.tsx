@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, fireEvent } from 'storybook/test';
+import { expect, fireEvent, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
 import { Matrix, State } from './fixtures.js';
 
@@ -97,11 +97,11 @@ export const ThreePaneWorkspace: Story = {
     await expect(trailingHandle?.getAttribute('aria-valuenow')).toBe('260');
     if (leadingHandle !== undefined) {
       fireEvent.keyDown(leadingHandle, { key: 'ArrowRight' });
-      await expect(leadingHandle.getAttribute('aria-valuenow')).toBe('256');
+      await waitFor(() => expect(leadingHandle.getAttribute('aria-valuenow')).toBe('256'));
       fireEvent.keyDown(leadingHandle, { key: 'Home' });
-      await expect(leadingHandle.getAttribute('aria-valuenow')).toBe('180');
+      await waitFor(() => expect(leadingHandle.getAttribute('aria-valuenow')).toBe('180'));
       fireEvent.keyDown(leadingHandle, { key: 'End' });
-      await expect(leadingHandle.getAttribute('aria-valuenow')).toBe('340');
+      await waitFor(() => expect(leadingHandle.getAttribute('aria-valuenow')).toBe('340'));
     }
   },
 };
