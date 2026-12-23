@@ -1,4 +1,5 @@
 // proves: BE_AUTH_JWT_OWN_JWKS
+import { withoutDelegated } from '../runtime/scripts/hfs/architecture/surface.mjs';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -63,7 +64,7 @@ test('blocking JWT policy lint delegates only R260 for the covered file, preserv
   });
   const fallback = runArch(root, { surface: 'check' });
   assert.equal(findings(fallback, 'BE_JWT_ALG_PINNED').length, 1);
-  const delegated = runArch(root, { surface: 'check', nativeLint: new Set([file]) });
+  const delegated = withoutDelegated(fallback, new Set([file]));
   assert.deepEqual(findings(delegated, 'BE_JWT_ALG_PINNED'), []);
   assert.ok(findings(delegated, code).some(item => /jwtVerify is called in the app/.test(item.message)));
   assert.ok(findings(delegated, code).some(item => /read from the request body/.test(item.message)));

@@ -86,6 +86,7 @@ export interface RunOptions {
   readonly fingerprint?: typeof PORTABLE;
   readonly tracked?: readonly string[];
   readonly execute?: HeavyNodeRun;
+  readonly machine?: MachineFn;
 }
 
 /** One structure pass over `root` against the committed cache of the work tree; the session is flushed. */
@@ -93,7 +94,7 @@ export async function runPass(root: string, options: RunOptions = {}): Promise<{
   const tracked = options.tracked ?? trackedFiles(root);
   const session = createDiskSession({ root, tracked, env: {}, progress: silentProgress, journalRoot: false, fingerprint: options.fingerprint ?? PORTABLE });
   const { machine, calls } = machineDouble(options.during);
-  const pass = await runStructurePass(session, { repoRoot: root, tracked, nativeLint: options.nativeLint, hfs: options.hfs ?? true, secrets: options.secrets ?? false, presets: bundledPresets(), machine, execute: options.execute ?? analysisNode(), harness: { version: '0.0.0' } });
+  const pass = await runStructurePass(session, { repoRoot: root, tracked, nativeLint: options.nativeLint, hfs: options.hfs ?? true, secrets: options.secrets ?? false, presets: bundledPresets(), machine: options.machine ?? machine, execute: options.execute ?? analysisNode(), harness: { version: '0.0.0' } });
   const flushed = session.flush();
   if (flushed.warnings.length > 0) throw new Error(flushed.warnings.join('; '));
   // What the run left on disk, read back by a fresh session: a record the flush refused (an edit during the run) is not there.

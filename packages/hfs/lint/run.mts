@@ -312,6 +312,15 @@ export function nativeLintScope(config: readonly Dynamic[], side: string): (file
   return (file) => TS_SOURCE.test(file) && scope.source(file);
 }
 
+/**
+ * The files of `scope` (the ones the native rule of the side blocks on) this lint really judged: the machine's finding of that rule is left out for these and no other.
+ * A file ESLint could not parse is not judged (its message names no rule), and a lint with an error, such as a part that ran out of heap, judged none.
+ */
+export function judgedByLint({ errors, eslint }: { readonly errors: readonly string[]; readonly eslint: readonly EslintResult[] }, scope: ReadonlySet<string>, sideRoot: string): Set<string> {
+  if (errors.length > 0) return new Set();
+  return new Set(eslint.filter((item) => item.messages.every((message) => Boolean(message.ruleId))).map((item) => posix(path.relative(sideRoot, item.filePath))).filter((file) => scope.has(file)));
+}
+
 /** Read both installed canons' source selectors, then enumerate that scope; unavailable selectors cannot prove coverage. */
 async function sourceFiles({ repoRoot, cwd, side, native }: { repoRoot: string; cwd: string; side: string; native?: Set<string> }): Promise<string[]> {
   const config = await installedLintConfig({ repoRoot, cwd, side });
@@ -697,11 +706,8 @@ export async function cachedLinters({ repoRoot, app, side: only, run, session }:
   for (const answer of answers) {
     const { side, outcome } = answer;
     if (outcome === undefined) { eslint.errors.push(answer.error ?? `eslint did not complete in ${side}/`); eslint.engine.sides[side] = { files: 0 }; continue; }
-    if (answer.native !== undefined && outcome.errors.length === 0) {
-      const files = outcome.eslint.filter((item) => item.messages.every((message) => Boolean(message.ruleId)))
-        .map((item) => posix(path.relative(path.join(repoRoot, side), item.filePath))).filter((file) => answer.native?.has(file));
-      if (files.length > 0) nativeLint.set(side, new Set(files));
-    }
+    const covered = answer.native === undefined ? new Set<string>() : judgedByLint(outcome, answer.native, path.join(repoRoot, side));
+    if (covered.size > 0) nativeLint.set(side, covered);
     sides.push({ side, stats: outcome.stats });
     for (const message of outcome.errors) (message.startsWith('stylelint ') ? style.errors : eslint.errors).push(message);
     eslint.raw.push(...outcome.eslint);

@@ -9,7 +9,7 @@ import { allChildren, completedNode, runHeavyNode, type HeavyNodeRun } from '../
 
 /** One analysis of one side, as its child reads it: plain JSON, and a list of paths at most. */
 export type SideAnalysis = { readonly side: string; readonly sideRoot: string } & (
-  | { readonly step: 'machine'; /** The rules the native lint judged on this side; absent when the machine judges them all. */ readonly nativeLint?: readonly string[] | undefined }
+  | { readonly step: 'machine' }
   | { readonly step: 'unused-symbol'; /** The tracked files of the side, side-relative. */ readonly files: readonly string[]; readonly profile?: string | undefined }
 );
 

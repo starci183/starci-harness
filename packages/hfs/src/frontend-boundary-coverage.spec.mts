@@ -1,6 +1,7 @@
 // proves: FE_SERVER_ACTION_FORBIDDEN
 // proves: FE_ROUTE_HANDLER_FORBIDDEN
 // proves: FE_STACK_FORBIDDEN
+import { withoutDelegated } from '../runtime/scripts/hfs/architecture/surface.mjs';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
@@ -66,7 +67,7 @@ test(`FE_ROUTE_HANDLER_FORBIDDEN rejects application API and ready handlers in`,
 test('R243 delegates only the directive on the covered file and retains routes and uncovered directives', () => {
   const route = 'apps/web/src/app/orders/route.ts';
   const input = actionInput([source(route, "'use server'"), source('outside.ts', "'use server'")]);
-  const result = checkServerActions({ ...input, nativeLint: new Set([route]) });
+  const result = withoutDelegated({ ...checkServerActions(input), errors: [] }, new Set([route]));
   assert.deepEqual(result.violations.map(({ ruleId, path }) => [ruleId, path]), [
     ['FE_ROUTE_HANDLER_FORBIDDEN', route], ['FE_SERVER_ACTION_FORBIDDEN', 'outside.ts'],
   ]);

@@ -456,6 +456,9 @@ The architecture machine and the unused-symbol rule each build the TypeScript pr
 side, before its synchronous rules start, and the rules read the answers. An error an analysis throws is thrown where its answer is read, as if it had run there; a
 child that did not complete is `HFS_NODE_INCOMPLETE`. A run of `--gate secrets` alone starts none (`packages/hfs/src/check-side-analysis.spec.mts`).
 
+The machine judges every file and its record holds every violation, whatever the lint of the run did. A violation of a rule a blocking lint owns (`NATIVE_ENFORCERS`),
+on a file that lint covered, is left out where the report is read (`withoutDelegated`), so one record serves a run with lint and one without.
+
 ### The structure pass's content rules
 
 The content rules of the pass are kept per file and per read set, not judged over every tracked file on every run. Two declarations, both in the rule runner and proved by `check-cache-structure-rules.spec.mts`

@@ -18,7 +18,7 @@ import { RecordSet, hostData, portableData, scopedStep } from './records.mjs';
 import { FILE_RULES_STEP, RULE_STEP_PREFIX, UNIT_STEP_PREFIX, createStructureMemo } from './structure-memo.mjs';
 import { makeReport } from './report.mjs';
 import { SECRETS_FOLDER, SECRET_CODES, safeSecretFinding, safeSecretRecords } from './secret-records.mjs';
-import { hashText } from './hash.mjs';
+import { withoutDelegated } from '../runtime/scripts/hfs/architecture/surface.mjs';
 import { analyseSides, type SideAnalysis } from './side-analysis.mjs';
 import { sideKey } from './side-key.mjs';
 import type { CacheRecord, CheckSession, FamilyReport, Finding, JsonValue } from './types.mjs';
@@ -130,36 +130,31 @@ export async function runStructurePass(session: CheckSession, input: PassInput):
     contracts = { status: 'checked', apps: value.apps };
   }
   const reasons: Record<string, boolean> = {};
-  // An HFS-only run or a nonblocking lint profile cannot reuse a machine verdict that delegated checks to the canon.
-  const machineKeyOf = (side: string): string | undefined => {
-    const key = keys.get(side)?.key;
-    const nativeLint = input.nativeLint?.get(side);
-    return key === undefined || nativeLint === undefined ? key : hashText([key, ...[...nativeLint].sort()].join('\0'));
-  };
   const heldOf = (side: string, step: SideAnalysis['step'], key: string | undefined): JsonValue | undefined => (reuse && key !== undefined ? records.matching(side, step, key)?.data : undefined);
   // The whole-program analyses no record holds run first, each in a child of its own; the rules below read their answers.
   const missing: SideAnalysis[] = !input.hfs || !heavy ? [] : [...sides].flatMap(([side, { profile }]): SideAnalysis[] => {
     const sideRoot = path.join(repoRoot, side);
-    const nativeLint = input.nativeLint?.get(side);
+    const key = keys.get(side)?.key;
     return [
-      ...(input.machine !== undefined || heldOf(side, 'machine', machineKeyOf(side)) !== undefined ? [] : [{ step: 'machine' as const, side, sideRoot, ...(nativeLint === undefined ? {} : { nativeLint: [...nativeLint] }) }]),
-      ...(heldOf(side, 'unused-symbol', keys.get(side)?.key) !== undefined ? [] : [{ step: 'unused-symbol' as const, side, sideRoot, files: tracked.filter((file) => file.startsWith(`${side}/`)).map((file) => file.slice(side.length + 1)), profile }]),
+      ...(input.machine !== undefined || heldOf(side, 'machine', key) !== undefined ? [] : [{ step: 'machine' as const, side, sideRoot }]),
+      ...(heldOf(side, 'unused-symbol', key) !== undefined ? [] : [{ step: 'unused-symbol' as const, side, sideRoot, files: tracked.filter((file) => file.startsWith(`${side}/`)).map((file) => file.slice(side.length + 1)), profile }]),
     ];
   });
   const answers = await analyseSides(input.execute, repoRoot, missing);
   const cachedMachine: MachineFn = (call) => {
     const side = path.basename(call.repositoryRoot);
-    const machineKey = machineKeyOf(side);
-    const held = heldOf(side, 'machine', machineKey);
-    if (held !== undefined) { reasons[side] = true; reused += 1; return hostData(held, session.root, path.sep) as unknown as MachineReport; }
-    if (!heavy) { skipped.push(`machine (${side})`); return SKIPPED_MACHINE; }
-    const report = input.machine === undefined ? answers.of('machine', side) as MachineReport : input.machine({ ...call, nativeLint: input.nativeLint?.get(side) });
-    checked += 1;
     const key = keys.get(side);
-    if (machineKey !== undefined && key !== undefined && input.unbuilt !== true && session.unchanged(key.inputs, key.hashes)) {
-      records.put({ path: side, step: 'machine', hash: machineKey, findings: [...report.violations, ...report.errors].map((item) => ({ path: item.path ?? side, line: item.line ?? 0, column: item.column ?? 0, rule: item.ruleId, message: item.message })), data: portableData(JSON.parse(JSON.stringify(report)) as JsonValue, session.root) });
+    // The record holds every violation of the side; the ones the blocking lint of this run already reports are left out here.
+    const delegated = input.nativeLint?.get(side);
+    const held = heldOf(side, 'machine', key?.key);
+    if (held !== undefined) { reasons[side] = true; reused += 1; return withoutDelegated(hostData(held, session.root, path.sep) as unknown as MachineReport, delegated); }
+    if (!heavy) { skipped.push(`machine (${side})`); return SKIPPED_MACHINE; }
+    const report = input.machine === undefined ? answers.of('machine', side) as MachineReport : input.machine(call);
+    checked += 1;
+    if (key !== undefined && input.unbuilt !== true && session.unchanged(key.inputs, key.hashes)) {
+      records.put({ path: side, step: 'machine', hash: key.key, findings: [...report.violations, ...report.errors].map((item) => ({ path: item.path ?? side, line: item.line ?? 0, column: item.column ?? 0, rule: item.ruleId, message: item.message })), data: portableData(JSON.parse(JSON.stringify(report)) as JsonValue, session.root) });
     }
-    return report;
+    return withoutDelegated(report, delegated);
   };
   // The whole-program unused-symbol analysis is a scoped step keyed on the side. Its findings are of the hfs family, so a run of `secrets` alone asks for none. The app's root
   // declares nothing it judges: the rule answers for it at once.
