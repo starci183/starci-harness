@@ -108,6 +108,14 @@
     { "q": "what must every push of an app carry so CI only re-checks the diff, and what refuses a push without warm check cache records", "expect": ["contexts/project/check-cache.md#the-operating-procedure", "contexts/project/check-cache.md#the-law", "R343"] },
     { "q": "does the release gate run the checks in full or trust the committed cache, and what locks a release when the nightly cache verify is red", "expect": ["contexts/project/check-cache.md#the-nightly-verify"] },
     { "q": "may a view type or a hook carry a loading, failed or empty status as a string union state", "expect": ["contexts/code/fe/README.md#data-status-of-a-region", "R92"], "miss": { "on": "2026-11-11", "what": "a view type in modules/types and a hook typed the read status of a region as a string union (loading, failed, empty, ready) and the block branched on view.state; no-data-status-shape judged only XShape and XState names inside a pure half", "cause": ["no-enforcer", "not-looked-up"], "fix": ["contexts/code/fe/README.md#data-status-of-a-region", "R92"] } },
-    { "q": "what happens when a background job or saga step fails for good, is it a dead letter, and how does it run again after a fix", "expect": ["BE-RESILIENCE-2"] }
+    { "q": "what happens when a background job or saga step fails for good, is it a dead letter, and how does it run again after a fix", "expect": ["BE-RESILIENCE-2"] },
+    { "q": "where does the file of a new starci command go", "expect": ["HARNESS-CLI-2", "HARNESS-CLI-9"] },
+    { "q": "how do I add a new CLI command to the harness", "expect": ["HARNESS-CLI-9"] },
+    { "q": "may one command of the CLI import a file of another command group", "expect": ["HARNESS-CLI-3"] },
+    { "q": "what is the difference between a tool and an orchestrator command, and may an orchestrator spawn a process or write a file", "expect": ["HARNESS-CLI-4"] },
+    { "q": "may I add a command that only lists or shows something", "expect": ["HARNESS-CLI-6"] },
+    { "q": "keep the old command name as an alias after a rename", "expect": ["HARNESS-CLI-7", "CONTRIB-21"] },
+    { "q": "which rules live inside a command and which in the contexts", "expect": ["HARNESS-CLI-8"] },
+    { "q": "may I change the folder structure of cli/src or add a command group", "expect": ["HARNESS-CLI-9", "HARNESS-CLI-2"] }
   ]
 }

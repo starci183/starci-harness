@@ -16,6 +16,7 @@ export const checkSecretsVerb = defineVerb({
     path: ["check", "secrets"],
     summary: "scan the changed files (every file with --all) for secrets per policy/security.yaml; red with file:line and rule, never the value",
     effect: "read",
+    judges: true,
     roles: EVERYONE,
     schema: "starci/check-secrets",
     flags: {

@@ -12,6 +12,7 @@ export const checkLintVerb = defineVerb({
     path: ["check", "lint"],
     summary: "lint the changed source files, each with the nearest ESLint config up to the repository root (every file of each package with --all)",
     effect: "read",
+    judges: true,
     roles: EVERYONE,
     schema: "starci/check-lint",
     flags: {

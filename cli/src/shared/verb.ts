@@ -72,6 +72,13 @@ export interface VerbDefinition<T, F extends Readonly<Record<string, FlagSpec>>>
      * its one `rest` flag, and @starci/hfs owns the flags and the help; the CLI's own `--json` and `--cwd` are taken out first.
      */
     readonly forward?: true
+    /**
+     * An orchestrator (contexts/harness/cli.md HARNESS-CLI-4): it names the steps other commands do and their order, and does none itself. Without it the verb
+     * is a tool. The lint rule structure/orchestrator holds the verb's own files to it.
+     */
+    readonly orchestrator?: true
+    /** A `read` verb that judges: something red makes it exit 1. A `read` verb without it only reads, and that is no command (HARNESS-CLI-6). */
+    readonly judges?: true
     readonly run: (context: VerbContext, flags: FlagValues<F>) => Promise<VerbResult<T>>
 }
 

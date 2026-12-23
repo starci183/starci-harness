@@ -103,6 +103,7 @@ export const doctorVerb = defineVerb({
     path: ["doctor"],
     summary: "check Node, git, npm, and gh on this host; report the tree, its policy profile, the harness state base and ledgers, and the repository's .starciwork",
     effect: "read",
+    judges: true,
     roles: EVERYONE,
     schema: "starci/doctor",
     flags: {},

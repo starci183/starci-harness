@@ -193,6 +193,7 @@ export const checkCiVerb = defineVerb({
     path: ["check", "ci"],
     summary: "read the GitHub Actions verdict of a commit (green, red, pending, cancelled, none or unreadable) and its runs, publish runs included; exit 0 only on green",
     effect: "read",
+    judges: true,
     roles: EVERYONE,
     schema: "starci/check-ci",
     flags: {

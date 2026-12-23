@@ -1,0 +1,76 @@
+# The commands that break the structure of the CLI today (contexts/harness/cli.md), by rule. cli/src/command/check/registry.test.ts reads them: a command
+# that breaks a rule and is not named here is red, so is a name that breaks its rule no more, and so is every name past `until`. The list only shrinks.
+# The files of cli/src/core are listed the same way in contexts/hfs/harness.yaml, slot never.cli-core. A flag is named after its command.
+schema: starci/cli-structure
+until: "2027-01-31"
+owner: the move of cli/src/core
+exceptions:
+  - rule: HARNESS-CLI-2
+    why: renamed to the group it belongs to, or removed, when cli/src/core moves to cli/src/command
+    commands:
+      - audit cycle
+      - audit run
+      - audit status
+      - config get
+      - config init
+      - config list
+      - config set
+      - connect telegram
+      - data standard
+      - deps check
+      - deps install-local
+      - deps publish-dev
+      - deps publish-local
+      - dev promote
+      - dev sync
+      - dev sync-runner
+      - dna check
+      - gallery shoot
+      - hotfix abort
+      - hotfix land
+      - hotfix status
+      - ops reap
+      - pkg branch
+      - pkg handoff
+      - pkg test
+      - shape migrate
+      - shape review
+      - shape status
+      - slot kill
+      - slot list
+      - slot prune
+      - slot release
+      - slot run
+      - slot take
+      - uat run
+      - worktree gc
+  - rule: HARNESS-CLI-4
+    why: one command that does the work of several; it becomes an orchestrator (app check first, the others after nivoos v0.0.47)
+    commands: [app check, app release, lane batch, lane gate]
+  - rule: HARNESS-CLI-6
+    why: only reads; removed when cli/src/core moves, its answer read from the file, git, gh, docker or the state database
+    commands:
+      - app info
+      - app master-plan
+      - audit status
+      - config get
+      - config list
+      - deps check
+      - host load
+      - host plan
+      - host status
+      - hotfix status
+      - lane status
+      - shape status
+      - slot list
+      - vps list
+      - vps show
+  - rule: HARNESS-CLI-6
+    why: only reads, but who still calls it decides whether it goes
+    commands: [app artifact, app slot, lane into, release affected, vps scan, vps schema]
+  - rule: HARNESS-CLI-6
+    why: a check whose definition does not say so yet; it takes judges true in the lane that owns its file
+    commands: [check heavy-sites]
+  - rule: HARNESS-CLI-7
+    why: an old spelling that still runs, or a text that offers one; removed when cli/src/core moves
+    commands: [app alerts, app alerts --action, check, check --release, release gate, release gate --release]

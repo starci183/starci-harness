@@ -56,6 +56,7 @@ A second copy is a defect even while both agree.
 | gate tiers, profiles, project overlays, banned markers, the secret scan's configuration | the files of [policy/](policy/README.md), mapped by its README |
 | what each gate and marker detects | `cli/src/core/check/` and `cli/src/shared/secrets.ts` |
 | every state path | `cli/src/core/state/ledger.ts` |
+| the structure of the CLI: folders, imports, tools and orchestrators | [contexts/harness/cli.md](contexts/harness/cli.md) |
 | CLI build, verb standard and implementation | [cli/README.md](cli/README.md) |
 | load order | [contexts/README.md](contexts/README.md) |
 | who may edit, commit, merge, push and publish, and which tier of checks each role runs | [contexts/authority/](contexts/authority/README.md) |
@@ -140,7 +141,8 @@ is an exception in `policy/loosening.yaml` with its reason, never inline.
 
 ### CONTRIB-12 One verb, one file
 
-A verb is one `defineVerb` in its own file. Refusals throw `Refusal(code, message)`; a red verdict returns exit code 1.
+A verb is one `defineVerb` in its own file. Refusals throw `Refusal(code, message)`; a red verdict returns exit code 1. Where the file lies, what a command may
+do and import, and how one is added: [contexts/harness/cli.md](contexts/harness/cli.md) HARNESS-CLI-1..9.
 
 ### CONTRIB-13 No shell
 

@@ -8,12 +8,12 @@ the whole file and reads a section when it needs it: `starci contexts anchor <an
 `starci contexts search "<question>" --scope harness` ranks them.
 
 - The starci CLI · `cli/README.md#the-starci-cli` · 3 KB — The npm package `starci-harness` is the `starci` command (its bins `starci` and `starci-harness` are one entry, `dist/main.js`): one TypeScript source on `commander`, built with ...
-  - Source layout · `cli/README.md#source-layout` · 1 KB
-  - The verb standard · `cli/README.md#the-verb-standard` · 6 KB
+  - Source layout · `cli/README.md#source-layout` · 1 KB — Where a file belongs is contexts/harness/cli.md; `core/` is the old place, being emptied.
+  - The verb standard · `cli/README.md#the-verb-standard` · 6 KB — What a command may do and call is contexts/harness/cli.md; this section is how it is written.
   - The harness inside the CLI · `cli/README.md#the-harness-inside-the-cli` · 1 KB — See runtime state and worktree safety.
     - Install cache · `cli/README.md#install-cache` · 1 KB — A clean checkout skips its own `npm ci` when the shared install exists: `cachedInstall` (`core/dependencies/install-cache.ts`) keys an install by its inputs (`installKey`: the ...
     - Core history limits · `cli/README.md#core-history-limits` · 1 KB — The shared core.sqlite bounds host_events, slot_events and heavy_history.
-    - Heavy-command governor · `cli/README.md#heavy-command-governor` · 7 KB — The local queue covers batch, gate, land, check, and the tools they launch.
+    - Heavy-command governor · `cli/README.md#heavy-command-governor` · 9 KB — The local queue covers batch, gate, land, check, and the tools they launch.
     - Harness runs and the orphan reaper · `cli/README.md#harness-runs-and-the-orphan-reaper` · 1 KB — A run the harness starts for a caller (`slot run`, `lane gate`, `gallery shoot`, `app look`, each under its slot, and `app check`) records itself in `<slot root>/_runs/<pid>.json` ...
     - Machine-wide slots · `cli/README.md#machine-wide-slots` · 3 KB — Every lane and heavy command uses the same core.sqlite on the host.
     - Integration and e2e runs (`starci test integration|e2e`) · `e2e` · 2 KB — `starci test integration` and `starci test e2e` (`core/test/world.ts`) are a person's run of the world suites, on request only (R12): the app's own `npm run test:<kind>` (the ...
