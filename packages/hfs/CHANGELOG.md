@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## Unreleased
+
+- Changed: the Work of an app lives in `.starcistacks/`. `concepts/`, `brand/` and `master-plan.yaml` keep their names, and `prompts/` is `writing/`, which only an app that writes content has. `concepts` and `writing` are reserved names: no environment can take them.
+- Breaking: `.starciwork` is retired. A repository that still has it gets one `HFS_STARCIWORK_FORBIDDEN`, whatever the folder holds. Run `starci app stacks migrate` to see every move, again with `--execute`, then `starci app sync --execute`, then the formatter.
+- `starci app stacks migrate` moves the folder with `git mv` and rewrites the references to it. It refuses the whole run when a target exists with other content, a file has no place in the new tree, or `workspace.yaml` says something `hfs.json` does not. Landed migrations and references to another repository stay as they are. A second run finds nothing.
+- `workspace.yaml` is gone: `hfs.json` names the project and its sides.
+
 ## 6.18.78 - 2026-12-23
 
 - `shape.yaml` holds the thinking that comes before the code: `purpose` (what the page is for), per part `component`, `pick` (the choice it was made by) and `not` (what was passed over, and why), and per shape `leads` (what the eye meets first). People read these fields. None is required, and only `pick` is checked: a text or a list of texts.

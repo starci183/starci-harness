@@ -2,6 +2,12 @@
 
 Earlier history is in git.
 
+## Unreleased
+
+- Changed: the CLI reads a project's concepts, Master Plan and brand from `.starcistacks/`. An app that still has `.starciwork` moves it with `starci app stacks migrate`.
+
+- Changed: `starci app look` writes its shots to `reports/look/`, which git ignores.
+
 ## 1.0.27 - 2026-12-23
 
 - Added: `starci contexts pick` leads from what a screen needs to its component, for the Grammar family of the app you stand in: with no id the index of every choice, with an id when each answer is right and what not to take in its place. Its pages are `contexts/ui/pick`, and each family's `pick.md` is generated from them.

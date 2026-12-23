@@ -63,7 +63,7 @@ export function workTarget(rel: string): string | null {
 
 /** The sentences earlier scaffolds wrote about the folder itself: with only their paths rewritten they would say something false, so they say what holds now. */
 const SCAFFOLD_SENTENCES: readonly (readonly [RegExp, string])[] = (() => {
-  const old = String.raw`\.${LEGACY_WORK_DIR.slice(1)}`, work = '`.starcistacks/` (`concepts/`, `master-plan.yaml`, `brand/`)';
+  const old = String.raw`\.${LEGACY_WORK_DIR.slice(1)}`, work = '`.starcistacks/concepts/`, `.starcistacks/master-plan.yaml` and `.starcistacks/brand/`';
   return [
     [new RegExp(String.raw`beside be/, fe/ and ${old}(?![\w/-])`, 'gu'), 'beside be/ and fe/'],
     [new RegExp(String.raw`^- \x60${old}/\x60: \x60\.gitignore\x60, .*$`, 'gmu'), '- `.starcistacks/concepts/`, `.starcistacks/master-plan.yaml`, `.starcistacks/brand/`: the product\'s Work (see [Work](#work)).'],

@@ -50,6 +50,6 @@ Create a forward-only migration with `npm run db:new -- <kebab-name>` (it lands 
 
 ## Work
 
-The product's Work lives in `.starcistacks/`, beside the stacks: `concepts/` (what the owner ruled and why, catalogued in its `README.md`), `master-plan.yaml`
-(the nine layers of decisions, reasons and rules) and `brand/` (how the app looks and sounds). An app that writes content also keeps `writing/`, how its agents
-write that content. `hfs.json` names the project and its sides.
+The product's Work lives beside the stacks: `.starcistacks/concepts/` (what the owner ruled and why, catalogued in its README),
+`.starcistacks/master-plan.yaml` (the nine layers of decisions, reasons and rules) and `.starcistacks/brand/` (how the app looks and sounds).
+`hfs.json` names the project and its sides.
