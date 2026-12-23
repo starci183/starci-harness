@@ -3,6 +3,8 @@
 //   1. the roles bootstrap (db/roles-sql.mts rolesBootstrapSql) of every SELECTED database: its four roles, its schema, its grants;
 //   2. the shared objects (sharedBootstrapSql): the extensions the selected databases declare (`databases.<name>.extensions`, created in schema `extensions`, since only a
 //      superuser may create a non-trusted one) and those of `db/bootstrap.sql` (auth, storage), owned by one shared role every selected owner is a member of;
+//   4. last, the grants between databases (`db/grants/<name>.sql`, db/grants-sql.mts) to the roles of the selected databases; one whose object no migration made yet waits
+//      for the next run, so a deployment runs the verb before its migrations and again after them;
 //   3. for a database that declares change data capture, its `<db>_cdc` role (LOGIN, REPLICATION) and SELECT on its declared tables that exist.
 // The shared objects belong to the whole PostgreSQL database, so a migrator never creates them (`db migrate` refuses with DB_SHARED_BOOTSTRAP_MISSING when
 // they are absent). Databases may live on different servers: the verb takes an explicit selection (`--database a,b`, repeatable) and creates nothing for a
@@ -17,6 +19,7 @@ import { refusal } from '../stack/errors.mjs';
 import { runVerb } from '../release/index.mjs';
 import { BOOTSTRAP_FILE, declaredScopes, isLoopback, requireArmed } from './migrate.mjs';
 import { dbTarget, parseConnection, pgTool } from './postgres.mjs';
+import { grantsScript, waitingGrants } from './grants-sql.mjs';
 import { SAFE_ROLE_PASSWORD, SHARED_OWNER, SHARED_SCHEMAS, rolesBootstrapSql, sharedBootstrapSql } from './roles-sql.mjs';
 import type { DatabaseScope } from '../runtime/scripts/hfs/databases.mjs';
 import type { FlagSpec, VerbContext, VerbIo, VerbResult } from '../release/index.mjs';
@@ -80,8 +83,8 @@ export function passwordsOf(scope: DatabaseScope, env: Readonly<Record<string, s
   return found;
 }
 
-/** The whole SQL of one run: each selected database's roles, then (when the app ships db/bootstrap.sql) the shared objects. Secrets are in it: it goes to a private file, never argv or a line. */
-export function bootstrapScript(root: string, plan: BootstrapPlan, env: Readonly<Record<string, string | undefined>>): { sql: string; secrets: string[]; shared: boolean } {
+/** The whole SQL of one run: each selected database's roles, then (when the app ships db/bootstrap.sql) the shared objects, then the grants between databases. Secrets are in it: it goes to a private file, never argv or a line. */
+export function bootstrapScript(root: string, plan: BootstrapPlan, env: Readonly<Record<string, string | undefined>>): { sql: string; secrets: string[]; shared: boolean; grants: boolean } {
   const file = path.join(root, BOOTSTRAP_FILE);
   const shared = fs.existsSync(file);
   let scopeRoles: string[] = [];
@@ -98,7 +101,9 @@ export function bootstrapScript(root: string, plan: BootstrapPlan, env: Readonly
   const extensions = [...new Set(plan.scopes.flatMap((scope) => scope.extensions))];
   const needed = shared || extensions.length > 0;
   if (needed) parts.push(sharedBootstrapSql({ bootstrapSql: shared ? fs.readFileSync(file, 'utf8') : null, extensions, owners: plan.scopes.map((scope) => scope.roles.owner) }));
-  return { sql: parts.join('\n'), secrets, shared: needed };
+  const grants = grantsScript(root, plan.scopes);
+  if (grants !== null) parts.push(grants);
+  return { sql: parts.join('\n'), secrets, shared: needed, grants: grants !== null };
 }
 
 /** `starci app db bootstrap` as a function: `argv` carries the `--database` selection, `urlEnv` names the superuser URL. */
@@ -113,6 +118,7 @@ export function bootstrapDatabases(ctx: VerbContext, options: { argv: readonly s
     ...plan.scopes.map((scope) => `database       ${scope.name}: roles ${scope.roles.owner}, ${scope.roles.migrator}, ${scope.roles.app}, ${scope.roles.readonly}; schema ${scope.schema}`),
     `shared         ${script.shared ? `schemas ${SHARED_SCHEMAS.join(', ')} owned by ${SHARED_OWNER}; extensions: ${[...new Set(plan.scopes.flatMap((scope) => scope.extensions))].join(', ') || 'none declared'}` : `none (no ${BOOTSTRAP_FILE}, no extensions declared)`}`,
     ...plan.scopes.filter((scope) => scope.cdc !== null).map((scope) => `cdc            ${scope.name}: role ${scope.cdc?.role} (LOGIN, REPLICATION), SELECT on ${scope.cdc?.tables.join(', ')}`),
+    ...(script.grants ? ['grants         db/grants/*.sql: the grants between databases, applied last'] : []),
     `not selected   ${declared.filter((scope) => !plan.scopes.includes(scope)).map((scope) => scope.name).join(', ') || 'none'} (untouched)`,
   ];
   const data = { databases: plan.scopes.map((scope) => scope.name), shared: script.shared, executed: false };
@@ -121,11 +127,13 @@ export function bootstrapDatabases(ctx: VerbContext, options: { argv: readonly s
   // The SQL carries passwords: a private file for psql -f (never argv), removed at once, every secret scrubbed from an error.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'starci-bootstrap-'));
   const file = path.join(dir, 'bootstrap.sql');
+  let printed = '';
   try {
     fs.writeFileSync(file, script.sql, { mode: 0o600 });
-    pgTool(ctx, { ...superuser, secrets: [...superuser.secrets, ...script.secrets] }, 'psql', ['-X', '-q', '-v', 'ON_ERROR_STOP=1', '-d', superuser.url, '-f', file], { code: 'DB_BOOTSTRAP_FAILED' });
+    printed = pgTool(ctx, { ...superuser, secrets: [...superuser.secrets, ...script.secrets] }, 'psql', ['-X', '-q', '-v', 'ON_ERROR_STOP=1', '-d', superuser.url, '-f', file], { code: 'DB_BOOTSTRAP_FAILED' }).text;
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
-  return { ok: true, lines: [...lines, `bootstrapped ${plan.scopes.length} database(s) on ${plan.server}; running it again changes nothing.`], data: { ...data, executed: true } };
+  const waiting = waitingGrants(printed);
+  return { ok: true, lines: [...lines, ...waiting.map((grant) => `grant waits    ${grant}: run the bootstrap again after the migrations`), `bootstrapped ${plan.scopes.length} database(s) on ${plan.server}; running it again changes nothing.`], data: { ...data, executed: true, ...(script.grants ? { grantsWaiting: waiting } : {}) } };
 }
 
 /**

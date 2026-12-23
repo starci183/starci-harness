@@ -25,6 +25,7 @@ import path from 'node:path';
 import { backupRecipients } from '../db/backup-receipt.mjs';
 import { readDeclaration } from '../release/index.mjs';
 import { DB_IDENT, DEFAULT_DB_URL_ENV, OWN_PASSWORD_SHELL, dbTarget, ownContainerTarget, queryRows, withLogin } from '../db/postgres.mjs';
+import { grantsScript } from '../db/grants-sql.mjs';
 import { SAFE_ROLE_PASSWORD, rolesBootstrapSql, sharedBootstrapSql } from '../db/roles-sql.mjs';
 import type { DbTarget as PostgresTarget } from '../db/postgres.mjs';
 import { isContractMigration } from '../db/migrate.mjs';
@@ -221,7 +222,7 @@ export async function setAppRolePassword(ctx: StackContext, config: DeployConfig
  * `appRole` is given. `targetFor` reaches the container's database; `hint` ends the not-empty message with what the operator does next. Returns
  * { ok, lines, code } where code names the failure.
  */
-export async function firstStartStep(ctx: StackContext, config: DeployConfig, input: { service: string; targetFor: (container: string) => PostgresTarget; hint: string; appRole?: AppRolePassword | null | undefined; bootstrap?: ((target: PostgresTarget) => Promise<BootstrapResult>) | undefined }, f: FloorDeps): Promise<FirstStartStepResult> {
+export async function firstStartStep(ctx: StackContext, config: DeployConfig, input: { service: string; targetFor: (container: string) => PostgresTarget; hint: string; appRole?: AppRolePassword | null | undefined; bootstrap?: ((target: PostgresTarget) => Promise<BootstrapResult>) | undefined; grants?: ((target: PostgresTarget) => Promise<BootstrapResult>) | undefined }, f: FloorDeps): Promise<FirstStartStepResult> {
   const service = `${config.stack}_${input.service}`;
   const container = await f.dbContainer(ctx, config, { service: input.service, seconds: FIRST_START_WAIT_SECONDS });
   if (!container) return { ok: false, code: 'STACK_FIRST_START_NO_DATABASE', lines: [`first start: no running container of ${service} accepted connections within ${FIRST_START_WAIT_SECONDS}s`] };
@@ -247,6 +248,11 @@ export async function firstStartStep(ctx: StackContext, config: DeployConfig, in
     try { result = await f.migrate(ctx, { target: { target }, execute }); } catch (error) { result = { ok: false, lines: [messageOf(error)] }; }
     lines.push(...(result.lines ?? []).map((line) => `first start: migrate${execute ? '' : ' preview'}: ${line}`));
     if (!result.ok) return { ok: false, code: 'STACK_FIRST_START_MIGRATE_RED', lines: [...lines, `first start: the migration${execute ? '' : ' preview'} is red`] };
+  }
+  if (input.grants) {
+    const granted = await input.grants(f.containerTarget(ctx, container));
+    if (!granted.ok) return { ok: false, code: granted.code, lines: [...lines, `first start: ${granted.message}`] };
+    if (granted.line !== '') lines.push(`first start: ${granted.line}`);
   }
   if (!input.appRole) return { ok: true, lines };
   // The role statement runs as the cluster's own role (the container's credentials), whatever role the migrations connected as.
@@ -430,6 +436,11 @@ export async function expandPhase(p: PhaseInput): Promise<PhaseResult> {
   lines.push(...(applied.lines ?? []).map((line) => `db: migrate: ${line}`));
   if (!applied.ok) return stop('migrate', 'STACK_DEPLOY_MIGRATE_FAILED', `the migration failed; nothing was deployed (what it applied stays; restore from ${record.backup?.receiptPath ?? 'the backup'} if the database is half migrated)`);
   record.applied = versionsOf(applied);
+  if (reached.container !== null) {
+    const granted = await grantBetween(p, reached.pg);
+    if (!granted.ok) return stop('migrate', granted.code, `${granted.message}; the migrations stay and nothing was deployed`);
+    if (granted.line !== '') lines.push(`db: ${granted.line}`);
+  }
   steps.push({ step: 'migrate', ok: true });
   if (record.contract.length > 0) lines.push(`db: ${record.contract.length} contract migration(s) wait for the accept: ${record.contract.join(', ')}`);
   return { ok: true, lines, steps, record };
@@ -454,6 +465,8 @@ export async function contractPhase(p: PhaseInput): Promise<{ ok: boolean; lines
   try { applied = await f.migrate(ctx, { target: reached.migrate, execute: true, phase: 'contract' }); } catch (error) { applied = { ok: false, lines: [messageOf(error)] }; }
   lines.push(...(applied.lines ?? []).map((line) => `db: contract: ${line}`));
   if (!applied.ok) return fail('contract: the migration failed; the release stays accepted and serving; the owner decides (the backup taken before this deploy is the way back for the data)');
+  const granted = reached.container === null ? null : await grantBetween(p, reached.pg);
+  if (granted?.ok === false) return fail(`contract: ${granted.message}; the release stays accepted`);
   return { ok: true, lines: [...lines, `db: ${versionsOf(applied).length} contract migration(s) applied after the accept`], applied: versionsOf(applied), skipped: false };
 }
 
@@ -510,7 +523,23 @@ export async function rolesBootstrap(p: Pick<PhaseInput, 'ctx' | 'config' | 'dat
     try { result = await f.containerPsql(ctx, target, sql); } catch (error) { result = { status: 1, stderr: messageOf(error) }; }
     if (result.status !== 0) return { ok: false, code: 'STACK_DEPLOY_DB_ROLES_FAILED', message: `the shared bootstrap of db/bootstrap.sql failed: ${result.stderr.split(/\r?\n/u)[0] ?? ''}; nothing was migrated or deployed` };
   }
+  const granted = await grantBetween(p, target);
+  if (!granted.ok) return { ...granted, message: `${granted.message}; nothing was migrated or deployed` };
   return { ok: true, line: `roles ensured for ${names.join('; ')}${platformRoles || extensions.length > 0 ? '; shared objects (db/bootstrap.sql, extensions) ensured' : ''}` };
+}
+
+/** The grants between databases (`db/grants/<name>.sql`) as the superuser the container holds: with the roles bootstrap, and again once the migrations made their objects. */
+export async function grantBetween(p: Pick<PhaseInput, 'ctx' | 'config' | 'f'>, target: PostgresTarget): Promise<BootstrapResult> {
+  const root = p.config.repoRoot ?? p.ctx.cwd;
+  const { declaredScopes } = await import('../db/migrate.mjs');
+  let result: { status: number | null; stderr: string };
+  try {
+    const sql = grantsScript(root, declaredScopes(root), { quiet: true });
+    if (sql === null) return { ok: true, line: '' };
+    result = await p.f.containerPsql(p.ctx, target, sql);
+  } catch (error) { result = { status: 1, stderr: messageOf(error) }; }
+  if (result.status !== 0) return { ok: false, code: 'STACK_DEPLOY_DB_ROLES_FAILED', message: `the grants of db/grants failed: ${firstLine(result.stderr)}` };
+  return { ok: true, line: 'the grants of db/grants are applied' };
 }
 
 /**
@@ -541,6 +570,7 @@ export function firstStartHooks(p: PhaseInput, reason = 'no release was ever acc
       hint: `the first start was chosen because ${reason}, and a database that already holds data needs the owner: restore its state deliberately, or ${EMPTY_DATABASE_HINT}`,
       appRole: appRoleOf(config, database),
       bootstrap: (target) => rolesBootstrap(p, target),
+      grants: (target) => grantBetween(p, target),
     }, f),
   };
 }

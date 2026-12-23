@@ -74,6 +74,7 @@ lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`
     - `<stamp>_<name>.sql` — **app.db.migrations** required · R213, R332, R454
     - `archive/` — **app.db.migrations.archive** optional
   - `pending/<database>/<name>.sql` — **app.db.pending** optional · R332
+  - `grants/<name>.sql` — **app.db.grants** optional · R332, R255
   - `bootstrap.sql` — **app.db.bootstrap** required · R05
 - `statics/` — **app.statics** optional · R438
 

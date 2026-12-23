@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.17 - 2026-12-23
+
+- README only: the link to the core grammar's pages follows their move to `contexts/grammars/core/README.md`. No rule changed.
+
 ## 0.64.16 - 2026-12-18
 
 - Follows `@starci/eslint-grammar-common` 0.65.0: every Grammar family rule now runs at `error` (blocking) with `COUNTING` empty.
