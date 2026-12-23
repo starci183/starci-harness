@@ -2,9 +2,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { hostname, tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { z } from "zod"
-import { takeLiveLock } from "../resources/slots.js"
+import { takeLiveLock } from "../../core/resources/slots.js"
 import { inOrder } from "../../shared/sequential.js"
-import { loadDevSettings, machinesFile, writeDevSyncLocal } from "../services/machines.js"
+import { loadDevSettings, machinesFile, writeDevSyncLocal } from "../../core/services/machines.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
 import { captureGit, isAncestor, refExists, repositoryRoot, resolveSha } from "../../shared/git.js"
@@ -12,18 +12,18 @@ import { formatTable } from "../../shared/output.js"
 import { defineVerb, WRITERS } from "../../shared/verb.js"
 import { listPackages } from "../../shared/workspace.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
-import { affectedBy } from "../release/affected.js"
-import { isHarnessCheckout } from "../release/harness-checkout.js"
-import { NPMJS_FLAGS } from "./local-refs.js"
-import { ensureRegistry, PORT, registryFolder, registryUrl, registryVersions, writePublishNpmrc } from "./local-registry.js"
-import { packStamped } from "./pack-stamped.js"
-import type { EntryEdit } from "./pack-stamped.js"
+import { affectedBy } from "../../core/release/affected.js"
+import { isHarnessCheckout } from "../../core/release/harness-checkout.js"
+import { NPMJS_FLAGS } from "../../core/deps/local-refs.js"
+import { ensureRegistry, PORT, registryFolder, registryUrl, registryVersions, writePublishNpmrc } from "../../core/deps/local-registry.js"
+import { packStamped } from "../../core/deps/pack-stamped.js"
+import type { EntryEdit } from "../../core/deps/pack-stamped.js"
 import { parseRequested } from "./install-local.js"
-import { buildPackage, installPackage } from "./packages.js"
+import { buildPackage, installPackage } from "../../core/deps/packages.js"
 import { globalOrder, publishLocalTarball } from "./publish-local.js"
-import { copyPins, dataPins, pinDataEdit, pinDataRows, pinDataTexts, pinnedManifest, siblingSpecs } from "./publish-pins.js"
+import { copyPins, dataPins, pinDataEdit, pinDataRows, pinDataTexts, pinnedManifest, siblingSpecs } from "../../core/deps/publish-pins.js"
 
-export { PIN_FIELDS } from "./publish-pins.js"
+export { PIN_FIELDS } from "../../core/deps/publish-pins.js"
 
 /**
  * The dev line of the harness on the local registry. Once a harness lane lands on `dev`, every package it changed and every package that pins one of them (its `dependencies`, `peerDependencies` or
@@ -525,15 +525,15 @@ export const devPublishMessage = (data: DevPublishData): string => {
 }
 
 /**
- * `starci deps publish-dev`: the dev line of the harness on this machine's registry. A harness landing runs it, and a hand run does the same: dry
+ * `starci npm publish-dev`: the dev line of the harness on this machine's registry. A harness landing runs it, and a hand run does the same: dry
  * until --execute, idempotent.
  */
-export const depsPublishDevVerb = defineVerb({
-    path: ["deps", "publish-dev"],
+export const npmPublishDevVerb = defineVerb({
+    path: ["npm", "publish-dev"],
     summary: "publish the harness's dev line to the registry on this machine: every package changed since the last dev publish (or --since) and every package that pins one of them, each as X.Y.Z-dev.N (the next release, N monotonic), its publish copy pinning the dev builds exactly (no committed file changes); then devSync.local of the local settings names exactly those versions; dry until --execute, a rerun at the same head changes nothing",
     effect: "host",
     roles: WRITERS,
-    schema: "starci/deps-publish-dev",
+    schema: "starci/npm-publish-dev",
     flags: {
         execute: { kind: "boolean", summary: "build, publish and write devSync.local (default: print the plan only)" },
         since: { kind: "string", summary: "measure the change from this commit (default: the last dev publish of this machine, else where HEAD forks from origin/main)" },

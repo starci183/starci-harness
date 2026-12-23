@@ -1,4 +1,4 @@
-// `deps install-local` across install units: the root and its workspaces share the root lockfile, and a subfolder package with its own
+// `starci npm install-local` across install units: the root and its workspaces share the root lockfile, and a subfolder package with its own
 // package-lock.json (a separate npm package, not a workspace) is installed in its own folder. Fixture trees in a scratch git repository;
 // npm is a stand-in that writes what a real install would record in the unit's lockfile.
 import assert from "node:assert/strict"

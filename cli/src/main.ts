@@ -29,7 +29,7 @@ const dbVerbOf = (args: RawFlagValues[string]): string | undefined =>
     typeof args === "object" ? args.find((arg, at) => !arg.startsWith("-") && args[at - 1] !== "--cwd") : undefined
 
 /** The commands a lane's work starts with: each says in one line when the commits of its checkout are not judged. */
-const HOOKS_REMINDED = new Set(["slot run", "app check", "lane gate"])
+const HOOKS_REMINDED = new Set(["npm run", "npm exec", "slot run", "app check", "lane gate"])
 
 // Inspections, cleanup and recovery must stay callable when the host is full.
 const profileOf = (verb: AnyVerb, flags: RawFlagValues): CoordinatorKind | undefined => {
@@ -39,7 +39,7 @@ const profileOf = (verb: AnyVerb, flags: RawFlagValues): CoordinatorKind | undef
     if (["lane gate", "release gate", "app push", "check"].includes(key)) return "gate"
     if (["hotfix land", "dev promote"].includes(key)) return "land"
     if (verb.path[0] === "check" || ["app check", "app emit", "deps check", "dna check", "contract check"].includes(key)) return "check"
-    if (["test", "release", "deps", "pkg"].includes(verb.path[0]) || ["gallery shoot", "app look", "app sync", "app coverage", "app audit", "uat run", "app stack", "app release", "app auto-release", "audit run", "slot run"].includes(key)) return "task"
+    if (["test", "release", "pkg"].includes(verb.path[0]) || ["npm install-local", "npm publish-local", "npm publish-dev", "gallery shoot", "app look", "app sync", "app coverage", "app audit", "uat run", "app stack", "app release", "app auto-release", "audit run", "slot run"].includes(key)) return "task"
     if (key === "contexts search" || verb.effect === "read" || ["host", "os", "slot", "config", "vps", "connect"].includes(verb.path[0])) return undefined
     if (["lane hooks", "lane remove", "lane prune-installs", "lane ci-watch"].includes(key)) return undefined
     if (key === "app db" && UNQUEUED_DB.has(dbVerbOf(flags.args) ?? "")) return undefined

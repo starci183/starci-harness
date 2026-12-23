@@ -2,7 +2,7 @@ import { lstatSync, readFileSync } from "node:fs"
 import { join, posix } from "node:path"
 import { captureGit, CHECK_CACHE_DIR } from "../../shared/git.js"
 import { MIGRATIONS_FOLDER } from "../landing/land-profile.js"
-import { installUnitOf, readInstallRecord } from "../deps/install-local.js"
+import { installUnitOf, readInstallRecord } from "../../command/npm/install-local.js"
 import type { HotfixRules } from "./rules.js"
 
 /** One file a hotfix changes, as the working tree differs from HEAD. */
@@ -118,7 +118,7 @@ export const readChanges = async (root: string, only: readonly string[] = [], ov
 }
 
 /**
- * The files dev sync's local overlay manages in a checkout: each manifest whose pins `deps install-local` replaced (its record, `install-local.json` in the
+ * The files dev sync's local overlay manages in a checkout: each manifest whose pins `starci npm install-local` replaced (its record, `install-local.json` in the
  * checkout's tool cache) and the lockfile of each one's install unit. `dev sync --local` rewrites them to local-registry dev pins and puts them back itself,
  * so a hotfix neither commits them nor refuses them as foreign (it once refused HOTFIX_FOREIGN on fe/apps/web/package.json and package-lock.json). Reads files only.
  */

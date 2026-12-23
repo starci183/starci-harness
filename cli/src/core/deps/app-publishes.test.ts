@@ -10,7 +10,7 @@ import { captureGitSync } from "../../shared/git.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
 import { appBuildOrder, appPackages, declaredPublishes } from "./app-publishes.js"
 import { sourceDigest } from "./pack-stamped.js"
-import { depsPublishLocalVerb, planOne } from "./publish-local.js"
+import { npmPublishLocalVerb, planOne } from "../../command/npm/publish-local.js"
 
 const refusal = (code: string) => (error: unknown) => error instanceof Error && "code" in error && error.code === code
 
@@ -94,12 +94,12 @@ void test("a declared package plans under the harness's version rule: its commit
 void test("publish-local in a repository with no declaration is refused with the hfs.json key named; an undeclared or unknown package is refused before any registry call", async (t) => {
     const bare = appCheckout(t, { hfs: 3, kind: "app" })
     await assert.rejects(
-        Promise.resolve(depsPublishLocalVerb.run({ cwd: bare.root, progress: () => undefined } as never, { execute: false, package: [], cwd: bare.root })),
+        Promise.resolve(npmPublishLocalVerb.run({ cwd: bare.root, progress: () => undefined } as never, { execute: false, package: [], cwd: bare.root })),
         (error: unknown) => refusal("PUBLISH_LOCAL_NOT_HARNESS")(error) && error instanceof Error && error.message.includes('"publishes"'),
     )
     const declared = appCheckout(t, { hfs: 3, publishes: ["packages/nivoos-sdk"] })
     await assert.rejects(
-        Promise.resolve(depsPublishLocalVerb.run({ cwd: declared.root, progress: () => undefined } as never, { execute: false, package: ["@starci/other"], cwd: declared.root })),
+        Promise.resolve(npmPublishLocalVerb.run({ cwd: declared.root, progress: () => undefined } as never, { execute: false, package: ["@starci/other"], cwd: declared.root })),
         refusal("RELEASE_PACKAGE_UNKNOWN"),
     )
 })

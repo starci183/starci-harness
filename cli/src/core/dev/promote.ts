@@ -15,7 +15,7 @@ import { prepareTree } from "../dependencies/prepare-tree.js"
 import { loadSlotRules, slotRoot, withSlot } from "../resources/slots.js"
 import { planRemoval, removeWorktree } from "../worktree/worktree-remove.js"
 import { startDevCiWatch } from "../integration/dev-ci-watch.js"
-import { publishDev } from "../deps/publish-dev.js"
+import { publishDev } from "../../command/npm/publish-dev.js"
 import { requestDevSync } from "./sync-runner.js"
 import { worktreeGit } from "../worktree/worktree-turn.js"
 
@@ -171,7 +171,7 @@ export const promote = async (given: { readonly root: string; readonly from: str
         try {
             await deps.publish(repo, pushed, say)
         } catch (error) {
-            say(`deps publish-dev failed (${(error instanceof Error ? error.message : String(error)).split("\n")[0] ?? ""}): run starci deps publish-dev --execute in the harness checkout`)
+            say(`starci npm publish-dev failed (${(error instanceof Error ? error.message : String(error)).split("\n")[0] ?? ""}): run starci npm publish-dev --execute in the harness checkout`)
         }
     } else {
         const own = devSyncForRepo(settings, repo)

@@ -375,9 +375,9 @@ const afterLanding = async (group: BatchGroup, landed: GroupLanded, given: { rea
                 const done = await deps.publish(group.worktree, landed.sha, say)
                 published = done.published
                 const failed = done.failed.map((failure) => `${failure.package}@${failure.version} (${failure.reason})`)
-                say(`dev publish: ${published.length === 0 && failed.length === 0 ? "the landing changed no published package" : [published.length === 0 ? "" : `published ${published.join(", ")}`, failed.length === 0 ? "" : `FAILED ${failed.join("; ")}: run starci deps publish-dev --execute in the harness checkout once fixed`].filter((part) => part !== "").join("; ")}`)
+                say(`dev publish: ${published.length === 0 && failed.length === 0 ? "the landing changed no published package" : [published.length === 0 ? "" : `published ${published.join(", ")}`, failed.length === 0 ? "" : `FAILED ${failed.join("; ")}: run starci npm publish-dev --execute in the harness checkout once fixed`].filter((part) => part !== "").join("; ")}`)
             } catch (error) {
-                say(`dev publish: deps publish-dev failed (${firstLine(error)}): run starci deps publish-dev --execute in the harness checkout`)
+                say(`dev publish: starci npm publish-dev failed (${firstLine(error)}): run starci npm publish-dev --execute in the harness checkout`)
             }
         }
         const settings = loadDevSettings().devSync

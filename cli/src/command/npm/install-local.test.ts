@@ -7,7 +7,7 @@ import { join } from "node:path"
 import test from "node:test"
 import { captureGitSync } from "../../shared/git.js"
 import { installRecordFile, parseRequested, readInstallRecord, withPin, writeInstallRecord } from "./install-local.js"
-import { isHarnessPackage, packageName, pinsOf, parseManifest } from "./packages.js"
+import { isHarnessPackage, packageName, pinsOf, parseManifest } from "../../core/deps/packages.js"
 
 void test("a package argument is a name, scoped or not, with an optional version", () => {
     assert.deepEqual(parseRequested("grammar"), { name: "@starci/grammar", version: undefined })

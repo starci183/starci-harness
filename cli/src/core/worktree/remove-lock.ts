@@ -7,7 +7,7 @@ import { pidAlive } from "../../shared/exec.js"
 import { sharedStateBase } from "../state/ledger.js"
 
 /**
- * The removal lock of a worktree (`starci lane remove`): while it is held, no install path of the harness (`slot run npm`, any
+ * The removal lock of a worktree (`starci lane remove`): while it is held, no install path of the harness (`starci npm`, any
  * heavy npm command, the install cache) runs in that worktree or under it, so no new directory junction appears while
  * `lane remove` is unlinking the ones there are. One lock file per worktree in the slot root (STARCI_LANES_DIR, else
  * `<shared harness state>/slots`), named by the hash of the worktree path and written in the slot line format of core/resources/slots.ts:

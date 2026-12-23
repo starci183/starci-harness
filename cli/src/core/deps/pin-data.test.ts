@@ -10,8 +10,8 @@ import test from "node:test"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { gunzipSync, gzipSync } from "node:zlib"
 import type { WorkspacePackage } from "../../shared/workspace.js"
-import { devClosure, devDataEdit, devNodes } from "./publish-dev.js"
-import { pinRows } from "./publish-local.js"
+import { devClosure, devDataEdit, devNodes } from "../../command/npm/publish-dev.js"
+import { pinRows } from "../../command/npm/publish-local.js"
 import { dataPins, pinDataEdit, pinDataRows, pinnedData } from "./publish-pins.js"
 import { withManifest } from "./tarball.js"
 
@@ -127,7 +127,7 @@ const pkgAt = (root: string, dir: string, manifest: { readonly name: string; rea
     return { dir: join(root, dir), relativeDir: dir, name: manifest.name, version: manifest.version, private: false, scripts: {}, requires: {}, peers: {}, fileDependencies: [], dependsOn: [], entries: [], hasTsconfig: false, hasEslintConfig: false, workspaceRoot: false }
 }
 
-void test("a gallery change republishes hfs on the dev line, and deps publish-local reports the pin data rows its hfs copy moves", async () => {
+void test("a gallery change republishes hfs on the dev line, and starci npm publish-local reports the pin data rows its hfs copy moves", async () => {
     const root = mkdtempSync(join(tmpdir(), "starci-pin-data-tree-"))
     try {
         const hfs = pkgAt(root, "packages/hfs", { name: "@starci/hfs", version: "6.17.8" })

@@ -9,11 +9,11 @@ import { captureNpm } from "../../shared/exec.js"
 import { cliPackageName } from "../version.js"
 
 /**
- * The npm registry on this machine (`starci deps publish-local`): a Verdaccio container named `starci-local-registry`, published
+ * The npm registry on this machine (`starci npm publish-local`): a Verdaccio container named `starci-local-registry`, published
  * on 127.0.0.1 only, with no login, that stores what was published locally in the named volume `starci-local-registry-storage`
  * and passes every other request through to registry.npmjs.org. It is the service `local-registry` of the host stack `starci`
  * (ops/host.yaml; compose file and config in ops/host/stack/), the only way it runs. It is not a publication: nothing in it reaches npm, CI or
- * an app's committed files, and what it holds is published under the version committed in git (`deps publish-local` refuses a version
+ * an app's committed files, and what it holds is published under the version committed in git (`starci npm publish-local` refuses a version
  * npm serves with other content).
  */
 export const CONTAINER = "starci-local-registry"
@@ -85,7 +85,7 @@ export const registryPeerLine = async (name: string, port: number): Promise<Read
     }
 }
 
-/** The version a package was last published to the local registry under (its `local` dist-tag, set by every `deps publish-local`); undefined when it holds none. */
+/** The version a package was last published to the local registry under (its `local` dist-tag, set by every `starci npm publish-local`); undefined when it holds none. */
 export const latestLocal = async (name: string, port: number, cwd: string): Promise<string | undefined> => {
     const view = await captureNpm(["view", name, "dist-tags.local", "--json", ...registryFlags(port)], cwd)
     if (view.exitCode !== 0) return undefined
