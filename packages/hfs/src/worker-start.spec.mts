@@ -9,11 +9,11 @@ import { workerStartFindings } from '../runtime/scripts/hfs/rules/worker-start.m
 import { workerMain } from '../scaffold/add-worker.mjs';
 import { mkdtemp } from './helpers/tmpdir.mjs';
 
-const judge = (t: TestContext, main: string, kind = 'worker'): string[] => {
+const judge = (t: TestContext, main: string, kind = 'worker', boots = true): string[] => {
   const root = mkdtemp(t, 'worker-start-');
   const file = 'be/apps/jobs/src/main.ts';
   fs.mkdirSync(path.join(root, path.dirname(file)), { recursive: true });
-  fs.writeFileSync(path.join(root, file), main);
+  fs.writeFileSync(path.join(root, file), boots ? `const boot = () => NestFactory.createApplicationContext(AppModule)\n${main}` : main);
   // reason: the rule reads only sides.be.apps of the resolved declaration.
   return workerStartFindings({ repoRoot: root, files: [file], repo: { sides: { be: { apps: [{ name: 'jobs', kind }] } } } as never, ts }).map((finding) => finding.code);
 };
@@ -29,4 +29,6 @@ test('BE_WORKER_START_EXIT: an exit code alone, exit 0, or an exit outside the f
 
 test('BE_WORKER_START_EXIT: an api app is not judged', (t) => { assert.deepEqual(judge(t, 'boot().catch(() => { process.exitCode = 1 })', 'api'), []); });
 
-test('the worker `starci app add worker` writes passes', (t) => { assert.deepEqual(judge(t, workerMain()), []); });
+test('BE_WORKER_START_EXIT: an entry that boots no application is not judged', (t) => { assert.deepEqual(judge(t, 'serveCells()', 'worker', false), []); });
+
+test('the worker `starci app add worker` writes passes', (t) => { assert.deepEqual(judge(t, workerMain(), 'worker', false), []); });
