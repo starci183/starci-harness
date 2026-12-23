@@ -37,6 +37,11 @@ caps:
     capMb: 3072
   uat:
     capMb: 4096
+tools:
+  helm: 256
+  terraform: 1024
+  kubeconform: 512
+  shellcheck: 512
 plan:
   parent:
     baseMb: 1024

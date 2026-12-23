@@ -46,6 +46,10 @@ type FixedKind = (typeof FIXED_KINDS)[number]
 const heavySchema = z.strictObject({
     coordinator: z.strictObject({
         safetyFactor: z.number().min(1), historySize: z.number().int().positive(), nestedWaitSeconds: z.number().positive(), backfillSeconds: z.number().nonnegative(),
+        /** How a command never measured is estimated from its measured family (memory-history.ts `coldEstimate`); absent: always the kind's cap. */
+        cold: z.strictObject({ factor: z.number().min(1), peers: z.number().int().positive() }).optional(),
+        /** What a command that ended too soon to be sampled is recorded as; absent: it is not recorded, and keeps its cold estimate for good. */
+        shortRun: z.strictObject({ mb: z.number().int().positive(), maxMs: z.number().int().positive() }).optional(),
         baseMb: z.strictObject({ gate: z.number().positive(), batch: z.number().positive(), land: z.number().positive(), check: z.number().positive(), task: z.number().positive() }),
     }).optional(),
     maxHeavyCommands: z.number().int().positive().optional(),
@@ -63,6 +67,8 @@ const heavySchema = z.strictObject({
     caps: z.strictObject(Object.fromEntries(FIXED_KINDS.map((kind) => [kind, z.strictObject({ capMb: z.number().int().positive() })])) as Record<FixedKind, z.ZodObject<{ capMb: z.ZodNumber }, z.core.$strict>>),
     timeoutMinutes: z.partialRecord(z.enum(HEAVY_KINDS), z.number().positive()),
     timeoutMinutesPer1000Files: z.partialRecord(z.enum(HEAVY_KINDS), z.number().positive()).optional(),
+    /** The cold weight of a program that is no node tool, by its name: it takes no heap cap, so its kind's cap says nothing about it. */
+    tools: z.record(z.string(), z.number().int().positive()).optional(),
     testWorkers: z.string().regex(/^(?:\d+|\d{1,3}%)$/),
     testRun: z.strictObject({ parentMb: z.number().int().positive(), workerMb: z.number().int().positive() }),
     /**
@@ -393,7 +399,11 @@ const tryAcquire = (
         const used = running.reduce((sum, row) => sum + rowWeight(rules, row), 0)
         // The commit floor: the planned memory of the commands admitted in the last commitRampSeconds is not in the reading yet, so it is taken off.
         const recent = recentMb(rules, running)
-        const page = own.reduce((sum, row) => sum + Number(row.page_mb), 0)
+        // Every running row waits for a heavy command it started, so nothing that runs will give memory back. What those rows really take is in the free RAM and
+        // commit read here already; their page bookings are a second charge for it, and would hold the head of the queue for good.
+        const parentsOf = new Set(db.prepare("SELECT parent_id FROM heavy_slots WHERE state = 'waiting' AND parent_id IS NOT NULL").all().map((row) => row.parent_id))
+        const stalled = parentsOf.size > 0 && own.every((row) => parentsOf.has(row.id) || own.some((child) => child.parent_id === row.id))
+        const page = stalled ? 0 : own.reduce((sum, row) => sum + Number(row.page_mb), 0)
         const budget = memoryBudget(rules, freeMb, commitMb, used, page, recent, totalMb, pageMb)
         const commit = commitFloorHeld(commitMb, rules.commitFloorMb ?? COMMIT_FLOOR_MB, weight, recent)
         const ancestors = running.filter((row) => parents.has(String(row.id)))
@@ -408,7 +418,11 @@ const tryAcquire = (
         const blocked = nested.length > 1 && own.every((row) => waiting.has(row.id) || own.some((child) => child.parent_id === row.id))
         // An expired backfill window must not leave every parent waiting when a nested child fits.
         const windowOpen = head !== undefined && Date.now() - Date.parse(String(head.at)) < (rules.coordinator?.backfillSeconds ?? 0) * 1000
-        const canPass = head !== undefined && Number(head.weight) > budget.free && (blocked || windowOpen)
+        // The head waits for memory the governor cannot give back: it would not fit even if every running command had ended and returned its whole weight.
+        // Commands that fit now do not delay it (what they take, they return), so they pass for as long as that lasts, whatever the window.
+        const emptied = memoryBudget(rules, freeMb + used, commitMb === null ? null : commitMb + used, 0, 0, 0, totalMb, pageMb).free
+        const outside = head?.parent_id === null && Number(head.weight) > emptied
+        const canPass = head !== undefined && Number(head.weight) > budget.free && (blocked || windowOpen || outside)
         // If all runnable roots are waiting on descendants and none can fit, unwind
         // the youngest blocked family. A bounded wait also covers external lock inversions.
         if (parent && blocked && nested.at(-1)?.id === slot.id && nested.every((row) => Number(row.weight) > budget.free)) {
@@ -416,7 +430,7 @@ const tryAcquire = (
             // A host can have spare theoretical capacity but all of its page allowance booked by idle parents.
             // Unwind only when the other family could start after this one releases, once startup reservations settle.
             const booked = ancestors.reduce((sum, row) => sum + Number(row.page_mb), 0)
-            const after = memoryBudget(rules, freeMb, commitMb, used - held, page - booked, recent, totalMb, pageMb)
+            const after = memoryBudget(rules, freeMb, commitMb, used - held, Math.max(0, page - booked), recent, totalMb, pageMb)
             const unblocks = !windowOpen && recent === 0 && booked > 0 && nested.some((row) => !parents.has(String(row.parent_id)) && Number(row.weight) <= after.free)
             if (overCap || unblocks) throw new Refusal(HEAVY_DEFERRED, slot.label + " deferred to release a blocked parent reservation")
         }
@@ -729,6 +743,12 @@ const requestCost = (rules: HeavyRules, kind: HeavyKind, cwd: string, cores: num
 const requestMb = (rules: HeavyRules, kind: HeavyKind, cwd: string, cores: number, workers?: number): number =>
     requestCost(rules, kind, cwd, cores, workers).mb
 
+/** The cost with the weight of the program itself (`heavy.tools`), when it is one no heap cap of a kind describes. */
+const withToolWeight = <C extends { readonly mb: number }>(rules: HeavyRules, program: string | undefined, cost: C): C => {
+    const mb = program === undefined ? undefined : rules.tools?.[basename(program).replace(/\.exe$/iu, "")]
+    return mb === undefined ? cost : { ...cost, mb }
+}
+
 /** Coordinators use the same SQLite queue without spawning a synthetic child. */
 export type CoordinatorKind = "gate" | "batch" | "land" | "check" | "task"
 interface CoordinatorPlan {
@@ -763,10 +783,10 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
     const plan = rules.coordinator
     const { mb, inputs } = coordinator && plan
         ? { mb: Math.max(plan.baseMb[coordinator], reservation?.parentMb ?? 0), inputs: { files: 0, bytes: 0, lockBytes: 0, ...reservation?.source } }
-        : requestCost(rules, kind, options.workloadDir ?? cwd, availableParallelism(), workers)
+        : withToolWeight(rules, options.program, requestCost(rules, kind, options.workloadDir ?? cwd, availableParallelism(), workers))
     const pool = kind === "test" ? testRunSizing(rules, availableParallelism(), workers).workers : undefined
     const cacheMode = options.cacheMode ?? "no-cache"
-    const profile = onCiRunner() ? undefined : demandFor(options.workloadDir ?? cwd, coordinator ?? kind, label, mb, pool, cacheMode)
+    const profile = onCiRunner() ? undefined : demandFor(options.workloadDir ?? cwd, coordinator ?? kind, label, mb, pool, cacheMode, coordinator ? undefined : plan?.cold)
     const estimate = profile?.estimateMb ?? mb
     const limits = ((): Pick<Held, "test" | "options" | "heapMb"> => {
         if (kind === "test") {
@@ -826,8 +846,11 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
                     hostTreeMb: hostTreeMb ?? null, samples, processesAtPeak: processes,
                 }
                 withGovernor((db) => {
-                    const success = !rejected && code === 0 && (container || samples >= 3) && data.scope !== "shared"
-                    const nextMb = profile && plan ? recordDemand(db, profile, { success, oom, peakMb: data.peakMb, heapMb: coordinator ? mb : held.heapMb ?? 0 }, plan.safetyFactor, plan.historySize) : undefined
+                    // A command that ends before three samples has no true peak. Unrecorded it would keep its cold weight for good, so it is recorded as the most a run that short is given.
+                    const short = !coordinator && !container && samples < 3 && data.elapsedMs <= (plan?.shortRun?.maxMs ?? -1) ? plan?.shortRun : undefined
+                    const success = !rejected && code === 0 && (container || short !== undefined || samples >= 3) && data.scope !== "shared"
+                    const measuredMb = short === undefined ? data.peakMb : Math.max(data.peakMb ?? 0, Math.min(short.mb, estimate))
+                    const nextMb = profile && plan ? recordDemand(db, profile, { success, oom, peakMb: measuredMb, heapMb: coordinator ? mb : held.heapMb ?? 0 }, plan.safetyFactor, plan.historySize) : undefined
                     db.prepare("INSERT INTO host_events (at, kind, subject, data_json) VALUES (?, 'heavy-memory', ?, ?)").run(now(), data.kind, JSON.stringify({ ...data, nextMb }))
                 })
                 if (profile && parents.length === 0 && label === "app check" && coordinator === "check" && editableCheck(process.argv)) syncMemory(profile)

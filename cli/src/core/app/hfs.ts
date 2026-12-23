@@ -184,7 +184,7 @@ export const sizedTestArgv = (argv: readonly string[], held: Held): readonly str
  */
 export const hfsCommandRunner = (admit = withHeavySlot, capture = captureCommand): HeavyCommandRun => async (request: Parameters<HeavyCommandRun>[0] & { readonly onAdmit?: ((admitted: { readonly heapMb?: number | undefined }) => void) | undefined }) => {
     let peakMb: number | undefined
-    const ran = await admit(request.kind === "build" ? "appBuild" : request.kind, request.label, request.cwd, { baseEnv: request.env, env: { NODE_OPTIONS: request.env.NODE_OPTIONS ?? process.env.NODE_OPTIONS ?? "" }, onPeakMb: (mb) => { peakMb = mb } }, async (held) => {
+    const ran = await admit(request.kind === "build" ? "appBuild" : request.kind, request.label, request.cwd, { ...(request.argv[0] === undefined ? {} : { program: request.argv[0] }), baseEnv: request.env, env: { NODE_OPTIONS: request.env.NODE_OPTIONS ?? process.env.NODE_OPTIONS ?? "" }, onPeakMb: (mb) => { peakMb = mb } }, async (held) => {
         request.onAdmit?.({ heapMb: held.heapMb })
         const run = withOomNote(await capture(request.kind === "test" ? sizedTestArgv(request.argv, held) : request.argv, request.cwd, held.options), held)
         return {

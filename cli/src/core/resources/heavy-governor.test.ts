@@ -8,13 +8,14 @@ import test from "node:test"
 import { fileURLToPath } from "node:url"
 import { treeSample, peakProbe, sampleSource } from "../../shared/peak-rss.js"
 import { parseDocument } from "yaml"
-import { demandFor, memoryBlock, nextDemand, recordDemand, syncMemory } from "./memory-history.js"
+import { coldEstimate, demandFor, familyOf, memoryBlock, nextDemand, recordDemand, syncMemory } from "./memory-history.js"
 import { readHostSettings } from "../config/host-settings.js"
 import { cgroupRoomMb, commitFloorHeld } from "./host-floors.js"
 import { HEAVY_PARENTS_ENV, HOST_HELD, coordinatorLabel, withCoordinator, memorySamples, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, loadHeavyRules, oomNote, physicalCapMb, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
 import { runtimeConfig } from "../config/runtime-config.js"
 import { withCore } from "../state/store.js"
 import { corePath } from "../state/ledger.js"
+import { headTurn } from "../host/load.js"
 
 const state = mkdtempSync(join(tmpdir(), "starci-governor-"))
 process.env.STARCI_LOCAL_ROOT = state
@@ -583,13 +584,155 @@ const blockedFamilies = async (machine: Governed): Promise<void> => {
 }
 void test("two blocked gate families unwind one child and finish the other", () => blockedFamilies({ ...small, totalMb: 5 * GB }))
 
-void test("blocked parents cannot strand the page allowance when physical memory is already reserved", () => blockedFamilies({
+const paged: Governed = {
     ...host,
     freeMb: () => 0,
     pageFileMb: 20 * GB,
     commitMb: () => 32 * GB,
     rules: { ...host.rules, pageBudgetMb: 5 * GB, commitRampSeconds: 0, coordinator: { ...must(host.rules.coordinator), nestedWaitSeconds: 3 } },
-}))
+}
+
+void test("the page bookings of parents that only wait do not hold the commands they wait for", async () => {
+    // Both gates book 1 GiB of the 5 GiB page allowance and wait; each child needs 4 GiB, so 3 GiB free held both for good.
+    const order: string[] = []
+    const ready = gate()
+    let count = 0
+    const family = (name: string): Promise<void> => withCoordinator("gate", name, state, async () => {
+        if (++count === 2) ready.open()
+        await ready.wait
+        await run(paged, "uat", name, order)
+    }, paged)
+    await Promise.all([family("A"), family("B")])
+    assert.deepEqual([...order].sort((a, b) => a.localeCompare(b)), ["A", "B"])
+    // One parent whose only child is the head: nothing behind it, nothing running, and it was refused at the end of its wait.
+    const wide = { ...paged, rules: { ...paged.rules, caps: { ...paged.rules.caps, uat: { capMb: 4608 } } } }
+    await withCoordinator("gate", "C", state, () => run(wide, "uat", "C", order), wide)
+    assert.equal(order.at(-1), "C")
+    assert.equal(heavySlots().length, 0)
+})
+
+void test("page bookings count again as soon as something runs that will release memory", async () => {
+    const order: string[] = []
+    const holder = gate()
+    await stderrOf(async () => {
+        const worker = run(paged, "install", "worker", order, holder.wait)
+        await pause(150)
+        const parent = withCoordinator("gate", "P", state, () => run(paged, "uat", "child", order), { ...paged, rules: { ...paged.rules, coordinator: { ...must(paged.rules.coordinator), nestedWaitSeconds: 30 } } })
+        await pause(400)
+        assert.deepEqual(order, ["worker"])
+        holder.open()
+        await Promise.all([worker, parent])
+    })
+    assert.deepEqual(order, ["worker", "child"])
+})
+
+void test("a new command is estimated from its measured family, and light neighbours never lower an unknown one", () => {
+    const wanted = { tool: "build", scope: "packages/hfs", mode: "no-cache", pool: "", family: "aaaa" }
+    const row = (job: string, family: string | null, ...peaks: number[]): Record<string, unknown> => ({ job, family, peaks: JSON.stringify(peaks), mb: Math.ceil(peaks.reduce((a, b) => a + b, 0) * 1.2 / peaks.length) })
+    const cold = { factor: 2, peers: 3 }
+    const at = (rows: Record<string, unknown>[], over: Partial<typeof wanted> = {}): number => coldEstimate(rows, { ...wanted, ...over }, 4096, cold)
+    assert.equal(at([]), 4096)
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "aaaa", 400, 500)]), 1080)
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "aaaa", 20)]), 256)
+    // A light check of the same kind and folder says nothing about a command of another family.
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "bbbb", 20)]), 4096)
+    // The folder's build took more than the cap: a new command of the folder (npm pack runs that build) starts from it.
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "bbbb", 9600)]), 11520)
+    const elsewhere = ["a", "b", "c"].map((name) => row(`build.packages/${name}.no-cache.0123456789ab`, "aaaa", 500))
+    assert.equal(at(elsewhere.slice(0, 2)), 4096)
+    assert.equal(at(elsewhere), 1200)
+    assert.equal(at([...elsewhere, row("build.packages/d.no-cache.0123456789ab", "aaaa", 9000)]), 4096)
+    // Warm evidence never lowers a cold run; a warm run may use cold evidence. Another pool or tool is another command.
+    assert.equal(at([row("build.packages/hfs.cache.0123456789ab", "aaaa", 100)]), 4096)
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "aaaa", 500)], { mode: "cache" }), 1200)
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "aaaa", 500)], { pool: "w8" }), 4096)
+    assert.equal(at([row("test.packages/hfs.no-cache.w8.0123456789ab", "aaaa", 500)], { tool: "test", pool: "w8" }), 1200)
+    assert.equal(familyOf("npm run build @starci/hfs"), familyOf("npm run build packages/grammar"))
+    assert.notEqual(familyOf("npm pack @starci/hfs"), familyOf("npm run build @starci/hfs"))
+    assert.equal(familyOf("app check distribution terraform validate terraform/app"), "app check distribution terraform validate")
+})
+
+void test("a tool that is no node program has its own weight, and a command too short to sample is learned", async () => {
+    const root = mkdtempSync(join(state, "tools-"))
+    spawnSync("git", ["init", "-q"], { cwd: root })
+    const on = { ...host, rules: { ...defaults, ramReserveMb: 0, pageBudgetMb: 0, pollSeconds: 0.05 } }
+    const weights: number[] = []
+    const once = async (label: string, program?: string): Promise<void> => {
+        await governed(on, "appBuild", label, root, program === undefined ? {} : { program }, () => {
+            weights.push(must(heavySlots().find((row) => row.label === label)).weight)
+            return Promise.resolve({ exitCode: 0 })
+        })
+    }
+    await once("app check distribution helm lint charts/app", "helm")
+    await once("app check something quick")
+    await once("app check something quick")
+    // Before: 12288 each time, however often it ran.
+    assert.deepEqual(weights, [256, 12288, 1229])
+})
+
+void test("a command never measured is estimated from its measured family in the folder, through the history", () => {
+    const root = mkdtempSync(join(state, "family-"))
+    spawnSync("git", ["init", "-q"], { cwd: root })
+    const cold = { factor: 2, peers: 3 }
+    const demand = (label: string) => must(demandFor(root, "build", label, 4096, undefined, "no-cache", cold))
+    assert.equal(demand("npm run build packages/one").estimateMb, 4096)
+    const one = demand("npm run build packages/one")
+    withCore((db) => recordDemand(db, one, { peakMb: 600, success: true, oom: false, heapMb: 4096 }, 1.2, 5))
+    // Before: 4096 for every new operand.
+    assert.equal(demand("npm run build packages/two").estimateMb, 1440)
+    assert.equal(demand("npm pack packages/two").estimateMb, 4096)
+})
+
+void test("a head that waits for memory outside the governor does not hold the small commands behind it, and still starts first when it fits", async () => {
+    // 20 GiB free and nothing heavy running, a head of 24 GiB: before, everything behind it waited until some other program gave memory back.
+    let free = 20 * GB
+    const on: Governed = { ...host, totalMb: 64 * GB, freeMb: () => free, rules: { ...host.rules, caps: { ...host.rules.caps, eslint: { capMb: 24 * GB } } } }
+    const order: string[] = []
+    await stderrOf(async () => {
+        const big = run(on, "eslint", "big", order)
+        await pause(200)
+        await Promise.race([Promise.all([run(on, "install", "small one", order), run(on, "install", "small two", order)]), pause(5000)])
+        try {
+            assert.deepEqual([...order].sort((a, b) => a.localeCompare(b)), ["small one", "small two"])
+        } finally {
+            free = 40 * GB
+            await big
+        }
+    })
+    assert.equal(order.at(-1), "big")
+})
+
+void test("a head that running commands will make room for keeps its turn", async () => {
+    let held = 0
+    const on: Governed = { ...host, totalMb: 64 * GB, freeMb: () => 26 * GB - held, rules: { ...host.rules, caps: { ...host.rules.caps, eslint: { capMb: 24 * GB } } } }
+    const order: string[] = []
+    const holder = gate()
+    await stderrOf(async () => {
+        held = 3 * GB
+        const first = run(on, "install", "runs", order, holder.wait.then(() => { held = 0 }))
+        await pause(150)
+        const big = run(on, "eslint", "big", order)
+        await pause(150)
+        const small = run(on, "install", "small", order)
+        await pause(300)
+        try {
+            assert.deepEqual(order, ["runs"])
+        } finally {
+            holder.open()
+            await Promise.all([first, big, small])
+        }
+    })
+    assert.deepEqual(order, ["runs", "big", "small"])
+})
+
+void test("the status names what holds the head, not a start that does not come", () => {
+    const on = { ...rules, ramReserveMb: 0, pageBudgetMb: 0 }
+    const load = admission(on, { used: 0, weight: 24 * GB, what: "big", budget: memoryBudget(on, 20 * GB, null, 0, 0, 0, 64 * GB), totalMb: 64 * GB })
+    assert.equal(load.admits, false)
+    assert.match(headTurn(load), /MiB/u)
+    assert.doesNotMatch(headTurn(load), /next poll/u)
+    assert.equal(headTurn({ ...load, pressure: false }), "admitted at its next poll")
+})
 
 void test("private overrides merge fields, absent settings fall back, broken settings refuse", () => {
     const dir = mkdtempSync(join(state, "config-"))
