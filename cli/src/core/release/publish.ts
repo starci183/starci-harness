@@ -27,7 +27,7 @@ import { peerSkews } from "./peer-range.js"
 import { shapeFindings, trainGaps } from "./publish-shape.js"
 import { stackPinVersions, unservedPins } from "./pin-served.js"
 
-interface PlanRow {
+export interface PlanRow {
     readonly package: string
     readonly version: string
     readonly dir: string
@@ -65,7 +65,7 @@ export interface PublishQuestions {
     readonly content: (pkg: WorkspacePackage) => Promise<string>
 }
 
-const askTheWorld = (root: string): PublishQuestions => ({
+export const askTheWorld = (root: string): PublishQuestions => ({
     served: (name, version) => npmCopy(root, name, version),
     tagged: (name, tag) => npmTagged(root, name, tag),
     content: (pkg) => contentDigest(root, pkg.relativeDir),
@@ -243,7 +243,7 @@ const publishedFrom = async (row: PlanRow, root: string): Promise<string | undef
  * The packages whose version is on npm from before packages carried a content digest, and whose shipped files changed since: the legacy judgement, by the commit npm recorded.
  * It stays for those copies only, because nothing else says what they shipped; once a package is published with `starciContent`, the digest answers (judgeContent) and the commit
  * is never asked. The packages judged are those changed since `base` (CI's plan base; empty: every package); each is compared with the commit npm recorded for its published version,
- * else with `base`; a package neither can measure is not judged. The line of each stale package, by name.
+ * else with `base`; a package neither can measure is not judged. The reason of each stale package, by name.
  */
 const judgeBumped = async (rows: readonly PlanRow[], root: string, base: string): Promise<Map<string, string>> => {
     const from = base.trim() === "" ? undefined : await resolveSha(root, base.trim()).catch(() => undefined)
@@ -256,15 +256,16 @@ const judgeBumped = async (rows: readonly PlanRow[], root: string, base: string)
                 if (since === undefined) return undefined
                 const changed = await shippedChanges(root, since, row.dir)
                 if (changed === undefined || changed.length === 0) return undefined
-                return [row.package, `${row.package}@${row.version} (${row.dir}: ${changed.slice(0, 3).join(", ")}${changed.length > 3 ? ", ..." : ""} changed since ${since.slice(0, 9)}); raise it to ${nextVersion(row.version)}`]
+                return [row.package, `${row.dir}: ${changed.slice(0, 3).join(", ")}${changed.length > 3 ? ", ..." : ""} changed since ${since.slice(0, 9)}; raise it to ${nextVersion(row.version)}`]
             }),
     )
     return new Map(stale.filter((line): line is readonly [string, string] => line !== undefined))
 }
 
-const planOf = async (packages: readonly WorkspacePackage[], ask: PublishQuestions): Promise<PlanRow[]> =>
+/** The row of each package of `chosen` (default: all), judged among `packages`, which name its dependents. */
+const planOf = async (packages: readonly WorkspacePackage[], ask: PublishQuestions, chosen: readonly WorkspacePackage[] = packages): Promise<PlanRow[]> =>
     Promise.all(
-        packages.map(async (pkg): Promise<PlanRow> => {
+        chosen.map(async (pkg): Promise<PlanRow> => {
             const row = { package: pkg.name, version: pkg.version, dir: pkg.relativeDir, distTag: distTagOf(pkg.version) }
             if (pkg.private) return { ...row, action: "private", reason: "private, never published" }
             const served = await ask.served(pkg.name, pkg.version)
@@ -283,13 +284,25 @@ export const planTable = (rows: readonly PlanRow[]): string => {
     return formatTable([["PACKAGE", "VERSION", "ACTION", "REASON"], ...shown.map((row) => [row.package, row.version, row.action, row.reason])])
 }
 
+/** The rows with each legacy package that changed under its published number (judgeBumped) marked `refused`: from here on a `refused` row is a version to raise. */
+const withStale = async (rows: readonly PlanRow[], root: string, base: string | undefined): Promise<PlanRow[]> => {
+    const stale = base === undefined ? new Map<string, string>() : await judgeBumped(rows, root, base)
+    return rows.map((row) => (stale.has(row.package) ? { ...row, action: "refused", reason: stale.get(row.package) ?? "" } : row))
+}
+
+/** The version step of judgePlan alone, for the packages of `chosen`: a `refused` row is changed content under a number already taken. The lane gate asks it (core/lane/version-gate.ts). */
+export const judgeVersions = async (root: string, packages: readonly WorkspacePackage[], chosen: readonly WorkspacePackage[], base: string | undefined, ask: PublishQuestions): Promise<PlanRow[]> =>
+    withStale(await planOf(packages, ask, chosen), root, base)
+
+/** What a `refused` row says: the package, its number and why. */
+export const refusedLine = (row: PlanRow): string => `${row.package}@${row.version}: ${row.reason}`
+
 /**
  * The plan judgement of CI's publish step, one function for `release publish` and `release push`: every package's row, the
  * sibling requirements of each due package, the stack pins (each a version npm serves or this run publishes, and no peer range that excludes a pinned or published sibling), and with a base the packages changed since it that are already on npm.
  */
 export const judgePlan = async (root: string, packages: readonly WorkspacePackage[], base: string | undefined, ask: PublishQuestions = askTheWorld(root)): Promise<PlanRow[]> => {
-    const judged = await planOf(packages, ask)
-    const rows = judged
+    const rows = await planOf(packages, ask)
     await judgeRequires(rows, packages, root)
     const pins = stackPinVersions(root)
     const unserved = await unservedPins(rows, pins, (name, version) => versionOnRegistry(name, version, root))
@@ -298,11 +311,11 @@ export const judgePlan = async (root: string, packages: readonly WorkspacePackag
     const skewed = peerSkews(rows, packages, pins)
     if (skewed.length > 0) throw new Refusal("RELEASE_PEER_RANGE_EXCLUDES_PIN", `a peer range excludes the version an app installs: ${skewed.join("; ")}; raise the peer range in the commit that raises the pin, or the pin to a version the peer admits`)
     if (unserved.length > 0) throw new Refusal("RELEASE_PIN_UNPUBLISHED", `${STACK_PINS} pins ${unserved.join(", ")}: npm does not serve it and this run does not publish it, so an app cannot install the pinned set; pin the version the package folder holds, or the one npm serves`)
-    const stale = base === undefined ? new Map<string, string>() : await judgeBumped(rows, root, base)
-    const refused = rows.filter((row) => row.action === "refused" || stale.has(row.package))
+    const settled = await withStale(rows, root, base)
+    const refused = settled.filter((row) => row.action === "refused")
     if (refused.length > 0) {
-        const named = refused.map((row) => (row.action === "refused" ? `${row.package}@${row.version}: ${row.reason}` : (stale.get(row.package) ?? row.package)))
-        throw new Refusal("RELEASE_VERSION_NOT_BUMPED", `already on npm, yet changed: ${named.join("; ")}; raise each version in its package.json and add its CHANGELOG entry\n${planTable(rows.map((row) => (stale.has(row.package) ? { ...row, action: "refused", reason: stale.get(row.package) ?? "" } : row)))}`)
+        const named = refused.map(refusedLine)
+        throw new Refusal("RELEASE_VERSION_NOT_BUMPED", `already on npm, yet changed: ${named.join("; ")}; raise each version in its package.json and add its CHANGELOG entry\n${planTable(settled)}`)
     }
     return rows
 }

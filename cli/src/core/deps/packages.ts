@@ -10,7 +10,7 @@ import type { RunOptions, ToolRun } from "../../shared/exec.js"
 import { redactSecrets } from "../../shared/secrets.js"
 import { withHeavySlot } from "../resources/heavy.js"
 import { installHazard } from "../dependencies/install-guard.js"
-import { git, nulPaths } from "../../shared/git.js"
+import { captureGit, git, nulPaths } from "../../shared/git.js"
 import { SPEC_FILE } from "../../shared/spec-file.js"
 import { cliPackageName } from "../version.js"
 
@@ -173,8 +173,14 @@ const unlinkedInstallOptions = (folder: string, options: RunOptions = {}): RunOp
 
 const sha256 = (data: string | Buffer): string => createHash("sha256").update(data).digest("hex")
 
+/** One tracked file of a package folder and the line its digest holds. */
+interface SourceLine {
+    readonly file: string
+    readonly line: string
+}
+
 /** The tracked files of a package folder, each with the line its digest holds (see sourceDigest), in digest order. */
-const sourceLines = async (root: string, relativeDir: string): Promise<{ readonly file: string; readonly line: string }[]> => {
+const sourceLines = async (root: string, relativeDir: string): Promise<SourceLine[]> => {
     const staged = nulPaths(await git(root, ["ls-files", "-s", "-z", "--", relativeDir]))
     const modified = new Set(nulPaths(await git(root, ["ls-files", "-m", "-z", "--", relativeDir])))
     return staged
@@ -207,6 +213,9 @@ export const unshipped = (path: string): boolean => TEST_FOLDER.test(path) || SP
 /** A package's own changelog, which a version bump always edits and which is no part of what the package does. */
 const CHANGELOG_FILE = /^CHANGELOG(?:\.md)?$/iu
 
+/** Whether a path inside a package folder counts as its content (contentDigest): everything but its specs, its test folders and its changelog. */
+export const isContent = (path: string): boolean => !unshipped(path) && !CHANGELOG_FILE.test(path)
+
 /** A manifest's text with its `version` blanked, so two versions of one manifest digest alike; text that is not a JSON object is kept as it is. */
 const versionless = (text: string): string => {
     try {
@@ -225,20 +234,42 @@ const versionless = (text: string): string => {
  */
 export const contentDigest = async (root: string, relativeDir: string): Promise<string> => {
     const folder = relativeDir.replaceAll("\\", "/").replace(/\/+$/u, "")
-    const lines = (await sourceLines(root, relativeDir))
-        .filter((entry) => {
-            const inside = entry.file.slice(folder.length + 1)
-            return !unshipped(inside) && !CHANGELOG_FILE.test(inside)
-        })
-        .map((entry) => {
-            if (entry.file !== `${folder}/package.json`) return entry.line
-            try {
-                return `${entry.file}\0${sha256(versionless(readFileSync(join(root, entry.file), "utf8")))}`
-            } catch {
-                return entry.line
-            }
-        })
+    const manifest = `${folder}/package.json`
+    let text: string | undefined
+    try {
+        text = readFileSync(join(root, manifest), "utf8")
+    } catch {
+        text = undefined
+    }
+    return digestContent(folder, await sourceLines(root, relativeDir), text)
+}
+
+/** The digest of the content lines of a package folder, its manifest's version blanked (contentDigest); a manifest nobody could read keeps its own line. */
+const digestContent = (folder: string, entries: readonly SourceLine[], manifest: string | undefined): string => {
+    const lines = entries
+        .filter((entry) => isContent(entry.file.slice(folder.length + 1)))
+        .map((entry) => (entry.file === `${folder}/package.json` && manifest !== undefined ? `${entry.file}\0${sha256(versionless(manifest))}` : entry.line))
     return sha256(lines.join("\n"))
+}
+
+/** What a package folder holds at a commit: its version and its content digest, the one contentDigest gives a clean checkout of that commit. */
+export interface CommittedContent {
+    readonly version: string | undefined
+    readonly content: string
+}
+
+/** The package folder `relativeDir` as `commit` holds it, read from git without a checkout; undefined when the commit has no such package. */
+export const committedContent = async (root: string, commit: string, relativeDir: string): Promise<CommittedContent | undefined> => {
+    const manifest = await captureGit(["show", `${commit}:${relativeDir}/package.json`], root)
+    if (manifest.exitCode !== 0) return undefined
+    const entries = nulPaths(await git(root, ["ls-tree", "-r", "-z", commit, "--", relativeDir]))
+        .map((entry): SourceLine => {
+            const tab = entry.indexOf("\t")
+            const file = entry.slice(tab + 1)
+            return { file, line: `${file}\0${entry.slice(0, tab).split(" ")[2] ?? ""}` }
+        })
+        .toSorted((left, right) => left.line.localeCompare(right.line))
+    return { version: parseManifest(manifest.stdout, `${relativeDir}/package.json at ${commit.slice(0, 9)}`).version, content: digestContent(relativeDir, entries, manifest.stdout) }
 }
 
 /** A pure-data file of a package that the check cache keys as a part of its own: the part's name and the file's path inside the package. */

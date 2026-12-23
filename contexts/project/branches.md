@@ -111,6 +111,8 @@ conflict that pushes nothing, the dry run), the hook (`packages/hfs/src/pre-push
 2. Harness lanes fork from `origin/dev` and land with `starci lane gate --push --land` exactly as an app's lanes do (PROJECT-BRANCH-2: one
    squashed commit per lane, a newer push cancels the running gate, the same status files), under the **harness profile** (`cli/src/core/landing/land-profile.ts`), picked when the repository is the harness checkout (cli/,
    contexts/README.md and packages/, the marker `release push` reads) or by `--profile harness`:
+   - before the gate, seconds in, a public package the lane changed under a number already taken is refused `RELEASE_VERSION_NOT_BUMPED`
+     ([authority/lanes.md](../authority/lanes.md) "A harness lane that changes a published package");
    - the gate is the harness FAST gate, `starci check --level dev --base <dev commit>`: the install, build and typecheck of the packages the
      batch changed and of every package that needs one of them (`release affected`, CI's plan), the CLI when affected, and the
      cheap checks a publish needs (built declarations name `.js` only; `bundles:check` where a package has it), then the **package tests**: the

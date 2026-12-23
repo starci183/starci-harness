@@ -12,6 +12,7 @@ import type { DevPublishData } from "../deps/publish-dev.js"
 import { requestDevSync } from "../dev/sync-runner.js"
 import { startDevCiWatch } from "../integration/dev-ci-watch.js"
 import { commitCacheRecords } from "../landing/lane-generated.js"
+import { assertLaneVersions } from "./version-gate.js"
 
 /**
  * `lane gate --push --land`: the lane lands on dev itself, right after its own green gate (contexts/authority/lanes.md "Gate and land"). Under the repository's dev lock (the one a
@@ -50,8 +51,8 @@ export interface LaneLanded {
 
 /** The seams of a landing, real by default; the specs hand in their own. */
 export interface LandDeps {
-    /** The fast re-check of the merged tree: undefined when green, else what failed. */
-    readonly recheck: (root: string, profile: LandProfileName, lane: string) => Promise<string | undefined>
+    /** The fast re-check of the merged tree, which holds the land branch's commit `base`: undefined when green, else what failed. */
+    readonly recheck: (root: string, profile: LandProfileName, lane: string, base: string) => Promise<string | undefined>
     /** The push of `sha` to `into` (dev, or the integration branch). */
     readonly push: (root: string, profile: LandProfileName, sha: string, into: string) => Promise<ToolRun>
     /** The dev publish of the landed commit: the dev builds published, and those that failed (the rest are published anyway). */
@@ -72,10 +73,12 @@ export const APP_RECHECK_ARGS: readonly string[] = ["app", "check", "--gate", "t
 
 /**
  * The fast re-check after dev moved: an app's `starci app check --gate types` (the one owner of checking, contexts/project/lint.md PROJECT-LINT-7),
- * or the harness CLI's typecheck under the heavy governor.
+ * or the harness's version comparison against the moved branch (assertLaneVersions, which refuses by itself: a lane that landed meanwhile may have taken
+ * this lane's number) and the CLI's typecheck under the heavy governor.
  */
-export const realRecheck = async (root: string, profile: LandProfileName, lane: string): Promise<string | undefined> => {
+export const realRecheck = async (root: string, profile: LandProfileName, lane: string, base: string): Promise<string | undefined> => {
     if (profile === "harness") {
+        await assertLaneVersions({ root, profile, onto: base })
         const run = await withHeavySlot("tsc", `lane gate --land ${lane}: cli typecheck`, root, {}, (held) => captureNpm(["run", "typecheck", "--prefix", "cli"], root, held.options))
         return run.exitCode === 0 ? undefined : `npm run typecheck (cli) exited ${String(run.exitCode)}: ${tail(run)}`
     }
@@ -98,7 +101,7 @@ export const realLandDeps: LandDeps = {
  * cache records the re-check wrote, which judge the merged tree that lands, so they land with it.
  */
 export const recheckMoved = async (given: { readonly root: string; readonly profile: LandProfileName; readonly lane: string; readonly remote: string; readonly base: string; readonly fix: string; readonly say: (line: string) => void }, deps: Pick<LandDeps, "recheck">): Promise<void> => {
-    const red = await deps.recheck(given.root, given.profile, given.lane)
+    const red = await deps.recheck(given.root, given.profile, given.lane, given.base)
     if (red !== undefined) throw new Refusal("LANE_LAND_RED", `the fast re-check of ${given.lane} after merging ${given.remote} ${given.base.slice(0, 10)} is red: ${red}; ${given.fix}`)
     await commitCacheRecords(given.root, given.profile, given.say)
 }

@@ -18,6 +18,7 @@ import { installWorktree } from "../landing/lane-install.js"
 import { laneHolder, waitSeconds } from "../slot/holder.js"
 import { PREPARE_SCRIPTS, prepareTree } from "../dependencies/prepare-tree.js"
 import { landLane } from "./land-direct.js"
+import { assertLaneVersions } from "./version-gate.js"
 import type { LaneLanded } from "./land-direct.js"
 import { diskWarningLines } from "../resources/disk-warning.js"
 import { assertCleanAfterGate, commitCacheRecords, commitGenerated, settleCacheRecords } from "../landing/lane-generated.js"
@@ -255,6 +256,8 @@ export const laneGateVerb = defineVerb({
         const merged = merging ? await mergeRef(root, ref, say) : null
         // A push of the lane branch that git would reject as non-fast-forward is refused here, before an install or a check is spent on it (LANE_PUSH_NOT_FAST_FORWARD).
         if (flags.push) assertLaneFastForward((args) => { const run = captureGitSync(args, root); return { exitCode: run.exitCode, stdout: run.stdout } }, ["origin", `HEAD:${branch}`], branch)
+        // The harness only: a published package the lane changed under a number already taken is refused here, seconds in, before any slot (RELEASE_VERSION_NOT_BUMPED).
+        await assertLaneVersions({ root, profile: profileName, onto: ref, say })
         // The commit the gate judged the lane on: --land re-checks only when the land branch moved past it.
         const gatedBase = merged === null ? undefined : (await gitOut(root, ["rev-parse", ref])).out
         const land = async (green: boolean): Promise<LaneLanded | null> => (flags.land && green ? withCoordinator("land", "lane land " + lane, root, () => landLane({ root, lane, branch, profile: profileName, dir: lanesDir(flags.dir), gatedBase, into, say })) : null)
