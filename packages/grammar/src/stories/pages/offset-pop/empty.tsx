@@ -1,15 +1,15 @@
-import { TablerStar as IconStar } from '../../../core/leaf/Icon/tabler.js';
+import { TablerRefresh as IconRefresh } from '../../../core/leaf/Icon/tabler.js';
 import { EmptyNotice, Page } from '../../../common/index.js';
 
 const noop = (): void => undefined;
 
 export const EmptyPage = () => (
-  <Page header={{ title: 'Từ đã lưu' }}>
+  <Page header={{ title: 'Ôn tập' }}>
     <EmptyNotice
       scope="page"
-      media={{ icon: IconStar }}
-      message="Chưa lưu từ nào"
-      description="Bấm vào một từ khi đang học để giữ lại đây."
+      media={{ icon: IconRefresh }}
+      message="Chưa có gì để ôn"
+      description="Câu nào làm sai sẽ về đây chờ bạn."
       actionLabel="Học bài đầu tiên"
       onAction={noop}
     />
