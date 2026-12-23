@@ -246,7 +246,7 @@ function dataGuardFindings(cwd: string, files: readonly string[]): HygieneFindin
  */
 export function judge(cwd: string, files: readonly string[], parent: string | null = null): { checked: number; findings: HygieneFinding[] } {
   const guarded = files.filter(GUARDED);
-  const findings = hygieneFindings(guarded, ignoredAmong(cwd, guarded.filter(file => file.startsWith(WORK))));
+  const findings = hygieneFindings(guarded, ignoredAmong(cwd, guarded.filter(isWorkPath)));
   const refused = new Set(findings.filter(finding => finding.code === 'HFS_PLAINTEXT_SECRET').map(finding => finding.file));
   return { checked: files.length, findings: [...findings, ...secretGuardFindings(cwd, files, refused, parent), ...bypassGuardFindings(cwd, files, parent), ...dataGuardFindings(cwd, files)] };
 }

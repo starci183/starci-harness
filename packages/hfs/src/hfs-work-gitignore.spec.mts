@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { withoutGitLocalEnv } from '../runtime/scripts/lib/git.mjs';
-import { hygieneFindings } from '../sync/hygiene.mjs';
+import { hygieneFindings, judge } from '../sync/hygiene.mjs';
 
 const template = fs.readFileSync(path.join(import.meta.dirname, '..', 'templates', 'app', 'gitignore'), 'utf8').split('\n').filter((line) => !line.includes('{{')).join('\n');
 const ADMITTED = ['master-plan.yaml', 'brand/brand.md', 'brand/index.yaml', 'brand/assets/direction/list.html', 'concepts/README.md', 'concepts/orders.md', 'concepts/index.yaml', 'concepts/orders/index.yaml',
@@ -29,4 +29,6 @@ test('HFS_WORK_AGENT_DATA: the managed .gitignore block admits the Work and the 
   const ignored = spawnSync('git', ['check-ignore', ...ADMITTED, ...REFUSED], { cwd: root, env, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
   assert.deepEqual(ignored.sort(), [...REFUSED].sort());
   assert.deepEqual(hygieneFindings([...ADMITTED, ...REFUSED], new Set(ignored)).filter((finding) => finding.code === 'HFS_WORK_AGENT_DATA').map((finding) => finding.file).sort(), [...REFUSED].sort());
+  // The whole hook path, which asks git itself what is ignored.
+  assert.deepEqual(judge(root, [...ADMITTED, ...REFUSED]).findings.filter((finding) => finding.code === 'HFS_WORK_AGENT_DATA').map((finding) => finding.file).sort(), [...REFUSED].sort());
 });
