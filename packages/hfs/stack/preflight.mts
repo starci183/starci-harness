@@ -9,6 +9,7 @@
 //   secrets  every Secret and key the rendered manifests reference (env secretKeyRef, envFrom secretRef, secret and projected volumes, imagePullSecrets; an optional
 //            reference too, since a hook Job that reads it fails at the deploy) is rendered by the chart, made by the deploy, or present on the cluster. The cluster
 //            is asked for key NAMES only, by a go-template that prints each Secret's name and the names of its keys: no value leaves the server;
+//   seed     with deploy.k3s.seed, the CronJob and the StatefulSet the seed step runs in are rendered by the chart or on the cluster;
 //   probes   each probe of deploy.k3s.preflight runs `wget` (url) or `nc -z` (tcp) in a short pod of the declared digest-pinned image, inside the cluster.
 import type { DeployConfig, K3sProbe } from './config.mjs';
 import type { StackContext } from './context.mjs';
@@ -16,6 +17,7 @@ import { failure } from './errors.mjs';
 import { archive, checkSha, generatedValues, imageReferences, k3sOf, prefixOf, reachable, said } from './k3s.mjs';
 import type { K3sDeploy, K3sOptions } from './k3s.mjs';
 import { packBase64 } from './k3s-pack.mjs';
+import { seedState } from './k3s-seed.mjs';
 import { USER_AGE_PATH } from './age-install.mjs';
 import { shellQuote, withRunner } from './remote.mjs';
 import type { ActionResult, Runner, RunnerDeps } from './remote.mjs';
@@ -30,7 +32,7 @@ export type PreflightOptions = Pick<K3sOptions, 'images' | 'sourceSha' | 'tag' |
 export const PLACEHOLDER_TAG = 'v0.0.0-preflight';
 
 /** One check of the preflight: its group, what it proved and, when it failed, the named reason. */
-export interface PreflightCheck { group: 'tools' | 'render' | 'sealed' | 'secrets' | 'probes'; name: string; ok: boolean; detail: string; code?: string | undefined }
+export interface PreflightCheck { group: 'tools' | 'render' | 'sealed' | 'secrets' | 'seed' | 'probes'; name: string; ok: boolean; detail: string; code?: string | undefined }
 
 /** One Secret a rendered object references: the keys it reads (none for a whole reference), who reads it and whether every reference is optional. */
 export interface SecretUse { namespace: string; name: string; keys: Set<string>; whole: boolean; users: Set<string>; optional: boolean }
@@ -227,11 +229,14 @@ export async function preflightK3s(ctx: StackContext, config: DeployConfig, opti
   const refs = renderReferences(config, renderOptions);
   const files = archive(k3s, generatedValues(config, refs, renderOptions));
   const { preflight, commands } = k3s.k3s;
+  // Refused here too, before the images are built: a pinned standard nothing says how to load (STACK_K3S_SEED_UNDECLARED).
+  const seeds = seedState(k3s);
   const withAge = Object.keys(commands).length > 0;
   const plan = [
     `preflight: ${k3s.k3s.release} in ${k3s.k3s.namespace}: the server tools (helm, kubectl${withAge ? ', age for run-command' : ''}) as the deploy user reaches them`,
     `preflight: helm template of ${k3s.k3s.chart} with ${k3s.k3s.values.join(', ')} and the generated values${named ? '' : ` (image tag ${PLACEHOLDER_TAG}: no image is pulled by a render)`}`,
     'preflight: every Secret and key the rendered manifests reference (optional ones included) rendered by the chart, made by the deploy or on the cluster, read by key NAME only',
+    ...(seeds.state === 'declared' ? [`preflight: the CronJob ${seeds.seed.cronJob} and the StatefulSet ${seeds.seed.database} the seed step runs in, rendered by the chart or on the cluster`] : []),
     ...preflight.probes.map((probe) => `preflight: probe ${probe.name} from inside the cluster: ${probe.url ?? `tcp ${probe.tcp}`}`),
   ];
   const data = { release: k3s.k3s.release, namespace: k3s.k3s.namespace, probes: preflight.probes.map((probe) => probe.name) };
@@ -272,6 +277,11 @@ export async function preflightK3s(ctx: StackContext, config: DeployConfig, opti
       cluster.set(ns, parseSecretKeys(listed.stdout));
     }
     checks.push(...secretChecks(uses, { rendered: chartSecrets, deployed, cluster }));
+    if (seeds.state === 'declared') for (const [kind, name] of [['CronJob', seeds.seed.cronJob], ['StatefulSet', seeds.seed.database]] as const) {
+      const rendered = objects.some((item) => item.kind === kind && item.metadata?.name === name);
+      const ok = rendered || run(`${tool}kubectl get ${kind.toLowerCase()} ${shellQuote(name)} --namespace ${shellQuote(k3s.k3s.namespace)} -o name`).status === 0;
+      checks.push({ group: 'seed', name: `${kind} ${name} (deploy.k3s.seed)`, ok, detail: rendered ? 'rendered by the chart' : ok ? 'on the cluster' : `neither the chart renders it nor ${k3s.k3s.namespace} holds it: name the workload as it is in the namespace`, ...(ok ? {} : { code: 'STACK_K3S_SEED_POD' }) });
+    }
     if (preflight.probes.length > 0 && preflight.image !== null) {
       const exists = run(`${tool}kubectl get namespace ${shellQuote(k3s.k3s.namespace)} -o name`).status === 0;
       const ns = exists ? k3s.k3s.namespace : 'default';

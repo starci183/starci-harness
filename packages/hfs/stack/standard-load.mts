@@ -124,6 +124,22 @@ async function through(pin: StandardPin, source: ExportSource, doors: readonly S
   return reports;
 }
 
+/**
+ * The proof that an applied pin is there, by what the stores hold and never by an exit code or by what the import said of itself: the same entries go
+ * through every door once more as a dry run, which must account for every entry of every set and find none left to create or update.
+ */
+async function confirmPin(pin: StandardPin, source: ExportSource, doors: readonly StoreAdapter[]): Promise<void> {
+  const held = (await through(pin, source, doors, true)).flatMap((report) => report.sets);
+  const wrong = [...new Set(source.manifest.sets.map((set) => set.set))].flatMap((name) => {
+    const items = source.manifest.sets.filter((set) => set.set === name).reduce((sum, set) => sum + set.items, 0);
+    const found = held.filter((item) => item.set === name);
+    const unchanged = found.reduce((sum, item) => sum + item.unchanged, 0);
+    const left = found.reduce((sum, item) => sum + item.created + item.updated, 0);
+    return unchanged === items && left === 0 ? [] : [`${name}: ${String(unchanged)} of ${String(items)} held as the standard has them`];
+  });
+  if (wrong.length > 0) throw failure('STACK_SEED_NOT_APPLIED', `${named(pin)} of the set ${pin.set}: the import answered, and reading the stores back finds ${wrong.join('; ')}; no receipt was written, so the next run applies the pin again`);
+}
+
 /** The counts of the applied pass, per set; and what the dry run's mirror would have removed, which the standard no longer names and is left. */
 function countsLine(applied: readonly ImportReport[], planned: readonly ImportReport[]): string {
   const counts = applied.flatMap((report) => report.sets.map((item) => `${item.set}: ${String(item.created)} created, ${String(item.updated)} updated, ${String(item.unchanged)} unchanged`));
@@ -165,6 +181,8 @@ export interface LoadInput {
   stores: readonly StandardStore[];
   read: StandardReader;
   door: SeedDoor;
+  /** Reads an applied pin back through its doors before its receipt is written. */
+  confirm?: boolean | undefined;
   record: ReceiptWriter;
 }
 
@@ -188,6 +206,7 @@ async function loadPin(input: LoadInput, pin: StandardPin): Promise<{ line: stri
   const doors = doorsOf(pin, source, input.stores, input.door);
   const planned = await through(pin, source, doors, true);
   const applied = await through(pin, source, doors, false);
+  if (input.confirm === true) await confirmPin(pin, source, doors);
   const outcome = applied.some((report) => report.outcome === 'applied') ? 'applied' : 'unchanged';
   input.record(pin, source.manifest.exportDigest, `${previous === null ? '' : 'forced '}${outcome}`);
   return { line: `${name}: ${outcome} ${named(pin)}${forced} (${countsLine(applied, planned)})`, applied: true };

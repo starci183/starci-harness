@@ -76,6 +76,12 @@ export interface K3sProbe { name: string; url: string | null; tcp: string | null
  */
 export interface K3sPreflight { image: string | null; probes: K3sProbe[] }
 /**
+ * `deploy.k3s.seed`: what the seed step of a k3s deploy runs in (stack/k3s-seed.mts). `cronJob` is a CronJob of the release whose pod runs the cli image:
+ * the seed pod copies its template (image, environment, Secrets) and runs the app commands of the seeds; `database` is the StatefulSet that holds the
+ * receipts; `memory` is the seed pod's own limit, which holds the content of a pinned standard, else the CronJob's.
+ */
+export interface K3sSeed { cronJob: string; database: string; memory: string | null }
+/**
  * `deploy.k3s` (contexts/project/edition.md "Deploy targets"): where and how a k3s environment is installed. `chart` is a path from the repository root, `values` the value files
  * below `.starcistacks/<env>/<stack>/infra/k3s/`; the verbs run `helm upgrade --install --atomic` of `release` in `namespace` on the server named by `remote`.
  */
@@ -85,6 +91,8 @@ export interface K3sConfig {
   commands: Record<string, K3sCommand>;
   /** `deploy.k3s.preflight` (no probe and no image when none is declared). */
   preflight: K3sPreflight;
+  /** `deploy.k3s.seed`, or null when it is not declared. */
+  seed: K3sSeed | null;
   /** The environment names its server in `deploy.remote`: only then do the verbs that reach the server (deploy, verify, status, rollback) run; without it the
    *  release is rolled by hand on the server from what `stack render` writes. */
   remote: boolean;
@@ -172,7 +180,8 @@ const ARGUMENT = /^[A-Za-z0-9_@%+=:,./-]+$/u;
 const UPPER_ENV = KEY;
 
 const FIELDS = {
-  k3s: ['namespace', 'release', 'chart', 'values', 'timeoutSeconds', 'kubeconfig', 'sudo', 'secrets', 'commands', 'preflight'],
+  k3s: ['namespace', 'release', 'chart', 'values', 'timeoutSeconds', 'kubeconfig', 'sudo', 'secrets', 'commands', 'preflight', 'seed'],
+  k3sSeed: ['cronJob', 'database', 'memory'],
   k3sPreflight: ['image', 'probes'],
   k3sProbe: ['name', 'url', 'tcp'],
   k3sSecret: ['name', 'member', 'keys'],
@@ -734,6 +743,19 @@ function k3sPreflight(c: Collector, block: Block): K3sPreflight {
   return { image: typeof block.image === 'string' ? block.image : null, probes };
 }
 
+/** A memory quantity of the seed pod, in MiB or GiB. */
+const MEMORY = /^[1-9][0-9]{0,4}(?:Mi|Gi)$/u;
+
+/** `deploy.k3s.seed`: `{ cronJob, database, memory? }`, the names as they are in the namespace. */
+function k3sSeed(c: Collector, block: Block): K3sSeed | null {
+  if (block === undefined) return null;
+  if (!closedFields(c, 'deploy.k3s.seed', block, FIELDS.k3sSeed, 'deploy.k3s.seed')) return null;
+  patternField(c, 'deploy.k3s.seed.cronJob', block.cronJob, DNS_SUBDOMAIN);
+  patternField(c, 'deploy.k3s.seed.database', block.database, DNS_SUBDOMAIN);
+  if (block.memory !== undefined) patternField(c, 'deploy.k3s.seed.memory', block.memory, MEMORY);
+  return { cronJob: block.cronJob, database: block.database, memory: block.memory ?? null };
+}
+
 /**
  * `deploy.k3s`: the namespace, the release (default the namespace), the chart path from the repository root (its Chart.yaml must exist), the value files under
  * infra/k3s/ of the environment (each must exist), the atomic timeout, the kubeconfig on the server, `sudo` and the Secrets made from sealed members.
@@ -757,7 +779,7 @@ function k3sBlock(c: Collector, block: Block, probe: DeployProbe, members: Set<s
   return {
     namespace: block.namespace, release: block.release ?? block.namespace, chart: block.chart, values: values.filter((file: unknown): file is string => typeof file === 'string'),
     timeoutSeconds: block.timeoutSeconds ?? DEFAULT_K3S_TIMEOUT_SECONDS, kubeconfig: block.kubeconfig ?? DEFAULT_KUBECONFIG, sudo: flag(c, 'deploy.k3s.sudo', block.sudo, false), secrets: k3sSecrets(c, block.secrets, members),
-    commands: k3sCommands(c, block.commands), preflight: k3sPreflight(c, block.preflight), remote: false,
+    commands: k3sCommands(c, block.commands), preflight: k3sPreflight(c, block.preflight), seed: k3sSeed(c, block.seed), remote: false,
   };
 }
 

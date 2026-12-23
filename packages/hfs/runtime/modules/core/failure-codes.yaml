@@ -5920,6 +5920,32 @@ STACK_SEED_DOOR_REFUSED:
     - "Lệnh của kho không chạy được hoặc không trả ImportReport ở dòng cuối."
   nextStep_vi: "Chạy lệnh của kho với import trên một bản sao dev để xem mã từ chối, sửa cửa của ứng dụng hoặc nội dung chuẩn, rồi chạy lại bring-up."
   kind: verb-refusal
+STACK_SEED_NOT_APPLIED:
+  title: "A pinned seed-standard was imported, and its stores do not hold it"
+  title_vi: "Seed-standard đã ghim được nhập nhưng kho không giữ đúng nội dung đó"
+  meaning_vi: "Trên k3s, sau lượt nhập thật, bộ nạp đọc lại qua chính các cửa đó bằng một lượt chạy khô: mọi mục của chuẩn phải được tính đủ và không còn mục nào phải tạo hay sửa. Mã thoát của lệnh và lời của lượt nhập không được coi là bằng chứng. Sai thì không ghi biên nhận, nên lần chạy sau nạp lại."
+  causes_vi:
+    - "Lệnh của kho báo xong nhưng không ghi, ghi rồi rollback, hoặc chỉ đọc một phần stdin."
+    - "Lượt chạy khô của kho không so được nội dung đang giữ với mục được đưa vào nên luôn báo phải sửa."
+  nextStep_vi: "Xem log của lệnh kho trong ứng dụng, sửa cửa để lượt chạy khô sau khi nhập trả mọi mục là unchanged, rồi chạy lại starci app stack seed --execute."
+  kind: verb-refusal
+STACK_K3S_SEED_UNDECLARED:
+  title: "A k3s environment loads seeds and does not say what the seed step runs in"
+  title_vi: "Môi trường k3s có dữ liệu seed nhưng không khai bước seed chạy ở đâu"
+  meaning_vi: "deploy.k3s.seed nêu CronJob (mẫu pod chạy cli của bản phát hành) và StatefulSet giữ cơ sở dữ liệu. Thiếu khai báo mà môi trường nạp một seed-standard đã ghim thì bản phát hành sẽ lên mà không có nội dung, nên deploy và preflight bị từ chối trước khi chạm máy chủ."
+  causes_vi:
+    - "data.sets nêu môi trường k3s trong environments của một seed-standard mà deploy.k3s.seed chưa có."
+  nextStep_vi: "Khai deploy.k3s.seed: {cronJob, database, memory?} với tên đúng như trong namespace."
+  kind: verb-refusal
+STACK_K3S_SEED_POD:
+  title: "The seed pod of a k3s environment could not be made"
+  title_vi: "Không tạo được pod seed của môi trường k3s"
+  meaning_vi: "Bước seed tạo một pod từ mẫu của CronJob nêu ở deploy.k3s.seed, thay lệnh bằng một giấc ngủ có hạn, rồi chạy lệnh seed của ứng dụng trong đó. CronJob không có, có nhiều hơn một container, hoặc pod không sẵn sàng đúng hạn thì không nạp gì và không ghi biên nhận."
+  causes_vi:
+    - "Tên cronJob hoặc database không đúng với namespace, hoặc chart không tạo CronJob đó."
+    - "Image không kéo được, thiếu Secret, hoặc giới hạn bộ nhớ vượt hạn mức của namespace."
+  nextStep_vi: "Sửa tên hoặc chart, chạy lại starci app stack preflight rồi starci app stack seed --execute."
+  kind: verb-refusal
 DATA_STORE_INVALID:
   title: "The data stores of the stack declaration are incomplete or invalid"
   title_vi: "Khai báo kho dữ liệu của stack thiếu hoặc không hợp lệ"

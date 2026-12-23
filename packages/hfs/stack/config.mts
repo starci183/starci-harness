@@ -13,7 +13,7 @@ import { monitoringOf, sidecarGrants } from './monitoring.mjs';
 import type { MonitoringOptIn } from './monitoring.mjs';
 import { sharedServiceGrants, sharedServicesOf } from './shared-services.mjs';
 import type { SharedServiceOptIn } from './shared-services.mjs';
-export type { DbUpgrade, K3sCommand, K3sCommandArgKind, K3sConfig, K3sPreflight, K3sProbe, K3sSecret, PendingSource, RenamedFrom } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
+export type { DbUpgrade, K3sCommand, K3sCommandArgKind, K3sConfig, K3sPreflight, K3sProbe, K3sSecret, K3sSeed, PendingSource, RenamedFrom } from '../runtime/scripts/hfs/stack-deploy-config.mjs';
 export type { MonitoringOptIn } from './monitoring.mjs';
 export type { SharedServiceOptIn } from './shared-services.mjs';
 
