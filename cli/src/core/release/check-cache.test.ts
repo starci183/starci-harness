@@ -96,7 +96,7 @@ const gateOnce = async (repo: Repo, options: { readonly fresh?: boolean; readonl
     const plan = await fullPlan(repo)
     const cache = await openGateCache(repo.root, plan, "dev", options.fresh === true, plan.head)
     const runner = fakeRunner(options.red)
-    const gate = await runHarnessGate(repo.root, plan, "dev", scriptsIn(repo), runner.run, () => undefined, cache.reusable)
+    const gate = await runHarnessGate(repo.root, plan, "dev", scriptsIn(repo), [], runner.run, () => undefined, cache.reusable)
     const written = await cache.record(gate)
     return { gate, ran: runner.ran, written, forged: cache.forged }
 }
@@ -266,7 +266,7 @@ const fullGateUnder = async (repo: Repo, verdict: (run: VerifyRun) => Promise<st
     const red: VerifyRun = { databaseId: 7, status: "completed", conclusion: "failure", headSha: "nightly", headBranch: "main", url: "https://runs/7", createdAt: "2026-12-13T00:00:00Z" }
     const cache = await openGateCache(repo.root, plan, "full", false, plan.head, () => Promise.resolve(runs ?? [red]), verdict)
     const runner = fakeRunner()
-    const gate = await runHarnessGate(repo.root, plan, "full", scriptsIn(repo), runner.run, () => undefined, cache.reusable)
+    const gate = await runHarnessGate(repo.root, plan, "full", scriptsIn(repo), [], runner.run, () => undefined, cache.reusable)
     const cached = gate.steps.filter((step) => isCachedKind(step.kind))
     const label = (step: { readonly kind: string; readonly dir: string }): string => `${step.kind} ${step.dir}`
     return { line: cache.line, reused: cached.filter((step) => step.ok === "reused").map(label).toSorted((left, right) => left.localeCompare(right)), ranFor: (kind: string, dir: string) => cached.some((step) => step.kind === kind && step.dir === dir && step.ok === true) }

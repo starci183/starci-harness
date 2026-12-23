@@ -69,7 +69,7 @@ const testedFor = async (repo: Repo, files: Readonly<Record<string, string>>): P
     const base = repo.commit(files)
     const plan = await affectedBy(repo.root, base, undefined)
     const all = listPackages(repo.root)
-    const steps = harnessGateSteps(plan, "dev", (dir) => all.find((pkg) => pkg.relativeDir === dir)?.scripts ?? {})
+    const steps = harnessGateSteps(plan, "dev", (dir) => all.find((pkg) => pkg.relativeDir === dir)?.scripts ?? {}, [])
     return steps.filter((step) => step.kind === "test").map((step) => step.dir)
 }
 

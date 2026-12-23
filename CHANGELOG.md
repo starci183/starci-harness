@@ -2,6 +2,10 @@
 
 Earlier history is in git.
 
+## 1.0.25 - 2026-12-23
+
+- Added: `starci check --level dev`, the gate of a harness lane, runs CI's light gates first, on the tree's own built CLI, and a red one refuses the landing before any package is built. Both levels read the list from the `gates` job of `.github/workflows/ci.yml`, so it is no longer copied; `check esm-dist`, which that job does not hold, stays at the full level.
+
 ## 1.0.24 - 2026-12-23
 
 - Fixed: the version comparison of `starci lane gate` asks whether npm answers with `npm view` and an empty cache, a light command under `starci check heavy-sites`, instead of `npm ping`, which that gate refuses.
