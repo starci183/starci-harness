@@ -33,6 +33,9 @@ const thrown = (error: unknown): Outcome => {
     return { state: "failed", output: undefined, reason: error instanceof Refusal ? `${error.code}: ${message}` : message }
 }
 
+/** Whether a judge says itself that all is well, as one does that ran a failed step another way. */
+const saysOk = (output: unknown): boolean => typeof output === "object" && output !== null && "ok" in output && output.ok === true
+
 /** Why a judge's own answer fails its step; undefined when it does not. */
 const verdictOf = (output: unknown): string | undefined => {
     if (typeof output !== "object" || output === null) return undefined
@@ -44,24 +47,30 @@ const verdictOf = (output: unknown): string | undefined => {
 const judged = async (judge: JudgeStep["judge"], runMore: (steps: readonly Step[]) => Promise<readonly StepResult[]>): Promise<Outcome> => {
     const asked: Promise<readonly StepResult[]>[] = []
     let over = false
-    const settled = async (): Promise<StepResult[]> => {
+    /** The end of all it asked for; throws for a plan that was wrong, whether or not the judge looked. */
+    const settled = async (): Promise<readonly StepResult[]> => {
         over = true
-        return (await Promise.allSettled(asked)).flatMap((each) => (each.status === "fulfilled" ? each.value : []))
+        await Promise.allSettled(asked)
+        return (await Promise.all(asked)).flat()
     }
     let output: unknown
+    let children: readonly StepResult[]
     try {
         output = await judge((steps) => {
             if (over) throw new Refusal("ORCHESTRATE_JUDGE_ENDED", "a judge asked for steps after it had answered")
             const running = runMore(steps)
+            // It may wait for something else first: a wrong plan is told in `settled`, never as an unhandled rejection.
+            running.catch(() => undefined)
             asked.push(running)
             return running
         })
+        children = await settled()
     } catch (error: unknown) {
-        await settled()
+        await settled().catch(() => undefined)
         return thrown(error)
     }
-    const children = await settled()
-    const failed = verdictOf(output)
+    const red = children.find((child) => child.state === "failed")
+    const failed = verdictOf(output) ?? (red === undefined || saysOk(output) ? undefined : `${red.id} failed`)
     if (failed !== undefined) return { state: "failed", output, reason: failed }
     const worst = TAINTS.flatMap((state) => children.filter((child) => child.state === state))[0]
     return worst === undefined ? { state: "passed", output } : { state: worst.state, output, reason: `${worst.id} was ${worst.state}` }

@@ -185,7 +185,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Layout and format · The key · Who reuses what · Forged records · The nightly verify
 - [harness/host-config.md](../harness/host-config.md) · 18 KB — A host file declares what one VPS runs.
   - sections: Shape: platforms and addons · Validation codes · The addon catalog · Sign-in through Keycloak (opt-in) · Apply · Secrets · Providers · Known gaps
-- [harness/host.md](../harness/host.md) · 32 KB — What a shell on the harness host does differently from the textbook, and the one way to work with it.
+- [harness/host.md](../harness/host.md) · 31 KB — What a shell on the harness host does differently from the textbook, and the one way to work with it.
   - sections: Spawning a process · The host stack · Host Operations: Facts to Primitives · Roles and machines · Host services · WSL memory · Docker's disk · Dependencies through a link · Files and folders
 - [harness/managed-vps.md](../harness/managed-vps.md) · 45 KB — The harness manages the owner's fleet of VPS servers from the harness host: it brings each server to one policy, watches its health, opens its doors under the owner's domain and ...
   - sections: Machines and roles · Only the stacks it installs · Install from one file · Two layers · Why the inventory is gitignored · The server and backup recipients are public and tracked · Keys, never passwords · The verbs · The CI stack · GitHub Actions runners · Backup copies · Remote BuildKit · Doors under the owner's domain · Who may run what
@@ -193,7 +193,9 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: hfs rules · contexts laws · Not added
 - [harness/questions.md](../harness/questions.md) · 7 KB
 - [harness/rules.md](../harness/rules.md) · 12 KB — These hold for every role and every task.
-- [harness/state.md](../harness/state.md) · 6 KB — The harness stores policy, configuration and runtime state in separate directories.
+- [harness/run-ledger.md](../harness/run-ledger.md) · 9 KB — Every heavy command of the CLI goes through one function (`run` of `cli/src/shared/heavy/`), and every run is one row of the table `runs` in `core.sqlite`, written before its ...
+  - sections: Nothing of a run reaches a public page · Columns · States · Is a running row true · Queries · The log · How long they stay
+- [harness/state.md](../harness/state.md) · 5 KB — The harness stores policy, configuration and runtime state in separate directories.
   - sections: Where state lives · How a project is found
 - [hfs/README.md](../hfs/README.md) · 19 KB — HFS is the one source and storage standard of a StarCi app: what may exist in the repository, where, which tier may import which, and which rules judge it.
   - sections: One word, one meaning: "slot" · Slot fields · Rule parameters (`ruleParams`) · Rules · The harness's own shape · Editing · Rule notes
@@ -213,7 +215,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: PROJECT-BRAND-1 An app carries its brand sheet in `.starcistacks/brand/`, written once by scaffold and edited by the app · PROJECT-BRAND-2 An AI image is its basePrompt plus a subject, and its prompt file says which basePrompt · PROJECT-BRAND-3 A design or image brief reads the brand folder first · PROJECT-BRAND-4 The brand is one source: the site, the app and the canvas read the same colours · PROJECT-BRAND-5 One module loads the typeface, `<body>` carries it, and the app serves it
 - [project/business-repo.md](../project/business-repo.md) · 12 KB — How one business is built on StarCi: one repository that holds the business's own services as an app, the business package its agents run from, and the seed standard that gives a ...
   - sections: PROJECT-BUSINESS-1 A business is one repository: an app, its nivoos package and its seed standard
-- [project/check-cache.md](../project/check-cache.md) · 90 KB — Every StarCi app commits the results of its checks in `.starcistacks/cache/`, keyed by content, so `starci app check` and the unit specs judge only what differs from the cache, on ...
+- [project/check-cache.md](../project/check-cache.md) · 91 KB — Every StarCi app commits the results of its checks in `.starcistacks/cache/`, keyed by content, so `starci app check` and the unit specs judge only what differs from the cache, on ...
   - sections: The operating procedure · The command surface · Progress and the run log · When a run is full · Layout and format · The journal · The fingerprint · Trust · Which step reuses what · ESLint · Unit coverage · Sonar and Codecov · CI parity · Orchestration · The memory plan · The slot, the templates and adoption · The law · Edge cases · Flags, CI and side keys · The harness's own cache · Read with
   - ids: Machine-local
 - [project/cicd.md](../project/cicd.md) · 89 KB — Every StarCi app gets one delivery pipeline in its `.github/`, rendered by `starci app sync` from the `@starci/hfs` templates: a release push builds the release's images and ...

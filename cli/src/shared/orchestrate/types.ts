@@ -42,7 +42,8 @@ export type More = (steps: readonly Step[]) => Promise<readonly StepResult[]>
 
 /**
  * A step that decides from what earlier steps came to. It reads and decides, starts no process and writes no source; what must run it hands to `more`, as often as
- * it needs. Its answer is the step's `output`; one that says `ok: false` or names an `exitCode` other than 0 fails the step, as a throw does.
+ * it needs. Its answer is the step's `output`; one that says `ok: false` or names an `exitCode` other than 0 fails the step, as a throw does. So does a failed step it
+ * asked for and says nothing of (`StepResult.state`).
  */
 export interface JudgeStep extends StepOrder {
     readonly judge: (more: More) => Promise<unknown>
@@ -55,8 +56,8 @@ export type Step = CommandStep | JudgeStep
 export interface StepResult {
     readonly id: string
     /**
-     * A judge is never better than the worst of what it asked for: a step of its own that was only `measured`, `stopped` or `lost` makes it that. One that `failed`
-     * does not decide for it, since running the rest another way is what a judge is for.
+     * A judge is never better than the worst of what it asked for. A step of its own that `failed` fails it, unless it answers `ok: true` itself: that is how it says
+     * it ran the work another way. One that was only `measured`, `stopped` or `lost` makes it that, whatever it answers.
      */
     readonly state: EndState | "skipped"
     /** The row in `runs` of the command, when it has one; the row holds its wait in the queue. */

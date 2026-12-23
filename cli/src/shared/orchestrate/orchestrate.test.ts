@@ -156,8 +156,24 @@ void test("a judge is never better than the worst of its own steps, however deep
         judge("f", async (more) => { await more([step("smoked")]); return { ok: false } }),
         step("after", { needs: ["a"] }),
     ])
-    assert.deepEqual(statesOf(results), ["a measured", "b stopped", "c lost", "d passed", "e measured", "f failed", "after skipped"])
+    assert.deepEqual(statesOf(results), ["a measured", "b stopped", "c lost", "d passed", "e measured", "f failed", "after skipped"], "d answers ok: true for its failed step")
     assert.equal(results[0]?.reason, "smoked was measured")
+})
+
+void test("a judge that says nothing of a step that failed is failed itself; only its own ok: true says the work was done another way", async () => {
+    const { orchestrate, codes } = fixture({ red: { state: "failed" }, fine: {}, smoked: { state: "measured" }, next: {} })
+    const over = (answer: unknown, ...names: readonly string[]): JudgeStep["judge"] => async (more) => {
+        await more(names.map((name) => step(name)))
+        return answer
+    }
+    const results = await orchestrate([
+        judge("silent", over(undefined, "fine", "red")), judge("talks", over({ findings: 2 }, "red")), judge("zero", over({ exitCode: 0 }, "red")), judge("vouches", over({ ok: true }, "red")),
+        judge("nothing", () => Promise.resolve(undefined)), judge("green", over(undefined, "fine")),
+        judge("both", over(undefined, "smoked", "red")), judge("smoked too", over({ ok: true }, "smoked", "red")),
+        step("next", { needs: ["silent"] }),
+    ])
+    assert.deepEqual(statesOf(results), ["silent failed", "talks failed", "zero failed", "vouches passed", "nothing passed", "green passed", "both failed", "smoked too measured", "next skipped"])
+    assert.deepEqual([results[0]?.reason, results[0]?.output, codes], ["red failed", undefined, [1]])
 })
 
 void test("a judge that throws, or answers that it is red, is a failed step; what it had started ends first", async () => {
@@ -185,9 +201,10 @@ void test("a cycle or an unknown command inside more is refused before any of it
         judge("cycle", (more) => more([step("one", { after: ["two"] }), step("two", { after: ["one"] })])),
         judge("unknown", (more) => more([step("one"), step("three")])),
         judge("outside", (more) => more([step("one", { after: ["cycle"] })])),
+        judge("careless", async (more) => { void more([step("three")]); await new Promise((next) => setImmediate(next)); return { ok: true } }),
         judge("keeps", (more) => { late = more; return Promise.resolve(true) }),
     ])
-    assert.deepEqual(statesOf(results), ["cycle failed", "unknown failed", "outside failed", "keeps passed"])
+    assert.deepEqual(statesOf(results), ["cycle failed", "unknown failed", "outside failed", "careless failed", "keeps passed"])
     assert.match(String(results[0]?.reason), /ORCHESTRATE_PLAN_WRONG: no step was started: one, two wait for each other/u)
     assert.throws(() => late?.([step("one")]), /after it had answered/u)
     assert.deepEqual(called, [])
@@ -211,7 +228,7 @@ void test("one coordinator row is the parent of every run, those of a judge too,
         : callHeavy(one)
     const results = await orchestrateOn(live, [
         { id: "plain child", command: "node", args: ["console.log('plain')"] },
-        judge("j", (more) => more([{ id: "judged child", command: "node", args: ["process.exit(3)"] }])),
+        judge("j", async (more) => { await more([{ id: "judged child", command: "node", args: ["process.exit(3)"] }]); return { ok: true } }),
         { id: "n", command: "nested", args: [] },
     ], { call: inner, label: "outer gate", cwd: store.dir, kind: "gate" })
     assert.deepEqual([statesOf(results), results[0]?.output], [["plain child passed", "j passed", "n passed"], "plain"])
@@ -225,12 +242,12 @@ void test("one coordinator row is the parent of every run, those of a judge too,
 
 void test("Ctrl+C ends every child, starts nothing more and leaves no row running", () => {
     const at = (file: string): string => JSON.stringify(pathToFileURL(join(import.meta.dirname, file)).href)
-    // Two runs that never end by themselves, one of them with a child of its own; a third that waits for them, and one still in the queue.
+    // A run that never ends by itself, with a child of its own; one the pool has no room for beside it, and one that waits for the first.
     const script = `
         import { coordinateOn, runOn } from ${at("../heavy/index.js")}
         import { doorOn, steadyMachine } from ${at("../heavy/virtual-host-fixture.js")}
         import { orchestrateOn } from ${at("index.js")}
-        const door = doorOn(steadyMachine({}, { totalMb: 9000 }))
+        const door = doorOn(steadyMachine({}, { totalMb: 4096 }))
         const cwd = ${JSON.stringify(store.dir)}
         const pids = []
         const tree = "const c = require('node:child_process').spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)']); console.log(c.pid); setInterval(() => {}, 1000)"

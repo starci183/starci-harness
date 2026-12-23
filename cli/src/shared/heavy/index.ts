@@ -52,9 +52,9 @@ const tidyStore = async (): Promise<void> => {
     const host = ledgerHost()
     const rows = await listProcesses()
     if (typeof rows === "string") return
-    const starts = new Map(rows.map((row) => [row.pid, row.startedMs]))
+    const starts = new Map(rows.flatMap((row) => (row.startedMs === null ? [] : [[row.pid, row.startedMs] as const])))
     // Its own ledger: this one answers from the listing just taken.
-    ledgerOn({ ...host, startMs: (pid) => starts.get(pid) ?? null }).sweep()
+    ledgerOn({ ...host, startsOf: () => starts }).sweep()
     pruneRunLogs(host.transact, host.runtimeDir)
 }
 

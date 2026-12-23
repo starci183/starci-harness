@@ -158,7 +158,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "heavy-sites": {
-          "summary": "audit the CLI's source: every spawn of a heavy command (an npm install or build, a command check, tsc, eslint, a test runner, a container) goes through the host heavy-command governor; red names each site that bypasses it",
+          "summary": "audit the CLI's source: every spawn of a heavy command (an npm install or build, a command check, tsc, eslint, a test runner, a container) goes through the one door for heavy work, run(); red names each site that goes around it",
           "flags": [],
           "positional": [],
           "json": "flag"
@@ -2282,7 +2282,7 @@ export const CATALOG = {
             {
               "name": "file",
               "type": "string",
-              "summary": "only this settings file: liveness, resources, retention, heavy, tasks, checks, host, uat, telegram, vps, slots, hotfix"
+              "summary": "only this settings file: retention, heavy, checks, host, uat, telegram, vps, slots, hotfix"
             }
           ],
           "positional": [],
@@ -3180,7 +3180,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "list": {
-          "summary": "list the machine-wide slots, all rows of the host store (core.sqlite: the same file from every folder and CLI copy): each lane slot (npm, gate, shoot, stack) with lane, pid, child, age, command, holder alive (yes, no, unknown), state and whether it is reclaimable (free, held, old: a warning only; reclaimable: dead, reused, rebooted, gone), a foreign lock file of an older copy marked with its path, then every heavy-command slot (kind heavy: id, state, units, pid, child, age, command); a held slot says why it is not reclaimable",
+          "summary": "list the machine-wide slots, all rows of the host store (core.sqlite: the same file from every folder and CLI copy): each lane slot (npm, gate, shoot, stack) with lane, pid, child, age, command, holder alive (yes, no, unknown), state and whether it is reclaimable (free, held, old: a warning only; reclaimable: dead, reused, rebooted, gone), a foreign lock file of an older copy marked with its path, then every heavy-command slot (kind heavy: id, state, MiB, pid, child, age, command); a held slot says why it is not reclaimable",
           "flags": [
             {
               "name": "events",
