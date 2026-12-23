@@ -1,0 +1,18 @@
+id: h18
+grammar: offset-pop
+size: page
+trap: timeline
+reader: A learner who wants to see the way and take the next step.
+leads: The current lesson and its one act.
+parts:
+  - { id: path, must: "Twelve stops in order, by name", use: [Journey] }
+  - { id: now, must: "The current stop with its words and its one way in", use: [Journey, Ticket] }
+  - { id: states, must: "Done, here and locked, in words too", use: [Journey] }
+wrong:
+  - Timeline, which tells what has happened and has no locked future (fails path)
+  - Stepper, which this Grammar does not have (fails path)
+  - A Ticket for each of twelve lessons (fails now)
+  - A bar or an album above the path, giving the count again (extra part)
+decide:
+  - Is the current stop in the first screen of a phone, or scrolled to?
+  - Does a locked stop say what opens it?

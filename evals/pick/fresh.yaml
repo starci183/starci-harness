@@ -1,0 +1,51 @@
+# More requests in the same form, written before the author read any row of the pick files.
+version: 1
+prompts:
+  # choose
+  - { id: f-choose-1, job: choose, q: "nhân viên gõ vài chữ trong tên khách rồi chọn đúng người trong mấy nghìn khách", parts: [{ need: one of thousands by typing, any: [ComboBox] }], from: V LeadDetailDialogs }
+  - { id: f-choose-2, job: choose, q: "đặt số ngày dùng thử, mặc định 14, bấm cộng trừ được", parts: [{ need: a number with steps, any: [NumberField] }], from: V IssueLicenseDialog }
+  - { id: f-choose-3, job: choose, q: "tick the box that you agree to the terms before creating the account", parts: [{ need: one yes, any: [Checkbox] }], from: N AuthDetailsForm }
+  - { id: f-choose-4, job: choose, q: "ngày trong tuần nào cửa hàng mở cửa, chọn được nhiều ngày", parts: [{ need: several of seven, any: [CheckboxGroup] }], from: V WorkflowPageDoorScheduleDialog }
+  - { id: f-choose-5, job: choose, family: offset-pop, q: "chọn cỡ chữ: nhỏ, vừa, lớn trong phần cài đặt", parts: [{ need: three short options, any: [RadioGroup] }], from: owner 2026-12-23 }
+  # go
+  - { id: f-go-1, job: go, q: "đang ở trang một đơn hàng, cần đường quay về danh sách đơn", parts: [{ need: the way back, any: [Page, PageHeader, Breadcrumbs] }], from: V CheckoutOrder }
+  - { id: f-go-2, job: go, q: "ask the visitor five questions one at a time and show which plan suits them at the end", parts: [{ need: one question at a time, any: [Wizard] }], from: V SiteDiscoverTool }
+  - { id: f-go-3, job: go, q: "hai cột kéo qua kéo lại cho rộng hẹp được: bên trái đề bài, bên phải chỗ viết code", parts: [{ need: a dragged split, any: [ResizableSplitPane] }], from: N PracticeSolve }
+  - { id: f-go-4, job: go, q: "danh sách có mấy trăm trang kết quả, sang trang sau trang trước", parts: [{ need: pages of a collection, any: [Pagination, DataTable] }], from: V ObjectRecords }
+  # act
+  - { id: f-act-1, job: act, q: "điền form cả chục ô, lúc nào cũng thấy nút Lưu dù cuộn tới đâu", parts: [{ need: the save that stays, any: [PinnedActionBar] }], from: V AgentProfileSettingsTab }
+  - { id: f-act-2, job: act, q: "rename a conversation: one name field, save or cancel", parts: [{ need: a short task over the page, any: [Dialog] }], from: V AssistantRenameDialog }
+  - { id: f-act-3, job: act, q: "bấm vào quả chuông thì xổ ra vài thông báo mới ngay dưới nó", parts: [{ need: a small layer at its trigger, any: [Popover] }], from: V NotificationBellView }
+  - { id: f-act-4, job: act, q: "nút chỉ có hình thùng rác, rê chuột vào thì hiện chữ Xoá", parts: [{ need: a glyph button with a name, any: [IconButton] }], from: V TeamChatMessageOpsCtx }
+  # scan
+  - { id: f-scan-1, job: scan, q: "chọn một tài khoản quảng cáo trong danh sách bên trái để xem chi tiết bên phải", parts: [{ need: pick one row beside its detail, any: [ListBox] }], from: V AgentProfileInboxList }
+  - { id: f-scan-2, job: scan, q: "trang giới thiệu: các tính năng nằm trong những ô to nhỏ khác nhau, một ô nổi hơn", parts: [{ need: tiles of varied spans, any: [BentoGrid] }], from: V SiteBento }
+  - { id: f-scan-3, job: scan, q: "customers in rows: name, phone, last order, total spent, and sort by any of them", parts: [{ need: facts by column, any: [DataTable] }], from: V CustomersConsole }
+  - { id: f-scan-4, job: scan, q: "gói này gồm những gì và không gồm những gì", parts: [{ need: included and not, any: [CheckList] }], from: V SiteAudienceFit }
+  # read
+  - { id: f-read-1, job: read, q: "chép nguyên văn lời khách nói trong một cuộc gọi, ghi rõ ai nói", parts: [{ need: a person's words, any: [Quote] }], from: V SiteQuote, }
+  - { id: f-read-2, job: read, q: "what changed in each release: date, version and a list of changes", parts: [{ need: dated releases, any: [ChangelogEntry] }], from: V SiteResourcesChangelog }
+  - { id: f-read-3, job: read, q: "điều khoản sử dụng, đánh số từng điều 1, 1.1, 2", parts: [{ need: numbered clauses, any: [Clause] }], from: V SiteLegalDocument }
+  - { id: f-read-4, job: read, q: "xem lại bản ghi hình buổi học, có phụ đề và nhảy tới từng đoạn", parts: [{ need: a recording, any: [Video] }], from: V SiteHomeCase }
+  # state
+  - { id: f-state-1, job: state, q: "không tải được danh sách đơn thì chỗ đó hiện gì, cho bấm thử lại", parts: [{ need: a failed region, any: [EmptyNotice, "Section:error"] }], never: [Alert], from: "STATE-8, owner's settled rule" }
+  - { id: f-state-2, job: state, q: "trợ lý đang chạy, tạm dừng hay bị lỗi: cho thấy ngay cạnh tên nó", parts: [{ need: a live state on an item, any: [Badge, InlineStatus, StatusDot] }], from: V InstancesConsole }
+  - { id: f-state-3, job: state, q: "file is uploading, 40 percent done", parts: [{ need: a measured wait, any: [Progress, Dropzone] }], from: V RoomComposer }
+  - { id: f-state-4, job: state, q: "nhật ký của một khách: gọi ngày nào, nhắn ngày nào, ai làm, mới nhất ở trên", parts: [{ need: events in time, any: [Timeline] }], from: V LeadDetail }
+  # recognise
+  - { id: f-recognise-1, job: recognise, q: "ảnh của người dùng ở góc trên bên phải, chưa có ảnh thì hiện chữ cái đầu tên", parts: [{ need: one person, any: [Avatar] }], from: V AccountMenu }
+  - { id: f-recognise-2, job: recognise, q: "logos of the companies that use us, sliding slowly across the page", parts: [{ need: a moving strip, any: [Marquee] }], from: owner's settled rule }
+  - { id: f-recognise-3, job: recognise, q: "logo và tên sản phẩm của mình ở đầu trang", parts: [{ need: the product's own mark and name, any: [IdentityLockup] }], from: V ConsoleHeader }
+  - { id: f-recognise-4, job: recognise, q: "mỗi loại việc trong danh sách có một biểu tượng riêng cho dễ nhận", parts: [{ need: the kind of a thing, any: [IconTile] }], from: V WorkflowTile }
+  # measure
+  - { id: f-measure-1, job: measure, q: "bao nhiêu người vào trang, bao nhiêu người đăng ký, bao nhiêu người trả tiền, rơi ở bước nào nhiều nhất", parts: [{ need: people lost between stages, any: [FunnelChart] }], from: data-views }
+  - { id: f-measure-2, job: measure, q: "cửa hàng của khách nằm ở đâu trên bản đồ, mỗi tỉnh có mấy cái", parts: [{ need: places with counts, any: [GeoMap] }], from: data-views }
+  - { id: f-measure-3, job: measure, q: "explore how the documents in the company's knowledge link to each other", parts: [{ need: a web of notes, any: [KnowledgeGraph, KnowledgeMap] }], from: V BrainVault }
+  - { id: f-measure-4, job: measure, q: "các việc của dự án kéo dài từ ngày nào tới ngày nào, việc nào phải chờ việc nào", parts: [{ need: spans with order, any: [ScheduleGrid] }], from: V AgentProfileCalendarTimeline }
+  # talk (this job's score: agent 9 saw the exam)
+  - { id: f-talk-1, job: talk, q: "nhóm chat nội bộ của công ty, nhiều người nhắn, gửi được ảnh và file", parts: [{ need: the room, any: [ChatFrame] }, { need: each message, any: [MessageBubble, ChatFrame] }], from: V TeamChatRoom }
+  - { id: f-talk-2, job: talk, q: "trang hỏi đáp với AI giống ChatGPT, trả lời hiện dần ra, dừng giữa chừng được", parts: [{ need: a chat with an assistant, any: [AiChatThread] }], from: ai-chat.md }
+  - { id: f-talk-3, job: talk, q: "tin nhắn đã gửi, đã nhận, đã xem hay gửi lỗi", parts: [{ need: a receipt, any: [MessageStatus] }], from: owner's settled rule }
+  - { id: f-talk-4, job: talk, q: "show our app inside a small window on the landing page, scaled down but still real", parts: [{ need: a live screen shrunk, any: [ProductFrame] }], from: V SiteDemoConsole }
+  - { id: f-talk-5, job: talk, family: offset-pop, q: "Mia kể một đoạn dài về văn hoá Nhật, dài hơn một câu thoại", parts: [{ need: long words of a character, any: [Narration] }], from: offset-pop README }
+  - { id: f-talk-6, job: talk, family: offset-pop, q: "the character says a short line and the learner sees who is speaking", parts: [{ need: a spoken line, any: [SpeechBubble] }], from: offset-pop README }

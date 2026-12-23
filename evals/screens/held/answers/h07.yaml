@@ -1,0 +1,18 @@
+id: h07
+grammar: core
+size: page
+reader: A lead who looks into a complaint.
+leads: How the ticket ended, or where it stands.
+parts:
+  - { id: events, must: "What happened, in the order of time", use: [Timeline, Section] }
+  - { id: who, must: "Who did each thing, a person told from an AI agent", use: [AgentName, Avatar, Timeline, Text] }
+  - { id: when, must: "The exact time of each", use: [Timeline, Text] }
+  - { id: now, must: "Open or closed now, and how long it took", use: [Badge, InlineStatus, Page, PageHeader, Text] }
+wrong:
+  - Stepper; a history has no steps still to come (fails events)
+  - Only "2 hours ago" for a complaint that needs the hour (fails when)
+  - A ticket code with no words on what the ticket is about (fails now)
+  - A coloured chip on every event (fails events)
+decide:
+  - Could a reader retell the story from top to bottom without opening anything?
+  - Is the direction of time stated in the record?

@@ -1,0 +1,19 @@
+id: h11
+grammar: core
+size: page
+reader: A recruiter, a stranger to the site, with half a minute.
+leads: Who this is and what they can do, in one line.
+parts:
+  - { id: who, must: "Name, face, one line on what they do", use: [Page, PageHeader, Hero, IdentityLockup, Avatar] }
+  - { id: projects, must: "What they built, each with what it does and a link to see it", use: [Section, SurfaceCard, Grid, MediaGrid] }
+  - { id: skills, must: "What they learned, each tied to something done", use: [Section, DescriptionList, CheckList, TagGroup] }
+  - { id: contact, must: "How to reach them, in sight early", use: [Button, Link, CopyField] }
+wrong:
+  - Bars such as "React 80%" (fails skills)
+  - Days in a row, points or lessons left, which are for the learner (extra part)
+  - Edit buttons or the site's member menu in front of a stranger (extra part)
+  - Contact only at the foot of a long page (fails contact)
+  - Logos of tools with no names (fails skills)
+decide:
+  - Can a stranger understand every word with no account?
+  - Does each claim point at something that can be opened?

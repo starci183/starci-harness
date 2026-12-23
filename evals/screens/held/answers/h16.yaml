@@ -1,0 +1,18 @@
+id: h16
+grammar: offset-pop
+size: page
+reader: A learner with a few minutes, who wants to repair weak words.
+leads: The words often forgotten, and the way to review them.
+parts:
+  - { id: review, must: "Start a review of the forgotten words, with how many", use: [Ticket, Button, PinnedActionBar] }
+  - { id: words, must: "Each word with its meaning, the forgotten ones first or apart", use: [Section, Tabs] }
+  - { id: listen, must: "Hear a word", use: [IconButton, Section] }
+  - { id: find, must: "Find a word once the list is long", use: [SearchField] }
+wrong:
+  - DataTable with columns on a phone (fails words)
+  - A review button on every word and also one for all, of equal weight (fails review)
+  - '"Forgotten" by a colour only (fails words)'
+  - A percentage of memory on each word, with no meaning given (extra part)
+decide:
+  - Does the reader see how many words wait before starting?
+  - Are word and meaning both readable with no press?

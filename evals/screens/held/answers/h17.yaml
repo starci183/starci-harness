@@ -1,0 +1,18 @@
+id: h17
+grammar: offset-pop
+size: part
+trap: popup
+reader: A learner who has just been told no.
+leads: Why it was wrong, in one sentence.
+parts:
+  - { id: verdict, must: "That it is wrong, in the place where the reader pressed", use: [CheckBar] }
+  - { id: why, must: "The reason, and the right answer", use: [CheckBar, Narration] }
+  - { id: go-on, must: "Go on, by the same button", use: [CheckBar] }
+wrong:
+  - Dialog, AlertDialog or Popover over the question, which hides the answer it speaks of (fails verdict)
+  - Toast, which leaves before it is read (fails verdict)
+  - A second button beside the bar's own (fails go-on)
+  - Wrong said by the title, the message and a mark, each with the same words (fails why)
+decide:
+  - Are the question and the reader's own answer still visible?
+  - Does the reader decide when it goes?

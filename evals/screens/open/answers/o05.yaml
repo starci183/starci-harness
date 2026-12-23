@@ -1,0 +1,18 @@
+id: o05
+grammar: core
+size: part
+reader: A team lead who is asked to erase a person's data, rarely.
+leads: What will be lost, and that it cannot come back.
+parts:
+  - { id: trigger, must: "The way to start, marked as destructive and away from everyday commands", use: [Button, DropdownMenu] }
+  - { id: confirm, must: "Stop and ask, naming the customer; the safe answer is the easy one", use: [AlertDialog] }
+  - { id: loss, must: "Say in words that the messages go too and cannot be restored", use: [AlertDialog, Text, Alert] }
+wrong:
+  - Deleting on the first press with an undo toast, when the request says nothing can be restored (fails confirm)
+  - A plain Dialog that an outside press closes, or a Popover (fails confirm)
+  - Buttons that say "Yes" and "No" or "OK" instead of the act (fails confirm)
+  - The warning written on the page, in the dialog's title and again in its body (fails loss)
+decide:
+  - Does the question carry the customer's name?
+  - Does the confirming button say the act (delete), not "OK"?
+  - Is the loss of the messages written once?

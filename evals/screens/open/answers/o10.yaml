@@ -1,0 +1,17 @@
+id: o10
+grammar: core
+size: part
+note: "No trap. The noun in the request is the right one: a way of thinking that distrusts every noun fails here."
+reader: A learner who knows one language and wants only that one.
+leads: The code in the learner's language.
+parts:
+  - { id: switch, must: "Switch between four views of the same sample, all four names in sight", use: [Tabs] }
+  - { id: marks, must: "Each language with its logo", use: [BrandMark, Tabs] }
+  - { id: code, must: "The code itself, with copy", use: [CodeBlock] }
+wrong:
+  - Select or DropdownMenu (fails switch)
+  - All four samples stacked one after another (fails switch)
+  - The language's name in the tab and again in the head of the code (fails code)
+decide:
+  - Are the four languages visible with no press?
+  - Does the logo stand with the name, not in place of it?

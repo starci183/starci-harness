@@ -1,0 +1,18 @@
+id: h09
+grammar: core
+size: part
+trap: table
+reader: A learner checking what they have understood.
+leads: The question, then the four answers.
+parts:
+  - { id: question, must: "The question in words", use: [Text, Heading, GradedChoice, Markdown] }
+  - { id: answers, must: "Four answers in sight, judged on the press", use: [GradedChoice, RadioGroup] }
+  - { id: reason, must: "Why it is right or wrong, by the answer", use: [GradedChoice, Text, Alert] }
+wrong:
+  - DataTable with a choice column (fails answers)
+  - A "Check" button, when the request says it is judged on the choice (extra part)
+  - Right and wrong by colour only (fails answers)
+  - The reason in a Dialog or a Toast (fails reason)
+decide:
+  - After a press, are the verdict and the reason both next to the answer?
+  - Can a long answer wrap to two lines?
