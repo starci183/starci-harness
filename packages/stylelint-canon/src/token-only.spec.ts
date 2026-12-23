@@ -80,3 +80,8 @@ test("applies to every stylesheet kind except the role check inside brand.css", 
   assert.equal((await rule(".a { gap: 1rem; }", FILES.globals)).length, 1)
   assert.deepEqual(await rule(":root { --gap: 1rem; }", FILES.brand), [])
 })
+
+test("refuses a font family named in a stylesheet; a Fragment sheet keeps the face it draws", async () => {
+  for (const css of [".card { font-family: Inter, sans-serif; }", ".card { font: 1rem Arial; }"]) assert.match(textAt(await rule(css), 0), /typography/)
+  assert.deepEqual(await rule(".demo { font-family: \"Segoe UI\", system-ui; }", "apps/web/src/components/blocks/Demo/demo.fragment.css"), [])
+})

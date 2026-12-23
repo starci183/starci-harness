@@ -2390,7 +2390,7 @@ FE_BRAND_CANVAS_TOKENS_STALE:
 FE_FONT_LOAD:
   title: "The app's typeface is not served whole from its own origin"
   title_vi: "Phông chữ của ứng dụng không được phục vụ đầy đủ từ chính origin của nó"
-  meaning_vi: "Mã nguồn front end gọi máy chủ Google Fonts, hoặc gọi `next/font/google` thiếu subset `vietnamese` trong ứng dụng có tiếng Việt, hoặc gửi một Content-Security-Policy không cho trang tải tệp phông của chính nó."
+  meaning_vi: "Mã nguồn front end gọi máy chủ Google Fonts, hoặc gọi `next/font/google` thiếu subset `vietnamese` trong ứng dụng có tiếng Việt, hoặc gửi một Content-Security-Policy không cho trang tải tệp phông của chính nó, hoặc import `next/font` ngoài module phông của thương hiệu và root layout."
   causes_vi:
     - "Vi phạm R464: phông được `next/font` tải lúc build và phục vụ từ origin của ứng dụng, chỉ khai ở một module thương hiệu."
     - "Policy có `default-src 'none'` mà không có `font-src`: trình duyệt chặn mọi tệp phông và vẽ trang bằng phông hệ thống, dù mã nguồn đúng."

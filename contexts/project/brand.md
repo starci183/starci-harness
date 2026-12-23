@@ -122,4 +122,6 @@ Why the policy line: the public Harness Monitor sent `default-src 'none'` with n
 gallery picture showed it, because the pictures were taken without the policy. So the proof is the served page: the computed `font-family` is the brand's face, and the console has no policy error.
 
 Enforced by R464 (`FE_FONT_LOAD`, `packages/hfs/runtime/scripts/hfs/rules/font-load.mts`), an error in `--env local` and `--env prod`, at `--level dev` too: a Google Fonts URL, a
-`next/font/google` call without `vietnamese` in an app that has Vietnamese, and a page policy that refuses the app's own font files.
+`next/font/google` call without `vietnamese` in an app that has Vietnamese, and a page policy that refuses the app's own font files. What one file shows is lint, in the editor:
+`starci-fe/next-font-owner` (`next/font` imported outside `brand/font` and the root layout), `starci-fe/no-raw-font` (a family in a class, a style or an SVG attribute) and stylelint
+`starci/token-only` (a family in a stylesheet). A Grammar `<Fragment reason>` region and its `*.fragment.css` keep their own face.
