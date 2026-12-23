@@ -107,6 +107,7 @@ it, MEASURE-4).
 - **App author decides:** the object, its content, the label.
 
 ## Rules
+A card is never nested inside another card (no surface in a surface): what is inside a card is a `Section`, rows or an `Inset`.
 COLLECTION-2, COLLECTION-4, DISCIPLINE-1 (`budgets.hairlinesPerCard`), BOUNDARY-1..4, BOUNDARY-6, SURFACE-2. Lint:
 `starci-fe/no-app-surface-paint`, `starci-grammar/no-raised-surface-in-surface` (R340),
 `surface-card-kind` (R355), `card-is-object` (COLLECTION-2), `rows-in-card` (COLLECTION-4),
