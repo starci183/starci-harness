@@ -30,6 +30,17 @@ Choice `empty-state.choose.scope`: how large the state is, which decides its med
 Why icons: a picture on every empty page is a picture the reader meets on every new screen, and each one has to be drawn, checked and kept in one style. The 404 and the 500 are the two pages with no
 content of their own to show, so only they carry art (owner, 2026-12-22).
 
+Choice `empty-state.choose.place`: where the notice stands (owner, 2026-12-23). The first row that applies wins.
+
+| Row | When | Stands | Measure |
+| --- | --- | --- | --- |
+| page | the whole page has nothing, or could not be read | in the middle of the page body, both axes (`scope="page"`) | story `Media/Empty state` PageEmptyStateCentred |
+| line | a filter or a search found nothing | one line at the start of the list (`mark="none"`) | `DNA-COMMON-EMPTY-LINE-PLAIN` |
+| pane | it is alone in a big pane: a reading pane, an editor, a detail with nothing picked, a failed read of the pane | in the middle of the pane, by itself: put it straight in a `PaneSection grow` (or `scroll`) and pass no `align` | stories LoneNoticeCentredInPane, LoneNoticeCentredInScrollBand, LoneFailureCentredInPane |
+| region | it is in a card, a `Section` or a list further down a page | where the content will be, as tall as its words: the card never grows to fill the screen | judgement |
+
+Why: a notice under the top edge of a tall empty pane reads as a page that stopped loading. In a short region the middle and the top are the same place, and a card made tall to centre three words pushes the rest of the page away.
+
 Choice `empty-state.choose.mark`: which icon stands there. The set is closed: an app names the situation and never picks an error icon.
 
 | Row | Situation | Icon | Offer | Measure |
@@ -71,7 +82,7 @@ While the region is empty, its notice owns the region's command as the view's co
 
 ## Size
 Its media is the grammar's: the icon is the neutral head tile (never the brand's or a status tone: in an app whose accent is red, an empty region would read as an alert); the illustration is 160px square at 1440
-and 120px below 48rem (`--grammar-illustration-state`). A page-scope notice fills the page body, from its own top under the page header down to the viewport bottom (less a phone's bottom navigation and the page's bottom step), and centres its stack there on both axes, on every page and at every viewport height; taller content grows it and the page scrolls. What the page draws under the notice (quick links after a 404) keeps its place in view: the notice gives it that height, down to its own words. Inside a pane (a workspace page) the pane owns the height and centres it (owner: `@starci/grammar` src/common/components-media.css, `usePageStateFill`; story `Media/Empty state` PageEmptyStateCentred). Its primary
+and 120px below 48rem (`--grammar-illustration-state`). A page-scope notice fills the page body, from its own top under the page header down to the viewport bottom (less a phone's bottom navigation and the page's bottom step), and centres its stack there on both axes, on every page and at every viewport height; taller content grows it and the page scrolls. What the page draws under the notice (quick links after a 404) keeps its place in view: the notice gives it that height, down to its own words. Inside a pane (a workspace page) the pane owns the height and centres it, at either scope, and on a phone, where stacked panes have no height of their own, the page body's does (owner: `@starci/grammar` src/common/components-media.css, `usePageStateFill`; story `Media/Empty state` PageEmptyStateCentred). Its primary
 action takes `md` on a page-level state and `sm` inside a page; an action that leads somewhere (a page, a setup step) takes `actionEndArrow`,
 one that does something stays plain (`button.choose.glyph`); in a secondary place (a rail, a side card) `actionIntent="neutral"` keeps it from
 adding a second primary beside the page header's ([../scale.md](../scale.md)).

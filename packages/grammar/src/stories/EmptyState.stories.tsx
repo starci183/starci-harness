@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, waitFor } from 'storybook/test';
+import type { ReactNode } from 'react';
 import * as G from '../common/index.js';
 import { BellGlyph, BookGlyph, HomeGlyph, Matrix, State, UserGlyph, familyScope, noop } from './fixtures.js';
 
@@ -206,6 +207,50 @@ export const PageEmptyStateCentredInPane: Story = {
     />
   ),
 };
+
+/** One pane beside a list, as an app writes it: no `align`, no `scope`. A page of panes takes the grid itself as its child, so this is a function. */
+const lonePane = (name: string, isScrolling: boolean, children: ReactNode) => (
+  <G.PaneGrid label={name} areas={{ base: ['read'], medium: ['list read'] }} columns={{ base: ['fill'], medium: ['standard', 'fill'] }}>
+    <G.Pane area="list" content="full" label="Notes">
+      <G.PaneSection><G.EmptyNotice mark="none" message="No note matches" /></G.PaneSection>
+    </G.Pane>
+    <G.Pane area="read" content="full" label={name}>
+      {isScrolling ? <G.PaneSection scroll={{ label: name }}>{children}</G.PaneSection> : <G.PaneSection grow>{children}</G.PaneSection>}
+    </G.Pane>
+  </G.PaneGrid>
+);
+
+/** The distance between the middle of the notice's own stack and the middle of its pane, in px. */
+const offMiddle = (canvas: HTMLElement): number => {
+  const notice = canvas.querySelector('.starci-core-empty-notice:not([data-grammar-empty-mark="none"])');
+  // on a phone the panes stack with no height of their own: the space down to the bottom navigation is the pane's
+  const pane = notice?.closest('.starci-core-pane');
+  const foot = window.innerWidth < 768 ? canvas.querySelector('[data-grammar-bottom-chrome="true"]')?.getBoundingClientRect().top : undefined;
+  if (notice == null || pane == null) throw new Error('no notice in a pane');
+  const parts = [...notice.children].map((part) => part.getBoundingClientRect());
+  const box = pane.getBoundingClientRect();
+  return Math.abs((Math.min(...parts.map((part) => part.top)) + Math.max(...parts.map((part) => part.bottom))) / 2 - (box.top + (foot ?? box.bottom)) / 2);
+};
+
+const loneStory = (name: string, isScrolling: boolean, notice: ReactNode): Story => ({
+  name,
+  parameters: { layout: 'fullscreen', grammar: { bleed: true } },
+  render: (_, { globals }) => (
+    <CentredShell globals={globals} page={<G.Page chrome="panes" header={{ breadcrumbs: { label: 'Breadcrumb', items: [{ id: 'notes', label: 'Notes' }] } }}>{lonePane('Note', isScrolling, notice)}</G.Page>} />
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => expect(offMiddle(canvasElement)).toBeLessThanOrEqual(24));
+  },
+});
+
+/** A notice alone in a big pane stands in its middle by itself (0.64.123): nothing picked, nothing yet. A list's no-match beside it stays one line at the top. */
+export const LoneNoticeCentredInPane: Story = loneStory('Lone notice centred in a pane', false, <G.EmptyNotice message="Pick a note to open" description="Pick a note on the left." media={{ icon: BookGlyph }} />);
+
+/** The same in a band that scrolls. */
+export const LoneNoticeCentredInScrollBand: Story = loneStory('Lone notice centred in a scroll band', true, <G.EmptyNotice message="Pick a note to open" description="Pick a note on the left." media={{ icon: BookGlyph }} />);
+
+/** A failed read that takes the whole pane stands where the empty one does. */
+export const LoneFailureCentredInPane: Story = loneStory('Lone failure centred in a pane', false, <G.EmptyNotice isError message="The note did not load" actionLabel="Try again" onAction={noop} />);
 
 /** Why there is nothing to show: one mark per reason, chosen by Grammar (`ErrorReason`). While the browser is offline, `failed` draws the offline mark. */
 export const ReadFailedByReason: Story = {
