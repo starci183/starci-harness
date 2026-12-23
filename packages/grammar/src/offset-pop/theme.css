@@ -67,6 +67,8 @@
         --segment: color-mix(in oklab, var(--surface) 76%, var(--foreground));
         --offset-pop-shadow-ink: #050306;
         --surface-shadow: 0.25rem 0.5rem 0 var(--offset-pop-shadow-ink);
+        /* The console turns cream here, where yellow is 1.4:1: its title is the ink of the page. */
+        --terminal-title-foreground: var(--background);
         --starci-core-mark-danger: initial;
         --starci-core-mark-warning: initial;
     }

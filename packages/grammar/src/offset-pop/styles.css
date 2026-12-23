@@ -207,9 +207,14 @@
         text-wrap: balance !important;
     }
 
-    /* A muted line on a callout or brand band takes the band's ink (Common's band rule), so the family's muted colour stands only off the band. */
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Text"][data-tone="muted"]:not([data-grammar-on-band]){
+    /* A muted line on a callout or brand band, or in the reader's own bubble, takes that ground's ink (Common's rules), so the family's muted colour stands only off them. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Text"][data-tone="muted"]:not([data-grammar-on-band], [data-grammar-on-accent], [data-loading="true"]){
         color: var(--muted) !important;
+    }
+
+    /* The soft tones are drawn for the white ground: on a band every line is the band's ink. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Text"][data-grammar-on-band]:not([data-loading="true"]){
+        color: inherit !important;
     }
 
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TextAction"][data-appearance="tab"][data-current="true"]{
@@ -317,7 +322,10 @@
         letter-spacing: var(--grammar-tracking-snug) !important;
     }
 
-    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-row]:not([data-grammar-board-card]){
+    /* A diff row keeps its tone's ground, it is what the row says. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-row]:not([data-grammar-board-card], [data-grammar-diff]){
+        --_row-fill: transparent !important;
+
         background: transparent !important;
     }
 

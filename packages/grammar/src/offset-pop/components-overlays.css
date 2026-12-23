@@ -122,6 +122,25 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-overlay-surface="drawer"][data-placement="top"] {
         box-shadow: 0 var(--offset-pop-shadow-y) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
     }
+    /* A pane folded to a drawer is the same drawer. */
+    /* @grammar-owner: PaneGrid */
+    .grammar-common-root[data-grammar-family="offset-pop"] :has(> .starci-core-pane-drawer-content) {
+        background: color-mix(in srgb, var(--foreground) 45%, var(--accent) 12%) !important;
+    }
+    :is(.dark, [data-theme="dark"]) .grammar-common-root[data-grammar-family="offset-pop"] :has(> .starci-core-pane-drawer-content) {
+        background: color-mix(in srgb, var(--offset-pop-shadow-ink, var(--foreground)) 72%, var(--accent) 8%) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-pane-drawer-dialog.starci-core-pane-drawer-dialog {
+        border: var(--offset-pop-outline-width) solid var(--border) !important;
+        border-radius: var(--offset-pop-surface-radius) !important;
+        color: var(--surface-foreground) !important;
+        background: var(--surface) !important;
+        box-shadow: var(--offset-pop-shadow-x) 0 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-pane-drawer-dialog.starci-core-pane-drawer-dialog[data-placement="right"] {
+        box-shadow: calc(var(--offset-pop-shadow-x) * -1) 0 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    /* @grammar-owner: Drawer */
     .grammar-common-root[data-grammar-family="offset-pop"] [data-grammar-drawer-handle] > * {
         background: var(--foreground) !important;
     }

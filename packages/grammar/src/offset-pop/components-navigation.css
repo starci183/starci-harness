@@ -57,6 +57,10 @@
         text-decoration-color: var(--accent) !important;
         text-decoration-thickness: var(--offset-pop-outline-width) !important;
     }
+    /* In running words the underline is what says it is a link; a row, a footer and a head say it by their place. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Link"][data-grammar-link-variant="inline"][data-grammar-link-content="text"]:not([data-grammar-link-host]) {
+        text-decoration-line: underline !important;
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Link"][data-grammar-link-visited="distinct"]:visited {
         color: var(--muted) !important;
     }
@@ -87,6 +91,11 @@
         background: var(--accent) !important;
         color: var(--accent-foreground) !important;
         box-shadow: var(--offset-pop-shadow-x) var(--offset-pop-shadow-x) 0 var(--offset-pop-shadow-ink, var(--foreground)) !important;
+    }
+    /* Room for the current page's shadow, beside the next key and under the list. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Pagination"] .starci-core-pagination-list {
+        gap: calc(var(--offset-pop-shadow-x) + var(--grammar-identity-gap)) !important;
+        padding-block-end: var(--offset-pop-shadow-x) !important;
     }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Stepper"] [data-grammar-step-marker] {
         border: var(--offset-pop-outline-width) solid var(--border) !important;
@@ -146,6 +155,17 @@
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Avatar"]:not([data-grammar-skeleton="true"]) {
         border: var(--offset-pop-outline-width) solid var(--foreground) !important;
     }
+    /* A square mark wears a square ring: the ring clips a lettered plate to its own corner; a logo still shows whole. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Avatar"][data-grammar-avatar-shape="square"] {
+        border-radius: var(--grammar-radius-item) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Avatar"][data-grammar-avatar-shape="square"]:has(.starci-core-avatar-initials) {
+        overflow: clip !important;
+    }
+    /* Logos under an ink ring are not told apart when they overlap: only the rings meet. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="AvatarGroup"][data-grammar-avatar-layout="row"]:has(.starci-core-avatar-mark-icon) {
+        --avatar-group-overlap: var(--offset-pop-outline-width) !important;
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Avatar"][data-grammar-current="true"] {
         box-shadow: 0 0 0 var(--offset-pop-outline-width) var(--accent), var(--offset-pop-shadow-sm-x) var(--offset-pop-shadow-sm-y) 0 var(--offset-pop-outline-width) var(--offset-pop-shadow-ink, var(--foreground)) !important;
     }
@@ -165,6 +185,11 @@
         background: var(--surface) !important;
         color: var(--foreground) !important;
         font-weight: var(--grammar-weight-extrabold) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="TagGroup"] [data-grammar-tag][data-disabled="true"] {
+        border-style: dashed !important;
+        border-color: var(--muted) !important;
+        color: var(--muted) !important;
     }
     @media (forced-colors: active) {
         .grammar-common-root[data-grammar-family="offset-pop"] [data-component="BottomNav"] [data-grammar-current="true"] > [aria-hidden="true"],
