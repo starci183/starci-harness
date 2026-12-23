@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
 import { retentionLimits } from "../resources/retention.js"
-import { trimHistory } from "../state/history.js"
-import { connect, corePath, inTransaction, openCore } from "../state/ledger.js"
+import { trimHistory } from "../../shared/state/history.js"
+import { connect, corePath, inTransaction, openCore } from "../../shared/state/ledger.js"
 
 /** Apply insertion limits to the one machine store. Do not acquire a writer lock for a preview. */
 export const slotPruneVerb = defineVerb({

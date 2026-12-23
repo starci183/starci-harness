@@ -12,7 +12,7 @@ import type { HostProcess } from "../../shared/process-table.js"
 import { registerRun } from "../state/runs.js"
 import { deleteRow, insertRow, logEvent, recordEvent, rememberLockFolders, selfStartMs, slotRows, withSlotStore } from "./slot-store.js"
 import type { SlotRow } from "./slot-store.js"
-import { sharedStateBase } from "../state/ledger.js"
+import { sharedStateBase } from "../../shared/state/ledger.js"
 
 /**
  * Machine-wide lane slots (.config/slots.yaml): a bounded number per kind (`npm`, `gate`, `shoot`, `stack`), each a row of `lane_slots` in the host

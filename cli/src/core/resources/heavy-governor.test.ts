@@ -13,9 +13,9 @@ import { readHostSettings } from "../config/host-settings.js"
 import { cgroupRoomMb, commitFloorHeld } from "./host-floors.js"
 import { HEAVY_PARENTS_ENV, HOST_HELD, coordinatorLabel, withCoordinator, memorySamples, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, loadHeavyRules, oomNote, physicalCapMb, programOf, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
 import { runtimeConfig } from "../config/runtime-config.js"
-import { withCore } from "../state/store.js"
+import { withCore } from "../../shared/state/store.js"
 import { captureTool } from "../../shared/exec.js"
-import { corePath } from "../state/ledger.js"
+import { corePath } from "../../shared/state/ledger.js"
 import { headTurn } from "../host/load.js"
 
 const state = mkdtempSync(join(tmpdir(), "starci-governor-"))

@@ -4,8 +4,8 @@ import type { DatabaseSync } from "node:sqlite"
 import { parse } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
-import { now } from "../state/ledger.js"
-import { textOf, withCore } from "../state/store.js"
+import { now } from "../../shared/state/ledger.js"
+import { textOf, withCore } from "../../shared/state/store.js"
 import { locateOps } from "../config/ops.js"
 import { lookupSecret, secretHome } from "../config/secret-env.js"
 import type { SecretSource } from "../config/secret-env.js"
@@ -127,7 +127,7 @@ export const sendMessage = async (bot: TelegramBot, chatId: string, text: string
 export const chatName = (chat: TelegramMessage["chat"]): string => chat.title ?? (chat.username === undefined ? (chat.first_name ?? String(chat.id)) : `@${chat.username}`)
 
 /**
- * The channel's tables in the host store (core.sqlite), additive like core/state/store.ts's:
+ * The channel's tables in the host store (core.sqlite), additive like shared/state/store.ts's:
  * - telegram_channel: the one owner chat (`connect telegram discover-chat`), when it was connected (no fact older is noticed),
  *   the getUpdates offset, and the running bridge's pid and beat.
  * - telegram_notices: release delivery attempts keyed by the release failure.

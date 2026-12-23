@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto"
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { dirname, join, posix, relative, resolve, sep } from "node:path"
-import { workspaceBuildCachePath } from "../state/ledger.js"
+import { workspaceBuildCachePath } from "../../shared/state/ledger.js"
 import { withHeavySlot } from "../resources/heavy.js"
 import { installCheckout, lockfileFolders } from "../dependencies/install-cache.js"
 import { captureNpm } from "../../shared/exec.js"

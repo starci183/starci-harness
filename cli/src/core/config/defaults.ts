@@ -1,11 +1,8 @@
+import { retentionDefaults } from "../../shared/state/history.js"
+
 /** Built into the CLI. A private file can override any subset of its fields. */
 export const resourceDefaults = {
-    "retention.yaml": {
-        "hostEvents": 50000,
-        "slotEvents": 10000,
-        "memoryProfiles": 10000,
-        "runs": 10000
-    },
+    "retention.yaml": retentionDefaults,
     "resources.yaml": {
         "memoryLimitMb": 81920,
         "pageFraction": 0.25,

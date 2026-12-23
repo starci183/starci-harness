@@ -6,7 +6,7 @@ import { captureNpm, npmVersion, pidAlive } from "../../shared/exec.js"
 import type { RunOptions, ToolRun } from "../../shared/exec.js"
 import { evidenceTail } from "../../shared/output.js"
 import { withHeavySlot } from "../resources/heavy.js"
-import { installCachePath } from "../state/ledger.js"
+import { installCachePath } from "../../shared/state/ledger.js"
 import { assertNotRemoving } from "../worktree/remove-lock.js"
 import { inOrder } from "../../shared/sequential.js"
 

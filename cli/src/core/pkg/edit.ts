@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { basename, join } from "node:path"
 import { z } from "zod"
-import { now, openCore, runtimeRoot } from "../state/ledger.js"
+import { now, openCore, runtimeRoot } from "../../shared/state/ledger.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureGit, git, gitCommonDir, mainCheckout } from "../../shared/git.js"
 import { callerRole } from "../../shared/role.js"

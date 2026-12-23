@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs"
 import { isAbsolute, join, resolve } from "node:path"
 import { z } from "zod"
-import { runtimeRoot } from "../state/ledger.js"
+import { runtimeRoot } from "../../shared/state/ledger.js"
 import { inOrder } from "../../shared/sequential.js"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"

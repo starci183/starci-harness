@@ -5,7 +5,7 @@ import { parse, parseDocument, stringify } from "yaml"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { captureGitSync } from "../../shared/git.js"
-import { LOCAL_ROOT_ENV, mainCheckoutOf, runtimeRoot } from "../state/ledger.js"
+import { LOCAL_ROOT_ENV, mainCheckoutOf, runtimeRoot } from "../../shared/state/ledger.js"
 import { harnessHomeOf } from "../config/secret-env.js"
 
 /**

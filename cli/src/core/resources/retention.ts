@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { runtimeConfig } from "../config/runtime-config.js"
-import type { HistoryLimits } from "../state/history.js"
+import type { HistoryLimits } from "../../shared/state/history.js"
 
 const count = z.number().int().positive()
 const schema = z.strictObject({ hostEvents: count, slotEvents: count, memoryProfiles: count, runs: count })

@@ -4,8 +4,8 @@
 import assert from "node:assert/strict"
 import { join, resolve } from "node:path"
 import test from "node:test"
-import { machineStoreOf } from "./ledger.js"
-import type { MachineFacts } from "./ledger.js"
+import { machineStoreOf } from "../../shared/state/ledger.js"
+import type { MachineFacts } from "../../shared/state/ledger.js"
 
 const host: MachineFacts = {
     localRoot: undefined,

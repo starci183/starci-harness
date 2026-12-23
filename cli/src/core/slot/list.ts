@@ -1,7 +1,7 @@
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 import { heavySlots, loadHeavyRules } from "../resources/heavy.js"
 import type { HeavySlot } from "../resources/heavy.js"
-import { corePath } from "../state/ledger.js"
+import { corePath } from "../../shared/state/ledger.js"
 import { recentEvents } from "../resources/slot-store.js"
 import { listSlots, loadSlotRules, slotProbe, slotRoot } from "../resources/slots.js"
 import type { SlotView } from "../resources/slots.js"

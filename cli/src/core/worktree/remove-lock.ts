@@ -4,7 +4,7 @@ import { hostname, uptime } from "node:os"
 import { dirname, join, resolve, sep } from "node:path"
 import { Refusal } from "../../shared/errors.js"
 import { pidAlive } from "../../shared/exec.js"
-import { sharedStateBase } from "../state/ledger.js"
+import { sharedStateBase } from "../../shared/state/ledger.js"
 
 /**
  * The removal lock of a worktree (`starci lane remove`): while it is held, no install path of the harness (`slot run npm`, any

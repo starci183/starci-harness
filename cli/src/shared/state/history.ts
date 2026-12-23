@@ -1,8 +1,9 @@
 import type { DatabaseSync } from "node:sqlite"
-import { runsTable } from "../../shared/heavy/ledger.js"
-import { resourceDefaults } from "../config/defaults.js"
+import { runsTable } from "../heavy/ledger.js"
 
-const defaults = resourceDefaults["retention.yaml"]
+/** How many rows each history table keeps when .config/retention.yaml says nothing (core/config/defaults.ts carries it as that file's default). */
+export const retentionDefaults = { hostEvents: 50000, slotEvents: 10000, memoryProfiles: 10000, runs: 10000 } as const
+const defaults = retentionDefaults
 export type HistoryLimits = Record<keyof typeof defaults, number>
 export const profileTable = "CREATE TABLE IF NOT EXISTS heavy_history (project TEXT NOT NULL, job TEXT NOT NULL, peaks TEXT NOT NULL, mb INTEGER NOT NULL, heap INTEGER NOT NULL, PRIMARY KEY(project, job))"
 const tables = [

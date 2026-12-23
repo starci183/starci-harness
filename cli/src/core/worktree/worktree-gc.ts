@@ -4,7 +4,7 @@ import { git, gitCommonDir, isAncestor, mainCheckout, samePath } from "../../sha
 import { Refusal } from "../../shared/errors.js"
 import { pruneVerifyWorktrees } from "../testing/clean-verify.js"
 import { removeWorktreeFolder } from "../landing/land.js"
-import { openExistingLedger, openCore, projectDir } from "../state/ledger.js"
+import { openExistingLedger, openCore, projectDir } from "../../shared/state/ledger.js"
 import { inOrder } from "../../shared/sequential.js"
 import { busyDue, busyRecordOf, clearBusy, recordBusy, recordWorktreeEvent } from "./worktree-busy.js"
 import { listProcesses } from "../../shared/process-table.js"

@@ -109,7 +109,7 @@ See [runtime state](../contexts/harness/state.md) and [worktree safety](../conte
 A clean checkout skips its own `npm ci` when the shared install exists: `cachedInstall`
 (`core/dependencies/install-cache.ts`) keys an install by its inputs (`installKey`: the path and bytes of the lockfile, manifest and
 .npmrc of the install folder and of each workspace member its lockfile names), Node's version and npm's
-(`<state base>/cache/installs/<key>`, path in `core/state/ledger.ts`), so a candidate whose lockfile or any manifest changed is
+(`<state base>/cache/installs/<key>`, path in `shared/state/ledger.ts`), so a candidate whose lockfile or any manifest changed is
 never served the base's entry. A miss runs `npm ci` in the checkout under a heavy-command slot, one fill per key across the
 host, and copies its
 node_modules into the cache (staged, then renamed into place), recording the links npm made to the checkout's own folders
@@ -140,7 +140,7 @@ The admission estimate is the rounded-up product of safetyFactor and the mean of
 
 Every heavy command the harness spawns (tsc, eslint, a command check, a workspace or package build, `npm ci` or `npm install`, a contract's setup, a test
 run, a uat container) runs through `withHeavySlot` of `core/resources/heavy.ts`: a row of one queue per host (`heavy_slots` in the host store, core.sqlite,
-`machinePath` of `core/state/ledger.ts`: one file per host that every checkout, worktree and installed CLI copy resolves alike, see "Machine-wide slots"),
+`machinePath` of `shared/state/ledger.ts`: one file per host that every checkout, worktree and installed CLI copy resolves alike, see "Machine-wide slots"),
 whose admissions the store's lock serialises. The row maps 1-1 to the work: `pid` and `pid_start` name the CLI process holding it, `child_pid` and
 `child_start` the heavy command once spawned, and it is deleted the moment the command ends (its exit, an error or a signal; a holder killed outright leaves a
 row whose pid is dead, dropped at the next admission or listing and logged in `slot_events`). `admission`

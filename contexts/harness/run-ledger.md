@@ -45,9 +45,9 @@ drops the other columns before it answers: a page that receives them and hides t
 | `queued` | the row exists; no process of the command does |
 | `running` | the command was started |
 | `passed` | exit 0, and nothing more: no verdict on a check |
-| `failed` | another exit, its deadline, or it could not be started (`started_at` is null then) |
+| `failed` | another exit, more output than it may give, or it could not be started (`started_at` is null then) |
 | `measured` | a smoke that only measured: an explicit `--smoke`, or an automatic one stopped at its limit, whose real run follows as a new row |
-| `stopped` | ended on request, or refused in the queue |
+| `stopped` | ended from outside: its deadline (`reason` is `timeout`), a kill, the memory floor, or refused in the queue (`started_at` is null then) |
 | `lost` | its holder, and its child when it had one, are proven gone with no end written: the outcome is unknown, never call it failed |
 
 ## Is a running row true
