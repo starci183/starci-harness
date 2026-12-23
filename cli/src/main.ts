@@ -9,6 +9,7 @@ import { printRefusal, printResult } from "./shared/output.js"
 import type { OutputMode } from "./shared/output.js"
 import { assertRole } from "./shared/role.js"
 import { locateTree } from "./shared/tree.js"
+import { hooksReminder } from "./core/worktree/worktree.js"
 import { spellingOf } from "./shared/verb.js"
 import type { AnyVerb, FlagSpec, RawFlagValues, VerbContext } from "./shared/verb.js"
 
@@ -27,6 +28,9 @@ const UNQUEUED_DB = new Set(["bootstrap", "adopt", "migrate"])
 const dbVerbOf = (args: RawFlagValues[string]): string | undefined =>
     typeof args === "object" ? args.find((arg, at) => !arg.startsWith("-") && args[at - 1] !== "--cwd") : undefined
 
+/** The commands a lane's work starts with: each says in one line when the commits of its checkout are not judged. */
+const HOOKS_REMINDED = new Set(["slot run", "app check", "lane gate"])
+
 // Inspections, cleanup and recovery must stay callable when the host is full.
 const profileOf = (verb: AnyVerb, flags: RawFlagValues): CoordinatorKind | undefined => {
     if (process.argv.includes("--help") || process.argv.includes("-h")) return undefined
@@ -37,7 +41,7 @@ const profileOf = (verb: AnyVerb, flags: RawFlagValues): CoordinatorKind | undef
     if (verb.path[0] === "check" || ["app check", "app emit", "deps check", "dna check", "contract check"].includes(key)) return "check"
     if (["test", "release", "deps", "pkg"].includes(verb.path[0]) || ["gallery shoot", "app look", "app sync", "app coverage", "app audit", "uat run", "app stack", "app release", "app auto-release", "audit run", "slot run"].includes(key)) return "task"
     if (key === "contexts search" || verb.effect === "read" || ["host", "os", "slot", "config", "vps", "connect"].includes(verb.path[0])) return undefined
-    if (["lane remove", "lane prune-installs", "lane ci-watch"].includes(key)) return undefined
+    if (["lane hooks", "lane remove", "lane prune-installs", "lane ci-watch"].includes(key)) return undefined
     if (key === "app db" && UNQUEUED_DB.has(dbVerbOf(flags.args) ?? "")) return undefined
     return "task"
 }
@@ -65,6 +69,8 @@ const run = async (verb: AnyVerb, options: GlobalOptions, verbs: readonly AnyVer
         const profile = profileOf(verb, flags)
         const key = verb.path.join(" ")
         const label = coordinatorLabel(key, process.argv)
+        const reminder = HOOKS_REMINDED.has(key) ? await hooksReminder(cwd) : undefined
+        if (reminder !== undefined) process.stderr.write(`${reminder}\n`)
         const check = profile === "check" && key === "app check" && label !== "app check --profile" ? prepareAppCheck(cwd, process.argv, (text) => { if (mode === "human") process.stdout.write(text) }) : undefined
         if (check && "exitCode" in check) {
             process.exitCode = check.exitCode

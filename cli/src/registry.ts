@@ -91,6 +91,7 @@ import { pkgTestVerb } from "./core/pkg/test.js"
 import { devSyncVerb } from "./core/dev/sync.js"
 import { devSyncRunnerVerb } from "./core/dev/sync-runner.js"
 import { devPromoteVerb } from "./core/dev/promote.js"
+import { laneHooksVerb } from "./core/lane/hooks.js"
 import { laneIntoVerb } from "./core/lane/into.js"
 import { laneRemoveVerb } from "./core/lane/remove.js"
 import { lanePruneInstallsVerb } from "./core/lane/prune-installs.js"
@@ -228,6 +229,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     pkgHandoffVerb,
     pkgTestVerb,
     laneStatusVerb,
+    laneHooksVerb,
     laneIntoVerb,
     laneCiWatchVerb,
     devSyncVerb,
