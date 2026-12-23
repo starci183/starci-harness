@@ -2,6 +2,13 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.72 - 2026-12-23
+
+- A release tag run leaves a unit pending its cutover alone and names it; new `stack cutover`.
+- New check `FE_FONT_LOAD` (R464): the typeface comes from the app's own origin through `next/font`, with the Vietnamese subset, and the page's policy allows it.
+- `hooks/<domain>/<name>.server.ts` is a declared file of the front end's hooks (R285): the server read behind a public page's head and preview picture. A route file may import that file and nothing else of the hooks; it may import the SWR query of its domain.
+- Pins Grammar 0.64.125, gallery 0.1.71 and eslint-canon-fe 9.22.25.
+
 ## 6.18.71 - 2026-12-23
 
 - The managed sign-in entities (slot `be.identity.sign-in`) state the schema of the database that holds them, read from `hfs.json` `databases` (`identity`, else `core`), instead of `public`: an app whose identity service has its own schema reads its own session tables. An app on `public` renders the same files.
