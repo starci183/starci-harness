@@ -83,6 +83,9 @@ import { configSetVerb } from "./core/config/set.js"
 import { configInitVerb } from "./core/config/init.js"
 import { dnaCheckVerb } from "./core/dna/check.js"
 import { depsCheckVerb } from "./core/deps/check.js"
+import { dockerBuildVerb } from "./command/docker/build.js"
+import { dockerDownVerb } from "./command/docker/down.js"
+import { dockerUpVerb } from "./command/docker/up.js"
 import { npmCiVerb } from "./command/npm/ci.js"
 import { npmInstallVerb } from "./command/npm/install.js"
 import { npmExecVerb } from "./command/npm/exec.js"
@@ -235,6 +238,9 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     npmInstallVerb,
     npmRunVerb,
     npmExecVerb,
+    dockerBuildVerb,
+    dockerUpVerb,
+    dockerDownVerb,
     pkgBranchVerb,
     pkgHandoffVerb,
     pkgTestVerb,
