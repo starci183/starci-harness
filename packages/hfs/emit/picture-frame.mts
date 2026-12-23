@@ -6,6 +6,9 @@ import path from 'node:path';
 
 /** How far a channel may stand from the ground's and still be ground: paper grain and compression, not a pale shadow's edge. */
 const TOLERANCE = 12;
+/** The side of the patch a corner is read from, and the band, in parts of the shorter side, over which the picture's own grain fades into the added ground. */
+const PATCH = 9;
+const FADE = 0.06;
 const QUALITIES: readonly number[] = [90, 80, 70, 60, 50];
 
 /** Interleaved pixels, `channels` bytes each. */
@@ -23,12 +26,43 @@ const pixel = ({ data, width, channels }: Pixels, x: number, y: number): Colour 
 /** The same ground: both clear, or every channel near. */
 const near = (one: Colour, other: Colour): boolean => (one[3] <= TOLERANCE && other[3] <= TOLERANCE) || one.every((value, at) => Math.abs(value - (other[at] as number)) <= TOLERANCE);
 
+/** The middle value of each channel: paper grain has no one colour, and a single pixel of it is a wrong one. */
+const middle = (colours: readonly Colour[]): Colour => [0, 1, 2, 3].map((at) => colours.map((colour) => colour[at] as number).sort((one, other) => one - other)[colours.length >> 1] as number) as unknown as Colour;
+
+/** The colour of the square patch in a corner. */
+function corner(pixels: Pixels, right: boolean, bottom: boolean): Colour {
+  const [wide, high] = [Math.min(PATCH, pixels.width), Math.min(PATCH, pixels.height)];
+  const [fromX, fromY] = [right ? pixels.width - wide : 0, bottom ? pixels.height - high : 0];
+  return middle(Array.from({ length: wide * high }, (_, at) => pixel(pixels, fromX + at % wide, fromY + Math.floor(at / wide))));
+}
+
+/** The ground right around a subject, which the added margin has to meet without a seam: light falls off over a picture, so its corners may be darker. */
+function groundAround(pixels: Pixels, { left, top, width, height }: Box, ground: Colour): Colour {
+  const rim: Colour[] = [];
+  for (let x = left; x < left + width; x += 1) rim.push(pixel(pixels, x, top), pixel(pixels, x, top + height - 1));
+  for (let y = top; y < top + height; y += 1) rim.push(pixel(pixels, left, y), pixel(pixels, left + width - 1, y));
+  const own = rim.filter((colour) => near(ground, colour));
+  return own.length > 0 ? middle(own) : ground;
+}
+
+/** Fades the ground of a cut-out (RGBA, in place) into `ground` towards its edges; the subject itself stays whole. */
+export function fadeGround({ data, width, height }: Pixels, ground: Colour): void {
+  const band = Math.max(1, Math.round(Math.min(width, height) * FADE));
+  for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) {
+    const edge = Math.min(x, y, width - 1 - x, height - 1 - y);
+    if (edge >= band) continue;
+    const at = (y * width + x) * 4;
+    if ([0, 1, 2].every((channel) => Math.abs((data[at + channel] as number) - (ground[channel] as number)) <= 2 * TOLERANCE)) data[at + 3] = Math.round((data[at + 3] as number) * edge / band);
+  }
+}
+
 /** The frame of a picture for a margin of `percent` of its shorter side, on each side. */
 export function frameOf(pixels: Pixels, percent: number): Frame {
   const { width, height } = pixels;
-  const ground = pixel(pixels, 0, 0);
-  // A scene that fills the frame has no ground to take a margin from: four corners that differ say so.
-  if (![[width - 1, 0], [0, height - 1], [width - 1, height - 1]].every(([x, y]) => near(ground, pixel(pixels, x as number, y as number)))) return { kept: 'no-plain-ground' };
+  // Three corners of one colour are the ground, and the fourth may hold the subject. A scene that fills the frame has no ground to take a margin from: its corners differ.
+  const corners = [corner(pixels, false, false), corner(pixels, true, false), corner(pixels, false, true), corner(pixels, true, true)];
+  const ground = corners.find((one) => corners.filter((other) => near(one, other)).length >= 3);
+  if (ground === undefined) return { kept: 'no-plain-ground' };
   let [left, top, right, bottom] = [width, height, -1, -1];
   for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) {
     if (near(ground, pixel(pixels, x, y))) continue;
@@ -43,7 +77,7 @@ export function frameOf(pixels: Pixels, percent: number): Frame {
   const subject = { left, top, width: right - left + 1, height: bottom - top + 1 };
   const scale = Math.min(1, (width - 2 * margin) / subject.width, (height - 2 * margin) / subject.height);
   const [wide, high] = [Math.max(1, Math.floor(subject.width * scale)), Math.max(1, Math.floor(subject.height * scale))];
-  return { kept: null, subject, at: { left: Math.floor((width - wide) / 2), top: Math.floor((height - high) / 2), width: wide, height: high }, ground: ground[3] <= TOLERANCE ? [0, 0, 0, 0] : ground };
+  return { kept: null, subject, at: { left: Math.floor((width - wide) / 2), top: Math.floor((height - high) / 2), width: wide, height: high }, ground: ground[3] <= TOLERANCE ? [0, 0, 0, 0] : groundAround(pixels, subject, ground) };
 }
 
 // reason: sharp is the app's package, resolved at run time; hfs has no types of it to import.
@@ -63,8 +97,9 @@ export async function withMargin(sharp: Sharp, bytes: Buffer, extension: string,
   const frame = frameOf({ data, width: info.width, height: info.height, channels: info.channels }, percent);
   if (frame.kept !== null) return { bytes, frame };
   const { subject, at, ground: [r, g, b, alpha] } = frame;
-  const cut: Buffer = await sharp(bytes).extract(subject).resize(at.width, at.height).png().toBuffer();
-  const canvas = sharp({ create: { width: info.width, height: info.height, channels: 4, background: { r, g, b, alpha: alpha / 255 } } }).composite([{ input: cut, left: at.left, top: at.top }]);
+  const cut: { data: Buffer } = await sharp(bytes).extract(subject).resize(at.width, at.height).toColourspace('srgb').ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  if (alpha > 0) fadeGround({ data: cut.data, width: at.width, height: at.height, channels: 4 }, frame.ground);
+  const canvas = sharp({ create: { width: info.width, height: info.height, channels: 4, background: { r, g, b, alpha: alpha / 255 } } }).composite([{ input: cut.data, raw: { width: at.width, height: at.height, channels: 4 }, left: at.left, top: at.top }]);
   return { bytes: await (extension === 'png' ? canvas.png() : extension === 'webp' ? canvas.webp({ quality: 95 }) : canvas.jpeg({ quality: 95 })).toBuffer(), frame };
 }
 

@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { brandMain } from '../emit/brand-draw.mjs';
-import { frameOf, webpUnder } from '../emit/picture-frame.mjs';
+import { frameOf, webpUnder, withMargin } from '../emit/picture-frame.mjs';
 import { codexCommand } from '../emit/codex.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { lostColours, readShot } from '../runtime/scripts/hfs/brand-prompt.mjs';
@@ -228,6 +228,21 @@ test('the .webp is at most twice the largest size it is shown at, never enlarged
   const [best, least] = [await webpUnder(sharp, noise, 4000, Infinity), await webpUnder(sharp, noise, null, 1)];
   assert.equal((await sharp(best).metadata()).width, 200);
   assert.ok(least.length < best.length);
+});
+
+test('on a grainy ground whose corners are darker, the added margin meets the picture without a seam', async () => {
+  const side = 300, data = Buffer.alloc(side * side * 3);
+  for (let y = 0; y < side; y += 1) for (let x = 0; x < side; x += 1) {
+    const far = Math.max(Math.abs(x - side / 2), Math.abs(y - side / 2)) / (side / 2), grain = ((x * 7919 + y * 104729) % 9) - 4;
+    const inside = x >= 6 && x < 290 && y >= 100 && y < 200;
+    [[250, 200], [244, 20], [232, 20]].forEach(([ground, red], channel) => { data[(y * side + x) * 3 + channel] = inside ? red as number : (ground as number) - Math.round(far * 5) + grain; });
+  }
+  const { bytes, frame } = await withMargin(sharp, await sharp(data, { raw: { width: side, height: side, channels: 3 } }).png().toBuffer(), 'png', 10);
+  assert.equal(frame.kept, null);
+  const out = await sharp(bytes).removeAlpha().raw().toBuffer();
+  // The mean of each row above the subject, in a column free of it: no step between two rows, and no far end from the other.
+  const rows = Array.from({ length: 80 }, (_, y) => { let sum = 0; for (let x = 60; x < 240; x += 1) sum += out[(y * side + x) * 3 + 2] as number; return sum / 180; });
+  for (let y = 1; y < rows.length; y += 1) assert.ok(Math.abs((rows[y] as number) - (rows[y - 1] as number)) < 2, `row ${String(y)}: ${String(rows[y - 1])} to ${String(rows[y])}`);
 });
 
 test('frameOf: a flat picture has no subject, and a margin is a number from 0 to 40', () => {
