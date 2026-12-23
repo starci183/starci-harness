@@ -1090,7 +1090,8 @@
         margin-block-start: calc(var(--grammar-inline-gap) - var(--grammar-region-gap));
     }
 
-    .starci-core-page[data-grammar-page-header="false"]:not([data-grammar-page-trail="true"]) {
+    /* Only a standard page with no header keeps a region step above its body: bleed and panes fill their region from its edge, a document owns no padding. */
+    .starci-core-page[data-grammar-page-chrome="standard"][data-grammar-page-header="false"]:not([data-grammar-page-trail="true"]) {
         padding-block-start: var(--grammar-region-gap);
     }
 

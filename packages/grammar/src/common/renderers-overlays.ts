@@ -32,12 +32,10 @@ export {
 } from "../core/branch/DropdownMenu/index.js"
 export { Popover, type PopoverPlacement, type PopoverProps, type PopoverSize } from "../core/frame/Popover/index.js"
 export {
-    DEFAULT_TOAST_TIMEOUT,
     Toast,
     Toaster,
     createToastQueue,
     toastQueue,
-    toastTimeoutFor,
     type ToastAction,
     type ToasterPlacement,
     type ToasterProps,
@@ -46,6 +44,7 @@ export {
     type ToastQueue,
     type ToastRecord,
 } from "../core/composite/Toast/index.js"
+export { DEFAULT_TOAST_TIMEOUT, toastTimeoutFor } from "../core/composite/Toast/timeout.js"
 export { Alert, type AlertAction, type AlertActionItem, type AlertKind, type AlertPress, type AlertProps, type AlertSecondaryAction, type AlertUrgency } from "../core/composite/Alert/index.js"
 export { KBD_NAMED_KEYS, Kbd, type KbdNamedKey, type KbdProps } from "../core/leaf/Kbd/index.js"
 export { Meter, type MeterProps, type MeterSegments, type MeterSize, type MeterTone } from "../core/leaf/Meter/index.js"
@@ -55,7 +54,8 @@ export { Spinner, type SpinnerProps, type SpinnerSize, type SpinnerTone } from "
 export { TypingDots, type TypingDotsProps } from "../core/leaf/TypingDots/index.js"
 export { CaretMenu, type CaretMenuItem, type CaretMenuProps, type EditorAnchorRect } from "../core/branch/CaretMenu/index.js"
 export { SelectionToolbar, type SelectionToolbarAction, type SelectionToolbarPrompt, type SelectionToolbarProps } from "../core/branch/SelectionToolbar/index.js"
-export { GRAMMAR_ROOT_SELECTOR, resolveOverlayContainer, type OverlayOpenState } from "../core/overlayScope.js"
+export { resolveOverlayContainer, type OverlayOpenState } from "../core/overlayScope.js"
+export { GRAMMAR_ROOT_SELECTOR } from "../core/grammarRootSelector.js"
 
 /** Overlay and feedback renderers merged into `COMMON_GRAMMAR_COMPONENTS`. */
 export const COMMON_OVERLAYS_COMPONENTS = Object.freeze({

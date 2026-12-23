@@ -7,20 +7,9 @@ import { useIsLoading } from "../../regionScope.js"
 import { useChipHost } from "../../hostContexts.js"
 import { useOnEdge } from "../../edgeSlotContext.js"
 import type { NoChildren } from "../../tier.js"
-import { MARK_STATE_ACTIVITY, TILE_ACTIVITY_LOOK, type TileActivity, type TileActivityTone } from "../IconTile/index.js"
-import {
-    HeroArrowPath,
-    HeroCheckCircle,
-    HeroClock,
-    HeroEllipsisHorizontalCircle,
-    HeroMinusCircle,
-    HeroNoSymbol,
-    HeroPauseCircle,
-    HeroQuestionMarkCircle,
-    HeroStopCircle,
-    HeroXCircle,
-    type HeroGlyph,
-} from "../Icon/heroicons.js"
+import { type TileActivity, type TileActivityTone } from "../IconTile/index.js"
+import { MARK_STATE_ACTIVITY, TILE_ACTIVITY_LOOK } from "../IconTile/activity.js"
+import { RUN_STATE_GLYPH } from "./runStateGlyph.js"
 
 /**
  * What an inline status may say: a step-mark state (`done`, `running`, `waiting`, `error`, `skipped`, `notRun`, kept for every caller written
@@ -30,23 +19,6 @@ export type InlineStatusState = MarkState | TileActivity
 
 /** The run state an inline status draws: a step-mark state maps through `MARK_STATE_ACTIVITY`, so a tile, its chip and its mark always agree. */
 export const inlineActivityOf = (state: InlineStatusState): TileActivity => (state in MARK_STATE_ACTIVITY ? MARK_STATE_ACTIVITY[state as MarkState] : (state as TileActivity))
-
-/**
- * The glyph of each run state (owner 2026-11-30, Heroicons outline): the same states as the subject tile, so tile, chip and mark agree. Running
- * is the arrow-path, turning (still under reduced motion); every other glyph stands still.
- */
-export const RUN_STATE_GLYPH: Readonly<Record<TileActivity, HeroGlyph>> = {
-    error: HeroXCircle,
-    done: HeroCheckCircle,
-    running: HeroArrowPath,
-    inProgress: HeroEllipsisHorizontalCircle,
-    needsYou: HeroClock,
-    pending: HeroPauseCircle,
-    expired: HeroNoSymbol,
-    stopped: HeroStopCircle,
-    ask: HeroQuestionMarkCircle,
-    idle: HeroMinusCircle,
-}
 
 export type InlineStatusProps = NoChildren & {
     readonly state: InlineStatusState

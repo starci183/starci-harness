@@ -600,6 +600,9 @@ a Grammar token by default (`--accent`; `tone` `accent` or `strong`) or a brand 
 for the icon). `tone="danger"` on an `Avatar` or a group item rings it in the danger token (a broken account), drawn as an
 outline in the avatar's own box. Two `Avatar` siblings, or an `Avatar` from `.map()`, are refused by
 `starci-grammar/avatar-row-uses-group`: use `AvatarGroup`.
+
+Where an avatar is given as data (`AvatarData`: a list row's `leading`, a tile's `mark`, a `DescriptionList` `lead`) it takes the same
+`mark` as `Avatar`, so a provider whose picture is not there yet shows its logo: `{ name: "Facebook", mark: { logo: <BrandMark name={facebookLogo} /> } }`.
 The package requires Node 22 or newer.
 
 ```tsx
@@ -694,7 +697,7 @@ none) puts a command at the strip's end, inside the strip frame after the tab li
 height like a tab. The strip's own line (`own`) or the host's full-width line (`host`: a page header band) runs under the
 command to the column's end; never place a Cluster beside the strip for this. The fold fit subtracts the end's width.
 
-`Page chrome="bleed"` is an app surface: no gutter, no block padding, no clip, and the body is the viewport height left below the trail or the band (`minHeight` is the floor on a short window), so a card or a split in it fills the region.
+`Page chrome="bleed"` is an app surface: no gutter, no block padding, no clip, and the body is the viewport height left below the trail or the band (`minHeight` is the floor on a short window), so a card or a split in it fills the region. With no `header` a `bleed` or `panes` page starts at the very top of its region; only a `standard` page keeps a region step above its body.
 
 `Page fill="container"` (with `chrome="bleed"` or `"panes"`, 0.64.80) fills the page's parent box instead of the window, for a page that stands in a bounded frame (a demo window, a framed preview): it is 100% of its parent, reads no window height and keeps no `minHeight` floor. `fill="viewport"` is the default.
 

@@ -3,6 +3,7 @@
 import { Handle, Position, type Connection } from "@xyflow/react"
 import { createElement as h, type ReactElement } from "react"
 import type { LayoutPort, PortSide } from "../layout.js"
+import { isEntryPort } from "./entryPort.js"
 
 /** The xyflow side of a layout port's side. */
 const SIDE: Readonly<Record<PortSide, Position>> = { NORTH: Position.Top, SOUTH: Position.Bottom, EAST: Position.Right, WEST: Position.Left }
@@ -24,9 +25,6 @@ export interface StepPortProps {
      */
     readonly onConnect?: (source: string, target: string, ports: StepPortEnds) => void
 }
-
-/** Whether a port is an entry: its id starts with `in` (`in`, `in:0`, ...), so its handle is a target; every other port is a source. */
-export const isEntryPort = (id: string): boolean => id.startsWith("in")
 
 /**
  * The app's handle at a step part's port in the Grammar look (owner 2026-12-02, decision 5), so an edit graph uses the same top-down shapes graph as the

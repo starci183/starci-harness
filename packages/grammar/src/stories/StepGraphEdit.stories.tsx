@@ -2,9 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   STEP_CARD,
-  STEP_FLASH_MS,
-  STEP_JUMP,
-  STEP_SHAPE,
   StepCanvas,
   StepCard,
   StepJump,
@@ -12,11 +9,6 @@ import {
   StepShape,
   StepWire,
   layoutLayered,
-  placeJumps,
-  splitJumps,
-  stepCardFrame,
-  stepShapePorts,
-  stepShapeSize,
   type FlowLayout,
   type LayoutPort,
   type LinkEnds,
@@ -25,7 +17,10 @@ import {
   type StepCanvasWire,
   type StepCardModeLabels,
   type StepPortEnds,
-} from '../core/ext/graph/index.js';
+} from '../core/ext/graph/index.js'
+import { STEP_FLASH_MS, stepCardFrame } from "../core/ext/graph/stepCardLook.js"
+import { STEP_JUMP, placeJumps, splitJumps } from "../core/ext/graph/steps/jumps.js"
+import { STEP_SHAPE, stepShapePorts, stepShapeSize } from "../core/ext/graph/steps/stepShapeSize.js"
 import '../core/ext/graph/styles.css';
 
 /**

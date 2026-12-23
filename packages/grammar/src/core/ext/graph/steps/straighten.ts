@@ -1,5 +1,5 @@
-import { STEP_PILL } from "../StepCard.js"
-import { hasTopChip, type StepSlotSlots } from "./state.js"
+import { STEP_PILL } from "../stepCardSize.js"
+import { hasTopChip, type StepSlotSlots } from "./slots.js"
 import { portKey, type FlowLayout, type LinkEnds, type PortSide, type Route, type SizedNode } from "../layout.js"
 
 /**

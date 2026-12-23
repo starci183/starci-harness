@@ -1,5 +1,3 @@
-"use client"
-
 /**
  * `@starci/grammar/core/ext/chat`: the AI chat extension of the core grammar. `AiChatThread` is a whole chat with an assistant (Claude or
  * Codex style) over assistant-ui's headless primitives and its external store runtime: the app owns the messages, Grammar draws every part.

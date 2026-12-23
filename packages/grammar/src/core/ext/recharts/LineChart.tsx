@@ -2,7 +2,8 @@
 
 import { Line, LineChart as RechartsLineChart, ResponsiveContainer } from "recharts"
 import { cartesianParts, type ChartAxisProps } from "./Axes.js"
-import { DEFAULT_CHART_HEIGHT, INITIAL_WIDTH } from "./BarChart.js"
+import { INITIAL_WIDTH } from "./BarChart.js"
+import { DEFAULT_CHART_HEIGHT } from "./bars.js"
 import { ChartFrame, readY, type ChartBaseProps, type ChartRow } from "./shared.js"
 import { chartToneColor, type ChartTone } from "./tokens.js"
 import type { NoChildren } from "../../tier.js"

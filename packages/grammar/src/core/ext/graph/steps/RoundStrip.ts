@@ -2,7 +2,9 @@
 
 import { createElement as h, type ReactElement } from "react"
 import { IconTile, InlineStatus, Text } from "../../../index.js"
-import { MARK_STATES, type MarkState } from "../../../statusMark.js"
+import { type MarkState } from "../../../statusMark.js"
+import { MARK_STATES } from "../../../markStates.js"
+import { roundStripItems } from "./roundStripItems.js"
 
 /** One round of a loop: its number (from 1), its state and an optional word of the app's (a `forEach` round's item, "Gội đầu"; an `until` round's check, "chưa cọc"). */
 export interface LoopRound {
@@ -39,30 +41,7 @@ export interface RoundStripProps {
     readonly tail?: string
 }
 
-/** The most rounds drawn one by one; a longer loop shows its first three, "…", the current one, "…" and its last. */
-export const ROUND_STRIP_MAX = 9
-
-type Item = { readonly kind: "round"; readonly round: LoopRound } | { readonly kind: "gap"; readonly key: string }
-
-/** The rounds a strip draws: all of them up to `ROUND_STRIP_MAX`, else the first three, the current (and the selected), the last, and a gap between. */
-export const roundStripItems = (rounds: readonly LoopRound[], keep: readonly (number | undefined)[]): readonly Item[] => {
-    if (rounds.length <= ROUND_STRIP_MAX) return rounds.map((round) => ({ kind: "round", round }))
-    const first = rounds[0]?.index ?? 1
-    const last = rounds[rounds.length - 1]?.index ?? first
-    const shown = new Set<number>([first, first + 1, first + 2, last, ...keep.filter((index): index is number => index !== undefined)])
-    const items: Item[] = []
-    let gap = false
-    for (const round of rounds) {
-        if (shown.has(round.index)) {
-            items.push({ kind: "round", round })
-            gap = false
-        } else if (!gap) {
-            items.push({ kind: "gap", key: `gap:${String(round.index)}` })
-            gap = true
-        }
-    }
-    return items
-}
+export type Item = { readonly kind: "round"; readonly round: LoopRound } | { readonly kind: "gap"; readonly key: string }
 
 /**
  * The rounds of a loop, the strip the app puts above the loop's body subgraph (owner 2026-12-02): one round 20 status tile per round (identity-mark (B)

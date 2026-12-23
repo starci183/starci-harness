@@ -8,15 +8,10 @@ import {
   StepCard,
   StepShape,
   StepWire,
-  loopNodeBox,
-  loopNodePorts,
   stepCardBox,
-  stepCardFrame,
   stepCardHeight,
   stepCardPorts,
   stepChipRise,
-  stepShapePorts,
-  stepShapeSize,
   type FlowNode,
   type GraphEdge,
   type LayoutPort,
@@ -25,7 +20,10 @@ import {
   type StepCardProps,
   type StepEditTagLabels,
   type StepShapeProps,
-} from '../core/ext/graph/index.js';
+} from '../core/ext/graph/index.js'
+import { loopNodeBox, loopNodePorts } from "../core/ext/graph/steps/loopNodeSize.js"
+import { stepCardFrame } from "../core/ext/graph/stepCardLook.js"
+import { stepShapePorts, stepShapeSize } from "../core/ext/graph/steps/stepShapeSize.js"
 import '../core/ext/graph/styles.css';
 
 /**

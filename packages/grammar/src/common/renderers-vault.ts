@@ -15,7 +15,8 @@ export { SidePanel, type SidePanelProps, type SidePanelTab } from "../core/compo
 export { StatusBar, type StatusBarItem, type StatusBarProps } from "../core/composite/StatusBar/index.js"
 export { VaultFrame, type VaultFrameProps, type VaultSide } from "../core/frame/VaultFrame/index.js"
 export { foldAccents, fuzzyFilter, fuzzyScore } from "../core/fuzzy.js"
-export { matchesHotkey, parseHotkey, useHotkey, type HotkeyCombo, type HotkeyOptions } from "../core/useHotkey.js"
+export { useHotkey, type HotkeyCombo, type HotkeyOptions } from "../core/useHotkey.js"
+export { matchesHotkey, parseHotkey } from "../core/hotkey.js"
 
 /** Every vault renderer, spread into `COMMON_GRAMMAR_COMPONENTS`. */
 export const COMMON_VAULT_COMPONENTS = Object.freeze({ FileTree, NoteTabs, Ribbon, SidePanel, StatusBar, VaultFrame } as const)

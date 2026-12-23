@@ -17,6 +17,7 @@ import {
 import type { ChoiceOption, ChoiceOrientation } from "../CheckboxGroup/index.js"
 import type { NoChildren } from "../../tier.js"
 import { TablerCheck, TablerPlus } from "../../leaf/Icon/tabler.js"
+import { radioGroupAppearanceOf, radioVerdictOf } from "./rules.js"
 
 /**
  * One option of a `RadioGroup`: a `ChoiceOption` with the facts that say WHAT is being chosen. The group draws itself from them
@@ -64,12 +65,6 @@ export type RadioResult = {
 
 const RESULT_LABELS: RadioResultLabels = { right: "Correct", wrong: "Not quite", answer: "Answer" }
 
-/** What a graded group says about one option. */
-export const radioVerdictOf = (value: string, chosen: string | null, answer: string): keyof RadioResultLabels | undefined => {
-    if (value === answer) return chosen === answer ? "right" : "answer"
-    return value === chosen ? "wrong" : undefined
-}
-
 /** The look of a `RadioGroup`: `rows`, the grouped card (one bordered card, hairline seams, a row per option); `plain`, bare radios. */
 export type RadioGroupAppearance = "plain" | "rows"
 
@@ -98,10 +93,6 @@ export type RadioGroupProps = NoChildren & FieldControlProps & {
     /** Initial unresolved content (knowledge STATE-8): the same anatomy, inert, its control painted as a Skeleton. */
     readonly isLoading?: boolean
 }
-
-/** The appearance a group takes when the app names none: the grouped card as soon as one option carries a sentence or a reveal. */
-export const radioGroupAppearanceOf = (options: ReadonlyArray<RadioOption>, appearance?: RadioGroupAppearance): RadioGroupAppearance =>
-    appearance ?? (options.some((option) => option.description != null || option.reveal != null || option.disabledReason != null) ? "rows" : "plain")
 
 /** What a group draws as, from what is chosen. `rows` and `plain` are the text looks `appearance` may force. */
 export type RadioGroupShape = RadioGroupAppearance | "tiles" | "swatches" | "amounts" | "logos" | "segments"

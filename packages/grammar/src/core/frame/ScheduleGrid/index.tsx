@@ -9,6 +9,7 @@ import { useIsLoading } from "../../regionScope.js"
 import { ScheduleOverlay, useScheduleOverlay } from "./geometry.js"
 import { columnLabelOf, dependenciesOf, depthOf, hiddenRowIds, rangeOf, spanLanes, type SpanPlacement } from "./lanes.js"
 import { TablerChevronDown } from "../../leaf/Icon/tabler.js"
+import { SCHEDULE_DRAG_TYPE } from "./dragType.js"
 
 export type ScheduleTone = "neutral" | "accent" | "info" | "success" | "warning" | "danger"
 
@@ -120,10 +121,7 @@ export type ScheduleGridProps = {
     readonly error?: ErrorData
 }
 
-/** The drag type an outside list sets, so the grid takes its drop and no other drag. */
-export const SCHEDULE_DRAG_TYPE = "application/x-starci-schedule-item"
-
-/** Call it from a `DragItem` `onDragStart` of a list beside the grid: the grid then accepts the drop and `onDrop` receives `itemId` with source `outside`. */
+/** Call it from a `DragItem` `onDragStart` of a list beside the grid: the grid then accepts the drop and `onDrop` receives `itemId` with source `outside`. Client code only: it writes to the browser's drag event. */
 export const startScheduleDrag = (event: DragEvent<HTMLElement>, itemId: string): void => {
     event.dataTransfer.effectAllowed = "move"
     event.dataTransfer.setData(SCHEDULE_DRAG_TYPE, itemId)

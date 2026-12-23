@@ -1,21 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import {
-  LOOP_NODE,
   LoopNode,
-  loopNodeBox,
   RoundStrip,
-  STEP_SHAPE,
   StepBar,
   StepShape,
   StepWire,
   findOverlaps,
   layoutLayered,
-  loopNodePorts,
-  stepBarPorts,
-  stepBarSize,
-  stepShapePorts,
-  stepShapeSize,
   type FlowLayout,
   type LinkEnds,
   type LoopRound,
@@ -24,7 +16,10 @@ import {
   type StepCardModeLabels,
   type StepShapeKind,
   type StepShapeProps,
-} from '../core/ext/graph/index.js';
+} from '../core/ext/graph/index.js'
+import { LOOP_NODE, loopNodeBox, loopNodePorts } from "../core/ext/graph/steps/loopNodeSize.js"
+import { STEP_SHAPE, stepShapePorts, stepShapeSize } from "../core/ext/graph/steps/stepShapeSize.js"
+import { stepBarPorts, stepBarSize } from "../core/ext/graph/steps/stepBarSize.js"
 import type { MarkState } from '../core/statusMark.js';
 import '../core/ext/graph/styles.css';
 

@@ -11,11 +11,9 @@ import { ReactionPill, topReaction, type MessageReaction } from "../../../core/c
 import type { NoChildren } from "../../../core/tier.js"
 import { observeBox } from "./observe.js"
 import { speechPath, type SpeechVoice } from "./path.js"
+import { SHOUT_MAX_LENGTH } from "./shout.js"
 
 export type { SpeechVoice } from "./path.js"
-
-/** The longest `text` that is still shouted; a longer one, or one with a line break, is drawn as said. A burst around a paragraph is hard to read. */
-export const SHOUT_MAX_LENGTH = 40
 
 /** The words Grammar says to assistive technology before a bubble whose voice only its shape shows. */
 export type SpeechBubbleLabels = {
