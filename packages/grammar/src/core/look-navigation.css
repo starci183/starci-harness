@@ -318,7 +318,7 @@
         padding-block: var(--grammar-identity-gap) !important;
         gap: var(--grammar-identity-gap) !important;
     }
-    /* The one real semibold of a console (its two weights are 400 and 500): the names are 500 already, so the current one needs a step of its own to read without colour. */
+    /* The one exception to the console's 400 and 500 (FONT-7b, owner 2026-12-22): the names are 500 already, so the current one needs a step of its own to read without colour. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item[data-grammar-current="true"] {
         --grammar-weight-semibold: 600;
 

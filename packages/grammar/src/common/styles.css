@@ -4857,6 +4857,9 @@
             gap: var(--grammar-inline-gap);
             padding: var(--grammar-inset);
         }
+
+        /* The app drew no bar here (an open chat room hands the phone's foot to its composer): no line, no ground, no room. */
+        .starci-core-workspace-shell-compact-navigation:empty { display: none; }
     }
 
     @media (prefers-reduced-motion: reduce) {

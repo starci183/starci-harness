@@ -687,7 +687,7 @@ Choreographed product walkthroughs and Remotion reels use the optional demo exte
 
 The shell is the frame of an app: one shell owns the bar, the navigation and the mobile drawer, and one owner
 scrolls each axis. Every bar control is `control`. The only bottom bar is the `BottomNav` in `WorkspaceShell`
-`compactNavigation` (two to five places); otherwise on a phone the navigation is the drawer.
+`compactNavigation` (three to five places); otherwise on a phone the navigation is the drawer.
 
 ### CheckList
 

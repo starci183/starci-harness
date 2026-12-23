@@ -370,3 +370,122 @@ export const PlaceChanges: Story = {
     await expect(getComputedStyle(glyph).transitionProperty).toContain('translate');
   },
 };
+
+const placeOf = (canvasElement: HTMLElement, name: RegExp) => {
+  const place = within(canvasElement).getByRole('button', { name });
+  const glyph = place.querySelector<HTMLElement>('.starci-core-bottom-nav-glyph');
+  if (glyph === null) throw new Error('a place without its glyph');
+  return { place, glyph, isCore: place.closest('[data-grammar-family]')?.getAttribute('data-grammar-family') === 'core' };
+};
+
+/** Pressed and held: Core fills the pill (a darker one on the current place); Offset Pop pushes the glyph down and the sticker onto its shadow. Let go, it stands again. */
+export const PressFeedback: Story = {
+  render: () => <Shell />,
+  play: async ({ canvasElement }) => {
+    const user = userEvent.setup();
+    for (const name of [/^Work flow/, /^Overview/]) {
+      const { place, glyph, isCore } = placeOf(canvasElement, name);
+      const rest = { ground: getComputedStyle(glyph).backgroundColor, translate: getComputedStyle(glyph).translate, shadow: getComputedStyle(glyph).boxShadow };
+      await user.pointer({ keys: '[MouseLeft>]', target: place });
+      await waitFor(() => {
+        void expect(place.getAttribute('data-pressed')).toBe('true');
+        if (isCore) void expect(getComputedStyle(glyph).backgroundColor).not.toBe(rest.ground);
+        else void expect(getComputedStyle(glyph).translate).toBe(name.test('Overview') ? '3px -10px' : '0px 4px');
+        if (!isCore && name.test('Overview')) void expect(getComputedStyle(glyph).boxShadow).toBe('none');
+      });
+      // let go outside the place: the press is given up and the place is as it was
+      await user.pointer([{ target: canvasElement }, { keys: '[/MouseLeft]', target: canvasElement }]);
+      await waitFor(() => {
+        void expect(place.hasAttribute('data-pressed')).toBe(false);
+        void expect(getComputedStyle(glyph).translate).toBe(rest.translate);
+        void expect(getComputedStyle(glyph).boxShadow).toBe(rest.shadow);
+      });
+    }
+  },
+};
+
+/** The keyboard's ring on the current place: whole, over what stands beside it. Offset Pop draws it round the sticker, which stands over the page's end. */
+export const FocusRing: Story = {
+  render: () => <Shell />,
+  play: async ({ canvasElement }) => {
+    const user = userEvent.setup();
+    const { place, glyph, isCore } = placeOf(canvasElement, /^Overview/);
+    const bar = canvasElement.querySelector('.starci-core-workspace-shell-compact-navigation');
+    if (bar === null) throw new Error('the bar is not drawn');
+    for (let step = 0; step < 12 && document.activeElement !== place; step += 1) await user.tab();
+    await expect(document.activeElement).toBe(place);
+    const ringed = isCore ? place : glyph;
+    const ring = getComputedStyle(ringed);
+    await expect(ring.outlineStyle).toBe('solid');
+    await expect(Number.parseFloat(ring.outlineWidth)).toBeGreaterThanOrEqual(2);
+    if (isCore) await expect(Number.parseFloat(ring.outlineOffset)).toBeLessThanOrEqual(0);
+    else await expect(getComputedStyle(place).outlineStyle).toBe('none');
+    // nothing between the ring and the shell clips it, and it stays inside the window
+    for (let host = ringed.parentElement; host !== null && !host.matches('.starci-core-workspace-shell'); host = host.parentElement) await expect(getComputedStyle(host).overflow).toBe('visible');
+    const reach = isCore ? 0 : Number.parseFloat(ring.outlineWidth) + Number.parseFloat(ring.outlineOffset);
+    const box = ringed.getBoundingClientRect();
+    await expect(box.left - reach).toBeGreaterThanOrEqual(0);
+    await expect(box.right + reach).toBeLessThanOrEqual(window.innerWidth);
+    await expect(box.bottom + reach).toBeLessThanOrEqual(window.innerHeight);
+  },
+};
+
+/** The place changes: with motion Offset Pop's sticker takes a beat to spring up; under reduced motion it stands there at once. Core moves nothing either way. */
+export const ChangeMotion: Story = {
+  render: () => <Shell />,
+  play: async ({ canvasElement }) => {
+    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const { place, glyph, isCore } = placeOf(canvasElement, /^Work flow/);
+    await userEvent.click(place);
+    await waitFor(() => { void expect(place.getAttribute('aria-current')).toBe('page'); });
+    const moving = glyph.getAnimations().filter((motion) => motion instanceof CSSTransition && ['translate', 'rotate'].includes(motion.transitionProperty));
+    if (isCore || isReduced) await expect(moving).toHaveLength(0);
+    else await expect(moving.length).toBeGreaterThan(0);
+    if (!isCore && isReduced) await expect(getComputedStyle(glyph).translate).toBe('0px -14px');
+    await waitFor(() => { void expect(glyph.getAnimations()).toHaveLength(0); });
+    if (!isCore) await expect(getComputedStyle(glyph).translate).toBe('0px -14px');
+  },
+};
+
+/** The connected bar of an app that hides it while a chat room is open. */
+const NoBar = () => null;
+
+/** An open chat room: the bar draws no places, so it draws nothing and takes no room, and the composer stands at the foot of the screen with the safe area. */
+export const EmptyBarInRoom: Story = {
+  render: () => (
+    <G.WorkspaceShell
+      viewport="fixed"
+      align="stretch"
+      primaryLabel="Workspace content"
+      primary={(
+        <G.Page chrome="panes" header={{ breadcrumbs: { label: 'Đường dẫn', items: [{ id: 'home', label: 'Hoa Mộc Spa', href: '#' }, { id: 'office', label: 'Office' }] } }}>
+          <G.PaneGrid label="Office" areas={['room']} columns={['fill']}>
+            <G.Pane area="room" content="chat">
+              <G.ChatFrame label="Phòng chung" header={<G.PaneHeader title="Phòng chung" />} footer={<G.Textarea label="Tin nhắn" isLabelHidden placeholder="Nhắn cho cả phòng" send={{ label: 'Gửi', onPress: () => undefined }} />}>
+                <G.MessageBubble author="Lan" meta="09:10" avatar={<G.Avatar name="Lan" size="md" />} body="Chào cả nhà" />
+              </G.ChatFrame>
+            </G.Pane>
+          </G.PaneGrid>
+        </G.Page>
+      )}
+      compactNavigation={<NoBar />}
+      compactNavigationLabel="Workspace places"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const bar = canvasElement.querySelector('.starci-core-workspace-shell-compact-navigation');
+    const foot = canvasElement.querySelector('.starci-core-chat-frame-footer');
+    if (bar === null || foot === null) throw new Error('no bar slot or no composer');
+    const probe = document.createElement('div');
+    probe.style.paddingBottom = 'env(safe-area-inset-bottom, 0px)';
+    document.body.append(probe);
+    const safe = Number.parseFloat(getComputedStyle(probe).paddingBottom);
+    probe.remove();
+    await waitFor(() => {
+      void expect(getComputedStyle(bar).display).toBe('none');
+      void expect(Math.abs(foot.getBoundingClientRect().bottom - window.innerHeight)).toBeLessThanOrEqual(1);
+      void expect(Number.parseFloat(getComputedStyle(foot).paddingBlockEnd)).toBeGreaterThanOrEqual(safe + 8);
+      void expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(window.innerHeight);
+    });
+  },
+};

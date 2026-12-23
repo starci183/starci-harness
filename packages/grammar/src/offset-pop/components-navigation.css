@@ -288,6 +288,13 @@
         transition-duration: var(--offset-pop-fast) !important;
     }
 
+    /* The ring of the current place goes round its sticker, as a key's does: round the whole place the sticker would cover it, pink on pink. */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"][data-focus-visible="true"] { outline: none !important; }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"][data-focus-visible="true"] .starci-core-bottom-nav-glyph {
+        outline: var(--offset-pop-bar-line) solid var(--focus) !important;
+        outline-offset: var(--grammar-identity-gap) !important;
+    }
+
     /* The count stands straight on the sticker's corner (TOON-6) and inside its place. */
     .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-badge {
         inset-block-start: calc(-1 * var(--grammar-inline-gap)) !important;

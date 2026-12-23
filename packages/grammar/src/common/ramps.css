@@ -43,7 +43,7 @@
         --grammar-leading-relaxed: 1.65;
         --grammar-weight-regular: 400;
         --grammar-weight-medium: 500;
-        /* The console has two weights, 400 and 500 (0.48.0, owner 2026-11-19, _TYPOGRAPHY.md): the heavier steps keep their names and resolve to 500, so nothing in a console is bold. */
+        /* The console has two weights, 400 and 500 (0.48.0, owner 2026-11-19, _TYPOGRAPHY.md): the heavier steps keep their names and resolve to 500, so nothing in a console is bold. The one exception (owner 2026-12-22) is the current name of Core's BottomNav, 600 (core/look-navigation.css). */
         --grammar-weight-semibold: 500;
         --grammar-weight-bold: 500;
         --grammar-weight-extrabold: 500;

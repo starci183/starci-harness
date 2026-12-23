@@ -109,6 +109,11 @@
         padding-inline-end: max(var(--grammar-page-inset), env(safe-area-inset-right, 0px));
     }
 
+    /* With no bottom bar under it the composer of a phone's chat stands at the foot of the screen, so it keeps the safe area. */
+    @media (max-width: 47.999rem) {
+        .starci-core-workspace-shell:not(:has(> .starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav)) .starci-core-chat-frame-footer { padding-block-end: calc(var(--grammar-pane-inset-block-end-outer) + env(safe-area-inset-bottom, 0px)); }
+    }
+
     /* Over a phone's bottom bar the bar keeps the safe area; where the window scrolls both are pinned to its foot, and the action bar stands on the navigation. */
     @media (max-width: 47.999rem) {
         .starci-core-workspace-shell:has(> .starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav) .starci-core-pinned-action-bar { padding-block-end: var(--grammar-inset); }
