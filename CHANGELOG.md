@@ -8,6 +8,8 @@ Earlier history is in git.
 
 ## 1.0.24 - 2026-12-23
 
+- Changed: the CLI requires @starci/hfs@6.18.76, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
+
 - Fixed: the version comparison of `starci lane gate` asks whether npm answers with `npm view` and an empty cache, a light command under `starci check heavy-sites`, instead of `npm ping`, which that gate refuses.
 
 ## 1.0.23 - 2026-12-23
@@ -15,6 +17,8 @@ Earlier history is in git.
 - Added: `starci lane gate` of a harness lane compares the published packages the lane changed with npm right after its merge, by the release train's own judgement, and refuses `RELEASE_VERSION_NOT_BUMPED` with the package, its number, the number to raise to and the files; a number the land branch already holds counts as taken. A package dev already held unraised is a reminder. npm unreachable refuses only a lane that changed a published package. The landing's re-check repeats it when dev moved.
 
 ## 1.0.22 - 2026-12-23
+
+- Changed: the CLI requires @starci/hfs@6.18.73, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
 
 - Added: the knowledge gate judges the Grammar pages: a page of contexts/ui names no Grammar family outside a link to its pages, no raw colour word and no family sheet, and the families' look pages answer the same headings.
 

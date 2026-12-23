@@ -36,11 +36,12 @@ test('DB_FUNCTION_MISSING: every function of the jobs template is seen, also thr
   assert.deepEqual(judge(t, { ...code, [CORE]: template('jobs/platform/jobs.sql.tpl') }), []);
 });
 
-test('DB_FUNCTION_MISSING: a schema option needs the name in a declared schema; a later drop, an archive or a comment creates nothing', (t) => {
+test('DB_FUNCTION_MISSING: a schema option needs the name in some schema; a later drop, an archive or a comment creates nothing', (t) => {
   const code = { [OUTBOX]: 'export const run = (schema: string) => callDbFunction(tx, `${schema}.queue_write`, [])\n' };
   const create = 'create or replace function "shop"."queue_write"(p text) returns void language sql as $$ select 1 $$;\n';
   assert.match(judge(t, code)[0] ?? '', /<schema>\.queue_write/u);
   assert.deepEqual(judge(t, { ...code, 'db/migrations/shop/20261201000000_queue.sql': create }), []);
+  assert.deepEqual(judge(t, { ...code, 'db/migrations/shop/20261201000000_queue.sql': create.replace('"shop"', 'shop_jobs') }), [], 'a schema of the capability itself');
   assert.equal(judge(t, { ...code, 'db/migrations/shop/20261201000000_queue.sql': create, 'db/migrations/shop/20261202000000_drop.sql': 'drop function shop.queue_write(text);\n' }).length, 1);
   assert.equal(judge(t, { ...code, 'db/migrations/archive/20261201000000_queue.sql': create }).length, 1);
   assert.equal(judge(t, { ...code, 'db/migrations/shop/20261201000000_queue.sql': `-- ${create}` }).length, 1);
