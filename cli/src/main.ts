@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 import { coordinate, type CoordinatorKind } from "./shared/heavy/index.js"
 import { syncBudgets } from "./shared/heavy/figure.js"
-import { heavyRules } from "./shared/heavy/host.js"
-import { connectHeavyWork } from "./core/resources/heavy-config.js"
+import { connectHeavy, heavyRules } from "./shared/heavy/host.js"
+import type { Kind } from "./shared/heavy/types.js"
+import { readHeavyRules } from "./core/config/runtime-config.js"
+import { assertNotRemoving } from "./core/worktree/remove-lock.js"
 import { prepareAppCheck } from "./core/app/hfs.js"
 import { resolve } from "node:path"
 import { Command, CommanderError } from "commander"
@@ -53,6 +55,18 @@ const modeOf = (options: GlobalOptions): OutputMode => (options.json === true ? 
 
 /** Whether a verb declares the CLI's `--cwd` as its own flag, and so runs in the caller's directory. */
 const ownsCwd = (verb: AnyVerb): boolean => verb.flags.cwd !== undefined
+
+/** The kinds that write node_modules, its links or a build into the worktree they run in. */
+const WRITES: ReadonlySet<Kind> = new Set<Kind>(["install", "build", "appBuild"])
+
+/** Hands the one door for heavy work what shared/ may not import: this host's rules, and the guard of a worktree `lane remove` is unlinking (core/worktree/remove-lock.ts). */
+const connectHeavyWork = (silent: boolean): void => {
+    connectHeavy({
+        rules: () => readHeavyRules(),
+        guard: (kind, cwd) => { if (WRITES.has(kind)) assertNotRemoving(cwd) },
+        silent: () => silent,
+    })
+}
 
 /** Runs one verb with its flag values: builds its context, calls the handler, prints the envelope and sets the exit code. */
 const run = async (verb: AnyVerb, options: GlobalOptions, verbs: readonly AnyVerb[], values: (context: VerbContext) => RawFlagValues): Promise<void> => {

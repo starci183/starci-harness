@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import type { HostProcess } from "../process-table.js"
-import { followServer, isServer, serverBooking } from "./server.js"
+import { followServer, idleServer, isServer, serverBooking } from "./server.js"
 import type { ServerReading } from "./server.js"
 
 void test("a command that serves is told from one that ends", () => {
@@ -53,4 +53,12 @@ void test("a server is measured as its whole tree, and worked only when that tre
 void test("a host whose table carries no CPU time measures the memory and never says idle", async () => {
     const seen = await readings([[row(1, 0, 100, null)]], 2)
     assert.deepEqual(seen, [{ treeMb: 100, worked: undefined }, { treeMb: 100, worked: undefined }])
+})
+
+void test("host load names a server that served nothing for the limit, and nothing else", () => {
+    const at = Date.parse("2026-12-24T02:00:00Z")
+    const server = { workedAt: "2026-12-24T01:30:00Z", label: "slot run shoot: npx next dev", pid: 7, weight: 2559, cwd: "/lane/fe" }
+    assert.equal(idleServer(server, 20, at), "idle server: slot run shoot: npx next dev (pid 7, /lane/fe) served nothing for 30m and holds 2559 MiB and its slot; its lane can stop it")
+    assert.equal(idleServer({ ...server, workedAt: "2026-12-24T01:45:00Z" }, 20, at), undefined)
+    assert.equal(idleServer({ ...server, workedAt: null }, 20, at), undefined, "a command that is no server")
 })

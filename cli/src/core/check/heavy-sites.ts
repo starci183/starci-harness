@@ -3,8 +3,13 @@ import { join } from "node:path"
 import { runtimeRoot } from "../../shared/state/ledger.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 
-/** A call that starts a process: through the CLI's runner (shared/exec.ts), or node's own. */
-const SPAWN = /(?<![.\w])(?:captureNpm|runNpm|captureCommand|captureTool|runTool|captureToolSync|spawn|spawnSync|exec|execSync|execFile|execFileSync|fork)\(/gu
+const STARTERS = "captureNpm|runNpm|captureCommand|captureTool|runTool|captureToolSync|probeTool|startDetached|startRelayed|spawn|spawnSync|exec|execSync|execFile|execFileSync|fork"
+
+/** A call that starts a process: through the CLI's runner (shared/exec.ts, shared/relay.ts), or node's own. */
+const SPAWN = new RegExp(String.raw`(?<![.\w])(?:${STARTERS})\(`, "gu")
+
+/** An import that gives a starter another name, or all of node's under one: the calls made with it would not read as starts. */
+const RENAMED = new RegExp(String.raw`\b(?:${STARTERS}) as \w+|(?:\* as |import )\w+ from "(?:node:)?child_process"|import\("(?:node:)?child_process"\)`, "gu")
 
 /** The call that takes any argv: outside the door nobody can say what it starts. */
 const ANY_ARGV = /^captureCommand\b/u
@@ -23,8 +28,56 @@ const HEAVY_TOOL = /["'`/](?:npm|npx|tsc|eslint|jest|vitest|playwright|next|webp
 /** A container build or run: docker, or the client uat.ts `dockerBin` names. */
 const CONTAINER = /^\w+\(\s*(?:"docker"|dockerBin\(\)),\s*(?:\[\s*"(?:build|buildx|run|compose)"|args\b)/u
 
-/** The runner, the one door, what its specs stand on, and the samples of this check's own spec. */
-const OWNERS = new Set(["shared/exec.ts", "shared/heavy/index.ts", "shared/heavy/virtual-host-fixture.ts", "core/check/heavy-sites.test.ts"])
+/** The runners, the one door, what its specs stand on, and the samples of this check's own spec. */
+const OWNERS = new Set(["shared/exec.ts", "shared/relay.ts", "shared/heavy/index.ts", "shared/heavy/virtual-host-fixture.ts", "command/check/heavy-sites.test.ts"])
+
+/** A tool its call names outright; docker only with a subcommand named beside it. */
+const NAMED_TOOL = /^\w+\(\s*(?:"(?!docker")[\w.-]+"|(?:"docker"|dockerBin\(\)),\s*\[\s*"[\w-]+")/u
+
+/** Another process of this CLI, or of an app's own: it queues its heavy work itself, so what starts it takes nothing. */
+const STARCI = /^\w+\(\s*\[?\s*process\.execPath,\s*\[?\s*(?:\.{0,3}appCli\(|MAIN\b|mainScript\(\)|process\.argv\[1\]|join\([^)]*"main\.js"\))/u
+
+/** The starts whose tool or arguments their text does not name, each judged by hand: `file tool` to why it is no heavy work. */
+const LIGHT: Readonly<Record<string, string>> = {
+    "shared/peak-rss.ts shell": "asks the OS for the process table",
+    "shared/process-start.ts shell": "asks the OS when a process started",
+    "shared/process-table.ts shell": "asks the OS for the process table",
+    "shared/heavy/host.ts commitShell()": "asks the OS for the free commit; the pool itself waits for it",
+    "core/host/load.ts typeperf": "reads one performance counter",
+    "core/worktree/reap.ts taskkill": "ends processes",
+    "core/worktree/worktree.ts process.execPath": "writes the git hooks of a worktree",
+    "core/vps/monitor.ts bash": "a shell of the machine it watches, over ssh",
+    "core/testing/coverage-scope.ts process.execPath": "jest prints its configuration and runs no test",
+    "core/services/docker-janitor.ts \"docker\"": "lists and removes what docker left behind; it frees memory and must run on a full host",
+    "core/services/host.ts tool": "a service of ops/host.yaml, asked, started or stopped: the host's own upkeep must run on a full host",
+    "core/services/host.ts argv": "a service of ops/host.yaml that outlives the CLI, so no run could end with it",
+    "core/services/host.ts schtasksPath()": "reads the task scheduler",
+    "core/services/os-exec.ts prepared.command": "a command of the owner's on a host of the owner's, never a build of a repository",
+    "core/dna/browser.ts binary": "a browser driven over its socket while it lives, which a run that only ends cannot be; one per verb, ended with it",
+    "core/lane/gate.ts command.file": "a lane's gate: a process of this CLI, which queues its heavy work itself",
+    "core/lane/gate.ts pushCommand.file": "git, or a process of this CLI",
+    "core/lane/batch.ts process.execPath": "a lane's gate: a process of this CLI, which queues its heavy work itself",
+    "core/dev/stack-stop.ts process.execPath": "asks an app's own CLI what of its stack runs",
+    "core/app/hfs.ts process.execPath": "this same `app check` with its own heap: the second process books itself",
+    "core/slot/run.ts tool === \"node\" ? process.execPath : tool": "a command under a launch slot that is neither npm nor npx",
+}
+
+/** The first argument of a call, as written. */
+const toolOf = (call: string): string => {
+    const inside = call.slice(call.indexOf("(") + 1, -1)
+    let depth = 0
+    for (let at = 0; at < inside.length; at += 1) {
+        const char = inside.charAt(at)
+        if ("([{".includes(char)) depth += 1
+        else if (")]}".includes(char)) depth -= 1
+        else if (char === "," && depth === 0) return inside.slice(0, at).trim()
+    }
+    return inside.trim()
+}
+
+/** Whether nobody can tell from a call's text what it starts, and it is not judged (LIGHT). A spec's own children are its fixtures. */
+const unnamed = (file: string, call: string): boolean =>
+    !file.endsWith(".test.ts") && !NPM.test(call) && !NAMED_TOOL.test(call) && !STARCI.test(call) && LIGHT[`${file} ${toolOf(call)}`] === undefined
 
 /** The text of the call that starts at `from`, up to its closing parenthesis; what a string holds closes nothing. */
 const callAt = (source: string, from: number): string => {
@@ -49,23 +102,28 @@ interface Bypass {
     readonly text: string
 }
 
-/** The spawns of one source that start a heavy command, or one nobody can tell from its text. */
-export const bypassesIn = (file: string, source: string): Bypass[] =>
-    [...source.matchAll(SPAWN)].flatMap((found): Bypass[] => {
+const lineOf = (source: string, at: number): number => source.slice(0, at).split("\n").length
+
+/** The starts of one source that run a heavy command, or one nobody can tell from its text, and the imports that hide a start under another name. */
+export const bypassesIn = (file: string, source: string): Bypass[] => [
+    ...[...source.matchAll(RENAMED)].map((found): Bypass => ({ file, line: lineOf(source, found.index), text: found[0] })),
+    ...[...source.matchAll(SPAWN)].flatMap((found): Bypass[] => {
         const start = source.lastIndexOf("\n", found.index) + 1
         const line = source.slice(start, source.indexOf("\n", found.index))
         if (/^\s*(?:\/\/|\/?\*)/u.test(line)) return []
         const call = callAt(source, found.index)
-        const heavy = ANY_ARGV.test(call) || (NPM.test(call) ? !LIGHT_NPM.test(call) : HEAVY_TOOL.test(call) || CONTAINER.test(call))
-        return heavy ? [{ file, line: source.slice(0, found.index).split("\n").length, text: line.trim() }] : []
-    })
+        const heavy = ANY_ARGV.test(call) || (NPM.test(call) ? !LIGHT_NPM.test(call) : HEAVY_TOOL.test(call) || CONTAINER.test(call) || unnamed(file, call))
+        return heavy ? [{ file, line: lineOf(source, found.index), text: line.trim() }] : []
+    }),
+]
 
-/** The spawn sites of the CLI's own source that go around the one door for heavy work. */
-export const heavyBypasses = (source: string): Bypass[] =>
-    globSync("**/*.ts", { cwd: source })
-        .map((file) => file.replaceAll("\\", "/"))
-        .filter((file) => !OWNERS.has(file))
-        .flatMap((file) => bypassesIn(file, readFileSync(join(source, file), "utf8")))
+/** The spawn sites of the CLI's own source that go around the one door for heavy work, and the entries of LIGHT whose site is gone. */
+export const heavyBypasses = (source: string): Bypass[] => {
+    const sources = new Map(globSync("**/*.ts", { cwd: source }).map((file) => [file.replaceAll("\\", "/"), readFileSync(join(source, file), "utf8")]))
+    const standing = new Set([...sources].flatMap(([file, text]) => [...text.matchAll(SPAWN)].map((found) => `${file} ${toolOf(callAt(text, found.index))}`)))
+    const gone = Object.keys(LIGHT).filter((entry) => !standing.has(entry)).map((entry): Bypass => ({ file: "core/check/heavy-sites.ts", line: 0, text: `LIGHT names a start that is gone: ${entry}` }))
+    return [...[...sources].filter(([file]) => !OWNERS.has(file)).flatMap(([file, text]) => bypassesIn(file, text)), ...gone]
+}
 
 /** `starci check heavy-sites`: every heavy command the CLI spawns goes through the one door (shared/heavy/index.ts `run`); red names each that goes around it. */
 export const checkHeavySitesVerb = defineVerb({
@@ -78,7 +136,7 @@ export const checkHeavySitesVerb = defineVerb({
     run: () => {
         const source = join(runtimeRoot(), "cli", "src")
         const bypasses = heavyBypasses(source)
-        const lines = bypasses.length === 0 ? ["every heavy spawn goes through the one door"] : bypasses.map((site) => `${site.file}:${String(site.line)}: ${site.text}`)
+        const lines = bypasses.length === 0 ? ["every heavy spawn goes through the one door"] : [...bypasses.map((site) => `${site.file}:${String(site.line)}: ${site.text}`), "HARNESS-CLI-5: start a heavy command with run() of cli/src/shared/heavy. A start that is no heavy work gets an entry of LIGHT with its reason (core/check/heavy-sites.ts)"]
         return Promise.resolve({ data: { source, bypasses, verdict: bypasses.length === 0 ? "green" : "red" }, message: [...lines, `verdict: ${bypasses.length === 0 ? "green" : "red"}`].join("\n"), exitCode: bypasses.length === 0 ? 0 : 1 })
     },
 })

@@ -1,8 +1,8 @@
 import { chmodSync, cpSync, existsSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { isAbsolute, join, relative, resolve } from "node:path"
 import { Refusal } from "../../shared/errors.js"
-import { captureNpm, captureTool } from "../../shared/exec.js"
-import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
+import { captureTool } from "../../shared/exec.js"
+import { run as runHeavy } from "../../shared/heavy/index.js"
 import { captureGit, mainCheckout, repositoryRoot } from "../../shared/git.js"
 
 /**

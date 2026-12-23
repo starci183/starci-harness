@@ -61,3 +61,10 @@ export const formatTable = (rows: readonly (readonly string[])[]): string => {
     }
     return rows.map((row) => row.map((cell, index) => cell.padEnd(widths[index] ?? 0)).join("  ").trimEnd()).join("\n")
 }
+
+/** A wait in seconds as minutes and hours ("1h45m", "12m", "40s"). */
+export const waited = (seconds: number): string => {
+    if (seconds < 60) return `${String(seconds)}s`
+    const minutes = Math.floor(seconds / 60)
+    return minutes < 60 ? `${String(minutes)}m` : `${String(Math.floor(minutes / 60))}h${String(minutes % 60).padStart(2, "0")}m`
+}

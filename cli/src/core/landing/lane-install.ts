@@ -1,5 +1,4 @@
 import { Refusal } from "../../shared/errors.js"
-import { captureNpm } from "../../shared/exec.js"
 import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { isOutOfMemory } from "./lane-state.js"
 import { cacheLaneInstall, followsBase, sharedInstall } from "../dependencies/shared-install.js"

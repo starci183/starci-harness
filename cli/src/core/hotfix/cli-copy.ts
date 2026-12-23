@@ -1,6 +1,6 @@
 import { existsSync, lstatSync, readlinkSync, renameSync, rmdirSync, symlinkSync, unlinkSync } from "node:fs"
 import { join, resolve } from "node:path"
-import { captureNpm, captureTool } from "../../shared/exec.js"
+import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { worktreeGit } from "../worktree/worktree-turn.js"

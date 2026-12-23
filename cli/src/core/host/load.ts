@@ -2,8 +2,9 @@ import { listProcesses } from "../../shared/process-table.js"
 import { join } from "node:path"
 import { memorySamples } from "../../shared/heavy/figure.js"
 import { gb, heavyFloors, heavyRules } from "../../shared/heavy/host.js"
-import { headOf, heavySlots, hostLoad } from "../../shared/heavy/pool.js"
+import { headOf, headTurn, heavySlots, hostLoad } from "../../shared/heavy/pool.js"
 import type { HeavySlot, HostLoad } from "../../shared/heavy/pool.js"
+import { idleServer } from "../../shared/heavy/server.js"
 import { plannedMb } from "../../shared/heavy/rules.js"
 import type { HeavyRules } from "../../shared/heavy/rules.js"
 import { RUN_KINDS } from "../../shared/heavy/types.js"
@@ -14,7 +15,7 @@ import { openExistingLedger, stateBase } from "../../shared/state/ledger.js"
 import { openBusyRecords } from "../worktree/worktree-busy.js"
 import { registeredRepositories } from "../state/registry.js"
 import { captureTool } from "../../shared/exec.js"
-import { formatTable } from "../../shared/output.js"
+import { formatTable, waited } from "../../shared/output.js"
 import { defineVerb, EVERYONE } from "../../shared/verb.js"
 import { treeSample } from "../../shared/peak-rss.js"
 
@@ -102,24 +103,6 @@ const scannerLoad = async (rules: HeavyRules): Promise<Scanner | null> => {
     const paths = [stateBase(), ...registeredRepositories()]
     const ownerCommand = burning ? `Add-MpPreference -ExclusionPath ${[...new Set(paths)].map(psQuoted).join(",")}` : null
     return { process: SCANNER, cpuPercent, burning, ownerCommand }
-}
-
-/** A wait in seconds as minutes and hours ("1h45m", "12m", "40s"). */
-const waited = (seconds: number): string => {
-    if (seconds < 60) return `${String(seconds)}s`
-    const minutes = Math.floor(seconds / 60)
-    return minutes < 60 ? `${String(minutes)}m` : `${String(Math.floor(minutes / 60))}h${String(minutes % 60).padStart(2, "0")}m`
-}
-
-/** Why the head of the queue still waits: what admission says of it, or that nothing holds it. */
-export const headTurn = (load: Pick<HostLoad, "admits" | "reason">): string => (!load.admits ? load.reason : "admitted at its next poll")
-
-/** The line that names a server under a slot nobody has used for `idleMinutes`; undefined for one that works and for any other command. Pure. */
-export const idleServer = (row: Pick<HeavySlot, "workedAt" | "label" | "pid" | "weight" | "cwd">, idleMinutes: number | undefined, nowMs: number): string | undefined => {
-    if (row.workedAt === null || idleMinutes === undefined) return undefined
-    const seconds = Math.round((nowMs - Date.parse(row.workedAt)) / 1000)
-    if (seconds < idleMinutes * 60) return undefined
-    return `idle server: ${row.label} (pid ${String(row.pid)}, ${row.cwd}) served nothing for ${waited(seconds)} and holds ${String(row.weight)} MiB and its slot; its lane can stop it`
 }
 
 /**
