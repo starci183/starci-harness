@@ -13,6 +13,7 @@ Versioned history starts at beta; earlier history is in git.
 - In a settings row, a pill of choices goes under the words when they would keep less than 10rem beside it, at any screen width. A row that also has a menu keeps its layout.
 - The warning mark carries its glyph, a list row's button loads in its own box, and a step's chips have the height the layout counts.
 - Offset Pop: the finish and the check bar stand under the thumb, the check bar's command is always the primary one, a finished ticket keeps its `note` on the stub, and a talk begins right under its head.
+- An article (`Markdown kind="article"`) that opens with a heading starts at its own edge, with no space above that heading.
 - New stories show the model pages of both families, one app each with real-looking data. Their pictures stand in the harness contexts as teaching material, which the owner approved.
 
 ## 0.64.125 - 2026-12-23

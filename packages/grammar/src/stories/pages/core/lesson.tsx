@@ -1,9 +1,10 @@
-import { Button, DataTable, GradedChoice, Grid, Page, Section, Stack, TableOfContents, Text } from '../../../common/index.js';
+import { Button, DataTable, GradedChoice, Grid, Markdown, Page, Section, Stack, TableOfContents } from '../../../common/index.js';
 import { LineChart } from '../../../core/ext/recharts/index.js';
 
 const years = [0, 5, 10, 15, 20, 25, 30].map((year) => ({ year, million: Math.round(100 * 1.06 ** year) / 10 }));
 
 const parts = [
+  { id: 'story', label: 'Hai chị em, một món tiền' },
   { id: 'why', label: 'Vì sao lại khác nhau' },
   { id: 'numbers', label: 'Ba mươi năm trên giấy' },
   { id: 'check', label: 'Thử tính nhẩm' },
@@ -15,6 +16,24 @@ const rows = [
   { id: '30', year: '30 năm', simple: '28,0 triệu', compound: '57,4 triệu' },
 ];
 
+/** The words of each part, its heading with them: one piece of reading, so the text is 17 everywhere and a heading 22 above it. */
+const text = {
+  story: `## Hai chị em, một món tiền
+
+Năm 20 tuổi, An và Bình mỗi người được bà cho 10 triệu đồng. Cả hai cùng gửi ngân hàng, lãi 6% một năm. An rút tiền lãi ra tiêu mỗi dịp Tết. Bình thì quên mất cuốn sổ.
+
+Ba mươi năm sau, An vẫn có 10 triệu trong sổ, cộng 18 triệu đã tiêu dần. Bình mở sổ ra và thấy hơn 57 triệu.`,
+  why: `## Vì sao lại khác nhau
+
+Năm đầu, Bình được 600.000 đ tiền lãi, đúng bằng An. Nhưng sang năm thứ hai, 600.000 đ ấy cũng được tính lãi. Mỗi năm phần sinh lãi lại lớn thêm một chút, nên đường đi lên cong dần.`,
+  numbers: `## Ba mươi năm trên giấy
+
+Mười năm đầu hai người gần như bằng nhau. Phần lớn khoảng cách nằm ở mười năm cuối, vì vậy bắt đầu sớm đáng giá hơn gửi nhiều.`,
+  check: `## Thử tính nhẩm
+
+Lấy 72 chia cho lãi suất là ra số năm để tiền tăng gấp đôi. Vậy sổ của Bình thành 20 triệu sau khoảng bao lâu?`,
+};
+
 export const LessonPage = () => (
   <Page header={{ breadcrumbs: { label: 'Đường dẫn', items: [{ id: 'course', label: 'Tiền của mình', href: '/courses/money' }, { id: 'lesson', label: 'Bài 4' }] }, title: 'Lãi kép: để tiền tự sinh ra tiền', meta: 'Bài 4 trên 9 · đọc 6 phút' }}>
     <Grid
@@ -25,17 +44,15 @@ export const LessonPage = () => (
       rail={<TableOfContents title="Trong bài" items={parts} offset={64} />}
       primary={(
         <Stack gap="region">
-          {/* The hook is the page's own narration, so it stands on the page at the reading size; inside a Section the copy is body. */}
-          <Stack gap="row">
-            <Text as="p" role="reading.body">Năm 20 tuổi, An và Bình mỗi người được bà cho 10 triệu đồng. Cả hai cùng gửi ngân hàng, lãi 6% một năm. An rút tiền lãi ra tiêu mỗi dịp Tết. Bình thì quên mất cuốn sổ.</Text>
-            <Text as="p" role="reading.body">Ba mươi năm sau, An vẫn có 10 triệu trong sổ, cộng 18 triệu đã tiêu dần. Bình mở sổ ra và thấy hơn 57 triệu.</Text>
-          </Stack>
-          <Section id="why" title="Vì sao lại khác nhau" headingLevel={2} caption="10 triệu đồng gửi lãi 6% một năm, không rút. Hàng dưới là số năm đã gửi.">
-            <Text as="p" role="body">Năm đầu, Bình được 600.000 đ tiền lãi, đúng bằng An. Nhưng sang năm thứ hai, 600.000 đ ấy cũng được tính lãi. Mỗi năm phần sinh lãi lại lớn thêm một chút, nên đường đi lên cong dần.</Text>
+          <Section id="story">
+            <Markdown kind="article" source={text.story} />
+          </Section>
+          <Section id="why" caption="10 triệu đồng gửi lãi 6% một năm, không rút. Hàng dưới là số năm đã gửi.">
+            <Markdown kind="article" source={text.why} />
             <LineChart data={years} xKey="year" yKey="million" tone="accent" height={280} seriesLabel="Trong sổ" ariaLabel="Số tiền trong sổ của Bình theo năm, triệu đồng" emptyLabel="Chưa có số liệu" formatX={(year) => String(year)} formatY={(value) => `${value.toLocaleString('vi')} tr`} />
           </Section>
-          <Section id="numbers" title="Ba mươi năm trên giấy" headingLevel={2}>
-            <Text as="p" role="body">Mười năm đầu hai người gần như bằng nhau. Phần lớn khoảng cách nằm ở mười năm cuối, vì vậy bắt đầu sớm đáng giá hơn gửi nhiều.</Text>
+          <Section id="numbers">
+            <Markdown kind="article" source={text.numbers} />
             <DataTable
               label="Tiền của An và Bình theo năm"
               columns={[{ id: 'year', label: 'Sau', isRowHeader: true }, { id: 'simple', label: 'An, rút lãi', isNumeric: true }, { id: 'compound', label: 'Bình, để yên', isNumeric: true }]}
@@ -45,8 +62,8 @@ export const LessonPage = () => (
               emptyContent={null}
             />
           </Section>
-          <Section id="check" title="Thử tính nhẩm" headingLevel={2}>
-            <Text as="p" role="body">Lấy 72 chia cho lãi suất là ra số năm để tiền tăng gấp đôi. Vậy sổ của Bình thành 20 triệu sau khoảng bao lâu?</Text>
+          <Section id="check">
+            <Markdown kind="article" source={text.check} />
             <GradedChoice
               label="Sổ của Bình thành 20 triệu sau khoảng bao lâu?"
               labels={{ wrong: 'Chưa đúng', correct: 'Đúng' }}

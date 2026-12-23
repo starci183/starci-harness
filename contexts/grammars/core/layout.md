@@ -201,9 +201,8 @@ Teaches one idea. A story first, then the reason, the numbers, a question.
 
 | Region | Place | Why |
 | --- | --- | --- |
-| the story | on the page, no title | the hook, at `reading.body`: the page's own words, so no block holds them |
-| the three parts | `open` | `body` under each title; one drawing and one small table, each right after the words that need it |
-| parts of the lesson | rail | three titled parts and a tall page; on a phone it folds to one line on top |
+| the text | `open` | `Markdown kind="article"`: 17 everywhere, each heading 22 above it; one drawing and one small table, each right after the words that need it |
+| parts of the lesson | rail | four titled parts and a tall page; on a phone it folds to one line on top |
 | the question | `open` | each answer explains itself, a wrong one says which mistake leads there |
 | next lesson | `open`, last | the way on, quiet: reading was the job |
 

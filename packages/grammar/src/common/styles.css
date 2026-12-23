@@ -3179,6 +3179,11 @@
         margin-block-start: var(--grammar-row-gap);
     }
 
+    /* An article that opens with a heading starts at its own edge: the space above a heading parts it from what stands before it. */
+    .starci-core-markdown-article[data-grammar-markdown-kind="article"] > :first-child {
+        margin-block-start: 0;
+    }
+
     .starci-core-markdown-article :where(p, ul, ol, blockquote, pre, table) {
         margin: 0;
     }

@@ -497,7 +497,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - ids: motion.choose.piece
 - [ui/pick/talk/product-frame.role.yaml](../ui/pick/talk/product-frame.role.yaml) · 2 KB — data
   - ids: product-frame.choose.role
-- [ui/presentation.md](../ui/presentation.md) · 52 KB — Presentation resolves values on boundaries the **app** owns, after composition chose the tree and the components.
+- [ui/presentation.md](../ui/presentation.md) · 53 KB — Presentation resolves values on boundaries the **app** owns, after composition chose the tree and the components.
   - sections: Space · Type · Paint · Room · Relations at a glance
 - [ui/proof.md](../ui/proof.md) · 21 KB — Proof exists only after render.
   - sections: Who holds each proof · Lenses and verdicts · Accessibility (gating) · Contrast (gating) · Focus (gating) · Motion (gating) · Render truth (gating) · Taste (scored) · UX (scored) · Anatomy source and brand (provenance)
