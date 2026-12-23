@@ -16,6 +16,29 @@ const choices = [
     { value: "push", label: "Push" },
 ]
 
+const BOX = ":is(.input, .input-group, .textarea, .search-field__group, .number-field__group, .date-input-group, .input-otp__slot, .select__trigger, .combo-box__input-group, .starci-core-pressable-field)"
+const paint = (element: Element): string => getComputedStyle(element).backgroundColor
+const isClear = (color: string): boolean => color === "transparent" || /(?:,\s*0|\/\s*0)\)$/.test(color)
+
+/** The nearest painted ground an element stands on. */
+const groundOf = (element: Element): string => {
+    for (let host = element.parentElement; host !== null; host = host.parentElement) if (!isClear(paint(host))) return paint(host)
+    return "rgb(255, 255, 255)"
+}
+
+/** The layers that may carry a field's paint: the box, or its own parts (a combo box's input, a number field's three boxes). */
+const layersOf = (box: Element): readonly Element[] => box.matches(".combo-box__input-group, .number-field__group") ? [box, ...box.children] : [box]
+const parts = (layer: Element, ground: string): boolean => (!isClear(paint(layer)) && paint(layer) !== ground) || parseFloat(getComputedStyle(layer).borderTopWidth) > 0
+
+/** Every field box parts from its ground by its fill or its line: a white field on a white card is refused (0.64.123, owner 2026-12-23). */
+const fieldsPart = (root: ParentNode, where: string, least: number): void => {
+    const boxes = [...root.querySelectorAll(BOX)].filter((box) => box.getBoundingClientRect().height > 0 && box.parentElement?.closest(BOX) === null)
+    if (boxes.length < least) throw new Error(`${where}: ${String(boxes.length)} field boxes, expected ${String(least)} or more`)
+    const lost = boxes.filter((box) => !layersOf(box).some((layer) => parts(layer, groundOf(box))))
+    if (lost.length > 0) throw new Error(`${where}: ${lost.map((box) => `${box.className} ${paint(box)}`).join("; ").slice(0, 400)} on its own ground`)
+}
+const settle = (ms: number): Promise<void> => new Promise((done) => { setTimeout(done, ms) })
+
 /** Omitted variants follow painted surfaces; unpainted containers inherit their parent layer. */
 const Fields = ({ prefix }: { readonly prefix: string }) => (
     <div style={{ display: "grid", gap: "1rem" }}>
@@ -40,6 +63,7 @@ export const LayerDefaults: Story = {
             </G.SurfaceCard>
         </div>
     ),
+    play: ({ canvasElement }) => { fieldsPart(canvasElement, "page and card", 8) },
 }
 
 export const EveryNestedField: Story = {
@@ -64,6 +88,7 @@ export const EveryNestedField: Story = {
             </G.SurfaceCard>
         </div>
     ),
+    play: ({ canvasElement }) => { fieldsPart(canvasElement, "card", 11) },
 }
 
 export const PanelsAndOverlays: Story = {
@@ -83,4 +108,18 @@ export const PanelsAndOverlays: Story = {
             </div>
         </div>
     ),
+    play: async ({ canvasElement }) => {
+        for (const [name, host] of [["Open dialog", ".starci-core-dialog"], ["Open drawer", ".starci-core-drawer"], ["Open popover", ".starci-core-popover"]] as const) {
+            const trigger = [...canvasElement.querySelectorAll("button")].find((button) => button.textContent === name)
+            trigger?.click()
+            await settle(700)
+            const opened = document.querySelector(host)
+            if (opened === null) throw new Error(`${name}: nothing opened`)
+            fieldsPart(opened, name, 4)
+            const close = opened.querySelector<HTMLButtonElement>("button[aria-label^='Close']")
+            if (close !== null) close.click()
+            else document.activeElement?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+            await settle(500)
+        }
+    },
 }
