@@ -3,7 +3,7 @@
 // only measured reaches no verdict, and a red step cancels no other.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CHECK_GRAPH, createLanes, peakOf, runGraph, stepRow, type Clock, type StepBody, type StepId, type StepRun } from '../cache/schedule.mjs';
+import { CHECK_GRAPH, peakOf, runGraph, stepRow, type Clock, type StepBody, type StepId, type StepRun } from '../cache/schedule.mjs';
 import { ESLINT_HEAP_ENV, eslintChildFiles, eslintParts } from '../lint/run.mjs';
 import { MEMORY_PLAN_ENV } from '../runtime/scripts/api/node/memory-plan.mjs';
 import { allChildren, isMeasured, type HeavyNodeRequest, type HeavyNodeResult, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
@@ -99,7 +99,7 @@ void test('the steps run one after another in priority order, none overlaps anot
     ['sonar-scan', async ({ parity }) => { await parity({ kind: 'build', label: 'sonar-scan', cwd: '.', argv: [], env: {} }); }],
     ['coverage', async () => undefined], ['hfs', async () => undefined],
   ]);
-  const runs = await clock.drive(runGraph({ bodies, execute: pool.run, parity: pool.parity, lanes: createLanes(27), clock }));
+  const runs = await clock.drive(runGraph({ bodies, execute: pool.run, parity: pool.parity, clock }));
   const sequence = [...runs].sort((a, b) => a.order - b.order);
   assert.equal(sequence.map((run) => run.id).join(' '), 'test lint hfs types wiring build coverage sonar-scan', 'the priority order of the graph, each step after the steps it needs');
   for (let at = 1; at < sequence.length; at += 1) {
@@ -116,7 +116,7 @@ void test('a step never starts before the one before it ended, even when the roo
   const clock = fakeClock();
   const pool = fakePool(clock, 200_000, { test: 10_000, lint: 4_000 });
   const bodies = new Map<StepId, StepBody>([['test', child('test', 'test')], ['lint', child('eslint', 'lint')]]);
-  await clock.drive(runGraph({ bodies, execute: pool.run, parity: pool.parity, lanes: createLanes(27), clock }));
+  await clock.drive(runGraph({ bodies, execute: pool.run, parity: pool.parity, clock }));
   assert.deepEqual(pool.ran.map((entry) => [entry.label, entry.start, entry.end]), [['test', 0, 10_000], ['lint', 10_000, 14_000]]);
 });
 
@@ -133,18 +133,16 @@ void test("a side's ESLint children are handed over at once: the pool runs as ma
   const pool = fakePool(clock, 3 * NEED.eslint + 500, {});
   let asked = 0;
   const execute: HeavyNodeRun = (request) => { asked += 1; return pool.run(request); };
-  const lanes = createLanes(27);
   const bodies = new Map<StepId, StepBody>([['lint', async ({ execute: run }) => {
     const answers = allChildren(parts.map((_part, index) => () => (run as HeavyNodeRun)({ kind: 'eslint', label: `chunk ${String(index)}`, args: [], cwd: '.', maxBuffer: 1 })));
     await new Promise((resolve) => { setImmediate(resolve); });
     assert.equal(asked, 10, 'every child is with the pool before any ended');
     await answers;
   }]]);
-  const runs = await clock.drive(runGraph({ bodies, execute, parity: pool.parity, lanes, clock }));
+  const runs = await clock.drive(runGraph({ bodies, execute, parity: pool.parity, clock }));
   assert.deepEqual(pool.ran.map((entry) => entry.start), [0, 0, 0, 1000, 1000, 1000, 2000, 2000, 2000, 3000], 'three at a time, first come first served');
   assert.equal(stepRow(byId(runs, 'lint'), undefined).children, 3, 'the children that ran together, not the ten that were asked for');
   assert.equal(peakOf(byId(runs, 'lint').meter), 3 * NEED.eslint, 'and the RAM they held together');
-  assert.equal(lanes.free(), 27);
 });
 
 void test('a step with a child that was only measured reaches no verdict, whatever its body answered; the children and the steps after it still run', async () => {
@@ -163,7 +161,7 @@ void test('a step with a child that was only measured reaches no verdict, whatev
     ['build', async ({ parity }) => { await parity({ kind: 'build', label: 'build', cwd: '.', argv: [], env: {} }); }],
     ['sonar-scan', async (context) => { unjudged = context.unjudged; }],
   ]);
-  const runs = await clock.drive(runGraph({ bodies, execute: pool.run, parity: pool.parity, lanes: createLanes(27), clock }));
+  const runs = await clock.drive(runGraph({ bodies, execute: pool.run, parity: pool.parity, clock }));
   assert.deepEqual(seen, ['chunk 0', 'chunk 2']);
   for (const id of ['lint', 'build'] as const) {
     assert.equal(byId(runs, id).status, 'failed');
@@ -210,17 +208,15 @@ void test('a red or failing step cancels no other: every step ends, and its depe
     ['lint', async () => undefined],
     ['build', async () => { built = true; }],
   ]);
-  const runs = await clock.drive(runGraph({ bodies, execute: pool.run, parity: pool.parity, lanes: createLanes(7), clock }));
+  const runs = await clock.drive(runGraph({ bodies, execute: pool.run, parity: pool.parity, clock }));
   assert.equal(byId(runs, 'types').status, 'failed');
   assert.match(String((byId(runs, 'types').error as Error).message), /tsc did not complete/u);
   assert.equal(byId(runs, 'test').status, 'done', 'the unit run ran to its end');
   assert.equal(built, true, 'build, after the failed step, still ran');
 });
 
-void test('the unit run is sized by the pool at its own start and holds no lane: 38 GB and 12 cores give it more than one worker after other steps ran', async () => {
+void test('the unit run is sized by the pool at its own start: 38 GB and 12 cores give it more than one worker after other steps ran', async () => {
   const room = 38_000;
-  const lanes = createLanes(11);
-  const seen: number[] = [];
   const clock = fakeClock();
   const pool = fakePool(clock, room, { lint: 2_000, types: 2_000, test: 10_000 }, 12);
   const bodies = new Map<StepId, StepBody>([
@@ -230,42 +226,33 @@ void test('the unit run is sized by the pool at its own start and holds no lane:
   ]);
   // A graph where the unit run comes after lint and tsc: it is sized on its own start, whatever ran before it.
   const graph = CHECK_GRAPH.map((spec) => (spec.id === 'test' ? { ...spec, priority: 1 } : spec));
-  const execute: HeavyNodeRun = (request) => { if (request.kind === 'test') seen.push(lanes.free()); return pool.run(request); };
-  const runs = await clock.drive(runGraph({ bodies, graph, execute, parity: pool.parity, lanes, clock }));
+  const runs = await clock.drive(runGraph({ bodies, graph, execute: pool.run, parity: pool.parity, clock }));
   assert.deepEqual([...runs].sort((a, b) => a.order - b.order).map((run) => run.id), ['lint', 'types', 'test'], 'the unit run came after the other steps');
   const jest = pool.ran.find((entry) => entry.label === 'test') as Ran;
   assert.equal(jest.workers, Math.min(11, Math.floor((room - NEED.test) / WORKER_MB) + 1), 'the workers are what the room holds, up to the cores less one');
   assert.ok((jest.workers ?? 0) > 1, 'more than one worker');
-  assert.deepEqual(seen, [11], 'the unit run holds no lane: every lane is free when it is handed over');
   assert.equal(stepRow(byId(runs, 'test'), { reused: 1, checked: 2 }).workers, jest.workers);
-  assert.equal(lanes.free(), 11, 'every lane is back once the steps ended');
 });
 
-void test('a child that names its workers keeps that cap (the jest discovery), and the lanes cap the single-process children', async () => {
+void test('a child that names its workers keeps that cap (the jest discovery)', async () => {
   const clock = fakeClock();
   const pool = fakePool(clock, 40_000, {});
   const bodies = new Map<StepId, StepBody>([['test', async ({ execute }) => { await (execute as HeavyNodeRun)({ kind: 'test', label: 'discovery', args: [], cwd: '.', maxBuffer: 1, workers: 1 }); }]]);
-  await clock.drive(runGraph({ bodies, execute: pool.run, parity: pool.parity, lanes: createLanes(9), clock }));
+  await clock.drive(runGraph({ bodies, execute: pool.run, parity: pool.parity, clock }));
   assert.equal(pool.ran[0]?.workers, 1);
-  const one = createLanes(2);
-  assert.equal(await one.take(5), 2, 'a child takes at most the free lanes');
-  const waiting = one.take(1);
-  one.give(1);
-  assert.equal(await waiting, 1, 'and waits for one when none is free');
 });
 
 void test('the unit run is the first step and is sized on the whole room, the lint and tsc children follow on what it left', async () => {
   const clock = fakeClock();
   const room = 40_000;
   const pool = fakePool(clock, room, { test: 30_000, types: 5_000, 'lint be': 5_000, 'lint fe': 5_000 });
-  const lanes = createLanes(27);
   // The low-priority steps are listed first: the graph's priorities, not the order of the bodies, decide the sequence.
   const bodies = new Map<StepId, StepBody>([
     ['types', child('tsc', 'types')],
     ['lint', async ({ execute }) => { await Promise.all([child('eslint', 'lint be'), child('eslint', 'lint fe')].map((body) => body({ execute, parity: pool.parity, unjudged: [] }))); }],
     ['test', child('test', 'test')],
   ]);
-  const runs = await clock.drive(runGraph({ bodies, execute: pool.run, parity: pool.parity, lanes, clock }));
+  const runs = await clock.drive(runGraph({ bodies, execute: pool.run, parity: pool.parity, clock }));
   assert.equal(pool.ran[0]?.label, 'test', 'the unit run is admitted first');
   const jest = pool.ran[0] as Ran;
   assert.equal(jest.workers, Math.floor((room - NEED.test) / WORKER_MB) + 1, 'sized on the whole room, none of it taken by a lint child');
@@ -275,7 +262,6 @@ void test('the unit run is the first step and is sized on the whole room, the li
   for (const entry of lint) assert.ok(entry.start >= jest.end, `${entry.label} was admitted after the unit run, on what it left`);
   assert.ok(CHECK_GRAPH.find((spec) => spec.id === 'test')?.priority as number > (CHECK_GRAPH.find((spec) => spec.id === 'lint')?.priority as number), 'the graph ranks the unit run above lint');
   assert.ok((CHECK_GRAPH.find((spec) => spec.id === 'lint')?.priority as number) > (CHECK_GRAPH.find((spec) => spec.id === 'types')?.priority as number), 'and lint above tsc');
-  assert.equal(lanes.free(), 27, 'every lane is back once the steps ended');
 });
 
 void test('a step whose work is wholly reused asks no slot and costs no time, so the unit run keeps the whole room', async () => {
@@ -283,7 +269,7 @@ void test('a step whose work is wholly reused asks no slot and costs no time, so
   const room = 40_000;
   const pool = fakePool(clock, room, { test: 10_000 });
   const bodies = new Map<StepId, StepBody>([['lint', async () => undefined], ['types', async () => undefined], ['test', child('test', 'test')]]);
-  const runs = await clock.drive(runGraph({ bodies, execute: pool.run, parity: pool.parity, lanes: createLanes(27), clock }));
+  const runs = await clock.drive(runGraph({ bodies, execute: pool.run, parity: pool.parity, clock }));
   assert.deepEqual(pool.ran.map((entry) => entry.label), ['test'], 'only the unit run was admitted');
   assert.equal(pool.ran[0]?.workers, Math.floor((room - NEED.test) / WORKER_MB) + 1);
   for (const id of ['lint', 'types'] as const) assert.equal(byId(runs, id).endedAt - byId(runs, id).startedAt, 0, `${id}, wholly reused, took no time`);

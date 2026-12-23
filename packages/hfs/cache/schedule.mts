@@ -3,8 +3,7 @@
 // priority, whatever the verdict of the ones before it, so a red family never stops another and one run reports every finding. `app check` holds no heavy-command slot of its
 // own: it is the orchestrator, and it knows nothing of the host's memory. Each heavy child a step starts (a tsc program, an ESLint chunk, the jest run, a build step, the boot
 // proof, the contract compiler, the Sonar scanner) is handed to the CLI's runner with its kind as soon as the step has it, all the chunks of a side and all the programs at once,
-// and the one pool every heavy command of the host shares decides how many run together. The run's CPU lanes (cores - 1) are the only bound of its own: a single-process child
-// takes one before it is handed over and gives it back when it ended. The records each step writes stay its family's own folders (one writer each); the fingerprint is taken once before the steps,
+// and the one pool every heavy command of the host shares, of memory and of cores, decides how many run together. The records each step writes stay its family's own folders (one writer each); the fingerprint is taken once before the steps,
 // the flush once after.
 import { HEAVY_MEASURED, judgedRun, type HeavyNodeRequest, type HeavyNodeResult, type HeavyNodeRun, type HeavyRunFacts } from '../runtime/scripts/api/node/run-node.mjs';
 import type { ParityRun } from './parity-family.mjs';
@@ -56,36 +55,6 @@ export interface Clock {
 
 /** The wall clock. */
 export const realClock: Clock = { now: () => Date.now() };
-
-/** The run's CPU lanes: cores - 1 in all, taken by each single-process heavy child and given back when it ends; a step alone finds them all free at its start. */
-export interface Lanes {
-  readonly total: number;
-  free(): number;
-  /** Waits until a lane is free, then takes `want` lanes or as many as are free; resolves to the count taken. */
-  take(want: number): Promise<number>;
-  give(count: number): void;
-}
-
-/** The lane pool of `total` lanes (at least one); waiters are served in order. */
-export function createLanes(total: number): Lanes {
-  const size = Math.max(1, Math.floor(total));
-  let free = size;
-  const waiting: { want: number; resolve: (taken: number) => void }[] = [];
-  const serve = (): void => {
-    while (free > 0 && waiting.length > 0) {
-      const next = waiting.shift() as (typeof waiting)[number];
-      const taken = Math.min(free, Math.max(1, next.want));
-      free -= taken;
-      next.resolve(taken);
-    }
-  };
-  return {
-    total: size,
-    free: () => free,
-    take: (want) => new Promise((resolve) => { waiting.push({ want, resolve }); serve(); }),
-    give: (count) => { free = Math.min(size, free + Math.max(0, count)); serve(); },
-  };
-}
 
 /** One heavy child of a step that ran, from its admission to its end; the time it waited in the CLI's queue is no part of it. */
 interface Child {
@@ -148,39 +117,24 @@ export function concurrencyOf(meter: Pick<StepMeter, 'children'>): number {
   return best;
 }
 
-/**
- * The step's node runner. A test run goes to the CLI as it is and holds no lane (`workers` only when its caller names a cap, as the jest discovery does); any other
- * child takes its lanes first (`workers` when it names them, else one). The step's meter books what ran when it ended, and a child that was only measured is refused
- * to the step (`judgedRun`).
- */
-function meteredNode(run: HeavyNodeRun | undefined, meter: MutableMeter, lanes: Lanes, clock: Clock): HeavyNodeRun | undefined {
+/** The step's node runner: the step's meter books what ran when it ended, and a child that was only measured is refused to the step (`judgedRun`). */
+function meteredNode(run: HeavyNodeRun | undefined, meter: MutableMeter, clock: Clock): HeavyNodeRun | undefined {
   if (run === undefined) return undefined;
   return async (request: HeavyNodeRequest): Promise<HeavyNodeResult> => {
-    const test = request.kind === 'test';
-    const held = test ? 0 : await lanes.take(request.workers ?? 1);
     const asked = clock.now();
-    try {
-      const result = await run(request);
-      meter.ended(result, request.label, asked, clock.now(), test);
-      return judgedRun(result, request.label);
-    } finally {
-      lanes.give(held);
-    }
+    const result = await run(request);
+    meter.ended(result, request.label, asked, clock.now(), request.kind === 'test');
+    return judgedRun(result, request.label);
   };
 }
 
-/** The step's parity runner (a CI build or audit step, the Sonar scanner): one lane per command, metered as a node child is. */
-function meteredParity(run: ParityRun, meter: MutableMeter, lanes: Lanes, clock: Clock): ParityRun {
+/** The step's parity runner (a CI build or audit step, the Sonar scanner), metered as a node child is. */
+function meteredParity(run: ParityRun, meter: MutableMeter, clock: Clock): ParityRun {
   return async (request) => {
-    const held = await lanes.take(1);
     const asked = clock.now();
-    try {
-      const result = await run(request);
-      meter.ended(result, request.label, asked, clock.now(), false);
-      return judgedRun(result, request.label);
-    } finally {
-      lanes.give(held);
-    }
+    const result = await run(request);
+    meter.ended(result, request.label, asked, clock.now(), false);
+    return judgedRun(result, request.label);
   };
 }
 
@@ -207,12 +161,11 @@ export interface StepRun {
   readonly meter: StepMeter;
 }
 
-/** What runs the steps: the bodies of the selected steps (a step with no body is not selected and counts as ended), the ports, the lanes and the clock. */
+/** What runs the steps: the bodies of the selected steps (a step with no body is not selected and counts as ended), the ports and the clock. */
 export interface GraphInput {
   readonly bodies: ReadonlyMap<StepId, StepBody>;
   readonly execute: HeavyNodeRun | undefined;
   readonly parity: ParityRun;
-  readonly lanes: Lanes;
   readonly clock?: Clock | undefined;
   readonly graph?: readonly StepSpec[] | undefined;
 }
@@ -232,7 +185,7 @@ export async function runGraph(input: GraphInput): Promise<StepRun[]> {
     const spec = byPriority.find((one) => !ended.has(one.id) && one.after.every((id) => !selected.has(id) || ended.has(id)));
     if (spec === undefined) throw new Error(`the steps ${byPriority.filter((one) => !ended.has(one.id)).map((one) => one.id).join(', ')} wait on each other`);
     const meter = createMeter();
-    const context: StepContext = { execute: meteredNode(input.execute, meter, input.lanes, clock), parity: meteredParity(input.parity, meter, input.lanes, clock), unjudged: [...ended.values()].filter((run) => run.status === 'failed').map((run) => run.id) };
+    const context: StepContext = { execute: meteredNode(input.execute, meter, clock), parity: meteredParity(input.parity, meter, clock), unjudged: [...ended.values()].filter((run) => run.status === 'failed').map((run) => run.id) };
     const startedAt = clock.now();
     try {
       await (input.bodies.get(spec.id) as StepBody)(context);

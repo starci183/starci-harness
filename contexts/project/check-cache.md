@@ -654,8 +654,8 @@ allow:
 CI build step, the boot proof, the contract compiler, the Sonar scanner) is handed to the CLI's runner with its kind, and the one pool every heavy command of the host
 shares decides how many run together. The check reads no memory and asks for no room. Work is split by a fixed measure alone (the files and source size of an ESLint
 chunk, one program per `tsc`), so the same tree makes the same children on every host. A step hands over all the chunks of a side, or all its programs, at once; one that
-waits is a list of paths, and its answer is folded in list order whatever order they end in. The run's CPU lanes (cores - 1) are the only bound of the check's own: a
-single-process child takes one before it is handed over, and a test run takes none, its workers being the pool's to size. A step that reuses all its work from the cache
+waits is a list of paths, and its answer is folded in list order whatever order they end in. The pool books cores beside memory (a test run its
+workers, any other child one, one core fewer than the host has in all), so the check has no bound of its own. A step that reuses all its work from the cache
 ends with no child and costs about no time. A step
 starts when the one before it has ended, whatever its verdict: a red or failed family never stops another, and one run reports every finding. A step that throws (a
 child the host held, `HOST_HELD` or `HEAVY_DEFERRED`, a refused or incomplete execution, a crash) reached no measurement: once every other step has ended, the run ends

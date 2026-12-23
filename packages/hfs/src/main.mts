@@ -103,7 +103,6 @@
 // Every finding names a why code and carries its Vietnamese text. check and slot read the app, never write to it. Exit codes:
 // 0 clean, 1 error findings, 2 a refusal or bad usage.
 import fs from 'node:fs';
-import { availableParallelism } from 'node:os';
 import { childrenInTurn, isHostHeld, isMeasured, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -157,7 +156,7 @@ import { identityGuardFindings } from '../runtime/scripts/hfs/secret-identity-gu
 import { cutoverDeclarationFindings, cutoverLines, cutoverReports, judgedForCutover, type CutoverReport } from '../runtime/scripts/hfs/check-cutover.mjs';
 import { declaredCutovers, todayOf } from '../runtime/scripts/lib/stack-cutover.mjs';
 import { DEFAULT_FAMILIES, mergeAppPass, runDbStep, runFormatStep, runStructureStep, runWiringStep, type AppPassParts, type AppRunInput } from '../cache/run.mjs';
-import { CHECK_GRAPH, createLanes, formatStepRows, runGraph, stepRow, type StepBody, type StepId } from '../cache/schedule.mjs';
+import { CHECK_GRAPH, formatStepRows, runGraph, stepRow, type StepBody, type StepId } from '../cache/schedule.mjs';
 import { runParityFamilies, type ParityRun } from '../cache/parity-family.mjs';
 import { PROJECT_CHECK_FAILED, runProjectChecks } from '../cache/project-checks.mjs';
 import { BOOT_ENTRY_FAILED, BOOT_ENTRY_UNJUDGED } from '../runtime/scripts/hfs/app-boot.mjs';
@@ -803,7 +802,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
       ratchetErrors.push(...ratchet.errors);
     });
   }
-  const runs = await runGraph({ bodies, execute: io.runHeavyNode, parity: parityRunner(io), lanes: createLanes(availableParallelism() - 1) });
+  const runs = await runGraph({ bodies, execute: io.runHeavyNode, parity: parityRunner(io) });
   // A step that threw (a child the host held, a refused or incomplete execution, a crash) reached no measurement: once every other step has ended, the run
   // ends with the error of the first that threw (a hold of the host before any other, a step that was only measured after every other), as a run of that step alone would.
   const failed = runs.filter((run) => run.status === 'failed').sort((a, b) => a.order - b.order);
