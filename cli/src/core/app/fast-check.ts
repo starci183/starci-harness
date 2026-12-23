@@ -9,7 +9,7 @@ import type { PushTarget } from "../deps/dev-local.js"
 
 /**
  * THE TWO-LEVEL GATE.
- * `app check --level dev` is the FAST level of a landing on dev: the deps check here (local-registry pins accepted for an app that declares
+ * `app check --level dev` is the FAST level of a landing on dev: the deps gate here (local-registry pins accepted for an app that declares
  * hfs.json deps.devAllowsLocalRegistry), then @starci/hfs's fast families: every static gate (the hfs rules without their heavy parts, the secret scan,
  * format, db, the ui-audit list) and, of the heavy ones, types with its package builds and codegen and the lane's own tests (packages/hfs/cache/gate-cost.mts). `--level full` (the default) is every gate, run once at the main cut: a push
  * of main or a release tag, `release cut`, `release push`, `app release`. One pass per push: a green fast run on a clean tree is remembered by
@@ -61,7 +61,7 @@ export interface FastPorts {
     readonly writeMemo: (key: string, text: string) => void
     /** Whether the app declares the deps gate off (`gates` of .starcistacks/application-stacks.yaml). */
     readonly depsOff: () => boolean
-    /** `deps check` for the target: its note lines; a refusal throws. */
+    /** The deps gate (core/deps/push-gate.ts `judgePush`) for the target: its note lines; a refusal throws. */
     readonly deps: (target: PushTarget) => Promise<readonly string[]>
     /** @starci/hfs's `check --level dev` with the forwarded args. */
     readonly hfs: (args: readonly string[]) => Promise<VerbResult<unknown>>
@@ -95,8 +95,40 @@ export const pushRefsOf = (args: readonly string[]): string | undefined => {
     return undefined
 }
 
+/** The deps gate for a push of `target`: its note lines, or the red result a refusal becomes, a DEPS_* finding on package.json. */
+const judgeDeps = async (target: PushTarget, level: CheckLevel, ports: Pick<FastPorts, "deps" | "say">): Promise<{ readonly notes: readonly string[]; readonly refused?: VerbResult<unknown> }> => {
+    let notes: readonly string[]
+    try {
+        notes = await ports.deps(target)
+    } catch (error) {
+        if (!(error instanceof Refusal)) throw error
+        const finding = { code: error.code, level: "error", engine: "deps", path: "package.json", message: error.message }
+        ports.say(`[ERROR] ${error.code} ${error.message}`)
+        return { notes: [], refused: { data: { level, findings: [finding], ok: false }, message: `check --level ${level}: the deps gate refused (${error.code})`, exitCode: 1 } }
+    }
+    for (const note of notes) ports.say(note)
+    return { notes }
+}
+
+const DEPS_OFF = "deps: off by declaration (gates of .starcistacks/application-stacks.yaml), not run"
+
 /**
- * One fast check: a tree already judged green at this level is not judged again (one pass per push); else the deps check for the target,
+ * One full check. With `--push-refs` (the pre-push hook hands its stdin) it judges that push, so the deps gate runs first: a push npm cannot install is refused
+ * before the long gate starts. An app may declare the deps gate off, except for a push judged as main (`asMain`): a pin npm cannot serve breaks the release build.
+ */
+export const runFullCheck = async (args: readonly string[], ports: Pick<FastPorts, "depsOff" | "deps" | "hfs" | "say">, asMain: boolean): Promise<VerbResult<unknown>> => {
+    const pushRefs = pushRefsOf(args)
+    if (pushRefs === undefined) return ports.hfs(args)
+    if (!asMain && ports.depsOff()) ports.say(DEPS_OFF)
+    else {
+        const { refused } = await judgeDeps(prePushTarget(pushRefs), "full", ports)
+        if (refused !== undefined) return refused
+    }
+    return ports.hfs(withoutPushRefs(args))
+}
+
+/**
+ * One fast check: a tree already judged green at this level is not judged again (one pass per push); else the deps gate for the target,
  * then @starci/hfs's fast families, and a green run on a clean tree is remembered. A deps refusal is a finding of the report (DEPS_* on
  * package.json), so the gate blames the lane that changed the pins.
  */
@@ -116,17 +148,11 @@ export const runFastCheck = async (args: readonly string[], ports: FastPorts): P
         return { data: { level: "dev", memo: { key, at: memo.trim() }, findings: [], ok: true }, message: line, exitCode: 0 }
     }
     let notes: readonly string[] = []
-    if (ports.depsOff()) ports.say("deps: off by declaration (gates of .starcistacks/application-stacks.yaml), not run")
+    if (ports.depsOff()) ports.say(DEPS_OFF)
     else {
-        try {
-            notes = await ports.deps(target)
-        } catch (error) {
-            if (!(error instanceof Refusal)) throw error
-            const finding = { code: error.code, level: "error", engine: "deps", path: "package.json", message: error.message }
-            ports.say(`[ERROR] ${error.code} ${error.message}`)
-            return { data: { level: "dev", findings: [finding], ok: false }, message: `check --level dev: deps check refused (${error.code})`, exitCode: 1 }
-        }
-        for (const note of notes) ports.say(note)
+        const judged = await judgeDeps(target, "dev", ports)
+        if (judged.refused !== undefined) return judged.refused
+        notes = judged.notes
     }
     const run = await ports.hfs(forwarded)
     if (run.exitCode === 0 && key !== undefined) ports.writeMemo(key, `${new Date().toISOString()} green`)

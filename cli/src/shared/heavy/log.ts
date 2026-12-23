@@ -2,7 +2,7 @@ import { closeSync, fstatSync, mkdirSync, openSync, readdirSync, unlinkSync, wri
 import { dirname, join } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
 import { StringDecoder } from "node:string_decoder"
-import { stripVTControlCharacters, styleText } from "node:util"
+import { inspect, stripVTControlCharacters, styleText } from "node:util"
 import { redactSecrets } from "../secrets.js"
 import type { CoordinatorKind, Kind, RunLog } from "./types.js"
 
@@ -164,7 +164,7 @@ export const consoleLine = (at: string, level: Level, kind: string, id: string, 
 /** A field of an event: a text is redacted as the value of its name too, so `{api_token: "..."}` is caught where the text alone says nothing. */
 const fieldOf = (name: string, value: unknown): unknown => {
     if (value === null || typeof value === "number" || typeof value === "boolean") return value
-    const text = cleanText(typeof value === "string" ? value : (JSON.stringify(value) ?? ""), FIELD_CHARS)
+    const text = cleanText(typeof value === "string" ? value : typeof value === "object" ? JSON.stringify(value) : inspect(value), FIELD_CHARS)
     const assigned = `_${name}="${text}"`
     return redactSecrets(assigned) === assigned ? text : "[redacted]"
 }

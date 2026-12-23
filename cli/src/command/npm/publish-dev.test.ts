@@ -1,12 +1,12 @@
 // After a harness lane lands on dev, its changed packages and every package that pins one of them go to the local registry as X.Y.Z-dev.N; the publish copies pin each other exactly, the committed
-// files stay plain, and devSync.local names exactly those versions (core/deps/publish-dev.ts).
+// files stay plain, and devSync.local names exactly those versions (command/npm/publish-dev.ts).
 import assert from "node:assert/strict"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { hostname, tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
 import { parse, stringify } from "yaml"
-import { loadDevSettings, writeDevSyncLocal } from "../services/machines.js"
+import { loadDevSettings, writeDevSyncLocal } from "../../core/services/machines.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
 import { causeLine, changedNodes, devClosure, devManifest, devPublishLock, devVersion, executeDevPlan, nextDevNumber, nextRelease, planDevPublish, readCounter, readDevRecord, withDevPublishLock } from "./publish-dev.js"
 import type { DevNode, DevQuestions } from "./publish-dev.js"

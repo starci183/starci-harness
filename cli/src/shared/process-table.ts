@@ -1,6 +1,6 @@
 import { existsSync, readlinkSync } from "node:fs"
 import { join } from "node:path"
-import { captureTool } from "./exec.js"
+import { captureTool, captureToolSync } from "./exec.js"
 
 /**
  * The host's process table, read without a shell: each process's pid, parent, image name, working set, command line, the CPU
@@ -125,6 +125,26 @@ const listPosix = async (withCwd: boolean): Promise<HostProcess[] | string> => {
         if (withCwd) cwd = proc ? procCwd(pid) : (cwds.get(pid) ?? null)
         return [{ pid, ppid: Number(match[2]), name: match[5] ?? "", workingSetMb: Math.round(Number(match[3]) / 1024), commandLine: match[6] ?? "", cpuMs: null, startedMs: elapsed === null ? null : at - elapsed, cwd }]
     })
+}
+
+/**
+ * When each of `pids` started, epoch ms, in one question to the OS: on Windows the question itself costs a PowerShell start, so many pids cost what one does. A
+ * pid that is not running, or whose start this user may not read, is absent; undefined when the OS could not be asked at all.
+ */
+export const processStarts = (pids: readonly number[]): ReadonlyMap<number, number> | undefined => {
+    const list = pids.filter((pid) => Number.isSafeInteger(pid) && pid > 0).join(",")
+    if (list === "") return new Map()
+    if (process.platform === "win32") {
+        const shell = join(process.env.SystemRoot ?? String.raw`C:\Windows`, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+        const script = `Get-Process -Id ${list} -ErrorAction SilentlyContinue | ForEach-Object { if ($_.StartTime) { '{0} {1}' -f $_.Id, [long]($_.StartTime.ToUniversalTime() - [datetime]'1970-01-01').TotalMilliseconds } }; 'end'`
+        const run = captureToolSync(shell, ["-NoProfile", "-NonInteractive", "-Command", script], process.cwd(), 15_000)
+        if (!/^end\s*$/mu.test(run.stdout)) return undefined
+        return new Map([...run.stdout.matchAll(/^(\d+) (\d+)\s*$/gmu)].map((line) => [Number(line[1]), Number(line[2])]))
+    }
+    const run = captureToolSync("ps", ["-o", "pid=,lstart=", "-p", list], process.cwd(), 15_000)
+    // ps exits 1 with no output when none of them runs, and says why on stderr when it could not look.
+    if (run.exitCode !== 0 && (run.stdout !== "" || run.stderr !== "")) return undefined
+    return new Map([...run.stdout.matchAll(/^\s*(\d+)\s+(\S.*)$/gmu)].map((line): [number, number] => [Number(line[1]), Date.parse(line[2] ?? "")]).filter(([, ms]) => Number.isFinite(ms)))
 }
 
 /** Every process of the host (`HostProcess`); `withCwd` reads each one's working folder too. A host without the tool answers why not. */

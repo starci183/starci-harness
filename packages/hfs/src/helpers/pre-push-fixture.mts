@@ -19,9 +19,8 @@ export const git = (cwd: string, ...args: string[]): string => {
 
 /**
  * Install a package-resolution wrapper so the rendered hook runs the actual bundled gate in a disposable Git repository, beside a
- * stand-in for the harness's `starci deps check --push-refs <the hook's stdin>` that exits with `depsExit` and its `starci app check --env prod --level full` that exits with `freshExit`.
- * The fast level of a landing on dev (`app check --env prod --level dev --push-refs <stdin>`) is the CLI's deps check (off when `depsMode` is off) then the check: it exits
- * with `depsExit`, else `freshExit`. Its `starci lane into` prints `landInto`, the integration branch the lanes land into; without it the stand-in
+ * stand-in for the harness's `starci app check --env prod --level full|dev --push-refs <the hook's stdin>`: the CLI's deps gate (off when `depsMode` is off, except
+ * for a push judged as main at the full level), then the check. It exits with `depsExit`, else `freshExit`. Its `starci lane into` prints `landInto`, the integration branch the lanes land into; without it the stand-in
  * refuses the verb, as a CLI older than it does.
  */
 export function repository(t: Pick<TestContext, 'after'>, hookText: string, { depsExit = 0, freshExit = 0, depsMode = 'blocking', landInto }: { depsExit?: number; freshExit?: number; depsMode?: 'blocking' | 'off'; landInto?: string } = {}): PrePushRepository {
@@ -44,15 +43,13 @@ export function repository(t: Pick<TestContext, 'after'>, hookText: string, { de
   fs.mkdirSync(harness, { recursive: true });
   fs.writeFileSync(path.join(harness, 'main.js'), [
     "const verb = process.argv.slice(2).join(' ');",
-    `if (verb === 'app check --env prod --level full') { console.log('app check judged branch: ' + (process.env.STARCI_JUDGED_BRANCH || '(the checkout)') + ', push gate: ' + (process.env.STARCI_PUSH_GATE || '(not set)') + ', level full'); if (${freshExit} !== 0) console.error('HFS_CHECK_CACHE_UNWARMED: stand-in'); process.exit(${freshExit}); }`,
-    "const fast = process.argv.slice(2);",
-    `if (fast.slice(0, 7).join(' ') === 'app check --env prod --level dev --push-refs' && fast.length === 8) { console.log('app check level dev, push refs: ' + fast[7].split(/\\r?\\n/).join(' | ')); if ('${depsMode}' === 'off') console.log('deps: off by declaration (gates of .starcistacks/application-stacks.yaml), not run'); else if (${depsExit} !== 0) { console.error('DEPS_PIN_UNPUBLISHED: stand-in'); process.exit(${depsExit}); } process.exit(${freshExit}); }`,
-    `if (verb === 'app check --profile --gate deps') { console.log('${depsMode}'); process.exit(0); }`,
-    `if (verb === 'lane into') { ${landInto === undefined ? 'process.exit(2);' : `console.log(${JSON.stringify(landInto)}); process.exit(0);`} }`,
     "const args = process.argv.slice(2);",
-    "if (args[0] !== 'deps' || args[1] !== 'check' || args[2] !== '--push-refs' || !(args[3] || '').includes(' refs/') || args.length !== 4) process.exit(2);",
-    `if (${depsExit} !== 0) console.error('DEPS_PIN_UNPUBLISHED: stand-in');`,
-    `process.exit(${depsExit});`,
+    "const pushes = (level) => args.slice(0, 7).join(' ') === 'app check --env prod --level ' + level + ' --push-refs' && args.length === 8 && args[7].includes(' refs/');",
+    `const deps = (always) => { if ('${depsMode}' === 'off' && !always) console.log('deps: off by declaration (gates of .starcistacks/application-stacks.yaml), not run'); else if (${depsExit} !== 0) { console.error('DEPS_PIN_UNPUBLISHED: stand-in'); process.exit(${depsExit}); } };`,
+    `if (pushes('full')) { deps(process.env.STARCI_JUDGED_BRANCH === 'main'); console.log('app check judged branch: ' + (process.env.STARCI_JUDGED_BRANCH || '(the checkout)') + ', push gate: ' + (process.env.STARCI_PUSH_GATE || '(not set)') + ', level full'); if (${freshExit} !== 0) console.error('HFS_CHECK_CACHE_UNWARMED: stand-in'); process.exit(${freshExit}); }`,
+    `if (pushes('dev')) { console.log('app check level dev, push refs: ' + args[7].split(/\\r?\\n/).join(' | ')); deps(false); process.exit(${freshExit}); }`,
+    `if (verb === 'lane into') { ${landInto === undefined ? 'process.exit(2);' : `console.log(${JSON.stringify(landInto)}); process.exit(0);`} }`,
+    'process.exit(2);',
     '',
   ].join('\n'));
   const hook = path.join(root, 'pre-push.sh');

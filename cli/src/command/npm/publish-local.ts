@@ -11,17 +11,17 @@ import { defineVerb, WRITERS } from "../../shared/verb.js"
 import type { VerbContext } from "../../shared/verb.js"
 import { listPackages } from "../../shared/workspace.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
-import { affectedBy } from "../release/affected.js"
-import { isHarnessCheckout } from "../release/push-gate.js"
-import { ensureRegistry, LOCAL_TAG, PORT, registryFlags, registryPeerLine, registryState, registryUrl, registryVersions, writePublishNpmrc } from "./local-registry.js"
-import { npmCopy } from "./npm-copy.js"
-import type { NpmCopy } from "./npm-copy.js"
-import { appBuildOrder, appPackages, declaredPublishes, PUBLISHES_KEY } from "./app-publishes.js"
-import { buildPackage, parseManifest, tail } from "./packages.js"
-import { judgePeerLine } from "./peer-line.js"
-import type { ListedLine, PeerLineVerdict } from "./peer-line.js"
-import { packStamped, sourceDigest } from "./pack-stamped.js"
-import { copyPins, dataPins, movedDataPins, movedPins, pinDataEdit, pinDataRows, pinDataTexts, pinnedManifest, siblingSpecs } from "./publish-pins.js"
+import { affectedBy } from "../../core/release/affected.js"
+import { isHarnessCheckout } from "../../core/release/push-gate.js"
+import { ensureRegistry, LOCAL_TAG, PORT, registryFlags, registryPeerLine, registryState, registryUrl, registryVersions, writePublishNpmrc } from "../../core/deps/local-registry.js"
+import { npmCopy } from "../../core/deps/npm-copy.js"
+import type { NpmCopy } from "../../core/deps/npm-copy.js"
+import { appBuildOrder, appPackages, declaredPublishes, PUBLISHES_KEY } from "../../core/deps/app-publishes.js"
+import { buildPackage, parseManifest, tail } from "../../core/deps/packages.js"
+import { judgePeerLine } from "../../core/deps/peer-line.js"
+import type { ListedLine, PeerLineVerdict } from "../../core/deps/peer-line.js"
+import { packStamped, sourceDigest } from "../../core/deps/pack-stamped.js"
+import { copyPins, dataPins, movedDataPins, movedPins, pinDataEdit, pinDataRows, pinDataTexts, pinnedManifest, siblingSpecs } from "../../core/deps/publish-pins.js"
 
 /** What npm serves of a version this checkout publishes: nothing, or a copy of the same source. */
 type NpmState = "unserved" | "same source"
@@ -135,7 +135,7 @@ export const pinRows = async (rows: readonly Planned[], all: readonly WorkspaceP
 
 /**
  * The one publish of a packed tarball to the local registry, under the `local` tag and a build slot, read back before it counts: both
- * `deps publish-local` (publishOne) and the dev line (publish-dev.ts) publish through it, so the command and its confirmation live once.
+ * `starci npm publish-local` (publishOne) and the dev line (publish-dev.ts) publish through it, so the command and its confirmation live once.
  */
 export const publishLocalTarball = async (given: { readonly tarball: string; readonly dir: string; readonly name: string; readonly version: string; readonly port: number; readonly npmrc: string; readonly scratch: string }): Promise<void> => {
     const { tarball, dir, name, version, port, npmrc, scratch } = given
@@ -226,20 +226,20 @@ const chosenPackages = async (root: string, all: readonly WorkspacePackage[], na
 }
 
 /**
- * `starci deps publish-local`: builds the packages this checkout changed (or the ones `--package` names) and publishes each to the npm
- * registry on this machine under the version committed in git, so an app installs it with `starci deps install-local` and the pins, the peer
+ * `starci npm publish-local`: builds the packages this checkout changed (or the ones `--package` names) and publishes each to the npm
+ * registry on this machine under the version committed in git, so an app installs it with `starci npm install-local` and the pins, the peer
  * ranges and the cache keys are the ones the npm build will have. A version npm serves is published only when npm's copy carries the same
  * source digest (`judgeVersion`); a rebuild of a version replaces the registry's copy. Dry until `--execute`. It is not a release: nothing
  * reaches npm, and no committed file changes. An app (a repository whose hfs.json declares `publishes`) publishes exactly the workspace
  * package folders it declares there, under the same rules; a package it does not declare is refused PUBLISH_LOCAL_UNDECLARED, and a repository
  * that is neither a harness checkout nor declares `publishes` PUBLISH_LOCAL_NOT_HARNESS.
  */
-export const depsPublishLocalVerb = defineVerb({
-    path: ["deps", "publish-local"],
-    summary: "build the packages changed here (or --package) and publish each to a registry on this machine (127.0.0.1 only) under the version committed in git (refused when npm serves that version with other content), for starci deps install-local; an app whose hfs.json declares publishes publishes exactly the package folders it declares; dry until --execute",
+export const npmPublishLocalVerb = defineVerb({
+    path: ["npm", "publish-local"],
+    summary: "build the packages changed here (or --package) and publish each to a registry on this machine (127.0.0.1 only) under the version committed in git (refused when npm serves that version with other content), for starci npm install-local; an app whose hfs.json declares publishes publishes exactly the package folders it declares; dry until --execute",
     effect: "host",
     roles: WRITERS,
-    schema: "starci/deps-publish-local",
+    schema: "starci/npm-publish-local",
     flags: {
         execute: { kind: "boolean", summary: "start or reuse the registry container, build and publish (default: print the plan only)" },
         package: { kind: "list", summary: "this package (its folder or name), repeatable, instead of the packages changed since the base of the branch (an app: one of its declared packages); its build prerequisites are built, not published" },
@@ -270,6 +270,6 @@ export const depsPublishLocalVerb = defineVerb({
         const names = due.map((row) => row.package.replace(/^@starci\//, "")).join(" ")
         const pinLines = due.filter((row) => row.pins.length > 0).map((row) => `${row.package} publish copy pins ${row.pins.join(", ")}`)
         const peerLines = [...pinLines, ...peerLine.refused.map((line) => `refused PUBLISH_LOCAL_PEER_ORPHAN: ${line}`), ...peerLine.warned.map((line) => `warning PUBLISH_LOCAL_PEER_LINE: ${line}`)]
-        return { data, message: [table, ...peerLines, summary, `install them in an app: starci deps install-local ${names} --execute (before a commit: starci deps install-local --restore)`].join("\n") }
+        return { data, message: [table, ...peerLines, summary, `install them in an app: starci npm install-local ${names} --execute (before a commit: starci npm install-local --restore)`].join("\n") }
     },
 })

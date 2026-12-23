@@ -156,7 +156,7 @@ gates:
   secret scan and the sealed-secret custody) and `db` (the migration shape, sealing and row-level-security rules). They are **never** switched off, whatever the declaration says. Every
   other id may be: `lint` (ESLint, the canon and grammar rules, stylelint), `format` (Prettier), `sonar` (the scan and the quality gate), `codecov` (the upload), `test` (the unit specs
   and, with them, the unit-spec guard of the pre-commit hook), `coverage` (the per-file threshold proof), `types` (the type-check), `build` (the CI-parity builds), `audit` (the dependency
-  audit), `wiring` (the boot proof), `checks` (the project's own commands of `ext/manifest.json`) and `deps` (`starci deps check`, the pre-push pin check). Which side of the line a
+  audit), `wiring` (the boot proof), `checks` (the project's own commands of `ext/manifest.json`) and `deps` (the pre-push pin check of `starci app check --push-refs`). Which side of the line a
   check is on is read from where its code lives: a rule of [hfs/rules.yaml](../hfs/rules.yaml) enforced by the structure, secrets or db run stays; a command, a tool or a threshold is the app's.
 - **Gates that read another.** `test` off needs `coverage`, `codecov` and `sonar` off (they read its coverage), `lint` off needs `sonar` off (the scan imports the lint report) and `coverage` off needs
   `codecov` off; a declaration that leaves a reader on is refused.
@@ -171,7 +171,7 @@ gates:
 - **Off stays visible.** Every runner prints `<gate>: off (declared: <reason>)`, `starci app check` ends with the list of gates off by declaration and never claims them passed, the release gate
   names them in its plan and in the L4 record (`gatesOff`), the rendered CI passes the job with a line that says the gate is off (or skips the job, which the verdict expects), and
   `starci app check --profile` lists every gate with its mode.
-- **Release to production.** The release gate drops the rows of a gate declared off, but the `build` rows always run: an image cannot be made without a build. `deps check` always runs on a push of
+- **Release to production.** The release gate drops the rows of a gate declared off, but the `build` rows always run: an image cannot be made without a build. the deps gate always runs on a push of
   `main` or of a `v*` tag, since a pin npm cannot serve breaks the release build; elsewhere it follows its gate.
 - **The default.** An app that declares nothing runs every gate. What a project may switch off at all is `optionalGates` of [policy/loosening.yaml](../../policy/loosening.yaml), which its
   overlay may narrow and never widen. A gate switched off is a decision of the app's owner, recorded in its declaration with the reason; turning it on is deleting its entry.

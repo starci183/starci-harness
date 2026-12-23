@@ -101,7 +101,7 @@ export function freshnessFindings(input: FreshnessInput): FreshnessFinding[] {
   if (!input.portable) {
     return [{
       code: UNPORTABLE, level: 'error', path: CACHE_DIR,
-      message: `this host cannot write a cache CI can trust (${input.localReasons[0] ?? 'a local package'}); run \`starci deps install-local --restore\`, then \`starci app check --env prod\`, commit ${CACHE_DIR} and push`,
+      message: `this host cannot write a cache CI can trust (${input.localReasons[0] ?? 'a local package'}); run \`starci npm install-local --restore\`, then \`starci app check --env prod\`, commit ${CACHE_DIR} and push`,
       ...(input.localRegistry === true ? { local: true as const } : {}),
     }];
   }

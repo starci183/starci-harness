@@ -4,7 +4,7 @@ import { dirname, join, posix } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
 import { setTimeout as sleep } from "node:timers/promises"
 import { captureTool, captureToolSync } from "../exec.js"
-import { bootMs, processStartMs, selfStartMs } from "../process-start.js"
+import { bootMs, selfStartMs } from "../process-start.js"
 import { corePath, projectIdFor } from "../state/ledger.js"
 import { withCore } from "../state/store.js"
 import type { LedgerHost } from "./ledger.js"
@@ -243,5 +243,4 @@ export const ledgerHost = (): LedgerHost => ({
     projectOf: projectIdFor,
     self: thisProcess,
     bootMs,
-    startMs: processStartMs,
 })

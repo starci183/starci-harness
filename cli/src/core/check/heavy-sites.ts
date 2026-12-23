@@ -7,7 +7,7 @@ import { EVERYONE, defineVerb } from "../../shared/verb.js"
 const SPAWN = /(?<![.\w])(?:captureNpm|runNpm|captureCommand|captureTool|runTool|captureToolSync|spawn|spawnSync|exec|execSync|execFile|execFileSync|fork)\(/gu
 
 /** The call that takes any argv: outside the door nobody can say what it starts. */
-const ANY_ARGV = "captureCommand("
+const ANY_ARGV = /^captureCommand\b/u
 
 const NPM = /^(?:captureNpm|runNpm)\(/u
 
@@ -56,7 +56,7 @@ export const bypassesIn = (file: string, source: string): Bypass[] =>
         const line = source.slice(start, source.indexOf("\n", found.index))
         if (/^\s*(?:\/\/|\/?\*)/u.test(line)) return []
         const call = callAt(source, found.index)
-        const heavy = call.startsWith(ANY_ARGV) || (NPM.test(call) ? !LIGHT_NPM.test(call) : HEAVY_TOOL.test(call) || CONTAINER.test(call))
+        const heavy = ANY_ARGV.test(call) || (NPM.test(call) ? !LIGHT_NPM.test(call) : HEAVY_TOOL.test(call) || CONTAINER.test(call))
         return heavy ? [{ file, line: source.slice(0, found.index).split("\n").length, text: line.trim() }] : []
     })
 

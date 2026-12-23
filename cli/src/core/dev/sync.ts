@@ -7,11 +7,11 @@ import { captureGitSync, currentBranch, git, repositoryRoot, resolveSha, tracked
 import { defineVerb, WRITERS } from "../../shared/verb.js"
 import { loadDevSettings } from "../services/machines.js"
 import type { DevSyncSettings } from "../services/machines.js"
-import { installLocal, installRecordFile, installUnitOf, parseRequested, readInstallRecord, writeInstallRecord } from "../deps/install-local.js"
+import { installLocal, installRecordFile, installUnitOf, parseRequested, readInstallRecord, writeInstallRecord } from "../../command/npm/install-local.js"
 import { OLD, outermost, removeAside, stageTree, stagedOutputs, stagedTrackedChanges, swapStaged } from "./stage.js"
 import { declaredImageInputs, declaredProcesses, isImageInput, processesOfApp } from "./declared.js"
 import type { Swapped } from "./stage.js"
-import type { InstallRecord } from "../deps/install-local.js"
+import type { InstallRecord } from "../../command/npm/install-local.js"
 import { PORT } from "../deps/local-registry.js"
 import { appNpm, assertNpm, tail } from "../deps/packages.js"
 import { syncLockFile, withSyncLock } from "./sync-lock.js"
@@ -220,7 +220,7 @@ export const overlayLine = (overlay: readonly string[]): string =>
 /**
  * One `dev sync` of an app's dev checkout: refuse any tracked change but a recorded overlay's; put a recorded overlay back to the committed
  * pins (the overlay never survives a sync that does not name it again); fast-forward the checkout to origin/dev; npm ci; install the `local`
- * packages from the local registry (deps install-local); prepare the tree (core/dependencies/prepare-tree.ts: the app's codegen and build:modules, the build of
+ * packages from the local registry (starci npm install-local); prepare the tree (core/dependencies/prepare-tree.ts: the app's codegen and build:modules, the build of
  * its workspace packages; a failure refuses DEV_SYNC_BUILD); bring the stack up when files under db/migrations/ or files an image of the dev compose is
  * built from arrived (`app stack up`: the stack's migrate step and its receipt, and compose up --build; a failure refuses DEV_SYNC_MIGRATE and restarts nothing new); and restart the changed side of the running dev stack (`app stack restart`, which
  * builds and serves the built artifact). Before anything writes node_modules, the dev stack processes the checkout's local state records

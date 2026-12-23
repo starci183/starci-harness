@@ -18,7 +18,7 @@ slot or landing script; every step that coordinates with other lanes is a verb.
   lacks commits of dev that change cli/, ops/ or policy/, since it would judge by rules dev no longer holds.
 - **The hooks** of a new worktree are missing: `git worktree add` leaves out what git ignores, and the folder `core.hooksPath` names (husky's `.husky/_`) is
   generated. Git then skips every hook without a word, so a commit goes in unjudged. Run `starci lane hooks` right after `git worktree add`; it needs no
-  install. `slot run`, `app check` and `lane gate` say in one line when the folder is missing. They do not refuse: the landing gate judges the lane anyway.
+  install. `npm run`, `npm exec`, `slot run`, `app check` and `lane gate` say in one line when the folder is missing. They do not refuse: the landing gate judges the lane anyway.
 
 ## Slots
 
@@ -44,7 +44,7 @@ and their removal commands. The warning itself deletes nothing (`cli/src/core/re
 
 | verb | does |
 |---|---|
-| `starci slot run <kind> -- <command...>` | holds a slot for exactly the command's life, recording this process and the command's own pid as its child; npm and npx run through the governor |
+| `starci slot run <kind> -- <command...>` | holds a slot for exactly the command's life, recording this process and the command's own pid as its child; the `npm` kind is refused: `starci npm` takes those slots itself |
 | `starci slot take <kind> --pid <pid>` | holds a slot until released; `--pid` names the long-lived process it belongs to (in Git Bash, `$(cat /proc/$$/winpid)`) |
 | `starci slot prune [--execute]` | preview or apply the event and profile limits of [Core history](../../cli/README.md#core-history-limits), leaving live slots untouched |
 | `starci slot release <kind>` | releases the lane's own slots, each only once read and found to name the lane |
@@ -56,7 +56,7 @@ and their removal commands. The warning itself deletes nothing (`cli/src/core/re
 - **Release only your own.** A slot is removed only after it is read and names your lane; another lane's slot is never deleted by hand.
 - **Every slot records its process.** A row names the lane, the pid it lives as long as and that process's start, the host boot, the command and, once
   spawned, the child doing the work. A take refuses (`SLOT_PID_REQUIRED`, `SLOT_START_UNKNOWN`) without a live pid whose start the OS reports; `slot take`
-  needs `--pid`. A script of an app never writes a `_npm-slot-*.lock` itself: it calls `starci slot run npm -- <command>`.
+  needs `--pid`. A script of an app never writes a `_npm-slot-*.lock` itself: it calls `starci npm ci`, `npm install`, `npm run` or `npm exec` ([cli/README.md](../../cli/README.md) "npm and docker").
 - **Released when the work ends.** A slot held by `slot run`, `lane gate`, `gallery shoot` or `app look` is deleted in a `finally`, on SIGINT, SIGBREAK, SIGHUP
   and SIGTERM and on `process.exit`, step by step: `lane gate` takes its npm slot for the install and its gate slot for the check, never across steps. On
   Windows a process killed outright (`taskkill /F`, `process.kill`, a dead parent) runs nothing: its row records its pid, and the next take or list reclaims it
@@ -98,7 +98,7 @@ The gate judges the tree once per push, never the branch while a lane works, and
 
 A lane lands on dev, so every gate of this section is the FAST level, `app check --env prod --level dev`, once per push. The levels split by cost
 ([project/cicd.md](../project/cicd.md) "Gate levels"): every static gate runs at the fast level as it runs at the main cut (the hfs rules without their heavy parts,
-the plaintext secret scan, the managed-file sync, the declaration schemas, the docs paths, format, db), then the deps check (local-registry pins allowed where hfs.json
+the plaintext secret scan, the managed-file sync, the declaration schemas, the docs paths, format, db), then the deps gate (local-registry pins allowed where hfs.json
 declares `deps.devAllowsLocalRegistry`), types with its package builds and codegen, and the lane's own tests (the unit specs its diff touches and the ones whose closure
 reaches a changed file); a screen's design needs no owner approval. The heavy gates (the contract emit, the architecture machine and the unused-symbol analysis when
 their committed record no longer holds, the project and nivoos package checks, the whole test suite, lint, wiring, sonar and coverage, the build and the audit) run once
@@ -120,7 +120,7 @@ One verb gates and lands (PROJECT-BRANCH-2):
    [project/branches.md](../project/branches.md) PROJECT-BRANCH-2, stated there once.
 3. After the push the landing stands, and what follows is reported, never thrown: the lane's status file (`<lanes>/_land-status/<lane>.json`,
    `starci lane status <lane>`) reads `landed` with the dev `sha` and the `migrations` it added; a harness landing that changed a published
-   package publishes the dev line (`deps publish-dev`); and the app's dev checkout (`devSync.repos`), or after a harness publish every app's, is
+   package publishes the dev line (`starci npm publish-dev`); and the app's dev checkout (`devSync.repos`), or after a harness publish every app's, is
    marked for its debounced sync (`starci dev sync-runner`, [project/cicd.md](../project/cicd.md) "The debounced dev sync"). A lane never runs
    the sync of the shared checkout itself.
 4. The landing starts the watch of the pushed sha's GitHub CI, detached so nothing waits for it (`starci lane ci-watch <sha>`,
@@ -254,7 +254,7 @@ does not undo the landing: it is reported and the exit is red.
 |---|---|---|
 | the checkout | the app's main dev checkout, on `dev` | `D:/.claude` on `dev`; the commit is rebased onto `origin/dev` first |
 | after the push | an immediate `dev sync` of the checkout, light or the full steps | nothing is a dev server, so: (1) the CLI copy is rebuilt |
-| | | (2) `deps publish-dev` when the hotfix changes a package the apps consume |
+| | | (2) `starci npm publish-dev` when the hotfix changes a package the apps consume |
 | | | (3) every app of `devSync.repos` syncs at once, after a publish only |
 | health | `--health-url`, else the restart's own wait | each app's sync prints its restart and health |
 
@@ -265,7 +265,7 @@ schema or a workspace package changed, the output saying which.
 add --detach`, `npm ci` and `npm run build` in its `cli/`, under the heavy governor) and the junction `<lanes>/_cli-current` is repointed to it by renaming a new junction
 into place, so the next command of the machine runs the hotfix; a failed build leaves the junction where it was and the exit is red, and old copies stay for the janitor.
 (2) When the hotfix's own files change a package the apps consume (a package folder, `cli/`, `ops/` or `policy/`; never `contexts/`, `skills/` or Markdown, which
-no app runs), the dev line is published (`deps publish-dev`: `X.Y.Z-dev.N` of each changed package and of every package that pins one, never a committed pin); a docs
+no app runs), the dev line is published (`starci npm publish-dev`: `X.Y.Z-dev.N` of each changed package and of every package that pins one, never a committed pin); a docs
 or contexts hotfix publishes nothing and restarts and syncs no app, and says so. A package whose dev build fails is printed with its cause and the exit is red, while
 the packages published beside it still reach the apps. (3) After a
 publish, every app checkout of `devSync.repos` gets an IMMEDIATE sync with no debounce, the same marking `--land` makes after a harness publish; each app's machine

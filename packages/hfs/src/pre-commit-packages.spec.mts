@@ -13,17 +13,16 @@ test('the blocking lint step lints staged packages files through the root config
   assert.notEqual(step, '', 'a packages step is in the blocking branch');
   for (const extension of ['ts', 'tsx', 'mts', 'cts', 'js', 'jsx', 'mjs', 'cjs']) assert.ok(step.includes(`'packages/*.${extension}'`), extension);
   assert.match(step, /\[ -f eslint\.config\.mjs \]/u, 'the root config is the managed one');
-  assert.match(step, /npx eslint --max-warnings=0 --no-warn-ignored -- "\$@"/u);
+  assert.match(step, /starci npm exec -- eslint --max-warnings=0 --no-warn-ignored -- "\$@"/u);
   assert.match(step, /turbo run build --filter="\.\/packages\/\*"/u, 'the packages import each other\'s emitted types');
   assert.match(step, /\|\| exit \$\?$/u, 'a failing lint ends the hook');
   assert.ok(!/\bcd (?:be|fe)\b/u.test(step), 'the packages are linted from the app root, not a side folder');
 });
 
 test('all staged linters and prerequisite builds run under the host memory governor', () => {
-  const calls = [...blocking.matchAll(/npx (eslint|stylelint|turbo) /gu)];
+  const calls = [...blocking.matchAll(/-- (eslint|stylelint|turbo) /gu)];
   assert.deepEqual(calls.map(m => m[1]), ['eslint', 'turbo', 'eslint', 'turbo', 'eslint', 'stylelint']);
-  for (const call of calls) assert.ok(blocking.slice(0, call.index).endsWith('npx --no-install starci slot run npm -- '));
-  assert.ok(blocking.includes('export STARCI_LANE="${STARCI_LANE:-commit-$$}"'));
+  for (const call of calls) assert.ok(blocking.slice(0, call.index).endsWith(`npx --no-install starci npm exec ${call[1] === 'turbo' ? '--kind build ' : ''}`));
 });
 
 test('the report profile keeps the ratchet and no packages step runs outside the blocking branch', () => {

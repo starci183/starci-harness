@@ -7,8 +7,8 @@ import { intoLockScope, landPaths, releaseLockFile, squashMessage, takeDevLock, 
 import { MIGRATIONS_FOLDER, appCli, lockScope } from "../landing/land-profile.js"
 import type { LandProfileName } from "../landing/land-profile.js"
 import { devSyncForRepo, loadDevSettings } from "../services/machines.js"
-import { publishDev } from "../deps/publish-dev.js"
-import type { DevPublishData } from "../deps/publish-dev.js"
+import { publishDev } from "../../command/npm/publish-dev.js"
+import type { DevPublishData } from "../../command/npm/publish-dev.js"
 import { requestDevSync } from "../dev/sync-runner.js"
 import { startDevCiWatch } from "../integration/dev-ci-watch.js"
 import { commitCacheRecords } from "../landing/lane-generated.js"
@@ -21,7 +21,7 @@ import { assertLaneVersions } from "./version-gate.js"
  * runs, so no commit carried them yet: core/landing/lane-generated.ts commitCacheRecords), so the merge never stops on files the gate wrote; when dev moved since the gate's merge, it runs the fast re-check (the app's codegen and typecheck, the harness CLI's typecheck)
  * under the heavy governor, never the whole gate again; it squashes the lane into ONE commit on dev (its message: the lane, its branch and
  * sha, its Landed-lane trailer) and pushes dev, never forced. A conflict stops with the files for the lane's agent to resolve. After the push: on the harness
- * the dev line is published (`deps publish-dev`) when the landing changed a published package, and the dev checkouts are marked for their debounced sync
+ * the dev line is published (`starci npm publish-dev`) when the landing changed a published package, and the dev checkouts are marked for their debounced sync
  * (core/dev/sync-runner.ts), the app's own, or after a harness publish every app's.
  *
  * A repository whose lanes land into an integration branch (`landInto` of the local settings, or `lane gate --land --into <branch>`;
@@ -185,10 +185,10 @@ export const landLane = async (given: { readonly root: string; readonly lane: st
             const failed = done.failed.map((failure) => `${failure.package}@${failure.version} (${failure.reason})`)
             publishNote = [
                 published.length === 0 && failed.length === 0 ? "the landing changed no published package" : published.length === 0 ? "" : `published ${published.join(", ")} to the local registry`,
-                failed.length === 0 ? "" : `FAILED ${failed.join("; ")}: run starci deps publish-dev --execute in the harness checkout once fixed`,
+                failed.length === 0 ? "" : `FAILED ${failed.join("; ")}: run starci npm publish-dev --execute in the harness checkout once fixed`,
             ].filter((part) => part !== "").join("; ")
         } catch (error) {
-            publishNote = `deps publish-dev failed (${(error instanceof Error ? error.message : String(error)).split("\n")[0] ?? ""}): run starci deps publish-dev --execute in the harness checkout`
+            publishNote = `starci npm publish-dev failed (${(error instanceof Error ? error.message : String(error)).split("\n")[0] ?? ""}): run starci npm publish-dev --execute in the harness checkout`
         }
         say(`dev publish: ${publishNote}`)
     }

@@ -69,9 +69,9 @@ itself has the same two lines under its own rule (PROJECT-BRANCH-3). This file o
    files under `db/migrations/` it added, applied by the dev sync. The landing then marks the app's dev checkout (`devSync.repos` of
    `.config/settings.yaml`) for its debounced sync ([cicd.md](cicd.md) "The debounced dev sync"); a repository with sync turned off
    says so in the verb's output.
-6. Local first: a lane that needs a harness change installs its local-registry build (`starci deps install-local`) and
+6. Local first: a lane that needs a harness change installs its local-registry build (`starci npm install-local`) and
    commits those pins when the app declares `deps.devAllowsLocalRegistry`; it lands on `dev` without waiting for npm. Only main and a
-   prod cut need npm pins (`deps install-local --restore`, then each pin bumped to its npm version, once per release).
+   prod cut need npm pins (`starci npm install-local --restore`, then each pin bumped to its npm version, once per release).
 
 **Enforced by** `starci lane gate --land` (`cli/src/core/lane/land-direct.ts`, proven by `land-direct.test.ts`: the squash on the dev it landed on,
 the re-check only after dev moved, the conflict that lands nothing, the lock released) and the dev lock (`takeDevLock`). That a lane ran its gate before `--land` is the verb's own order: `--land` runs only after a green `--push`.
@@ -91,7 +91,7 @@ The owner's words are quoted in [authority/lanes.md](../authority/lanes.md) "Lan
    `Landed-lane:` trailer pushed without force, the lane's status (`into` names the branch) and the CI watch. It marks no dev sync and publishes no harness dev
    line: `dev` is what the app's dev stack runs and what the dev sync follows, so nothing restarts.
 3. A push of the integration branch lands on a dev line: the managed pre-push hook reads `starci lane into` and judges it at the fast level as a push of
-   `dev`, and its deps check accepts the local-registry pins `dev` accepts; a CLI without the verb leaves such a push at the full level.
+   `dev`, and its deps gate accepts the local-registry pins `dev` accepts; a CLI without the verb leaves such a push at the full level.
 4. `dev` moves only by `starci dev promote --dir <app> [--from <branch>] --execute`, run when the owner asks. Under the repository's dev lock it
    fast-forwards `dev` to `origin/<branch>`, or, when `dev` holds commits the branch lacks (a hotfix, a back-merge), makes ONE merge commit of the two
    (`git merge-tree`, no checkout moved; a conflict refuses `DEV_PROMOTE_CONFLICT` with its files and pushes nothing); never forced. An app's push is
@@ -132,7 +132,7 @@ conflict that pushes nothing, the dry run), the hook (`packages/hfs/src/pre-push
    - one lanes folder serves every repository of the machine (its slots bound the machine), and each repository has its own dev lock (the harness's
      `_dev-push-harness.lock`).
 3. After each landing that changed a published package, `lane gate --land` publishes the **dev line** to the
-   local registry (`starci deps publish-dev --execute`, also run by hand, dry until `--execute`, idempotent): every package changed since the last dev
+   local registry (`starci npm publish-dev --execute`, also run by hand, dry until `--execute`, idempotent): every package changed since the last dev
    publish and every package that pins one of them in `dependencies`, `peerDependencies` or `optionalDependencies` (the Grammar family, gallery,
    eslint-grammar-*, jest-preset, hfs, the CLI: the real graph of the package.json files) as `X.Y.Z-dev.N`, X.Y.Z the package's next release and N
    one more than any dev build of it the registry lists or the machine counted. The publish copies carry those versions and pin each other exactly;
@@ -167,7 +167,7 @@ conflict that pushes nothing, the dry run), the hook (`packages/hfs/src/pre-push
    that publishes is never cancelled.
 
 **Enforced by** the harness profile of `starci lane gate` (`cli/src/core/landing/land-profile.ts`, proven by
-`land-profile.test.ts`), `starci check` (`cli/src/core/release/gate.ts`, `gate.test.ts`, `check-rename.test.ts`; `starci release gate` is its deprecated spelling, which prints `renamed: use starci check [--release]` and runs the same check), `starci deps publish-dev`
-(`cli/src/core/deps/publish-dev.ts`, `publish-dev.test.ts`), `starci release promote` (`cli/src/core/release/promote.ts`, `promote.test.ts`, which also
+`land-profile.test.ts`), `starci check` (`cli/src/core/release/gate.ts`, `gate.test.ts`, `check-rename.test.ts`; `starci release gate` is its deprecated spelling, which prints `renamed: use starci check [--release]` and runs the same check), `starci npm publish-dev`
+(`cli/src/command/npm/publish-dev.ts`, `publish-dev.test.ts`), `starci release promote` (`cli/src/core/release/promote.ts`, `promote.test.ts`, which also
 holds promote.yml's trigger and concurrency), `starci release back-merge` (`back-merge.test.ts`), ci.yml, promote.yml and publish.yml. That `main` moves
 only by a train is held by review and by the ruleset of `main` (no force push, no deletion): the harness has no pre-push hook.

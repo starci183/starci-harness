@@ -2896,7 +2896,7 @@ rules:
       - {kind: runtime, id: release-notes, at: scripts/hfs/runtime-rules/release-notes.mjs}
   - id: R225
     code: "RIGHTS_PUSH_NOT_RELEASE"
-    law: "The app hook templates keep the gate model: pre-commit is L0 only (no typecheck or test run); pre-push invokes the bundled scripts/guards/release-push-gate.mjs policy for fast-forward main on dev, a clean outgoing secret scan, annotated v* tags and a dev that contains main (R388), then the harness's `starci deps check` (every committed @starci pin installable from npm, no local package copy ahead of npm). It runs no build, test, typecheck or lint."
+    law: "The app hook templates keep the gate model: pre-commit is L0 only (no typecheck or test run); pre-push invokes the bundled scripts/guards/release-push-gate.mjs policy for fast-forward main on dev, a clean outgoing secret scan, annotated v* tags and a dev that contains main (R388), then the harness's `starci app check --push-refs`, whose deps gate comes first (every committed @starci pin installable from npm, no local package copy ahead of npm). The hook itself runs no build, test, typecheck or lint."
     scope: runtime
     kinds: [check]
     gates: [land, runtime]

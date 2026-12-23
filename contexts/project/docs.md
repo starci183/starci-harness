@@ -67,7 +67,7 @@ Docusaurus: `i18n` of `docusaurus.config`). Known gap: no check reads that confi
 A site has its own `package.json` and `package-lock.json` and is no npm workspace of the app root (the root `workspaces` are exactly
 R143's, so a workspace entry for `docs/*` is `HFS_MONO_WORKSPACES`). It declares a `dev` script (its dev server) and a `build` script
 (its static build), `HFS_DOCS_SITE_STACK` otherwise, and is installed, served and built from its own folder: `npm ci`, `npm run dev`,
-`npm run build` (an agent runs the install under `starci slot run npm --`, [authority/lanes.md](../authority/lanes.md) "Slots").
+`npm run build` (an agent installs with `starci npm ci` and builds with `starci npm run build`, [cli/README.md](../../cli/README.md) "npm and docker").
 
 The app's own gates do not judge a site's code: its `package.json` is read by neither the one-version rule (R14) nor the canon pins
 (R15), the root typecheck, lint, test and coverage reach only the sides and the workspaces, and the formatter skips it (each site's
