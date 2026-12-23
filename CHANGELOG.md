@@ -6,6 +6,10 @@ Earlier history is in git.
 
 - Added: `starci check --level dev`, the gate of a harness lane, runs CI's light gates first, on the tree's own built CLI, and a red one refuses the landing before any package is built. Both levels read the list from the `gates` job of `.github/workflows/ci.yml`, so it is no longer copied; `check esm-dist`, which that job does not hold, stays at the full level.
 
+- Added: a registry addon declares its database backups per namespace (`backups:`): a robot that may only read and create in `<namespace>/db-backup`, copies kept for a declared number of days and never fewer than a declared count, and a second robot, `<namespace>-backup-read`, that only reads them.
+
+- Added: the machine role `backup` keeps encrypted database copies on this machine: `backup.pull` copies each named app's newest dump from its registry repository once a week with the read-only account, verifies it by digest and warns after ten days without one; `starci host backup status`, `run` and `login`; placement kind `host-schedule` (Windows Task Scheduler, systemd user timers).
+
 ## 1.0.24 - 2026-12-23
 
 - Changed: the CLI requires @starci/hfs@6.18.76, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).

@@ -183,7 +183,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - ids: CONTRIB-10, PROJECT-LINT-7, app-lint, app-typecheck, check-cache-folder, git-merge-or-abort, git-outcome, git-worktree-remove, local-registry-publish, npm-ci
 - [harness/check-cache.md](../harness/check-cache.md) · 10 KB — The harness repository commits the verdicts of its own per-package checks in `.cache/`, keyed by content, the way an app commits its results in `.starcistacks/cache/` ...
   - sections: Layout and format · The key · Who reuses what · Forged records · The nightly verify
-- [harness/host-config.md](../harness/host-config.md) · 17 KB — A host file declares what one VPS runs.
+- [harness/host-config.md](../harness/host-config.md) · 18 KB — A host file declares what one VPS runs.
   - sections: Shape: platforms and addons · Validation codes · The addon catalog · Sign-in through Keycloak (opt-in) · Apply · Secrets · Providers · Known gaps
 - [harness/host.md](../harness/host.md) · 32 KB — What a shell on the harness host does differently from the textbook, and the one way to work with it.
   - sections: Spawning a process · The host stack · Host Operations: Facts to Primitives · Roles and machines · Host services · WSL memory · Docker's disk · Dependencies through a link · Files and folders
