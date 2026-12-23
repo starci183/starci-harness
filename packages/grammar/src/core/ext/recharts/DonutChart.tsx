@@ -6,8 +6,9 @@ import { Skeleton } from "../../leaf/Skeleton/index.js"
 import { Text } from "../../leaf/Text/index.js"
 import { useIsLoading, useRegionOwnsBusy } from "../../regionScope.js"
 import { CHART_TOOLTIP_STYLE, ChartLegend, asNumberText } from "./shared.js"
-import { CHART_MARK_GAP_STROKE, chartCategoryTone, chartToneColor, type ChartTone } from "./tokens.js"
+import { CHART_MARK_GAP_STROKE, chartToneColor, type ChartTone } from "./tokens.js"
 import type { NoChildren } from "../../tier.js"
+import { DEFAULT_DONUT_SIZE, DEFAULT_OTHER_LABEL, DONUT_MAX_SEGMENTS, DONUT_RING_WIDTH, donutSlices } from "./slices.js"
 
 /** One part of the whole: its name, its amount and, optionally, its tone (else the next of the categorical order). */
 export type DonutSegment = {
@@ -40,16 +41,6 @@ export type DonutChartProps = NoChildren & {
     /** The ring's diameter in px, a chart size: 64 (sm), 120 (md) or 160 (lg, default). The ring is always `DONUT_RING_WIDTH` thick. */
     readonly size?: number
 }
-
-/** The most parts a ring draws: the five categorical tones, then Other in the muted tone. */
-export const DONUT_MAX_SEGMENTS = 6
-export const DEFAULT_DONUT_SIZE = 160
-export const DEFAULT_OTHER_LABEL = "Other"
-/**
- * The ring's thickness in px: HeroUI ProgressBar's md track (h-2, `--grammar-bar-md`; ramps.css "BARS"), so a ring and a bar of one
- * screen are one weight. Recharts takes the radius as a number, so the step is written here, at the vendor's 0.25rem spacing.
- */
-export const DONUT_RING_WIDTH = 8
 /** The empty track, the measures' one neutral (ramps.css "BARS", `--grammar-bar-track`). */
 const TRACK_COLOR = "var(--grammar-bar-track)"
 
@@ -63,50 +54,6 @@ export type DonutSlice = {
 }
 
 const asShare = (percent: number): string => `${percent}%`
-
-/** Whole percents that add up to 100 (largest remainder), so a legend never reads 99% or 101%. */
-const wholePercents = (values: readonly number[]): number[] => {
-    const total = values.reduce((sum, value) => sum + value, 0)
-    if (total <= 0) return values.map(() => 0)
-    const exact = values.map((value) => (value / total) * 100)
-    const floors = exact.map(Math.floor)
-    let left = 100 - floors.reduce((sum, value) => sum + value, 0)
-    const byRemainder = exact.map((value, index) => ({ index, remainder: value - Math.floor(value) })).sort((a, b) => b.remainder - a.remainder || a.index - b.index)
-    for (const { index } of byRemainder) {
-        if (left <= 0) break
-        floors[index] = (floors[index] ?? 0) + 1
-        left -= 1
-    }
-    return floors
-}
-
-/**
- * The parts a ring draws: the positive segments, and past `maxSegments` the largest `maxSegments - 1` kept in the app's order with the
- * rest folded into one Other part (muted, last). A segment without a tone takes the categorical order by its drawn place.
- */
-export const donutSlices = (data: readonly DonutSegment[], maxSegments: number = DONUT_MAX_SEGMENTS, otherLabel: string = DEFAULT_OTHER_LABEL): DonutSlice[] => {
-    const cap = Math.min(DONUT_MAX_SEGMENTS, Math.max(2, Math.floor(maxSegments)))
-    const parts = data.filter((segment) => Number.isFinite(segment.value) && segment.value > 0)
-    let kept: readonly DonutSegment[] = parts
-    let other = 0
-    if (parts.length > cap) {
-        const largest = new Set(
-            parts
-                .map((segment, index) => ({ segment, index }))
-                .sort((a, b) => b.segment.value - a.segment.value || a.index - b.index)
-                .slice(0, cap - 1)
-                .map(({ index }) => index),
-        )
-        kept = parts.filter((_, index) => largest.has(index))
-        other = parts.filter((_, index) => !largest.has(index)).reduce((sum, segment) => sum + segment.value, 0)
-    }
-    const drawn = [
-        ...kept.map((segment, index) => ({ label: segment.label, value: segment.value, tone: segment.tone ?? chartCategoryTone(index), isOther: false })),
-        ...(other > 0 ? [{ label: otherLabel, value: other, tone: "default" as ChartTone, isOther: true }] : []),
-    ]
-    const percents = wholePercents(drawn.map(({ value }) => value))
-    return drawn.map((slice, index) => ({ ...slice, percent: percents[index] ?? 0 }))
-}
 
 type DonutTooltipProps = {
     readonly active?: boolean

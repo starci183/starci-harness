@@ -3,10 +3,10 @@
 import { createElement as h, type ReactElement } from "react"
 import { Badge, InlineStatus, type BadgeTone } from "../../../index.js"
 import { EdgeSlotContext } from "../../../edgeSlotContext.js"
-import { MARK_STATE_ACTIVITY, TILE_ACTIVITY_LOOK, type TileActivity, type TileActivityTone } from "../../../leaf/IconTile/index.js"
 import type { InlineStatusState } from "../../../leaf/InlineStatus/index.js"
 import type { StepCardMode, StepCardModeLabels } from "../StepCard.js"
 import { stepSlotOf, type StepEditTag, type StepSlotSlots } from "./slots.js"
+import { stepStateTone } from "./stateRules.js"
 
 /**
  * The run view's state of a step shape, a loop node or a round: a step-mark state (`done`, `running`, `waiting`, `error`, `skipped`, `notRun`) or a run
@@ -16,12 +16,6 @@ import { stepSlotOf, type StepEditTag, type StepSlotSlots } from "./slots.js"
 export interface StepRunStatus {
     readonly state: InlineStatusState
     readonly label: string
-}
-
-/** The tone a state paints an outline in: a step-mark state maps through `MARK_STATE_ACTIVITY`, so a shape, its chip and its tile always agree. */
-export const stepStateTone = (state: InlineStatusState): TileActivityTone => {
-    const activity: TileActivity = state in MARK_STATE_ACTIVITY ? MARK_STATE_ACTIVITY[state as keyof typeof MARK_STATE_ACTIVITY] : (state as TileActivity)
-    return TILE_ACTIVITY_LOOK[activity].tone
 }
 
 /**
@@ -46,9 +40,6 @@ export interface StepSetupSlots {
     /** One muted line under the step's words: how many items wait at it, in the app's words. */
     readonly waiting?: string
 }
-
-/** Whether a step draws a mode badge: a mode other than `auto` and the app's words for it. */
-export const hasModeBadge = ({ mode, modeLabels }: StepSetupSlots): boolean => mode !== undefined && mode !== "auto" && modeLabels !== undefined
 
 const MODE_TONE: Readonly<Record<Exclude<StepCardMode, "auto">, BadgeTone>> = {
     ask: "warning",

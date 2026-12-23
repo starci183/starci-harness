@@ -8,6 +8,7 @@ import { Button } from "../../leaf/Button/index.js"
 import { HeroCheckCircle, HeroExclamationTriangle, HeroInformationCircle, HeroXCircle, type HeroGlyph } from "../../leaf/Icon/heroicons.js"
 import { IconButton } from "../../leaf/IconButton/index.js"
 import type { NoChildren } from "../../tier.js"
+import { toastTimeoutFor } from "./timeout.js"
 
 export type ToastAction = {
     readonly label: string
@@ -64,17 +65,7 @@ export type ToastQueue = {
     readonly getRegion: () => string | undefined
 }
 
-/** How long a toast that carries no decision stays. */
-export const DEFAULT_TOAST_TIMEOUT = 5000
-
-/** Resolve the effective auto-dismiss delay; `0` means the toast persists. */
-export const toastTimeoutFor = (toast: ToastOptions): number => {
-    if (toast.timeout !== undefined) return Math.max(0, toast.timeout)
-    if (toast.action !== undefined || toast.tone === "negative" || toast.tone === "pending") return 0
-    return DEFAULT_TOAST_TIMEOUT
-}
-
-/** Create an isolated toast queue (one per app shell, or per test). */
+/** Create an isolated toast queue (one per app shell, or per test). Client code only: the toaster in the browser subscribes to it. */
 export const createToastQueue = (): ToastQueue => {
     let toasts: readonly ToastRecord[] = []
     let regions: readonly ToastRegion[] = []
@@ -126,7 +117,7 @@ export const createToastQueue = (): ToastQueue => {
     }
 }
 
-/** The shared app-wide queue a `Toaster` reads when no `queue` prop is given. */
+/** The shared app-wide queue a `Toaster` reads when no `queue` prop is given. Client code only: a server would hold a queue nobody sees. */
 export const toastQueue: ToastQueue = createToastQueue()
 
 /** The two grounds a toast stands on: a result (error, success, warning) on its tone's soft pair, an info toast on the white surface. */

@@ -1,18 +1,11 @@
-export { FLOW_READABLE_ZOOM, FlowGraph, type FlowGraphProps } from "./FlowGraph.js"
+export { FlowGraph, type FlowGraphProps } from "./FlowGraph.js"
+export { FLOW_READABLE_ZOOM } from "./readableZoom.js"
 export { DEFAULT_FOLD_ABOVE, FOLD_PREFIX, foldFlow, type FlowCollapse, type FoldedFlow } from "./collapse.js"
-export { FLOW_STEP_PARTS, FlowStepDrawer, type FlowStepDrawerProps, type FlowStepPart, type FlowStepSection } from "./FlowStepDrawer.js"
+export { FlowStepDrawer, type FlowStepDrawerProps, type FlowStepPart, type FlowStepSection } from "./FlowStepDrawer.js"
+export { FLOW_STEP_PARTS } from "./stepParts.js"
 export { BAR_PREFIX, COLUMN_PITCH, SPINE, layoutSpine } from "./spine.js"
 export {
-    STEP_CARD_DASH,
-    STEP_CARD_EDGE,
-    STEP_CARD_GLYPHS,
-    STEP_CARD_KINDS,
-    STEP_CARD_KIND_TONE,
-    STEP_CARD_LINE,
-    STEP_CARD_ROW_TONES,
-    STEP_FLASH_MS,
     StepCard,
-    stepCardFrame,
     type StepCardAction,
     type StepCardActivity,
     type StepCardFrameFacts,
@@ -24,12 +17,18 @@ export {
     type StepCardRowState,
     type StepCardRowTone,
 } from "./StepCard.js"
+export { STEP_CARD_DASH, STEP_CARD_EDGE, STEP_CARD_GLYPHS, STEP_CARD_KINDS, STEP_CARD_KIND_TONE, STEP_CARD_LINE, STEP_CARD_ROW_TONES, STEP_FLASH_MS, stepCardFrame } from "./stepCardLook.js"
 export { STEP_CARD, STEP_PILL, stepCardBox, stepCardHeight, stepCardLines, stepCardPorts, type StepCardLines, type StepCardText } from "./stepCardSize.js"
-export { STEP_END, STEP_SHAPE, STEP_SHAPES, STEP_SHAPE_PORT, StepShape, stepShapeBody, stepShapeFrame, stepShapePorts, stepShapeSize, type StepShapeKind, type StepShapeText, type StepShapePort, type StepShapePortId, type StepShapeProps } from "./steps/StepShape.js"
-export { STEP_BAR, StepBar, stepBarPorts, stepBarSize, type StepBarLook, type StepBarPort, type StepBarProps } from "./steps/StepBar.js"
-export { LOOP_GLYPHS, LOOP_NODE, LOOP_NODE_FOOT, LoopNode, loopNodeBox, loopNodeFrame, loopNodePorts, type LoopExit, type LoopNodeProps, type LoopNodeText, type LoopVariant } from "./steps/LoopNode.js"
-export { JUMP_PREFIX, STEP_JUMP, StepJump, layoutSteps, placeJumps, splitJumps, stepJumpPorts, type JumpPlace, type JumpSide, type SplitJumps, type SplitJumpsOptions, type StepJumpNode, type StepJumpProps, type StepsLaid } from "./steps/StepJump.js"
-export { StepPort, isEntryPort, type StepPortEnds, type StepPortProps } from "./steps/StepPort.js"
+export { StepShape, type StepShapeKind, type StepShapeText, type StepShapePort, type StepShapePortId, type StepShapeProps } from "./steps/StepShape.js"
+export { STEP_END, STEP_SHAPE, STEP_SHAPES, STEP_SHAPE_PORT, stepShapeBody, stepShapeFrame, stepShapePorts, stepShapeSize } from "./steps/stepShapeSize.js"
+export { StepBar, type StepBarLook, type StepBarPort, type StepBarProps } from "./steps/StepBar.js"
+export { STEP_BAR, stepBarPorts, stepBarSize } from "./steps/stepBarSize.js"
+export { LoopNode, type LoopExit, type LoopNodeProps, type LoopNodeText, type LoopVariant } from "./steps/LoopNode.js"
+export { LOOP_GLYPHS, LOOP_NODE, LOOP_NODE_FOOT, loopNodeBox, loopNodeFrame, loopNodePorts } from "./steps/loopNodeSize.js"
+export { StepJump, type JumpPlace, type JumpSide, type SplitJumps, type SplitJumpsOptions, type StepJumpNode, type StepJumpProps, type StepsLaid } from "./steps/StepJump.js"
+export { JUMP_PREFIX, STEP_JUMP, layoutSteps, placeJumps, splitJumps, stepJumpPorts } from "./steps/jumps.js"
+export { StepPort, type StepPortEnds, type StepPortProps } from "./steps/StepPort.js"
+export { isEntryPort } from "./steps/entryPort.js"
 export { StepCanvas, type StepCanvasNode, type StepCanvasProps, type StepCanvasWire } from "./steps/StepCanvas.js"
 export {
     PlacedGraph,
@@ -42,16 +41,20 @@ export {
     type PlacedGraphReader,
     type PlacedGraphReaderLine,
 } from "./placed/PlacedGraph.js"
-export { CornerUpLeft, TRIGGER_KIND_ICONS, type TriggerKind } from "./steps/glyphs.js"
-export { ROUND_STRIP_MAX, RoundStrip, roundStripItems, type LoopRound, type RoundStripProps, type RoundStripWords } from "./steps/RoundStrip.js"
+export { CornerUpLeft, type TriggerKind } from "./steps/glyphs.js"
+export { TRIGGER_KIND_ICONS } from "./steps/triggerIcons.js"
+export { RoundStrip, type LoopRound, type RoundStripProps, type RoundStripWords } from "./steps/RoundStrip.js"
+export { ROUND_STRIP_MAX, roundStripItems } from "./steps/roundStripItems.js"
 export { STEP_EDIT_TAGS, hasTopChip, stepEditTag, stepSlotOf, type StepEditTag, type StepEditTagLabels, type StepSlotSlots } from "./steps/slots.js"
-export { stepStateTone, type StepRunStatus, type StepSetupSlots } from "./steps/state.js"
+export { type StepRunStatus, type StepSetupSlots } from "./steps/state.js"
+export { stepStateTone } from "./steps/stateRules.js"
 export { STEP_CHIP_RISE, stepChipRise, straightenSteps } from "./steps/straighten.js"
 export { schemeOf, useGraphScheme, type GraphScheme } from "./shared/scheme.js"
 export { LAYERED_SPACING, LAYERED_STEP_SPACING, findOverlaps, layoutLayered, type Overlap, type OverlapKind } from "./layered.js"
 export { SchemaMap, type SchemaMapProps } from "./SchemaMap.js"
 export { FlowLegend, type FlowLegendProps } from "./shared/legend.js"
-export { StepWire, WIRE, WireLegend, ZoomBar, type StepWireProps, type WireLegendItem, type WireLegendProps, type ZoomBarProps } from "./shared/index.js"
+export { StepWire, WireLegend, ZoomBar, type StepWireProps, type WireLegendItem, type WireLegendProps, type ZoomBarProps } from "./shared/index.js"
+export { WIRE } from "./shared/wireSize.js"
 export { GraphSkeleton, SKELETON_COLUMNS } from "./shared/skeleton.js"
 export {
     ENTITY_HEAD_HEIGHT,
@@ -120,7 +123,8 @@ export { endMarker } from "./erd/markers.js"
 export { resolveErd } from "./erd/model.js"
 export type { ErdEnd, ErdEntity, ErdField, ErdFileKind, ErdFileMark, ErdMapProps, ErdRelation } from "./erd/types.js"
 export { GROUP_TONES, groupToneAt, type GroupTone } from "../../groupTones.js"
-export { KnowledgeMap, CLUSTER_TONES, STATE_GLYPH } from "./knowledge/KnowledgeMap.js"
+export { KnowledgeMap } from "./knowledge/KnowledgeMap.js"
+export { CLUSTER_TONES, STATE_GLYPH } from "./knowledge/looks.js"
 export { layoutKnowledge, layoutPlaced, isPlaced, REGION_PADDING, REGION_GAP, REGION_NAME_HEIGHT, REGION_NOTE_HEIGHT, linePairs, pullPairs, lineHeads, headKey, radiusOf, labelWidth, MIN_RADIUS, MAX_RADIUS, BUBBLE_GAP, LABEL_GAP, LABEL_HEIGHT, ITEM_NAME_WIDTH, ITEM_NAME_HEIGHT, ITEM_NAME_GAP } from "./knowledge/layout.js"
 export type { Bubble, KnowledgeLayout, LabelBox } from "./knowledge/layout.js"
 export { KnowledgeLanes } from "./knowledge/KnowledgeLanes.js"

@@ -11,6 +11,7 @@ import { HeroPause } from "../../leaf/Icon/heroicons.js"
 import { IconTile } from "../../leaf/IconTile/index.js"
 import { MarkerContext } from "../../markerContext.js"
 import type { NoChildren } from "../../tier.js"
+import { stepStateFor } from "./stepState.js"
 
 /** `current` is the reader's own step. `running` is the current step while the system works on it: its ring turns. `paused` is a step that stopped for a reason outside the flow (out of credit, waiting on the owner) and resumes by itself. */
 export type StepperStepState = "complete" | "current" | "running" | "upcoming" | "error" | "paused"
@@ -77,15 +78,6 @@ type BarStepperProps = StepperBaseProps & {
 }
 
 export type StepperProps = MarkerStepperProps | BarStepperProps
-
-/** Position-derived state: before the current step is complete, after it is upcoming. */
-export const stepStateFor = (steps: ReadonlyArray<StepperStep>, currentStepId: string, index: number): StepperStepState => {
-    const step = steps[index]
-    if (step?.state !== undefined) return step.state
-    const currentIndex = steps.findIndex((candidate) => candidate.id === currentStepId)
-    if (index === currentIndex) return "current"
-    return currentIndex >= 0 && index < currentIndex ? "complete" : "upcoming"
-}
 
 /**
  * A multi-step flow's progress. The current step carries `aria-current="step"`; each step exposes

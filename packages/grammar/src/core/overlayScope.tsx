@@ -2,9 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react"
 import type { PresentationState } from "../common/state.js"
-
-/** The neutral Common boundary every visual family installs its scope on. */
-export const GRAMMAR_ROOT_SELECTOR = ".grammar-common-root"
+import { GRAMMAR_ROOT_SELECTOR } from "./grammarRootSelector.js"
 
 /**
  * Where an overlay's portal lands: the nearest Grammar root around the element that invoked it.
@@ -15,7 +13,7 @@ export const GRAMMAR_ROOT_SELECTOR = ".grammar-common-root"
  * the forced-colors mapping would silently stop applying to the overlay surface. Portalling into the
  * nearest root keeps the overlay a DOM descendant of the same scope as its trigger, so family CSS,
  * and inherited custom properties all still resolve. Nested roots resolve to
- * the innermost one. With no Grammar root at all the body is used, which is React Aria's default.
+ * the innermost one. With no Grammar root at all the body is used, which is React Aria's default. Client code only: it walks the page's elements.
  */
 export const resolveOverlayContainer = (anchor: Element | null): Element | null => {
     if (anchor === null) return null

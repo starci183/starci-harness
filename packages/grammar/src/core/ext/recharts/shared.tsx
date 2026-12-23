@@ -34,12 +34,6 @@ export type ChartBaseProps<Row extends ChartRow> = ChartFormatters & {
 export const asText = (value: string | number): string => String(value)
 export const asNumberText = (value: number): string => String(value)
 
-/** The x value of a row as it reads on an axis. */
-export const readX = <Row extends ChartRow>(row: Row, key: keyof Row & string): string | number => {
-    const value: unknown = Reflect.get(row, key)
-    return typeof value === "number" ? value : String(value ?? "")
-}
-
 /** The y number of a row (0 when the cell is not a finite number, so a gap never breaks the scale). */
 export const readY = <Row extends ChartRow>(row: Row, key: keyof Row & string): number => {
     const value: unknown = Reflect.get(row, key)
