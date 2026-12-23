@@ -254,3 +254,13 @@ export const RunLegendFitted: Story = {
     />
   ),
 };
+
+/** A pane graph a person works in: it takes the height left under its own top, and opens never under the readable zoom, on the selected step or the start. */
+export const PaneUnderATallHead: Story = {
+  render: () => (
+    <G.Stack gap="section">
+      <div style={{ blockSize: '24rem' }}><G.Text role="body">A tall page head stands here.</G.Text></div>
+      <PlacedDemo height="pane" />
+    </G.Stack>
+  ),
+};

@@ -24,6 +24,19 @@
         block-size: clamp(22.5rem, var(--starci-graph-drawn-block-size), max(22.5rem, calc(100dvh - 18rem)));
     }
 
+    /*
+     * `data-room` (canvas.ts, with `--starci-graph-room`): a graph a person works in takes what its pane has left under its own top, so none of it starts
+     * below the screen's foot.
+     */
+    .starci-graph[data-height="pane"][data-room="true"] {
+        block-size: var(--starci-graph-room);
+    }
+
+    .starci-graph[data-height="pane"][data-room="true"] > .starci-graph-canvas[data-hugs] {
+        block-size: min(var(--starci-graph-drawn-block-size), var(--starci-graph-room));
+        min-block-size: min(22.5rem, var(--starci-graph-room));
+    }
+
     .starci-placed-graph-nav {
         display: contents;
     }

@@ -69,7 +69,7 @@ The server lays the graph out and sizes every box; `KnowledgeGraph` draws each n
 | record | 8 padding, 16 glyph, 4 gap, name text-sm, 8 padding (soft success chip, pill corner) | 56 | 28 |
 | file | as a record (neutral soft chip) | 56 | 28 |
 
-A box smaller than its minimum is drawn at the minimum (`knowledgeNodeSize`); a title wider than its box is cut with an ellipsis and shown
+A box smaller than its minimum is drawn at the minimum (`knowledgeNodeSize`); a title one line does not hold takes two and its box grows, the boxes it would meet moving apart; past two lines it is cut with an ellipsis and shown
 whole in the node's tooltip. Width = 2 x padding + icon + gap + the title's measured width at 14px, capped by the server (the stories cap
 at 200). The fit never zooms above 100%.
 

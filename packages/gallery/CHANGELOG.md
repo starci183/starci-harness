@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.1.66 - 2026-12-23
+
+- Takes `@starci/grammar` 0.64.120.
+
 ## 0.1.65 - 2026-12-23
 
 - Takes `@starci/grammar` 0.64.119.

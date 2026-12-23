@@ -2,6 +2,16 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.120 - 2026-12-23
+
+- Tabs: a tab under a strip's page control counts as cut (the control's cover is measured, in either direction) and the selected tab is brought clear of it; the control's gutter is as wide as the 40px control.
+- ChatFrame in a PaneGrid on a `report` page: the grid is bounded to the room left on the screen, so the thread scrolls and the header and composer stay whole.
+- TextAction: words on several lines start at the start edge.
+- Panes page with a page head, from 48rem (Core): a pane grid with a raised pane stands on the head's inline edges. Without a head, and on a phone, nothing changes.
+- KnowledgeMap: a short cluster name is no longer cut; on a phone the canvas takes the height the whole map needs, where its host fixes none.
+- KnowledgeGraph: a title one line does not hold takes two, its box grows and the boxes it would meet move apart.
+- PlacedGraph: a `pane` graph a person works in takes the height its pane has left and never opens under 85% zoom; the overview map is left out of a canvas under 400px tall.
+
 ## 0.64.119 - 2026-12-23
 
 - `ListRow` on a phone: a button stays beside the words while they keep most of the line (a short label beside a long description), and in a drawer at 390; when one row of a list must drop its button under the words, all its rows do.

@@ -99,3 +99,19 @@ export const GrowScrollLong: Story = {
     </div>
   ),
 };
+
+/** A pane page under a page head: from 48rem the grid stands on the head's inline edges, so the raised pane starts where the title does. */
+export const HeadedPaneGrid: Story = {
+  render: () => (
+    <G.Page chrome="panes" layout="workspace" header={{ title: 'Set up', description: 'A few questions about the business' }}>
+      <G.PaneGrid label="Set up" areas={{ base: ['thread'], medium: ['thread side'] }} columns={{ base: ['fill'], medium: ['fill', 'compact'] }}>
+        <G.Pane area="thread" content="chat" label="Conversation">
+          <G.ChatFrame label="Thread" header={<G.PaneHeader title="Assistant" mark={<G.Avatar name="Assistant" size="md" />} />} footer={<G.Input id="headed-reply" name="reply" label="Message" kind="text" />}>{thread}</G.ChatFrame>
+        </G.Pane>
+        <G.Pane area="side" label="What is known">
+          <G.PaneSection><G.Text role="label.item">What is known</G.Text></G.PaneSection>
+        </G.Pane>
+      </G.PaneGrid>
+    </G.Page>
+  ),
+};

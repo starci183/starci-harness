@@ -3,6 +3,7 @@
 import { EdgeLabelRenderer, useReactFlow, useStore, type Edge, type EdgeProps, type EdgeTypes, type Node, type NodeProps, type NodeTypes, type ReactFlowInstance } from "@xyflow/react"
 import { createElement as h, Fragment, useCallback, useEffect, useMemo, useRef, type MouseEvent, type ReactElement, type ReactNode } from "react"
 import type { FlowLayout, SizedNode } from "../layout.js"
+import { READABLE_ZOOM } from "../diagram/open.js"
 import { GraphCanvas, type Placement } from "../shared/canvas.js"
 import type { GraphCanvasProps, GraphPosition } from "../types.js"
 
@@ -265,6 +266,8 @@ export const PlacedGraph = (props: PlacedGraphProps): ReactElement => {
         ...(props.minimap === undefined ? {} : { minimap: props.minimap }),
         ...(props.minimapLabel === undefined ? {} : { minimapLabel: props.minimapLabel }),
         ...floorPropsOf(props),
+        // A graph a person works in never opens under the readable zoom: a larger one opens at it, on the step it follows or its start.
+        ...(props.interactive === false ? {} : { openLeast: READABLE_ZOOM }),
         ...(props.ariaLabelConfig === undefined ? {} : { ariaLabelConfig: props.ariaLabelConfig }),
         ...(props.selectedId === undefined ? {} : { selectedId: props.selectedId }),
         ...(props.onSelect === undefined ? {} : { onSelect: props.onSelect }),

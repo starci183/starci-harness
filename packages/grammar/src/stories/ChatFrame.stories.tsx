@@ -121,3 +121,19 @@ export const LoadingAndError: Story = {
     </div>
   ),
 };
+
+/**
+ * A chat grid in a report page, which gives no height: the grid is bounded to the room between its top and the foot of the screen, so the thread scrolls and
+ * the head and the composer stay whole. Look at it on a phone.
+ */
+export const InReportPage: Story = {
+  render: () => (
+    <G.Page header={{ breadcrumbs: crumbs('Customer care'), title: 'Customer care', description: 'Answering one customer' }}>
+      <G.PaneGrid label="Inbox" areas={['room']} columns={['fill']}>
+        <G.Pane area="room" content="chat" label="Room">
+          <G.ChatFrame label="Thread" header={<CustomerHeader />} footer={<Composer placeholder="Write a reply" />}><Thread /></G.ChatFrame>
+        </G.Pane>
+      </G.PaneGrid>
+    </G.Page>
+  ),
+};

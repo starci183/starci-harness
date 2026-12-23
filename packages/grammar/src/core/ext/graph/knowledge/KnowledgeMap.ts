@@ -10,7 +10,7 @@ import { arrowPath } from "../shared/StepEdge.js"
 import { openView as openAt } from "../shared/view.js"
 import { ZoomButtons } from "../shared/zoom.js"
 import type { GraphTone } from "../types.js"
-import { headKey, isPlaced, layoutKnowledge, layoutPlaced, lineHeads, linePairs, type KnowledgeLayout } from "./layout.js"
+import { headKey, isPlaced, layoutKnowledge, layoutPlaced, lineHeads, linePairs, MAP_PADDING, type KnowledgeLayout } from "./layout.js"
 import type { KnowledgeCluster, KnowledgeItem, KnowledgeMapProps, KnowledgeState } from "./types.js"
 
 /** The tones the clusters take in turn when the app names none. */
@@ -83,6 +83,19 @@ const openView = (layout: KnowledgeLayout, size: Size, focusId: string | undefin
     const focus = bubble === undefined ? undefined : { x: bubble.x - bubble.r, y: bubble.y - bubble.r, width: bubble.r * 2, height: bubble.r * 2 }
     const view = openAt(size, { x: 0, y: 0, width: layout.width, height: layout.height }, focus, { top: OPEN_TOP, right: OPEN_TOP, bottom: OPEN_TOP, left: OPEN_TOP })
     return { k: view.zoom, x: view.x, y: view.y }
+}
+
+/**
+ * The first view on a phone: the whole map in the canvas. Its width is fitted on what is drawn (the layout's own empty margin may hang outside), never under
+ * the readable floor, and the canvas is given the height that zoom needs (`height`), so no part of the map is cut at the foot and every name stays readable.
+ */
+export const phoneView = (layout: KnowledgeLayout, size: Size): { readonly view: View; readonly height: number } => {
+    const width = Math.max(1, layout.width - 2 * MAP_PADDING)
+    const k = Math.max(READABLE_ZOOM, Math.min(1, (size.width - 2 * OPEN_TOP) / width))
+    const height = Math.ceil((layout.height - 2 * MAP_PADDING) * k + 2 * OPEN_TOP)
+    const x = width * k <= size.width - 2 * OPEN_TOP ? (size.width - layout.width * k) / 2 : OPEN_TOP - MAP_PADDING * k
+    const y = (Math.max(size.height, height) - layout.height * k) / 2
+    return { view: { k, x, y }, height }
 }
 
 /** The view that shows the whole map, centred in the canvas; never enlarged beyond 1.25 so a sparse map stays small. */
@@ -214,6 +227,8 @@ interface Gesture {
 interface MapProps extends KnowledgeMapProps {
     readonly layout: KnowledgeLayout
     readonly tones: ReadonlyMap<string, GraphTone>
+    /** A phone screen: the canvas takes the height the whole map needs, where its host lets the panel grow (no fixed height round it). */
+    readonly phone: boolean
 }
 
 const MapView = (props: MapProps): ReactElement => {
@@ -232,6 +247,10 @@ const MapView = (props: MapProps): ReactElement => {
     const suppress = useRef(false)
     const tipId = useId()
     const opened = useRef<KnowledgeLayout | null>(null)
+    // On a phone, the canvas height the whole map needs, and the view it opened in: while that view stands, a vertical swipe on the canvas scrolls the page.
+    const [tall, setTall] = useState<number | undefined>(undefined)
+    const firstView = useRef<View | undefined>(undefined)
+    const unroomed = useRef<Size | undefined>(undefined)
     const words: Words = { kindLabels: props.kindLabels, stateLabels: props.stateLabels, weightLabel: props.weightLabel }
 
     useLayoutEffect(() => {
@@ -252,8 +271,22 @@ const MapView = (props: MapProps): ReactElement => {
     useLayoutEffect(() => {
         if (size === undefined || size.width === 0 || opened.current === layout) return
         opened.current = layout
-        setView(openView(layout, size, props.focusId))
-    }, [layout, size, props.focusId])
+        const onPhone = props.phone ? phoneView(layout, size) : undefined
+        const first = onPhone?.view ?? openView(layout, size, props.focusId)
+        firstView.current = first
+        setTall(onPhone?.height)
+        setView(first)
+        unroomed.current = size
+    }, [layout, size, props.focusId, props.phone])
+    // A host that fixes the panel's height cannot give the canvas more: rather than push the legend out of the panel, the map opens as in any other canvas.
+    useLayoutEffect(() => {
+        const panel = canvas.current?.closest<HTMLElement>(".starci-graph")
+        const given = unroomed.current
+        if (tall === undefined || panel === null || panel === undefined || given === undefined) return
+        if (panel.scrollHeight <= panel.clientHeight + 1) return
+        setTall(undefined)
+        setView(openView(layout, given, props.focusId))
+    }, [tall, layout, props.focusId])
     // A cluster picked beside the map comes into view each time the pick changes (and once the canvas has a size); the reader's pans after it stay.
     const focusedCluster = useRef<string | undefined>(undefined)
     const focusClusterId = props.focusClusterId
@@ -398,7 +431,7 @@ const MapView = (props: MapProps): ReactElement => {
         }),
         h(
             "div",
-            { className: "starci-knowledge-canvas", ref: canvas, onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp },
+            { className: "starci-knowledge-canvas", ref: canvas, style: tall === undefined ? undefined : { minBlockSize: tall }, "data-page-scroll": tall !== undefined && view === firstView.current ? "true" : undefined, onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp },
             view === undefined
                 ? null
                 : h(
@@ -613,5 +646,5 @@ export const KnowledgeMap = (props: KnowledgeMapProps): ReactElement => {
     if (isLoading) return h("div", { ...frame, "aria-busy": true }, h(MapSkeleton))
     if (layout.bubbles.length === 0) return h("div", { ...frame, "data-empty": true }, emptyLabel === undefined ? null : h("p", { className: "starci-knowledge-empty" }, emptyLabel))
 
-    return h("div", frame, h(MapView, { ...props, layout, tones }), legend === undefined || legend.length === 0 ? null : h(Legend, { items: legend }))
+    return h("div", frame, h(MapView, { ...props, layout, tones, phone: columns !== undefined }), legend === undefined || legend.length === 0 ? null : h(Legend, { items: legend }))
 }

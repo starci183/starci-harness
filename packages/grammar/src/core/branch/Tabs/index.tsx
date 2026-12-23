@@ -595,11 +595,23 @@ const TabsInner = (props: TabsProps) => {
         if (!isClientReady || frame === null || folds) return
         const resizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => { reveal() })
         let watched: HTMLElement | null = null
-        // A tab the strip's edge cuts is hidden whole (its page control says more wait), so no sliver of a word and no bare count stands at an edge.
+        // The room of the scroller no tab can be read in: what a shown page control really covers at either physical edge, measured, so it holds in either direction.
+        const clearBox = (scroller: HTMLElement) => {
+            const box = scroller.getBoundingClientRect()
+            let { left, right } = box
+            for (const control of scroller.parentElement?.querySelectorAll<HTMLElement>(":scope > .starci-horizontal-scroll-prev, :scope > .starci-horizontal-scroll-next") ?? []) {
+                const over = control.getBoundingClientRect()
+                if (over.width === 0 || over.right <= box.left || over.left >= box.right) continue
+                if (over.left + over.right < box.left + box.right) left = Math.max(left, over.right)
+                else right = Math.min(right, over.left)
+            }
+            return { left, right, width: Math.max(0, right - left) }
+        }
+        // A tab the strip's edge or its page control cuts is hidden whole (its page control says more wait), so no sliver of a word and no bare count stands at an edge.
         const trim = () => {
             const scroller = frame.querySelector<HTMLElement>(".tabs__list-container__scroller, .starci-core-tabs-pill-scroller")
             if (scroller === null) return
-            const box = scroller.getBoundingClientRect()
+            const box = clearBox(scroller)
             for (const tab of frame.querySelectorAll<HTMLElement>("[role='tab']")) {
                 const words = tab.querySelector<HTMLElement>("[data-grammar-tab-id]")?.getBoundingClientRect()
                 const count = tab.querySelector<HTMLElement>("[data-grammar-tab-count]")?.getBoundingClientRect()
@@ -626,14 +638,14 @@ const TabsInner = (props: TabsProps) => {
             // "Khi có sự cố" faded out under the arrow). The fade shrinks to 0 as the scroll reaches its end, so a tab clear of a full fade stays clear; a tab wider
             // than the clear box is centred.
             const fade = Number.parseFloat(getComputedStyle(scroller).getPropertyValue("--scroll-shadow-size")) || 0
-            const box = scroller.getBoundingClientRect()
+            const box = clearBox(scroller)
             const inset = Math.max(0, Math.min(fade, (box.width - tab.getBoundingClientRect().width) / 2))
             const start = box.left + inset
             const end = box.right - inset
             const at = tab.getBoundingClientRect()
             const first = frame.querySelector<HTMLElement>("[role='tab']") === tab
             // The first tab in view a hair past the strip's own inset: back to the very start, else a "previous" control stands there with nothing before it.
-            if (first && scroller.scrollLeft !== 0 && Math.abs(at.left - box.left) <= 1) { scroller.scrollTo({ left: 0, behavior: "instant" }); return }
+            if (first && scroller.scrollLeft !== 0 && Math.abs(at.left - scroller.getBoundingClientRect().left) <= 1) { scroller.scrollTo({ left: 0, behavior: "instant" }); return }
             const delta = at.left < start ? at.left - start : at.right > end ? at.right - end : 0
             if (Math.abs(delta) < 1) return
             // A strip scrolled on stops at the start of a tab, so what is left of the one before is never a bare count at the edge.
@@ -651,7 +663,7 @@ const TabsInner = (props: TabsProps) => {
         if (fonts !== undefined) void fonts.ready.then(() => { if (live) reveal() })
         // The vendor mounts its tabs after our commit and moves `aria-selected` itself: reveal when the strip is resized and when its tabs or their selection change.
         const mutations = new MutationObserver(reveal)
-        mutations.observe(frame, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected"] })
+        mutations.observe(frame, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected", "data-left-scroll", "data-right-scroll", "data-left-right-scroll"] })
         resizes?.observe(frame)
         // A viewport that changes and settles back to the strip's old width reports no resize to the observer, yet clamped the scroll: the window event does.
         const refit = () => { leftByReader.current = null; reveal() }

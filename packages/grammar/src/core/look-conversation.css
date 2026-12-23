@@ -192,6 +192,23 @@
         }
     }
 
+    /*
+     * Under a page head the raised pane lines up with the head: the grid stands on the head's two inline edges (the page inset), so the card's edge and the
+     * title share one start edge. The grid keeps the card's half-rem in its own padding, which the card's margin and a flat pane's outer inset give back.
+     * A pane page with no head (a chat app's full-height panes) and the phone, which raises no card, are left as they are.
+     */
+    @media (min-width: 48rem) {
+        .grammar-common-root[data-grammar-family="core"] .starci-core-page[data-grammar-page-chrome="panes"][data-grammar-page-header="true"] .starci-core-pane-grid:not(.starci-core-pane *, .starci-core-surface *):has(> .starci-core-pane-grid-tracks > .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"])) {
+            --grammar-pane-outer-inset-inline: .5rem !important;
+            box-sizing: border-box !important;
+            padding-inline: calc(var(--grammar-page-inset) - .5rem) !important;
+        }
+
+        .grammar-common-root[data-grammar-family="core"] .starci-core-page[data-grammar-page-chrome="panes"][data-grammar-page-header="true"] .starci-core-pane-grid .starci-core-pane:is([data-grammar-pane-area="main"], [data-grammar-pane-area="room"], [data-grammar-pane-area="thread"], [data-grammar-pane-area="chat"]):not(:has(.starci-core-pane-grid)) {
+            --grammar-pane-outer-inset-inline: var(--grammar-pane-inset-inline) !important;
+        }
+    }
+
     /* The surface shadow is the raised pane's edge; forced colors keep Common's lines. */
     @media (forced-colors: none) {
         @container starci-core-pane-grid (min-width: 48rem) {

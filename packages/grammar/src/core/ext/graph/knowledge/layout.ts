@@ -65,8 +65,11 @@ interface Box {
     b: number
 }
 
-/** The width of a cluster's name box: the words at the caption size plus a dot and padding, over-estimated so the real text never spills (it is cut with an ellipsis). */
-export const labelWidth = (name: string): number => Math.min(220, Math.ceil(name.length * 7.6 + 34))
+/**
+ * The width of a cluster's name box: the words at the caption size, over-estimated, plus everything the pill draws beside them (2 x 12px padding, the 8px
+ * dot, the 8px gap, 2px of border: 42px), so a short name ("Giá") is never cut; only a name past 220px ends in an ellipsis.
+ */
+export const labelWidth = (name: string): number => Math.min(220, Math.ceil(name.length * 7.6 + 44))
 
 /** The radius of a bubble from its use count, by area: an item used twice as much covers twice the ground. */
 export const radiusOf = (weight: number, most: number): number => MIN_RADIUS + (MAX_RADIUS - MIN_RADIUS) * Math.sqrt(Math.max(0, weight) / Math.max(1, most))

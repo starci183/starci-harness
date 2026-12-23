@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.66 - 2026-12-23
+
+- The canon pins take `@starci/grammar` 0.64.120 and `@starci/gallery` 0.1.66.
+
 ## 6.18.65 - 2026-12-23
 
 - The managed `.gitignore` leaves out the pictures of the shapes (`gallery/shapes/**/*.png`), as it does the pictures of the pages.

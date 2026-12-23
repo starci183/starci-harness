@@ -3,15 +3,16 @@ import type { GraphViewNodeKind } from "./model.js"
 /**
  * The model of `KnowledgeGraph` (0.64.46): the boxes the server laid out and the pure rules the canvas draws them by. No React, no DOM.
  *
- * The SERVER lays the graph out and keeps every box apart; the canvas never lays out or moves a node, it draws each one exactly at the box it
- * was given and fits the content inside it (cut with an ellipsis).
+ * The SERVER lays the graph out and keeps every box apart; the canvas draws each one at the box it was given. The one exception (`fitTitles`): a title
+ * that does not fit one line of its box takes two, the box grows to hold them and only the boxes it would then meet are nudged apart; a title longer
+ * than two lines is cut with an ellipsis.
  */
 
 /** One node of the knowledge graph: a box the server reserved, `x` and `y` its CENTRE, `width` and `height` its exact size. */
 export type KnowledgeGraphNode = {
     readonly id: string
     readonly kind: GraphViewNodeKind
-    /** The full title: drawn on one line, cut with an ellipsis inside the box, whole in the node's tooltip. */
+    /** The full title: drawn on one line, or two when one does not hold it, cut with an ellipsis past that, whole in the node's tooltip. */
     readonly label: string
     readonly x: number
     readonly y: number
@@ -45,6 +46,75 @@ export const knowledgeNodeSize = (node: Pick<KnowledgeGraphNode, "kind" | "width
 }
 
 type Box = { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+
+/** The title's line (text-sm on a 20 line), the widest a two-line title is widened to, and the least gap kept between two boxes that had to move. */
+const TITLE_LINE = 20
+const TITLE_MAX = 180
+const BOX_GAP = 8
+/** Added to every measured width, so a rounded pixel never costs a line. */
+const TITLE_SLACK = 2
+
+/** How many lines `text` takes at `room` wide, broken at spaces (a word wider than the line breaks inside). */
+const titleLines = (text: string, room: number, measure: (words: string) => number): number => {
+    let lines = 1
+    let line = ""
+    for (const word of text.split(/\s+/).filter((part) => part !== "")) {
+        const next = line === "" ? word : `${line} ${word}`
+        if (measure(next) <= room) {
+            line = next
+            continue
+        }
+        if (line !== "") lines += 1
+        lines += Math.max(0, Math.ceil(measure(word) / room) - 1)
+        line = word
+    }
+    return lines
+}
+
+/**
+ * The nodes with every long title given two lines: a box whose title does not fit one line is made tall enough for two (and, when two lines at its width
+ * still cut it, widened up to `TITLE_MAX` of title), then the boxes that would meet are pushed apart along the axis they overlap least, half each, until
+ * none does. `wrapped` holds the ids drawn on two lines. A graph whose titles all fit comes back as it was given.
+ */
+export const fitTitles = (nodes: readonly KnowledgeGraphNode[], measure: (words: string) => number): { readonly nodes: readonly KnowledgeGraphNode[]; readonly wrapped: ReadonlySet<string> } => {
+    const wrapped = new Set<string>()
+    const boxes = nodes.map((node) => {
+        const size = knowledgeNodeSize(node)
+        const kind = KNOWLEDGE_GRAPH_BOX[node.kind]
+        const chrome = 2 * kind.padding + kind.icon + kind.gap + TITLE_SLACK
+        const room = Math.max(1, size.width - chrome)
+        if (measure(node.label) <= room) return { node, x: node.x, y: node.y, ...size }
+        wrapped.add(node.id)
+        let title = room
+        while (title < TITLE_MAX && titleLines(node.label, title, measure) > 2) title += 4
+        return { node, x: node.x, y: node.y, width: Math.max(size.width, Math.ceil(title) + chrome), height: Math.max(size.height, 2 * TITLE_LINE + kind.padding) }
+    })
+    if (wrapped.size === 0) return { nodes, wrapped }
+    for (let pass = 0; pass < 200; pass += 1) {
+        let moved = false
+        for (let i = 0; i < boxes.length; i += 1)
+            for (let j = i + 1; j < boxes.length; j += 1) {
+                const a = boxes[i]
+                const b = boxes[j]
+                if (a === undefined || b === undefined) continue
+                const across = (a.width + b.width) / 2 + BOX_GAP - Math.abs(a.x - b.x)
+                const along = (a.height + b.height) / 2 + BOX_GAP - Math.abs(a.y - b.y)
+                if (across <= 0.01 || along <= 0.01) continue
+                if (across < along) {
+                    const push = (across / 2) * (a.x <= b.x ? 1 : -1)
+                    a.x -= push
+                    b.x += push
+                } else {
+                    const push = (along / 2) * (a.y <= b.y ? 1 : -1)
+                    a.y -= push
+                    b.y += push
+                }
+                moved = true
+            }
+        if (!moved) break
+    }
+    return { nodes: boxes.map((box) => ({ ...box.node, x: box.x, y: box.y, width: box.width, height: box.height })), wrapped }
+}
 
 /** Where the line from a box's centre toward (dx, dy) leaves its rectangle, measured from the centre. */
 export const rectExit = (width: number, height: number, dx: number, dy: number): number => {
