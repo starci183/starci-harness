@@ -93,7 +93,6 @@ export const AmountTilesDescribe: Story = {
   render: () => (
     <G.RadioGroup
       label="Gói"
-      appearance="amounts"
       defaultValue="a"
       options={['a', 'b', 'c', 'd'].map((id) => ({ value: id, label: `Gói ${id.toUpperCase()}`, detail: '406.700 ₫', description: '3 người, 40.000 credit' }))}
     />
@@ -217,7 +216,7 @@ export const PhoneWords: Story = {
   parameters: { viewport: { defaultViewport: 'mobile1' } },
   render: () => (
     <G.Stack gap="section">
-      <G.Section kind="list" title="Khoá API" items={[{ id: 'a', title: 'laptop-an', description: 'Chủ sở hữu · Dùng gần nhất: 15:00 20/12/2026' }]} />
+      <G.Section kind="list" title="Khoá API" empty="Chưa có khoá" items={[{ id: 'a', title: 'laptop-an', description: 'Chủ sở hữu · Dùng gần nhất: 15:00 20/12/2026' }]} />
       <G.Footer label="Chân trang" groups={[{ id: 'a', label: 'Nền tảng', links: ['Tổng quan', 'Chuỗi vận hành', 'Bảng giá'].map((label) => ({ id: label, label, href: '#' })) }]} />
     </G.Stack>
   ),
@@ -225,5 +224,54 @@ export const PhoneWords: Story = {
     await expect(canvasElement.querySelector('.starci-core-list-row-description')?.textContent).toContain('15:00\u00a020/12/2026');
     if (window.innerWidth > 640) return;
     for (const link of Array.from(canvasElement.querySelectorAll('.starci-core-footer-links a'))) await expect(box(link).height).toBeGreaterThanOrEqual(44);
+  },
+};
+
+/** What a stage comes to stands on its own line under the name, and the first cards of every stage stand level, also beside a stage that states none. */
+export const BoardStageTotals: Story = {
+  render: () => (
+    <G.Board
+      label="Đơn hàng"
+      columns={[
+        { id: 'new', title: 'Đơn mới', count: 1, fact: '450.000 ₫', items: [{ id: '1', title: 'DH-1001' }], empty: 'Chưa có' },
+        { id: 'paid', title: 'Đã thanh toán', count: 2, fact: '1.740.000 ₫', items: [{ id: '3', title: 'DH-1003' }], empty: 'Chưa có' },
+        { id: 'back', title: 'Trả hàng', count: 1, items: [{ id: '4', title: 'DH-1004' }], empty: 'Chưa có' },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const tops = Array.from(canvasElement.querySelectorAll('.starci-core-board-cards')).map((cards) => Math.round(box(cards).top));
+    await expect(tops).toHaveLength(3);
+    await expect(new Set(tops).size).toBe(1);
+    const column = canvasElement.querySelector('[data-grammar-board-column="paid"]');
+    await expect(box(column?.querySelector('[data-grammar-board-fact]')).top).toBeGreaterThanOrEqual(box(column?.querySelector('[data-component="Heading"]')).bottom - 1);
+  },
+};
+
+/** An image given a width and a measure obeys the smaller of the two. */
+export const ImageBothCaps: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <div style={{ width: 1200 }}>
+      <G.Image src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 1'%3E%3Crect width='2' height='1'/%3E%3C/svg%3E" alt="Minh hoạ" width={1000} height={500} measure="compact" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => { await expect(box(canvasElement.querySelector('[data-component="Image"]')).width).toBeLessThan(600); },
+};
+
+/** The rows of a single choice take a brand's logo, and so do a list row and a fact. */
+export const LogosInRows: Story = {
+  render: () => (
+    <G.Stack gap="section">
+      <G.RadioGroup label="Nguồn" appearance="rows" defaultValue="a" options={[{ value: 'a', label: 'Google', description: 'Đăng nhập', logo: 'google' }, { value: 'b', label: 'GitHub', description: 'Mã nguồn', logo: 'github' }]} />
+      <G.Section kind="list" title="Tài khoản" empty="Chưa có tài khoản" items={[{ id: 'g', title: 'Google', leading: { avatar: { name: 'Google', mark: { logo: <G.BrandMark name="google" /> } } } }]} />
+      <G.DescriptionList items={[{ id: 'g', lead: { avatar: { name: 'GitHub', mark: { logo: <G.BrandMark name="github" /> } } }, term: 'Đăng nhập', description: 'GitHub' }]} />
+    </G.Stack>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelectorAll('.starci-core-brand-mark')).toHaveLength(4);
+    // a black logo with no plate behind it wears the ink of the words beside it
+    const github = canvasElement.querySelector('.starci-core-avatar [data-grammar-brand-mark="github"]');
+    await expect(getComputedStyle(github as Element).color).toBe(getComputedStyle(canvasElement.querySelector('dd') as Element).color);
   },
 };

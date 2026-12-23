@@ -2549,9 +2549,15 @@
 
     /* ---------- Image ---------- */
     /* @grammar-owner: Image */
-    /* A given `width` caps the frame: the picture is never drawn wider than the size its caller states (a cut-in card face excepted). */
+    /* A given `width` caps the frame: the picture is never drawn wider than the size its caller states (a cut-in card face excepted), nor than its `measure` when both are given. */
     :is(.starci-core-image, .starci-core-image-figure)[style*="--_starci-image-width"]:not([data-grammar-in-framed-ground], .starci-core-link[data-grammar-link-media-size] > *) {
         inline-size: min(100%, var(--_starci-image-width));
+    }
+    :is(.starci-core-image, .starci-core-image-figure)[style*="--_starci-image-width"][data-grammar-image-measure="compact"]:not([data-grammar-in-framed-ground], .starci-core-link[data-grammar-link-media-size] > *) {
+        inline-size: min(100%, var(--_starci-image-width), var(--starci-core-form-compact-measure));
+    }
+    :is(.starci-core-image, .starci-core-image-figure)[style*="--_starci-image-width"][data-grammar-image-measure="reading"]:not([data-grammar-in-framed-ground], .starci-core-link[data-grammar-link-media-size] > *) {
+        inline-size: min(100%, var(--_starci-image-width), var(--starci-core-reading-measure));
     }
 
     .starci-core-image {
@@ -3126,8 +3132,10 @@
         background: var(--_avatar-mark-plate) !important;
         color: var(--_avatar-mark-ink) !important;
     }
+    /* No plate, so a logo its owner draws in black (GitHub, OpenAI, X) takes the page's ink, never the ink meant for a plate. */
     .starci-core-avatar [data-grammar-avatar-mark]:has(> [data-grammar-avatar-logo="app"]) {
         background: transparent !important;
+        color: var(--foreground) !important;
     }
     .starci-core-avatar[data-grammar-avatar-tone="danger"] {
         outline: var(--grammar-ring-width) solid var(--danger) !important;

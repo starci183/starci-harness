@@ -5080,6 +5080,9 @@
         padding: var(--grammar-inline-gap);
     }
     .starci-core-board-column-head { display: flex; align-items: center; gap: var(--grammar-inline-gap); padding-inline: var(--grammar-inline-gap); }
+    /* What the stage comes to, right under its name. */
+    .starci-core-board-column-fact { margin: 0; padding-inline: var(--grammar-inline-gap); }
+    .starci-core-board-column-head + .starci-core-board-column-fact { margin-block-start: calc(-1 * var(--grammar-row-gap)); }
     /* Proximity: the column spaces its head and its cards by 12, so the cards, peers inside it, stand 8 apart (12 before 0.27).
        The columns stand 24 apart: on the one white ground the wider gap, not a tinted ground, tells them apart. */
     .starci-core-board-cards { display: flex; min-width: 0; flex-direction: column; gap: var(--grammar-inline-gap); margin: 0; padding: 0; list-style: none; container: starci-core-surface / inline-size; }
@@ -9123,6 +9126,14 @@
     }
 
     .starci-core-board-column[data-grammar-drop="refused"]{ outline: 2px dashed var(--danger) !important; outline-offset: 2px !important; border-radius: var(--grammar-radius-surface) !important;
+    }
+
+    .starci-core-board-column-fact{
+        color: var(--muted) !important;
+        font-size: var(--grammar-text-sm) !important;
+        font-weight: var(--grammar-weight-regular) !important;
+        line-height: var(--grammar-leading-md) !important;
+        font-variant-numeric: tabular-nums !important;
     }
 
     .starci-core-board-refusal{
