@@ -112,6 +112,16 @@ void test("an argument reaches the program through the real npm as it was given,
     assert.throws(() => scriptRequest({ cwd: root }, "test", ["a\nb"]), refusal("NPM_ARGUMENT_NEWLINE"))
 })
 
+void test("the folder to measure lies in the command's own", (t) => {
+    const root = app(t, {})
+    const of = (workloadDir: string): string | undefined => execRequest({ cwd: root, workloadDir }, ["tsc", "-p", "be/tsconfig.json"]).workloadDir
+    assert.equal(of("be"), join(root, "be"))
+    assert.equal(of(join(root, "be")), join(root, "be"))
+    assert.equal(of("."), root)
+    assert.equal(of("..be"), join(root, "..be"), "a name that only starts with two dots")
+    for (const outside of ["..", "../other", join(root, "..", "other"), `${root}-2`]) assert.throws(() => of(outside), refusal("RUN_WORKLOAD_OUTSIDE"), outside)
+})
+
 void test("npmExec runs node <file> on this Node with no npx between, with the caller's own bounds, and returns the output without printing it", async (t) => {
     const root = app(t, {})
     const file = join(root, "job.cjs")

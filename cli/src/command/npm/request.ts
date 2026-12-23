@@ -1,8 +1,8 @@
-import { basename } from "node:path"
+import { basename, isAbsolute, relative, resolve, sep } from "node:path"
 import { laneIfAny } from "../../core/slot/holder.js"
 import { assertNotRemoving } from "../../core/worktree/remove-lock.js"
 import { installTarget } from "../../core/dependencies/install-guard.js"
-import { Refusal, UsageError } from "../../shared/errors.js"
+import { EXIT_USAGE, Refusal, UsageError } from "../../shared/errors.js"
 import { run } from "../../shared/heavy/index.js"
 import type { Kind, RunRequest, RunResult } from "../../shared/heavy/index.js"
 import type { VerbContext, VerbResult } from "../../shared/verb.js"
@@ -36,19 +36,27 @@ export interface NpmCall extends HandedOn {
     /** The words that key the figure, when the program's name alone does not tell two jobs apart. Never an argument that may hold a secret. */
     readonly label?: string | undefined
     readonly cacheMode?: RunRequest["cacheMode"]
+    /** The folder whose sources it judges, in or under `cwd` (`tsc -p <folder>/tsconfig.json`): the pool measures those for its estimate. */
+    readonly workloadDir?: string | undefined
     /** The most workers a test run may take. */
     readonly workers?: number | undefined
     readonly lane?: string | undefined
 }
 
 /** The call a verb's flags make, over what the orchestrator that called it knows of the command. */
-export const callOf = (context: VerbContext, flags: SharedFlags): NpmCall => {
-    const { kind, restartable, label, cacheMode, workers }: Partial<NpmCall> = context.step ?? {}
-    return { cwd: context.cwd, kind: flags.kind ?? kind, smoke: flags.smoke, restartable, label, cacheMode, workers, ...handedOn(context, flags.timeout) }
-}
+export const callOf = (context: VerbContext, flags: SharedFlags): NpmCall => ({ ...context.step, cwd: context.cwd, kind: flags.kind ?? context.step?.kind, smoke: flags.smoke, ...handedOn(context, flags.timeout) })
 
 /** A finished command, with the words and the kind it ran under. */
 export type NpmResult = RunResult & Pick<RunRequest, "label" | "kind">
+
+/** The folder to measure, as an absolute path; refuses RUN_WORKLOAD_OUTSIDE for one that is not in the command's own, whose figure it would then spoil. */
+const workloadOf = (cwd: string, folder: string | undefined): string | undefined => {
+    if (folder === undefined) return undefined
+    const path = resolve(cwd, folder)
+    const from = relative(resolve(cwd), path)
+    if (from === ".." || from.startsWith(`..${sep}`) || isAbsolute(from)) throw new Refusal("RUN_WORKLOAD_OUTSIDE", `${path} is not in ${cwd}, the folder the command runs in: name a folder the command judges`, EXIT_USAGE)
+    return path
+}
 
 /**
  * The request for `argv`. `certain` is the kind the command itself states, `text` all that says whether it writes sources. Refuses NPM_ARGUMENT_NEWLINE: npm hands
@@ -62,7 +70,7 @@ const request = (call: NpmCall, words: string, certain: Kind | undefined, argv: 
     const { cwd, timeoutMs, env, baseEnv, maxOutputBytes, priority, cacheMode, workers, lane, onOutput } = call
     const server = isServer(argv)
     return {
-        kind, label: call.label ?? words, cwd, argv, lane, timeoutMs, env, baseEnv, maxOutputBytes, priority, cacheMode, workers, onOutput, smokeOnly,
+        kind, label: call.label ?? words, cwd, argv, lane, timeoutMs, env, baseEnv, maxOutputBytes, priority, cacheMode, workers, workloadDir: workloadOf(cwd, call.workloadDir), onOutput, smokeOnly,
         restartable: smokeOnly || (call.restartable ?? mayRestart(certain, text, cwd)),
         workerFlags: argv[0] === "npm" ? "none" : "argv",
         ...(server ? { server } : {}),

@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto"
 import { stringify } from "yaml"
-import { captureTool } from "../../shared/exec.js"
 import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { Refusal } from "../../shared/errors.js"
 import { entryLimits, servicesOf } from "./catalog.js"

@@ -1,4 +1,4 @@
-import { captureNpm, captureTool } from "../../shared/exec.js"
+import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { captureGit, mainCheckout, gitOutcome as gitOut, mergeOrAbort } from "../../shared/git.js"
 import { Refusal } from "../../shared/errors.js"

@@ -35,8 +35,9 @@ void test("a step's kind and env reach the child, and the verb says which run it
     assert.equal(done.data.stdout, "from the step")
     assert.equal(done.data.kind, "tsc")
     assert.equal(done.exitCode, 0)
-    assert.equal(done.run?.state, "passed")
-    assert.match(done.run?.id ?? "", /^[0-9a-f]{16}$/u)
+    assert.ok(done.run)
+    assert.equal(done.run.state, "passed")
+    assert.match(done.run.id ?? "", /^[0-9a-f]{16}$/u)
 })
 
 void test("a step's deadline and output limit reach the child; the command's own --timeout comes first", async () => {
@@ -50,7 +51,7 @@ void test("a step's deadline and output limit reach the child; the command's own
 })
 
 void test("the name, cache mode, workers and whole environment a step gives reach the run, and its times come back", async () => {
-    const facts: StepFacts & Pick<RunRequest, "label" | "cacheMode" | "workers" | "baseEnv"> = { kind: "test", restartable: false, label: "check tests", cacheMode: "no-cache", workers: 1, baseEnv: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, ONLY: "this" } }
+    const facts: StepFacts = { workloadDir: "src", kind: "test", restartable: false, label: "check tests", cacheMode: "no-cache", workers: 1, baseEnv: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, ONLY: "this" } }
     process.env.STARCI_STEP_SPEC = "of the caller"
     const done = await called("console.log(process.env.ONLY, process.env.STARCI_STEP_SPEC)", facts)
     delete process.env.STARCI_STEP_SPEC
