@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TablerCalendar, TablerMessages, TablerFileText, TablerMail, TablerSpeakerphone, TablerShoppingBag, TablerSparkles, TablerUserPlus } from '../core/leaf/Icon/tabler.js';
+import { expect } from 'storybook/test';
 import * as G from '../common/index.js';
 import { Matrix, State } from './fixtures.js';
 
@@ -27,6 +28,18 @@ const RUN_STEPS: ReadonlyArray<G.TimelineItem> = [
 
 /** Case 1: a Timeline (a run's step list), a Stepper, a setup checklist and the all-clear, every state. */
 export const HowFarAlong: Story = {
+  play: async ({ canvasElement }) => {
+    // the running mark says running (info), never waiting (warning)
+    const mark = canvasElement.querySelector('.starci-core-icon-tile[data-grammar-marker-host="timeline"][data-grammar-mark-state="running"]');
+    const dot = mark?.querySelector('.starci-core-icon-tile-dot');
+    if (mark == null || dot == null) throw new Error('no running mark');
+    await expect(mark.getAttribute('data-tone')).toBe('info');
+    const probe = mark.appendChild(document.createElement('i'));
+    probe.style.background = 'var(--warning)';
+    const waiting = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    await expect(getComputedStyle(dot).backgroundColor).not.toBe(waiting);
+  },
   render: () => (
     <Matrix maxWidth={880}>
       <State label="Timeline: a run's steps, every state (done, running, waiting, error, skipped, not run)" direction="column">
@@ -523,7 +536,7 @@ export const MarkerContextAndHeadTile: Story = {
           ]}
         />
       </State>
-      <State label="Timeline markers (MarkerContext host=timeline; IconTile owns dot, amber arc & glyph stroke)" direction="column">
+      <State label="Timeline markers (MarkerContext host=timeline; IconTile owns dot, info arc & glyph stroke)" direction="column">
         <G.Timeline label="Tiến độ xử lý đơn hàng" items={RUN_STEPS} />
       </State>
       <State label="EmptyNotice head tiles (size=head passed directly; no parent CSS override)" direction="column">

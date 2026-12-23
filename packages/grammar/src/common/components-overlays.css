@@ -421,6 +421,20 @@
         bottom: 0;
     }
 
+    /*
+     * A notice alone in the body stands in its middle, straight in it or as the one thing of a headless section or stack. It fills a body taller than it; a sheet as tall as its
+     * content has no room to give, so it stays compact. `safe` keeps the first line in reach when the notice is the taller one.
+     */
+    .starci-core-drawer > .starci-core-overlay-body:has(> .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]), > :is(.starci-core-section, .starci-core-stack):only-child > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])),
+    .starci-core-drawer > .starci-core-overlay-body > :is(.starci-core-section, .starci-core-stack):only-child:has(> .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])) { display: flex; flex-direction: column; }
+
+    .starci-core-drawer > .starci-core-overlay-body > :is(.starci-core-section, .starci-core-stack):only-child:has(> .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"])),
+    .starci-core-drawer > .starci-core-overlay-body > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
+    .starci-core-drawer > .starci-core-overlay-body > :is(.starci-core-section, .starci-core-stack):only-child > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) { flex: 1 0 auto; }
+
+    .starci-core-drawer > .starci-core-overlay-body > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]),
+    .starci-core-drawer > .starci-core-overlay-body > :is(.starci-core-section, .starci-core-stack):only-child > .starci-core-empty-notice:only-child:not([data-grammar-empty-mark="none"], [data-grammar-error-layout="band"], [data-grammar-error-layout="row"]) { justify-content: safe center; }
+
     .starci-core-drawer-handle {
         display: flex;
         justify-content: center;
@@ -609,7 +623,8 @@
     }
 
     .starci-core-toaster:is([data-placement="bottom-start"], [data-placement="bottom"], [data-placement="bottom-end"]) {
-        bottom: max(var(--grammar-page-inset), env(safe-area-inset-bottom));
+        /* over a phone's bottom bar where the family gives its size */
+        bottom: max(var(--grammar-page-inset) + var(--starci-core-bottom-bar-room), env(safe-area-inset-bottom));
     }
 
     .starci-core-toaster:is([data-placement="top-start"], [data-placement="bottom-start"]) {

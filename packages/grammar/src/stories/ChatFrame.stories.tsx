@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import * as G from '../common/index.js';
 import { noop } from './fixtures.js';
 
@@ -92,6 +93,16 @@ export const InDrawer: Story = {
 
 /** 3. Inline: a frame in a page, bounded by the height its host gives it, with the composer as its footer. */
 export const Inline: Story = {
+  play: async ({ canvasElement }) => {
+    const frame = canvasElement.querySelector('.starci-core-chat-frame');
+    if (frame === null) throw new Error('no chat frame');
+    // Core raises the frame as a card: round while it stands off the edges, on a phone too. Offset Pop draws no card.
+    await expect(frame.getBoundingClientRect().left).toBeGreaterThan(0);
+    const isCore = frame.closest('[data-grammar-family]')?.getAttribute('data-grammar-family') === 'core';
+    const radius = Number.parseFloat(getComputedStyle(frame).borderTopLeftRadius);
+    if (isCore) await expect(radius).toBeGreaterThan(0);
+    else await expect(radius).toBe(0);
+  },
   render: () => (
     <G.Page header={{ breadcrumbs: crumbs('Assistant'), title: 'Assistant' }}>
       <div style={{ height: 520 }}>

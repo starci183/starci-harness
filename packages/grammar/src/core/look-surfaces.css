@@ -203,6 +203,10 @@
         .grammar-common-root[data-grammar-family="core"] :is(.starci-core-toast, .starci-core-toaster-more) { border-width: 0 !important; }
     }
 
+    /* @grammar-owner: PinnedActionBar */
+    /* The bar covers what scrolls under it in the ground it stands on, never as a white patch on the grey page. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-pinned-action-bar:not(:is(.starci-core-surface, [data-grammar-overlay-surface], .starci-core-split-pane, .starci-core-vault-center) *) { background: var(--_look-ground, var(--background)) !important; }
+
     /* @grammar-owner: Dialog, AlertDialog, Drawer */
     /* HeroUI's modal: 24 inset, header to body 8, to footer 24, muted 14 body, 16/500 title. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-overlay-backdrop, .grammar-common-root[data-grammar-family="core"] .starci-core-dialog-inline-backdrop { background-color: var(--backdrop) !important; }

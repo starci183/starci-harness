@@ -433,6 +433,7 @@ and never paints a box by hand: Grammar does not know such a box is a surface, a
 | Id | Edge | Rule |
 | --- | --- | --- |
 | BOUNDARY-1 | one seam between two bands | a presentation `Divider`, full-bleed |
+| BOUNDARY-8 | two areas that meet | a change of ground is the edge where the family draws grounds apart: a hairline stands only between two areas of the same ground. A full-bleed pane reaches the bar below it (or the window's end), with no strip of ground between, at any head height; longer content grows it and the page scrolls once ([core](../grammars/core/look.md#edge-and-shadow), [offset-pop](../grammars/offset-pop/look.md#tabs-and-navigation)) |
 | BOUNDARY-2 | per-row trailing lines | the last row drops its line: a set of n rows has n-1 lines |
 | BOUNDARY-3 | one parent declaration for a uniform set | no row can miss or add a line |
 | BOUNDARY-4 | inline-axis seams | exist only at the width where the columns exist |

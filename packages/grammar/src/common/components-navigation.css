@@ -1610,6 +1610,10 @@
         padding-inline-start: calc(var(--starci-core-control-min-size) + var(--grammar-row-gap));
     }
 
+    :is(.starci-core-data-table-list-title, .starci-core-data-table-stacked-head):has(.starci-core-cluster[data-grammar-gap="inline"] > :is([data-grammar-avatar-size="md"], .starci-core-icon-tile):first-child) ~ .starci-core-data-table-list-meta {
+        padding-inline-start: calc(var(--starci-core-control-min-size) + var(--grammar-inline-gap));
+    }
+
     /* A value of the phone list and the column name before it: muted name, the value in the ink of the row. */
     .starci-core-data-table-list-value {
         display: inline-flex;
@@ -1620,6 +1624,9 @@
     }
 
     .starci-core-data-table-list-content { display: contents; }
+
+    /* A value of several lines: its column name stands on the first of them, never between two. */
+    .starci-core-data-table-list-value:has(> .starci-core-data-table-list-content > .starci-core-stack) { align-items: baseline; }
 
     /*
      * A column whose name is hidden (a row's menu or command) says no name here either: it stands at the end of the title's line, in the list and on a card. The title
@@ -2455,6 +2462,11 @@
     .starci-core-generic-accordion-title:has(+ .starci-core-generic-accordion-summary) { margin-inline-end: auto; }
     .starci-core-generic-accordion-leading ~ .starci-core-generic-accordion-title:has(+ .starci-core-generic-accordion-summary) { max-inline-size: calc(100% - var(--spacing) * 14); }
     .starci-core-generic-accordion-summary { flex: 0 1 auto; }
+
+    /* The steps of one list read one way on a phone: what a step says of itself is always the line under its name, however short. */
+    @media (max-width: 30rem) {
+        .starci-core-generic-accordion-leading ~ .starci-core-generic-accordion-summary { flex-basis: 100%; }
+    }
 
     .starci-core-generic-accordion-summary ~ .starci-core-generic-accordion-indicator {
         position: absolute;

@@ -109,6 +109,15 @@
         padding-inline-end: max(var(--grammar-page-inset), env(safe-area-inset-right, 0px));
     }
 
+    /* Over a phone's bottom bar the bar keeps the safe area; where the window scrolls both are pinned to its foot, and the action bar stands on the navigation. */
+    @media (max-width: 47.999rem) {
+        .starci-core-workspace-shell:has(> .starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav) .starci-core-pinned-action-bar { padding-block-end: var(--grammar-inset); }
+        .starci-core-workspace-shell[data-grammar-workspace-viewport="flow"] .starci-core-pinned-action-bar { inset-block-end: var(--starci-core-bottom-bar-room); }
+    }
+
+    /* A page body already stands in the gutter: the bar adds none, so its line and its command share the content's two edges. */
+    .starci-core-page[data-grammar-page-chrome="standard"] > .starci-core-page-body .starci-core-pinned-action-bar:not(:is(.starci-core-surface, [data-grammar-overlay-surface], .starci-core-pane, .starci-core-split-pane, .starci-core-vault-center) *) { padding-inline: 0; }
+
     /*
      * FULL-WIDTH MAIN ACTIONS ON A PHONE. Under 30rem the actions of an empty or first-run state stack, the main one first, each across the
      * notice's width: a thumb target, never a short pill floating in the middle. A page's hero takes `Button width="fill-narrow"` for the same.

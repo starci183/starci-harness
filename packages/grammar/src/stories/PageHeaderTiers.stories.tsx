@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ReactNode } from 'react';
 import { expect, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
+import { BellGlyph } from './fixtures.js';
 
 /**
  * THE HEADER TIERS (owner 2026-12-02): the sticky page header and where tabs stand by what they switch. Every word is NIVO's.
@@ -232,6 +233,38 @@ const LoneFilterPage = ({ views }: { readonly views: boolean }) => {
       <Rows label="Chờ duyệt" />
     </G.Page>
   );
+};
+
+/** A tall header (facts of several lines): the mark and the commands stand on the title's line, not at the header's middle. */
+export const TallHeader: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <G.Page header={{
+      breadcrumbs: 'root',
+      title: 'Nhắc lịch hẹn cho khách',
+      mark: <G.IconTile source={BellGlyph} size="head" />,
+      status: <G.Badge state="done">Đang bật</G.Badge>,
+      description: 'Trả lời tin nhắn và bình luận trên Trang',
+      meta: <G.Stack gap="identity"><G.Text>Agent · Chăm sóc khách</G.Text><G.Text>Tài khoản · Trang Hoa Mộc Spa</G.Text><G.Text>Phụ trách · Lan Nguyễn</G.Text></G.Stack>,
+      actions: <><G.Button variant="primary">Lưu thành phiên bản 8</G.Button><G.Button>Chạy ngay</G.Button></>,
+    }}><G.Text>Sơ đồ</G.Text></G.Page>
+  ),
+  play: async ({ canvasElement }) => {
+    const box = (part: string) => {
+      const rect = canvasElement.querySelector(`.starci-core-page-header-${part}`)?.getBoundingClientRect();
+      if (rect === undefined) throw new Error(`no ${part}`);
+      return rect;
+    };
+    const title = box('title');
+    const middle = (title.top + title.bottom) / 2;
+    const parts = window.matchMedia('(max-width: 30rem)').matches ? ['mark'] : ['mark', 'actions'];
+    for (const part of parts) {
+      const rect = box(part);
+      await expect(Math.abs(rect.top - box('title-line').top)).toBeLessThanOrEqual(1);
+      await expect(rect.top).toBeLessThan(middle);
+      await expect(rect.bottom).toBeGreaterThan(middle);
+    }
+  },
 };
 
 /** On a phone a toolbar that folds to one "Lọc" button has no line of its own: it ends the tabs' line, or without tabs the title's. */

@@ -37,6 +37,7 @@ Choice `empty-state.choose.place`: where the notice stands (owner, 2026-12-23). 
 | page | the whole page has nothing, or could not be read | in the middle of the page body, both axes (`scope="page"`) | story `Media/Empty state` PageEmptyStateCentred |
 | line | a filter or a search found nothing | one line at the start of the list (`mark="none"`) | `DNA-COMMON-EMPTY-LINE-PLAIN` |
 | pane | it is alone in a big pane: a reading pane, an editor, a detail with nothing picked, a failed read of the pane | in the middle of the pane, by itself: put it straight in a `PaneSection grow` (or `scroll`) and pass no `align` | stories LoneNoticeCentredInPane, LoneNoticeCentredInScrollBand, LoneFailureCentredInPane |
+| drawer | it is alone in a `Drawer`'s body, straight in it or as the `empty` of its one headless `Section`: nothing yet, or a failed read | in the middle of the body, by itself; a phone sheet as tall as its content stays compact | stories LoneNoticeCentredInDrawer, LoneFailureCentredInDrawer, LoneNoticeCompactInSheet |
 | region | it is in a card, a `Section` or a list further down a page | where the content will be, as tall as its words: the card never grows to fill the screen | judgement |
 
 Why: a notice under the top edge of a tall empty pane reads as a page that stopped loading. In a short region the middle and the top are the same place, and a card made tall to centre three words pushes the rest of the page away.

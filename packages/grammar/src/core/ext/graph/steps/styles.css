@@ -742,8 +742,9 @@
     .starci-step-triggers {
         white-space: nowrap !important;
     }
+    /* Only the face is inherited: the size and the line are the caption's, so the words fit the 18px pill like the status chip's. */
     button.starci-step-triggers {
-        font: inherit !important;
+        font-family: inherit !important;
         color: var(--muted) !important;
         background: var(--surface) !important;
         border: var(--grammar-hairline) solid var(--border) !important;

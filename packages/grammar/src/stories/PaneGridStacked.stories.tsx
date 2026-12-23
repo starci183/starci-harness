@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
 
 /**
@@ -26,6 +27,31 @@ const Detail = () => (
     </G.Pane>
   </G.PaneGrid>
 );
+
+/** A head alone in its row beside a pane with none: Core draws no line between its panes, so none under this head; Offset Pop keeps its rule. */
+export const LoneHead: Story = {
+  parameters: { layout: 'fullscreen' },
+  render: () => (
+    <div style={{ blockSize: 480 }}>
+      <G.Page chrome="panes" header={{ breadcrumbs: 'root', title: 'Notes' }}>
+        <G.PaneGrid label="Notes" areas={{ base: ['list'], medium: ['list main'] }} columns={{ base: ['fill'], medium: ['standard', 'fill'] }}>
+          <G.Pane area="list" content="full" label="List"><G.PaneSection align="center"><G.PaneHeader title="Notes" /></G.PaneSection><G.PaneSection><G.Text>One note</G.Text></G.PaneSection></G.Pane>
+          <G.Pane area="main" content="full" label="Note"><G.PaneSection grow><G.EmptyNotice message="Pick a note to open" /></G.PaneSection></G.Pane>
+        </G.PaneGrid>
+      </G.Page>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await waitFor(() => {
+      const head = canvasElement.querySelector('.starci-core-pane-section[data-grammar-pane-head="lone"]:has(> .starci-core-pane-header)');
+      if (head === null) throw new Error('no lone head');
+      const line = getComputedStyle(head).borderBlockEndColor;
+      const isCore = head.closest('[data-grammar-family]')?.getAttribute('data-grammar-family') === 'core';
+      if (isCore) void expect(line).toBe('rgba(0, 0, 0, 0)');
+      else void expect(line).not.toBe('rgba(0, 0, 0, 0)');
+    });
+  },
+};
 
 /** In a host of a fixed height, a grid narrower than 48rem (390 and 600 here; 768 and up lays the panes side by side) shows the aside first, whole, and the well below it: no pane clips, no overlap, and the host scrolls once. */
 export const AsideThenWell: Story = {

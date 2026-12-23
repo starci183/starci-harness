@@ -841,7 +841,7 @@ roles:
       viewport: { values: [fixed, flow], chosenBy: app kind (workspace or public site) }
       sidebarPresentation: { values: [rail, drawer], chosenBy: viewport width }
       badgeTone: { values: [neutral, accent, success, warning, danger], chosenBy: app from the fact (work waiting for the person is danger or warning; ui/components/sidebar.md) }
-    sizes: every bar control is size control; a BottomNav place is the control height with its hit area at the bar height
+    sizes: every bar control is size control; a BottomNav place fills the bar, whose height is the family's
     states: [sidebar expanded, sidebar collapsed, drawer open, bottom nav current place, bottom nav more sheet open]
     grammarMayChange: [bar and sidebar paint]
     dna: [DNA-COMMON-NO-BOTTOM-TABS, DNA-COMMON-ONE-SHELL, DNA-COMMON-ONE-SCROLL-OWNER, DNA-COMMON-FOOTER-GROUP-LABEL-EMPHASIS]

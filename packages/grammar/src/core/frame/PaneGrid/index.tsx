@@ -485,11 +485,20 @@ const useStackedMode = () => {
             const width = grid.getBoundingClientRect().width
             const tracks = grid.querySelector<HTMLElement>(":scope > .starci-core-pane-grid-tracks")
             // The arrangement shown is read from its areas (one quoted string per row), which the grow rule never changes, so the answer cannot flip-flop.
-            const rowCount = tracks === null ? 1 : (getComputedStyle(tracks).gridTemplateAreas.match(/"[^"]*"/g) ?? []).length
+            const areaRows = tracks === null ? [] : getComputedStyle(tracks).gridTemplateAreas.match(/"[^"]*"/g) ?? []
+            const rowCount = tracks === null ? 1 : areaRows.length
             const stacksRows = width < WIDE_FROM_PX && rowCount > 1
             const isGrowing = (width < STACKED_UNDER_PX || stacksRows) && !hasBounded
             if (isGrowing) grid.setAttribute("data-grammar-pane-stacked", "grow")
             else grid.removeAttribute("data-grammar-pane-stacked")
+            if (tracks === null) return
+            // Stacked, the last row takes the height the page has left (never the first ones), and its panes say they stand at the grid's foot, so the bar under them knows their ground (`host`: the pane holds a grid of its own, whose foot panes say it).
+            tracks.style.setProperty("--_pane-stacked-rows", `${"auto ".repeat(Math.max(0, rowCount - 1))}minmax(auto, 1fr)`)
+            const footAreas = (areaRows.at(-1) ?? "").slice(1, -1).split(" ")
+            for (const pane of tracks.children) {
+                if (footAreas.includes(pane.getAttribute("data-grammar-pane-area") ?? "")) pane.setAttribute("data-grammar-pane-foot", pane.querySelector(".starci-core-pane-grid") === null ? "true" : "host")
+                else pane.removeAttribute("data-grammar-pane-foot")
+            }
         }
         decide()
         const mutations = new MutationObserver(decide)

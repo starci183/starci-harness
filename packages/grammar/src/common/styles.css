@@ -669,6 +669,13 @@
         gap: var(--grammar-row-gap);
     }
 
+    /*
+     * The title is the first of several lines: the mark and the commands stand on its line, never halfway down the facts. A bare title keeps the middle, and so does an
+     * eyebrow's head, where the title is no first line.
+     */
+    .starci-core-page-header-row:has(> .starci-core-page-header-lead > .starci-core-page-header-copy > :is(.starci-core-page-header-description, .starci-core-page-header-meta)):not(:has(.starci-core-page-header-eyebrow)),
+    .starci-core-page-header-row:not(:has(.starci-core-page-header-eyebrow)) > .starci-core-page-header-lead:has(> .starci-core-page-header-copy > :is(.starci-core-page-header-description, .starci-core-page-header-meta)) { align-items: flex-start; }
+
     /* A phone: the heading takes the whole line; the commands stay beside it only when the heading fits whole on one line with them. */
     @media (max-width: 30rem) {
         .starci-core-page-header-lead {
@@ -1035,8 +1042,9 @@
         display: flex;
         flex-direction: column;
         gap: var(--grammar-region-gap);
-        overflow: clip;
-        overflow-clip-margin: content-box 0.75rem;
+        /* Only the inline axis clips, at the gutter's outer edge: what a card paints round itself (the alarm's glow) fades out inside the gutter and under the last card. */
+        overflow-x: clip;
+        overflow-clip-margin: content-box var(--grammar-page-inset);
     }
 
     /*
@@ -3645,7 +3653,7 @@
         position: fixed;
         z-index: var(--starci-core-workspace-floating-z);
         inset-inline-end: var(--starci-core-workspace-floating-inset);
-        inset-block-end: max(var(--starci-core-workspace-floating-inset), env(safe-area-inset-bottom));
+        inset-block-end: max(var(--starci-core-workspace-floating-inset) + var(--starci-core-bottom-bar-room), env(safe-area-inset-bottom));
         max-inline-size: min(var(--starci-core-workspace-floating-max), calc(100vw - 2 * var(--starci-core-workspace-floating-inset)));
         max-block-size: calc(100dvh - 2 * var(--starci-core-workspace-floating-inset));
         overflow: auto;
@@ -4508,6 +4516,13 @@
             order: 1;
         }
 
+        /*
+         * A head of words and that Button alone: the Button stays on the title's row while the words fit whole beside it, and only then drops. With a back control, a
+         * mark or icon buttons the row is theirs and the title's, so there it always drops.
+         */
+        .starci-core-pane-header-copy:first-child:has(+ .starci-core-pane-header-actions > .starci-core-pane-header-primary:only-child [data-component="Button"]) { flex-basis: auto; }
+        .starci-core-pane-header-copy:first-child + .starci-core-pane-header-actions > .starci-core-pane-header-primary:only-child:has([data-component="Button"]) { flex-basis: auto; }
+
         /* the title and the description are one line each, ended in an ellipsis */
         /* @grammar-owner: Text */
 
@@ -4622,8 +4637,9 @@
     }
 
     .starci-core-pane-grid[data-grammar-pane-stacked="grow"] > .starci-core-pane-grid-tracks {
-        flex: none;
-        grid-template-rows: none;
+        /* never shorter than its content; the height the page has left goes to the last row, so its ground reaches the bar or the window's end below it */
+        flex: 1 0 auto;
+        grid-template-rows: var(--_pane-stacked-rows, none);
         grid-auto-rows: auto;
     }
 
@@ -4641,6 +4657,11 @@
         height: auto;
         min-height: calc(100dvh - var(--starci-core-fill-top) - var(--starci-core-fill-bottom));
         overflow: visible !important;
+    }
+
+    /* In a fixed shell the page is the room above the compact navigation whatever its head holds, so the body takes what the head leaves: laid out, never measured. */
+    .starci-core-workspace-shell[data-grammar-workspace-viewport="fixed"] .starci-core-page-fill:has(.starci-core-pane-grid[data-grammar-pane-stacked="grow"]) {
+        flex: 1 0 auto;
     }
 
     .starci-core-pane-scroll {
@@ -6056,7 +6077,7 @@
     /*
      * MarkerContext (Law 7): when an item IconTile sits inside a Timeline marker (`data-grammar-in-marker`, `data-grammar-marker-host="timeline"`),
      * IconTile itself owns the dot-and-arc presentation: waiting/skipped/notRun draw the bare grey dot without a plate or ring, and running draws
-     * the amber dot with a thin warning arc turning around it (still under reduced motion).
+     * the dot with a thin arc turning around it, both in the running tone (info) (still under reduced motion).
      */
     .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"] .starci-core-icon-tile-dot {
         display: block;
@@ -9142,6 +9163,10 @@
     .starci-core-schedule-item[data-grammar-tone="danger"]{ background: var(--danger-soft) !important; color: var(--danger-soft-foreground) !important;
     }
 
+    /* Today's column wears a soft fill too: a block in it keeps its shape by an edge in its own tone. */
+    .starci-core-schedule-cell[data-grammar-current="true"] .starci-core-schedule-item:not([data-grammar-form="milestone"], [data-grammar-dashed="true"]){ box-shadow: inset 0 0 0 var(--grammar-hairline) color-mix(in oklab, var(--_schedule-mark) 50%, transparent) !important;
+    }
+
     .starci-core-schedule-cell[data-grammar-drop="true"]{ background: var(--accent-soft) !important; outline: 2px dashed var(--accent) !important; outline-offset: -2px !important;
     }
 
@@ -9505,13 +9530,13 @@
     }
 
     .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state="running"]::before{
-        border: var(--grammar-ring-width) solid var(--warning-soft) !important;
-        border-block-start-color: var(--warning) !important;
+        border: var(--grammar-ring-width) solid var(--info-soft) !important;
+        border-block-start-color: var(--info) !important;
         border-radius: var(--grammar-radius-round) !important;
     }
 
     .starci-core-icon-tile[data-size="item"][data-grammar-in-marker][data-grammar-marker-host="timeline"][data-grammar-mark-state="running"] .starci-core-icon-tile-dot{
-        background: var(--warning) !important;
+        background: var(--info) !important;
     }
 
     @media (forced-colors: active){
@@ -10769,7 +10794,7 @@
     /* @grammar-owner: BackToTop */
     .starci-core-back-to-top {
         position: fixed;
-        inset-block-end: max(var(--grammar-page-inset), env(safe-area-inset-bottom));
+        inset-block-end: max(var(--grammar-page-inset) + var(--starci-core-bottom-bar-room), env(safe-area-inset-bottom));
         inset-inline-end: max(var(--grammar-page-inset), env(safe-area-inset-right));
         z-index: 40;
         /* The one control size (DNA-COMMON-ONE-CONTROL-SIZE): the token, never a number of its own. */

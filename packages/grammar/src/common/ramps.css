@@ -384,6 +384,8 @@
         --starci-core-skeleton-line: var(--grammar-text-relative);
         --starci-core-fill-top: 0px;
         --starci-core-fill-bottom: 0px;
+        /* What a phone's bottom bar takes from the window's foot, its safe area included; a family that gives its bar a size sets it while the bar is drawn. */
+        --starci-core-bottom-bar-room: 0px;
         --starci-core-pane-b: 0px;
         --starci-core-pane-i: 0px;
         --starci-core-pane-inset-inline: 0px;

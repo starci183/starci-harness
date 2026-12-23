@@ -74,9 +74,9 @@ Choice: [chip](../../ui/components/chip.md#choose).
 Choice: [tabs](../../ui/components/tabs.md#choose), [bottom nav](../../ui/components/bottom-nav.md), [sidebar](../../ui/components/sidebar.md#choose).
 
 - Tabs are words on one line with a pink underline under the current one, whose label reads `--accent-soft-foreground`. The line is 1px, and 2px under a page header, where the tabs stand on it. A pill strip keeps the vendor's pill on its track.
-- `BottomNav`: the current place has a blush ground and ink words, no outline and no wall.
+- `BottomNav` is a white band flush with the screen's edge, 70 plus the safe area, closed on top by a 3px ink line: ink glyphs of 26 with a bold stroke over 12 semibold names. The current place is a pink tile (56 by 52, ink outline, hard shadow, turned -5deg) that stands half out above the line, its name extra bold and straight. It springs up once when the place changes and a press pushes it onto its shadow. The page, a pinned bar and a toast keep the tile's rise (`--offset-pop-bar-rise`) at their end, so it covers nothing. Opening a page moves nothing (TOON-3).
 - `Sidebar`: the current item has the soft pink fill with `--accent-soft-foreground` words, hover is blush. As a drawer it wears the outline and the hard shadow.
-- `TopBar` and the page header are plain bands on the ground, closed by the 2px ink line. The menu trigger is an outlined box with a small hard shadow, pink while open.
+- `TopBar`, the page header and a trail alone over panes are plain bands on the ground, closed by the 2px ink line. The menu trigger is an outlined box with a small hard shadow, pink while open.
 - The current breadcrumb is an outlined blush pill; the current page of `Pagination` is a pink one with a hard shadow.
 
 ## List and table

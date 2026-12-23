@@ -291,6 +291,55 @@
     .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item[data-grammar-current="true"] [data-component="Badge"][data-tone="neutral"]:not([data-loading="true"]) {
         background-color: var(--surface) !important;
     }
+    /* @grammar-owner: BottomNav */
+    /*
+     * The phone's bottom bar is a white band flush with the screen's foot: a 22 glyph over its name in every place. The current place wears a grey pill behind its
+     * glyph alone, a heavier glyph and a semibold name, so it reads without colour. Its hairline is look-conversation.css's (the ground of what stands on it).
+     */
+    @media (max-width: 47.999rem) {
+        .grammar-common-root[data-grammar-family="core"]:has(.starci-core-workspace-shell-compact-navigation > .starci-core-bottom-nav) { --starci-core-bottom-bar-room: calc(var(--grammar-bottom-bar-size) + env(safe-area-inset-bottom, 0px)) !important; }
+
+        .grammar-common-root[data-grammar-family="core"] .starci-core-workspace-shell-compact-navigation { background: var(--surface) !important; }
+        .grammar-common-root[data-grammar-family="core"] .starci-core-workspace-shell-compact-navigation:has(> .starci-core-bottom-nav) {
+            box-sizing: border-box !important;
+            min-block-size: var(--starci-core-bottom-bar-room) !important;
+            align-items: stretch !important;
+        }
+    }
+
+    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav {
+        display: flex !important;
+        padding-block: 0 env(safe-area-inset-bottom, 0px) !important;
+        padding-inline: var(--grammar-identity-gap) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-list { flex: 1 1 auto !important; min-width: 0 !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item {
+        min-height: var(--grammar-touch-size) !important;
+        padding-block: var(--grammar-identity-gap) !important;
+        gap: var(--grammar-identity-gap) !important;
+    }
+    /* The one real semibold of a console (its two weights are 400 and 500): the names are 500 already, so the current one needs a step of its own to read without colour. */
+    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item[data-grammar-current="true"] {
+        --grammar-weight-semibold: 600;
+
+        background: none !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-glyph {
+        --_glyph-pad: 0.9375rem;
+
+        padding: var(--grammar-identity-gap) var(--_glyph-pad) !important;
+        border-radius: var(--grammar-radius-pill) !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-glyph > .starci-core-icon { width: 1.375rem !important; height: 1.375rem !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-glyph > .starci-core-bottom-nav-badge {
+        inset-block-start: calc(-1 * var(--grammar-identity-gap)) !important;
+        inset-inline: calc(100% - var(--_glyph-pad) - var(--grammar-identity-gap)) auto !important;
+    }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav .starci-core-badge-count:not([data-grammar-count-host="avatar-overflow"])[data-grammar-overlay-count="true"] { box-shadow: 0 0 0 var(--grammar-ring-width) var(--surface) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item:is([data-grammar-current="true"], [data-pressed="true"]) .starci-core-bottom-nav-glyph { background: var(--default) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item[data-grammar-current="true"][data-pressed="true"] .starci-core-bottom-nav-glyph { background: color-mix(in oklab, var(--default), var(--foreground) 8%) !important; }
+    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-glyph > .starci-core-icon,
+    .grammar-common-root[data-grammar-family="core"] .starci-core-bottom-nav-item[data-grammar-current="true"] .starci-core-bottom-nav-glyph > .starci-core-icon :where(path, circle, line, polyline, polygon, rect, ellipse) { stroke-width: 2 !important; }
     /* @grammar-owner: Breadcrumbs */
     /* HeroUI breadcrumbs: 14 / 20 medium muted, current in link ink, 12 separator, gap 6 and 4. */
     .grammar-common-root[data-grammar-family="core"] .starci-core-breadcrumbs-list,
