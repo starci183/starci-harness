@@ -79,7 +79,7 @@ void test("each fact a step names reaches the request of the run its command sta
     const callHeavy = callerOf({ cwd: store.dir, verbs: [heavy] })
     const facts: Required<StepFacts> = {
         kind: "test", label: "lint be part 2", env: { ADDED: "added" }, baseEnv: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, KEPT: "kept" }, timeoutMs: 30_000, maxOutputBytes: 1000,
-        restartable: false, priority: 4, cacheMode: "cache", workers: 1,
+        restartable: false, priority: 4, cacheMode: "cache", workers: 1, workloadDir: other,
     }
     assert.deepEqual(Object.keys(facts).sort((a, b) => a.localeCompare(b)), [...STEP_FACTS].sort((a, b) => a.localeCompare(b)))
     const { state, output, runId } = await callHeavy(step("npm exec", [], facts))()

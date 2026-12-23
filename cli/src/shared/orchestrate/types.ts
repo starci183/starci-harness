@@ -15,7 +15,7 @@ interface StepOrder {
 }
 
 /** The facts of a heavy command its command line does not say and an orchestrator knows; each means what it means to `run` (`RunRequest`). */
-export const STEP_FACTS = ["kind", "label", "env", "baseEnv", "timeoutMs", "maxOutputBytes", "restartable", "priority", "cacheMode", "workers"] as const satisfies readonly (keyof RunRequest)[]
+export const STEP_FACTS = ["kind", "label", "env", "baseEnv", "timeoutMs", "maxOutputBytes", "restartable", "priority", "cacheMode", "workers", "workloadDir"] as const satisfies readonly (keyof RunRequest)[]
 
 /** What the called command reads as `context.step`: only the facts the step names, so spreading it over a request of the command's own replaces no other field. */
 export type StepFacts = Partial<Pick<RunRequest, (typeof STEP_FACTS)[number]>>
