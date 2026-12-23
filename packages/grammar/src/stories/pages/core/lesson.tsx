@@ -44,14 +44,14 @@ export const LessonPage = () => (
       rail={<TableOfContents title="Trong bài" items={parts} offset={64} />}
       primary={(
         <Stack gap="region">
-          <Section id="story">
+          <Section id="story" ariaLabel="Hai chị em, một món tiền">
             <Markdown kind="article" source={text.story} />
           </Section>
-          <Section id="why" caption="10 triệu đồng gửi lãi 6% một năm, không rút. Hàng dưới là số năm đã gửi.">
+          <Section id="why" ariaLabel="Vì sao lại khác nhau" caption="10 triệu đồng gửi lãi 6% một năm, không rút. Hàng dưới là số năm đã gửi.">
             <Markdown kind="article" source={text.why} />
             <LineChart data={years} xKey="year" yKey="million" tone="accent" height={280} seriesLabel="Trong sổ" ariaLabel="Số tiền trong sổ của Bình theo năm, triệu đồng" emptyLabel="Chưa có số liệu" formatX={(year) => String(year)} formatY={(value) => `${value.toLocaleString('vi')} tr`} />
           </Section>
-          <Section id="numbers">
+          <Section id="numbers" ariaLabel="Ba mươi năm trên giấy">
             <Markdown kind="article" source={text.numbers} />
             <DataTable
               label="Tiền của An và Bình theo năm"
@@ -62,7 +62,7 @@ export const LessonPage = () => (
               emptyContent={null}
             />
           </Section>
-          <Section id="check">
+          <Section id="check" ariaLabel="Thử tính nhẩm">
             <Markdown kind="article" source={text.check} />
             <GradedChoice
               label="Sổ của Bình thành 20 triệu sau khoảng bao lâu?"

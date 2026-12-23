@@ -311,7 +311,8 @@ Laws (owner 2026-11-28: "phông chữ label lúc nhỏ lúc to, audit lại font
   `lead` are for the narration of the page itself, standing directly on the page (a lesson's hook, the landing's line under its
   hero); inside a `Section`, a card, an item or a disclosure the copy is `body`. A lesson or an article whose parts have titles is
   one piece of reading: its text keeps the reading size everywhere and its headings go one step above it. `Markdown kind="article"`
-  draws both (17 under 22); each part stands in a `Section` with an `id` and no title, so a contents list finds it. A label above a list is `label.item`, never a
+  draws both (17 under 22); each part stands in a `Section` with an `id` and its name
+  as `ariaLabel`, no `title`, so a contents list finds it. A label above a list is `label.item`, never a
   `caption`, which is a meta line.
 
 - **T4 At most four type levels** (owner 2026-11-28, option D "chọn D carbon"). A view shows at most four type levels; a heading that
