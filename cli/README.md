@@ -146,7 +146,7 @@ checks the head of the queue against the disk floor, the host command limit and 
 after its reserve and the same promises, and P the page budget. Round each down and clamp it at zero. The available MiB are
 `max(0, min(min(memoryLimitMb, physicalCapacity + P) - used, R + max(0, P - borrowed), C))`. P is the lesser of pageBudgetMb and pageFraction times the allocated pagefile. Without a commit reading P is zero and C is unbounded.
 A process borrows the excess of its weight over R. The transaction writes this to its row and releasing that row returns the credit.
-When every running row only waits for a command it started, their page credits are not counted: nothing that runs will return them, and what they take is in R and C.
+The page credit of a row that waits for a command it started is not counted: what that row takes is in R and C already.
 A head that would not fit even if every running command returned its whole weight waits for memory outside the governor. Commands behind it that fit pass it for outside.passSeconds,
 then nothing new starts for outside.drainSeconds, so that a steady supply of small commands never starves it, and so on;
 a head that running commands will make room for keeps its turn after backfillSeconds.
