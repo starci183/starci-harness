@@ -4,6 +4,7 @@ Versioned history starts at beta; earlier history is in git.
 
 ## 0.64.126 - 2026-12-23
 
+- Fixed: a `Popover` leaves the page on Escape and on a press outside, and focus goes back to its trigger. Its scroll fade was an animation that never ends, so the closed panel stayed in the document.
 - Tabs fill a phone's width below 48rem. The names shrink into the room there is, and an Offset Pop strip that folds no longer draws a second line under itself.
 - Logos come from one closed registry (`LogoName`), and `RadioGroup` and `Select` options take a `logo`. A page carries only the logos it names: six are known by name, every other is its own constant (`redisLogo`). A page with one `Button` weighs 2.5 KB gzipped, where it was 27 KB.
 - `Avatar` writes its initials image itself. `@dicebear/core` and `@dicebear/styles` are no longer dependencies, about 33 KB less; the `seed` prop is unchanged.
