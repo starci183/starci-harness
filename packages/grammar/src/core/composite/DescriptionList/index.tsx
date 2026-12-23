@@ -88,6 +88,7 @@ const DescriptionListInner = (props: DescriptionListProps) => {
                         {...(avatar.kind === undefined ? {} : { kind: avatar.kind })}
                         {...(avatar.tone === undefined ? {} : { tone: avatar.tone })}
                         {...(avatar.shape === undefined ? {} : { shape: avatar.shape })}
+                        {...(avatar.mark === undefined ? {} : { mark: avatar.mark })}
                     />
                 ) : (
                     <Icon source={item.lead.icon} usage="control" isLoading={isLoading} />

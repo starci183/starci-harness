@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 import type { PresentationState } from "./state.js"
 import type { MarkState } from "./statusMark.js"
 import type { DropdownMenuEntry } from "./branch/DropdownMenu/index.js"
-import type { AvatarKind, AvatarShape } from "./leaf/Avatar/index.js"
+import type { AvatarKind, AvatarMark, AvatarShape } from "./leaf/Avatar/index.js"
 import type { ToneSlot } from "./toneSlot.js"
 import type { BadgeTone } from "./leaf/Badge/index.js"
 import type { IconSource } from "./leaf/Icon/index.js"
@@ -32,6 +32,8 @@ export type AvatarData = {
     readonly shape?: AvatarShape
     /** The app's own soft pair for the initials (`ToneSlot`, 0.55.1), as on an `Avatar`. */
     readonly tone?: ToneSlot
+    /** A brand mark instead of the initials, as on an `Avatar`: a provider whose picture is not there yet shows its logo. An `src` that loads covers it. */
+    readonly mark?: AvatarMark
 }
 
 /** A picture as data. `alt` is required; pass "" only for a purely decorative one. */

@@ -600,6 +600,9 @@ a Grammar token by default (`--accent`; `tone` `accent` or `strong`) or a brand 
 for the icon). `tone="danger"` on an `Avatar` or a group item rings it in the danger token (a broken account), drawn as an
 outline in the avatar's own box. Two `Avatar` siblings, or an `Avatar` from `.map()`, are refused by
 `starci-grammar/avatar-row-uses-group`: use `AvatarGroup`.
+
+Where an avatar is given as data (`AvatarData`: a list row's `leading`, a tile's `mark`, a `DescriptionList` `lead`) it takes the same
+`mark` as `Avatar`, so a provider whose picture is not there yet shows its logo: `{ name: "Facebook", mark: { logo: <BrandMark name={facebookLogo} /> } }`.
 The package requires Node 22 or newer.
 
 ```tsx
