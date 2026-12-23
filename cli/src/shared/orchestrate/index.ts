@@ -6,6 +6,7 @@ import { planOf } from "./plan.js"
 import type { Planned } from "./plan.js"
 import type { CallCommand, JudgeStep, Orchestration, Step, StepResult } from "./types.js"
 
+export { STEP_FACTS } from "./types.js"
 export type { CallCommand, Called, CommandStep, JudgeStep, More, Orchestration, Step, StepFacts, StepResult } from "./types.js"
 
 /**

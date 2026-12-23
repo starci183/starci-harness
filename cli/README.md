@@ -183,6 +183,36 @@ The rules are one file, [heavy.yaml](../.config.example/heavy.yaml): the default
 them by key. A waiting command reads them again at every poll. The disk floor of a machine is `host.diskFloorMb` of settings.yaml
 ([contexts/harness/host.md](../contexts/harness/host.md) "Host settings"); `diskFloorMb` here is the default of a host that sets none.
 
+### Orchestrators
+
+A command is a **tool**, which does one thing, or an **orchestrator**, which names steps and their order and does none of the work: it starts no process, writes no
+file and holds no copy of a tool's logic. It hands its steps to `orchestrate` of `cli/src/shared/orchestrate/index.ts`, with `context.call`:
+
+```ts
+const results = await orchestrate(
+    [
+        { id: "prepare", command: "npm run", args: ["codegen"] },
+        { id: "lint", command: "npm exec", args: ["--", "eslint", "."], needs: ["prepare"] },
+        { id: "build", command: "npm run", args: ["build"], needs: ["prepare"], after: ["lint"] },
+    ],
+    { call: context.call, label: "app check", cwd: context.cwd, kind: "check" },
+)
+```
+
+- **A step is a CLI command** as a person would type it. It is called through the registry in the same process (`cli/src/call.ts`), so it costs no second start of the CLI; the
+  heavy child it starts is a process of its own, through `run`. What the command line does not say (`STEP_FACTS`: the label its figure is kept under, `env`, `timeoutMs`, `workers` and so on) reaches the
+  command as `context.step`, and a command that is one heavy child hands it on and answers with `run` beside its data.
+- **`after` waits, `needs` demands.** `after` holds a step until those steps ended, whatever they came to, so a red lint does not hide what the build finds. `needs` holds it until they
+  passed; otherwise it is `skipped`. All others start at once: the pool decides how many heavy children run. A step that failed stops nothing else.
+- **A judge** (`judge: (more) => ...`) is a step that decides from what others came to. It starts no process and writes no source; what must run it hands to `more`, as often as it needs. A step it
+  asked for that `failed` fails it, unless it answers `{ ok: true }` itself, as one does that ran the work another way. One that was only `measured`, `stopped` or `lost`
+  makes it that, whatever it answers.
+- **The results** come in the order the steps were named, and a step that failed is a result, not an error. A plan with an unknown command, a wrong argument, an unknown id or a cycle is refused
+  before anything starts, `ORCHESTRATE_PLAN_WRONG`, with everything wrong in it named; a wrong plan given to `more` fails its judge.
+- **One row of `runs`**, a coordinator, is the parent of all it starts. So a verb that orchestrates is not in `profileOf` (`cli/src/call.ts`), or it has two.
+- **Ctrl+C** ends the tree of every child, takes what waits out of the queue, ends each row as `stopped` with the reason `interrupted`, and refuses `RUN_INTERRUPTED`, exit 130. A
+  second one exits at once.
+
 ### Harness runs and the orphan reaper
 
 A run the harness starts for a caller (`slot run`, `lane gate`, `gallery shoot`, `app look`, each under its slot, and `app check`) records itself in
