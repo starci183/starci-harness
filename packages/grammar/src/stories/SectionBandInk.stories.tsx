@@ -1,25 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import * as G from '../common/index.js';
-import { Matrix, State } from './fixtures.js';
+import { Matrix, State, contrast } from './fixtures.js';
 
 const meta: Meta = { title: 'Surfaces/Section band ink' };
 export default meta;
 type Story = StoryObj;
 
-/** A drawn colour as its relative luminance, read back from a canvas so that oklch and color-mix read too. */
-const luminance = (color: string): number => {
-  const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
-  if (pen === null) throw new Error('no canvas');
-  pen.fillStyle = color;
-  pen.fillRect(0, 0, 1, 1);
-  const [r = 0, g = 0, b = 0] = [...pen.getImageData(0, 0, 1, 1).data].map((part) => (part / 255 <= 0.04045 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-const contrast = (ink: string, ground: string): number => {
-  const [low = 0, high = 0] = [luminance(ink), luminance(ground)].sort((a, b) => a - b);
-  return (high + 0.05) / (low + 0.05);
-};
 const STATUS_TONES = ['success', 'info', 'warning', 'danger'] as const;
 
 /** A callout or brand band hands its own ink to the copy inside it: no tone prop, the band is the fact; a card on the band draws its own ink again. */

@@ -1002,6 +1002,10 @@
         background: var(--warning) !important;
         color: var(--warning-foreground) !important;
     }
+    /* These two grounds stay bright in dark, where a status in the badge would keep the pale words of the soft pair: it takes the badge's ink. */
+    .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"]:is([data-tone="success"], [data-tone="warning"]):not([data-kind="count"]) .starci-core-inline-status {
+        color: inherit !important;
+    }
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="muted"]:not([data-kind="count"]),
     .grammar-common-root[data-grammar-family="offset-pop"] [data-component="Badge"][data-tier="leaf"][data-tone="muted"]:not([data-kind="count"])::before {
         border-style: dashed !important;
