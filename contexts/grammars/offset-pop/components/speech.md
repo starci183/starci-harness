@@ -9,12 +9,9 @@ answers stand in its footer. An assistant's steps are drawn by `Journey`, never 
 
 ## Choose
 
-Choice `speech.choose.form`: where a message's content goes. The first row that applies wins; `splitSpeech(markdown)` applies the table.
-
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| structured | a code block, a list, a table, a heading, two paragraphs or more, or over 160 characters | the first sentence in a `SpeechBubble`, the rest as `Narration` under its `SpeakerTag`; content that opens with a block, or whose first sentence is itself over 160, has no bubble | judgement |
-| short | anything else | one `SpeechBubble`; inline code, a strong word or a link go in `body` | judgement |
+Where a message's content goes: [pick/talk/speech.form](../pick/talk/speech.form.yaml) `speech.choose.form`; `splitSpeech(markdown)` applies it: content that opens with a block, or whose first
+sentence is itself over 160 characters, has no bubble. How the reader answers: [pick/talk/speech.tray](../pick/talk/speech.tray.yaml) `speech.choose.tray`. One speaker's bubbles stand 4
+apart, a change of speaker 12.
 
 Choice `speech.choose.voice`: the shape of a bubble. The first row that applies wins.
 
@@ -24,15 +21,6 @@ Choice `speech.choose.voice`: the shape of a bubble. The first row that applies 
 | shout | good news of at most 40 characters on one line, at most one new in a turn | `voice="shout"`; a longer `text` is drawn as said | judgement |
 | whisper | an aside: a hint, a note for this reader | `voice="whisper"`; a look only, nothing is sent or notified differently | judgement |
 | say | anything else | no `voice` | judgement |
-
-Choice `speech.choose.tray`: how the reader answers. The first row that applies wins.
-
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| stop | work is running that the reader may stop | `ReplyTray mode="stop"`; the steps are a `Journey` in the thread | judgement |
-| choices | a question with a closed set of answers | `mode="choices"`; a tried wrong one keeps its place with `isWrong` | type |
-| replies | a few likely lines | `mode="replies"` with `onCompose` when the reader may write | judgement |
-| compose | free talk | `mode="compose"` | judgement |
 
 ## API
 

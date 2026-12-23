@@ -223,7 +223,7 @@ The brand colour stays on the send button.
 
 ## Data views
 
-Choice: [data-views](../../ui/components/data-views.md#choose), [charts](../../ui/components/charts.md#choose), [vault](../../ui/components/vault.md#parts).
+Choice: [pick/measure](../../ui/pick/measure/data-views.view.yaml), [vault](../../ui/components/vault.md#parts).
 
 - **`Board`:** a column is a flat `--surface-secondary` lane with the surface corner; its cards are white and raised, with the item corner. Under a drag the lane takes a faint accent ground and an accent outline.
 - **`Section kind="figures"`:** flat on the ground, no box: a muted label over an ink value, thin hairlines between figures. A tone is a dot, a delta or a flag chip, never the digits.

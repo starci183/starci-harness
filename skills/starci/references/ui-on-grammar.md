@@ -12,6 +12,9 @@ and the page moves `built` to `matches`. [PROJECT-GALLERY-7](../../../contexts/p
 
 ## Step 1: place every region, then write
 
+First which component answers each part: `starci contexts pick "<the request, in the words it was asked in>"` ([contexts/ui/pick](../../../contexts/ui/pick/index.yaml)) gives, for the app's
+Grammar family, the component, how to use it and what is wrongly taken in its place. It suggests; another choice needs only its reason.
+
 Before any code of a page, follow the procedure of [LAYOUT-7](../../../contexts/ui/composition.md#layout-7-show-the-decision-fold-the-rest): list every region and action the page has,
 give each its place with the reason in the page's `gallery/shapes/pages/<Name>/shape.yaml` (`schema: 2`), and account for everything the old page could do. Then copy the page of
 the layout page of the app's grammar ([core](../../../contexts/grammars/core/layout.md), [offset-pop](../../../contexts/grammars/offset-pop/layout.md)) that has the same job. Neither everything on one page nor everything in accordions: a different job is a different tab or page,

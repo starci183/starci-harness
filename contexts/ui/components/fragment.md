@@ -51,12 +51,7 @@ like an import used only there.
 
 ## Choose
 
-Choice `fragment.choose.region`: whether a region is written by hand.
-
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| grammar | a grammar component or composition expresses the region | that component, never `Fragment` | judgement |
-| fragment | the region needs the app's own plain elements and CSS, a library the Grammar does not ship (an animation library such as `motion`), or markup and classes the Grammar does not allow | `Fragment` with a `reason` that names why nothing fits, around that region only | judgement; lint `starci-grammar/fragment-has-reason` |
+Which component: [pick/read/fragment.region](../pick/read/fragment.region.yaml) `fragment.choose.region`.
 
 Wrap the one region, not the page. A graph is never a Fragment: a graph (a run's flow, a data ERD, a knowledge map) is no Fragment: it is the core's graph ext,
 `@starci/grammar/core/ext/graph` ([graph](graph.md)), drawn in the Grammar's tokens; long authored markdown is the markdown ext
@@ -82,7 +77,7 @@ open no region, and neither does an app component that is merely named `Fragment
 
 ## Owner split
 - **Grammar owns:** the component itself: children in, children out, the required `reason`. Nothing else.
-- **Knowledge decides:** grammar vs fragment (the table above); that it is a last resort.
+- **Knowledge decides:** grammar vs fragment ([pick/read/fragment.region](../pick/read/fragment.region.yaml) `fragment.choose.region`); that it is a last resort.
 - **App author decides:** the region, its markup, CSS and libraries, and the reason in a few words.
 
 ## What lint does inside and outside

@@ -7,6 +7,8 @@ Play one video in a box that holds its ratio, loading nothing until it is near t
 
 ## Choose
 
+Which component: [pick/read/video.player](../pick/read/video.player.yaml) `video.choose.player`.
+
 Choice `video.choose.sources`: which files the author lists, in the order of preference. The first source the browser can play is the one it loads.
 
 | Row | When | Choose | Measure |
@@ -34,13 +36,9 @@ Choice `video.choose.captions`: what the speech has.
 Choice `video.choose.ratio`: `16:9` (the default) for a landscape recording, `9:16` for a phone recording, `1:1` for a square one; the ratio
 of the file, never a crop.
 
-Choice `video.choose.player`: whether native browser controls suffice or a structured walkthrough player is needed.
-
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| chapters | a recorded product walkthrough or multi-chapter clip needing chapter jumps, playback rates, caption, or structured controls | `Video` (`chapters`, `rates`, `caption`, `controls`, `isLoading`) | type: `label` required (`NoChildren`); `DNA-COMMON-ONE-CONTROL-SIZE` |
-| native | a single recording using native browser controls or an ambient loop | `Video` | lint `starci-grammar/no-raw-media` (R442) |
-| composition | the moving picture is a Remotion composition drawn by code (a product reel, a demo), not a file | `CompositionPlayer` of `@starci/grammar/core/ext/remotion` (`component`, `inputProps`, `durationInFrames`, `fps`, `compositionWidth`, `compositionHeight`, `playbackRate`, `initialFrame`, `loop`, `autoPlay`, `ref`); the app's own controls drive the `ref` | `DNA-COMMON-COMPOSITION-PLAYER-FILLS-WIDTH`, `DNA-COMMON-COMPOSITION-PLAYER-RATIO`; `npm run check:libraries` |
+`CompositionPlayer` fills its container's width at the composition's ratio, draws no controls and never autoplays under reduced motion. Its props are `label`, `component`,
+`inputProps`, `durationInFrames`, `fps`, `compositionWidth`, `compositionHeight`, `playbackRate`, `initialFrame`, `loop`, `autoPlay` and `ref`; `npm run check:libraries` keeps the
+library inside the ext. The frame inset of both players is 0, `Video`'s controls stand inline 8 apart, and `Video` requires a `title`, its accessible name.
 
 ## Variants
 `ratio`, `controls`, `chapters`, `rates`, `caption`, `autoPlay`, `loop` and `loading` are facts about the video. A source and a track name their file by `src` or by a

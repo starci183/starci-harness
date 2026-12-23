@@ -15,7 +15,7 @@ The data fact picks the state; precedence is loading, then error, then empty, th
 |---|---|---|---|
 | skeleton | a first load: `isLoading` and no data yet | the region's own frame with its title kept, its count hidden and its known text real; every unresolved row, mark and line as inert geometry of the ready structure | a refresh, a revalidation or `isValidating`; a second loading component; a row count the app chose |
 | content | data exists | the data, and it stays still through every refresh | a skeleton or a blank while it revalidates |
-| error | the read failed: `isError` | the region fails in place: the `error` slot of the component (a message, one line, a retry of exactly that read), a live alert with its own mark | an empty region, a `0`, or the notice painted in a sibling region |
+| error | the read failed: `isError` | the region fails in place: the `error` slot of the component (a message, one line, a retry of exactly that read), announced as a live alert, drawn like an empty one with the mark of its reason | an empty region, a `0`, or the notice painted in a sibling region |
 | empty | the read finished with no items: `isEmpty` | the component's `empty` slot with its one action | any empty line while a read is still loading |
 
 A `DataSlot` is a union over these flags (`isLoading`, `isError`, `isForbidden`, `isEmpty`, and `items` on the ready member), so
@@ -58,12 +58,14 @@ another (the components read `useRegionOwnsBusy`). A component that loads on its
 `DescriptionList`, `Alert`, `Calendar`, a chart of the ext, `Meter`, `Board`, `ScheduleGrid`, a table or list that publishes its own scope), is its own region and carries it.
 A `Dialog`, `Drawer`, `Popover`, `DropdownMenu`, `Select` and `ComboBox` popover starts a fresh region, so their content never inherits the page's loading.
 
-The size is held too: `DNA-COMMON-LOADING-SAME-BOX` measures a loading component against its ready twin (story `states-loading-keeps-the-box--loading-keeps-the-box`).
-The measure is `DNA-COMMON-LOADING-REGION-INERT` and the story `states-every-component-loading--every-component-loading`; the contract check
+The size is held too: a loading component is as large as its ready twin (story `states-loading-keeps-the-box--loading-keeps-the-box`).
+The story is `states-every-component-loading--every-component-loading`; the contract check
 `scripts/check-region-loading.mts` lists the components that do not honour the region, each with its reason, in
 `packages/grammar/src/common/region-loading.ts`.
 
 ## Choose
+
+What the reader sees while waiting: [pick/state/loading.situation](pick/state/loading.situation.yaml) `loading.choose.situation`, with the story of each situation; every component has one story with its states side by side, in both families, both modes and both widths. Here: what drives the flag, and who draws it.
 
 Choice `loading.choose.status`: what drives a loading flag. The first row that applies wins.
 
@@ -87,17 +89,8 @@ A placeholder is not the ready data with its lists emptied: that second descript
 a different row count), and R367 `no-placeholder-object` refuses a `*Placeholder` object built that way. The block's lowercase
 `placeholder` prop and the `render(placeholder, true)` call are the recipe and are never refused.
 
-Choice `loading.choose.situation`: how a situation reads the rows above. The story column names the picture of each; each
-component has one story with its states side by side, in both families, both modes and both widths.
-
-| Situation | Loading is | Story |
-|---|---|---|
-| one read feeds a region | skeleton on the first load, then content; a later refresh keeps the content | `states-loading-states--section-states` |
-| several reads feed one frame | one skeleton until every read has settled its first load, then all of it at once | `states-loading-states--pane-section-states` |
-| a key changes (a selected room, a filter, a page) | only the region keyed by it returns to skeleton | `states-loading-states--list-box-states` |
-| background refresh | the content unchanged; at most the pending cue of the control that asked (CTA-3) | `leaves-skeleton-parity--rows-ready` |
-| a read failed | that region's `error` slot with its retry | `states-loading-states--data-table-states` |
-| loading ended with no items | the `empty` slot in the collection's place; a list requires `empty` | `states-loading-states--section-list-states` |
+When a read fails, that region's `error` slot stands with its retry (story `states-loading-states--data-table-states`); when loading ends with no items, the `empty` slot stands in the collection's place, and a list requires
+`empty` (story `states-loading-states--section-list-states`): `empty-state.choose.cause`. Where the reason is one for several regions, one notice replaces them all.
 
 A skeleton equals the ready box: the shape comes from the same fields the ready render draws, so nothing jumps when the data lands
 (TASTE-10, `SkeletonParity`). Where a block cannot give a same-shape placeholder, the component's default of three rows stands.

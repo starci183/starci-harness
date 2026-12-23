@@ -41,7 +41,7 @@ export const LENS_MEANING: Readonly<Record<Lens, string>> = Object.freeze({
   states: 'Empty, loading, error and no-permission states exist at 1440 and 390.',
   truth: 'The data is real, or marked "cần API".',
   business: 'Which of the 2-3 owner questions in screen.yaml does each region answer (results, what needs me, who), in plain Vietnamese? A summary showing run counts, trigger kinds, provider keys, raw codes or step chains fails (contexts/ui/content.md).',
-  'hand-composed': 'Is a known situation (contexts/ui/situations.md) built from primitives instead of its Grammar component: a summary card from Text and Stack, a hand-drawn status circle, an avatar row with no AvatarGroup?',
+  'hand-composed': 'Is a known situation (contexts/ui/pick) built from primitives instead of its Grammar component: a summary card from Text and Stack, a hand-drawn status circle, an avatar row with no AvatarGroup?',
   'tech-leak': 'Per the app audience (contexts/ui/content.md): a business app shows no raw error or refusal code, English engine text, internal id or jargon outside a collapsed "Chi tiết kỹ thuật"; a technical app puts the human sentence first.',
 });
 /** The lenses a round carries: all ten, or the seven core ones for a round from before the content lenses. */

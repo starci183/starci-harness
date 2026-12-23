@@ -234,7 +234,7 @@ weights):
   | the one caption under a lone table, list or chart | md 14 muted | `Section caption` ([composition](composition.md) COLLECTION-4) |
   | table header | md 14 / 500 muted | the table's own header |
 
-- **FONT-7a Label over content.** In a list body, a settings row and a description list the LABEL (a row title, a key, a settings title) is 16 / 400 in the primary colour and the CONTENT under it (a description, a value, a hint) is 14 in the secondary colour. The full scale: page title 18 / 500; section title and empty-state title 16 / 500; label 16 / 400; content 14 / 400 secondary (values, descriptions, hints, the page subtitle, nav items, buttons); meta 12 / 400 secondary (breadcrumbs, timestamps, chip counts, sidebar group labels, captions, badges). Laws `DNA-COMMON-LABEL-16`, `DNA-COMMON-CONTENT-14-SECONDARY`, `DNA-COMMON-SECTION-TITLE-SIZE`. This amends FONT-7 (14 for all UI text) and FONT-9 (a list row is 14 only) for these three places.
+- **FONT-7a Label over content.** In a list body, a settings row and a description list the LABEL (a row title, a key, a settings title) is 16 / 400 in the primary colour and the CONTENT under it (a description, a value, a hint) is 14 in the secondary colour. The full scale: page title 18 / 500; section title and empty-state title 16 / 500; label 16 / 400; content 14 / 400 secondary (values, descriptions, hints, the page subtitle, nav items, buttons); meta 12 / 400 secondary (breadcrumbs, timestamps, chip counts, sidebar group labels, captions, badges). This amends FONT-7 (14 for all UI text) and FONT-9 (a list row is 14 only) for these three places.
 - **FONT-7b The console scale.** Five roles in Inter, size / line height / weight: title 18 / 26 / 500; heading 16 / 24 / 500; label 16 / 24 / 400 primary; body 14 / 20 / 400 (primary alone, secondary under a label); meta 12 / 16 / 400 secondary (table column headers included). Only 400 and 500: 500 is for title, heading, the primary button, big KPI figures and a person's name inside a sentence. The one exception (owner 2026-12-22): a family may draw the current place's name in the `BottomNav` at 600, because every name in the bar is 500 already and the current one must read without colour. Tertiary colour is for placeholders, disabled text and empty words; labels and titles are never muted. No italic in the UI, tone colours only for status words and inline field errors, mono only for code, tabular numerals in tables, KPIs and Credit, sentence case with no ALL CAPS, a label is one line with an ellipsis. The marketing site has its own roles, the site group (see "The site group"). Open (not yet enforced in Grammar or lint): the rest of the 600 / 700 weights in components, the body clamp to two lines with "Xem thêm". The app-side ban on raw font utilities is `starci-grammar/no-raw-type-size` (see "The type roles").
 - **FONT-8 One line, one size.** Words that stand side by side on one line share one size step: 14 (`md`, and `sm`, which is
   the same step), 12 (`xs`) or a display size (`figure`). A chip or `Badge` beside the words is below the ramp and exempt.
@@ -282,8 +282,7 @@ App source states no type size of its own. `starci-grammar/no-raw-type-size` (`@
 as `text-[13px]`), a `fontSize` and a CSS `font-size` in a string. It is a warning for now, in the family's counting cohort.
 **To make it blocking** after both apps migrate, delete its entry from `COUNTING` in `packages/eslint-grammar-common/src/index.ts`
 (a Grammar family minor). App stylesheets already refuse a `font-size` that is not a token (`starci/token-only`), and they
-refuse the Grammar's private type tokens (`starci/no-grammar-private-token`). Measure: `check:type`, and the laws
-`DNA-COMMON-SECTION-TITLE-SIZE`, `DNA-COMMON-TYPE-ROW-TITLE`, `DNA-COMMON-TYPE-FIELD-LABEL` and `DNA-COMMON-TYPE-STAT`.
+refuse the Grammar's private type tokens (`starci/no-grammar-private-token`). Measure: `check:type`.
 Where the rows above disagree with this table (FONT-7, FONT-7a, FONT-7b and FONT-9 on row titles, section titles, table
 headers and figures), this table wins.
 
@@ -402,7 +401,7 @@ Soft faces are translucent, so contrast is measured on the composed pixels, neve
 **Soft ramps are for marks.** The `--grammar-soft-<hue>-<step>` ramps (the tone-soft pairs) paint chips, badges, tone dots and tone marks
 only, never a ground: a surface, card, tile, figure, pane, panel or any large area takes the app palette's semantic surface tokens
 (SURFACE-1 to SURFACE-3: `--surface`, `--surface-secondary`, `--default`) with their foreground pair, the label `--muted`, a figure's value
-`--foreground`. A tone never tints a figure's digits; a figure that signals carries a soft flag chip under its value (no dot), and its change a soft delta chip after its value; the figures themselves stand on no ground of their own (`DNA-COMMON-FIGURES-FLAT`). Why: the
+`--foreground`. A tone never tints a figure's digits; a figure that signals carries a soft flag chip under its value (no dot), and its change a soft delta chip after its value; the figures themselves stand on no ground of their own. Why: the
 soft ramps carry a hue, the neutral one too, while an app's palette neutrals may carry none, so a soft ground tints a whole region
 off the palette. Enforced by `starci-grammar/soft-ground` (`@starci/grammar scripts/lint/stylelint-plugin.mts`) on the Grammar's own sheets.
 
@@ -415,11 +414,11 @@ by raising a surface or by a divider ([core](../grammars/core/look.md#ground-and
 (SURFACE-3 at its family's value, never a decision colour: [core](../grammars/core/look.md#data-views), [offset-pop](../grammars/offset-pop/look.md#data-views)), at the card radius of the
 surface role (`--grammar-radius-surface`, RADIUS-3), inset by the inline step (8), with its title and count chip (which parts from the
 lane) above its cards. The cards stand on it as surfaces with their own edge (BOUNDARY-6), so each stage reads as one lane and the
-columns are told apart by the ground and by the section-step gap (`DNA-COMMON-BOARD-ONE-WIDTH` keeps them one width). Why the lane is
+columns are told apart by the ground and by the section-step gap; they have one width. Why the lane is
 not a card: the ground is recessed, with no edge and no shadow, so it is not a raised surface and a card on it breaks neither
 BOUNDARY-6 nor `DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE` (that law counts `data-grammar-surface-card`, which a column is not); it is
 the one region whose ground is not the page's, because a stage is a container you drop cards into and the lane's ground is what shows its extent
-and its drop target (`DNA-CORE-BOARD-COLUMN-GROUND`). No app paints it.
+and its drop target. No app paints it.
 
 **The layer chain** holds on every screen: page ground, then an owning surface, then its nested controls.
 What the reader presses or changes stands in a surface; words, facts and page-level marks stand on the ground
@@ -438,8 +437,8 @@ and never paints a box by hand: Grammar does not know such a box is a surface, a
 | BOUNDARY-3 | one parent declaration for a uniform set | no row can miss or add a line |
 | BOUNDARY-4 | inline-axis seams | exist only at the width where the columns exist |
 | BOUNDARY-5 | an outline | belongs to a grammar object (media frame, code block, a quote's ground) |
-| BOUNDARY-6 | a card | every card is the `--surface` fill at the card radius with its family's one edge, a border, a shadow or an outline ([core](../grammars/core/look.md#edge-and-shadow), [offset-pop](../grammars/offset-pop/look.md#edge-and-shadow)); a whole-action card answers hover and press as its family draws it. One depth: a surface never stands in a surface, so no edge is doubled. The overlay (a `Dialog`, `Drawer`, `Popover`) is the one floating layer (`--overlay-shadow`). `DNA-CORE-EDGE-TOP` |
-| BOUNDARY-7 | a list of rows, wherever it stands (the page canvas, a card body, a Drawer or Dialog body, a `PaneSection`, a rail) | one look: plain rows on the surface, divided by hairlines (n-1), the rows indented under the section title (list body only), each a band with px-4 and p-4 where it touches the list's edge (the first row's top, the last row's bottom) or p-3 where it touches a divider, the divider and the hover fill running from the title's edge to the list's end (so longer than the text), no theme hook; whether the list is bare or stands in one surface is LAYOUT-8 ([composition](composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason)); `Section kind="list"` draws it by itself (`layout="settings"` keeps the rows flush with the title, with a control at the end). A row of a list or a table hovers with at most one quiet fill (the family's), never a scale or a transform; a selected row is marked by a fill of its own, as the contract's "Selected and hover" says ([contract](../grammars/contract.md#list)). A list is never a card, and a hand-made list (blocks divided by `Divider`) is refused. Lint: `starci-grammar/surface-in-surface`; `DNA-COMMON-LIST-ONE-LOOK` |
+| BOUNDARY-6 | a card | every card is the `--surface` fill at the card radius with its family's one edge, a border, a shadow or an outline ([core](../grammars/core/look.md#edge-and-shadow), [offset-pop](../grammars/offset-pop/look.md#edge-and-shadow)); a whole-action card answers hover and press as its family draws it. One depth: a surface never stands in a surface, so no edge is doubled. The overlay (a `Dialog`, `Drawer`, `Popover`) is the one floating layer (`--overlay-shadow`). |
+| BOUNDARY-7 | a list of rows, wherever it stands (the page canvas, a card body, a Drawer or Dialog body, a `PaneSection`, a rail) | one look: plain rows on the surface, divided by hairlines (n-1), the rows indented under the section title (list body only), each a band with px-4 and p-4 where it touches the list's edge (the first row's top, the last row's bottom) or p-3 where it touches a divider, the divider and the hover fill running from the title's edge to the list's end (so longer than the text), no theme hook; whether the list is bare or stands in one surface is LAYOUT-8 ([composition](composition.md#layout-8-words-stand-on-the-ground-a-surface-has-a-reason)); `Section kind="list"` draws it by itself (`layout="settings"` keeps the rows flush with the title, with a control at the end). A row of a list or a table hovers with at most one quiet fill (the family's), never a scale or a transform; a selected row is marked by a fill of its own, as the contract's "Selected and hover" says ([contract](../grammars/contract.md#list)). A list is never a card, and a hand-made list (blocks divided by `Divider`) is refused. Lint: `starci-grammar/surface-in-surface` |
 
 Elevation is the family's (contract: the card's edge).
 
@@ -506,10 +505,10 @@ A phone header that is hand-built wraps a label onto two lines and draws buttons
 
 | Id | Rule | Held by |
 | --- | --- | --- |
-| PHONE-1 | At 320, 360 and 390 wide every Button, IconButton, single-line field and menu trigger is at least 40px tall. Only an explicit `sm` control nested in an item or a dense toolbar sits below it; in a bar it draws at 40 as well, whatever size was passed. An app cannot shrink a control: there is no height prop, only the step | `DNA-COMMON-CONTROLS-PHONE-40`, `DNA-COMMON-HEADER-CONTROLS-40` |
-| PHONE-2 | A button label and a header action or link is one line (FLOW-2's control one-line rule): a content-width button never wraps its label | `DNA-COMMON-BUTTON-ONE-LINE`, `DNA-COMMON-HEADER-FIT-ONE-LINE` |
-| PHONE-3 | A header never overflows sideways. The links and actions that do not fit the row move, whole, into the three-line menu of `TopBar fit` (links first, then the quiet actions, the primary action last); they are never wrapped, scrolled or clipped | `DNA-COMMON-HEADER-NO-OVERFLOW` |
-| PHONE-4 | A site header is `TopBar fit` (`navigationItems`, `actionItems`, `overflowLabel`), never a hand-built row of links and buttons | lint review; the scaffold SiteShell carries it |
+| PHONE-1 | At 320, 360 and 390 wide every Button, IconButton, single-line field and menu trigger is at least 40px tall. Only an explicit `sm` control nested in an item or a dense toolbar sits below it; in a bar it draws at 40 as well, whatever size was passed. An app cannot shrink a control: there is no height prop, only the step | judgement |
+| PHONE-2 | A button label and a header action or link is one line (FLOW-2's control one-line rule): a content-width button never wraps its label | judgement |
+| PHONE-3 | A header never overflows sideways. The links and actions that do not fit the row move, whole, into the three-line menu of `TopBar fit` (links first, then the quiet actions, the primary action last); they are never wrapped, scrolled or clipped | judgement |
+| PHONE-4 | A site header is `TopBar fit` (`navigationItems`, `actionItems`, `overflowLabel`) for plain links and `SiteHeader` when an entry opens a panel of links (`sidebar.choose.places`), never a hand-built row of links and buttons | lint review; the scaffold SiteShell carries it |
 
 The laws run on the stories at 320, 360 and 390 (`context.widths` of a measured law, [../grammars/contract.yaml](../grammars/contract.yaml)); the UI audit's layout lens reads the same four items on full-resolution crops of the first viewport and the header ([../project/gallery.md](../project/gallery.md) PROJECT-GALLERY-8).
 

@@ -362,8 +362,8 @@ a tag or a release. Concept rules (canon, the Grammar laws, package boundaries, 
 2. **The UI audit (optional, local).** When the owner or a lane wants a screen judged, an agent other than its builder audits it until its first cycle passes (item 3). A screen is touched when the source of its route changed (the PROJECT-GALLERY-5 mapping), when a file its route's `page.tsx` reaches through value imports changed (`packages/hfs/cache/screen-reach.mts`, `symbol-diff.mts`, `catalog-reach.mts`: a shared composite, a hook, a module, a workspace package, the i18n keys its sources read; a barrel is transparent, a `renders: false` slot marks nothing), or when its audited screen.yaml changed. The audit holds
    `builder.agent`, `auditor.agent` (a different agent), `rounds` (each `n`, `at`, and the ten `lenses`: the seven core `order`, `layout`, `actionable`, `live`, `words`, `states`, `truth` and the three content lenses `business`, `hand-composed`, `tech-leak` (a round written before the content lenses holds the seven core ones and stays valid), each
    `{ verdict: pass | fixed | open, notes }`, notes required unless `pass`, `at` an ISO timestamp with its zone), `escalate`, and `baseline` (`{ at, rounds }`: the first pass, written by `starci audit run`, kept by every later cycle). The lenses ask: **order** what the user needs first comes first; **layout** grouping, hierarchy, the place of each region (`starci audit run` lists them in the brief) and the Grammar
-   rules, with an explicit checklist read on the full-resolution crops of the first viewport and the header at 390 and 1440 (never on the shrunk full-page shot): control height 40 everywhere (one control size, `DNA-COMMON-ONE-CONTROL-SIZE`: no `sm` control anywhere), no wrapped label, overflow goes to the menu (`TopBar fit`; ui/presentation.md PHONE-1..4; `DNA-COMMON-CONTROLS-PHONE-40`, `DNA-COMMON-HEADER-CONTROLS-40`, `DNA-COMMON-BUTTON-ONE-LINE`, `DNA-COMMON-HEADER-FIT-ONE-LINE`, `DNA-COMMON-HEADER-NO-OVERFLOW`); **actionable** every value shows how to change it; **live** running, done, waiting and failed are visible with an icon and motion; **words** no mixed English or raw ids, one term per concept; **states** empty,
-   loading, error and no-permission at 1440 and 390; **truth** the data is real or marked "cần API"; **business** which of the 2-3 owner questions the screen's screen.yaml states each region answers, with no run counts, trigger kinds, provider keys, raw codes or step chains on a summary; **hand-composed** a known situation ([../ui/situations.md](../ui/situations.md)) built from primitives instead of its Grammar component (a summary card from Text and Stack, a hand-drawn status circle); **tech-leak** the audience rule of [../ui/content.md](../ui/content.md) (a business app renders no raw code, English engine text, internal id or jargon outside a collapsed "Chi tiết kỹ thuật"). The audit loops, each round running all ten lenses, until every lens of the last round is `pass` or `fixed`:
+   rules, with an explicit checklist read on the full-resolution crops of the first viewport and the header at 390 and 1440 (never on the shrunk full-page shot): control height 40 everywhere (one control size, lint `starci-grammar/one-control-size`: no `sm` control anywhere), no wrapped label, overflow goes to the menu (`TopBar fit`; ui/presentation.md PHONE-1..4); **actionable** every value shows how to change it; **live** running, done, waiting and failed are visible with an icon and motion; **words** no mixed English or raw ids, one term per concept; **states** empty,
+   loading, error and no-permission at 1440 and 390; **truth** the data is real or marked "cần API"; **business** which of the 2-3 owner questions the screen's screen.yaml states each region answers, with no run counts, trigger kinds, provider keys, raw codes or step chains on a summary; **hand-composed** a known situation (a row of [../ui/pick](../ui/pick/index.yaml)) built from primitives instead of its Grammar component (a summary card from Text and Stack, a hand-drawn status circle); **tech-leak** the audience rule of [../ui/content.md](../ui/content.md) (a business app renders no raw code, English engine text, internal id or jargon outside a collapsed "Chi tiết kỹ thuật"). The audit loops, each round running all ten lenses, until every lens of the last round is `pass` or `fixed`:
    at least 2 rounds, at most 4 a cycle. Still `open` after round 4 is written to `escalate` ("needs owner: <why>"). A screen looked at again after its round 4 (a fix, a reshoot)
    opens a new cycle with `starci audit cycle` (item 4); `audit run` past a cycle's round 4 records nothing, so a reshot image never inherits round 4's verdicts.
 3. **A local to-do list, never a gate.** `starci app check --env local` (and `--gate uiaudit`) judges the touched screens only; every other screen is
@@ -460,7 +460,7 @@ A screen is approved by its look, slowly, and the brief that builds it names the
 1. **Before any UI code, the lane brief lists the screen's questions and its component map.** The brief that starts a UI lane states the 2 or
    3 owner questions the screen answers (the same `questions` its `screen.yaml` will carry; [../ui/content.md](../ui/content.md) CONTENT-1)
    and a map of every element on the screen to the Grammar component that draws it ("the agent's summary → `SurfaceCard wholeAction` + `Section kind=\"figures\"`", "the run's
-   steps → `Timeline` with `status`", "who is on it → `AvatarGroup`"), read from [../ui/situations.md](../ui/situations.md). An element with no
+   steps → `Timeline` with `status`", "who is on it → `AvatarGroup`"), read from [../ui/pick](../ui/pick/index.yaml) (`starci contexts pick`). An element with no
    component is not composed from primitives in the app: it goes to Grammar first, as its own lane, and the screen lane waits for it.
 2. **The order of a screen.** land → dev test → a QA polish pass → the owner's OK on the look → `screen.yaml`. The `screen.yaml` (and its
    audit) is written only AFTER the owner approves the screen as it renders ("screen phải duyệt kĩ"); a `screen.yaml` written before that
@@ -491,7 +491,9 @@ kind of thing has its own shelf, and the shelf is cut by shape.
    block folders that are only parts of it), `at` (the address it is seen at), `app` (when two apps serve that address), `data` (the sample in `gallery/data/` it is seen
    with), `component` or `select` when the name of the folder does not find it, and then:
    - `parts`: each part once, by an id in kebab case: `title`, and `shows`, `actions` (everything a reader can press there), `why`. A part of a **page** also has
-     `place` and `why`, by the places of PROJECT-GALLERY-8 item 1 (`answer`, `to`, `urgent` and `was` too; at most 4 stand `open` unless the page has `workspace: <reason>`);
+     `place` and `why`, by the places of PROJECT-GALLERY-8 item 1 (`answer`, `to`, `urgent` and `was` too; at most 4 stand `open` unless the page has `workspace: <reason>`).
+     `pick: <id>:<row>` says which row of [the pick files](../ui/pick/index.yaml) the part answers, such as `select.choose.role:words`; a part that is drawn with another component than the row's
+     says `why` in one sentence (on a page, where `why` also tells the place, it names that component). `pick` may be left out; an id or a row that does not exist is a broken file;
    - `shapes`: by id: `title`, `has` (the ids of its parts), `covers` (the cases that share it), `loading`, `widths` (`[1440]` or `[390]` when it stands at one width),
      and its own `at`, `data` (`null` for none) or `select` when they differ. A block or a page says on one shape whether it loads: `loading: false` when it reads nothing;
    - `considered`: what was weighed: `option`, `chosen`, `why`;
@@ -543,8 +545,8 @@ only the ones someone doubts.
    - **The picture is judged, not the report.** The reviewer opens every picture, 1440 and 390, at full size. Judge dark pictures too: words 4.5:1, marks and edges 3:1.
    - **Three things are compared**: the picture, the `parts` the record declares, and the code. A mismatch between any two is a finding: a part drawn and not declared, an
      action declared and lost, a picture of another shape than its name.
-   - **Every finding names the law it breaks**: `law` is a rule (LAYOUT-7, DISCIPLINE-1), a page of `contexts/ui` or the Grammar component that should have been used. What breaks nothing is an opinion
-     and is not written; what a reviewer sees often and no law says is a proposal for a law.
+   - **Every finding names the law it breaks**: `law` is a rule (LAYOUT-7, DISCIPLINE-1), a page of `contexts/ui` or the Grammar component that should have been used. What breaks none
+     is no finding, and is not left out either: something ugly or awkward that no law covers is a proposal for a law, written under `proposals` with its picture.
    - **Lint first, eyes after.** A second control size, a colour or a gap by hand, a wrong prop: types and lint refuse those before a picture exists. The reviewer looks at what they cannot see:
      a right-looking screen built with the wrong component, a wrong order, an ugly whole.
    - **Every finding is fixed at its root.** `root` says where: `page`, `grammar` or `law`
@@ -554,6 +556,8 @@ only the ones someone doubts.
 2. **The record.** `review` names the two models (`builder`, `reviewer`: the model, not the agent) and its `rounds`: `n`, `at`, `shots` (`<shape>.<width>`: sha256) and `findings`: `null` while the
    round waits, `[]` when nothing was found, else one `{ shape, law, says, root, verdict: open | fixed | kept, why }` per defect (`root` may be left out: it is `page`). One round with nothing left open is enough; there are at
    most four, and one still open after that is written to `escalate`, the question for the owner.
+   `proposals`, beside the rounds and kept from one to the next, is a list of `{ picture: <shape>.<width>, says }`: what no law covers yet. It holds nothing up; `starci shape status --proposals` lists them
+   all, and an entry goes when the owner made it a law or turned it down.
 3. **How a reviewer thinks: nine questions, in this order.** A wrong answer high up is settled before a lower one is discussed: straight edges do not save a page with the wrong job. Each can be
    pointed at on the picture, so taste is not one reader's mood.
 
@@ -563,7 +567,7 @@ only the ones someone doubts.
    | 2 | Half close your eyes: what is seen first? | the answer to 1, and the only loud thing; one filled button | [composition](../ui/composition.md) Hierarchy, Action |
    | 3 | Which parts earn standing open? | at most 4; nothing told twice; the rest folds, opens or moves | LAYOUT-7 |
    | 4 | Does this part need a surface? | words on the ground; a surface round what is pressed or is an object: every pressable list on the page in one surface, nothing only read in a box; an empty or failed notice alone in a big pane stands in its middle, never under its top edge | LAYOUT-8, `empty-state.choose.place` |
-   | 5 | Which situation is it, and what does the Grammar say to use? | the row of [situations](../ui/situations.md) against what the code imports | that row's component |
+   | 5 | Which situation is it, and what does the Grammar say to use? | the row of [the pick files](../ui/pick/index.yaml) against what is drawn; each line of "Picked and drawn" in the brief is answered | that row, `<id>:<row>` |
    | 6 | Has each chip, colour and motion a reason? | a chip says how far the work is, one on a row; a kind, a level, a word as normal or one the filter says already is no chip; a status hue reports a state, never a category; one moving card a page | `chip.choose.repeat`, ACCENT-5, ACCENT-6 |
    | 7 | Are the words and numbers true? | no raw code; numbers that agree | [content](../ui/content.md) |
    | 8 | What can go, and which edge breaks? | an element with no job, a second button for one thing, a broken edge | DISCIPLINE-1, [Space](../ui/presentation.md#space) |
@@ -571,14 +575,19 @@ only the ones someone doubts.
 
    The brief lists them, with what each kind adds (a layout whole at both widths, an overlay worth leaving the page for), what the code draws with, read from its imports (the Grammar's components, the
    app's, every plain element written by hand), and the pictures of the neighbours. The last word on taste is the owner's ([../ui/proof.md](../ui/proof.md)); the review removes what is wrong before the owner looks.
+
+   **Picked and drawn.** The tool reads the code of a record and counts, for each Grammar component, what can be counted: the options, the longest label, the rows, whether it is pressed, whether it stands in
+   a toolbar. It compares that with the pick files and says, in the brief and in `starci shape status`: "tool: 2 options, draws Select; suggested RadioGroup (`select.choose.role:words`); keeping it takes a
+   `why`". The reviewer answers each line with a finding whose `law` is the row: `open` when the page is wrong, `kept` with `why` when the drawn one is right. That finding, or a `pick` with its `why` on the part, ends the reminder. A
+   count the code does not tell (a list that is fetched, a prop of a parent) is unknown, and then the tool stays silent: silence is no approval. Facts are computed at each run, never written in the record.
 4. **The commands.** `starci shape review <kind>s/<Name> --builder <model> --reviewer <model> [--out <brief.md>]` records the pictures, opens the next round and prints the brief.
-   `starci shape review --all --out <folder>` does it for every record without a settled review, one brief each. `starci shape status` says where each stands. **The harness never calls a
+   `starci shape review --all --out <folder>` does it for every record without a settled review, one brief each. `starci shape status` says where each stands and what the tool suggests. **The harness never calls a
    model**: the coordinator hands each brief to a reviewer agent.
 5. **It reminds, it never blocks** (owner, 2026-11-27). `--env local` lists a record whose code or file changed and whose review is not settled as `UI_REVIEW_DUE`, level `info`. A malformed
-   `review` is a broken file (`HFS_APP_GALLERY_SHAPE_INVALID`) and does block.
+   `review` is a broken file (`HFS_APP_GALLERY_SHAPE_INVALID`) and does block. A suggestion on a pick is only a reminder (owner, 2026-12-23: suggest, never force): it has no code and fails no check.
 6. **From screens to shapes.** `starci shape migrate` prints what it would do and `--execute` does it: the records become schema 2, a page takes its parts from the regions of its screens, the samples and
    fixtures move to `gallery/data/`, and a screen a record is seen on goes. A screen no record is seen on stays and is named; so is what a program cannot decide. The old audit stays in git history.
 
-**Enforced by** `packages/hfs/runtime/scripts/hfs/shape-yaml.mts` (the form, the rounds, the brief), `packages/hfs/cache/uiaudit-family.mts` (`UI_REVIEW_DUE`, never blocking) and `packages/hfs/uiaudit/shape-cli.mts`.
+**Enforced by** `packages/hfs/runtime/scripts/hfs/shape-yaml.mts` (the form, the rounds, the brief), `packages/hfs/cache/uiaudit-family.mts` (`UI_REVIEW_DUE`, never blocking), `packages/hfs/uiaudit/shape-cli.mts`, `shape-drawn.mts` (what the code draws, counted) and `shape-pick.mts` (the comparison).
 
-**Known gap**: that a finding was looked for, and that the reviewer was another agent, is the coordinator's word: the record names models only.
+**Known gap**: that a finding was looked for, and that the reviewer was another agent, is the coordinator's word: the record names models only. The tool counts in the code, not on the picture: most lists are fetched and stay unknown, and a component behind a press is told though no picture shows it.

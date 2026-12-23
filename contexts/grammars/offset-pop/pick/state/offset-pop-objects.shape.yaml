@@ -1,0 +1,49 @@
+id: offset-pop-objects.choose.shape
+ask: What is this thing on the screen, by its shape?
+look: [entered, earned or only read, has a lesson just ended, how many steps]
+rows:
+  - row: enter
+    when: the reader goes into it (the current lesson, a round, a booking)
+    use: Ticket
+    how: at most one unused on a screen; it fills the column's width
+    not: { SurfaceCard: "flat, for an object only read" }
+    say: ["vé vào bài học hôm nay", "bấm vào để bắt đầu bài", "enter the current lesson"]
+    story: offset-pop-ticket--ready
+    check: "type: `action` required"
+  - row: finish
+    when: a lesson has just ended
+    use: FinishScreen
+    how: a job screen with no navigation, its buttons at the bottom
+    not: { Dialog: "it is the screen, not a layer" }
+    say: ["màn hình hoàn thành bài học", "chúc mừng học xong", "lesson finished screen"]
+    story: offset-pop-finishscreen--with-sticker
+    check: "type: `ticket` and `primaryAction` required"
+  - row: earned
+    when: the progress of one chapter of at most six steps
+    if: { steps: [1, 6] }
+    use: StickerAlbum
+    how: six places share the width, a dashed hole where one is missing
+    not: { Badge: "a tag states, it is not earned" }
+    say: ["huy hiệu đã được trong chương", "bộ nhãn dán sưu tập", "stickers earned in a chapter"]
+    story: offset-pop-stickeralbum--some
+    check: development error above six
+  - row: long
+    when: the progress of more than six steps
+    if: { steps: [7, null] }
+    use: Progress
+    not: { StickerAlbum: "it has six places" }
+    say: ["tiến độ cả khoá học", "đã học bao nhiêu phần khoá", "progress of a whole course"]
+    check: development error above six
+  - row: read
+    when: an object that is only read
+    use: SurfaceCard
+    how: flat; or words on the ground
+    not: { Ticket: "a wall says press me" }
+    say: ["thẻ chỉ để đọc", "thông tin không bấm được", "a card only read"]
+    check: judgement
+cases:
+  - { say: "vé vào bài học hôm nay", is: enter }
+  - { say: "màn hình chúc mừng học xong bài", is: finish }
+  - { say: "nhãn dán đã được trong chương này", facts: { steps: 6 }, is: earned }
+  - { say: "tiến độ của cả khoá học", facts: { steps: 20 }, is: long }
+  - { say: "thẻ chỉ để đọc, không bấm được", is: read }

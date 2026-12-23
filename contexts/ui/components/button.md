@@ -8,19 +8,13 @@ effect (ACTION-1).
 
 ## Choose
 
-Choice `button.choose.role`: which element carries the action. The first row that applies wins.
+Which component: [pick/act/button.role](../pick/act/button.role.yaml) `button.choose.role`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| whole | the whole card is the target | the card's whole action (`card.choose.role:whole`), no button inside | judgement |
-| value | the press picks among values, not an action | not a button: `tabs.choose.role` | judgement |
-| media-destination | the target is one image or brand raster leading to an address | `Link` with structured `media` from Image's data contract and a required accessible destination `label`; no JSX children | type: media and text forms are mutually exclusive |
-| overflow | an item has more than three commands, or rarely used ones | the most frequent one visible, the rest behind `menu.choose.placement:overflow` | candidate: at most one visible command per collection item |
-| text-action | the command reads as part of a sentence or a list of links | `TextAction` | judgement |
-| icon | not the view's primary, the glyph is universally understood, and it sits in a toolbar, a row's actions or chrome | `IconButton` with an accessible `label` and its tooltip | candidate: every `IconButton` has a non-empty name and a tooltip |
-| file | the command hands the product a file (an attachment in a composer, an upload in a toolbar or a row), as one action among others | `FileButton` with an accessible `label`, the size of an `IconButton`; a drop area is the `Dropzone` of `@starci/grammar/core/ext/dropzone` ([upload](upload.md)) | judgement |
-| suggest | the user is offered a few things to say or ask next (quick replies, suggested questions, empty-state shortcuts) | the ONLY pattern: a `Cluster gap="inline"` (with a `label`) of border `Button`s (the single `40px` control size, with `width="wrap"` when a label may outgrow its container, `button.choose.width`), which every Button size draws as a pill; never `TagGroup`, `Badge`, a `Chip` or a row of `Link`s ([chip](chip.md) `chip.choose.role:suggest`) |
-| text | any other command or destination, and always the view's primary | `Button` with a visible text label | candidate: every accent-filled button has visible text |
+What its rows leave to this page:
+- **A brand image that leads somewhere** (`media-destination`): `Link` takes `media` from Image's data contract and a required destination `label`; the Image owns the target's dimensions.
+- **Suggestions** (`suggest`): one pattern, a `Cluster gap="inline"` with a `label` of border `Button`s at the one control size, drawn as pills. `TagGroup`, `Badge`, a HeroUI `Chip` and a row of `Link`s are never suggestions.
+- **A file** (`file`): `FileButton` has the size of an `IconButton`; a drop area is the `Dropzone` of `@starci/grammar/core/ext/dropzone` ([upload](upload.md)).
+- **An icon alone** (`icon`): an accessible `label` and a tooltip, always. Candidate gates: every `IconButton` has a non-empty name and a tooltip; every accent-filled button has visible text.
 
 Choice `button.choose.variant`: which of the FOUR looks the action takes. A Button and an IconButton take one prop, `variant`: `primary`, `border` (the default), `danger` or `link` (0.64.51, corrected 0.64.53: it paints nothing in any state, its content clear at rest and 0.6 on hover and press, the accent colour when selected, 0.3 when disabled, the focus ring and the hand cursor kept; the one 40 box). There is no intent, step,
 solid neutral, tertiary, secondary, flat or soft-danger look, and one primary per view still holds. Text NAVIGATION stays a `Link`. The first row that applies wins; the label word never decides ("Cancel offer" is
@@ -34,7 +28,7 @@ destructive, a "Cancel" that changes nothing is `border`).
 | border | every secondary action: opening another view, cancel, close, back, a retry, a negative outcome of the decision ("Not won", "Decline"), the other option beside the primary, a command outside the decision, any per-item command, a section head action, a suggestion pill | `variant="border"` or no `variant` | judgement |
 
 **The CTA rule**: primary is the one main forward action of a region, border is every secondary action (a negative
-outcome included), danger is the destructive one, confirmed and never filled. A destination to another page is a `Link`; a command is a Button.
+outcome included), danger is the destructive one, confirmed and never the `primary`. A destination is an anchor, a command a button (CTA-2): `Link` where its words stand in text, `Button href` where buttons stand.
 The gate is law `DNA-COMMON-ONE-PRIMARY-PER-REGION` ([contract.yaml](../../grammars/contract.yaml)): a region (a `SurfaceCard`, a `Section` or `PaneSection`, a `Dialog`, `AlertDialog` or `Drawer`, the page head `PageHeader`) holds at most one filled
 `primary` Button of its own; a nested region counts its own, `border` and `danger` never count. Its finding names the region; the fix is to keep
 one primary and turn the others to `border` ("giữ 1 nút chính, nút còn lại đổi sang border").
@@ -51,7 +45,7 @@ Choice `button.choose.width`: content, fill, fill-narrow or wrap.
 | --- | --- | --- | --- |
 | fill | the button is a form submit, the action of an auth panel, or the only action of a phone action bar (a single-column band at a narrow width, a pinned action bar) | `width="fill"` | candidate: a fill button's row holds no other control |
 | fill-narrow | the button is a primary submit that hugs its label on a desktop form and fills the width on a phone (a booking card, a public form) | `width="fill-narrow"` (content width above 30rem, `fill` below) | judgement |
-| wrap | the label is not the app's own short copy and may be longer than its container: a suggestion pill or quick reply carrying an agent's or a customer's sentence | `width="wrap"`: content width capped at the container; a short label is exactly `content`, a longer one wraps inside the pill (same radius and inline padding, text at the reading edge) and grows the box from its step (`DNA-COMMON-CONTROL-FILL`). Never `fill` to stop a long pill spilling: `fill` stretches the short ones too. Replies a `MessageBubble content="card"` offers are not pills: they are `Section kind="list" layout="suggestions"` ([message-bubble](message-bubble.md) `message-bubble.choose.suggestions`) | story `Navigation & Data/Chat surfaces` `ChatPane` |
+| wrap | the label is not the app's own short copy and may be longer than its container: a suggestion pill or quick reply carrying an agent's or a customer's sentence | `width="wrap"`: content width capped at the container; a short label is exactly `content`, a longer one wraps inside the pill (same radius and inline padding, text at the reading edge) and grows the box from its step. Never `fill` to stop a long pill spilling: `fill` stretches the short ones too. Replies a `MessageBubble content="card"` offers are not pills: they are `Section kind="list" layout="suggestions"` ([message-bubble](message-bubble.md) `message-bubble.choose.suggestions`) | story `Navigation & Data/Chat surfaces` `ChatPane` |
 | content | every other place, and always a page or pane command: it hugs its label and sits at the end of its header row (R352 refuses `width="fill"` in `Page` `header.actions` and in `labelEnd`) | omit `width` | judgement |
 
 Choice `button.choose.glyph`: what a button's glyph says. The first row that applies wins.
@@ -87,13 +81,13 @@ Four, from `button.choose.variant`: `primary` (the solid accent, one per view), 
 `primary` (below). `IconButton` takes the same four; with neither `source` nor `glyph` it draws the close glyph.
 
 ## Size
-ONE size, 40 (`scale.one-control-size`, [../scale.md](../scale.md#one-control-size), owner 2026-12-02: "button cũng thế, k có button nhỏ hơn"): a Button and an IconButton are the field height wherever they stand, a page head, a toolbar, a card, a row, a drawer, a phone. There is no smaller Button: `size="sm"` is deprecated and renders as `md` (lint `starci-grammar/one-control-size` asks the call site to drop it, `DNA-COMMON-ONE-CONTROL-SIZE` measures it); only `lg` (48) remains, for the landing hero. Every size takes the same pill radius (`--grammar-radius-pill`). Suggestions, quick replies and empty-state shortcuts have one pattern, a `Cluster gap="inline"` (with a `label`) of border `Button`s (the single Button radius stays); the alternatives (a Link row, a `Chip` that sends) are not suggestions.
+ONE size, 40 (`scale.one-control-size`, [../scale.md](../scale.md#one-control-size), owner 2026-12-02: "button cũng thế, k có button nhỏ hơn"): a Button and an IconButton are the field height wherever they stand, a page head, a toolbar, a card, a row, a drawer, a phone. There is no smaller Button: `size="sm"` is deprecated and renders as `md` (lint `starci-grammar/one-control-size` asks the call site to drop it); only `lg` (48) remains, for the landing hero. Every size takes the same pill radius (`--grammar-radius-pill`). Suggestions, quick replies and empty-state shortcuts have one pattern, a `Cluster gap="inline"` (with a `label`) of border `Button`s (the single Button radius stays); the alternatives (a Link row, a `Chip` that sends) are not suggestions.
 
 The step is `scale.choose.step` ([../scale.md](../scale.md#the-ramp)); size is never emphasis, and `width="fill"`
-changes width only: the step stays the box's floor and a wrapped label alone grows it (`DNA-COMMON-CONTROL-FILL`); `width="wrap"`
+changes width only: the step stays the box's floor and a wrapped label alone grows it; `width="wrap"`
 holds the same floor.
 
-A Button label is one line (`white-space: nowrap`): a content-width button never breaks its label, `DNA-COMMON-BUTTON-ONE-LINE` judges it at 320, 360 and 390; only `width="fill"`, `"fill-narrow"` and `"wrap"`, whose width is their container's, may wrap. At 320, 360 and 390 every Button and IconButton is at least 40px tall (`DNA-COMMON-CONTROLS-PHONE-40`), as at every width. There is no height prop, so an app cannot shrink the step.
+A Button label is one line (`white-space: nowrap`): a content-width button never breaks its label, at 320, 360 and 390 too; only `width="fill"`, `"fill-narrow"` and `"wrap"`, whose width is their container's, may wrap. At 320, 360 and 390 every Button and IconButton is at least 40px tall, as at every width. There is no height prop, so an app cannot shrink the step.
 
 ## States
 Disabled, pending and skeleton per CTA-3: pending keeps the label and box and refuses a second press; never
@@ -147,7 +141,7 @@ A Button with a start icon or an end arrow uses HeroUI v3's padding: 12 (sm) or 
 `TopBar customButtons` (`{ id, glyph, label, badge?, onPress | href }`) are the app's own icon buttons (a bell, a help) in the end cluster BEFORE the fixed cluster (language dropdown, light/dark switch, account avatar), whose order never changes. An icon action in a header bar (the TopBar's actions and custom buttons, an EntryFrame's tools) is a GHOST (owner 2026-12-10): the Grammar draws a `border` IconButton there with no ring and no ground at rest, a soft ground on hover and press, the 40 box and the keyboard ring kept, so an app writes no variant for it. They are `IconButton`s like the language button, `label` is the accessible name, `badge` draws the attention dot only when work is waiting. At phone width (under 48rem) only the first stays in the bar; the others are the entries `useTopBarOverflowEntries()` returns (glyph + label) for the account menu to append to its own entries. Never a hand-built button beside the bar's cluster. A `WorkspaceShell` takes the bar through its `header` slot, so the prop passes through with the `TopBar` the app composes. Story `Surfaces/Top bar custom buttons`.
 
 ## A Button on a band, and the head link's hit area
-`Button ground="accent" | "inverse"` is a Button on a band that is not the page's ground: an `accent` band (the brand colour, a site's call-to-action band) or an `inverse` one (the foreground as the ground). The looks keep their rank and take the band's contrast: `primary` is filled with the band's foreground and its words take the band's colour, `border` and `danger` are the band's foreground as an outline and as words, transparent inside. An app writes no class for it (`DNA-COMMON-BUTTON-GROUND-CONTRAST`: at least 4.5:1).
+`Button ground="accent" | "inverse"` is a Button on a band that is not the page's ground: an `accent` band (the brand colour, a site's call-to-action band) or an `inverse` one (the foreground as the ground). The looks keep their rank and take the band's contrast: `primary` is filled with the band's foreground and its words take the band's colour, `border` and `danger` are the band's foreground as an outline and as words, transparent inside. An app writes no class for it (at least 4.5:1).
 
 `Button variant="primary" tone="accent" | "info" | "success" | "warning"` is the primary SOLID in the tone's own colour, `--<tone>` with
 `--<tone>-foreground`, on the vendor's `primary` painted (HeroUI ships no success, warning or info variant); never an outline. `tone` is only the colour of a primary, never a fourth look: the types refuse it on `border` and `danger`, and a
@@ -156,4 +150,4 @@ look the banner gives them ([toast-alert](toast-alert.md) "Buttons in a banner")
 
 Every Button label is the label.item weight, 500: Grammar states it on `.starci-core-button` rather than leaning on the vendor's `--font-weight-medium`.
 
-A head link (`Link variant="head"`: a section head's "Xem tất cả", a Bento tile's "Tìm hiểu thêm") keeps its drawn line and gains an unseen 48 x 48 hit layer centred on it, so a standalone link meets the touch floor without a visual change (`DNA-COMMON-LINK-HEAD-HIT-44` at 320, 360 and 390). A link inside prose keeps its line. Stories `Surfaces/Figures, rows, bands and pages (0.48.0)` (ButtonOnBands) and `Navigation & Data/Phone fixes (0.48.0)` (LinkHitArea).
+A head link (`Link variant="head"`: a section head's "Xem tất cả", a Bento tile's "Tìm hiểu thêm") keeps its drawn line and gains an unseen 48 x 48 hit layer centred on it, so a standalone link meets the touch floor without a visual change. A link inside prose keeps its line. Stories `Surfaces/Figures, rows, bands and pages (0.48.0)` (ButtonOnBands) and `Navigation & Data/Phone fixes (0.48.0)` (LinkHitArea).

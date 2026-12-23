@@ -1,0 +1,68 @@
+id: loading.choose.situation
+ask: The reader has to wait. What do they see meanwhile?
+look: [whether data is already on screen, whether the reader pressed something, whether the amount is known]
+rows:
+  - row: first-load
+    when: a page or a region has no data yet
+    use: Section
+    how: "`isLoading` on the region (`Section`, `PaneSection`, `SurfaceCard`, `Form`): the same tree with its values as bones, titles real"
+    not: { Spinner: "it hides the shape and the page jumps when data lands", Skeleton: "the component draws its own; an app draws none" }
+    say: ["đang tải trang", "khung xương khi chờ dữ liệu", "loading skeleton", "loading state of a list"]
+    story: states-loading-states--section-states
+    check: no-hand-skeleton
+    code: |
+      <Section kind="list" title="Khách hàng" isLoading={slot.isLoading} items={rows} empty={empty} />
+  - row: several-reads
+    when: one frame draws from two or more reads that settle at different moments
+    use: Section
+    how: "one `isLoading` for the frame until every read has settled its first load, then all of it at once (`slotOfReads`)"
+    not: { Skeleton: "one per read fills the frame in pieces and it jumps" }
+    say: ["một khung lấy dữ liệu từ nhiều nguồn", "several requests feed one card"]
+    story: states-loading-states--pane-section-states
+    check: no-foreign-slot-status
+  - row: key-change
+    when: the reader picks another room, filter or page, and one region shows other data
+    use: Section
+    how: only the region keyed by the pick returns to its skeleton; the rest of the page stays still
+    not: { Page: "its own flag clears the page; one region changed" }
+    say: ["đổi bộ lọc thì tải lại danh sách", "chọn phòng khác", "switching a filter reloads the list"]
+    story: states-loading-states--list-box-states
+    check: no-foreign-slot-status
+  - row: refresh
+    when: data is on screen and newer data is being fetched
+    use: none
+    how: the content stays as it is; at most the pending mark of the control that asked
+    not: { Skeleton: "it takes away what the reader is reading" }
+    say: ["làm mới dữ liệu ngầm", "tự cập nhật mỗi 30 giây", "background refresh"]
+    story: leaves-skeleton-parity--rows-ready
+    check: no-validating-as-loading
+  - row: press
+    when: the reader pressed a button and its work ends in moments
+    use: Button
+    how: "`isPending` on that button, which keeps its place and width; what came of it is toast-alert.choose.owner"
+    not: { Toast: "running work with a place on the page is not a toast", Skeleton: "pending is not loading" }
+    say: ["bấm lưu thì quay vòng", "nút đang gửi", "button spinner while saving"]
+    check: judgement
+    see: toast-alert.choose.owner
+  - row: elsewhere
+    when: an act was started whose control is gone, and its only outcome is a message
+    use: Toast
+    how: "`tone: \"pending\"`, updated in place to its result with `toastQueue.replace`: one act, one toast"
+    not: { Alert: "nothing on the page is broken" }
+    say: ["đang kiểm tra kết nối ở góc màn hình", "pending toast that turns into the result"]
+    check: DNA-COMMON-ONE-TOASTER
+  - row: long
+    when: the work lasts long enough that the reader asks how far it is
+    use: Progress
+    how: "a share or stages: state.choose.progress"
+    say: ["xử lý mất vài phút", "a job that takes minutes"]
+    check: judgement
+    see: state.choose.progress
+cases:
+  - { say: "đang tải trang lần đầu", is: first-load }
+  - { say: "một khung lấy dữ liệu từ nhiều nguồn, cái xong trước cái xong sau", is: several-reads }
+  - { say: "đổi bộ lọc thì tải lại danh sách", is: key-change }
+  - { say: "làm mới dữ liệu ngầm", is: refresh }
+  - { say: "bấm lưu thì nút quay vòng", is: press }
+  - { say: "đang kiểm tra kết nối, báo ở góc màn hình", is: elsewhere }
+  - { say: "xử lý mất vài phút, cho biết tới đâu", is: long }

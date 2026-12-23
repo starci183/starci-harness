@@ -1,0 +1,6 @@
+answers: message-bubble.choose.suggestions
+rows:
+  - row: keyboard
+    use: ReplyTray
+    how: "`mode=\"choices\"`: a tried wrong answer keeps its place with `isWrong`"
+    check: "type: `CardKeyboard` is `NotInOffsetPop`"

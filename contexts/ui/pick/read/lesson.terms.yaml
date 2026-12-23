@@ -1,0 +1,32 @@
+id: lesson.choose.terms
+ask: A word in the text needs explaining. Where does the explanation stand?
+look: [how many terms, whether the page has room for a margin]
+rows:
+  - row: margin
+    when: three terms or more on a page wide enough for a margin column
+    if: { terms: [3, null], margin: true }
+    use: Sidenotes
+    how: "round the prose, with `notes`; each term is a `SidenoteTerm id`; on a narrow frame the notes fold under the text"
+    not: { GlossaryTerm: "many hidden hints, each opened one by one" }
+    say: ["chú thích thuật ngữ bên lề", "giải thích từ khó cạnh bài", "margin notes", "sidenotes"]
+    story: content-lesson-page-parts-0-55-1--margin-notes
+    check: judgement
+    code: |
+      <Sidenotes title="Thuật ngữ" foldLabel={(n) => `Thuật ngữ (${n})`} notes={[{ id: "idem", term: "idempotency key", note: "Gửi lại không tạo đơn mới." }]}>
+          <Text role="reading.body">Mỗi yêu cầu mang một <SidenoteTerm id="idem">idempotency key</SidenoteTerm>.</Text>
+      </Sidenotes>
+  - row: inline
+    when: one or two terms, or a frame with no margin (a card, a chat answer)
+    if: [{ terms: [1, 2] }, { terms: [3, null], margin: false }]
+    use: GlossaryTerm
+    how: "`definition` in one line, shown on hover, focus and tap"
+    not: { Tooltip: "a hint for a control, not for a word" }
+    say: ["rê vào từ để xem nghĩa", "giải thích một thuật ngữ", "define a term inline", "glossary hint"]
+    story: leaves-glossary-term--states
+    check: judgement
+    code: |
+      <GlossaryTerm definition="Gửi lại không tạo đơn mới.">idempotency key</GlossaryTerm>
+cases:
+  - { say: "chú thích nhiều thuật ngữ ở bên lề", facts: { terms: 5, margin: true }, is: margin }
+  - { say: "rê chuột vào từ để xem nghĩa", facts: { terms: 1 }, is: inline }
+  - { say: "xem nghĩa của vài từ trong thẻ hẹp không có lề", facts: { terms: 4, margin: false }, is: inline }

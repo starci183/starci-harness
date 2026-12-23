@@ -1,0 +1,7 @@
+answers: command-palette.choose.search
+rows:
+  - row: field
+    use: SearchField
+    how: "over a `Section kind=\"list\"` on a screen of its own (`select.choose.role:combo`)"
+    not: { PickRow: "a sheet of keys cannot be searched" }
+    check: "type: `ComboBox` is `NotInOffsetPop`"

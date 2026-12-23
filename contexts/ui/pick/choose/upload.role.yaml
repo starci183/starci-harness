@@ -1,0 +1,56 @@
+id: upload.choose.role
+ask: How does the reader hand over a file?
+look: [one action among others or a place of its own, a picture or not, who sends it]
+rows:
+  - row: command
+    when: picking a file is one action among others (a paperclip in a composer, an upload command in a toolbar or a row)
+    use: FileButton
+    see: button.choose.role:file
+    how: the files it gives go to the same upload as a zone's
+    not: { Dropzone: "a zone in a toolbar pushes the rest away" }
+    say: ["nút đính kèm tệp", "kẹp giấy trong khung chat", "attach a file button", "a paperclip"]
+    story: forms--file-button
+    check: judgement
+  - row: image
+    when: one picture that is shown once chosen (a logo, an avatar, a cover)
+    use: FileDropzone
+    how: "`image={{ src, alt, progress, onRetry }}`: the frame is the drop zone; the app uploads and reports `progress`"
+    not: { Dropzone: "a list of rows for one picture", Image: "it shows, it takes nothing" }
+    say: ["tải ảnh đại diện", "đổi logo", "upload an avatar", "set a cover image"]
+    story: forms-file-dropzone--one-image
+    check: "type: `image` excludes `multiple`"
+    code: |
+      <FileDropzone label="Logo" prompt="hoặc kéo ảnh vào đây"
+          image={{ src, alt: "Logo cửa hàng", progress, onRetry: retry }} onFilesChange={upload} />
+  - row: native
+    when: a file that is sent only with its form's own submit and never uploaded on its own
+    use: FileDropzone
+    not: { Dropzone: "it uploads at once and needs its own library" }
+    say: ["tệp gửi cùng biểu mẫu", "file sent with the form"]
+    story: forms-file-dropzone--states
+    check: judgement
+  - row: one-file
+    when: exactly one file that is no picture, uploaded by the app (one contract)
+    use: Dropzone
+    how: "`multiple={false}`: one file, no folder picker"
+    not: { FileDropzone: "it shows no progress and no retry for a file" }
+    say: ["tải lên một hợp đồng", "tải một tệp PDF", "upload one document"]
+    story: forms-dropzone--states
+    check: DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY
+  - row: upload
+    when: several files or a folder, uploaded by the app (attachments, documents, a batch of photos)
+    use: Dropzone
+    how: "from `@starci/grammar/core/ext/dropzone`; the app gives `items` and `onRetry`, and every word in `labels`"
+    not: { react-dropzone: "never imported in an app", FileDropzone: "it shows no row per upload" }
+    say: ["kéo thả nhiều tệp", "tải lên cả thư mục", "drag and drop files", "upload many photos"]
+    story: forms-dropzone--uploads
+    check: DNA-COMMON-NO-GRAPH-OR-MOTION-LIBRARY
+    code: |
+      <Dropzone onFiles={start} items={uploads} onRetry={retry} target="Hồ sơ khách hàng" labels={labels}
+          accept={{ "image/*": [".png", ".jpg"], "application/pdf": [".pdf"] }} maxSize={10 * 1024 * 1024} />
+cases:
+  - { say: "nút kẹp giấy trong ô chat", is: command }
+  - { say: "đổi logo cửa hàng, xem ảnh ngay", is: image }
+  - { say: "tệp gửi cùng lúc bấm gửi biểu mẫu", is: native }
+  - { say: "tải lên một tệp hợp đồng PDF", is: one-file }
+  - { say: "kéo thả nhiều ảnh, tải lên cùng lúc", is: upload }

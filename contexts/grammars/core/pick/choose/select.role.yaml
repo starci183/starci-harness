@@ -1,0 +1,20 @@
+answers: select.choose.role
+rows:
+  - row: combo
+    use: ComboBox
+    how: "`allowsCustomValue` for free entry, `emptyState` for no match, `isPending` while options are fetched"
+    not: { Select: "scrolling to find one name", Input: "a known value is picked, not spelled" }
+    story: forms-combobox--states
+    check: judgement
+    code: |
+      <ComboBox label="Tỉnh thành" options={provinces} value={province} onValueChange={setProvince}
+          placeholder="Gõ để tìm" emptyState="Không có tỉnh thành nào khớp" />
+  - row: select
+    use: Select
+    how: "`field` in a form, `compact` in a toolbar, a pane head or a `Section` filter row, `pill` in a page head; a taken option stays, disabled"
+    not: { RadioGroup: "a long row of options pushes the form away", Badge: "it is read, not pressed", TagGroup: "chips select nothing", Tabs: "a tablist is not a form field" }
+    story: forms--select
+    check: lint `starci-fe/no-native-form-control`
+    code: |
+      <Select label="Kích cỡ" options={[{ id: "s", label: "Nhỏ" }, { id: "m", label: "Vừa" }, { id: "l", label: "Lớn" }, { id: "xl", label: "Rất lớn" }]}
+          value={size} onValueChange={setSize} />

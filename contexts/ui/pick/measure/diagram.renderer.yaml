@@ -1,0 +1,49 @@
+id: diagram.choose.renderer
+ask: What draws how the parts connect?
+look: [Mermaid text or data, any branch, who gives the positions]
+rows:
+  - row: authored
+    when: the drawing is written as Mermaid text in the content (an article, a lesson)
+    use: MermaidDiagram
+    how: "from `core/ext/graph`; `label` names what it shows; in `Markdown` its `renderDiagram` slot hands the fence over"
+    not: { Image: "a picture of a diagram cannot be read or zoomed", Fragment: "the canvas is already Grammar" }
+    say: ["sơ đồ trong bài học", "vẽ flowchart", "sequence diagram", "mermaid diagram"]
+    story: content-lesson-diagrams-0-55-1--flowchart-across
+    check: starci-grammar/ext-boundary
+    code: |
+      <MermaidDiagram label="Luồng đặt hàng" source={"flowchart LR\n  A[Đặt hàng] --> B{Còn hàng?}\n  B -->|Có| C[Giao]\n  B -->|Không| D[Báo hết]"} />
+  - row: list
+    when: the stages of one process, held as data, one after another with no branch
+    use: by-grammar
+    say: ["các bước xử lý đơn", "tiến trình từng bước", "list of steps"]
+    see: state.choose.progress:process
+  - row: events
+    when: the events of one run, held as data, one after another with no branch
+    use: Timeline
+    how: "not a diagram"
+    not: { FlowGraph: "a canvas to pan for what a list says" }
+    say: ["lịch sử một lượt chạy", "nhật ký sự kiện theo giờ", "event log of a run"]
+    see: list-table.choose.role:timeline
+    check: judgement
+  - row: placed
+    when: the app gives every node its position and draws what stands in it
+    use: PlacedGraph
+    how: "from `core/ext/graph`; `render` per node and edge, the camera's `center` and `fit`, `reader` for the hidden list"
+    not: { FlowGraph: "it lays the steps out itself", KnowledgeGraph: "it draws the notes itself" }
+    say: ["canvas kéo thả các bước tự đặt vị trí", "trình dựng workflow", "workflow builder canvas", "custom node graph"]
+    story: graph-placed-graph--panel-with-slots
+    check: starci-grammar/ext-boundary, starci-grammar/fragment-only-library
+  - row: data
+    when: steps with branches, records with relations, or topics with links, held as data and drawn by the Grammar
+    use: none
+    how: "pick the graph in graph.choose.map; every one of them is from `core/ext/graph`"
+    not: { Fragment: "the canvas is already Grammar" }
+    say: ["vẽ sơ đồ từ dữ liệu", "xem các phần nối với nhau thế nào", "graph from data"]
+    see: graph.choose.map
+    check: starci-grammar/ext-boundary
+cases:
+  - { say: "sơ đồ viết trong bài học", is: authored }
+  - { say: "các bước xử lý đơn, không rẽ nhánh", is: list }
+  - { say: "lịch sử một lượt chạy", is: events }
+  - { say: "canvas kéo thả các bước, tự đặt vị trí", is: placed }
+  - { say: "vẽ sơ đồ từ dữ liệu có sẵn", is: data }

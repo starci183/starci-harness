@@ -1,0 +1,104 @@
+id: chip.choose.repeat
+ask: A state or a short fact stands beside a thing. Is it a chip, plain words, a dot or nothing?
+look: [how far the work is or what the thing is, whether every row says the same, whether there is room for words]
+rows:
+  - row: already-said
+    when: the chosen filter, the step bar or the group's heading says the same word for every row
+    use: none
+    how: no chip; the place says what the reader still lacks (the reason, the time)
+    not: { Badge: "one word on every row says nothing" }
+    say: ["mọi dòng đều ghi Đang chạy", "đang lọc theo Đã xong", "same status on every row"]
+    check: judgement
+  - row: no-room
+    when: a status must show where no word fits (the corner of an avatar, a marker)
+    use: StatusDot
+    how: "the words go in `aria-label` and its tooltip; `echo` only while it is live now (chip.choose.dot)"
+    not: { Badge: "a badge without words does not exist" }
+    say: ["chấm xanh đang online", "chấm trạng thái trên avatar", "online dot"]
+    story: leaves--status-dot
+    check: "type: `aria-label` is required"
+  - row: live-status
+    when: a link that stays up and never finishes is watched on this page, or has dropped (a live feed, an agent's channel)
+    use: Badge
+    how: "`isDot` with a `tone`, `isLive` on the page's own feed; one dotted badge per thing; its rows are chip.choose.connection"
+    not: { InlineStatus: "it says how far work is, as `Badge state` does; a link has no end" }
+    say: ["đang kết nối trực tiếp", "mất kết nối đang thử lại", "live connection status"]
+    story: leaves--badge
+    check: DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY
+  - row: progress
+    when: work that has an end and has begun (a run, a task, a lesson), its state different from row to row
+    use: Badge
+    how: "`state`, one chip on a row: its glyph, words and colour; `running` is a machine at work now, `inProgress` a person over days. Beside a status tile: InlineStatus"
+    not: { InlineStatus: "it has no plate: only beside a tile, in a legend, on an edge", StatusDot: "colour alone, no words" }
+    say: ["trạng thái đang chạy, đã xong, lỗi", "nhãn trạng thái của tác vụ", "status badge", "job status in a table"]
+    story: leaves--badge
+    check: judgement
+    see: identity-mark.choose.status
+    code: |
+      <Badge state="running">Đang chạy</Badge>
+      // on a row: badges: [{ state: "done", label: "Đã xong" }]
+  - row: not-started
+    when: the work has not begun
+    use: Text
+    how: "`tone=\"muted\"`: the absence of a state is no chip"
+    not: { Badge: "a grey chip still shouts; a label that should not be loud is not a chip" }
+    say: ["chưa bắt đầu", "chưa chạy lần nào", "not started yet"]
+    check: judgement
+  - row: business-status
+    when: where a record stands in the trade's own words, changed by a person or a workflow (stock, an order, a table, a grade)
+    use: Badge
+    how: "`tone` without `isDot`, read from the record: tones on the chip page; one chip on a row"
+    not: { StatusDot: "a dot says a live link, a record is not one" }
+    say: ["còn hàng, sắp hết, hết hàng", "đơn chờ thanh toán", "order status", "bàn trống hay đã đặt"]
+    story: leaves--badge
+    check: DNA-COMMON-BADGE-DOT-ONE-PER-ENTITY
+    code: |
+      <Badge tone="warning">Chờ thanh toán</Badge>
+  - row: exception
+    when: one thing among normal ones needs a look (a new version, a key not set, a permit about to end)
+    use: Badge
+    how: "`tone=\"warning\"` in plain words, with the item's one next step as its action"
+    not: { Alert: "one row's trouble stays on its row" }
+    say: ["có bản mới", "chưa cài khoá API", "sắp hết hạn", "needs setup label"]
+    check: judgement
+  - row: waiting-count
+    when: a number of things that wait on the reader, on a tab, a section head or an icon button
+    use: Badge
+    how: "the owner's own `count` with `isAttention` draws it (`Tabs`, `Section`); a count that waits on nobody is plain text"
+    not: { Text: "a typed number carries no attention" }
+    say: ["số việc chờ duyệt trên tab", "số tin chưa đọc", "unread count"]
+    story: status-badge-count--core-light
+    check: judgement
+    see: tabs.choose.role
+  - row: offer
+    when: one card of a few carries a marketing word ("Phổ biến" on one plan of three)
+    use: Badge
+    how: one label on that one card; on every card the word picks out nothing
+    say: ["gói phổ biến nhất", "nhãn đề xuất trên bảng giá", "most popular plan"]
+    check: judgement
+  - row: as-normal
+    when: nothing happened and nobody has to look (the newest version, verified, on, connected, valid for months)
+    use: none
+    how: "nothing, or a word in the supporting line (`Text tone=\"success\"` \"Đang bật\"); only the exception speaks"
+    not: { Badge: "a chip on what is fine hides the one that is not" }
+    say: ["đã xác minh", "đang bật", "phiên bản mới nhất", "connected"]
+    check: judgement
+  - row: trait
+    when: what the thing is, not how far it is (a kind, level, version, mode, owner, channel, plan, source, count, date)
+    use: Text
+    how: plain words in the supporting line, no chip and no colour
+    not: { Badge: "chips are few, and each says a state", TagGroup: "tags are values the reader entered" }
+    say: ["hiện phiên bản", "nhãn loại, cấp độ", "category label", "show the version number"]
+    check: judgement
+cases:
+  - { say: "mọi dòng đều ghi Đang chạy giống nhau", is: already-said }
+  - { say: "chấm xanh đang online trên ảnh", is: no-room }
+  - { say: "kênh đang kết nối trực tiếp hay đã rớt", is: live-status }
+  - { say: "trạng thái từng lượt: đang chạy, đã xong, lỗi", is: progress }
+  - { say: "việc chưa bắt đầu", is: not-started }
+  - { say: "còn hàng, sắp hết, hết hàng", is: business-status }
+  - { say: "báo có bản mới cạnh tên", is: exception }
+  - { say: "số việc chờ duyệt trên tab", is: waiting-count }
+  - { say: "nhãn gói phổ biến nhất", is: offer }
+  - { say: "có cần ghi đã xác minh không", is: as-normal }
+  - { say: "hiện phiên bản và loại của nó", is: trait }

@@ -1,0 +1,25 @@
+id: message-bubble.choose.thread
+ask: What holds a whole conversation?
+look: [how many people take part, whether an AI answers one reader alone]
+rows:
+  - row: people
+    when: "two or more people take part: a team room, a customer's inbox; agents may answer among them"
+    use: ChatFrame
+    how: "`MessageBubble`s as children, the composer in `footer`; in `Pane content=\"chat\"`, `Drawer bodyInset=\"none\"` or a section with a height"
+    not: { AiChatThread: "it knows one reader and one assistant only", Card: "a message is never a card in a list" }
+    say: ["khung chat với khách", "hộp thư chat của nhóm", "team chat", "customer inbox thread"]
+    story: navigation-data-chat-frame--in-pane
+    check: judgement
+    code: |
+      <Pane area="room" content="chat" label="Maria">
+          <ChatFrame label="Trò chuyện với Maria" header={<PaneHeader title="Maria" />} footer={composer}>
+              {messages.map((m) => <MessageBubble key={m.id} side={m.isMine ? "outgoing" : "incoming"} avatar={m.avatar} body={m.text} />)}
+          </ChatFrame>
+      </Pane>
+  - row: assistant
+    when: "one reader alone with one AI assistant: answers stream in, it calls tools or proposes a result to approve"
+    use: by-grammar
+    say: ["trang chat với AI", "chat giống ChatGPT", "AI assistant page", "chat with Claude"]
+cases:
+  - { say: "khung chat giữa nhân viên và khách", is: people }
+  - { say: "trang chat một mình với AI", is: assistant }

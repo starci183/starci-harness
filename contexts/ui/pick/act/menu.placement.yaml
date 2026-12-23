@@ -1,0 +1,52 @@
+id: menu.choose.placement
+ask: One thing has several commands - which stay visible and which go behind "..."?
+look: [how many commands the row or page has, which one is pressed most]
+rows:
+  - row: commit
+    when: the command is the one main action of the page or the open layer
+    use: Button
+    how: "visible, `variant=\"primary\"`, never in a menu (CTA-1)"
+    not: { DropdownMenu: "the next step would be hidden" }
+    say: ["nút chính của trang", "nút tạo đơn hàng", "the page's main action"]
+    check: DNA-COMMON-ONE-PRIMARY-PER-REGION
+  - row: nav
+    when: the entries are places of the app, not commands
+    use: Sidebar
+    how: "links in the sidebar, the bar or a list; the signed-in person's own menu is `account`"
+    not: { DropdownMenu: "a place behind a press is not found" }
+    see: [bottom-nav.choose.compact]
+    say: ["menu điều hướng của app", "danh sách các trang", "app navigation menu"]
+    check: judgement
+  - row: account
+    when: the signed-in person's own entries (profile, language, theme, sign out) or a list of languages, in the app bar
+    use: DropdownMenu
+    how: "opened by the avatar or an icon button; an on or off setting is a `kind: \"switch\"` entry"
+    not: { Popover: "a list of commands needs the menu's keys", Drawer: "a few entries need no sheet" }
+    say: ["menu tài khoản", "bấm avatar ra đăng xuất", "account menu", "language switcher"]
+    story: overlays--dropdown-menu-switch
+    check: DNA-COMMON-OVERLAY-IN-ROOT
+  - row: visible
+    when: the one command of a row, a card or a page that is pressed most
+    use: Button
+    how: "one visible per item; its look is `button.choose.variant`"
+    not: { DropdownMenu: "the daily command should cost one press" }
+    say: ["nút sửa trên mỗi dòng", "nút mở ở cuối dòng", "a button on each row"]
+    check: lint starci-fe/no-commit-in-collection-item
+  - row: overflow
+    when: every other command of a row, a card or a page
+    use: DropdownMenu
+    how: "`menu` of the row or card draws the \"...\"; `label` names the item; a destructive entry has `tone` danger and still confirms"
+    not: { Button: "three buttons on every row bury the rows", Popover: "commands are a menu, not free content" }
+    say: ["nút ba chấm trên mỗi dòng", "menu thao tác của dòng", "row actions menu", "more actions"]
+    story: surfaces-one-row-size-0-64-48--list-rows-beside-the-tree
+    check: lint starci-grammar/destructive-menu-entry-needs-danger-tone
+    code: |
+      <Section kind="list" title="Nhà cung cấp" empty={null} items={rows.map((r) => ({
+          id: r.id, title: r.name, action: { label: "Mở", press: () => open(r) },
+          menu: { label: `Thêm thao tác: ${r.name}`, entries: [{ id: "rename", label: "Đổi tên", onAction: () => rename(r) }] } }))} />
+cases:
+  - { say: "nút chính của trang", is: commit }
+  - { say: "menu điều hướng tới các trang của app", is: nav }
+  - { say: "menu tài khoản: hồ sơ, ngôn ngữ, đăng xuất", is: account }
+  - { say: "nút sửa hiện sẵn trên mỗi dòng", is: visible }
+  - { say: "các thao tác còn lại trong nút ba chấm mỗi dòng", is: overflow }

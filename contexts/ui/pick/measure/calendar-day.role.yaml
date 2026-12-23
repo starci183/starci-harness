@@ -1,0 +1,33 @@
+id: calendar-day.choose.role
+ask: Who draws this date?
+look: [picked or only read, in a calendar cell or in words]
+rows:
+  - row: select
+    when: the reader picks a date
+    use: none
+    how: "a date to pick is a value: the row is in the choose job"
+    not: { CalendarDay: "it cannot be picked" }
+    say: ["chọn ngày hẹn", "bấm vào lịch để chọn ngày", "date picker"]
+    see: text-field.choose.date
+    check: "type: CalendarDay takes no `onChange`"
+  - row: region
+    when: the date heads one cell of a schedule or a calendar and is only read
+    use: CalendarDay
+    how: "`label` is the full date in words; `isToday` comes from the app"
+    not: { Text: "it loses the `time` element and today's mark" }
+    say: ["số ngày trong ô lịch", "đánh dấu hôm nay trên lịch", "day number in a calendar cell"]
+    story: leaves-calendar-day--date-states
+    check: "type: date-only `value`, `label` required"
+    code: |
+      <CalendarDay value={day} label="Thứ tư, 23 tháng 12, 2026" isToday={isToday} />
+  - row: prose
+    when: the date stands in a sentence, a row or a line of details
+    use: Text
+    how: "the words of the date, or how long ago"
+    not: { CalendarDay: "it is the head of a cell" }
+    say: ["ngày đăng bài", "cập nhật 2 giờ trước", "posted 3 days ago"]
+    check: judgement
+cases:
+  - { say: "chọn ngày hẹn", is: select }
+  - { say: "số ngày trong ô lịch", is: region }
+  - { say: "ngày đăng bài", is: prose }

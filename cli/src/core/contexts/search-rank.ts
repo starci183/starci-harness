@@ -1,6 +1,6 @@
 import type { Chunk } from "./search-corpus.js"
 
-const STOPWORDS = new Set(
+export const STOPWORDS = new Set(
     "a an and are as at be by can do does for from has have how i in is it its my of on or the that this to was what when where which who why with without".split(" "),
 )
 
@@ -11,7 +11,7 @@ const DOUBLED = /([b-df-hj-km-np-rtv-y])\1$/
 const undouble = (word: string): string => (DOUBLED.test(word) ? word.slice(0, -1) : word)
 
 /** A light English stemmer: plural and -ing/-ed endings only, so ids and code names stay recognisable. */
-const stem = (word: string): string => {
+export const stem = (word: string): string => {
     if (/\d/.test(word) || word.length <= 3) return word
     if (word.endsWith("ies") && word.length > 4) return `${word.slice(0, -3)}y`
     if (word.endsWith("sses")) return word.slice(0, -2)
@@ -21,6 +21,9 @@ const stem = (word: string): string => {
     return word
 }
 
+/** A text without its marks, so a Vietnamese question and a Vietnamese phrase meet word by word (`chọn` is `chon`); an English text is itself. */
+const unmarked = (text: string): string => text.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D")
+
 const RAW = /[A-Za-z0-9][A-Za-z0-9._-]*[A-Za-z0-9]|[A-Za-z0-9]/g
 
 /**
@@ -29,7 +32,7 @@ const RAW = /[A-Za-z0-9][A-Za-z0-9._-]*[A-Za-z0-9]|[A-Za-z0-9]/g
  */
 export const tokenize = (text: string): string[] => {
     const terms: string[] = []
-    for (const raw of text.match(RAW) ?? []) {
+    for (const raw of unmarked(text).match(RAW) ?? []) {
         const whole = raw.toLowerCase()
         const parts = raw
             .replace(/([a-z])([A-Z])/g, "$1 $2")

@@ -1,0 +1,23 @@
+id: color-swatch.choose.specimen
+ask: A brand kit shows a logo or a typeface, or an empty place where a logo will sit. Which box?
+look: ["whether the real, approved artwork exists"]
+rows:
+  - row: specimen
+    when: the approved logo lockup or a type sample with its diacritics is shown for itself
+    use: SpecimenCard
+    how: "`kind: \"artwork\"` with `artworkInk` (it picks the ground), or `kind: \"type\"` with `glyph` and `sample`"
+    not: { Image: "it does not choose a ground the ink reads on" }
+    say: ["trang bộ nhận diện có logo mẫu", "mẫu phông chữ có dấu", "brand kit logo specimen"]
+    story: content-display-specimen-placeholder-swatch--specimen-cards
+    check: "type: the `kind` union"
+  - row: placeholder
+    when: no real customer logo or story yet; the page shows the format it will take
+    use: PlaceholderSlot
+    how: "`kind: \"mark\"` or `kind: \"card\"`, with the `tag` that says it is an example"
+    not: { Avatar: "a made-up logo or customer reads as a real one" }
+    say: ["chừa chỗ cho logo khách hàng", "ô ví dụ chưa có khách thật", "placeholder for a customer logo"]
+    story: content-display-specimen-placeholder-swatch--placeholder-slots
+    check: "type: the `kind` union; a card needs its `tag`"
+cases:
+  - { say: "trang bộ nhận diện có logo mẫu", is: specimen }
+  - { say: "chừa chỗ cho logo khách hàng chưa có", is: placeholder }

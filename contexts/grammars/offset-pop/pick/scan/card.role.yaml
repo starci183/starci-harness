@@ -1,0 +1,8 @@
+answers: card.choose.role
+rows:
+  - row: whole
+    use: Ticket
+    how: "when the reader goes into it (a lesson, a round, a booking); an object only read stays a `SurfaceCard`"
+    why: what is entered is a ticket, by its shape (TOON-2)
+    story: offset-pop-ticket--ready
+    check: "type: `action` required"

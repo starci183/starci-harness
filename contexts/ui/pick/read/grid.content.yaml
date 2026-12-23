@@ -1,0 +1,92 @@
+id: grid.choose.content
+ask: Several things stand side by side. What are they to each other?
+look: [how many, whether they are of one kind, whether one of them leads]
+rows:
+  - row: week
+    when: seven consecutive days, each holding its dated events or appointments, with no hour axis
+    use: Grid
+    how: "`kind=\"week\"` with `label` and exactly seven days, the empty ones too"
+    not: { ScheduleGrid: "for days against hours, weeks or people", DataTable: "a day with no entry disappears" }
+    say: ["lịch hẹn theo tuần", "xem lịch 7 ngày", "weekly agenda", "appointments this week"]
+    story: compositions-renderers--grid-week
+    check: "type: `label` required; development error unless seven days"
+    see: data-views.choose.view
+    code: |
+      <Grid kind="week" label="Lịch hẹn tuần này">
+          {days.map((day) => <DayAgenda key={day.date} day={day} />)}
+      </Grid>
+  - row: week-summary
+    when: seven consecutive days, each saying only its totals
+    use: Grid
+    how: "`kind=\"week-summary\"` with `label` and exactly seven days in order"
+    not: { "Grid kind=\"week\"": "made for events, one long column on a phone" }
+    say: ["tổng kết từng ngày trong tuần", "doanh số 7 ngày", "daily totals for the week"]
+    story: compositions-renderers--grid-week-summary
+    check: "type: `label` required; development error unless seven days"
+  - row: form
+    when: fields to fill in, two or more on one line
+    use: Grid
+    how: "`kind=\"form\"`: labels, controls and messages share their rows; `gap=\"row\"` inside one repeated row; `text-field.choose.columns` says how many"
+    not: { "Grid kind=\"pair\"": "labels and errors of two fields do not line up" }
+    say: ["hai ô nhập trên một hàng", "form hai cột", "two fields per row"]
+    story: forms-form-grid--control-line
+    check: judgement
+  - row: cards
+    when: two or more cards of one kind, each recognised and opened by itself
+    use: Grid
+    how: "`kind=\"cards\"`; `columns` caps a row; `gap=\"inline\"` and `size=\"tile\"` for small tiles, two to a row on a phone"
+    not: { "Grid kind=\"sections\"": "for parts with separate tasks, not peers" }
+    say: ["lưới thẻ sản phẩm", "xếp các card thành hàng", "card grid", "product tiles"]
+    story: frames-cards-lists-and-marks-0-64-33--cards-grid-pinned-actions
+    check: judgement
+    see: card.choose.role
+    code: |
+      <Grid kind="cards" columns={3}>
+          {plans.map((plan) => <PlanCard key={plan.id} plan={plan} />)}
+      </Grid>
+  - row: main-rail
+    when: one main part and one smaller part that supports it (an outline, a filter, the credit left)
+    use: Grid
+    how: "`kind=\"main-rail\"` with `primary` and `rail`; `isDivided` when the two are separate subjects"
+    not: { PaneGrid: "for full-height columns that scroll alone", "Grid kind=\"pair\"": "for two equal parts" }
+    say: ["nội dung chính và cột phụ bên phải", "thêm cột bên cạnh", "main content with a sidebar column", "right rail"]
+    story: compositions-renderers--grid-main-rail
+    check: judgement
+    code: |
+      <Grid kind="main-rail" primary={<Markdown source={text} kind="article" />}
+          rail={<TableOfContents title="Trong bài" items={parts} />} />
+  - row: featured
+    when: exactly three parts, the middle one the focus between two of equal weight
+    use: Grid
+    how: "`kind=\"featured\"` with `leading`, `featured`, `trailing`"
+    not: { "Grid kind=\"main-rail\"": "one support, on one side" }
+    say: ["phần chính ở giữa, hai bên là phần phụ", "ba cột, giữa nổi bật", "central focus with two side groups"]
+    story: frames-grid-relations--central-focus
+    check: "type: three named slots, no children"
+  - row: pair
+    when: exactly two parts read or compared as one thing
+    use: Grid
+    how: "`kind=\"pair\"` with `leading`, `trailing`; `relation=\"narrative-media\"` for site copy beside a wider demo"
+    not: { MediaRow: "one picture beside its words, inside a card, pane or message" }
+    say: ["đặt hai phần cạnh nhau để so sánh", "chữ bên trái, demo bên phải", "two halves side by side", "copy next to a demo"]
+    story: frames-grid-relations--reading-pair
+    check: "type: two named slots, no children"
+    code: |
+      <Grid kind="pair" relation="narrative-media" leading={copy} trailing={demo} />
+  - row: sections
+    when: two or more parts with separate tasks, each under its own heading
+    use: Grid
+    how: "`kind=\"sections\"` of `Section`s; a report page stacks them in one column instead (LAYOUT-5)"
+    not: { "Grid kind=\"cards\"": "for peers of one kind" }
+    say: ["hai khu vực làm việc cạnh nhau", "chia đôi màn hình thành hai mục", "independent work areas side by side"]
+    story: frames-grid-relations--working-sections
+    check: lint layout-two-axis
+cases:
+  - { say: "lịch hẹn theo tuần, mỗi ngày một ô", is: week }
+  - { say: "tổng kết mỗi ngày trong tuần", is: week-summary }
+  - { say: "hai ô nhập nằm trên một hàng của form", is: form }
+  - { say: "lưới thẻ sản phẩm", is: cards }
+  - { say: "nội dung chính và một cột phụ bên phải", is: main-rail }
+  - { say: "phần chính ở giữa, hai bên hai phần phụ", is: featured }
+  - { say: "đặt hai phần cạnh nhau để so sánh", is: pair }
+  - { say: "hai khu vực làm việc khác nhau đặt cạnh nhau", is: sections }

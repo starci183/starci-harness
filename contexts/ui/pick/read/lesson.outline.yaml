@@ -1,0 +1,26 @@
+id: lesson.choose.outline
+ask: Does a long text carry an outline?
+look: [how many titled parts, whether it is taller than the screen]
+rows:
+  - row: long
+    when: four titled parts or more, and taller than the screen (an article, a legal text, a lesson part)
+    if: { parts: [4, null], tall: true }
+    use: TableOfContents
+    how: "in the `rail` of `Grid kind=\"main-rail\"`; on a phone it turns itself into a sticky bar, never a second outline"
+    not: { Tabs: "swaps the parts instead of moving through them", Sidebar: "goes between pages" }
+    say: ["mục lục bài viết", "danh sách phần bên cạnh bài", "table of contents", "on this page"]
+    story: catalog-tableofcontents--responsive-in-main-rail
+    check: "DNA-COMMON-TOC-COLLAPSED-BAR, DNA-COMMON-TOC-WIDE-RAIL"
+    code: |
+      <Grid kind="main-rail" primary={article} rail={<TableOfContents title="Trong bài" items={parts} offset={64} />} />
+  - row: short
+    when: fewer parts, or all of it fits one screen
+    if: [{ parts: [0, 3] }, { parts: [4, null], tall: false }]
+    use: none
+    how: the headings are enough
+    not: { TableOfContents: "a list of what is already in view" }
+    say: ["bài ngắn có cần mục lục không", "short article outline"]
+    check: judgement
+cases:
+  - { say: "mục lục cho bài viết dài", facts: { parts: 6, tall: true }, is: long }
+  - { say: "bài ngắn có cần mục lục không", facts: { parts: 2, tall: false }, is: short }

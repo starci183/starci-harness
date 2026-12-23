@@ -7,18 +7,16 @@ Display a real Grammar screen scaled uniformly from its design dimensions to fit
 
 ## Choose
 
-Choice `product-frame.choose.role`: what frames a live product preview or demo canvas. The first row that applies wins.
+Which component: [pick/talk/product-frame.role](../pick/talk/product-frame.role.yaml) `product-frame.choose.role`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| screen | a live product screen or interactive preview composed from real Grammar components that must scale down uniformly from its authored `width` and `height` | `ProductFrame` (`width`, `height`, optional `title` bar) | type: `width` and `height` required; lint `no-component-reach`, `no-inline-style` |
-| demo-stage | a timed multi-step product demo canvas hosting spotlight, pointer, connector beam, toast overlay, or scene cross-fade layers over `ProductFrame`s | `DemoStage` of `@starci/grammar/ext/demo` (`label`, `width`, `height`, `step`, `children`, overlay slots) | lint `ext-boundary`, `no-inline-style`, `no-component-reach` |
-| demo-tiles | a reel's soup of separate tools or parts that enter, tangle and then fuse into one or fly apart, frame by frame | `DemoStageTiles` of `@starci/grammar/ext/demo` (`label`, `tiles`, `frame`, `stageWidth`, `stageHeight`, `tangle`, `outcome`, `resolveAt`) inside a `DemoStage` | DNA `DNA-COMMON-DEMO-STAGE-TILES-PICTURE`, `-TILE-SURFACE`, `-TILES-REDUCED-STILL` |
-| demo-carry | a reel's pointer carrying a card from one place to another (a lead moved to its next Board column) | `DemoStageCarry` (`card` = `BoardCardGhost`, `from`, `to`, `progress`, `lift`) with the `Board`'s `carriedId` set to the carried row | DNA `DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER`, `-CARRY-DECORATIVE` |
-| external | a mockup depicting another company's product (ChatGPT, Claude, third-party phone app) | `<Fragment reason="external: <product>">` with colocated `*.fragment.css` | lint `fragment-reason-form`, `fragment-scope` |
+## Parts of a demo
+All come from `@starci/grammar/core/ext/demo`, with `@starci/grammar/core/ext/demo.css` after the Grammar's styles. Coordinates are the stage's own, passed as props, never `style`.
+- `DemoStage` (`label`, `width`, `height`, optional `camera`, `presence`, `isAmbientFloat`): the canvas. Its children are `DemoStageScene`s, each holding a real screen, and the overlays `DemoStageSpotlight`, `DemoStagePointer`, `DemoStageBeam`, `DemoStageToast`, each driven by its `progress` or `presence` (0 to 1).
+- `DemoStageTiles` (`label`, `tiles`, `frame`, `stageWidth`, `stageHeight`, `tangle`, `outcome`, `resolveAt`): one picture; under reduced motion the tiles rest fully drawn.
+- `DemoStageCarry` (`card`, `from`, `to`, `progress`, `lift`): a picture of the carried card under the pointer; the live card stays the `Board`'s, hidden while its row is `carriedId`.
 
 ## Variants
-`width` and `height` declare the authored design dimensions of the screen; Grammar computes the scale factor and clips the frame with its surface corner and hairline border. On `@starci/grammar/ext/demo` `DemoStage`, `step` drives choreography through data attributes rather than inline `style`.
+`width` and `height` declare the authored design dimensions of the screen; Grammar computes the scale factor and clips the frame with its surface corner and hairline border.
 
 ## Size
 Container-owned: fills its host width and preserves the `width / height` ratio.
@@ -27,9 +25,9 @@ Container-owned: fills its host width and preserves the `width / height` ratio.
 Ready (scaled live subtree), inert when non-interactive, loading skeleton holding the exact ratio box.
 
 ## Owner split
-- **Grammar owns:** uniform scaling, aspect-ratio box, surface border/corner/shadow, step-driven overlay mechanics.
-- **Knowledge decides:** when a screen is `ProductFrame`, `@starci/grammar/ext/demo` `DemoStage`, or an `external:` Fragment.
+- **Grammar owns:** uniform scaling, aspect-ratio box, surface border/corner/shadow, progress-driven overlay mechanics.
+- **Knowledge decides:** when a screen is `ProductFrame`, `DemoStage`, or an `external:` Fragment.
 - **App author decides:** authored `width`, `height`, title, and the Grammar screen composed inside.
 
 ## Rules
-Lint: `starci-grammar/no-component-reach`, `starci-grammar/fragment-reason-form`, `no-inline-style`.
+Lint: `starci-grammar/no-component-reach`, `starci-grammar/fragment-reason-form`, `starci-grammar/ext-boundary`; no `style` or `transform: scale()` by hand. DNA `DNA-COMMON-PRODUCT-FRAME-CLIP`, `DNA-COMMON-PRODUCT-FRAME-RADIUS`, `DNA-COMMON-DEMO-STAGE-OVERLAYS-DECORATIVE`, `DNA-COMMON-DEMO-STAGE-TILES-PICTURE`, `DNA-COMMON-DEMO-STAGE-TILE-SURFACE`, `DNA-COMMON-DEMO-STAGE-CARRY-DECORATIVE`.

@@ -1,0 +1,48 @@
+id: illustration.choose.place
+ask: May drawn art stand here, and in which component?
+look: [which page it is, how much of the page the art has to itself]
+rows:
+  - row: page-state
+    when: the whole page is a 404 or a 500
+    use: EmptyNotice
+    how: "`scope=\"page\"` and `media={{ systemPage, illustration }}`; every other empty state takes an icon"
+    not: { Illustration: "placed by hand it misses the state's own size" }
+    say: ["trang 404", "trang lỗi máy chủ", "not found page"]
+    check: "type: `illustration` only with `systemPage`"
+  - row: character
+    when: the product's own character greets the reader in a first-run wizard or a split sign-in
+    use: Illustration
+    how: "`fit=\"contain\"` and an `assetSlot`, in the `artwork` of an EntryFrame or a bounded track"
+    not: { Image: "Image carries a fact; the character says nothing the words do not" }
+    say: ["linh vật ở trang đăng nhập", "nhân vật chào người mới", "mascot on the sign-in page"]
+    check: starci-grammar/illustration-asset-slot-required
+  - row: hero
+    when: a landing hero or a split screen gives the art its own half
+    use: Illustration
+    how: "beside the headline (a `Grid kind=\"pair\"` trailing), or in an EntryFrame's `artwork` with `ratio=\"fill\"`"
+    not: { Image: "decorative art is hidden from a screen reader, a picture with a fact is not" }
+    say: ["hình minh họa đầu trang chủ", "ảnh trang trí cạnh tiêu đề", "hero illustration"]
+    story: media-image-video-and-illustration--illustration-hero
+    check: starci-grammar/no-raw-media
+    code: |
+      <Illustration src={heroArt} assetSlot="landing-hero" ratio="4:3" compact={{ src: heroArtPhone, ratio: "1:1" }} loading="eager" />
+  - row: banner
+    when: an art strip across a marketing page
+    use: Illustration
+    how: "`ratio=\"21:9\"` and a `compact` crop for the phone"
+    not: { Image: "decorative art is hidden from a screen reader, a picture with a fact is not" }
+    say: ["dải hình ngang trang giới thiệu", "banner minh họa", "wide art band"]
+    check: starci-grammar/no-raw-media
+  - row: else
+    when: anywhere inside a working page (a section, a list, a table, a panel)
+    use: none
+    how: a working page carries no art; a picture that states a fact is an Image
+    not: { Illustration: "it pushes the work down and says nothing" }
+    say: ["thêm hình cho trang đỡ trống", "minh họa trong bảng điều khiển", "decorate the dashboard"]
+    check: DISCIPLINE-3
+cases:
+  - { say: "hình cho trang 404", is: page-state }
+  - { say: "linh vật chào ở trang đăng nhập", is: character }
+  - { say: "hình minh họa đầu trang chủ", is: hero }
+  - { say: "dải hình ngang trên trang giới thiệu", is: banner }
+  - { say: "thêm hình cho trang làm việc đỡ trống", is: else }

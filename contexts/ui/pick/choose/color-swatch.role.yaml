@@ -1,0 +1,46 @@
+id: color-swatch.choose.role
+ask: What does the colour mean?
+look: [chosen or only read, a value or a state]
+rows:
+  - row: few
+    when: the reader chooses among a few given colours
+    use: RadioGroup
+    see: select.choose.role:colour
+    say: ["chọn màu có sẵn", "choose one of these colours"]
+    check: "type: `RadioOption.color`"
+  - row: pick
+    when: the reader may choose any colour at all, by eye or as a hex (a brand accent)
+    use: ColorPicker
+    how: "one field: swatch button, hex as text, `presets` in the popover; `onValueChange` hands `#RRGGBB`; a stored brand accent goes to `BrandTheme`"
+    not: { ColorSwatch: "it shows a colour, it picks none", Input: "a bare hex shows no colour" }
+    say: ["chọn màu thương hiệu", "bảng chọn màu", "brand colour picker", "enter a hex colour"]
+    story: forms-colorpicker--interactive-with-presets
+    check: judgement
+    code: |
+      <ColorPicker label="Màu thương hiệu" value={accent} onValueChange={setAccent}
+          presets={presets} openLabel="Mở bảng màu" presetsLabel="Màu gợi ý" />
+  - row: state
+    when: the colour is only read and stands for an outcome or a category
+    use: Badge
+    how: "its semantic tone, always with words; where no word fits, a `StatusDot`"
+    not: { ColorSwatch: "it reports a colour, not a state" }
+    say: ["màu trạng thái", "chấm xanh đang hoạt động", "a status colour"]
+    check: judgement
+  - row: value
+    when: the colour is only read and is itself the fact (a palette, a material sample, a colour specification)
+    use: ColorSwatch
+    how: "`color` and an accessible `label`, beside the visible name and value"
+    not: { Badge: "a tone is not a colour value" }
+    say: ["bảng màu thương hiệu", "hiện mã màu", "show a colour palette", "a colour sample"]
+    story: leaves-color-swatch--states
+    check: judgement
+    code: |
+      <Cluster gap="inline">
+          <ColorSwatch color="#D13B3B" label="Đỏ thương hiệu" />
+          <Text>Đỏ thương hiệu, #D13B3B</Text>
+      </Cluster>
+cases:
+  - { say: "choose one of these few colours", is: few }
+  - { say: "chọn màu thương hiệu bất kỳ, gõ mã hex", is: pick }
+  - { say: "chấm màu báo đang hoạt động", is: state }
+  - { say: "bảng màu thương hiệu kèm mã màu để xem", is: value }

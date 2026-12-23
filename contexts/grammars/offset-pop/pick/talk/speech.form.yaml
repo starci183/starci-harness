@@ -1,0 +1,21 @@
+id: speech.choose.form
+ask: Where does the content of a chat message go?
+look: [how many characters, is there a block in it]
+rows:
+  - row: structured
+    when: a code block, a list, a table, a heading, two paragraphs or more, or over 160 characters
+    use: Narration
+    how: "the first sentence in a `SpeechBubble`, the rest under its `SpeakerTag`; no bubble when it opens with a block; `splitSpeech(markdown)` splits it"
+    not: { SpeechBubble: "long words leave the bubble" }
+    say: ["câu trả lời dài có danh sách", "nhân vật kể một đoạn dài", "a long answer with code"]
+    check: judgement
+  - row: short
+    when: anything else
+    use: SpeechBubble
+    how: "`text`; inline code, a strong word or a link go in `body`"
+    say: ["câu thoại ngắn của nhân vật", "bong bóng lời nói", "a short spoken line"]
+    story: offset-pop-replytray--chat
+    check: judgement
+cases:
+  - { say: "nhân vật kể một đoạn dài", is: structured }
+  - { say: "một câu thoại ngắn của nhân vật", is: short }

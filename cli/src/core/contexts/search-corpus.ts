@@ -11,7 +11,7 @@ export const SEARCH_SCOPES = ["ui", "grammars", "vendor", "code", "hfs", "stack"
 export type SearchScope = (typeof SEARCH_SCOPES)[number]
 
 /** Bumped whenever chunking changes, so an index built by another chunker reads as stale. */
-export const CHUNKER_VERSION = 5
+export const CHUNKER_VERSION = 6
 
 /** One searchable piece of the corpus: a Markdown section or a yaml entry, named by the anchor a worker cites. */
 export interface Chunk {
@@ -253,6 +253,35 @@ const yamlChunks = (path: string, lines: readonly string[]): Chunk[] => {
     return chunks
 }
 
+/** A pick file (contexts/ui/pick/<job>/, contexts/grammars/<family>/pick/<job>/): one choice between components, a row a situation. */
+const PICK_FILE = /^contexts\/(?:ui|grammars\/[^/]+)\/pick\/[^/]+\/[^/]+\.yaml$/
+const PICK_HEAD = /^(id|answers):\s*(\S+)/
+const PICK_ROW = /^ {2}- row:\s*([a-z0-9-]+)/
+
+/**
+ * The chunks of a pick file: the choice by its id (`select.choose.role`) and each row by `<id>:<row>`, its request phrases (`say`) in its text.
+ * What one family answers to a shared row is named by its file, since the id is the shared row's. The cases test the file and are not searched.
+ */
+const pickChunks = (path: string, lines: readonly string[]): Chunk[] => {
+    const head = lines.flatMap((line) => PICK_HEAD.exec(line)?.slice(1, 3) ?? [])
+    const [kind, id = path] = head
+    const end = lines.findIndex((line) => line.startsWith("cases:"))
+    const body = end < 0 ? lines : lines.slice(0, end)
+    const starts = body.flatMap((line, at) => (PICK_ROW.test(line) ? [at] : []))
+    const text = (from: number, to: number | undefined): string => body.slice(from, to).join("\n").trim()
+    const scope = scopeOf(path)
+    const owns = kind === "id"
+    const choice: Chunk = { anchor: owns ? id : `${path}#top`, aliases: owns ? [`${path}#top`] : [], path, line: 1, scope, title: `${path} › ${id}`, text: text(0, starts[0]) }
+    return [
+        choice,
+        ...starts.map((from, at) => {
+            const row = PICK_ROW.exec(body[from] ?? "")?.[1] ?? ""
+            const place = `${path}#${row}`
+            return { anchor: owns ? `${id}:${row}` : place, aliases: owns ? [place] : [], path, line: from + 1, scope, title: `${path} › ${id}:${row}`, text: text(from, starts[at + 1]) }
+        }),
+    ]
+}
+
 /** One file read: its chunks, its link fragments and the slugs GitHub renders for it. */
 interface FileRead {
     readonly chunks: Chunk[]
@@ -262,6 +291,7 @@ interface FileRead {
 
 const readFile = (path: string, text: string): FileRead => {
     const lines = text.replaceAll("\r\n", "\n").split("\n")
+    if (PICK_FILE.test(path)) return { chunks: pickChunks(path, lines), links: [], slugs: [] }
     if (!path.endsWith(".md")) return { chunks: yamlChunks(path, lines), links: [], slugs: [] }
     const sections = markdownSections(lines)
     return { chunks: markdownChunks(path, sections), links: linkFragments(path, lines).map((link) => ({ ...link, from: path })), slugs: renderedSlugsOf(path, sections) }

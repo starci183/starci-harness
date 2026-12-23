@@ -23,11 +23,9 @@ what a gate measures.
 
 **Layer 1 is constraints, never judgement.** A DNA entry is one sentence of law plus one measurement on the DOM
 (a selector, a metric, an expected value). Examples: an `md` control is 40px tall
-(`DNA-COMMON-CONTROL-MD`); a horizontal divider has inline inset 0px inside its surface
-(`DNA-COMMON-DIVIDER-FULL-BLEED`); a Badge with its dot has the height of the HeroUI soft Chip of the
-same size (`DNA-COMMON-BADGE-DOT-CHIP-PARITY`); no surface sits inside a surface
-(`DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE`); a card's label row sits above its content frame
-(`DNA-COMMON-CARD-LABEL-ABOVE`); in `offset-pop` pink is never a text colour
+(lint `starci-grammar/one-control-size`); a horizontal divider has inline inset 0px inside its surface; a Badge with its dot has the height of the HeroUI soft Chip of the
+same size; no surface sits inside a surface
+(`DNA-COMMON-NO-RAISED-SURFACE-IN-SURFACE`); a card's label row sits above its content frame; in `offset-pop` pink is never a text colour
 (`DNA-OFFSET-POP-PINK-NEVER-TEXT`). A law nobody can measure is not layer 1: it is a choice rule or taste.
 
 **Layer 2 is a choice, read from a table and cited.** The LLM reads the Choose table that owns the decision,

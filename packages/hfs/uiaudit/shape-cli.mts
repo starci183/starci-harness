@@ -1,4 +1,4 @@
-// shape-cli.mts - `starci shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]`, `starci shape status [--json]`, `starci shape migrate [--execute]
+// shape-cli.mts - `starci shape review <kind>s/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>]`, `starci shape status [--proposals] [--json]`, `starci shape migrate [--execute]
 // [--json]` (contexts/project/gallery.md PROJECT-GALLERY-11, -12). The harness never calls a model: `review` records the pictures, prepares the next round in shape.yaml and prints the brief
 // a reviewer, never the agent that built it, reads and fills. `review --all` does it for every record without a settled review. `status` says where each review stands. `migrate` rewrites the screens and the schema 1 records as schema 2 records.
 // Exit 0 done, 1 a record could not be prepared, 2 bad usage.
@@ -8,13 +8,16 @@ import { stringifyYaml } from '../runtime/engine/yaml.mjs';
 import { galleryParams } from '../runtime/scripts/hfs/gallery.mjs';
 import { shapeRecords, shapeWorld } from '../runtime/scripts/hfs/rules/gallery-shapes.mjs';
 import type { ShapeRecord } from '../runtime/scripts/hfs/rules/gallery-shapes.mjs';
-import { nextReview, recordProblems, reviewBrief, reviewState, SHAPE_FILE, SHAPE_KINDS, SHAPE_SCHEMA, shotKeys, shotsOf } from '../runtime/scripts/hfs/shape-yaml.mjs';
-import { drawnWith } from './shape-drawn.mjs';
+import { familyOf, nextReview, recordProblems, reviewBrief, reviewState, SHAPE_FILE, SHAPE_KINDS, SHAPE_SCHEMA, shotKeys, shotsOf } from '../runtime/scripts/hfs/shape-yaml.mjs';
+import type { PickBook, Proposal } from '../runtime/scripts/hfs/shape-yaml.mjs';
+import { compilerOf, DrawnReader, drawnWith } from './shape-drawn.mjs';
+import { noteLine, pickNotes } from './shape-pick.mjs';
+import type { PickNote } from './shape-pick.mjs';
 import { applyMigration, planMigration } from './shape-migrate.mjs';
 
-export const USAGE = 'usage: starci shape review <blocks|pages|layouts|overlays>/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>] | starci shape review --all --out <folder> [--builder <model>] [--reviewer <model>] | starci shape status [--json] | starci shape migrate [--execute] [--json]';
+export const USAGE = 'usage: starci shape review <blocks|pages|layouts|overlays>/<Name> [--builder <model>] [--reviewer <model>] [--out <brief.md>] | starci shape review --all --out <folder> [--builder <model>] [--reviewer <model>] | starci shape status [--proposals] [--json] | starci shape migrate [--execute] [--json]';
 
-interface Io { cwd: string; stdout: (text: string) => unknown; stderr: (text: string) => unknown }
+interface Io { cwd: string; stdout: (text: string) => unknown; stderr: (text: string) => unknown; /** The pick files, handed over by the CLI. */ pick?: PickBook | undefined }
 
 const ID = new RegExp(`^(?:${SHAPE_KINDS.map((kind) => `${kind}s`).join('|')})/[^/\\\\.][^/\\\\]*$`, 'u');
 
@@ -52,12 +55,27 @@ function neighbours(cwd: string, { id, kind, doc }: ShapeRecord): string[] {
   return found;
 }
 
+/** The folders and files a record is drawn by. */
+const drawnBy = (doc: Record<string, unknown>): string[] => [doc['source'], ...(Array.isArray(doc['with']) ? doc['with'] as unknown[] : [])].filter((one): one is string => typeof one === 'string');
+
+/** Compares the picks of records with what their code draws, or says why it cannot; nothing it finds is stored. */
+function comparer(cwd: string, book: PickBook | undefined): { notes: (doc: Record<string, unknown>) => PickNote[] } | { unknown: string } {
+  if (book === undefined) return { unknown: 'the pick files are not at hand (run it as `starci app shape`)' };
+  const family = familyOf(cwd);
+  if ('unknown' in family) return { unknown: `the Grammar of the app is not known (${family.unknown})` };
+  const ts = compilerOf(cwd);
+  if (ts === null) return { unknown: 'TypeScript is not installed in this app' };
+  const reader = new DrawnReader(cwd, ts);
+  return { notes: (doc) => pickNotes({ doc, uses: reader.usesOf(drawnBy(doc)), book, family: family.family }) };
+}
+type Comparer = ReturnType<typeof comparer>;
+
 /** Prepares the next round of one record and gives its brief, or says why it cannot. */
-function prepare(cwd: string, record: ShapeRecord, flags: ReadonlyMap<string, string>): { brief: string; note: string } | { error: string } {
+function prepare({ cwd, pick }: Io, compare: Comparer, record: ShapeRecord, flags: ReadonlyMap<string, string>): { brief: string; note: string } | { error: string } {
   const { id, kind, file, doc } = record;
   if (doc === null) return { error: `${file} is not YAML` };
   if (doc['schema'] !== SHAPE_SCHEMA) return { error: `${file} is schema ${String(doc['schema'])}: run \`starci shape migrate\` first` };
-  const problems = recordProblems(doc, kind, shapeWorld(cwd, galleryParams()));
+  const problems = recordProblems(doc, kind, { ...shapeWorld(cwd, galleryParams()), pick });
   if (problems.length > 0) return { error: `${file} ${problems.slice(0, 6).join('; ')}` };
   const dir = path.join(cwd, ...path.posix.dirname(file).split('/'));
   const next = nextReview(doc, { disk: shotsOf(dir, doc), builder: flags.get('builder'), reviewer: flags.get('reviewer'), now: new Date().toISOString() });
@@ -66,14 +84,18 @@ function prepare(cwd: string, record: ShapeRecord, flags: ReadonlyMap<string, st
   const keys = shotKeys(next.value);
   const pictures = keys.map((key) => path.join(dir, `${key}.png`).replaceAll('\\', '/'));
   const skeletons = keys.map((key) => path.join(dir, `${key.replace(/\.(\d+)$/u, '.loading.$1')}.png`)).filter((one) => fs.existsSync(one)).map((one) => `${one.replaceAll('\\', '/')} (its skeleton)`);
-  const drawn = drawnWith(cwd, [doc['source'], ...(Array.isArray(doc['with']) ? doc['with'] as unknown[] : [])].filter((one): one is string => typeof one === 'string'));
-  return { brief: reviewBrief({ id, file, doc: next.value, pictures: [...pictures, ...skeletons], drawn, beside: neighbours(cwd, record) }), note: next.note };
+  const drawn = drawnWith(cwd, drawnBy(doc));
+  const notes = 'unknown' in compare ? [] : compare.notes(doc);
+  const picks = { differs: notes.filter((note) => note.kind === 'differs').map(noteLine), rows: notes.filter((note) => note.kind === 'row').map(noteLine), ...('unknown' in compare ? { unknown: compare.unknown } : {}) };
+  return { brief: reviewBrief({ id, file, doc: next.value, pictures: [...pictures, ...skeletons], drawn, beside: neighbours(cwd, record), picks }), note: next.note };
 }
 
 /** Every record that has no settled review of its pictures: a brief each in the folder `out`. */
-function reviewAll(records: readonly ShapeRecord[], flags: ReadonlyMap<string, string>, { cwd, stdout }: Io): number {
+function reviewAll(records: readonly ShapeRecord[], flags: ReadonlyMap<string, string>, io: Io): number {
+  const { cwd, stdout } = io;
   const out = flags.get('out');
   if (out === undefined) throw new Error(`--all needs --out <folder> for its briefs; ${USAGE}`);
+  const compare = comparer(cwd, io.pick);
   let [ready, settled, waits] = [0, 0, 0];
   for (const record of records) {
     const dir = path.join(cwd, ...path.posix.dirname(record.file).split('/'));
@@ -83,7 +105,7 @@ function reviewAll(records: readonly ShapeRecord[], flags: ReadonlyMap<string, s
       // an open finding is the builder's to settle before anyone looks again
       if (state === 'open' || state === 'needs-owner') { waits += 1; stdout(`${state.padEnd(12)} ${record.id}  ${detail}\n`); continue; }
     }
-    const made = prepare(cwd, record, flags);
+    const made = prepare(io, compare, record, flags);
     if ('error' in made) { waits += 1; stdout(`not ready    ${record.id}  ${made.error}\n`); continue; }
     const brief = path.resolve(cwd, out, `${record.id.replace('/', '.')}.md`);
     fs.mkdirSync(path.dirname(brief), { recursive: true });
@@ -103,7 +125,7 @@ function review(argv: readonly string[], io: Io): number {
   if (id === undefined || rest.length !== 1 || !ID.test(id)) throw new Error(`name the thing as blocks/<Name>, pages/<Name>, layouts/<Name> or overlays/<Name>, or pass --all; ${USAGE}`);
   const record = records.find((one) => one.id === id);
   if (record === undefined) { stderr(`starci shape: the gallery has no ${id} (PROJECT-GALLERY-11)\n`); return 2; }
-  const made = prepare(cwd, record, flags);
+  const made = prepare(io, comparer(cwd, io.pick), record, flags);
   if ('error' in made) { stderr(`starci shape: ${id}: ${made.error}\n`); return 1; }
   const out = flags.get('out');
   if (out === undefined) stdout(`${made.brief}\n`);
@@ -112,16 +134,32 @@ function review(argv: readonly string[], io: Io): number {
   return 0;
 }
 
-function status(argv: readonly string[], { cwd, stdout }: Io): number {
-  const { on, rest } = parse(argv, [], ['--json']);
+function status(argv: readonly string[], { cwd, stdout, pick }: Io): number {
+  const { on, rest } = parse(argv, [], ['--json', '--proposals']);
   if (rest.length > 0) throw new Error(USAGE);
-  const rows = shapeRecords(cwd, galleryParams()).map(({ id, file, doc }) => {
+  const records = shapeRecords(cwd, galleryParams());
+  if (on.has('proposals')) {
+    const proposals = records.flatMap(({ id, doc }) => ((doc?.['review'] as { proposals?: Proposal[] } | null | undefined)?.proposals ?? []).map(({ picture, says }) => ({ id, picture: `${id}/${picture}.png`, says })));
+    if (on.has('json')) { stdout(`${JSON.stringify({ proposals })}\n`); return 0; }
+    for (const { picture, says } of proposals) stdout(`${picture}  ${says}\n`);
+    stdout(`shapes: ${String(proposals.length)} proposal(s) for a law\n`);
+    return 0;
+  }
+  const compare = comparer(cwd, pick);
+  const rows = records.map(({ id, file, doc }) => {
     if (doc === null) return { id, state: 'invalid', detail: `${file} is not YAML` };
     if (doc['schema'] !== SHAPE_SCHEMA) return { id, state: 'invalid', detail: 'not schema 2 yet: starci shape migrate' };
-    return { id, ...reviewState(doc, shotsOf(path.join(cwd, ...path.posix.dirname(file).split('/')), doc)) };
+    const picks = 'unknown' in compare ? [] : compare.notes(doc).filter((note) => note.kind === 'differs');
+    return { id, ...(picks.length === 0 ? {} : { picks }), ...reviewState(doc, shotsOf(path.join(cwd, ...path.posix.dirname(file).split('/')), doc)) };
   });
-  if (on.has('json')) { stdout(`${JSON.stringify({ shapes: rows })}\n`); return 0; }
+  if (on.has('json')) { stdout(`${JSON.stringify({ shapes: rows, ...('unknown' in compare ? { picksUnknown: compare.unknown } : {}) })}\n`); return 0; }
   for (const row of rows) if (row.state !== 'ok' && row.state !== 'none') stdout(`${row.state.padEnd(12)} ${row.id}  ${row.detail}\n`);
+  // a component whose part is not known may stand on no picture of the record (an editor behind a row): it is told in the brief, where someone looks, and only counted here
+  const all = rows.flatMap((row) => ('picks' in row && row.picks !== undefined ? row.picks.map((note) => ({ id: row.id, note })) : []));
+  const suggested = all.filter(({ note }) => note.part !== null);
+  for (const { id, note } of suggested) stdout(`pick         ${id}  ${noteLine(note)}\n`);
+  if ('unknown' in compare) stdout(`picks: not compared, ${compare.unknown}\n`);
+  else if (all.length > 0) stdout(`picks: ${String(suggested.length)} suggestion(s)${all.length === suggested.length ? '' : `, and ${String(all.length - suggested.length)} on a part the code does not name (in the brief of its record)`}, none of them blocks: draw the suggested one, or write \`pick\` and \`why\` on the part (PROJECT-GALLERY-12)\n`);
   const count = (state: string): number => rows.filter((row) => row.state === state).length;
   stdout(`shapes: ${String(rows.length)} record(s): ${String(count('ok'))} reviewed, ${String(count('none'))} not reviewed yet, ${String(rows.length - count('ok') - count('none'))} needing attention\n`);
   return 0;

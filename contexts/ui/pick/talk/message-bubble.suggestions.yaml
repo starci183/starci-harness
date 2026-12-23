@@ -1,0 +1,42 @@
+id: message-bubble.choose.suggestions
+ask: How does the reader answer in one press inside a chat?
+look: [does the answer stand in a message or above the composer, does the message say more than its question, names or whole sentences]
+rows:
+  - row: by-the-composer
+    when: things to ask or say next, standing above the composer and not inside any message
+    use: Button
+    how: "a `Cluster gap=\"inline\"` with a `label`, border `Button`s, `width=\"wrap\"` for a long sentence"
+    see: button.choose.role
+    not: { TagGroup: "tags are not commands", Chip: "a chip is read, not pressed" }
+    say: ["gợi ý câu hỏi trên ô chat", "câu trả lời nhanh trên ô nhập", "suggested prompts above the input"]
+    story: navigation-data-chat-surfaces--chat-pane
+    check: judgement
+  - row: question
+    when: the message is one question and nothing more, with a closed set of answers
+    use: ChoiceCard
+    how: "the one `body` of `MessageBubble content=\"card\"`; `other` for an answer not listed; the choice is posted as the reader's own message"
+    not: { Button: "a row of buttons under a text bubble", RadioGroup: "a form's field, not a message" }
+    say: ["trợ lý hỏi lại, bấm để chọn", "câu hỏi có sẵn đáp án trong chat", "agent asks a clarifying question", "Telegram style options"]
+    story: navigation-data-chat-parts--choice-cards
+    check: judgement
+    code: |
+      <MessageBubble content="card" author="Trợ lý" isAgent avatar={avatar} body={
+          <ChoiceCard question="Bạn đang hỏi việc nào?" options={[{ value: "post", label: "Số liệu một bài đăng" }, { value: "video", label: "Video ngắn" }]}
+              other={{ label: "Việc khác…", onPress: focusComposer }} chosen={chosen} onChoose={answer} />} />
+  - row: in-a-card
+    when: the card first explains something, and each reply is a whole sentence sent as the reader's words
+    use: Section
+    how: "`kind=\"list\" layout=\"suggestions\"` in the card's `body`, one plain row per reply; never pills or a nested card"
+    not: { Button: "pills cut or stack long sentences", ChoiceCard: "its cells are for short names" }
+    say: ["agent dừng lại và gợi ý câu trả lời", "danh sách câu trả lời trong thẻ", "suggested replies in a stop card"]
+    story: navigation-data-chat-surfaces--chat-pane
+    check: judgement
+  - row: keyboard
+    when: "the card states facts, and asks for a short answer, a pick with its price, a typed value, or offers links"
+    use: by-grammar
+    say: ["nút duyệt dưới thẻ trong chat", "chọn dịch vụ kèm giá trong chat", "approve buttons on a chat card", "inline keyboard"]
+cases:
+  - { say: "gợi ý câu hỏi ngay trên ô chat", is: by-the-composer }
+  - { say: "trợ lý hỏi lại một câu, bấm để chọn", is: question }
+  - { say: "agent dừng lại, giải thích rồi gợi ý câu trả lời", is: in-a-card }
+  - { say: "nút duyệt nằm dưới thẻ trong chat", is: keyboard }

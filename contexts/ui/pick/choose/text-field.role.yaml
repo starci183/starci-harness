@@ -1,0 +1,105 @@
+id: text-field.choose.role
+ask: Which field takes a value the reader types, or gives away one the product holds?
+look: [typed or copied, how many lines, what kind of value]
+rows:
+  - row: list
+    when: the value is one of a known list
+    see: select.choose.role
+    not: { Input: "a known value is picked, not spelled" }
+    say: ["chọn từ danh sách", "danh sách có sẵn", "pick from a known list"]
+  - row: secret
+    when: the reader copies a secret the product holds (a key, a webhook secret) and never edits it
+    use: CopyField
+    how: "`masked` with `lastFour`, or `shown` for a command or URL that carries the secret; the clear value only from `onCopy`"
+    not: { Input: "nothing is typed", Code: "it prints the secret" }
+    say: ["sao chép khoá API", "hiện khoá bí mật", "copy an API key", "show a webhook secret"]
+    story: forms-copy-field--masked
+    check: judgement
+    code: |
+      <CopyField masked label="Khoá API" lastFour="4387" onCopy={readKey}
+          copyLabel="Sao chép" copiedLabel="Đã sao chép" copyErrorLabel="Chưa sao chép được" />
+  - row: copy
+    when: the reader copies a value that is no secret (an id, a URL, an account number) and never edits it
+    use: CopyField
+    not: { Input: "nothing is typed", Button: "the value is seen beside its copy action" }
+    say: ["sao chép đường dẫn", "sao chép số tài khoản", "copy a link", "copy an id"]
+    story: forms-copy-field--plain
+    check: judgement
+    code: |
+      <CopyField label="Đường dẫn mời" value={url}
+          copyLabel="Sao chép" copiedLabel="Đã sao chép" copyErrorLabel="Chưa sao chép được" />
+  - row: file
+    when: the reader hands over a file, a folder or a picture
+    see: upload.choose.role
+    say: ["tải tệp lên", "đính kèm tệp", "upload a file"]
+  - row: date
+    when: the value is a date, a time or a span of days
+    see: text-field.choose.date
+    not: { Input: "a date typed as free text is ambiguous" }
+    say: ["chọn ngày giờ", "nhập ngày", "pick a date"]
+  - row: search
+    when: the words look for something in the current view
+    use: SearchField
+    how: "`measure`: `fill` (default), `compact` above a list's tabs, `toolbar` beside other controls"
+    not: { Input: "it has no clear action and no search role" }
+    say: ["ô tìm kiếm", "tìm trong danh sách", "a search box", "search this list"]
+    story: forms--search-field
+    check: judgement
+    code: |
+      <SearchField label="Tìm đơn hàng" isLabelHidden placeholder="Tìm đơn hàng" measure="toolbar"
+          value={query} onValueChange={setQuery} />
+  - row: otp
+    when: a six-digit code the product has just sent to the reader
+    use: OtpInput
+    not: { NumberField: "a code is not an amount and may start with 0" }
+    say: ["nhập mã xác thực", "nhập mã OTP", "enter the verification code", "a six-digit code"]
+    story: forms-otpinput--default
+    check: judgement
+  - row: number
+    when: a number one could add or subtract (a count, an amount), with bounds or steps
+    use: NumberField
+    how: "`minValue`, `maxValue`, `step`, `formatOptions` for money or percent"
+    not: { Input: "no bounds, no steps, no number keyboard" }
+    say: ["nhập số lượng", "nhập số tiền", "a quantity", "enter an amount"]
+    story: forms--number-field
+    check: judgement
+    code: |
+      <NumberField label="Số lượng" value={count} onValueChange={setCount} minValue={1} maxValue={99} />
+  - row: multi
+    when: several typed values of one kind, each edited on its own (emails, links)
+    use: Input
+    how: "one `Input` per value with its remove action, and an \"add another\" command (COLLECTION-1)"
+    not: { Textarea: "one bad line spoils them all and no error can point at it" }
+    say: ["nhập nhiều email", "thêm một đường dẫn nữa", "add another email", "several links"]
+    check: judgement
+  - row: prose
+    when: the value may run over several lines (a note, a description, a message, code)
+    use: Textarea
+    how: "`isCode` for source code; `maxLength` counts near the limit; `onSubmitShortcut` and `send` make a chat composer"
+    not: { Input: "one line hides what was written" }
+    say: ["ô nhập ghi chú", "nhập mô tả nhiều dòng", "a notes box", "write a description"]
+    story: forms--textarea
+    check: judgement
+  - row: line
+    when: one line of free text (a name, an email, a password)
+    use: Input
+    how: "`kind`: `email`, `tel`, `password`, `newPassword`, `code` or `text` sets keyboard and autofill"
+    not: { Textarea: "it invites more than one line" }
+    say: ["ô nhập tên", "nhập email", "nhập mật khẩu", "a text input"]
+    story: forms--input
+    check: lint `starci-fe/no-native-form-control`
+    code: |
+      <Input id="email" name="email" kind="email" label="Email" isRequired
+          description="Chúng tôi gửi hoá đơn tới đây" errorMessage={error} isInvalid={error !== undefined} />
+cases:
+  - { say: "nhập giá trị có sẵn trong danh sách", is: list }
+  - { say: "hiện khoá API bí mật để sao chép", is: secret }
+  - { say: "sao chép đường dẫn mời", is: copy }
+  - { say: "đính kèm tệp vào form", is: file }
+  - { say: "ô nhập ngày trong form", is: date }
+  - { say: "ô tìm kiếm trên danh sách", is: search }
+  - { say: "nhập mã xác thực sáu số vừa gửi", is: otp }
+  - { say: "nhập số lượng sản phẩm", is: number }
+  - { say: "enter several emails, add another one", is: multi }
+  - { say: "ô ghi chú viết được nhiều dòng", is: prose }
+  - { say: "ô nhập tên một dòng", is: line }

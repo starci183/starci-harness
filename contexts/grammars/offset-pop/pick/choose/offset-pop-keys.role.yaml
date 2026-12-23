@@ -1,0 +1,57 @@
+id: offset-pop-keys.choose.role
+ask: How does the reader answer a question screen under the thumb?
+look: [is the answer an order or a choice, how many options, does the screen judge it]
+rows:
+  - row: order
+    when: the answer is an order of known pieces (lines of code, words of a sentence)
+    use: TokenBank
+    how: "`value` holds the ids in the reader's order; `result` shows right or wrong"
+    not: { Textarea: "known pieces are placed, not typed" }
+    say: ["xếp các từ thành câu", "sắp xếp dòng code đúng thứ tự", "put the words in order"]
+    story: offset-pop-tokenbank--states
+    check: "type: ids in `value`"
+  - row: question
+    when: one question of a screen with its answers in view, checked by one button that then gives the verdict
+    use: CheckBar
+    how: "under a `RadioGroup` (graded with `result`) or a `GradedChoice`; `status` goes idle, ready, checking, right or wrong"
+    not: { Button: "the verdict stands with the button that asked for it" }
+    say: ["nút kiểm tra đáp án", "báo đúng hay sai dưới câu hỏi", "check the answer"]
+    story: offset-pop-checkbar--states
+    check: "type: `status`"
+  - row: short
+    when: one value of a setting, 2 or 3 options of at most 16 characters
+    if: { values: 1, options: [2, 3], label: [0, 16] }
+    use: RadioGroup
+    how: labels only, drawn as keys; the same answer as `select.choose.role:words`
+    not: { PickRow: "hides two answers behind a press" }
+    say: ["cài đặt có hai ba lựa chọn", "chọn một trong ba mức", "a setting with three options"]
+    check: judgement
+  - row: setting
+    when: one value of a setting, 4 to 8 options, or fewer with a name over 16 characters
+    if: [{ values: 1, options: [4, 8] }, { values: 1, options: [2, 3], label: [17, null] }]
+    use: PickRow
+    how: the row shows the value; the choices open as keys in a bottom sheet
+    say: ["dòng cài đặt mở ra bảng chọn", "chọn ngôn ngữ học", "a settings row that opens a sheet"]
+    story: offset-pop-pickrow--states
+    check: "type: `Select` is `NotInOffsetPop`"
+  - row: number
+    when: a small count
+    use: NumberField
+    not: { Slider: "the thumb covers the handle" }
+    say: ["chọn số phút học mỗi ngày", "tăng giảm số lượng", "a small count"]
+    check: "type: `Slider` is `NotInOffsetPop`"
+  - row: long
+    when: one value out of more than 8 options
+    if: { values: 1, options: [9, null] }
+    use: SearchField
+    how: "over a `Section kind=\"list\"` on a screen of its own"
+    not: { PickRow: "a sheet of keys cannot be searched" }
+    say: ["chọn trong danh sách dài", "tìm rồi chọn trường học", "pick from many options"]
+    check: judgement
+cases:
+  - { say: "xếp các từ thành câu đúng thứ tự", is: order }
+  - { say: "nút kiểm tra đáp án rồi báo đúng sai", is: question }
+  - { say: "cài đặt có ba lựa chọn ngắn", facts: { values: 1, options: 3, label: 6 }, is: short }
+  - { say: "dòng cài đặt chọn ngôn ngữ học", facts: { values: 1, options: 6, label: 10 }, is: setting }
+  - { say: "chọn số phút học mỗi ngày", is: number }
+  - { say: "tìm rồi chọn trường học trong danh sách dài", facts: { values: 1, options: 200, label: 30 }, is: long }

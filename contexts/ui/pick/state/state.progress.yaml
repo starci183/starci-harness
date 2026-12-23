@@ -1,0 +1,74 @@
+id: state.choose.progress
+ask: How far along is it, or which steps does it have?
+look: [whether anyone stands at a step now, whether a share is known, whether it is work or a limit]
+rows:
+  - row: process
+    when: named stages of one process, and the reader follows which one it is at (read, index, extract, review)
+    use: by-grammar
+    say: ["đang ở bước nào", "các giai đoạn xử lý hồ sơ", "progress through stages", "step indicator"]
+    see: wizard.choose.role
+  - row: share
+    when: a known part of the whole is done (percent, 56 of 120), with no named stages
+    use: Progress
+    how: "`value` 0 to 100, `valueText` for the spoken reading; `tone` from what it measures (paused `warning`, failed `danger`)"
+    not: { Meter: "a level that goes up and down, a quota", Stepper: "the stages have no names" }
+    say: ["thanh phần trăm tải lên", "đã xong 56 trên 120", "progress bar", "upload progress"]
+    story: leaves--progress
+    check: "type: `label` is required"
+    code: |
+      <Progress label="Nhập khách hàng" value={47} valueText="56 trên 120 khách" />
+  - row: unknown
+    when: the work lasts and neither its share nor its stages are known
+    use: Progress
+    how: "`isIndeterminate`, with the words of what runs beside it"
+    not: { Skeleton: "that is a first load of data" }
+    say: ["đang xử lý không biết bao lâu", "indeterminate progress"]
+    story: leaves--progress-indeterminate
+    check: judgement
+  - row: one-word
+    when: only the present state matters, not the way there
+    use: Badge
+    how: "`state`: chip.choose.repeat `progress`"
+    say: ["chỉ cần biết xong hay chưa", "just show done or running"]
+    check: judgement
+    see: chip.choose.repeat:progress
+  - row: goal
+    when: one amount against its limit or its goal, which may go up and down (a quota used, storage left)
+    use: Meter
+    how: "`label`, `value`, `valueLabel`; `tone=\"foreground\"` beside a main button. Two parts or more of one whole: data-views.choose.view"
+    not: { Progress: "it says how far work has come, and ends", DonutChart: "one figure is no share of parts" }
+    say: ["đã dùng bao nhiêu hạn mức", "dung lượng còn lại", "quota used", "usage meter"]
+    story: leaves--meter
+    check: "type: `label` and `value` are required"
+    see: data-views.choose.view
+    code: |
+      <Meter label="Tin nhắn tháng này" value={7200} maxValue={10000} valueLabel="7.200 / 10.000" />
+  - row: step-sequence
+    when: numbered stages in order that are only read, and nobody stands at any of them (how it works, a repeating cycle)
+    use: StepSequence
+    how: "`relation` is a fact: `ordered`, `chained` or `cycle`; `orientation=\"vertical\"` for sentences; never a \"1.\" typed into a title"
+    not: { Stepper: "it shows live progress of a run or a form" }
+    say: ["các bước thực hiện từ 1 đến 4", "quy trình lặp lại", "how it works in numbered steps"]
+    story: composites-step-sequence--ordered-sequence
+    check: "type: `relation` is a fact, no children"
+    see: list-table.choose.role
+    code: |
+      <StepSequence label="Cách làm" relation="ordered"
+          steps={[{ id: "a", title: "Kết nối Zalo" }, { id: "b", title: "Chọn người trả lời" }]} />
+  - row: step
+    when: one number leads one line, card or head that another component draws
+    use: IconTile
+    how: "`step={3}`, 20 on a line; `progress` only when the reader stands somewhere in the steps"
+    not: { StepSequence: "it draws the whole list, not one mark" }
+    say: ["số 1 trong hình tròn", "đánh số đầu dòng", "numbered circle before a line"]
+    story: composites-step-sequence--icon-tile-step-ramp
+    check: no-hand-built-lookalike
+    see: identity-mark.choose.role
+cases:
+  - { say: "đang ở bước nào của quy trình", is: process }
+  - { say: "thanh phần trăm tải lên", is: share }
+  - { say: "đang xử lý, không biết bao lâu", is: unknown }
+  - { say: "chỉ cần biết xong hay chưa", is: one-word }
+  - { say: "đã dùng bao nhiêu hạn mức tháng này", is: goal }
+  - { say: "các bước thực hiện từ 1 đến 4", is: step-sequence }
+  - { say: "số 1 trong hình tròn trước một dòng", is: step }

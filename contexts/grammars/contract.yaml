@@ -87,7 +87,7 @@ buttonVariant:
 sizes:
   owner: common
   steps:
-    md: the ONE control size (40px, the field height) of every control wherever it stands; a deprecated sm renders as md (DNA-COMMON-ONE-CONTROL-SIZE, owner 2026-12-02)
+    md: the ONE control size (40px, the field height) of every control wherever it stands; a deprecated sm renders as md (lint one-control-size, owner 2026-12-02)
     lg: a landing hero call to action only
   increments: equal                               # reference 40 / 48 px, held at every breakpoint; no step below 40
   control: a control inside a bar row; set only by the bar composition, rendered at md height, never passed by an app
@@ -155,7 +155,7 @@ roles:
     slots: [label, startContent, startBrand, endContent, disabledReason, "SocialSignIn: providers, dividerLabel, pendingId, pendingLabel, isDisabled, onChoose (a border fill Button per provider with its logo, then the divider)", "ShareTargets: label, targets (id, label, logo or source, href or onPress; equal cells, the mark on the neutral round tile over its name, the whole cell the press target)", "isPending: initiating Button or IconButton busy state", "isLoading: unresolved inert geometry"]
     variants:
       variant: { values: [primary, border, danger], default: border, chosenBy: app from button.choose.variant }
-      tone: { values: [accent, info, success, warning], of: primary, chosenBy: app (a solid primary in a tone's colour; an Alert's buttons take the banner's tint instead, DNA-COMMON-ALERT-ACTION-IN-TONE) }
+      tone: { values: [accent, info, success, warning], of: primary, chosenBy: app (a solid primary in a tone's colour; an Alert's buttons take the banner's tint instead) }
       width: { values: [content, fill], chosenBy: app }
       kind: { values: [command (onPress), destination (href)], chosenBy: app }
     buttonVariant: buttonVariant
@@ -569,7 +569,7 @@ roles:
       scroll: [true, false]
       collapse: [drawer]
       inset: { values: [content, flush], chosenBy: app from pane-grid.choose.page }
-      content: { values: [cards, full, chat], chosenBy: "app from what the pane holds: a well of cards, a full-bleed canvas, or one ChatFrame (chat, DNA-COMMON-CHAT-FRAME; the pane takes no footer, head, surface or inset)" }
+      content: { values: [cards, full, chat], chosenBy: "app from what the pane holds: a well of cards, a full-bleed canvas, or one ChatFrame (chat; the pane takes no footer, head, surface or inset)" }
       section: { values: [grow, scroll, align, bleed, gap, as], chosenBy: app from pane-grid.choose.band }
       headingLevel: { values: [1, 2], chosenBy: app from the fact that the pane holds the page's subject }
       track: [auto, fill, fill-2, fill-3, compact, standard, wide]
@@ -929,7 +929,7 @@ roles:
     lint: [starci-grammar/ext-boundary, starci-grammar/no-graph-or-animation-library]
 
   - id: checklist
-    ui: ui/situations.md
+    ui: ui/components/list-table.md
     renderers: [CheckList]
     vendorParity: [skeleton]
     slots: ["label (aria-label), items ({ id, label, description?, kind?, tone?, icon? }: icon, on an included item only, is the point's own glyph drawn on the toned disc in place of the check, the icon bullet list of A21), tone, isLoading"]
@@ -1285,7 +1285,7 @@ mustKeep:
     # --- phone fixes
     - id: DNA-COMMON-RETRY-ONE-LOOK
       role: [empty-state, alert]
-      law: "\"Try again\" has one look wherever a read failed: the retry of an ErrorView (and of an EmptyNotice isError) and the action of a negative Alert are the border look (in a banner the border rank painted in the banner tint, DNA-COMMON-ALERT-ACTION-IN-TONE), never the danger fill (a negative Alert's action is danger only when it destroys: isDestructive). On Core the way out in a negative Alert is that same rank painted with the primary fill; a failed read is no Alert."
+      law: "\"Try again\" has one look wherever a read failed: the retry of an ErrorView (and of an EmptyNotice isError) and the action of a negative Alert are the border look (in a banner the border rank painted in the banner tint), never the danger fill (a negative Alert's action is danger only when it destroys: isDestructive). On Core the way out in a negative Alert is that same rank painted with the primary fill; a failed read is no Alert."
       measure:
         kind: attr
         metric: data-grammar-variant
@@ -1778,7 +1778,7 @@ mustKeep:
   core:
     - id: DNA-CORE-ACCENT-TEXT
       role: root
-      law: "Where the accent is text other than a link (the soft accent pairing, a number on an accent tint) it reads the text-safe accent --accent-soft-foreground, never the fill accent. A text Link is no accent at all: it is the foreground (DNA-CORE-LINK-ACCENT-TEXT)."
+      law: "Where the accent is text other than a link (the soft accent pairing, a number on an accent tint) it reads the text-safe accent --accent-soft-foreground, never the fill accent. A text Link is no accent at all: it is the foreground."
       measure: { kind: count, select: '*:not(:empty):not(a, a *)', where: { metric: color, op: "=", value: { token: --accent } }, op: "=", value: 0 }
       owner: grammars/core/README.md; owner overrule of P2 (links)
       followUp: "other components paint accent as text (a ring number, today in the Calendar, a step, a message status): rule on accent-as-text beyond links. The current tab is the foreground and the section eyebrow is muted, so neither is accent"

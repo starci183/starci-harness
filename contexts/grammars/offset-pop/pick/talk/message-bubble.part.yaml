@@ -1,0 +1,16 @@
+answers: message-bubble.choose.part
+rows:
+  - row: writing
+    use: SpeechBubble
+    how: "`voice=\"think\"` with `typingLabel`; it holds no words"
+    why: the shape of the bubble says who speaks and how
+    check: "type: `voice`"
+  - row: card
+    use: Narration
+    how: "the first sentence in a `SpeechBubble`, the facts under its `SpeakerTag`"
+    check: "type: `MessageBubble` is `NotInOffsetPop`"
+  - row: words
+    use: SpeechBubble
+    how: "a `SpeakerTag` under each run; over 160 characters or a block goes on as `Narration` (`speech.choose.form`)"
+    story: offset-pop-replytray--chat
+    check: "type: `MessageBubble` is `NotInOffsetPop`"

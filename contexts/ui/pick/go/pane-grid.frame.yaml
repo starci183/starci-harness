@@ -1,0 +1,54 @@
+id: pane-grid.choose.frame
+ask: Several parts stand side by side on one page. How does the reader move among them?
+look: [does the page scroll once or each part alone, do the parts touch, may a width be dragged]
+rows:
+  - row: resizable
+    when: the parts touch, and the reader drags the line between two of them to change their widths
+    use: ResizableSplitPane
+    how: "the main part is its children; `leading` and `trailing` each take `minWidth`, `maxWidth` and `resizeLabel`"
+    not: { PaneGrid: "its tracks are fixed; it has no handle" }
+    say: ["kéo để đổi độ rộng hai cột", "chia đôi màn hình kéo được", "resizable split view"]
+    story: layout-resizablesplitpane-sticky-aside-and-anchor-nav--two-pane-uncontrolled
+    check: judgement
+    code: |
+      <ResizableSplitPane label="Soạn tài liệu"
+          leading={{ defaultWidth: 220, minWidth: 160, maxWidth: 320, resizeLabel: "Đổi độ rộng mục lục", content: outline }}>
+          {editor}
+      </ResizableSplitPane>
+  - row: grid
+    when: the parts touch, fill the screen's height and scroll each on its own (a list, its thread, the details)
+    use: PaneGrid
+    how: "the one child of `Page chrome=\"panes\"`; one `Pane` for each area, its content in `PaneSection`s"
+    not: { SurfaceCard: "a pane is already the face; a card in it is a box in a box", Grid: "its columns ride one scroll" }
+    say: ["màn hình chat ba cột", "danh sách bên trái, nội dung ở giữa, thông tin bên phải", "three pane layout", "list and detail side by side"]
+    story: compositions-renderers--page-panes
+    check: starci-fe/no-hand-built-panes
+    code: |
+      <Page chrome="panes" header={header}>
+          <PaneGrid label="Hộp thư" areas={["list thread"]} columns={["list", "fill"]}>
+              <Pane area="list" content="full" scroll label="Hội thoại"><PaneSection>{list}</PaneSection></Pane>
+              <Pane area="thread" content="chat">{chatFrame}</Pane>
+          </PaneGrid>
+      </Page>
+  - row: docs
+    when: the page scrolls once; it is one page of a manual, its text in the middle and a tree of the other pages beside it
+    use: DocsFrame
+    how: "`navigation` is the tree, `aside` this page's outline; below 64rem of its own width they leave the sides"
+    not: { PaneGrid: "a text to read through is no workspace" }
+    say: ["trang tài liệu hướng dẫn có cây mục bên trái", "trang docs", "documentation page with a side nav"]
+    story: frames-docsframe-a19-21--three-rails-desktop
+    check: judgement
+  - row: rail
+    when: the page scrolls once; one narrower column supports the main one (facts, help, an outline)
+    see: grid.choose.content:main-rail
+    say: ["cột phụ bên phải", "trang có cột thông tin bên cạnh", "main content with a side column"]
+  - row: cards
+    when: the parts are separate objects with space between them, each read or opened alone
+    say: ["các thẻ nằm cạnh nhau", "lưới thẻ sản phẩm", "cards side by side"]
+    see: grid.choose.content:cards
+cases:
+  - { say: "kéo vạch giữa để đổi độ rộng hai cột", is: resizable }
+  - { say: "màn hình ba cột, mỗi cột cuộn riêng", is: grid }
+  - { say: "trang tài liệu hướng dẫn, cây mục bên trái", is: docs }
+  - { say: "cột phụ bên phải của trang", is: rail }
+  - { say: "mấy thẻ nằm cạnh nhau", is: cards }

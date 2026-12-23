@@ -1,0 +1,55 @@
+id: toast-alert.choose.owner
+ask: Something happened or is wrong. Who tells the reader?
+look: [whether the reader just did it, whether it is about a field, whether the thing it concerns was read]
+rows:
+  - row: field
+    when: what the reader typed in one field is not accepted
+    use: Input
+    how: "the field's own `errorMessage` with `isError`, said once"
+    not: { Alert: "far from the field to correct", Toast: "gone before it is corrected" }
+    say: ["email sai định dạng", "báo lỗi ô nhập", "field validation error"]
+    check: judgement
+  - row: not-read
+    when: something could not be loaded (a page, a region, a value) and nothing older is on screen
+    use: EmptyNotice
+    how: "in the place and at the size of what is missing: empty-state.choose.cause `failed`, `failed value`, `several`"
+    not: { Alert: "an alert only speaks about content that was read" }
+    say: ["báo lỗi khi không tải được", "error banner when loading fails"]
+    check: judgement
+    see: empty-state.choose.cause
+  - row: wrong
+    when: content was read and says a thing is broken, unpaid, blocked or stale, with a cost or a way out
+    use: Alert
+    how: "one, at the top of what it concerns: `tone` `negative` or `cautionary` and its way out as `action`; two with one cause are one"
+    not: { Toast: "the trouble lasts, a toast does not", EmptyNotice: "the content is there" }
+    say: ["thanh toán thất bại, dịch vụ sắp ngừng", "kết nối đã đứt", "warning banner", "dữ liệu đã cũ"]
+    story: overlays--alert
+    check: judgement
+    code: |
+      <Alert tone="negative" title="Thanh toán chưa thành công"
+          description="Dịch vụ dừng ngày 30/12 nếu chưa trả." action={{ label: "Thanh toán", href: "/billing" }} />
+  - row: durable
+    when: the result matters after the reader leaves the page (an invoice made, a run finished, an order sent)
+    use: Badge
+    how: "the thing itself says it on its page or row (chip.choose.repeat `progress`); the toast only announces it"
+    not: { Toast: "alone, the reader who looked away never learns it" }
+    say: ["kết quả cần xem lại sau", "lưu lại kết quả lần chạy", "result the user must find later"]
+    check: judgement
+    see: chip.choose.repeat:progress
+  - row: toast
+    when: the reader's own act just ended, well or badly, and no field and no part of the page says so
+    use: Toast
+    how: "one line with the result, at most one action; success 5 s, an error or one with an action stays until closed; app writes go through `modules/toast`"
+    not: { Alert: "it would stay after the news is old", AlertDialog: "nothing is left to decide" }
+    say: ["báo đã lưu", "thông báo lưu thất bại", "saved message", "copied to clipboard"]
+    story: overlays--toast-success
+    check: R286
+    see: dialog-drawer.choose.role
+    code: |
+      toastQueue.add({ tone: "affirmative", title: "Đã lưu thay đổi" })
+cases:
+  - { say: "email sai định dạng thì báo ở đâu", is: field }
+  - { say: "báo lỗi khi không tải được", is: not-read }
+  - { say: "thanh toán thất bại, dịch vụ sắp ngừng", is: wrong }
+  - { say: "kết quả cần xem lại sau khi rời trang", is: durable }
+  - { say: "báo đã lưu thành công", is: toast }

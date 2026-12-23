@@ -7,14 +7,10 @@ Show one picture that carries content, in a box that holds its ratio before the 
 
 ## Choose
 
-Choice `image.choose.element`: which component draws a picture. The first row that applies wins.
+Which component: [pick/read/image.element](../pick/read/image.element.yaml) `image.choose.element`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| decorative / character | the art adds no fact the words beside it do not state: hero art, a backdrop, an empty state's picture, or the product's generated character (mascot) | [illustration](illustration.md) | R338, R442 `no-raw-media` |
-| content | the picture itself is the information: a product photo, a screenshot, a chart exported as a picture, a person's upload | `Image` with a non-empty `alt` (and optional `measure` for bounded reading-width framing) | `alt` required by type |
-| moving | the media plays | [video](video.md) | R442 `no-raw-media` |
-| media-row | media (video, illustration, or product frame) stands side by side with explanatory copy in one row | `MediaRow` (`media`, `children`, `mediaPosition: "start" \| "end"`): pairs media beside copy on wide viewports and stacks on narrow viewports | type: `media` and `children` required |
+`MediaRow` stands its media section 24 from the copy (`mediaPosition: "start" | "end"`) and stacks media first on a narrow container. Its media is a `Video`, an `Image`, an `Illustration` or a product frame.
+`Image measure` bounds a picture to the reading width.
 
 Choice `image.choose.ratio`: which ratio the box claims. The first row that applies wins.
 
@@ -63,7 +59,7 @@ screen's picture takes `loading="eager"`.
 ## Owner split
 - **Grammar owns:** the ratio box, the shimmer and error states, `srcset` and `sizes`, the figure, the lightbox and its focus return, the
   radius, the statics resolution.
-- **Knowledge decides:** which component (the table above), the ratio and the fit.
+- **Knowledge decides:** which component ([pick/read/image.element](../pick/read/image.element.yaml) `image.choose.element`), the ratio and the fit.
 - **App author decides:** the file, its `alt` (the words a person who cannot see it needs; `""` only for a picture the words already
   state), the renditions, the caption and the zoom labels, the `StaticsProvider` base URL.
 
@@ -71,4 +67,4 @@ screen's picture takes `loading="eager"`.
 A11Y-2, MOTION-2; lint `starci-grammar/no-raw-media` (R442) (R338).
 
 ## Eager pictures and the fetch priority
-`loading="eager"` paints with its bytes, before the page hydrates: no shimmer is drawn over it and it is never held at opacity 0 waiting for script (`DNA-COMMON-IMAGE-EAGER-PAINTS`), so an app needs no global CSS to show its hero early. `fetchPriority` (`high` | `low` | `auto`) is the `fetchpriority` hint: `high` for the one picture that is the page's largest paint, `low` for an eager picture that can wait. A lazy picture keeps its shimmer and fade. Story `Surfaces/Figures, rows, bands and pages (0.48.0)` (ImageEagerPaint).
+`loading="eager"` paints with its bytes, before the page hydrates: no shimmer is drawn over it and it is never held at opacity 0 waiting for script, so an app needs no global CSS to show its hero early. `fetchPriority` (`high` | `low` | `auto`) is the `fetchpriority` hint: `high` for the one picture that is the page's largest paint, `low` for an eager picture that can wait. A lazy picture keeps its shimmer and fade. Story `Surfaces/Figures, rows, bands and pages (0.48.0)` (ImageEagerPaint).

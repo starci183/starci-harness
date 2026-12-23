@@ -1,0 +1,32 @@
+id: wizard.choose.role
+ask: The task has several parts. Does the reader answer them one at a time?
+look: [who moves it on, how many screens of questions]
+rows:
+  - row: guided
+    when: 2 steps or more, one on screen at a time; the reader answers, then goes on or back, and a result ends it
+    use: Wizard
+    how: "`steps` and `labels` as data, `result` for the end; it draws the progress, Back and the one main button of each step"
+    not: { Tabs: "tabs open in any order, steps do not", Dialog: "a flow of steps is its own page" }
+    say: ["form nhiều bước", "làm khảo sát từng câu một", "thiết lập từng bước", "multi-step onboarding"]
+    story: composites-wizard--assessment-flow
+    check: judgement
+    code: |
+      <Wizard label="Thiết lập cửa hàng" labels={{ progress: "Tiến độ", back: "Quay lại", next: "Tiếp tục", finish: "Hoàn tất" }}
+          steps={[{ id: "name", label: "Tên", content: nameFields, isNextDisabled: name === "" }, { id: "hours", label: "Giờ mở cửa", content: hourFields }]}
+          onComplete={save} isSubmitting={isSaving} isComplete={isSaved} result={summary} />
+  - row: single-form
+    when: every field stands on one page and is sent once
+    use: Form
+    how: "`Fieldset` for each named group, `Grid kind=\"form\"` for fields side by side"
+    not: { Wizard: "steps for a handful of fields only add presses" }
+    say: ["form một trang", "form nhập thông tin khách hàng", "single page form"]
+    check: starci-grammar/field-label
+  - row: progress
+    when: the work runs by itself and the reader only watches which stage it has reached
+    use: by-grammar
+    say: ["hiện tiến trình đang chạy tới bước nào", "theo dõi các bước xử lý", "show which step the job is on"]
+    see: state.choose.progress:process
+cases:
+  - { say: "form nhiều bước, mỗi lần một bước", is: guided }
+  - { say: "form một trang, gửi một lần", is: single-form }
+  - { say: "hiện tiến trình đang chạy tới bước nào", is: progress }

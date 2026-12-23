@@ -1,0 +1,39 @@
+id: editorial.choose.role
+ask: Which part of a published document is this?
+look: [a number in front, a caption under it, a date beside it]
+rows:
+  - row: clause
+    when: a numbered legal clause, policy rule or numbered passage of a story
+    use: Clause
+    how: "`number`, `body`, maybe `heading`; `kind=\"entry\"` for a passage with its number in the margin"
+    not: { "ol or a grid": "a hand-built number column", Stepper: "steps are done, clauses are read" }
+    say: ["điều khoản 1.1, 1.2", "các mục của chính sách", "numbered legal clauses", "terms of service items"]
+    story: editorial-editorial-primitives--legal-clauses
+    check: "type: `number` and `body` required; lint no-raw-structural-element"
+    code: |
+      <Clause number="1.1" heading="Phạm vi" body="Điều khoản này áp dụng cho mọi tài khoản." />
+  - row: figure
+    when: a diagram, table, product window or other Grammar part with a caption under it
+    use: FigureFrame
+    how: "`caption`, maybe `label` (\"Hình 2\") and `source`; it never crops"
+    not: { Image: "a picture file has its own `caption`, `ratio` and `zoom`" }
+    say: ["hình có chú thích bên dưới", "bảng kèm chú thích", "figure with a caption", "caption under the diagram"]
+    story: editorial-editorial-primitives--captioned-figure
+    check: "type: `caption` required; lint no-raw-structural-element"
+    code: |
+      <FigureFrame label="Hình 2" caption="Đơn hàng đi qua ba bước." source="Nội bộ">{diagram}</FigureFrame>
+  - row: changelog
+    when: one dated release with its title and what changed
+    use: ChangelogEntry
+    how: "`date` as read, `dateTime` for the machine; maybe `version`, `category`, `summary`, `items`"
+    not: { Timeline: "events of one record, not releases" }
+    say: ["có gì mới trong phiên bản này", "nhật ký cập nhật", "release notes", "changelog page"]
+    story: editorial-editorial-primitives--product-changelog
+    check: "type: `date`, `dateTime` and `title` required"
+    code: |
+      <ChangelogEntry date="23/12/2026" dateTime="2026-12-23" version="2.4" title="Hộp thư nhanh hơn"
+          items={["Mở hội thoại trong 200 ms", "Tìm theo số điện thoại"]} />
+cases:
+  - { say: "điều khoản đánh số 1.1, 1.2", is: clause }
+  - { say: "hình có chú thích bên dưới", is: figure }
+  - { say: "phiên bản này có gì mới", is: changelog }

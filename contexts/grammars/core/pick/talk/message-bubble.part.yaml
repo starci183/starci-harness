@@ -1,0 +1,19 @@
+answers: message-bubble.choose.part
+rows:
+  - row: card
+    use: MessageBubble
+    how: "`content=\"card\"`: `Text`, `Badge`, `DescriptionList` in `body`, actions in `keyboard`, never `Button`s; no known payload, then `format=\"markdown\"`"
+    not: { SurfaceCard: "a card inside a bubble doubles the edges", Alert: "a notice in the thread is a message" }
+    story: navigation-data-chat-parts--message-cards
+    check: type
+    code: |
+      <MessageBubble content="card" author="Sales" isAgent avatar={avatar}
+          body={<Stack gap="inline"><Text role="label.item">Đặt bàn số 4</Text>
+              <DescriptionList items={[{ id: "time", term: "Giờ", description: "19:30" }]} /></Stack>}
+          keyboard={{ kind: "rows", label: "Duyệt đặt bàn", rows: [[{ id: "ok", label: "Duyệt", kind: "primary", onPress: approve }]] }} />
+  - row: words
+    use: MessageBubble
+    how: "`side=\"outgoing\"` for the reader's own or their draft, `\"incoming\"` for anyone else; an attachment goes in `footer`"
+    not: { SurfaceCard: "no screen draws its own bubble" }
+    story: compositions-renderers--message-bubble
+    check: judgement

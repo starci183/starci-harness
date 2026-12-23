@@ -1,0 +1,21 @@
+id: motion.choose.cover
+ask: Which card leads with a picture on a marketing page?
+look: [is it one of several peers in a grid]
+rows:
+  - row: peer
+    when: "one of several in a grid: a feature, a template, a platform"
+    use: SurfaceCard
+    how: "`kind=\"tile\"` with `poster.bleed` in `Grid kind=\"cards\" size=\"tile\"`; inside `Reveal kind=\"stagger\"` to arrive in turn"
+    see: card.choose.role
+    say: ["thẻ tính năng có ảnh bìa", "lưới mẫu có hình", "feature cards with a cover image"]
+    story: marketing-motion--cover-cards-reveal
+    check: type
+  - row: alone
+    when: one card with a picture and no peers beside it
+    use: SurfaceCard
+    how: "a `body` card with an `Image` in its content"
+    say: ["một thẻ lớn có ảnh", "thẻ giới thiệu kèm hình", "single card with an image"]
+    check: judgement
+cases:
+  - { say: "thẻ tính năng có ảnh bìa", is: peer }
+  - { say: "một thẻ lớn có ảnh đứng một mình", is: alone }

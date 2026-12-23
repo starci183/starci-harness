@@ -1,0 +1,27 @@
+id: fragment.choose.region
+ask: Is this region drawn by hand?
+look: [whether any row of these files fits it]
+rows:
+  - row: grammar
+    when: a component or a composition of the Grammar expresses it (a chart, a graph and long markdown do have one)
+    use: none
+    how: use that component; never a Fragment round it
+    not: { Fragment: "the last resort, listed for audit" }
+    say: ["tự vẽ biểu đồ bằng thư viện khác", "dùng React Flow", "custom chart", "hand-written card"]
+    check: lint no-hand-built-lookalike, fragment-only-library
+  - row: fragment
+    when: it needs the app's own art and CSS, or a library the Grammar has none for (an animation)
+    use: Fragment
+    how: "round that region only, with a `reason`; its CSS in `<name>.fragment.css`, never in `globals.css`"
+    not: { "div with className": "refused outside a Fragment" }
+    say: ["hình trang trí tự dựng bằng CSS", "hiệu ứng riêng bằng motion", "custom animated art", "our own CSS here"]
+    story: surfaces-fragment-the-escape-hatch-0-49-0--own-plain-region
+    check: lint fragment-has-reason
+    see: product-frame.choose.role
+    code: |
+      <Fragment reason="sign-in brand art">
+          <div className="signin-art">{pieces}</div>
+      </Fragment>
+cases:
+  - { say: "vẽ biểu đồ bằng thư viện khác có được không", is: grammar }
+  - { say: "hình trang trí tự dựng bằng CSS", is: fragment }

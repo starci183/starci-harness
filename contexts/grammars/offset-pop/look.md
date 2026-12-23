@@ -126,7 +126,7 @@ Choice: [speech](components/speech.md#choose), which also holds the shapes of `S
 - `ReplyStrip` and a `Quote` in the thread wear the ink outline.
 
 ## Data views
-Choice: [data views](../../ui/components/data-views.md#choose), [charts](../../ui/components/charts.md).
+Choice: [pick/measure](../../ui/pick/measure/data-views.view.yaml).
 
 - A Board card has the ink outline and the small hard shadow; lifted, the full one. The slot it left is dashed.
 - `Meter`, `ProportionBar`, `SegmentBar` and `FunnelChart` stand in an ink outline; a `Meter` in segments has none. A `Meter` with no tone fills pink.
@@ -134,7 +134,7 @@ Choice: [data views](../../ui/components/data-views.md#choose), [charts](../../u
 - A chart draws its series in the tone tokens, its grid and axes in ink.
 
 ## Progress
-Choice: [journey](components/journey.md#choose) for a flow of stops, [data views](../../ui/components/data-views.md#choose) for a measure. Loading: [the four states](../../ui/loading.md#the-four-states).
+Choice: [journey](pick/state/journey.role.yaml) for a flow of stops, [pick/measure](../../ui/pick/measure/data-views.view.yaml) for a measure. Loading: [the four states](../../ui/loading.md#the-four-states).
 
 - `Progress` is an ink tube with a light along the top of its fill; `steps` are beads, dashed ahead; unmeasured, it is a running striped belt.
 - `Timeline` is a stamp per state (tick, burst with a cross, hourglass, pause, skip, dashed ring) joined by footprints; an entry that needs the reader stands in a speech bubble. It has no pawn.

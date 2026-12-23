@@ -1,0 +1,36 @@
+id: journey.choose.role
+ask: How is a flow of stops drawn?
+look: [is the flow what the screen is about, has it already happened, are the stops named]
+rows:
+  - row: road
+    when: "the flow is what the screen or section is about: an order, a sign-up, an assistant's steps, a learning path"
+    use: Journey
+    how: "`kind=\"road\"`, the default; add `tone=\"plain\"` on a view about money"
+    not: { Stepper: "a row of circles does not say what to do now" }
+    say: ["lộ trình học của tôi", "đơn hàng đang tới đâu", "a learning path"]
+    story: offset-pop-journey--road
+    check: "type: `steps` are `StepperStep`s"
+  - row: strip
+    when: the flow sits in a card, above a form or beside other content
+    use: Journey
+    how: "`kind=\"strip\"`; it has no action; add `tone=\"plain\"` on a view about money"
+    say: ["thanh bước nhỏ trên form", "các chặng trong một thẻ", "a small step strip above a form"]
+    story: offset-pop-journey--road
+    check: "type: `kind`"
+  - row: history
+    when: entries that already happened, not a flow to walk
+    use: Timeline
+    not: { Journey: "nothing is left to walk" }
+    say: ["lịch sử học tập", "những việc đã làm", "past activity"]
+    check: type
+  - row: measure
+    when: how much of one thing is done, with no named stops
+    use: Progress
+    not: { Journey: "a road needs named stops" }
+    say: ["học được bao nhiêu phần trăm", "thanh phần trăm hoàn thành", "percent done"]
+    check: type
+cases:
+  - { say: "lộ trình học của tôi, giờ học gì tiếp", is: road }
+  - { say: "thanh bước nhỏ phía trên form", is: strip }
+  - { say: "lịch sử những việc đã làm", is: history }
+  - { say: "học được bao nhiêu phần trăm", is: measure }

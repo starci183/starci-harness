@@ -1,0 +1,71 @@
+id: quote.choose.words
+ask: Words that come from somewhere else, or lines set apart. What shows them?
+look: [who said them, whether the reader's own act caused them, one source or two]
+rows:
+  - row: outcome
+    when: the words report what came of the reader's own act (saved, sent, failed)
+    use: none
+    how: not a quote; the outcome has its own owner
+    not: { Quote: "no one is being quoted" }
+    say: ["báo đã lưu xong", "thông báo gửi thất bại", "saved message"]
+    check: judgement
+    see: toast-alert.choose.owner
+  - row: contradiction
+    when: two sources say different things about one fact and the reader must settle it
+    use: Quote
+    how: "a `Section` titled with the question, two `Quote`s side by side in a `Cluster`, each with its `source`, the answers as a decision group below"
+    not: { Alert: "a warning states no two versions" }
+    say: ["hai nguồn nói khác nhau", "thông tin mâu thuẫn, chọn bên nào", "two sources disagree", "resolve a conflict between notes"]
+    story: surfaces--contradiction
+    check: judgement
+    see: action-group.choose.kind
+    code: |
+      <Section title="Khách ở quận nào?">
+          <Cluster><Quote source="Zalo" text="Quận 3" /><Quote source="Ghi chú" text="Quận 7" /></Cluster>
+          {answers}
+      </Section>
+  - row: answer
+    when: the one line a chat message replies to, shown over the reply inside its bubble
+    use: ReplyStrip
+    how: "`author`, `text`, `label`; `onPress` goes to the first message"
+    not: { Quote: "a ground inside a bubble's ground" }
+    say: ["trả lời một tin nhắn cụ thể", "trích tin nhắn cũ trên câu trả lời", "reply to a message", "quoted reply in chat"]
+    story: catalog-replystrip--core-light
+    check: judgement
+  - row: message
+    when: one message of a conversation, in its thread
+    use: by-grammar
+    say: ["bong bóng tin nhắn", "hiện tin nhắn trong hội thoại", "chat bubble"]
+  - row: source
+    when: words taken from one source the reader can name (a note, a chat line, a template), shown in a pane, card or drawer
+    use: Quote
+    how: "`source` is one short word, `byline` the where and when"
+    not: { Inset: "for rows or a block, not words", SurfaceCard: "a quote is no surface" }
+    say: ["trích lời khách hàng", "hiện ghi chú gốc", "quote the customer", "show the original note"]
+    story: catalog-quote--core-light
+    check: judgement
+    code: |
+      <Quote source="Zalo" byline="Chị Mai, 10:12 hôm nay" text="Giao giúp chị trước 5 giờ chiều." />
+  - row: group
+    when: rows or a small block, not words, set apart inside a card or drawer (who approves, a short summary)
+    use: Inset
+    how: "optional `label`"
+    not: { SurfaceCard: "a card inside a card" }
+    say: ["khung nhỏ bên trong thẻ", "nền nhạt cho vài dòng tóm tắt", "a quiet box inside the card"]
+    story: catalog-inset--core-light
+    check: lint surface-in-surface
+  - row: plain
+    when: the page's own words
+    use: Text
+    not: { Quote: "its ground claims a source the words do not have" }
+    say: ["câu giải thích của trang", "đoạn văn thường", "the page's own copy"]
+    check: judgement
+    see: text.choose.role
+cases:
+  - { say: "báo đã lưu xong", is: outcome }
+  - { say: "hai nguồn nói khác nhau về một chuyện", is: contradiction }
+  - { say: "trả lời một tin nhắn cụ thể, hiện tin gốc ở trên", is: answer }
+  - { say: "bong bóng tin nhắn trong hội thoại", is: message }
+  - { say: "trích lời khách hàng từ ghi chú gốc", is: source }
+  - { say: "khung nhỏ gom vài dòng bên trong thẻ", is: group }
+  - { say: "câu giải thích của trang", is: plain }

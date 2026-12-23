@@ -1,0 +1,42 @@
+id: identity-mark.choose.status
+ask: A mark must also show how the thing is doing. What does it carry?
+look: [steps of one thing or different things, whether the thing has an icon of its own]
+rows:
+  - row: progress
+    when: the steps of ONE thing (a run's steps, a setup checklist, an all-clear)
+    use: IconTile
+    how: "`state` with no `source`: a check, an x or a ring. Timeline and Stepper draw it themselves. The step's name is the subject, only time trails"
+    not: { InlineStatus: "the tile already says the state; no status word trails" }
+    say: ["đã làm tới bước nào", "danh sách kiểm tra đã xong", "checklist with done marks"]
+    story: status-marks-0-55-0--how-far-along
+    check: judgement
+    see: state.choose.progress
+  - row: workflow
+    when: a workflow, or a run or thread of it, in a page head, a list row or a line
+    use: IconTile
+    how: "its own `source` or `image` with `activity`; 48 in a head, 40 in a row, 20 in a line. In a row: `leading: { icon, activity }`"
+    not: { Avatar: "a workflow is not a person", Badge: "the words trail the tile, they do not replace it" }
+    say: ["logo workflow phải đồng nhất", "icon của quy trình đang chạy", "workflow icon with its run state"]
+    story: status-marks-0-55-0--subject-tile
+    check: judgement
+  - row: thing
+    when: DIFFERENT things side by side (notification rows, chat run cards, graph nodes)
+    use: IconTile
+    how: "the thing's icon on the state's plate (`source state`, a row's `leading: { icon, state }`), then an InlineStatus: glyph, word, time"
+    not: { StatusDot: "two circles side by side; the state is the plate, the word trails" }
+    say: ["danh sách thông báo có icon và trạng thái", "dòng nào của việc nào", "notification rows with icons and status"]
+    story: status-marks-0-55-0--which-is-which
+    check: judgement
+  - row: words
+    when: a state in words beside something, with no tile of its own (a cell, a legend, an edge label)
+    use: InlineStatus
+    how: "`state` and `label`: a small glyph and the word, no plate"
+    not: { IconTile: "a second circle beside the first" }
+    say: ["chữ trạng thái đang chạy", "trạng thái trong ô bảng", "running status in a table cell"]
+    story: status-marks-0-55-0--which-is-which
+    check: judgement
+cases:
+  - { say: "biểu tượng đã làm tới bước nào", is: progress }
+  - { say: "logo workflow đồng nhất ở đầu trang và danh sách", is: workflow }
+  - { say: "danh sách thông báo có icon và trạng thái", is: thing }
+  - { say: "chữ trạng thái đang chạy trong ô bảng", is: words }

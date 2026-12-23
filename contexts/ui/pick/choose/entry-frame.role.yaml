@@ -1,0 +1,45 @@
+id: entry-frame.choose.role
+ask: What holds the form?
+look: [before or after sign-in, artwork beside it, who knows its fields]
+rows:
+  - row: schema
+    when: the form's fields come from a schema, or a person and an agent fill it together
+    use: SchemaForm
+    see: schema-form.choose.surface
+    say: ["biểu mẫu theo schema", "a schema form"]
+    check: judgement
+  - row: entry
+    when: one form or outcome opens access to an app (sign-in, enrolment), with artwork beside it on a desktop
+    use: EntryFrame
+    how: "named slots; `label` names the page's main landmark; the same form with no artwork is `card.choose.role:sign-in`"
+    not: { WorkspaceShell: "nobody is signed in yet", Dialog: "it is the page, not a layer" }
+    say: ["trang đăng nhập", "màn hình đăng ký", "sign-in page with artwork", "enrolment screen"]
+    story: frames-entryframe--ready
+    check: "type: named content slots, `label` required"
+  - row: app
+    when: a signed-in task that has no page yet and needs one under the app's own navigation
+    use: WorkspaceShell
+    how: "holds a `Page`; the form itself is then the row `ordinary`, inside the `Page`"
+    not: { EntryFrame: "it hides the app's navigation" }
+    say: ["trang trong ứng dụng", "màn hình sau đăng nhập", "a signed-in page"]
+    check: FE-APP-SHELL-1..6
+  - row: ordinary
+    when: the app writes the fields itself, in a page, a drawer or a dialog that is already there
+    use: Form
+    how: "`Grid kind=\"form\"` of fields and one commit; the grammar spaces them (FIELD-1..4)"
+    not: { Stack: "the distances are the field rule's, not the author's", SurfaceCard: "a form is not an object" }
+    say: ["biểu mẫu", "form nhập thông tin", "a form with a few fields", "an edit form"]
+    story: forms--field-rhythm
+    check: R319
+    code: |
+      <Form label="Khách hàng" onSubmit={save}>
+          <Grid kind="form">
+              <Input id="name" name="name" label="Tên" isRequired />
+          </Grid>
+          <Button type="submit" variant="primary">Lưu</Button>
+      </Form>
+cases:
+  - { say: "biểu mẫu sinh ra theo schema", is: schema }
+  - { say: "trang đăng nhập có hình bên cạnh", is: entry }
+  - { say: "màn hình trong ứng dụng sau đăng nhập", is: app }
+  - { say: "form nhập thông tin vài ô", is: ordinary }

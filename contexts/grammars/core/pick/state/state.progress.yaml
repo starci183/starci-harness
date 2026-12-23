@@ -1,0 +1,11 @@
+answers: state.choose.progress
+rows:
+  - row: process
+    use: Stepper
+    how: "`steps` with a `state` each and `currentStepId`; what the reader must do stands in that step's `action`, vertical"
+    not: { StepSequence: "numbered stages that are only read, no one is at any of them", Timeline: "events that happened, each with its time" }
+    story: navigation-data--stepper
+    check: "type: stages are typed data"
+    code: |
+      <Stepper label="Xử lý tài liệu" currentStepId="extract"
+          steps={[{ id: "read", label: "Đọc" }, { id: "extract", label: "Trích xuất", state: "running" }, { id: "review", label: "Duyệt" }]} />

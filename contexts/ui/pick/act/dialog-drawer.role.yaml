@@ -1,0 +1,86 @@
+id: dialog-drawer.choose.role
+ask: Does the task need a layer over the page, and which one?
+look: [can it be undone, how many fields, does the reader only read]
+see: [bottom-nav.choose.compact, command-palette.choose.search, toast-alert.choose.owner]
+rows:
+  - row: confirm
+    when: the press deletes stored data or cannot be undone
+    if: { destroys: true }
+    use: AlertDialog
+    how: "`tone=\"negative\"`; `cancelLabel` comes first and takes the focus, `confirmLabel` names the act and is the danger one"
+    not: { Dialog: "it opens on its first field, not on the way out", Popover: "a press outside must not be the answer" }
+    say: ["hỏi lại trước khi xóa", "xác nhận hủy đơn", "confirm before deleting", "are you sure dialog"]
+    story: overlays--alert-dialog
+    check: judgement
+    code: |
+      <AlertDialog tone="negative" title="Xóa dự án này?" description="Không thể hoàn tác."
+          confirmLabel="Xóa dự án" cancelLabel="Giữ lại" onConfirm={remove}
+          trigger={<Button variant="danger">Xóa dự án</Button>} />
+  - row: none
+    when: the press can be undone or loses nothing stored (save, turn on, drop a file not yet sent)
+    use: none
+    how: "do it at once; how the result is told is `toast-alert.choose.owner`"
+    not: { AlertDialog: "no step exists only to acknowledge (UX-2)" }
+    say: ["có cần hỏi lại khi lưu không", "bấm là lưu luôn", "do I need a confirm for saving"]
+    check: judgement
+  - row: point
+    when: the reader must notice one control for a few seconds - a new item, the target of a tour
+    use: Spotlight
+    how: "wrap the target: `isActive`, `onEnd`, `shape` to its corners; it takes no room"
+    not: { Popover: "it covers what it should show", Badge: "a badge stays, this ends by itself" }
+    say: ["làm nổi nút mới", "chỉ cho người dùng bấm vào đâu", "highlight a new feature", "onboarding tour target"]
+    story: navigation-data-spotlight--spotlight-states
+    check: judgement
+  - row: inform
+    when: the reader opens a button only to read or glance - a note, shortcuts, the notifications
+    use: Popover
+    how: "`trigger`, `title`, `size`; at 480 and narrower it is a sheet; what most visits need stands in the page instead"
+    not: { Dialog: "reading blocks nothing", DropdownMenu: "the content is not commands" }
+    say: ["bấm chuông ra thông báo", "bấm vào hiện giải thích", "notification panel", "popover with a note"]
+    story: overlays--popover
+    check: DNA-COMMON-OVERLAY-IN-ROOT
+  - row: page
+    when: the form needs headed sections or steps, or it would open one more layer from inside a layer
+    use: Page
+    how: "its own route with a `Form`; steps are `wizard.md`; page, then one layer, never a third level (LAYOUT-7)"
+    not: { Drawer: "a large form in a sheet scrolls inside a scroll", Dialog: "a dialog holds up to five fields" }
+    say: ["form dài nhiều phần", "tạo sản phẩm nhiều trường", "long form with sections"]
+    check: judgement
+  - row: long
+    when: a secondary task of more than five fields, or one done with the page in view (a row's details, adding documents, filters)
+    if: { destroys: false, fields: [6, null] }
+    use: Drawer
+    how: "`placement=\"right\"`; the decision group in `footer`; `bodyInset=\"none\"` when the body runs edge to edge"
+    not: { Dialog: "it covers what the task refers to", Popover: "past 36rem or a form of this length it is too small" }
+    say: ["bấm dòng mở chi tiết bên cạnh", "bảng lọc trượt từ phải", "side panel to edit details", "filter drawer"]
+    story: overlays--drawer
+    check: DNA-COMMON-OVERLAY-IN-ROOT
+    code: |
+      <Drawer title="Sửa khách hàng" placement="right" isOpen={isOpen} onOpenChange={setOpen}
+          footer={(close) => <><Button onPress={close}>Hủy</Button>
+              <Button variant="primary" type="submit" form="customer">Lưu</Button></>}>
+          {form}
+      </Drawer>
+  - row: short
+    when: one short task of up to five fields that blocks the page (rename, invite, one setting)
+    if: { destroys: false, fields: [1, 5] }
+    use: Dialog
+    how: "`trigger` or `isOpen`; `footer` holds the way out and the one `primary`"
+    not: { Drawer: "a whole side for one field", AlertDialog: "it takes a yes or a no, not fields" }
+    say: ["popup đổi tên", "hộp thoại mời thành viên", "rename popup", "invite modal"]
+    story: overlays--dialog
+    check: DNA-COMMON-OVERLAY-IN-ROOT
+    code: |
+      <Dialog title="Đổi tên dự án" trigger={<Button>Đổi tên</Button>}
+          footer={(close) => <><Button onPress={close}>Hủy</Button>
+              <Button variant="primary" onPress={() => { rename(); close() }}>Lưu</Button></>}>
+          <Input id="name" name="name" label="Tên dự án" value={name} onValueChange={setName} />
+      </Dialog>
+cases:
+  - { say: "hỏi lại trước khi xóa vĩnh viễn", facts: { destroys: true }, is: confirm }
+  - { say: "có cần hỏi lại khi bấm lưu không", is: none }
+  - { say: "làm nổi một nút mới cho người dùng thấy", is: point }
+  - { say: "bấm chuông mở ra danh sách thông báo", is: inform }
+  - { say: "form dài có nhiều phần, mỗi phần có tiêu đề", is: page }
+  - { say: "bấm một dòng, chi tiết mở ra bên cạnh", facts: { destroys: false, fields: 9 }, is: long }
+  - { say: "popup đổi tên có một ô", facts: { destroys: false, fields: 1 }, is: short }

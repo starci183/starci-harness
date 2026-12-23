@@ -15,7 +15,7 @@ intent's job ([composition.md](composition.md) CTA-6), rank is the type scale's 
 
 ## One control size
 
-Choice `scale.one-control-size` (owner 2026-12-02: "mặc định là input, select, accordion,... nó là size này bất kể cùng hàng hay
+The law `starci-grammar/one-control-size` (owner 2026-12-02: "mặc định là input, select, accordion,... nó là size này bất kể cùng hàng hay
 lệch hàng; button cũng thế, k có button nhỏ hơn"). **Every control has ONE size, the field height 40px**
 (`--starci-core-field-min-height` = `--starci-core-control-min-size`, 2.5rem), wherever it stands: a page head, a toolbar, a form, a
 card, a drawer, a pane head, a list or table row, a phone; on the same row as other controls or alone. It covers Input, SearchField,
@@ -24,7 +24,7 @@ and their pickers, CopyField, Button (primary, border, danger), IconButton, TagG
 interactive Avatar press targets, the Accordion and Disclosure (quiet included) trigger rows, the toolbar's level-2 tab row,
 list options and every other pressable control.
 
-- **There is no smaller step.** `size="sm"` on a Button, IconButton or field is deprecated and renders as `md`; `RowMore size` is gone. Law `DNA-COMMON-ONE-CONTROL-SIZE` (rendered, at least 40px), lint `starci-grammar/one-control-size` (a
+- **There is no smaller step.** `size="sm"` on a Button, IconButton or field is deprecated and renders as `md`; `RowMore size` is gone. Lint `starci-grammar/one-control-size` (a
   literal `size="sm"` or `"xs"`, its fix drops the attribute; a counting rule at warn while the apps drop it, then blocking).
 - **Only `lg` differs**, and it is larger: 48px, the landing hero call to action, once per view.
 - **Not controls, so not bound:** status chips, count badges, the words of an underline tab (its hit row is still at least 40), inline
@@ -55,7 +55,7 @@ The mobile standard is the Grammar's default at a 360 and a 375 phone; an app ad
   beside the logo never wraps and leaves under 30rem, a switcher `Button` in it takes the room the actions leave and ends its name in an
   ellipsis (the whole name on hover and in its accessible name). `BottomNav` places stand flush so five labels fit at 360; a longer label
   takes a second line, never an ellipsis. A `PageToolbar`'s search and its folded filter button share one row on a phone. A public site's
-  header is `SiteHeader` (ghost tools, mega menus, the phone sheet, the full layout from `wideFrom`).
+  header whose entries open panels of links is `SiteHeader` (ghost tools, mega menus, the phone sheet, the full layout from `wideFrom`); with plain links only it is `TopBar fit`.
 
 ## The ramp
 
@@ -66,15 +66,15 @@ first row that applies wins.
 
 | Row | When | Choose | Measure |
 | --- | --- | --- | --- |
-| bar | the control sits in a navbar, top bar or site bar | nothing: the bar composition sets `control`, the `md` height held so identity, search, switches and avatars align; every control is 40 anyway (`DNA-COMMON-HEADER-CONTROLS-40`) | `DNA-COMMON-BAR-ONE-HEIGHT` |
-| field-row | the row holds a field (fields have one step) | `md` | `DNA-COMMON-FIELD-MD` |
-| hero | the one conversion call to action of a landing hero | `lg`, once per view | `DNA-COMMON-CONTROL-LG`; candidate: at most one `lg` control per view |
-| nested | the control is nested in a collection item (a list or table row, a card's item actions) or sits in a toolbar | `md`: omit `size`; there is no smaller step | `DNA-COMMON-ONE-CONTROL-SIZE` |
-| standalone | every other control: buttons, icon buttons, selects, tab bars, switches, composer send | `md`: omit `size` | `DNA-COMMON-CONTROL-MD`; a full-width button `DNA-COMMON-CONTROL-FILL` |
+| bar | the control sits in a navbar, top bar or site bar | nothing: the bar composition sets `control`, the `md` height held so identity, search, switches and avatars align; every control is 40 anyway | judgement |
+| field-row | the row holds a field (fields have one step) | `md` | lint `starci-grammar/one-control-size` |
+| hero | the one conversion call to action of a landing hero | `lg`, once per view | candidate: at most one `lg` control per view |
+| nested | the control is nested in a collection item (a list or table row, a card's item actions) or sits in a toolbar | `md`: omit `size`; there is no smaller step | lint `starci-grammar/one-control-size` |
+| standalone | every other control: buttons, icon buttons, selects, tab bars, switches, composer send | `md`: omit `size` | lint `starci-grammar/one-control-size` |
 
 Rules, each with one place to harden:
 
-1. **One size everywhere.** Every control is 40, in one row or not (`DNA-COMMON-ONE-CONTROL-SIZE`). Lint: `starci-fe/control-height`,
+1. **One size everywhere.** Every control is 40, in one row or not. Lint: `starci-fe/control-height`,
    `starci-grammar/one-control-size`.
 2. **Default is `md`.** Omit `size`. A larger step is never a way to add emphasis.
 3. **No `sm`.** Not inside an item, not in a toolbar, not in a head: the deprecated `size="sm"` renders as `md`; drop it.

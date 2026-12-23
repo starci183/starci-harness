@@ -2,7 +2,7 @@
 
 How a component enters `@starci/grammar`, or a prop enters a component. Read by anyone proposing one. The tiers are
 the ladder below, the card's shape is the `kind` union of [contract](contract.md#card), and the situation each component
-answers is a row of [situations](../ui/situations.md); a component that has no row has no job yet.
+answers is a row of [pick](../ui/pick/index.yaml); a component that has no row has no job yet.
 
 The default answer is no. Every component is a choice each later author has to make, and a wrong choice is what the owner corrects.
 
@@ -12,7 +12,7 @@ Eight laws decide every addition; each names what holds it.
 
 | Law | Says | Held by |
 |---|---|---|
-| 1 One job, one component | if two components could carry a job, one goes, in the same change | the question below; `situations.md` has one component per row |
+| 1 One job, one component | if two components could carry a job, one goes, in the same change | the question below; a [pick](../ui/pick/index.yaml) row has one component |
 | 2 A fact in, a look out | a prop states a fact, no prop chooses a look, and a default needs no prop | the prop rules below; types |
 | 3 Data before slots, slots before children | a typed field first, then a named slot, `children` only on a frame | tier table; `NoChildren` and `LabelChild` |
 | 4 Wrong composition fails in order | it does not compile, then does not lint, then does not render | types, the R-numbered rules, a development throw, DNA laws |
@@ -56,7 +56,7 @@ looked like Core with outlines because its law forbade any other arrangement (`l
 Before writing anything, answer these in order. Stop at the first that settles it.
 
 1. **Does a component already do this job?** Search the folders of `src/core/<tier>` (the set is what they hold), the
-   [situations](../ui/situations.md) and the Choose tables. If yes, use it.
+   [pick](../ui/pick/index.yaml) files and the Choose tables. If yes, use it.
 2. **Does an existing `kind`, slot or field cover it?** Add a field, not a component.
 3. **Is it a capability or a feature?** Name three unrelated products that would use it, chat, billing and a game say. If you cannot, it
    belongs in the app. A feature that looks generic is still a feature: a pricing tick, a leaderboard medal, a conversation list.

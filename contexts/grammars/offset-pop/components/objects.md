@@ -6,15 +6,7 @@ Say, by its shape, what stands on the ground and what answers the reader, in `of
 
 ## Choose
 
-Choice `offset-pop-objects.choose.shape`: what a thing on an Offset Pop screen is drawn as. The first row that applies wins.
-
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| enter | the reader goes into it (the current lesson, a round, a booking) | `Ticket`, at most one unused on a screen | type: `action` required |
-| finish | a lesson has just ended | `FinishScreen`, a job screen with no navigation | type: `ticket` and `primaryAction` required |
-| earned | the progress of one chapter of at most six steps | `StickerAlbum` | development error above six |
-| long | the progress of more than six steps | `Progress` | the same error |
-| read | an object that is only read | `SurfaceCard` (flat), or words on the ground | judgement |
+Which component: [pick/state/offset-pop-objects.shape](../pick/state/offset-pop-objects.shape.yaml) `offset-pop-objects.choose.shape`.
 
 ## Variants
 
@@ -26,7 +18,7 @@ The Common components this family draws another way (`Alert`, `Toast`, `Dialog`,
 
 ## Size
 
-None. A ticket fills its column; an album's six places share its width.
+None. A ticket fills its column; an album's six places share its width, the caption 8 under them. The parts of a finish screen stand a section apart (24), its buttons at the bottom.
 
 ## States
 

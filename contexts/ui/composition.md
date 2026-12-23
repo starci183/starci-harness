@@ -206,8 +206,8 @@ component in skeleton mode, never a separate generic layout, and let the grammar
 structure: an app draws no skeleton, no fake item list and no row shape. A skeleton means a first load with no data;
 content stays through a refresh; empty appears only after loading ends; an error never reads as empty. The
 [loading rules](loading.md) decides each state. A collection draws `budgets.skeletonRows` rows unless
-its size is known. A failed region fails in place (its `EmptyNotice` with a safe retry, or a soft negative
-`Alert`); a failed route keeps its chrome and puts one negative `Alert` where the first region would be. Each route
+its size is known. A failed region fails in place (its `EmptyNotice isError` with a safe retry); a failed route keeps
+its chrome and page title and shows one `EmptyNotice scope="page" isError` ([pick/state/empty-state.cause](pick/state/empty-state.cause.yaml) `empty-state.choose.cause`). Each route
 ships its own loading and error views. Lint: `starci-fe/no-resting-twin-component`,
 `starci-fe/no-placeholder-prop`.
 
@@ -265,7 +265,7 @@ A collection is never in a card: it stands in a `Section` (whether on a surface:
 | collection | owner |
 | --- | --- |
 | rows of peers | `Section kind="list"` (COLLECTION-1) |
-| records compared across columns | `Section`, its `filter` row, a flat `DataTable` and the `DataTable footer` pager ([components/list-table.md](components/list-table.md) `list-table.choose.role:table`) |
+| records compared across columns | `Section`, its `filter` row, a flat `DataTable` and the `DataTable footer` pager ([pick/scan/list-table.role](pick/scan/list-table.role.yaml) `list-table.choose.role:table`) |
 | facts of a page or a region | `Section` + `DescriptionList isDivided`; the facts of ONE object stay a `DescriptionList` in that object's card body |
 | key figures | `Section kind="figures"`, the flat figures ([../grammars/contract.md](../grammars/contract.md#section)) |
 | disclosures | `Section` + `Accordion` |
@@ -292,18 +292,20 @@ Two navigation strips and a search row before the first record break LAYOUT-6. S
 
 ## 6. Layout
 
-Choice `grid.choose.content`: which track owner carries the content.
+Which component: [pick/read/grid.content](pick/read/grid.content.yaml) `grid.choose.content`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| week | dated events or appointments belong to seven consecutive day regions | `Grid kind="week"` with an accessible region `label` and seven ordered days, including empty days | one-column agenda in a narrow container, seven tracks at the medium container width |
-| week-summary | each of seven consecutive days reports a daily metric summary | `Grid kind="week-summary"` with an accessible region `label` and seven ordered days | one, four and seven tracks by container width, same reading order |
-| sections | independent named working regions retain separate tasks and heading owners | `Grid kind="sections"` of those regions | one column, two equal tracks in a wide workspace viewport; a theme may draw a hairline between the two tracks with `--starci-core-grid-section-divider` (default none), never before the row-start column nor in one column |
-| pair | two equal portions form one reading or comparison unit | `Grid kind="pair"` with required `leading` and `trailing` slots | one column, two equal tracks when their container supports both measures |
-| featured | one central focus has two symmetric secondary support groups | `Grid kind="featured"` with required `leading`, `featured` and `trailing` slots | one reading column or three symmetric tracks, preserving source order |
-| cards | peers are recognised and opened as a collection | `Grid kind="cards"` of tiles (the card gap, 12 phone / 24 from 48rem, `gap="inline"` for tiles; `align="stretch"` by default so a row stands at one height; a cell that is a `Section fill` lets its `SurfaceCard height="fill"` or `DataTable fill` fill it; `pair` and `featured` slots stretch too) | `card.choose.role:tile` |
-| form | neighbouring fields share aligned control rows | `Grid kind="form"` | `text-field.choose.columns` |
-| main-rail | one task has subordinate support beside it | `Grid kind="main-rail"`; `isDivided` when the two columns are separate subjects of one page (the work beside the agents and the credit): one `--border` rule in the middle of the gap, vertical side by side, horizontal once stacked, never a border an app draws on a column (story `Compositions/GridMainRailDivided`) | one primary and one rail; `DNA-COMMON-MAIN-RAIL-DIVIDER` |
+What each kind of `Grid` does once it is picked:
+
+| Kind | Tracks |
+| --- | --- |
+| `week` | one-column agenda in a narrow container, seven tracks at the medium container width |
+| `week-summary` | one, four and seven tracks by container width, same reading order |
+| `sections` | one column, two equal tracks in a wide workspace viewport; a theme may draw a hairline between the two tracks with `--starci-core-grid-section-divider` (default none), never before the row-start column nor in one column |
+| `pair` | one column, two equal tracks when their container supports both measures; `relation="narrative-media"` 5/7 tracks from 48rem |
+| `featured` | one reading column or three symmetric tracks, preserving source order |
+| `cards` | the card gap, 12 phone / 24 from 48rem, `gap="inline"` for tiles; `align="stretch"` by default so a row stands at one height; a cell that is a `Section fill` lets its `SurfaceCard height="fill"` or `DataTable fill` fill it; `pair` and `featured` slots stretch too |
+| `form` | aligned control rows, `text-field.choose.columns` |
+| `main-rail` | one primary and one rail; `isDivided` draws one `--border` rule in the middle of the gap, vertical side by side, horizontal once stacked, never a border an app draws on a column (story `Compositions/GridMainRailDivided`) |
 
 Each kind's gap holds the proximity law ([presentation](presentation.md#space) G6): `cards`, `week` and `week-summary` inline (8),
 `sections`, `pair`, `featured` and `form` section (24), `main-rail` region (32). These kinds name content relations. An independent working region is not one portion of a reading pair, and a
@@ -434,8 +436,8 @@ shop-table case is the reason: a view strip drawn under the page tabs.
 | Id | Rule |
 | --- | --- |
 | FE-APP-SHELL-1 | One shell owns the frame: a fixed viewport, a persistent navbar with one full-width separator, an optional sidebar; sidebar and main scroll independently; the document never scrolls; regions sit flush. Inline navigation shows on wide viewports only, with a leading drawer below them. |
-| FE-APP-SHELL-2 | Every bar control shares the bar-control height ([scale.md](scale.md)) and one glyph size. The workspace identity is one named control; search is named and has a visible shortcut hint. The bar is 64 high by default, 56 `compact`, or `density="adaptive"`: 64 from 48rem and 52 below it, its controls staying the md 40; no law fixes the bar height (`DNA-COMMON-BAR-ONE-HEIGHT` measures the controls; evidence NIVO canvas `01-shell-app.html:71`, `:186`, `:216`). |
-| FE-APP-SHELL-3 | The right cluster runs language, theme, notifications, account; notifications are required only when the shell has a notification source (its file calls a hook that reads notifications, `use…Notification…()`), so a shell with none (a platform-admin shell with no workspace) runs language, theme, account and draws no placeholder popover. Sign-out and every destructive menu entry carry danger. A public site's bar (flow shell, no account) is site chrome: brand, links, language, sign-in, one call to action, still at the bar-control height, and it is `TopBar fit` (`navigationItems`, `actionItems`, `overflowLabel`), never hand-built: what does not fit the row moves into the three-line menu, no label wraps and no control is under 40px at 320, 360 and 390 ([presentation.md](presentation.md#controls-and-headers-on-a-phone) PHONE-1..4). |
+| FE-APP-SHELL-2 | Every bar control shares the bar-control height ([scale.md](scale.md)) and one glyph size. The workspace identity is one named control; search is named and has a visible shortcut hint. The bar is 64 high by default, 56 `compact`, or `density="adaptive"`: 64 from 48rem and 52 below it, its controls staying the md 40; no law fixes the bar height (evidence NIVO canvas `01-shell-app.html:71`, `:186`, `:216`). |
+| FE-APP-SHELL-3 | The right cluster runs language, theme, notifications, account; notifications are required only when the shell has a notification source (its file calls a hook that reads notifications, `use…Notification…()`), so a shell with none (a platform-admin shell with no workspace) runs language, theme, account and draws no placeholder popover. Sign-out and every destructive menu entry carry danger. A public site's bar (flow shell, no account) is site chrome: brand, links, language, sign-in, one call to action, still at the bar-control height, and it is `TopBar fit` (`navigationItems`, `actionItems`, `overflowLabel`) when every entry is a plain link, `SiteHeader` when an entry opens a panel of links (`sidebar.choose.places`), never hand-built: what does not fit the row moves into the three-line menu, no label wraps and no control is under 40px at 320, 360 and 390 ([presentation.md](presentation.md#controls-and-headers-on-a-phone) PHONE-1..4). |
 | FE-APP-SHELL-4 | On compact widths the navbar keeps identity, search, notifications and account; a row of the same band height below it holds only the named navigation opener; the drawer opens from the leading edge, holds all groups plus language and theme, traps focus, closes on destination, backdrop or Escape. No tab row. The one bottom bar is the Grammar `BottomNav` as the `compactNavigation` of the `WorkspaceShell` (three to five places, its more place a bottom sheet; the phone slot, drawn below 48rem); a hand-made bottom tab bar and a `BottomNav` anywhere else are refused (R316). |
 | FE-APP-SHELL-5 | A create action lives on the page whose content it changes, never in the navbar. |
 | FE-APP-SHELL-6 | A collapsed sidebar is an icon rail: one icon-only item per destination, tooltip labels, count badges, persisted per user, settings-type groups at the bottom. |

@@ -52,9 +52,10 @@ folder because they are not about one role: `scale.choose.step` ([../scale.md](.
 
 ## Choosing a role
 
-A component or a situation that one grammar alone has is listed in that grammar's README ([offset-pop](../../grammars/offset-pop/README.md#situations-only-here)).
+Which component answers a situation is decided in [pick](../pick/index.yaml) (`starci contexts pick "<the request>"`); a situation that one grammar alone has stands in that
+grammar's own pick folder ([offset-pop](../../grammars/offset-pop/README.md#situations-only-here)).
 
-This table only routes a need to the page whose own Choose tables decide; it is not cited.
+This table only finds the page of a component by its need; it decides nothing and is not cited.
 
 | The need | Page |
 | --- | --- |
@@ -98,7 +99,7 @@ This table only routes a need to the page whose own Choose tables decide; it is 
 | a lesson page: a code excerpt, a question answered until right, terms in the margin, the outline of a long part | [lesson](lesson.md) |
 | ONLY when the reader must see a structure of steps, relations or clusters (a run's flow, a data ERD, a knowledge map): the core's graph ext | [graph](graph.md) |
 | ONLY for a long authored document written as markdown: the core's markdown ext | [markdown](markdown.md) |
-| show a live Grammar screen scaled uniformly to fit a slot (`ProductFrame`), or choreograph timed demo overlays over one (`@starci/grammar/ext/demo` `DemoStage`) | [product-frame](product-frame.md) |
+| show a live Grammar screen scaled uniformly to fit a slot (`ProductFrame`), or choreograph timed demo overlays over one (`@starci/grammar/core/ext/demo` `DemoStage`) | [product-frame](product-frame.md) |
 | guide the reader through a multi-step questionnaire or assessment one prompt at a time to a settled result | [wizard](wizard.md) |
 | present numbered legal clauses, captioned non-cropping figures, or dated changelog entries | [editorial](editorial.md) |
 | arrange heterogeneous feature tiles (`BentoGrid`/`BentoCell` wrapping `SurfaceCard`), pair media with copy (`MediaRow`), or show a stepped capability ladder (`TierScale`); contrast options or pricing tiers by composing `SurfaceCard` + `CheckList`/`DescriptionList` | [data-views](data-views.md) |

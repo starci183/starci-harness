@@ -1,0 +1,54 @@
+id: image.choose.element
+ask: Which component draws this picture or clip?
+look: [one or a collection, moving or still, whether it says something the words do not]
+rows:
+  - row: files
+    when: a collection of files to look through and open (photos, clips, documents)
+    use: MediaGrid
+    how: "`items`, `onOpen`, `empty`; `layout=\"list\"` for rows; the detail is the app's `Drawer`"
+    not: { "Grid kind=\"cards\"": "a file is no card" }
+    say: ["thư viện ảnh và video", "danh sách tệp đã tải lên", "media library", "file gallery"]
+    story: mediagrid--media-grid-states
+    check: "type: `label` and `empty` required"
+    code: |
+      <MediaGrid label="Tệp của khách" items={files} onOpen={openFile} empty={<EmptyNotice title="Chưa có tệp nào" />} />
+  - row: media-row
+    when: one picture, clip or product window beside the words that explain it, inside a card, pane or message
+    use: MediaRow
+    how: "`media` and `children`, `mediaPosition`; the media itself is picked by the rows below"
+    not: { "Grid kind=\"pair\"": "two parts of a page, not a picture and its words" }
+    say: ["ảnh bên trái, chữ bên phải", "hình kèm mô tả trên một hàng", "image next to text", "media beside copy"]
+    story: layout-bentogrid-tierscale-and-mediarow--media-rows-in-context
+    check: "type: `media` and `children` required"
+    code: |
+      <MediaRow media={<Image src={photo} alt="Bánh kem dâu" ratio="4:3" />} mediaPosition="start">{copy}</MediaRow>
+  - row: moving
+    when: it plays
+    use: Video
+    not: { Image: "a GIF has no pause and no captions" }
+    say: ["chèn video", "phát đoạn ghi màn hình", "embed a clip", "play a recording"]
+    check: lint no-raw-media
+    see: video.choose.player
+  - row: decorative
+    when: it adds no fact the words beside it do not say (hero art, a backdrop, the mascot)
+    use: Illustration
+    not: { Image: "its `alt` would have nothing to say" }
+    say: ["hình minh hoạ cho đẹp", "linh vật trên trang", "decorative art", "mascot picture"]
+    check: lint no-raw-media
+    see: illustration.choose.place
+  - row: content
+    when: the picture is the information (a product photo, a screenshot, an upload)
+    use: Image
+    how: "a non-empty `alt` and a `ratio`; `caption` and `zoom` when needed; `measure` bounds it in reading text"
+    not: { Avatar: "for who or what it is, at a mark's size", FigureFrame: "for a diagram or table with a caption" }
+    say: ["hiện ảnh sản phẩm", "ảnh chụp màn hình có phóng to", "show a photo", "screenshot with zoom"]
+    story: media-image-video-and-illustration--image-ratios
+    check: "type: `alt` required; lint no-raw-media"
+    code: |
+      <Image src={photo} alt="Hộp bánh 12 chiếc" ratio="4:3" caption="Mẫu tháng 12" />
+cases:
+  - { say: "thư viện ảnh và video đã tải lên", is: files }
+  - { say: "ảnh bên trái, chữ giải thích bên phải", is: media-row }
+  - { say: "chèn video vào trang", is: moving }
+  - { say: "hình minh hoạ cho đẹp thôi", is: decorative }
+  - { say: "hiện ảnh sản phẩm", is: content }

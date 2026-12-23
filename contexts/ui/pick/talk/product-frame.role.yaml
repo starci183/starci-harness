@@ -1,0 +1,51 @@
+id: product-frame.choose.role
+ask: How is a product shown on a marketing page or in a demo reel?
+look: [whose product it is, does it play by itself over time, what moves]
+rows:
+  - row: external
+    when: "the screen shown belongs to another company: ChatGPT, Claude, a phone maker's app"
+    use: Fragment
+    how: "`reason=\"external: <product>\"` with its own `*.fragment.css`"
+    not: { ProductFrame: "it holds real Grammar components only" }
+    say: ["giả lập màn hình ChatGPT", "mockup app của hãng khác", "mock of a third-party app"]
+    check: starci-grammar/fragment-reason-form
+  - row: demo-tiles
+    when: in a timed reel, several separate tools tangle, then fuse into one or fly apart
+    use: DemoStageTiles
+    how: "from `@starci/grammar/core/ext/demo`, inside a `DemoStage`; driven by `frame`, `outcome` `fuse` or `scatter`"
+    say: ["nhiều công cụ gộp thành một", "các app rời rạc nhập lại", "scattered tools fuse into one"]
+    story: extensions-demostage-reel--tiles-fuse-and-scatter
+    check: DNA-COMMON-DEMO-STAGE-TILES-REDUCED-STILL
+  - row: demo-carry
+    when: in a timed reel, the pointer carries a card from one place to another
+    use: DemoStageCarry
+    how: "`card` is a `BoardCardGhost`, `from`, `to`, `progress`, `lift`; the `Board` gets `carriedId`"
+    say: ["con trỏ kéo thẻ sang cột khác", "demo kéo thả thẻ", "cursor drags a card in the demo"]
+    story: extensions-demostage-reel--carried-card
+    check: DNA-COMMON-DEMO-STAGE-CARRY-UNDER-POINTER
+  - row: demo-stage
+    when: "the product plays by itself over time: a pointer, a spotlight, a beam, a toast or scenes that cross-fade"
+    use: DemoStage
+    how: "from `@starci/grammar/core/ext/demo`; real screens in `DemoStageScene`, the overlays as its other children, no `style`"
+    not: { Video: "a recorded file, not live components", ProductFrame: "it scales a screen and plays nothing" }
+    say: ["demo sản phẩm tự chạy", "con trỏ tự bấm trong demo", "animated product demo", "product walkthrough reel"]
+    story: extensions-demostage--full-choreography
+    check: starci-grammar/no-component-reach
+  - row: screen
+    when: one live screen of our own product, scaled down to fit a slot
+    use: ProductFrame
+    how: "with the `width` and `height` it was designed at; `title` draws a window bar"
+    not: { Image: "a screenshot goes stale", Fragment: "a hand-written `transform: scale()`" }
+    say: ["thu nhỏ màn hình sản phẩm", "khung xem trước ứng dụng", "product screenshot in the hero", "app preview in a window"]
+    story: frames-productframe--default
+    check: type
+    code: |
+      <ProductFrame width={1240} height={855} title="app.nivo.vn · Lead" label="Màn hình khách hàng">
+          <LeadScreen />
+      </ProductFrame>
+cases:
+  - { say: "giả lập màn hình ChatGPT", is: external }
+  - { say: "nhiều công cụ gộp thành một trong phim", is: demo-tiles }
+  - { say: "con trỏ kéo thẻ sang cột khác trong phim", is: demo-carry }
+  - { say: "demo sản phẩm tự chạy", is: demo-stage }
+  - { say: "thu nhỏ một màn hình sản phẩm thật", is: screen }

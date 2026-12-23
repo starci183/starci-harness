@@ -1,0 +1,13 @@
+answers: select.choose.role
+rows:
+  - row: combo
+    use: SearchField
+    how: "over a `Section kind=\"list\"` on a screen of its own; `PickRow` holds up to 8 choices"
+    not: { PickRow: "a sheet of keys cannot be searched" }
+    check: "type: `ComboBox` is `NotInOffsetPop`"
+  - row: select
+    use: PickRow
+    how: "the row shows the value; the choices open as keys in a bottom sheet; over 8 choices is `select.choose.role:combo`"
+    not: { RadioGroup: "more than 3 keys push the screen away" }
+    story: offset-pop-pickrow--states
+    check: "type: `Select` is `NotInOffsetPop`"

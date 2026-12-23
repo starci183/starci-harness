@@ -1,0 +1,85 @@
+id: identity-mark.choose.role
+ask: Which mark stands beside a name so the reader tells who or what it is?
+look: ["a person, a thing or a number", one or several together, whether the mark itself is pressed]
+rows:
+  - row: outcome
+    when: the mark would only say a result or a state, and leads no step and no subject
+    use: Badge
+    how: "a toned `Badge` with its words, never a tile (ACCENT-5)"
+    not: { IconTile: "a bare coloured circle says no word" }
+    say: ["đánh dấu đã xong", "nhãn lỗi cạnh tên", "show that it failed"]
+    check: judgement
+    see: chip.choose.repeat
+  - row: connections
+    when: products, services or channels only, with no person among them
+    use: AvatarGroup
+    how: "several together: `kind: \"logo\"` items. One alone, or a logo beside its own name: `identity-mark.choose.logo`"
+    not: { IconTile: "a channel is its real logo, not a glyph" }
+    say: ["agent này dùng những kết nối nào", "các kênh đã nối", "connections an agent uses"]
+    story: navigation-data--channel-logos
+    check: judgement
+    see: identity-mark.choose.logo
+  - row: group
+    when: two or more people or agents shown together, with or without channels, or the mark of a group room
+    use: AvatarGroup
+    how: "`sm` 24 inline (row, cell, chip), `md` 40 on its own; `layout=\"grid\"` or `photo` for a room; no names printed beside it"
+    not: { Avatar: "two siblings or a mapped Avatar is refused" }
+    say: ["ai đang phụ trách việc này", "avatar nhóm chat", "nhóm người trong một dòng", "stack of member avatars"]
+    story: navigation-data-avatar-initials-and-message-actions--member-list
+    check: DNA-COMMON-AVATAR-ROW-GROUP
+    code: |
+      <AvatarGroup label="Người phụ trách" size="sm" max={4} overflowLabel={(n) => `+${n} người`}
+          items={[{ id: "an", name: "Nguyễn Văn An" }, { id: "hoa", name: "Đỗ Thị Hoa" }]} />
+  - row: workspace
+    when: the name of a shop, workspace or team at the head of a bar, or the trigger that switches it
+    use: IdentityLockup
+    how: "`title`, `subtitle`, `logoSrc`; as the `trigger` of a DropdownMenu or a Popover when it switches"
+    not: { Button: "a switcher is not a command, and a button takes no mark" }
+    say: ["đổi cửa hàng", "tên shop kèm logo trên thanh trên", "workspace switcher"]
+    story: catalog-identitylockup--core-light
+    check: judgement
+  - row: floating
+    when: one avatar floats over the page and a press opens the account or the assistant
+    use: Avatar
+    how: "`size=\"lg\"` (56) with `onPress` and `status={{ tone, label }}`; the label describes the button"
+    not: { IconButton: "a glyph does not say who answers" }
+    say: ["nút trợ lý nổi ở góc", "bong bóng chat góc màn hình", "floating assistant button"]
+    story: navigation-data-spotlight--avatar-launcher
+    check: judgement
+    code: |
+      <Avatar name="Trợ lý" kind="agent" seed="assistant" size="lg" status={{ tone: "success", label: "Đang trực" }} onPress={open} />
+  - row: person
+    when: one person or one agent
+    use: Avatar
+    how: "the uploaded `src`, else two initials coloured by `seed`; an agent's \"AI\" follows the name through `isAgent` on the name's slot"
+    not: { IconTile: "a glyph fits a kind of thing, not somebody" }
+    say: ["ảnh đại diện người dùng", "người chưa có ảnh thì hiện chữ cái", "user avatar", "avatar of an AI agent"]
+    story: navigation-data-avatar-initials-and-message-actions--initials
+    check: judgement
+    code: |
+      <Avatar name="Nguyễn Văn An" seed={member.id} src={member.photoUrl} />
+  - row: step
+    when: a number marks a place in an order (one line, or a list of numbered stages)
+    use: IconTile
+    how: "one number is `IconTile step`; two or more stages in order are a `StepSequence`: `state.choose.progress` says which"
+    not: { Avatar: "a number is nobody's initials" }
+    say: ["số 1 trong hình tròn", "đánh số đầu dòng", "numbered circle before a line"]
+    check: no-hand-built-lookalike
+    see: state.choose.progress
+  - row: kind
+    when: a feature, an area of the product or a kind of thing, which has no face and no logo
+    use: IconTile
+    how: "`source` with a reviewed glyph, neutral; 48 page head, 40 a row that is pressed, 20 a line that is read"
+    not: { Avatar: "initials read as a person", Icon: "a bare glyph is for inside a line of text" }
+    say: ["icon cho từng tính năng", "biểu tượng loại tài liệu", "icon for each feature"]
+    story: leaves-icontile--sizes-and-steps
+    check: judgement
+cases:
+  - { say: "đánh dấu đã xong cạnh tên", is: outcome }
+  - { say: "agent này dùng những kết nối nào", is: connections }
+  - { say: "mấy người đang phụ trách việc này", is: group }
+  - { say: "đổi cửa hàng ở đầu thanh menu", is: workspace }
+  - { say: "nút trợ lý nổi ở góc màn hình", is: floating }
+  - { say: "ảnh đại diện của người dùng", is: person }
+  - { say: "số 1 trong hình tròn", is: step }
+  - { say: "icon cho từng tính năng", is: kind }

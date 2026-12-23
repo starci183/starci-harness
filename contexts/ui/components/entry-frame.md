@@ -10,13 +10,9 @@ account setup through the same structure.
 
 ## Choose
 
-Choice `entry-frame.choose.role`: which owner holds an entry task. First matching row wins.
+Which component: [pick/choose/entry-frame.role](../pick/choose/entry-frame.role.yaml) `entry-frame.choose.role`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| entry | one form or outcome opens access to an app, with contextual artwork on desktop | `EntryFrame` | candidate: desktop context visibility, equal tracks and bounded form; compact identity below the split |
-| app | a signed-in task needs persistent application navigation | `WorkspaceShell` with `Page` | `FE-APP-SHELL-1..6` |
-| ordinary | a form belongs inside an existing page or overlay | `Form`, within that region's existing frame | judgement |
+Held by candidate checks: the context pane is visible on desktop, its two tracks are equal and the form is bounded; below the split the identity is compact.
 
 ## Anatomy
 

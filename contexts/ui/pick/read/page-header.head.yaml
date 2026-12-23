@@ -1,0 +1,114 @@
+id: page-header.choose.head
+ask: What heads this content, and which frame does the page take?
+look: [a whole route page or a part inside one, what fills its body, whether a layout above already draws the page]
+rows:
+  - row: hero
+    when: "a band inside a site page that says what is offered: one large heading, a line of copy, at most two buttons, maybe a picture"
+    use: Hero
+    how: "`primaryAction`, `secondaryAction`, `media`: no media centres it, media splits it in two; `headingLevel={2}` for a closing band; no `align` prop exists"
+    not: { PageHeader: "names an app page, sells nothing", MediaRow: "copy beside media with no page heading" }
+    say: ["làm phần đầu trang giới thiệu", "banner mở đầu có nút dùng thử", "landing hero", "closing call to action band"]
+    story: composites-hero--split-with-media
+    check: "type: no `align` or look props; DNA-COMMON-ONE-ACCENT-FILL"
+    code: |
+      <Hero eyebrow="Tự động hoá" title="Trả lời khách trong một phút" description="Kết nối Zalo và Messenger."
+          primaryAction={{ label: "Dùng thử", href: "/sign-up" }} secondaryAction={{ label: "Xem giá", href: "/pricing" }}
+          media={<Image src={shot} alt="Màn hình hộp thư" ratio="16:9" />} />
+  - row: card
+    when: the heading is the name of one object that stands on its own card
+    use: SurfaceCard
+    how: "its `label` is the heading"
+    not: { Section: "a section is a part of the page, not an object" }
+    say: ["tên của thẻ khách hàng", "tiêu đề trong card", "card title"]
+    check: lint card-is-object
+    see: card.choose.role
+  - row: region
+    when: a titled part inside a page, under the page's own heading
+    use: Section
+    how: "`title` at the `headingLevel` of the outline; `eyebrow`, `id` for an anchor; `sectionRole=\"callout\"` or `\"brand\"` makes it a band"
+    not: { Page: "one page per route", SurfaceCard: "a part of a page is no object", Text: "a strong line is no heading" }
+    say: ["chia trang thành từng phần", "một mục có tiêu đề", "a section with a title", "split the page into parts"]
+    story: surfaces--section
+    check: lint no-text-heading
+    code: |
+      <Section title="Thông tin thanh toán" headingLevel={2}>
+          <DescriptionList items={facts} isDivided />
+      </Section>
+  - row: auth
+    when: "a whole route under the `(auth)` route group: sign-in, sign-up, password, auth callback"
+    use: EntryFrame
+    how: no `Page`; the `(auth)` layout draws the frame and the route draws only its form or outcome into it
+    not: { Page: "the auth frame is already the page's frame" }
+    say: ["trang đăng nhập", "trang quên mật khẩu", "sign-in page", "auth callback page"]
+    check: lint route-page-is-one-page
+    see: entry-frame.choose.role
+  - row: segment
+    when: a route whose sibling routes are the tabs of one subject (setup, settings, logs of one instance)
+    use: none
+    how: "the route draws its body only; the segment's `layout` draws the one `Page`, with link tabs in `header.tabs`, and takes its `chrome` from the rows below"
+    not: { Page: "a second page inside the layout's page" }
+    say: ["mỗi tab là một đường dẫn riêng", "trang con trong tab cài đặt", "each tab is its own route", "nested settings pages"]
+    story: compositions-renderers--page-band-link-tabs
+    check: lint route-page-is-one-page
+  - row: panes
+    when: a whole app page whose body is columns side by side at full height, each scrolling alone (list and detail, a chat)
+    use: Page
+    how: "`chrome=\"panes\"` holding exactly one `PaneGrid`, no card, radius or gap round it"
+    not: { "Grid": "its columns scroll with the page" }
+    say: ["danh sách bên trái, chi tiết bên phải", "trang chat nhiều cột", "list and detail side by side", "three-pane inbox"]
+    story: compositions-renderers--page-panes
+    check: lint pane-grid-page
+    see: pane-grid.choose.frame
+    code: |
+      <Page chrome="panes" header={{ breadcrumbs, title: "Hội thoại" }}>
+          <PaneGrid>{panes}</PaneGrid>
+      </Page>
+  - row: app-surface
+    when: a whole app page that is one editor or one canvas filling the window below the bar
+    use: Page
+    how: "`chrome=\"bleed\"`: no gutter and no padding; `header` is the trail alone, or the band when it has a heading or tabs"
+    not: { Fragment: "a full-window canvas is a page frame, not an escape" }
+    say: ["trình soạn thảo toàn màn hình", "trang canvas kéo thả", "full-screen editor", "workflow canvas page"]
+    story: compositions-renderers--page-bleed-trail
+    check: judgement
+  - row: document
+    when: "a whole page of the public site that scrolls through full-width parts: a landing, pricing, a legal text"
+    use: Page
+    how: "`chrome=\"document\"`: no gutter and no measure, each part brings its own; `header` is none, the trail or the band"
+    not: { DocsFrame: "a frame for an article with its contents rail" }
+    say: ["làm trang giới thiệu sản phẩm", "trang bảng giá", "landing page", "privacy policy page"]
+    story: compositions-page-document--no-header
+    check: "packages/grammar/scripts/check-page-document.mts"
+  - row: no-band
+    when: a whole app page with no title, trail, status or tabs to show
+    use: Page
+    how: "without `header`: the body starts one region step down"
+    not: { PageHeader: "an empty band is a line with nothing in it" }
+    say: ["trang không cần tiêu đề", "bỏ phần đầu trang", "page without a header"]
+    story: compositions-renderers--page-without-header
+    check: lint route-page-is-one-page
+  - row: page
+    when: "any other whole app page: an overview, a list, a detail, settings"
+    use: Page
+    how: "exactly one, drawn by the page owner, `header` as data; its `breadcrumbs` always, `\"root\"` on the console's root; `measure=\"reading\"` for rows, facts, prose or fields"
+    not: { PageHeader: "`Page` draws it from `header`; alone it misses the gutter", Hero: "a site band, not an app page" }
+    say: ["tạo trang chi tiết đơn hàng", "thêm trang cài đặt", "tiêu đề trang và đường dẫn", "new page with breadcrumbs and title"]
+    story: compositions-renderers--page
+    check: "lint route-page-is-one-page, page-breadcrumbs; DNA-COMMON-PAGE-HEADER-ONE-H1"
+    code: |
+      <Page measure="reading" header={{
+          breadcrumbs: { label: "Đường dẫn", items: [{ id: "orders", label: "Đơn hàng", href: "/orders" }, { id: "1042", label: "#1042" }] },
+          title: "Đơn hàng #1042", actions: <Button variant="primary">Giao hàng</Button> }}>
+          {sections}
+      </Page>
+cases:
+  - { say: "phần đầu trang giới thiệu có tiêu đề lớn", is: hero }
+  - { say: "tên của khách trên thẻ khách hàng", is: card }
+  - { say: "chia trang thành từng phần có tiêu đề", is: region }
+  - { say: "đầu trang đăng nhập", is: auth }
+  - { say: "mỗi tab của một chủ đề là một đường dẫn", is: segment }
+  - { say: "trang có danh sách bên trái, chi tiết bên phải, cuộn riêng", is: panes }
+  - { say: "trình soạn thảo chiếm toàn màn hình", is: app-surface }
+  - { say: "trang giới thiệu sản phẩm cho khách ngoài", is: document }
+  - { say: "trang trong app không cần tiêu đề", is: no-band }
+  - { say: "tạo trang chi tiết đơn hàng", is: page }

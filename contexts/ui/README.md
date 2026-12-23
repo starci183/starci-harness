@@ -6,6 +6,12 @@ like**; the app author decides only what the product supplies (facts, copy, rout
 
 Any change a user can see goes board first (the canvas in an app without a board), then code, then the gallery shot from the code, then one review of the whole gallery: [PROJECT-GALLERY-7](../project/gallery.md#project-gallery-7-a-ui-change-goes-board-first-then-code-then-the-gallery-then-one-review) owns the order.
 
+## Which component: pick first
+
+Before any code of a screen, run `starci contexts pick "<the request>"`, or open [pick/](pick/index.yaml): nine folders by what the reader does there, one file per choice between
+components. Take each part of the screen in turn. A family that answers a row another way says so in its own `contexts/grammars/<family>/pick/`, and the verb answers for the app's
+family. A pick is a suggestion: another component is right when the part's `why` says so.
+
 ## The system in one page
 
 ```text
@@ -19,7 +25,7 @@ product spec (.starciwork)
 | File | Holds | Read it when |
 | --- | --- | --- |
 | [content.md](content.md) | business first: the app's `audience`, business concepts never system internals, wrong versus right for each situation, "Chi tiết kỹ thuật" | writing any copy, a summary, or an error a reader sees |
-| [situations.md](situations.md) | one row per situation of a screen (the component, its spacing role, its story, what refuses the wrong version) and the loading table | starting any screen: say what it is, then follow the row |
+| [pick/](pick/index.yaml) | every choice between components: the situation, the component, what is wrongly taken in its place, its code, story and check | starting any screen: say what the reader does, then follow the row |
 | [composition.md](composition.md) | hierarchy, action and CTA, accent, state and feedback, collection, layout, responsive, taste, coverage | writing a spec or a direction, choosing what goes on a page |
 | [the layout page](../grammars/core/layout.md) | one page per grammar ([core](../grammars/core/layout.md), [offset-pop](../grammars/offset-pop/layout.md)): how each place is drawn there and its whole pages (list, detail, settings, something broken, form, empty) | starting any page: copy the one with the same job, from the app's own grammar |
 | [the look page](../grammars/core/look.md) | one page per grammar ([core](../grammars/core/look.md), [offset-pop](../grammars/offset-pop/look.md)), the same headings in both: how a field, a button, a card, a notice and the rest are drawn there | drawing or judging anything these pages describe in neutral words, from the app's own grammar |
@@ -60,8 +66,8 @@ depends on it links there. A component that one grammar lacks keeps its page her
 
 | Reader | Order |
 | --- | --- |
-| spec or direction writer | this file, composition.md LAYOUT-7 and LAYOUT-8 (place every region, then its ground), the layout page of the app's grammar, then situations.md and the components each placed region uses |
-| implementer | the placed regions of the screen's `screen.yaml`, the layout and look pages of the app's grammar, composition.md (action, state), situations.md, the components used, scale.md, presentation.md |
+| spec or direction writer | this file, composition.md LAYOUT-7 and LAYOUT-8 (place every region, then its ground), the layout page of the app's grammar, then the [pick](pick/index.yaml) of each placed region and its component page |
+| implementer | the placed regions of the screen's `screen.yaml`, the layout and look pages of the app's grammar, composition.md (action, state), the [pick](pick/index.yaml) of each part, the components used, scale.md, presentation.md |
 | grammar author | scale.md, components/*, presentation.md, ../vendor/heroui.md, ../grammars/ |
 | auditor, UAT | proof.md, proof/thresholds.yaml, then the composition rule being tested |
 

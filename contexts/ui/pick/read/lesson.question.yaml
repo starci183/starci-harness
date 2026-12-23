@@ -1,0 +1,26 @@
+id: lesson.choose.question
+ask: How does a lesson ask its question?
+look: [picked or typed, one right answer or several]
+rows:
+  - row: graded
+    when: one right answer among a few to pick, each with its reason
+    use: GradedChoice
+    how: "`options` with `isCorrect` and `explanation`; a wrong pick locks with its reason and the learner picks again"
+    not: { RadioGroup: "sets a value, says nothing is right or wrong" }
+    say: ["câu hỏi trắc nghiệm có giải thích", "chọn đáp án đúng", "quiz question", "multiple choice with feedback"]
+    story: content-lesson-page-parts-0-55-1--question
+    check: judgement
+    code: |
+      <GradedChoice label="Vì sao phải khoá dòng?" options={[
+          { id: "a", label: "Để hai lượt ghi không đè nhau", isCorrect: true, explanation: "Đúng: lượt sau chờ lượt trước." },
+          { id: "b", label: "Để đọc nhanh hơn", explanation: "Khoá không làm việc đọc nhanh hơn." }]} />
+  - row: form
+    when: the answer is typed, or several answers are right
+    use: Form
+    not: { GradedChoice: "it ends at one right pick" }
+    say: ["câu hỏi điền vào chỗ trống", "chọn nhiều đáp án", "typed answer", "several correct answers"]
+    check: judgement
+    see: text-field.choose.role
+cases:
+  - { say: "câu hỏi trắc nghiệm, giải thích từng đáp án", is: graded }
+  - { say: "câu hỏi điền vào chỗ trống", is: form }

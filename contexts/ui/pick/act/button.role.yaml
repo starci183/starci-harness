@@ -1,0 +1,121 @@
+id: button.choose.role
+ask: One press - what carries it?
+look: [does it act or set a value, does it go to an address, where the words stand]
+see: [button.choose.variant, button.choose.glyph, button.choose.width]
+rows:
+  - row: value
+    when: the press sets a value, turns a setting on or off, or swaps a view; nothing is carried out
+    how: "a value: `select.choose.role`; a view, a filter or a mode: `tabs.choose.role`"
+    not: { Button: "a row of buttons with one pressed hides that it is a choice" }
+    see: [select.choose.role, tabs.choose.role]
+    say: ["nhóm nút để chọn một giá trị", "nút chuyển chế độ xem", "button group to choose a value", "toggle between views"]
+  - row: whole
+    when: the whole card opens one place or runs one command, and no other control stands inside it
+    use: SurfaceCard
+    how: "`wholeAction`, no button inside; the card's `menu` may stand above it"
+    not: { Button: "a second target for the same place is a second tab stop" }
+    see: [card.choose.role]
+    say: ["bấm cả thẻ để mở", "thẻ bấm được", "make the whole card clickable"]
+    check: "type: a nested interactive does not compile"
+  - row: media-destination
+    when: the target is one picture or brand image that leads to an address
+    use: Link
+    how: "`media` (the Image data) and a required `label` that names the destination; no children"
+    not: { Image: "a picture with a click handler has no address", IconButton: "a logo is not a glyph" }
+    say: ["bấm logo để về trang chủ", "ảnh bấm vào mở link", "logo that links home"]
+    story: leaves--link-media
+    check: "type: media and text children exclude each other"
+    code: |
+      <Link href="/" label="Về trang chủ" media={{ src: logo, alt: "", width: 113, height: 40, fit: "contain", plate: "none" }} />
+  - row: file
+    when: the press hands over a file, as one action among others (a paperclip in a composer, an upload in a toolbar)
+    use: FileButton
+    how: "`label` and `source`; a place made for dropping files is the drop area of upload.md"
+    not: { IconButton: "it opens no file picker", Dropzone: "an area is for a page whose job is the upload" }
+    say: ["nút đính kèm tệp", "kẹp giấy trong ô chat", "attach a file button"]
+    story: self-filebutton--default
+    check: judgement
+    code: |
+      <FileButton label="Đính kèm tệp" source={PaperClip} multiple onFilesChange={addFiles} />
+  - row: suggest
+    when: the reader is offered a few things to say or ask next, and a press sends one (a chat, an assistant, an empty state)
+    use: Cluster
+    how: "`gap=\"inline\"` with a `label`, of `border` Buttons, `width=\"wrap\"` when their words may be long"
+    not: { TagGroup: "its tags are values the reader entered", Badge: "a chip is read, not pressed", Link: "it sends, it goes nowhere" }
+    say: ["câu hỏi gợi ý", "gợi ý trả lời nhanh", "suggested questions", "quick replies"]
+    story: navigation-data--suggestion-buttons
+    check: judgement
+    code: |
+      <Cluster gap="inline" label="Câu hỏi gợi ý">
+          {questions.map((q) => <Button key={q.id} width="wrap" onPress={() => ask(q)}>{q.text}</Button>)}
+      </Cluster>
+  - row: share
+    when: the reader sends a link to one of a few services (Facebook, Zalo, the system's own sheet)
+    use: ShareTargets
+    how: "each target a `logo` or `source` and one of `href`, `onPress`; the `CopyField` of the address stands under it"
+    not: { IconButton: "a row of bare glyphs does not name the services" }
+    say: ["chia sẻ lên Facebook, Zalo", "hàng nút chia sẻ", "share buttons"]
+    story: controls-share-targets-0-64-125--links-and-a-command
+    check: "type: one mark and one of href, onPress"
+    code: |
+      <ShareTargets label="Chia sẻ qua" targets={[
+          { id: "zalo", label: "Zalo", logo: <ZaloLogo />, href: zaloUrl },
+          { id: "more", label: "Khác", source: ShareIcon, onPress: openShareSheet }]} />
+      <CopyField label="Liên kết" value={url} />
+  - row: provider
+    when: the press signs the reader in with Google, GitHub or another identity provider
+    use: SocialSignIn
+    how: "`providers` in order, `pendingId` while one runs; it stands above the credential form"
+    story: controls-social-sign-in-0-64-30--block
+    not: { Button: "hand-built provider buttons lose the logo rule and the pending state" }
+    say: ["đăng nhập bằng Google", "nút đăng nhập GitHub", "sign in with Google"]
+    check: judgement
+  - row: link
+    when: the press goes to an address and its words stand in a sentence, a description or a section's head
+    use: Link
+    how: "in a sentence it takes the text's size; a section's \"Xem tất cả\" is `variant=\"head\"`; looks: `button.choose.link`"
+    not: { Button: "a button inside a sentence breaks the line", TextAction: "it has no address" }
+    say: ["link xem tất cả", "chữ bấm được trong câu", "a link in the text", "see all link"]
+    story: leaves--link
+    check: lint starci-grammar/row-title-link
+  - row: text-action
+    when: the press runs a command and its words stand in a sentence or among links ("Gửi lại mã")
+    use: TextAction
+    how: "text only, `onPress`; no address"
+    not: { Link: "an anchor with no address does not exist (CTA-2)" }
+    say: ["chữ gửi lại mã", "nút dạng chữ trong câu", "resend code text button"]
+    story: leaves--text-action
+    check: judgement
+  - row: icon
+    when: not the view's primary, in a toolbar, a row or a bar, and the glyph is one everyone knows (close, search, copy, more)
+    use: IconButton
+    how: "`label` is its name, a `Tooltip` shows it; any other meaning is a Button with words"
+    not: { Button: "words repeated down every row drown the row's own text" }
+    say: ["nút chỉ có icon", "nút đóng dấu x", "icon-only button"]
+    story: leaves-button-variant--ghost-icon-button
+    check: "type: `label` is required"
+    code: |
+      <IconButton label="Tìm kiếm" source={MagnifyingGlass} onPress={openSearch} />
+  - row: text
+    when: any other command, and a destination that stands where buttons stand; always the view's primary
+    use: Button
+    how: "`href` when it goes to an address, else `onPress`; its look is `button.choose.variant`, one `primary` in the view"
+    not: { IconButton: "the main action keeps its words" }
+    say: ["nút lưu", "nút tạo mới ở đầu trang", "a save button", "call to action button"]
+    story: leaves-button-variant--every-variant
+    check: DNA-COMMON-ONE-PRIMARY-PER-REGION
+    code: |
+      <Button variant="primary" onPress={save}>Lưu thay đổi</Button>
+      <Button href="/projects/new">Tạo dự án</Button>
+cases:
+  - { say: "nhóm nút để chọn một giá trị trong mấy giá trị", is: value }
+  - { say: "bấm cả thẻ để mở trang", is: whole }
+  - { say: "bấm logo về trang chủ", is: media-destination }
+  - { say: "nút đính kèm tệp trên thanh công cụ", is: file }
+  - { say: "mấy câu hỏi gợi ý để bấm gửi", is: suggest }
+  - { say: "chia sẻ đường dẫn lên Facebook và Zalo", is: share }
+  - { say: "nút đăng nhập bằng Google", is: provider }
+  - { say: "link xem tất cả ở đầu phần", is: link }
+  - { say: "chữ gửi lại mã nằm trong câu", is: text-action }
+  - { say: "nút chỉ có icon đóng", is: icon }
+  - { say: "nút lưu của form", is: text }

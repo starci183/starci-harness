@@ -145,7 +145,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: SHARED-TEST-1 The back end is tested; the front end has no tests · SHARED-TEST-2 An author tests what it changed and runs only those tests · SHARED-TEST-3 An author picks integration or e2e by what it proves · SHARED-TEST-4 Integration and e2e run on the slots `.starcistacks` declares, exclusive specs alone, with a cache
 - [code/shared/typing.md](../code/shared/typing.md) · 6 KB — How strict the compiler is and which spellings tell it something it cannot check.
   - sections: SHARED-TYPING-1 The repository tsconfig extends the canon preset and adds only paths · SHARED-TYPING-2 No type escape; untrusted values are `unknown` and narrowed · SHARED-TYPING-3 Arrays are `Array<T>` or `ReadonlyArray<T>` · SHARED-TYPING-4 The type-aware rules hold on both sides · SHARED-TYPING-5 An exported declaration states its type
-- [grammars/README.md](../grammars/README.md) · 16 KB — A grammar is the visual language an app's UI is drawn in.
+- [grammars/README.md](../grammars/README.md) · 15 KB — A grammar is the visual language an app's UI is drawn in.
   - sections: Three layers · The model: one contract, composed implementations · Files · Who owns what · Theming · Reading order for an author · Where feedback lands · Grammar lint
 - [grammars/common.md](../grammars/common.md) · 38 KB — Common is the layer every grammar is drawn over.
   - sections: Anatomy: wrap HeroUI once, never redraw it · Spacing: one scale, roles for gaps and levels for insets · Size and the Button looks · One root · ProductFrame · CompositionPlayer · Editor menus · ScrollStage · LayerStack · Wizard · Fragment · VisuallyHidden and overlayRootOf · Idioms · Playbook shapes · ResizableSplitPane, Sticky Aside and Anchor Nav · BentoGrid, TierScale and MediaRow · Lint
@@ -161,15 +161,25 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: How a place is drawn · Ground, width, density · The pages · List · Detail · Settings · Something broken · Form · Empty · Loading · Not read
 - [grammars/core/look.md](../grammars/core/look.md) · 20 KB — What each kind of thing looks like in `core`.
   - sections: Ground and surfaces · Edge and shadow · Radius · Type · Button · Field · Choice · Chip and status · Tabs and navigation · List and table · Card · Notice · Layers · Conversation · Data views · Progress · Marks and media · Motion
-- [grammars/offset-pop/README.md](../grammars/offset-pop/README.md) · 13 KB — `offset-pop` is the cartoon grammar for learning, play and shopping on a phone: one white ground, objects with weight (an ink outline and a hard edge under them), one pink for the ...
+- [grammars/core/pick/choose/select.role.yaml](../grammars/core/pick/choose/select.role.yaml) · 1 KB — data
+- [grammars/core/pick/choose/text-field.date.yaml](../grammars/core/pick/choose/text-field.date.yaml) · 1 KB — data
+- [grammars/core/pick/go/command-palette.search.yaml](../grammars/core/pick/go/command-palette.search.yaml) · 1 KB — data
+- [grammars/core/pick/go/wizard.role.yaml](../grammars/core/pick/go/wizard.role.yaml) · 1 KB — data
+- [grammars/core/pick/measure/diagram.renderer.yaml](../grammars/core/pick/measure/diagram.renderer.yaml) · 1 KB — data
+- [grammars/core/pick/read/quote.words.yaml](../grammars/core/pick/read/quote.words.yaml) · 1 KB — data
+- [grammars/core/pick/state/state.progress.yaml](../grammars/core/pick/state/state.progress.yaml) · 1 KB — data
+- [grammars/core/pick/talk/message-bubble.part.yaml](../grammars/core/pick/talk/message-bubble.part.yaml) · 1 KB — data
+- [grammars/core/pick/talk/message-bubble.suggestions.yaml](../grammars/core/pick/talk/message-bubble.suggestions.yaml) · 1 KB — data
+- [grammars/core/pick/talk/message-bubble.thread.yaml](../grammars/core/pick/talk/message-bubble.thread.yaml) · 1 KB — data
+- [grammars/offset-pop/README.md](../grammars/offset-pop/README.md) · 11 KB — `offset-pop` is the cartoon grammar for learning, play and shopping on a phone: one white ground, objects with weight (an ink outline and a hard edge under them), one pink for the ...
   - sections: The cartoon laws · Only here, and not here · Situations only here · Material and why · How offset-pop fills the contract · Departures · What an app must not add · Lint
 - [grammars/offset-pop/components/journey.md](../grammars/offset-pop/components/journey.md) · 2 KB — Contract: Journey.
   - sections: Job · Choose · API · States · Keyboard · Look
 - [grammars/offset-pop/components/keys.md](../grammars/offset-pop/components/keys.md) · 3 KB — Only in `@starci/grammar/offset-pop`.
-  - sections: Job · Choose · API · States · Keyboard · Look
-- [grammars/offset-pop/components/objects.md](../grammars/offset-pop/components/objects.md) · 3 KB — Say, by its shape, what stands on the ground and what answers the reader, in `offset-pop` only (the family, TOON-2).
+  - sections: Job · Choose · Space · API · States · Keyboard · Look
+- [grammars/offset-pop/components/objects.md](../grammars/offset-pop/components/objects.md) · 2 KB — Say, by its shape, what stands on the ground and what answers the reader, in `offset-pop` only (the family, TOON-2).
   - sections: Job · Choose · Variants · Size · States · Keyboard · Look · API · Owner split · Rules
-- [grammars/offset-pop/components/speech.md](../grammars/offset-pop/components/speech.md) · 4 KB — Contract: speech `roles[].speech`.
+- [grammars/offset-pop/components/speech.md](../grammars/offset-pop/components/speech.md) · 3 KB — Contract: speech `roles[].speech`.
   - sections: Job · Choose · API · States · Keyboard · Look · Owner split · Rules
 - [grammars/offset-pop/layout.md](../grammars/offset-pop/layout.md) · 11 KB — How Offset Pop draws the places of LAYOUT-7, then its whole pages to copy from.
   - sections: A place or a job · How each place is drawn · Ground, width, density · The pages · List · Detail · Finish · Settings · Something broken · Form · Empty
@@ -177,6 +187,28 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [grammars/offset-pop/look.md](../grammars/offset-pop/look.md) · 15 KB — What each kind of thing looks like in `offset-pop`.
   - sections: Ground and surfaces · Edge and shadow · Radius · Type · Button · Field · Choice · Chip and status · Tabs and navigation · List and table · Card · Notice · Layers · Conversation · Data views · Progress · Marks and media · Motion
   - ids: offset-pop
+- [grammars/offset-pop/pick/act/button.role.yaml](../grammars/offset-pop/pick/act/button.role.yaml) · 1 KB — data
+- [grammars/offset-pop/pick/choose/offset-pop-keys.role.yaml](../grammars/offset-pop/pick/choose/offset-pop-keys.role.yaml) · 3 KB — data
+  - ids: offset-pop-keys.choose.role
+- [grammars/offset-pop/pick/choose/select.role.yaml](../grammars/offset-pop/pick/choose/select.role.yaml) · 1 KB — data
+- [grammars/offset-pop/pick/choose/text-field.date.yaml](../grammars/offset-pop/pick/choose/text-field.date.yaml) · 1 KB — data
+- [grammars/offset-pop/pick/go/command-palette.search.yaml](../grammars/offset-pop/pick/go/command-palette.search.yaml) · 1 KB — data
+- [grammars/offset-pop/pick/go/wizard.role.yaml](../grammars/offset-pop/pick/go/wizard.role.yaml) · 1 KB — data
+- [grammars/offset-pop/pick/measure/diagram.renderer.yaml](../grammars/offset-pop/pick/measure/diagram.renderer.yaml) · 1 KB — data
+- [grammars/offset-pop/pick/read/quote.words.yaml](../grammars/offset-pop/pick/read/quote.words.yaml) · 1 KB — data
+- [grammars/offset-pop/pick/scan/card.role.yaml](../grammars/offset-pop/pick/scan/card.role.yaml) · 1 KB — data
+- [grammars/offset-pop/pick/state/journey.role.yaml](../grammars/offset-pop/pick/state/journey.role.yaml) · 2 KB — data
+  - ids: journey.choose.role
+- [grammars/offset-pop/pick/state/offset-pop-objects.shape.yaml](../grammars/offset-pop/pick/state/offset-pop-objects.shape.yaml) · 2 KB — data
+  - ids: offset-pop-objects.choose.shape
+- [grammars/offset-pop/pick/state/state.progress.yaml](../grammars/offset-pop/pick/state/state.progress.yaml) · 1 KB — data
+- [grammars/offset-pop/pick/talk/message-bubble.part.yaml](../grammars/offset-pop/pick/talk/message-bubble.part.yaml) · 1 KB — data
+- [grammars/offset-pop/pick/talk/message-bubble.suggestions.yaml](../grammars/offset-pop/pick/talk/message-bubble.suggestions.yaml) · 1 KB — data
+- [grammars/offset-pop/pick/talk/message-bubble.thread.yaml](../grammars/offset-pop/pick/talk/message-bubble.thread.yaml) · 1 KB — data
+- [grammars/offset-pop/pick/talk/speech.form.yaml](../grammars/offset-pop/pick/talk/speech.form.yaml) · 1 KB — data
+  - ids: speech.choose.form
+- [grammars/offset-pop/pick/talk/speech.tray.yaml](../grammars/offset-pop/pick/talk/speech.tray.yaml) · 2 KB — data
+  - ids: speech.choose.tray
 - [grammars/theme-contract.md](../grammars/theme-contract.md) · 8 KB — `@starci/grammar` exposes a single, closed public theme contract (`GRAMMAR_THEME_CONTRACT` in `@starci/grammar/common`) so every app knows exactly which CSS custom properties it ...
   - sections: The two-place override rule · Public token table (`GRAMMAR_THEME_CONTRACT`) · Runtime API (`@starci/grammar/common`)
 - [harness/capabilities.yaml](../harness/capabilities.yaml) · 4 KB — One capability, one owner (contexts/project/lint.md PROJECT-LINT-7).
@@ -224,7 +256,7 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: PROJECT-DOCS-1 An app declares each docs site in hfs.json and keeps it under docs · PROJECT-DOCS-2 A site is built with Nextra or Docusaurus and holds the files its stack needs · PROJECT-DOCS-3 Every site carries Vietnamese and English page for page · PROJECT-DOCS-4 A site is its own npm project outside the app's workspaces · PROJECT-DOCS-5 A site is written from the app's own sources and changes with them · PROJECT-DOCS-6 A site holds no harness context and no build output
 - [project/edition.md](../project/edition.md) · 43 KB — What the one app edition runs beyond the shared project model (README.md): the code structure, the front-end standard, the queue (BullMQ on Redis) and the three realtime doors are ...
   - sections: Shape of production · Backing services · Patterns · Infrastructure the project runs · Deploy targets · What CI runs · Work and custody · Squashing a chain on an empty production database · Resetting the chain to one baseline · Read with
-- [project/gallery.md](../project/gallery.md) · 64 KB — Every app source repository carries a screenshot gallery at `gallery/`: the one place where the shots of every screen and the explanation of why each region is drawn that way are ...
+- [project/gallery.md](../project/gallery.md) · 66 KB — Every app source repository carries a screenshot gallery at `gallery/`: the one place where the shots of every screen and the explanation of why each region is drawn that way are ...
   - sections: PROJECT-GALLERY-1 Every app carries a gallery, and every UI fix round saves shots to it · PROJECT-GALLERY-2 Every screen is explained, region by region; a region that cannot be explained is a bug · PROJECT-GALLERY-3 Screens link into flows · PROJECT-GALLERY-4 Every route of the front end has a screen · PROJECT-GALLERY-5 A screen's explanation changes with its source · PROJECT-GALLERY-6 An area can be drawn before code: the design canvas mirrors the gallery and records each screen's design status · PROJECT-GALLERY-7 A UI change goes board first, then code, then the gallery, then one review · PROJECT-GALLERY-8 One file per screen, `screen.yaml`, audited until it first passes · PROJECT-GALLERY-9 One design board per app, drawn once from the Grammar · PROJECT-GALLERY-10 A screen's lane brief maps it to the Grammar first, and its screen.yaml waits for the owner's OK · PROJECT-GALLERY-11 A block, a page, a layout and an overlay are each kept by shape · PROJECT-GALLERY-12 Every shape is reviewed on its picture, by someone who did not build it
   - ids: customers/import, customers/list
 - [project/lint.md](../project/lint.md) · 42 KB — Which machine judges which kind of fact in a project, where it runs, and which standard facts no machine judges yet.
@@ -250,17 +282,17 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - ids: R244, R288, ai-chat, auth, avatar-illustration, charts, code, codegen, data, dates, device-id, diagrams, event-stream, fe-stack-import, flow, forms, framework, framework-support, front-end, grammar-lint, graphql, graphql-subscriptions, i18n, icons and 18 more
 - [stack/pins.yaml](../stack/pins.yaml) · 49 KB — The exact version of every shared dependency: one version per dependency for every app and package, except the command line itself, whose version in an app is the starci-harness ...
   - ids: CONTRIB-20, R190, install-local, same-minor, starci-harness
-- [ui/README.md](../ui/README.md) · 7 KB — How an agent decides a user interface on any grammar, so that every app built from the same grammar and the same knowledge comes out the same.
-  - sections: The system in one page · Who owns what · True in every grammar · Reading order · How the rules work
+- [ui/README.md](../ui/README.md) · 8 KB — How an agent decides a user interface on any grammar, so that every app built from the same grammar and the same knowledge comes out the same.
+  - sections: Which component: pick first · The system in one page · Who owns what · True in every grammar · Reading order · How the rules work
 - [ui/components/README.md](../ui/components/README.md) · 8 KB — One page per component role: **when and how** to use it.
   - sections: The Choose format · Choosing a role
-- [ui/components/action-group.md](../ui/components/action-group.md) · 3 KB — Contract: Button.
+- [ui/components/action-group.md](../ui/components/action-group.md) · 2 KB — Contract: Button.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
-- [ui/components/ai-chat.md](../ui/components/ai-chat.md) · 5 KB — Contract: AI chat.
+- [ui/components/ai-chat.md](../ui/components/ai-chat.md) · 6 KB — Contract: AI chat.
   - sections: Job · Where it lives · API · Look
-- [ui/components/bottom-nav.md](../ui/components/bottom-nav.md) · 6 KB — Contract: shell.
+- [ui/components/bottom-nav.md](../ui/components/bottom-nav.md) · 5 KB — Contract: shell.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
-- [ui/components/button.md](../ui/components/button.md) · 21 KB — Contract: Button.
+- [ui/components/button.md](../ui/components/button.md) · 20 KB — Contract: Button.
   - sections: Job · Choose · Variants · Size · States · Owner split · Sign in with a provider (`SocialSignIn`) · Send a link to a service (`ShareTargets`) · Icon and size · Rules · Icons inside Grammar are outline · Icon measures · App bar custom buttons (TOPBAR-CUSTOM-BUTTONS) · A Button on a band, and the head link's hit area
 - [ui/components/calendar-day.md](../ui/components/calendar-day.md) · 1 KB — Name one date's region without selecting a date.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
@@ -269,21 +301,21 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - ids: CHOICE-ROW-CONTROL, LABEL-SUBLABEL-HIERARCHY, LIST-ROW-NAVIGATION, ROW-TITLES-NOUNS
 - [ui/components/charts.md](../ui/components/charts.md) · 6 KB — Contract: Charts.
   - sections: Job · Where it lives · Choose · API · Look
-- [ui/components/chip.md](../ui/components/chip.md) · 10 KB — Contract: Chip.
+- [ui/components/chip.md](../ui/components/chip.md) · 7 KB — Contract: Chip.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
-- [ui/components/color-swatch.md](../ui/components/color-swatch.md) · 4 KB — Contract: ColorSwatch, ColorPicker (role `color-picker` of contract.yaml).
+- [ui/components/color-swatch.md](../ui/components/color-swatch.md) · 3 KB — Contract: ColorSwatch, ColorPicker (role `color-picker` of contract.yaml).
   - sections: Job · Choose · Anatomy and states · Owner split · The brand accent
 - [ui/components/command-palette.md](../ui/components/command-palette.md) · 5 KB — Contract: dialog.
   - sections: Job · Choose · Variants · Keyboard · Size · States · Owner split · Rules
-- [ui/components/data-views.md](../ui/components/data-views.md) · 13 KB — Contract: data-views.
-  - sections: Meter reading voice · Bars follow HeroUI ProgressBar sizes · Job · Board handles · A board of one column · Choose
-- [ui/components/diagram.md](../ui/components/diagram.md) · 17 KB — Contract: Diagram.
+- [ui/components/data-views.md](../ui/components/data-views.md) · 12 KB — Contract: data-views.
+  - sections: Meter reading voice · Bars follow HeroUI ProgressBar sizes · Job · Board handles · A board of one column · Choose · The views
+- [ui/components/diagram.md](../ui/components/diagram.md) · 16 KB — Contract: Diagram.
   - sections: Job · Choose · The canvas · Variants · Size · States · Accessibility · Owner split · Rules
 - [ui/components/dialog-drawer.md](../ui/components/dialog-drawer.md) · 6 KB — Contract: Dialog and Drawer.
-  - sections: Job · Choose · Variants · Popover width · Popover size · Popover edge and the phone sheet · Scrolling · Size · States · Owner split · Rules
+  - sections: Job · Choose · Point at one thing · Variants · Popover width · Popover size · Popover edge and the phone sheet · Scrolling · Size · States · Owner split · Rules
 - [ui/components/editorial.md](../ui/components/editorial.md) · 2 KB — Contract: contract.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
-- [ui/components/empty-state.md](../ui/components/empty-state.md) · 15 KB — Contract: EmptyState.
+- [ui/components/empty-state.md](../ui/components/empty-state.md) · 14 KB — Contract: EmptyState.
   - sections: Job · Choose · First-run steps and the all-clear state · Variants · Size · States · The plain line, the page title and the way back · Owner split · Frame · Page-level states every web app carries · Rules
 - [ui/components/entry-frame.md](../ui/components/entry-frame.md) · 3 KB — Hold one bounded entry task beside its contextual identity.
   - sections: Job · Choose · Anatomy · Capability questions · Variants · Size · States · Owner split · Rules
@@ -291,65 +323,180 @@ reads this index instead of the whole tree, then opens only the files its tasks 
   - sections: Job · Choose · The rhythm · Variants · Size · States · Owner split · Rules · A labelled Switch needs its description (SWITCH-LABEL-DESCRIPTION) · A Switch has two kinds (SWITCH-KIND)
 - [ui/components/fragment.md](../ui/components/fragment.md) · 9 KB — Contract: Fragment; the law, the stylesheet and its pattern are Common's: common.
   - sections: Job · The app's own plain region · The Fragment's own CSS · Choose · Variants · Size and states · Name clash with React's Fragment · Owner split · What lint does inside and outside · Rules · Inventory (audit, never a failure)
-- [ui/components/graph.md](../ui/components/graph.md) · 89 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters: a run's flow (`FlowGraph`), a data model ...
-  - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · The workflow node anatomy (owner-locked 2026-12-08; rule 7 2026-12-18) · StepCard: the inside of a workflow step card · Step shapes and the loop node · The step frame · SchemaMap · ErdMap · KnowledgeMap · Group colours · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo · GraphView · KnowledgeGraph
+- [ui/components/graph.md](../ui/components/graph.md) · 89 KB — `@starci/grammar/core/ext/graph` is part of Grammar core, used ONLY when the reader must see a structure of steps, relations or clusters.
+  - sections: Minimal usage (any app) · Use it · Built from core · The six states · FlowGraph · The workflow node anatomy (owner-locked 2026-12-08; rule 7 2026-12-18) · StepCard: the inside of a workflow step card · Step shapes and the loop node · The step frame · PlacedGraph · SchemaMap · ErdMap · KnowledgeMap · Group colours · KnowledgeLanes · The routing law · Look · Layout and helpers · The demo · GraphView · KnowledgeGraph
   - ids: string;
-- [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 27 KB — Contract: Avatar and IconTile.
-  - sections: Job · Choose · IconTile sizes: 48, 40, 20 (owner 2026-11-28, chốt) · Status marks: (A) inline and (B) the round 40px tile · (C) The subject tile of a workflow · Variants · Plates of an initials mark · Size · States · Owner split · Initials, marks and the AI Chip · Rules
+- [ui/components/identity-mark.md](../ui/components/identity-mark.md) · 28 KB — Contract: Avatar and IconTile.
+  - sections: Job · Choose · A product's logo (owner 2026-12-23) · IconTile sizes: 48, 40, 20 (owner 2026-11-28, chốt) · Status marks: (A) inline and (B) the round 40px tile · (C) The subject tile of a workflow · Variants · Plates of an initials mark · Size · States · Owner split · Initials, marks and the AI Chip · Rules
 - [ui/components/illustration.md](../ui/components/illustration.md) · 3 KB — Contract: Illustration.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
-- [ui/components/image.md](../ui/components/image.md) · 6 KB — Contract: Image.
+- [ui/components/image.md](../ui/components/image.md) · 5 KB — Contract: Image.
   - sections: Job · Choose · Variants · Size · States · A collection of files: MediaGrid · Owner split · Rules · Eager pictures and the fetch priority
-- [ui/components/lesson.md](../ui/components/lesson.md) · 9 KB — No contract role yet: these are the parts of a lesson page, each a Grammar component an app places; their look is the Grammar's (`src/common/components-lesson.css`), their words ...
+- [ui/components/lesson.md](../ui/components/lesson.md) · 7 KB — No contract role yet: these are the parts of a lesson page, each a Grammar component an app places; their look is the Grammar's (`src/common/components-lesson.css`), their words ...
   - sections: Job · Choose · Variants · Code palette · Size · States · Owner split · Accessibility · Rules
-- [ui/components/list-table.md](../ui/components/list-table.md) · 33 KB — Contract: List and Table.
-  - sections: Job · Choose · Filter row · Inert actions · Row edge tone · Unread row · Table totals, row ground, phone selection · Expandable row · Section head · Version diff rows · Variants · Size · States · Owner split · Row description · Rules · Key-value rows · Phone fixes for rows, figures, tables and timelines
-- [ui/components/markdown.md](../ui/components/markdown.md) · 7 KB — `@starci/grammar/core/ext/markdown` is part of Grammar core, used ONLY for long authored documents (an article, a lesson, a report written as markdown).
+- [ui/components/list-table.md](../ui/components/list-table.md) · 31 KB — Contract: List and Table.
+  - sections: Job · Choose · Table · Filter row · Inert actions · Row edge tone · Unread row · Table totals, row ground, phone selection · Expandable row · Section head · Version diff rows · Variants · Size · States · Owner split · Row description · Rules · Key-value rows · Phone fixes for rows, figures, tables and timelines
+- [ui/components/markdown.md](../ui/components/markdown.md) · 7 KB — `@starci/grammar/core/ext/markdown` is part of Grammar core, used ONLY for long authored documents that hold directives, highlighted passages, Shiki colours or figures drawn ahead.
   - sections: Minimal use · Entries · `<Markdown>` props · A note being edited · Highlights · What a text may hold · Built on Grammar core
 - [ui/components/menu.md](../ui/components/menu.md) · 4 KB — Contract: Menu.
   - sections: Job · Choose · Variants · Size · States · Owner split · The header menu (TopBar fit) · Rules
 - [ui/components/message-bubble.md](../ui/components/message-bubble.md) · 19 KB — Contract: MessageBubble.
-  - sections: Job · The chat surfaces · The chat frame · Structured message cards and Markdown in a message · The card keyboard · Choose · The hover rail: MessageActions · Variants · Size · States · Owner split · Rules
-- [ui/components/motion.md](../ui/components/motion.md) · 7 KB — Contract: motion.
+  - sections: Job · The chat surfaces · The chat frame · Structured message cards and Markdown in a message · The card keyboard · Suggested replies in a card · Choose · The hover rail: MessageActions · Variants · Size · States · Owner split · Rules
+- [ui/components/motion.md](../ui/components/motion.md) · 6 KB — Contract: motion.
   - sections: Job · Choose · Variants · How each one behaves · Size · States · Owner split · Rules
-- [ui/components/page-header.md](../ui/components/page-header.md) · 17 KB — Contract: Page, Section.
+- [ui/components/page-header.md](../ui/components/page-header.md) · 15 KB — Contract: Page, Section.
   - sections: Job · The trail on a phone · Choose · The sticky header and its tiers · Variants · Size · States · Owner split · One start edge: band and body share the cap (MEASURE-8) · Rules
-- [ui/components/pane-grid.md](../ui/components/pane-grid.md) · 19 KB — Contract: PaneGrid.
-  - sections: Job · Choose · Variants · Size · States · Owner split · Pane content cap (MEASURE-9, the workspace form of MEASURE-8) · Scroll law · The grid owns scroll and height · The shared head row (layout B) · Pane footer · Drawer opener · Rules · Pane head slot · Stacked panes grow with their content (PANE-GRID-STACKED) · A pane grid from a server component
-- [ui/components/product-frame.md](../ui/components/product-frame.md) · 3 KB — Contract: ProductFrame.
+- [ui/components/pane-grid.md](../ui/components/pane-grid.md) · 20 KB — Contract: PaneGrid.
+  - sections: Job · Choose · Variants · Panes the reader resizes · A page of a manual · Size · States · Owner split · Pane content cap (MEASURE-9, the workspace form of MEASURE-8) · Scroll law · The grid owns scroll and height · The shared head row (layout B) · Pane footer · Drawer opener · Rules · Pane head slot · Stacked panes grow with their content (PANE-GRID-STACKED) · A pane grid from a server component
+- [ui/components/product-frame.md](../ui/components/product-frame.md) · 2 KB — Contract: ProductFrame.
+  - sections: Job · Choose · Parts of a demo · Variants · Size · States · Owner split · Rules
+- [ui/components/quote.md](../ui/components/quote.md) · 2 KB — Contract: Quote.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
-- [ui/components/quote.md](../ui/components/quote.md) · 3 KB — Contract: Quote.
-  - sections: Job · Choose · Variants · Size · States · Owner split · Rules
-- [ui/components/schema-form.md](../ui/components/schema-form.md) · 5 KB — Contract: schema-form and `agent-surfaces` of contract.yaml.
+- [ui/components/schema-form.md](../ui/components/schema-form.md) · 4 KB — Contract: schema-form and `agent-surfaces` of contract.yaml.
   - sections: Job · Choose · The states of a form two hands fill · The quick edit of an approval card · Owner split · Rules
-- [ui/components/select.md](../ui/components/select.md) · 5 KB — Contract: Select.
+- [ui/components/select.md](../ui/components/select.md) · 4 KB — Contract: Select.
   - sections: Job · Choose · Variants · Size · States · Owner split · Leading icon · Compact · Rules
 - [ui/components/sidebar.md](../ui/components/sidebar.md) · 6 KB — Contract: shell.
   - sections: Job · Choose · The tone of a count · The count of the "more" item · Destination · Collapse control · Selected and hover · Size · States · Owner split · Rules · The shell header starts on the sidebar's edge · TopBar start inset and the search slot
-- [ui/components/tabs.md](../ui/components/tabs.md) · 15 KB — Contract: Tabs.
-  - sections: Job · Choose · Variants · Tabs with progress · Filter presets as pills · Size · States · Owner split · The second layer · Rules
-- [ui/components/text-field.md](../ui/components/text-field.md) · 7 KB — Contract: Input, CopyField.
+- [ui/components/tabs.md](../ui/components/tabs.md) · 14 KB — Contract: Tabs.
+  - sections: Job · Choose · Variants · Tabs with progress · Filter presets as pills · Width on a phone and on a wide screen · Size · States · Owner split · The second layer · Rules
+- [ui/components/text-field.md](../ui/components/text-field.md) · 6 KB — Contract: Input, CopyField.
   - sections: Job · Choose · Variants · Size · States · Owner split · Code answer · Chat composer · Rules
-- [ui/components/text.md](../ui/components/text.md) · 11 KB — The type scale is ../presentation.md; the contract holds no role for `Text`, a leaf of that scale.
+- [ui/components/text.md](../ui/components/text.md) · 10 KB — The type scale is ../presentation.md; the contract holds no role for `Text`, a leaf of that scale.
   - sections: Job · Choose · Size · States · Tone · Owner split · Link and Sublabel · Rules · Headings inside a document (ARTICLE-HEADINGS) · Course content is a markdown string (`Markdown`) · A one-line command opens no header for its language (CODE-BLOCK-LANGUAGE)
-- [ui/components/toast-alert.md](../ui/components/toast-alert.md) · 10 KB — Contract: Toast and Alert.
+- [ui/components/toast-alert.md](../ui/components/toast-alert.md) · 9 KB — Contract: Toast and Alert.
   - sections: Job · Choose · Alert form slot · Variants · Size · States · Owner split · Rules · Buttons in a banner · Toast
 - [ui/components/upload.md](../ui/components/upload.md) · 6 KB — Contract: Upload.
   - sections: Job · Where it lives · Choose · One image · API · States · Keyboard and announcements · Look
-- [ui/components/vault.md](../ui/components/vault.md) · 10 KB — Contract: vault and vault-graph.
+- [ui/components/vault.md](../ui/components/vault.md) · 9 KB — Contract: vault and vault-graph.
   - sections: Job · Choose · Parts · The box rule of the knowledge graph · One nav item · The row's "..." · Keyboard · Owner split · Rules
-- [ui/components/video.md](../ui/components/video.md) · 5 KB — Contract: Video.
+- [ui/components/video.md](../ui/components/video.md) · 4 KB — Contract: Video.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
 - [ui/components/wizard.md](../ui/components/wizard.md) · 2 KB — Contract: Wizard.
   - sections: Job · Choose · Variants · Size · States · Owner split · Rules
-- [ui/composition.md](../ui/composition.md) · 49 KB — Composition is decided while the page is still a description: which regions exist, which content outranks which, which action carries the decision, which conditions exist and who ...
+- [ui/composition.md](../ui/composition.md) · 48 KB — Composition is decided while the page is still a description: which regions exist, which content outranks which, which action carries the decision, which conditions exist and who ...
   - sections: 1. Hierarchy · 2. Action and CTA · 3. Accent · 4. State and feedback · 5. Collection · 6. Layout · 7. Responsive · 8. Taste · 9. Coverage
   - ids: ACCENT-2, ACCENT-3, ACCENT-4, ACCENT-5, ACCENT-6, ACTION-1, COLLECTION-1, COLLECTION-2, COLLECTION-3, COLLECTION-4, COLLECTION-5, COVERAGE-1, CTA-1, CTA-2, CTA-3, CTA-4, CTA-5, CTA-6, DISCIPLINE-1, DISCIPLINE-2, DISCIPLINE-3, DISCIPLINE-4, FE-APP-SHELL-1..6, FEEDBACK-1 and 28 more
 - [ui/content.md](../ui/content.md) · 5 KB — What a screen SAYS, before how it looks.
   - sections: CONTENT-1 The reader sees business concepts, never system internals · CONTENT-2 The app declares its audience · CONTENT-3 Wrong versus right, situation by situation · How it is held
 - [ui/loading.md](../ui/loading.md) · 10 KB — A region is in exactly one of four states, and the Grammar owns how each looks.
   - sections: The four states · What the Grammar takes · The code · The region carries it · Choose · Rules
-- [ui/presentation.md](../ui/presentation.md) · 53 KB — Presentation resolves values on boundaries the **app** owns, after composition chose the tree and the components.
+- [ui/pick/act/action-group.kind.yaml](../ui/pick/act/action-group.kind.yaml) · 5 KB — data
+  - ids: action-group.choose.kind, w.id,
+- [ui/pick/act/button.role.yaml](../ui/pick/act/button.role.yaml) · 7 KB — data
+  - ids: button.choose.role
+- [ui/pick/act/dialog-drawer.role.yaml](../ui/pick/act/dialog-drawer.role.yaml) · 5 KB — data
+  - ids: dialog-drawer.choose.role
+- [ui/pick/act/menu.anchor.yaml](../ui/pick/act/menu.anchor.yaml) · 2 KB — data
+  - ids: menu.choose.anchor
+- [ui/pick/act/menu.placement.yaml](../ui/pick/act/menu.placement.yaml) · 3 KB — data
+  - ids: menu.choose.placement, r.id,
+- [ui/pick/choose/color-swatch.role.yaml](../ui/pick/choose/color-swatch.role.yaml) · 2 KB — data
+  - ids: color-swatch.choose.role
+- [ui/pick/choose/entry-frame.role.yaml](../ui/pick/choose/entry-frame.role.yaml) · 2 KB — data
+  - ids: entry-frame.choose.role
+- [ui/pick/choose/schema-form.surface.yaml](../ui/pick/choose/schema-form.surface.yaml) · 2 KB — data
+  - ids: schema-form.choose.surface
+- [ui/pick/choose/select.role.yaml](../ui/pick/choose/select.role.yaml) · 9 KB — data
+  - ids: select.choose.role
+- [ui/pick/choose/text-field.date.yaml](../ui/pick/choose/text-field.date.yaml) · 3 KB — data
+  - ids: text-field.choose.date
+- [ui/pick/choose/text-field.role.yaml](../ui/pick/choose/text-field.role.yaml) · 6 KB — data
+  - ids: text-field.choose.role
+- [ui/pick/choose/upload.role.yaml](../ui/pick/choose/upload.role.yaml) · 3 KB — data
+  - ids: upload.choose.role
+- [ui/pick/go/bottom-nav.compact.yaml](../ui/pick/go/bottom-nav.compact.yaml) · 3 KB — data
+  - ids: bottom-nav.choose.compact
+- [ui/pick/go/command-palette.search.yaml](../ui/pick/go/command-palette.search.yaml) · 2 KB — data
+  - ids: command-palette.choose.search
+- [ui/pick/go/pane-grid.frame.yaml](../ui/pick/go/pane-grid.frame.yaml) · 3 KB — data
+  - ids: pane-grid.choose.frame
+- [ui/pick/go/sidebar.places.yaml](../ui/pick/go/sidebar.places.yaml) · 3 KB — data
+  - ids: sidebar.choose.places
+- [ui/pick/go/tabs.role.yaml](../ui/pick/go/tabs.role.yaml) · 5 KB — data
+  - ids: tabs.choose.role
+- [ui/pick/go/wizard.role.yaml](../ui/pick/go/wizard.role.yaml) · 2 KB — data
+  - ids: wizard.choose.role
+- [ui/pick/index.yaml](../ui/pick/index.yaml) · 1 KB — The first page an agent opens when it is asked for a screen: say what the reader does there, then open that folder of contexts/ui/pick: one file per choice, <thing>.<what>.yaml ...
+- [ui/pick/measure/calendar-day.role.yaml](../ui/pick/measure/calendar-day.role.yaml) · 1 KB — data
+  - ids: calendar-day.choose.role
+- [ui/pick/measure/data-views.view.yaml](../ui/pick/measure/data-views.view.yaml) · 12 KB — data
+  - ids: data-views.choose.view
+- [ui/pick/measure/diagram.renderer.yaml](../ui/pick/measure/diagram.renderer.yaml) · 3 KB — data
+  - ids: diagram.choose.renderer
+- [ui/pick/measure/graph.map.yaml](../ui/pick/measure/graph.map.yaml) · 4 KB — data
+  - ids: graph.choose.map
+- [ui/pick/measure/vault.page.yaml](../ui/pick/measure/vault.page.yaml) · 1 KB — data
+  - ids: vault.choose.page
+- [ui/pick/read/editorial.role.yaml](../ui/pick/read/editorial.role.yaml) · 2 KB — data
+  - ids: editorial.choose.role
+- [ui/pick/read/fragment.region.yaml](../ui/pick/read/fragment.region.yaml) · 1 KB — data
+  - ids: fragment.choose.region
+- [ui/pick/read/grid.content.yaml](../ui/pick/read/grid.content.yaml) · 5 KB — data
+  - ids: grid.choose.content
+- [ui/pick/read/image.element.yaml](../ui/pick/read/image.element.yaml) · 3 KB — data
+  - ids: image.choose.element
+- [ui/pick/read/lesson.code.yaml](../ui/pick/read/lesson.code.yaml) · 2 KB — data
+  - ids: lesson.choose.code
+- [ui/pick/read/lesson.outline.yaml](../ui/pick/read/lesson.outline.yaml) · 1 KB — data
+  - ids: lesson.choose.outline
+- [ui/pick/read/lesson.question.yaml](../ui/pick/read/lesson.question.yaml) · 1 KB — data
+  - ids: lesson.choose.question
+- [ui/pick/read/lesson.terms.yaml](../ui/pick/read/lesson.terms.yaml) · 2 KB — data
+  - ids: lesson.choose.terms
+- [ui/pick/read/markdown.renderer.yaml](../ui/pick/read/markdown.renderer.yaml) · 3 KB — data
+  - ids: markdown.choose.renderer
+- [ui/pick/read/page-header.head.yaml](../ui/pick/read/page-header.head.yaml) · 7 KB — data
+  - ids: page-header.choose.head
+- [ui/pick/read/quote.words.yaml](../ui/pick/read/quote.words.yaml) · 4 KB — data
+  - ids: quote.choose.words
+- [ui/pick/read/section.body.yaml](../ui/pick/read/section.body.yaml) · 3 KB — data
+  - ids: section.choose.body
+- [ui/pick/read/text.role.yaml](../ui/pick/read/text.role.yaml) · 4 KB — data
+  - ids: text.choose.role
+- [ui/pick/read/video.player.yaml](../ui/pick/read/video.player.yaml) · 2 KB — data
+  - ids: video.choose.player
+- [ui/pick/recognise/color-swatch.specimen.yaml](../ui/pick/recognise/color-swatch.specimen.yaml) · 1 KB — data
+  - ids: color-swatch.choose.specimen
+- [ui/pick/recognise/identity-mark.logo.yaml](../ui/pick/recognise/identity-mark.logo.yaml) · 7 KB — data
+  - ids: identity-mark.choose.logo
+- [ui/pick/recognise/identity-mark.role.yaml](../ui/pick/recognise/identity-mark.role.yaml) · 5 KB — data
+  - ids: identity-mark.choose.role
+- [ui/pick/recognise/identity-mark.status.yaml](../ui/pick/recognise/identity-mark.status.yaml) · 3 KB — data
+  - ids: identity-mark.choose.status
+- [ui/pick/recognise/illustration.place.yaml](../ui/pick/recognise/illustration.place.yaml) · 3 KB — data
+  - ids: illustration.choose.place
+- [ui/pick/scan/card.role.yaml](../ui/pick/scan/card.role.yaml) · 5 KB — data
+  - ids: card.choose.role
+- [ui/pick/scan/list-table.role.yaml](../ui/pick/scan/list-table.role.yaml) · 8 KB — data
+  - ids: list-table.choose.role
+- [ui/pick/scan/list-table.surface.yaml](../ui/pick/scan/list-table.surface.yaml) · 4 KB — data
+  - ids: list-table.choose.surface
+- [ui/pick/state/chip.repeat.yaml](../ui/pick/state/chip.repeat.yaml) · 6 KB — data
+  - ids: chip.choose.repeat
+- [ui/pick/state/chip.role.yaml](../ui/pick/state/chip.role.yaml) · 1 KB — data
+  - ids: chip.choose.role
+- [ui/pick/state/empty-state.cause.yaml](../ui/pick/state/empty-state.cause.yaml) · 7 KB — data
+  - ids: empty-state.choose.cause
+- [ui/pick/state/loading.situation.yaml](../ui/pick/state/loading.situation.yaml) · 4 KB — data
+  - ids: loading.choose.situation
+- [ui/pick/state/state.progress.yaml](../ui/pick/state/state.progress.yaml) · 4 KB — data
+  - ids: state.choose.progress
+- [ui/pick/state/toast-alert.owner.yaml](../ui/pick/state/toast-alert.owner.yaml) · 3 KB — data
+  - ids: toast-alert.choose.owner
+- [ui/pick/talk/message-bubble.part.yaml](../ui/pick/talk/message-bubble.part.yaml) · 4 KB — data
+  - ids: message-bubble.choose.part
+- [ui/pick/talk/message-bubble.suggestions.yaml](../ui/pick/talk/message-bubble.suggestions.yaml) · 3 KB — data
+  - ids: message-bubble.choose.suggestions
+- [ui/pick/talk/message-bubble.thread.yaml](../ui/pick/talk/message-bubble.thread.yaml) · 1 KB — data
+  - ids: message-bubble.choose.thread
+- [ui/pick/talk/motion.cover.yaml](../ui/pick/talk/motion.cover.yaml) · 1 KB — data
+  - ids: motion.choose.cover
+- [ui/pick/talk/motion.piece.yaml](../ui/pick/talk/motion.piece.yaml) · 4 KB — data
+  - ids: motion.choose.piece
+- [ui/pick/talk/product-frame.role.yaml](../ui/pick/talk/product-frame.role.yaml) · 3 KB — data
+  - ids: product-frame.choose.role
+- [ui/presentation.md](../ui/presentation.md) · 52 KB — Presentation resolves values on boundaries the **app** owns, after composition chose the tree and the components.
   - sections: Space · Type · Paint · Room · Relations at a glance
 - [ui/proof.md](../ui/proof.md) · 21 KB — Proof exists only after render.
   - sections: Who holds each proof · Lenses and verdicts · Accessibility (gating) · Contrast (gating) · Focus (gating) · Motion (gating) · Render truth (gating) · Taste (scored) · UX (scored) · Anatomy source and brand (provenance)
@@ -358,8 +505,6 @@ reads this index instead of the whole tree, then opens only the files its tasks 
 - [ui/proof/thresholds.yaml](../ui/proof/thresholds.yaml) · 5 KB — Every numeric threshold of contexts/ui, as data.
 - [ui/scale.md](../ui/scale.md) · 17 KB — One size model for every interactive component, so that a row of mixed controls reads as one object and two apps built on the same grammar size the same thing the same way.
   - sections: Why one ramp · One control size · The phone · The ramp · Drawn height and target size are two facts · How each component sits on the ramp · What travels with a step · The icon table · The spacing roles · Density
-- [ui/situations.md](../ui/situations.md) · 49 KB — An author says what the thing is; the grammar decides how it looks.
-  - sections: The situations · Icon and mark sizes · Loading · Where the other decision tables live
 - [vendor/README.md](../vendor/README.md) · 3 KB — The grammar is built on HeroUI (`@heroui/react` with `@heroui/styles`; the version is pinned in stack/pins.yaml).
   - sections: The vendor reference is generated, not kept here
 - [vendor/heroui.md](../vendor/heroui.md) · 11 KB — HeroUI v3 is a set of compound components over React Aria: each component is a root plus named parts, the behaviour and accessibility come from React Aria, and the paint is vendor ...

@@ -1,0 +1,172 @@
+id: data-views.choose.view
+ask: What draws these amounts, times or places?
+look: [how many series, how many values, whether the values add up, whether a value has a start and an end]
+rows:
+  - row: figures
+    when: one to five numbers, each read on its own
+    use: Section
+    how: '`kind="figures"`; a change since last time is `delta` or `trend`, a small line under the number is `trendChart`'
+    not: { SurfaceCard: "a figure stands flat, no tile round it", BarChart: "nothing here is compared" }
+    say: ["mấy con số chính ở đầu trang", "doanh thu, số đơn, số khách hôm nay", "key figures", "KPI row"]
+    story: surfaces-section-figures--headless-in-pane
+    check: starci-grammar/card-is-object
+    code: |
+      <Section kind="figures" title="Hôm nay"
+          items={[{ id: "orders", term: "Đơn hàng", value: 128 }, { id: "guests", term: "Khách", value: 46 }]} />
+  - row: trend
+    when: one measure over dates, drawn beside or under its own number, with no axis
+    use: Sparkline
+    how: "from `core/ext/recharts`; under a figure pass it as `trendChart`; no tone, the words beside it say up or down"
+    not: { LineChart: "axes and a grid do not fit beside a number" }
+    say: ["đường xu hướng nhỏ cạnh con số", "biểu đồ mini trong ô số liệu", "sparkline", "tiny trend line"]
+    story: navigation-data-recharts--sparkline
+    check: "type: `ariaLabel` required, no `tone`"
+    code: |
+      <Sparkline data={days} xKey="day" yKey="orders" ariaLabel="Đơn hàng 7 ngày qua" />
+  - row: bars
+    when: one amount per category, or one count for each of at most 12 periods, one series
+    if: { summed: true, series: 1, periods: [1, 12] }
+    use: BarChart
+    how: "from `core/ext/recharts`; `highlightLast` when the question is the latest period, `capacity` for a level to read against"
+    not: { SegmentBar: "it splits each row into parts", AreaChart: "it is for many dates or several series" }
+    say: ["biểu đồ cột đơn hàng theo tuần", "so sánh doanh thu từng kênh", "bar chart", "orders per week"]
+    story: navigation-data-recharts--bar-chart
+    check: "type: `ariaLabel` and `emptyLabel` required"
+    code: |
+      <BarChart data={weeks} xKey="week" yKey="orders" ariaLabel="Đơn hàng mỗi tuần" emptyLabel="Chưa có đơn" />
+  - row: activity
+    when: a count that adds up over more than 12 dates, or two or more series over dates
+    if: [{ summed: true, periods: [13, null] }, { summed: true, series: [2, null], periods: [1, 12] }]
+    use: AreaChart
+    how: "from `core/ext/recharts`; more series go in `series`, `stacked` when they add up to one total"
+    not: { LineChart: "it draws one series, and a level rather than a volume" }
+    say: ["hoạt động mỗi ngày trong tháng", "số tin nhắn theo ngày", "biểu đồ miền xếp chồng", "activity over time"]
+    story: navigation-data-recharts--area-chart
+    check: "type: `ariaLabel` and `emptyLabel` required"
+    code: |
+      <AreaChart data={days} xKey="day" yKey="sent" seriesLabel="Đã gửi" stacked
+          series={[{ key: "received", label: "Đã nhận" }]} ariaLabel="Tin nhắn mỗi ngày" emptyLabel="Chưa có tin nhắn" />
+  - row: line
+    when: one level per date that is never summed (a price, a rate, a percent), one series, on its own axes
+    if: { summed: false, series: 1 }
+    use: LineChart
+    how: "from `core/ext/recharts`"
+    not: { AreaChart: "a filled area reads as a volume" }
+    say: ["biểu đồ đường tỉ lệ chuyển đổi", "giá thay đổi theo ngày", "line chart", "conversion rate over time"]
+    story: navigation-data-recharts--line-chart
+    check: "type: `ariaLabel` and `emptyLabel` required"
+    code: |
+      <LineChart data={days} xKey="day" yKey="rate" ariaLabel="Tỉ lệ chuyển đổi" emptyLabel="Chưa có số liệu" />
+  - row: shares
+    when: one whole in two parts or more, each part read as a percent, or one figure read in the middle of the ring
+    use: DonutChart
+    how: "from `core/ext/recharts`; `centerFigure` and `centerCaption` in the ring; past six parts the rest fold into `otherLabel`"
+    not: { ProportionBar: "it writes amounts, never a percent", Meter: "that is one value against its limit" }
+    say: ["biểu đồ tròn theo chủ đề", "mỗi phần chiếm bao nhiêu phần trăm", "donut chart", "pie chart of topics"]
+    story: navigation-data-recharts--donut-chart
+    check: "type: `ariaLabel` and `emptyLabel` required"
+    code: |
+      <DonutChart data={topics} centerFigure="128" centerCaption="câu hỏi" otherLabel="Khác"
+          ariaLabel="Câu hỏi theo chủ đề" emptyLabel="Chưa có câu hỏi" />
+  - row: proportion
+    when: one whole in two parts or more, each part read as an amount, or all parts against one quota
+    use: ProportionBar
+    how: "`total` and `rest` when the whole is a quota; the rest stays empty track, never a neutral part"
+    not: { DonutChart: "it reads in percents", SegmentBar: "it needs two wholes or more" }
+    say: ["dung lượng đã dùng theo loại tệp", "công nợ chia theo tuổi nợ", "storage used by type", "one bar split into parts"]
+    story: navigation-data-proportionbar--of-a-total
+    check: "type: `empty` required"
+    code: |
+      <ProportionBar label="Dung lượng" total={100} rest={{ label: "Còn trống", valueLabel: "38 GB" }} empty="Chưa có tệp"
+          parts={[{ id: "image", label: "Ảnh", value: 42, valueLabel: "42 GB" }, { id: "video", label: "Video", value: 20, valueLabel: "20 GB" }]} />
+  - row: segments
+    when: two wholes or more side by side, each split into the same parts
+    use: SegmentBar
+    how: "one row per whole on one scale; `quiet` when the screen already has its accent"
+    not: { BarChart: "one amount per bar, no parts", ProportionBar: "it draws one whole" }
+    say: ["khách theo kênh và bao nhiêu đã đặt lịch", "giờ làm từng người chia theo loại việc", "stacked bars per channel"]
+    story: navigation-data-segment-bar--segment-bar-states
+    check: "type: `empty` required"
+  - row: funnel
+    when: the same things pass ordered stages, and the reader asks how many are left at each
+    use: FunnelChart
+    how: '`layout="steps"` for one compact row; what leaves sideways (lost, cancelled) goes in `lost`, never a stage'
+    not: { Board: "it moves each card by hand through stages: list-table.choose.role:board", Stepper: "it follows one thing, not a crowd", BarChart: "it does not write the share that came through" }
+    say: ["phễu bán hàng", "bao nhiêu khách rơi ở mỗi bước", "sales funnel", "drop-off by step"]
+    story: navigation-data-funnel-chart--funnel-chart-steps
+    check: "type: `empty` required"
+    code: |
+      <FunnelChart label="Phễu khách hàng" empty="Chưa có khách"
+          stages={[{ label: "Nhắn tin", count: 420 }, { label: "Đặt lịch", count: 180 }, { label: "Đến tiệm", count: 131 }]} />
+  - row: ranges
+    when: each row has a lowest, a highest and a best value, read against one reference row
+    use: IntervalChart
+    how: "`isReference` on the row the others are read against"
+    not: { BarChart: "it draws one value, not a range" }
+    say: ["so sánh các biến thể với bản gốc", "khoảng tin cậy của từng phương án", "A/B test result ranges", "confidence intervals"]
+    story: navigation-data-interval-chart--interval-chart-reference
+    check: "type: `empty` required"
+  - row: schedule
+    when: each entry stands in one cell of two axes, a day across and an hour, a week or a person down
+    use: ScheduleGrid
+    how: "`columns`, `rows`, and items placed by `row` and `column`; a phone reads it as an agenda"
+    not: { Grid: "seven days with no second axis: grid.choose.content:week", Calendar: "it picks a date" }
+    say: ["lịch hẹn trong tuần theo giờ", "xếp ca nhân viên theo ngày", "weekly schedule by hour", "staff roster"]
+    story: navigation-data-data-views--schedule-grid-states
+    check: "type: `empty` required"
+    code: |
+      <ScheduleGrid label="Lịch hẹn" columns={[{ id: "mon", label: "Thứ 2" }, { id: "tue", label: "Thứ 3" }]}
+          rows={[{ id: "09", label: "09:00" }]} empty="Chưa có lịch hẹn"
+          items={[{ id: "1", row: "09", column: "mon", title: "Chị Mỹ", meta: "Gội đầu" }]} />
+  - row: timeline
+    when: each entry lasts from a start to an end across several columns of time
+    use: ScheduleGrid
+    how: "`endColumn` on the item; `progress`, `after` (what it waits on), `form` for a milestone, `todayAt` on the column"
+    not: { Timeline: "a list of events that already happened, with no length" }
+    say: ["biểu đồ Gantt", "kế hoạch dự án theo tuần", "roadmap by week", "gantt chart"]
+    story: navigation-data-schedule-timeline--schedule-timeline-spans
+    check: "type: `empty` required"
+    code: |
+      <ScheduleGrid label="Kế hoạch" columns={weeks} rows={tasks} empty="Chưa có việc"
+          items={[{ id: "build", row: "build", column: "w1", endColumn: "w3", title: "Làm trang", progress: 0.4, after: ["design"] }]} />
+  - row: map
+    when: each item is a place on earth with a count
+    use: GeoMap
+    how: "`tiles` are served by the app with their `attribution`; crowded points merge and open on a press"
+    not: { KnowledgeMap: "a map of topics, not of places" }
+    say: ["bản đồ cửa hàng", "khách đến từ quận nào", "store map", "visits by district on a map"]
+    story: navigation-data-geo-map--geo-map-clusters
+    check: "type: `labels`, `empty` and the tiles' `attribution` required"
+  - row: tier-scale
+    when: ordered levels or stacked layers, each a name and a line of text, no amount and no run in progress
+    use: TierScale
+    how: '`state="current"` marks the level in force; `kind` is `levels` or `ladder`'
+    not: { Stepper: "the progress of one running process" }
+    say: ["các cấp độ tự động hoá", "đang ở cấp nào", "capability levels", "architecture layers"]
+    story: layout-bentogrid-tierscale-and-mediarow--tier-scales
+    check: "type: typed `items`, no children"
+  - row: key
+    when: a view above colours its entries, and the reader needs the word of each colour
+    use: Legend
+    how: "beside the view; it takes no press. The charts of `core/ext/recharts`, SegmentBar and ProportionBar draw their own"
+    not: { Tabs: "a tab filters, a legend only explains", Badge: "that is the state of one row" }
+    say: ["chú thích màu trong lịch", "màu xanh nghĩa là gì", "legend", "what the colours mean"]
+    story: navigation-data-legend--legend-tones
+    check: "type: `items` with `tone` and `label`, no press"
+cases:
+  - { say: "mấy con số chính ở đầu trang", is: figures }
+  - { say: "đường xu hướng nhỏ cạnh con số", is: trend }
+  - { say: "biểu đồ cột số đơn theo tuần", facts: { summed: true, series: 1, periods: 8 }, is: bars }
+  - { say: "hoạt động mỗi ngày trong cả tháng", facts: { summed: true, series: 1, periods: 30 }, is: activity }
+  - { say: "hoạt động mỗi ngày của hai kênh, cộng dồn", facts: { summed: true, series: 2, periods: 7 }, is: activity }
+  - { say: "biểu đồ đường tỉ lệ chuyển đổi", facts: { summed: false, series: 1 }, is: line }
+  - { say: "biểu đồ tròn chia theo chủ đề", is: shares }
+  - { say: "dung lượng đã dùng theo loại tệp", is: proportion }
+  - { say: "khách theo từng kênh, bao nhiêu đã đặt lịch", is: segments }
+  - { say: "phễu bán hàng còn bao nhiêu khách ở mỗi bước", is: funnel }
+  - { say: "so sánh các biến thể với bản gốc", is: ranges }
+  - { say: "lịch hẹn trong tuần theo giờ", is: schedule }
+  - { say: "biểu đồ Gantt của dự án", is: timeline }
+  - { say: "bản đồ các cửa hàng", is: map }
+  - { say: "các cấp độ tự động hoá", is: tier-scale }
+  - { say: "chú thích màu trong lịch", is: key }

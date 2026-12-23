@@ -123,7 +123,7 @@ test('a review goes round by round, and holds only for the pictures it saw', (t)
   const first = run(root, 'review', 'blocks/Order', ...MODELS);
   assert.equal(first.code, 0, first.err);
   assert.match(first.out, /round 1/u);
-  assert.match(first.out, /situations\.md[\s\S]*- Grammar: SurfaceCard\n- App: OrderQr\n- By hand: <div> fe\/apps\/web\/src\/components\/blocks\/Order\/index\.tsx:3/u, 'the brief says what the code draws with');
+  assert.match(first.out, /contexts\/ui\/pick[\s\S]*- Grammar: SurfaceCard\n- App: OrderQr\n- By hand: <div> fe\/apps\/web\/src\/components\/blocks\/Order\/index\.tsx:3/u, 'the brief says what the code draws with');
   assert.match(first.out, /1\. \*\*What did the reader come here to do\?[\s\S]*9\. \*\*And the other shapes\?/u);
   for (const file of Object.keys(shots)) assert.ok(first.out.includes(path.basename(file)), file);
   assert.equal(state(), 'waiting');

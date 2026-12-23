@@ -57,11 +57,11 @@ by an app. HeroUI steps controls down on desktop and draws fields one step short
 the contract removes both, because mixed rows are exactly where they disagreed
 ([vendor/heroui](../vendor/heroui.md#how-sizes-align)). Fields have one step, `md`. Badges and glyphs keep their
 own smaller scales: they label, they are not pressed. Which step a control takes is the choice
-`scale.choose.step` in [ui/scale](../ui/scale.md); what every step measures is `DNA-COMMON-CONTROL-*`. The
+`scale.choose.step` in [ui/scale](../ui/scale.md); The
 heights are Common tokens (`--grammar-control-height-*`).
 
 **Drawn height and target are two facts** ([ui/scale](../ui/scale.md#drawn-height-and-target-size-are-two-facts)):
-the box is the ramp, and a control is pressed where it is drawn: no invisible hit area extends it on a coarse pointer (Button md 40, sm 32). On a fine pointer the hit area meets its floor (`DNA-COMMON-TARGET-FINE`). The floors are Common tokens (`--grammar-target-*`).
+the box is the ramp, and a control is pressed where it is drawn: no invisible hit area extends it on a coarse pointer (Button md 40, sm 32). On a fine pointer the hit area meets its floor. The floors are Common tokens (`--grammar-target-*`).
 
 **Corners are roles.** Every corner is one of six roles of Common (`round`, `pill`, `surface`, `item`, `overlay`, `chip`,
 contract `tokens.corner`, `--grammar-radius-*`), derived from the one knob `radius`; HeroUI's `field-radius` is the surface role, set by
@@ -117,8 +117,7 @@ cards grid). `measure` is `content` (the default, the card fills its host), `nar
 (the centred measure of the one form with no page around it). On the public site a card may hold a request form that sends (a
 contact, sign-up or quote request; lint `card-is-object` case-2). A featured `SurfaceCard` reads `FeaturedSurfaceContext` (e.g.
 inside `Grid kind="featured"` or `<FeaturedSurface>`) and stamps `data-grammar-surface-featured="true"` itself; `SurfaceCard`
-takes no `emphasis` look prop (Law 2). Its edge and its whole-action fills are [ui/presentation](../ui/presentation.md#boundary) BOUNDARY-6
-(`DNA-CORE-EDGE-TOP`). A grammar decides the
+takes no `emphasis` look prop (Law 2). Its edge and its whole-action fills are [ui/presentation](../ui/presentation.md#boundary) BOUNDARY-6. A grammar decides the
 material (fill, edge, radius); the slots, the kinds and the refusal of nesting are the same everywhere.
 
 Where the name sits follows the card's kind, in every grammar. A card that heads a section
@@ -420,7 +419,7 @@ It is a `composite` (`NoChildren`) and honours region loading with an inert skel
 ### Figure destinations
 
 Each `Figure` may carry a native `href`, optional `Link.onFollow` and `isDisabled`. Its whole cell is one named keyboard
-target through the root router and draws no chevron or arrow (`DNA-COMMON-FIGURE-LINK-CUE`: the pointer cursor and the row hover surface are the cue); values retain their default-tone figure treatment (DISCIPLINE-2). Loading, disabled
+target through the root router and draws no chevron or arrow (the pointer cursor and the row hover surface are the cue); values retain their default-tone figure treatment (DISCIPLINE-2). Loading, disabled
 figures and pending cards open nothing. A figure without `href` carries no follow handler or disabled destination state.
 ### Item actions
 
@@ -545,7 +544,7 @@ beside it. Without an image it draws generated initials coloured by a stable see
 provider or a channel); an agent's avatar is initials only with an accessible name that says so, and its "AI" is the neutral Chip that
 follows the NAME (`AgentName`, `isAgent` on the name slots); avatars in a row or from a list are one `AvatarGroup` of people and marks
 at one size, with `max - 1` items then a "+N" tile (lint `avatar-row-uses-group`). The provider connections something uses are an `AvatarGroup` of `kind: "logo"` items (a
-brand logo on a white surface in both themes, fitted inside, a hairline edge), and a lone logo an `Avatar kind="logo"` of the same
+brand logo as the plain image, fitted inside, with no plate and no edge), and a lone logo an `Avatar kind="logo"` of the same
 `size`; logos are sized by `size` alone. `AvatarGroup` publishes `AvatarGroupContext` so each `Avatar` inside a `row` or `grid` cluster stamps `data-grammar-in-avatar-group` and owns its own ring, clip and danger outline in `Avatar`'s own CSS section (no `ring`, `stacked` or `xs` props). Passing `onPress` (with optional `isDisabled` and `status`) turns `Avatar` into a circle `PlainPressable` (`size="control"`, 40px touch target, named once) with an optional top-end status dot. The exported `PlainPressable` lets an app wrap its own content as a menu trigger.
 
 ### CalendarDay

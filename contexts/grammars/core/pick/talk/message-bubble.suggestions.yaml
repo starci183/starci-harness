@@ -1,0 +1,8 @@
+answers: message-bubble.choose.suggestions
+rows:
+  - row: keyboard
+    use: MessageBubble
+    how: "`content=\"card\"` with `keyboard` or `replyKeyboard` data; which kind: `message-bubble.choose.keyboard` on the page"
+    not: { Button: "`Button width=\"fill\"` or a `Grid` of buttons drawn as keys", CardKeyboard: "never placed by an app itself" }
+    story: navigation-data-card-keyboard--keyboard-rows
+    check: DNA-COMMON-FRAME-CARD-MAX-ACTIONS

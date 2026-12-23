@@ -57,7 +57,7 @@ export const REVIEW_STEPS: readonly { ask: string; look: string; law: string }[]
   { ask: 'Half close your eyes: what do you see first?', look: 'It is the answer to 1, and the only loud thing. One filled button in a view.', law: 'contexts/ui/composition.md Hierarchy, Action and CTA' },
   { ask: 'Which parts earn standing open?', look: `At most ${String(MAX_OPEN)}. A figure said above is not told again below. The rest is a row, an accordion, a dialog or its own page.`, law: 'LAYOUT-7' },
   { ask: 'Does this part need a surface?', look: 'Words stand on the ground; a surface is round what is pressed or is an object, and not much bigger than what it holds. Does every pressable list on the page stand in one surface (a list column alone on a phone too), and is nothing that is only read boxed? A field parts from the ground it stands on. An empty or failed notice alone in a big pane stands in its middle, never under its top edge.', law: 'LAYOUT-8, empty-state.choose.place' },
-  { ask: 'Which situation is this, and what does the Grammar say to use?', look: 'Find the row in situations.md and compare it with what the code draws with. Another component is a finding however good it looks; so is one drawn by hand that exists, or the right one in the wrong kind.', law: 'contexts/ui/situations.md' },
+  { ask: 'Which situation is this, and what does the Grammar say to use?', look: 'Find the row in contexts/ui/pick and compare it with what the code draws with; the list "Picked and drawn" is where the tool saw the two differ, and each line there is answered. Another component is a finding however good it looks; so is one drawn by hand that exists, or the right one in the wrong kind.', law: 'contexts/ui/pick' },
   { ask: 'Has each chip, each colour and each motion a reason?', look: 'A chip says how far the work is, one on a row: a kind, a level, a word as normal or one the filter already says is no chip. Success, warning and danger report a state and never name a category. At most one card on a page moves.', law: 'chip.choose.repeat, ACCENT-5, ACCENT-6' },
   { ask: 'Are the words and the numbers true?', look: 'The language of the app, no raw code, id or engine text; the numbers on one picture agree with each other.', law: 'contexts/ui/content.md' },
   { ask: 'What can go, and which edge breaks?', look: 'Name the job of each element: one with none goes, and so does a second button or a second title for the same thing. Edges line up, near things belong together; the controls of one line have one height, every label is on one line, no hole and no crowded corner.', law: 'DISCIPLINE-1, HIERARCHY-2, contexts/ui/presentation.md Space' },
@@ -78,34 +78,60 @@ export const FAMILY_ASKS: Readonly<Record<string, readonly string[]>> = Object.f
 const familyLaws = (family: string): string[] => ['README.md', 'look.md', 'layout.md'].map((page) => `contexts/grammars/${family}/${page}`);
 
 /** The laws a reviewer reads before the pictures. */
-export const REVIEW_LAWS: readonly string[] = Object.freeze(['contexts/ui/situations.md', 'contexts/ui/composition.md', 'contexts/ui/presentation.md', 'contexts/ui/content.md']);
+export const REVIEW_LAWS: readonly string[] = Object.freeze(['contexts/ui/pick/index.yaml', 'contexts/ui/composition.md', 'contexts/ui/presentation.md', 'contexts/ui/content.md']);
 
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 const DATA_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*$/u;
 const SHA256 = /^[0-9a-f]{64}$/u;
 const NO_SHAPE = /(?:^|-)(?:loading|skeleton|error|failed|offline|not-found)$/u;
 const AT = /^\/\S*$/u;
+const PICK = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+:[a-z0-9-]+$/u;
+const PICTURE = /^[a-z0-9]+(?:-[a-z0-9]+)*\.(?:1440|390)$/u;
 const WIDTHS = ['1440', '390'] as const;
 const RECORD_KEYS = new Set(['schema', 'kind', 'title', 'area', 'source', 'with', 'component', 'select', 'app', 'at', 'data', 'questions', 'workspace', 'form', 'parts', 'shapes', 'considered', 'review']);
-const PART_KEYS = new Set(['title', 'shows', 'why', 'actions', 'place', 'answer', 'to', 'urgent', 'was']);
+const PART_KEYS = new Set(['title', 'shows', 'why', 'actions', 'place', 'answer', 'to', 'urgent', 'was', 'pick']);
 const SHAPE_KEYS = new Set(['title', 'has', 'covers', 'loading', 'widths', 'at', 'data', 'select']);
 
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim() !== '';
 const texts = (value: unknown): value is string[] => Array.isArray(value) && value.length > 0 && value.every(text);
 const strange = (value: object, known: ReadonlySet<string>): string => Object.keys(value).filter((key) => !known.has(key)).join(', ');
 
-/** What a record is checked against: whether a repository path, a sample of `gallery/data` and a gallery record exist. */
+/** The answer one Grammar family gives to one row of the pick files (contexts/ui/pick). */
+export interface PickAnswer {
+  /** `<choice>:<row>`, what a part writes under `pick`. */
+  readonly ref: string; readonly choice: string; readonly row: string; readonly when: string;
+  /** One exported component of the family, or `none`. */
+  readonly use: string;
+  /** The components wrongly taken in its place, each with why. */
+  readonly not: Readonly<Record<string, string>>;
+}
+/** The pick files as the CLI hands them over (`harness.pick`): contexts/ ships with the CLI, never with this package (cli/src/core/contexts/pick.ts). */
+export interface PickBook {
+  readonly has: (ref: string) => boolean;
+  readonly near: (ref: string) => readonly string[];
+  readonly answer: (ref: string, family: string) => PickAnswer | undefined;
+  readonly rows: (choice: string, family: string) => readonly PickAnswer[];
+  readonly using: (component: string, family: string) => readonly PickAnswer[];
+  readonly decide: (choice: string, facts: Readonly<Record<string, number | string | boolean>>, family: string) => PickAnswer | undefined;
+  readonly suggest: (component: string, facts: Readonly<Record<string, number | string | boolean>>, family: string) => PickAnswer | undefined;
+}
+
+/** What a record is checked against: whether a repository path, a sample of `gallery/data` and a gallery record exist, and the rows a part may pick. */
 export interface RecordWorld {
   exists: (rel: string) => boolean;
   data: (name: string) => boolean;
+  /** Absent when the package runs without the CLI: a `pick` is then judged by its form only. */
+  pick?: PickBook | undefined;
 }
 
 export interface Finding { shape: string; law: string; says: string; /** Where it is fixed; left out, on the page. */ root?: (typeof FINDING_ROOTS)[number]; verdict: (typeof REVIEW_VERDICTS)[number]; why?: string }
 export interface ReviewRound { n: number; at: string; shots: Record<string, string>; /** null while the round waits for its reviewer. */ findings: Finding[] | null }
-export interface Review { builder: string; reviewer: string; rounds: ReviewRound[]; escalate?: string }
+/** Something ugly or awkward that no law covers, on the picture `<shape>.<width>` it was seen on: the owner decides whether it becomes a law. */
+export interface Proposal { picture: string; says: string }
+export interface Review { builder: string; reviewer: string; rounds: ReviewRound[]; escalate?: string; proposals?: Proposal[] }
 
 /** The problems of one part; a page says where each part stands and why (LAYOUT-7). */
-function partProblems(id: string, value: unknown, kind: ShapeKind): string[] {
+function partProblems(id: string, value: unknown, kind: ShapeKind, book?: PickBook): string[] {
   if (!KEBAB.test(id)) return [`parts.${id} is not kebab case`];
   if (!plain(value)) return [`parts.${id} is not a map with a title`];
   const problems: string[] = [];
@@ -117,6 +143,12 @@ function partProblems(id: string, value: unknown, kind: ShapeKind): string[] {
   if (value['actions'] !== undefined && !texts(value['actions'])) problems.push(`${at}.actions is not a list of the words on its controls`);
   if (value['urgent'] !== undefined && typeof value['urgent'] !== 'boolean') problems.push(`${at}.urgent is not true or false`);
   if (value['was'] !== undefined && !(texts(value['was']) && value['was'].every((old) => KEBAB.test(old)))) problems.push(`${at}.was is not a list of the ids of the parts it replaces`);
+  const pick = value['pick'];
+  if (pick !== undefined && !(text(pick) && PICK.test(pick))) problems.push(`${at}.pick is ${JSON.stringify(pick)}: write <id>:<row> of contexts/ui/pick, such as select.choose.role:words`);
+  else if (text(pick) && book?.has(pick) === false) {
+    const near = book.near(pick);
+    problems.push(`${at}.pick names ${pick}, which contexts/ui/pick does not have${near.length === 0 ? '' : ` (near: ${near.join(', ')})`}`);
+  }
   const place = value['place'];
   const isPlaced = typeof place === 'string' && (PLACES as readonly string[]).includes(place);
   if (place !== undefined && !isPlaced) problems.push(`${at}.place is ${JSON.stringify(place)}: write one of ${PLACES.join(', ')} (LAYOUT-7)`);
@@ -177,10 +209,12 @@ export function reviewProblems(review: unknown, shapes: Readonly<Record<string, 
   if (review === null || review === undefined) return [];
   if (!plain(review)) return ['review is neither null nor a map'];
   const problems: string[] = [];
-  const extra = strange(review, new Set(['builder', 'reviewer', 'rounds', 'escalate']));
+  const extra = strange(review, new Set(['builder', 'reviewer', 'rounds', 'escalate', 'proposals']));
   if (extra !== '') problems.push(`review has unknown keys ${extra}`);
   for (const side of ['builder', 'reviewer'] as const) if (!text(review[side])) problems.push(`review.${side} is not the model that did it, such as claude-opus-5-6`);
   if (review['escalate'] !== undefined && !text(review['escalate'])) problems.push('review.escalate is not the question for the owner');
+  const proposals = review['proposals'];
+  if (proposals !== undefined && !(Array.isArray(proposals) && proposals.every((one) => plain(one) && strange(one, new Set(['picture', 'says'])) === '' && text(one['picture']) && PICTURE.test(one['picture']) && text(one['says'])))) problems.push('review.proposals is not a list of { picture: <shape>.<width>, says }');
   const rounds = review['rounds'];
   if (!Array.isArray(rounds) || rounds.length === 0) return [...problems, 'review.rounds is empty: review is null until its first round'];
   for (const [index, round] of rounds.entries()) {
@@ -199,7 +233,7 @@ export function reviewProblems(review: unknown, shapes: Readonly<Record<string, 
     for (const [row, finding] of findings.entries()) {
       const here = `${at}.findings[${String(row)}]`;
       if (!plain(finding) || !text(finding['shape']) || !text(finding['says'])) { problems.push(`${here} needs shape and says`); continue; }
-      if (!text(finding['law'])) problems.push(`${here} has no law: name what it breaks (LAYOUT-7, contexts/ui/situations.md, a Grammar component); a finding that breaks nothing is an opinion`);
+      if (!text(finding['law'])) problems.push(`${here} has no law: name what it breaks (LAYOUT-7, a row of contexts/ui/pick, a Grammar component); what breaks none is a proposal for a law, under review.proposals`);
       if (!(finding['shape'] in shapes) && index === rounds.length - 1) problems.push(`${here}.shape is ${finding['shape']}, which the record does not have`);
       const root = finding['root'];
       if (root !== undefined && !(FINDING_ROOTS as readonly unknown[]).includes(root)) problems.push(`${here}.root is ${JSON.stringify(root)}, not ${FINDING_ROOTS.join(', ')}: where the fault is fixed`);
@@ -232,7 +266,7 @@ export function recordProblems(doc: Record<string, unknown>, kind: ShapeKind, wo
   const parts = doc['parts'];
   const shapes = doc['shapes'];
   if (!plain(parts) || Object.keys(parts).length === 0) problems.push('needs parts, a map of what it is made of, each written once');
-  else for (const [id, part] of Object.entries(parts)) problems.push(...partProblems(id, part, kind));
+  else for (const [id, part] of Object.entries(parts)) problems.push(...partProblems(id, part, kind, world.pick));
   if (!plain(shapes) || Object.keys(shapes).length === 0) return [...problems, 'needs shapes, a map with one entry per shape'];
   if (plain(parts)) problems.push(...shapesProblems(shapes, parts, doc, world));
   const flags = Object.values(shapes).map((shape) => (plain(shape) ? shape['loading'] : undefined));
@@ -319,23 +353,29 @@ export function nextReview(doc: Record<string, unknown>, { disk, builder, review
 }
 
 /**
- * The Grammar family the app declares (hfs.json `sides.fe.grammar`), or why it is not known. The app is the folder the record `file` is relative to, read from a picture beside it.
+ * The Grammar family the app declares (hfs.json `sides.fe.grammar`), or why it is not known.
  * A review never refuses, so an undeclared or unknown family leaves the shared questions and says so.
  */
+export function familyOf(repoRoot: string): { family: string } | { unknown: string } {
+  try {
+    const { repo } = openHfs({ repoRoot });
+    return { family: grammarFamilyFor(repo.grammar ?? repo.sides?.fe?.grammar).id };
+  } catch (error) { return { unknown: (error as Error).message }; }
+}
+/** The family of the app a record belongs to: the folder the record `file` is relative to, read from a picture beside it. */
 function declaredFamily(file: string, pictures: readonly string[]): { family: string } | { unknown: string } {
   const beside = `/${path.posix.dirname(file)}/`;
   const at = pictures[0]?.lastIndexOf(beside) ?? -1;
   if (at === -1) return { unknown: 'no picture stands beside the record' };
-  try {
-    const { repo } = openHfs({ repoRoot: (pictures[0] as string).slice(0, at) });
-    return { family: grammarFamilyFor(repo.grammar ?? repo.sides?.fe?.grammar).id };
-  } catch (error) { return { unknown: (error as Error).message }; }
+  return familyOf((pictures[0] as string).slice(0, at));
 }
 
 /** The brief a reviewer reads. */
-export function reviewBrief({ id, file, doc, pictures, drawn, beside = [] }: {
+export function reviewBrief({ id, file, doc, pictures, drawn, beside = [], picks }: {
   id: string; file: string; doc: Record<string, unknown>; pictures: readonly string[];
   drawn?: { grammar: readonly string[]; app: readonly string[]; byHand: readonly string[] } | undefined; beside?: readonly string[];
+  /** Where the picked and the drawn component differ, and the rows a part may name; undefined, with the reason in `unknown`, when they were not compared. */
+  picks?: { differs: readonly string[]; rows: readonly string[]; unknown?: string } | undefined;
 }): string {
   const names = (list: readonly string[]): string => (list.length === 0 ? 'none' : list.join(', '));
   const kind = SHAPE_KINDS.find((one) => one === doc['kind']) ?? 'block';
@@ -359,6 +399,11 @@ export function reviewBrief({ id, file, doc, pictures, drawn, beside = [] }: {
     ...pictures.map((picture) => `- ${picture}`),
     ...(beside.length === 0 ? [] : ['', 'Reviewed neighbours, to compare the look with:', ...beside.map((picture) => `- ${picture}`)]),
     ...(drawn === undefined ? [] : ['', '## What the code draws with', `- Grammar: ${names(drawn.grammar)}`, `- App: ${names(drawn.app)}`, `- By hand: ${drawn.byHand.length === 0 ? 'nothing' : drawn.byHand.join('; ')}`]),
+    ...(picks === undefined ? [] : ['', '## Picked and drawn, for question 5',
+      ...(picks.unknown === undefined ? [] : [`Not compared: ${picks.unknown}. Find the rows yourself with \`starci contexts search <words>\`.`]),
+      ...(picks.differs.length === 0 ? [] : ['Answer each line with a finding whose `law` is the row: `open` when the page is wrong, `kept` with `why` when the drawn one is right. The tool counts and suggests; you judge on the picture.', ...picks.differs.map((line) => `- ${line}`)]),
+      ...(picks.rows.length === 0 ? [] : ['These agree; the part may write the row:', ...picks.rows.map((line) => `- ${line}`)]),
+      ...(picks.unknown === undefined && picks.differs.length === 0 ? ['The tool saw no difference in what it could count; it counts little, so look yourself.'] : [])]),
     '',
     '## Think, in this order',
     'A wrong answer high up comes first in your findings and is settled before the ones below it.',
@@ -371,6 +416,7 @@ export function reviewBrief({ id, file, doc, pictures, drawn, beside = [] }: {
     '',
     '## Write',
     `In ${file}, fill \`findings\` of round ${String(n)}: one \`{ shape, law, says, root, verdict: open }\` per defect, worst first: \`law\` is the rule or component it breaks, \`says\` what is wrong and where, \`root\` where it is fixed: \`page\` (this page took the wrong part), \`grammar\` (every page that uses the part looks wrong the same way) or \`law\` (the rules were kept and it is still wrong); \`[]\` when you found nothing.`,
+    'Something ugly or awkward that no law covers is not left out: add `{ picture: <shape>.<width>, says }` to `review.proposals`, a proposal for a law. It is no finding and holds nothing up.',
     'The builder then settles each: `fixed`, or `kept` with `why`; shoots again; and the next round is prepared with the same command. '
       + `Open after round ${String(MAX_REVIEW_ROUNDS)}: write \`review.escalate\`, the question for the owner.`,
     '',
