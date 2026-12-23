@@ -6,7 +6,7 @@ import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { captureGitSync } from "../../shared/git.js"
 import type { RefusalRules } from "../../shared/secrets.js"
-import { runtimeRoot } from "../state/ledger.js"
+import { runtimeRoot } from "../../shared/state/ledger.js"
 import { ruleBookIds } from "../quality/rule-book.js"
 
 /** The runtime gates the CLI implements: `starci check run` runs those a profile selects, in this order of cost. */

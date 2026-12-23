@@ -14,7 +14,11 @@ export const SMOKE_KINDS = ["tsc", "eslint", "test", "build"] as const satisfies
 
 /** The state of a run. It only moves forward: queued, running, then one final state that never changes. */
 export type State = "queued" | "running" | "passed" | "failed" | "measured" | "stopped" | "lost"
-/** The final states. `passed` is exit 0 and nothing more (no verdict on a check); `measured` is a `smokeOnly` run; `lost` needs proof that its holder is gone. */
+/**
+ * The final states. `passed` is exit 0 and nothing more (no verdict on a check). `failed` ended by itself with an error, or went past `maxOutputBytes`.
+ * `stopped` was ended from outside: its deadline (TIMED_OUT), a kill, the commit floor. Only `passed` is green. `measured` gives a figure and no verdict: a `smokeOnly` run, or an automatic
+ * smoke stopped at its limit, whose real run is a new row. `lost` needs proof that its holder is gone.
+ */
 export type EndState = Exclude<State, "queued" | "running">
 
 /** One heavy command, as its caller asks for it. */
@@ -30,7 +34,7 @@ export interface RunRequest {
     readonly parentId?: string | undefined
     /** The run this one repeats: a retry is a new row, never a changed one. */
     readonly retryOf?: string | undefined
-    /** Measure and stop there (`--smoke`): the run ends `measured` or `stopped`, never `passed`. */
+    /** Measure and stop there (`--smoke`): the run ends `measured`, never `passed`. */
     readonly smokeOnly?: boolean | undefined
     /** The deadline, counted from the start of the child and never from the queue. */
     readonly timeoutMs?: number | undefined
@@ -83,6 +87,7 @@ export interface RunResult {
     readonly state: State
     /** Null when it did not exit by itself (its deadline, a stop). */
     readonly exitCode: number | null
+    /** What was read, also of a run that was stopped or did not end cleanly; `state` says whether it is the whole answer. */
     readonly stdout: string
     readonly stderr: string
     /** The peak of its process tree (a container's own peak for `uat`), in MiB; null when it was not measured. */

@@ -33,7 +33,7 @@ The harness stores policy, configuration and runtime state in separate directori
   `npm ci` never deletes a running stack's data, and never under `%LOCALAPPDATA%`: an MSIX-packaged app (the Claude desktop app
   and every agent it starts) writes each new file under AppData into its own `Packages/<package>/LocalCache`, so its processes
   and the host's (a terminal, Docker) would see two different bases.
-  `cli/src/core/state/ledger.ts` owns the state paths.
+  `cli/src/shared/state/ledger.ts` owns the state paths.
 - **Product Work** lives in the app repository's `.starciwork/` (the product's concepts, the brand, `workspace.yaml`;
   [project/work.md](../project/work.md)), committed with the app. The harness never writes its state there, never ignores it and never
   strips it from a candidate.

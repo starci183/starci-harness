@@ -9,7 +9,7 @@ import { Refusal } from "../../shared/errors.js"
 import { captureTool, headline } from "../../shared/exec.js"
 import { loadHeavyRules, withHeavySlot } from "../resources/heavy.js"
 import type { ToolRun } from "../../shared/exec.js"
-import { stateBase } from "../state/ledger.js"
+import { stateBase } from "../../shared/state/ledger.js"
 import { locateOps } from "../config/ops.js"
 import { trimEndChars } from "../../shared/trim.js"
 

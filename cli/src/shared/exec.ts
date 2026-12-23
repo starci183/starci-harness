@@ -278,6 +278,13 @@ export class ToolNotStarted extends Refusal {
     }
 }
 
+/** The refusal of a complete capture that did not complete: why, and what was read until then, which is never the command's whole answer. */
+export class ToolIncomplete extends Refusal {
+    public constructor(public readonly why: "overflow" | "signal" | "pipes" | "error", public readonly partial: ToolRun) {
+        super("CLI_TOOL_INCOMPLETE", `child capture did not complete (${why})`)
+    }
+}
+
 /** Runs a host tool without a shell (no quoting surprises) and refuses with a named code when it is missing, fails or times out. */
 export const runTool = async (tool: string, args: readonly string[], cwd: string, options: RunOptions = {}): Promise<ToolOutput> => {
     const run = await execute(tool, args, cwd, options)
@@ -297,7 +304,7 @@ export const captureTool = async (tool: string, args: readonly string[], cwd: st
     const run = await execute(tool, args, cwd, options)
     if (run.notStarted !== undefined) throw new ToolNotStarted(tool, run.notStarted)
     if (options.captureBytes !== undefined && run.incomplete !== undefined) {
-        const refusal = new Refusal("CLI_TOOL_INCOMPLETE", `child capture did not complete (${run.incomplete})`)
+        const refusal = new ToolIncomplete(run.incomplete, { exitCode: run.exitCode, stdout: run.stdout, stderr: run.stderr, timedOut: run.timedOut })
         // Unix reports a fatal V8 abort as a signal. Preserve its diagnostic for the linter without accepting partial output.
         if (run.incomplete === "signal" && run.signal === "SIGABRT") {
             const diagnostic = /^FATAL ERROR: [^\r\n]{1,256}$/mu.exec(run.stderr)?.[0]

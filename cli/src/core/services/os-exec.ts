@@ -5,7 +5,7 @@ import { Refusal, UsageError } from "../../shared/errors.js"
 import { captureTool } from "../../shared/exec.js"
 import { redactSecrets } from "../../shared/secrets.js"
 import { installRefusals } from "../dependencies/install-guard.js"
-import { sharedStateBase } from "../state/ledger.js"
+import { sharedStateBase } from "../../shared/state/ledger.js"
 
 /** Default and maximum timeout in seconds, and maximum script size in bytes. */
 export const DEFAULT_TIMEOUT_SECONDS = 600

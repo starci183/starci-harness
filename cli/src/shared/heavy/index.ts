@@ -1,8 +1,8 @@
 import { basename } from "node:path"
 import { Refusal } from "../errors.js"
-import { captureCommand } from "../exec.js"
+import { ToolIncomplete, captureCommand } from "../exec.js"
 import type { RunOptions } from "../exec.js"
-import { HEAVY_PARENTS_ENV, testWorkerArgs, withHeavySlot, withOomNote } from "../../core/resources/heavy.js"
+import { HEAVY_PARENTS_ENV, programOf, testWorkerArgs, withHeavySlot, withOomNote } from "../../core/resources/heavy.js"
 import type { Held } from "../../core/resources/heavy.js"
 import { TIMED_OUT } from "./types.js"
 import type { RunRequest, RunResult } from "./types.js"
@@ -41,7 +41,7 @@ export const run = async (request: RunRequest): Promise<RunResult> => {
     const options: RunOptions = Object.fromEntries(Object.entries(asked).filter(([, value]) => value !== undefined))
     const result = (end: Pick<RunResult, "state" | "exitCode" | "stdout" | "stderr" | "reason">): RunResult => ({ id, peakMb: peakMb ?? null, queuedAt, startedAt, endedAt: new Date().toISOString(), workers: given, ...end })
     try {
-        const ran = await withHeavySlot(kind, label, cwd, { ...options, program: argv[0], onPeakMb: (mb) => { peakMb = mb } }, async (held) => {
+        const ran = await withHeavySlot(kind, label, cwd, { ...options, program: programOf(argv), onPeakMb: (mb) => { peakMb = mb } }, async (held) => {
             id = (held.options.env?.[HEAVY_PARENTS_ENV] ?? "").split(",").at(-1) ?? ""
             given = held.test?.workers
             startedAt = new Date().toISOString()
@@ -51,11 +51,13 @@ export const run = async (request: RunRequest): Promise<RunResult> => {
             return request.containerPeakMb === undefined ? output : { ...output, containerPeakMb: await request.containerPeakMb() }
         })
         const { stdout, stderr, exitCode } = ran
-        if (ran.timedOut) return result({ state: "failed", exitCode: null, stdout, stderr, reason: TIMED_OUT })
+        if (ran.timedOut) return result({ state: "stopped", exitCode: null, stdout, stderr, reason: TIMED_OUT })
         return result(exitCode === 0 ? { state: "passed", exitCode, stdout, stderr } : { state: "failed", exitCode, stdout, stderr, reason: `exit ${String(exitCode)}` })
     } catch (error: unknown) {
-        // The capture was not whole (past maxOutputBytes, a signal, a pipe left open): the run failed, and what was read is not handed on as its output.
-        if (!(error instanceof Refusal) || error.code !== "CLI_TOOL_INCOMPLETE") throw error
-        return result({ state: "failed", exitCode: null, stdout: "", stderr: "", reason: error.message })
+        // The capture was not whole (past maxOutputBytes, a signal, a pipe left open): the run failed. What was read goes back with the reason: a heap abort
+        // names itself there, and the caller may split its work for it.
+        if (!(error instanceof ToolIncomplete)) throw error
+        const { stdout, stderr } = error.partial
+        return result({ state: "failed", exitCode: null, stdout, stderr, reason: error.why === "overflow" ? `output over ${String(maxOutputBytes)} bytes` : error.why })
     }
 }

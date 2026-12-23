@@ -4,7 +4,7 @@ import { gb, headOf, heavyFloors, heavySlots, heldWhy, hostLoad, kindWeights, me
 import type { HeavyKind, HeavyRules, HeavySlot, HostLoad } from "../resources/heavy.js"
 import { memoryHolders } from "../services/host-holders.js"
 import type { Holders } from "../services/host-holders.js"
-import { openExistingLedger, stateBase } from "../state/ledger.js"
+import { openExistingLedger, stateBase } from "../../shared/state/ledger.js"
 import { openBusyRecords } from "../worktree/worktree-busy.js"
 import { registeredRepositories } from "../state/registry.js"
 import { captureTool } from "../../shared/exec.js"

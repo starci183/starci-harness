@@ -3,7 +3,7 @@ import { dirname, isAbsolute, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { captureNpm, captureTool } from "../../shared/exec.js"
 import { evidenceTail } from "../../shared/output.js"
-import { mainCheckoutOf, runtimeRoot, stateBase } from "../state/ledger.js"
+import { mainCheckoutOf, runtimeRoot, stateBase } from "../../shared/state/ledger.js"
 import { trimEndChars } from "../../shared/trim.js"
 
 /**

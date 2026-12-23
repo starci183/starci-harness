@@ -5,9 +5,9 @@ import { dirname, join, relative, resolve } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
 import { isMap, parseDocument, stringify } from "yaml"
 import { captureGitSync } from "../../shared/git.js"
-import { projectIdFor } from "../state/ledger.js"
-import { profileTable } from "../state/history.js"
-import { withCore } from "../state/store.js"
+import { projectIdFor } from "../../shared/state/ledger.js"
+import { profileTable } from "../../shared/state/history.js"
+import { withCore } from "../../shared/state/store.js"
 
 /** One project-specific request and its current memory bounds. */
 export interface Demand {

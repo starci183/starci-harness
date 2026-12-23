@@ -1,6 +1,6 @@
 import { globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { runtimeRoot } from "../state/ledger.js"
+import { runtimeRoot } from "../../shared/state/ledger.js"
 import { EVERYONE, defineVerb } from "../../shared/verb.js"
 
 /** A call that spawns a process through the CLI's runner (shared/exec.ts). */

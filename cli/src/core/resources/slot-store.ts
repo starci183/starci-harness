@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs"
 import type { DatabaseSync } from "node:sqlite"
-import { now } from "../state/ledger.js"
-import { withCore } from "../state/store.js"
+import { now } from "../../shared/state/ledger.js"
+import { withCore } from "../../shared/state/store.js"
 
 /**
  * The slot tables of the host store (core.sqlite, ledger.ts `corePath`: one file per host, whatever checkout, installed CLI or working folder
