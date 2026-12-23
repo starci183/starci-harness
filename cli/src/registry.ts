@@ -53,6 +53,7 @@ import { contextsAnchorVerb } from "./core/contexts/anchors-verb.js"
 import { contextsPickVerb } from "./core/contexts/pick-verb.js"
 import { contextsSearchVerb } from "./core/contexts/search.js"
 import { connectTelegramVerb } from "./core/connect/telegram.js"
+import { hostBackupVerb } from "./core/host/backup.js"
 import { hostStatusVerb } from "./core/host/status.js"
 import { hostApplyVerb, hostPlanVerb } from "./core/host/config.js"
 import { hostCatalogVerb } from "./core/host/catalog.js"
@@ -189,6 +190,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     hostInstallVerb,
     hostDoctorVerb,
     hostUninstallVerb,
+    hostBackupVerb,
     osExecVerb,
     vpsListVerb,
     vpsDoctorVerb,

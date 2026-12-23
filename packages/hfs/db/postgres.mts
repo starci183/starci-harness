@@ -2,6 +2,7 @@
 // shell). The database is named by an environment variable holding a postgres connection URL (`--db-url-env <NAME>`, default
 // DATABASE_URL); the password travels only in the child's PGPASSWORD, never in argv, a file, a line or an error. An in-container target
 // (`inContainer`) runs the same tools inside the database's own container through docker exec, the password on stdin.
+import fs from 'node:fs';
 import path from 'node:path';
 import { failure, refusal } from '../stack/errors.mjs';
 import { firstLine, tool } from '../stack/context.mjs';
@@ -27,7 +28,12 @@ export interface DbTarget {
   container?: string;
   /** In-container only: the container holds its own credentials (its POSTGRES_PASSWORD_FILE), so no password travels from this machine. */
   own?: boolean;
+  /** In-container only: how a command runs inside it when `docker exec` does not reach it (a pod of a k3s environment: `kubectl exec` over SSH). */
+  exec?: ContainerExec;
 }
+
+/** Runs one argv inside a container, its input on stdin. */
+export type ContainerExec = (argv: readonly string[], input?: string) => SpawnResult;
 
 /** { url, password } of a postgres connection URL with the password removed, or null when `value` is not one. */
 export function parseConnection(value: string): { url: string; password: string } | null {
@@ -86,8 +92,11 @@ const IDENTITY_SCRIPT = 'printf "%s\\n%s\\n" "${POSTGRES_USER:-postgres}" "${POS
  * POSTGRES_DB, default the role). Names only, never a secret.
  */
 export function containerIdentity(ctx: VerbContext, container: string): { role: string; database: string } {
-  const short = container.slice(0, 12);
-  const run = tool(ctx, 'docker', ['exec', container, 'sh', '-c', IDENTITY_SCRIPT]);
+  return identityFrom(tool(ctx, 'docker', ['exec', container, 'sh', '-c', IDENTITY_SCRIPT]), container.slice(0, 12));
+}
+
+/** The role and database a container answered to IDENTITY_SCRIPT, `short` naming it in a refusal. */
+function identityFrom(run: SpawnResult, short: string): { role: string; database: string } {
   if (run.error || run.status !== 0) throw failure('DB_CLI_FAILED', `cannot read the role and database of container ${short}: ${firstLine(run.stderr)}`);
   const [role, database] = String(run.stdout ?? '').split(/\r?\n/u);
   if (!role || !database || !DB_IDENT.test(role) || !DB_IDENT.test(database)) throw failure('DB_CLI_FAILED', `container ${short} names a role or database that is not a plain identifier`);
@@ -102,6 +111,12 @@ export function containerIdentity(ctx: VerbContext, container: string): { role: 
 export function ownContainerTarget(ctx: VerbContext, container: string): DbTarget & { container: string; own: true } {
   const { role, database } = containerIdentity(ctx, container);
   return { kind: 'url', how: `the database credentials held inside container ${container.slice(0, 12)}`, url: `postgresql://${role}@127.0.0.1:5432/${database}`, env: {}, secrets: [], container, own: true };
+}
+
+/** ownContainerTarget of a database `docker exec` does not reach: `exec` runs inside the pod `name` (k3s-seed.mts), and everything else is the same. */
+export function ownExecTarget(name: string, exec: ContainerExec): DbTarget & { container: string; own: true; exec: ContainerExec } {
+  const { role, database } = identityFrom(exec(['sh', '-c', IDENTITY_SCRIPT]), name);
+  return { kind: 'url', how: `the database credentials held inside ${name}`, url: `postgresql://${role}@127.0.0.1:5432/${database}`, env: {}, secrets: [], container: name, own: true, exec };
 }
 
 /**
@@ -124,13 +139,15 @@ function containerRun(ctx: VerbContext, target: DbTarget & { container: string }
   const step = (what: string, run: SpawnResult): void => {
     if (run.error || run.status !== 0) throw failure('DB_CLI_FAILED', `${what} in container ${short} failed: ${scrub(firstLine(run.stderr), target.secrets)}`);
   };
-  step('mkdir', tool(ctx, 'docker', ['exec', target.container, 'mkdir', '-p', CONTAINER_DIR]));
+  const { exec } = target;
+  step('mkdir', exec ? exec(['mkdir', '-p', CONTAINER_DIR]) : tool(ctx, 'docker', ['exec', target.container, 'mkdir', '-p', CONTAINER_DIR]));
   const inside = args.map((arg, index) => {
     if (args[index - 1] !== '-f') return arg;
     const copied = `${CONTAINER_DIR}/${index}-${path.basename(arg)}`;
-    step(`docker cp of ${path.basename(arg)}`, tool(ctx, 'docker', ['cp', arg, `${target.container}:${copied}`]));
+    step(`${exec ? 'the copy' : 'docker cp'} of ${path.basename(arg)}`, exec ? exec(['sh', '-c', 'cat > "$1"', 'sh', copied], fs.readFileSync(arg, 'utf8')) : tool(ctx, 'docker', ['cp', arg, `${target.container}:${copied}`]));
     return copied;
   });
+  if (exec) return target.own ? exec(['sh', '-c', OWN_PASSWORD_SHELL, 'sh', command, ...inside]) : exec(['sh', '-c', STDIN_PASSWORD, 'sh', command, ...inside], `${target.env.PGPASSWORD ?? ''}\n`);
   if (target.own) return tool(ctx, 'docker', ['exec', target.container, 'sh', '-c', OWN_PASSWORD_SHELL, 'sh', command, ...inside]);
   return tool(ctx, 'docker', ['exec', '-i', target.container, 'sh', '-c', STDIN_PASSWORD, 'sh', command, ...inside], { input: `${target.env.PGPASSWORD ?? ''}\n` });
 }

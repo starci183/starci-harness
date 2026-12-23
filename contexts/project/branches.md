@@ -120,7 +120,10 @@ conflict that pushes nothing, the dry run), the hook (`packages/hfs/src/pre-push
      `dev`, each on a heavy `test` slot. A package spec the lane breaks is red in the gate, which refuses with the failing test names and the run's
      last lines (`HARNESS_GATE_TEST`), and never first in dev's CI. The scope is the lane's diff and the packages that need a touched one, never every
      package; a package without a `test` script is built and typechecked only, and a package's `test` script is its whole CI test command (the
-     Grammar's is its static checks, with no specs and no Storybook plays). The CLI's own suite, lint, the light gates and sonar stay at the train
+     Grammar's is its static checks, with no specs and no Storybook plays). **CI's light gates** run first,
+     once the tree's own CLI is installed and built (whatever the lane changed): the list is the `gates` job of `.github/workflows/ci.yml` itself, so a gate CI runs on
+     `dev` is red here first, and a red one skips the rest (`HARNESS_GATE_CHECK`). `check esm-dist` is not in that list and needs every back-end package built,
+     so only the full level runs it, and the gate says so. The CLI's own suite, lint and sonar stay at the train
      (item 4): dev only reaches the local registry, and the CLI suite takes gigabytes under the RAM governor. Hotfix has no gate at all
      ([authority/lanes.md](../authority/lanes.md) "Hotfix"), so it runs no package test. Every step that keeps a verdict (build, declarations,
      typecheck, bundles, lint, test) reuses a green record of the harness check cache whose key the tree computes now and runs only what changed; the

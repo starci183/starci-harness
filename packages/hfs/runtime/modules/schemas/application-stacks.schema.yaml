@@ -1581,6 +1581,19 @@ $defs:
                 name: {type: string, pattern: '^[a-z][a-z0-9-]{0,62}$'}
                 url: {type: string, pattern: '^https?://'}
                 tcp: {type: string, pattern: '^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?:[1-9][0-9]{0,4}$'}
+      seed:
+        description: >-
+          What the seed step of a k3s deploy runs in (contexts/project/stacks.md PROJECT-STACKS-12), and `starci app stack seed`. `cronJob`: a CronJob of the release whose
+          pod runs the cli image; the seed pod copies its template (image, environment, Secrets) and runs the app commands of the seeds. `database`: the
+          StatefulSet that holds the receipts. `memory`: the seed pod's limit, large enough for the content of a pinned standard; omitted, the CronJob's own.
+          Required when the environment loads a pinned seed-standard (STACK_K3S_SEED_UNDECLARED).
+        type: object
+        additionalProperties: false
+        required: [cronJob, database]
+        properties:
+          cronJob: {type: string, pattern: '^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$'}
+          database: {type: string, pattern: '^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$'}
+          memory: {type: string, pattern: '^[1-9][0-9]{0,4}(?:Mi|Gi)$'}
   deployRegistry:
     description: >-
       The image registry and the visibility the app's packages are meant to have. The canon scaffold writes `public`; the value then belongs to the app.

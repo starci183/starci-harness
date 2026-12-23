@@ -179,7 +179,7 @@ export const withConfigDrift = (state: ServiceState, drift: readonly string[]): 
 /** What `host up` will do for one service. */
 export interface UpStep {
     readonly id: string
-    readonly action: "keep" | "adopt" | "update" | "deploy" | "skip"
+    readonly action: "keep" | "adopt" | "update" | "deploy" | "skip" | "remove"
     readonly detail: string
     readonly rollback: string | null
 }
@@ -188,6 +188,7 @@ const rollbackOf = (placement: Placement): string => {
     if (placement.via === "host-stack") return `starci host down ${placement.ids.join(" ")} (a stop; no container, volume or data is removed)`
     if (placement.via === "vps-service") return `starci vps service down <name> --service ${placement.name} --execute (docker stack rm ${placement.stack}; its volumes stay)`
     if (placement.via === "host-compose") return `docker compose -p ${placement.project} down (its volumes stay)`
+    if (placement.via === "host-schedule") return `the job ${placement.schedule.name} removed from this machine's scheduler (what it copied stays)`
     if (placement.via === "gh-runners") return "every runner unit stopped and disabled (registrations, folders and the user stay)"
     return `docker stack rm ${placement.stack} (its volumes stay)`
 }
@@ -199,6 +200,7 @@ const deployOf = (placement: Placement): string => {
     if (placement.via === "vps-ci") return `starci vps ci up <name> --execute (${placement.components.join(", ")})`
     if (placement.via === "vps-ui") return "starci vps ui up <name> --execute"
     if (placement.via === "vps-edge") return "starci vps edge up <name> --execute"
+    if (placement.via === "host-schedule") return `register the job ${placement.schedule.name} with this machine's scheduler`
     if (placement.via === "gh-runners") return "the runners' deployer (ops/vps.yaml runner, the machine's ci.gh-runners settings: a token per repository read with gh, on stdin only)"
     return `the ${placement.project} host-compose adapter (ops/${placement.dir})`
 }
@@ -206,6 +208,7 @@ const deployOf = (placement: Placement): string => {
 /** How an update that never turns healthy is rolled back: each Swarm service of the stack to its previous spec; a compose project keeps no previous version. */
 const updateRollbackOf = (placement: Placement, state: ServiceState): string => {
     if (placement.kind === "host-compose") return `none: the ${placement.stack} compose project keeps no previous version; it stays for inspection`
+    if (placement.kind === "host-schedule") return "none: the job is registered whole each time; it stays for inspection"
     if (placement.kind === "host-units") return "none: the runners keep no previous version; they stay for inspection"
     const services = state.found.map((item) => item.as)
     return services.length === 0 ? "none: no Swarm service was found" : `docker service rollback ${services.join(", ")} (each to its previous spec)`
@@ -229,14 +232,20 @@ export const planUp = (scope: MachineScope, states: readonly ServiceState[]): Up
         if (state.state === "running" || state.state === "partial") return { id: state.id, action: "keep", detail: `${state.evidence}${state.drift.length === 0 ? "" : `; drift: ${state.drift.join("; ")}`}`, rollback: null }
         if (state.state === "adopted") return { id: state.id, action: "adopt", detail: `record ${state.found.map((item) => item.as).join(", ")} in settings.yaml; never redeployed or restarted${state.drift.length === 0 ? "" : `; drift (reported only): ${state.drift.join("; ")}`}`, rollback: null }
         if (placement === undefined || state.state === "unsupported" || state.state === "unbuilt") return { id: state.id, action: "skip", detail: state.evidence, rollback: null }
-        return { id: state.id, action: "deploy", detail: `${deployOf(placement).replaceAll("<name>", scope.name)}, then wait for its health`, rollback: rollbackOf(placement).replaceAll("<name>", scope.name) }
+        return { id: state.id, action: "deploy", detail: `${deployOf(placement).replaceAll("<name>", scope.name)}, then wait for its health${placement.via === "host-schedule" ? ` (${state.evidence})` : ""}`, rollback: rollbackOf(placement).replaceAll("<name>", scope.name) }
     })
+
+/** The step that removes a job of this machine whose service no role turns on any more. */
+export const removeStep = (scope: MachineScope, id: string): UpStep => {
+    const placement = placementOf(scope.catalog, id, scope.site)
+    return { id, action: "remove", detail: `no role of ${scope.name} turns it on any more: ${placement === undefined ? "its job is removed" : rollbackOf(placement)}`, rollback: null }
+}
 
 /** What `host up --host` did for one service. */
 export interface UpOutcome {
     readonly id: string
     readonly action: UpStep["action"]
-    readonly outcome: "kept" | "adopted" | "updated" | "deployed" | "rolled back" | "failed" | "skipped" | "planned"
+    readonly outcome: "kept" | "adopted" | "updated" | "deployed" | "rolled back" | "failed" | "skipped" | "removed" | "planned"
     readonly detail: string
 }
 
@@ -252,7 +261,7 @@ export interface UpHooks {
 }
 
 /**
- * Runs the plan of `host up --execute`: keep, adopt and skip change nothing; a deploy or an update goes to its deployer's normal up, then waits for
+ * Runs the plan of `host up --execute`: keep, adopt and skip change nothing; a remove takes the job of a service no role turns on away; a deploy or an update goes to its deployer's normal up, then waits for
  * its health and is rolled back (unless `rollback` is off) when it never turns healthy. The monitor services of a machine are one stack, and its ci
  * services another: the first deploy or update of a stack runs its up (`vps monitor up`, `vps ci up`) once and its other services share the outcome.
  */
@@ -266,6 +275,10 @@ export const runUpPlan = async (scope: MachineScope, plan: readonly UpStep[], ho
         else {
             const placement = placementOf(scope.catalog, step.id, scope.site)
             if (placement === undefined) continue
+            if (step.action === "remove") {
+                done.push({ id: step.id, action: step.action, outcome: "removed", detail: await hooks.rollback(step, placement) })
+                continue
+            }
             const stack = stackKindOf(placement)
             const shared = stack === undefined ? undefined : stackDone.get(stack)
             if (shared !== undefined) {
