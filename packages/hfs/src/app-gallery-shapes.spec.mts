@@ -143,6 +143,29 @@ test('a review goes round by round, and holds only for the pictures it saw', (t)
   assert.equal(state(), 'stale', 'a picture no round judged');
 });
 
+test('the brief asks the shared questions in neutral words and adds those of the declared Grammar only', (t) => {
+  const brief = (grammar?: string): string => {
+    const app = { hfs: 3, kind: 'app', project: 'shapes-proof', sides: { fe: { apps: [{ name: 'web', kind: 'next' }], ...(grammar === undefined ? {} : { grammar }) } } };
+    const ran = run(repo(t, { 'hfs.json': JSON.stringify(app), [FILE]: V2, 'gallery/data/checkout/order.json': '{}', ...shots }), 'review', 'blocks/Order', ...MODELS);
+    assert.equal(ran.code, 0, ran.err);
+    return ran.out;
+  };
+  const paint = /\b(?:white|gr[ae]y|pink|violet|ink)\b/iu;
+  const core = brief('core');
+  assert.match(core, /- contexts\/grammars\/core\/look\.md[\s\S]*## And of `core`[\s\S]*white on the grey ground, and grey inside a white surface/u);
+  assert.doesNotMatch(core, /offset-pop|ink line/u);
+  const pop = brief('offset-pop');
+  assert.match(pop, /- contexts\/grammars\/offset-pop\/look\.md[\s\S]*## And of `offset-pop`[\s\S]*ink line all round[\s\S]*wall .*only under what is pressed/u);
+  assert.doesNotMatch(pop, /grammars\/core|white on|40 high/u);
+  for (const [family, reason] of [[undefined, /must explicitly name the selected Grammar family/u], ['paper-cut', /Grammar family paper-cut/u]] as const) {
+    const shared = brief(family);
+    assert.match(shared, reason);
+    assert.doesNotMatch(shared, /## And of `|contexts\/grammars\//u);
+    assert.doesNotMatch(shared, paint);
+  }
+  assert.match(core, /A field parts from the ground it stands on\./u);
+});
+
 test('--all writes one brief for each record without a settled review, and names the ones that are not ready', (t) => {
   const root = repo(t, { [FILE]: V2, 'gallery/shapes/overlays/Cancel/shape.yaml': V2.replace('kind: block', 'kind: overlay'), 'gallery/data/checkout/order.json': '{}', ...shots });
   assert.equal(run(root, 'review', '--all').code, 2, '--all needs a folder');

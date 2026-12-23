@@ -34,7 +34,7 @@ A tabbed route body that is panes is not a filled box or a card around a grid: `
 fill height itself and the tab line is the only line between the tabs and the grid.
 
 What a pane stands on is not a choice: every pane, a side pane and a main pane alike, stands on the page ground
-([presentation](../presentation.md) "The ground is the family's"), told from its neighbours by the family (dividers in Offset Pop, a raised main pane in Core). A side pane (a list
+([presentation](../presentation.md) "The ground is the family's"), told from its neighbours by the family ([core](../../grammars/core/look.md#ground-and-surfaces), [offset-pop](../../grammars/offset-pop/look.md#ground-and-surfaces)). A side pane (a list
 column, a header, a footer, an info rail) states `content="full"`; a main reading area of cards keeps the default `cards`.
 `Pane surface` is deprecated: it paints nothing, and its only kept effect is the legacy `content` default `full`.
 
@@ -71,7 +71,7 @@ a padded wrapper is never the outermost element of a band.
 It fills its host's block and inline size; the host supplies a definite height, or `Page chrome="panes"` measures it.
 Panes sit with no gap. A pane side that faces a divider takes the container inset (PADDING-3, 12 at every breakpoint); a side on the grid's
 outer edge takes `--grammar-pane-outer-inset-inline`, which is the container inset too, except on `Page chrome="panes"`, where it is the page inset
-(from 48rem, under a page head, Core stands a grid with a raised pane on that head's inline edges, so the pane and the title share one line; without a head, and on a phone, the grid keeps its own margin) (32 / 24 / 12, owner 2026-11-30 "sao chào buổi tối bị hẹp vậy"): the header band keeps the page inset as on a report page, so the title, the first
+(a family that raises a pane keeps the pane and the page title on one start edge: [core](../../grammars/core/look.md#ground-and-surfaces), [offset-pop](../../grammars/offset-pop/look.md#ground-and-surfaces)) (32 / 24 / 12, owner 2026-11-30 "sao chào buổi tối bị hẹp vậy"): the header band keeps the page inset as on a report page, so the title, the first
 tab, the first pane's content start and the last pane's content end share the page's edges, and a panes page reads like a standard one
 ([presentation](../presentation.md#space) P1, P8). A grid nested in a pane takes the container inset on its outer sides. A `flush` pane (a canvas,
 a nested grid) and a chat pane keep their own insets.
@@ -81,8 +81,8 @@ A drawer is open or closed (`isOpen`, `onOpenChange`). While it is open its pane
 the same inset, and the drawer header's inline padding is the pane inset, so the heading and the sections share one edge.
 
 ## Owner split
-- **Grammar owns:** the grid and its flush cells, the divider on every touching edge (n-1 lines, never doubled, none on
-  an outer edge, at every breakpoint, one colour and weight), the page ground (no pane paints a ground of its own; `Pane surface` is deprecated and paints nothing), the scroll owner, the drawer and
+- **Grammar owns:** the grid and its flush cells, how touching panes part, by a divider (n-1 lines, never doubled, none on
+  an outer edge, at every breakpoint, one colour and weight) or by a raised pane, the page ground (no pane paints a ground of its own; `Pane surface` is deprecated and paints nothing), the scroll owner, the drawer and
   its trigger; the content inset of every pane and the sections that apply it (the clearance per side by contact, the
   gap between a pane's sections, the full-bleed scroller with the inset inside it); a `ListBox` in a pane resolving the
   panel inset and an unpainted secondary tab track dropping its track padding, so a box starts at the pane content edge
@@ -94,10 +94,10 @@ the same inset, and the drawer header's inline padding is the pane inset, so the
   is the app's own element.
 
 ## Pane content cap (MEASURE-9, the workspace form of MEASURE-8)
-In a workspace page (`Page layout="workspace"`) the grid and its side panes ALWAYS span the full width: the aside is flush to the end edge. Only the CONTENT of a main pane that holds cards (a pink well with cards,
-`Pane content="cards"`, the default for a pane on the canvas) is capped at `--grammar-content-max` (80rem) and centred INSIDE that pane; the pane and its pink ground fill the whole track. A pane that holds an editor is `content="full"`: never capped, full-bleed (a surface pane is full by default).
+In a workspace page (`Page layout="workspace"`) the grid and its side panes ALWAYS span the full width: the aside is flush to the end edge. Only the CONTENT of a main pane that holds cards (a well with cards,
+`Pane content="cards"`, the default for a pane on the canvas) is capped at `--grammar-content-max` (80rem) and centred INSIDE that pane; the pane and its ground fill the whole track. A pane that holds an editor is `content="full"`: never capped, full-bleed (a surface pane is full by default).
 A pane that IS one chat is `content="chat"` and holds one `ChatFrame`: full-bleed, and the whole frame stands on the page ground wherever it stands, with no `surface` ([message-bubble.md](message-bubble.md) "The chat frame").
-A list in the white aside is a flat `Section kind="list"` (BOUNDARY-7), a table the flat `DataTable` of `list-table.choose.role:table` and figures the flat figures, never a floating card; the Section head rules apply there.
+A list in the aside is a flat `Section kind="list"` (BOUNDARY-7), a table the flat `DataTable` of `list-table.choose.role:table` and figures the flat figures, never a floating card; the Section head rules apply there.
 
 ## Scroll law
 The sidebar and the page header band (breadcrumbs, title, tabs, sub-tabs) never scroll away: the band and the trail are sticky. Layout A (report): the page body scrolls as one block under the band. Layout B (workspace): the page
@@ -111,8 +111,8 @@ fixed shell the page's fill minimum (`minHeight`) is a floor for a flow page onl
 ## The shared head row (layout B)
 
 The shared row exists ONLY when EVERY pane at the grid level (nested grids included, a head being the first band of a pane stack that is not under another band) has a head: then all heads (a `PaneSection as="header"` or one holding a `PaneHeader`,
-first in its pane) are the same height (`--_pane-head-size`), white, with no divider of their own, and the grid draws ONE continuous divider under the row across all panes. When only SOME panes have heads (a stretched empty row has no use)
-there is NO spacer and NO continuous divider: each head stands alone at the shared height with its own bottom border, and a headless pane starts its content at the top. A head that wraps (a description at 375) grows the whole row: `PaneGrid` writes the tallest head's height as `--_pane-head-size` on its tracks, so the heads and the divider stay level; a `ChatFrame` header that holds more than its `PaneHeader` (who handles it, a take-over) grows alone and never stretches the heads beside it. A page with no head has neither. A pane head is always the surface colour. A head that ends in a tab
+first in its pane) are the same height (`--_pane-head-size`), with no divider of their own; a family that parts regions by lines draws ONE continuous divider under the row across all panes ([core](../../grammars/core/look.md#ground-and-surfaces), [offset-pop](../../grammars/offset-pop/look.md#ground-and-surfaces)). When only SOME panes have heads (a stretched empty row has no use)
+there is NO spacer and NO continuous divider: each head stands alone at the shared height with its own bottom border, and a headless pane starts its content at the top. A head that wraps (a description at 375) grows the whole row: `PaneGrid` writes the tallest head's height as `--_pane-head-size` on its tracks, so the heads and the divider stay level; a `ChatFrame` header that holds more than its `PaneHeader` (who handles it, a take-over) grows alone and never stretches the heads beside it. A page with no head has neither. A pane head has its pane's ground. A head that ends in a tab
 strip is a sub-head, not the row. A TAB-STRIP HEAD is a head too: a pane whose first band opens with a `NoteTabs` row or a `SidePanel` (a vault page's
 centre and side panes) has the strip as its head; its band sits flush on the pane's top, and a row that holds one is the touch size tall (44, the
 strips' height, `data-grammar-head-row-size="tab"` on the tracks), so a `PaneHeader` beside the strips (the explorer's title and upload) is a 44 head

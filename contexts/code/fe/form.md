@@ -36,7 +36,7 @@ Enforced by: R56 (`hooks-folder-holds-hooks-only`), R286 (`no-copy-in-call`); th
 
 ## FE-TOAST Every user-started write reports through `modules/toast`
 
-`modules/toast` holds the grammar toast adapter (`toast.tsx`), the pure runners (`api.ts`: `runGraphQLWithToast`,
+The library that shows toasts in the front end is `@starci/grammar`, and no other. `modules/toast` holds the grammar toast adapter (`toast.tsx`), the pure runners (`api.ts`: `runGraphQLWithToast`,
 `runRestWithToast`, `showGraphQLToast`) and the hooks that inject the toast namespace's copy (`hooks.ts`:
 `useGraphQLWithToast`, `useRestWithToast`); every write a user starts runs through one of the hooks, the region is
 mounted once by the providers, and `alert()` is never used.

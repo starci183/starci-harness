@@ -1,5 +1,5 @@
 /**
- * The Core components Offset Pop does not have, each with what to use instead (contexts/grammars/offset-pop.md, "Only here, and not here").
+ * The Core components Offset Pop does not have, each with what to use instead (contexts/grammars/offset-pop/README.md, "Only here, and not here").
  * `index.tsx` exports these over the Common name, so an app that imports one from `@starci/grammar/offset-pop` does not type-check, and the
  * error names the replacement.
  */

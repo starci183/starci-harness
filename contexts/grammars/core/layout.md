@@ -17,7 +17,7 @@ grammar; this file decides what it looks like there in a Core app. Core is for w
 
 ## Ground, width, density
 
-- **Ground.** The page is grey (`--background`) and words stand on it. White marks what can be pressed or worked in.
+- **Ground.** Words stand on the ground; white marks what can be pressed or worked in ([look](look.md#ground-and-surfaces)).
 - **Width.** Rows, facts and fields take `measure="reading"`. A table, a board, a chart, key figures or cards take the default. A page with both takes the default when the table or the figures are
   its main job, and `reading` when they only support one object (the invoices of a plan). A short list under a wide table stays wide only when its rows carry a value worth reading across;
   otherwise it is a `DescriptionList`, whose value stands beside its name.

@@ -42,7 +42,7 @@ The value is content, so it does not become a theme token or a status tone.
 A tenant's brand colour is not a swatch and not a status: it is the accent of the whole console. An app passes the stored pick to
 `BrandTheme` (`@starci/grammar/common`, `scope="document"` around the console, `scope="subtree"` for a live preview) and never writes
 `--accent`, the soft pair, `--focus` or any HeroUI or Grammar variable itself (owner: `@starci/grammar src/common/brand.ts`,
-`BrandTheme.tsx`, `brand.css`). Any colour is accepted; `deriveBrandAccent` derives, per mode, the fill, its text (white or the near-black ink,
+`BrandTheme.tsx`, `brand.css`). Any colour is accepted; `deriveBrandAccent` derives, per mode, the fill, its text (`#ffffff` or the near-black ink,
 the higher contrast), its hover, a line colour at 3:1 on the ground (focus ring, tab underline), the soft pair with words at 4.5:1 and the
 dot. A null pick writes nothing, so the app's own accent stays the default of every unbranded tenant. A server validates only that the value
 is a hex (`isBrandHex` is the rule's statement; a server repeats the regex, never imports the Grammar).
