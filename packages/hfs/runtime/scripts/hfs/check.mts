@@ -100,7 +100,7 @@ import { repoLocalCheckFindings } from './rules/repo-local-checks.mjs';
 import { sealedSecretFindings } from './rules/secret-custody.mjs';
 import { readmeManifestOf, untrackedSecretFindings } from './rules/secrets.mjs';
 import { memoFiles, type FileRule } from './rule-memo.mjs';
-import { isLegacyWorkPath, LEGACY_WORK_DIR } from '../lib/legacy-work.mjs';
+import { isLegacyWorkPath, LEGACY_WORK_DIR, legacyWorkFolderOf } from '../lib/legacy-work.mjs';
 import { legacyWorkFinding, pathFindings } from './path-findings.mjs';
 import { onLintSurface } from './architecture/surface.mjs';
 import type { Surface } from './architecture/index.mjs';
@@ -530,8 +530,7 @@ export function explainPath({ repoRoot, input, root = skillRoot, declaration, ma
   const resolver = createSlotResolver(manifest, repo);
   const why = readWhy(root);
   const c = resolver.classifyPath(input);
-  const dir = /[\\/]$/.test(input) || (repoRoot && fs.existsSync(path.join(repoRoot, c.path)) && fs.statSync(path.join(repoRoot, c.path)).isDirectory()) as boolean;
-  const workFinding = isLegacyWorkPath(c.path) ? legacyWorkFinding(LEGACY_WORK_DIR) : null;
+  const workFolder = legacyWorkFolderOf(c.path), workFinding = workFolder === null ? null : legacyWorkFinding(workFolder);
   if (workFinding) {
     const entry = why[workFinding.code] as Why;
     return { ...c, ...workFinding, status: 'forbidden', titleVi: entry.titleVi, whyVi: entry.whyVi };
