@@ -88,9 +88,10 @@ or both:
 | `ci` | the CI stack `starci-ci`: `jenkins` (the shared Jenkins of [managed-vps.md](managed-vps.md) "The CI stack"); `gh-runners`, the GitHub Actions runners of the machine's repositories, rootless beside any other role ([managed-vps.md](managed-vps.md) "GitHub Actions runners") |
 | `edge` | `traefik` |
 | `dev` | `docker` (the machine `local` only) |
+| `backup` | `pull`: a weekly copy of each app's newest encrypted database dump (the machine `local` only; [managed-vps.md](managed-vps.md) "Backup copies") |
 
-Each service says, per placement (`on.local` for this harness host, `on.remote` for a managed server), its `kind` (`swarm-stack` or
-`host-compose`), the deployer it already had (`via`: the ops/host.yaml services of this machine, `vps service|monitor|ui|edge up` of a
+Each service says, per placement (`on.local` for this harness host, `on.remote` for a managed server), its `kind` (`swarm-stack`,
+`host-compose`, `host-units` or `host-schedule`, a job of this machine's own scheduler), the deployer it already had (`via`: the ops/host.yaml services of this machine, `vps service|monitor|ui|edge up` of a
 server, or a host-compose adapter), its images pinned by digest (pins of contexts/stack/pins.yaml where they exist; specs hold them equal
 to the deployers' own files), its limits, its health probe, the secret names it needs (the values stay in the sealed stores) and its network
 and endpoint. Nothing runs differently because of the catalog: the host stack still runs from ops/host/stack/, the VPS embeddings from

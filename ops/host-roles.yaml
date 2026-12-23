@@ -9,6 +9,7 @@
 #   ci         the CI stack (starci-ci): a shared Jenkins; and GitHub Actions runners (gh-runners), rootless, beside any other role
 #   edge       the public edge: Traefik on 80 and 443
 #   dev        the owner's workstation tools (the machine `local` only)
+#   backup     copies of the apps' encrypted database dumps, kept off the server they come from (the machine `local` only)
 # Each stack is its own: monitoring and CI never share one, so a machine takes either without the other.
 #
 # This file is GENERIC and pushed: no address, user, port or account id is written here. A machine is a name in settings.yaml.
@@ -19,8 +20,8 @@
 #   on.local    how it runs on the machine `local` (this harness host); on.remote how it runs on a managed server. A service with no
 #               placement for a machine is HOST_SERVICE_UNSUPPORTED there.
 # Per placement:
-#   kind        swarm-stack (one Swarm stack), host-compose (a host-level docker compose project) or host-units (systemd units of a user of
-#               its own, found by their unit state, not by a container of the host's Docker).
+#   kind        swarm-stack (one Swarm stack), host-compose (a host-level docker compose project) host-units (systemd units of a user of
+#               its own, found by their unit state, not by a container of the host's Docker) or host-schedule (a job of this machine's scheduler).
 #   via         the deployer `host up --execute` hands a missing service to (the one that existed before the roles):
 #                 host-stack    the services `ids` of ops/host.yaml (`starci host up` of this machine, compose up --no-recreate)
 #                 vps-service   ops/vps/services/<name>/components.yaml (`starci vps service up`)
@@ -31,6 +32,7 @@
 #                               its adapter registered in cli/src/core/services/host-compose.ts (BuildKit: lane t190-buildkit)
 #                 gh-runners    the GitHub Actions runners of ops/vps.yaml `runner` (cli/src/core/infra/runner.ts): a user, its disk image,
 #                               its rootless Docker and its runner units, registered with a token read here; a Swarm stack cannot hold them
+#                 host-schedule a job `schedule` registers with this machine's own scheduler (cli/src/core/services/host-schedule.ts)
 #   stack       the Swarm stack or compose project it is found as; `match` the image repositories that find it running under another
 #               name (then it is ADOPTED: recorded and checked, never redeployed or restarted; a drift is reported only).
 #   images      its images: a pin of contexts/stack/pins.yaml (digests only) or a ref pinned by digest; specs hold them equal to the
@@ -355,6 +357,34 @@ roles:
             secrets: []
             network: null
             probe: {kind: host}
+  backup:
+    summary: copies of the apps' encrypted database dumps, kept off the server they come from (the machine `local` only)
+    services:
+      pull:
+        summary: a weekly copy of each app's newest age-encrypted database dump from its registry repository, verified by digest; the machine never holds the key that opens one (contexts/harness/managed-vps.md "Backup copies")
+        default: true
+        # from: the apps, each <name> (its repository is <registry>/<name>/db-backup) or <name>=<registry>/<repository>; to: the folder of the copies
+        # (<to>/<app>/<time>.tar.age); keep: the newest copies kept per app; login: the registry account that reads an app's repository.
+        settings: {from: [], to: "", keep: 8, registry: registry.starci.org, login: "{app}-backup"}
+        on:
+          local:
+            kind: host-schedule
+            via: host-schedule
+            # Every hour the job asks what is due (nothing, once a copy was pulled since Sunday), so a missed time is caught up after the next start.
+            schedule:
+              kind: schedule
+              name: StarCi Backup Pull
+              everyMinutes: 60
+              argv: ["{starci}", host, backup, run, --due, --execute]
+              env: {STARCI_ROLE: owner}
+              log: "{state}/backup-pull.log"
+            stack: none
+            images: []
+            limits: null
+            # Its registry passwords are sealed per app in the machine's own sealed file (`starci host backup login`), never read from the environment.
+            secrets: []
+            network: null
+            probe: {kind: hook, name: backup-pull}
 # The entry `local` gets when settings.yaml does not hold one yet: this machine, the harness services it runs today (the SonarQube, the npm
 # registry and the embedding model with its tunnel) and the dev tools.
 local:

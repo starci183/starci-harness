@@ -31,6 +31,7 @@ The roles are the options of a VPS, each chosen per machine, at least one:
 | `ci` | the CI stack: a shared Jenkins ("The CI stack" below); the GitHub Actions runners of the machine's repositories ("GitHub Actions runners" below) | `starci-ci`; the runners are no stack | `vps ci up`; `host up` for the runners |
 | `edge` | Traefik on 80 and 443 | `starci-edge` | `vps edge up` |
 | `dev` | the owner's workstation tools (the machine `local` only) | none | `host up` |
+| `backup` | copies of the apps' encrypted database dumps, kept off the server they come from (the machine `local` only; "Backup copies" below) | none | `host up` |
 
 Every stack is its own: monitoring and CI never share one, so a machine takes either without the other. The roles, the services and their
 deployers are [ops/host-roles.yaml](../../ops/host-roles.yaml) and [host.md](host.md) "Roles and machines". The verbs below stay the deployers
@@ -192,7 +193,7 @@ stdin (`cli/src/core/infra/ssh.ts`, the pattern of @starci/hfs `stack/remote.mts
 | verb | does |
 |---|---|
 | `vps add <name> --host --user [--port] [--ssh-key] --roles <r1,r2>` | registers a machine in this host's settings.yaml (never pushed), no question asked; `--import <file>` (or the inventory file of the same name) takes its address and keeps its sealed login |
-| `vps set <name> --roles ... [--setting <role>.<service>.<key>=<value>]` · `vps show <name>` · `vps remove <name>` | changes a machine's roles (`+starci.sonar,-starci.embed`), a service's settings (`ci.gh-runners.count=6`; no `=` drops it back to the default) or its login, shows it with the services its roles turn on and its settings, forgets it (the server untouched) |
+| `vps set <name> --roles ... [--setting <role>.<service>.<key>=<value>]` · `vps show <name>` · `vps remove <name>` | changes a machine's roles (`+starci.sonar,-starci.embed`), a service's settings (`ci.gh-runners.count=6`; no `=` drops it back to the default) or its login, shows it with the services its roles turn on, its settings and, for this host with the role `backup`, the date of each app's last good copy, forgets it (the server untouched) |
 | `vps list [--offline]` | this host's machines with their roles, then the fleet with health: reachable, uptime, CPU, load, memory, disk, failed SSH logins in the window, swarm nodes and services, the UI and panel links; alerts by `health` of ops/vps.yaml |
 | `vps add <id> --host --os --provider [--port] [--user] [--panel-kind] [--panel-url] [--project ...] [--ingress] [--firewall] [--role] [--generate-key] [--fingerprint]` | writes `.config/vps/servers/<id>.yaml`, seals `VPS_USER`, `privateKey`, `knownHosts` in `.config/vps/servers/<id>.enc.yaml` to the owner key |
 | `vps install <component> <id>` | one component through the verbs that deploy it: docker (bootstrap), edge [--ip] (edge up, edge address), monitor (monitor up), buildkit [--repo] (settings.yaml, host up, build-key add), runners --repo [--count] [--label] (settings.yaml, host up); k3s refused, not built ("Install from one file") |
@@ -337,6 +338,45 @@ would need a Docker socket.
   hosted runner.
 - Known gap: no test runs a runner. The specs read the steps, the unit, the caps and the judgements; that `config.sh` registers, the rootless
   Docker starts and the units come online is proved by the first `host up --execute` on a server, which `host doctor` then confirms.
+
+## Backup copies
+
+An app's production dump is encrypted with age on its own VM and pushed to a private repository of the registry, which stands on the same
+physical server. The role `backup` makes this harness host keep copies of its own. The machine is never given the key that opens a dump: the job
+downloads, verifies and stores ciphertext, and no code of it decrypts a dump or asks for its key (`cli/src/core/services/backup-pull.ts`).
+
+```
+starci vps set local --roles +backup --setting backup.pull.from=<app> --setting backup.pull.to=<folder>
+starci host backup login --app <app>            # dry run; --execute reads the registry password at a masked prompt or on stdin and seals it
+starci host up --host local                     # dry run: the plan and what is still missing; --execute installs the job
+starci host backup run --execute                # pull now (without --execute: what it would pull)
+starci host backup                              # the job, and per app the date of the last good copy
+```
+
+The settings, `machines.local.settings` in settings.yaml (defaults in [ops/host-roles.yaml](../../ops/host-roles.yaml)):
+
+| setting | means |
+|---|---|
+| `from` | the apps. `<app>` is the repository `<registry>/<app>/db-backup`; `<app>=<registry>/<repository>` names another. One more app is one more name |
+| `to` | the folder: `<to>/<app>/<time>.tar.age`, the time being the dump's own tag (`20261223T183000Z`, UTC) |
+| `keep` | the newest copies kept per app |
+| `registry`, `login` | the registry of a plain name, and the account that reads an app's repository (`{app}` is its name) |
+
+- **What it pulls.** The greatest tag of the form above: an artifact `application/vnd.starci.db-backup` with exactly one layer `application/age`. The
+  manifest is held to the registry's digest, the file on disk to the layer's size and digest, and it must begin as an age file. A tag held here under
+  another digest is an error; neither copy is replaced.
+- **When.** The job starts every hour and pulls an app that has no good copy since Sunday began, so a Sunday the machine was off is caught up
+  within an hour of its next start, and a failed pull is tried again after six hours. Windows Task Scheduler runs it while the owner is logged in; on
+  Linux it is a systemd user timer (`loginctl enable-linger` runs it without a login).
+- **What it removes.** Copies beyond `keep`, and only after a verified pull of the same app. A pull that failed or was not verified removes nothing.
+- **What it says.** Each run that tries a pull writes one line to `<to>/pull.log`. Once no pull has succeeded for ten days, or the newest dump is ten
+  days old, a desktop notification appears once a day and `<to>/BACKUP IS OLD.txt` stands until a good copy; `vps show local`, `host backup` and
+  `host doctor --host local` say the same.
+- **The password** is sealed per app to the owner key in `.config/vps/servers/local.enc.yaml` (`BACKUP_PULL_<APP>`) and opened in memory by the run; it is in no
+  setting, launcher, task argument or log.
+- **The road.** The job runs this Node and the harness checkout's `cli/dist/main.js` by their full paths, never a `starci` shim. An installation
+  is refused when either is missing, when the CLI is a lane's (`HOST_JOB_NO_ROAD`), or when a setting, the drive or a password is missing (`BACKUP_NOT_READY`).
+- **Taking it away.** `starci vps set local --roles -backup`, then `starci host up --host local --execute` removes the job; the copies stay.
 
 ## Remote BuildKit
 
