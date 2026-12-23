@@ -113,6 +113,7 @@ Change a slot, a rule or a pattern's front matter, then regenerate in the same c
     - `<stamp>_<name>.sql` — **app.db.migrations** required · R213 (hfs `db-migration-shape`), R332 (hfs `db-path`), R454 (hfs `databases`)
     - `archive/` — **app.db.migrations.archive** optional
   - `pending/<database>/<name>.sql` — **app.db.pending** optional · R332 (hfs `db-path`)
+  - `grants/<name>.sql` — **app.db.grants** optional · R332 (hfs `db-path`), R255 (hfs `db-app-role`)
   - `bootstrap.sql` — **app.db.bootstrap** required · R05 (hfs `managed-file-drift`)
 - `statics/` — **app.statics** optional · R438 (hfs `statics-shape`)
 

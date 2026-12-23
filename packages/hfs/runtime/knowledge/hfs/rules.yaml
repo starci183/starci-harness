@@ -3142,15 +3142,16 @@ rules:
     code: "DB_APP_ROLE"
     docs: [docs/microservices.md#r255]
     templateNa: "Application roles and table ownership are product-authored db migration content, rather than a scaffolded SQL surface."
-    law: "The standard roles of every database are the four names db-roles.mts derives (`<db>_owner`, `_migrator`, `_app`, `_readonly`, or the names hfs.json `databases.<name>.roles` overrides) and the bootstrap, run as the superuser, creates them: a migration never runs `create role` and never names a role literal (a grant or policy `to`, `current_user = 'x'`, `owner to`) that is none of its database's configured roles. The declared back-end database role (the `_app` role of its database) has only the privileges it needs: role declarations refuse superuser and bypassrls, require noinherit and nobypassrls, never grant all schema or table privileges, and leave it with no grant after the last migration on schema auth, on a table or sequence in it, or by default privilege for it (accounts are reached through SECURITY DEFINER doors; a later migration that revokes a grant clears it). Tables owned by that role enable and force row level security by default; a forceRls exemption identifies the table and carries a nonempty reason. This applies to every app that declares Supabase."
+    law: "The standard roles of every database are the four names db-roles.mts derives (`<db>_owner`, `_migrator`, `_app`, `_readonly`, or the names hfs.json `databases.<name>.roles` overrides) and the bootstrap, run as the superuser, creates them: a migration never runs `create role` and never names a role literal (a grant or policy `to`, `current_user = 'x'`, `owner to`) that is none of its database's configured roles. A grant between databases is a statement of `db/grants/<name>.sql`, in one of three forms: execute on a SECURITY DEFINER function an active migration of another declared database creates, to an app role; usage on a schema; select on a table of a schema no declared database owns, to a migrator role. The declared back-end database role (the `_app` role of its database) has only the privileges it needs: role declarations refuse superuser and bypassrls, require noinherit and nobypassrls, never grant all schema or table privileges, and leave it with no grant after the last migration on schema auth, on a table or sequence in it, or by default privilege for it (accounts are reached through SECURITY DEFINER doors; a later migration that revokes a grant clears it). Tables owned by that role enable and force row level security by default; a forceRls exemption identifies the table and carries a nonempty reason. This applies to every app that declares Supabase."
     kinds: [check]
     gates: [settle, land, ci]
-    failureCodes: ["DB_APP_ROLE", "DB_FORCE_RLS_DEFAULT", "DB_ROLE_NAME"]
+    failureCodes: ["DB_APP_ROLE", "DB_FORCE_RLS_DEFAULT", "DB_ROLE_NAME", "DB_GRANT_SHAPE"]
     enforcers:
       - {kind: hfs, id: db-app-role, at: scripts/hfs/rules/database-access.mjs}
     proves:
       - {path: packages/hfs/src/hfs-database-access.spec.mjs, codes: [DB_APP_ROLE, DB_FORCE_RLS_DEFAULT]}
       - {path: packages/hfs/src/db-role-names.spec.mjs, codes: [DB_ROLE_NAME]}
+      - {path: packages/hfs/src/db-grants.spec.mjs, codes: [DB_GRANT_SHAPE]}
     exemplifiedBy:
       - {path: packages/hfs/src/hfs-database-access.spec.mjs, codes: [DB_APP_ROLE, DB_FORCE_RLS_DEFAULT]}
     witness:
@@ -4388,7 +4389,7 @@ rules:
 
   - id: R332
     code: "DB_MIGRATION_PATH"
-    law: "An app's schema lives only in db/: every schema change is one db/migrations/<ts14>_<kebab>.sql (archive db/migrations/archive/, the managed db/bootstrap.sql) applied by starci app db migrate, every other SQL file under db/ is refused, and the tree holds no supabase/ folder and no SQL file outside db/ but the sql/ entries of its seed levels (R375)."
+    law: "An app's schema lives only in db/: every schema change is one db/migrations/<ts14>_<kebab>.sql (archive db/migrations/archive/, the managed db/bootstrap.sql, the grants files db/grants/<name>.sql the superuser bootstrap applies) applied by starci app db migrate, every other SQL file under db/ is refused, and the tree holds no supabase/ folder and no SQL file outside db/ but the sql/ entries of its seed levels (R375)."
     kinds: [check]
     gates: [settle, land, ci]
     failureCodes: ["DB_MIGRATION_PATH"]

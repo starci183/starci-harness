@@ -29,6 +29,8 @@ const CONTRACT = ['20261103000000_orders_contract_drop-legacy.sql'];
 
 /** What the double database holds and what each double step does. */
 interface Scenario {
+  /** The app declares a second database and one grants file. */
+  grants?: boolean;
   expand?: string[];
   contract?: string[];
   previous?: string;
@@ -67,6 +69,11 @@ function app(t: TestContext, target: 'stack' | 'external', appPassword = false) 
 async function run(t: TestContext, scenario: Scenario = {}) {
   const target = scenario.target ?? 'stack';
   const root = app(t, target, scenario.appPassword !== undefined);
+  if (scenario.grants) {
+    fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({ project: 'shop', databases: { core: { schema: 'public', apps: ['api'] }, accounts: { schema: 'accounts', apps: ['api'] } } }));
+    fs.mkdirSync(path.join(root, 'db', 'grants'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'db', 'grants', 'doors.sql'), 'grant execute on function public.door_user to accounts_app;\n');
+  }
   const out = fs.mkdtempSync(path.join(tempRoot(), 'hfs-deploy-db-out-'));
   t.after(() => fs.rmSync(out, { recursive: true, force: true }));
   const order: string[] = [];
@@ -354,4 +361,14 @@ test('the roles bootstrap runs as the container superuser before the first migra
   assert.match(sql, /REVOKE CREATE ON SCHEMA public FROM PUBLIC/u);
   assert.doesNotMatch(sql, /(?<!NO)SUPERUSER/u, 'no role of the four is a superuser');
   assert.ok(result.lines.some((line) => line.includes('roles ensured for core (core_owner, core_migrator, app_be, core_readonly)')), result.lines.join('\n'));
+});
+
+test('the grants of db/grants run with the roles bootstrap and again after the migrations, expand and contract and first start', async (t) => {
+  const grantsAt = ({ rolesSql, rolesAfter }: { rolesSql: string[]; rolesAfter: string[][] }) => rolesSql.flatMap((sql, index) => (sql.includes('DO $grant$') ? [(rolesAfter[index] ?? []).filter((name) => name.endsWith(':run') || name === 'accept')] : []));
+  const release = await run(t, { grants: true, expand: EXPAND, contract: ['20261103000000_contract_drop.sql'] });
+  assert.equal(release.result.ok, true, release.result.lines.join('\n'));
+  assert.deepEqual(grantsAt(release), [[], ['migrate:expand:run'], ['migrate:expand:run', 'accept', 'migrate:contract:run']]);
+  const fresh = await run(t, { grants: true, previous: '', expand: EXPAND });
+  assert.equal(fresh.result.ok, true, fresh.result.lines.join('\n'));
+  assert.deepEqual(grantsAt(fresh).slice(0, 2), [[], ['migrate:first-start:run']]);
 });

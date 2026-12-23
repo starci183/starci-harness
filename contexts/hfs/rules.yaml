@@ -1760,11 +1760,12 @@ rules:
     covers: repo/hfs-age-key-custody
   - id: R255
     code: DB_APP_ROLE
-    law: The declared back-end database role holds only the privileges it needs, none of them on schema `auth` (accounts are reached through the identity account doors), and the tables it owns force row level security unless exempted with a reason.
+    law: The declared back-end database role holds only the privileges it needs, none of them on schema `auth` (accounts are reached through the identity account doors), and the tables it owns force row level security unless exempted with a reason. A grant between databases is a statement of `db/grants/<name>.sql`, in one of three narrow forms.
     failureCodes:
       - DB_APP_ROLE
       - DB_FORCE_RLS_DEFAULT
       - DB_ROLE_NAME
+      - DB_GRANT_SHAPE
     enforcers:
       - {kind: hfs, id: db-app-role}
     covers: repo/db-app-role
@@ -2391,7 +2392,7 @@ rules:
     covers: code/be-storage-owner
   - id: R332
     code: DB_MIGRATION_PATH
-    law: An app's schema lives only in `db/` (`db/migrations/<ts14>_<kebab>.sql`, its archive, the managed `db/bootstrap.sql`; any other SQL under `db/` is refused); the tree holds no `supabase/` folder and no SQL outside `db/` but the `sql/` entries of its seed levels in `.starcistacks/` (R375).
+    law: An app's schema lives only in `db/` (`db/migrations/<ts14>_<kebab>.sql`, its archive, the managed `db/bootstrap.sql`, the grants files `db/grants/<name>.sql`; any other SQL under `db/` is refused); the tree holds no `supabase/` folder and no SQL outside `db/` but the `sql/` entries of its seed levels in `.starcistacks/` (R375).
     failureCodes:
       - DB_MIGRATION_PATH
     enforcers:
