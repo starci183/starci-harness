@@ -144,6 +144,12 @@ export const resourceDefaults = {
                 "capMb": 4096
             }
         },
+        "tools": {
+            "helm": 256,
+            "terraform": 1024,
+            "kubeconform": 512,
+            "shellcheck": 512
+        },
         "plan": {
             "parent": {
                 "baseMb": 1024,
@@ -165,6 +171,14 @@ export const resourceDefaults = {
         "historySize": 5,
         "nestedWaitSeconds": 180,
         "backfillSeconds": 120,
+        "cold": {
+            "factor": 2,
+            "peers": 3
+        },
+        "shortRun": {
+            "mb": 1024,
+            "maxMs": 1000
+        },
         "baseMb": {
             "gate": 1024,
             "batch": 1024,

@@ -105,6 +105,9 @@ const waited = (seconds: number): string => {
     return minutes < 60 ? `${String(minutes)}m` : `${String(Math.floor(minutes / 60))}h${String(minutes % 60).padStart(2, "0")}m`
 }
 
+/** Why the head of the queue still waits: what admission says of it, or that nothing holds it. */
+export const headTurn = (load: Pick<HostLoad, "pressure" | "reason">): string => (load.pressure ? load.reason : "admitted at its next poll")
+
 /**
  * `starci host load`: the host's heavy-command semaphore as it stands: the load that admits, the slots in use, the queue with how
  * long each waited and why, each heavy child's memory, and who holds the host's memory (core/services/host-holders.ts).
@@ -126,7 +129,8 @@ export const hostLoadVerb = defineVerb({
         const head = slots.find((slot) => slot.state === "waiting")
         const rows = slots.map((slot): LoadRow => {
             const queued = slot.state === "waiting"
-            const turn = slot === head ? "admitted at its next poll" : `waits its turn behind ${head?.label ?? "the head of the queue"}`
+            // `load` is judged for the head with the memory that is free now; the caps and floors alone do not say whether it starts.
+            const turn = slot === head ? headTurn(load) : `waits its turn behind ${head?.label ?? "the head of the queue"}`
             return {
                 ...slot,
                 rssMb: slot.childPid === null || typeof listed === "string" ? null : (treeSample(slot.childPid, listed)?.mb ?? null),
