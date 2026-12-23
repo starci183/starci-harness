@@ -155,10 +155,16 @@ export type LogConsole = NodeJS.WritableStream
 
 const LEVEL_COLOUR = { info: "cyan", warn: "yellow", error: "red" } as const
 
-/** One event as a console line: the UTC time, the level, the kind, the first eight characters of the run's id, the message. */
+/** The time of day where this host is, for a person who reads the line as it appears; the file and the store keep UTC. */
+const localTime = (at: string): string => {
+    const time = new Date(at)
+    return [time.getHours(), time.getMinutes(), time.getSeconds()].map((part) => String(part).padStart(2, "0")).join(":")
+}
+
+/** One event as a console line: the local time, the level, the kind, the first eight characters of the run's id, the message. */
 export const consoleLine = (at: string, level: Level, kind: string, id: string, message: string, stream: LogConsole): string => {
     const paint = (colour: "cyan" | "yellow" | "red" | "dim", text: string): string => styleText(colour, text, { stream })
-    return `${paint("dim", `${at.slice(11, 19)}Z`)}  ${paint(LEVEL_COLOUR[level], level.toUpperCase().padEnd(5))}  ${kind.padEnd(8)}  ${paint("dim", id.slice(0, 8))}  ${message}\n`
+    return `${paint("dim", localTime(at))}  ${paint(LEVEL_COLOUR[level], level.toUpperCase().padEnd(5))}  ${kind.padEnd(8)}  ${paint("dim", id.slice(0, 8))}  ${message}\n`
 }
 
 /** A field of an event: a text is redacted as the value of its name too, so `{api_token: "..."}` is caught where the text alone says nothing. */
