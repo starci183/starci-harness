@@ -75,6 +75,12 @@ const REGISTRATIONS: Readonly<Record<string, readonly Registration[]>> = Object.
       names: ["sql"],
       beforeSource: "./errors/database.error",
     },
+    {
+      // The worker and the cli name the connection of the outbox and of the job table by it.
+      file: "be/src/modules/platform/database/index.ts",
+      source: "./database.decorators",
+      names: ["entityManagerToken"],
+    },
     ...QUEUE_CORRELATION,
   ],
   // The jobs capability (add job, the fenced-job pattern): advisoryXactLock serializes fenced job execution within a transaction.

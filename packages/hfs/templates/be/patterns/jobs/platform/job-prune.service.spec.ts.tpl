@@ -3,10 +3,10 @@ import { FakeClock, mockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
 import { databaseRetention } from "@modules/platform/queue"
 import { JobsErrorCode } from "./errors/jobs.error"
-import { JOBS_MANAGERS } from "./jobs.decorators"
+import { JOBS_MANAGERS, JOBS_OPTIONS } from "./jobs.decorators"
 import { JOBS_PRUNE_BATCH, JobPruneService } from "./job-prune.service"
 
-const PRUNE_SQL = 'SELECT * FROM "public"."job_prune_by_kind"($1, $2, $3)'
+const PRUNE_SQL = 'SELECT * FROM "shop_jobs"."job_prune_by_kind"($1, $2, $3)'
 const AT = "2026-02-03T04:05:06.000Z"
 
 const build = async (batches: ReadonlyArray<ReadonlyArray<object>>, withManager = true) => {
@@ -16,6 +16,7 @@ const build = async (batches: ReadonlyArray<ReadonlyArray<object>>, withManager 
         providers: [
             JobPruneService,
             { provide: JOBS_MANAGERS, useValue: withManager ? [em] : [] },
+            { provide: JOBS_OPTIONS, useValue: { schema: "shop_jobs" } },
             { provide: CLOCK, useValue: new FakeClock(AT) },
         ],
     }).compile()

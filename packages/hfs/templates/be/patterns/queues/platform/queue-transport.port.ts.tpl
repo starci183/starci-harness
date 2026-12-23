@@ -1,4 +1,4 @@
-import type { BULLMQ_JOB_SCHEMA, QueueHandler, QueueSchedulerDefinition } from "./queue.contracts"
+import type { BULLMQ_JOB_SCHEMA, QueueHandler, QueueHandling, QueueSchedulerDefinition } from "./queue.contracts"
 
 /** A job the relay added: its queue and its id, the outbox row id. */
 export interface QueuedJob {
@@ -53,6 +53,8 @@ export interface BullmqConnection {
 export interface BullmqWorkerOptions extends BullmqConnection {
     /** How many jobs the worker runs at a time. */
     readonly concurrency: number
+    /** How many times BullMQ hands a job out again after its worker died, before it drops the job as failed. */
+    readonly maxStalledCount: number
 }
 
 /** The wait between two tries of a job. */
@@ -140,9 +142,14 @@ export interface BullmqJob {
     readonly id?: string
     /** Stored data is untrusted: queued jobs can also carry the raw payload written before envelopes. */
     readonly data: unknown
-    /** How many deliveries were started before this one. */
+    /** How many deliveries failed before this one. */
     readonly attemptsMade: number
+    /** How many deliveries stopped with their worker before this one. */
+    readonly stalledCounter: number
 }
+
+/** Runs one job; a deferral puts it back until its instant. */
+export type BullmqProcessor = (job: BullmqJob) => Promise<QueueHandling>
 
 /** The durable job data: an enqueued job propagates its id; a scheduler starts a new root per tick. */
 export type BullmqJobData = {
@@ -164,5 +171,5 @@ export interface QueueFactory {
     /** The queue of the name over the shared connection. */
     queue(name: string, options: BullmqConnection): BullmqQueue
     /** A worker that runs the processor for every job of the queue. */
-    worker(name: string, processor: (job: BullmqJob) => Promise<void>, options: BullmqWorkerOptions): BullmqWorker
+    worker(name: string, processor: BullmqProcessor, options: BullmqWorkerOptions): BullmqWorker
 }

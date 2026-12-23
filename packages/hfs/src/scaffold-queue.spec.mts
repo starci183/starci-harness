@@ -13,11 +13,11 @@ import { derivePatternFileSlots } from '../scaffold/pattern-file-slots.mjs';
 import { openHfs } from '../runtime/scripts/hfs/slots.mjs';
 import { parseYaml } from '../runtime/engine/yaml.mjs';
 
-const fixture = (t: TestContext) => {
+const fixture = (t: TestContext, schema = 'public') => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hfs-queue-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, 'hfs.json'), JSON.stringify({
-    kind: 'app', hfs: 3, databases: { core: { schema: 'public', apps: ['api'] } },
+    kind: 'app', hfs: 3, databases: { core: { schema, apps: ['api'] } },
     sides: { be: { apps: [{ name: 'api', kind: 'api' }], patterns: [], connections: [], kinds: [] }, fe: { apps: [{ name: 'web', kind: 'next' }], reads: ['be/contracts/'] } },
   }));
   return root;
@@ -125,7 +125,7 @@ test('add queue writes the BullMQ adapter and the SQL outbox migration', (t) => 
 });
 
 test('add job installs JobPruneService without @nestjs/schedule or job_ticks, and queues CLI exposes prune', (t) => {
-  const root = fixture(t);
+  const root = fixture(t, 'shop');
   fs.writeFileSync(path.join(root, 'package.json'), `${JSON.stringify({ name: 'demo', private: true, dependencies: {} }, null, 2)}\n`);
   fs.mkdirSync(path.join(root, 'be', 'apps', 'cli', 'src', 'compose'), { recursive: true });
   fs.writeFileSync(path.join(root, 'be', 'apps', 'cli', 'src', 'main.ts'), 'export {}\n');
@@ -169,7 +169,14 @@ test('add job installs JobPruneService without @nestjs/schedule or job_ticks, an
 
   const migration = fs.readFileSync(path.join(root, 'db/migrations/core/20261024000000_queue-outbox-jobs.sql'), 'utf8');
   assert.doesNotMatch(migration, /job_ticks|job_tick_claim/);
-  assert.match(migration, /create function public\.job_prune_by_kind/);
+  assert.match(migration, /create function shop\.job_prune_by_kind/);
+  assert.match(migration, /create function shop\.job_held_until[\s\S]*grant execute on function shop\.job_held_until/);
+  assert.match(migration, /create table shop\.queue/);
+  assert.doesNotMatch(migration, /@@|\bpublic\./, 'the schema of the database, never a fixed one');
+  const worker = fs.readFileSync(path.join(root, 'be/apps/worker/src/compose/platform.ts'), 'utf8');
+  assert.equal(worker.split('schema: "shop"').length, 3, 'the worker names it to the queue and to the jobs');
+  const cli = fs.readFileSync(path.join(root, 'be/apps/cli/src/compose/platform.ts'), 'utf8');
+  assert.equal(cli.split('schema: "shop"').length, 3, 'the cli names it to both');
 
   const nestCli = JSON.parse(fs.readFileSync(path.join(root, 'be/nest-cli.json'), 'utf8'));
   assert.equal(nestCli.projects.worker.root, 'apps/worker');

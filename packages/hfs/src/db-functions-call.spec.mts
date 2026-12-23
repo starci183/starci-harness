@@ -64,12 +64,12 @@ test('the client calls in pg_catalog exactly the built-ins the canon lists bare'
   assert.deepEqual(builtins, canonList().map(({ name }) => name).filter((name) => !name.includes('.')).sort());
 });
 
-test('every literal function a template source (its specs aside) hands callDbFunction is on the canon list: schema-qualified, or a bare built-in', () => {
+test('every function a template source (its specs aside) hands callDbFunction is on the canon list: under the schema of its database, schema-qualified, or a bare built-in', () => {
   const listed = new Set(canonList().map(({ name }) => name));
-  const called = templateFiles(TEMPLATES).filter((file) => !/.spec.ts(?:.tpl)?$/.test(file)).flatMap((file) => [...fs.readFileSync(file, 'utf8').matchAll(/callDbFunction(?:<[^>]*>)?\([^,]+,\s*"([^"]+)"/g)].map((match) => match[1]!));
+  const called = templateFiles(TEMPLATES).filter((file) => !/.spec.ts(?:.tpl)?$/.test(file)).flatMap((file) => [...fs.readFileSync(file, 'utf8').matchAll(/(?:callDbFunction(?:<[^>]*>)?\([^,]+,\s*|this\.guarded\()(?:"([^"]+)"|`\$\{this\.(?:location|options)\.schema\}\.([a-z_0-9]+)`)/g)].map((match) => match[1] ?? `public.${match[2]!}`));
   assert.ok(called.length > 0);
   for (const name of called) assert.ok(listed.has(name), `${name} is not on ruleParams.be.dbFunctions`);
-  assert.ok(called.includes('public.job_claim'));
+  for (const name of ['job_claim', 'job_held_until', 'job_advance', 'job_prune_by_kind', 'queue_write', 'queue_waiting']) assert.ok(called.includes(`public.${name}`), name);
   assert.equal(called.includes('public.job_tick_claim'), false);
 });
 

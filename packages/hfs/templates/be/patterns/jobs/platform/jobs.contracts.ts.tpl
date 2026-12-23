@@ -181,5 +181,8 @@ export const isEffectKey = (text: string): text is EffectKey => EFFECT_KEY.test(
 /** The inbox source an effect key is claimed under: one ledger of the effects every job made. */
 export const JOB_EFFECT_SOURCE = "job-effect"
 
+/** When a delivery that got no claim may come again, or null when the job is over. */
+export type ClaimEnd = Date | null
+
 /** What a claim answers: the claimed job, or null when the job is done or another worker holds a live claim. */
 export type ClaimResult = ClaimedJob | null

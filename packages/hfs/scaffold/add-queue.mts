@@ -1,5 +1,5 @@
 // `starci app add queue|job` in an app (R212): the queue is the BullMQ adapter on the declared Redis. The outbox and job tables are a
-// db migration; the SQL names the public schema; and the queue options read the Redis password of its sealed secret. The verb also
+// db migration; the SQL names the schema hfs.json `databases` gives the database; and the queue options read the Redis password of its sealed secret. The verb also
 // declares redis in hfs.json sides.be.backing with its bullmq client, and renders the one declared Redis into every docker-swarm
 // environment of the stack: the stateful component, its backup and restore record, the sealed redis-password member and its grants,
 // the AOF service on a named volume and an internal network, and the images lock.
@@ -144,8 +144,8 @@ function migrationFiles({ repoRoot, beRoot, patterns, now }: { repoRoot: string,
   const migrations = fs.existsSync(folder) ? fs.readdirSync(folder).filter((file) => MIGRATION.test(file)).sort(byCodeUnit) : [];
   const latest = migrations.at(-1)?.slice(0, 14);
   const stamp = nextMigrationStamp(now, latest);
-  const appRole = databaseOf(repoRoot).roles.app;
-  const text = sections.map(([, , source]) => template(`be/patterns/${source}`).replaceAll('@@appRole@@', appRole)).join('\n');
+  const { roles: { app: appRole }, schema } = databaseOf(repoRoot);
+  const text = sections.map(([, , source]) => template(`be/patterns/${source}`).replaceAll('@@appRole@@', appRole).replaceAll('@@schema@@', schema)).join('\n');
   return [{ relative: `${dir}/${stamp}_${sections.map(([name]) => name).join('-')}.sql`, text }];
 }
 

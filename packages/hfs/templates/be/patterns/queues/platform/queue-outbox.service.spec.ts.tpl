@@ -1,17 +1,22 @@
 import { Test } from "@nestjs/testing"
 import { FakeClock, fakeTransaction, mockEntityManager } from "@starci/jest-preset"
 import { CLOCK } from "@modules/platform/clock"
+import { QUEUE_OPTIONS } from "./queue.decorators"
 import { QueueOutboxService } from "./queue-outbox.service"
 
 // The statement callDbFunction of platform/database sends for queue_write.
-const INSERT_QUEUE_ROW = 'SELECT * FROM "public"."queue_write"($1, $2, $3, $4)'
+const INSERT_QUEUE_ROW = 'SELECT * FROM "shop_jobs"."queue_write"($1, $2, $3, $4)'
 import { QueueErrorCode } from "./errors/queue.error"
 
 const AT = "2026-02-03T04:05:06.000Z"
 
 const build = async () => {
     const moduleRef = await Test.createTestingModule({
-        providers: [QueueOutboxService, { provide: CLOCK, useValue: new FakeClock(AT) }],
+        providers: [
+            QueueOutboxService,
+            { provide: CLOCK, useValue: new FakeClock(AT) },
+            { provide: QUEUE_OPTIONS, useValue: { schema: "shop_jobs" } },
+        ],
     }).compile()
     return { outbox: moduleRef.get(QueueOutboxService) }
 }

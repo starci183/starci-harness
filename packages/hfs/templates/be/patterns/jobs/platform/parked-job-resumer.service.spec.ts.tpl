@@ -12,8 +12,8 @@ import type { JobsOptions } from "./jobs.options"
 import type { JobClaims } from "./jobs.port"
 import { ParkedJobResumerService } from "./parked-job-resumer.service"
 
-const options: JobsOptions = { connection: entityManagerToken("core"), workerId: "w-1", leaseMs: 60000, build: "b-2" }
-const resumed = (jobId: string): ResumedJob => ({ jobId, kind: "mail", deliveryId: `k-${jobId}-r1`, payload: { id: jobId }, correlationId: `resume:${jobId}` })
+const options: JobsOptions = { connection: entityManagerToken("core"), schema: "public", workerId: "w-1", leaseMs: 60000, build: "b-2" }
+const resumed = (jobId: string): ResumedJob => ({ jobId, kind: "mail", deliveryId: `k-${jobId}:r1`, payload: { id: jobId }, correlationId: `resume:${jobId}` })
 
 const build = async () => {
     const claims = mock<JobClaims>()
@@ -49,7 +49,7 @@ describe("ParkedJobResumerService", () => {
 
         await expect(resumer.resume({ sweep: true })).resolves.toBe(2)
 
-        expect(redelivery.redeliver).toHaveBeenCalledWith("mail", "k-j-1-r1", { id: "j-1" }, "resume:j-1")
+        expect(redelivery.redeliver).toHaveBeenCalledWith("mail", "k-j-1:r1", { id: "j-1" }, "resume:j-1")
         expect(logger.info).toHaveBeenCalledWith(JobsLogEvent.Resumed, { count: 2, of: 2 })
     })
 

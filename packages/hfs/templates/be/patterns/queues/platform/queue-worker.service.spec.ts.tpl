@@ -10,6 +10,7 @@ import type { QueueTransport } from "./queue-transport.port"
 import { QueueWorkerService } from "./queue-worker.service"
 
 const options: QueueOptions = {
+    schema: "public",
     redisHost: "localhost",
     redisPort: 6379,
     redisDb: 0,
@@ -21,7 +22,7 @@ const options: QueueOptions = {
     schedulers: [{ queue: "sweep", id: "sweep-every-minute", everyMs: 60000 }],
 }
 
-const handlerOf = (queue: string): QueueHandler => ({ queue, handle: () => Promise.resolve() })
+const handlerOf = (queue: string): QueueHandler => ({ queue, handle: () => Promise.resolve(undefined) })
 
 const build = async () => {
     const transport = mock<QueueTransport>()

@@ -14,7 +14,7 @@ import type { JobsOptions } from "./jobs.options"
 import type { FlowAlerts, JobClaims } from "./jobs.port"
 import { JobRunnerService } from "./job-runner.service"
 
-const options: JobsOptions = { connection: entityManagerToken("core"), workerId: "w-1", leaseMs: 60000, build: "b-2" }
+const options: JobsOptions = { connection: entityManagerToken("core"), schema: "public", workerId: "w-1", leaseMs: 60000, build: "b-2" }
 const delivery: QueueDelivery = { correlationId: "request-1", id: "k-1", queue: "mail", payload: { id: "m-1" }, attempt: 1 }
 const job: ClaimedJob = { correlationId: "request-1", jobId: "j-1", kind: "mail", fencingToken: 2, currentStep: null, payload: { id: "m-1" } }
 const transient = (): Error => Object.assign(new Error("provider down"), { code: "ECONNRESET" })
@@ -22,6 +22,7 @@ const fenced = (): JobsError => new JobsError({ code: JobsErrorCode.FencedOut, p
 
 const build = async () => {
     const claims = mock<JobClaims>()
+    claims.heldUntil.mockResolvedValue(null)
     claims.fail.mockResolvedValue(undefined)
     claims.park.mockResolvedValue({ alertDue: true })
     const alerts = mock<FlowAlerts>()
@@ -47,6 +48,31 @@ const build = async () => {
         processor: mock<FencedProcessor>({ queue: "mail" }),
     }
 }
+
+describe("JobRunnerService deliveries whose worker may have died", () => {
+    it("puts a delivery back until the live claim of another worker ends, and does not run it", async () => {
+        const { runner, claims, logger, processor } = await build()
+        claims.claim.mockResolvedValue(null)
+        claims.heldUntil.mockResolvedValue(new Date("2026-02-03T04:06:06.000Z"))
+
+        await expect(runner.run(processor, { ...delivery, id: "k-1:r2" })).resolves.toEqual({ redeliverAt: new Date("2026-02-03T04:06:07.000Z") })
+
+        expect(claims.heldUntil).toHaveBeenCalledWith("k-1")
+        expect(processor.process).not.toHaveBeenCalled()
+        expect(logger.warn).toHaveBeenCalledWith(JobsLogEvent.Held, { jobKey: "k-1", heldUntil: "2026-02-03T04:06:06.000Z" })
+    })
+
+    it("parks a job whose worker stopped on every attempt, raises its alert and does not run it again", async () => {
+        const { runner, claims, alerts, processor } = await build()
+        claims.claim.mockResolvedValue(job)
+
+        await runner.run(processor, { ...delivery, attempt: 6 })
+
+        expect(processor.process).not.toHaveBeenCalled()
+        expect(claims.park).toHaveBeenCalledWith(expect.objectContaining({ jobId: "j-1", failureClass: "code" }))
+        expect(alerts.raise).toHaveBeenCalledTimes(1)
+    })
+})
 
 describe("JobRunnerService", () => {
     describe("add", () => {
@@ -100,11 +126,11 @@ describe("JobRunnerService", () => {
             expect(claims.complete).toHaveBeenCalledWith({ jobId: "j-1", expectedFencingToken: 3 })
         })
 
-        it("does nothing when the job is done or another worker holds a live claim", async () => {
+        it("does nothing when the job is done", async () => {
             const { runner, claims, processor } = await build()
             claims.claim.mockResolvedValue(null)
 
-            await runner.run(processor, delivery)
+            await expect(runner.run(processor, delivery)).resolves.toBeUndefined()
 
             expect(processor.process).not.toHaveBeenCalled()
             expect(claims.complete).not.toHaveBeenCalled()
@@ -125,7 +151,7 @@ describe("JobRunnerService", () => {
             const { runner, claims, processor } = await build()
             claims.claim.mockResolvedValue(job)
 
-            await runner.run(processor, { ...delivery, id: "k-1-r2" })
+            await runner.run(processor, { ...delivery, id: "k-1:r2" })
 
             expect(claims.claim).toHaveBeenCalledWith(expect.objectContaining({ jobKey: "k-1" }))
         })

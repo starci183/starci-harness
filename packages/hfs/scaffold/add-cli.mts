@@ -281,6 +281,7 @@ export function ensureCliApp({ root, manifest }: { root: string, manifest: SlotM
       read("be/skeleton/apps/cli/src/app.module.ts"),
     ],
     ["be/apps/cli/src/compose/platform.ts", read("be/skeleton/apps/cli/src/compose/platform.ts")],
+    ["be/apps/cli/src/compose/integrations.ts", read("be/skeleton/apps/cli/src/compose/integrations.ts")],
     ["be/apps/cli/src/compose/cli.ts", read("be/skeleton/apps/cli/src/compose/cli.ts")],
     ["be/src/tests/fixtures/builders/cli.builder.ts", read("be/skeleton/src/tests/fixtures/builders/cli.builder.ts")],
     ["be/apps/cli/src/cli.env.ts", read("be/skeleton/apps/cli/src/cli.env.ts")],

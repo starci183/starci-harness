@@ -1,6 +1,6 @@
 import type { EntityManager } from "typeorm"
 import { injector, type TypedParameterDecorator } from "@modules/platform/composition"
-import type { JobsOptions } from "./jobs.options"
+import type { JobsLocation, JobsOptions } from "./jobs.options"
 import type { FlowAlerts, JobClaims, JobProcessorRegistry } from "./jobs.port"
 
 /** Token of the options of the jobs, exported so a spec can provide it. */
@@ -20,6 +20,9 @@ export const JOBS_MANAGERS: unique symbol = Symbol("platform.jobs.managers")
 
 /** Injects the options of the jobs. Parameter type: JobsOptions. */
 export const InjectJobsOptions = (): TypedParameterDecorator<JobsOptions> => injector<JobsOptions>(JOBS_OPTIONS)
+
+/** Injects where the job table is, known to both registrations. Parameter type: JobsLocation. */
+export const InjectJobsLocation = (): TypedParameterDecorator<JobsLocation> => injector<JobsLocation>(JOBS_OPTIONS)
 
 /** Injects the JobClaims port. Parameter type: JobClaims. */
 export const InjectJobClaims = (): TypedParameterDecorator<JobClaims> => injector<JobClaims>(JOB_CLAIMS)

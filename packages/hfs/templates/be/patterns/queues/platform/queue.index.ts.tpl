@@ -2,7 +2,7 @@ export { QUEUE_ERROR_KINDS } from "./errors/queue.error"
 export { QUEUE_MESSAGES } from "./messages/queue.messages"
 export { parseQueueConfig } from "./queue.config"
 export type { QueueConfig } from "./queue.config"
-export type { QueueDelivery, QueueSchedulerDefinition } from "./queue.contracts"
+export type { QueueDelivery, QueueHandling, QueueSchedulerDefinition } from "./queue.contracts"
 export { databaseRetention } from "./retention.policy"
 export { ATTEMPTS } from "./queue.policy"
 export {

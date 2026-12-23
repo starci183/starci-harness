@@ -8,6 +8,8 @@ export enum JobsErrorCode {
     RunKeyInvalid = "JOBS_RUN_KEY_INVALID",
     /** The jobs capability was registered with no connection to hold the job table. */
     ConnectionMissing = "JOBS_CONNECTION_MISSING",
+    /** The worker of the job stopped in the middle of it on every attempt, so the job is not run again. */
+    WorkerLost = "JOBS_WORKER_LOST",
 }
 
 /** How each jobs code travels. */
@@ -15,6 +17,7 @@ export const JOBS_ERROR_KINDS: Record<JobsErrorCode, ErrorKind> = {
     [JobsErrorCode.FencedOut]: "conflict",
     [JobsErrorCode.RunKeyInvalid]: "internal",
     [JobsErrorCode.ConnectionMissing]: "internal",
+    [JobsErrorCode.WorkerLost]: "internal",
 }
 
 /** The one error class of the jobs capability. */
