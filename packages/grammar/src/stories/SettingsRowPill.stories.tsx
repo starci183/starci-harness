@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Page, Section, Tabs } from '../common/index.js';
+import { Page, Section, Tabs, type PrimaryTabItem, type PrimaryTabItems } from '../common/index.js';
 
 /**
  * A VALUE OF TWO TO FOUR SHORT NAMES IN A SETTINGS ROW, as a pill. It stands at the row's end while the words keep a readable width beside it (10rem);
@@ -10,11 +10,20 @@ const meta: Meta = { title: 'Controls/Settings row pill (0.64.126)', parameters:
 export default meta;
 type Story = StoryObj;
 
-type Row = readonly [id: string, title: string, description: string, names: readonly string[]];
+/** Two to four names, as many as a pill takes. */
+type Names = readonly [string, string, string?, string?];
+type Row = readonly [id: string, title: string, description: string, names: Names];
 
-const Pill = ({ label, names }: { readonly label: string; readonly names: readonly string[] }) => {
-  const [value, setValue] = useState(names[0] ?? '');
-  return <Tabs appearance="primary" label={label} selectedKey={value} onSelect={setValue} items={names.map((name) => ({ id: name, label: name }))} />;
+const item = (name: string): PrimaryTabItem => ({ id: name, label: name });
+const itemsOf = ([first, second, third, fourth]: Names): PrimaryTabItems => {
+  if (third === undefined) return [item(first), item(second)];
+  if (fourth === undefined) return [item(first), item(second), item(third)];
+  return [item(first), item(second), item(third), item(fourth)];
+};
+
+const Pill = ({ label, names }: { readonly label: string; readonly names: Names }) => {
+  const [value, setValue] = useState(names[0]);
+  return <Tabs appearance="primary" label={label} selectedKey={value} onSelect={setValue} items={itemsOf(names)} />;
 };
 
 const Rows = ({ title, rows }: { readonly title: string; readonly rows: readonly Row[] }) => (
