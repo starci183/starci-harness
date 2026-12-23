@@ -6,6 +6,7 @@
 // the built packages it depends on, so a source change in one re-keys exactly the programs that read it (programsWithBuiltReads).
 import fs from 'node:fs';
 import path from 'node:path';
+import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
 import { combineHashes } from './hash.mjs';
 import { shellArgv, type ParityRun } from './parity-family.mjs';
 import type { CheckSession } from './types.mjs';
@@ -163,6 +164,7 @@ export async function buildPackages(options: { readonly session: CheckSession; r
   const skipped: string[] = [];
   const failed: { pkg: BuiltPackage; message: string }[] = [];
   const failedNames = new Set<string>();
+  const children = childrenInTurn();
   for (const pkg of built) {
     const key = stampKey(session, pkg, built, keys);
     keys.set(pkg.name, key);
@@ -173,7 +175,8 @@ export async function buildPackages(options: { readonly session: CheckSession; r
     try { held = (JSON.parse(fs.readFileSync(stamp, 'utf8')) as Json)['key']; } catch { held = undefined; }
     if (held === key && pkg.outputs.every((output) => fs.existsSync(path.join(repoRoot, output)))) { skipped.push(pkg.name); continue; }
     if (!pkg.buildable) { failedNames.add(pkg.name); failed.push({ pkg, message: `${pkg.dir}/package.json exports a build output (${pkg.outputs.join(', ')}) but has no \`build\` script, so nothing can produce it` }); continue; }
-    const result = await run({ kind: 'build', label: `app check types build ${pkg.name}`, cwd: repoRoot, argv: shellArgv(`npm run build --workspace ${pkg.dir}`, process.platform, env), env });
+    const result = await children.of(() => run({ kind: 'build', label: `app check types build ${pkg.name}`, cwd: repoRoot, argv: shellArgv(`npm run build --workspace ${pkg.dir}`, process.platform, env), env }));
+    if (result === undefined) { failedNames.add(pkg.name); continue; }
     const missing = pkg.outputs.filter((output) => !fs.existsSync(path.join(repoRoot, output)));
     if (result.status !== 0 || result.error !== undefined || missing.length > 0) {
       failedNames.add(pkg.name);
@@ -185,5 +188,6 @@ export async function buildPackages(options: { readonly session: CheckSession; r
     fs.writeFileSync(stamp, `${JSON.stringify({ key })}\n`);
     done.push(pkg.name);
   }
+  children.end();
   return { built: done, skipped, failed };
 }

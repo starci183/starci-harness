@@ -4,8 +4,8 @@ import { dirname, resolve } from "node:path"
 import { availableParallelism } from "node:os"
 import { hfsLimitsEnv } from "../../shared/heavy/child.js"
 import { heavyRules } from "../../shared/heavy/host.js"
-import { run as runHeavy, TIMED_OUT, type RunResult, type State } from "../../shared/heavy/index.js"
 import { appRootOf, formatPlan, MEMORY_PLAN_ENV, MEMORY_REEXEC_ENV, measureScope, needsReexec, planMemory } from "../resources/memory-plan.js"
+import { run as runHeavy, TIMED_OUT, type RunResult, type State } from "../../shared/heavy/index.js"
 import type { HeavyNodeRequest, HeavyNodeRun } from "@starci/hfs/runtime/scripts/api/node/run-node.mjs"
 import type { HeavyCommandRun } from "@starci/hfs"
 import { loadPolicy } from "../config/policy.js"
@@ -129,9 +129,6 @@ export const childResult = (ran: RunResult): ChildResult => ({
         : {}),
 })
 
-/** Whether a node tool @starci/hfs runs rewrites sources: `--fix` in its own arguments, or in the check's (ESLint's list runner reads it from its job file). */
-const fixes = (args: readonly string[], check: readonly string[] = process.argv): boolean => args.includes("--fix") || check.includes("--fix")
-
 /** The HFS child execution port: each Node tool of a check goes through the one door (shared/heavy) with its kind, on its own; `app check` reserves its coordinator separately. */
 export const hfsNodeRunner = (door = runHeavy): HeavyNodeRun => async (request: NodeRequest) => {
     const flag = request.kind === "tsc" ? request.args.findIndex((arg) => arg === "-p" || arg === "--project") : -1
@@ -150,8 +147,7 @@ export const hfsNodeRunner = (door = runHeavy): HeavyNodeRun => async (request: 
             maxOutputBytes: request.maxBuffer,
             timeoutMs: request.timeoutMs,
             workers: request.workers,
-            // A fixing run rewrites sources at its end: a stop then could leave one half written.
-            restartable: request.restartable ?? !fixes(request.args),
+            restartable: request.restartable,
             ...(packages ? { workloadDir: resolve(request.cwd, "packages") } : {}),
             ...(project?.endsWith(".json") ? { workloadDir: dirname(resolve(request.cwd, project)) } : {}),
         }),

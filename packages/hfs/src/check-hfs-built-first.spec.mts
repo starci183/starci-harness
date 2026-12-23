@@ -16,7 +16,7 @@ import type { ParityRun } from '../cache/parity-family.mjs';
 import type { MachineFn } from '../runtime/scripts/hfs/check.mjs';
 import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
 import { bundledPresets } from '../sync/index.mjs';
-import { appRepo, FILES, PORTABLE, write } from './check-cache-structure-support.mjs';
+import { analysisNode, appRepo, FILES, PORTABLE, write } from './check-cache-structure-support.mjs';
 
 const json = (value: unknown): string => `${JSON.stringify(value)}\n`;
 const DIST = 'packages/lib/dist/index.d.ts';
@@ -51,8 +51,7 @@ async function step(root: string, home: string, options: { fail?: boolean } = {}
     write(root, 'packages/lib/dist/index.js', 'export {};\n');
     return { status: 0, stdout: '', stderr: '' };
   };
-  const emit = async () => ({ status: 0, signal: null, stdout: '', stderr: '' });
-  await runStructureStep({ repoRoot: root, tracked, session, selected: new Set(['hfs']), presets: bundledPresets(), harness: { version: '0.0.0' }, execute: emit as never, parity, env: { STARCI_CACHE_HOME: home }, machine: diskMachine(root, seen) }, parts);
+  await runStructureStep({ repoRoot: root, tracked, session, selected: new Set(['hfs']), presets: bundledPresets(), harness: { version: '0.0.0' }, execute: analysisNode(), parity, env: { STARCI_CACHE_HOME: home }, machine: diskMachine(root, seen) }, parts);
   const flushed = session.flush();
   if (flushed.warnings.length > 0) throw new Error(flushed.warnings.join('; '));
   return { calls, seen, parts };

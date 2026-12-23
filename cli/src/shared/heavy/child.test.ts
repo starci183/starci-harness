@@ -70,5 +70,5 @@ void test("a command that runs out of memory names the cap it hit and the RAM fr
 })
 
 void test("what @starci/hfs takes from its environment are process limits, and no number of the host's memory", () => {
-    assert.deepEqual(Object.keys(hfsLimitsEnv(rules)).toSorted((left, right) => left.localeCompare(right)), ["STARCI_BOOT_PROOF_TIMEOUT_MS", "STARCI_ESLINT_HEAP_MB", "STARCI_ESLINT_MINUTES_PER_1000_FILES", "STARCI_ESLINT_TIMEOUT_MINUTES", "STARCI_TSC_HEAP_MB"])
+    assert.deepEqual(Object.keys(hfsLimitsEnv(rules)).toSorted((left, right) => left.localeCompare(right)), ["STARCI_BOOT_PROOF_TIMEOUT_MS", "STARCI_ESLINT_HEAP_MB", "STARCI_ESLINT_MINUTES_PER_1000_FILES", "STARCI_ESLINT_TIMEOUT_MINUTES"])
 })

@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
+import { allChildren, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import { DEV_LEVEL_FAMILIES, FAMILY_COST, FULL_ONLY_FAMILIES, HEAVY_HFS_PARTS } from './gate-cost.mjs';
 import { git } from './git.mjs';
@@ -312,14 +312,13 @@ export async function runLaneLint({ repoRoot, tracked, changed, base, run, chang
     const sides = [...declaredAppSides(app), ...(hasPackagesLint(repoRoot) ? [PACKAGES] : [])];
     const linted = await inLintScope({ repoRoot, files: targets.eslint, sides, scopeOf });
     eslint.errors.push(...linted.errors);
-    // One child per workspace, one after another: a child holds the TypeScript programs of the tsconfig projects its files open, so a diff across
-    // every workspace of a side in one child holds them all at once (a typed fe lint of 3,600 files across five apps outgrew an 8 GB heap) and
-    // children side by side would hold them all again. The heap of the step is that of its largest workspace.
+    // One child per workspace: a child holds the TypeScript programs of the tsconfig projects its files open, so a diff across every workspace of a side in
+    // one child holds them all in one heap (a typed fe lint of 3,600 files across five apps outgrew an 8 GB heap). The children are handed over together and the
+    // CLI's pool decides how many run at once; their answers are folded in workspace order.
     linting = linted.files.length;
     const groups = workspaceGroups(repoRoot, linted.files);
     workspaces = groups.length;
-    for (const group of groups) {
-      const ran = await eslintRepository({ repoRoot, app, changed: group, existing: group, run });
+    for (const ran of await allChildren(groups.map((group) => () => eslintRepository({ repoRoot, app, changed: group, existing: group, run })))) {
       eslint.findings.push(...ran.findings);
       eslint.errors.push(...ran.errors);
       eslint.raw.push(...ran.raw);

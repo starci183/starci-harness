@@ -110,7 +110,6 @@ export const oomNote = (output: string, limits: ChildLimits, freeMb: number): st
 /** The limits @starci/hfs reads from its environment, from their one owner here: the heaps of its ESLint and tsc children, their time budget and that of the boot proof's worker. */
 export const hfsLimitsEnv = (rules: HeavyRules): Readonly<Record<string, string>> => ({
     STARCI_ESLINT_HEAP_MB: String(rules.caps.eslint.capMb),
-    STARCI_TSC_HEAP_MB: String(rules.caps.tsc.capMb),
     STARCI_BOOT_PROOF_TIMEOUT_MS: String(rules.bootProofTimeoutSeconds * 1000),
     ...(rules.timeoutMinutes.eslint === undefined ? {} : { STARCI_ESLINT_TIMEOUT_MINUTES: String(rules.timeoutMinutes.eslint) }),
     ...(rules.timeoutMinutesPer1000Files.eslint === undefined ? {} : { STARCI_ESLINT_MINUTES_PER_1000_FILES: String(rules.timeoutMinutesPer1000Files.eslint) }),

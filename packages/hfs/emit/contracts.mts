@@ -23,7 +23,7 @@
  * * artifact, so a redirected `outDir` (the R23 check mode, which emits into a scratch root) does not get them.
  */
 import { spawnSync } from 'node:child_process';
-import { completedNode, runHeavyNode, type HeavyNodeResult, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
+import { childrenInTurn, completedNode, runHeavyNode, type HeavyNodeResult, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -94,13 +94,14 @@ function workerOutput(result: Pick<HeavyNodeResult, 'status' | 'stdout' | 'stder
  * being the apps with neither. `declaration` is the parsed hfs.json. `outDir` (absolute) redirects the snapshots to another
  * root, keeping their relative paths.
  */
-function* emissionProgram({ repoRoot, declaration, outDir = repoRoot }: EmitInput): Generator<WorkerRequest, EmitResult, WorkerOutput> {
+function* emissionProgram({ repoRoot, declaration, outDir = repoRoot }: EmitInput): Generator<WorkerRequest, EmitResult, WorkerOutput | null> {
   const written: string[] = [];
   const skipped: string[] = [];
   const standIns: Record<string, string[]> = {};
   for (const { name: app, contract } of apiApps(declaration)) {
     if (contract === 'rest') {
       const rest = yield { worker: REST_WORKER, repoRoot, app };
+      if (rest === null) continue;
       const target = path.join(outDir, openapiPath(app));
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target, snapshotText(rest.text ?? ''));
@@ -110,6 +111,7 @@ function* emissionProgram({ repoRoot, declaration, outDir = repoRoot }: EmitInpu
     }
     const graphql = yield { worker: WORKER, repoRoot, app };
     const operations = yield { worker: OPERATIONS_WORKER, repoRoot, app };
+    if (graphql === null || operations === null) continue;
     const emitted = { graphql: graphql.text, openapi: operations.text, standIns: [...graphql.lines, ...operations.lines] };
     if (emitted.graphql === null && emitted.openapi === null) {
       skipped.push(app);
@@ -153,11 +155,14 @@ export function emitContracts(input: EmitInput): EmitResult {
 /** App-check/emit execution: each actual compiler worker is admitted separately, with the original isolated environment. */
 export async function emitContractsAsync(input: EmitInput & { execute?: HeavyNodeRun | undefined }): Promise<EmitResult> {
   const program = emissionProgram(input);
+  const children = childrenInTurn();
   let step = program.next();
   while (!step.done) {
     const { worker, repoRoot, app } = step.value;
-    const result = completedNode(await runHeavyNode(input.execute, { kind: 'tsc', label: `app emit ${app} ${path.basename(worker)}`, args: [worker, repoRoot, app], cwd: repoRoot, env: { PATH: readEnv('PATH') ?? '' }, maxBuffer: 256 * 1024 * 1024 }), 'contract compiler');
-    step = program.next(workerOutput(result, app));
+    const ran = await children.of(() => runHeavyNode(input.execute, { kind: 'tsc', label: `app emit ${app} ${path.basename(worker)}`, args: [worker, repoRoot, app], cwd: repoRoot, env: { PATH: readEnv('PATH') ?? '' }, maxBuffer: 256 * 1024 * 1024 }));
+    // A worker that was only measured gives no text, so its snapshot is not written; the workers after it still run.
+    step = program.next(ran === undefined ? null : workerOutput(completedNode(ran, 'contract compiler'), app));
   }
+  children.end();
   return step.value;
 }

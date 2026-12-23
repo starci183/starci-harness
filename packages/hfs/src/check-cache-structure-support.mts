@@ -12,6 +12,7 @@ import { HFS_FOLDER, runStructurePass, SECRETS_FOLDER, type PassResult } from '.
 import type { CacheRecord } from '../cache/types.mjs';
 import type { MachineFn } from '../runtime/scripts/hfs/check.mjs';
 import { trackedFiles } from '../runtime/scripts/hfs/check.mjs';
+import { runNode, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { bundledPresets } from '../sync/index.mjs';
 
 export const PORTABLE = { parts: [{ name: 'hfs', sha256: 'h1' }], portable: true, localReasons: [] };
@@ -70,6 +71,13 @@ export function machineDouble(during?: (side: string) => void): { machine: Machi
   return { machine, calls };
 }
 
+/** The transport of a structure pass in a spec: the analyses of a side run in their real child, whatever else the pass starts is answered by `other` (an empty emit). */
+export const analysisNode = (other: HeavyNodeRun = async () => ({ status: 0, signal: null, stdout: '', stderr: '' })): HeavyNodeRun => async (request) => {
+  if (request.args[0]?.endsWith('side-analysis-worker.mjs') !== true) return other(request);
+  const run = runNode(request.args, { cwd: request.cwd, env: request.env ?? process.env, maxBuffer: request.maxBuffer });
+  return { status: run.status, signal: run.signal, stdout: run.stdout, stderr: run.stderr, error: run.error };
+};
+
 export interface RunOptions {
   readonly nativeLint?: ReadonlyMap<string, ReadonlySet<string>>;
   readonly hfs?: boolean;
@@ -77,6 +85,7 @@ export interface RunOptions {
   readonly during?: (side: string) => void;
   readonly fingerprint?: typeof PORTABLE;
   readonly tracked?: readonly string[];
+  readonly execute?: HeavyNodeRun;
 }
 
 /** One structure pass over `root` against the committed cache of the work tree; the session is flushed. */
@@ -84,8 +93,7 @@ export async function runPass(root: string, options: RunOptions = {}): Promise<{
   const tracked = options.tracked ?? trackedFiles(root);
   const session = createDiskSession({ root, tracked, env: {}, progress: silentProgress, journalRoot: false, fingerprint: options.fingerprint ?? PORTABLE });
   const { machine, calls } = machineDouble(options.during);
-  const emit = async () => ({ status: 0, signal: null, stdout: '', stderr: '' });
-  const pass = await runStructurePass(session, { repoRoot: root, tracked, nativeLint: options.nativeLint, hfs: options.hfs ?? true, secrets: options.secrets ?? false, presets: bundledPresets(), machine, execute: emit, harness: { version: '0.0.0' } });
+  const pass = await runStructurePass(session, { repoRoot: root, tracked, nativeLint: options.nativeLint, hfs: options.hfs ?? true, secrets: options.secrets ?? false, presets: bundledPresets(), machine, execute: options.execute ?? analysisNode(), harness: { version: '0.0.0' } });
   const flushed = session.flush();
   if (flushed.warnings.length > 0) throw new Error(flushed.warnings.join('; '));
   // What the run left on disk, read back by a fresh session: a record the flush refused (an edit during the run) is not there.

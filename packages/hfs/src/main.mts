@@ -104,7 +104,7 @@
 // 0 clean, 1 error findings, 2 a refusal or bad usage.
 import fs from 'node:fs';
 import { availableParallelism } from 'node:os';
-import { isHostHeld, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
+import { childrenInTurn, isHostHeld, isMeasured, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -135,7 +135,7 @@ import { PROJECT_SIDES, isProjectSide, type ProjectSide } from '../runtime/scrip
 import { CONTRACT_KINDS, type ContractKind } from '../runtime/scripts/hfs/contract-kind.mjs';
 import { SideRefusal, addNounSides, requireSides } from '../runtime/scripts/hfs/side-gate.mjs';
 import { newImages } from '../scaffold/image.mjs';
-import { ESLINT_HEAP_ENV, PACKAGES, cachedLinters, eslintRepository, runLinter as nativeLinter, type CachedLinters } from '../lint/run.mjs';
+import { PACKAGES, cachedLinters, eslintRepository, runLinter as nativeLinter, type CachedLinters } from '../lint/run.mjs';
 import { devBranchFinding } from '../runtime/scripts/hfs/dev-branch.mjs';
 import { changedSince, regionLostFindings } from '../runtime/scripts/hfs/rules/gallery-coupling.mjs';
 import { liveStateFindings } from '../stack/local-live-checks.mjs';
@@ -147,7 +147,6 @@ import { TYPES_CODEGEN_FAILED } from '../cache/codegen.mjs';
 import { newCodeSince, runSonarForApp, runTestForApp, runTestShard, runTypesForApp } from '../cache/app-families.mjs';
 import { CHECK_LEVELS, checkLevelOf, FAST_FAMILIES, FAST_GATES, FAST_SKIPPED, fastLevelLine, runLaneLint, runLaneTests, type CheckLevel } from '../cache/fast-level.mjs';
 import { STEP_COST } from '../cache/gate-cost.mjs';
-import { TSC_HEAP_ENV } from '../cache/types-family.mjs';
 import { createDiskSession, type DiskSession } from '../cache/session.mjs';
 import { freshnessFindings } from '../cache/freshness.mjs';
 import { git as cacheGit } from '../cache/git.mjs';
@@ -235,8 +234,6 @@ interface AppIo {
   hostIdentity?: AgeHost | null | undefined; sops?: SecretSops | null | undefined; tools?: ({ spawn?: GhSpawn | undefined } & SecretToolOverrides) | undefined; platform?: NodeJS.Platform | undefined; stackIo?: Record<string, unknown> | undefined; runLinter?: LinterRunner | undefined;
   checkApp?: ((args: Dynamic) => Dynamic) | undefined;
   runHeavyNode?: HeavyNodeRun | undefined;
-  /** The room the CLI's governor would give the next heavy child now, MB (free RAM less the reserve and what recent admissions planned); a step sizes its parallel children by it. */
-  heavyRoom?: (() => number) | undefined;
   /** --quiet: no progress on stderr (the diagnosis stays). */
   quiet?: boolean | undefined; stderrIsTty?: boolean | undefined;
 }
@@ -626,7 +623,7 @@ const NO_VERDICT = new Set(['HOST_HELD', 'HEAVY_DEFERRED']);
 /**
  * One run of the selected families against the cache, then the coverage proof on top; returns the result, what it took and the raw linter results.
  * The families are the steps of the check graph (cache/schedule.mts): they run one after another in priority order, each once the steps it needs have ended, each heavy
- * child admitted by the CLI's governor when its step starts it, sized on the RAM free then. A red family never stops another; a step that throws ends the run with its error once the others
+ * child handed to the CLI's runner when its step starts it. A red family never stops another; a step that throws ends the run with its error once the others
  * have ended. The session's fingerprint was taken when it opened and its flush runs once, after every step.
  */
 async function checkRun({ io, selected: requested, full, use, coverageFrom, side, fix = false, whole = false, env = 'local', level = 'full' }: { io: AppIo; selected: Set<FamilyId>; full: Set<FamilyId> | undefined; use: CacheUse; coverageFrom: string | undefined; side?: string | undefined; fix?: boolean; whole?: boolean; env?: CheckEnv; level?: CheckLevel }): Promise<{ result: Dynamic; seconds: number; raw: LinterRaw }> {
@@ -672,13 +669,16 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     // The project checks ext/manifest.json declares (R402) belong to the hfs gate, as the extension's hfs rules do: they run wherever its full form runs, as their own
     // step. They run commands, so they are a heavy step (gate-cost.mts STEP_COST) and the fast level leaves them to the main cut.
     if (selected.has('hfs') && modes.checks !== 'off' && (level !== 'dev' || STEP_COST.checks?.cost === 'static')) bodies.set('checks', async (step) => {
-      const checked = await runProjectChecks({ repoRoot, run: step.parity, env: io.env, session, packagesLint });
+      const children = childrenInTurn();
+      const checked = await children.of(() => runProjectChecks({ repoRoot, run: step.parity, env: io.env, session, packagesLint }));
       // The nivoos packages hfs.json declares (R436) are checked here too, as their own lines and their own code.
-      const nivoos = await runNivoosPackageChecks({ repoRoot, run: step.parity, env: io.env, session });
+      const nivoos = await children.of(() => runNivoosPackageChecks({ repoRoot, run: step.parity, env: io.env, session }));
       // The boot entries hfs.json declares (R448) are composed here too, so a project with the wiring gate off still has them judged.
-      const boot = await runBootEntryChecks({ repoRoot, session, execute: step.execute });
+      const boot = await children.of(() => runBootEntryChecks({ repoRoot, session, execute: step.execute }));
       // The self-hosted distribution an app carries at its root (R453: charts/, terraform/, deploy/k3s/) is judged here too, when it tracks one.
-      const distribution = await runDistributionChecks({ repoRoot, tracked: session.index.paths, run: step.parity, env: io.env });
+      const distribution = await children.of(() => runDistributionChecks({ repoRoot, tracked: session.index.paths, run: step.parity, env: io.env }));
+      children.end();
+      if (checked === undefined || nivoos === undefined || boot === undefined || distribution === undefined) return;
       const findings = [...checked.findings, ...nivoos.findings, ...boot.findings, ...distribution.findings];
       const bootCodes = [BOOT_ENTRY_FAILED, BOOT_ENTRY_UNJUDGED].filter((code) => boot.findings.some((item) => item.code === code));
       found.set('checks', withWhy(findings, readWhy(skillRoot, [...(checked.findings.length > 0 ? [PROJECT_CHECK_FAILED] : []), ...(nivoos.findings.length > 0 ? [NIVOOS_PACKAGE_CHECK] : []), ...[DIST_TOOL_MISSING, DIST_CHECK_FAILED, DIST_DRIFT].filter((code) => distribution.findings.some((item) => item.code === code)), ...bootCodes])));
@@ -704,12 +704,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
         said.set('lint', lane.lines);
       } else if (session !== undefined) {
         const app = readRepoDeclaration(loadSlotManifest(), repoRoot);
-        // An ESLint child takes the eslint cap of ops/liveness.yaml, which the CLI hands over as the child's heap, and never more files than that heap holds
-        // (eslintChildFiles): a side runs as many of its children at once as the room at the lint step's start holds of them and the lanes have free (the step
-        // runs alone, so every lane is free), the rest as earlier ones end.
-        const cap = Number(io.env[ESLINT_HEAP_ENV]);
-        const parallel = (chunks: number): number => Math.min(chunks, Math.max(1, step.lanes.free()), io.heavyRoom === undefined || !(cap > 0) ? 1 : Math.max(1, Math.floor(io.heavyRoom() / cap)));
-        const linted = await cachedLinters({ repoRoot, app, side, run, session, parallel });
+        const linted = await cachedLinters({ repoRoot, app, side, run, session });
         if (modes.lint === 'blocking' && linted.eslint.errors.length === 0) {
           nativeLint = linted.nativeLint;
           packagesLint = linted.packagesLint;
@@ -722,10 +717,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
     });
   }
   if (session !== undefined && selected.has('types')) bodies.set('types', async (step) => {
-    // The programs run together as far as the room at this step's start holds the tsc cap and the lanes are free (the step runs alone, so it sizes itself on the whole room).
-    const cap = Number(io.env[TSC_HEAP_ENV]);
-    const concurrency = (programs: number): number => Math.min(programs, Math.max(1, step.lanes.free()), io.heavyRoom === undefined || !(cap > 0) ? programs : Math.max(1, Math.floor(io.heavyRoom() / cap)));
-    const typed = (await runTypesForApp(session, { repoRoot, tracked, env: io.env, execute: step.execute, concurrency, parity: step.parity })).findings;
+    const typed = (await runTypesForApp(session, { repoRoot, tracked, env: io.env, execute: step.execute, parity: step.parity })).findings;
     // A package build that failed carries its catalog explanation; the `tsc` diagnostics are the compiler's own text.
     const ownCodes: readonly string[] = [TYPES_PACKAGE_BUILD_FAILED, TYPES_CODEGEN_FAILED];
     const failedBuilds = typed.filter((finding) => ownCodes.includes(String(finding.code)));
@@ -784,6 +776,7 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   else if (profile.modes.sonar === 'off') said.set('sonar-scan', [`  sonar scan: not run, the branch profile ${profile.profile ?? profile.branch ?? 'in force'} turns the sonar gate off`]);
   else {
     bodies.set('sonar-scan', async (step) => {
+      if (step.unjudged.length > 0) { said.set('sonar-scan', [`  sonar scan: not run, ${step.unjudged.join(', ')} reached no verdict`]); return; }
       // A finding of a family the profile reports (old lint debt on dev) never makes the run red: the scan runs and reports; new-code findings still do.
       const blocks = (finding: { level?: string; code?: string | null; engine?: string }): boolean => finding.level === 'error' && modes[familyOf(finding)] !== 'report';
       const red = scanned().some((finding) => blocks(finding)) || (eslint?.findings ?? []).some((finding) => (modes.lint !== 'report' || onChangedLine({ ...finding, level: 'error' }, since?.changed))) || (eslint?.errors.length ?? 0) > 0 || style.errors.length > 0 || stylelintFindings(style.results, repoRoot).some((finding) => finding.level === 'error' && modes.lint !== 'report');
@@ -812,9 +805,9 @@ async function checkRun({ io, selected: requested, full, use, coverageFrom, side
   }
   const runs = await runGraph({ bodies, execute: io.runHeavyNode, parity: parityRunner(io), lanes: createLanes(availableParallelism() - 1) });
   // A step that threw (a child the host held, a refused or incomplete execution, a crash) reached no measurement: once every other step has ended, the run
-  // ends with the error of the first that threw (a hold of the host before any other), as a run of that step alone would.
+  // ends with the error of the first that threw (a hold of the host before any other, a step that was only measured after every other), as a run of that step alone would.
   const failed = runs.filter((run) => run.status === 'failed').sort((a, b) => a.order - b.order);
-  const ending = failed.find((run) => NO_VERDICT.has(String((run.error as { code?: unknown } | undefined)?.code))) ?? failed[0];
+  const ending = failed.find((run) => NO_VERDICT.has(String((run.error as { code?: unknown } | undefined)?.code))) ?? failed.find((run) => !isMeasured(run.error)) ?? failed[0];
   if (ending !== undefined) throw ending.error;
   const linted = eslint as CachedLinters['eslint'] | null;
   const extra: Dynamic[] = CHECK_GRAPH.flatMap((spec) => found.get(spec.id) ?? []);
@@ -1223,7 +1216,7 @@ function errorMessage(error: unknown): string {
  */
 export async function main(argv: string[], {
   cwd: baseCwd = process.cwd(), harness, stdout = (s: string): unknown => process.stdout.write(s), stderr = (s: string): unknown => process.stderr.write(s), presets, prettier, lock, run, stackMain,
-  env = process.env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, runLinter, runHeavyNode, heavyRoom, checkApp, stderrIsTty = process.stderr.isTTY === true,
+  env = process.env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, runLinter, runHeavyNode, checkApp, stderrIsTty = process.stderr.isTTY === true,
 }: MainOptions = {}): Promise<number> {
   try {
     const global = globalOptions(argv, path.resolve(baseCwd));
@@ -1232,7 +1225,7 @@ export async function main(argv: string[], {
     const out = global.quiet && verb !== 'check' ? () => {} : stdout;
     if (global.help) { out(USAGE); return 0; }
     if (!VERBS.includes(verb as string)) { stderr(USAGE); return 2; }
-    return await dispatchMain(verb as string, given, { cwd: global.cwd, harness, quiet: global.quiet, stderrIsTty, stdout: out, stderr, presets, prettier, lock, run, stackMain, env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, runHeavyNode, heavyRoom, runLinter, checkApp });
+    return await dispatchMain(verb as string, given, { cwd: global.cwd, harness, quiet: global.quiet, stderrIsTty, stdout: out, stderr, presets, prettier, lock, run, stackMain, env, stdin, prompt, hostIdentity, sops, tools, platform, stackIo, runHeavyNode, runLinter, checkApp });
   } catch (error) {
     stderr(errorMessage(error));
     if (isHostHeld(error)) return 75;

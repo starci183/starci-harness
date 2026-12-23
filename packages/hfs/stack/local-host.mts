@@ -17,7 +17,7 @@ export interface Prerequisite { id: string; ok: boolean; detail: string; fix: st
 export interface HostDeps {
   portFree?: ((port: number) => Promise<boolean>) | undefined;
   diskFreeGb?: ((dir: string) => number | null) | undefined;
-  memoryMb?: (() => { free: number; total: number }) | undefined;
+  memoryMb?: (() => { total: number }) | undefined;
 }
 
 type Platform = 'win32' | 'darwin' | 'linux';
@@ -126,13 +126,13 @@ function nodeRow(ctx: StackContext, repoRoot: string): Prerequisite {
 
 function resourceRows(local: LocalBlock, stateDir: string, deps: HostDeps): Prerequisite[] {
   const disk = (deps.diskFreeGb ?? diskFree)(stateDir);
-  const memory = (deps.memoryMb ?? (() => ({ free: Math.floor(os.freemem() / 1024 ** 2), total: Math.floor(os.totalmem() / 1024 ** 2) })))();
+  const memory = (deps.memoryMb ?? (() => ({ total: Math.floor(os.totalmem() / 1024 ** 2) })))();
   return [
     disk === null || disk >= local.resources.diskGb
       ? { id: 'disk', ok: true, detail: disk === null ? 'free disk not readable here' : `${disk} GB free (${local.resources.diskGb} GB wanted)`, fix: null }
       : { id: 'disk', ok: false, detail: `${disk} GB free, ${local.resources.diskGb} GB wanted`, fix: 'free disk space, or prune unused images with docker image prune (an owner step)' },
     memory.total >= local.resources.ramMb
-      ? { id: 'memory', ok: true, detail: `${memory.total} MB RAM (${memory.free} MB free, ${local.resources.ramMb} MB wanted)`, fix: null }
+      ? { id: 'memory', ok: true, detail: `${memory.total} MB RAM (${local.resources.ramMb} MB wanted)`, fix: null }
       : { id: 'memory', ok: false, detail: `${memory.total} MB RAM, ${local.resources.ramMb} MB wanted`, fix: 'close other work or use a machine with more memory' },
   ];
 }

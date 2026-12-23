@@ -1,12 +1,12 @@
 // schedule.mts - the orchestration of `starci app check` (contexts/project/check-cache.md, "Orchestration"): the steps of the run, their order and each step's priority, declared
 // once below, and the scheduler that runs them. The steps run one after another, never two at once: the next is the ready step (every step it needs has ended) of the highest
 // priority, whatever the verdict of the ones before it, so a red family never stops another and one run reports every finding. `app check` holds no heavy-command slot of its
-// own: it is the orchestrator. Each heavy child a step starts (a tsc program, an ESLint chunk, the jest run, a build step, the boot proof, the contract compiler, the Sonar
-// scanner) is admitted by the CLI's governor when the step starts it, from the RAM free at that moment, so a step sizes itself on the whole room the host has then: the jest run
-// takes the workers that room holds, and the ESLint chunks and tsc programs of a step run together as far as the room and the run's CPU lanes (cores - 1) allow. A
-// single-process child holds one lane for its run. The records each step writes stay its family's own folders (one writer each); the fingerprint is taken once before the steps,
+// own: it is the orchestrator, and it knows nothing of the host's memory. Each heavy child a step starts (a tsc program, an ESLint chunk, the jest run, a build step, the boot
+// proof, the contract compiler, the Sonar scanner) is handed to the CLI's runner with its kind as soon as the step has it, all the chunks of a side and all the programs at once,
+// and the one pool every heavy command of the host shares decides how many run together. The run's CPU lanes (cores - 1) are the only bound of its own: a single-process child
+// takes one before it is handed over and gives it back when it ended. The records each step writes stay its family's own folders (one writer each); the fingerprint is taken once before the steps,
 // the flush once after.
-import type { HeavyAdmission, HeavyNodeRequest, HeavyNodeResult, HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
+import { HEAVY_MEASURED, judgedRun, type HeavyNodeRequest, type HeavyNodeResult, type HeavyNodeRun, type HeavyRunFacts } from '../runtime/scripts/api/node/run-node.mjs';
 import type { ParityRun } from './parity-family.mjs';
 
 /** A step of the run: a family, or a part of the run that reads the results of others. */
@@ -87,35 +87,41 @@ export function createLanes(total: number): Lanes {
   };
 }
 
-/** One heavy child of a step as the meter saw it. */
+/** One heavy child of a step that ran, from its admission to its end; the time it waited in the CLI's queue is no part of it. */
 interface Child {
   readonly start: number;
-  end: number | null;
-  peakMb: number | undefined;
+  readonly end: number;
+  readonly peakMb: number | undefined;
 }
 
-/** What one step measured of its children: when each ran, its measured RAM peak, and the workers a test run was admitted with. */
+/** What one step measured of its children: when each ran, its measured RAM peak, the workers a test run was given and the children that were only measured. */
 export interface StepMeter {
   readonly children: readonly Child[];
-  /** The most workers a test child of the step was admitted with. */
+  /** The labels of the children whose run only took their figure: they reached no verdict, so neither does the step. */
+  readonly measured: readonly string[];
+  /** The most workers a test child of the step was given. */
   workers(): number | undefined;
 }
 
 interface MutableMeter extends StepMeter {
-  begin(at: number): Child;
-  admitted(admission: HeavyAdmission, test: boolean): void;
-  close(child: Child, at: number, peakMb: number | undefined): void;
+  readonly measured: string[];
+  /** Books a child that ended: at the times its run names, else from when it was handed over (`asked`) to now. */
+  ended(run: HeavyRunFacts & { readonly peakMb?: number | undefined }, label: string, asked: number, now: number, test: boolean): void;
 }
 
 function createMeter(): MutableMeter {
   const children: Child[] = [];
+  const measured: string[] = [];
   let workers: number | undefined;
   return {
     children,
+    measured,
     workers: () => workers,
-    begin(at) { const child: Child = { start: at, end: null, peakMb: undefined }; children.push(child); return child; },
-    admitted(admission, test) { if (test && admission.workers !== undefined) workers = Math.max(workers ?? 0, admission.workers); },
-    close(child, at, peakMb) { child.end = at; child.peakMb = peakMb; },
+    ended(run, label, asked, now, test) {
+      children.push({ start: run.startedAt ?? asked, end: run.endedAt ?? now, peakMb: run.peakMb });
+      if (run.state === 'measured') measured.push(label);
+      if (test && run.workers !== undefined) workers = Math.max(workers ?? 0, run.workers);
+    },
   };
 }
 
@@ -126,7 +132,7 @@ export function peakOf(meter: Pick<StepMeter, 'children'>): number | undefined {
   let best = 0;
   for (const child of measured) {
     const at = child.start;
-    const sum = measured.filter((other) => other.start <= at && (other.end ?? Number.POSITIVE_INFINITY) > at).reduce((total, other) => total + (other.peakMb ?? 0), 0);
+    const sum = measured.filter((other) => other.start <= at && other.end > at).reduce((total, other) => total + (other.peakMb ?? 0), 0);
     best = Math.max(best, sum);
   }
   return Math.round(best);
@@ -137,33 +143,26 @@ export function concurrencyOf(meter: Pick<StepMeter, 'children'>): number {
   let best = 0;
   for (const child of meter.children) {
     const at = child.start;
-    best = Math.max(best, meter.children.filter((other) => other.start <= at && (other.end ?? Number.POSITIVE_INFINITY) > at).length);
+    best = Math.max(best, meter.children.filter((other) => other.start <= at && other.end > at).length);
   }
   return best;
 }
 
 /**
- * The step's node runner. A test run goes to the governor as it is and holds no lane: the step runs alone, so its workers are what the room at its admission holds, up
- * to the cores less one (`workers` only when its caller names a cap, as the jest discovery does). Any other child takes its lanes first (`workers` when it names them,
- * else one), then goes to the governor. The step's meter is told when it is admitted and when it ends with its measured peak.
+ * The step's node runner. A test run goes to the CLI as it is and holds no lane (`workers` only when its caller names a cap, as the jest discovery does); any other
+ * child takes its lanes first (`workers` when it names them, else one). The step's meter books what ran when it ended, and a child that was only measured is refused
+ * to the step (`judgedRun`).
  */
 function meteredNode(run: HeavyNodeRun | undefined, meter: MutableMeter, lanes: Lanes, clock: Clock): HeavyNodeRun | undefined {
   if (run === undefined) return undefined;
   return async (request: HeavyNodeRequest): Promise<HeavyNodeResult> => {
     const test = request.kind === 'test';
     const held = test ? 0 : await lanes.take(request.workers ?? 1);
-    const child = meter.begin(clock.now());
-    const onAdmit = (admission: HeavyAdmission): void => {
-      meter.admitted(admission, test);
-      request.onAdmit?.(admission);
-    };
+    const asked = clock.now();
     try {
-      const result = await run({ ...request, onAdmit });
-      meter.close(child, clock.now(), result.peakMb);
-      return result;
-    } catch (error) {
-      meter.close(child, clock.now(), undefined);
-      throw error;
+      const result = await run(request);
+      meter.ended(result, request.label, asked, clock.now(), test);
+      return judgedRun(result, request.label);
     } finally {
       lanes.give(held);
     }
@@ -174,25 +173,22 @@ function meteredNode(run: HeavyNodeRun | undefined, meter: MutableMeter, lanes: 
 function meteredParity(run: ParityRun, meter: MutableMeter, lanes: Lanes, clock: Clock): ParityRun {
   return async (request) => {
     const held = await lanes.take(1);
-    const child = meter.begin(clock.now());
+    const asked = clock.now();
     try {
-      const result = await run({ ...request, onAdmit: (admission) => { meter.admitted(admission, false); request.onAdmit?.(admission); } });
-      meter.close(child, clock.now(), result.peakMb);
-      return result;
-    } catch (error) {
-      meter.close(child, clock.now(), undefined);
-      throw error;
+      const result = await run(request);
+      meter.ended(result, request.label, asked, clock.now(), false);
+      return judgedRun(result, request.label);
     } finally {
       lanes.give(held);
     }
   };
 }
 
-/** What a step's body is handed: the metered ports its heavy children go through, and the run's lanes (an ESLint or tsc step sizes its children by the free ones). */
+/** What a step's body is handed: the metered ports its heavy children go through, and the steps before it that reached no verdict. */
 export interface StepContext {
   readonly execute: HeavyNodeRun | undefined;
   readonly parity: ParityRun;
-  readonly lanes: Lanes;
+  readonly unjudged: readonly StepId[];
 }
 
 /** A step's body: it judges and keeps its own answer; a throw is its failure, never the run's. */
@@ -203,7 +199,7 @@ export interface StepRun {
   readonly id: StepId;
   readonly startedAt: number;
   readonly endedAt: number;
-  /** `done` whatever the verdict of its findings; `failed` when its body threw (`error`). */
+  /** `done` whatever the verdict of its findings; `failed` when it reached none: its body threw, or a child of it was only measured (`error`). */
   readonly status: 'done' | 'failed';
   readonly error?: unknown;
   /** Its place among the steps in the order they ran (0 first). */
@@ -223,7 +219,7 @@ export interface GraphInput {
 
 /**
  * Runs the steps one after another: each time, of the steps whose `after` steps have all ended, the one of the highest priority, its body on its own metered ports; none
- * is cancelled by another's failure. A step starts when the one before it ended, so its children are sized on the RAM free then. Resolves when every selected step has
+ * is cancelled by another's failure. A step one of whose children was only measured is failed whatever its body answered, so it can never read as green. Resolves when every selected step has
  * ended, with how each ran, in graph order.
  */
 export async function runGraph(input: GraphInput): Promise<StepRun[]> {
@@ -236,10 +232,11 @@ export async function runGraph(input: GraphInput): Promise<StepRun[]> {
     const spec = byPriority.find((one) => !ended.has(one.id) && one.after.every((id) => !selected.has(id) || ended.has(id)));
     if (spec === undefined) throw new Error(`the steps ${byPriority.filter((one) => !ended.has(one.id)).map((one) => one.id).join(', ')} wait on each other`);
     const meter = createMeter();
-    const context: StepContext = { execute: meteredNode(input.execute, meter, input.lanes, clock), parity: meteredParity(input.parity, meter, input.lanes, clock), lanes: input.lanes };
+    const context: StepContext = { execute: meteredNode(input.execute, meter, input.lanes, clock), parity: meteredParity(input.parity, meter, input.lanes, clock), unjudged: [...ended.values()].filter((run) => run.status === 'failed').map((run) => run.id) };
     const startedAt = clock.now();
     try {
       await (input.bodies.get(spec.id) as StepBody)(context);
+      if (meter.measured.length > 0) throw Object.assign(new Error(`${meter.measured.join(', ')}: only measured (--smoke), so the ${spec.id} step reached no verdict`), { code: HEAVY_MEASURED });
       ended.set(spec.id, { id: spec.id, startedAt, endedAt: clock.now(), status: 'done', order: ended.size, meter });
     } catch (error) {
       ended.set(spec.id, { id: spec.id, startedAt, endedAt: clock.now(), status: 'failed', error, order: ended.size, meter });
