@@ -2,6 +2,40 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.125 - 2026-12-23
+
+- New: `ShareTargets`, the row of services a link is sent to: each mark (a `logo` or a `source` glyph) on one pale round tile with its name below, a link (`href`) or a command (`onPress`), the whole cell the press target.
+- `CopyField masked` takes `shown` in place of `lastFour`: a command or an address that carries a secret, drawn with the secret hidden. The real value still comes only from `onCopy`.
+- `Grid kind="form"` and `FormGrid` take `gap="row"` (12) for the fields of one repeated row under its own name.
+- On a phone a toast stands at the top while a dialog or drawer with a footer is open, so it never covers the overlay's commands.
+- A heading or text that wraps inside a centred `Stack` is centred.
+- Core: `AvatarGroup kind="grid"` draws the tone discs behind its initials again.
+- New: `--group-1` to `--group-5` and `groupToneAt`, one set of hues for groups that are only different. `KnowledgeMap` clusters, untoned chart series and donut parts use them, never a state colour.
+- New: `ProportionBar` `total` measures the parts against a known whole; `rest` names what is left in the legend (`ProportionBarRest`).
+- `ErdMap`: a desktop map opens at 100%, its smallest words at 12px; one larger than its frame opens on its start and is panned. The fit button shows it whole.
+- `KnowledgeGraph` opens fitted and centred, and refits until the reader moves it.
+- Diagrams on a phone open at 85% or more and are panned; two calls between the same nodes run clear of every node.
+- Tabs: a filter strip in a pane's head takes the free width of its row before it scrolls, and stops at a control beside it.
+- Quiet marks, danger words and the fills under the pointer are readable in dark; a step that waits for the reader no longer looks disabled.
+- Loading: a row's control and a page header's command keep their slot. On a phone a lone command never stands between the title and the facts.
+- Board: a lone column fills the width and draws no head its filter tab already says.
+- `Grid size="tile"`: bare pictures stand three to a row on a phone. `Kbd` stands on the middle of the line it leads.
+- Sidebar: the "more" item wears the current page's own count.
+- `EmptyNotice mark="none"`: the action keeps its own width on a phone; in a `DataTable` the line starts under the first column's head.
+- Lists: a step's number stands on the title's line, the states of one list stand in one place, and rows in a dialog or drawer keep 12 above and below (Core).
+- `StepSequence`: an ordered vertical sequence that is only read stands on the ground with hairlines.
+- Core: a raised pane beside another has the same inset on both sides.
+- Phone bottom bar redrawn. Core: a white 64px bar, a grey pill behind the current glyph, a 600 name. Offset Pop: a thick ink line, the current place a raised pink sticker with its focus ring round it.
+- `BottomNav` takes three to five places, "more" included; two is a development error. An empty `compactNavigation` draws nothing and takes no room, and the chat composer keeps the safe area.
+- On a phone a full-bleed pane reaches the bottom bar; Core draws a hairline there only under a white pane. Toasts and `PinnedActionBar` stand above the bar.
+- A pressable `Section kind="list"`, `ListBox` or `FileTree` stands in one surface on a page and in a side pane alone in view; beside its content or inside a surface it is bare. `ListBox` groups get one surface each; empty and failed lists none. Offset Pop draws it as a flat sheet in the ink outline.
+- A notice alone in a dialog or drawer body stands in its middle.
+- `PageHeader` and `PaneHeader`: with several lines, the mark and the commands stand on the title's line.
+- `DataTable phone="cards"`: a row's `edgeTone` bar is drawn on its card, and the cards stand on the content edge (Offset Pop pushed them 12px out).
+- `Text` with a status tone on a callout or brand band takes the band's ink; the tone could not be read there.
+- Offset Pop: a status inside a success or warning `Badge` takes the badge ink; in dark it was pale on a bright ground.
+- Smaller repairs: step numbers, node labels, `ChatFrame` corners on phones, alarm glow, phone list labels, step summaries, today's calendar blocks, the running `Timeline` mark in the info tone.
+
 ## 0.64.124 - 2026-12-23
 
 - `AvatarGroup kind="grid"`: every member is drawn again, not only the last one.
