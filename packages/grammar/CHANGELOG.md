@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.64.122 - 2026-12-23
+
+- Core: the lists inside an open table row's detail stand on the detail's own edge.
+
 ## 0.64.121 - 2026-12-23
 
 - `DataTable renderDetail`: an open row's detail stands in a row of its own across every column (under the row's values on a phone), with no line between record and detail. A press inside it never runs the row's action, and it never counts as a selected row.

@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.68 - 2026-12-23
+
+- Pins Grammar 0.64.122.
+
 ## 6.18.67 - 2026-12-23
 
 - Pins Grammar 0.64.121; `list-table.md`: an open row's detail is `DataTable renderDetail`, never content in a cell.
