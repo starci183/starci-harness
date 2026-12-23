@@ -1749,6 +1749,7 @@ slots:
       - media.md
       - media.yaml
       - references/**
+      - shots/*.yaml
       - index.yaml # the brand record (work/brand) of an app that keeps one
       - assets/**
     rules:

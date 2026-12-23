@@ -8,6 +8,9 @@ Versioned history starts at beta; earlier history is in git.
 - Breaking: `.starciwork` is retired. A repository that still has it gets one `HFS_STARCIWORK_FORBIDDEN`, whatever the folder holds. Run `starci app stacks migrate` to see every move, again with `--execute`, then `starci app sync --execute`, then the formatter.
 - `starci app stacks migrate` moves the folder with `git mv` and rewrites the references to it. It refuses the whole run when a target exists with other content, a file has no place in the new tree, or `workspace.yaml` says something `hfs.json` does not. Landed migrations and references to another repository stay as they are. A second run finds nothing.
 - `workspace.yaml` is gone: `hfs.json` names the project and its sides.
+- Added: a base of `illustration.yaml` or `media.yaml` may be an art direction, field by field, in place of one `text`. Only `version` and `medium` are a must, and a base with a `text` gives the prompt it gave before. R437 judges a prompt file against the block the fields render to.
+- Added: `starci app brand draw <shot>` joins the brand with `.starcistacks/brand/shots/<shot>.yaml` and prints the prompt. `--execute` has the Codex CLI of this machine draw it, on the sign-in Codex already has, and writes the picture and its `.prompt.yaml` under `statics/` as a draft. It never draws over an approved picture. An app that wants it writes one shot a picture; nothing refuses an app that does not.
+- The brand a new app starts with is an art direction for flat editorial drawing, with a first shot for the 404 page. An app that has a brand keeps it.
 
 ## 6.18.78 - 2026-12-23
 

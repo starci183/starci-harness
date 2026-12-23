@@ -8,6 +8,8 @@ Earlier history is in git.
 
 - Changed: `starci app look` writes its shots to `reports/look/`, which git ignores.
 
+- Added: `starci brand draw <shot>`, the one way a project draws a picture: it prints the prompt made from the app's brand and the shot, and with `--execute` the Codex CLI of this machine draws it.
+
 ## 1.0.27 - 2026-12-23
 
 - Added: `starci contexts pick` leads from what a screen needs to its component, for the Grammar family of the app you stand in: with no id the index of every choice, with an id when each answer is right and what not to take in its place. Its pages are `contexts/ui/pick`, and each family's `pick.md` is generated from them.
