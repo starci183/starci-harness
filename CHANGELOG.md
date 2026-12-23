@@ -7,6 +7,7 @@ Earlier history is in git.
 - Added: `starci contexts pick` leads from what a screen needs to its component, for the Grammar family of the app you stand in: with no id the index of every choice, with an id when each answer is right and what not to take in its place. Its pages are `contexts/ui/pick`, and each family's `pick.md` is generated from them.
 
 - Changed: `starci contexts search` finds those choices too, and the knowledge gates refuse a choice that names a component or a page that does not exist, and a page that cites a `DNA-*` id the contract does not declare.
+- Changed: the CLI requires @starci/hfs@6.18.77, its pin in contexts/stack/pins.yaml (CONTRIB-20, the cli-follow step of publish.yml).
 
 ## 1.0.25 - 2026-12-23
 
