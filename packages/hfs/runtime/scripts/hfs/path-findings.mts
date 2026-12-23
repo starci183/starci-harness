@@ -11,7 +11,7 @@ import { slotOwnsSecrets } from './rules/secrets.mjs';
 import { specPlacementFindings } from './rules/spec-placement.mjs';
 import { APP_SCOPE } from './slots.mjs';
 import type { Resolver } from './slots.mjs';
-import { isLegacyWorkPath, LEGACY_WORK_CODE, LEGACY_WORK_DIR, legacyWorkMessage } from '../lib/legacy-work.mjs';
+import { isLegacyWorkPath, LEGACY_WORK_CODE, LEGACY_WORK_DIR, legacyWorkFolderOf, legacyWorkMessage } from '../lib/legacy-work.mjs';
 import type { PlacedPath } from './slot-classify.mjs';
 import type { RuleParams, Slot } from './manifest-shape.mjs';
 
@@ -130,22 +130,16 @@ function pathStatusFinding(file: string, resolver: Resolver): PathFinding | null
 /** The one finding of a repository that still has the retired Work folder (R212): `at` is the folder, its message the command that moves it. */
 export const legacyWorkFinding = (at: string = LEGACY_WORK_DIR): PathFinding => ({ code: LEGACY_WORK_CODE, level: 'error', path: at, message: legacyWorkMessage(at) });
 
-/** The retired Work folder a tracked path lies in (`.../<folder>`), or null. */
-const legacyFolderOf = (file: string): string | null => {
-  const parts = file.split('/'), at = parts.indexOf(LEGACY_WORK_DIR);
-  return at < 0 ? null : parts.slice(0, at + 1).join('/');
-};
-
 /** A local leftover of the retired folder no commit holds (evidence of an old run, a folder a checkout kept): the same one finding. */
 export function legacyWorkTreeFindings(repoRoot: string, tracked: readonly string[]): PathFinding[] {
-  if (tracked.some((file) => legacyFolderOf(file) === LEGACY_WORK_DIR) || !fs.existsSync(path.join(repoRoot, LEGACY_WORK_DIR))) return [];
+  if (tracked.some((file) => legacyWorkFolderOf(file) === LEGACY_WORK_DIR) || !fs.existsSync(path.join(repoRoot, LEGACY_WORK_DIR))) return [];
   return [legacyWorkFinding()];
 }
 
 /** The findings of the slot manifest over `files` (repository-relative tracked paths) of a repository of `profile`. */
 export function pathFindings({ files: tracked, resolver, profile }: { files: string[]; resolver: Resolver; profile: string }): PathFinding[] {
   // A retired Work folder is one finding, however many files it holds: its files are judged where the migration puts them.
-  const findings: PathFinding[] = [...new Set(tracked.map(legacyFolderOf))].filter((at) => at !== null).map((at) => legacyWorkFinding(at));
+  const findings: PathFinding[] = [...new Set(tracked.map(legacyWorkFolderOf))].filter((at) => at !== null).map((at) => legacyWorkFinding(at));
   const files = tracked.filter((file) => !isLegacyWorkPath(file));
   for (const file of files) {
     if (profile === 'fe' && isFeTestPath(file)) continue;   // a test path of a front end is FE_NO_TESTS's, the one finding of that file

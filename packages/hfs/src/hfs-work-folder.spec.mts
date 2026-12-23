@@ -50,6 +50,13 @@ test(`HFS_STARCIWORK_FORBIDDEN: a folder only on disk is the same one error, and
   assert.deepEqual(codes(), []);
 });
 
+test(`HFS_STARCIWORK_FORBIDDEN: a side's own folder is named, and the check cache that mirrors the old names is not Work`, (t) => {
+  const { put, run } = appOf(t);
+  const files = [`fe/${LEGACY_WORK_DIR}/brand/index.yaml`, `.starcistacks/cache/check/hfs/${LEGACY_WORK_DIR}.jsonl`, `.starcistacks/cache/check/hfs/${LEGACY_WORK_DIR}/concepts.jsonl`];
+  put(...files);
+  assert.deepEqual(run(files).filter((finding) => finding.code === LEGACY_WORK_CODE).map(({ path: file }) => file), [`fe/${LEGACY_WORK_DIR}`]);
+});
+
 test(`HFS_STACKS_SHAPE: the Work in .starcistacks/ holds what its slots list and nothing else`, (t) => {
   const { put, run } = appOf(t);
   const at = (file: string) => `.starcistacks/${file}`;

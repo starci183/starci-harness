@@ -9,8 +9,15 @@ export const LEGACY_WORK_DIR = '.starciwork';
 /** The refusal code of a repository that still has it (R212). */
 export const LEGACY_WORK_CODE = 'HFS_STARCIWORK_FORBIDDEN';
 
-/** True when a repository-relative posix path is the retired folder or lies in it, at the root or inside a side. */
-export const isLegacyWorkPath = (file: string): boolean => file.split('/').includes(LEGACY_WORK_DIR);
+/** The retired folder a repository-relative posix path is or lies in: at the root, or inside a side; null for any other path (the check cache mirrors the names of the
+ * files it judged, so a folder of that name below .starcistacks/cache/ is a record its next flush prunes, never Work). */
+export function legacyWorkFolderOf(file: string): string | null {
+  const [first, second] = file.split('/');
+  if (first === LEGACY_WORK_DIR) return LEGACY_WORK_DIR;
+  return (first === 'be' || first === 'fe') && second === LEGACY_WORK_DIR ? `${first}/${LEGACY_WORK_DIR}` : null;
+}
+/** True when a path is the retired folder or lies in it. */
+export const isLegacyWorkPath = (file: string): boolean => legacyWorkFolderOf(file) !== null;
 
 /** What the one finding says: the folder, where its content lives now and the command that moves it. */
 export const legacyWorkMessage = (at: string = LEGACY_WORK_DIR): string =>

@@ -61,13 +61,41 @@ export function workTarget(rel: string): string | null {
   return null;
 }
 
-/** Every reference to the retired folder rewritten to where its content lives; escaped separators (a regular expression) keep their form. */
-export function rewriteWorkReferences(text: string): string {
-  const folder = LEGACY_WORK_DIR.slice(1), old = String.raw`(\\*)\.${folder}`, next = STACKS.slice(1);
-  return text
-    .replace(new RegExp(String.raw`${old}([\\/]+)prompts(?![\w-])`, 'gu'), `$1.${next}$2writing`)
-    .replace(new RegExp(String.raw`${old}([\\/]+)workspace(\\*)\.yaml`, 'gu'), 'hfs$3.json')
-    .replace(new RegExp(String.raw`${old}(?![\w-])`, 'gu'), `$1.${next}`);
+/** The sentences earlier scaffolds wrote about the folder itself: with only their paths rewritten they would say something false, so they say what holds now. */
+const SCAFFOLD_SENTENCES: readonly (readonly [RegExp, string])[] = (() => {
+  const old = String.raw`\.${LEGACY_WORK_DIR.slice(1)}`, work = '`.starcistacks/` (`concepts/`, `master-plan.yaml`, `brand/`)';
+  return [
+    [new RegExp(String.raw`beside be/, fe/ and ${old}(?![\w/-])`, 'gu'), 'beside be/ and fe/'],
+    [new RegExp(String.raw`^- \x60${old}/\x60: \x60\.gitignore\x60, .*$`, 'gmu'), '- `.starcistacks/concepts/`, `.starcistacks/master-plan.yaml`, `.starcistacks/brand/`: the product\'s Work (see [Work](#work)).'],
+    [new RegExp(String.raw`Brand records live in \x60${old}/brand/\x60\.[\s\S]*?workspace metadata remains optional\.`, 'gu'), `The product's Work lives in ${work}, beside the stacks. \`hfs.json\` names the project and its sides.`],
+    [new RegExp(String.raw`Work records live in \x60${old}/\x60; \x60${old}/workspace\.yaml\x60 supplies [^\n]*? tools read\.`, 'gu'), `Work records live in ${work}; \`hfs.json\` names the project and its sides.`],
+  ];
+})();
+
+/** What moved, by the first segment below the old folder, and what stands there now. */
+const MOVED: ReadonlyMap<string, string> = new Map([['concepts', 'concepts'], ['brand', 'brand'], ['prompts', 'writing'], ['master-plan.yaml', 'master-plan.yaml']]);
+/** The start of a path outside the app (a drive, a home, an absolute path, an address): what it names did not move. */
+const OUTSIDE = /^(?:[A-Za-z]:[\\/]|~[\\/]|\/\w|[a-z][a-z+.-]*:\/\/)/u;
+
+/**
+ * Every reference to the retired folder rewritten to where its content lives; escaped separators (a regular expression) keep their form. A path of another
+ * repository, and a path below the folder that never had a place in the new tree (an old receipt), is history: it stays, and `kept` receives its line.
+ */
+export function rewriteWorkReferences(text: string, kept: (line: number) => void = () => {}): string {
+  const held = SCAFFOLD_SENTENCES.reduce((now, [sentence, said]) => now.replace(sentence, said), text);
+  const reference = new RegExp(String.raw`(\\*)\.${LEGACY_WORK_DIR.slice(1)}(?![\w-])(?:([\\/]+)((?:[\w-]|\\*\.(?=[\w-]))+))?`, 'gu');
+  return held.replace(reference, (whole: string, escape: string, separator: string | undefined, segment: string | undefined, at: number) => {
+    const before = /[^\s"'`()<>[\]|,]*$/u.exec(held.slice(Math.max(0, at - 400), at))?.[0] ?? '';
+    const name = segment?.replaceAll('\\', ''), root = `${escape}${STACKS}`;
+    if (!OUTSIDE.test(before)) {
+      if (separator === undefined || segment === undefined || name === undefined) return `${root}${separator ?? ''}`;
+      if (name === 'workspace.yaml') return segment.replace('workspace', 'hfs').replace('yaml', 'json');
+      const now = MOVED.get(name);
+      if (now !== undefined) return `${root}${separator}${name === now ? segment : now}`;
+    }
+    kept(held.slice(0, at).split('\n').length);
+    return whole;
+  });
 }
 
 /** The links inside the moved writing rules and concepts that named the old sibling folder: `../prompts/x.md` is `../writing/x.md`. */
@@ -135,11 +163,12 @@ export function planWorkMigration(root: string): { plan: WorkPlan; texts: Map<st
     seen.set(key, from);
   }
   const dropped = new Set(plan.drops.map((drop) => drop.file));
+  const history: string[] = [];
   for (const file of all) {
     if (dropped.has(file) || SKIP.test(file) || !TEXT.test(file) || !isFile(path.join(root, file))) continue;
     const before = fs.readFileSync(path.join(root, file), 'utf8');
     const moved = file.startsWith(prefix);
-    const after = rewriteWorkReferences(moved ? rewriteSiblingLinks(before) : before);
+    const after = rewriteWorkReferences(moved ? rewriteSiblingLinks(before) : before, (line) => history.push(`${moved ? workTarget(file.slice(prefix.length)) ?? file : file}:${line}`));
     if (after !== before) texts.set(file, after);
   }
   plan.rewrites = [...texts.keys()].sort();
@@ -147,7 +176,9 @@ export function planWorkMigration(root: string): { plan: WorkPlan; texts: Map<st
   plan.notes = [
     'run starci app sync --execute: the managed .gitignore block must admit the moved files, and .prettierignore and .dockerignore drop the old folder',
     ...(kept.length ? [`${kept.length} landed migration${kept.length === 1 ? '' : 's'} still name${kept.length === 1 ? 's' : ''} the old folder in a comment and stay as they are (a migration is immutable): ${kept.join(', ')}`] : []),
-    'read the README sections "Repository layout" and "Work": only the paths in them were rewritten',
+    ...(history.length ? [`${history.length} reference${history.length === 1 ? '' : 's'} to a path that did not move (another repository, or a folder with no place in the new tree) stay${history.length === 1 ? 's' : ''} as history: ${history.join(', ')}`] : []),
+    'run the formatter on the rewritten files: a longer path moves the columns of an aligned Markdown table',
+    'read the README sections "Repository layout" and "Work": only the paths and the sentences of the scaffold were rewritten',
   ];
   return { plan, texts };
 }

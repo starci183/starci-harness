@@ -101,6 +101,15 @@ test('an untracked shot of the old evidence folder moves to the ignored reports/
   assert.ok(!fs.existsSync(path.join(root, OLD)));
 });
 
-test('a reference keeps its separators and a longer name is another folder', () => {
-  assert.equal(rewriteWorkReferences(`${OLD}\\prompts\\a ${OLD}/prompts-old ${OLD}/workspace.yaml ${OLD}. ${OLD}2`), `.starcistacks\\writing\\a .starcistacks/prompts-old hfs.json .starcistacks. ${OLD}2`);
+test('the sentences the scaffold wrote about the folder say what holds now', () => {
+  const said = rewriteWorkReferences(`# at the app root beside be/, fe/ and ${OLD}.\n- \`${OLD}/\`: \`.gitignore\`, \`${OLD}/workspace.yaml\` project metadata and repo roles.\nBrand records live in \`${OLD}/brand/\`. \`${OLD}/workspace.yaml\` supplies\nthe id; workspace metadata remains optional.\n`);
+  assert.equal(said, "# at the app root beside be/ and fe/.\n- `.starcistacks/concepts/`, `.starcistacks/master-plan.yaml`, `.starcistacks/brand/`: the product's Work (see [Work](#work)).\nThe product's Work lives in `.starcistacks/` (`concepts/`, `master-plan.yaml`, `brand/`), beside the stacks. `hfs.json` names the project and its sides.\n");
+});
+
+test('a reference keeps its separators, a longer name is another folder, and a path that did not move stays as history', () => {
+  const lines: number[] = [];
+  const text = [`${OLD}\\prompts\\a ${OLD}/workspace.yaml ../../${OLD}/concepts. ${OLD}/ ${OLD}. ${OLD}2`, `D:/Repositories/other/${OLD}/brand/a.yaml`, `see ${OLD}/kernel-evidence/x.json`, `${OLD}/prompts-old`].join('\n');
+  assert.equal(rewriteWorkReferences(text, (line) => lines.push(line)), [`.starcistacks\\writing\\a hfs.json ../../.starcistacks/concepts. .starcistacks/ .starcistacks. ${OLD}2`,
+    `D:/Repositories/other/${OLD}/brand/a.yaml`, `see ${OLD}/kernel-evidence/x.json`, `${OLD}/prompts-old`].join('\n'));
+  assert.deepEqual(lines, [2, 3, 4]);
 });
