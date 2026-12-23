@@ -151,10 +151,10 @@ export const resourceDefaults = {
             }
         },
         "tools": {
-            "helm": 256,
+            "helm": 1024,
             "terraform": 1024,
-            "kubeconform": 512,
-            "shellcheck": 512,
+            "kubeconform": 1024,
+            "shellcheck": 1024,
             "docker-compose-up": 4096
         },
         "plan": {

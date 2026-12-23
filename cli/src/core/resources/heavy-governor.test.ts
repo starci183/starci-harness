@@ -762,10 +762,13 @@ void test("a tool that is no node program has its own weight, and a command too 
         })
     }
     await once("app check distribution helm lint charts/app", "helm")
+    await once("app check distribution terraform validate terraform/app", "terraform")
+    await once("app check distribution kubeconform charts/app", "kubeconform.exe")
     await once("app check something quick")
     await once("app check something quick")
-    // Before: 12288 each time, however often it ran.
-    assert.deepEqual(weights, [256, 12288, 1229])
+    // Before: 12288 each time, however often it ran; helm lint and terraform validate measure 500 to 900 MiB. The light tools after the first take the
+    // figure the first one, too short to sample, left in the folder (1024 times the safety factor).
+    assert.deepEqual(weights, [1024, 1229, 1229, 12288, 1229])
 })
 
 void test("a command never measured is estimated from its measured family in the folder, through the history", () => {
@@ -860,6 +863,61 @@ void test("a large head is not starved by small commands that keep passing it, a
         assert.ok(before > 2, "small commands did pass while the head could not fit")
         assert.ok(inTime, "the head started while the supply of small commands went on")
     })
+})
+
+void test("with nothing at work, a head too large for the memory the host has lets the commands that fit pass at every poll, and starts once memory comes free", async () => {
+    // The jam of 2026-12-24 05:08-05:29: nothing ran, a 14 GiB test head could not fit in the 7.7 GB available, and 13 commands that fit waited 21 minutes.
+    // A drain window (here from 0.3 s of every 0.3 + 30 s) holds nothing new back while no command is at work: it would only hold the queue.
+    let free = 7700
+    const on: Governed = {
+        ...host, totalMb: 64 * GB, freeMb: () => free,
+        rules: { ...host.rules, caps: { ...host.rules.caps, eslint: { capMb: 14 * GB } }, coordinator: { ...must(host.rules.coordinator), backfillSeconds: 0, outside: { passSeconds: 0.3, drainSeconds: 30 } } },
+    }
+    const order: string[] = []
+    await stderrOf(async () => {
+        const big = run(on, "eslint", "big", order)
+        await pause(200)
+        try {
+            for (let index = 0; index < 4; index += 1) {
+                // One after another, past the pass window: each finds nothing at work and the head no closer to fitting.
+                await Promise.race([run(on, "install", `small ${String(index)}`, order), pause(3000)])
+                await pause(150)
+            }
+            assert.deepEqual(order, ["small 0", "small 1", "small 2", "small 3"])
+        } finally {
+            free = 20 * GB
+            await big
+        }
+    })
+    assert.equal(order.at(-1), "big")
+})
+
+void test("a waiting coordinator is no command at work: the commands that fit pass a head too large while only the commands that started them run", async () => {
+    let free = 7700
+    const on: Governed = {
+        ...host, totalMb: 64 * GB, freeMb: () => free,
+        rules: { ...host.rules, caps: { ...host.rules.caps, eslint: { capMb: 14 * GB } }, coordinator: { ...must(host.rules.coordinator), backfillSeconds: 0, outside: { passSeconds: 0.3, drainSeconds: 30 } } },
+    }
+    const order: string[] = []
+    const started = gate()
+    await stderrOf(async () => {
+        const check = governed(on, "build", "check", state, {}, async () => {
+            const child = run(on, "eslint", "big child", order)
+            started.open()
+            await child
+        })
+        await started.wait
+        await pause(600)
+        const small = run(on, "install", "small", order)
+        await Promise.race([small, pause(3000)])
+        try {
+            assert.deepEqual(order, ["small"], "past the pass window, with only the check that waits for its child running")
+        } finally {
+            free = 20 * GB
+            await Promise.all([check, small])
+        }
+    })
+    assert.deepEqual(order, ["small", "big child"])
 })
 
 void test("a head that running commands will make room for keeps its turn", async () => {

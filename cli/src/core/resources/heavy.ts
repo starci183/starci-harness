@@ -475,10 +475,13 @@ const tryAcquire = (
         }
         const emptied = memoryBudget(rules, freeMb + returned, commitMb === null ? null : commitMb + returned, used - returned, 0, 0, totalMb, pageMb).free
         // A command that takes more than it reserves makes a head look so while it runs, and a steady supply of them would starve it: at every drainSeconds
-        // nothing new passes, what runs ends, and the head starts if the machine alone has room for it.
+        // nothing new passes, what runs ends, and the head starts if the machine alone has room for it. With no command at work (every running row waits for
+        // one it started) the reading is the machine alone already: a drain would only hold the queue, so the commands that fit pass at every poll.
         const turn = rules.coordinator?.outside
+        const waitedFor = new Set<unknown>([...own, ...rows].map((row) => row.parent_id).filter((id) => id !== null))
+        const working = running.some((row) => !waitedFor.has(row.id))
         const waited = head === undefined ? 0 : Date.now() - Date.parse(String(head.at))
-        const draining = turn !== undefined && waited % ((turn.passSeconds + turn.drainSeconds) * 1000) >= turn.passSeconds * 1000
+        const draining = working && turn !== undefined && waited % ((turn.passSeconds + turn.drainSeconds) * 1000) >= turn.passSeconds * 1000
         const outside = head !== undefined && !draining && Number(head.weight) > emptied
         const canPass = head !== undefined && Number(head.weight) > budget.free && (blocked || windowOpen || outside)
         // If all runnable roots are waiting on descendants and none can fit, unwind

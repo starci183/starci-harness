@@ -152,7 +152,9 @@ after its reserve and the same promises, and P the page budget. Round each down 
 A process borrows the excess of its weight over R. The transaction writes this to its row and releasing that row returns the credit.
 The page credit of a row that waits for a command it started is not counted: what that row takes is in R and C already.
 A head that would not fit even if every running command returned its whole weight waits for memory outside the governor. Commands behind it that fit pass it for outside.passSeconds,
-then nothing new starts for outside.drainSeconds, so that a steady supply of small commands never starves it, and so on;
+then nothing new starts for outside.drainSeconds, so that a steady supply of small commands never starves it, and so on. The drain holds only while a command
+is at work: when every running row waits for a command it started (or none runs), the free memory is the machine's alone already, so the commands that fit
+pass at every poll and the head is tried at every poll too;
 a head that running commands will make room for keeps its turn after backfillSeconds.
 This limits admission. The operating system decides which pages reside on disk. A command just started counts against both
 readings for `heavy.commitRampSeconds`, before all its pages appear in the samples. CLI and project tests size workers to the

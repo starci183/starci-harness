@@ -167,6 +167,8 @@ void test("a probe stopped at its limit loses its whole tree, goes back to the q
     const pids: number[] = []
     const rows: { readonly weight: number; readonly probe: boolean }[] = []
     let during: ReturnType<typeof historyOf>
+    // Read as the stopped run queues again: Windows hands a freed pid to a new process within seconds, so a later look could find another program.
+    let gone: { readonly child: boolean; readonly grandchild: boolean } | undefined
     let calls = 0
     const text = await stderrOf(async () => {
         const answer = await governed(hostOf({ free: 20 * GB }), "tsc", label, root, { onSpawn: (pid) => { pids.push(pid) } }, async (held) => {
@@ -175,13 +177,13 @@ void test("a probe stopped at its limit loses its whole tree, goes back to the q
             rows.push({ weight: row.weight, probe: row.probe })
             if (calls === 1) return holder(160, 30, pidFile, held.options, root)
             during = historyOf(job)
+            gone = { child: !pidAlive(must(pids[0])), grandchild: !pidAlive(Number(readFileSync(pidFile, "utf8"))) }
             return holder(64, 5, join(root, "second"), held.options, root)
         })
         assert.equal(answer.exitCode, 0, "the answer is the complete run's")
     })
     assert.equal(calls, 2)
-    const grandchild = Number(readFileSync(pidFile, "utf8"))
-    assert.ok(!pidAlive(must(pids[0])) && !pidAlive(grandchild), "the stopped tree is gone, its grandchild too")
+    assert.deepEqual(gone, { child: true, grandchild: true }, "the stopped tree is gone, its grandchild too")
     const stopped = must(memorySamples(50).find((one) => one.job === job && (one as { probe?: string }).probe === "time")) as { readonly peakMb: number | null; readonly nextMb?: number }
     const booked = Math.ceil(must(stopped.peakMb) * probe.margin)
     assert.equal(stopped.nextMb, booked)
