@@ -53,7 +53,7 @@ const fitsThird = (item: Figure): boolean => {
  * figures. It answers its own width, not the viewport's: one row from 40rem, 2 x 2 from 18rem, one column below. Three figures are one row or one
  * column, never 2 + 1: a row from 30rem, and on a phone when their words fit (`fitsThird`). A figure's `delta` is a soft chip right after the value (0.64.71).
  * A real `<dl>`: the term, then the figure and its unit, then its meta as a second `<dd>` of the same term.
- * A figure's `flag` is a soft chip on its foot line, under the value (0.64.72); its `action` is a round 32 `IconButton` at the end of the value line (0.64.28).
+ * A figure's `flag` is a soft chip on its foot line, under the value (0.64.72); its `action` is a round `IconButton` at the end of the value line (0.64.28).
  */
 export const FigureCells = ({ items, isLoading, isDisabled = false }: { readonly items: readonly Figure[]; readonly isLoading: boolean; readonly isDisabled?: boolean }) => {
     const pending = (value: string | number) => <SkeletonPlaceholder>{value}</SkeletonPlaceholder>

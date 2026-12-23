@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 0.1.72 - 2026-12-23
+
+- The state of a record reads as `starci app shape status` reads it, with two new ones: "Waiting for the owner", for a question only the owner answers, and "To be reviewed again", for a review whose pictures have changed.
+- Pins Grammar 0.64.126.
+
 ## 0.1.71 - 2026-12-23
 
 - Pins Grammar 0.64.125.

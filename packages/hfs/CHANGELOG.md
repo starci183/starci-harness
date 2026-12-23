@@ -2,6 +2,14 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.78 - 2026-12-23
+
+- `shape.yaml` holds the thinking that comes before the code: `purpose` (what the page is for), per part `component`, `pick` (the choice it was made by) and `not` (what was passed over, and why), and per shape `leads` (what the eye meets first). People read these fields. None is required, and only `pick` is checked: a text or a list of texts.
+- A record may be written before its code: it is `planned` until a file or a picture of it exists. `starci app shape status` says `planned`, `none`, `waiting`, `open`, `needs-owner`, `stale` or `ok`, and `--proposals` lists what reviewers put to the owner.
+- A review compares pictures: the brief hands the reviewer those of the record and of the other records at the same address. It no longer lists the components the code draws with. A round from before a reviewer wrote what it saw counts as `stale` and starts again.
+- The brief points to `contexts/ui/pick`, one page per choice, from what a screen needs to its component. On a held set of 94 choices an agent with these pages took the right one 82 times (87 %), and 79 of 96 (82 %) with the pages before them; the 9 in 10 aimed at was not reached.
+- Pins Grammar 0.64.126 and gallery 0.1.72; the `@dicebear` pins are gone, because Grammar no longer ships it.
+
 ## 6.18.77 - 2026-12-23
 
 - Fixed: a k3s deploy applies the seeds of its environment. Only the Swarm deploy ran the seed step, so an app that loads a pinned seed-standard came up on k3s without its content and nothing said so. `deploy.k3s.seed: {cronJob, database, memory?}` names what the step runs in; it runs after `helm upgrade` and before the checks, and alone as `starci app stack seed`. The content is read where the verb runs and streamed in; the server gets no repository credential.

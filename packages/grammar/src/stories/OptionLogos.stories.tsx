@@ -34,12 +34,12 @@ const SELECT: readonly G.SelectOption[] = [
 
 const LOGOS: readonly G.Logo[] = Object.values({ ...CORE_LOGOS, ...CHANNEL_LOGOS, ...TECH_LOGOS });
 
-// The set is closed: a wrong name, and a logo that is not core by its bare name, are refused by the types.
-// @ts-expect-error no such logo
-const wrongName: G.LogoSource = 'claud';
-// @ts-expect-error `redis` is not on every page: it is handed in as `redisLogo`
-const notCore: G.LogoSource = 'redis';
-void [wrongName, notCore];
+// The set is closed: a name `LogoSource` takes though it must not turns `true` into a type error (`tsc -p tsconfig.stories.json`).
+type Refused<Name extends string> = Name extends G.LogoSource ? never : true;
+const isWrongNameRefused: Refused<'claud'> = true;
+// `redis` is not on every page: it is handed in as `redisLogo`
+const isNotCoreRefused: Refused<'redis'> = true;
+void [isWrongNameRefused, isNotCoreRefused];
 
 const group = (root: HTMLElement, name: string) => root.querySelector(`[data-group="${name}"]`) as HTMLElement;
 
