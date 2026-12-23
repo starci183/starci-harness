@@ -42,7 +42,7 @@ const scratchState = (t: { after: (fn: () => void) => void }, settings: Record<s
     return base
 }
 
-const contextAt = (cwd: string): VerbContext => ({ cwd, tree: "none", treeRoot: undefined, verbs: [], json: false, progress: () => undefined })
+const contextAt = (cwd: string): VerbContext => ({ cwd, tree: "none", treeRoot: undefined, verbs: [], json: false, progress: () => undefined, call: () => () => Promise.reject(new Error("this spec calls no command")) })
 
 const flags = { lanes: undefined, ungated: false, push: true, land: true, keep: false, into: undefined, prefix: undefined, wait: undefined, dir: undefined, profile: undefined }
 

@@ -25,6 +25,7 @@ const stubContext = (cwd: string, progressLines: string[] = []): VerbContext => 
     progress: (line) => {
         progressLines.push(line)
     },
+    call: () => () => Promise.reject(new Error("this spec calls no command")),
 })
 
 void test("resolveRuntime selects direct command and argv strictly by lowercase extension", () => {

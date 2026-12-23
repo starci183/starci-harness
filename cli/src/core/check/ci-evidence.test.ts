@@ -184,7 +184,7 @@ void test("the required jobs come from the CI standard of @starci/hfs", () => {
 })
 
 void test("stack: --ci-run is refused outside deploy, together with --urgent, and without --sha when executing, named or empty", async () => {
-    const context = { cwd: ".", tree: "none" as const, treeRoot: undefined, verbs: [], json: false, progress: (): void => undefined }
+    const context = { cwd: ".", tree: "none" as const, treeRoot: undefined, verbs: [], json: false, progress: (): void => undefined, call: () => () => Promise.reject(new Error("this spec calls no command")) }
     const stack = (args: string[]): Promise<unknown> => appStackVerb.run(context, { args })
     await refused(stack(["rollback", "--env", "production", "--ci-run", "77"]), "CI_RUN_USAGE", /belongs to `stack deploy`/u)
     await refused(stack(["deploy", "--ci-run", "--execute"]), "CI_RUN_USAGE", /add --sha/u)

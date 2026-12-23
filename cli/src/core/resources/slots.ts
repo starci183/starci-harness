@@ -6,6 +6,7 @@ import { setTimeout as sleep } from "node:timers/promises"
 import { z } from "zod"
 import { Refusal } from "../../shared/errors.js"
 import { captureToolSync, killPidTree, pidAlive } from "../../shared/exec.js"
+import { unwindsOnInterrupt } from "../../shared/interrupt.js"
 import { hostFreeMb } from "../../shared/heavy/host.js"
 import { bootMs, processStartMs, selfStartMs } from "../../shared/process-start.js"
 import { listProcesses } from "../../shared/process-table.js"
@@ -907,6 +908,8 @@ export const withSlot = async <T>(root: string, rules: SlotRules, name: string, 
         }
     }
     const onSignal = (): void => {
+        // An orchestrator of this process ends its children first; the slot goes with the work (`finally`).
+        if (unwindsOnInterrupt()) return
         release()
         process.exit(130)
     }
