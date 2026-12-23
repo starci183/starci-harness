@@ -1,13 +1,13 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 import { Refusal } from "../../shared/errors.js"
-import { captureCommand, captureTool } from "../../shared/exec.js"
+import { captureTool } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
 import { WRITERS, defineVerb } from "../../shared/verb.js"
-import { testWorkerArgs, withHeavySlot } from "../resources/heavy.js"
-import type { HeavyKind } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
+import type { Kind } from "../../shared/heavy/index.js"
 import { loadSlotRules, slotKind, slotRoot, withSlot } from "../resources/slots.js"
-import { isServer } from "../resources/server-booking.js"
+import { isServer } from "../../shared/heavy/server.js"
 import { assertNotRemoving } from "../worktree/remove-lock.js"
 import { laneHolder, waitSeconds } from "./holder.js"
 
@@ -29,7 +29,7 @@ const npmTool = (argv: readonly string[]): string | undefined => {
 }
 
 /** A slot limits concurrent launches. A known command uses its own memory budget inside that slot. */
-export const npmWorkload = (argv: readonly string[], fallback: HeavyKind = "build"): HeavyKind | "stylelint" => {
+export const npmWorkload = (argv: readonly string[], fallback: Kind = "build"): Kind | "stylelint" => {
     const tool = npmTool(argv)
     if (tool === "eslint" || tool === "lint") return "eslint"
     if (tool === "stylelint") return "stylelint"
@@ -63,11 +63,11 @@ const FIXES = /(?:^|\s)--(?:fix|write)(?=[\s=]|$)/mu
 const WORLD_SUITE = /\b(?:integration|e2e|contract)\b/u
 
 /**
- * Whether a governed npm or npx command may be stopped part way and run again (RunOptions `restartable`, a probe of core/resources/heavy.ts): not when it, or
+ * Whether a governed npm or npx command may be stopped part way and run again (RunRequest `restartable`, a smoke of shared/heavy): not when it, or
  * the script it runs, rewrites sources (`--fix`, `--write`), nor a test run of a package with a test world (`@starci/test-world`) unless it selects only the
  * unit project, since a world's globalSetup starts containers and migrates databases that a stop leaves behind. Pure but for the manifest it reads.
  */
-export const restartableArgv = (argv: readonly string[], cwd: string, kind: HeavyKind): boolean => {
+export const restartableArgv = (argv: readonly string[], cwd: string, kind: Kind): boolean => {
     const manifest = manifestOf(argv, cwd)
     const at = argv[0] === "npm" && argv[1] === "--prefix" ? 3 : 1
     const verb = argv[0] === "npm" ? argv[at] : undefined
@@ -79,10 +79,9 @@ export const restartableArgv = (argv: readonly string[], cwd: string, kind: Heav
 }
 
 /** Other programs govern their own heavy children. */
-export const runArgv = async (argv: readonly string[], cwd: string, label: string, heavy: HeavyKind | undefined, onSpawn?: (pid: number) => void): Promise<ToolRun> => {
+export const runArgv = async (argv: readonly string[], cwd: string, label: string, heavy: Kind | undefined, onSpawn?: (pid: number) => void): Promise<ToolRun> => {
     const [tool, ...args] = argv
     if (tool === undefined) throw new Refusal("CLI_USAGE", "name the command after --: starci slot run <kind> -- <command...>")
-    const spawned = onSpawn === undefined ? {} : { onSpawn }
     if (tool === "npm" || tool === "npx") {
         assertNotRemoving(cwd)
         const workload = npmWorkload(argv, heavy)
@@ -90,12 +89,17 @@ export const runArgv = async (argv: readonly string[], cwd: string, label: strin
         const task = workload === "stylelint" ? "stylelint " + label : label
         const direct = tool === "npx" || args[args[0] === "--prefix" ? 2 : 0] === "exec"
         const serial = argv.includes("--runInBand") || argv.includes("-i")
-        const restartable = restartableArgv(argv, cwd, kind) ? {} : { restartable: false }
-        const options = kind === "test" && serial ? { ...spawned, ...restartable, workers: 1 } : { ...spawned, ...restartable, ...(isServer(argv) ? { server: true } : {}) }
-        const adjustWorkers = kind === "test" && direct && !serial
-        return withHeavySlot(kind, task, cwd, options, (held) => captureCommand(adjustWorkers ? testWorkerArgs(argv, held) : argv, cwd, held.options))
+        return asToolRun(
+            await runHeavy({
+                kind, label: task, cwd, argv, onSpawn,
+                restartable: restartableArgv(argv, cwd, kind),
+                server: kind !== "test" && isServer(argv),
+                workers: kind === "test" && serial ? 1 : undefined,
+                workerFlags: direct ? "argv" : "none",
+            }),
+        )
     }
-    return captureTool(tool === "node" ? process.execPath : tool, args, cwd, spawned)
+    return captureTool(tool === "node" ? process.execPath : tool, args, cwd, onSpawn === undefined ? {} : { onSpawn })
 }
 
 /**

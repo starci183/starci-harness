@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { z } from "zod"
-import { withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
 import type { WorkspacePackage } from "../../shared/workspace.js"
@@ -80,7 +80,7 @@ export const packedFilename = (stdout: string): string | undefined => {
  */
 export const packStamped = async (given: { readonly pkg: WorkspacePackage; readonly root: string; readonly scratch: string; readonly name: string; readonly edit?: ((text: string) => string) | undefined; readonly entries?: EntryEdit | undefined; readonly gitHead?: string | undefined }): Promise<string> => {
     const { pkg, root, scratch, name, edit = (text: string) => text, entries, gitHead } = given
-    const packed = await withHeavySlot("build", `npm pack ${pkg.name}`, pkg.dir, { restartable: false }, (held) => captureNpm(["pack", "--pack-destination", scratch, "--json"], pkg.dir, held.options))
+    const packed = asToolRun(await runHeavy({ kind: "build", label: `npm pack ${pkg.name}`, cwd: pkg.dir, argv: ["npm", "pack", "--pack-destination", scratch, "--json"], restartable: false }))
     const filename = packedFilename(packed.stdout)
     if (packed.exitCode !== 0 || filename === undefined) throw new Refusal("PUBLISH_LOCAL_FAILED", `npm pack of ${pkg.name} failed:\n${tail(packed.stdout, packed.stderr)}`)
     return stampArchive({ pkg, root, archive: join(scratch, filename.replaceAll("/", "-").replace(/^@/, "")), scratch, name, edit, entries, gitHead })

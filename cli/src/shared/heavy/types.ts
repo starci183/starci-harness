@@ -43,6 +43,8 @@ export interface RunRequest {
     readonly retryOf?: string | undefined
     /** Measure and stop there (`--smoke`): the run ends `measured`, never `passed`. */
     readonly smokeOnly?: boolean | undefined
+    /** Its rank among the waiting runs of the same root run, higher first; it never counts against another root's. */
+    readonly priority?: number | undefined
     /** The deadline, counted from the start of the child and never from the queue. */
     readonly timeoutMs?: number | undefined
     /** Added to the child's environment. */
@@ -73,6 +75,8 @@ export interface RunRequest {
     readonly restartable?: boolean | undefined
     /** It serves until it is stopped: once up it books what it takes. */
     readonly server?: boolean | undefined
+    /** Its output may carry values of secrets no redactor knows by their shape: none of it goes to the log of the run. */
+    readonly privateOutput?: boolean | undefined
     /** Told the child's pid once it started. */
     readonly onSpawn?: ((pid: number) => void) | undefined
 }

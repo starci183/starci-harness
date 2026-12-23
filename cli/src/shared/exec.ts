@@ -32,29 +32,10 @@ export interface RunOptions {
     /** Opt-in complete capture: overflow, a signal or unclosed output pipes refuses instead of returning partial text. */
     readonly captureBytes?: number
     readonly timeoutMs?: number
-    /** Scope of indexed inputs when a command runs from a monorepo root. */
-    readonly workloadDir?: string
-    /** The program the command runs, for the weight of one that is no node tool (core/resources/heavy.ts `heavy.tools`). */
-    readonly program?: string | undefined
-    /** The command serves until it is stopped: once up, the governor books what it takes (core/resources/server-booking.ts). */
-    readonly server?: boolean
-    /**
-     * False when a stop part way leaves work outside the command's own process tree that running it again does not undo (a test world's containers and
-     * migrations, a publish, the sources `--fix` rewrites): the governor never probes it (core/resources/heavy.ts `governed`).
-     */
-    readonly restartable?: boolean
-    /** Cache reuse known at the point this child was selected. */
-    readonly cacheMode?: "cache" | "no-cache" | "unknown"
-    /** How many source files the command judges: the heavy-command budget of a kind that scales with its work (core/resources/heavy.ts `heavyTimeoutMinutes`) grows with it. */
-    readonly files?: number
-    /** The most workers a test run may take (what the caller can use); the heavy governor's room may give fewer (core/resources/heavy.ts `testRunSizing`). */
-    readonly workers?: number
-    /** Peak RSS in MiB after a governed process returns. */
-    readonly onPeakMb?: (mb: number) => void
     readonly env?: Readonly<Record<string, string>>
     /** The whole environment instead of this process's: a host service must not inherit the agent session that started it. */
     readonly baseEnv?: NodeJS.ProcessEnv
-    /** The OS priority the child runs at once started (os.constants.priority; core/resources/heavy.ts lowers its heavy commands). */
+    /** The OS priority the child runs at once started (os.constants.priority; shared/heavy lowers its commands). */
     readonly priority?: number
     /** Told the child's pid once it started (the heavy-command semaphore records it). */
     readonly onSpawn?: (pid: number) => void

@@ -4,7 +4,7 @@ import { basename } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
 import { allocation, parentKey } from "../allocation.js"
 import { Refusal } from "../errors.js"
-import { ToolIncomplete, captureCommand } from "../exec.js"
+import { EXIT_TIMEOUT, ToolIncomplete, captureCommand } from "../exec.js"
 import type { RunOptions, ToolRun } from "../exec.js"
 import { peakProbe } from "../peak-rss.js"
 import { listProcesses } from "../process-table.js"
@@ -173,7 +173,7 @@ const runChild = async (given: ChildRun): Promise<{ readonly ended: Ended; reado
             request.onSpawn?.(pid)
         },
         onData: (chunk, stream) => {
-            log?.output(chunk, stream)
+            if (request.privateOutput !== true) log?.output(chunk, stream)
             request.onOutput?.(chunk, stream)
         },
     }
@@ -242,9 +242,14 @@ export const runOn = async (host: DoorHost, asked: RunRequest, stored: () => boo
         const log = host.log(id, request.kind)
         const finish = (ended: Pick<Ended, "end">, record?: (db: DatabaseSync) => void): void => {
             log.close()
-            ledger.finish(id, ended.end, record)
+            try {
+                ledger.finish(id, ended.end, record)
+            } catch (error: unknown) {
+                // What the command came to stands, whatever its record did.
+                log.event("error", `${request.label}: its end was not recorded: ${error instanceof Error ? error.message : String(error)}`)
+            }
         }
-        const booking: Booking = { id, projectId: demand?.project ?? null, kind: request.kind, label: request.label, cwd: request.cwd, mb: figure.mb, parents }
+        const booking: Booking = { id, projectId: demand?.project ?? null, kind: request.kind, label: request.label, cwd: request.cwd, mb: figure.mb, parents, priority: request.priority }
         let admitted: Admitted
         try {
             admitted = await acquire(machine, booking, thisProcess(), { ...(smoke ? { smokeAtMb: smokeFreeMb(rules, machine.totalMb) } : {}), say: (line) => { log.event("info", line) } })
@@ -256,11 +261,11 @@ export const runOn = async (host: DoorHost, asked: RunRequest, stored: () => boo
         const smoking = admitted.smoke || request.smokeOnly === true
         const startedAt = new Date().toISOString()
         const { reservedMb, freeMb } = admitted
-        request.onStart?.({ startedAt, reservedMb, workers: limits.test?.workers })
         log.event("info", smoking ? `${request.label}: smoke, at most ${String(rules.smoke.maxSeconds)} s` : `${request.label}: started`, { reservedMb, figure: figure.source })
         let unfollow = (): void => undefined
         let ran: Awaited<ReturnType<typeof runChild>>
         try {
+            request.onStart?.({ startedAt, reservedMb, workers: limits.test?.workers })
             ran = await runChild({
                 host, prepared, parents: [...parents, id], smoking, freeMb, log,
                 killed: () => !holds(id),
@@ -313,6 +318,14 @@ export const runOn = async (host: DoorHost, asked: RunRequest, stored: () => boo
 
 /** Runs one heavy command: books its memory in the pool every command of the host shares, waits its turn, runs it, measures it and records what it came to. */
 export const run = (request: RunRequest): Promise<RunResult> => runOn(liveDoor(), request)
+
+/** A run as the callers that read a spawned tool take it: only a run that passed has exit 0, and one that did not exit by itself says why in its stderr. */
+export const asToolRun = (ran: RunResult): ToolRun => {
+    const timedOut = ran.reason === TIMED_OUT
+    const exitCode = ran.state === "passed" ? 0 : timedOut ? EXIT_TIMEOUT : (ran.exitCode ?? 0) === 0 ? 1 : (ran.exitCode ?? 1)
+    const why = ran.exitCode === null && !timedOut ? `${ran.stderr === "" ? "" : "\n"}starci: ${ran.state} (${ran.reason ?? "no exit code"})` : ""
+    return { exitCode, stdout: ran.stdout, stderr: `${ran.stderr}${why}`, timedOut }
+}
 
 /** A verb that only calls other runs. */
 export interface Coordination {

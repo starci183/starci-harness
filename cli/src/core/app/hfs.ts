@@ -1,10 +1,11 @@
 import { allocation, parentKey } from "../../shared/allocation.js"
 import { spawnSync } from "node:child_process"
-import { basename, dirname, resolve } from "node:path"
+import { dirname, resolve } from "node:path"
 import { availableParallelism } from "node:os"
-import { heavyRoomMb, hfsLimitsEnv, loadHeavyRules, programOf, testWorkerArgs, withHeavySlot, withOomNote, type Held } from "../resources/heavy.js"
-import { type Scope, appRootOf, formatPlan, MEMORY_PLAN_ENV, MEMORY_REEXEC_ENV, measureScope, needsReexec, planMemory } from "../resources/memory-plan.js"
-import { captureCommand } from "../../shared/exec.js"
+import { hfsLimitsEnv } from "../../shared/heavy/child.js"
+import { heavyRules } from "../../shared/heavy/host.js"
+import { run as runHeavy, TIMED_OUT, type RunResult, type State } from "../../shared/heavy/index.js"
+import { appRootOf, formatPlan, MEMORY_PLAN_ENV, MEMORY_REEXEC_ENV, measureScope, needsReexec, planMemory } from "../resources/memory-plan.js"
 import type { HeavyNodeRequest, HeavyNodeRun } from "@starci/hfs/runtime/scripts/api/node/run-node.mjs"
 import type { HeavyCommandRun } from "@starci/hfs"
 import { loadPolicy } from "../config/policy.js"
@@ -90,72 +91,82 @@ const parsed = (text: string): unknown => {
     }
 }
 
-/** What the CLI reads of a node child request beyond the shape of the installed @starci/hfs: what @starci/hfs 6.2 names. */
+/** What the CLI reads of a node child request beyond the shape of the installed @starci/hfs. */
 type NodeRequest = HeavyNodeRequest & {
     readonly cacheMode?: "cache" | "no-cache" | undefined
-    readonly files?: number | undefined
     readonly workers?: number | undefined
-    readonly onAdmit?: ((admitted: { readonly workers?: number | undefined; readonly heapMb?: number | undefined }) => void) | undefined
+    /** False for a child that rewrites sources (`--fix`): stopped part way it would leave one half written, so it is never smoked. */
+    readonly restartable?: boolean | undefined
 }
 
-/**
- * The HFS child execution port: admission and worker limits apply to each actual Node tool, each child admitted by the governor on its own (`app check`
- * reserves its coordinator separately). A request that names the number of files it judges (`files`) has its kind's liveness budget scaled with it
- * (`heavyTimeoutMinutes`); one that names `workers` caps a test run's workers at them. Each runs under its heap cap, a test run with the workers the RAM
- * free at its admission holds (`withHeavySlot`); `onAdmit` is told what it was admitted with, and the answer carries the tree's measured RAM peak (`peakProbe`).
- */
+/** A run of the one door as @starci/hfs reads a child: the spawn's shape, how the run ended, when it ran (epoch ms) and what it took. */
+interface ChildResult {
+    readonly status: number | null
+    readonly signal: null
+    readonly stdout: string
+    readonly stderr: string
+    readonly error?: NodeJS.ErrnoException
+    readonly peakMb?: number
+    readonly state: State
+    readonly startedAt?: number
+    readonly endedAt: number
+    readonly workers?: number
+}
+
+/** A run that did not exit by itself names why: its deadline as ETIMEDOUT, a capture that was not whole as CLI_TOOL_INCOMPLETE. */
+export const childResult = (ran: RunResult): ChildResult => ({
+    status: ran.exitCode,
+    signal: null,
+    stdout: ran.stdout,
+    stderr: ran.stderr,
+    state: ran.state,
+    endedAt: Date.parse(ran.endedAt),
+    ...(ran.startedAt === null ? {} : { startedAt: Date.parse(ran.startedAt) }),
+    ...(ran.peakMb === null ? {} : { peakMb: ran.peakMb }),
+    ...(ran.workers === undefined ? {} : { workers: ran.workers }),
+    ...(ran.state !== "passed" && ran.exitCode === null
+        ? { error: ran.reason === TIMED_OUT ? Object.assign(new Error("child deadline reached"), { code: "ETIMEDOUT" }) : Object.assign(new Error(ran.reason ?? "the run did not complete"), { code: "CLI_TOOL_INCOMPLETE" }) }
+        : {}),
+})
+
 /** Whether a node tool @starci/hfs runs rewrites sources: `--fix` in its own arguments, or in the check's (ESLint's list runner reads it from its job file). */
 const fixes = (args: readonly string[], check: readonly string[] = process.argv): boolean => args.includes("--fix") || check.includes("--fix")
 
-export const hfsNodeRunner = (admit = withHeavySlot, capture = captureCommand): HeavyNodeRun => async (request: NodeRequest) => {
-    let peakMb: number | undefined
+/** The HFS child execution port: each Node tool of a check goes through the one door (shared/heavy) with its kind, on its own; `app check` reserves its coordinator separately. */
+export const hfsNodeRunner = (door = runHeavy): HeavyNodeRun => async (request: NodeRequest) => {
     const flag = request.kind === "tsc" ? request.args.findIndex((arg) => arg === "-p" || arg === "--project") : -1
     const project = flag < 0 ? undefined : request.args[flag + 1]
     // The packages lint uses the root ESLint config, but it does not lint the app sides again.
     const packages = request.kind === "eslint" && request.args.at(-1) === "packages" && request.args.includes("--max-warnings=0")
-    const ran = await admit(
-        request.kind,
-        request.label,
-        request.cwd,
-        {
+    return childResult(
+        await door({
+            kind: request.kind,
+            label: request.label,
+            cwd: request.cwd,
+            argv: [process.execPath, ...request.args],
+            baseEnv: request.env ?? process.env,
+            env: { NODE_OPTIONS: request.env?.NODE_OPTIONS ?? (request.env === undefined ? process.env.NODE_OPTIONS ?? "" : "") },
+            cacheMode: request.cacheMode ?? "unknown",
+            maxOutputBytes: request.maxBuffer,
+            timeoutMs: request.timeoutMs,
+            workers: request.workers,
+            // A fixing run rewrites sources at its end: a stop then could leave one half written.
+            restartable: request.restartable ?? !fixes(request.args),
             ...(packages ? { workloadDir: resolve(request.cwd, "packages") } : {}),
             ...(project?.endsWith(".json") ? { workloadDir: dirname(resolve(request.cwd, project)) } : {}),
-            cacheMode: request.cacheMode ?? (["eslint", "tsc", "test"].includes(request.kind) ? "unknown" : "no-cache"),
-            baseEnv: request.env ?? process.env,
-            onPeakMb: (mb) => { peakMb = mb },
-            env: { NODE_OPTIONS: request.env?.NODE_OPTIONS ?? (request.env === undefined ? process.env.NODE_OPTIONS ?? "" : "") },
-            captureBytes: request.maxBuffer,
-            ...(request.timeoutMs === undefined ? {} : { timeoutMs: request.timeoutMs }),
-            ...(request.files === undefined ? {} : { files: request.files }),
-            ...(request.workers === undefined ? {} : { workers: request.workers }),
-            // A fixing run (`app check --fix`, a linter given --fix) rewrites sources at its end: a stop then could leave one half written, so it is never probed.
-            ...(fixes(request.args) ? { restartable: false } : {}),
-        },
-        async (held) => {
-            request.onAdmit?.({ workers: held.test?.workers, heapMb: held.heapMb })
-            const argv = [process.execPath, ...request.args]
-            const run = withOomNote(await capture(request.kind === "test" && !argv.includes("--runInBand") ? testWorkerArgs(argv, held) : argv, request.cwd, held.options), held)
-            return {
-                status: run.timedOut ? null : run.exitCode,
-                signal: null,
-                stdout: run.stdout,
-                stderr: run.stderr,
-                ...(run.timedOut ? { error: Object.assign(new Error("child deadline reached"), { code: "ETIMEDOUT" }) } : {}),
-            }
-        },
+        }),
     )
-    return peakMb === undefined ? ran : { ...ran, peakMb }
 }
 
 /** Size the real app check before admission. A launcher waiting for its heap-sized replacement holds no check reservation. */
-export const prepareAppCheck = (cwd: string, argv: readonly string[], write: (text: string) => void): { parentMb: number; source: Scope["source"] } | { exitCode: number } | undefined => {
-    const rules = loadHeavyRules()
+export const prepareAppCheck = (cwd: string, argv: readonly string[], write: (text: string) => void): { parentMb: number } | { exitCode: number } | undefined => {
+    const rules = heavyRules()
     const plan = planMemory(measureScope(appRootOf(cwd)), rules)
     if (plan === null) return undefined
     if (!needsReexec(plan)) {
         process.env[MEMORY_PLAN_ENV] = JSON.stringify(plan)
         if (argv.includes("--explain")) write(formatPlan(plan, rules, availableParallelism()).join("\n") + "\n")
-        return { parentMb: plan.parentMb, source: plan.scope.source }
+        return { parentMb: plan.parentMb }
     }
     const kept = (process.env.NODE_OPTIONS ?? "").replaceAll(/--max-old-space-size=\d+/g, "").trim()
     const flags = process.execArgv.filter((flag) => !flag.startsWith("--max-old-space-size"))
@@ -167,44 +178,26 @@ export const prepareAppCheck = (cwd: string, argv: readonly string[], write: (te
 }
 
 /**
- * The argv of a governed test command with the workers its slot was sized to: a jest or vitest named in it gets `--maxWorkers` and, for jest, `--workerIdleMemoryLimit`
- * (`testWorkerArgs`); an `npm run <script>` (a release gate's `test:integration`, wrapped in `cmd.exe /c` on Windows) has them handed to its script after `--`,
- * each unless the argv sets it already. Any other argv is returned as it is: its NODE_OPTIONS still carry the parent's heap and the worker heap preload.
+ * The runner of the dev verbs' heavy commands (`starci app stack up`: `npm ci`, a compose build or up), of an app check's CI-parity steps and Sonar scan and of the
+ * rows `starci app release gate` still runs itself: one run of the one door per command, without a shell. A `build` @starci/hfs asks for is an app's own build
+ * (`appBuild`, the heaviest), never the package build the CLI's own `build` kind is. These are the app's commands: what a stop part way leaves the harness cannot
+ * vouch for, so none is smoked.
  */
-export const sizedTestArgv = (argv: readonly string[], held: Held): readonly string[] => {
-    const named = testWorkerArgs(argv, held)
-    const sizing = held.test
-    const script = argv.findIndex((part, at) => /^npm(?:\.cmd)?$/.test(basename(part)) && argv[at + 1] === "run")
-    if (named !== argv || sizing === undefined || script < 0) return named
-    const sets = (flag: string): boolean => argv.slice(script).some((part) => part.startsWith(flag))
-    const flags = [...(sets("--maxWorkers") ? [] : [`--maxWorkers=${String(sizing.workers)}`]), ...(sets("--workerIdleMemoryLimit") ? [] : [`--workerIdleMemoryLimit=${String(sizing.workerMb)}MB`])]
-    return flags.length === 0 ? argv : [...argv, ...(argv.slice(script).includes("--") ? [] : ["--"]), ...flags]
-}
+export const hfsCommandRunner = (door = runHeavy): HeavyCommandRun => async (request: Parameters<HeavyCommandRun>[0]) =>
+    childResult(
+        await door({
+            kind: request.kind === "build" ? "appBuild" : request.kind,
+            label: request.label,
+            cwd: request.cwd,
+            argv: request.argv,
+            baseEnv: request.env,
+            env: { NODE_OPTIONS: request.env.NODE_OPTIONS ?? process.env.NODE_OPTIONS ?? "" },
+            workerFlags: "script",
+            restartable: false,
+        }),
+    )
 
-/**
- * The governed runner of the dev verbs' heavy commands (`starci app stack up`: `npm ci`, a compose build or up), of an app check's CI-parity steps and
- * Sonar scan and of the rows `starci app release gate` still runs itself (a `test` kind is sized, `sizedTestArgv`): one row of the host-wide semaphore per command, run without a shell, the result handed back as the spawn seam's shape with the tree's
- * measured RAM peak; `onAdmit`, when the request names one, is told once it was admitted. A `build` @starci/hfs asks for is an app's own build, governed
- * as `appBuild` (its weight is the heaviest), never as the package build the CLI's own `build` kind is.
- */
-export const hfsCommandRunner = (admit = withHeavySlot, capture = captureCommand): HeavyCommandRun => async (request: Parameters<HeavyCommandRun>[0] & { readonly onAdmit?: ((admitted: { readonly heapMb?: number | undefined }) => void) | undefined }) => {
-    let peakMb: number | undefined
-    // The app's own commands (its stack's installs and compose, a release gate's world suites, its CI-parity steps): what a stop part way leaves, the harness
-    // cannot vouch for, so none is probed.
-    const ran = await admit(request.kind === "build" ? "appBuild" : request.kind, request.label, request.cwd, { program: programOf(request.argv), restartable: false, baseEnv: request.env, env: { NODE_OPTIONS: request.env.NODE_OPTIONS ?? process.env.NODE_OPTIONS ?? "" }, onPeakMb: (mb) => { peakMb = mb } }, async (held) => {
-        request.onAdmit?.({ heapMb: held.heapMb })
-        const run = withOomNote(await capture(request.kind === "test" ? sizedTestArgv(request.argv, held) : request.argv, request.cwd, held.options), held)
-        return {
-            status: run.timedOut ? null : run.exitCode,
-            stdout: run.stdout,
-            stderr: run.stderr,
-            ...(run.timedOut ? { error: Object.assign(new Error("child deadline reached"), { code: "ETIMEDOUT" }) } : {}),
-        }
-    })
-    return peakMb === undefined ? ran : { ...ran, peakMb }
-}
-
-/** Sets on this process what @starci/hfs reads from its environment: the limits of .config/liveness.yaml and what a branch profile may lower (policy/loosening.yaml). */
+/** Sets on this process what @starci/hfs reads from its environment: the limits of .config/heavy.yaml and what a branch profile may lower (policy/loosening.yaml). */
 export const applyHfsEnv = (context: Pick<VerbContext, "treeRoot">): void => {
     const policy = loadPolicy(context.treeRoot)
     Object.assign(process.env, hfsLimitsEnv(), {
@@ -220,7 +213,7 @@ export const applyHfsEnv = (context: Pick<VerbContext, "treeRoot">): void => {
  * `--json` to a verb that `printsJson` and carries what it printed in the one envelope on stdout. The CLI passes its own version as `harness`: it is the starci-harness an app is judged and scaffolded at,
  * never a pin bundled in @starci/hfs. The exit code is @starci/hfs's (0 clean, 1 findings or red, 2 refusal or usage, 3 an unarmed mutation).
  * `stdin`, when given, replaces the process stdin of a verb that reads one (`app secret set`): what it returns stays in memory
- * and reaches @starci/hfs alone. `extra` adds the role of HfsHarness. The limits of .config/liveness.yaml @starci/hfs reads from its
+ * and reaches @starci/hfs alone. `extra` adds the role of HfsHarness. The limits of .config/heavy.yaml @starci/hfs reads from its
  * environment (`hfsLimitsEnv`: the ESLint heap, the boot proof's budget) and the branch profile policy are set on this process
  * first, so the children it spawns inherit them.
  */
@@ -244,10 +237,9 @@ export const runHfs = async (context: VerbContext, verb: HfsVerb, argv: readonly
     const harness = { version: packageVersion(), ...more }
     const runHeavyNode = hfsNodeRunner()
     const stackIo = { heavy: hfsCommandRunner() }
-    const heavyRoom = (): number => heavyRoomMb()
     const io = context.json
-        ? { cwd: context.cwd, harness, stdin, hostIdentity, runHeavyNode, heavyRoom, stackIo, stdout: (text: string) => { stdout += text }, stderr: (text: string) => { stderr += text; process.stderr.write(text) } }
-        : { cwd: context.cwd, harness, stdin, hostIdentity, runHeavyNode, heavyRoom, stackIo, stdout: (text: string) => { process.stdout.write(text) }, stderr: (text: string) => { process.stderr.write(text) } }
+        ? { cwd: context.cwd, harness, stdin, hostIdentity, runHeavyNode, stackIo, stdout: (text: string) => { stdout += text }, stderr: (text: string) => { stderr += text; process.stderr.write(text) } }
+        : { cwd: context.cwd, harness, stdin, hostIdentity, runHeavyNode, stackIo, stdout: (text: string) => { process.stdout.write(text) }, stderr: (text: string) => { process.stderr.write(text) } }
     const { main } = await import("@starci/hfs")
     const exitCode = await main([verb, ...full], io)
     const data: HfsRunData = { verb, argv: full, exitCode, output: context.json ? parsed(stdout.trim()) : null, stderr, ...(skew === null ? {} : { skew }) }

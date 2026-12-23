@@ -126,17 +126,18 @@ export interface FloorReading {
 /** Reads the free space of `path`'s drive now. */
 export const readFloors = (path: string): FloorReading => ({ diskMb: freeDiskMb(path), disk: path })
 
-const gbOf = (mb: number): string => `${(mb / 1024).toFixed(1).replace(/\.0$/, "")} GB`
+/** Megabytes as gigabytes with one decimal ("2.6 GB"), the unit every reason to hold speaks in. */
+export const gb = (mb: number): string => `${(mb / 1024).toFixed(1).replace(/\.0$/, "")} GB`
 
 const floorName = (rules: FloorRules): string => {
     const source = rules.source ?? "diskFloorMb (.config/heavy.yaml)"
     const split = source.indexOf(" ")
-    return split < 0 ? `${source} ${gbOf(rules.diskFloorMb)}` : `${source.slice(0, split)} ${gbOf(rules.diskFloorMb)}${source.slice(split)}`
+    return split < 0 ? `${source} ${gb(rules.diskFloorMb)}` : `${source.slice(0, split)} ${gb(rules.diskFloorMb)}${source.slice(split)}`
 }
 
 /** The floor a reading is under, as the clause a queue line names; empty when the drive has room or cannot be read. Pure. */
 export const floorsHeld = (rules: FloorRules, reading: FloorReading): string[] =>
-    reading.diskMb !== null && reading.diskMb < rules.diskFloorMb ? [`free disk ${gbOf(reading.diskMb)} on the drive of ${reading.disk} is under ${floorName(rules)}`] : []
+    reading.diskMb !== null && reading.diskMb < rules.diskFloorMb ? [`free disk ${gb(reading.diskMb)} on the drive of ${reading.disk} is under ${floorName(rules)}`] : []
 
 /**
  * The commit floor (`commitFloorMb`), as the clause a queue line names; empty when the host has room or reports no free commit (null: not
@@ -148,8 +149,8 @@ export const commitFloorHeld = (commitMb: number | null, floorMb: number, needMb
     if (commitMb === null || floorMb <= 0) return []
     const left = commitMb - rampingMb - needMb
     if (left >= floorMb) return []
-    const ramp = rampingMb > 0 ? `, ${gbOf(rampingMb)} promised to commands just admitted` : ""
-    return [`free commit ${gbOf(commitMb)}${ramp}, less the ${gbOf(needMb)} this command plans, leaves ${gbOf(Math.max(0, left))}: under commitFloorMb ${gbOf(floorMb)} (.config/heavy.yaml)`]
+    const ramp = rampingMb > 0 ? `, ${gb(rampingMb)} promised to commands just admitted` : ""
+    return [`free commit ${gb(commitMb)}${ramp}, less the ${gb(needMb)} this command plans, leaves ${gb(Math.max(0, left))}: under commitFloorMb ${gb(floorMb)} (.config/heavy.yaml)`]
 }
 
 /** The memory free for heavy commands, in MB: the free RAM, and on Windows never more than the free commit (`freeCommitMb`). */

@@ -1,12 +1,13 @@
 // memory-plan.ts - the memory plan of `starci app check` (RAM-SIZING): before the families run, indexed source and cache records are measured,
-// and the check's own heap and the lint chunk are taken from that scope and the constants of .config/formula/heavy.yaml plan. The plan reaches
-// @starci/hfs through STARCI_MEMORY_PLAN. A heavy command's heap is its cap (heavy.caps, heavy.testRun) and a test run's workers come from the RAM free
-// at its admission (`testRunSizing` of heavy.ts). The host governor accounts for process memory independently.
+// and the check's own heap and the lint chunk are taken from that scope and the constants of .config/heavy.yaml `plan`. The plan reaches
+// @starci/hfs through STARCI_MEMORY_PLAN. A heavy command's heap is its cap (`caps`, `testRun`) and a test run's workers come from the RAM free
+// at its admission (shared/heavy/rules.ts `testRunSizing`). The host governor accounts for process memory independently.
 import { readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { getHeapStatistics } from "node:v8"
 import { captureGitSync } from "../../shared/git.js"
-import { testRunSizing, workloadAt, type HeavyRules } from "./heavy.js"
+import { testRunSizing, type HeavyRules } from "../../shared/heavy/rules.js"
+import { workloadAt } from "../../shared/heavy/workload.js"
 
 /** The environment variable that carries the plan to @starci/hfs and to the CLI's own node runner. */
 export const MEMORY_PLAN_ENV = "STARCI_MEMORY_PLAN"

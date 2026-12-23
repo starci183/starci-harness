@@ -1,7 +1,7 @@
 import { tail } from "../deps/packages.js"
 import { captureNpm } from "../../shared/exec.js"
 import type { ToolRun } from "../../shared/exec.js"
-import { withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 
 /**
  * The scripts that prepare an installed app tree before anything checks or runs it, in order: its `codegen`, then `build:modules`, the
@@ -21,9 +21,9 @@ export interface PrepareFailure {
 /** One npm script run at a root; the real one runs under a heavy build slot. */
 export type ScriptRunner = (root: string, script: string, label: string) => Promise<ToolRun>
 
-/** `npm run <script> --silent --if-present` at `root` under a heavy build slot (core/resources/heavy.ts). */
-export const runPrepareScript: ScriptRunner = (root, script, label) =>
-    withHeavySlot("build", `${label}: npm run ${script}`, root, { restartable: false }, (held) => captureNpm(["run", script, "--silent", "--if-present"], root, held.options))
+/** `npm run <script> --silent --if-present` at `root` through the one door for heavy work (shared/heavy). */
+export const runPrepareScript: ScriptRunner = async (root, script, label) =>
+    asToolRun(await runHeavy({ kind: "build", label: `${label}: npm run ${script}`, cwd: root, argv: ["npm", "run", script, "--silent", "--if-present"], restartable: false }))
 
 /**
  * Runs `scripts` in order at `root` and stops at the first that fails. Returns the scripts that ran green, the failure (undefined when all

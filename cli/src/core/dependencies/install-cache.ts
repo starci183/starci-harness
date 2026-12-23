@@ -5,7 +5,7 @@ import { setTimeout as sleep } from "node:timers/promises"
 import { captureNpm, npmVersion, pidAlive } from "../../shared/exec.js"
 import type { RunOptions, ToolRun } from "../../shared/exec.js"
 import { evidenceTail } from "../../shared/output.js"
-import { withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { installCachePath } from "../../shared/state/ledger.js"
 import { assertNotRemoving } from "../worktree/remove-lock.js"
 import { inOrder } from "../../shared/sequential.js"
@@ -253,7 +253,7 @@ const fromEntry = async (dir: string, entry: string, key: string, options: RunOp
 }
 
 const freshInstall = async (dir: string, entry: string, key: string, options: RunOptions): Promise<CachedInstall> => {
-    const run = await withHeavySlot("install", "npm ci", dir, options, (held) => captureNpm(["ci", "--no-audit", "--no-fund"], dir, held.options))
+    const run = asToolRun(await runHeavy({ ...options, kind: "install", label: "npm ci", cwd: dir, argv: ["npm", "ci", "--no-audit", "--no-fund"] }))
     if (run.exitCode !== 0 || existsSync(entry)) return { run, key, reused: false, note: `npm ci ran (install cache ${key})` }
     try {
         populate(dir, entry)

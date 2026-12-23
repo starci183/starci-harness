@@ -4,6 +4,7 @@ import { createRequire } from "node:module"
 import { basename, dirname, join, relative, resolve } from "node:path"
 import type { DatabaseSync } from "node:sqlite"
 import { isMap, parseDocument, stringify } from "yaml"
+import { parentKey } from "../allocation.js"
 import { captureGitSync } from "../git.js"
 import { profileTable } from "../state/history.js"
 import { now, projectIdFor } from "../state/ledger.js"
@@ -21,7 +22,6 @@ import type { Workload } from "./workload.js"
 export interface Demand {
     readonly project: string
     readonly key: string
-    readonly file: string
     readonly estimateMb: number
     readonly source: FigureSource
     readonly heapMb: number
@@ -133,7 +133,7 @@ export const coldEstimate = (rows: readonly Record<string, unknown>[], wanted: P
 /** The clients whose work runs in a daemon: what the client's own tree takes says nothing of it. */
 const COMPOSE_UP = "docker-compose-up"
 const DOCKER_BUILD = "docker-build"
-const DAEMON_CLIENTS: ReadonlySet<string> = new Set([COMPOSE_UP, DOCKER_BUILD])
+const DAEMON_CLIENTS: ReadonlySet<string> = new Set(["docker", COMPOSE_UP, DOCKER_BUILD])
 
 /** Whether the command only asks a daemon to work, so its own process tree is never its figure. */
 export const asksDaemon = (program: string | undefined): boolean => program !== undefined && DAEMON_CLIENTS.has(program)
@@ -163,17 +163,14 @@ export interface Wanted {
 /** The repository common directory is shared by its lanes. Each project, target, operation and pool has a separate window. Undefined outside a repository. */
 export const demandFor = (wanted: Wanted, cold: ColdRules): Demand | undefined => {
     const { cwd, kind, label, fallback, workers, mode = "no-cache", program } = wanted
-    let root = resolve(cwd)
-    while (!existsSync(join(root, ".git")) && !existsSync(join(root, ".starcistacks", "application-stacks.yaml"))) {
-        if (dirname(root) === root) return undefined
-        root = dirname(root)
-    }
-    const file = join(root, ".starcistacks", "application-stacks.yaml")
+    const root = projectRoot(cwd)
+    if (root === undefined) return undefined
+    const file = declarationOf(root)
     const { key, path, legacy, tool, scope } = taskName(root, cwd, kind, label, mode, workers)
     const family = digest(familyOf(label.replaceAll(root, ".")))
     const daemon = asksDaemon(program)
     return withCore((db) => {
-        const base = { project: projectIdFor(db, root), file, key, family, heapMb: 0 }
+        const base = { project: projectIdFor(db, root), key, family, heapMb: 0 }
         ensure(db)
         const row = daemon && wanted.measuredOutside !== true ? undefined : db.prepare("SELECT mb, heap, partial FROM heavy_history WHERE project = ? AND job = ?").get(base.project, key)
         if (row) return { ...base, estimateMb: Number(row.mb), heapMb: Number(row.heap), source: isPartial(row) ? "partial" : "history" }
@@ -211,7 +208,7 @@ export const recordDemand = (db: DatabaseSync, demand: Demand, observation: Obse
 /**
  * Records the figure of a smoke stopped part way (smoke.ts): its peak so far with the smoke's margin, `mb`. Marked partial, it is the
  * command's first estimate only: no sample of the average (its window stays empty, so the first complete run replaces it, `recordDemand`), no evidence for
- * another command (`coldJudgement`) and never published as a budget (`syncMemory`). Over a row that exists it may raise the estimate, never lower it.
+ * another command (`coldJudgement`) and never published as a budget (`syncBudgets`). Over a row that exists it may raise the estimate, never lower it.
  * Called inside the same immediate transaction as the memory sample; returns the estimate the row holds now.
  */
 export const recordPartial = (db: DatabaseSync, demand: Demand, mb: number): number => {
@@ -261,9 +258,23 @@ const supportsModes = (): boolean => {
     return !doc.errors.length && doc.hasIn(["properties", field, "additionalProperties", "oneOf", 1, "additionalProperties", "properties", "cache"])
 }
 
-/** Publish learned budgets only at the end of an editable local check. Never rewrite other stack declarations. */
-export const syncMemory = (demand: Demand): void => {
-    const { file, project } = demand
+/** The root of the project `cwd` lies in: the nearest folder with a repository or a stacks declaration; undefined outside one. */
+const projectRoot = (cwd: string): string | undefined => {
+    let root = resolve(cwd)
+    while (!existsSync(join(root, ".git")) && !existsSync(declarationOf(root))) {
+        if (dirname(root) === root) return undefined
+        root = dirname(root)
+    }
+    return root
+}
+
+const declarationOf = (root: string): string => join(root, ".starcistacks", "application-stacks.yaml")
+
+/** Publish learned budgets only at the end of an editable local check, and never from inside another run. Never rewrite other stack declarations. */
+export const syncBudgets = (cwd: string): void => {
+    const root = process.env[parentKey] === undefined ? projectRoot(cwd) : undefined
+    if (root === undefined) return
+    const file = declarationOf(root)
     if (!existsSync(file) || !lstatSync(file).isFile() || lstatSync(dirname(file)).isSymbolicLink() || !supportsModes()) return
     const branch = captureGitSync(["branch", "--show-current"], dirname(file))
     if (branch.exitCode !== 0 || !/^(?:lane|codex)\//u.test(branch.stdout)) return
@@ -272,6 +283,7 @@ export const syncMemory = (demand: Demand): void => {
         if (!source) return
         const { text, node, doc } = source
         ensure(db)
+        const project = projectIdFor(db, root)
         // The figure of a stopped smoke is a first estimate of this host, never a budget other checkouts seed from.
         const learned = db.prepare("SELECT job, mb FROM heavy_history WHERE project = ? AND partial IS NOT 1 ORDER BY job").all(project)
         const block = memoryBlock(doc, learned)

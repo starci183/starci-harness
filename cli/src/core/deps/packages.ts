@@ -6,9 +6,9 @@ import { installSatisfies } from "../dependencies/install-cache.js"
 import { inOrder } from "../../shared/sequential.js"
 import { Refusal } from "../../shared/errors.js"
 import { captureNpm } from "../../shared/exec.js"
-import type { RunOptions, ToolRun } from "../../shared/exec.js"
+import type { ToolRun } from "../../shared/exec.js"
 import { redactSecrets } from "../../shared/secrets.js"
-import { withHeavySlot } from "../resources/heavy.js"
+import { asToolRun, run as runHeavy } from "../../shared/heavy/index.js"
 import { installHazard } from "../dependencies/install-guard.js"
 import { captureGit, git, nulPaths } from "../../shared/git.js"
 import { SPEC_FILE } from "../../shared/spec-file.js"
@@ -155,10 +155,10 @@ export const installStale = (folder: string): boolean => {
 }
 
 /**
- * Installs receive process options only after proving node_modules is private, including after the governor's wait: neither a link
+ * Asserts that node_modules is private, before an install queues and again when it starts, since the wait may be long: neither a link
  * (DEPS_INSTALL_LINKED) nor a real folder another worktree links to (DEPS_INSTALL_SHARED), the install guard's two hazards (core/dependencies/install-guard.ts).
  */
-const unlinkedInstallOptions = (folder: string, options: RunOptions = {}): RunOptions => {
+const assertUnlinkedInstall = (folder: string): void => {
     const modules = join(folder, "node_modules")
     if (lstatSync(modules, { throwIfNoEntry: false })?.isSymbolicLink() === true) {
         throw new Refusal(
@@ -168,7 +168,6 @@ const unlinkedInstallOptions = (folder: string, options: RunOptions = {}): RunOp
     }
     const hazard = installHazard(folder)
     if (hazard !== undefined) throw new Refusal("DEPS_INSTALL_SHARED", hazard.message)
-    return options
 }
 
 const sha256 = (data: string | Buffer): string => createHash("sha256").update(data).digest("hex")
@@ -361,9 +360,9 @@ export const copiesStale = async (folder: string): Promise<{ readonly stale: boo
 export const installPackage = async (pkg: Pick<LocalPackage, "name" | "folder">): Promise<void> => {
     const copies = await copiesStale(pkg.folder)
     if (!installStale(pkg.folder) && !copies.stale) return
-    unlinkedInstallOptions(pkg.folder)
+    assertUnlinkedInstall(pkg.folder)
     const args = existsSync(join(pkg.folder, "package-lock.json")) ? ["ci", "--no-audit", "--no-fund"] : ["install", "--no-audit", "--no-fund"]
-    const install = await withHeavySlot("install", `npm ${args[0] ?? "install"} ${pkg.name}`, pkg.folder, {}, (held) => captureNpm(args, pkg.folder, unlinkedInstallOptions(pkg.folder, held.options)))
+    const install = asToolRun(await runHeavy({ kind: "install", label: `npm ${args[0] ?? "install"} ${pkg.name}`, cwd: pkg.folder, argv: ["npm", ...args], onStart: () => { assertUnlinkedInstall(pkg.folder) } }))
     if (install.exitCode !== 0) throw new Refusal("DEPS_BUILD_FAILED", `npm install in ${pkg.folder} failed:\n${tail(install.stdout, install.stderr)}`)
     if (copies.digest !== undefined) writeFileSync(join(pkg.folder, "node_modules", FILE_COPIES_RECORD), `${copies.digest}\n`)
 }
@@ -372,14 +371,14 @@ export const installPackage = async (pkg: Pick<LocalPackage, "name" | "folder">)
 export const buildPackage = async (pkg: LocalPackage): Promise<void> => {
     if (!pkg.builds) return
     await installPackage(pkg)
-    const build = await withHeavySlot("build", `npm run build ${pkg.name}`, pkg.folder, {}, (held) => captureNpm(["run", "build"], pkg.folder, held.options))
+    const build = asToolRun(await runHeavy({ kind: "build", label: `npm run build ${pkg.name}`, cwd: pkg.folder, argv: ["npm", "run", "build"] }))
     if (build.exitCode !== 0) throw new Refusal("DEPS_BUILD_FAILED", `npm run build in ${pkg.folder} failed:\n${tail(build.stdout, build.stderr)}`)
 }
 
 /** An npm run in the app root under the heavy governor, refusing DEPS_INSTALL_FAILED with how it ended and why (`npmFailure`) when npm fails. */
 export const appNpm = async (root: string, args: readonly string[], label: string): Promise<void> => {
-    unlinkedInstallOptions(root)
-    const run = await withHeavySlot("install", label, root, {}, (held) => captureNpm(args, root, unlinkedInstallOptions(root, held.options)))
+    assertUnlinkedInstall(root)
+    const run = asToolRun(await runHeavy({ kind: "install", label, cwd: root, argv: ["npm", ...args], onStart: () => { assertUnlinkedInstall(root) } }))
     if (run.exitCode !== 0) throw new Refusal("DEPS_INSTALL_FAILED", npmFailure(label, root, run))
 }
 
@@ -410,7 +409,7 @@ const readIfThere = (file: string): string | undefined => {
 
 /**
  * The refusal text of a failed npm run. Its first line says how it ended and why, since a status or a runner log keeps only that line: the exit code, a kill
- * past its time budget (heavy.timeoutMinutes of .config/liveness.yaml), the first line of its output that names a cause, or that it printed nothing (killed from
+ * past its time budget (timeoutMinutes of .config/heavy.yaml), the first line of its output that names a cause, or that it printed nothing (killed from
  * outside, out of memory). Then the tail of its output and of npm's debug log when its output names one. Every value a secret rule recognises is redacted.
  */
 export const npmFailure = (label: string, root: string, run: Pick<ToolRun, "exitCode" | "stdout" | "stderr" | "timedOut">, read: (file: string) => string | undefined = readIfThere): string => {
@@ -418,7 +417,7 @@ export const npmFailure = (label: string, root: string, run: Pick<ToolRun, "exit
     const shown = tail(run.stdout, run.stderr).trim()
     const cause = output.split(/\r?\n/u).map((line) => line.trim()).find((line) => NPM_CAUSE.test(line))
     const why = run.timedOut
-        ? "killed past its time budget (heavy.timeoutMinutes of .config/liveness.yaml), its process tree ended"
+        ? "killed past its time budget (timeoutMinutes of .config/heavy.yaml), its process tree ended"
         : (cause ?? (shown === "" ? "npm printed nothing (ended from outside, or out of memory)" : (shown.split("\n").at(-1) ?? "")))
     const log = npmLogTail(output, read)
     const lines = [`${label} in ${root} exited ${String(run.exitCode)}: ${why.slice(0, 300)}`, ...(shown === "" ? [] : [shown]), ...(log === undefined ? [] : [`npm's log ${log.file}:`, ...log.lines])]

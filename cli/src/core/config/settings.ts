@@ -8,7 +8,7 @@ import { isMap, isScalar, isSeq, parseDocument, stringify } from "yaml"
 import type { Document, ToStringOptions } from "yaml"
 import { Refusal, asRefusal } from "../../shared/errors.js"
 import { retentionLimits } from "../resources/retention.js"
-import { readHeavyRules } from "../resources/heavy.js"
+import { readHeavyRules } from "../resources/heavy-config.js"
 import { loadHost } from "../services/host.js"
 import { loadOps, locateOps } from "./ops.js"
 import { loadSlotRules } from "../resources/slots.js"
@@ -22,11 +22,8 @@ import { loadHotfixRules } from "../hotfix/rules.js"
  * setting when it resolves in that view, so the loaders' schemas decide the key set; nothing here restates them.
  */
 const SETTINGS: Readonly<Record<string, (dir: string) => unknown>> = {
-    liveness: () => ({ heavy: readHeavyRules() }),
-    resources: () => readHeavyRules(),
     retention: () => retentionLimits(),
     heavy: () => readHeavyRules(),
-    tasks: () => readHeavyRules().coordinator,
     checks: (dir) => ({ presets: loadOps(dir).presets }),
     host: (dir) => loadHost(dir),
     uat: (dir) => loadUat(dir),
@@ -81,15 +78,14 @@ const parseKey = (key: string): { readonly file: string; readonly path: readonly
     return { file, path }
 }
 
-/** A settings file name as `--file` gives it (`resources` or `resources.yaml`); refuses unknown files. */
+/** A settings file name as `--file` gives it (`heavy` or `heavy.yaml`); refuses unknown files. */
 export const settingsFileOf = (name: string): string => {
     const file = name.replace(/\.yaml$/, "")
     if (!Object.hasOwn(SETTINGS, file)) throw new Refusal("CONFIG_FILE_UNKNOWN", `no settings file ${name} (files: ${SETTINGS_FILES.join(", ")})`)
     return file
 }
 
-const privateFiles = new Map(["slots", "liveness", "resources", "retention", "heavy", "tasks"].map((file) =>
-    [file, (file === "heavy" || file === "tasks" ? "formula/" : "") + file + ".yaml"] as const))
+const privateFiles = new Map(["slots", "retention", "heavy"].map((file) => [file, `${file}.yaml`] as const))
 
 const pathOf = (dir: string, file: string): string => {
     const name = privateFiles.get(file)

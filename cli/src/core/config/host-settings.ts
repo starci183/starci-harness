@@ -1,10 +1,9 @@
 import { Refusal } from "../../shared/errors.js"
 import { readMachines } from "../services/machines.js"
-import type { HostSettingsBlock, MachinesRead } from "../services/machines.js"
+import type { MachinesRead } from "../services/machines.js"
 
 /** The settings of this host as a machine, as read now. */
 export interface HostSettings {
-    readonly resources?: HostSettingsBlock["resources"]
     /** settings.yaml `host.diskFloorMb`, when the host sets one. */
     readonly diskFloorMb?: number
     /** settings.yaml `host.diskWarnMb`, when the host sets one. */
@@ -28,5 +27,5 @@ export const readHostSettings = (read: () => MachinesRead = () => readMachines()
     }
     const floor = found.doc.host?.diskFloorMb
     const warn = found.doc.host?.diskWarnMb
-    return { resources: found.doc.host?.resources, ...(floor === undefined ? {} : { diskFloorMb: floor }), ...(warn === undefined ? {} : { diskWarnMb: warn }), source: found.file }
+    return { ...(floor === undefined ? {} : { diskFloorMb: floor }), ...(warn === undefined ? {} : { diskWarnMb: warn }), source: found.file }
 }
