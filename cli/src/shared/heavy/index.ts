@@ -53,16 +53,20 @@ const tidyStore = async (): Promise<void> => {
     const rows = await listProcesses()
     if (typeof rows === "string") return
     const starts = new Map(rows.map((row) => [row.pid, row.startedMs]))
+    // Its own ledger: this one answers from the listing just taken.
     ledgerOn({ ...host, startMs: (pid) => starts.get(pid) ?? null }).sweep()
     pruneRunLogs(host.transact, host.runtimeDir)
 }
 
 let tidied = false
+// One ledger per process: it remembers which processes it proved to be the same, and proving starts a process of its own.
+let ledger: Ledger | undefined
 const liveDoor = (): DoorHost => {
     const host = ledgerHost()
+    ledger ??= ledgerOn(host)
     return {
         machine: liveMachine(),
-        ledger: ledgerOn(host),
+        ledger,
         log: (id, kind) => runLogOn({ runtimeDir: host.runtimeDir, silent: heavyPorts().silent() }, id, kind),
         capture: captureCommand,
         tidy: async () => {
@@ -387,10 +391,11 @@ export const coordinateOn = async <T>(host: DoorHost, { ownMb, ...asked }: Coord
     try {
         admitted = await acquire(machine, { id, projectId: demand?.project ?? null, kind: asked.kind, label: asked.label, cwd: asked.cwd, mb: figure.mb, parents }, thisProcess(), { say: (line) => { log.event("info", line) } })
     } catch (error: unknown) {
-        ledger.finish(id, { state: "stopped", exitCode: null, peakMb: null, reason: error instanceof Error ? error.message : String(error) })
+        log.close()
+        recorded(() => ledger.finish(id, { state: "stopped", exitCode: null, peakMb: null, reason: error instanceof Error ? error.message : String(error) }))
         throw error
     }
-    ledger.start(id)
+    recorded(() => ledger.start(id))
     const probe = peakProbe(rules.sampleIntervalMs)
     // Its process is measured once: a check nested in another verb's process shares that one's RSS.
     if (parents.length === 0) probe.start(process.pid)
@@ -408,7 +413,7 @@ export const coordinateOn = async <T>(host: DoorHost, { ownMb, ...asked }: Coord
                 measurement: peakMb === null ? "unmeasured" : "root-rss",
             }
             log.close()
-            ledger.finish(id, { ...end, peakMb }, (db) => { recordSample(db, rules, demand, sample, { success: end.state === "passed", heapMb: ownMb, measurable: peakMb !== null, outside: false }) })
+            recorded(() => ledger.finish(id, { ...end, peakMb }, (db) => { recordSample(db, rules, demand, sample, { success: end.state === "passed", heapMb: ownMb, measurable: peakMb !== null, outside: false }) }))
         })
     } finally {
         release(id)

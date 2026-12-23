@@ -200,7 +200,7 @@ export const hfsCommandRunner = (door = runHeavy): HeavyCommandRun => async (req
 /** Sets on this process what @starci/hfs reads from its environment: the limits of .config/heavy.yaml and what a branch profile may lower (policy/loosening.yaml). */
 export const applyHfsEnv = (context: Pick<VerbContext, "treeRoot">): void => {
     const policy = loadPolicy(context.treeRoot)
-    Object.assign(process.env, hfsLimitsEnv(), {
+    Object.assign(process.env, hfsLimitsEnv(heavyRules()), {
         STARCI_PROFILE_BRANCHES: policy.loosening.branchProfiles.branches.join(","),
         STARCI_PROFILE_GATES: policy.loosening.branchProfiles.gates.join(","),
         STARCI_OPTIONAL_GATES: policy.loosening.optionalGates.gates.join(","),

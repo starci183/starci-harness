@@ -49,7 +49,8 @@ export const cgroupMemory = (read: (file: string) => string = (file) => readFile
     const group = /^0::(\/.*)$/mu.exec(value("/proc/self/cgroup"))?.[1]
     if (!group || group.split("/").includes("..")) return null
     const root = "/sys/fs/cgroup"
-    let found: CgroupMemory | null = null
+    let limitMb = Infinity
+    let roomMb = Infinity
     for (let dir = posix.join(root, group); dir.startsWith(root); dir = posix.dirname(dir)) {
         const current = value(posix.join(dir, "memory.current"))
         if (!/^\d+$/u.test(current)) continue
@@ -58,12 +59,11 @@ export const cgroupMemory = (read: (file: string) => string = (file) => readFile
         for (const name of ["memory.high", "memory.max"]) {
             const bound = value(posix.join(dir, name))
             if (!/^\d+$/u.test(bound)) continue
-            const limitMb = Math.floor(Number(bound) / 1_048_576)
-            const roomMb = Math.floor(Math.max(0, Number(bound) - taken) / 1_048_576)
-            found = { limitMb: Math.min(limitMb, found?.limitMb ?? Infinity), roomMb: Math.min(roomMb, found?.roomMb ?? Infinity) }
+            limitMb = Math.min(limitMb, Math.floor(Number(bound) / 1_048_576))
+            roomMb = Math.min(roomMb, Math.floor(Math.max(0, Number(bound) - taken) / 1_048_576))
         }
     }
-    return found
+    return limitMb === Infinity ? null : { limitMb, roomMb }
 }
 
 const commitShell = (): string => join(process.env.SystemRoot ?? String.raw`C:\Windows`, "System32", "WindowsPowerShell", "v1.0", "powershell.exe")

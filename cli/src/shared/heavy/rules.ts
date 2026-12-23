@@ -111,7 +111,7 @@ export const heavyDefaults = {
         parent: { baseMb: 1024, perRecordMb: 3, perFileMb: 0.25, perKlocMb: 4, minMb: 2048, maxMb: 16384 },
         lintChunk: { files: 600, referenceHeapMb: 8192, sourceKiBPerFile: 8 },
     },
-} as const satisfies z.input<typeof heavySchema> | Record<string, unknown>
+} satisfies Record<string, unknown>
 
 /** Validates merged rules; `file` names them in the refusal. */
 export const parseHeavyRules = (raw: unknown, file = ".config/heavy.yaml"): HeavyRules => {

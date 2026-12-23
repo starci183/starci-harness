@@ -1,0 +1,153 @@
+// The memory figure of a command: what it took before, what the app declares, what its family took, and how each is kept.
+import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { dirname, join } from "node:path"
+import test from "node:test"
+import { parseDocument } from "yaml"
+import { withCore } from "../state/store.js"
+import { asksDaemon, coldEstimate, coldJudgement, demandFor, familyOf, memoryBlock, nextDemand, programOf, recordDemand, recordPartial, syncBudgets } from "./figure.js"
+import type { Demand, Wanted } from "./figure.js"
+import { ownStore } from "./virtual-host-fixture.js"
+
+const store = ownStore("starci-figure-")
+test.after(store.remove)
+
+const cold = { factor: 2, peers: 3 }
+const must = <T>(value: T | null | undefined): T => {
+    assert.ok(value !== null && value !== undefined)
+    return value
+}
+const repository = (name: string): string => {
+    const root = mkdtempSync(join(store.dir, `${name}-`))
+    spawnSync("git", ["init", "-q"], { cwd: root })
+    return root
+}
+/** A folder with a stacks declaration and no repository of its own, as an app is. */
+const appWith = (yaml: string): string => {
+    const app = mkdtempSync(join(store.dir, "app-"))
+    for (const folder of [".starcistacks", "be", "fe"]) mkdirSync(join(app, folder))
+    writeFileSync(join(app, ".starcistacks", "application-stacks.yaml"), yaml)
+    return app
+}
+const figureOf = (cwd: string, kind: string, label: string, fallback: number, more: Partial<Wanted> = {}): Demand => must(demandFor({ cwd, kind, label, fallback, ...more }, cold))
+const learn = (demand: Demand, peakMb: number, heapMb = 8192): void => {
+    withCore((db) => recordDemand(db, demand, { peakMb, success: true, oom: false, heapMb }, 1.2, 5))
+}
+
+void test("the next figure averages the last five peaks with one margin; a failure teaches nothing, running out of heap raises it", () => {
+    const seen = { peakMb: 5000, success: true, oom: false, heapMb: 8192 }
+    assert.deepEqual(nextDemand([], 8192, seen, 1.2, 5), { peaks: [5000], mb: 6000 })
+    assert.deepEqual(nextDemand([9000, 4000, 5000, 5000, 6000], 9000, seen, 1.2, 5), { peaks: [4000, 5000, 5000, 6000, 5000], mb: 6000 })
+    assert.equal(nextDemand([5000], 6000, { ...seen, peakMb: 7000 }, 1.2, 5)?.mb, 7200)
+    assert.equal(nextDemand([], 8192, { ...seen, success: false }, 1.2, 5), undefined)
+    assert.equal(nextDemand([], 8192, { ...seen, peakMb: null }, 1.2, 5), undefined)
+    assert.deepEqual(nextDemand([100], 8192, { ...seen, success: false, oom: true }, 1.2, 5), { peaks: [], mb: 9831 })
+})
+
+void test("a new command is estimated from its measured family, and light neighbours never lower an unknown one", () => {
+    const wanted = { tool: "build", scope: "packages/hfs", mode: "no-cache", pool: "", family: "aaaa" }
+    const row = (job: string, family: string | null, ...peaks: number[]): Record<string, unknown> => ({ job, family, peaks: JSON.stringify(peaks), mb: Math.ceil(peaks.reduce((a, b) => a + b, 0) * 1.2 / peaks.length) })
+    const at = (rows: Record<string, unknown>[], over: Partial<typeof wanted> = {}): number => coldEstimate(rows, { ...wanted, ...over }, 4096, cold)
+    assert.equal(at([]), 4096)
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "aaaa", 400, 500)]), 1080)
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "aaaa", 20)]), 256)
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "bbbb", 20)]), 4096, "a light check of the same kind and folder says nothing about another family")
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "bbbb", 9600)]), 11520, "the folder's build took more than the cap: a new command of the folder may too")
+    const elsewhere = ["a", "b", "c"].map((name) => row(`build.packages/${name}.no-cache.0123456789ab`, "aaaa", 500))
+    assert.equal(at(elsewhere.slice(0, 2)), 4096)
+    assert.equal(at(elsewhere), 1200)
+    assert.equal(at([...elsewhere, row("build.packages/d.no-cache.0123456789ab", "aaaa", 9000)]), 4096)
+    assert.equal(at([row("build.packages/hfs.cache.0123456789ab", "aaaa", 100)]), 4096, "a warm run never lowers a cold one")
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "aaaa", 500)], { mode: "cache" }), 1200)
+    assert.equal(at([row("build.packages/hfs.no-cache.0123456789ab", "aaaa", 500)], { pool: "w8" }), 4096)
+    assert.equal(at([row("test.packages/hfs.no-cache.w8.0123456789ab", "aaaa", 500)], { tool: "test", pool: "w8" }), 1200)
+    assert.equal(familyOf("npm run build @starci/hfs"), familyOf("npm run build packages/grammar"))
+    assert.notEqual(familyOf("npm pack @starci/hfs"), familyOf("npm run build @starci/hfs"))
+    assert.equal(familyOf("app check distribution terraform validate terraform/app"), "app check distribution terraform validate")
+})
+
+void test("through the history, a command never measured takes its family's figure and says where it comes from", () => {
+    const root = repository("family")
+    const one = figureOf(root, "build", "npm run build packages/one", 4096)
+    assert.deepEqual([one.estimateMb, one.source], [4096, "cap"])
+    learn(one, 600, 4096)
+    const again = figureOf(root, "build", "npm run build packages/one", 4096)
+    assert.deepEqual([again.estimateMb, again.source], [720, "history"])
+    const two = figureOf(root, "build", "npm run build packages/two", 4096)
+    assert.deepEqual([two.estimateMb, two.source], [1440, "family"])
+    assert.equal(figureOf(root, "build", "npm pack packages/two", 4096).source, "cap")
+    assert.equal(demandFor({ cwd: dirname(store.dir), kind: "build", label: "x", fallback: 1 }, cold), undefined, "outside a project nothing is kept")
+})
+
+void test("the figure of a stopped smoke is a first estimate only: it never lowers a reading, never enters the average and is no family evidence", () => {
+    const root = repository("partial")
+    const demand = figureOf(root, "build", "npm run build packages/one", 4096)
+    withCore((db) => {
+        assert.equal(recordPartial(db, demand, 900), 900)
+        assert.equal(recordPartial(db, demand, 600), 900, "a later stop never lowers it")
+    })
+    const again = figureOf(root, "build", "npm run build packages/one", 4096)
+    assert.deepEqual([again.estimateMb, again.source], [900, "partial"])
+    const sibling = figureOf(root, "build", "npm run build packages/two", 4096)
+    assert.deepEqual([sibling.estimateMb, sibling.source], [4096, "cap"])
+    const row = { job: "build.root.no-cache.0123456789ab", family: "aaaa", peaks: "[]", mb: 9000, partial: 1 }
+    assert.deepEqual(coldJudgement([row], { tool: "build", scope: "root", mode: "no-cache", pool: "", family: "aaaa" }, 4096, cold), { mb: 9000, evidence: false }, "it may raise the folder's default, never stand as evidence")
+    learn(again, 500, 4096)
+    assert.equal(figureOf(root, "build", "npm run build packages/one", 4096).estimateMb, 600, "the first complete run replaces it")
+})
+
+void test("what a docker client asks its daemon for names it, and its own tree is never its figure", () => {
+    assert.equal(programOf(["docker", "compose", "-p", "demo", "up", "-d", "--build"]), "docker-compose-up")
+    assert.equal(programOf(["docker", "build", "."]), "docker-build")
+    assert.equal(programOf(["docker", "buildx", "build", "."]), "docker-build")
+    assert.equal(programOf(["docker", "compose", "build"]), "docker-build")
+    assert.equal(programOf(["docker", "ps"]), "docker")
+    assert.equal(programOf(["C:/tools/helm.exe", "lint"]), "helm")
+    assert.deepEqual(["docker-compose-up", "docker-build", "docker", "helm", undefined].map(asksDaemon), [true, true, true, false, false])
+    const app = appWith("schema: starci/application-stacks\nheavyMemoryMiB:\n  docker-build: 6000\nstacks: {}\n")
+    const build = figureOf(app, "appBuild", "image api", 4096, { program: "docker-build" })
+    assert.deepEqual([build.estimateMb, build.source], [6000, "declared"])
+    learn(build, 60)
+    assert.equal(figureOf(app, "appBuild", "image api", 4096, { program: "docker-build" }).estimateMb, 6000, "a reading of the client counts for nothing")
+    assert.equal(figureOf(app, "appBuild", "image api", 4096, { program: "docker-build", measuredOutside: true }).estimateMb, 72, "one read from the container does")
+    assert.equal(figureOf(app, "uat", "demo compose up", 4096, { program: "docker-compose-up" }).source, "cap")
+})
+
+void test("the same app shares a figure across runs and keeps apart other apps, folders, tools and worker counts", () => {
+    const yaml = "schema: starci/application-stacks\n# keep the stack intact\nstacks: {}\n"
+    const [app, other] = [appWith(yaml), appWith(yaml)]
+    const get = (root = app, side = "be", kind = "eslint", workers?: number): Demand => figureOf(join(root, side), kind, "lint", 8192, { workers })
+    const task = get()
+    learn(task, 4067)
+    assert.equal(get().estimateMb, 4881)
+    for (const apart of [get(other), get(app, "fe"), get(app, "be", "tsc")]) assert.equal(apart.estimateMb, 8192)
+    assert.notEqual(get(app, "be", "test", 2).key, get(app, "be", "test", 8).key)
+    assert.equal(get(app, "fe").project, task.project)
+    assert.notEqual(get(other).project, task.project)
+    assert.doesNotMatch(task.project, /[\\/]/u)
+    const lint = (label: string): Demand => figureOf(join(app, "fe"), "eslint", `app check lint ${label}`, 8192)
+    assert.equal(lint("stylelint fe").key, "stylelint.fe.no-cache")
+    learn(lint("stylelint fe"), 81)
+    assert.equal(lint("stylelint fe").estimateMb, 98)
+    assert.equal(lint("eslint fe chunk 1/7").estimateMb, 8192)
+    assert.equal(lint("eslint fe chunk 7/7").key, "eslint.fe.no-cache")
+    syncBudgets(app)
+    assert.equal(readFileSync(join(app, ".starcistacks", "application-stacks.yaml"), "utf8"), yaml, "nothing is published outside a lane")
+})
+
+void test("a warm measurement never seeds cold work, and the declared budgets round-trip without raw labels", () => {
+    const yaml = "schema: starci/application-stacks\nheavyMemoryMiB:\n  eslint.fe: 512\n  eslint:\n    be:\n      cache: 3100\n"
+    const app = appWith(yaml)
+    const at = (mode: "cache" | "no-cache"): Demand => figureOf(join(app, "fe"), "eslint", "lint", 8192, { mode })
+    assert.equal(at("no-cache").estimateMb, 8192, "a flat budget never lowers a cold start")
+    learn(at("cache"), 500)
+    assert.equal(at("cache").estimateMb, 600)
+    assert.equal(at("no-cache").estimateMb, 8192)
+    const rows = [{ job: "eslint.fe.unknown", mb: 121 }, { job: "eslint.fe", mb: 123 }, { job: "eslint.fe.cache", mb: 600 }, { job: "eslint.fe.no-cache", mb: 9000 }, { job: "test.be.cache.w2.0123", mb: 4200 }]
+    const block = must(memoryBlock(parseDocument(yaml), rows))
+    assert.deepEqual(parseDocument(block).toJS(), { heavyMemoryMiB: { eslint: { fe: { cache: 600, "no-cache": 9000 }, be: { cache: 3100 } }, test: { be: { cache: { "w2.0123": 4200 } } } } })
+    assert.equal(memoryBlock(parseDocument(block), rows), undefined)
+    writeFileSync(join(app, ".starcistacks", "application-stacks.yaml"), `schema: starci/application-stacks\n${block}`)
+    assert.equal(at("no-cache").estimateMb, 9000)
+})

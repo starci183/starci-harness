@@ -331,14 +331,16 @@ const tryAcquire = (machine: Machine, rules: HeavyRules, booking: Booking, self:
         // Nothing but its own ancestors runs, and they wait for it. What it needs beyond the pool will never be free, and on CI nothing outside the pool gives
         // memory back either: it starts on what there is instead of waiting for good, or of being refused.
         const alone = others.length === 0 && (machine.ci || booking.mb > cap - ancestorsMb)
-        const commit = commitFloorHeld(readings.commitMb, rules.commitFloorMb, alone ? 0 : need, recent)
-        const load = admission(rules, { room, used, running: others.length, need, what: booking.label, floors: [...disk, ...commit], freeMb: readings.freeMb, alone })
+        const turn = turnsOf({ rules, readings, running, order: served(order, waiting), used, cap, free: room.free, weigh, nowMs, ci: machine.ci }).get(booking.id)
+        const { mb: aheadMb, count: ahead } = turn ?? { mb: 0, count: 0 }
+        const commit = commitFloorHeld(readings.commitMb, rules.commitFloorMb, alone ? 0 : need, recent + aheadMb)
+        const load = admission(rules, { room: { ...room, free: room.free - aheadMb }, used: used + aheadMb, running: others.length + ahead, need, what: booking.label, floors: [...disk, ...commit], freeMb: readings.freeMb, alone })
         const start = (smoke: boolean): void => {
-            db.prepare("UPDATE heavy_slots SET state = 'running', at = ?, page_mb = ?, smoke = ? WHERE id = ?").run(at, Math.max(0, need - room.physical), smoke ? 1 : null, booking.id)
+            db.prepare("UPDATE heavy_slots SET state = 'running', at = ?, page_mb = ?, smoke = ? WHERE id = ?").run(at, Math.max(0, need - Math.max(0, room.physical - aheadMb)), smoke ? 1 : null, booking.id)
             // Its family had its turn: those of it that were to come after this row wait for the next one. A row it passed keeps the time it waited.
             const root = booking.parents[0] ?? booking.id
-            const turn = db.prepare("UPDATE heavy_slots SET turn_at = ? WHERE id = ?")
-            for (const row of order.slice(order.findIndex((one) => one.id === booking.id) + 1)) if (rootOf(row) === root) turn.run(at, String(row.id))
+            const reset = db.prepare("UPDATE heavy_slots SET turn_at = ? WHERE id = ?")
+            for (const row of order.slice(order.findIndex((one) => one.id === booking.id) + 1)) if (rootOf(row) === root) reset.run(at, String(row.id))
         }
         // A smoke starts ahead of the queue and past the sum: the free memory, nothing subtracted, is enough, the floors hold and no other smoke runs.
         const limited = rules.maxHeavyCommands !== undefined && others.length >= rules.maxHeavyCommands
@@ -350,8 +352,7 @@ const tryAcquire = (machine: Machine, rules: HeavyRules, booking: Booking, self:
         if (parent !== null && others.length > 0 && nested.at(-1)?.id === booking.id && deadlocked(running.map((row) => ({ id: row.id, weight: weigh(row) })), waiting.map((row) => ({ parent: row.parent_id, weight: weigh(row) })), parents, cap)) {
             throw new Refusal(HEAVY_DEFERRED, `${booking.label} needs ${String(need)} MiB and can never start: ${running.map((row) => `${String(row.label)} (${String(weigh(row))} MiB)`).join(", ")} hold the pool of ${String(cap)} MiB, and each waits for a command that waits too. It gives way, being the youngest, so that the others can end`)
         }
-        const next = nextOf({ rules, readings, running, order, used, cap, free: room.free, weigh, nowMs, ci: machine.ci })
-        if (next?.id !== booking.id || !load.admits) {
+        if (turn === undefined || !load.admits) {
             const place = Math.max(0, order.findIndex((row) => row.id === booking.id))
             const queued = place === 0 ? "first in the queue" : `${String(place)} ahead of it in the queue`
             return { load: { ...load, reason: `${load.reason}; ${queued}` }, holders: running.map((row) => `${String(row.label)} (${String(weigh(row))} MiB, pid ${String(row.pid)}, since ${String(row.at)})`), place, smoke: false }
@@ -362,12 +363,29 @@ const tryAcquire = (machine: Machine, rules: HeavyRules, booking: Booking, self:
 }
 
 /**
- * Who may start now: the first of the queue that fits, past those that do not, unless one of them is to be waited for. That is one whose family waited longer
- * than the backfill window and which what runs in the pool would let in once it ended. The first that even an emptied pool has no room for waits for memory
- * outside the pool; a command that takes more than it booked can make a row look so for as long as such commands keep coming, so every `outside.passSeconds`
- * nothing new passes it for `outside.drainSeconds`.
+ * The waiting rows a turn may go to. A CLI copy older than the families (its rows name no root) serves its own rows nested first, then by arrival, and holds one
+ * back while anything stands ahead of it there. A turn given to such a row would be taken by nobody, so it counts only once it is ahead of every row of this kind.
  */
-const nextOf = (given: { readonly rules: HeavyRules; readonly readings: Readings; readonly running: readonly Row[]; readonly order: readonly Row[]; readonly used: number; readonly cap: number; readonly free: number; readonly weigh: (row: Row) => number; readonly nowMs: number; readonly ci: boolean }): Row | undefined => {
+export const served = (order: readonly Row[], waiting: readonly Row[]): Row[] => {
+    const older = [...waiting.filter((row) => row.parent_id !== null), ...waiting.filter((row) => row.parent_id === null)]
+    const first = older.findIndex((row) => textOrNull(row.root_id) !== null)
+    const behind = new Set(first < 0 ? [] : older.slice(first).filter((row) => textOrNull(row.root_id) === null))
+    return order.filter((row) => !behind.has(row))
+}
+
+/** What the rows that start in the same pass, ahead of one, take before it. */
+interface Ahead {
+    readonly mb: number
+    readonly count: number
+}
+
+/**
+ * Who may start now: every row of the queue that fits beside those ahead of it that do, so that a pass starts them all and none waits for another's poll. One
+ * that does not fit is passed, unless it is to be waited for: its family waited longer than the backfill window, and what runs in the pool would let it in once
+ * it ended. The first that even an emptied pool has no room for waits for memory outside the pool; a command that takes more than it booked can make a row look
+ * so for as long as such commands keep coming, so every `outside.passSeconds` nothing new passes it for `outside.drainSeconds`.
+ */
+const turnsOf = (given: { readonly rules: HeavyRules; readonly readings: Readings; readonly running: readonly Row[]; readonly order: readonly Row[]; readonly used: number; readonly cap: number; readonly free: number; readonly weigh: (row: Row) => number; readonly nowMs: number; readonly ci: boolean }): ReadonlyMap<unknown, Ahead> => {
     const { ci, rules, readings, running, order, used, cap, free, weigh, nowMs } = given
     const byId = new Map(running.map((row) => [row.id, row]))
     const above = (row: Row): Row[] => {
@@ -380,21 +398,28 @@ const nextOf = (given: { readonly rules: HeavyRules; readonly readings: Readings
     const back = used - stuckMb
     const emptied = poolRoom(rules, { ...readings, freeMb: readings.freeMb + back, commitMb: readings.commitMb === null ? null : readings.commitMb + back, cgroup: readings.cgroup === null ? null : { ...readings.cgroup, roomMb: readings.cgroup.roomMb + back } }, { used: stuckMb, page: 0, recent: 0 }).free
     const { passSeconds, drainSeconds } = rules.outside
+    const turns = new Map<unknown, Ahead>()
+    let mb = 0
     let hopeless = false
     for (const row of order) {
-        if (weigh(row) <= free) return row
+        const need = weigh(row)
+        if (need <= free - mb) {
+            turns.set(row.id, { mb, count: turns.size })
+            mb += need
+            continue
+        }
         const ancestors = above(row)
-        // Nothing else runs and waiting makes no more room for it (`tryAcquire` alone): it is its turn.
-        if (ancestors.length === running.length && (ci || weigh(row) > cap - ancestors.reduce((sum, one) => sum + weigh(one), 0))) return row
+        // Nothing else runs or starts and waiting makes no more room for it (`tryAcquire` alone): it is its turn.
+        if (turns.size === 0 && ancestors.length === running.length && (ci || need > cap - ancestors.reduce((sum, one) => sum + weigh(one), 0))) return new Map([[row.id, { mb: 0, count: 0 }]])
         const waited = waitedMs(row, nowMs)
-        if (weigh(row) <= emptied) {
-            if (waited >= rules.backfillSeconds * 1000) return row
+        if (need <= emptied) {
+            if (waited >= rules.backfillSeconds * 1000) return turns
         } else if (!hopeless) {
             hopeless = true
-            if (waited % ((passSeconds + drainSeconds) * 1000) >= passSeconds * 1000) return row
+            if (waited % ((passSeconds + drainSeconds) * 1000) >= passSeconds * 1000) return turns
         }
     }
-    return undefined
+    return turns
 }
 
 /** What a command was given. */
