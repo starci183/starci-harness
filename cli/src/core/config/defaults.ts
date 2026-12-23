@@ -171,6 +171,10 @@ export const resourceDefaults = {
         "historySize": 5,
         "nestedWaitSeconds": 180,
         "backfillSeconds": 120,
+        "outside": {
+            "passSeconds": 600,
+            "drainSeconds": 120
+        },
         "cold": {
             "factor": 2,
             "peers": 3

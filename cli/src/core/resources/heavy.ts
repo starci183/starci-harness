@@ -50,6 +50,8 @@ const heavySchema = z.strictObject({
         cold: z.strictObject({ factor: z.number().min(1), peers: z.number().int().positive() }).optional(),
         /** What a command that ended too soon to be sampled is recorded as; absent: it is not recorded, and keeps its cold estimate for good. */
         shortRun: z.strictObject({ mb: z.number().int().positive(), maxMs: z.number().int().positive() }).optional(),
+        /** While a head waits for memory outside the governor: how long others pass it, then how long nothing new starts so that it can be judged and started; absent: they pass without a pause. */
+        outside: z.strictObject({ passSeconds: z.number().positive(), drainSeconds: z.number().positive() }).optional(),
         baseMb: z.strictObject({ gate: z.number().positive(), batch: z.number().positive(), land: z.number().positive(), check: z.number().positive(), task: z.number().positive() }),
     }).optional(),
     maxHeavyCommands: z.number().int().positive().optional(),
@@ -420,8 +422,20 @@ const tryAcquire = (
         const windowOpen = head !== undefined && Date.now() - Date.parse(String(head.at)) < (rules.coordinator?.backfillSeconds ?? 0) * 1000
         // The head waits for memory the governor cannot give back: it would not fit even if every running command had ended and returned its whole weight.
         // Commands that fit now do not delay it (what they take, they return), so they pass for as long as that lasts, whatever the window.
-        const emptied = memoryBudget(rules, freeMb + used, commitMb === null ? null : commitMb + used, 0, 0, 0, totalMb, pageMb).free
-        const outside = head?.parent_id === null && Number(head.weight) > emptied
+        // The commands that started a nested head wait for it, so their weight does not come back first.
+        let returned = used
+        for (let id: unknown = head?.parent_id ?? null; id !== null;) {
+            const row = running.find((one) => one.id === id)
+            if (row !== undefined) returned -= rowWeight(rules, row)
+            id = row?.parent_id ?? null
+        }
+        const emptied = memoryBudget(rules, freeMb + returned, commitMb === null ? null : commitMb + returned, used - returned, 0, 0, totalMb, pageMb).free
+        // A command that takes more than it reserves makes a head look so while it runs, and a steady supply of them would starve it: at every drainSeconds
+        // nothing new passes, what runs ends, and the head starts if the machine alone has room for it.
+        const turn = rules.coordinator?.outside
+        const waited = head === undefined ? 0 : Date.now() - Date.parse(String(head.at))
+        const draining = turn !== undefined && waited % ((turn.passSeconds + turn.drainSeconds) * 1000) >= turn.passSeconds * 1000
+        const outside = head !== undefined && !draining && Number(head.weight) > emptied
         const canPass = head !== undefined && Number(head.weight) > budget.free && (blocked || windowOpen || outside)
         // If all runnable roots are waiting on descendants and none can fit, unwind
         // the youngest blocked family. A bounded wait also covers external lock inversions.

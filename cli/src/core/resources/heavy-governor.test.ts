@@ -702,6 +702,68 @@ void test("a head that waits for memory outside the governor does not hold the s
     assert.equal(order.at(-1), "big")
 })
 
+void test("a nested head that waits for memory outside the governor does not hold the small commands of others either", async () => {
+    // The terraform case: a running check asks for more than the machine can free, and every other lane waited behind it.
+    let free = 20 * GB
+    const on: Governed = { ...host, totalMb: 64 * GB, freeMb: () => free, rules: { ...host.rules, caps: { ...host.rules.caps, eslint: { capMb: 24 * GB } } } }
+    const order: string[] = []
+    const started = gate()
+    await stderrOf(async () => {
+        const check = governed(on, "build", "check", state, {}, async () => {
+            const child = run(on, "eslint", "big child", order)
+            started.open()
+            await child
+        })
+        await started.wait
+        await pause(200)
+        const small = run(on, "install", "small", order)
+        await Promise.race([small, pause(5000)])
+        try {
+            assert.deepEqual(order, ["small"])
+        } finally {
+            free = 40 * GB
+            await Promise.all([check, small])
+        }
+    })
+    assert.deepEqual(order, ["small", "big child"])
+})
+
+void test("a large head is not starved by small commands that keep passing it, although they take more than they reserve", async () => {
+    // 26 GiB free on an idle machine, a head of 24 GiB. Each small command reserves 3 GiB and takes 6, so while one runs the head looks as if it could not fit
+    // even on an emptied queue, and the next small one passes: with a steady supply of them the head never started.
+    let taken = 0
+    let supply = true
+    const on: Governed = {
+        ...host, totalMb: 64 * GB, freeMb: () => 26 * GB - taken,
+        rules: { ...host.rules, caps: { ...host.rules.caps, eslint: { capMb: 24 * GB } }, coordinator: { ...must(host.rules.coordinator), outside: { passSeconds: 1, drainSeconds: 1 } } },
+    }
+    const order: string[] = []
+    const stream = async (name: string): Promise<void> => {
+        for (let index = 0; supply; index += 1) {
+            await governed(on, "install", `${name} ${String(index)}`, state, {}, async () => {
+                order.push("small")
+                taken += 6 * GB
+                await pause(400)
+                taken -= 6 * GB
+            })
+        }
+    }
+    await stderrOf(async () => {
+        const streams = [stream("a")]
+        await pause(200)
+        streams.push(stream("b"))
+        await pause(100)
+        const big = run(on, "eslint", "big", order)
+        await Promise.race([big, pause(8000)])
+        const inTime = order.includes("big")
+        const before = order.length
+        supply = false
+        await Promise.all([...streams, big])
+        assert.ok(before > 2, "small commands did pass while the head could not fit")
+        assert.ok(inTime, "the head started while the supply of small commands went on")
+    })
+})
+
 void test("a head that running commands will make room for keeps its turn", async () => {
     let held = 0
     const on: Governed = { ...host, totalMb: 64 * GB, freeMb: () => 26 * GB - held, rules: { ...host.rules, caps: { ...host.rules.caps, eslint: { capMb: 24 * GB } } } }
