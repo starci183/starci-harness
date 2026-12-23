@@ -182,7 +182,7 @@ roles:
     ui: ui/components/select.md
     renderers: [RadioGroup]
     vendorParity: [radio-group]
-    slots: ["options: value, label, description, logo (a name of the logo registry, decorative beside the label), detail, color, preview, disabledReason, isDisabled, reveal", "ownColor: label of the system colour picker swatch (colour options only)", "label, description, errorMessage (the Field contract)"]
+    slots: ["options: value, label, description, logo (a core logo by name, any other of the registry by its constant, decorative beside the label), detail, color, preview, disabledReason, isDisabled, reveal", "ownColor: label of the system colour picker swatch (colour options only)", "label, description, errorMessage (the Field contract)"]
     variants:
       shape: { values: [plain, rows, segments, tiles, swatches, amounts, logos], chosenBy: "Grammar from the option facts (color, preview, detail, a sentence, a logo, two or three short labels); appearance plain or rows may force a text shape" }
     sizes: none
@@ -346,7 +346,7 @@ roles:
     ui: ui/components/select.md
     renderers: [Select, ComboBox, DatePicker, DateRangePicker]
     vendorParity: [select, combo-box, list-box, date-picker, date-range-picker]
-    slots: [label, description, errorMessage, "options: label, description, leading", "Select options: logo (a name of the logo registry, decorative, drawn before the label in the list and in the trigger)", "Select icon: a decorative glyph at the start of the trigger, before prefix and value", "SectionFilterContext: Select inside Section FilterRow self-stamps data-grammar-in-section-filter and owns its nowrap typography"]
+    slots: [label, description, errorMessage, "options: label, description, leading", "Select options: logo (a core logo by name, any other of the registry by its constant, decorative, drawn before the label in the list and in the trigger)", "Select icon: a decorative glyph at the start of the trigger, before prefix and value", "SectionFilterContext: Select inside Section FilterRow self-stamps data-grammar-in-section-filter and owns its nowrap typography"]
     variants:
       variant: { values: [primary, secondary], chosenBy: context }
     sizes: { steps: [md], default: md }

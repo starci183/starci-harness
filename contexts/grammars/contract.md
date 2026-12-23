@@ -224,8 +224,10 @@ control, the help, error or counter 4 below it, and fields stand 24 apart, set b
 ([ui/components/field](../ui/components/field.md) FIELD-1..4). A hand-made label beside a control is refused by lint
 `field-label`.
 
-An option of a `RadioGroup` or a `Select` that names a tool, a provider or a channel may carry its `logo`: a name of the
-Grammar's one closed registry (`LogoName`, `src/core/logos`: identity providers, AI vendors, channels, technologies), drawn by
+An option of a `RadioGroup` or a `Select` that names a tool, a provider or a channel may carry its `logo`: one of the
+Grammar's closed registry (`LogoName`, `src/core/logos`: identity providers, AI vendors, channels, technologies). The few every
+page carries are given by name (`claude`, `openai`, `google`, `github`, `messenger`, `zalo`); any other is given as its own
+constant (`logo: redisLogo`), so only the page that names it carries its weight. The logo is plain data, drawn on the server too, by
 `BrandMark` as the plain mark beside the name and hidden from a screen reader, because the name says it. A mark whose brand
 colour is black takes the ink of the words, so it reads in the dark. Options with a logo and no sentence are tiles: two or three
 stand side by side in equal widths at every size of screen.

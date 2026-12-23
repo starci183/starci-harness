@@ -30,7 +30,10 @@ export { READING_TEXT_ROLES, SITE_TEXT_ROLES, Text, TEXT_ROLES, typeRoleClassNam
 export { RelativeTime, type RelativeTimeFormat, type RelativeTimeMode, type RelativeTimeProps, type RelativeTimeStyle } from "../core/leaf/RelativeTime/index.js"
 export { CalendarDay, type CalendarDayProps, type CalendarDayValue } from "../core/leaf/CalendarDay/index.js"
 export { TextAction, type TextActionAppearance, type TextActionProps, type TextActionSize } from "../core/leaf/TextAction/index.js"
-export { BrandMark, LOGO_NAMES, type BrandMarkName, type BrandMarkProps, type LogoName } from "../core/leaf/BrandMark/index.js"
+export { BrandMark, type BrandMarkName, type BrandMarkProps, type CoreLogoName, type Logo, type LogoName, type LogoSource } from "../core/leaf/BrandMark/index.js"
+// The logos no page carries unless it names one: hand the constant to an option (`logo: redisLogo`).
+export { instagramLogo, facebookLogo, whatsappLogo, telegramLogo, tiktokLogo, gmailLogo, lineLogo, viberLogo, wechatLogo, xLogo, youtubeLogo, discordLogo, googlechatLogo } from "../core/logos/channelLogos.js"
+export { postgresqlLogo, mongodbLogo, mysqlLogo, redisLogo, expressLogo, nestjsLogo, nodedotjsLogo, dockerLogo, kubernetesLogo, rabbitmqLogo, apachekafkaLogo, nginxLogo, graphqlLogo, typescriptLogo, javascriptLogo, goLogo, pythonLogo, reactLogo, nextdotjsLogo, elasticsearchLogo, minioLogo, jestLogo, rustLogo } from "../core/logos/techLogos.js"
 export { ShareTargets, type ShareTarget, type ShareTargetsProps } from "../core/composite/ShareTargets/index.js"
 export { SocialSignIn, type SocialSignInProps, type SocialSignInProvider } from "../core/composite/SocialSignIn/index.js"
 export { CheckList, type CheckListItem, type CheckListItemKind, type CheckListProps, type CheckListTone } from "../core/composite/CheckList/index.js"

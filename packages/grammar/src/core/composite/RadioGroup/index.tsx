@@ -3,7 +3,7 @@
 import { keepUnit, textLength } from "../../textMeasure.js"
 import { useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react"
 import { withRegionLoading } from "../../regionScope.js"
-import { BrandMark, type LogoName } from "../../leaf/BrandMark/index.js"
+import { BrandMark, type LogoSource } from "../../leaf/BrandMark/index.js"
 import { SkeletonPlaceholder } from "../../leaf/Skeleton/index.js"
 import { Radio as HeroRadio, RadioGroup as HeroRadioGroup } from "@heroui/react"
 import {
@@ -31,10 +31,10 @@ export type RadioOption = ChoiceOption & {
      */
     readonly preview?: ReactNode
     /**
-     * The logo of what the option names (a tool, a provider, a channel), by its name in the Grammar's registry: the plain mark beside the `label`. Decorative:
+     * The logo of what the option names (a tool, a provider, a channel), by a core logo's name (`claude`) or another logo's constant (`redisLogo`): the plain mark beside the `label`. Decorative:
      * the label says the name. Options with a logo and no sentence stand as equal tiles side by side.
      */
-    readonly logo?: LogoName
+    readonly logo?: LogoSource
     /** The colour the option IS (any CSS colour): the options stand as round swatches, `label` naming each for assistive technology. */
     readonly color?: string
     /** An amount's second figure, a few characters ("400.000đ"): `label` over it, the options standing as a grid of tiles. */

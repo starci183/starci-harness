@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import * as G from '../common/index.js';
+import { CHANNEL_LOGOS } from '../core/logos/channelLogos.js';
+import { CORE_LOGOS } from '../core/logos/coreLogos.js';
+import { TECH_LOGOS } from '../core/logos/techLogos.js';
 
 /** The logo of what an option names, plain beside the name: a `RadioGroup` of tiles or cards, a `Select`'s list and trigger. */
 const meta: Meta = { title: 'Forms/Option logos', parameters: { layout: 'padded' } };
@@ -15,8 +18,8 @@ const HOSTS: readonly G.RadioOption[] = [...TOOLS, { value: 'github', label: 'Gi
 const CHANNELS: readonly G.RadioOption[] = [
   { value: 'zalo', label: 'Zalo', logo: 'zalo' },
   { value: 'messenger', label: 'Messenger', logo: 'messenger' },
-  { value: 'tiktok', label: 'TikTok', logo: 'tiktok' },
-  { value: 'x', label: 'X', logo: 'x', isDisabled: true },
+  { value: 'tiktok', label: 'TikTok', logo: G.tiktokLogo },
+  { value: 'x', label: 'X', logo: G.xLogo, isDisabled: true },
 ];
 const DESCRIBED: readonly G.RadioOption[] = [
   { value: 'claude', label: 'Claude Code', logo: 'claude', description: 'Chạy trong terminal của bạn.' },
@@ -26,8 +29,17 @@ const DESCRIBED: readonly G.RadioOption[] = [
 const SELECT: readonly G.SelectOption[] = [
   { id: 'claude', label: 'Claude Code', logo: 'claude', description: 'Anthropic' },
   { id: 'codex', label: 'Codex', logo: 'openai', description: 'OpenAI' },
-  { id: 'next', label: 'Next.js', logo: 'nextdotjs' },
+  { id: 'next', label: 'Next.js', logo: G.nextdotjsLogo },
 ];
+
+const LOGOS: readonly G.Logo[] = Object.values({ ...CORE_LOGOS, ...CHANNEL_LOGOS, ...TECH_LOGOS });
+
+// The set is closed: a wrong name, and a logo that is not core by its bare name, are refused by the types.
+// @ts-expect-error no such logo
+const wrongName: G.LogoSource = 'claud';
+// @ts-expect-error `redis` is not on every page: it is handed in as `redisLogo`
+const notCore: G.LogoSource = 'redis';
+void [wrongName, notCore];
 
 const group = (root: HTMLElement, name: string) => root.querySelector(`[data-group="${name}"]`) as HTMLElement;
 
@@ -117,7 +129,7 @@ export const Registry: Story = {
   render: () => (
     <G.SurfaceCard>
       <G.Cluster gap="row">
-        {G.LOGO_NAMES.map((name) => <G.Cluster key={name} gap="inline"><G.BrandMark name={name} /><G.Text>{name}</G.Text></G.Cluster>)}
+        {LOGOS.map((logo) => <G.Cluster key={logo.name} gap="inline"><G.BrandMark name={logo} /><G.Text>{logo.label}</G.Text></G.Cluster>)}
       </G.Cluster>
     </G.SurfaceCard>
   ),
@@ -132,7 +144,7 @@ export const Registry: Story = {
     };
     const ground = luminance(getComputedStyle(canvasElement.querySelector('.starci-core-surface') as Element).backgroundColor);
     const isDark = ground < 0.2;
-    await expect(canvasElement.querySelectorAll('[data-grammar-brand-mark]').length).toBe(G.LOGO_NAMES.length);
+    await expect(canvasElement.querySelectorAll('[data-grammar-brand-mark]').length).toBe(LOGOS.length);
     if (!isDark) return;
     for (const mark of canvasElement.querySelectorAll('[data-grammar-brand-mark]')) {
       const ink = luminance(getComputedStyle(mark.querySelector('path') as Element).fill);

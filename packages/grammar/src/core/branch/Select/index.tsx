@@ -22,7 +22,7 @@ import {
     type FieldControlProps,
     type FieldSizeProps,
 } from "../../leaf/Field/index.js"
-import { BrandMark, type LogoName } from "../../leaf/BrandMark/index.js"
+import { BrandMark, type LogoSource } from "../../leaf/BrandMark/index.js"
 import { Icon, type IconSource } from "../../leaf/Icon/index.js"
 import { inlineGlyph } from "../../leaf/Icon/inline.js"
 import type { NoChildren } from "../../tier.js"
@@ -40,10 +40,10 @@ export type ListOption = {
 /** One choice of a `Select`: a `ListOption` that may carry a logo. */
 export type SelectOption = ListOption & {
     /**
-     * The logo of what the option names, by its name in the Grammar's registry: the plain mark before the label, in the list and in the trigger once chosen.
+     * The logo of what the option names, by a core logo's name (`claude`) or another logo's constant (`redisLogo`): the plain mark before the label, in the list and in the trigger once chosen.
      * Decorative: the label says the name.
      */
-    readonly logo?: LogoName
+    readonly logo?: LogoSource
 }
 
 export type SelectProps = NoChildren & FieldControlProps & FieldSizeProps & {

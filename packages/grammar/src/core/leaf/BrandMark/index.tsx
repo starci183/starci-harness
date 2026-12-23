@@ -1,14 +1,15 @@
-import { logoOf, type LogoName } from "../../logos/index.js"
+import { CORE_LOGOS } from "../../logos/coreLogos.js"
+import type { Logo, LogoSource } from "../../logos/logo.js"
 import type { NoChildren } from "../../tier.js"
 
-export { LOGO_NAMES, type LogoName } from "../../logos/index.js"
+export type { CoreLogoName, Logo, LogoName, LogoSource } from "../../logos/logo.js"
 
 /** The identity providers a `Button startBrand` may name (the ones a deployment signs in with). */
 export type BrandMarkName = "google" | "github"
 
 export type BrandMarkProps = NoChildren & {
-    /** Which logo, from the Grammar's one registry (`src/core/logos`). */
-    readonly name: LogoName
+    /** Which logo of the Grammar's one registry (`src/core/logos`): a core one by its name, any other by its constant (`redisLogo`). */
+    readonly name: LogoSource
 }
 
 /**
@@ -21,10 +22,13 @@ export type BrandMarkProps = NoChildren & {
  * Contract: A11Y-2 (hidden from a screen reader).
  */
 export const BrandMark = ({ name }: BrandMarkProps) => {
-    const { viewBox, paths } = logoOf(name)
+    const logo = typeof name === "string" ? CORE_LOGOS[name] : name
+    const { viewBox = "0 0 24 24", path, color, hex, isBlack = false, more = [] }: Logo = logo
+    const fill = color ?? (hex === undefined || isBlack ? undefined : `#${hex}`)
     return (
-        <svg className="starci-core-brand-mark" data-component="BrandMark" data-grammar-brand-mark={name} data-tier="leaf" viewBox={viewBox} fill="currentColor" aria-hidden="true" focusable="false">
-            {paths.map(({ d, color }) => <path key={d} d={d} {...(color === undefined ? {} : { style: { fill: color } })} />)}
+        <svg className="starci-core-brand-mark" data-component="BrandMark" data-grammar-brand-mark={logo.name} data-tier="leaf" viewBox={viewBox} fill="currentColor" aria-hidden="true" focusable="false">
+            <path d={path} {...(fill === undefined ? {} : { style: { fill } })} />
+            {more.map((part) => <path key={part.path} d={part.path} style={{ fill: part.color }} />)}
         </svg>
     )
 }

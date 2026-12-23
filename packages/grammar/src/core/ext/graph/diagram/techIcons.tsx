@@ -11,6 +11,7 @@
  */
 import type { CSSProperties, ReactElement, ReactNode } from "react"
 import { IconTile } from "../../../leaf/IconTile/index.js"
+import type { Logo } from "../../../logos/logo.js"
 import { TECH_LOGOS } from "../../../logos/techLogos.js"
 
 const brand = (path: string): ReactElement => (
@@ -44,7 +45,7 @@ const ALIASES: Readonly<Record<string, string>> = {
     rs: "rust",
 }
 
-const LOGOS: Readonly<Record<string, { readonly label: string; readonly hex?: string; readonly path: string }>> = TECH_LOGOS
+const LOGOS: Readonly<Record<string, Logo>> = TECH_LOGOS
 
 const BRANDS: Readonly<Record<string, ReactElement>> = Object.fromEntries(Object.entries(LOGOS).map(([name, logo]) => [name, brand(logo.path)]))
 
