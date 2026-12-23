@@ -11,6 +11,7 @@ import { parseYaml } from '../runtime/engine/yaml.mjs';
 import { firstLine } from './context.mjs';
 import type { RunResult, StackContext } from './context.mjs';
 import { dbTarget } from '../db/postgres.mjs';
+import { grantsScript } from '../db/grants-sql.mjs';
 import { rolesBootstrapSql, sharedBootstrapSql } from '../db/roles-sql.mjs';
 import { appDatabase, devPassword, loginOf, localDatabases } from './local-roles.mjs';
 import { failure, refusal } from './errors.mjs';
@@ -150,11 +151,21 @@ async function provisionRoles(ctx: StackContext, local: LocalConfig, custody: Cu
   const sharedFile = path.join(local.repoRoot, 'db', 'bootstrap.sql');
   const extensions = [...new Set(scopes.flatMap((scope) => scope.extensions))];
   if (fs.existsSync(sharedFile) || extensions.length > 0) await adminPsql(ctx, local, custody, database, database.name, sharedBootstrapSql({ bootstrapSql: fs.existsSync(sharedFile) ? fs.readFileSync(sharedFile, 'utf8') : null, extensions, owners: scopes.map((scope) => scope.roles.owner) }), secrets, 'bootstrap the shared objects (db/bootstrap.sql, extensions)');
+  await grantBetween(ctx, local, custody);
   // The login an earlier `up` made (a superuser that owned every object) is retired: its objects go to the first database's owner.
   if (first !== undefined && !scopes.some((scope) => Object.values(scope.roles).includes(database.role))) {
     await adminPsql(ctx, local, custody, database, database.name, `DO $do$ BEGIN IF EXISTS (SELECT FROM pg_roles WHERE rolname = '${database.role}') THEN REASSIGN OWNED BY "${database.role}" TO "${first.roles.owner}"; ALTER ROLE "${database.role}" NOSUPERUSER NOLOGIN; END IF; END $do$;\n`, secrets, `retire the earlier login ${database.role}`);
   }
   return `database: ${database.name} ready on port ${local.ports[database.port]} with ${scopes.map((scope) => `${scope.roles.owner}, ${scope.roles.migrator}, ${scope.roles.app}, ${scope.roles.readonly}`).join('; ')}`;
+}
+
+/** The grants between databases (`db/grants/<name>.sql`), as the superuser: before adopt and migrate for what already exists, after migrate for what it made. */
+async function grantBetween(ctx: StackContext, local: LocalConfig, custody: Custody): Promise<string[]> {
+  const { database } = local;
+  const sql = database ? grantsScript(local.repoRoot, localDatabases(local), { quiet: true }) : null;
+  if (!database || sql === null) return [];
+  await adminPsql(ctx, local, custody, database, database.name, sql, [custody.values.get(database.password.key) ?? ''].filter(Boolean), 'apply the grants of db/grants');
+  return ['grants: db/grants applied'];
 }
 
 /** Creates one database and its own login role (the `database` block's, or a connection's of `databases`). */
@@ -519,7 +530,7 @@ export async function upLocal(ctx: StackContext, declared: LocalConfig, { execut
     provisioned = true;
     await bring(early.filter((name) => name !== dbService));
   } else await bring(early);
-  lines.push(...(provisioned ? [] : [await provisionDatabase(ctx, local, custody)]), await migrate(ctx, local, custody, deps), ...await seed(ctx, local, custody, 'migrate', 'always'));
+  lines.push(...(provisioned ? [] : [await provisionDatabase(ctx, local, custody)]), await migrate(ctx, local, custody, deps), ...await grantBetween(ctx, local, custody), ...await seed(ctx, local, custody, 'migrate', 'always'));
   await bring(late);
   lines.push(...await seedLevels(ctx, local, custody), ...await seed(ctx, local, custody, 'migrate', 'once'), ...await clearMovedRoutes(ctx, local, deps), ...await startProcesses(ctx, local, custody, deps, mode));
   lines.push(...await waitReady(ctx, local, timeoutSeconds, advisory));
