@@ -116,6 +116,9 @@ the card body is a `Section kind="list"`, BOUNDARY-7), `starci-grammar/gap-proxi
 A row title names the thing (Telegram, Đơn DH-1001, Chế độ trả lời), never a sentence or a verb phrase; what the row says about it is its subtitle or its value.
 
 ### A row carries one control at its end (CHOICE-ROW-CONTROL)
+A value of two to four short names inside a settings row may stand as a pill (`Tabs`) at the row's end; anywhere else it is a `RadioGroup`, and `Tabs` only
+change what is shown.
+
 A list row's `control` takes Grammar content: a primary `Tabs` pill ("Tự động | Hỏi", 2 to 4 options, the mode of a write
 capability; lint `tabs-switch-zone`, [tabs](tabs.md) `tabs.choose.role:switch`), a `Switch`, a `Badge`, a `Checkbox`. Grammar
 seats it at the row's end centred on the title line; the title and subtitle wrap before it (also at 390). The slot is its own hit

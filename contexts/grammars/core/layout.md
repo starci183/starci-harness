@@ -135,6 +135,8 @@ Shows values and changes one at a time. Nothing on the page waits for a save, so
 | messages that send themselves | `setting` | a switch that holds when pressed, because nothing else hangs on it; the row says what is sent and when |
 | the name's editor | `dialog` | one field, one save, whose button names what it saves |
 
+A value of two to four short names may stand as a pill (`Tabs appearance="primary"`) at the end of its settings row; anywhere else it is a `RadioGroup`.
+
 Where the reader may change the words or the hour as well, the row takes a command instead of the switch. Its editor holds them together with on and off, under one save: nothing goes out before it is right.
 
 Code: [settings.tsx](../../../packages/grammar/src/stories/pages/core/settings.tsx)

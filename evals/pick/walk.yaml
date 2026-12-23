@@ -7,8 +7,8 @@ prompts:
       - { need: the settings rows, any: ["Section:settings"] }
       - { need: name in place, any: ["Input", "Dialog"] }
       - { need: avatar picture, any: ["FileDropzone"] }
-      - { need: language of two, any: ["RadioGroup", "Select"] }
-      - { need: light or dark, any: ["RadioGroup", "Switch"] }
+      - { need: language of two, any: ["RadioGroup", "Select", "Tabs"] }
+      - { need: light or dark, any: ["RadioGroup", "Switch", "Tabs"] }
       - { need: the mail switch, any: ["Switch"] }
       - { need: delete asks first, any: ["AlertDialog"] }
   - id: w02

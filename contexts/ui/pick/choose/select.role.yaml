@@ -57,8 +57,8 @@ rows:
   - row: words
     when: "one value, a few short names, all seen at once (two tools, three sizes)"
     use: RadioGroup
-    how: "labels only; products and services also carry their `logo` and become tiles (`identity-mark.choose.logo:option`)"
-    not: { Select: "it hides half the answer behind a press", Tabs: "a tab shows another view, this answers a question of the app" }
+    how: "labels only; a product also carries its `logo` and becomes a tile. Inside a settings row two to four may stand as a pill at its end (`tabs.choose.role:switch`)"
+    not: { Select: "it hides half the answer behind a press", Tabs: "outside a settings row it only changes what is shown, this answers a question of the app" }
     see: identity-mark.choose.logo:option
     story: forms-option-logos--radio-tiles
   - row: combo

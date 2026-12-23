@@ -3,7 +3,7 @@
 Contract: [Select](../../grammars/contract.md#select). Vendor: [Select, ComboBox, ListBox](../../vendor/heroui.md#select).
 
 ## Job
-Pick one value (or several) of a form or a toolbar. A `Select` or a `ComboBox` opens a list; a `RadioGroup`, a `CheckboxGroup` and a `Switch` show what there is without a press. Views, filters and modes are [tabs](tabs.md), settled first.
+Pick one value (or several) of a form or a toolbar. A `Select` or a `ComboBox` opens a list; a `RadioGroup`, a `CheckboxGroup` and a `Switch` show what there is without a press. Views and filters are [tabs](tabs.md), settled first; so may be a value of two to four short names inside a settings row ([CHOICE-ROW-CONTROL](card.md)).
 
 A grammar without `Select` and `ComboBox` says in its README what it picks with instead ([offset-pop](../../grammars/offset-pop/README.md#only-here-and-not-here)).
 

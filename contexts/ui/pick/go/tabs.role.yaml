@@ -22,14 +22,14 @@ rows:
     story: navigation-data-phone-fixes-0-48-0--filter-tabs-scroll
     check: R353 (no selection on `TagGroup`)
   - row: switch
-    when: one thing is shown another way (a period, a unit, a format), remembered or not; or one row changes its mode
+    when: one thing is shown another way (a period, a unit, a format), or a settings row holds a value of two to four short names
     use: Tabs
     how: "`appearance=\"primary\"`, 2 to 4 short options, no count, no address; the `action` of the `Section` it redraws, or a row's `control`"
     not: { Button: "joined buttons are commands; none says which one is on" }
     story: surfaces-tab-lines-and-layout-measures--tabs-appearances-1920
     check: "type: 2 to 4 items; lint `starci-grammar/tabs-switch-zone`"
   - row: value
-    when: the pick is an answer the app works with from then on (an audience, an environment, the tool installed), not another look at one thing
+    when: the pick is an answer the app works with from then on (an audience, an environment, a tool), outside a settings row
     see: select.choose.role
   - row: nav-item
     when: the pick is one item of a vertical list, and the item opens beside that list
