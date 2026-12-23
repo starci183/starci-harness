@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { runNode, runHeavyNode, type HeavyNodeRun, type HeavyNodeResult } from '../api/node/run-node.mjs';
+import { childrenInTurn, runNode, runHeavyNode, type HeavyNodeRun, type HeavyNodeResult } from '../api/node/run-node.mjs';
 import { fileURLToPath } from 'node:url';
 import { invocationDir } from '../lib/roots.mjs';
 import { isMain } from '../lib/is-main.mjs';
@@ -331,12 +331,15 @@ export function appWiring(input: AppWiringInput): WiringResult {
 /** The cache's asynchronous execution seam admits each boot attempt, with the same validation, timeout retry and result judgement. */
 export async function appWiringAsync(input: Omit<AppWiringInput, 'run'> & { execute?: HeavyNodeRun | undefined }): Promise<WiringResult> {
   const program = wiringProgram(input);
+  const children = childrenInTurn();
   let step = program.next();
   while (!step.done) {
     const { args, options } = step.value;
-    const result = await runHeavyNode(input.execute, { kind: 'test', label: 'app check wiring boot proof', workers: 1, args, cwd: options.cwd, env: options.env, timeoutMs: options.timeout, maxBuffer: options.maxBuffer });
-    step = program.next(result);
+    const result = await children.of(() => runHeavyNode(input.execute, { kind: 'test', label: 'app check wiring boot proof', workers: 1, args, cwd: options.cwd, env: options.env, timeoutMs: options.timeout, maxBuffer: options.maxBuffer }));
+    // A worker that was only measured proved nothing: the program goes on to the next app, and the refusal below drops what it answers for this one.
+    step = program.next(result ?? { status: null, stdout: '' });
   }
+  children.end();
   return step.value;
 }
 

@@ -17,26 +17,28 @@ export interface HeavyNodeRequest {
   /** When supplied, this is the entire child environment, not an overlay. */
   readonly env?: NodeJS.ProcessEnv | undefined;
   readonly timeoutMs?: number | undefined;
-  /**
-   * The number of source files the child judges, when it is a whole-program lint of them. The CLI scales the liveness budget of the kind with it
-   * (ops/liveness.yaml heavy.timeoutMinutesPer1000Files): a larger side legitimately runs longer, and the budget still ends a hung child.
-   */
-  readonly files?: number | undefined;
-  /** The most workers a test run may take, when its caller caps it (the jest discovery asks for one); without it the run takes what the room at its admission holds. */
+  /** The most workers a test run may take, when its caller caps it (the jest discovery asks for one); without it the run is sized by the CLI. */
   readonly workers?: number | undefined;
-  /** Told once the governor admitted the child, with the workers a test run was sized to. */
-  readonly onAdmit?: ((admitted: HeavyAdmission) => void) | undefined;
+  /** False for a child that rewrites sources (a linter given `--fix`): stopped part way it would leave one half written, so the CLI never measures it with a run it may stop. */
+  readonly restartable?: boolean | undefined;
+  /** The most output the child may print, in bytes: past it the run fails, never cut silently. */
   readonly maxBuffer: number;
 }
 
-/** What the governor admitted a child with: a test run's workers and the heap cap of its node process, in MB. */
-export interface HeavyAdmission {
+/** How a run of the CLI's ledger ended. `measured` is a run that only took the command's figure (`--smoke`): neither a pass nor a fail, whatever it printed. */
+export type HeavyState = 'passed' | 'failed' | 'measured' | 'stopped' | 'lost';
+
+/** What the CLI says of a heavy child besides its output: how it ended, when it ran and what it took. The times are epoch ms, the start its admission and never its queueing. */
+export interface HeavyRunFacts {
+  readonly state?: HeavyState | undefined;
+  readonly startedAt?: number | undefined;
+  readonly endedAt?: number | undefined;
+  /** The workers a test run was given. */
   readonly workers?: number | undefined;
-  readonly heapMb?: number | undefined;
 }
 
 /** Normal red exits are measurements; an interrupted child is not one. */
-export interface HeavyNodeResult {
+export interface HeavyNodeResult extends HeavyRunFacts {
   readonly status: number | null;
   readonly signal: NodeJS.Signals | null;
   readonly stdout: string;
@@ -46,6 +48,12 @@ export interface HeavyNodeResult {
   readonly peakMb?: number | undefined;
 }
 
+/** The code of a child that was only measured: it ran, and nothing judged the work. */
+export const HEAVY_MEASURED = 'HEAVY_MEASURED';
+
+/** Whether `error` is a child that was only measured. The children beside it still run; the step that started it ends without a verdict. */
+export const isMeasured = (error: unknown): boolean => error instanceof Error && 'code' in error && error.code === HEAVY_MEASURED;
+
 /** The CLI admits and captures each actual child, never the composite app command. */
 export type HeavyNodeRun = (request: HeavyNodeRequest) => Promise<HeavyNodeResult>;
 
@@ -53,13 +61,59 @@ export type HeavyNodeRun = (request: HeavyNodeRequest) => Promise<HeavyNodeResul
 export const isHostHeld = (error: unknown): boolean => error instanceof Error && 'code' in error && error.code === 'HOST_HELD' && 'exitCode' in error && error.exitCode === 75;
 
 /** Execution infrastructure reached no complete measurement; the contract finder cannot turn it into a cacheable source finding. */
-export const isNodeExecutionRefusal = (error: unknown): boolean => error instanceof Error && 'code' in error && typeof error.code === 'string' && ['HOST_HELD', 'HEAVY_DEFERRED', 'CLI_TOOL_INCOMPLETE', 'CLI_TOOL_MISSING', 'CLI_TOOL_NOT_STARTED', 'HFS_NODE_GOVERNOR_MISSING', 'HFS_NODE_INCOMPLETE'].includes(error.code);
+export const isNodeExecutionRefusal = (error: unknown): boolean => error instanceof Error && 'code' in error && typeof error.code === 'string' && ['HOST_HELD', 'HEAVY_DEFERRED', HEAVY_MEASURED, 'CLI_TOOL_INCOMPLETE', 'CLI_TOOL_MISSING', 'CLI_TOOL_NOT_STARTED', 'HFS_NODE_GOVERNOR_MISSING', 'HFS_NODE_INCOMPLETE'].includes(error.code);
+
+/**
+ * A child's result, once its run is one to judge: a measured child is refused here, before any caller reads its exit or its output, so it can be neither
+ * a pass, a finding nor a record; a stopped or lost one is incomplete.
+ */
+export function judgedRun<R extends HeavyRunFacts>(result: R, label: string): R {
+  if (result.state === 'measured') throw Object.assign(new Error(`${label} was only measured (--smoke): neither a pass nor a fail`), { code: HEAVY_MEASURED });
+  if (result.state === 'stopped' || result.state === 'lost') throw Object.assign(new Error(`${label} did not complete: its run is ${result.state}`), { code: 'HFS_NODE_INCOMPLETE' });
+  return result;
+}
+
+/** The error a set of children ends with: a hold of the host first, then the first failure in list order, a child that was only measured last. */
+const endingOf = (errors: readonly unknown[]): unknown => errors.find(isHostHeld) ?? errors.find((error) => !isMeasured(error)) ?? errors[0];
+
+/**
+ * Hands every child of a list to the runner at once and waits for all of them: the CLI's pool decides how many run together. The answers come back in list
+ * order, whatever order the children ended in. A child that failed stops none of the others, and the list ends with its error only when every child has
+ * ended, so none is left running unobserved.
+ */
+export async function allChildren<R>(children: readonly (() => Promise<R>)[]): Promise<R[]> {
+  const settled = await Promise.allSettled(children.map((child) => Promise.resolve().then(child)));
+  const errors = settled.flatMap((one) => (one.status === 'rejected' ? [one.reason as unknown] : []));
+  if (errors.length > 0) throw endingOf(errors);
+  return settled.map((one) => (one as PromiseFulfilledResult<R>).value);
+}
+
+/** The children of a list that run one after another: one that was only measured is noted and the next still runs. `end` then refuses the list its verdict. */
+export interface ChildrenInTurn {
+  /** The answer of one child; undefined when it was only measured. Any other error ends the list at once. */
+  of<R>(child: () => Promise<R>): Promise<R | undefined>;
+  end(): void;
+}
+
+export function childrenInTurn(): ChildrenInTurn {
+  const measured: unknown[] = [];
+  return {
+    async of(child) {
+      try { return await child(); } catch (error) {
+        if (!isMeasured(error)) throw error;
+        measured.push(error);
+        return undefined;
+      }
+    },
+    end() { if (measured.length > 0) throw measured[0]; },
+  };
+}
 
 /** Keeps the runtime's mutation fence and temporary-directory custody before crossing the CLI execution port. */
 export async function runHeavyNode(run: HeavyNodeRun | undefined, request: HeavyNodeRequest): Promise<HeavyNodeResult> {
   if (run === undefined) throw Object.assign(new Error('HFS_NODE_GOVERNOR_MISSING: run this check through starci-harness'), { code: 'HFS_NODE_GOVERNOR_MISSING' });
   assertMutationFence({ kind: 'node-effect', args: request.args });
-  return run({ ...request, env: withTempEnv({ env: request.env ?? process.env }).env });
+  return judgedRun(await run({ ...request, env: withTempEnv({ env: request.env ?? process.env }).env }), request.label);
 }
 
 /** A partial compiler/test report cannot be interpreted or stored as a completed measurement. */

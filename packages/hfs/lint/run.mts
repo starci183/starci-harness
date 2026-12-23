@@ -12,11 +12,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { makeTempDir } from '../runtime/scripts/api/fs/make-temp-dir.mjs';
-import { completedNode, isHostHeld, isNodeExecutionRefusal, runHeavyNode, type HeavyNodeResult, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
+import { allChildren, completedNode, isHostHeld, isMeasured, isNodeExecutionRefusal, runHeavyNode, type HeavyNodeResult, type HeavyNodeRun } from '../runtime/scripts/api/node/run-node.mjs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { appRelativeMessages, declaredAppSides, loadSlotManifest, readRepoDeclaration } from '../runtime/scripts/hfs/slots.mjs';
 import { NATIVE_ENFORCERS, TS_SOURCE } from '../runtime/scripts/hfs/architecture/surface.mjs';
 import { STYLE_GLOB } from '../sync/index.mjs';
+import { eslintBudgetMinutes } from '../sync/ci-commands.mjs';
 import { byCodeUnit } from '../report/order.mjs';
 import { braceVariants, globExpression } from '../runtime/scripts/lib/glob.mjs';
 import { grammarLintFor } from '../runtime/scripts/lib/grammar-lint.mjs';
@@ -38,7 +39,7 @@ export interface LinterRun { results?: Dynamic[]; error?: string; graph?: GraphS
 /**
  * What a linter run is asked for. `list` is the files an ESLint run lints (cwd-relative, posix) when they are named one by one: they go to the child
  * through a file, never the command line, and `args` then holds the options alone. `files` is the number of source files the child's work is made of,
- * which the heavy-command budget of the ESLint kind scales with: the typed program and the project graph of a side are built whole for a named list
+ * which the time budget of the child scales with (`eslintBudgetMinutes`, counted from its start): the typed program and the project graph of a side are built whole for a named list
  * too, so a list run of a side whose scope is known names the side's count; without `files` a list names its own count.
  */
 export interface LinterSpec { cacheMode?: 'cache' | 'no-cache' | undefined; cwd: string; pkg: string; bin: string; args: string[]; bound?: string | null; list?: readonly string[] | undefined; files?: number | undefined; graph?: readonly GraphCanon[] | undefined; texts?: readonly LintText[] | undefined; stream?: LintStream | undefined; part?: string | undefined }
@@ -125,21 +126,18 @@ export async function runLinter({ cacheMode, cwd, pkg, bin, args, bound = null, 
     childArgs = [LIST_RUNNER, job];
   }
   const count = files ?? texts?.length ?? list?.length;
+  const budget = pkg === 'eslint' && count !== undefined ? eslintBudgetMinutes(count) : null;
   let run: HeavyNodeResult;
   let handed: GraphSnapshotParts | undefined;
   try {
-    const child = await runHeavyNode(execute, { kind: 'eslint', cacheMode: cacheMode ?? 'no-cache', label: `app check lint ${pkg} ${path.basename(cwd)}${part === undefined ? '' : ` ${part}`}`, args: [...heap, ...(bound ? linterBoundArgs() : []), ...childArgs], cwd, maxBuffer: 64 * 1024 * 1024, ...(count === undefined || pkg !== 'eslint' ? {} : { files: count }), ...(bound ? { env: { ...process.env, [BOUND_ENV]: bound } } : {}) });
-    if (pkg === 'eslint' && child.error === undefined && (child.signal === 'SIGABRT' || (child.signal === null && child.status !== null && Math.abs(child.status) > 2)) && V8_HEAP.test(child.stderr)) {
+    const child = await runHeavyNode(execute, { kind: 'eslint', cacheMode: cacheMode ?? 'no-cache', label: `app check lint ${pkg} ${path.basename(cwd)}${part === undefined ? '' : ` ${part}`}`, args: [...heap, ...(bound ? linterBoundArgs() : []), ...childArgs], cwd, maxBuffer: 64 * 1024 * 1024, ...(args.includes('--fix') ? { restartable: false } : {}), ...(budget === null ? {} : { timeoutMs: Math.round(budget * 60_000) }), ...(bound ? { env: { ...process.env, [BOUND_ENV]: bound } } : {}) });
+    // Windows exits an aborted node with a code; elsewhere it is a signal, which the CLI answers as an incomplete run with what the child wrote.
+    const aborted = child.error === undefined ? child.signal === 'SIGABRT' || (child.signal === null && child.status !== null && Math.abs(child.status) > 2) : child.error.code === 'CLI_TOOL_INCOMPLETE';
+    if (pkg === 'eslint' && aborted && V8_HEAP.test(child.stderr)) {
       throw new EslintHeapFailure(`ESLint exhausted its V8 heap (${heap[0] ?? 'default heap'})`);
     }
     run = completedNode(child, `${pkg} in ${path.basename(cwd)}/ (${texts === undefined ? `${String(count ?? 'all')} file(s)` : `the lint ratchet, ${String(texts.length)} text(s)`})`);
     handed = snapshotFile === null ? undefined : readGraphSnapshots(snapshotFile);
-  } catch (error) {
-    if (pkg === 'eslint' && error instanceof Error && 'code' in error && error.code === 'CLI_TOOL_INCOMPLETE'
-      && 'abortDiagnostic' in error && typeof error.abortDiagnostic === 'string' && V8_HEAP.test(error.abortDiagnostic)) {
-      throw new EslintHeapFailure(`ESLint exhausted its V8 heap (${heap[0] ?? 'default heap'})`, { cause: error });
-    }
-    throw error;
   } finally {
     if (listed !== null) fs.rmSync(listed, { recursive: true, force: true });
   }
@@ -567,11 +565,11 @@ export function eslintChildFiles(env: NodeJS.ProcessEnv = process.env): number {
   return Number.isInteger(mb) && mb > 0 ? Math.min(files, Math.max(1, Math.floor(mb * scale))) : files;
 }
 
-/** How a side's ESLint children run: the files of each, in order, and how many of them run at once. */
-export interface EslintSplit { readonly parts: string[][]; readonly together: number }
-
-/** Keep file order. Charge at least one unit per file and a fractional extra for large sources. An oversized file runs alone. */
-export function eslintParts(files: readonly string[], childFiles: number, parallel: ((chunks: number) => number) | undefined, cost: (file: string) => number = () => 1): EslintSplit {
+/**
+ * The files of each ESLint child of a side, in order: a fixed measure of files and their cost, never of the memory free now. At least one unit is charged per file
+ * and a fractional extra for large sources; an oversized file runs alone.
+ */
+export function eslintParts(files: readonly string[], childFiles: number, cost: (file: string) => number = () => 1): string[][] {
   const parts: string[][] = [];
   let part: string[] = [], used = 0;
   for (const file of files) {
@@ -581,37 +579,18 @@ export function eslintParts(files: readonly string[], childFiles: number, parall
     used += units;
   }
   if (part.length) parts.push(part);
-  const together = parts.length <= 1 ? 1 : Math.max(1, Math.min(parts.length, Math.floor(parallel?.(parts.length) ?? 1)));
-  return { parts, together };
-}
-
-/**
- * `task(index)` for every index below `count`, at most `limit` at once, the answers in index order. A throw starts no further task, lets the tasks already
- * started settle and is then thrown (a hold of the host before any other), so no child is left running unobserved.
- */
-async function inTurns<R>(count: number, limit: number, task: (index: number) => Promise<R>): Promise<R[]> {
-  const out: R[] = new Array<R>(count);
-  let next = 0;
-  let held: { error: unknown } | undefined;
-  const worker = async (): Promise<void> => {
-    while (next < count && held === undefined) {
-      const at = next++;
-      try { out[at] = await task(at); } catch (error) { if (held === undefined || isHostHeld(error)) held = { error }; }
-    }
-  };
-  await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, count)) }, worker));
-  if (held !== undefined) throw held.error;
-  return out;
+  return parts;
 }
 
 /**
  * The ESLint children of one side's judged files: one child when they fit one child's share (`eslintChildFiles`), else as many children as the share
- * gives, `together` of them at once as the room and the lanes allow and the rest as earlier ones end. Each child builds the side's typed program and
- * project graph; the first hands out the graph snapshot, and each streams to its own journal file.
+ * gives, all handed to the runner at once: the CLI's pool decides how many run together, and one that waits is a list of paths. Each child builds the side's
+ * typed program and project graph; the first hands out the graph snapshot, and each streams to its own journal file. A side with a child that was only measured
+ * answers an error, so nothing of it is recorded.
  */
-async function chunkedEslint({ repoRoot, app, side, scope, files, journal, run, parallel }: {
+async function chunkedEslint({ repoRoot, app, side, scope, files, journal, run }: {
   repoRoot: string; app: RepoDeclaration; side: string; scope: readonly string[]; files: readonly string[] | null; journal: LintJournal | undefined;
-  run: LinterRunner | undefined; parallel: ((chunks: number) => number) | undefined;
+  run: LinterRunner | undefined;
 }): Promise<LinterOutcome<EslintResult>> {
   const kib = planInForce()?.lintSourceKiBPerFile;
   const cost = kib !== undefined && Number.isSafeInteger(kib) && kib > 0 ? (file: string): number => {
@@ -620,24 +599,32 @@ async function chunkedEslint({ repoRoot, app, side, scope, files, journal, run, 
   } : undefined;
   const cacheMode = files !== null && files.length < scope.length ? 'cache' : 'no-cache';
   const scoped: LinterRunner = (spec) => (run ?? runLinter)({ ...spec, cacheMode });
-  const split = eslintParts(files ?? scope, eslintChildFiles(), parallel, cost);
-  const parts = split.parts.map((part) => part.map((file) => `${side}/${file}`));
+  const parts = eslintParts(files ?? scope, eslintChildFiles(), cost).map((part) => part.map((file) => `${side}/${file}`));
   const scopes = { [side]: scope };
   let nextJournal = parts.length;
   type Answer = Awaited<ReturnType<typeof eslintRepository>>;
   const attempt = async (paths: string[], index: number, first: boolean, whole = false): Promise<Answer | undefined> => {
-    const stream = journal === undefined || whole ? {} : { stream: { file: journal.part(index), batch: STREAM_BATCH } };
+    const journaled = journal === undefined || whole ? undefined : journal.part(index);
+    const stream = journaled === undefined ? {} : { stream: { file: journaled, batch: STREAM_BATCH } };
     const label = index >= parts.length ? `retry ${String(paths.length)} files` : parts.length > 1 ? `chunk ${String(index + 1)}/${String(parts.length)}` : undefined;
     try {
       return await eslintRepository({ repoRoot, app, opts: { side }, changed: whole ? null : paths, existing: whole ? [] : paths, run: scoped, scopes, handOutGraph: first, ...stream, part: label });
     } catch (error) {
+      // What a measured child had streamed is no record either.
+      if (isMeasured(error) && journaled !== undefined) fs.rmSync(journaled, { force: true });
       if (!(error instanceof EslintHeapFailure)) throw error;
       if (paths.length <= 1) throw new EslintHeapFailure(`${paths[0] ?? side}: ${error.message}`, { cause: error });
       return undefined;
     }
   };
-  // Drain the ordinary workers first. Only a failed batch is bisected, strictly serially and at most down to one file.
-  const initial = await inTurns(parts.length, split.together, (index) => attempt(parts[index] ?? [], index, index === 0, files === null && parts.length === 1));
+  // Every batch ends first. Only one that exhausted its heap is bisected, strictly serially and at most down to one file.
+  let initial: (Answer | undefined)[];
+  try {
+    initial = await allChildren(parts.map((part, index) => () => attempt(part, index, index === 0, files === null && parts.length === 1)));
+  } catch (error) {
+    if (!isMeasured(error)) throw error;
+    return { results: [], errors: [scopeFailure(error, side)] };
+  }
   const subs: Answer[] = [];
   const bisect = async (paths: string[], first: boolean): Promise<void> => {
     const mid = Math.floor(paths.length / 2);
@@ -660,12 +647,11 @@ async function chunkedEslint({ repoRoot, app, side, scope, files, journal, run, 
 /**
  * ESLint and stylelint through the result cache: per side, the files the records cannot vouch for go to the very launcher, chunking and result
  * validation of a full run (eslintRepository), the rest take their records; the root packages are linted whole. The sides and the packages run at once,
- * each on its own (scopeFailure), and are folded in side order. `parallel(chunks)` is how many ESLint children of one side may run together now (the
- * room and the lanes, cache/schedule.mts); without it a side runs one child. The answer has the shape of eslintRepository's, plus the stylelint results,
+ * each on its own (scopeFailure), and are folded in side order. The answer has the shape of eslintRepository's, plus the stylelint results,
  * so the lint report is built the same way from either.
  */
-export async function cachedLinters({ repoRoot, app, side: only, run, session, parallel }: {
-  repoRoot: string; app: RepoDeclaration; side?: string | undefined; run?: LinterRunner | undefined; session: CheckSession; parallel?: ((chunks: number) => number) | undefined;
+export async function cachedLinters({ repoRoot, app, side: only, run, session }: {
+  repoRoot: string; app: RepoDeclaration; side?: string | undefined; run?: LinterRunner | undefined; session: CheckSession;
 }): Promise<CachedLinters> {
   const eslint: CachedLinters['eslint'] = { findings: [], errors: [], raw: [], engine: { sides: {} } };
   const style: CachedLinters['stylelint'] = { results: [], errors: [], ran: false };
@@ -689,7 +675,7 @@ export async function cachedLinters({ repoRoot, app, side: only, run, session, p
         session, side, sideRoot: cwd, scope, stylesheets,
         canons, styleCanon: styled ? await styleDeclaration({ repoRoot, cwd }) : null, typescript: () => loadAppTypeScript(cwd), extraKey: '', gitToken, full, write: true,
         relativize: appRelativeMessages(side, cwd),
-        eslint: (files, journal) => chunkedEslint({ repoRoot, app, side, scope, files, journal, run, parallel }),
+        eslint: (files, journal) => chunkedEslint({ repoRoot, app, side, scope, files, journal, run }),
         stylelint: styled ? async (files): Promise<LinterOutcome<StylelintResult>> => {
           const linted = await (run ?? runLinter)({ cwd, cacheMode: files !== null && files.length < stylesheets.length ? 'cache' : 'no-cache', pkg: 'stylelint', bin: 'stylelint', args: [...(files ?? [STYLE_GLOB]), '--formatter', 'json'] });
           const appRelative = appRelativeMessages(STYLE_SIDE, cwd);

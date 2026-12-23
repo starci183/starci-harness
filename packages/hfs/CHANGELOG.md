@@ -2,6 +2,14 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## Unreleased
+
+- Changed: a check knows nothing of the host's memory. Work is split by a fixed measure (files and source size of an ESLint chunk, one program per `tsc`) and every child is handed to the CLI's runner at once with its kind; the one pool of the host decides how many run together. `heavyRoom` of the CLI's IO, `onAdmit` and `files` of a child request, `parallel` of `cachedLinters`, `concurrency` of the types family and `STARCI_TSC_HEAP_MB` are gone. A child's time budget is computed here from its file count and counts from its start.
+- Changed: a child's result says how its run ended (`state`), when it ran and the workers it was given. A child that was only `measured` is neither a pass nor a fail: the check goes on to the next child, keeps no record or journal of it and ends `HEAVY_MEASURED`, never green; `stopped` and `lost` are incomplete.
+- Fixed: the steps table counts a child from its admission. A child waiting in the queue read as one that ran, so the parallelism and the RAM peak of a step were too high on a busy host.
+- Changed: `stack doctor` states the machine's RAM against what the environment asks for, not the RAM free at that moment.
+- Removed: `lint/chunk.mts`, which nothing used.
+
 ## 6.18.77 - 2026-12-23
 
 - Fixed: a k3s deploy applies the seeds of its environment. Only the Swarm deploy ran the seed step, so an app that loads a pinned seed-standard came up on k3s without its content and nothing said so. `deploy.k3s.seed: {cronJob, database, memory?}` names what the step runs in; it runs after `helm upgrade` and before the checks, and alone as `starci app stack seed`. The content is read where the verb runs and streamed in; the server gets no repository credential.

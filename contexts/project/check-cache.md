@@ -63,8 +63,8 @@ almost no work: it reads the records and runs only what differs. The check judge
   judged by `app check` only on a host with a database, so when the `app-check` log carries `CI_PARITY_DB_SKIPPED` it runs. A red `app-check` row stops the gate before any other row; fresh or diff changes only how that row runs.
 - **Real rows.** What `app check` does not judge stays a row: every row an app declares of its own (the world layers `test:integration`, `test:e2e` and `test:contract` are no default row: they run only on request, by hand, and no workflow or gate runs them: R12), and Sonar on the main project key
   (`app check` scans the derived `<projectKey>-local`; [Sonar and Codecov](#sonar-and-codecov)), then the L4 record and the annotated tag.
-- **Governed rows.** A real row that runs a heavy command (an npm script, a test runner, the Sonar scanner) is admitted by the heavy-command governor, never started as a raw child: a slot of the host-wide
-  semaphore, the heap cap of its kind in `NODE_OPTIONS`, and for a test row the workers and worker heap its room holds (`--maxWorkers`, `--workerIdleMemoryLimit`, [The memory plan](#the-memory-plan)).
+- **Governed rows.** A real row that runs a heavy command (an npm script, a test runner, the Sonar scanner) goes through the CLI's one runner for heavy work, never started as a raw child: the one pool of the host
+  admits it, with the heap cap of its kind in `NODE_OPTIONS` and, for a test row, its workers and their heap (`--maxWorkers`, `--workerIdleMemoryLimit`, [The memory plan](#the-memory-plan)).
   `starci` verbs (the `app-check` and drift rows govern their own steps) and `npm audit` are no heavy children and run plain. The printed plan states, for each row, whether it reuses the `app-check` verdict or runs, and how.
 
 ## The command surface
@@ -139,7 +139,7 @@ prints a line when it starts and when it ends, and a running step prints one eve
 its files: `[12:04:31 +3m07s 41%] lint fe 312/1840 (17%) reused 1528 checked 312`, the clock and elapsed time, the
 overall percentage across the selected families (weighted by each step's file count, a whole-program step counting as
 the files of its side), the family and its step, its files done of its total and its cache hits against the files it judged.
-Every line names its family, and so does every line the governor
+Every line names its family, and so does every line the CLI
 prints for a child (its label is `app check <family> ...`); the steps run one after another ([Orchestration](#orchestration)). On a terminal the running line updates in place while one step is
 open; with several open, and anywhere else (CI, a run redirected to a file), only whole lines are written, never a carriage
 return or spinner. `--quiet` suppresses progress and keeps the diagnosis. A family that resumes from what an
@@ -436,7 +436,7 @@ program's folder are untracked inputs of its key, hashed by content, so a change
 The `types` step then builds the workspace packages the programs resolve through a build output. A *built package* is a workspace
 package (a folder the root `package.json` `workspaces` names) whose `exports`, `main`, `module` or `types` points into a folder git does not track (`dist`);
 in a fresh tree that folder is absent and `tsc` would report every import of the package as a diagnostic that is no defect of the code. Each built package is
-built by its own `build` script (`npm run build --workspace <folder>` from the app root, one child through the governor), the built packages it depends on first.
+built by its own `build` script (`npm run build --workspace <folder>` from the app root, one child through the CLI's runner), the built packages it depends on first.
 A build is skipped while its stamp (the tracked files of the package, those of the built packages it depends on and the lockfile) is unchanged and every output
 is present; the stamp is host state in the tool cache and is never committed. A package whose build fails, or whose manifest declares an output but no `build`
 script, is the finding `TYPES_PACKAGE_BUILD_FAILED` (one per package, with the last lines of the build); the programs that read it, and those that read a package
@@ -608,8 +608,8 @@ never restate them; what each reuses is [Which step reuses what](#which-step-reu
 
 - `audit`: the fast job's production dependency audit (`starci app audit --omit-dev --level=high`, or what the quality declaration sets; it runs `npm audit --omit=dev --json` and judges it against the time-boxed exceptions of [PROJECT-LINT-5](lint.md#project-lint-5-a-production-audit-exception-is-time-boxed-and-the-owners)).
 - `build`: the fast job's `npm run typecheck` (build:modules, codegen and tsc: the types family runs the tsc programs, not the script), the build job's
-  `npm run build:be` and each `build fe` step, a `next build` per front-end app with its server prerender and route config. A build runs under the
-  heavy governor at the memory plan's largest tsc heap, with its own SWC cache root (`LOCALAPPDATA` and `XDG_CACHE_HOME` under the app's tool cache):
+  `npm run build:be` and each `build fe` step, a `next build` per front-end app with its server prerender and route config. A build runs through
+  the CLI's runner under the heap cap of an app build, with its own SWC cache root (`LOCALAPPDATA` and `XDG_CACHE_HOME` under the app's tool cache):
   Windows' hardened loader refuses the SWC binary next build loads from a `%LOCALAPPDATA%\swc` the user does not own. On Windows the build also
   sets `SWC_NATIVE_BINDING_CACHE` to a short folder per app under the user profile (`<profile>\sw\<8 hex of the repo path>`) unless the caller set
   one: the addon's lock (`swc\swc-native-<SID>\v1\<128 hex>.lock`) under the tool cache is longer than MAX_PATH (`ERR_SWC_NATIVE_CACHE`, os
@@ -634,7 +634,7 @@ allow:
 
 - `coverage` (CI's coverage step) and `sonar` (the baselines) read the coverage the `test` family merged, so they come after `test`;
 - the lint ratchet reads the lint records of the run, so it comes after `lint`;
-- `checks` runs the project checks hfs.json declares (PROJECT-LINT-3) whenever the structure family runs, each a `build` child of the governor, and reads no other
+- `checks` runs the project checks hfs.json declares (PROJECT-LINT-3) whenever the structure family runs, each a `build` child, and reads no other
   step's result;
 - `types` builds the workspace packages its programs resolve through a build output before its first `tsc` ([Which step reuses what](#which-step-reuses-what)),
   so it needs no other step for them;
@@ -643,14 +643,20 @@ allow:
 - the Sonar scan uploads the findings and the lint report of every other step but the ratchet and runs only when they are green, so it comes last.
 
 `app check` itself holds no heavy-command slot: it is the orchestrator. Every heavy child a step starts (each tsc program, each ESLint chunk, the jest run, each
-CI build step, the boot proof, the contract compiler, the Sonar scanner) is admitted by the governor on its own, at the moment its step starts it, from the RAM free
-then ([The memory plan](#the-memory-plan)). Because a step starts only when the one before it has ended, it finds the whole room the host has at that moment and sizes
-itself on all of it: the jest run takes the workers the room and the cores hold, with no share of a lane pool; the ESLint chunks of a side and the tsc programs of the
-types step run together as many as the room holds of their caps and the run's cores - 1 CPU lanes allow (a single-process child holds one lane for its run), at most the
-chunks or programs to run; the build and the other steps likewise. A step that reuses all its work from the cache ends with no child and costs about no time. A step
+CI build step, the boot proof, the contract compiler, the Sonar scanner) is handed to the CLI's runner with its kind, and the one pool every heavy command of the host
+shares decides how many run together. The check reads no memory and asks for no room. Work is split by a fixed measure alone (the files and source size of an ESLint
+chunk, one program per `tsc`), so the same tree makes the same children on every host. A step hands over all the chunks of a side, or all its programs, at once; one that
+waits is a list of paths, and its answer is folded in list order whatever order they end in. The run's CPU lanes (cores - 1) are the only bound of the check's own: a
+single-process child takes one before it is handed over, and a test run takes none, its workers being the pool's to size. A step that reuses all its work from the cache
+ends with no child and costs about no time. A step
 starts when the one before it has ended, whatever its verdict: a red or failed family never stops another, and one run reports every finding. A step that throws (a
 child the host held, `HOST_HELD` or `HEAVY_DEFERRED`, a refused or incomplete execution, a crash) reached no measurement: once every other step has ended, the run ends
 with its error (a hold of the host first), as a run of that step alone would.
+
+A child whose run was only `measured` (a smoke run that took the command's memory figure and was stopped or let end) is neither a pass nor a fail, whatever it printed. The
+step goes on to its next child and what the others proved stands, but the measured child leaves no record and no journal, nothing that would read its output runs (the
+programs of a package whose build was measured), and the step ends as one that threw, with `HEAVY_MEASURED`: the check cannot be green. Any other error is reported before it.
+A child that `stopped` or was `lost` did not complete (`HFS_NODE_INCOMPLETE`).
 
 Each step writes only its family's own records and journal files ([The journal](#the-journal); the parallel ESLint chunks of a side each their own file); the
 fingerprint is taken once when the session opens, before the steps, and the session is flushed once, after every step ended, followed by the cache verdict. Findings,
@@ -658,7 +664,7 @@ report lines and family reports are folded in graph and family order.
 
 ## The memory plan
 
-Before its families run, `app check` measures the cache records and the indexed JavaScript and TypeScript sources. The `plan` in `.config/formula/heavy.yaml`
+Before its families run, `app check` measures the cache records and the indexed JavaScript and TypeScript sources. The plan sizes the check's own process and nothing else: its children are the pool's. The `plan` in `.config/formula/heavy.yaml`
 ([defaults](../../.config.example/formula/heavy.yaml)) sets the check's heap and the number of files in a lint chunk
 (`cli/src/core/resources/memory-plan.ts`). The check restarts with that heap when Node's limit is lower. Only the process running the check requests its own memory once. The planned heap supplies the cold reservation.
 
@@ -671,12 +677,11 @@ and the [CLI governor](../../cli/README.md#heavy-command-governor) describe the 
 
 - The `testRun` formula budgets memory for the Jest parent and each worker. The `heavy.testWorkers` setting in
   `.config/liveness.yaml` bounds worker parallelism. A preload in `NODE_OPTIONS` applies the heap limit to each fork.
-- The `caps` in `.config/formula/heavy.yaml` bound Node tools. The CLI passes `STARCI_ESLINT_HEAP_MB` and
-  `STARCI_TSC_HEAP_MB` to the check. Available capacity limits parallel lint chunks and typecheck programs.
+- The `caps` in `.config/formula/heavy.yaml` bound Node tools. The CLI passes `STARCI_ESLINT_HEAP_MB` to
+  the check, which sizes an ESLint chunk by it: a file count per heap, never the memory free now. How many chunks and programs run together is the pool's decision.
   On Linux CI the CLI also takes the smallest remaining allowance across the visible cgroup v2 hierarchy.
   At each level it subtracts that group's `memory.current` from each finite `memory.high` and `memory.max`.
-  Sibling runners count at their shared parent. Missing readings leave the other limits in force. The check
-  runs at least one child. This snapshot at dispatch cannot reserve RAM against another job starting later.
+  Sibling runners count at their shared parent. Missing readings leave the other limits in force.
 - A command waits until the governor admits its workload. A command that runs out of memory reports the heap cap
   and free RAM at admission. `--explain` prints the plan and test sizing.
 

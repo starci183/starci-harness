@@ -12,6 +12,7 @@
 // installed the finding says how to add it, and nothing is run.
 import fs from 'node:fs';
 import path from 'node:path';
+import { childrenInTurn } from '../runtime/scripts/api/node/run-node.mjs';
 import { nivoosPackagesOf, type NivoosPackage } from '../runtime/scripts/hfs/nivoos-side.mjs';
 import type { CheckFinding } from '../runtime/scripts/hfs/check.mjs';
 import { revisionSha, VerdictBook, verdictKey, type VerdictKey } from './check-verdicts.mjs';
@@ -200,6 +201,7 @@ export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { 
     if (failed.length > 0) return { findings, lines };
   }
   const book = session === undefined ? undefined : new VerdictBook(session, NIVOOS_PACKAGE_STEP, session.decide('hfs').mode === 'diff');
+  const children = childrenInTurn();
   for (const entry of declared) {
     const folder = `packages/${entry.name}`;
     const cli = nivoosCli(repoRoot, entry.name);
@@ -208,7 +210,8 @@ export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { 
       lines.push(`  nivoos package check ${entry.name}: red, the nivoos CLI is not installed`);
       continue;
     }
-    const notInstalled = await ensureWorkbenchInstalls({ repoRoot, name: entry.name, run, env });
+    const notInstalled = await children.of(() => ensureWorkbenchInstalls({ repoRoot, name: entry.name, run, env }));
+    if (notInstalled === undefined) continue;
     if (notInstalled.length > 0) {
       // No verdict is judged or stored on a missing install: it would be a false red that the cache then keeps.
       for (const { folder: workbench, message } of notInstalled) findings.push({ code: NIVOOS_PACKAGE_CHECK, level: 'error', path: `${workbench}/package.json`, message: `the dependencies of the workbench ${workbench} could not be installed, so nivoos package check ${entry.name} was not judged (nothing is recorded): ${message}` });
@@ -228,7 +231,8 @@ export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { 
       }
       continue;
     }
-    const result = await run({ kind: 'build', label: `app check nivoos package check ${entry.name}`, cwd: path.join(repoRoot, folder), argv: [process.execPath, cli, 'package', 'check', entry.entry, '--out', entry.out], env });
+    const result = await children.of(() => run({ kind: 'build', label: `app check nivoos package check ${entry.name}`, cwd: path.join(repoRoot, folder), argv: [process.execPath, cli, 'package', 'check', entry.entry, '--out', entry.out], env }));
+    if (result === undefined) continue;
     const output = tailOf(`${result.stdout}\n${result.stderr}`);
     const exit = result.error === undefined ? `exit ${String(result.status)}` : result.error.message;
     const settled = result.error === undefined && result.status !== null && result.status >= 0 && result.status < 128;
@@ -242,5 +246,6 @@ export async function runNivoosPackageChecks({ repoRoot, run, env, session }: { 
     lines.push(`  nivoos package check ${entry.name}: red (${exit})`);
   }
   book?.finish();
+  children.end();
   return { findings, lines };
 }
