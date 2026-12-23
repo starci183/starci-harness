@@ -1,3 +1,6 @@
+import type { RunResult } from "./heavy/index.js"
+import type { CallCommand, StepFacts } from "./orchestrate/index.js"
+
 /** The tree the command runs against: an app, the runtime itself, or no StarCi tree. */
 export type TreeKind = "app" | "runtime" | "none"
 
@@ -44,6 +47,10 @@ export interface VerbContext {
     readonly json: boolean
     /** Prints one progress line as it happens (a long-running verb's live log); silent under --json, whose one envelope comes at the end. */
     readonly progress: (line: string) => void
+    /** Calls another command of this CLI in this process: what an orchestrator hands to `orchestrate` (shared/orchestrate). */
+    readonly call: CallCommand
+    /** What the orchestrator that called this command knows of it; undefined when a person typed it. A command that runs one heavy child hands it on. */
+    readonly step?: StepFacts | undefined
 }
 
 /** A handler's answer: the json data, the human message, and a non-zero exit when the verb's own verdict is red (a failed lint) while its report is still printed. */
@@ -51,6 +58,8 @@ export interface VerbResult<T> {
     readonly data: T
     readonly message: string
     readonly exitCode?: number
+    /** The run of a command that is one heavy command: how an orchestrator tells `measured`, `stopped` and `lost` from a failure. */
+    readonly run?: { readonly id: string | null; readonly state: RunResult["state"]; readonly reason?: string | undefined } | undefined
 }
 
 /** The single definition of a verb: catalog metadata and handler in one object, so help, docs and json never drift. */

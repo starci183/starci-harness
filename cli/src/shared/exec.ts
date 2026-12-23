@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { setPriority } from "node:os"
 import { dirname, join } from "node:path"
 import { Refusal } from "./errors.js"
+import { interruption } from "./interrupt.js"
 
 const MAX_BUFFER = 64 * 1024 * 1024
 
@@ -151,8 +152,8 @@ const assertCaptureBytes = (captureBytes: number | undefined): void => {
 const timeoutNote = (timedOut: boolean, timeoutMs: number | undefined, separator: string): string =>
     timedOut ? `${separator}timed out after ${String(Math.round((timeoutMs ?? 0) / 1000))}s; the process tree was killed` : ""
 
-/** Whether a run leads its own process group (POSIX), so a timeout or an overflow can end the whole tree. */
-const detaches = (options: RunOptions): boolean => (options.timeoutMs !== undefined || options.captureBytes !== undefined) && process.platform !== "win32"
+/** Whether a run leads its own process group (POSIX), so a timeout, an overflow or an interruption can end the whole tree. */
+const detaches = (options: RunOptions): boolean => (options.timeoutMs !== undefined || options.captureBytes !== undefined || interruption() !== undefined) && process.platform !== "win32"
 
 /** The error code a process that never started failed with, or a generic name for it. */
 const startFailureOf = (error: unknown): string => {
@@ -202,11 +203,19 @@ const execute = (tool: string, args: readonly string[], cwd: string, options: Ru
         const cancelHelper = (): void => {
             if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL")
         }
+        // An interruption ends the tree of every child alive then. One started later is the work's own cleaning up; a heavy one is refused (shared/heavy/pool.ts).
+        const interrupted = interruption()
+        const onInterrupt = (): void => {
+            killTree(child)
+            setTimeout(() => { finish(null) }, PIPE_GRACE_MS).unref()
+        }
+        interrupted?.addEventListener("abort", onInterrupt, { once: true })
         let done = false
         const finish = (code: number | null, signal: NodeJS.Signals | null = null): void => {
             if (done) return
             done = true
             options.helperSignal?.removeEventListener("abort", cancelHelper)
+            interrupted?.removeEventListener("abort", onInterrupt)
             if (timer !== undefined) clearTimeout(timer)
             const errors = stderr.text()
             const separator = errors === "" ? "" : "\n"

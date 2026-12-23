@@ -9,7 +9,10 @@ import { trimHistory } from "../../shared/state/history.js"
 import { candidateConfig } from "../config/runtime-config.js"
 import { retentionLimits } from "./retention.js"
 import { withSlotStore } from "./slot-store.js"
+import { ledgerOn } from "../../shared/heavy/ledger.js"
 import { heavySlots } from "../../shared/heavy/pool.js"
+import { bootMs, selfStartMs } from "../../shared/process-start.js"
+import { withCore } from "../../shared/state/store.js"
 
 void test("registry, lane reservations and heavy accounting share one core database", (t) => {
     const dir = mkdtempSync(join(tmpdir(), "core-store-"))
@@ -103,6 +106,20 @@ void test("retention keeps the newest finished runs and every unfinished one, ho
     db.prepare("UPDATE runs SET state = 'lost', ended_at = 'now' WHERE id = 'old-running'").run()
     addRun(db, "f", "queued")
     assert.deepEqual(runIds(db), ["old-queued", "d", "e", "q1", "q2", "q3", "f"], "a run that ended is history like the others")
+})
+
+void test("a run and a lane slot record the same boot, and a real sweep keeps a run that lives", (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "runs-boot-"))
+    const file = join(dir, "core.sqlite")
+    t.after(() => { rmSync(dir, { recursive: true, force: true }) })
+    // The holder is the process that runs this spec, asked about as a stranger: by the OS's own answer for its start.
+    const holder = { pid: process.pid, startedAt: new Date(selfStartMs()).toISOString(), bootedAt: new Date(bootMs()).toISOString() }
+    const ledger = (self: typeof holder) => ledgerOn({ transact: (work) => withCore(work, file), runtimeDir: dir, projectOf: () => "p", self: () => self, bootMs, parentPid: 0 })
+    const id = ledger(holder).open({ kind: "tsc", label: "tsc", cwd: dir }, null, "real")
+    assert.equal(ledger({ ...holder, pid: 0 }).sweep(), 0)
+    const row = withCore((db) => db.prepare("SELECT state, boot FROM runs WHERE id = ?").get(id), file)
+    assert.equal(row?.state, "queued")
+    assert.ok(Math.abs(Date.parse(String(row.boot)) - bootMs()) <= 2000, "one reading, so the two rows differ by its rounding at most")
 })
 
 /** What a CLI of before the runs table does to the store at every open, copied from that version. It is the past: it never changes with this one. */

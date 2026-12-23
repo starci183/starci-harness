@@ -24,7 +24,10 @@ interface Machine {
     bootMs: number
     /** The processes that run: pid to start. A null start is one the OS does not tell. */
     readonly live: Map<number, number | null>
+    /** How many times the OS was asked for starts. */
     asked: number
+    /** The OS does not answer. */
+    mute: boolean
 }
 
 const storeIn = (dir: string): LedgerHost["transact"] => {
@@ -52,20 +55,22 @@ const fixture = (t: TestContext) => {
     t.after(() => {
         rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
     })
-    const machine: Machine = { bootMs: BOOT, live: new Map([[100, START]]), asked: 0 }
+    const machine: Machine = { bootMs: BOOT, live: new Map<number, number | null>([[100, START]]), asked: 0, mute: false }
     const transact = storeIn(dir)
-    const on = (holder: RunProcess = process(100)) =>
+    const on = (holder: RunProcess = process(999)) =>
         ledgerOn({
             transact,
             runtimeDir: dir,
             projectOf: () => "app-1",
             self: () => holder,
             bootMs: () => machine.bootMs,
-            startMs: (pid) => {
+            startsOf: (pids) => {
                 machine.asked += 1
-                return machine.live.get(pid) ?? null
+                if (machine.mute) return undefined
+                return new Map(pids.flatMap((pid) => { const start = machine.live.get(pid); return typeof start === "number" ? [[pid, start] as const] : [] }))
             },
             alive: (pid) => machine.live.has(pid),
+            parentPid: 998,
         })
     const row = (id: string): Record<string, unknown> => transact((db) => db.prepare("SELECT * FROM runs WHERE id = ?").get(id)) ?? {}
     return { dir, machine, transact, on, row }
@@ -75,7 +80,7 @@ const process = (pid: number, startMs = START, bootMs = BOOT): RunProcess => ({ 
 
 void test("a run is written queued before it starts, then running with its child, then once with its end", (t) => {
     const { on, row, dir } = fixture(t)
-    const ledger = on()
+    const ledger = on(process(100))
     const id = ledger.open({ ...TSC, parentId: "gate-row" }, FIGURE, "real")
     const queued = row(id)
     assert.deepEqual(
@@ -166,46 +171,50 @@ void test("a smoke stopped at its limit keeps its partial peak, and the real run
 
 void test("a holder that dies between the insert and the spawn leaves a queued row, lost once it is proven gone", (t) => {
     const { on, row, machine } = fixture(t)
-    const ledger = on()
+    const ledger = on(process(100))
+    const other = on()
     const id = ledger.open(TSC, FIGURE, "real")
-    assert.equal(ledger.sweep(), 0, "its holder lives")
+    assert.equal(other.sweep(), 0, "its holder lives")
     machine.live.delete(100)
-    assert.equal(ledger.sweep(), 1)
+    assert.equal(other.sweep(), 1)
     assert.deepEqual([row(id).state, row(id).started_at, row(id).reason], ["lost", null, "holder pid 100 is not alive"])
-    assert.equal(ledger.sweep(), 0, "once")
+    assert.equal(other.sweep(), 0, "once")
 })
 
 void test("a killed holder whose child goes on is still running; the row is lost when the child is gone too", (t) => {
     const { on, row, machine } = fixture(t)
-    const ledger = on()
+    const ledger = on(process(100))
+    const other = on()
     const id = ledger.open(TSC, FIGURE, "real")
     machine.live.set(200, START + 5000)
     ledger.start(id, process(200, START + 5000))
     machine.live.delete(100)
-    assert.equal(ledger.sweep(), 0)
+    assert.equal(other.sweep(), 0)
     assert.equal(row(id).state, "running", "the command does run")
     machine.live.delete(200)
-    assert.equal(ledger.sweep(), 1)
+    assert.equal(other.sweep(), 1)
     assert.equal(row(id).reason, "holder pid 100 is not alive; child pid 200 is not alive")
 })
 
 void test("a child that ended while its holder still measures is not lost, and its end is recorded", (t) => {
     const { on, row } = fixture(t)
-    const ledger = on()
+    const ledger = on(process(100))
+    const other = on()
     const id = ledger.open(TSC, FIGURE, "real")
     ledger.start(id, process(200))
-    assert.equal(ledger.sweep(), 0, "pid 200 is gone, its holder is not")
+    assert.equal(other.sweep(), 0, "pid 200 is gone, its holder is not")
     assert.equal(ledger.finish(id, { state: "passed", exitCode: 0, peakMb: 5 }), true)
     assert.equal(row(id).state, "passed")
 })
 
 void test("a finish after lost changes nothing", (t) => {
     const { on, row, machine } = fixture(t)
-    const ledger = on()
+    const ledger = on(process(100))
+    const other = on()
     const id = ledger.open(TSC, FIGURE, "real")
     ledger.start(id, process(200))
     machine.live.clear()
-    assert.equal(ledger.sweep(), 1)
+    assert.equal(other.sweep(), 1)
     const lost = row(id)
     assert.equal(ledger.finish(id, { state: "passed", exitCode: 0, peakMb: 5 }, () => assert.fail("no figure of a lost run")), false)
     assert.deepEqual(row(id), lost)
@@ -262,10 +271,46 @@ void test("after a reboot a row is lost, also when its pid runs something else o
     assert.match(String(row(silent).reason), /this host booted/u)
 })
 
+void test("the drift of the boot reading, a clock set back and an OS that does not answer never make a live run lost", (t) => {
+    const { on, row, machine } = fixture(t)
+    // Its start is not told, so the boot is all there is to compare.
+    machine.live.set(100, null)
+    const id = on(process(100)).open(TSC, FIGURE, "real")
+    const other = on()
+    for (const drift of [900, -1500, 120_000, -120_000, 290_000, -7_200_000]) {
+        machine.bootMs = BOOT + drift
+        assert.equal(other.sweep(), 0, `the boot reads ${String(drift)} ms from the recorded one`)
+    }
+    machine.live.set(100, START + 60_000)
+    machine.mute = true
+    assert.equal(other.sweep(), 0, "a failed question is no proof")
+    assert.equal(row(id).state, "queued")
+    machine.mute = false
+    assert.equal(other.sweep(), 1, "and is asked again")
+})
+
+void test("a sweep asks the OS once for all its rows, and never about this process or the one that waits for it", (t) => {
+    const { on, machine } = fixture(t)
+    const sweeper = on(process(999))
+    machine.live.set(999, START).set(998, START)
+    sweeper.open(TSC, FIGURE, "real")
+    on(process(998)).open(TSC, FIGURE, "real")
+    assert.deepEqual([sweeper.sweep(), machine.asked], [0, 0])
+    for (let pid = 1; pid <= 20; pid += 1) {
+        machine.live.set(pid, START).set(1000 + pid, START)
+        const ledger = on(process(pid))
+        ledger.start(ledger.open(TSC, FIGURE, "real"), process(1000 + pid))
+    }
+    assert.deepEqual([sweeper.sweep(), machine.asked], [0, 1])
+    // A row of an earlier process with this pid is no row of this one.
+    on(process(999, START - 3_600_000)).open(TSC, FIGURE, "real")
+    assert.deepEqual([sweeper.sweep(), machine.asked], [1, 2])
+})
+
 void test("a living process is asked for its start once a minute, and its death is still seen at once", (t) => {
     const { on, machine } = fixture(t)
     const ledger = on()
-    ledger.open(TSC, FIGURE, "real")
+    on(process(100)).open(TSC, FIGURE, "real")
     for (let poll = 0; poll < 5; poll += 1) assert.equal(ledger.sweep(), 0)
     assert.equal(machine.asked, 1)
     machine.live.clear()
@@ -300,7 +345,7 @@ const holderProcess = (dir: string, body: string): ChildProcess => {
             } finally { db.close() }
         }
         const self = () => ({ pid: process.pid, startedAt: new Date(Date.now() - process.uptime() * 1000).toISOString(), bootedAt: boot })
-        const ledger = ledgerOn({ transact, runtimeDir: ${JSON.stringify(dir)}, projectOf: () => "app-1", self, bootMs: () => Date.parse(boot), startMs: () => null })
+        const ledger = ledgerOn({ transact, runtimeDir: ${JSON.stringify(dir)}, projectOf: () => "app-1", self, bootMs: () => Date.parse(boot), startsOf: () => undefined })
         const request = { kind: "tsc", label: "spec", cwd: "D:/x" }
         const figure = { mb: 1, source: "history" }
         const child = () => spawn(process.execPath, ["-e", "setTimeout(() => undefined, 60000)"], { stdio: "ignore", detached: true, windowsHide: true })
@@ -319,7 +364,7 @@ const firstLine = async (child: ChildProcess): Promise<string> => {
 }
 
 /** This host's own answer about a pid. */
-const really = (dir: string) => ledgerOn({ transact: storeIn(dir), runtimeDir: dir, projectOf: () => "app-1", self: () => process(globalThis.process.pid), bootMs: () => BOOT, startMs: () => null })
+const really = (dir: string) => ledgerOn({ transact: storeIn(dir), runtimeDir: dir, projectOf: () => "app-1", self: () => process(globalThis.process.pid), bootMs: () => BOOT, startsOf: () => undefined })
 
 void test("real processes: a holder killed outright leaves its child running, and the row is lost only after the child", async (t) => {
     const { dir, row } = fixture(t)

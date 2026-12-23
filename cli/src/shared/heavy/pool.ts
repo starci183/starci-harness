@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite"
 import { Refusal } from "../errors.js"
 import { killPidTree, pidAlive } from "../exec.js"
+import { assertNotInterrupted } from "../interrupt.js"
 import { now } from "../state/ledger.js"
 import { logEvent } from "../state/slot-events.js"
 import { withCore } from "../state/store.js"
@@ -488,6 +489,7 @@ export const acquire = async (machine: Machine, booking: Booking, self: { readon
     let printed: number | undefined
     try {
         for (;;) {
+            assertNotInterrupted()
             const rules = machine.rules()
             const tried = tryAcquire(machine, rules, booking, self, options.smokeAtMb)
             const waitedMs = machine.nowMs() - started
