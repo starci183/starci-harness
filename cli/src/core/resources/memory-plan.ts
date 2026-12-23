@@ -79,15 +79,11 @@ export const appRootOf = (cwd: string): string => {
     return top.exitCode === 0 && top.stdout.trim() !== "" ? top.stdout.trim() : cwd
 }
 
-/**
- * The plan for `scope` under the constants of `rules.plan`. Without a `plan` block (an older .config/liveness.yaml) there is no plan.
- */
-export const planMemory = (scope: Scope, rules: HeavyRules): MemoryPlan | null => {
-    const constants = rules.plan
-    if (constants === undefined) return null
-    const { parent, lintChunk } = constants
-    const kloc = rules.bytesPerLine === undefined ? 0 : (scope.source?.bytes ?? 0) / rules.bytesPerLine / 1000
-    const structureMb = (scope.source?.files ?? 0) * (parent.perFileMb ?? 0) + kloc * (parent.perKlocMb ?? 0)
+/** The plan for `scope` under the constants of `rules.plan`. */
+export const planMemory = (scope: Scope, rules: Pick<HeavyRules, "plan" | "bytesPerLine">): MemoryPlan => {
+    const { parent, lintChunk } = rules.plan
+    const kloc = (scope.source?.bytes ?? 0) / rules.bytesPerLine / 1000
+    const structureMb = (scope.source?.files ?? 0) * parent.perFileMb + kloc * parent.perKlocMb
     const parentMb = ceil512(clamp(parent.baseMb + parent.perRecordMb * scope.recordMb + structureMb, parent.minMb, parent.maxMb))
     return { scope, parentMb, lintChunk: lintChunk.files, lintReferenceHeapMb: lintChunk.referenceHeapMb, lintSourceKiBPerFile: lintChunk.sourceKiBPerFile }
 }

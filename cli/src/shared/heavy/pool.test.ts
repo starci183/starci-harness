@@ -82,7 +82,7 @@ void test("four builds of 4 GiB run at once in 16 GiB and the fifth waits, sayin
     await Promise.all(["A", "B", "C", "D", "E"].map((name) => host.job(name, { mb: 4 * GB })))
     assert.equal(host.mostMb(), 16 * GB)
     assert.deepEqual(host.started, ["A", "B", "C", "D", "E"])
-    assert.match(must(host.said[0]), /^E waits for memory \(4096 of the 16384 MiB of the pool\): first in the queue; 16384 of 16384 MiB in use, 0 free now; E needs 4096 MiB.*running: A \(4096 MiB, pid/u)
+    assert.match(must(host.said[0]), /^E waits for memory \(4096 of the 16384 MiB of the pool\): first in the queue; 16384 of 16384 MiB in use; E needs 4096 MiB; running: A \(4096 MiB, pid/u)
     assert.match(waitLine("x", 2, { cap: 16, need: 3, reason: "full" }, []), /2 ahead of it; full; running: none$/u)
 })
 
@@ -106,9 +106,10 @@ void test("of parents that hold the pool while each waits for a child that canno
             await host.job(`${name} child`, { mb: 4 * GB, parents: [name] })
         },
     })
-    const [first, second] = await Promise.allSettled([family("A"), family("B")])
-    assert.equal(first.status, "fulfilled")
-    assert.ok(second.status === "rejected" && /HEAVY_DEFERRED|can never start/u.test(String(second.reason)))
+    const ended = await Promise.allSettled([family("A"), family("B")])
+    // B found both up and asked for its child at once; A saw it a second later, so its child is the youngest.
+    assert.deepEqual(ended.map((one) => one.status), ["rejected", "fulfilled"])
+    assert.match(String(ended.flatMap((one) => (one.status === "rejected" ? [one.reason] : []))), /A child needs 4096 MiB and can never start: .*It gives way, being the youngest/u)
     assert.equal(rowsOn(host).length, 0)
 })
 
@@ -137,7 +138,7 @@ void test("a head that running commands will make room for is passed for the bac
     await host.sleep(50)
     all.push(host.job("in the window", { mb: 2 * GB, seconds: 10 }))
     await host.sleep(100)
-    all.push(host.job("after it", { mb: 2 * GB, seconds: 10 }))
+    all.push(host.job("after it", { mb: 5 * GB, seconds: 10 }))
     await Promise.all(all)
     assert.deepEqual(host.started, ["runs", "in the window", "large", "after it"])
 })
@@ -158,6 +159,20 @@ void test("a head that waits for memory outside the pool holds nobody, its own f
     assert.equal(host.started.at(-1), "three")
     free = 40 * GB
     await check
+})
+
+void test("with nothing at work a head too large for the memory there is holds nobody back, not even in its drain window", async () => {
+    // 2026-12-24 05:08 to 05:29: nothing ran, a head of 14 GiB could not fit in the 7.7 there were, and 13 commands that fit waited 21 minutes.
+    let free = 7700
+    const host = hostOf({ backfillSeconds: 0, outside: { passSeconds: 1, drainSeconds: 3000 } }, { totalMb: 64 * GB, freeMb: () => free })
+    const big = host.job("big", { mb: 14 * GB })
+    const check = host.job("check", { mb: 100, inside: () => host.job("big child", { mb: 14 * GB, parents: ["check"] }) })
+    await host.sleep(100)
+    for (const name of ["one", "two", "three"]) await host.job(name, { mb: 3 * GB, seconds: 5 })
+    assert.ok(host.seconds() < 140, `all three were through after ${String(host.seconds())} s`)
+    assert.deepEqual(host.started, ["check", "one", "two", "three"])
+    free = 40 * GB
+    await Promise.all([big, check])
 })
 
 void test("small commands that take more than they book cannot keep a large one out for good", async () => {
@@ -260,7 +275,7 @@ void test("two checks started together share the pool about evenly", async () =>
 })
 
 void test("a small command of another lane passes twenty-seven waiting children, however long they waited", async () => {
-    const host = hostOf()
+    const host = hostOf({ pollSeconds: 20 })
     const check = children(host, "check", 30, 5 * GB, 400)
     await host.sleep(1000)
     const before = host.started.length
@@ -287,7 +302,7 @@ void test("a priority orders the rows of one family and never crosses to another
     await host.sleep(1)
     all.push(host.job("a low", { mb: 9 * GB, parents: ["a"] }), host.job("b plain", { mb: 9 * GB, parents: ["b"] }), host.job("a high", { mb: 9 * GB, parents: ["a"], priority: 5 }))
     await Promise.all(all)
-    assert.deepEqual(host.started, ["whole", "a high", "b plain", "a low"], "first of its family, whose first row came before b's; then b, which held nothing")
+    assert.deepEqual(host.started, ["whole", "b plain", "a high", "a low"], "it came after b and does not pass it; in its own family it goes first")
 })
 
 void test("a row an older copy wrote counts as its own family, and a turn is not given to one that waits behind this copy's rows", async () => {

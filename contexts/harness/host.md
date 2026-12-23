@@ -110,20 +110,13 @@ Each installation keeps non-secret settings in one `.config/settings.yaml` (CONT
 A process may pass a resolved budget to a child. Shared defaults live in `ops/`, measurements in `.runtime/`. The schema and tracked
 template change together. CI can run with no private file.
 
-The installation reads private overrides in `.config/{resources,slots,liveness}.yaml` and
-`.config/formula/{heavy,tasks}.yaml`. Missing files or fields inherit the shipped `.config.example/` mappings.
-Lists replace their defaults. Invalid settings refuse the first load. A waiting command retains its last valid rules during a failed reload.
-Legacy host settings take precedence where present. Keep a value in one file only.
+The installation reads private overrides in `.config/{heavy,slots,retention}.yaml`. A missing file or field takes the shipped default, which `.config.example/` shows.
+Lists replace their defaults. Invalid settings refuse the first load. A waiting command keeps its last valid rules while a reload fails. Keep a value in one file only.
 
-Optional `host.resources` reserves `ramReserveMb` (physical RAM) and `commitReserveMb` (Windows commit, including the pagefile) are nonnegative MiB. The machine ceiling is `memoryLimitMb`. Each request reserves its own MiB amount.
-A RAM reserve of 0 keeps none: a queued command then sees the free RAM less only the commands just admitted, a test run's pool is sized from the whole
-installed RAM, and the commit floor stays the one guard of the page file. The probe of a command nothing measured judges the free RAM with no reserve
-subtracted whatever the reserve is ([cli/README.md](../../cli/README.md) "Heavy-command governor").
-`bytesPerLine` converts source bytes to estimated lines. `testRun` sets parent and worker sizes. `maxHeavyCommands` also limits the number of running heavy commands at admission.
-`maxTestWorkers` can tighten the test worker limit from `.config.example/liveness.yaml`.
-`pageBudgetMb` limits the fraction (`pageFraction`) of allocated Windows pagefile available to the queue. The governor debits the excess over available physical MiB
-when it starts a process and returns those credits when its row is released. A missing commit reading disables the allowance.
-Windows chooses which pages to evict. This budget cannot partition its pagefile.
+`.config/heavy.yaml` holds the limits of heavy work ([cli/README.md](../../cli/README.md) "Heavy-command governor"): `ramLimitMb`, the RAM all heavy commands together may book, and
+`pageLimitMb`, the page file beyond it, in MiB. Without them the pool is the machine's RAM and no page file. The page file counts only where the host reports its free
+commit (Windows), and never beyond what is allocated. `commitFloorMb` is the free commit every start leaves the host. `smoke` sets the first run of a command nothing measured. `testWorkers` bounds
+the workers of a test run and `maxHeavyCommands` the number of commands running at once. The pool books memory; Windows chooses which pages it evicts.
 The Codex client manages its own threads.
 
 The private `.config/` folder belongs to one harness installation:
@@ -161,8 +154,8 @@ checkout.
 ```yaml
 schema: starci/machines
 host:
-  diskFloorMb: 15360   # the free space a heavy command's drive keeps; over heavy.diskFloorMb of .config.example/liveness.yaml, the default
-  diskWarnMb: 51200    # under this much free, lane gate warns early and lists the landed worktrees that can be removed; over heavy.diskWarnMb of .config.example/liveness.yaml
+  diskFloorMb: 15360   # the free space a heavy command's drive keeps; over diskFloorMb of heavy.yaml, the default
+  diskWarnMb: 51200    # under this much free, lane gate warns early and lists the landed worktrees that can be removed; over diskWarnMb of heavy.yaml
 ```
 
 A host with no settings.yaml (a CI runner) reads every default.

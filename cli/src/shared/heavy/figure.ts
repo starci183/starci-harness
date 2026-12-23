@@ -108,10 +108,11 @@ const JOB = /^([a-zA-Z]+)\.(.+)\.(cache|no-cache)(?:\.(?:(w\d+)\.?)?([a-f0-9]{12
  * The first estimate of a command never measured, and whether any measurement stands behind it. Its own family is the evidence, never the kind alone: in one
  * folder a light check and the build that needs ten times its kind's cap are both a `build`. The same family measured in the same folder gives its highest
  * peak with the margin; the same family measured in `peers` other folders does too, but never above the cold default. Without either the cold default
- * stands, raised to the most any command of the kind took in this folder, and `evidence` is false. A warm measurement is never evidence for a cold run, and
+ * stands, raised to the most any command of the kind took in this folder (never the weight of a program of its `own`: what the app's build took says nothing of a
+ * chart lint beside it), and `evidence` is false. A warm measurement is never evidence for a cold run, and
  * the figure of a stopped smoke (`recordPartial`) is no evidence for another command: it is a lower bound, so it may only raise the cold default.
  */
-export const coldJudgement = (rows: readonly Record<string, unknown>[], wanted: { readonly tool: string; readonly scope: string; readonly mode: string; readonly pool: string; readonly family: string }, fallback: number, cold: ColdRules): { readonly mb: number; readonly evidence: boolean } => {
+export const coldJudgement = (rows: readonly Record<string, unknown>[], wanted: { readonly tool: string; readonly scope: string; readonly mode: string; readonly pool: string; readonly family: string; readonly own?: boolean }, fallback: number, cold: ColdRules): { readonly mb: number; readonly evidence: boolean } => {
     const measured = rows.flatMap((row) => {
         const match = JOB.exec(String(row.job))
         if (match?.[1] !== wanted.tool || (match[4] ?? "") !== wanted.pool || (match[3] === "cache" && wanted.mode !== "cache")) return []
@@ -120,7 +121,7 @@ export const coldJudgement = (rows: readonly Record<string, unknown>[], wanted: 
     })
     const most = (list: readonly { readonly peak: number }[]): number => Math.max(0, ...list.map((row) => row.peak))
     const near = most(measured.filter((row) => row.near && row.family))
-    const known = Math.max(fallback, most(measured.filter((row) => row.near)))
+    const known = wanted.own === true ? fallback : Math.max(fallback, most(measured.filter((row) => row.near)))
     if (near > 0) return { mb: Math.min(known, Math.max(COLD_FLOOR_MB, Math.ceil(near * cold.factor))), evidence: true }
     const family = measured.filter((row) => row.family)
     if (family.length >= cold.peers) return { mb: Math.min(known, Math.max(COLD_FLOOR_MB, Math.ceil(most(family) * cold.factor))), evidence: true }
@@ -156,6 +157,8 @@ export interface Wanted {
     readonly workers?: number | undefined
     readonly mode?: Mode | undefined
     readonly program?: string | undefined
+    /** `fallback` is the weight of its own program (`tools`), not its kind's cap. */
+    readonly own?: boolean | undefined
     /** It is measured from outside its client (`containerPeakMb`), so a reading of it counts although it asks a daemon. */
     readonly measuredOutside?: boolean | undefined
 }
@@ -186,7 +189,7 @@ export const demandFor = (wanted: Wanted, cold: ColdRules): Demand | undefined =
         // A flat budget has no evidence of which cache state produced it. Never let it lower a cold start.
         const flat = budget(node?.get(legacy))
         if (flat !== undefined) return { ...base, estimateMb: Math.max(flat, fallback), source: "declared" }
-        const judged = coldJudgement(db.prepare("SELECT job, peaks, mb, family, partial FROM heavy_history WHERE project = ?").all(base.project), { tool, scope, mode, pool: workers === undefined ? "" : "w" + String(workers), family }, fallback, cold)
+        const judged = coldJudgement(db.prepare("SELECT job, peaks, mb, family, partial FROM heavy_history WHERE project = ?").all(base.project), { tool, scope, mode, pool: workers === undefined ? "" : "w" + String(workers), family, own: wanted.own === true }, fallback, cold)
         return { ...base, estimateMb: judged.mb, source: judged.evidence ? "family" : "cap" }
     })
 }

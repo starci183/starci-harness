@@ -315,10 +315,12 @@ const tryAcquire = (machine: Machine, rules: HeavyRules, booking: Booking, self:
         dropAllDead(db, `${booking.label} (pid ${String(self.pid)})`)
         // Nothing books more than the pool: a command larger than it runs alone.
         const need = Math.min(booking.mb, cap)
-        db.prepare("INSERT INTO heavy_slots (id, project_id, pid, pid_start, kind, label, cwd, weight, page_mb, root_id, priority, state, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'waiting', ?) ON CONFLICT (id) DO NOTHING").run(booking.id, booking.projectId, self.pid, self.startedAt, booking.kind, booking.label, booking.cwd, need, booking.parents[0] ?? booking.id, booking.priority ?? null, at)
+        const queued = db.prepare("SELECT parent_id, weight FROM heavy_slots WHERE id = ?").get(booking.id)
+        if (queued === undefined) db.prepare("INSERT INTO heavy_slots (id, project_id, pid, pid_start, kind, label, cwd, weight, page_mb, root_id, priority, state, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, 'waiting', ?)").run(booking.id, booking.projectId, self.pid, self.startedAt, booking.kind, booking.label, booking.cwd, need, booking.parents[0] ?? booking.id, booking.priority ?? null, at)
         const running = rowsOf(db).running
         const parent = [...booking.parents].reverse().find((id) => running.some((row) => row.id === id)) ?? null
-        db.prepare("UPDATE heavy_slots SET parent_id = ?, weight = ? WHERE id = ?").run(parent, need, booking.id)
+        // A poll that changes nothing writes nothing: thirty waiting commands poll all the time, and each write is a commit of the one store.
+        if (queued === undefined || queued.parent_id !== parent || Number(queued.weight) !== need) db.prepare("UPDATE heavy_slots SET parent_id = ?, weight = ? WHERE id = ?").run(parent, need, booking.id)
         const { waiting, parents } = rowsOf(db)
         const weigh = (row: Row): number => rowWeight(rules, row, cap)
         const order = queueOrder(running, waiting, weigh, rules.backfillSeconds * 1000, nowMs)
@@ -354,8 +356,7 @@ const tryAcquire = (machine: Machine, rules: HeavyRules, booking: Booking, self:
         }
         if (turn === undefined || !load.admits) {
             const place = Math.max(0, order.findIndex((row) => row.id === booking.id))
-            const queued = place === 0 ? "first in the queue" : `${String(place)} ahead of it in the queue`
-            return { load: { ...load, reason: `${load.reason}; ${queued}` }, holders: running.map((row) => `${String(row.label)} (${String(weigh(row))} MiB, pid ${String(row.pid)}, since ${String(row.at)})`), place, smoke: false }
+            return { load, holders: running.map((row) => `${String(row.label)} (${String(weigh(row))} MiB, pid ${String(row.pid)}, since ${String(row.at)})`), place, smoke: false }
         }
         start(false)
         return { load, holders: null, place: 0, smoke: false }
@@ -383,7 +384,8 @@ interface Ahead {
  * Who may start now: every row of the queue that fits beside those ahead of it that do, so that a pass starts them all and none waits for another's poll. One
  * that does not fit is passed, unless it is to be waited for: its family waited longer than the backfill window, and what runs in the pool would let it in once
  * it ended. The first that even an emptied pool has no room for waits for memory outside the pool; a command that takes more than it booked can make a row look
- * so for as long as such commands keep coming, so every `outside.passSeconds` nothing new passes it for `outside.drainSeconds`.
+ * so for as long as such commands keep coming, so every `outside.passSeconds` nothing new passes it for `outside.drainSeconds`. While none of them works, the
+ * readings are the machine's alone already, and holding the others back would only hold the queue.
  */
 const turnsOf = (given: { readonly rules: HeavyRules; readonly readings: Readings; readonly running: readonly Row[]; readonly order: readonly Row[]; readonly used: number; readonly cap: number; readonly free: number; readonly weigh: (row: Row) => number; readonly nowMs: number; readonly ci: boolean }): ReadonlyMap<unknown, Ahead> => {
     const { ci, rules, readings, running, order, used, cap, free, weigh, nowMs } = given
@@ -394,7 +396,8 @@ const turnsOf = (given: { readonly rules: HeavyRules; readonly readings: Reading
         return found
     }
     // A command that waits for one in the queue does not end before that one ran: what it holds comes back to nobody.
-    const stuckMb = [...new Set(order.flatMap(above))].reduce((sum, row) => sum + weigh(row), 0)
+    const stuck = new Set(order.flatMap(above))
+    const stuckMb = [...stuck].reduce((sum, row) => sum + weigh(row), 0)
     const back = used - stuckMb
     const emptied = poolRoom(rules, { ...readings, freeMb: readings.freeMb + back, commitMb: readings.commitMb === null ? null : readings.commitMb + back, cgroup: readings.cgroup === null ? null : { ...readings.cgroup, roomMb: readings.cgroup.roomMb + back } }, { used: stuckMb, page: 0, recent: 0 }).free
     const { passSeconds, drainSeconds } = rules.outside
@@ -416,7 +419,7 @@ const turnsOf = (given: { readonly rules: HeavyRules; readonly readings: Reading
             if (waited >= rules.backfillSeconds * 1000) return turns
         } else if (!hopeless) {
             hopeless = true
-            if (waited % ((passSeconds + drainSeconds) * 1000) >= passSeconds * 1000) return turns
+            if (stuck.size < running.length && waited % ((passSeconds + drainSeconds) * 1000) >= passSeconds * 1000) return turns
         }
     }
     return turns

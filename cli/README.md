@@ -124,57 +124,62 @@ The shared core.sqlite bounds host_events, slot_events, heavy_history and the fi
 
 ### Heavy-command governor
 
-The local queue covers batch, gate, land, check, and the tools they launch. Memory is reserved in MiB. A new job uses the configured limit for its kind, the parent and workers for tests, or the check heap for an app check. The process heap limit stays independent of a learned reservation.
+Every heavy command of the CLI (a compiler, a linter, a test run, a package or app build, an install, a container) goes through one function, `run` of
+`cli/src/shared/heavy/index.ts`, and no other: `starci check heavy-sites`, a CI gate, is red for a spawn in `cli/src` that goes around it. A raw `npx eslint`, `tsc`
+or `jest` in a shell books nothing, so use the starci verbs.
 
-`starci app db bootstrap`, `adopt` and `migrate` take no row of the queue, on any host. A deployment runs them as a job on the server (a Kubernetes hook Job from the cli image, a Swarm job): they launch no heavy tool, the container's own memory limit bounds them, and a server smaller than the RAM reserve has no capacity at all (`HEAVY_DEFERRED`). So they apply no reserve, disk floor or commit floor and write no host store, which also lets them run on a read-only root filesystem. Every other `app db` verb is queued like any other command (`cli/src/main.ts` `profileOf`).
+`run` writes a row of [`runs`](../contexts/harness/run-ledger.md) before anything starts, waits for its turn in the pool, starts one child, and writes its end: the
+state, the exit code, the measured peak, the log. The files of the folder have one job each: `rules.ts` the rules and the process limits, `host.ts` the readings of the
+host, `figure.ts` the memory figure of a command, `pool.ts` the pool and its queue, `smoke.ts` the first measurement, `server.ts` a command that does not end,
+`child.ts` the heap and the workers a child starts with, `ledger.ts` and `log.ts` the record.
 
-The host records heavy-memory events in core.sqlite. Each local command measures the peak sum of simultaneous process-tree working sets. A coordinator accounts for its own process and reports its tree separately. A container uses its cgroup peak. Shared pages may count twice and spikes between samples can be missed. The host load view shows the last twelve observations.
+**A verb that only calls other runs** (`lane gate`, `lane land`, `lane batch`, `slot run`, the `app db` verbs) has a row in `runs`, so what it starts has a parent. It
+books nothing and never waits. Where the store cannot be written (a deployment's job on a read-only file system) the verb runs without a row. `app check` books its own
+heap (`ownMb` in `main.ts`), because it still judges inside its own process.
 
-A command with no reading of its own starts from its family: the words of its label up to the first operand. The family's highest peak in the same folder, times cold.factor, is its first estimate; without one, the family's highest peak in cold.peers other folders is, never above the kind's cap. With neither, the kind's cap stands. A cache reading never lowers a no-cache run. A successful command that ends within shortRun.maxMs, before three samples, is recorded as shortRun.mb at most; unrecorded it would keep the cap for good. heavy.tools gives a program that takes no heap cap (helm, terraform) its own first weight. The defaults are built in (cli/src/core/config/defaults.ts); .config.example shows them.
+**The figure.** Best evidence first: the average of the command's last `historySize` successful peaks times `safetyFactor`; what the app declares in
+`heavyMemoryMiB` of .starcistacks/application-stacks.yaml; its family's highest peak in the same folder, or in `cold.peers` other folders, times `cold.factor`; else its
+kind's cap, or the weight `tools` gives a program that takes no heap cap (helm, terraform). The family of a command is the words of its label up to the first operand.
+Cache and no-cache runs have separate figures, and so have worker counts; a warm reading never lowers a cold start. A run that ends within `shortRun.maxMs`,
+before three samples, is recorded as at most `shortRun.mb`. A failed run teaches nothing; one that ran out of heap raises the figure. The peak is that of the process tree. A
+docker client only asks its daemon, so its own tree is never its figure: a container's peak is read from its cgroup, and without one nothing is recorded.
+An editable local app check on a lane publishes the learned figures into `heavyMemoryMiB`, where another host starts from them; CI, staged, prod and release checks do not.
 
-A command with nothing behind its estimate (no reading of its own, no declared or flat budget, no family estimate) of a kind in `probe.kinds` of resources.yaml (tsc, eslint and test; [defaults](../.config.example/resources.yaml)) is probed instead of queued on its cap. It starts at once, ahead of the queue and past the sum, while the free memory, with no reserve subtracted, is at least `probe.minFreeMb`, the disk floor, the commit floor and the host command limit hold, and no other probe runs on the host (the `probe` column of its heavy_slots row, judged under the store's lock). A probe that ends within `probe.maxSeconds` is an ordinary finished run: its answer and its peak stand, and it never runs again. At `probe.maxSeconds` the process trees it spawned are killed, its own and nothing else (taskkill /T on Windows, elsewhere the process group, which the probe's deadline makes its child lead), what it answered is dropped, and it queues again, booked at its peak so far times `probe.margin` (never above what the host can give), its wait counted from then. That figure is recorded partial (heavy_history `partial`): the command's first estimate only, never a sample of the average, never evidence for another command and never published to heavyMemoryMiB; it may raise an estimate, never lower one, and the first complete run replaces it. Nothing stops a probe for the RAM it takes: past minFreeMb it may use the RAM and the page file. Only the free commit under `commitFloorMb`, read every pollSeconds without blocking, stops it the same way, since past it Windows gives no process more memory. Never probed: a coordinator, a server, a compose up, an install, an app build, a uat container, a kind `probe.kinds` leaves out, and a command whose call site says a stop would leave work behind it (RunOptions `restartable: false`): a test world's suite (`starci test integration`, `e2e`, `contract`, and every app command @starci/hfs runs through the command runner), a publish, a pack, a prepare script, a fixing lint (`--fix` or `--write`, also inside the npm script `slot run` runs, and `app check --fix`), and a `slot run` test run of a package with `@starci/test-world` that does not select only the unit project. `build` stays out of the default kinds: a package build stopped part way leaves a dist whose entry files exist, which the workspace build then counts as built. A CI runner keeps no queue and so no probe, and a pod runs only the unqueued `app db` verbs. `host load` marks a probe's row.
+**The smoke.** A command only its cap speaks for is smoked: it starts at once, ahead of the queue and past the sum, while the host has `smoke.minFreeMb` free (a
+quarter of a machine smaller than four times that), the floors hold and no other smoke runs. If it ends by itself it is a finished run like any other. At
+`smoke.maxSeconds`, or when the free commit falls under `commitFloorMb`, its process tree is killed and it runs again for real, as a new row, booked at its peak so far
+times `smoke.margin`. That figure is a first estimate only: no sample, no evidence for another command, never published, and the first complete run replaces it. A smoke may
+use the page file: low free RAM never stops it. Only the kinds of `smoke.kinds` are smoked (tsc, eslint, test and build at most), never a server, what runs in a daemon, or a
+command whose call says that a stop would leave work behind (`restartable: false`). Nothing is smoked on CI. A run with `smokeOnly` only measures: it ends `measured`, never passed.
 
-A server under a slot (`npx next dev`, `next start`, `storybook dev`, `vite`, or a package script named dev, start, serve, preview or storybook) does not end, so it does not keep the estimate it was admitted with. From server.upSeconds after its start it books what its process tree takes times server.margin, measured again every server.measureSeconds, more when it grows. When its tree used less than server.idleCpuPercent of one core for server.idleMinutes, `starci host load` names it as an idle server with its pid, folder and booking; nothing stops it. The CPU reading exists on Windows only, so elsewhere no server is called idle. `host load` lists and judges the queue in the order admission takes it: the commands a running one waits for first, then the oldest.
+**The pool.** All heavy work of the host shares `ramLimitMb` of RAM (absent: all the machine has) and `pageLimitMb` of page file, never more than the machine, or the
+cgroup of a pod or a job, has. No RAM is kept in reserve. A command starts when its figure fits in what the bookings leave, in the free memory with the unbooked page file, and in the
+free commit over `commitFloorMb`, and the drive it works on has its disk floor free. What was admitted in the last `commitRampSeconds` counts against the readings, which do not show
+it yet. A figure larger than the pool books all of it and runs alone. The rows are `heavy_slots` of core.sqlite, one store per host that every checkout, worktree and
+installed copy resolves alike, and the store's lock serialises the admissions. A row names its holder and its child, each with its start, and goes the moment the command ends; the row of a dead
+holder is dropped at the next admission.
 
-A queued or running row carries project_id when the checkout is known. Its completed event uses projectId, job and runId, and parentRunId links a nested command to its coordinator. The repository id is the ledger id, shared across linked worktrees and distinct for separate clones. A failed verdict can have no exit code. Older events without an id stay unassigned because different repositories may have the same folder name.
+A CI job has a pool too, of the job's own size: its processes share it, an unmeasured command books its cap, and one that is alone starts on what there is.
 
-The admission estimate is the rounded-up product of safetyFactor and the mean of the latest historySize successful peak readings of the same project and command. Defaults are in .config.example/formula/tasks.yaml. Incomplete and missing readings do not lower the estimate. A confirmed heap failure raises the demand and clears the window. A local app check on an editable lane saves budgets in heavyMemoryMiB of .starcistacks/application-stacks.yaml. Each tool and project scope has separate cache and no-cache estimates, such as heavyMemoryMiB.eslint.fe.cache. Worker counts and different commands keep distinct samples. A full pass counts as no-cache, a partial pass as cache and a complete cache hit creates no sample. Other checkouts seed their local history from this mapping. Unclassified HFS runs stay in local history. An older flat budget may raise the initial request until the full pass has its own estimate. CI, staged checks, prod and release checks do not write it.
+**The queue.** It is fair between root runs (the outermost parent, or the run itself): of the first waiting row of each root, the one whose root holds the least MiB goes
+next, ties by arrival, so a check with thirty children takes no more than the single command beside it. `priority` orders the rows of one root and never crosses to
+another. Every row that fits beside those ahead of it starts in the same pass. One that does not fit is passed, until its root has waited `backfillSeconds`: then nothing new starts
+until it does, provided that what runs in the pool would make room for it. One that waits for memory outside the pool holds nobody, except that nothing new starts for
+`outside.drainSeconds` after every `outside.passSeconds`, so that a steady supply of small commands cannot keep it out. There is no limit to the wait. Only a proven deadlock is
+refused, `HEAVY_DEFERRED`: every running command waits for one in the queue and none of those fits; the youngest gives way.
 
-Every heavy command the harness spawns (tsc, eslint, a command check, a workspace or package build, `npm ci` or `npm install`, a contract's setup, a test
-run, a uat container) runs through `withHeavySlot` of `core/resources/heavy.ts`: a row of one queue per host (`heavy_slots` in the host store, core.sqlite,
-`machinePath` of `shared/state/ledger.ts`: one file per host that every checkout, worktree and installed CLI copy resolves alike, see "Machine-wide slots"),
-whose admissions the store's lock serialises. The row maps 1-1 to the work: `pid` and `pid_start` name the CLI process holding it, `child_pid` and
-`child_start` the heavy command once spawned, and it is deleted the moment the command ends (its exit, an error or a signal; a holder killed outright leaves a
-row whose pid is dead, dropped at the next admission or listing and logged in `slot_events`). `admission`
-checks the head of the queue against the disk floor, the host command limit and the budget of `memoryBudget`. In MiB, let R be the free physical memory after the RAM reserve (`ramReserveMb`; 0 keeps none) and startup promises, C the remaining commit
-after its reserve and the same promises, and P the page budget. Round each down and clamp it at zero. The available MiB are
-`max(0, min(min(memoryLimitMb, physicalCapacity + P) - used, R + max(0, P - borrowed), C))`. P is the lesser of pageBudgetMb and pageFraction times the allocated pagefile. Without a commit reading P is zero and C is unbounded.
-A process borrows the excess of its weight over R. The transaction writes this to its row and releasing that row returns the credit.
-The page credit of a row that waits for a command it started is not counted: what that row takes is in R and C already.
-A head that would not fit even if every running command returned its whole weight waits for memory outside the governor. Commands behind it that fit pass it for outside.passSeconds,
-then nothing new starts for outside.drainSeconds, so that a steady supply of small commands never starves it, and so on;
-a head that running commands will make room for keeps its turn after backfillSeconds.
-This limits admission. The operating system decides which pages reside on disk. A command just started counts against both
-readings for `heavy.commitRampSeconds`, before all its pages appear in the samples. CLI and project tests size workers to the
-available budget at dispatch. A command waiting for a slot holds no units.
+**A server** (`npx next dev`, `next start`, `storybook dev`, `vite`, or a package script named dev, start, serve, preview or storybook) does not end, so it does not keep the figure
+it was admitted with. From `server.upSeconds` on it books what its tree takes times `server.margin`, read again every `server.measureSeconds`. One that used less than
+`server.idleCpuPercent` of a core for `server.idleMinutes` is named by `starci host load`; nothing stops it. The CPU reading exists on Windows only.
 
-The disk floor is the machine's, set in ONE place every CLI copy reads: `host.diskFloorMb` of settings.yaml (`core/config/host-settings.ts`,
-[contexts/harness/host.md](../contexts/harness/host.md) "Host settings"); `diskFloorMb` of .config.example/resources.yaml is only the default of a host
-that sets none. A waiting command reads the rules again at every admission attempt (`currentHeavyRules`), so a floor or a cap changed while it
-waits reaches it without a restart. Descendants have priority. During the backfill window a smaller request can run if the head cannot fit.
-Ancestors remain charged. Each child reserves its measured demand independently.
-Requests that cannot fit with their ancestors defer immediately. If all families block one another,
-the youngest blocked request defers. The nested wait bound also covers external locks.
-The CI runner skips the local queue.
+**Limits of a process** decide no admission: below normal priority; `--max-old-space-size` of the kind's `caps`; for a test run `testRun.parentMb`, and at most `testWorkers`
+workers, the cores less one, the caller's count and what the pool holds, passed to jest and vitest as `--maxWorkers` and to any other runner as `STARCI_TEST_WORKERS`, each held to
+`testRun.workerMb`. A run that ran out of heap names the cap it hit. The deadline is the caller's, else `timeoutMinutes` of the kind, from the start of the child. A run its deadline, a kill or a floor
+ended is `stopped`: only `passed` is green.
 
-Process limits, never admission: each child runs below normal priority, a node tool under `--max-old-space-size` of its kind's `heavy.caps` (`heapFor`), a
-uat container under `--memory`, a test run's parent under `heavy.testRun.parentMb` and min(`heavy.testWorkers` of the cores, cores - 1, the caller's
-`workers`) workers (`testRunSizing`), jest and vitest as `--maxWorkers`, any other runner from `STARCI_TEST_WORKERS`, each worker held to
-`heavy.testRun.workerMb` by `--workerIdleMemoryLimit` and a heap cap a preload gives every fork. A command that runs out of memory names the heap cap it
-hit and the RAM free at its admission (`oomNote`). A command's timeout starts at its admission. A command not admitted records a `heavy-wait` host
-event. Use `starci` verbs for heavy work. Heavy
-commands run through starci verbs: a raw `npx eslint`, `tsc` or `jest` takes no slot. `check heavy-sites` (a CI gate) is red for a spawn site in
-`cli/src` that runs a heavy command outside the governor. Core loads constants from `cli/src/core/config/defaults.ts`. The optional overrides are documented by [workload formulas](../.config.example/formula/heavy.yaml), [coordinator formulas](../.config.example/formula/tasks.yaml) and [host limits](../.config.example/resources.yaml). Matching keys in the private .config/ tree override these defaults.
+The rules are one file, [heavy.yaml](../.config.example/heavy.yaml): the defaults (`shared/heavy/rules.ts`) suit a machine of any size, and `.config/heavy.yaml` overrides
+them by key. A waiting command reads them again at every poll. The disk floor of a machine is `host.diskFloorMb` of settings.yaml
+([contexts/harness/host.md](../contexts/harness/host.md) "Host settings"); `diskFloorMb` here is the default of a host that sets none.
 
 ### Harness runs and the orphan reaper
 

@@ -159,10 +159,9 @@ export const hfsNodeRunner = (door = runHeavy): HeavyNodeRun => async (request: 
 }
 
 /** Size the real app check before admission. A launcher waiting for its heap-sized replacement holds no check reservation. */
-export const prepareAppCheck = (cwd: string, argv: readonly string[], write: (text: string) => void): { parentMb: number } | { exitCode: number } | undefined => {
+export const prepareAppCheck = (cwd: string, argv: readonly string[], write: (text: string) => void): { parentMb: number } | { exitCode: number } => {
     const rules = heavyRules()
     const plan = planMemory(measureScope(appRootOf(cwd)), rules)
-    if (plan === null) return undefined
     if (!needsReexec(plan)) {
         process.env[MEMORY_PLAN_ENV] = JSON.stringify(plan)
         if (argv.includes("--explain")) write(formatPlan(plan, rules, availableParallelism()).join("\n") + "\n")
