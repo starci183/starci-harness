@@ -147,7 +147,8 @@ after its reserve and the same promises, and P the page budget. Round each down 
 `max(0, min(min(memoryLimitMb, physicalCapacity + P) - used, R + max(0, P - borrowed), C))`. P is the lesser of pageBudgetMb and pageFraction times the allocated pagefile. Without a commit reading P is zero and C is unbounded.
 A process borrows the excess of its weight over R. The transaction writes this to its row and releasing that row returns the credit.
 When every running row only waits for a command it started, their page credits are not counted: nothing that runs will return them, and what they take is in R and C.
-A head that would not fit even if every running command returned its whole weight waits for memory outside the governor. Commands behind it that fit pass it for as long as that lasts;
+A head that would not fit even if every running command returned its whole weight waits for memory outside the governor. Commands behind it that fit pass it for outside.passSeconds,
+then nothing new starts for outside.drainSeconds, so that a steady supply of small commands never starves it, and so on;
 a head that running commands will make room for keeps its turn after backfillSeconds.
 This limits admission. The operating system decides which pages reside on disk. A command just started counts against both
 readings for `heavy.commitRampSeconds`, before all its pages appear in the samples. CLI and project tests size workers to the
