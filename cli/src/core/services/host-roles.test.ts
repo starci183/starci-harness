@@ -50,8 +50,8 @@ const withState = (t: { after: (fn: () => void) => void }): string => {
     return dir
 }
 
-void test("ops/host-roles.yaml loads: the options of a VPS (app-host on swarm with k3s declared, starci, monitor, ci, edge) and dev, no address", () => {
-    assert.deepEqual(Object.keys(catalog.roles), ["app-host", "starci", "monitor", "ci", "edge", "dev"])
+void test("ops/host-roles.yaml loads: the options of a VPS (app-host on swarm with k3s declared, starci, monitor, ci, edge), dev and backup, no address", () => {
+    assert.deepEqual(Object.keys(catalog.roles), ["app-host", "starci", "monitor", "ci", "edge", "dev", "backup"])
     assert.equal(catalog.roles["app-host"]?.engine, "swarm")
     assert.deepEqual(catalog.roles["app-host"].engines, { swarm: "built", k3s: "declared" })
     assert.deepEqual(Object.keys(catalog.roles.starci?.services ?? {}), ["embed", "buildkit", "sonar", "registry"])
@@ -65,8 +65,9 @@ void test("ops/host-roles.yaml loads: the options of a VPS (app-host on swarm wi
         for (const site of ["local", "remote"] as const) {
             const placement = placementOf(catalog, id, site)
             if (placement === undefined) continue
-            assert.ok(["swarm-stack", "host-compose", "host-units"].includes(placement.kind), `${id} ${site}`)
+            assert.ok(["swarm-stack", "host-compose", "host-units", "host-schedule"].includes(placement.kind), `${id} ${site}`)
             assert.equal(placement.kind === "host-units", placement.via === "gh-runners", `${id} ${site}: host units are the runners' alone`)
+            assert.equal(placement.kind === "host-schedule", placement.via === "host-schedule" && site === "local", `${id} ${site}: a job is this machine's alone`)
             for (const image of placementImages(placement, opsDir)) assert.match(image, /@sha256:[0-9a-f]{64}$/u, `${id} ${site} pins ${image} by digest`)
         }
     }

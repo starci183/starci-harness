@@ -6,6 +6,7 @@
 //   status    the helm release (status, revision, history) and the readiness of its workloads, read-only
 //   rotate-login  (rotate-login.mts) a database login's password, made on the server, written into the cluster's Secret keys
 //   rollback  `helm rollback` to the previous revision or --release <revision>; dry run unless --execute
+//   seed      (k3s-seed.mts) the seed step alone: a deploy runs it after the upgrade and before the checks (`deploy.k3s.seed`)
 //   preflight (preflight.mts) the render, the referenced Secrets by key name, the probes and the server tools, before a release builds its images
 // The server is reached exactly as the Swarm verbs reach it (remote.mts: the sealed owner-machine session, --ssh-cmd, or the CI alias after `connect`).
 // Kubernetes Secrets are made from the sealed members and go to `kubectl apply -f -` on stdin, never into an argument, a file, a line or the journal.
@@ -19,6 +20,9 @@ import { isImageReference } from './digest.mjs';
 import { runCheck, probeHttp } from './verify.mjs';
 import type { CheckResult } from './verify.mjs';
 import { shellQuote, withRunner } from './remote.mjs';
+import { seedAfterUpgrade, seedState, UNDECLARED_SEED } from './k3s-seed.mjs';
+import type { SeedSeams } from './k3s-seed.mjs';
+import { seedPlanLine } from './seeds.mjs';
 import type { ActionResult, Runner, RunnerDeps, SshOptions } from './remote.mjs';
 import { openMember, requireAgeIdentity } from './sealed.mjs';
 import { imageRepository } from '../runtime/scripts/hfs/stack-images-registry.mjs';
@@ -281,15 +285,18 @@ export async function statusK3s(ctx: StackContext, config: DeployConfig, options
 }
 
 /** `stack deploy`: dry run unless --execute. Applies the Namespace and the Secrets, ships the chart, runs `helm upgrade --install --atomic`, then verifies. */
-export async function deployK3s(ctx: StackContext, config: DeployConfig, options: K3sOptions = {}, deps: RunnerDeps = {}): Promise<ActionResult> {
+export async function deployK3s(ctx: StackContext, config: DeployConfig, options: K3sOptions = {}, deps: RunnerDeps & { seams?: SeedSeams } = {}): Promise<ActionResult> {
   const k3s = reachable(k3sOf(config), 'deploy');
   checkSha(options);
   const refs = imageReferences(config, options);
   const generated = generatedValues(config, refs, options);
   const files = archive(k3s, generated);
   const timeout = secondsOf(k3s, options);
+  // Refused before anything is deployed: a pinned standard nothing says how to load (STACK_K3S_SEED_UNDECLARED).
+  const seeds = seedState(k3s);
   const plan = [`deploy: helm upgrade --install --atomic ${k3s.k3s.release} (${k3s.k3s.chart}) in ${k3s.k3s.namespace}, timeout ${timeout}s`, ...Object.entries(refs).map(([service, ref]) => `image: ${service} ${ref}`),
-    ...manifests(ctx, k3s, { open: false }).map((item) => `apply: ${item.kind} ${item.name}`), `ship: ${files.length} file(s)`];
+    ...manifests(ctx, k3s, { open: false }).map((item) => `apply: ${item.kind} ${item.name}`), `ship: ${files.length} file(s)`,
+    ...(seeds.state === 'declared' ? [seedPlanLine(config.repoRoot, config.env)] : seeds.state === 'undeclared' ? [UNDECLARED_SEED] : [])];
   const data = { release: k3s.k3s.release, namespace: k3s.k3s.namespace, images: refs, files: files.length };
   if (options.execute !== true) return { ok: true, lines: [...plan.map((line) => `dry run: would ${line}`), 'dry run: nothing was changed; add --execute'], data };
   requireAgeIdentity(ctx, config, 'a k3s deploy');
@@ -301,7 +308,10 @@ export async function deployK3s(ctx: StackContext, config: DeployConfig, options
     if (applied.status !== 0) throw failure('STACK_K3S_APPLY', `kubectl apply of the namespace and the Secrets failed: ${said(applied)}`);
     const installed = run(installScript(k3s.k3s, timeout), { input: archiveText });
     if (installed.status !== 0) return { ok: false, lines: [...notes, ...plan, `FAIL  helm upgrade --install --atomic ${k3s.k3s.release}: ${said(installed)}`, 'the release was rolled back by --atomic', ...failureDiagnostics(run, k3s.k3s)], data: { ...data, deployed: false } };
-    const checks = await runChecks(ctx, k3s, run, options);
+    // The content after the upgrade (its commands are the new release's) and before the checks; a seed that fails is a failed check.
+    const seeded = await seedAfterUpgrade(ctx, k3s, run, deps.seams);
+    plan.push(...(seeded?.lines ?? []));
+    const checks = [...(seeded === null ? [] : [{ name: 'seed', ok: seeded.ok, detail: seeded.detail }]), ...await runChecks(ctx, k3s, run, options)];
     const ok = checks.every((entry) => entry.ok);
     const done = { ...data, deployed: true, checks: checks.map(({ name, ok: passed }) => ({ name, ok: passed })) };
     if (ok) return { ok, lines: [...notes, ...plan, `deployed ${k3s.k3s.release}`, ...printed(checks)], data: done };

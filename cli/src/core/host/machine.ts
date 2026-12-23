@@ -14,6 +14,7 @@ import {
     machineScope,
     observeScript,
     planUp,
+    removeStep,
     readHttp,
     readObserved,
     remoteEmbedScript,
@@ -28,8 +29,9 @@ import {
 } from "../services/host-machine.js"
 import type { EmbedReading, MachineScope, ModelEndpoint, Observed, Parity, ServiceState, UpOutcome, UpStep } from "../services/host-machine.js"
 import { composeLimits, containersScript, judgeRestart, limitsLine, lineDiff, readContainers, restartTarget } from "../services/host-restart.js"
-import { placementOf, roleService, stackKindOf } from "../services/host-roles.js"
+import { placementOf, roleService, serviceIds, stackKindOf } from "../services/host-roles.js"
 import type { Placement, ServedModel } from "../services/host-roles.js"
+import type { SchedulePlacement } from "../services/host-schedule.js"
 import { readMachines, writeMachine } from "../services/machines.js"
 import { lookupSecret } from "../config/secret-env.js"
 import { configDriftScript, contentDigest, readConfigDrift } from "../infra/drift.js"
@@ -55,6 +57,9 @@ import { monitorRunFor, vpsMonitorVerb } from "../vps/monitor.js"
 import { heldLine, registeredRoots, serverAlerts, serverRecipientOf } from "../infra/alerts.js"
 import { serviceDesired, vpsServiceVerb } from "../vps/service.js"
 import { judgeRunners, readRunnerObservation, RUNNER_SERVICE, runnerObserveScript, runnerSlots, runnerStopScript } from "../infra/runner.js"
+import { installJob, jobState, removeJob } from "../services/host-schedule.js"
+import { BACKUP_SERVICE } from "../services/backup-pull.js"
+import { backupBlockers, backupSummary, prepareBackup } from "./backup.js"
 import { deployRunners, doctorRunners, settingsOf } from "./runners.js"
 
 /**
@@ -103,6 +108,27 @@ ${runnerObserveScript(reach.policy)}`)
     return { ...readObserved(answer.stdout), runner: readRunnerObservation(answer.stdout) }
 }
 
+/** Judges a job of this machine: its place in the scheduler, and for the database copies what they hold or what keeps the job from being installed. */
+const judgeJob = async (scope: MachineScope, id: string, summary: string, placement: SchedulePlacement, cwd: string): Promise<ServiceState> => {
+    const job = await jobState(id, placement, cwd)
+    const there = job.state === "installed" || job.state === "differs"
+    const notes = id !== BACKUP_SERVICE ? [] : there ? backupSummary(scope).lines : (await backupBlockers(scope)).map((one) => `first: ${one}`)
+    return { id, summary, state: there ? "running" : job.state === "unreadable" ? "unobserved" : "missing", evidence: [job.evidence, ...notes].join("; "), kind: placement.kind, via: placement.via, found: [], drift: [], configDrift: job.state === "differs" ? [job.evidence] : [], images: [], endpoint: null }
+}
+
+/** The jobs still registered on this machine whose service no role turns on any more. */
+const leftoverJobs = async (scope: MachineScope, cwd: string): Promise<string[]> => {
+    if (scope.site !== "local") return []
+    const left: string[] = []
+    for (const id of serviceIds(scope.catalog)) {
+        const placement = placementOf(scope.catalog, id, "local")
+        if (placement?.via !== "host-schedule" || scope.services.includes(id)) continue
+        const job = await jobState(id, placement, cwd)
+        if (job.state !== "absent" && job.state !== "unreadable") left.push(id)
+    }
+    return left
+}
+
 /** Judges every service of the machine: a server from its Docker, `local` from the ops/host.yaml checks of each placement's services. */
 const judgeAll = async (scope: MachineScope, observed: Observed | null, host: HostConfig, cwd: string): Promise<ServiceState[]> => {
     const registry = hostComposeProjects()
@@ -122,6 +148,10 @@ const judgeAll = async (scope: MachineScope, observed: Observed | null, host: Ho
         }
         const images = imagesOf(placement, scope.opsDir)
         if (scope.site === "local") {
+            if (placement.via === "host-schedule") {
+                states.push(await judgeJob(scope, id, summary, placement, cwd))
+                continue
+            }
             if (placement.via !== "host-stack") {
                 states.push(unsupported(scope.catalog, id, scope.site))
                 continue
@@ -235,6 +265,8 @@ export interface MachineStatus {
     readonly gaps: readonly string[]
     /** The config and image drift of the services, read-only: `host up --host <name> --execute` updates an owned one; an adopted one is reported only. */
     readonly findings: readonly string[]
+    /** The services no role turns on whose job is still registered on this machine: `host up --host local --execute` removes it. */
+    readonly leftovers: readonly string[]
     /** The endpoints of every served model across the machines, in the order the apps' router tries them (`starci.embed`: local, then the VPS). */
     readonly endpoints: Readonly<Record<string, readonly ModelEndpoint[]>>
     readonly reached: boolean
@@ -267,7 +299,7 @@ export const machineStatus = async (name: string, cwd: string): Promise<MachineS
         reach?.session.close()
     }
     const gaps = services.filter((service) => GAP_STATES.has(service.state)).map((service) => `${service.id}: ${service.state}`)
-    return { machine: name, site: scope.site, roles: scope.machine.roles, services, engine: engineLine(scope, scope.site === "local" ? null : observed), gaps, findings: findingsOf(services), endpoints: allEndpoints(scope), reached: scope.site === "local" || observed !== null, error }
+    return { machine: name, site: scope.site, roles: scope.machine.roles, services, engine: engineLine(scope, scope.site === "local" ? null : observed), gaps, findings: findingsOf(services), leftovers: await leftoverJobs(scope, cwd), endpoints: allEndpoints(scope), reached: scope.site === "local" || observed !== null, error }
 }
 
 /** One service's doctor call. */
@@ -338,6 +370,10 @@ const callOne = async (scope: MachineScope, reach: Reach | null, host: HostConfi
         const bad = mine.filter((item) => !/^(\d+)\/\1\b/.test(item.replicas ?? "") || (item.replicas ?? "").startsWith("0/"))
         if (mine.length === 0) return { id: state.id, ok: observed !== null && state.found.length > 0, evidence: state.found.length > 0 ? `containers ${state.found.map((item) => item.as).join(", ")} run` : "nothing found" }
         return { id: state.id, ok: bad.length === 0, evidence: mine.map((item) => `${item.as} ${item.replicas ?? ""}`).join(", ") }
+    }
+    if (placement.via === "host-schedule") {
+        const copies = state.id === BACKUP_SERVICE ? backupSummary(scope) : { lines: [], warned: false }
+        return { id: state.id, ok: !copies.warned, evidence: [state.evidence, ...(copies.warned ? ["a copy is too old"] : [])].join("; ") }
     }
     if (probe.kind === "hook" && placement.via === "gh-runners") {
         const answer = await doctorRunners(loadVpsPolicy(scope.opsDir), scope.catalog, scope.machine, scope.name)
@@ -439,12 +475,16 @@ export const machineDoctor = async (name: string, cwd: string): Promise<MachineD
 export type { UpOutcome }
 
 /** Hands one placement (missing, or owned and drifted) to its deployer; true when the deployer reported no failure. */
-const deploy = async (scope: MachineScope, reach: Reach | null, placement: Placement, context: VerbContext, host: HostConfig): Promise<{ readonly ok: boolean; readonly detail: string }> => {
+const deploy = async (scope: MachineScope, reach: Reach | null, step: UpStep, placement: Placement, context: VerbContext, host: HostConfig): Promise<{ readonly ok: boolean; readonly detail: string }> => {
     const id = scope.name
     if (placement.via === "host-stack") {
         const outcomes = await hostUp(host, selectServices(host, placement.ids), context.cwd, context.progress)
         const bad = outcomes.filter((outcome) => outcome.outcome === "still down" || outcome.outcome === "blocked" || outcome.outcome === "not startable")
         return { ok: bad.length === 0, detail: outcomes.map((outcome) => `${outcome.id} ${outcome.outcome}`).join(", ") }
+    }
+    if (placement.via === "host-schedule") {
+        if (step.id === BACKUP_SERVICE) await prepareBackup(scope)
+        return { ok: true, detail: await installJob(step.id, placement, context.cwd) }
     }
     if (reach === null) return { ok: false, detail: `${placement.via} runs on a server, not on local` }
     const result = await (async () => {
@@ -471,11 +511,12 @@ const deploy = async (scope: MachineScope, reach: Reach | null, placement: Place
 }
 
 /** Rolls one deployed placement back: a stop of its ops/host.yaml services, `docker stack rm`, or its adapter's `compose down`; volumes stay. */
-const rollback = async (scope: MachineScope, reach: Reach | null, placement: Placement, context: VerbContext, host: HostConfig): Promise<string> => {
+const rollback = async (scope: MachineScope, reach: Reach | null, step: UpStep, placement: Placement, context: VerbContext, host: HostConfig): Promise<string> => {
     if (placement.via === "host-stack") {
         const outcomes = await hostDown(host, selectServices(host, placement.ids.filter((one) => one !== "docker")), context.cwd, context.progress)
         return outcomes.map((outcome) => `${outcome.id} ${outcome.outcome}`).join(", ")
     }
+    if (placement.via === "host-schedule") return removeJob(step.id, placement, context.cwd)
     if (reach === null) return "nothing to roll back"
     if (placement.via === "gh-runners") {
         const answer = await run(reach, runnerStopScript(reach.policy.runner))
@@ -507,6 +548,8 @@ const awaitHealthy = async (scope: MachineScope, reach: Reach | null, id: string
     for (;;) {
         const observed = reach === null ? null : await observe(reach).catch(() => null)
         const [state] = await judgeAll({ ...scope, services: [id] }, observed, host, cwd)
+        // A job is healthy once it is registered: its first copy comes with its first run, and an old copy is the doctor's to say.
+        if (state?.via === "host-schedule") return { id, ok: state.state === "running", evidence: state.evidence }
         const call = state === undefined ? { id, ok: false, evidence: "not judged" } : await callOne(scope, reach, host, state, observed, cwd, new Map())
         if (call.ok === true || Date.now() >= deadline) return call
         await sleep(POLL_MS)
@@ -544,13 +587,14 @@ export interface MachineUp {
  * `host up --host <name> [--execute]`: plans the union of the machine's role services; with --execute it adopts what runs under another name,
  * deploys each missing service and updates each owned running one whose deployer would render it otherwise (config drift) or whose pinned images
  * moved, through its deployer's normal up; it waits for its health and rolls it back when it never turns healthy, all under the host's lock. An
- * adopted service is never redeployed or restarted (its drift is reported only), and no app stack is touched.
+ * adopted service is never redeployed or restarted (its drift is reported only), and no app stack is touched. A job of this machine whose service
+ * no role turns on any more is removed.
  */
 export const machineUp = async (name: string, context: VerbContext, options: { readonly execute: boolean; readonly rollback: boolean }): Promise<MachineUp> => {
     const status = await machineStatus(name, context.cwd)
     if (!status.reached && options.execute) throw new Refusal("HOST_UNREACHABLE", `${name} could not be observed (${status.error ?? "no answer"}); nothing is deployed blind`)
     const scope = machineScope(name)
-    const plan = planUp(scope, status.services)
+    const plan = [...planUp(scope, status.services), ...status.leftovers.map((id) => removeStep(scope, id))]
     if (!options.execute) return { machine: name, execute: false, plan, outcomes: plan.map((step) => ({ id: step.id, action: step.action, outcome: "planned" as const, detail: step.detail })), status }
     const host = loadHost(scope.opsDir)
     const outcomes = await withLocalLock(name, async () => {
@@ -563,9 +607,9 @@ export const machineUp = async (name: string, context: VerbContext, options: { r
                 scope,
                 plan,
                 {
-                    deploy: async (_step, placement) => deploy(scope, reach, placement, context, host),
+                    deploy: async (step, placement) => deploy(scope, reach, step, placement, context, host),
                     awaitHealthy: async (step, placement) => awaitHealthy(scope, reach, step.id, host, context.cwd, placement.waitSeconds ?? scope.catalog.waitSeconds),
-                    rollback: async (step, placement) => (step.action === "update" ? rollbackUpdate(reach, placement, status.services.find((state) => state.id === step.id)) : rollback(scope, reach, placement, context, host)),
+                    rollback: async (step, placement) => (step.action === "update" ? rollbackUpdate(reach, placement, status.services.find((state) => state.id === step.id)) : rollback(scope, reach, step, placement, context, host)),
                     progress: context.progress,
                 },
                 { rollback: options.rollback },
@@ -666,7 +710,7 @@ export const machineRestart = async (name: string, service: string, context: Ver
                     only,
                     [step],
                     {
-                        deploy: async (_step, one) => deploy(only, reach, one, context, host),
+                        deploy: async (one, two) => deploy(only, reach, one, two, context, host),
                         awaitHealthy: async (one, two) => awaitHealthy(only, reach, one.id, host, context.cwd, two.waitSeconds ?? only.catalog.waitSeconds),
                         rollback: async (one, two) => rollbackUpdate(reach, two, state),
                         progress: context.progress,

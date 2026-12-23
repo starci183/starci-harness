@@ -10,32 +10,11 @@ and let the reader move through a long part.
 
 ## Choose
 
-Choice `lesson.choose.code`: how code stands on the page. The first row that applies wins.
+Which component: [pick/read/lesson.code](../pick/read/lesson.code.yaml) `lesson.choose.code`, `lesson.choose.question`, `lesson.choose.terms`, `lesson.choose.outline`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| article | the code is a fence inside a markdown body | `Markdown` (its `CodeBlock`), see [text](text.md) | judgement |
-| excerpt | the code stands on its own: an excerpt of a file the lesson points at | `CodeBlock` with `path`, `start` (the file's own number of the first line), `highlightLines` by those numbers and a `note` saying what to notice | judgement |
-| titled | the code is a part of the page the app names in words (an example's input, the expected output, what a program printed) | `CodeBlock` with `title` (the words' own face) and `lineNumbers={false}`; `path` is only ever a file's name, drawn in the code face | judgement |
-| folded | the excerpt is reference the reader may skip (the lesson already said what it shows) | `CodeBlock` with `defaultCollapsed`: one row with the file, `lines 64–71 · 2 marked lines` and the badge | judgement |
-
-Choice `lesson.choose.question`: how a lesson asks. The first row that applies wins.
-
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| graded | one right answer among a few, each answer with its reason | `GradedChoice` (`options` with `isCorrect` and `explanation`); a wrong pick locks with its reason and the learner picks again | judgement |
-| form | the answer is typed, or several answers are right | not this part: a form ([field](field.md)) | judgement |
-
-Choice `lesson.choose.terms`: how a term of the prose is explained. The first row that applies wins.
-
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| margin | the page has several terms a learner may not know, and a wide frame can hold a margin column | `Sidenotes` around the prose with `notes`, each term a `SidenoteTerm id` | judgement |
-| inline | one or two terms, or a frame with no room for a margin (a card, a chat answer) | `GlossaryTerm` ([text](text.md)) | judgement |
-
-Choice `lesson.choose.outline`: whether a long part carries an outline. A part of four or more titled sections taller than the screen takes a
-`TableOfContents` in the column beside it (`items` are the sections' ids and names; `offset` is the height of a sticky bar above); a shorter part
-takes none. Measure: judgement.
+A `title` of `CodeBlock` is drawn in the words' own face, a `path` in the code face. A folded block is one row with the file, `lines 64–71 · 2 marked lines` and the
+badge. `TableOfContents` takes `items` (the sections' ids and names) or `groups`, an `offset` (the height of a sticky bar above) and a `footer`; the rail stands the region
+gap from the text, the bar's parts inline 8.
 
 Choice `lesson.choose.outline-form`: which form the outline takes. The first row that applies wins.
 

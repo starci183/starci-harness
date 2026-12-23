@@ -9,7 +9,7 @@ says why the tree has this shape.
 ## Why the tree is shaped this way
 
 - **One repository, one app root.** Everything the declared sides share sits at the root: the one manifest and lockfile,
-  `hfs.json`, CI, hooks, the stacks and the Work (`.starciwork`) of every side; a side the project does not declare
+  `hfs.json`, CI, hooks, the stacks and the Work (`.starcistacks`) of every side; a side the project does not declare
   ([README.md](README.md) PROJECT-1) has no folder and no slot of its own is required. A side holds its own code and its own
   tool configuration only; a root file inside a side is refused (`repo.side-root-forbidden`, Work in a side is
   `HFS_WORK_IN_FE` of R01). One root means one place to declare, install, gate and record a feature that spans both sides.
@@ -101,10 +101,11 @@ Change a slot, a rule or a pattern's front matter, then regenerate in the same c
   - `src-tauri/{icons/**,capabilities/*.json,Cargo.lock}` — **app.desktop** optional
 - `{be,fe}/` — **app.sides** required
 - `ext/` — **app.ext** optional · R381 (hfs `project-ext`), R06 (hfs `plaintext-secret` `plaintext-secret-staged`), R103 (hfs `repo-local-check`), R402 (hfs `project-checks`)
-- `.starciwork/` — **app.starciwork** optional · R07 (hfs `agent-data-tracked`), R09 (hfs `identity-custody`), R449 (hfs `master-plan`)
-- `.starcistacks/` — **app.starcistacks** required · R10 (hfs `stacks-shape` `stacks-runtime` `stacks-evidence-runtime` `starcistacks-runtime` `starcistacks-runtime-gate`), R01 (hfs `slot-undeclared`; eslint-be `slot-undeclared`; eslint-fe `slot-undeclared`; machine `repository-tree-layout`), R06 (hfs `plaintext-secret` `plaintext-secret-staged`), R09 (hfs `identity-custody`), R375 (hfs `seeds-shape`), R259 (hfs `db-config-ext` `db-migration-destructive`)
+- `.starcistacks/` — **app.starcistacks** required · R10 (hfs `stacks-shape` `stacks-runtime` `stacks-evidence-runtime` `starcistacks-runtime` `starcistacks-runtime-gate`), R01 (hfs `slot-undeclared`; eslint-be `slot-undeclared`; eslint-fe `slot-undeclared`; machine `repository-tree-layout`), R06 (hfs `plaintext-secret` `plaintext-secret-staged`), R09 (hfs `identity-custody`), R375 (hfs `seeds-shape`), R259 (hfs `db-config-ext` `db-migration-destructive`), R07 (hfs `agent-data-tracked`), R449 (hfs `master-plan`)
   - `cache/` — **app.starcistacks.cache** optional
   - `brand/` — **app.starcistacks.brand** optional · R437 (hfs `brand`)
+  - `concepts/` — **app.starcistacks.concepts** optional · R10 (hfs `stacks-shape` `stacks-runtime` `stacks-evidence-runtime` `starcistacks-runtime` `starcistacks-runtime-gate`), R433 (hfs `concept-conventions`)
+  - `writing/` — **app.starcistacks.writing** optional · R10 (hfs `stacks-shape` `stacks-runtime` `stacks-evidence-runtime` `starcistacks-runtime` `starcistacks-runtime-gate`)
   - `canvas/` — **app.starcistacks.canvas** optional · R395 (hfs `gallery`)
   - `security/` — **app.starcistacks.security** optional · R269 (hfs `supply-chain`)
 - `.sops.yaml` — **app.sops** required

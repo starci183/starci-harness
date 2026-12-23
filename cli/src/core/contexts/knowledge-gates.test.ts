@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import test from "node:test"
 import { judgeAnatomy } from "./anatomy-gate.js"
-import { judgeFamilyLooks, judgeRuleDocs, judgeUiFamilies } from "./knowledge-gates.js"
+import { judgeDnaIds, judgeFamilyLooks, judgeRuleDocs, judgeUiFamilies } from "./knowledge-gates.js"
 
 const put = (root: string, path: string, content: string): void => {
     mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -113,4 +113,16 @@ void test("both findings make the anatomy gate red", () => {
     split({ "ui/field.md": "In Core.\n", "grammars/offset-pop/look.md": "## Field\n", "hfs/rules.yaml": "enforcerKinds: {}\nrules: []\n", "hfs/slots.yaml": "slots: []\n", "code/be/page.md": "Text.\n", "code/fe/page.md": "Text.\n" }, (knowledge) => {
         assert.deepEqual(judgeAnatomy(knowledge).red.map((gap) => gap.code), ["ANATOMY_UI_NAMES_FAMILY", "ANATOMY_FAMILY_LOOK_HEADINGS"])
     })
+})
+
+void test("a DNA id is cited only while the contract declares it; a family of ids needs one id under its name", () => {
+    split(
+        {
+            "grammars/contract.yaml": `${CONTRACT}mustKeep:\n  core:\n    - { id: DNA-CORE-ONE, law: "one" }\n`,
+            "ui/page.md": "Held by `DNA-CORE-ONE`, `DNA-CORE-*`, `DNA-CORE-GONE` and `DNA-COMMON-*`.\n",
+        },
+        (knowledge) => {
+            assert.deepEqual(judgeDnaIds(knowledge).map((finding) => finding.subject).sort((left, right) => left.localeCompare(right)), ["DNA-COMMON-*", "DNA-CORE-GONE"])
+        },
+    )
 })

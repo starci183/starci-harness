@@ -1,0 +1,109 @@
+# Twelve first prompts as a person would type them. The parts were written before the command was asked; `any` is what a good page may use there.
+prompts:
+  - id: w01
+    kind: settings, vi
+    q: "Làm trang cài đặt tài khoản: đổi tên, ảnh đại diện, ngôn ngữ, giao diện sáng tối, nhận email nhắc ôn bài, và xoá tài khoản"
+    parts:
+      - { need: the settings rows, any: ["Section:settings"] }
+      - { need: name in place, any: ["Input", "Dialog"] }
+      - { need: avatar picture, any: ["FileDropzone"] }
+      - { need: language of two, any: ["RadioGroup", "Select", "Tabs"] }
+      - { need: light or dark, any: ["RadioGroup", "Switch", "Tabs"] }
+      - { need: the mail switch, any: ["Switch"] }
+      - { need: delete asks first, any: ["AlertDialog"] }
+  - id: w02
+    kind: list with filters, vi
+    q: "Trang khách hàng: danh sách lead, lọc theo nguồn và trạng thái, tìm theo tên hoặc số điện thoại, bấm vào xem chi tiết"
+    parts:
+      - { need: the list, any: ["Section:list", "DataTable"] }
+      - { need: filter by state, any: ["Tabs:filter", "Tabs"] }
+      - { need: filter by source (several values), any: ["DropdownMenu", "Select"] }
+      - { need: search in the list, any: ["SearchField"] }
+      - { need: state on a row, any: ["Badge"] }
+      - { need: open one, any: ["Drawer", "Page", "Section:href", "Link"] }
+  - id: w03
+    kind: detail page, vi
+    q: "Trang chi tiết một đơn hàng: ai mua, mua gì, đã thanh toán chưa, giao tới đâu, ghi chú của nhân viên và nút hoàn tiền"
+    parts:
+      - { need: facts of the order, any: ["DescriptionList"] }
+      - { need: lines bought, any: ["Section:list", "DataTable"] }
+      - { need: paid or not, any: ["Badge", "InlineStatus"] }
+      - { need: where the parcel is, any: ["Timeline", "StepSequence", "Progress", "CheckList"] }
+      - { need: staff notes, any: ["Textarea", "RichNoteSurface", "Section:list"] }
+      - { need: refund asks first, any: ["AlertDialog"] }
+  - id: w04
+    kind: checkout, vi
+    q: "Trang nâng cấp gói học: chọn gói tháng hay năm, thấy giá, nhập mã giảm giá, quét QR để trả tiền"
+    parts:
+      - { need: month or year with price, any: ["RadioGroup:detail", "RadioGroup:preview", "RadioGroup"] }
+      - { need: discount code, any: ["Input"] }
+      - { need: what is paid, any: ["DescriptionList", "SurfaceCard", "Section"] }
+      - { need: account and content to copy, any: ["CopyField"] }
+      - { need: waits for the money, any: ["Badge", "Alert", "Progress", "Section:isLoading"] }
+  - id: w05
+    kind: lesson, en
+    q: "A lesson page: the text with code samples, a short quiz in the middle, the list of lessons on the side and a next lesson button at the end"
+    parts:
+      - { need: the article, any: ["Markdown"] }
+      - { need: code, any: ["CodeBlock", "Markdown"] }
+      - { need: quiz, any: ["GradedChoice", "RadioGroup:result"] }
+      - { need: lessons beside, any: ["DocsFrame", "Sidebar", "TableOfContents"] }
+      - { need: next lesson, any: ["Button", "Link"] }
+  - id: w06
+    kind: chat, vi
+    q: "Màn hình trả lời khách: bên trái danh sách hội thoại, ở giữa tin nhắn, bên phải thông tin khách, trợ lý gợi ý câu trả lời"
+    parts:
+      - { need: three regions that touch, any: ["PaneGrid"] }
+      - { need: conversations, any: ["ListBox", "Section:list"] }
+      - { need: thread, any: ["ChatFrame", "MessageBubble"] }
+      - { need: facts of the customer, any: ["DescriptionList"] }
+      - { need: suggested answers, any: ["Cluster", "Button", "Section:suggestions"] }
+  - id: w07
+    kind: dashboard, en
+    q: "An owner dashboard: what needs me today, this week's revenue, new leads, and which automations failed"
+    parts:
+      - { need: what waits on the reader, any: ["Section:list"] }
+      - { need: figures, any: ["Section:figures", "Section:figure"] }
+      - { need: revenue over days, any: ["AreaChart", "LineChart", "BarChart", "Sparkline"] }
+      - { need: failed ones with their state, any: ["Badge", "Alert", "InlineStatus"] }
+  - id: w08
+    kind: the page that set it off, vi
+    q: "Trang xài harness: chọn Claude Code hay Codex, xem máy đã cài đủ chưa, lệnh kiểm tra để chép, rồi danh sách bài hướng dẫn"
+    parts:
+      - { need: the tool, any: ["RadioGroup"] }
+      - { need: machine check, any: ["CheckList", "Section:list", "Alert", "DescriptionList"] }
+      - { need: command to copy, any: ["CopyField", "CodeBlock", "Terminal"] }
+      - { need: guides, any: ["Section:list"] }
+  - id: w09
+    kind: practice, Miamia, vi
+    family: offset-pop
+    q: "Trang luyện từ vựng cho bé: mỗi câu chọn một trong bốn đáp án, đúng thì khen, sai thì cho xem đáp án, làm hết thì hiện điểm"
+    parts:
+      - { need: one of four answers graded, any: ["GradedChoice", "RadioGroup", "ChoiceCard"] }
+      - { need: right or wrong, any: ["CheckBar", "GradedChoice"] }
+      - { need: how far, any: ["Progress", "Journey", "StepSequence"] }
+      - { need: the end with the score, any: ["FinishScreen"] }
+  - id: w10
+    kind: home, Miamia, vi
+    family: offset-pop
+    q: "Trang chủ của bé: hôm nay học bài gì, được bao nhiêu ngày liên tục, đường học các chặng, và Mia chào một câu"
+    parts:
+      - { need: today's lesson to enter, any: ["Ticket"] }
+      - { need: streak, any: ["TokenBank", "StickerAlbum", "Badge", "CalendarDay", "Section:figures"] }
+      - { need: the road, any: ["Journey"] }
+      - { need: Mia speaks, any: ["Narration", "SpeechBubble"] }
+  - id: w11
+    kind: table, en
+    q: "Invoices for the accountant: sort by amount, tick several and export, overdue ones first"
+    parts:
+      - { need: the table, any: ["DataTable"] }
+      - { need: overdue state, any: ["Badge"] }
+      - { need: export the ticked, any: ["Button", "DataTable"] }
+  - id: w12
+    kind: connections, en
+    q: "Connect your channels: Zalo, Facebook and Instagram, show which are connected and let me disconnect one"
+    parts:
+      - { need: a row per channel, any: ["Section:list"] }
+      - { need: their logos, any: ["Avatar:logo", "BrandMark"] }
+      - { need: connected or not, any: ["Badge", "InlineStatus", "StatusDot"] }
+      - { need: disconnect asks first, any: ["AlertDialog"] }

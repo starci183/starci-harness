@@ -26,8 +26,8 @@ the per-node steps the harness gate and CI's `package (...)` job run:
 {"data":{"parts":{"format":"harness-check@1","reads":"…","source":"…","steps":"1","tool":"node24 npm11"},"verdict":"green"},"findings":[],"hash":"…","path":"packages/hfs","step":"test"}
 ```
 
-Only green verdicts are written: a red step writes nothing and runs again next time. The install and the light gates of the full level (anatomy,
-loosening, secrets, shape, pins, heavy sites, anchors, search index) keep no record: an install is preparation, and a light gate judges the whole tree.
+Only green verdicts are written: a red step writes nothing and runs again next time. The install and the light gates (the `gates` job of ci.yml, and
+`check esm-dist` at the full level) keep no record: an install is preparation, and a light gate judges the whole tree.
 `.gitattributes` marks `.cache/**` `merge=union`: two lanes that rewrote one file merge to two lines, the reader takes the one its key matches, and the
 next write leaves one.
 

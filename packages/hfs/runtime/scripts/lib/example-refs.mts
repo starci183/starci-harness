@@ -167,11 +167,11 @@ export function exampleSourcePaths(root: string, ids: Iterable<string> | null = 
  * trees are not app Work; an absent own tree contributes no checker input. */
 export function exampleWorkRoots(root: string): string[] {
   return discoverExampleApps(root).flatMap((app) => {
-    const relative = `${EXAMPLES_ROOT}/${app}/.starciwork/workspace.yaml`;
+    const relative = `${EXAMPLES_ROOT}/${app}/${WORK_DIR_NAME}/application-stacks.yaml`;
     const directory = path.dirname(path.join(root, relative)), stat = fs.lstatSync(directory, { throwIfNoEntry: false });
     if (!stat) return [];
     if (!stat.isDirectory() || stat.isSymbolicLink()) throw new Error(`invalid example Work directory: ${app}`);
-    referenceFile(root, `${EXAMPLES_ROOT}/${app}/.starciwork`, { directory: true });
+    referenceFile(root, `${EXAMPLES_ROOT}/${app}/${WORK_DIR_NAME}`, { directory: true });
     if (!isAppWorkRoot(directory)) referenceFile(root, relative);
     return [directory];
   });
@@ -179,7 +179,7 @@ export function exampleWorkRoots(root: string): string[] {
 
 /**
  * The runtime checkout that holds `workRoot` when it is one of that checkout's example Work trees
- * (`<checkout>/examples/<app>/.starciwork` beside `<checkout>/examples/.runtimes`), else null. An example is judged against its
+ * (`<checkout>/examples/<app>/.starcistacks` beside `<checkout>/examples/.runtimes`), else null. An example is judged against its
  * own checkout's fixture store: a lane's example by the lane's store, whichever runtime runs the check (the shared pre-commit hook
  * runs the canonical runtime over a lane's staged files).
  */
@@ -205,11 +205,11 @@ export function exampleArtifactReadOptions(runtimeRoot: unknown, workRoot: unkno
     throw new Error(`invalid example Work artifact context: ${relative}`);
   referenceFile(base, `${EXAMPLES_ROOT}/${app}/hfs.json`, { exact: true });
   const ownWork = path.join(base, EXAMPLES_ROOT, app, WORK_DIR_NAME);
-  if (!isAppWorkRoot(ownWork)) referenceFile(base, `${EXAMPLES_ROOT}/${app}/.starciwork/workspace.yaml`, { exact: true });
-  if (!workPathAllowed(ownWork, target, { dir: true })) throw new Error('.starciwork holds only workspace.yaml, brand/ and the concept records (plus .gitignore)');
+  if (!isAppWorkRoot(ownWork)) referenceFile(base, `${EXAMPLES_ROOT}/${app}/${WORK_DIR_NAME}/application-stacks.yaml`, { exact: true });
+  if (!workPathAllowed(ownWork, target, { dir: true })) throw new Error('a Work reader opens only master-plan.yaml, brand/ and the concept records of .starcistacks');
   referenceFile(base, relative, { directory: true, exact: true });
   const resolution = path.resolve(resolveRoot);
-  if (!workPathAllowed(ownWork, resolution, { dir: true })) throw new Error('.starciwork holds only workspace.yaml, brand/ and the concept records (plus .gitignore)');
+  if (!workPathAllowed(ownWork, resolution, { dir: true })) throw new Error('a Work reader opens only master-plan.yaml, brand/ and the concept records of .starcistacks');
   if (!insidePath(resolution, target, { includeSelf: true }) || !insidePath(ownWork, resolution, { includeSelf: true }))
     throw new Error('selected example validation and resolution must share its own Work root');
   referenceFile(base, slash(path.relative(base, resolution)), { directory: true, exact: true });

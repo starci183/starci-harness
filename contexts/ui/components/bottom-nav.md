@@ -12,13 +12,10 @@ Evidence (Rule 1: the need is a drawn page, not a guess). NIVO console shell can
 
 ## Choose
 
-Choice `bottom-nav.choose.compact`: how the compact width reaches the app's places. The first row that applies wins.
+Which component: [pick/go/bottom-nav.compact](../pick/go/bottom-nav.compact.yaml) `bottom-nav.choose.compact`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| few | five places or fewer cover what a person does daily | `WorkspaceShell` `compactNavigation` holding a `BottomNav` of those places | `DNA-COMMON-NO-BOTTOM-TABS` |
-| more | the app has more places than a thumb reaches | the same `BottomNav` with `more`: the first four places in the bar, the rest in the sheet | `DNA-COMMON-NO-BOTTOM-TABS` |
-| drawer | every place is equal and none is daily | no bar: `WorkspaceShell` `navigationDrawer` with a `Sidebar presentation="drawer"` (FE-APP-SHELL-4) | judgement |
+An app of three to five places gives them all to `items`. With more, `items` holds the first four daily places at most and `more` the rest, in the sheet. When no place is daily there is no bar: the shell's `navigationDrawer` holds a
+`Sidebar presentation="drawer"`, which opens from the leading edge (FE-APP-SHELL-4).
 
 A bar with one or two places is not a navigation (two are the page's tabs): three to five places, the "more" place included (a dev-time error otherwise). A destination in the bar is a place the person
 returns to, never a command (a command lives in the page's actions).

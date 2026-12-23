@@ -147,7 +147,8 @@ slot or rule is the authority, not this page.
   `/dev/urandom`, pipes it to the command from the builtin `printf`, masks it in the command's output (which is then withheld), and only when the command
   exits 0 prints the armor; a failed command's password is dropped. The password is never an argument, an environment variable of the pod, a file, an output
   line or a CI log line, and never reaches the CI runner. CI runs it as the operation `run-command` of `k3s-deploy.yml` (inputs `command` and `args`, the same
-  actor guard and Environment), which writes the armor into the job summary. Owner: [`stack/run-command.mts`](../../packages/hfs/stack/run-command.mts). Not yet built: a k3s environment has no release journal or backup verb, and the chart's own migration jobs are its only data step. Without
+  actor guard and Environment), which writes the armor into the job summary. Owner: [`stack/run-command.mts`](../../packages/hfs/stack/run-command.mts). `seed --env <env>/<stack> [--execute]` applies the seeds of the unit, which a deploy does too ([stacks.md](stacks.md) PROJECT-STACKS-12). Owner:
+  [`stack/k3s-seed.mts`](../../packages/hfs/stack/k3s-seed.mts). Not yet built: a k3s environment has no release journal or backup verb, and the chart's own migration jobs are its only data step. Without
   `deploy.auto` a k3s release is rolled from a release tag by `stack deploy --tag v<version> --execute` or by hand on the server.
 - **Preflight: a cluster that cannot take a release fails before anything is built.** `starci app stack preflight --env <env>/<stack> [--tag v<version> |
   --sha <commit> | --image <service>=<ref>...] [--execute]` (a dry run until `--execute`) changes nothing on the cluster but one short probe pod per declared probe,
@@ -281,8 +282,8 @@ slot or rule is the authority, not this page.
 
 ## Work and custody
 
-- `.starciwork/` admits only `.gitignore`, an optional `workspace.yaml`, brand records and the product's concepts, and no
-  per-feature documents ([work.md](work.md) PROJECT-WORK-7). Owners: R212; slot `app.starciwork`.
+- The Work in `.starcistacks/` is the product's concepts, its Master Plan, its brand and, in an app that writes content, its writing rules, and no
+  per-feature documents ([work.md](work.md) PROJECT-WORK-7). Owners: R212; slots `app.starcistacks`, `app.starcistacks.concepts`, `app.starcistacks.brand` and `app.starcistacks.writing`.
 - No secret material outside the sealed members. Owner: R220; custody itself is [stacks.md](stacks.md).
 
 ## Squashing a chain on an empty production database

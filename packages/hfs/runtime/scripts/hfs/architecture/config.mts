@@ -334,7 +334,7 @@ function assertFrontendRolesDisjoint(root: string, frontend: Record<FrontendRole
   }
 }
 
-const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git', 'dist', '.next', '.turbo', 'coverage', 'test-results', '.starciwork', '.starcistacks']);
+const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git', 'dist', '.next', '.turbo', 'coverage', 'test-results', '.starcistacks']);
 
 function directoriesUnder(root: string, relative: string, depth: number): string[] {
   const out: string[] = [];

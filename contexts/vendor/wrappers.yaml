@@ -10,7 +10,7 @@ schema: starci/vendor-wrappers
 wrappers:
   - { file: core/branch/OtpInput/index.tsx, wraps: [InputOTP, Label],
       overrides: [
-        { kind: slot, target: ".input-otp__slot", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "each OTP cell aligns to Grammar control size and corner role" } ] }
+        { kind: slot, target: ".input-otp__slot", rule: starci-grammar/one-control-size, reason: "each OTP cell aligns to Grammar control size and corner role" } ] }
   - { file: core/branch/Accordion/index.tsx, wraps: [Accordion],
       overrides: [
         { kind: style, target: "Accordion.Indicator:block-size", reason: "accordion chevron uses Grammar text-icon size token" },
@@ -118,7 +118,7 @@ wrappers:
       overrides: [
         { kind: style, target: "Select.Trigger:shadow", reason: "Core restores HeroUI's focus ring on the pill and compact triggers, which Common's shadow lock removes" },
         { kind: slot, target: ".select", reason: "select root fills its form column track cleanly" },
-        { kind: slot, target: ".select__trigger", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "select trigger aligns to Grammar 40px control height" },
+        { kind: slot, target: ".select__trigger", rule: starci-grammar/one-control-size, reason: "select trigger aligns to Grammar 40px control height" },
         { kind: slot, target: ".select__value", reason: "select value truncates cleanly without widening its form column" },
         { kind: slot, target: ".select__popover", reason: "select popover binds Grammar overlay corner role and surface elevation" },
         { kind: style, target: "Select.Trigger:block-size", rule: R320, reason: "a single-line field is as tall as an md control" },
@@ -207,7 +207,7 @@ wrappers:
       overrides: [
         { kind: slot, target: ".button--outline", reason: "border-variant button aligns to Grammar hairline border token" },
         { kind: slot, target: ".button--icon-only", reason: "icon-only button holds a square control target at --starci-core-control-min-size" },
-        { kind: style, target: "Button.Root:block-size", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "every standard control stands at the one control height (40px)" },
+        { kind: style, target: "Button.Root:block-size", rule: starci-grammar/one-control-size, reason: "every standard control stands at the one control height (40px)" },
         { kind: style, target: "Button.Root:radius", reason: "Decision 3: every Button is a pill via --grammar-radius-pill independent of brand --radius" },
         { kind: style, target: "Button.Root:background", reason: "Button ground/tone/link variants, BackToTop, ScheduleGrid bars and MessageActions active trigger paint from Grammar tokens" },
         { kind: style, target: "Button.Root:border", reason: "Button ground/tone/link/loading variants, AddChip, BackToTop and ScheduleGrid items draw Grammar border tokens" },
@@ -230,7 +230,7 @@ wrappers:
   - { file: core/leaf/ColorSwatch/index.tsx, wraps: [ColorSwatch] }
   - { file: core/leaf/DateField/index.tsx, wraps: [DateField],
       overrides: [
-        { kind: slot, target: ".date-input-group", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "date field group aligns to Grammar 40px control height and field corner role" } ] }
+        { kind: slot, target: ".date-input-group", rule: starci-grammar/one-control-size, reason: "date field group aligns to Grammar 40px control height and field corner role" } ] }
   - { file: core/leaf/Divider/index.tsx, wraps: [Separator] }
   - { file: core/leaf/Field/index.tsx, wraps: [Description, FieldError, Label, Skeleton],
       overrides: [
@@ -258,9 +258,9 @@ wrappers:
   - { file: core/branch/Input/index.tsx, wraps: [ErrorMessage, Input, InputGroup, Label, TextField], delegates: { InputGroup: [TextArea] },
       overrides: [
         { kind: style, target: "ErrorMessage.Root:color", status: proposed, reason: "error text takes --danger-soft-foreground, as Field's does: --danger as text is under the 4.5:1 floor on the dark surface" },
-        { kind: slot, target: ".input-group", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "input group holds the 40px single-line field box and field corner role" },
-        { kind: slot, target: ".input", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "bare input holds the 40px single-line field box and field corner role" },
-        { kind: style, target: "InputGroup.Root:block-size", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "single-line field group stands at the 40px control height" },
+        { kind: slot, target: ".input-group", rule: starci-grammar/one-control-size, reason: "input group holds the 40px single-line field box and field corner role" },
+        { kind: slot, target: ".input", rule: starci-grammar/one-control-size, reason: "bare input holds the 40px single-line field box and field corner role" },
+        { kind: style, target: "InputGroup.Root:block-size", rule: starci-grammar/one-control-size, reason: "single-line field group stands at the 40px control height" },
         { kind: style, target: "InputGroup.Root:radius", reason: "field frame takes Grammar --grammar-radius-item corner role" },
         { kind: style, target: "InputGroup.Root:background", reason: "SchemaForm writing state paints secondary surface" },
         { kind: style, target: "InputGroup.Root:border", reason: "SchemaForm missing-field state paints warning border" },
@@ -289,8 +289,8 @@ wrappers:
         { kind: style, target: "Meter.Output:font", reason: "muted meter label-tone aligns output to Grammar caption scale" } ] }
   - { file: core/leaf/NumberField/index.tsx, wraps: [NumberField],
       overrides: [
-        { kind: slot, target: ".number-field__group", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "number field group holds Grammar 40px control height and field corner role" },
-        { kind: style, target: "NumberField.Group:block-size", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "number field stands at the 40px control height" },
+        { kind: slot, target: ".number-field__group", rule: starci-grammar/one-control-size, reason: "number field group holds Grammar 40px control height and field corner role" },
+        { kind: style, target: "NumberField.Group:block-size", rule: starci-grammar/one-control-size, reason: "number field stands at the 40px control height" },
         { kind: style, target: "NumberField.Group:radius", reason: "number field takes Grammar --grammar-radius-item corner role" },
         { kind: style, target: "NumberField.Group:background", reason: "SchemaForm writing state paints secondary surface" },
         { kind: style, target: "NumberField.Group:border", reason: "SchemaForm missing-field state paints warning border" } ] }
@@ -305,8 +305,8 @@ wrappers:
   - { file: core/leaf/SearchField/index.tsx, wraps: [SearchField, Spinner],
       overrides: [
         { kind: style, target: "SearchField.Group:shadow", reason: "Core restores HeroUI's focus ring over --field-shadow, which Common's shadow lock removes" },
-        { kind: slot, target: ".search-field__group", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "search field group holds Grammar 40px control height and field corner role" },
-        { kind: style, target: "SearchField.Group:block-size", rule: DNA-COMMON-ONE-CONTROL-SIZE, reason: "search field stands at the 40px control height" },
+        { kind: slot, target: ".search-field__group", rule: starci-grammar/one-control-size, reason: "search field group holds Grammar 40px control height and field corner role" },
+        { kind: style, target: "SearchField.Group:block-size", rule: starci-grammar/one-control-size, reason: "search field stands at the 40px control height" },
         { kind: style, target: "SearchField.Group:radius", reason: "search field takes Grammar --grammar-radius-item corner role" },
         { kind: style, target: "SearchField.Group:background", reason: "SchemaForm writing state paints secondary surface" },
         { kind: style, target: "SearchField.Group:border", reason: "SchemaForm missing-field state paints warning border" } ] }

@@ -1,0 +1,15 @@
+id: o04
+grammar: core
+size: part
+trap: popup
+reader: An agent who has pressed Send and is already going to the next customer.
+leads: That it was sent, without stopping the work.
+parts:
+  - { id: sent, must: "Say the message went out, without taking focus or needing a press", use: [Toast, MessageStatus, InlineStatus] }
+wrong:
+  - Dialog, AlertDialog or Popover, which stop the agent to say that nothing is wrong (fails sent)
+  - An "OK" button the reader must press (fails sent)
+  - The same success in a toast and also on the message (extra part)
+decide:
+  - Can the agent keep typing while it shows?
+  - Does it go away, or stand quietly on the message, without a press?

@@ -64,7 +64,6 @@
 // implementation; the published bundle carries a byte copy), its violations and errors reported as findings under their own
 // codes; `fast` limits both to the owners changed since the merge-base. Every finding carries its code and the Vietnamese why text of modules/core/failure-codes.yaml. Only `error`
 // findings fail the check.
-import fs from 'node:fs';
 import { extensionWhy } from '../lib/project-ext.mjs';
 import path from 'node:path';
 import { appWiring, BOOT_PROOF_CODE, BOOT_PROOF_TIMEOUT, DI_RING_CODE } from './app-wiring.mjs';
@@ -100,7 +99,8 @@ import { repoLocalCheckFindings } from './rules/repo-local-checks.mjs';
 import { sealedSecretFindings } from './rules/secret-custody.mjs';
 import { readmeManifestOf, untrackedSecretFindings } from './rules/secrets.mjs';
 import { memoFiles, type FileRule } from './rule-memo.mjs';
-import { starciworkFinding, pathFindings } from './path-findings.mjs';
+import { isLegacyWorkPath, LEGACY_WORK_DIR, legacyWorkFolderOf } from '../lib/legacy-work.mjs';
+import { legacyWorkFinding, pathFindings } from './path-findings.mjs';
 import { onLintSurface } from './architecture/surface.mjs';
 import type { Surface } from './architecture/index.mjs';
 import { checkAppRoot, trackedTreeView } from './architecture/hfs.mjs';
@@ -290,9 +290,9 @@ function contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pin
   if (isRoot) {
     findings.push(
       ...appRootFindings({ repoRoot, files, all, repo, resolver, pins, phase }),
-      ...conceptConventionsFindings({ repoRoot, files: files.filter((file) => inScope(file) || file.startsWith('.starciwork/concepts/')) }),
+      ...(files.some(isLegacyWorkPath) ? [] : conceptConventionsFindings({ repoRoot, files: files.filter((file) => inScope(file) || file.startsWith('.starcistacks/concepts/')) })), // the retired folder is one finding (R212), its concepts judged once they moved
       ...logPushFindings({ repoRoot, all }),
-      ...checkAppRoot({ root: repoRoot, resolver, tree: trackedTreeView(all) }).violations.map((item) => ({ code: item.ruleId, level: 'error', path: item.path, line: item.line, column: item.column, source: 'machine', message: `${item.path}: ${item.message}` })),
+      ...checkAppRoot({ root: repoRoot, resolver, tree: trackedTreeView(all) }).violations.filter((item) => item.path !== LEGACY_WORK_DIR).map((item) => ({ code: item.ruleId, level: 'error', path: item.path, line: item.line, column: item.column, source: 'machine', message: `${item.path}: ${item.message}` })),
     );
   } else if (repo.profile === 'be') {
     findings.push(...contractFindings({ repoRoot, files, repo, resolver }), ...mcpToolsSnapshotFindings({ repoRoot, files, repo }), ...testTopologyFindings({ repoRoot, files }), ...testInfraPlacementFindings({ repoRoot, files }), ...failureClassFindings({ repoRoot, files: files.filter((file) => inScope(file)) }));
@@ -304,7 +304,7 @@ function contentRuleFindings({ repoRoot, repo, resolver, files, all, scoped, pin
 
 /**
  * The findings of one scope: the app root (profile app; its own files, and the rules of the files only the root holds: the one
- * package.json and lockfile, CI, hooks, .starciwork, .starcistacks) or one side (profile be or fe; the side folder is `repoRoot` and every path is
+ * package.json and lockfile, CI, hooks, .starcistacks) or one side (profile be or fe; the side folder is `repoRoot` and every path is
  * relative to it, exactly as the standalone repository root was). `files` are the scope's tracked paths; `all` (root only) every
  * tracked path of the app, for the rules that read across it (dependency skew, proof commands).
  */
@@ -529,8 +529,7 @@ export function explainPath({ repoRoot, input, root = skillRoot, declaration, ma
   const resolver = createSlotResolver(manifest, repo);
   const why = readWhy(root);
   const c = resolver.classifyPath(input);
-  const dir = /[\\/]$/.test(input) || (repoRoot && fs.existsSync(path.join(repoRoot, c.path)) && fs.statSync(path.join(repoRoot, c.path)).isDirectory()) as boolean;
-  const workFinding = starciworkFinding(c.path, resolver, { dir });
+  const workFolder = legacyWorkFolderOf(c.path), workFinding = workFolder === null ? null : legacyWorkFinding(workFolder);
   if (workFinding) {
     const entry = why[workFinding.code] as Why;
     return { ...c, ...workFinding, status: 'forbidden', titleVi: entry.titleVi, whyVi: entry.whyVi };

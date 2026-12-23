@@ -1,0 +1,20 @@
+id: h14
+grammar: offset-pop
+size: page
+reader: A newcomer on a phone who has not learned anything yet.
+leads: The one question now.
+parts:
+  - { id: name, must: "Type a name", use: [Input] }
+  - { id: goal, must: "Choose one of a few goals, each in sight", use: [RadioGroup] }
+  - { id: minutes, must: "Choose one of a few amounts", use: [RadioGroup, NumberField] }
+  - { id: go-on, must: "One big button under the thumb", use: [Button, PinnedActionBar] }
+  - { id: where, must: "Which question of three this is", use: [Journey, Progress, Text] }
+wrong:
+  - All three on one screen (fails the lead)
+  - Stepper, Select or Slider, which this Grammar does not have (fails where, goal, minutes)
+  - The question as the title and again as the field's visible label (fails name)
+  - No way back to the question before (fails go-on)
+  - BottomNav (extra part)
+decide:
+  - Does each screen ask one thing?
+  - Is the answer kept when the reader goes back?

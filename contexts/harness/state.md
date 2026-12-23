@@ -34,7 +34,7 @@ The harness stores policy, configuration and runtime state in separate directori
   and every agent it starts) writes each new file under AppData into its own `Packages/<package>/LocalCache`, so its processes
   and the host's (a terminal, Docker) would see two different bases.
   `cli/src/core/state/ledger.ts` owns the state paths.
-- **Product Work** lives in the app repository's `.starciwork/` (the product's concepts, the brand, `workspace.yaml`;
+- **Product Work** lives in the app repository's `.starcistacks/` (the product's concepts, the Master Plan, the brand, its writing rules;
   [project/work.md](../project/work.md)), committed with the app. The harness never writes its state there, never ignores it and never
   strips it from a candidate.
 
@@ -45,8 +45,8 @@ linked worktree of one repository shares one ledger. The host registry, `core.sq
 common dir to a `ledger_id` (`<main checkout name>-<hash>`), minted on the first writing verb; read verbs create
 nothing. A folder outside git has a ledger of its own, keyed by its path.
 
-A project is the repository that owns the Work (`.starciwork`) together with the side repositories whose `hfs.json`
-names it as `work.root` (the sides its `workspace.yaml` lists); a repository with no Work that names none is a project
+A project is the repository that owns the Work (`.starcistacks`) together with the side repositories whose `hfs.json`
+names it as `work.root` (a side kept in a repository of its own); a repository with no Work that names none is a project
 of its own. `projectOf` in `cli/src/core/state/work.ts` is the one rule, read from the folder's main checkout through
 `locateWorkRoot` so every checkout resolves to the same project. The app carries no copy of the harness or ledger.
 
@@ -62,7 +62,7 @@ Before planning or editing, read <harness>/contexts/README.md and follow its loa
 `node <harness>/cli/dist/main.js` (or `starci` when linked); with no checkout on this machine, run
 `npx starci-harness <verb>` with STARCI_LOCAL_ROOT set, and read the contexts through `npx starci-harness contexts search`.
 Harness state lives under <harness>/.runtime (or STARCI_LOCAL_ROOT), never in this repository; this repository's
-.starciwork/ is product Work only.
+.starcistacks/ is product content only: the stacks and the Work.
 ```
 
 When you delegate or change directory, pass the harness path and the project root on explicitly: a task opened in

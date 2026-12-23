@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 import test from "node:test"
 import type { LiveContext } from "../dependencies/install-janitor.js"
 import { cleanupLanded, clearMarkersOf, readMarkers, realCleanupDeps, sweepCleanupMarkers, transientCode } from "./land-cleanup.js"
@@ -113,12 +113,15 @@ void test("uncommitted non-cache work keeps the worktree; the line names it", as
 
 void test("a stale generated contexts file is no work: the worktree is removed with it", async (t) => {
     const w = world(t)
-    mkdirSync(join(w.tree, "contexts", "project"), { recursive: true })
-    writeFileSync(join(w.tree, "contexts", "project", "index.md"), "landed" + String.fromCharCode(10))
+    const generated = [join(w.tree, "contexts", "project", "index.md"), join(w.tree, "contexts", "grammars", "core", "pick.md")]
+    for (const file of generated) {
+        mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, "landed" + String.fromCharCode(10))
+    }
     git(w.tree, "add", "-A")
     git(w.tree, "commit", "-q", "-m", "lane")
     const sha = git(w.tree, "rev-parse", "HEAD")
-    writeFileSync(join(w.tree, "contexts", "project", "index.md"), "regenerated after the landing" + String.fromCharCode(10))
+    for (const file of generated) writeFileSync(file, "regenerated after the landing" + String.fromCharCode(10))
     const result = await cleanupLanded({ ...landed(w), laneSha: sha }, deps(w.root))
     assert.deepEqual({ removed: result.removed, line: result.line }, { removed: true, line: "worktree removed" })
     assert.ok(!existsSync(w.tree))

@@ -8,23 +8,12 @@ language list.
 
 ## Choose
 
-Choice `menu.choose.placement`: whether a command is visible or in a menu. The first row that applies wins.
+Which component: [pick/act/menu.placement](../pick/act/menu.placement.yaml) `menu.choose.placement` (what stays visible, what goes behind the "...") and `menu.choose.anchor` (what a floating menu or toolbar hangs on).
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| commit | the command is the view's commit | never in a menu: a visible `Button` (CTA-1) | judgement |
-| value | the entries are form values | `select.choose.role` | judgement |
-| nav | the entries are navigation destinations | links in the sidebar or a list, not a menu | judgement |
-| visible | the item's most frequent command | a visible `border` button on the row | candidate: at most one visible command per item |
-| overflow | every other row command | a menu behind one icon button named for its item ("More actions for X") | judgement |
-
-Choice `menu.choose.anchor`: what anchors a floating menu or toolbar. The first row that applies wins.
-
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| caret | a floating command or mention picker anchored to the text caret inside a rich editor (slash commands, `@` mentions) | `CaretMenu` (`label`, `anchorRect`, `items`, `isOpen`, `onSelect`, `onClose`) portalled into the Grammar overlay root | `DNA-COMMON-OVERLAY-IN-ROOT`; type: `items` typed (`NoChildren`) |
-| selection | a floating formatting toolbar anchored over a live text selection inside a rich editor | `SelectionToolbar` (`label`, `anchorRect`, `actions`, `isOpen`) portalled into the Grammar overlay root as an ARIA `toolbar` | `DNA-COMMON-OVERLAY-IN-ROOT`; `DNA-COMMON-ONE-CONTROL-SIZE` |
-| trigger | commands or choices opened by pressing a visible button or icon button | `DropdownMenu` (or `Popover` for non-menu content) | `DNA-COMMON-OVERLAY-IN-ROOT` |
+What their rows leave to this page:
+- **At most one visible command per item**; the icon button that opens the rest is named for its item ("More actions for X").
+- **`CaretMenu`** (`label`, `items`, `isOpen`, `anchor`, `onSelect`, `onDismiss`; `items` are typed, no children) and **`SelectionToolbar`** (`label`, `actions`, `isOpen`, `anchor`, `onDismiss`) serve a rich editor (Tiptap, the vault). `anchor` is the rect of the caret or the selection in the viewport. Both portal into the Grammar overlay root and flip at the viewport's edge; the menu has keyboard navigation.
+- **Their spacing**: the caret menu's inset is 8 and its rows are 8 apart; the toolbar is a compact ARIA `toolbar` of icon controls, inset 4 and 4 apart, each the one control size (lint `starci-grammar/one-control-size`).
 
 ## Variants
 Entries are grouped in sections with separators between sections; a destructive entry carries the danger tone

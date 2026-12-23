@@ -1,0 +1,36 @@
+id: menu.choose.placement
+ask: One thing has several commands. Which stay visible and which go behind "..."?
+vi: "menu ba chấm: thao tác nào để ngoài, thao tác nào giấu đi, đổi tên, xuất, xoá, menu tài khoản, đổi ngôn ngữ, đăng xuất"
+look: [which one is pressed most, which one is the next step, are they commands or places]
+rows:
+  - row: commit
+    when: the command is the one main action of the page or the open layer
+    use: Button
+    how: "visible, `variant=\"primary\"` (CTA-1)"
+    not: { DropdownMenu: "the next step would be hidden" }
+    story: page-examples-core--list
+    check: lint `starci-fe/single-commit-per-render`
+  - row: nav
+    when: the entries are places of the app, not commands
+    not: { DropdownMenu: "a place behind a press is not found" }
+    see: [sidebar.choose.places, bottom-nav.choose.compact]
+  - row: account
+    when: the signed-in person's own entries (profile, theme, sign out) or the languages, in the app bar
+    use: DropdownMenu
+    how: "opened by the avatar or an icon button; an on or off setting is a `kind: \"switch\"` entry"
+    not: { Popover: "a list of commands needs the menu's keys", Drawer: "a few entries need no sheet" }
+    story: overlays--dropdown-menu-switch
+  - row: visible
+    when: the command of a row, a card or a page that is pressed most
+    use: Button
+    how: "one per item (a row's `action`), its look `button.choose.variant`; none when pressing the item already opens it"
+    not: { DropdownMenu: "the daily command would cost two presses" }
+    story: page-examples-core--settings
+    check: lint `starci-fe/no-commit-in-collection-item`
+  - row: overflow
+    when: the other actions of a row, a card or a page, in its menu
+    use: DropdownMenu
+    how: "a row's or a card's `menu` draws the \"...\"; its `label` names the item; a destructive entry takes `tone: \"danger\"` and still confirms"
+    not: { Button: "buttons repeated down the rows bury what the rows say" }
+    story: surfaces-one-row-size-0-64-48--list-rows-beside-the-tree
+    check: lint `starci-grammar/destructive-menu-entry-needs-danger-tone`

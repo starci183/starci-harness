@@ -1,0 +1,39 @@
+# The nearest place that can be repaired speaks, and it speaks once.
+id: toast-alert.choose.owner
+ask: Something happened or is wrong. Who tells the reader?
+vi: "báo đã lưu, báo lỗi ô nhập, email sai định dạng, thông báo lưu thất bại, thanh toán thất bại dịch vụ sắp ngừng, cảnh báo kết nối đã đứt"
+look: [whether the reader just did it, whether it is about a field, whether the thing it concerns was read]
+rows:
+  - row: field
+    when: what the reader typed in one field is not accepted
+    use: Input
+    how: "that field's own `errorMessage` with `isInvalid`"
+    not: { Alert: "far from the field to correct", Toast: "gone before it is corrected" }
+    story: forms-control-states--field-states
+  - row: not-read
+    when: something could not be loaded (a page, a region, a value) and nothing older is on screen
+    see: empty-state.choose.cause
+  - row: wrong
+    when: content was read and says a thing is broken, unpaid, blocked or stale, with a cost or a way out
+    use: Alert
+    how: "one, at the top of what it concerns: `tone` `negative` or `cautionary`, the way out as `action`; two with one cause are one"
+    not: { Toast: "the trouble lasts, a toast does not", EmptyNotice: "it says nothing is here, and the content is" }
+    story: overlays--alert
+  - row: finished
+    when: the reader's act ends what the page was for (paid, sent, signed up) and nothing on it is left to do
+    use: by-grammar
+  - row: durable
+    when: the result matters after the reader leaves the page (an invoice made, a run finished)
+    use: Badge
+    how: "the thing itself says it on its page or row (chip.choose.repeat `progress`); a toast may announce it"
+    not: { Toast: "alone, whoever looked away never learns it" }
+    story: leaves--badge
+    see: chip.choose.repeat:progress
+  - row: toast
+    when: the reader's own act just ended, well or badly, and no field and no part of the page says so
+    use: Toast
+    how: "one line with the result, at most one action; an error or one with an action stays until closed; app writes go through `modules/toast`"
+    not: { Alert: "it stays after the news is old", AlertDialog: "it stops the reader, and nothing is left to decide" }
+    story: overlays--toast-success
+    see: dialog-drawer.choose.role
+    check: R286; the type takes one `action`

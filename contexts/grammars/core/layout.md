@@ -8,9 +8,9 @@ grammar; this file decides what it looks like there in a Core app. Core is for w
 | Place | On Core |
 | --- | --- |
 | `open`, urgent | an `Alert` on top; what broke, what it costs, and one filled way out |
-| `open`, waiting for a decision | first section of the page: one row per decision, its button at the end; one decision with facts to weigh is a `SurfaceCard kind="proposal"` |
+| `open`, waiting for a decision | first section of the page: one row per decision, its button at the end; one decision with facts to weigh is a `SurfaceCard` with its buttons in `actions` |
 | `open`, only read | on the grey ground: `Text`, `DescriptionList`, rows without an action |
-| `open`, many records | `DataTable`, with search and filters above it; on a phone each value keeps its column name |
+| `open`, many records to compare | `DataTable`, with search and filters above it; on a phone each value keeps its column name |
 | `setting` | a row in one white surface: name, value, one command at the end; a long value wraps |
 | `accordion` | closed rows in one white surface at the end of the page, each with its answer on the row |
 | `dialog`, `drawer` | the editor of one value; the peek at one record of a list |
@@ -28,299 +28,227 @@ grammar; this file decides what it looks like there in a Core app. Core is for w
 
 ## The pages
 
+Each picture shows the page at 1440 and at 390. The pages stand in one [app frame](#the-frame); sign in, the lesson and the landing page stand alone.
+
 | The page's job | Copy |
 | --- | --- |
+| open the day, see what waits | [Overview](#overview) |
 | find one of many, compare them | [List](#list) |
 | decide about one thing | [Detail](#detail) |
+| work through many conversations in several columns | [Inbox](#inbox) |
 | see and change values | [Settings](#settings) |
 | something is wrong | [Something broken](#something-broken) |
 | fill in and send | [Form](#form) |
+| get in | [Sign in](#sign-in) |
+| choose and pay | [Choose a plan and pay](#choose-a-plan-and-pay) |
+| read and learn | [Lesson](#lesson) |
+| win a stranger | [Landing page](#landing-page) |
 | nothing yet | [Empty](#empty) |
 | still reading | [Loading](#loading) |
 | could not be read | [Not read](#not-read) |
 
-## List
+Open the one file you need. Its imports are the repository's own; in an app they read:
+
+<!-- imports -->
+| In the file | In an app |
+| --- | --- |
+| `'../../../common/index.js'` | `'@starci/grammar/core'` |
+| `'../../../core/ext/recharts/index.js'` | `'@starci/grammar/core/ext/recharts'` |
+| `TablerX as IconX from '../../../core/leaf/Icon/tabler.js'` | `IconX from '@tabler/icons-react'` |
+<!-- /imports -->
+
+A page that imports a page beside it (`./overview.js`) needs that file too.
+
+## The frame
+
+The app's layout writes it once; a page never repeats it. The bar names the business, the side holds five places, a phone holds the same five at the foot.
+
+Code: [frame.tsx](../../../packages/grammar/src/stories/pages/core/frame.tsx)
+
+## Overview
+
+Opens the day. It answers "what do I do now", so work comes before figures.
+
+![Overview at 1440 and 390](pages/overview.webp)
 
 | Region | Place | Why |
 | --- | --- | --- |
-| title and "Thêm khách hàng" | `frame` | the one primary of the page |
-| search, filter and table | `open` | finding and comparing is the whole job; rows are never folded |
+| what waits for the reader | `open`, `urgent` | first; the one that cannot wait carries the filled button, the others stay quiet |
+| three figures of the day | `open` | only numbers that change what the reader does this afternoon |
+| the people still to come | `open` | a row opens the person; the time leads each row, because that is what the eye looks for |
+| takings of 14 days | `open`, last | looked at, not acted on; today is the strong bar |
+
+Code: [overview.tsx](../../../packages/grammar/src/stories/pages/core/overview.tsx)
+
+## List
+
+Finds one of many. The table is the page.
+
+![List at 1440 and 390](pages/list.webp)
+
+| Region | Place | Why |
+| --- | --- | --- |
+| title and "Thêm khách" | `frame` | the one primary of the page |
+| search, a filter by doctor, table | `open` | finding and comparing is the whole job; the filter starts at everyone, so nobody is lost behind it; each name stands with its face; four columns, each used to choose a row |
 | no match after a filter | the table's own line | the data is there, so no picture: one line and "Xoá bộ lọc" |
 
-<!-- example:list -->
-```tsx
-import { useState } from 'react';
-import { Button, DataTable, EmptyNotice, Page, PageToolbar, SearchField, Section, Select } from '@starci/grammar/core';
-
-const noop = (): void => undefined;
-
-const customers = [
-  { id: 'lan', name: 'Lan Nguyễn', status: 'Chờ trả lời', last: 'Hỏi giá gói da, 10:12' },
-  { id: 'minh', name: 'Minh Trần', status: 'Đã hẹn', last: 'Hẹn 14:00 mai' },
-];
-export const ListPage = () => {
-  const [query, setQuery] = useState('');
-  const [owner, setOwner] = useState('all');
-  const rows = customers.filter((row) => row.name.toLowerCase().includes(query.toLowerCase()));
-  return (
-    <Page header={{ title: 'Khách hàng', actions: <Button variant="primary" onPress={noop}>Thêm khách hàng</Button> }}>
-      <Section ariaLabel="Danh sách khách hàng">
-        <PageToolbar
-          label="Tìm và lọc khách hàng"
-          search={<SearchField label="Tìm khách hàng" isLabelHidden placeholder="Tên, số điện thoại" value={query} onValueChange={setQuery} />}
-          filters={<Select label="Phụ trách" isLabelHidden prefix="Phụ trách:" appearance="compact" value={owner} onValueChange={(next) => { setOwner(next ?? 'all'); }} options={[{ id: 'all', label: 'Mọi người' }, { id: 'me', label: 'Tôi' }]} />}
-        />
-        <DataTable
-          label="Khách hàng"
-          columns={[{ id: 'name', label: 'Khách', isRowHeader: true }, { id: 'status', label: 'Trạng thái' }, { id: 'last', label: 'Gần nhất', priority: 'low' }]}
-          rows={rows.map((row) => ({ ...row, href: `/customers/${row.id}` }))}
-          renderCell={(row, column) => (column === 'name' ? row.name : column === 'status' ? row.status : row.last)}
-          emptyContent={<EmptyNotice mark="none" message="Không có khách nào khớp." actionLabel="Xoá bộ lọc" actionVariant="border" onAction={() => { setQuery(''); }} />}
-        />
-      </Section>
-    </Page>
-  );
-};
-```
+Code: [list.tsx](../../../packages/grammar/src/stories/pages/core/list.tsx)
 
 ## Detail
 
+Decides about one person. The decision leads, the file follows.
+
+![Detail at 1440 and 390](pages/detail.webp)
+
 | Region | Place | Why |
 | --- | --- | --- |
-| the quote waiting for a decision | `open`, `urgent` | it waits on the reader: first on the page, with the page's one primary |
-| next step, owner, customer | `setting` | read on every visit, changed now and then; the row says the value |
-| interest, history | `accordion` | support for this lead; the closed row already answers |
-| the customer's whole file | `page` | it has its own life |
+| the quote that waits | `open`, `urgent` | the sum, how it was made and the exact words the customer will get stand together, so nobody opens a second page to approve |
+| next visit, doctor, allergy | `setting` | read on every visit, changed now and then |
+| visits, payments, photos | `accordion` | the closed row already answers |
 
-<!-- example:detail -->
-```tsx
-import { Accordion, Badge, Page, Section, Text } from '@starci/grammar/core';
+Code: [detail.tsx](../../../packages/grammar/src/stories/pages/core/detail.tsx)
 
-const noop = (): void => undefined;
+## Inbox
 
-export const DetailPage = () => (
-  <Page measure="reading" header={{ breadcrumbs: { label: 'Đường dẫn', items: [{ id: 'leads', label: 'Lead', href: '/leads' }, { id: 'lan', label: 'Lan Nguyễn' }] }, title: 'Lan Nguyễn', status: <Badge tone="neutral">Đang tư vấn</Badge> }}>
-    <Section
-      kind="list"
-      layout="settings"
-      title="Chờ bạn"
-      headingLevel={2}
-      items={[{ id: 'quote', title: 'Báo giá gói chăm sóc da, 4.200.000 đ', description: 'Agent Tư vấn soạn lúc 10:12, sẽ gửi cho Lan qua Zalo', action: { label: 'Duyệt và gửi', variant: 'primary', press: noop } }]}
-      empty={null}
-    />
-    <Section
-      kind="list"
-      layout="settings"
-      title="Lead"
-      headingLevel={2}
-      empty={null}
-      items={[
-        { id: 'next', title: 'Việc tiếp theo', description: 'Gọi lại, hạn 17:00 hôm nay', action: { label: 'Đổi', press: noop } },
-        { id: 'owner', title: 'Phụ trách', description: 'Khánh Linh', action: { label: 'Đổi', press: noop } },
-        { id: 'customer', title: 'Khách hàng', description: '3 lần mua, 12.400.000 đ', action: { label: 'Mở hồ sơ', href: '/customers/lan' } },
-      ]}
-    />
-    <Accordion
-      label="Chi tiết của lead"
-      items={[
-        { id: 'interest', title: 'Quan tâm', summary: 'Gói da, sau sinh', content: <Text>Hỏi giá gói 10 buổi, lo về da nhạy cảm sau sinh.</Text> },
-        { id: 'history', title: 'Lịch sử', summary: '5 mốc, mới nhất 10:12', content: <Text>10:12 Agent soạn báo giá.</Text> },
-      ]}
-    />
-  </Page>
-);
-```
+Works through many conversations. Three panes, because the reader needs the list, the talk and the facts at once.
+
+![Inbox at 1440 and 390](pages/inbox.webp)
+
+| Region | Place | Why |
+| --- | --- | --- |
+| conversations | pane `list` | unread ones are bold; the channel is a mark on the face, not a chip |
+| the conversation | pane `room` | the only white surface and the only filled button: answering is the job |
+| what this customer needs now | pane `aside` | the free times she asked for come before her file |
+| on a phone | one pane | the room, with a way back; the aside becomes a drawer |
+
+Code: [inbox.tsx](../../../packages/grammar/src/stories/pages/core/inbox.tsx)
 
 ## Settings
 
+Shows values and changes one at a time. Nothing on the page waits for a save, so what stands there already holds.
+
+![Settings at 1440 and 390](pages/settings.webp)
+
 | Region | Place | Why |
 | --- | --- | --- |
-| name, time zone | `setting` | values with "Đổi"; no field stands open |
+| name, address, hours, people | `setting` | the row says the value; no field stands open |
+| messages that send themselves | `setting` | a switch that holds when pressed, because nothing else hangs on it; the row says what is sent and when |
 | the name's editor | `dialog` | one field, one save, whose button names what it saves |
-| members | `page` | a list with its own actions |
 
-<!-- example:settings -->
-```tsx
-import { useState } from 'react';
-import { Button, Dialog, Input, Page, Section } from '@starci/grammar/core';
+A value of two to four short names may stand as a pill (`Tabs appearance="primary"`) in its settings row, at the end or, where the words would get too little room, under them; anywhere else it is a `RadioGroup`.
 
-const noop = (): void => undefined;
+Where the reader may change the words or the hour as well, the row takes a command instead of the switch. Its editor holds them together with on and off, under one save: nothing goes out before it is right.
 
-export const SettingsPage = () => {
-  const [name, setName] = useState('Hoa Mộc Spa');
-  const [draft, setDraft] = useState<string | null>(null);
-  return (
-    <Page measure="reading" header={{ title: 'Cài đặt chung' }}>
-      <Section
-        kind="list"
-        layout="settings"
-        title="Doanh nghiệp"
-        headingLevel={2}
-        empty={null}
-        items={[
-          { id: 'name', title: 'Tên', description: name, action: { label: 'Đổi', press: () => { setDraft(name); } } },
-          { id: 'zone', title: 'Múi giờ', description: 'TP. Hồ Chí Minh (GMT+7)', action: { label: 'Đổi', press: noop } },
-          { id: 'members', title: 'Thành viên', description: '4 người', action: { label: 'Mở', href: '/settings/members' } },
-        ]}
-      />
-      <Dialog
-        isOpen={draft !== null}
-        onOpenChange={(isOpen) => { if (!isOpen) setDraft(null); }}
-        title="Đổi tên doanh nghiệp"
-        closeLabel="Đóng"
-        footer={<><Button onPress={() => { setDraft(null); }}>Huỷ</Button><Button variant="primary" onPress={() => { setName(draft ?? name); setDraft(null); }}>Lưu tên</Button></>}
-      >
-        <Input id="workspace-name" name="name" label="Tên" value={draft ?? ''} onValueChange={setDraft} />
-      </Dialog>
-    </Page>
-  );
-};
-```
+Code: [settings.tsx](../../../packages/grammar/src/stories/pages/core/settings.tsx)
 
 ## Something broken
 
+Repairs a connection.
+
+![Something broken at 1440 and 390](pages/broken.webp)
+
 | Region | Place | Why |
 | --- | --- | --- |
-| what broke, everything it costs, the way out | `open`, `urgent` | every consequence stands in the alert; one left in a closed row is a consequence nobody reads |
-| what uses it, who connected it | `setting` | read when deciding, changed rarely |
-| rights, check log | `accordion` | support; the row says "đủ" or "lỗi 09:40" |
+| what broke, what it costs, the way out | `open`, `urgent` | every consequence stands in the alert, with its deadline |
+| account, use | `setting` | read when deciding, changed rarely |
+| rights, checks, who connected it | `accordion` | support; the row says "đủ" or "lỗi từ 09:40" |
 
-<!-- example:broken -->
-```tsx
-import { Accordion, Alert, Badge, DescriptionList, Page, Section, Text } from '@starci/grammar/core';
-
-const noop = (): void => undefined;
-
-export const BrokenPage = () => (
-  <Page measure="reading" header={{ breadcrumbs: { label: 'Đường dẫn', items: [{ id: 'all', label: 'Kết nối', href: '/providers' }, { id: 'one', label: 'Zalo Hoa Mộc Spa' }] }, title: 'Zalo Hoa Mộc Spa', status: <Badge isDot tone="danger">Mất kết nối</Badge> }}>
-    <Alert
-      tone="negative"
-      title="Zalo ngắt kết nối từ 09:40"
-      description="3 tin nhắn của khách chưa được trả lời. Nhắc lịch hẹn 08:00 mai có thể trễ, 7 khách."
-      action={{ label: 'Kết nối lại', onAction: noop }}
-    />
-    <DescriptionList
-      items={[
-        { id: 'owner', term: 'Người kết nối', description: 'Khánh Linh' },
-        { id: 'since', term: 'Kết nối từ', description: '12/11/2026' },
-      ]}
-    />
-    <Section
-      kind="list"
-      layout="settings"
-      title="Kết nối"
-      headingLevel={2}
-      empty={null}
-      items={[
-        { id: 'use', title: 'Đang dùng cho', description: 'Trả lời khách, Nhắc lịch hẹn', action: { label: 'Đổi', press: noop } },
-      ]}
-    />
-    <Accordion
-      label="Chi tiết của kết nối"
-      items={[
-        { id: 'rights', title: 'Quyền đã cấp', summary: '4 quyền, đủ', content: <Text>Đọc tin, gửi tin, đọc hồ sơ, gửi mẫu tin.</Text> },
-        { id: 'log', title: 'Lần kiểm tra', summary: '12 lần, lần cuối lỗi 09:40', content: <Text>09:40 Zalo từ chối phiên đăng nhập.</Text> },
-      ]}
-    />
-  </Page>
-);
-```
+Code: [broken.tsx](../../../packages/grammar/src/stories/pages/core/broken.tsx)
 
 ## Form
 
 `screen.yaml` records `form: <reason>`: filling in is this page's job, so its fields stand open.
 
+![Form at 1440 and 390](pages/form.webp)
+
 | Region | Place | Why |
 | --- | --- | --- |
-| the fields and their one submit | `open` | the task itself; a required field is never folded |
+| the fields and their one submit | `open` | one column of `narrow`, two fields are required; a choice of three short names is in view, five sources are a `Select` |
 
-<!-- example:form -->
-```tsx
-import { Button, Form, Input, Page, Stack, Textarea } from '@starci/grammar/core';
+Code: [form.tsx](../../../packages/grammar/src/stories/pages/core/form.tsx)
 
-const noop = (): void => undefined;
+## Sign in
 
-export const FormPage = () => (
-  <Page measure="narrow" header={{ breadcrumbs: { label: 'Đường dẫn', items: [{ id: 'all', label: 'Khách hàng', href: '/customers' }, { id: 'new', label: 'Thêm' }] }, title: 'Thêm khách hàng' }}>
-    <Form label="Khách hàng mới" onSubmit={noop}>
-      <Stack gap="row">
-        <Input id="full-name" name="fullName" label="Họ và tên" isRequired />
-        <Input id="phone" name="phone" kind="tel" label="Số điện thoại" isRequired />
-        <Textarea id="note" name="note" label="Ghi chú" />
-        <Button type="submit" variant="primary">Thêm khách hàng</Button>
-      </Stack>
-    </Form>
-  </Page>
-);
-```
+The door. Nothing competes with it.
+
+![Sign in at 1440 and 390](pages/sign-in.webp)
+
+| Region | Place | Why |
+| --- | --- | --- |
+| Google, or email and password | `open` | one card in the middle; the filled button is the form's, Google stays quiet |
+| forgotten password, trial | links | needed by few, so words, not buttons |
+
+Code: [sign-in.tsx](../../../packages/grammar/src/stories/pages/core/sign-in.tsx)
+
+## Choose a plan and pay
+
+One page from choice to payment, so the total never leaves the eye.
+
+![Choose a plan and pay at 1440 and 390](pages/checkout.webp)
+
+| Region | Place | Why |
+| --- | --- | --- |
+| period, plan, way to pay | `open` | three choices, each with its default already picked; what a plan adds is one sentence inside it, so no list stands before the choice |
+| the order | rail, sticky | the sum to pay today, until when, tax; it holds the page's one filled button, whose words follow the way to pay |
+
+Code: [checkout.tsx](../../../packages/grammar/src/stories/pages/core/checkout.tsx)
+
+## Lesson
+
+Teaches one idea. A story first, then the reason, the numbers, a question.
+
+![Lesson at 1440 and 390](pages/lesson.webp)
+
+| Region | Place | Why |
+| --- | --- | --- |
+| the text | `open` | `Markdown kind="article"`: 17 everywhere, each heading 22 above it; one drawing and one small table, each right after the words that need it |
+| parts of the lesson | rail | four titled parts and a tall page; on a phone it folds to one line on top |
+| the question | `open` | each answer explains itself, a wrong one says which mistake leads there |
+| next lesson | `open`, last | the way on, quiet: reading was the job |
+
+Code: [lesson.tsx](../../../packages/grammar/src/stories/pages/core/lesson.tsx)
+
+## Landing page
+
+Lets a stranger try the one thing only this product does, before asking for anything.
+
+![Landing page at 1440 and 390](pages/landing.webp)
+
+| Region | Place | Why |
+| --- | --- | --- |
+| the promise and the message that can be answered | `Hero` with `media` | a customer asks to move, the free times stand under the words, one press moves and replies; it is real components, so a phone reads it as well as a desk |
+| one day at the desk | `Timeline`, beside a `ProductFrame` 390 wide | four moments with their hour, each something the book cannot do; the picture is the real [Overview](#overview) at phone size, readable everywhere |
+| prices | `open` | what it costs stands on the page, in the same three plans as [Choose a plan and pay](#choose-a-plan-and-pay) |
+| four questions | `Accordion` | what stops a clinic from starting: the old book, the network, leaving, who sees the files |
+| the last call | `Hero`, level 2 | the same command as at the top; no invented praise, no logo wall |
+
+Code: [landing.tsx](../../../packages/grammar/src/stories/pages/core/landing.tsx)
 
 ## Empty
 
+Starts the list. The whole page is empty: the subject's own icon on the ground, no card, no illustration ([empty-state.md](../../ui/components/empty-state.md)).
+
+![Empty at 1440 and 390](pages/empty.webp)
+
 | Region | Place | Why |
 | --- | --- | --- |
-| nothing yet | `open` | the whole page is empty: the subject's own icon on the page's ground, no card, no illustration, one way to start ([empty-state.md](../../ui/components/empty-state.md)) |
+| nothing yet | `open` | one filled way to start; the second way serves who already has a list |
 
-<!-- example:empty -->
-```tsx
-import { IconUser } from '@tabler/icons-react';
-import { EmptyNotice, Page } from '@starci/grammar/core';
-
-const noop = (): void => undefined;
-
-export const EmptyPage = () => (
-  <Page header={{ title: 'Lead' }}>
-    <EmptyNotice
-      scope="page"
-      media={{ icon: IconUser }}
-      message="Chưa có lead nào"
-      description="Khách nhắn tin hoặc gửi form thì NIVO ghi thành một lead ở đây."
-      actionLabel="Kết nối Zalo"
-      onAction={noop}
-    />
-  </Page>
-);
-```
+Code: [empty.tsx](../../../packages/grammar/src/stories/pages/core/empty.tsx)
 
 ## Loading
 
-The skeleton is the page itself with its values missing ([loading.md](../../ui/loading.md)): one tree, a placeholder of the same shape, and `isLoading` on each region. Titles stay, values become bones, nothing jumps when
-the data lands.
+The page itself with its values missing ([loading.md](../../ui/loading.md)): one tree, a placeholder of the same shape, `isLoading` on each region. Page and section titles stay, nothing jumps when the data lands.
 
-<!-- example:loading -->
-```tsx
-import { DescriptionList, Page, Section } from '@starci/grammar/core';
+![Loading at 1440 and 390](pages/loading.webp)
 
-const noop = (): void => undefined;
-
-interface Limits { readonly runs: string; readonly owner: string; readonly since: string }
-/** The same shape as the data. Its words are never read: they only give each line a length. */
-const placeholder: Limits = { runs: '200 bước, 40 lần gọi AI', owner: 'Khánh Linh', since: '12/11/2026' };
-
-/** One tree for both moments: the caller passes the data, or the placeholder and `isLoading`. Titles and button words stay real, values become bones. */
-const LimitsPage = ({ limits, isLoading }: { readonly limits: Limits; readonly isLoading: boolean }) => (
-  <Page measure="reading" header={{ title: 'Cài đặt luồng việc' }}>
-    <Section ariaLabel="Thông tin" isLoading={isLoading}>
-      <DescriptionList items={[{ id: 'since', term: 'Tạo ngày', description: limits.since }]} />
-    </Section>
-    <Section
-      kind="list"
-      layout="settings"
-      title="Đổi được ở đây"
-      headingLevel={2}
-      isLoading={isLoading}
-      empty={null}
-      items={[
-        { id: 'runs', title: 'Giới hạn mỗi lượt', description: limits.runs, action: { label: 'Đổi', press: noop } },
-        { id: 'owner', title: 'Người phụ trách', description: limits.owner, action: { label: 'Đổi', press: noop } },
-      ]}
-    />
-  </Page>
-);
-export const LoadingPage = () => <LimitsPage limits={placeholder} isLoading />;
-export const LoadedPage = () => <LimitsPage limits={placeholder} isLoading={false} />;
-```
+Code: [loading.tsx](../../../packages/grammar/src/stories/pages/core/loading.tsx)
 
 ## Not read
+
+The picture shows the second and third row.
+
+![Not read at 1440 and 390](pages/failed.webp)
 
 | Region | Place | Why |
 | --- | --- | --- |
@@ -330,37 +258,4 @@ export const LoadedPage = () => <LimitsPage limits={placeholder} isLoading={fals
 
 An `Alert` is for a thing that broke, not for a read that failed: see [Something broken](#something-broken).
 
-<!-- example:failed -->
-```tsx
-import { Button, EmptyNotice, Page, Section } from '@starci/grammar/core';
-
-const noop = (): void => undefined;
-const crumbs = { label: 'Đường dẫn', items: [{ id: 'all', label: 'Luồng việc', href: '/workflows' }, { id: 'one', label: 'Nhắc lịch hẹn' }] };
-
-/** The whole page could not be read: the title stays, the middle says it once. */
-export const FailedPage = () => (
-  <Page measure="reading" header={{ breadcrumbs: crumbs, title: 'Nhắc lịch hẹn' }}>
-    <EmptyNotice scope="page" isError message="Chưa tải được luồng việc" description="Kiểm tra mạng rồi thử lại." actionLabel="Thử lại" onAction={noop} />
-  </Page>
-);
-
-/** One value and one region could not be read: each fails in its own place, the rest works. */
-export const FailedPartPage = () => (
-  <Page measure="reading" header={{ breadcrumbs: crumbs, title: 'Nhắc lịch hẹn' }}>
-    <Section
-      kind="list"
-      layout="settings"
-      title="Đổi được ở đây"
-      headingLevel={2}
-      empty={null}
-      items={[
-        { id: 'runs', title: 'Giới hạn mỗi lượt', description: 'Chưa tải được', control: <Button onPress={noop}>Thử lại</Button> },
-        { id: 'owner', title: 'Người phụ trách', description: 'Khánh Linh', action: { label: 'Đổi', press: noop } },
-      ]}
-    />
-    <Section title="Lịch sử" headingLevel={2}>
-      <EmptyNotice isError message="Chưa tải được lịch sử" actionLabel="Thử lại" onAction={noop} />
-    </Section>
-  </Page>
-);
-```
+Code: [failed.tsx](../../../packages/grammar/src/stories/pages/core/failed.tsx)

@@ -1,0 +1,30 @@
+# Two components are called Markdown: the core one, and the one of `@starci/grammar/core/ext/markdown/react`.
+id: markdown.choose.renderer
+ask: The words arrive as markdown. Which renderer draws them?
+vi: "hiển thị bài viết markdown, trang blog, bài học có callout và tab, tô sáng đoạn trong báo cáo, soạn ghi chú có định dạng"
+look: [edited or read, directives or highlights in it, published article or short note]
+rows:
+  - row: editing
+    when: the note is being written, in the app's own editor
+    use: RichNoteSurface
+    how: "from `@starci/grammar/core/ext/markdown/react`; `children` is the editor's content host"
+    not: { Markdown: "it only draws, nothing can be typed" }
+    story: surfaces-richnotesurface--parts
+  - row: ext
+    when: "a long document with `:::` directives, passages to highlight, Shiki colours or mermaid drawn ahead on the server"
+    use: Markdown
+    how: "the ext one: `tree` from `parse` or `prepare` of `core/ext/markdown`; import its `markdown.css` once"
+    not: { "Markdown (core)": "the reader sees `:::` as plain text" }
+    story: surfaces-markdown-convergence--ext-uses-core-code-block
+  - row: article
+    when: a published article, legal text or lesson body in plain markdown, with none of those
+    use: Markdown
+    how: "the core one, `kind=\"article\"`; `renderCode` colours fences, `renderDiagram` draws mermaid"
+    not: { "Markdown (ext)": "the page waits for parsers the text does not need" }
+    story: surfaces--markdown-article
+  - row: note
+    when: a short markdown string inside a console page, a card or a drawer
+    use: Markdown
+    how: "the core one, `source` alone"
+    not: { Text: "it shows the stars and dashes of the markdown" }
+    story: surfaces-markdown--every-node

@@ -57,7 +57,7 @@ These hold for every role and every task. A rule with a gate names it; the other
    app needs beyond it lives in that app's repository: its own rules and checks in its `ext/` folder, which the harness
    runs according to the selected gates, check level and scope ([contexts/project/lint.md](../project/lint.md)
    PROJECT-LINT-3; R381, R382, R402), and its own words, data model, naming and business rules in its
-   `.starciwork/concepts` ([contexts/project/work.md](../project/work.md) PROJECT-WORK-7). There is no extension point
+   `.starcistacks/concepts` ([contexts/project/work.md](../project/work.md) PROJECT-WORK-7). There is no extension point
    inside a package: a project rule reaches a package by naming its paths. To apply it: before adding anything here, ask
    whether a second, unrelated app would use it unchanged; when it would, write it with neutral names (`an app`, `item`,
    `gateway`) — and when it is a general runtime capability, birth it directly as a reusable `@starci/<name>` package under
@@ -69,7 +69,7 @@ These hold for every role and every task. A rule with a gate names it; the other
 10. **Read the repository's declarations, then its concepts, before its code.** Before any change in a repository, read
    that repository's `.starcistacks/application-stacks.yaml` whole (the gates it declares off and their reasons, its components,
    environments, ports, tunnel, secret members and backing services) and the `.starcistacks/<env>/<stack>/README.md` of every unit the
-   task touches ([contexts/project/stacks.md](../project/stacks.md)); then its `.starciwork/concepts`: `concepts/README.md` first, the
+   task touches ([contexts/project/stacks.md](../project/stacks.md)); then its `.starcistacks/concepts`: `concepts/README.md` first, the
    `conventions` concept, then the concept of every folder the task touches, and only then the code
    ([contexts/project/work.md](../project/work.md) PROJECT-WORK-7). A task that contradicts a declaration (it needs a gate the app
    declares off, a port, a component or a service the stack does not declare) stops and asks the owner with both statements. They hold the persistent shared context of

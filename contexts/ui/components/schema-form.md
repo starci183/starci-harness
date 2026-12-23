@@ -7,15 +7,12 @@ Let a person and an agent fill ONE structured result together, and read what an 
 
 ## Choose
 
-Choice `schema-form.choose.surface`: which component draws the structured result. The first row that applies wins.
+Which component: [pick/choose/schema-form.surface](../pick/choose/schema-form.surface.yaml) `schema-form.choose.surface`. A request that waits for a yes: [pick/act/action-group.kind](../pick/act/action-group.kind.yaml) `action-group.choose.kind`.
 
-| Row | When | Choose | Measure |
-| --- | --- | --- | --- |
-| fill | the person or the agent writes the fields of a result (a script, a brief, a quote) | `SchemaForm`: one control per field of the schema, the label over the control; `meters` reads a limit against an array's items (15 of 15 seconds) | candidate |
-| approve | one request waits for a yes and its facts are a schema's fields | `ApprovalCard`: `SurfaceCard` with the facts as words (`SchemaForm layout="kv" readOnly`), `editable` fields fixable in place with Save and Cancel, the one solid action Approve (held while a quick edit is open), the way into the full editor as a text button | candidate |
-| workbench | the first tab of an agent: what its pack draws for it | Compose `Section` + `EmptyNotice` when a pack has no workbench yet (over a fallback `Section kind="list"` of recent runs) | judgement |
-| memory | what an agent remembers: each sentence with its kind, source, scope and use | `Section kind="list"` (`ListRow`): title, description, meta, optional action and overflow menu | judgement |
-| clash | a new note disagrees with a remembered one | `ConflictCard`: the two sides as named groups, the ways to settle at the foot, none of them the solid one | judgement |
+- **`SchemaForm`** draws one control per field of the schema, the label over the control; `meters` reads a limit against an array's items (15 of 15 seconds).
+- **`ApprovalCard`** is a `SurfaceCard` with the facts as words (`SchemaForm layout="kv" readOnly`), the one solid action Approve and the way into the full editor as a text
+  button.
+- **`ConflictCard`** draws the two sides as named groups and the ways to settle at the foot, none of them the solid one.
 
 Choice `schema-form.choose.control`: how a field of the schema is drawn. The first row that applies wins; the schema decides, the author never picks a control.
 
@@ -45,4 +42,4 @@ The form keeps no copy of the value: it hands the whole new value to `onChange(v
 Grammar owns the controls, the markers, the diff and the layout. The app owns every word (`labels`), the schema, who is allowed to write which field, what an upload is, and the decisions.
 
 ## Rules
-`DNA-COMMON-ONE-ACCENT-FILL` (the approval is the card's one solid action), `DNA-COMMON-LOADING-REGION-INERT` (a loading form is inert and keeps its boxes).
+`DNA-COMMON-ONE-ACCENT-FILL` (the approval is the card's one solid action); a loading form is inert and keeps its boxes.

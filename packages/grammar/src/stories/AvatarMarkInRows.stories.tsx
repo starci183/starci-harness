@@ -16,7 +16,7 @@ export const Marks: Story = {
       <G.Section
         kind="list"
         title="Kênh"
-        empty="Chưa có kênh"
+        empty={null}
         items={[
           { id: 'provider', title: 'Facebook', description: 'Chưa tải xong ảnh trang', leading: { avatar: PROVIDER } },
           { id: 'named', title: 'Hoa Mộc Spa', description: 'Không có dấu riêng', leading: { avatar: NAMED } },

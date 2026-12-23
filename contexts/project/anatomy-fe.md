@@ -62,10 +62,11 @@ lint rule or gate enforces a rule is in anatomy.md's tree and the rule's page (`
   - `src-tauri/{icons/**,capabilities/*.json,Cargo.lock}` — **app.desktop** optional
 - `{be,fe}/` — **app.sides** required
 - `ext/` — **app.ext** optional · R381, R06, R103, R402
-- `.starciwork/` — **app.starciwork** optional · R07, R09, R449
-- `.starcistacks/` — **app.starcistacks** required · R10, R01, R06, R09, R375, R259
+- `.starcistacks/` — **app.starcistacks** required · R10, R01, R06, R09, R375, R259, R07, R449
   - `cache/` — **app.starcistacks.cache** optional
   - `brand/` — **app.starcistacks.brand** optional · R437
+  - `concepts/` — **app.starcistacks.concepts** optional · R10, R433
+  - `writing/` — **app.starcistacks.writing** optional · R10
   - `canvas/` — **app.starcistacks.canvas** optional · R395
   - `security/` — **app.starcistacks.security** optional · R269
 - `.sops.yaml` — **app.sops** required

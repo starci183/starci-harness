@@ -21,7 +21,7 @@ runs is in [edition.md](edition.md).
 
 ## PROJECT-STACKS-1 One root per app, laid out as environment then stack
 
-`.starcistacks/` lives only at the app root, the repository that owns `.starciwork`, and covers every side the app
+`.starcistacks/` lives only at the app root, the repository that owns the product's Work ([work.md](work.md)), and covers every side the app
 declares ([README.md](README.md) PROJECT-1). A side repository or a side folder carries none (`HFS_STACKS_IN_SIDE`), so a front end that ships
 from its own repository finds its stack, and its CI credentials, in the app root's custody.
 
@@ -42,7 +42,7 @@ declares under `stacks:`:
   staging or prod, while `control` runs in all three.
 - A stack folder holding only `.gitkeep` is a planned placeholder: it needs no declaration and is never a finding; it becomes a
   unit when `environments.<env>/<stack>` declares it.
-- The reserved folders stay beside the environments: `cache`, `brand`, `canvas`, `security`, `images`, `hosts` and the
+- The reserved folders stay beside the environments: `cache`, `brand`, `concepts`, `writing` (the Work: [work.md](work.md)), `canvas`, `security`, `images`, `hosts` and the
   shared `seeds` level (PROJECT-STACKS-12). None of them is an environment or a stack.
 - The GitHub Environment of a unit is `<env>-<stack>` (`prod-control`); names that cannot hold a slash (a CI job, a
   Docker stack suffix, a variable suffix, a copy-repository label) use that slug. Renaming a GitHub Environment drops
@@ -58,6 +58,12 @@ dev có mvp, control"; "allow bản mới nhất là array thôi nhé".
 `git mv`, rewrites `application-stacks.yaml` (`stacks:` and unit keys), the `.sops.yaml` path rules and every reference
 to the old paths, keeps sealed files byte-identical and never decrypts them, and lists, by name only, the GitHub
 Environment secrets each renamed environment must get again.
+
+**Moving the Work into `.starcistacks/`.** The same command moves the retired Work folder of an app that still has one ([work.md](work.md) "The tree"):
+`concepts/`, `brand/` and `master-plan.yaml` keep their names and `prompts/` becomes `writing/`. The dry run lists every move, removal and rewritten file.
+The whole run is refused, with nothing changed, when a target exists with other content, a file has no place in the new tree, or `workspace.yaml` says
+something `hfs.json` does not. A landed migration that names the old folder in a comment stays as it is. A second run finds nothing to move.
+`starci app sync --execute` comes next: it renders the `.gitignore` block that admits the moved files.
 
 Why: one root keeps one manifest, one custody and one runbook per unit; two roots drift, and nobody can say
 which one deployed. Two axes keep a safety level from being confused with a product: `prod` is the same promise for
@@ -686,13 +692,19 @@ memory with the environment's age identity and hands the resolved documents to i
 argv, a log or a receipt, and a failing command's or probe's output is withheld except its error lines, redacted (`STACK_SEED_COMMAND`, `STACK_SEED_PROBE` for a probe that cannot run; PROJECT-STACKS-16). A `files` entry is validated only: the harness has no
 object-storage client, so the upload stays the app's. `starci app stack up` runs the step after the migrations; a deploy, urgent or not, runs it after
 convergence (so a data command is the new release's), its app commands and probes in a task of the jobs service, and its dry run
-names every entry, each applied unless its receipt holds; a dry run runs no probe. The scaffold's `cli seed run` still applies the `sql/` folders of the shared level and then
+names every entry, each applied unless its receipt holds; a dry run runs no probe. On k3s the step is the same (`packages/hfs/stack/k3s-seed.mts`), between
+`helm upgrade` and the checks, and alone as `starci app stack seed --env <env>/<stack> [--execute]`: the environment declares
+`deploy.k3s.seed: {cronJob, database, memory?}`, the receipts are read and written by psql inside the pod of the StatefulSet `database`, and the app
+commands run in one pod made from the template of the CronJob `cronJob`, deleted at the end. What is loaded is read where the verb runs and
+streamed on stdin, so the server holds no repository credential. A pinned standard there is read back through its doors before its receipt is
+written (`STACK_SEED_NOT_APPLIED`); a failed seed is a failed check of the deploy. An environment that loads a pinned standard without the declaration
+is refused by the preflight and the deploy (`STACK_K3S_SEED_UNDECLARED`); seed entries alone are reported as not applied. The scaffold's `cli seed run` still applies the `sql/` folders of the shared level and then
 the environment's for a manual run.
 
 Enforced by: R375 (`seeds-shape`: `HFS_SEEDS_SHAPE`), R06
 (a plaintext secret on any tracked line), R259 (`HFS_SEED_PII` over the SQL and the JSON and YAML data), R332 (no SQL under `db/` but
 migrations, the archive and the bootstrap); the scaffold by `hfs-seeds-shape.spec.mts`,
-the seed step by `stack-seeds.spec.mts` and `stack-local.spec.mts`.
+the seed step by `stack-seeds.spec.mts`, `stack-local.spec.mts` and, on k3s, `stack-k3s-seed.spec.mts`.
 
 ## PROJECT-STACKS-13 Data lives in seed copies: a standard is how a thing is born, a backup is what it became
 

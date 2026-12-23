@@ -5,6 +5,7 @@ import { z } from "zod"
 import { Refusal, UsageError } from "../../shared/errors.js"
 import { locateOps } from "../config/ops.js"
 import { resolveImages } from "../infra/policy.js"
+import { scheduleSchema } from "./host.js"
 
 /**
  * The host roles of ops/host-roles.yaml: what a machine can host (contexts/harness/host.md "Roles"). A machine lists one or more roles in
@@ -34,7 +35,7 @@ const probeSchema = z.discriminatedUnion("kind", [
 ])
 
 const common = {
-    kind: z.enum(["swarm-stack", "host-compose", "host-units"]),
+    kind: z.enum(["swarm-stack", "host-compose", "host-units", "host-schedule"]),
     stack: z.string().regex(NAME),
     match: z.array(z.string().regex(/^[a-z0-9./-]+$/)).default([]),
     images: z.array(imageSchema),
@@ -55,6 +56,7 @@ const placementSchema = z.discriminatedUnion("via", [
     z.strictObject({ ...common, via: z.literal("vps-edge") }),
     z.strictObject({ ...common, via: z.literal("host-compose"), project: z.string().regex(NAME), dir: z.string().min(1) }),
     z.strictObject({ ...common, via: z.literal("gh-runners") }),
+    z.strictObject({ ...common, via: z.literal("host-schedule"), schedule: scheduleSchema }),
 ])
 
 /** A setting key of a service, and the values a setting takes: a string, a number, a boolean or a list of strings. */

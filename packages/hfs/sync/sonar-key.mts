@@ -12,7 +12,7 @@ export { repositoryName };
 type Declaration = any;
 type ParseYaml = (text: string) => Declaration;
 
-/** The stack declaration, app-relative: .starcistacks sits at the app root, beside be/, fe/ and .starciwork. */
+/** The stack declaration, app-relative: .starcistacks sits at the app root, beside be/ and fe/. */
 export const DECLARATION = path.join('.starcistacks', 'application-stacks.yaml');
 
 /** The keys services.sonar declares for `repository` in a parsed declaration (empty when it declares none). */

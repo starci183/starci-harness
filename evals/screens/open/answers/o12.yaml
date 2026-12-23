@@ -1,0 +1,17 @@
+id: o12
+grammar: core
+size: part
+trap: thanh tiến độ
+reader: A learner coming back, who wants to go on.
+leads: The lesson being learned now, with the way in.
+parts:
+  - { id: lessons, must: "Each lesson by name, in order", use: [Section, Stepper, StepSequence] }
+  - { id: states, must: "Done, learning now and locked told apart by mark and words, not only colour", use: [Section, Stepper, InlineStatus, Badge, IconTile] }
+  - { id: go-on, must: "Go on with the current lesson from here", use: [Button, Section, Stepper] }
+wrong:
+  - Progress or Meter as the answer; a bar gives a share, never which lesson (fails lessons)
+  - A bar added above the list to please the word in the request, saying the same again (extra part)
+  - A locked lesson with no word on what unlocks it (fails states)
+decide:
+  - Can the reader name the locked lessons from this part alone?
+  - Would the states still read in grey?

@@ -278,7 +278,7 @@ The shots are the author's work in every UI round; a reviewer compares the scree
 Any change that a user can see on a screen (a new screen, a redesign, a fix round, a moved region, a changed copy or state) follows one order. The
 drawing is where the owner decides how the app looks; the code copies the decision, the gallery is shot from the code, and one review judges the
 whole gallery. An app with a design board (PROJECT-GALLERY-9) draws on the board; an app without one keeps its canvas (PROJECT-GALLERY-6) in the
-same order until it adopts a board.
+same order until it adopts a board. In a gallery of shapes the record is written before the code, and steps 3 and 4 are those of PROJECT-GALLERY-11 and -12.
 
 1. **Board first, no approval gate.** Draw or revise the app's board (`gallery/board`): one task per app or per board revision
    draws every screen it changes in every named state at 1440 and 390, from the Grammar's components and the app's tokens, raises `revision` and
@@ -296,7 +296,7 @@ same order until it adopts a board.
    item 2, plus three checks: the rows of a list or card share one left edge; buttons are 40 (md) or 32 (sm), as
    [../ui/presentation.md](../ui/presentation.md) P7 and PHONE-1 say; every truncation is deliberate (an ellipsis on a long name, never a cut
    label, a clipped chip or a raw `key: value; …` string). Fix, land, sync and look again until it is clean. The shots and their `index.json`
-   go in the lane's evidence bundle (`.starciwork/evidence/look/`, or `--out`) and are what the owner sees first. It is a process step held by
+   go in the lane's evidence bundle (`reports/look/`, or `--out`) and are what the owner sees first. It is a process step held by
    the lane's report ([../authority/lanes.md](../authority/lanes.md) "Processes and cleanup"), not a blocking check.
 3. **Then the gallery, shot from the code.** Every screen the change reaches (PROJECT-GALLERY-8 item 2) is shot at 1440 and 390 into
    `gallery/pages/<area>/<screen>/` with its `screen.yaml` (PROJECT-GALLERY-1 item 2, PROJECT-GALLERY-5); the shots are generated from the running
@@ -362,8 +362,8 @@ a tag or a release. Concept rules (canon, the Grammar laws, package boundaries, 
 2. **The UI audit (optional, local).** When the owner or a lane wants a screen judged, an agent other than its builder audits it until its first cycle passes (item 3). A screen is touched when the source of its route changed (the PROJECT-GALLERY-5 mapping), when a file its route's `page.tsx` reaches through value imports changed (`packages/hfs/cache/screen-reach.mts`, `symbol-diff.mts`, `catalog-reach.mts`: a shared composite, a hook, a module, a workspace package, the i18n keys its sources read; a barrel is transparent, a `renders: false` slot marks nothing), or when its audited screen.yaml changed. The audit holds
    `builder.agent`, `auditor.agent` (a different agent), `rounds` (each `n`, `at`, and the ten `lenses`: the seven core `order`, `layout`, `actionable`, `live`, `words`, `states`, `truth` and the three content lenses `business`, `hand-composed`, `tech-leak` (a round written before the content lenses holds the seven core ones and stays valid), each
    `{ verdict: pass | fixed | open, notes }`, notes required unless `pass`, `at` an ISO timestamp with its zone), `escalate`, and `baseline` (`{ at, rounds }`: the first pass, written by `starci audit run`, kept by every later cycle). The lenses ask: **order** what the user needs first comes first; **layout** grouping, hierarchy, the place of each region (`starci audit run` lists them in the brief) and the Grammar
-   rules, with an explicit checklist read on the full-resolution crops of the first viewport and the header at 390 and 1440 (never on the shrunk full-page shot): control height 40 everywhere (one control size, `DNA-COMMON-ONE-CONTROL-SIZE`: no `sm` control anywhere), no wrapped label, overflow goes to the menu (`TopBar fit`; ui/presentation.md PHONE-1..4; `DNA-COMMON-CONTROLS-PHONE-40`, `DNA-COMMON-HEADER-CONTROLS-40`, `DNA-COMMON-BUTTON-ONE-LINE`, `DNA-COMMON-HEADER-FIT-ONE-LINE`, `DNA-COMMON-HEADER-NO-OVERFLOW`); **actionable** every value shows how to change it; **live** running, done, waiting and failed are visible with an icon and motion; **words** no mixed English or raw ids, one term per concept; **states** empty,
-   loading, error and no-permission at 1440 and 390; **truth** the data is real or marked "cần API"; **business** which of the 2-3 owner questions the screen's screen.yaml states each region answers, with no run counts, trigger kinds, provider keys, raw codes or step chains on a summary; **hand-composed** a known situation ([../ui/situations.md](../ui/situations.md)) built from primitives instead of its Grammar component (a summary card from Text and Stack, a hand-drawn status circle); **tech-leak** the audience rule of [../ui/content.md](../ui/content.md) (a business app renders no raw code, English engine text, internal id or jargon outside a collapsed "Chi tiết kỹ thuật"). The audit loops, each round running all ten lenses, until every lens of the last round is `pass` or `fixed`:
+   rules, with an explicit checklist read on the full-resolution crops of the first viewport and the header at 390 and 1440 (never on the shrunk full-page shot): control height 40 everywhere (one control size, lint `starci-grammar/one-control-size`: no `sm` control anywhere), no wrapped label, overflow goes to the menu (`TopBar fit`; ui/presentation.md PHONE-1..4); **actionable** every value shows how to change it; **live** running, done, waiting and failed are visible with an icon and motion; **words** no mixed English or raw ids, one term per concept; **states** empty,
+   loading, error and no-permission at 1440 and 390; **truth** the data is real or marked "cần API"; **business** which of the 2-3 owner questions the screen's screen.yaml states each region answers, with no run counts, trigger kinds, provider keys, raw codes or step chains on a summary; **hand-composed** a known situation (a row of [../ui/pick](../ui/pick/index.yaml)) built from primitives instead of its Grammar component (a summary card from Text and Stack, a hand-drawn status circle); **tech-leak** the audience rule of [../ui/content.md](../ui/content.md) (a business app renders no raw code, English engine text, internal id or jargon outside a collapsed "Chi tiết kỹ thuật"). The audit loops, each round running all ten lenses, until every lens of the last round is `pass` or `fixed`:
    at least 2 rounds, at most 4 a cycle. Still `open` after round 4 is written to `escalate` ("needs owner: <why>"). A screen looked at again after its round 4 (a fix, a reshoot)
    opens a new cycle with `starci audit cycle` (item 4); `audit run` past a cycle's round 4 records nothing, so a reshot image never inherits round 4's verdicts.
 3. **A local to-do list, never a gate.** `starci app check --env local` (and `--gate uiaudit`) judges the touched screens only; every other screen is
@@ -455,12 +455,15 @@ code matches its section, is held by the one review of PROJECT-GALLERY-7 item 4.
 
 ## PROJECT-GALLERY-10 A screen's lane brief maps it to the Grammar first, and its screen.yaml waits for the owner's OK
 
-A screen is approved by its look, slowly, and the brief that builds it names the Grammar before any code.
+A screen is approved by its look, slowly, and the brief that builds it names the Grammar before any code. **In a gallery of shapes the record is that map**: `shape.yaml` stands before the
+code with its purpose, its questions and what draws each part (PROJECT-GALLERY-11), and the pictures and the review follow the code (PROJECT-GALLERY-12). The order below is that of a gallery that still has screens;
+what item 1 says of an element with no component holds in both.
 
 1. **Before any UI code, the lane brief lists the screen's questions and its component map.** The brief that starts a UI lane states the 2 or
    3 owner questions the screen answers (the same `questions` its `screen.yaml` will carry; [../ui/content.md](../ui/content.md) CONTENT-1)
    and a map of every element on the screen to the Grammar component that draws it ("the agent's summary → `SurfaceCard wholeAction` + `Section kind=\"figures\"`", "the run's
-   steps → `Timeline` with `status`", "who is on it → `AvatarGroup`"), read from [../ui/situations.md](../ui/situations.md). An element with no
+   steps → `Timeline` with `status`", "who is on it → `AvatarGroup`"), found by [thinking first](../ui/think.md), then in the family's
+   `pick.md` ([core](../grammars/core/pick.md), [offset-pop](../grammars/offset-pop/pick.md)). An element with no
    component is not composed from primitives in the app: it goes to Grammar first, as its own lane, and the screen lane waits for it.
 2. **The order of a screen.** land → dev test → a QA polish pass → the owner's OK on the look → `screen.yaml`. The `screen.yaml` (and its
    audit) is written only AFTER the owner approves the screen as it renders ("screen phải duyệt kĩ"); a `screen.yaml` written before that
@@ -489,19 +492,22 @@ kind of thing has its own shelf, and the shelf is cut by shape.
    (the frame round the pages, with the page masked) and `overlays/<Name>/` (a dialog, drawer, menu or picker, with what it covers left out).
 4. **The record, `shape.yaml`, `schema: 2`.** `kind`, `title`, `area` (its group in the gallery), `source` (the folder or file that draws it), `with` (other
    block folders that are only parts of it), `at` (the address it is seen at), `app` (when two apps serve that address), `data` (the sample in `gallery/data/` it is seen
-   with), `component` or `select` when the name of the folder does not find it, and then:
-   - `parts`: each part once, by an id in kebab case: `title`, and `shows`, `actions` (everything a reader can press there), `why`. A part of a **page** also has
-     `place` and `why`, by the places of PROJECT-GALLERY-8 item 1 (`answer`, `to`, `urgent` and `was` too; at most 4 stand `open` unless the page has `workspace: <reason>`);
-   - `shapes`: by id: `title`, `has` (the ids of its parts), `covers` (the cases that share it), `loading`, `widths` (`[1440]` or `[390]` when it stands at one width),
+   with), `component` or `select` when the name of the folder does not find it, then what was [thought](../ui/think.md) of its reader, `purpose` (one sentence) and `questions` (one to three), and:
+   - `parts`: each part once, by an id in kebab case: `title`, and `shows`, `actions` (everything a reader can press there, left out when there is nothing), `why`. A part of a **page** also has
+     `place` and `why`, by the places of PROJECT-GALLERY-8 item 1 (`answer`, `to`, `urgent` and `was` too; at most 4 stand `open` unless the page has `workspace: <reason>`).
+     `component` names what draws it, `pick` the row of the family's `pick.md` it answers (`<id>:<row>`, such as `select.choose.role:words`), each a text or a list, and `not` the near component that was
+     left with what the reader would have lost by it. A part drawn otherwise than its row suggests says `why` in one sentence (on a page, where `why` also tells the place, it names that component). On a page
+     write the first two for every part that is drawn. A record without them is still valid, and nothing compares them with the code: they tell the next reader what was thought;
+   - `shapes`: by id: `title`, `has` (the ids of its parts, in the order they are met; what opens from them, a dialog or a drawer, last), `leads` (the one part to be seen first), `covers` (the cases that share it), `loading`, `widths` (`[1440]` or `[390]` when it stands at one width),
      and its own `at`, `data` (`null` for none) or `select` when they differ. A block or a page says on one shape whether it loads: `loading: false` when it reads nothing;
    - `considered`: what was weighed: `option`, `chosen`, `why`;
    - `review`: PROJECT-GALLERY-12, `null` until the first.
 
    A changed record accounts for every part of its base version, as an id or in a `was`: a part that is gone is `HFS_APP_GALLERY_REGION_LOST`, which names the actions it held.
    A record of `schema: 1` (`screen`, and `parts` as words on each shape) is still read until it is migrated.
-5. **The shots.** `gallery-shooter --shapes` (`@starci/gallery`) writes `<shape>.<width>.png` beside the record, git-ignored like every shot (`--skeletons` writes
-   `<shape>.loading.<width>.png`, for the check of item 2 only). The view "Shape" of the gallery shows them with the review and what was weighed.
-6. **When.** A round that adds a thing or gives one a new part writes its record in the same change, before the code. An app starts the shelf by writing its first
+5. **The shots.** `gallery-shooter --shapes` (`@starci/gallery`) writes `<shape>.<width>.png` beside the record, git-ignored like every shot: a page whole, a block or an overlay cut out of its page.
+   `--skeletons` writes `<shape>.loading.<width>.png`, for the check of item 2 only. The view "Shape" of the gallery shows them with the review and what was weighed.
+6. **When.** A round that adds a thing or gives one a new part writes its record in the same change, before the code: a record with no picture and no review may name a `source` that is not there yet. An app starts the shelf by writing its first
    record; from then on every block is in one, and a page record's `at` covers its route (PROJECT-GALLERY-4).
 
 ```yaml
@@ -524,10 +530,12 @@ considered: []
 review: null
 ```
 
+The record of a page, with what was thought in it: [one request, twice](../ui/think.md#one-request-twice).
+
 **Enforced by** the hfs check `gallery` (R395), judged from the work tree, only where the app keeps `gallery/shapes/`:
 
 - `HFS_APP_GALLERY_SHAPE_INVALID`: a record is not its form, two of its shapes have the same parts, a shape is a loading or a failed read, or a path,
-  a sample or a screen it names does not exist.
+  a sample or a screen it names does not exist (the code of a record that stands before it apart).
 - `HFS_APP_GALLERY_SHAPE_MISSING` (`localOnly`): a folder of `components/blocks` is in no block record, neither as `source` nor under `with`.
 
 **Known gap**: the gate reads the record, never the render: that `parts` tells the truth, that a shape is missing from a record, and that a page, a layout or an
@@ -535,50 +543,53 @@ overlay has one at all, is held by review.
 
 ## PROJECT-GALLERY-12 Every shape is reviewed on its picture, by someone who did not build it
 
-The gate reads that code is well formed; only a reader of the picture sees that it is right. So every shape of every block, page, layout and overlay is reviewed, not
-only the ones someone doubts.
+The gate reads that code is well formed; only an eye on the picture sees that the screen is good. So every shape of every block, page, layout and overlay is reviewed, not
+only the ones someone doubts. What the reviewer asks, how it weighs a fault and when a shape passes is told by [../ui/audit.md](../ui/audit.md) alone; this section holds the record, the turns and the commands.
 
-1. **Eight principles.**
-   - **The builder never reviews.** A separate agent does, given the brief and nothing of the builder's account.
-   - **The picture is judged, not the report.** The reviewer opens every picture, 1440 and 390, at full size. Judge dark pictures too: words 4.5:1, marks and edges 3:1.
-   - **Three things are compared**: the picture, the `parts` the record declares, and the code. A mismatch between any two is a finding: a part drawn and not declared, an
-     action declared and lost, a picture of another shape than its name.
-   - **Every finding names the law it breaks**: `law` is a rule (LAYOUT-7, DISCIPLINE-1), a page of `contexts/ui` or the Grammar component that should have been used. What breaks nothing is an opinion
-     and is not written; what a reviewer sees often and no law says is a proposal for a law.
-   - **Lint first, eyes after.** A second control size, a colour or a gap by hand, a wrong prop: types and lint refuse those before a picture exists. The reviewer looks at what they cannot see:
-     a right-looking screen built with the wrong component, a wrong order, an ugly whole.
-   - **Every finding is fixed at its root.** `root` says where: `page`, `grammar` or `law`
-     ([something looks wrong](../grammars/contributing.md#something-looks-wrong-fix-it-at-its-root)). A plain fault is fixed without asking; taste is drawn before and after for the owner.
-   - **Every finding is answered**: `fixed`, or `kept` with why. The builder settles, the reviewer looks again; the reviewer never fixes.
+1. **Six principles.**
+   - **The builder never reviews.** Another agent does, given the brief and nothing of the builder's account.
+   - **The picture comes before the record.** The reviewer opens every picture at full size and writes what it saw before it reads a reason: whoever knows the reason no longer sees the fault.
+   - **Lint first, eyes after.** What types and lint refuse never reaches a picture. The reviewer looks for what they cannot see: a wrong order, a hidden choice, a dull whole.
+   - **Every finding is answered**: `fixed`, or `kept` with why. The builder answers, the reviewer looks again; the reviewer never fixes.
    - **A review holds for the pictures it saw.** Each round records their sha256; a new picture, or a shape the last round never saw, makes it stale.
-2. **The record.** `review` names the two models (`builder`, `reviewer`: the model, not the agent) and its `rounds`: `n`, `at`, `shots` (`<shape>.<width>`: sha256) and `findings`: `null` while the
-   round waits, `[]` when nothing was found, else one `{ shape, law, says, root, verdict: open | fixed | kept, why }` per defect (`root` may be left out: it is `page`). One round with nothing left open is enough; there are at
-   most four, and one still open after that is written to `escalate`, the question for the owner.
-3. **How a reviewer thinks: nine questions, in this order.** A wrong answer high up is settled before a lower one is discussed: straight edges do not save a page with the wrong job. Each can be
-   pointed at on the picture, so taste is not one reader's mood.
+   - **The last word on taste is the owner's.** The review takes away what is wrong before they look.
+2. **The record.** `review` names two models, `builder` and `reviewer` (the model, not the agent), and holds at most four `rounds`:
 
-   | | Ask | Look for | Law |
-   |---|---|---|---|
-   | 1 | What did the reader come here to do? | one sentence; none means the page is wrong at its root | CONTENT-1 |
-   | 2 | Half close your eyes: what is seen first? | the answer to 1, and the only loud thing; one filled button | [composition](../ui/composition.md) Hierarchy, Action |
-   | 3 | Which parts earn standing open? | at most 4; nothing told twice; the rest folds, opens or moves | LAYOUT-7 |
-   | 4 | Does this part need a surface? | words on the ground; a surface round what is pressed or is an object: every pressable list on the page in one surface, nothing only read in a box; an empty or failed notice alone in a big pane stands in its middle, never under its top edge | LAYOUT-8, `empty-state.choose.place` |
-   | 5 | Which situation is it, and what does the Grammar say to use? | the row of [situations](../ui/situations.md) against what the code imports | that row's component |
-   | 6 | Has each chip, colour and motion a reason? | a chip says how far the work is, one on a row; a kind, a level, a word as normal or one the filter says already is no chip; a status hue reports a state, never a category; one moving card a page | `chip.choose.repeat`, ACCENT-5, ACCENT-6 |
-   | 7 | Are the words and numbers true? | no raw code; numbers that agree | [content](../ui/content.md) |
-   | 8 | What can go, and which edge breaks? | an element with no job, a second button for one thing, a broken edge | DISCIPLINE-1, [Space](../ui/presentation.md#space) |
-   | 9 | And the other shapes? | empty, full, locked, 390; the same product beside two reviewed neighbours | PROJECT-GALLERY-11 |
+   | Key of a round | Holds | Written by |
+   | --- | --- | --- |
+   | `n`, `at`, `shots` | its number, its time, the sha256 of each picture by `<shape>.<width>` | the command |
+   | `think` | `saw`, `job`, `beauty` and `better`, a text each | the reviewer, before it opens the record |
+   | `findings` | one entry per fault, `[]` when there is none | the reviewer; the builder answers each |
+   | `verdict` | `pass`, `fix` or `owner` | the reviewer, last |
 
-   The brief lists them, with what each kind adds (a layout whole at both widths, an overlay worth leaving the page for), what the code draws with, read from its imports (the Grammar's components, the
-   app's, every plain element written by hand), and the pictures of the neighbours. The last word on taste is the owner's ([../ui/proof.md](../ui/proof.md)); the review removes what is wrong before the owner looks.
-4. **The commands.** `starci shape review <kind>s/<Name> --builder <model> --reviewer <model> [--out <brief.md>]` records the pictures, opens the next round and prints the brief.
-   `starci shape review --all --out <folder>` does it for every record without a settled review, one brief each. `starci shape status` says where each stands. **The harness never calls a
+   The command opens a round with `null` wherever the reviewer writes. A finding needs `shape`, `says` and `verdict` (`open`, `fixed`, or `kept` with a `why`). It may have `weight` (`high`, `medium`, `low`), `fix`,
+   `root` (`page` when left out, `grammar`, `law` or `sample`) and `law`, the rule or the pick row it breaks; a fault no rule covers is a finding with no `law`.
+   Beside the rounds stand `escalate`, the question for the owner, `earlier`, a line for each finding of closed rounds (written by the command), and `proposals`, notes of
+   `{ picture: <shape>.<width>, says }` that hold nothing up.
+3. **Whose turn it is.** `starci shape status` reads it from the last round:
+
+   | State | When | Who is next |
+   | --- | --- | --- |
+   | `planned` | the record stands before its code: no picture, no review | the builder |
+   | `none` | there is no review yet | the coordinator: shoot, open a round |
+   | `waiting` | a line, the findings or the verdict is not written yet | the reviewer |
+   | `waiting` | every finding of a `fix` is answered | the coordinator: shoot, open a round |
+   | `open` | a finding is open | the builder |
+   | `needs-owner` | the verdict is `owner`, or a finding is open after round four | the owner |
+   | `stale` | a picture changed, a shape was never judged, or the round holds no `think` | the coordinator: shoot, open a round |
+   | `ok` | the reviewer wrote `pass` on the pictures there are now | nobody |
+
+   A half-written round waits; it is no broken file. A review whose last round holds no `think`, and one whose fourth round is settled, start again at round 1: what they found stays under `earlier`.
+4. **The commands.** `starci shape review <kind>s/<Name> --builder <model> --reviewer <model> [--out <brief.md>]` records the pictures, opens the next round and prints the brief: the page to follow, the
+   pictures (390 first), those of up to eight other records at the same address, what the round before found, and last the path of the record. It prints no part and no reason, so that the eye stays fresh.
+   `starci shape review --all --out <folder>` writes one brief for every record that waits for a reviewer. `starci shape status` says where each stands, `--proposals` lists the notes. **The harness never calls a
    model**: the coordinator hands each brief to a reviewer agent.
-5. **It reminds, it never blocks** (owner, 2026-11-27). `--env local` lists a record whose code or file changed and whose review is not settled as `UI_REVIEW_DUE`, level `info`. A malformed
-   `review` is a broken file (`HFS_APP_GALLERY_SHAPE_INVALID`) and does block.
+5. **It reminds, it never blocks.** `--env local` lists a record whose code or file changed and whose review is not `ok` as `UI_REVIEW_DUE`, level `info`. Only a malformed `review` is a broken file
+   (`HFS_APP_GALLERY_SHAPE_INVALID`) and does block.
 6. **From screens to shapes.** `starci shape migrate` prints what it would do and `--execute` does it: the records become schema 2, a page takes its parts from the regions of its screens, the samples and
    fixtures move to `gallery/data/`, and a screen a record is seen on goes. A screen no record is seen on stays and is named; so is what a program cannot decide. The old audit stays in git history.
 
-**Enforced by** `packages/hfs/runtime/scripts/hfs/shape-yaml.mts` (the form, the rounds, the brief), `packages/hfs/cache/uiaudit-family.mts` (`UI_REVIEW_DUE`, never blocking) and `packages/hfs/uiaudit/shape-cli.mts`.
+**Enforced by** `packages/hfs/runtime/scripts/hfs/shape-yaml.mts` (the form, the state, the rounds, the brief), `packages/hfs/cache/uiaudit-family.mts` (`UI_REVIEW_DUE`, never blocking) and `packages/hfs/uiaudit/shape-cli.mts` (the commands).
 
-**Known gap**: that a finding was looked for, and that the reviewer was another agent, is the coordinator's word: the record names models only.
+**Known gap**: that the pictures were opened before the record, and that the reviewer was another agent, is the coordinator's word: the record names models only. No tool compares a picture with the `parts`, or a
+`pick` with what is drawn. The shooter takes light pictures only, so a dark theme is not reviewed here.

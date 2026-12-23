@@ -27,7 +27,7 @@ const runtimeTree = skillRoot;
 
 
 /** The name of the Work records directory inside a product tree. */
-export const WORK_DIR_NAME = '.starciwork';
+export const WORK_DIR_NAME = '.starcistacks';
 
 /** The directory a command was started in: `io.cwd` when the caller injects one, else the process working directory. A default for flags only. */
 export const invocationDir = (io: { cwd?: string } | undefined = undefined): string => path.resolve(io?.cwd ?? process.cwd());

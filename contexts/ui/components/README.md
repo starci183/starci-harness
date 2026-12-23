@@ -1,7 +1,7 @@
 # Components
 
 One page per component role: **when and how** to use it. What the role *is* in every grammar (anatomy,
-variants, the three Button looks, the size set, states, what a grammar keeps or may change) is the grammar
+variants, the four Button looks, the size set, states, what a grammar keeps or may change) is the grammar
 contract's entry for that role ([../../grammars/contract.md](../../grammars/contract.md)); what HeroUI ships
 underneath is [../../vendor/heroui.md](../../vendor/heroui.md). These pages link both and restate neither.
 
@@ -36,7 +36,7 @@ Choice `<role>.choose.<decision>`: <the question the table answers>
 Rules of the format:
 
 - **Exactly one row applies.** The rows of one table exclude each other; when two could apply, the earlier row
-  wins and the table says so. A condition no row covers is a gap the owner closes with a row, not improvised.
+  wins and the table says so. Where no row fits, choose by what the reader needs, say why in the record, and propose the row.
 - **Cite the row.** A spec, a draw record or a code review names each choice it made as `<anchor>:<row>`, for
   example `tabs.choose.level:region` or `button.choose.variant:border`. The anchor is stable: a renamed decision
   keeps its anchor, a removed one is never reused.
@@ -52,9 +52,10 @@ folder because they are not about one role: `scale.choose.step` ([../scale.md](.
 
 ## Choosing a role
 
-A component or a situation that one grammar alone has is listed in that grammar's README ([offset-pop](../../grammars/offset-pop/README.md#situations-only-here)).
+Not here: a screen starts at [think.md](../think.md), which leads to the choices of the app's grammar ([core](../../grammars/core/pick.md), [offset-pop](../../grammars/offset-pop/pick.md)). A page of this
+folder says how to use a component once it is chosen; its props are read in its types.
 
-This table only routes a need to the page whose own Choose tables decide; it is not cited.
+This table only finds the page of a component by its need; it decides nothing and is not cited.
 
 | The need | Page |
 | --- | --- |
@@ -98,7 +99,7 @@ This table only routes a need to the page whose own Choose tables decide; it is 
 | a lesson page: a code excerpt, a question answered until right, terms in the margin, the outline of a long part | [lesson](lesson.md) |
 | ONLY when the reader must see a structure of steps, relations or clusters (a run's flow, a data ERD, a knowledge map): the core's graph ext | [graph](graph.md) |
 | ONLY for a long authored document written as markdown: the core's markdown ext | [markdown](markdown.md) |
-| show a live Grammar screen scaled uniformly to fit a slot (`ProductFrame`), or choreograph timed demo overlays over one (`@starci/grammar/ext/demo` `DemoStage`) | [product-frame](product-frame.md) |
+| show a live Grammar screen scaled uniformly to fit a slot (`ProductFrame`), or choreograph timed demo overlays over one (`@starci/grammar/core/ext/demo` `DemoStage`) | [product-frame](product-frame.md) |
 | guide the reader through a multi-step questionnaire or assessment one prompt at a time to a settled result | [wizard](wizard.md) |
 | present numbered legal clauses, captioned non-cropping figures, or dated changelog entries | [editorial](editorial.md) |
 | arrange heterogeneous feature tiles (`BentoGrid`/`BentoCell` wrapping `SurfaceCard`), pair media with copy (`MediaRow`), or show a stepped capability ladder (`TierScale`); contrast options or pricing tiers by composing `SurfaceCard` + `CheckList`/`DescriptionList` | [data-views](data-views.md) |

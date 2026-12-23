@@ -8,7 +8,6 @@ reports/
 package-lock.json
 contracts/
 .starcistacks/
-.starciwork/
 **/__generated__/
 **/i18n/messages/**
 {{nivoosSeedIgnore}}

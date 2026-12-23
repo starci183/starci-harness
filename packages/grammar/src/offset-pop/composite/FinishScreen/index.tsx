@@ -14,7 +14,7 @@ export type FinishScreenProps = NoChildren & {
     readonly album?: Pick<StickerAlbumProps, "items" | "earned" | "label" | "labels">
     /** The sticker earned by this lesson: it lands after the stub is torn. An id of `album.items`. */
     readonly earnedId?: string
-    /** One line after the reward ("13 days in a row."). */
+    /** One line on the torn stub, what the reader takes along ("13 days in a row."). Left out, the stub is gone and only the torn edge is left. */
     readonly note?: string
     /** The way on. */
     readonly primaryAction: TicketAction
@@ -41,9 +41,8 @@ export const FinishScreen = ({ title, ticket, album, earnedId, note, primaryActi
     return (
         <div data-tier="composite" data-component="FinishScreen" className="starci-offset-pop-finish">
             <div className="starci-offset-pop-finish-title"><Heading level={1} scale="display">{title}</Heading></div>
-            <TicketPaper facts={ticket} stub={null} isUsed usedLabel={labels?.used ?? "Done"} />
+            <TicketPaper facts={ticket} stub={note === undefined ? null : <div className="starci-offset-pop-finish-note"><Text role="body">{note}</Text></div>} isUsed usedLabel={labels?.used ?? "Done"} />
             {album === undefined ? null : <StickerSheet {...album} earned={earned} {...(earnedId === undefined ? {} : { landingId: earnedId })} />}
-            {note === undefined ? null : <div className="starci-offset-pop-finish-note"><Text role="body">{note}</Text></div>}
             <div className="starci-offset-pop-finish-actions">
                 <Action action={primaryAction} variant="primary" />
                 {secondaryAction === undefined ? null : <Action action={secondaryAction} variant="border" />}

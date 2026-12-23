@@ -1,0 +1,19 @@
+id: h02
+grammar: core
+size: part
+trap: menu
+reader: An agent or lead who knows the name of the person they want.
+leads: Who holds the ticket now.
+parts:
+  - { id: pick, must: "Find one of forty by typing part of the name, then choose", use: [ComboBox, ListBox] }
+  - { id: now, must: "Who holds it now, or that nobody does", use: [ComboBox, Text, Avatar, AgentName] }
+  - { id: face, must: "Each person with face or initials, or one fact that tells two of the same name apart", use: [Avatar, ListBox, ComboBox] }
+wrong:
+  - DropdownMenu with forty entries to scroll (fails pick)
+  - RadioGroup with forty rows on the page (fails pick)
+  - Select with no way to type (fails pick)
+  - ListBox with no SearchField joined to it (fails pick)
+  - A Dialog with its own save button, for one value (extra part)
+decide:
+  - Does typing narrow the forty?
+  - Is "nobody" a state the reader can see and can choose again?

@@ -1,0 +1,27 @@
+# What is asked stands above its answer, on the same screen: a piece cannot be weighed without it.
+id: offset-pop-keys.choose.role
+ask: How does the reader answer a question screen under the thumb?
+vi: "trả lời câu hỏi luyện tập: xếp từ thành câu, sắp dòng code đúng thứ tự, nút kiểm tra đáp án, báo đúng sai, chấm ngay khi bấm"
+look: [is it a question or a setting, is the answer an order or a choice, when does the verdict come]
+rows:
+  - row: setting
+    when: it is a value of a setting or a form, not a question with a right answer
+    see: select.choose.role
+  - row: order
+    when: the answer is an order of known pieces (lines of code, words of a sentence)
+    use: TokenBank
+    how: "`value` holds the ids in the reader's order; `result` shows right or wrong; the button is a `CheckBar`"
+    not: { Textarea: "typing on a phone tests the thumbs, not the knowledge" }
+    story: offset-pop-tokenbank--states
+  - row: question
+    when: the reader chooses an answer, may change their mind, then asks for the verdict
+    use: CheckBar
+    how: "under a `RadioGroup`, graded with its `result`; `status` goes idle, ready, checking, right or wrong"
+    not: { Button: "the verdict would stand apart from the button that asked for it", GradedChoice: "it judges at the first press, so there is nothing left to check" }
+    story: offset-pop-checkbar--states
+  - row: at-once
+    when: each press on an answer is judged at once, and the reader may try the next one
+    use: GradedChoice
+    how: "each option its `explanation`; `grading=\"server\"` when the browser must not know the answer; no `CheckBar`"
+    not: { RadioGroup: "it is graded once and then closed" }
+    story: catalog-gradedchoice--offset-pop-light

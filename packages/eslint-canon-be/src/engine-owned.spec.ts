@@ -11,7 +11,7 @@ import { ruleNamed } from '../fixtures/rule-tester.ts';
 
 const source = (fixture: ProjectFixture, relative: string) => ({ filename: fixture.at(relative), code: fs.readFileSync(fixture.at(relative), "utf8") })
 const invalid = (fixture: ProjectFixture, relative: string, message: RegExp) => ({ ...source(fixture, relative), errors: [{ message }] })
-const engineOwned = { capability: "entity-engine", tables: ["records", "record_links", "entity_sequences"], partitionsOf: "records", views: "v_*", manifest: ".starciwork/entities.manifest.json" }
+const engineOwned = { capability: "entity-engine", tables: ["records", "record_links", "entity_sequences"], partitionsOf: "records", views: "v_*", manifest: "ext/entities.manifest.json" }
 const SQL_TAG = "import { sql } from '../../../platform/database';\n"
 const ENGINE_SQL = "src/modules/domain/entity-engine/persistence/engine.sql.ts"
 const SALES_SQL = "src/modules/domain/sales/persistence/sales.sql.ts"

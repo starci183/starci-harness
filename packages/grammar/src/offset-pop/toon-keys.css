@@ -1134,7 +1134,7 @@
         background: var(--surface) !important;
         color: var(--foreground) !important;
         box-shadow: 0 calc(var(--offset-pop-wall-small) - var(--offset-pop-line)) 0 var(--offset-pop-line-out) var(--accent-soft), 0 var(--offset-pop-wall-small) 0 0 var(--foreground) !important;
-        font-family: var(--font-mono) !important;
+        font-family: inherit !important;
         font-weight: var(--grammar-weight-black) !important;
         overflow-wrap: anywhere !important;
         cursor: pointer !important;
@@ -1253,8 +1253,26 @@
         font-size: var(--grammar-text-xl) !important;
         font-weight: var(--grammar-weight-black) !important;
     }
-    .grammar-common-root[data-grammar-family="offset-pop"] .starci-offset-check-bar[data-grammar-status="right"] [data-component="Button"] {
-        --_wall: var(--success);
+    /*
+     * At the foot of a job (EntryFrame) the button stands on the answers' two edges: a foot is as wide as the form, and a CheckBar grows by its own
+     * inset on both sides and down to the edge of the screen.
+     */
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer > .starci-core-stack {
+        max-inline-size: var(--grammar-entry-form-measure) !important;
+    }
+    .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer .starci-offset-check-bar {
+        margin-inline: -0.75rem !important;
+        margin-block-end: calc(-1 * var(--grammar-section-gap)) !important;
+    }
+    @media (max-width: 30rem) {
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer .starci-offset-check-bar {
+            margin-block-end: calc(-1 * var(--grammar-row-gap)) !important;
+        }
+    }
+    @media (min-width: 64rem) {
+        .grammar-common-root[data-grammar-family="offset-pop"] .starci-core-entry-footer .starci-offset-check-bar {
+            margin-block-end: calc(-1 * var(--grammar-region-gap)) !important;
+        }
     }
 
     @media (forced-colors: active) {

@@ -2,6 +2,32 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## Unreleased
+
+- Changed: the Work of an app lives in `.starcistacks/`. `concepts/`, `brand/` and `master-plan.yaml` keep their names, and `prompts/` is `writing/`, which only an app that writes content has. `concepts` and `writing` are reserved names: no environment can take them.
+- Breaking: `.starciwork` is retired. A repository that still has it gets one `HFS_STARCIWORK_FORBIDDEN`, whatever the folder holds. Run `starci app stacks migrate` to see every move, again with `--execute`, then `starci app sync --execute`, then the formatter.
+- `starci app stacks migrate` moves the folder with `git mv` and rewrites the references to it. It refuses the whole run when a target exists with other content, a file has no place in the new tree, or `workspace.yaml` says something `hfs.json` does not. Landed migrations and references to another repository stay as they are. A second run finds nothing.
+- `workspace.yaml` is gone: `hfs.json` names the project and its sides.
+- Added: a base of `illustration.yaml` or `media.yaml` may be an art direction, field by field, in place of one `text`. Only `version` and `medium` are a must, and a base with a `text` gives the prompt it gave before. R437 judges a prompt file against the block the fields render to.
+- `starci app brand draw` keeps the brand's margin: `margin: 10` on a base (or on one shot) is measured in the picture after Codex drew it, because a model does not hold one it is told. It writes a `.webp` under 2 MiB beside the original, with the app's own `sharp`.
+- The scaffold no longer writes `brand/index.yaml`: the brand is `brand.md` and the sheets beside it.
+- Added: `starci app brand draw <shot>` joins the brand with `.starcistacks/brand/shots/<shot>.yaml` and prints the prompt. `--execute` has the Codex CLI of this machine draw it, on the sign-in Codex already has, and writes the picture and its `.prompt.yaml` under `statics/` as a draft. It never draws over an approved picture. An app that wants it writes one shot a picture; nothing refuses an app that does not.
+- The brand a new app starts with is an art direction for flat editorial drawing, with a first shot for the 404 page. An app that has a brand keeps it.
+
+## 6.18.78 - 2026-12-23
+
+- `shape.yaml` holds the thinking that comes before the code: `purpose` (what the page is for), per part `component`, `pick` (the choice it was made by) and `not` (what was passed over, and why), and per shape `leads` (what the eye meets first). People read these fields. None is required, and only `pick` is checked: a text or a list of texts.
+- A record may be written before its code: it is `planned` until a file or a picture of it exists. `starci app shape status` says `planned`, `none`, `waiting`, `open`, `needs-owner`, `stale` or `ok`, and `--proposals` lists what reviewers put to the owner.
+- A review compares pictures: the brief hands the reviewer those of the record and of the other records at the same address. It no longer lists the components the code draws with. A round from before a reviewer wrote what it saw counts as `stale` and starts again.
+- The brief points to `contexts/ui/pick`, one page per choice, from what a screen needs to its component. On a held set of 94 choices an agent with these pages took the right one 82 times (87 %), and 79 of 96 (82 %) with the pages before them; the 9 in 10 aimed at was not reached.
+- Pins Grammar 0.64.126 and gallery 0.1.72; the `@dicebear` pins are gone, because Grammar no longer ships it.
+
+## 6.18.77 - 2026-12-23
+
+- Fixed: a k3s deploy applies the seeds of its environment. Only the Swarm deploy ran the seed step, so an app that loads a pinned seed-standard came up on k3s without its content and nothing said so. `deploy.k3s.seed: {cronJob, database, memory?}` names what the step runs in; it runs after `helm upgrade` and before the checks, and alone as `starci app stack seed`. The content is read where the verb runs and streamed in; the server gets no repository credential.
+- New refusals: `STACK_K3S_SEED_UNDECLARED` (preflight and deploy: a k3s environment loads a pinned standard and declares no `deploy.k3s.seed`), `STACK_K3S_SEED_POD`, and `STACK_SEED_NOT_APPLIED` (the import answered, and reading the stores back does not find the standard: no receipt is written).
+- The managed `k3s-deploy.yml` hands the optional `SEED_STANDARD_TOKEN` to the deploy step, on the runner only: run `npx starci app sync --execute`.
+
 ## 6.18.76 - 2026-12-23
 
 - Fixed: `DB_FUNCTION_MISSING` (R332) accepts a called function an active migration creates in any schema, such as a capability's own `core_jobs`, not only in a schema `hfs.json` declares.

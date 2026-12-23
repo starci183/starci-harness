@@ -1,12 +1,12 @@
 # Project
 
 What a StarCi project is, how a piece of product work travels from a goal to a settled commit, and where to read
-for each kind of task. It is product-agnostic: a product's own concepts and brand are its `.starciwork`, never this folder. It links each fact to its owner and restates none: how the harness finds a project and where its
+for each kind of task. It is product-agnostic: a product's own concepts and brand are its `.starcistacks`, never this folder. It links each fact to its owner and restates none: how the harness finds a project and where its
 state lives is [contexts/harness/state.md](../harness/state.md) ("How a project is found", "Where state lives").
 
 ## PROJECT-1 A project is one app root that declares its sides and holds the Work of each
 
-A StarCi project is one **app root**: the git repository that owns `.starciwork/` and `hfs.json`. Its code has up to
+A StarCi project is one **app root**: the git repository that owns `.starcistacks/` and `hfs.json`. Its code has up to
 three sides, each optional and declared under `sides` of `hfs.json`: the back end (`be`, its apps under `be/`), the
 front end (`fe`, its apps under `fe/`) and the root workspace packages (`packages`, declared `"packages": {}`, the
 npm workspace `packages/*`). Any non-empty set of them is a project: a back end without a front end, a front end
@@ -27,14 +27,14 @@ repository, which `starci pkg` edits and CI publishes ([authority/packages.md](.
 are laid out in one of two ways:
 
 - **One repository.** `be/`, `fe/` and `packages/` are folders of the app root, and every root file (manifest,
-  lockfile, CI, hooks, `.starciwork`, `.starcistacks`) lives once at the root ([anatomy.md](anatomy.md) owns the
+  lockfile, CI, hooks, `.starcistacks`) lives once at the root ([anatomy.md](anatomy.md) owns the
   tree; the paths are slots of [hfs/slots.yaml](../hfs/slots.yaml)); the stack declaration states the same sides
   ([stacks.md](stacks.md) PROJECT-STACKS-2).
-- **One repository per side.** The app root is the repository whose `.starciwork/workspace.yaml` lists the others
-  by `{role, name}`; each side repository carries its own `hfs.json` and canon but no `.starciwork`.
+- **One repository per side.** The app root is the repository that holds `.starcistacks/`; each side repository
+  carries its own `hfs.json`, whose `work.root` names the app root, and canon but no `.starcistacks`.
 
 Either way the app root holds the Work of every side: the concepts and the brand an fe screen follows live in the app
-root's `.starciwork`, never in the fe repository. A side repository is still its own harness project (its own git common
+root's `.starcistacks`, never in the fe repository. A side repository is still its own harness project (its own git common
 dir, so its own ledger), so one task changes one repository: an fe code change and the concept change that follows it
 are two tasks.
 
@@ -95,7 +95,7 @@ project-graph rules judge the side folders and not the packages. A package autho
 
 Every task in an app reads, before its own row and before any code: the app's `.starcistacks/application-stacks.yaml` WHOLE (the gates
 it declares off with their reasons, its components, environments, ports, tunnel, secret members and backing services), the
-`.starcistacks/<env>/<stack>/README.md` of each unit it touches, then `.starciwork/concepts/README.md`, the `conventions` concept and the
+`.starcistacks/<env>/<stack>/README.md` of each unit it touches, then `.starcistacks/concepts/README.md`, the `conventions` concept and the
 concept of every folder it touches. A task that contradicts a declaration stops and asks the owner ([harness/rules.md](../harness/rules.md)
 rule 10).
 
@@ -107,7 +107,7 @@ rule 10).
 | write or change the Master Plan; map its rules to the gates | [master-plan-record.md](master-plan-record.md) PROJECT-MASTER-PLAN-1 → `starci app master-plan` (PROJECT-MASTER-PLAN-3) |
 | run, stand up or deploy an environment | [stacks.md](stacks.md) → the edition file ([edition.md](edition.md)) |
 | keep an image, a video or a prompt of the app; run its own MinIO | [statics.md](statics.md) |
-| write or change an app's docs site | [docs.md](docs.md) → the sources each page documents (the packages, the command lines, `.starciwork/concepts`) |
+| write or change an app's docs site | [docs.md](docs.md) → the sources each page documents (the packages, the command lines, `.starcistacks/concepts`) |
 | add a gate or a rule | [lint.md](lint.md) PROJECT-LINT-1 → [packages/README.md](../../packages/README.md) or [policy/](../../policy/) |
 
 ## Files
@@ -124,10 +124,10 @@ rule 10).
 | [check-cache.md](check-cache.md) | the committed result cache in `.starcistacks/cache/` (proposed): when a run is full or incremental on a host and in CI, the fingerprint, trust, which step reuses what |
 | [branches.md](branches.md) | the two long-lived branches of an app, `main` and `dev`, and how the pre-push hook holds them (PROJECT-BRANCH-1) |
 | [gallery.md](gallery.md) | the screenshot gallery every app carries: one folder per screen with its three shots and an `explain.md` that says why each region is drawn that way, links and flows between screens, the port, and the bugs the gate and the gallery flag (PROJECT-GALLERY-1 to 3) |
-| [brand.md](brand.md) | the brand sheet `.starcistacks/brand/` (name, colour token names, voice, the illustration concept and its versioned `basePrompt`, reference images), scaffolded once and edited by the app; every image prompt is basePrompt + subject and every design or image brief reads the folder first (PROJECT-BRAND-1 to 3) |
+| [brand.md](brand.md) | the brand sheet `.starcistacks/brand/` (name, colour token names, voice, the versioned art direction, reference images, one shot a picture), scaffolded once and edited by the app; every design brief reads it first, and every picture of a project is drawn from it by `starci brand draw` (PROJECT-BRAND-1 to 3, 6) |
 | [cicd.md](cicd.md) | the delivery pipeline every app's `.github/` gets (proposed): triggers, checks, one attested image build, the automatic Swarm deploy with migrations, verification and rollback, records, gates |
 | [stacks.md](stacks.md) | how an app runs: the `.starcistacks/` shape against project values, the dev and vps environments, ingress, sealed custody, the operations with their safety rules, local-run rules |
 | [statics.md](statics.md) | the repo-owned media of an app: the `statics/` folder and its keys, the storage service, its `storage-init` provisioning and the condition under which every project ships its own MinIO, serving, production |
-| [master-plan-record.md](master-plan-record.md) | the Master Plan `.starciwork/master-plan.yaml`: nine layers of decisions, a reason and always/never rules (R449), the layers each op's brief carries and the stop-and-ask procedure, and the enforcement report of `starci app master-plan` (PROJECT-MASTER-PLAN-1 to 3) |
-| [work.md](work.md) | the `.starciwork` tree and the product's concepts, who writes what, the lanes of the brand and the environments |
+| [master-plan-record.md](master-plan-record.md) | the Master Plan `.starcistacks/master-plan.yaml`: nine layers of decisions, a reason and always/never rules (R449), the layers each op's brief carries and the stop-and-ask procedure, and the enforcement report of `starci app master-plan` (PROJECT-MASTER-PLAN-1 to 3) |
+| [work.md](work.md) | the Work in `.starcistacks/`: its tree, the product's concepts, the one home of the voice, who writes what, the lanes of the brand and the environments |
 | [edition.md](edition.md) | what the one app edition runs (backing services, patterns, infrastructure, deploy targets, CI, Work), each linked to its owner |

@@ -1,0 +1,44 @@
+id: action-group.choose.kind
+ask: Several actions stand together. How are they grouped?
+vi: "nhóm các nút hành động: duyệt hay từ chối yêu cầu, danh sách chờ duyệt, nút lưu và huỷ, thanh lưu thay đổi ghim dưới, phóng to thu nhỏ"
+look: [one decision or equal commands, does it wait for a yes, must it stay in reach while the page scrolls]
+rows:
+  - row: approval-schema
+    when: one request waits for a yes and its facts are the fields of a schema (what an agent filled in)
+    use: ApprovalCard
+    how: "`schema`, `value`, `approve`; `editable` fields are fixed in place; declining goes in `menu`"
+    not: { SurfaceCard: "facts drawn by hand lose the quick edit and the agent's marks", SchemaForm: "it asks to be filled, this asks for a yes" }
+    story: catalog-approvalcard--core-light
+    check: "type: `approve` is required"
+  - row: approval
+    when: one request waits for a yes, and its facts (who, why, how much) must be weighed first
+    use: SurfaceCard
+    how: "`label` says what, a `DescriptionList` who and why, `actions` the way out and a `primary` named for the act (\"Duyệt và gửi\", never \"OK\")"
+    not: { AlertDialog: "it interrupts; this can wait on the page", Alert: "it reports trouble, and nothing is wrong" }
+    story: surfaces--needs-approval
+  - row: approval-list
+    when: requests wait for a yes and one line each is enough to judge them, or to open the one that needs more
+    use: Section
+    how: "`kind=\"list\"`, a row each with its own `action` named for the act; a lone urgent one may be the page's `primary`"
+    not: { SurfaceCard: "a stack of cards pushes the later requests out of sight" }
+    story: page-examples-core--detail
+    check: lint `starci-fe/no-commit-in-collection-item`
+  - row: pinned
+    when: the page's one decision must stay in reach while it scrolls (a phone's main action, chosen rows, unsaved changes)
+    use: PinnedActionBar
+    how: "one `primary` with `width=\"fill\"`, or `summary` with `dismiss` and `commit`; `visibility=\"always\"` also on a wide screen"
+    not: { Alert: "unsaved changes are part of this decision, not news", BottomNav: "it holds places, never a command" }
+    story: compositions-renderers--pinned-action-bar-summary
+  - row: decision
+    when: the actions end one task and differ in rank (a form, a dialog, a page head)
+    use: Button
+    how: "separate buttons: way out, alternative, `primary` last (CTA-5), in the same order at every width"
+    not: { DropdownMenu: "a way out must be seen" }
+    story: page-examples-core--settings
+    check: lint `starci-fe/single-commit-per-render`
+  - row: peers
+    when: a group of buttons of equal rank acts on one object, as in a toolbar (zoom in, out, fit), and none destroys anything
+    use: Cluster
+    how: "`label` names the group; all `border` Buttons or all IconButtons; the seldom used go to `menu.choose.placement:overflow`"
+    not: { Tabs: "they run and are over; none stays selected" }
+    see: menu.choose.placement:overflow

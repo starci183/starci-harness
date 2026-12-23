@@ -20,6 +20,7 @@ import { appStacksVerb } from "./core/app/stacks.js"
 import { appAuditVerb } from "./core/app/audit.js"
 import { auditCycleVerb, auditRunVerb, auditStatusVerb } from "./core/app/ui-audit.js"
 import { shapeMigrateVerb, shapeReviewVerb, shapeStatusVerb } from "./core/app/shape.js"
+import { brandDrawVerb } from "./core/app/brand.js"
 import { appCoverageVerb } from "./core/app/coverage.js"
 import { appDataVerb } from "./core/app/data.js"
 import { dataStandardVerb } from "./core/data/standard.js"
@@ -50,8 +51,10 @@ import { testLiveVerb } from "./core/test/live.js"
 import { testContractVerb, testE2eVerb, testIntegrationVerb } from "./core/test/world.js"
 import { contextsAnatomyVerb } from "./core/contexts/anatomy.js"
 import { contextsAnchorVerb } from "./core/contexts/anchors-verb.js"
+import { contextsPickVerb } from "./core/contexts/pick-verb.js"
 import { contextsSearchVerb } from "./core/contexts/search.js"
 import { connectTelegramVerb } from "./core/connect/telegram.js"
+import { hostBackupVerb } from "./core/host/backup.js"
 import { hostStatusVerb } from "./core/host/status.js"
 import { hostApplyVerb, hostPlanVerb } from "./core/host/config.js"
 import { hostCatalogVerb } from "./core/host/catalog.js"
@@ -143,6 +146,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     shapeReviewVerb,
     shapeStatusVerb,
     shapeMigrateVerb,
+    brandDrawVerb,
     appDataVerb,
     dataStandardVerb,
     appDbVerb,
@@ -174,6 +178,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     testContractVerb,
     contextsAnatomyVerb,
     contextsAnchorVerb,
+    contextsPickVerb,
     contextsSearchVerb,
     connectTelegramVerb,
     hostStatusVerb,
@@ -187,6 +192,7 @@ export const ALL_VERBS: readonly AnyVerb[] = [
     hostInstallVerb,
     hostDoctorVerb,
     hostUninstallVerb,
+    hostBackupVerb,
     osExecVerb,
     vpsListVerb,
     vpsDoctorVerb,

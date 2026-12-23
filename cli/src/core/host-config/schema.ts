@@ -181,6 +181,19 @@ const addon = z.strictObject({
     accounts: z.array(z.string().regex(/^[a-z][a-z0-9-]{0,31}$/)).optional(),
     /** Per-app namespaces of a shared registry: <app>/** is pushed by the robot <app>-push and pulled by <app>-pull, nothing else. */
     namespaces: z.array(z.string().regex(/^[a-z][a-z0-9-]{0,25}$/)).optional(),
+    /** The off-host copies of encrypted database dumps, per namespace: <namespace>/<repository> is written by the robot <namespace>-backup alone, which
+     * can neither delete nor overwrite a copy, read by <namespace>-backup-read (a machine that only pulls copies holds that one), and is the one kind of repository the registry expires (keepDays, never fewer than the keepLast newest). */
+    backups: z
+        .array(
+            z.strictObject({
+                namespace: z.string().regex(/^[a-z][a-z0-9-]{0,24}$/),
+                repository: z.string().regex(/^[a-z0-9][a-z0-9-]{0,60}$/).default("db-backup"),
+                keepDays: z.number().int().min(1).max(3650),
+                keepLast: z.number().int().min(1).max(1000),
+            }),
+        )
+        .min(1)
+        .optional(),
     /** A bearer-only pull mirror: zot verifies an outside token service's JWTs (Docker token authentication) and holds no account; it goes with mirror:. */
     bearer: z
         .strictObject({
@@ -284,7 +297,7 @@ const FIELDS_OF: Readonly<Record<AddonKind, readonly (keyof RawAddon)[]>> = {
     stacks: ["stacks", "expose"],
     monitor: ["stack", "domain", "components", "targets", "budget"],
     "monitor-agent": ["shipTo", "components", "namespace"],
-    registry: ["image", "data", "accounts", "namespaces", "limits", "expose", "bearer", "mirror", "cache"],
+    registry: ["image", "data", "accounts", "namespaces", "backups", "limits", "expose", "bearer", "mirror", "cache"],
     runner: ["runner", "repos", "labels", "count", "pushTo", "cache", "limits", "runnerLimits"],
     apps: ["apps", "namespace", "release"],
     machines: ["machines"],
@@ -292,8 +305,17 @@ const FIELDS_OF: Readonly<Record<AddonKind, readonly (keyof RawAddon)[]>> = {
 }
 const COMMON_FIELDS: readonly (keyof RawAddon)[] = ["on", "use", "domains", "aliases", "edgeService"]
 
-/** A registry's accounts: the declared ones, then a push and a pull robot per namespace. */
-export const registryAccounts = (addon: Pick<RawAddon, "accounts" | "namespaces">): string[] => [...(addon.accounts ?? []), ...(addon.namespaces ?? []).flatMap((ns) => [`${ns}-push`, `${ns}-pull`])]
+/** The robot that writes a namespace's backups. */
+export const backupRobot = (namespace: string): string => `${namespace}-backup`
+/** The robot that only reads them. */
+export const backupReader = (namespace: string): string => `${namespace}-backup-read`
+
+/** A registry's accounts: the declared ones, then a push and a pull robot per namespace, then the writing and the reading robot of each namespace's backups. */
+export const registryAccounts = (addon: Pick<RawAddon, "accounts" | "namespaces" | "backups">): string[] => [
+    ...(addon.accounts ?? []),
+    ...(addon.namespaces ?? []).flatMap((ns) => [`${ns}-push`, `${ns}-pull`]),
+    ...(addon.backups ?? []).flatMap((backup) => [backupRobot(backup.namespace), backupReader(backup.namespace)]),
+]
 
 /** One addon, resolved: its kind, its one platform, and its fields with their defaults. */
 export interface Addon extends Omit<RawAddon, "on" | "domains"> {
@@ -504,6 +526,11 @@ const crossCheck = (doc: z.infer<typeof file>, fileName: string, catalog: Catalo
         if (kind === "registry" && raw.mirror === undefined && (raw.data === undefined || registryAccounts(raw).length === 0)) add("HOST_CONFIG_INVALID", at, "a registry addon names its data folder and at least one account or namespace")
         if (kind === "registry" && (raw.bearer === undefined) !== (raw.mirror === undefined)) add("HOST_CONFIG_INVALID", at, "a pull mirror is bearer-only: bearer: and mirror: go together")
         if (kind === "registry" && raw.mirror === undefined && raw.cache !== undefined) add("HOST_ADDON_KIND_MISMATCH", `${at}.cache`, "cache is the disk a pull mirror (mirror:) may fill; a registry of its own has none")
+        for (const [index, backup] of (kind === "registry" ? (raw.backups ?? []) : []).entries()) {
+            if (!(raw.namespaces ?? []).includes(backup.namespace)) add("HOST_ADDON_REF_UNKNOWN", `${at}.backups.${String(index)}`, `${backup.namespace} is no namespace of this registry (${(raw.namespaces ?? []).join(", ") || "none declared"})`)
+            if ((raw.backups ?? []).findIndex((other) => other.namespace === backup.namespace) !== index) add("HOST_CONFIG_INVALID", `${at}.backups.${String(index)}`, `${backup.namespace} declares its backups twice; one robot writes one repository`)
+            for (const robot of [backupRobot(backup.namespace), backupReader(backup.namespace)].filter((entry) => (raw.accounts ?? []).includes(entry))) add("HOST_CONFIG_INVALID", `${at}.accounts`, `${robot} is a robot of the backups of ${backup.namespace}; an account of that name would read and write more`)
+        }
         if (kind === "registry" && raw.mirror !== undefined) {
             if (registryAccounts(raw).length > 0) add("HOST_CONFIG_INVALID", at, "a pull mirror holds no account: its clients bring the bearer token's grants (drop accounts: and namespaces:)")
             if (raw.data === undefined || raw.cache === undefined) add("HOST_CONFIG_INVALID", at, "a pull mirror names its own data folder and the disk it may fill (data:, cache:)")

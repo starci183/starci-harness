@@ -62,6 +62,8 @@ export interface SeedStepInput {
   standards?: PinVerifier | undefined;
   /** Reads a verified pin at its commit (standard-load.mts); the git driver over the harness's cache by default. */
   standardReader?: StandardReader | undefined;
+  /** Reads every applied standard back through its door before its receipt is written (a k3s environment). */
+  confirm?: boolean | undefined;
   /** The seed door of a store; the store's adapter.command over starci/data-entries, run by `command`, by default. */
   doors?: SeedDoor | undefined;
 }
@@ -236,6 +238,7 @@ export async function seedStep(input: SeedStepInput): Promise<ActionResult> {
   const loaded = await loadStandards({
     pins, extensions, receipts, execute: input.execute, stores: pins.length === 0 ? [] : standardStores(input.repoRoot),
     read: input.standardReader ?? pinnedStandardReader({ cache: standardCache() }), door: input.doors ?? commandDoor(input.command),
+    confirm: input.confirm === true,
     record: (pin, exportDigest, outcome) => { psqlTransaction(input.ctx, input.target, [{ sql: appliedReceiptSql(pin, input.env, exportDigest, outcome) }], { code: 'STACK_SEED_RECEIPT' }); },
   });
   lines.push(...loaded.lines);

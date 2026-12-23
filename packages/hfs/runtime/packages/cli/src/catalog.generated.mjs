@@ -46,7 +46,7 @@ export const CATALOG = {
     "doctor": {
       "verbs": {},
       "self": {
-        "summary": "check Node, git, npm, and gh on this host; report the tree, its policy profile, the harness state base and ledgers, and the repository's .starciwork",
+        "summary": "check Node, git, npm, and gh on this host; report the tree, its policy profile, the harness state base and ledgers, and the repository's .starcistacks Work",
         "flags": [],
         "positional": [],
         "json": "flag"
@@ -406,7 +406,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "master-plan": {
-          "summary": "list each rule of the project's Master Plan (.starciwork/master-plan.yaml, PROJECT-MASTER-PLAN-3) with what holds it: enforced (its enforcedBy names only machines, each an hfs rule of the installed catalog with a built enforcer or a check preset of ops/checks.yaml), partial (a named machine holds a part and review the rest), planned (an hfs rule whose enforcers are all still owed), review (a reviewer only), unenforced (it names nothing) or unknown (a name that resolves to nothing, which exits 1); a malformed plan is refused MASTER_PLAN_INVALID and a project without one MASTER_PLAN_MISSING",
+          "summary": "list each rule of the project's Master Plan (.starcistacks/master-plan.yaml, PROJECT-MASTER-PLAN-3) with what holds it: enforced (its enforcedBy names only machines, each an hfs rule of the installed catalog with a built enforcer or a check preset of ops/checks.yaml), partial (a named machine holds a part and review the rest), planned (an hfs rule whose enforcers are all still owed), review (a reviewer only), unenforced (it names nothing) or unknown (a name that resolves to nothing, which exits 1); a malformed plan is refused MASTER_PLAN_INVALID and a project without one MASTER_PLAN_MISSING",
           "flags": [],
           "positional": [],
           "json": "flag"
@@ -460,7 +460,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "stacks": {
-          "summary": "migrate .starcistacks to <env>/<stack> units (migrate [--map old=<env>/<stack>] [--execute]): git mv, rewritten declaration, .sops.yaml and references, sealed files byte-identical; dry until --execute",
+          "summary": "migrate .starcistacks to <env>/<stack> units and move the retired Work folder into it (migrate [--map old=<env>/<stack>] [--execute]): every move listed first, git mv, nothing overwritten, rewritten declaration, .sops.yaml and references, sealed files byte-identical; dry until --execute",
           "flags": [],
           "positional": [
             {
@@ -677,7 +677,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "sync": {
-          "summary": "compare every managed app file and the Sonar block with their canonical template (exit 1 on drift); --execute writes them; a check kept outside ext/checks/ is named with the ext/manifest.json checks declaration to add, never moved",
+          "summary": "compare every managed app file and the Sonar block with their canonical template (exit 1 on drift); --execute writes them; suggest the ext/rules/project/ path and manifest entry for a loose check without moving it",
           "flags": [],
           "positional": [
             {
@@ -701,7 +701,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "look": {
-          "summary": "look at the running dev stack with real data (PROJECT-GALLERY-7 step 2b): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome under a shoot slot, write PNGs and index.json (route, width, time, dev sha) into .starciwork/evidence/look/ or --out; never starts a server",
+          "summary": "look at the running dev stack with real data (PROJECT-GALLERY-7 step 2b): sign in as the app's seed owner (gallery/look.json; the password from custody, never printed), shoot every --paths route at 1440 and 390 in the installed Chrome under a shoot slot, write PNGs and index.json (route, width, time, dev sha) into reports/look/ or --out; never starts a server",
           "flags": [
             {
               "name": "app",
@@ -732,7 +732,7 @@ export const CATALOG = {
             {
               "name": "out",
               "type": "string",
-              "summary": "the folder for the PNGs and index.json (default: <app>/.starciwork/evidence/look/<stamp>-<env>-<stack>)"
+              "summary": "the folder for the PNGs and index.json (default: <app>/reports/look/<stamp>-<env>-<stack>)"
             },
             {
               "name": "settle",
@@ -788,6 +788,62 @@ export const CATALOG = {
         },
         "status": {
           "summary": "list the gallery screens whose UI audit is pending, open, stale or past its round 4, with the count of audited and not yet audited screens (--json for machines); evidence for the builder, never a gate",
+          "flags": [],
+          "positional": [
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        }
+      }
+    },
+    "shape": {
+      "verbs": {
+        "review": {
+          "summary": "prepare the next review round of a block, page, layout or overlay (PROJECT-GALLERY-12): record the sha256 of each of its pictures in its gallery/shapes/<kind>s/<Name>/shape.yaml and print the brief (the pictures, what to ask of its kind, what the round before found) that a reviewer who did not build it reads, writing one finding per defect; --builder and --reviewer name the models, --out writes the brief to a file, and --all prepares every record that has no settled review, one brief each in the --out folder",
+          "flags": [],
+          "positional": [
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "status": {
+          "summary": "list the gallery records whose review waits for its reviewer, has an open finding, judged an older picture or needs the owner, with the count of reviewed and not yet reviewed ones (--json for machines); a reminder, never a gate",
+          "flags": [],
+          "positional": [
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "migrate": {
+          "summary": "rewrite the gallery screens (gallery/pages, gallery/screens) and the schema 1 records of gallery/shapes as schema 2 shape.yaml records with their samples in gallery/data; prints what it would do, the screens no record is seen on (kept in place) and what is left to settle by hand; --execute writes",
+          "flags": [],
+          "positional": [
+            {
+              "name": "args",
+              "required": false,
+              "variadic": true
+            }
+          ],
+          "json": "flag"
+        }
+      }
+    },
+    "brand": {
+      "verbs": {
+        "draw": {
+          "summary": "the one way a project draws a picture (PROJECT-BRAND-6): joins the art direction of .starcistacks/brand/ with shots/<shot>.yaml and prints the prompt; --execute hands it and the reference pictures to the Codex CLI of this machine, on the person's own Codex sign-in, writes the picture and its .prompt.yaml under statics/ as a draft (approvedBy null) and prints what must not be in it, to be looked for by eye; an approved picture is never drawn over, and --redraw replaces a draft",
           "flags": [],
           "positional": [
             {
@@ -973,18 +1029,30 @@ export const CATALOG = {
           ],
           "positional": [],
           "json": "flag"
+        },
+        "contract": {
+          "summary": "typecheck tests and run the contract Jest project on request, including configured provider sandboxes, without the world result cache",
+          "flags": [
+            {
+              "name": "spec",
+              "type": "list",
+              "summary": "select a contract spec by a literal path or a part of it (repeatable)"
+            }
+          ],
+          "positional": [],
+          "json": "flag"
         }
       }
     },
     "contexts": {
       "verbs": {
         "anatomy": {
-          "summary": "judge the project anatomy (slot tree per side) rendered from hfs/slots.yaml, its per-side slices, the contexts index and the section indexes against the files (drift exits 1); --execute regenerates them, --slice prints one slice",
+          "summary": "judge the project anatomy (slot tree per side) rendered from hfs/slots.yaml, its per-side slices, the contexts index, the index of choices of each Grammar family and the section indexes against the files (drift exits 1); --execute regenerates them, --slice prints one slice",
           "flags": [
             {
               "name": "execute",
               "type": "boolean",
-              "summary": "rewrite anatomy.md's generated block, the slices, the contexts index and the section indexes (default: a dry run that exits 1 when one differs from the generator, or a slot rule code or a rule leaves a gap)"
+              "summary": "rewrite anatomy.md's generated block, the slices, the contexts index, the indexes of choices and the section indexes (default: a dry run that exits 1 when one differs from the generator, or a slot rule code or a rule leaves a gap)"
             },
             {
               "name": "slice",
@@ -1007,6 +1075,29 @@ export const CATALOG = {
               "name": "cwd",
               "type": "string",
               "summary": "the tree to read instead of the harness's own (contexts/, ops/, policy/, skills/starci, docs)"
+            }
+          ],
+          "positional": [
+            {
+              "name": "id",
+              "required": false,
+              "variadic": false
+            }
+          ],
+          "json": "flag"
+        },
+        "pick": {
+          "summary": "the index of every choice between components in the app's Grammar family: its id, its question and what it can lead to; with an id, that one choice: when each answer is right and what not to take in its place",
+          "flags": [
+            {
+              "name": "grammar",
+              "type": "string",
+              "summary": "the Grammar family to answer for (default: hfs.json sides.fe.grammar of the app you stand in, else core)"
+            },
+            {
+              "name": "cwd",
+              "type": "string",
+              "summary": "the harness tree to read the pick files of instead of the CLI's own"
             }
           ],
           "positional": [
@@ -1123,7 +1214,7 @@ export const CATALOG = {
             {
               "name": "stack",
               "type": "string",
-              "summary": "only the services of this stack of ops/host.yaml (starci: the shared SonarQube, its tunnel, the local npm registry and the embeddings gate and tunnel)"
+              "summary": "select a stack from ops/host.yaml (starci includes the native monitor when installed)"
             },
             {
               "name": "host",
@@ -1254,7 +1345,7 @@ export const CATALOG = {
             {
               "name": "stack",
               "type": "string",
-              "summary": "only the services of this stack of ops/host.yaml (starci: the shared SonarQube, its tunnel, the local npm registry and the embeddings gate and tunnel)"
+              "summary": "select a stack from ops/host.yaml (starci includes the native monitor when installed)"
             },
             {
               "name": "host",
@@ -1287,7 +1378,7 @@ export const CATALOG = {
             {
               "name": "stack",
               "type": "string",
-              "summary": "only the services of this stack of ops/host.yaml (starci: the shared SonarQube, its tunnel, the local npm registry and the embeddings gate and tunnel)"
+              "summary": "select a stack from ops/host.yaml (starci includes the native monitor when installed)"
             }
           ],
           "positional": [
@@ -1353,6 +1444,34 @@ export const CATALOG = {
               "name": "ids",
               "required": false,
               "variadic": true
+            }
+          ],
+          "json": "flag"
+        },
+        "backup": {
+          "summary": "the encrypted database copies this machine keeps under its role backup (service backup.pull): `status` (the default) prints the job and per app the date of the last good copy, reading only this machine; `run` pulls now the newest dump of each app (or --app), verifies its digest and keeps the newest ones, a dry run until --execute; `login --app <name>` takes the app's registry password at a masked prompt or on stdin and seals it to the owner key, a dry run until --execute. The copies stay encrypted: this machine is never given the key that opens them. The job is installed and removed by `host up --host local --execute`",
+          "flags": [
+            {
+              "name": "app",
+              "type": "string",
+              "summary": "one app of the setting backup.pull.from (default every one)"
+            },
+            {
+              "name": "due",
+              "type": "boolean",
+              "summary": "with run: only an app with no good copy since Sunday (what the job runs every hour)"
+            },
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "with run or login: do it (default: a dry run)"
+            }
+          ],
+          "positional": [
+            {
+              "name": "action",
+              "required": false,
+              "variadic": false
             }
           ],
           "json": "flag"
@@ -1423,7 +1542,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "add": {
-          "summary": "with --roles: register a machine in this host's settings.yaml (never pushed) with its address, login user, port, ssh key path and roles (ops/host-roles.yaml, the options of a VPS: app-host, starci, monitor, ci, edge, dev), no question asked, --import <.config/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write .config/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
+          "summary": "with --roles: register a machine in this host's settings.yaml (never pushed) with its address, login user, port, ssh key path and roles (ops/host-roles.yaml, the options of a VPS: app-host, starci, monitor, ci, edge, dev, backup), no question asked, --import <.config/vps/servers/<id>.yaml> (or the inventory file of the same name) taking its address and sealed login; without --roles: add a managed server: write .config/vps/servers/<id>.yaml (gitignored), take its login key at a masked prompt (or --generate-key and print the public half for the owner to install), pin its host keys by ssh-keyscan after the owner confirms a fingerprint, seal key and known_hosts to the owner key; never a password; a dry run until --execute",
           "flags": [
             {
               "name": "host",
@@ -1521,7 +1640,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "show": {
-          "summary": "show one machine of this host's settings.yaml (never pushed): its login, roles and toggles, the services they turn on (ops/host-roles.yaml) and what host up adopted; reads only the file",
+          "summary": "show one machine of this host's settings.yaml (never pushed): its login, roles and toggles, the services they turn on (ops/host-roles.yaml), what host up adopted and, on this host with the role backup, the date of each app's last good database copy; reads only this machine",
           "flags": [],
           "positional": [
             {
@@ -1533,7 +1652,7 @@ export const CATALOG = {
           "json": "flag"
         },
         "set": {
-          "summary": "change a machine of this host's settings.yaml: --roles app-host,starci replaces its roles, --roles +ci,-edge adds and removes roles (app-host, starci, monitor, ci, edge, dev), --roles +starci.sonar,-starci.embed turns one service on or off against its role's default, and -<role>.<service> drops a toggle kept for a service the catalog no longer has; --setting <role>.<service>.<key>=<value> overrides a service setting (ci.gh-runners.repos=<owner>/<name>, ci.gh-runners.count=6; no `=` drops it back to the default); --host, --user, --port, --ssh-key change its login; at least one role stays; no server is reached",
+          "summary": "change a machine of this host's settings.yaml: --roles app-host,starci replaces its roles, --roles +ci,-edge adds and removes roles (app-host, starci, monitor, ci, edge, dev, backup), --roles +starci.sonar,-starci.embed turns one service on or off against its role's default, and -<role>.<service> drops a toggle kept for a service the catalog no longer has; --setting <role>.<service>.<key>=<value> overrides a service setting (ci.gh-runners.repos=<owner>/<name>, ci.gh-runners.count=6; no `=` drops it back to the default); --host, --user, --port, --ssh-key change its login; at least one role stays; no server is reached",
           "flags": [
             {
               "name": "roles",
@@ -2202,7 +2321,7 @@ export const CATALOG = {
             {
               "name": "file",
               "type": "string",
-              "summary": "only this settings file: liveness, resources, heavy, tasks, checks, host, uat, telegram, vps, slots, hotfix"
+              "summary": "only this settings file: liveness, resources, retention, heavy, tasks, checks, host, uat, telegram, vps, slots, hotfix"
             }
           ],
           "positional": [],
@@ -2326,12 +2445,12 @@ export const CATALOG = {
             {
               "name": "execute",
               "type": "boolean",
-              "summary": "change the pins and install (default: print the plan only)"
+              "summary": "apply a local install (without --execute a local install only prints the plan)"
             },
             {
               "name": "restore",
               "type": "boolean",
-              "summary": "put the recorded npm pins back and install them from npmjs, dropping every lock entry resolved on this machine"
+              "summary": "immediately restore the recorded npm pins and reinstall from npmjs, even without --execute, dropping local registry entries"
             }
           ],
           "positional": [
@@ -2971,6 +3090,18 @@ export const CATALOG = {
               "variadic": false
             }
           ],
+          "json": "flag"
+        },
+        "prune": {
+          "summary": "preview core.sqlite history limits or apply them and remove only excess events and memory profiles",
+          "flags": [
+            {
+              "name": "execute",
+              "type": "boolean",
+              "summary": "apply limits from .config/retention.yaml and prune oldest history"
+            }
+          ],
+          "positional": [],
           "json": "flag"
         },
         "kill": {

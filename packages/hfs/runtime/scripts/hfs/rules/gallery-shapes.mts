@@ -8,7 +8,7 @@ import path from 'node:path';
 import { isPlainObject as plain } from '../../../engine/plain-object.mjs';
 import { parseYaml } from '../../../engine/yaml.mjs';
 import type { GalleryParams } from '../gallery.mjs';
-import { DATA_DIR, recordOf, recordProblems, SHAPE_FILE, SHAPE_KINDS, SHAPE_SCHEMA, type RecordWorld, type ShapeKind } from '../shape-yaml.mjs';
+import { DATA_DIR, isPictured, recordOf, recordProblems, SHAPE_FILE, SHAPE_KINDS, SHAPE_SCHEMA, type RecordWorld, type ShapeKind } from '../shape-yaml.mjs';
 import { found, readText } from './read.mjs';
 
 export { SHAPE_FILE, SHAPE_KINDS, type ShapeKind };
@@ -63,13 +63,13 @@ function shapeProblems(value: unknown, index: number, recordScreen: unknown, kno
   return problems;
 }
 
-/** The problems of the record `source` of one thing of `kind`; empty when it is well formed. */
-export function shapeRecordProblems(source: string, kind: ShapeKind, world: ShapeWorld): string[] {
+/** The problems of the record `source` of one thing of `kind`; empty when it is well formed. `hasPictures`: whether a picture stands beside it. */
+export function shapeRecordProblems(source: string, kind: ShapeKind, world: ShapeWorld, hasPictures = true): string[] {
   let doc: unknown;
   try { doc = parseYaml(source); } catch (error) { return [`is not YAML: ${error instanceof Error ? error.message : String(error)}`]; }
   if (!plain(doc)) return ['is not a map'];
   const record = doc as Record<string, unknown>;
-  if (record['schema'] === SHAPE_SCHEMA) return recordProblems(record, kind, world);
+  if (record['schema'] === SHAPE_SCHEMA) return recordProblems(record, kind, world, hasPictures);
   const problems: string[] = [];
   const extra = Object.keys(record).filter((key) => !RECORD_KEYS.has(key));
   if (extra.length > 0) problems.push(`has unknown keys ${extra.join(', ')}`);
@@ -139,7 +139,7 @@ export function shapeFindings(repoRoot: string, params: GalleryParams) {
     for (const name of folders(path.join(root, top))) {
       const file = `${base}/${top}/${name}/${SHAPE_FILE}`;
       const source = readText(repoRoot, file);
-      const problems = source === null ? ['is missing: a thing is its record beside its pictures'] : shapeRecordProblems(source, kind, world);
+      const problems = source === null ? ['is missing: a thing is its record beside its pictures'] : shapeRecordProblems(source, kind, world, isPictured(path.join(root, top, name)));
       if (problems.length > 0) findings.push(found('HFS_APP_GALLERY_SHAPE_INVALID', file, `${file} ${problems.slice(0, 6).join('; ')}${problems.length > 6 ? `; and ${problems.length - 6} more` : ''} (PROJECT-GALLERY-11)`));
       if (kind !== 'block' || source === null) continue;
       try {

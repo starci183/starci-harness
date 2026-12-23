@@ -54,7 +54,7 @@ Choice: [text field](../../ui/components/text-field.md#choose), [field](../../ui
 - A date or time field and `CopyField` are flat outlined boxes; their focus is the hard offset shadow, red while invalid.
 - Invalid: the bottom edge of an `Input`, a `Textarea` or a `SearchField` is torn, and an icon stands before the sentence that fixes it.
 - Read-only and disabled: the line is dashed and the shade is gone.
-- One value of a setting is a [PickRow](components/keys.md), not a `Select`.
+- There is no `Select`: a few short names are keys in sight ([Choice](#choice)), more of them open from a [PickRow](components/keys.md#choose).
 
 ## Choice
 Choice: [select](../../ui/components/select.md#choose), [field](../../ui/components/field.md#choose); a phone question: [keys](components/keys.md#choose).
@@ -126,7 +126,7 @@ Choice: [speech](components/speech.md#choose), which also holds the shapes of `S
 - `ReplyStrip` and a `Quote` in the thread wear the ink outline.
 
 ## Data views
-Choice: [data views](../../ui/components/data-views.md#choose), [charts](../../ui/components/charts.md).
+Choice: [pick/measure](../../ui/pick/measure/data-views.view.yaml).
 
 - A Board card has the ink outline and the small hard shadow; lifted, the full one. The slot it left is dashed.
 - `Meter`, `ProportionBar`, `SegmentBar` and `FunnelChart` stand in an ink outline; a `Meter` in segments has none. A `Meter` with no tone fills pink.
@@ -134,7 +134,7 @@ Choice: [data views](../../ui/components/data-views.md#choose), [charts](../../u
 - A chart draws its series in the tone tokens, its grid and axes in ink.
 
 ## Progress
-Choice: [journey](components/journey.md#choose) for a flow of stops, [data views](../../ui/components/data-views.md#choose) for a measure. Loading: [the four states](../../ui/loading.md#the-four-states).
+Choice: [journey](pick/state/journey.role.yaml) for a flow of stops, [pick/measure](../../ui/pick/measure/data-views.view.yaml) for a measure. Loading: [the four states](../../ui/loading.md#the-four-states).
 
 - `Progress` is an ink tube with a light along the top of its fill; `steps` are beads, dashed ahead; unmeasured, it is a running striped belt.
 - `Timeline` is a stamp per state (tick, burst with a cross, hourglass, pause, skip, dashed ring) joined by footprints; an entry that needs the reader stands in a speech bubble. It has no pawn.
@@ -156,3 +156,15 @@ Choice: [motion](../../ui/components/motion.md#choose). The laws are [TOON-3 to 
 - An answer to a press takes 140 ms, one beat 320 ms, a whole act 620 ms; a thing goes past its mark and settles.
 - On a public page a section rises 2rem in 480 ms with a small overshoot, 60 ms between neighbours.
 - Reduced motion sets the three durations to 0.
+
+## For the auditor
+Opened at question 7 of [the audit](../../ui/audit.md#2-be-fair-with-the-record-open), never before the pictures.
+
+**Meant here, and no finding:** one ground with no raised pane; thick ink lines and hard shadows; dashes for what is not here yet, locked or off; objects that tilt while the words stand straight; one thing on a
+screen and much empty room; no table, no closed picker and no fold ([layout](layout.md#how-each-place-is-drawn)).
+
+**Ask here:**
+- Which key does the thumb press first? It is the only pink one and as wide as the column; in a job it stands at the bottom.
+- Cover the words. What is pressed stands on a wall, what is typed into is carved, what is read is flat. Has every field its ink line all round, and does a word that is pressed look like one?
+- Is something of the subject to be seen: a ticket, a path, a word in a bubble? White boxes with words in them are Core with outlines.
+- Is the desk a phone blown up? It shows the same single column, with room at its sides.

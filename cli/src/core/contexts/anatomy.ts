@@ -8,6 +8,7 @@ import { judgeAnatomy } from "./anatomy-gate.js"
 import type { Gap, GateVerdict, PlannedRule } from "./anatomy-gate.js"
 import { BEGIN_PREFIX, END_MARKER, SLICE_SIDES, renderAnatomy, renderSlice, sliceFile, spliceAnatomy } from "./anatomy-render.js"
 import { INDEX_FILE, renderIndex } from "./index-render.js"
+import { pickIndexes } from "./pick-index.js"
 import { SECTIONED_DOCS } from "./sectioned-docs.js"
 import { renderSections } from "./sections-render.js"
 
@@ -69,11 +70,12 @@ const firstDifference = (actual: string, expected: string): number | null => {
     return (index < 0 ? left.length : index) + 1
 }
 
-/** The whole-file outputs of the generator besides anatomy.md: one slice per side, the contexts index, and the section index of each SECTIONED_DOCS source the tree holds. */
+/** The whole-file outputs of the generator besides anatomy.md: one slice per side, the contexts index, the index of choices of each Grammar family, and the section index of each SECTIONED_DOCS source the tree holds. */
 const wholeFiles = (knowledge: string): { readonly file: string; readonly text: string }[] => {
     return [
         ...SLICE_SIDES.map((side) => ({ file: join(knowledge, "project", sliceFile(side)), text: renderSlice(knowledge, side) })),
         { file: join(knowledge, INDEX_FILE), text: renderIndex(knowledge) },
+        ...pickIndexes(knowledge).map(({ file, text }) => ({ file: join(knowledge, file), text })),
         ...SECTIONED_DOCS.flatMap((doc) => {
             const text = renderSections(knowledge, doc)
             return text === undefined ? [] : [{ file: join(knowledge, doc.index), text }]
@@ -104,14 +106,14 @@ const checkAnatomy = (file: string, difference: number | null, whole: ReturnType
         ]
         return { data: data("drift"), message: `${lines.join("\n")}\nrun \`starci contexts anatomy --execute\`${note}`, exitCode: 1 }
     }
-    const matched = `${file} and its ${String(files.length)} generated file(s) (slices, the contexts index, the section indexes) match the generator`
+    const matched = `${file} and its ${String(files.length)} generated file(s) (slices, the contexts index, the indexes of choices, the section indexes) match the generator`
     if (gate.red.length > 0) return { data: data("gap"), message: `red: ${matched}; ${String(gate.red.length)} completeness gap(s)${note}`, exitCode: 1 }
     return { data: data("green"), message: `green: ${matched}${note}`, exitCode: 0 }
 }
 
 /**
  * Rewrites the generated files of the knowledge tree at `knowledge` that differ from the generator (anatomy.md's block, the slices, the contexts index, the
- * section indexes) and leaves the others untouched, so a lane's gate commits only real changes. Returns the changed files, relative to the harness root
+ * indexes of choices, the section indexes) and leaves the others untouched, so a lane's gate commits only real changes. Returns the changed files, relative to the harness root
  * with forward slashes. anatomy.md is written first: the contexts index records its size.
  */
 export const regenerateContexts = (knowledge: string): string[] => {
@@ -139,19 +141,20 @@ export const regenerateContexts = (knowledge: string): string[] => {
  * `starci contexts anatomy`: renders contexts/project/anatomy.md's generated block from hfs/slots.yaml, rules.yaml and the
  * pattern front matter, its slices (`anatomy-<side>.md`, the app root and one side, which op files read instead of
  * the whole anatomy), the contexts index (`project/index.md`, every file of the tree, which a Kernel opens instead of the
- * whole tree) and the section indexes of SECTIONED_DOCS (index-render.ts: each large document a seat loads by its index). Its
+ * whole tree), the index of choices of each Grammar family (`grammars/<family>/pick.md`, pick-index.ts) and the section indexes of
+ * SECTIONED_DOCS (index-render.ts: each large document a seat loads by its index). Its
  * dry run (the default) exits 1 when any of them differs from the generator, or when a slot names a rule code no rule carries
  * or a rule names an enforcer of an undeclared kind (anatomy-gate.ts), and lists the rules judged only by planned enforcers (information, never red); `--execute` rewrites them; `--slice` prints one slice. Runtime only.
  */
 export const contextsAnatomyVerb = defineVerb({
     path: ["contexts", "anatomy"],
     runtimeOnly: true,
-    summary: "judge the project anatomy (slot tree per side) rendered from hfs/slots.yaml, its per-side slices, the contexts index and the section indexes against the files (drift exits 1); --execute regenerates them, --slice prints one slice",
+    summary: "judge the project anatomy (slot tree per side) rendered from hfs/slots.yaml, its per-side slices, the contexts index, the index of choices of each Grammar family and the section indexes against the files (drift exits 1); --execute regenerates them, --slice prints one slice",
     effect: "local-write",
     roles: WRITERS,
     schema: "starci/contexts-anatomy",
     flags: {
-        execute: { kind: "boolean", summary: "rewrite anatomy.md's generated block, the slices, the contexts index and the section indexes (default: a dry run that exits 1 when one differs from the generator, or a slot rule code or a rule leaves a gap)" },
+        execute: { kind: "boolean", summary: "rewrite anatomy.md's generated block, the slices, the contexts index, the indexes of choices and the section indexes (default: a dry run that exits 1 when one differs from the generator, or a slot rule code or a rule leaves a gap)" },
         slice: { kind: "boolean", summary: "print the slice of one side (the app root plus that side), as a task reads it" },
         side: { kind: "string", summary: "the side of --slice: be or fe" },
     },

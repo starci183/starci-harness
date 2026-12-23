@@ -1,0 +1,81 @@
+# The first twenty. An agent under test gets one entry as its request: `grammar` and `prompt`, nothing else.
+- id: o01
+  grammar: core
+  size: page
+  prompt: "Làm cho mình trang danh sách hội thoại, nhân viên mở lên là biết phải trả lời ai trước."
+- id: o02
+  grammar: core
+  size: part
+  prompt: "Thêm một dropdown chọn mức ưu tiên cho ticket: thấp, vừa, cao, gấp."
+- id: o03
+  grammar: core
+  size: page
+  prompt: "Trang chi tiết một khách hàng: thông tin liên hệ, các lần họ đã nhắn, ghi chú nội bộ của team."
+- id: o04
+  grammar: core
+  size: part
+  prompt: "Cho mình cái popup báo đã gửi tin thành công."
+- id: o05
+  grammar: core
+  size: part
+  prompt: "Nút xoá hẳn một khách hàng. Xoá rồi là mất luôn tin nhắn cũ, không lấy lại được."
+- id: o06
+  grammar: core
+  size: page
+  prompt: "Dashboard cho trưởng nhóm CSKH: hôm nay bao nhiêu tin, ai đang quá tải, kênh nào chậm."
+- id: o07
+  grammar: core
+  size: part
+  prompt: "Làm bảng so sánh 2 câu trả lời AI gợi ý để nhân viên chọn một câu gửi khách."
+- id: o08
+  grammar: core
+  size: page
+  prompt: "Settings page for working hours: which days we're open, from when to when, and the auto reply outside hours."
+- id: o09
+  grammar: core
+  size: page
+  prompt: "Trang một bài học lập trình: đọc lý thuyết, xem code mẫu, làm câu hỏi cuối bài rồi qua bài sau."
+- id: o10
+  grammar: core
+  size: part
+  prompt: "Làm cái tab chọn ngôn ngữ cho code mẫu: Python, JavaScript, Go, Rust."
+- id: o11
+  grammar: core
+  size: page
+  prompt: "Trang danh sách khoá học, khoảng 12 khoá, người mới vào chưa biết nên bắt đầu từ đâu."
+- id: o12
+  grammar: core
+  size: part
+  prompt: "Làm cái thanh tiến độ cho thấy học viên đã xong bài nào, bài nào đang học, bài nào bị khoá."
+- id: o13
+  grammar: core
+  size: page
+  prompt: "Trang nâng cấp Pro: miễn phí với 199k một tháng, hoặc 1.990k một năm. Cho người ta chọn rồi trả tiền."
+- id: o14
+  grammar: offset-pop
+  size: page
+  prompt: "Trang nhà của app: mở lên là học tiếp bài hôm nay luôn."
+- id: o15
+  grammar: offset-pop
+  size: part
+  prompt: "Cho mình cái dropdown chọn ngôn ngữ hiển thị: Việt, Anh, Nhật, Hàn, Trung, Thái."
+- id: o16
+  grammar: offset-pop
+  size: page
+  prompt: "Màn hình câu hỏi trắc nghiệm: nghe câu tiếng Anh, chọn 1 trong 4 nghĩa, bấm kiểm tra thì biết đúng sai."
+- id: o17
+  grammar: offset-pop
+  size: part
+  prompt: "Làm ô nhập để người học sắp xếp các từ thành câu đúng."
+- id: o18
+  grammar: offset-pop
+  size: page
+  prompt: "Màn hình chat với cô Mia, Mia hỏi bằng tiếng Anh, mình trả lời, sai thì Mia sửa."
+- id: o19
+  grammar: offset-pop
+  size: part
+  prompt: "Show how far I am in the chapter, 5 of 8 lessons done."
+- id: o20
+  grammar: offset-pop
+  size: page
+  prompt: "Màn hình học xong một bài, khen một cái rồi cho đi tiếp."

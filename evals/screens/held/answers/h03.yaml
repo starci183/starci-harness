@@ -1,0 +1,18 @@
+id: h03
+grammar: core
+size: part
+trap: card
+reader: A lead glancing at what has just come in.
+leads: The newest ticket.
+parts:
+  - { id: tickets, must: "Five rows, newest first, each opens its ticket", use: [Section, DataTable] }
+  - { id: age, must: "When each came in", use: [RelativeTime, Text] }
+  - { id: all, must: "The way to all tickets", use: [Link, TextAction, Button, Section] }
+wrong:
+  - SurfaceCard around the five, or a card for each; a card is one thing (fails tickets)
+  - Filters, search or a pager over five rows (extra part)
+  - '"Mới" as a chip on every row (fails age)'
+  - An "Open" button on every row beside a row that opens (fails tickets)
+decide:
+  - Is the holder one that is made for rows?
+  - Is the whole row the way in?

@@ -1,0 +1,18 @@
+id: h13
+grammar: core
+size: part
+trap: phân trang
+reader: A learner who switches between this page and a terminal.
+leads: The step to do now.
+parts:
+  - { id: steps, must: "Five named steps in order, all names in sight, the done ones marked", use: [Stepper, Wizard, Accordion, Section] }
+  - { id: command, must: "The command of the step, easy to copy", use: [CodeBlock, CopyField] }
+  - { id: done, must: "Mark this step done and go on", use: [Button, Checkbox, Wizard] }
+wrong:
+  - Pagination; pages are numbered pieces of one list and have no names and no "done" (fails steps)
+  - Tabs, which say the five are equal and in no order (fails steps)
+  - Steps already done that cannot be opened again (fails steps)
+  - '"Step 2 of 5" and a bar and the marked steps, all at once (fails steps)'
+decide:
+  - Are the names of all five readable from the first?
+  - Can the reader come back tomorrow and find the step they were at?

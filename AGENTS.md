@@ -17,7 +17,7 @@ When you delegate or change directory, pass this checkout's path and the project
   [contexts/harness/rules.md](contexts/harness/rules.md) rule 7, as [contexts/README.md](contexts/README.md) "Looking a rule up" says.
 - Before changing anything in a repository, read its `.starcistacks/application-stacks.yaml` WHOLE (gates declared off with
   their reasons, components, environments, ports, tunnel, secret members, backing services) and the `.starcistacks/<env>/<stack>/README.md`
-  of each unit the task touches; then its `.starciwork/concepts` (`concepts/README.md`, the `conventions` concept, then
+  of each unit the task touches; then its `.starcistacks/concepts` (`concepts/README.md`, the `conventions` concept, then
   the concept of every folder the task touches); only then its code. They hold its persistent shared context (terms, data model,
   naming, business rules), and a task across repositories reads each one's. A task that contradicts a declaration stops and asks:
   [contexts/harness/rules.md](contexts/harness/rules.md) rule 10. The harness itself holds no app's business: rule 9.

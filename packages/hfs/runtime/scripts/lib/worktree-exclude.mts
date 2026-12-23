@@ -2,7 +2,7 @@
 // scripts/machine/worktree-git.mjs createScratchWorktree), and the one test every scanner uses to stay out of them.
 //
 // Layout inside a product repository:
-//   <repo>/.starciwork/worktrees/<name>    one runtime scratch tree
+//   <repo>/.starcistacks/worktrees/<name>    one runtime scratch tree
 // The directory is git-excluded (.git/info/exclude), so `git status`,
 // `git ls-files --others --exclude-standard` and sonar never see it; every scanner that walks the filesystem
 // (canon-scan's eslint, starci app check, the architecture walkers, input digests, proof-integrity, Work readers)
@@ -11,7 +11,7 @@ import path from 'node:path';
 import { posixPath } from './path-key.mjs';
 
 /** The worktrees directory, relative to the product repository root (posix). */
-export const WORKTREES_REL = '.starciwork/worktrees';
+export const WORKTREES_REL = '.starcistacks/worktrees';
 /** Glob patterns an ESLint/tsc-style ignore list takes. */
 export const WORKTREES_IGNORE_GLOBS = Object.freeze([`${WORKTREES_REL}/**`, `**/${WORKTREES_REL}/**`]);
 
@@ -30,6 +30,6 @@ export function isWorktreesPath(rel: unknown, { root = null }: { root?: string |
 
 /**
  * True when `abs` is a worktrees dir (or inside one) BELOW the scan root `root`. Always relative to the root a walker
- * started from: a walker whose root is itself a runtime tree (<repo>/.starciwork/worktrees/<name>) must still walk it.
+ * started from: a walker whose root is itself a runtime tree (<repo>/.starcistacks/worktrees/<name>) must still walk it.
  */
 export const underWorktrees = (root: unknown, abs: unknown): boolean => isWorktreesPath(path.relative(path.resolve(String(root)), path.resolve(String(abs))));

@@ -26,7 +26,7 @@ Act only within the owner's recorded scope. Selecting this skill grants no addit
   the CLI's location, so a CLI built in another worktree reads another ledger: always run the runtime root's.
 - **Product repository**: the git repository the work lands in. Its ledger is found from its git common dir,
   so every worktree of it shares one ledger. Run verbs from inside it, or pass `--cwd <repo>`.
-- **Product content** (specs, architecture, `features/...`) lives in the app's `.starciwork/` and is
+- **Product content** (specs, architecture, `features/...`) lives in the app's `.starcistacks/` (`concepts/`, `master-plan.yaml`, `brand/`, `writing/`) and is
   committed. Never put harness state there; never put product content under `.runtime/`.
 - When delegating or changing directory, pass the absolute runtime and repository paths and the lane.
   Cite each constraint's rule id and path. Follow `contexts/README.md` "Looking a rule up" says.

@@ -1,0 +1,20 @@
+id: h04
+grammar: core
+size: page
+reader: The shop's owner, who comes because messages stopped arriving.
+leads: The broken channel and the way to mend it.
+parts:
+  - { id: channels, must: "The four channels, a broken one first or apart", use: [Section, SurfaceCard, Grid] }
+  - { id: marks, must: "Each with its logo beside its name", use: [BrandMark, Avatar, IconTile] }
+  - { id: state, must: "Working, broken or not connected, in words", use: [InlineStatus, Badge, Alert] }
+  - { id: mend, must: "What is wrong and the button that mends it, on the broken one", use: [Button, Alert, Section] }
+  - { id: connect, must: "Connect one that is not connected yet", use: [Button, Section, SurfaceCard] }
+wrong:
+  - StatusDot alone, which gives the state by colour (fails state)
+  - The same fault in a banner, as a chip and as a line under the row (fails state)
+  - A Switch for "connected"; signing in again is not a switch (fails mend)
+  - Four filled buttons (fails mend)
+decide:
+  - With one channel broken, is it what the eye meets first?
+  - Is the fault written once, near its button?
+  - Does every named channel have its mark?

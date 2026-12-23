@@ -1,0 +1,77 @@
+id: button.choose.role
+ask: One press. What carries it?
+vi: "nút bấm hay liên kết: nút chính, nút chỉ có biểu tượng, xem tất cả, gửi lại mã, chia sẻ, đăng nhập bằng Google, câu gợi ý, cả thẻ bấm được"
+look: [does it act or set a value, does it go to an address, where do the words stand]
+rows:
+  - row: value
+    when: the press sets a value or a setting
+    see: select.choose.role
+  - row: view
+    when: the press swaps a view, narrows a list or changes a mode
+    see: tabs.choose.role
+  - row: whole
+    when: the whole card opens one place or runs one command, and no other control stands inside it
+    use: SurfaceCard
+    how: "`wholeAction`, no button inside; the card's `menu` may stand above it"
+    not: { Button: "a second target for the same place is one more stop for the keyboard" }
+    see: card.choose.role
+    story: surfaces-whole-card-action-with-menu--body-card-agent
+  - row: media-destination
+    when: the target is one picture or brand image that leads to an address
+    use: Link
+    how: "`media` (the Image data) and a `label` that names the destination"
+    not: { Image: "it has no address", IconButton: "it draws a glyph, not a picture" }
+    story: leaves--link-media
+    check: "type: `media` and text exclude each other"
+  - row: file
+    when: the press hands over a file
+    see: upload.choose.role
+  - row: suggest
+    when: the reader is offered a few things to say or ask next, and presses one
+    use: Cluster
+    how: "with a `label`, of `border` Buttons; `width=\"wrap\"` when their words may be long; whether the press sends or fills the composer: message-bubble.choose.suggestions"
+    not: { TagGroup: "its tags are values the reader entered", Badge: "it is read, not pressed" }
+    see: message-bubble.choose.suggestions
+    story: navigation-data--suggestion-buttons
+  - row: share
+    when: the reader sends a link to one of a few services
+    use: ShareTargets
+    how: "each target a `logo` or a `source` glyph; a `CopyField` with the address stands under it"
+    not: { IconButton: "a row of bare glyphs does not name the services" }
+    see: identity-mark.choose.logo:share
+    story: controls-share-targets-0-64-125--links-and-a-command
+    check: "type: one mark, and one of `href` and `onPress`"
+  - row: provider
+    when: the press signs the reader in with Google, GitHub or another identity provider
+    use: SocialSignIn
+    how: "`providers` in order, `pendingId` while one runs; above the password form"
+    not: { Button: "built by hand it loses the logo and the pending state" }
+    story: controls-social-sign-in-0-64-30--block
+  - row: link
+    when: the press goes to an address, and its words stand in a sentence or a section's head
+    use: Link
+    how: "in a sentence it takes the text's size; a section's \"Xem tất cả\" is `variant=\"head\"`"
+    not: { Button: "it breaks the line it stands in" }
+    see: button.choose.link
+    story: leaves--link
+    check: lint `starci-grammar/row-title-link`
+  - row: text-action
+    when: the press runs a command, and its words stand in a sentence or among links ("Gửi lại mã")
+    use: TextAction
+    not: { Link: "with no address it cannot be opened in a new tab, and it lies about where it goes" }
+    story: leaves--text-action
+  - row: icon
+    when: a side command in a toolbar, a row or a bar whose glyph everyone knows (close, search, copy, more)
+    use: IconButton
+    how: "`label` is its name; a glyph that would need explaining is a Button with words"
+    not: { Button: "the same words down every row drown the row's own text" }
+    story: leaves-button-variant--ghost-icon-button
+    check: "type: `label` is required"
+  - row: text
+    when: any other command, or a destination that stands where buttons stand; always the view's main action
+    use: Button
+    how: "`href` when it goes to an address, else `onPress`; its look: `button.choose.variant`"
+    not: { IconButton: "the main action must be readable, not guessed" }
+    see: button.choose.variant
+    story: leaves-button-variant--every-variant
+    check: lint `starci-fe/single-commit-per-render`

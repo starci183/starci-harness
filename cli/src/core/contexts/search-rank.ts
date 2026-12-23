@@ -21,6 +21,9 @@ const stem = (word: string): string => {
     return word
 }
 
+/** A text without its marks, so a Vietnamese question and a Vietnamese phrase meet word by word (`chọn` is `chon`); an English text is itself. */
+const unmarked = (text: string): string => text.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D")
+
 const RAW = /[A-Za-z0-9][A-Za-z0-9._-]*[A-Za-z0-9]|[A-Za-z0-9]/g
 
 /**
@@ -29,7 +32,7 @@ const RAW = /[A-Za-z0-9][A-Za-z0-9._-]*[A-Za-z0-9]|[A-Za-z0-9]/g
  */
 export const tokenize = (text: string): string[] => {
     const terms: string[] = []
-    for (const raw of text.match(RAW) ?? []) {
+    for (const raw of unmarked(text).match(RAW) ?? []) {
         const whole = raw.toLowerCase()
         const parts = raw
             .replace(/([a-z])([A-Z])/g, "$1 $2")
