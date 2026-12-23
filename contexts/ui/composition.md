@@ -33,6 +33,10 @@ Three ideas hold the whole layer together:
 Each region has exactly one strongest semantic anchor (a `Section` title, a `Heading` or a labelled surface). A status
 ranks below the name it qualifies. Peer regions settle their anchors independently.
 
+A name is said once. A title stands outside its surface, on the ground, and the surface does not open with a second title. Two levels are right only
+when the outer heading names a group of two or more things and each inner name tells one of them apart (a grid of tiles). One surface under one
+heading has one title; a smaller title inside that repeats or narrows it goes.
+
 ### HIERARCHY-3 Reading order is task order
 DOM, reading and focus order run prerequisite, decision, consequence, support. Help follows what it explains; an
 action precedes the result it produces. CSS `order` never reverses meaning, at any width. A working (console)
