@@ -1670,6 +1670,24 @@ CLI_ONLY_ENTRY:
   kind: check-finding
 
 
+DB_FUNCTION_MISSING:
+  title: "The back end calls a database function no migration creates"
+  title_vi: "Back end gọi một hàm database mà không migration nào tạo"
+  meaning_vi: "File `<path>` gọi theo tên một hàm (ví dụ `public.queue_write`) mà không migration đang hiệu lực nào tạo ra. Code vẫn biên dịch và unit spec vẫn xanh, nhưng lần gọi đầu tiên sẽ lỗi."
+  causes_vi:
+    - "Vi phạm R332: một năng lực (queue, jobs, event bus) được chép sang mà thiếu migration của nó, thường là khi tách database."
+  nextStep_vi: "Thêm migration của năng lực đó vào `db/migrations/<database>/` của database mà lời gọi chạy trên đó (mẫu: queue-outbox.sql.tpl, jobs.sql.tpl), đúng schema của database."
+  kind: check-finding
+
+BE_WORKER_START_EXIT:
+  title: "A worker stays alive after its start failed"
+  title_vi: "Worker vẫn sống sau khi khởi động lỗi"
+  meaning_vi: "`be/apps/<app>/src/main.ts` của một app kind worker không gọi `process.exit(1)` khi bootstrap lỗi. Worker không mở cổng nào, health check chỉ biết tiến trình còn sống; kết nối database hay broker còn mở giữ tiến trình lại, nên nó trông khỏe mà không xử lý gì."
+  causes_vi:
+    - "Vi phạm R189: `process.exitCode = 1` chỉ đặt mã thoát, không kết thúc tiến trình."
+  nextStep_vi: "Trong `.catch` của bootstrap: ghi log StartupFailed rồi gọi `process.exit(1)`."
+  kind: check-finding
+
 DB_GRANT_SHAPE:
   title: "A grants file holds a statement that is not an allowed grant between databases"
   title_vi: "Tệp db/grants có câu lệnh không phải quyền được phép giữa các database"

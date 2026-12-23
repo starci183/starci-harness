@@ -2,6 +2,7 @@ import { isRecord } from "@starci/common"
 import { AckPolicy, StorageType, StringCodec, connect as natsConnect } from "nats"
 import { BUS_ERROR_CODES, BusError } from "../errors.ts"
 import { assertValidTopic } from "../events.ts"
+import { natsDurableName } from "./nats-durable-name.ts"
 import type { DomainEventEnvelope, MessageDelivery, MessageSubscription, MessageTransportAdapter } from "../types.ts"
 
 /** Minimal JetStream message contract consumed by `NatsJetStreamTransportAdapter`. */
@@ -196,12 +197,13 @@ export class NatsJetStreamTransportAdapter implements MessageTransportAdapter {
             throw new BusError(BUS_ERROR_CODES.ConfigInvalid, { params: { field: "consumerName" } })
         }
         const js = this.#requireJetStream()
+        const durableName = natsDurableName(consumerName)
 
         let sub: NatsSubscriptionLike
         try {
             await js.ensureStream?.(this.#stream, validTopic)
-            await js.ensureConsumer?.(this.#stream, consumerName, validTopic)
-            const consumer = await js.getConsumer(this.#stream, consumerName)
+            await js.ensureConsumer?.(this.#stream, durableName, validTopic)
+            const consumer = await js.getConsumer(this.#stream, durableName)
             sub = await consumer.consume()
         } catch (cause) {
             if (cause instanceof BusError) throw cause

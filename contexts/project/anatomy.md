@@ -110,10 +110,10 @@ Change a slot, a rule or a pattern's front matter, then regenerate in the same c
 - `.sops.yaml` — **app.sops** required
 - `db/` — **app.db** required
   - `migrations/<database>/`
-    - `<stamp>_<name>.sql` — **app.db.migrations** required · R213 (hfs `db-migration-shape`), R332 (hfs `db-path`), R454 (hfs `databases`)
+    - `<stamp>_<name>.sql` — **app.db.migrations** required · R213 (hfs `db-migration-shape`), R332 (hfs `db-path` `db-function-created`), R454 (hfs `databases`)
     - `archive/` — **app.db.migrations.archive** optional
-  - `pending/<database>/<name>.sql` — **app.db.pending** optional · R332 (hfs `db-path`)
-  - `grants/<name>.sql` — **app.db.grants** optional · R332 (hfs `db-path`), R255 (hfs `db-app-role`)
+  - `pending/<database>/<name>.sql` — **app.db.pending** optional · R332 (hfs `db-path` `db-function-created`)
+  - `grants/<name>.sql` — **app.db.grants** optional · R332 (hfs `db-path` `db-function-created`), R255 (hfs `db-app-role`)
   - `bootstrap.sql` — **app.db.bootstrap** required · R05 (hfs `managed-file-drift`)
 - `statics/` — **app.statics** optional · R438 (hfs `statics-shape`)
 
@@ -130,7 +130,7 @@ Refused (forbidden or external): `app.tool-config-local`, `app.ci-e2e`, `app.ci-
 - `i18n-dynamic-keys.yaml` — **repo.i18n-dynamic-keys** opt-in · R280 (hfs `unused-symbol` `unused-symbol-ledger`)
 - `packages/<pkg>/` — **repo.packages** opt-in · R63 (machine `package-shape`), R25 (eslint-be `dead-exports`)
 - `apps/<app>/`
-  - `Dockerfile` — **repo.app-image** required · [be/cli](../code/be/cli.md) · R187 (hfs `docker`), R188 (hfs `docker`), R189 (hfs `docker`), R190 (hfs `docker`), R191 (hfs `docker`)
+  - `Dockerfile` — **repo.app-image** required · [be/cli](../code/be/cli.md) · R187 (hfs `docker`), R188 (hfs `docker`), R189 (hfs `docker` `worker-start`), R190 (hfs `docker`), R191 (hfs `docker`)
   - `src/`
     - **be.app.api** required · [be/api](../code/be/api.md), [be/architecture](../code/be/architecture.md), [be/config](../code/be/config.md), [be/injection](../code/be/injection.md), [be/services](../code/be/services.md) · R32 (eslint-be `app-composition-only`), R245 (eslint-be `app-options-composition-free`), R246 (eslint-be `app-file-budget`), R41 (eslint-be `no-untyped-body` `public-needs-reason` `secret-compare-timing-safe` `no-auth-use-guards` `no-guard-injects-guard` `default-deny-app-guard`), R39 (eslint-be `error-masked`), R31 (eslint-be `feature-not-composed`), R174 (eslint-be `context-owner`), R289 (hfs `app-env-required`; eslint-be `app-env-required` `app-module-list-inline`)
     - **be.app.worker** opt-in · [be/architecture](../code/be/architecture.md), [be/background](../code/be/background.md), [be/config](../code/be/config.md), [be/injection](../code/be/injection.md), [be/services](../code/be/services.md) · R32 (eslint-be `app-composition-only`), R245 (eslint-be `app-options-composition-free`), R246 (eslint-be `app-file-budget`), R46 (eslint-be `background-unowned`), R174 (eslint-be `context-owner`), R289 (hfs `app-env-required`; eslint-be `app-env-required` `app-module-list-inline`)
@@ -227,7 +227,7 @@ Refused (forbidden or external): `repo.side-root-forbidden`, `be.tool-config-loc
   - `<family>-i18n/` — **fe.package.i18n** opt-in · [fe/folder](../code/fe/folder.md), [fe/i18n](../code/fe/i18n.md) · R59 (eslint-fe `no-second-i18n-stack` `i18n-stack-in-one-module` `navigation-from-intl` `no-native-anchor` `use-intl-formatter`; hfs `i18n-placement`), R63 (machine `package-shape`), R25 (eslint-fe `dead-exports`)
 - `apps/`
   - `<app>/`
-    - `Dockerfile` — **repo.app-image** optional · R187 (hfs `docker`), R188 (hfs `docker`), R189 (hfs `docker`), R190 (hfs `docker`), R191 (hfs `docker`)
+    - `Dockerfile` — **repo.app-image** optional · R187 (hfs `docker`), R188 (hfs `docker`), R189 (hfs `docker` `worker-start`), R190 (hfs `docker`), R191 (hfs `docker`)
     - `{package.json,next.config.ts,tsconfig.json,postcss.config.mjs}` — **fe.app.next** required · [fe/architecture](../code/fe/architecture.md), [fe/boundaries](../code/fe/boundaries.md), [fe/folder](../code/fe/folder.md) · R64 (eslint-fe `app-isolation`), R53 (eslint-fe `no-null-suspense-fallback`; machine `error-boundary-missing`), R54 (eslint-fe `page-exports-metadata` `route-files-thin` `route-adapter`), R144 (hfs `monorepo`), R146 (hfs `monorepo`)
     - `public/` — **fe.app-optional** optional
     - `src/`

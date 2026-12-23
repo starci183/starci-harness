@@ -2688,19 +2688,21 @@ rules:
   - id: R189
     code: "HFS_DOCKER_ENTRY"
     docs: [docs/application-stacks.md#r189]
-    law: "The runtime stage starts the app's own built entry in exec form (be `node be/dist/apps/<app>/src/main.js`, fe `node` on the standalone `server.js` of the app); an api or Next app sets `ENV PORT` and EXPOSEs the same port and carries a HEALTHCHECK, a worker carries a process HEALTHCHECK and exposes nothing, a cli app says `HEALTHCHECK NONE` and exposes nothing; a Next app's build stage runs `turbo run build --filter=@<project>/<app>` and its `next.config.ts` sets `output: \"standalone\"`."
+    law: "The runtime stage starts the app's own built entry in exec form (be `node be/dist/apps/<app>/src/main.js`, fe `node` on the standalone `server.js` of the app); an api or Next app sets `ENV PORT` and EXPOSEs the same port and carries a HEALTHCHECK, a worker carries a process HEALTHCHECK and exposes nothing and its `main.ts` calls `process.exit(1)` when the start fails (the health check proves only that the process exists), a cli app says `HEALTHCHECK NONE` and exposes nothing; a Next app's build stage runs `turbo run build --filter=@<project>/<app>` and its `next.config.ts` sets `output: \"standalone\"`."
     kinds: [check]
     gates: [settle, land, ci]
-    failureCodes: ["HFS_DOCKER_ENTRY"]
+    failureCodes: ["HFS_DOCKER_ENTRY", "BE_WORKER_START_EXIT"]
     enforcers:
       - {kind: hfs, id: docker, at: scripts/hfs/rules/docker.mjs}
-    proves: [packages/hfs/src/docker-legacy-coverage.spec.mjs]
+      - {kind: hfs, id: worker-start, at: scripts/hfs/rules/worker-start.mjs}
+    proves: [packages/hfs/src/docker-legacy-coverage.spec.mjs, packages/hfs/src/worker-start.spec.mjs]
     exemplifiedBy:
       - packages/hfs/templates/be/image/cli/Dockerfile
       - packages/hfs/templates/fe/image/next/Dockerfile
       - packages/hfs/src/docker-legacy-coverage.spec.mjs
     witness:
       - {path: packages/hfs/src/docker-legacy-coverage.spec.mjs, codes: [HFS_DOCKER_ENTRY]}
+      - {path: packages/hfs/src/worker-start.spec.mjs, codes: [BE_WORKER_START_EXIT]}
   - id: R190
     code: "HFS_DOCKER_BASE_PIN"
     docs: [docs/application-stacks.md#r190]
@@ -4389,15 +4391,17 @@ rules:
 
   - id: R332
     code: "DB_MIGRATION_PATH"
-    law: "An app's schema lives only in db/: every schema change is one db/migrations/<ts14>_<kebab>.sql (archive db/migrations/archive/, the managed db/bootstrap.sql, the grants files db/grants/<name>.sql the superuser bootstrap applies) applied by starci app db migrate, every other SQL file under db/ is refused, and the tree holds no supabase/ folder and no SQL file outside db/ but the sql/ entries of its seed levels (R375)."
+    law: "An app's schema lives only in db/: every schema change is one db/migrations/<ts14>_<kebab>.sql (archive db/migrations/archive/, the managed db/bootstrap.sql, the grants files db/grants/<name>.sql the superuser bootstrap applies) applied by starci app db migrate, every other SQL file under db/ is refused, and the tree holds no supabase/ folder and no SQL file outside db/ but the sql/ entries of its seed levels (R375). A listed database function the back end calls by name (`ruleParams.be.dbFunctions`, hfs.json `sides.be.dbFunctions`) in `public` or a declared schema is created by an active migration."
     kinds: [check]
     gates: [settle, land, ci]
-    failureCodes: ["DB_MIGRATION_PATH"]
+    failureCodes: ["DB_MIGRATION_PATH", "DB_FUNCTION_MISSING"]
     enforcers:
       - {kind: hfs, id: db-path, at: scripts/hfs/rules/database.mjs}
+      - {kind: hfs, id: db-function-created, at: scripts/hfs/rules/database-functions.mjs}
     docs: [contexts/code/be/persistence.md]
     proves:
       - packages/hfs/src/db-migration-shape.spec.mjs
+      - {path: packages/hfs/src/database-functions.spec.mjs, codes: [DB_FUNCTION_MISSING]}
     exemplifiedBy:
       - packages/hfs/templates/app/skeleton/db/migrations/__timestamp___baseline.sql
     witness:
