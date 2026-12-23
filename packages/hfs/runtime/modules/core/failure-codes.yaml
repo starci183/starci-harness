@@ -1670,6 +1670,15 @@ CLI_ONLY_ENTRY:
   kind: check-finding
 
 
+DB_GRANT_SHAPE:
+  title: "A grants file holds a statement that is not an allowed grant between databases"
+  title_vi: "Tệp db/grants có câu lệnh không phải quyền được phép giữa các database"
+  meaning_vi: "Tệp <path> trong db/grants/ chỉ được chứa `grant execute on function <schema>.<hàm> to <app role>;`, `grant usage on schema <schema> to <role>;` và `grant select on table <schema>.<bảng> to <migrator role>;` (hoặc `revoke ... from`). Câu lệnh này khác ba dạng đó, nêu role không thuộc hfs.json databases, mở schema của chính database đó hay schema dùng chung, hoặc nêu một hàm mà không migration nào tạo hoặc không phải SECURITY DEFINER. Lúc chạy bootstrap: database chủ đã migrate xong mà không có đối tượng đó."
+  causes_vi:
+    - "Vi phạm R255: quyền giữa hai database chỉ đi qua hàm SECURITY DEFINER; quyền trên đối tượng của chính database thuộc về migration của nó."
+  nextStep_vi: "Viết lại câu lệnh theo một trong ba dạng, mỗi câu một role; khối DO, DDL và dữ liệu thuộc về migration."
+  kind: check-finding
+
 DB_ROLE_NAME:
   title: "A migration names a role that is not a configured role of its database, or creates a role"
   title_vi: "Migration nêu một role không phải role đã cấu hình của database, hoặc tạo role"
@@ -5469,7 +5478,7 @@ BE_STORAGE_OWNER:
 DB_MIGRATION_PATH:
   title: "A schema change lives outside db/migrations"
   title_vi: "Thay đổi schema của app nằm ngoài db/migrations"
-  meaning_vi: "`<path>` là tệp của thư mục supabase/, một tệp SQL ngoài db/ (trừ mục sql của các cấp seed trong `.starcistacks/`), hoặc một tệp SQL trong db/ không phải migration, archive hay bootstrap."
+  meaning_vi: "`<path>` là tệp của thư mục supabase/, một tệp SQL ngoài db/ (trừ mục sql của các cấp seed trong `.starcistacks/`), hoặc một tệp SQL trong db/ không phải migration, archive, bootstrap hay tệp quyền `db/grants/<tên>.sql`."
   causes_vi:
     - "Vi phạm R332: schema của app chỉ nằm trong db/migrations/<ts14>_<kebab>.sql, archive và db/bootstrap.sql; dữ liệu seed nằm trong các cấp seed của `.starcistacks/` (R375)."
   nextStep_vi: "Chuyển migration sang db/migrations (giữ nguyên stamp), seed sang `.starcistacks/seeds/sql/`, types sang db/types/; xoá supabase/."

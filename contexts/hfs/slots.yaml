@@ -1707,6 +1707,17 @@ slots:
     tests: none
     rules:
       - DB_MIGRATION_PATH
+  - id: app.db.grants
+    profiles:
+      - app
+    path: db/grants/<name>.sql
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    rules:
+      - DB_MIGRATION_PATH
+      - DB_GRANT_SHAPE
   - id: app.statics
     profiles:
       - app

@@ -12,6 +12,8 @@ import { roleNameFindings } from './database-role-names.mjs';
 import { databasesOf } from '../databases.mjs';
 import { migrationSetKeyFindings } from './database-keys.mjs';
 import { BOOTSTRAP_FILE, DB_DIR, migrationDatabase, DB_MIGRATION_SHAPE, isActiveMigration, isArchivedMigration, isPendingMigration, DB_MIGRATION_PATH, MIGRATIONS_DIR } from './database-constants.mjs';
+import { grantsFindings } from './database-grants.mjs';
+import { isGrantsFile } from '../db-grants.mjs';
 import { isSeedFile } from './seeds.mjs';
 import { byCodeUnit } from '../../lib/list.mjs';
 import { eachInOrder } from '../../lib/in-order.mjs';
@@ -42,7 +44,7 @@ const APP_SCHEMAS = new Set(['public']);
 /**
  * DB_MIGRATION_PATH: an app's schema lives only under db/: no supabase/ tree and no SQL file outside db/ but its seed data (the seed
  * levels of .starcistacks/, judged by R375), and every SQL file under db/ is a migration, the archive, the bootstrap, a pending contract file
- * (`db/pending/<kebab>.sql`, slot app.db.pending: a drop whose readers still exist, never applied) or nothing.
+ * (`db/pending/<kebab>.sql`, slot app.db.pending: a drop whose readers still exist, never applied), a grants file (slot app.db.grants) or nothing.
  */
 export function dbPathFindings(files: string[]) {
   const findings = [];
@@ -53,7 +55,7 @@ export function dbPathFindings(files: string[]) {
     }
     if (!file.endsWith('.sql') || isSeedFile(file)) continue;
     if (!file.startsWith(`${DB_DIR}/`)) findings.push(found(DB_MIGRATION_PATH, file, `${file} is SQL outside ${DB_DIR}/; a schema change is one ${MIGRATIONS_DIR}/<ts14>_<kebab>.sql`, {}));
-    else if (!isActiveMigration(file) && !isArchivedMigration(file) && file !== BOOTSTRAP_FILE && !isPendingMigration(file)) findings.push(found(DB_MIGRATION_PATH, file, `${file} is SQL under ${DB_DIR}/ that is no migration, archive, bootstrap or pending contract file (db/pending/<database>/<kebab>.sql); seed data is an entry of a seed level, .starcistacks/seeds/sql/ or .starcistacks/<env>/<stack>/seeds/sql/`, {}));
+    else if (!isActiveMigration(file) && !isArchivedMigration(file) && file !== BOOTSTRAP_FILE && !isPendingMigration(file) && !isGrantsFile(file)) findings.push(found(DB_MIGRATION_PATH, file, `${file} is SQL under ${DB_DIR}/ that is no migration, archive, bootstrap, pending contract file (db/pending/<database>/<kebab>.sql) or grants file (db/grants/<kebab>.sql); seed data is an entry of a seed level, .starcistacks/seeds/sql/ or .starcistacks/<env>/<stack>/seeds/sql/`, {}));
   }
   return findings;
 }
@@ -152,6 +154,7 @@ export async function checkDatabase({ repoRoot, files, base, git, db }: { repoRo
     ...await accessByDatabase(analyses, declared, scopes),
     ...roleNameFindings(analyses, (file) => rolesOfFile(scopes, file), new Set<string>((Array.isArray(declared?.scopeRoles) ? declared.scopeRoles : []).map((entry: Parsed) => entry?.role).filter((role: unknown): role is string => typeof role === 'string')), unchanged),
     ...migrationSetKeyFindings(analyses, APP_SCHEMAS, declared),
+    ...grantsFindings({ repoRoot, files, scopes, analyses }),
   );
   return findings;
 }

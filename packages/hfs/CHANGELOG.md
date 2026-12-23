@@ -2,6 +2,10 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.73 - 2026-12-23
+
+- New slot `app.db.grants`, `db/grants/<name>.sql`: the grants between databases that no migration may write, in three forms (execute on a SECURITY DEFINER function of another database, usage on a schema, select on a table no declared database owns). `starci app db bootstrap` applies them last, and `app stack up` and `stack deploy` also after their migrations; a grant whose object is not made yet waits, and one missing from a fully migrated database fails. Checked by `DB_GRANT_SHAPE` (R255).
+
 ## 6.18.71 - 2026-12-23
 
 - The managed sign-in entities (slot `be.identity.sign-in`) state the schema of the database that holds them, read from `hfs.json` `databases` (`identity`, else `core`), instead of `public`: an app whose identity service has its own schema reads its own session tables. An app on `public` renders the same files.

@@ -1266,6 +1266,18 @@ slots:
     tests: none
     since: 6.17.27
     rules: [DB_MIGRATION_PATH]
+  - id: app.db.grants
+    profiles: [app]
+    # The grants between databases, which no migration may write (R255, R459): kebab-named files that hold only `grant|revoke` of execute on a SECURITY DEFINER
+    # function of another declared database (app role), of usage on a schema, and of select on a table no declared database owns (migrator role), read by
+    # scripts/hfs/db-grants.mts. The superuser applies them, idempotently, at the end of `starci app db bootstrap` and of the roles bootstrap of a stack.
+    path: "db/grants/<name>.sql"
+    presence: optional
+    tracked: tracked
+    tier: none
+    tests: none
+    since: 6.18.73
+    rules: [DB_MIGRATION_PATH, DB_GRANT_SHAPE]
   - id: app.statics
     since: 3.41.0
     profiles: [app]
