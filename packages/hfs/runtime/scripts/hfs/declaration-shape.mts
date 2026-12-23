@@ -182,16 +182,16 @@ function observeBlockProblems(observe: Parsed): string[] {
 /** A package folder of `publishes`: repository-relative, forward slashes, no `..`, no leading slash. */
 const PUBLISH_FOLDER = /^(?!\/)(?!.*\.\.)(?!.*\\)[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/u;
 
-/** The workspace packages an app puts on the local registry (`starci deps publish-local`): a non-empty unique list of package folders. */
+/** The workspace packages an app puts on the local registry (`starci npm publish-local`): a non-empty unique list of package folders. */
 function publishesProblems(publishes: Parsed): string[] {
   if (publishes === undefined) return [];
-  if (!Array.isArray(publishes) || publishes.length === 0 || !publishes.every((entry: Parsed) => typeof entry === 'string' && PUBLISH_FOLDER.test(entry)) || new Set(publishes).size !== publishes.length) return ['publishes must be a non-empty unique list of workspace package folders relative to the app root (for example "packages/nivoos-sdk"), the packages `starci deps publish-local` puts on the local registry'];
+  if (!Array.isArray(publishes) || publishes.length === 0 || !publishes.every((entry: Parsed) => typeof entry === 'string' && PUBLISH_FOLDER.test(entry)) || new Set(publishes).size !== publishes.length) return ['publishes must be a non-empty unique list of workspace package folders relative to the app root (for example "packages/nivoos-sdk"), the packages `starci npm publish-local` puts on the local registry'];
   return [];
 }
 
 /**
  * The app's dependency policy (`"deps": { "devAllowsLocalRegistry": true }`): its dev branch, and a lane branch that lands on it, may carry exact
- * local-registry pins of the harness packages and their lockfile entries (`starci deps check` on such a push accepts DEPS_PIN_UNPUBLISHED,
+ * local-registry pins of the harness packages and their lockfile entries (`starci app check --push-refs` on such a push accepts DEPS_PIN_UNPUBLISHED,
  * DEPS_LOCAL_REGISTRY_COMMITTED and DEPS_LOCK_INTEGRITY for the local registry; a release, a prod cut and main keep refusing them).
  */
 function depsBlockProblems(deps: Parsed): string[] {

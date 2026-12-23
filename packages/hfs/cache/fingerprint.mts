@@ -187,7 +187,7 @@ export function workspaceMemberOf(entry: LockEntry | undefined, lock: Readonly<R
 /** Why an installed `@starci` package has no portable fingerprint (linked, copied, or resolved from a registry on this machine), or null when it is a published install. */
 export function localReasonOf(name: string, entry: LockEntry | undefined, linked: boolean, source?: string): string | null {
   if (source !== undefined && !linked) return null;
-  if (resolvedOnThisMachine(entry?.resolved)) return `@starci/${name} is installed from a registry on this machine and carries no source digest (starci deps install-local)`;
+  if (resolvedOnThisMachine(entry?.resolved)) return `@starci/${name} is installed from a registry on this machine and carries no source digest (starci npm install-local)`;
   if (linked || entry?.integrity === undefined) return `@starci/${name} is linked or copied from a local folder (no recorded integrity)`;
   return null;
 }

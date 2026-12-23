@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { npmWorkload } from "./run.js"
+import { npmWorkload, slotRunVerb } from "./run.js"
 
 void test("the npm slot reserves the named tool's memory even when its default is an install", () => {
     assert.equal(npmWorkload(["npx", "--no-install", "eslint", "--max-warnings=0", "--", "screen.tsx"], "install"), "eslint")
@@ -24,4 +24,8 @@ void test("an argument, dependency or unknown script never selects another tool'
     assert.equal(npmWorkload(["npm", "run", "custom", "--", "eslint"], "appBuild"), "appBuild")
     assert.equal(npmWorkload(["npx", "other", "--", "tsc"]), "build")
     assert.equal(npmWorkload(["npx", "--package", "eslint", "other"], "install"), "install")
+})
+
+void test("the npm slots are starci npm's: slot run npm is refused with the commands to use", async () => {
+    await assert.rejects(async () => slotRunVerb.run({ cwd: process.cwd(), progress: () => undefined } as never, { kind: "npm", command: ["npm", "ci"] } as never), /SLOT_NPM_OWNED|starci npm ci, npm install/)
 })

@@ -99,7 +99,7 @@ test("the lane's own tests: the specs its diff touches and the specs whose closu
 test('the pre-push hook runs the fast level once for a push of dev or a lane branch, and the full level for main, a release tag or another branch', (t) => {
   const hook = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-push', import.meta.url), 'utf8').split('\n').slice(1).join('\n');
   assert.match(hook, /^  node node_modules\/starci-harness\/dist\/main\.js app check --env prod --level dev --push-refs "\$refs"$/mu);
-  assert.match(hook, /^STARCI_PUSH_GATE=1 node node_modules\/starci-harness\/dist\/main\.js app check --env prod --level full$/mu);
+  assert.match(hook, /^STARCI_PUSH_GATE=1 node node_modules\/starci-harness\/dist\/main\.js app check --env prod --level full --push-refs "\$refs"$/mu);
   const repo = repository(t, hook);
   for (const lines of [[ref('refs/heads/dev', repo.head, ZERO)], [ref('refs/heads/lane/x', repo.head, ZERO)], [ref('refs/heads/lane/x', repo.head, ZERO), ref('refs/heads/dev', repo.head, ZERO)]]) {
     const run = push(repo, lines);
@@ -236,7 +236,7 @@ test('the lane lint names ESLint only files its config lints, one workspace chil
 
 test('pre-commit enforces --max-warnings=0 on every side and codegen-graphql drops the blanket eslint-disable header', () => {
   const preCommit = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-commit', import.meta.url), 'utf8');
-  const eslintLines = preCommit.split(/\r?\n/).filter((line) => line.includes('npx eslint '));
+  const eslintLines = preCommit.split(/\r?\n/).filter((line) => line.includes('starci npm exec -- eslint '));
   assert.equal(eslintLines.length, 3, 'be, fe, and packages eslint lines');
   for (const line of eslintLines) assert.match(line, /--max-warnings=0/, line);
   const codegen = fs.readFileSync(new URL('../templates/app/codegen-graphql.mts.partial', import.meta.url), 'utf8');

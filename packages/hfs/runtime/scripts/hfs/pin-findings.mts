@@ -8,7 +8,7 @@ import { lockEntries, lockPackageName, resolvedOnThisMachine } from '../../../ca
 
 const DEP_SECTIONS = ['dependencies', 'devDependencies'];
 // A pin row may carry a same-minor `range` (the Grammar family and the two canons): an exact version inside it meets it.
-/** The versions of each package the app's lockfile resolved from a registry on this machine (`starci deps install-local`): a pin naming one is met by that build, and only the restore returns it to npm's. */
+/** The versions of each package the app's lockfile resolved from a registry on this machine (`starci npm install-local`): a pin naming one is met by that build, and only the restore returns it to npm's. */
 const lockedHere = (repoRoot: string): ReadonlyMap<string, ReadonlySet<string>> => {
   const here = new Map<string, Set<string>>();
   for (const [key, entry] of Object.entries(lockEntries(repoRoot))) {

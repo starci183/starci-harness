@@ -1,6 +1,6 @@
 // Spec: `app check --env local|prod` and the source key of a harness package (check-cache.md "The fingerprint", "Trust", "The operating procedure").
 //  - a harness or tool package is keyed by the source digest its manifest carries, so the local-registry build and the npm build of one source yield identical keys, a source change yields different ones,
-//    and a run on the local build leaves records that stay valid after `deps install-local --restore`, which CI trusts;
+//    and a run on the local build leaves records that stay valid after `starci npm install-local --restore`, which CI trusts;
 //  - a local-registry install without a digest (an old build) has no portable fingerprint;
 //  - the findings only a local-registry loop causes are listed once, by failure-codes.yaml (`localOnly`): `local` reports them, `prod` blocks them, and a code error is red in both;
 //  - the managed hook, the CI templates and the release gate judge as prod.
@@ -153,7 +153,7 @@ test('local tolerates exactly the listed local findings, prod blocks them, and a
   assert.equal(drift[0]?.local, true, 'a pin the lockfile resolved from the local registry is caused by the local loop alone');
   assert.equal(wrong[0]?.local, undefined, 'a range pin is a real drift');
   assert.equal(published[0]?.local, undefined, 'the same version resolved from npm is a real drift');
-  const unportable = freshnessFindings({ root: os.tmpdir(), portable: false, localReasons: ['@starci/x is installed from a registry on this machine and carries no source digest (starci deps install-local)'], localRegistry: true, written: [], removed: [], uncommitted: [] });
+  const unportable = freshnessFindings({ root: os.tmpdir(), portable: false, localReasons: ['@starci/x is installed from a registry on this machine and carries no source digest (starci npm install-local)'], localRegistry: true, written: [], removed: [], uncommitted: [] });
   assert.equal(unportable[0]?.code, UNPORTABLE);
   assert.equal(unportable[0]?.local, true);
   const linked = freshnessFindings({ root: os.tmpdir(), portable: false, localReasons: ['@starci/x is linked'], localRegistry: false, written: [], removed: [], uncommitted: [] });
@@ -176,7 +176,7 @@ test('local tolerates exactly the listed local findings, prod blocks them, and a
 test('the managed hook, the CI templates and the release gate judge as prod', () => {
   const templates = new URL('../templates/app/', import.meta.url);
   const read = (file: string): string => fs.readFileSync(new URL(file, templates), 'utf8');
-  assert.match(read('hooks/husky/pre-push'), /^STARCI_PUSH_GATE=1 node node_modules\/starci-harness\/dist\/main\.js app check --env prod --level full$/mu);
+  assert.match(read('hooks/husky/pre-push'), /^STARCI_PUSH_GATE=1 node node_modules\/starci-harness\/dist\/main\.js app check --env prod --level full --push-refs "\$refs"$/mu);
   assert.match(read('hooks/husky/pre-push'), /^  node node_modules\/starci-harness\/dist\/main\.js app check --env prod --level dev --push-refs "\$refs"$/mu, 'the fast level of a landing on dev judges as prod too');
   for (const flavour of ['ci-workflows']) {
     const verify = read(`${flavour}/github/workflows/cache-verify.yml`);

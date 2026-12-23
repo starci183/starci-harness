@@ -170,7 +170,7 @@ test('the release gate drops the rows of a declared-off gate and names them, but
   assert.equal(offRows(app(t, ''), {}).dropped.size, 0, 'nothing declared: every row runs');
 });
 
-test('the pre-push hook skips deps check for an app that declares it off, and always runs it on a push of main', (t) => {
+test('the pre-push hook hands the refs to a deps gate that is skipped for an app that declares it off, and always runs on a push of main', (t) => {
   const hook = fs.readFileSync(new URL('../templates/app/hooks/husky/pre-push', import.meta.url), 'utf8').split('\n').slice(1).join('\n');
   const on = repository(t, hook, { depsExit: 1 });
   assert.equal(push(on, [ref('refs/heads/dev', on.head, ZERO)]).status, 1, 'the pin check blocks while the gate runs');
