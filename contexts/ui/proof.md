@@ -42,6 +42,10 @@ render proof, play runner or shot judges the Grammar. Its `npm test` is typechec
 command. The UI audit and gallery shots of an app's screens are the app's proof ([project/gallery.md](../project/gallery.md)) and
 are not touched by this rule.
 
+One thing outside the package is not covered: the pictures of whole model pages under `contexts/grammars/*/pages/`. They are teaching
+material, linked from the family's layout page and read before a page is built, never proof of a Grammar change. `packages/grammar`
+itself still has no tests and no pictures, and links none.
+
 Enforcer: the harness shape's gate slots `never.grammar-tests` and `never.grammar-shots` ([contexts/hfs/harness.yaml](../hfs/harness.yaml))
 refuse such a file `SHAPE_FORBIDDEN` in CI's `check shape` row, with no exception and no dated waiver; the spec of the first is in the
 harness CLI's own suite (`cli/src/core/check/shape-grammar-tests.test.ts`), never in the Grammar. The harness FAST gate
