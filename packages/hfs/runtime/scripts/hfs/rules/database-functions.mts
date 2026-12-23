@@ -1,7 +1,8 @@
 // database-functions.mts - DB_FUNCTION_MISSING (R332): a database function the back end calls by name is created by an active migration. A capability copied without its
 // migration (platform/queue calling `public.queue_write`, the functions of queue-outbox.sql.tpl) compiles, passes its unit specs and fails at the first call.
 // Read: every string of be/ source that is a function ruleParams.be.dbFunctions or hfs.json `sides.be.dbFunctions` lists, in `public` or a declared schema (an extension's own
-// schema is no migration's), and every template string `${schema}.<name>` whose name one of those lists carries: that name must exist in some declared schema.
+// schema is no migration's), and every template string `${schema}.<name>` whose name one of those lists carries: that name must exist in some schema an
+// active migration writes (a capability may own a schema beside the database's, such as `core_jobs`).
 // It does not say which connection a call runs on: a function that exists in another database's schema of the same name passes here.
 import { found, readText } from './read.mjs';
 import { databasesOf } from '../databases.mjs';
@@ -36,7 +37,7 @@ export function databaseFunctionFindings({ repoRoot, files, declaration, ts }: {
   const listed = new Set<string>([...(loadSlotManifest().ruleParams?.be?.dbFunctions ?? []), ...own].map((entry: Parsed) => String(entry?.name)).filter((name) => schemas.has(name.split('.')[0] ?? '') && name.includes('.')));
   const names = new Set([...listed].map((name) => name.split('.')[1]));
   const created = createdFunctions(repoRoot, files);
-  const createdNames = new Set([...created].filter((name) => schemas.has(name.split('.')[0] ?? '')).map((name) => name.split('.')[1]));
+  const createdNames = new Set([...created].map((name) => name.split('.')[1]));
   const findings: Finding[] = [];
   for (const file of files.filter((name) => SOURCE.test(name) && !TEST.test(name))) {
     const text = readText(repoRoot, file);
@@ -53,7 +54,7 @@ export function databaseFunctionFindings({ repoRoot, files, declaration, ts }: {
       if (ts.isStringLiteralLike(node) && listed.has(node.text) && !created.has(node.text)) report(node, node.text, 'creates');
       if (ts.isTemplateExpression(node) && node.head.text === '' && node.templateSpans.length === 1) {
         const name = /^\.([a-z_][a-z0-9_]*)$/u.exec(node.templateSpans[0]?.literal.text ?? '')?.[1];
-        if (name !== undefined && names.has(name) && !createdNames.has(name)) report(node, `<schema>.${name}`, 'creates in any declared schema');
+        if (name !== undefined && names.has(name) && !createdNames.has(name)) report(node, `<schema>.${name}`, 'creates in any schema');
       }
       ts.forEachChild(node, visit);
     };

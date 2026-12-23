@@ -2,6 +2,11 @@
 
 Versioned history starts at beta; earlier history is in git.
 
+## 6.18.76 - 2026-12-23
+
+- Fixed: `DB_FUNCTION_MISSING` (R332) accepts a called function an active migration creates in any schema, such as a capability's own `core_jobs`, not only in a schema `hfs.json` declares.
+- The bundled canon pins name `@starci/bus` 0.1.3 (consumers survive a NATS outage).
+
 ## 6.18.75 - 2026-12-23
 
 - New check `DB_FUNCTION_MISSING` (R332): a listed database function the back end calls by name (`public.queue_write`, `${schema}.job_claim`) is created by an active migration, so a queue or jobs capability copied without its migration is refused. An app whose baseline predates the provider doors adds `templates/app/auth-provider-doors.sql.partial` as one migration.

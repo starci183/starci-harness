@@ -17,7 +17,7 @@ npm install @starci/bus
 - `OutboxRelayService` — drains pending rows from `BusStorePort`, publishes via the transport adapter, marks them sent, and supports immediate post-commit `nudge()` plus bounded timer polling.
 - `InboxDeduplicator` — wraps `BusStorePort.claimInbox(tx, consumer, dedupeKey)` for idempotent consumer execution.
 - `EventEmitterTransportAdapter` — in-process transport over `eventemitter2`.
-- `NatsJetStreamTransportAdapter` — distributed transport over `nats` JetStream with an injectable connector for unit testing. A consumer name NATS refuses as a durable name (such as `reactor.orders.paid`) is mapped to a stable accepted one; an accepted name is used as it is.
+- `NatsJetStreamTransportAdapter` — distributed transport over `nats` JetStream with an injectable connector for unit testing. A consumer name NATS refuses as a durable name (such as `reactor.orders.paid`) is mapped to a stable accepted one; an accepted name is used as it is. It reconnects without limit after an outage. A transport lost for good (`BUS_TRANSPORT_CLOSED`) calls `onClosed`; `BusModule` then logs the reason and ends the process unless the config gives its own `onClosed`.
 
 ## Testing Subpath
 
