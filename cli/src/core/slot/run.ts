@@ -7,6 +7,7 @@ import { WRITERS, defineVerb } from "../../shared/verb.js"
 import { testWorkerArgs, withHeavySlot } from "../resources/heavy.js"
 import type { HeavyKind } from "../resources/heavy.js"
 import { loadSlotRules, slotKind, slotRoot, withSlot } from "../resources/slots.js"
+import { isServer } from "../resources/server-booking.js"
 import { assertNotRemoving } from "../worktree/remove-lock.js"
 import { laneHolder, waitSeconds } from "./holder.js"
 
@@ -50,7 +51,7 @@ export const runArgv = async (argv: readonly string[], cwd: string, label: strin
         const task = workload === "stylelint" ? "stylelint " + label : label
         const direct = tool === "npx" || args[args[0] === "--prefix" ? 2 : 0] === "exec"
         const serial = argv.includes("--runInBand") || argv.includes("-i")
-        const options = kind === "test" && serial ? { ...spawned, workers: 1 } : spawned
+        const options = kind === "test" && serial ? { ...spawned, workers: 1 } : { ...spawned, ...(isServer(argv) ? { server: true } : {}) }
         const adjustWorkers = kind === "test" && direct && !serial
         return withHeavySlot(kind, task, cwd, options, (held) => captureCommand(adjustWorkers ? testWorkerArgs(argv, held) : argv, cwd, held.options))
     }

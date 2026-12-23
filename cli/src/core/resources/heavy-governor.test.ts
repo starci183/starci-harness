@@ -14,6 +14,7 @@ import { cgroupRoomMb, commitFloorHeld } from "./host-floors.js"
 import { HEAVY_PARENTS_ENV, HOST_HELD, coordinatorLabel, withCoordinator, memorySamples, estimateMb, memoryBudget, parallelRoomMb, admission, commitNeedOf, currentHeavyRules, diskFloorOf, governed, heavyRoomMb, heavySlots, heavyWeight, killHeavySlot, kindWeights, loadHeavyRules, oomNote, physicalCapMb, programOf, testRunSizing, testWorkerArgs, waitLine, withHeavyBound, type Governed, type Held, type HeavyKind, type HeavyRules } from "./heavy.js"
 import { runtimeConfig } from "../config/runtime-config.js"
 import { withCore } from "../state/store.js"
+import { captureTool } from "../../shared/exec.js"
 import { corePath } from "../state/ledger.js"
 import { headTurn } from "../host/load.js"
 
@@ -664,6 +665,30 @@ void test("a 12288 MiB head enters a 16384 MiB page budget while 13 waiting slot
             await Promise.all([pushing, finished])
         }
     })
+})
+
+void test("a server that is up books what it takes, so a head its estimate held starts while it still runs", async () => {
+    const order: string[] = []
+    const server = { upSeconds: 0.2, measureSeconds: 0.5, margin: 1.25, idleMinutes: 20, idleCpuPercent: 3 }
+    const on: Governed = { ...paged, rules: { ...paged.rules, coordinator: { ...must(paged.rules.coordinator), server } } }
+    const stop = new AbortController()
+    await stderrOf(async () => {
+        // It books 4096 of the 5120 MiB there are, and takes some tens.
+        const serving = governed(on, "build", "npx next dev", state, { server: true }, (held) => captureTool(process.execPath, ["-e", "setInterval(() => undefined, 1000)"], state, { ...held.options, helperSignal: stop.signal })).catch(() => undefined)
+        await pause(150)
+        const head = run(on, "install", "head", order)
+        await Promise.race([head, pause(30_000)])
+        try {
+            assert.deepEqual(order, ["head"])
+            const slot = must(heavySlots().find((one) => one.label === "npx next dev"))
+            assert.ok(slot.weight > 0 && slot.weight < 1000, `it books its tree: ${String(slot.weight)}`)
+            assert.notEqual(slot.workedAt, null)
+        } finally {
+            stop.abort()
+            await Promise.all([serving, head])
+        }
+    })
+    assert.equal(heavySlots().length, 0)
 })
 
 void test("a compose up is weighed by its declared weight, and its light client never lowers it", async () => {

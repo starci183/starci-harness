@@ -36,6 +36,8 @@ export interface RunOptions {
     readonly workloadDir?: string
     /** The program the command runs, for the weight of one that is no node tool (core/resources/heavy.ts `heavy.tools`). */
     readonly program?: string | undefined
+    /** The command serves until it is stopped: once up, the governor books what it takes (core/resources/server-booking.ts). */
+    readonly server?: boolean
     /** Cache reuse known at the point this child was selected. */
     readonly cacheMode?: "cache" | "no-cache" | "unknown"
     /** How many source files the command judges: the heavy-command budget of a kind that scales with its work (core/resources/heavy.ts `heavyTimeoutMinutes`) grows with it. */

@@ -1,6 +1,6 @@
 import { listProcesses } from "../../shared/process-table.js"
 import { join } from "node:path"
-import { gb, heavyFloors, heavySlots, heldWhy, hostLoad, kindWeights, memorySamples, loadHeavyRules } from "../resources/heavy.js"
+import { gb, headOf, heavyFloors, heavySlots, heldWhy, hostLoad, kindWeights, memorySamples, loadHeavyRules } from "../resources/heavy.js"
 import type { HeavyKind, HeavyRules, HeavySlot, HostLoad } from "../resources/heavy.js"
 import { memoryHolders } from "../services/host-holders.js"
 import type { Holders } from "../services/host-holders.js"
@@ -108,6 +108,14 @@ const waited = (seconds: number): string => {
 /** Why the head of the queue still waits: what admission says of it, or that nothing holds it. */
 export const headTurn = (load: Pick<HostLoad, "pressure" | "reason">): string => (load.pressure ? load.reason : "admitted at its next poll")
 
+/** The line that names a server under a slot nobody has used for `idleMinutes`; undefined for one that works and for any other command. Pure. */
+export const idleServer = (row: Pick<HeavySlot, "workedAt" | "label" | "pid" | "weight" | "cwd">, idleMinutes: number | undefined, nowMs: number): string | undefined => {
+    if (row.workedAt === null || idleMinutes === undefined) return undefined
+    const seconds = Math.round((nowMs - Date.parse(row.workedAt)) / 1000)
+    if (seconds < idleMinutes * 60) return undefined
+    return `idle server: ${row.label} (pid ${String(row.pid)}, ${row.cwd}) served nothing for ${waited(seconds)} and holds ${String(row.weight)} MiB and its slot; its lane can stop it`
+}
+
 /**
  * `starci host load`: the host's heavy-command semaphore as it stands: the load that admits, the slots in use, the queue with how
  * long each waited and why, each heavy child's memory, and who holds the host's memory (core/services/host-holders.ts).
@@ -126,7 +134,8 @@ export const hostLoadVerb = defineVerb({
         const listed = await listProcesses()
         const holders = await memoryHolders(slots, 12, listed)
         const nowMs = Date.now()
-        const head = slots.find((slot) => slot.state === "waiting")
+        const head = headOf(slots)
+        const order = (row: LoadRow): number => (row.parentId === null ? 1 : 0)
         const rows = slots.map((slot): LoadRow => {
             const queued = slot.state === "waiting"
             // `load` is judged for the head with the memory that is free now; the caps and floors alone do not say whether it starts.
@@ -141,9 +150,10 @@ export const hostLoadVerb = defineVerb({
         const scanner = await scannerLoad(rules)
         const held = heldWorktrees()
         const weights = kindWeights(rules, undefined, process.cwd())
-        const data: LoadData = { memory: memorySamples(), load, capacityMb: load.cap, weights, running: rows.filter((row) => row.state === "running"), queue: rows.filter((row) => row.state === "waiting"), holders, scanner, heldWorktrees: held }
+        const data: LoadData = { memory: memorySamples(), load, capacityMb: load.cap, weights, running: rows.filter((row) => row.state === "running"), queue: rows.filter((row) => row.state === "waiting").toSorted((left, right) => order(left) - order(right)), holders, scanner, heldWorktrees: held }
         const heldTable = held.length === 0 ? [] : [`held worktrees (${String(held.length)}), retried by worktree gc:`, formatTable([["WORKTREE", "ATTEMPT", "RETRY", "HELD BY"], ...held.map((one) => [one.path, String(one.attempt), one.nextAt, one.holders])])]
         const runningTable = data.running.length === 0 ? [`running (0): none`] : [`running (${String(data.running.length)}):`, formatTable([["KIND", "MiB", "LABEL", "PID", "CHILD", "TREE MiB", "SINCE"], ...data.running.map((row) => [row.kind, String(row.weight), row.label, String(row.pid), row.childPid === null ? "-" : String(row.childPid), row.rssMb === null ? "-" : String(row.rssMb), row.at])])]
+        const idleTable = data.running.flatMap((row) => idleServer(row, rules.coordinator?.server?.idleMinutes, nowMs) ?? [])
         const queueTable = data.queue.length === 0 ? [`queue (0): none`] : [`queue (${String(data.queue.length)}):`, formatTable([["KIND", "MiB", "LABEL", "PID", "WAITED", "WHY"], ...data.queue.map((row) => [row.kind, String(row.weight), row.label, String(row.pid), waited(row.waitedSeconds ?? 0), row.why ?? "-"])])]
         const groupsSuffix = holders.unmanagedGroups === "" ? "" : ` (${holders.unmanagedGroups})`
         const holderLines =
@@ -157,6 +167,7 @@ export const hostLoadVerb = defineVerb({
             `heavy commands: ${String(load.running)} running, ${load.reason}, ${String(load.free)} MiB free now; free RAM ${String(load.freeMb)} MB`,
             `default MiB for commands in this folder: ${weights.map((one) => `${one.kind} ${String(one.weight)}`).join(", ")}`,
             ...runningTable,
+            ...idleTable,
             ...queueTable,
             ...(data.memory.length === 0 ? [] : ["Recent memory estimates and process tree and container peaks (MiB)", formatTable([["KIND", "FOLDER", "EST", "RESERVED", "NEXT", "PEAK", "DELTA %", "SOURCE", "SCOPE", "HOST TREE", "HOST SAMPLES", "PIDS AT HOST PEAK", "EXIT"], ...data.memory.map((row) => [row.kind, row.folder, String(row.estimateMb), String(row.reservedMb), String(row.nextMb ?? "-"), String(row.peakMb ?? "-"), String(row.deltaPercent ?? "-"), row.measurement, row.scope ?? "-", String(row.hostTreeMb ?? "-"), String(row.samples ?? "-"), String(row.processesAtPeak ?? "-"), String(row.exitCode ?? "-")])])]),
             ...heldTable,

@@ -22,6 +22,7 @@ import { withCore } from "../state/store.js"
 import { logEvent, selfStartMs } from "./slot-store.js"
 import { assertNotRemoving } from "../worktree/remove-lock.js"
 import { locateOps } from "../config/ops.js"
+import { followServer, serverBooking } from "./server-booking.js"
 
 /**
  * What a heavy command is, for its memory cap and its weight: a typecheck, a lint, a test or suite run, a build of a package or a script (`build`), an
@@ -52,6 +53,8 @@ const heavySchema = z.strictObject({
         shortRun: z.strictObject({ mb: z.number().int().positive(), maxMs: z.number().int().positive() }).optional(),
         /** While a head waits for memory outside the governor: how long others pass it, then how long nothing new starts so that it can be judged and started; absent: they pass without a pause. */
         outside: z.strictObject({ passSeconds: z.number().positive(), drainSeconds: z.number().positive() }).optional(),
+        /** How a server under a heavy slot is measured and booked once it is up (core/resources/server-booking.ts); absent: it keeps its estimate. */
+        server: z.strictObject({ upSeconds: z.number().positive(), measureSeconds: z.number().positive(), margin: z.number().min(1), idleMinutes: z.number().positive(), idleCpuPercent: z.number().nonnegative() }).optional(),
         baseMb: z.strictObject({ gate: z.number().positive(), batch: z.number().positive(), land: z.number().positive(), check: z.number().positive(), task: z.number().positive() }),
     }).optional(),
     maxHeavyCommands: z.number().int().positive().optional(),
@@ -290,6 +293,8 @@ const ensureTables = (db: DatabaseSync): void => {
     if (!columns.includes("weight")) db.exec("ALTER TABLE heavy_slots ADD COLUMN weight INTEGER")
     // The OS start of the holder and of its child, so a kill (`killHeavySlot`) can prove a pid is still the process that took the row.
     if (!columns.includes("pid_start")) db.exec("ALTER TABLE heavy_slots ADD COLUMN pid_start TEXT")
+    // When a followed server last did any work (core/resources/server-booking.ts); null on every other row.
+    if (!columns.includes("worked_at")) db.exec("ALTER TABLE heavy_slots ADD COLUMN worked_at TEXT")
     if (!columns.includes("child_start")) db.exec("ALTER TABLE heavy_slots ADD COLUMN child_start TEXT")
 }
 
@@ -301,6 +306,8 @@ const slotOf = (rules: HeavyRules, row: Record<string, unknown>): HeavySlot => (
     pidStart: typeof row.pid_start === "string" ? row.pid_start : null,
     childPid: row.child_pid === null || row.child_pid === undefined ? null : Number(row.child_pid),
     childStart: typeof row.child_start === "string" ? row.child_start : null,
+    parentId: typeof row.parent_id === "string" ? row.parent_id : null,
+    workedAt: typeof row.worked_at === "string" ? row.worked_at : null,
     kind: String(row.kind),
     label: String(row.label),
     cwd: String(row.cwd),
@@ -331,12 +338,18 @@ const inUse = (db: DatabaseSync, rules: HeavyRules, except: ReadonlySet<string> 
     return { page: bookedPageMb(db, rows), recent, running: rows.length, used: rows.reduce((sum, row) => sum + rowWeight(rules, row), 0) }
 }
 
+/** The head of the queue as admission orders it (`tryAcquire`): the commands a running one waits for come first, whenever they asked, then the oldest. Pure. */
+export const headOf = <S extends Pick<HeavySlot, "state" | "parentId">>(slots: readonly S[]): S | undefined => {
+    const waiting = slots.filter((slot) => slot.state === "waiting")
+    return waiting.find((slot) => slot.parentId !== null) ?? waiting[0]
+}
+
 /**
  * The host's load now: the MiB the running commands hold against the cap, judged for the head of the queue (its weight and label) when one
  * waits, and the floors held for work in the current folder.
  */
 export const hostLoad = (rules: HeavyRules = loadHeavyRules()): HostLoad => {
-    const head = heavySlots(rules).find((slot) => slot.state === "waiting")
+    const head = headOf(heavySlots(rules))
     const { running, used, page, recent } = withGovernor((db) => inUse(db, rules))
     const freeMb = hostFreeMb()
     const budget = memoryBudget(rules, freeMb, freeCommitMb(), used, page, recent)
@@ -353,6 +366,10 @@ export interface HeavySlot {
     /** The heavy command itself, once spawned, and when: the process the row maps to, which `killHeavySlot` kills. */
     readonly childPid: number | null
     readonly childStart: string | null
+    /** The running command that started this one and waits for it; null for one nothing here started. */
+    readonly parentId: string | null
+    /** When a server under this slot last did any work, once it is followed (core/resources/server-booking.ts); null for any other command. */
+    readonly workedAt: string | null
     readonly source: "store"
     readonly kind: string
     readonly label: string
@@ -476,6 +493,11 @@ export const commitNeedOf = (rules: HeavyRules, kind: string, weight?: unknown):
 
 const setChild = (id: string, pid: number): void => {
     withGovernor((db) => db.prepare("UPDATE heavy_slots SET child_pid = ?, child_start = ? WHERE id = ?").run(pid, now(), id))
+}
+
+/** Books a followed server at what it takes, and records when it last worked; the start of the watch counts as work. */
+const bookServer = (id: string, booking: { readonly weight: number; readonly pageMb: number }, worked: boolean | undefined): void => {
+    withGovernor((db) => db.prepare("UPDATE heavy_slots SET weight = ?, page_mb = ?, worked_at = CASE WHEN ? OR worked_at IS NULL THEN ? ELSE worked_at END WHERE id = ? AND state = 'running'").run(booking.weight, booking.pageMb, worked === true ? 1 : 0, now(), id))
 }
 
 const release = (id: string): void => {
@@ -921,13 +943,20 @@ export const governed = async <T>(host: Governed, kind: HeavyKind, label: string
         const waitedMs = Date.now() - started
         withGovernor((db) => db.prepare("INSERT INTO host_events (at, kind, subject, data_json) VALUES (?, 'heavy-wait', ?, ?)").run(now(), label, JSON.stringify({ kind, cwd, waitedMs, pid: process.pid, owner, task })))
     }
+    let unfollow = (): void => undefined
     try {
         const onSpawn = (pid: number): void => {
             setChild(slot.id, pid)
+            if (options.server === true && plan?.server !== undefined) {
+                const { server } = plan
+                const taken = { weight: load.need, pageMb: Number(withGovernor((db) => db.prepare("SELECT page_mb FROM heavy_slots WHERE id = ?").get(slot.id))?.page_mb ?? 0) }
+                unfollow = followServer(pid, server, ({ treeMb, worked }) => { bookServer(slot.id, serverBooking(taken, treeMb, server.margin), worked) })
+            }
             options.onSpawn?.(pid)
         }
         return await execute({ options: { ...limits.options, onSpawn }, rules, freeMb: load.freeMb, heapMb: limits.heapMb, test: limits.test }, true)
     } finally {
+        unfollow()
         release(slot.id)
     }
 }

@@ -184,6 +184,13 @@ export const resourceDefaults = {
             "mb": 1024,
             "maxMs": 1000
         },
+        "server": {
+            "upSeconds": 60,
+            "measureSeconds": 60,
+            "margin": 1.25,
+            "idleMinutes": 20,
+            "idleCpuPercent": 3
+        },
         "baseMb": {
             "gate": 1024,
             "batch": 1024,
