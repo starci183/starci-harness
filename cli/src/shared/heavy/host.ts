@@ -7,6 +7,7 @@ import { captureTool, captureToolSync } from "../exec.js"
 import { bootMs, processStartMs, selfStartMs } from "../process-start.js"
 import { corePath, projectIdFor } from "../state/ledger.js"
 import { withCore } from "../state/store.js"
+import type { LedgerHost } from "./ledger.js"
 import { heavyDefaults, parseHeavyRules } from "./rules.js"
 import type { HeavyRules } from "./rules.js"
 import type { Kind, RunProcess } from "./types.js"
@@ -236,7 +237,7 @@ export const liveMachine = (): Machine => ({
 export const thisProcess = (): RunProcess => ({ pid: process.pid, startedAt: new Date(selfStartMs()).toISOString(), bootedAt: new Date(bootMs()).toISOString() })
 
 /** The facts the ledger and the logs take: the host store every CLI copy shares, and its folder. */
-export const ledgerHost = () => ({
+export const ledgerHost = (): LedgerHost => ({
     transact: <T>(work: (db: DatabaseSync) => T): T => withCore(work),
     runtimeDir: dirname(corePath()),
     projectOf: projectIdFor,

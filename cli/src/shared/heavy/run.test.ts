@@ -105,9 +105,9 @@ void test("a test run hears the workers it was given at its start, runs with the
     const jest = (label: string): Promise<RunResult> => runOn(seen, { kind: "test", label, cwd, argv: ["node", "jest"], workers: 2, restartable: false, onStart: ({ workers }) => { heard.push(workers) } })
     const both = await Promise.all([jest("first"), jest("second")])
     assert.deepEqual(heard, [2, 1])
-    assert.deepEqual(both.map((one) => one.workers).toSorted(), [1, 2])
+    assert.deepEqual(both.map((one) => one.workers).toSorted((a, b) => Number(a) - Number(b)), [1, 2])
     assert.deepEqual(argvs.map((argv) => argv.find((part) => part.startsWith("--maxWorkers"))), ["--maxWorkers=2", "--maxWorkers=1"])
-    const jobs = withCore((db) => db.prepare("SELECT job FROM heavy_history WHERE job LIKE 'test.%'").all().map((row) => String(row.job).split(".")[3])).toSorted()
+    const jobs = withCore((db) => db.prepare("SELECT job FROM heavy_history WHERE job LIKE 'test.%'").all().map((row) => String(row.job).split(".")[3] ?? "")).toSorted((a, b) => a.localeCompare(b))
     assert.deepEqual(jobs, ["w1", "w2"])
 })
 

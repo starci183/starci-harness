@@ -349,7 +349,7 @@ const tryAcquire = (machine: Machine, rules: HeavyRules, booking: Booking, self:
         const running = rowsOf(db).running
         const parent = [...booking.parents].reverse().find((id) => running.some((row) => row.id === id)) ?? null
         // A poll that changes nothing writes nothing: thirty waiting commands poll all the time, and each write is a commit of the one store.
-        if (queued === undefined || queued.parent_id !== parent || Number(queued.weight) !== need) db.prepare("UPDATE heavy_slots SET parent_id = ?, weight = ? WHERE id = ?").run(parent, need, booking.id)
+        if (queued?.parent_id !== parent || Number(queued.weight) !== need) db.prepare("UPDATE heavy_slots SET parent_id = ?, weight = ? WHERE id = ?").run(parent, need, booking.id)
         const { waiting, parents } = rowsOf(db)
         const weigh = (row: Row): number => rowWeight(rules, row, cap)
         const order = queueOrder(running, waiting, weigh, rules.backfillSeconds * 1000, nowMs)

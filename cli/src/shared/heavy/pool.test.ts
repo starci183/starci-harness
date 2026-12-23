@@ -110,7 +110,7 @@ void test("of parents that hold the pool while each waits for a child that canno
     const ended = await Promise.allSettled([family("A"), family("B")])
     // B found both up and asked for its child at once; A saw it a second later, so its child is the youngest.
     assert.deepEqual(ended.map((one) => one.status), ["rejected", "fulfilled"])
-    assert.match(String(ended.flatMap((one) => (one.status === "rejected" ? [one.reason] : []))), /A child needs 4096 MiB and can never start: .*It gives way, being the youngest/u)
+    assert.match(String(ended.flatMap((one) => (one.status === "rejected" ? [String(one.reason)] : []))), /A child needs 4096 MiB and can never start: .*It gives way, being the youngest/u)
     assert.equal(rowsOn(host).length, 0)
 })
 

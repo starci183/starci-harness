@@ -149,7 +149,7 @@ interface Ended {
     readonly output: Pick<ToolRun, "stdout" | "stderr">
     readonly end: RunEnd
     readonly smoke?: SmokeStop | undefined
-    readonly failedToStart?: unknown
+    readonly failedToStart?: Error | undefined
 }
 
 /** One child, from its spawn to its end: its limits, its peak, its log and, as a smoke, its watch. */
@@ -197,7 +197,7 @@ const runChild = async (given: ChildRun): Promise<{ readonly ended: Ended; reado
     const before = Date.now()
     let output: Ended["output"] = { stdout: "", stderr: "" }
     let end: Omit<RunEnd, "peakMb">
-    let failedToStart: unknown
+    let failedToStart: Error | undefined
     try {
         const ran = await host.capture(sizedArgv(request, limits.test), request.cwd, options)
         output = { stdout: ran.stdout, stderr: ran.stderr }
@@ -210,7 +210,7 @@ const runChild = async (given: ChildRun): Promise<{ readonly ended: Ended; reado
             const reason = error.why === "overflow" ? `output over ${String(request.maxOutputBytes)} bytes` : error.why
             end = { state: "failed", exitCode: null, reason }
         } else {
-            failedToStart = error
+            failedToStart = error instanceof Error ? error : new Error(String(error))
             end = { state: "failed", exitCode: null, reason: error instanceof Error ? error.message : String(error) }
         }
     }
